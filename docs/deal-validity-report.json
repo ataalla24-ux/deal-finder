@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T21:48:00.052Z",
+  "generatedAt": "2026-11-28T22:25:35.360Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 312,
@@ -10,11 +10,12 @@
       "kein konkretes Angebot erkennbar": 234,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 82,
+      "älter als 7 Tage (2026-02-22)": 81,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2026-11-09)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
+      "älter als 7 Tage (2025-07-30)": 1,
       "URL ungültig (HTTP 404)": 9,
       "relative Kurz-Aktion abgelaufen (2026-11-27)": 1,
       "URL ungültig (Inhalt nicht mehr verfügbar)": 3,
@@ -940,18 +941,17 @@
       "reasons": [
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
-        "älter als 7 Tage (2026-02-22)"
+        "älter als 7 Tage (2025-07-30)"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-02-22T21:13:07.698Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 279,
+      "sourceDate": "2025-07-30T05:18:47.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 486,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "extra-21-20260222",
@@ -1133,7 +1133,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-11-28T21:46:37.048Z",
+      "sourceDate": "2026-11-28T22:23:28.181Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -6371,28 +6371,22 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46193293700",
-    "headSha": "92961e52d685f2ff3e7afd0d3a18d8f6097f9690",
-    "checkoutSha": "92961e52d685f2ff3e7afd0d3a18d8f6097f9690",
-    "triggeringRun": {
-      "runId": "46191383340",
-      "headSha": "024a837ebc3d2e70495450eeb46a22f56408b5ba",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-11-28T21:23:54.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46191383340"
-    },
-    "event": "workflow_run",
+    "runId": "46196449731",
+    "headSha": "e8f3e53c5f1e05dc4b7b6a2e3fb0da33018f802d",
+    "checkoutSha": "e8f3e53c5f1e05dc4b7b6a2e3fb0da33018f802d",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46193293700"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46196449731"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-11-28T21:50:27.196Z",
+    "checkedAt": "2026-11-28T22:27:48.812Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 8,
     "counts": {
-      "duplicate-in-run": 6,
-      "validator-blocked": 2
+      "duplicate-in-run": 5,
+      "validator-blocked": 2,
+      "slack-confirmed": 1
     },
     "rows": [
       {
@@ -6467,13 +6461,13 @@
         "url": "https://www.instagram.com/reel/DgFPytOR17T/",
         "title": "Mittagsmenü mit Tagessuppe um 9,90 €",
         "brand": "Lercherl von Hernals",
-        "status": "duplicate-in-run",
+        "status": "slack-confirmed",
         "reasons": [],
         "sourceDate": "2026-11-23T11:13:30.000Z",
         "sourceDateSource": "url.instagramShortcode",
         "declaredSourceDate": "2026-11-23T11:14:30.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
+        "slackTs": "1795904868.669619",
+        "slackThreadTs": "1795904868.304829"
       },
       {
         "id": "instagram-ai-393527b2b06d",
@@ -6506,7 +6500,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-11-28T21:50:27.198Z",
+    "checkedAt": "2026-11-28T22:27:48.822Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -6543,8 +6537,7 @@
     ]
   },
   "imagePreparationDeferred": {
-    "review-held": 7,
-    "budget-paused": 2,
+    "review-held": 8,
     "waiting-publication": 1,
     "waiting-generation": 3
   }

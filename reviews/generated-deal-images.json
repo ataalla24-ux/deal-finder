@@ -841,8 +841,8 @@
       "inputHash": "4f24b61d782704ab8521886ded6c59dc7697af6175b507de7231ab4a3ba62ad2",
       "dealHash": "fbe24faa633a9d201cb54f92a1e8a953e0a3b59000fa78db5d5cf9182857006a",
       "model": "gpt-image-2.6-sunburst",
-      "status": "new",
-      "reason": "budget-paused",
+      "status": "held",
+      "reason": "subject-unproven",
       "nextAttemptAt": "2026-11-28T22:07:53.773Z"
     },
     "00216798ca86a0d19d9a1405c99a390bf7068c51cfd6c2b7750f062b329ea6fb": {
@@ -850,9 +850,54 @@
       "inputHash": "90792b721b1e6fb76a32b8f4b5847aaf7f909d8fa6bbb0e6a1a4a89db826b7f8",
       "dealHash": "ff5efba951f57722ed562c8249b595a428c90c7a493ad287a181773e21ba121f",
       "model": "gpt-image-2.6-sunburst",
-      "status": "new",
-      "reason": "budget-paused",
-      "nextAttemptAt": "2026-11-28T22:24:49.291Z"
+      "status": "ready",
+      "brief": {
+        "eligible": true,
+        "visualSubject": "A small rice bowl with one topping, a side of three mini spring rolls and a 330 ml drink.",
+        "requiredFeatures": [
+          "Small bowl with a visible rice base and a single topping of unspecified type",
+          "Exactly three mini spring rolls on a separate plain plate",
+          "One 330 ml drink in a plain, opaque container"
+        ],
+        "avoidFeatures": [
+          "Noodles mixed with the rice, extra toppings or garnishes",
+          "Soup alongside the spring rolls, dipping sauces or extra sides",
+          "Specific drink flavors, logos, merchant packaging or recognizable venue details"
+        ]
+      },
+      "visualSubject": "A small rice bowl with one topping, a side of three mini spring rolls and a 330 ml drink.",
+      "promptHash": "da05709dbe41743d5470b317d3dc279f8f02c2443075efdb2026fafc5911a6f1",
+      "generatedAt": "2026-11-28T22:25:03.550Z",
+      "generatedDealImage": {
+        "version": 1,
+        "sourceKind": "generated-owned",
+        "generationKey": "00216798ca86a0d19d9a1405c99a390bf7068c51cfd6c2b7750f062b329ea6fb",
+        "inputHash": "90792b721b1e6fb76a32b8f4b5847aaf7f909d8fa6bbb0e6a1a4a89db826b7f8",
+        "identityHash": "aab2747243fd13a8b63e2a81bb4cf1d68881c0dba9a2f1803e9e4e0efe461635",
+        "photoUrl": "https://freefinder.at/assets/approved-deal-photos/ff5efba951f57722-03f1d10cebd8fe6dac2c0a72ac1143277cd33aae0aaebd214af29c9aac383bbe.jpg",
+        "sha256": "03f1d10cebd8fe6dac2c0a72ac1143277cd33aae0aaebd214af29c9aac383bbe",
+        "assetKey": "bowl",
+        "visualSubject": "A small rice bowl with one topping, a side of three mini spring rolls and a 330 ml drink.",
+        "promptHash": "da05709dbe41743d5470b317d3dc279f8f02c2443075efdb2026fafc5911a6f1",
+        "model": "gpt-image-2.6-sunburst",
+        "generatedAt": "2026-11-28T22:25:03.550Z"
+      },
+      "photoUrl": "https://freefinder.at/assets/approved-deal-photos/ff5efba951f57722-03f1d10cebd8fe6dac2c0a72ac1143277cd33aae0aaebd214af29c9aac383bbe.jpg",
+      "sha256": "03f1d10cebd8fe6dac2c0a72ac1143277cd33aae0aaebd214af29c9aac383bbe",
+      "readyAt": "2026-11-28T22:25:03.550Z",
+      "visualReview": {
+        "version": 1,
+        "model": "gpt-6.2-astra",
+        "checkedAt": "2026-11-28T22:25:03.550Z",
+        "imageSha256": "03f1d10cebd8fe6dac2c0a72ac1143277cd33aae0aaebd214af29c9aac383bbe",
+        "inputHash": "90792b721b1e6fb76a32b8f4b5847aaf7f909d8fa6bbb0e6a1a4a89db826b7f8",
+        "matchesSubject": true,
+        "specificEnough": true,
+        "noContradictions": true,
+        "cropComplete": true,
+        "labelReadable": true,
+        "notMisleading": true
+      }
     },
     "44218053b102756dd284eea5adc1b7ae86c0be75f31537fe379ed250995fad9c": {
       "generationKey": "44218053b102756dd284eea5adc1b7ae86c0be75f31537fe379ed250995fad9c",
