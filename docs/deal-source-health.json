@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-28T20:35:03.806Z",
+  "generatedAt": "2026-11-28T21:07:38.573Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-11-28T08:59:58.065Z",
+        "observedAt": "2026-11-28T21:06:48.633Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-11-28T22:19:11.133Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-11-28T08:59:58.065Z",
+        "observedAt": "2026-11-28T21:06:48.633Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-11-28T08:59:58.065Z",
+        "observedAt": "2026-11-28T21:06:48.633Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 39,
+        "attempted": 48,
         "deliveredToSlack": null
       },
       {
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 748,
-    "uniqueCandidates": 723,
-    "distinctCandidates": 735,
+    "totalCandidates": 752,
+    "uniqueCandidates": 727,
+    "distinctCandidates": 739,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -72,6 +72,12 @@
         "totalDeals": 113
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 74,
+        "totalDeals": 8
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 69,
@@ -82,12 +88,6 @@
         "sourceLabel": "Apify Instagram",
         "healthScore": 64,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "healthScore": 62,
-        "totalDeals": 7
       }
     ],
     "topMissionSources": [
@@ -104,6 +104,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 64,
+        "totalDeals": 8
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
@@ -114,12 +120,6 @@
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
-        "missionFitScore": 61,
-        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
@@ -167,6 +167,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 72,
+        "totalDeals": 8
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
@@ -183,12 +189,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 68,
         "totalDeals": 90
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "precisionScore": 62,
-        "totalDeals": 9
       }
     ],
     "topWeightedSources": [
@@ -211,16 +211,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 59,
+        "totalDeals": 8
+      },
+      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 55,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 54,
-        "totalDeals": 116
       }
     ],
     "topSourcesToFix": [
@@ -432,6 +432,60 @@
       "coverageScore": 84,
       "precisionScore": 72,
       "sourceWeightScore": 72
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 8,
+      "uniqueDeals": 6,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 4,
+      "fresh7dCount": 8,
+      "viennaCount": 8,
+      "foodDrinkCount": 8,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Mittags-Bowl mit Beilage und Getränk ab 9,90 €",
+        "Gratis-Bowl bei Bowl One",
+        "Early Bird: 5-Gänge-Menü um 49 €, vegetarisch um 44 €"
+      ],
+      "lastRun": null,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.5,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 8
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 7
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale"
+      ],
+      "healthScore": 74,
+      "missionFitScore": 64,
+      "coverageScore": 17,
+      "precisionScore": 72,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "meta-instagram",
@@ -1047,66 +1101,6 @@
       "coverageScore": 31,
       "precisionScore": 48,
       "sourceWeightScore": 45
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 4,
-      "uniqueDeals": 2,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 3,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🎁 Reveal your prize and get a voucher for your next visit!",
-        "Mit Sauce Tartare, Blattsalat und Gemüsecremesuppe um € 9,90, Montag im Lercherl Kürbis, aber gebacken. Außen",
-        "17:00 Uhr 5 Gänge um 49 € (vegetarisch 44 €) Das ganze Menü, nur früher"
-      ],
-      "lastRun": null,
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 75.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 55,
-      "missionFitScore": 43,
-      "coverageScore": 11,
-      "precisionScore": 57,
-      "sourceWeightScore": 43
     },
     {
       "sourceKey": "gastro2",
