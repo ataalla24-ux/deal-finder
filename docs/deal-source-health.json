@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T20:23:43.559Z",
+  "generatedAt": "2026-11-28T20:35:03.806Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,10 +54,10 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 746,
-    "uniqueCandidates": 725,
+    "totalCandidates": 748,
+    "uniqueCandidates": 723,
     "distinctCandidates": 735,
-    "duplicateClusters": 10,
+    "duplicateClusters": 12,
     "topHealthySources": [
       {
         "sourceKey": "tiktok-browser",
@@ -98,6 +98,12 @@
         "totalDeals": 9
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 69,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
@@ -114,12 +120,6 @@
         "sourceLabel": "TikTok Browser",
         "missionFitScore": 61,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 53,
-        "totalDeals": 7
       }
     ],
     "topCoverageSources": [
@@ -173,9 +173,15 @@
         "totalDeals": 113
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 69,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 69,
+        "precisionScore": 68,
         "totalDeals": 90
       },
       {
@@ -183,12 +189,6 @@
         "sourceLabel": "jö Bonus Club",
         "precisionScore": 62,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "precisionScore": 60,
-        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -201,7 +201,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
+        "sourceWeightScore": 62,
         "totalDeals": 90
       },
       {
@@ -211,16 +211,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 55,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 54,
         "totalDeals": 116
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "sourceWeightScore": 52,
-        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -438,9 +438,9 @@
       "file": "deals-pending-meta-instagram.json",
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 90,
-      "uniqueDeals": 84,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 3,
+      "uniqueDeals": 82,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 9,
       "fresh7dCount": 82,
       "viennaCount": 90,
@@ -454,7 +454,7 @@
       ],
       "lastRun": null,
       "uniqueRate": 0.9,
-      "duplicateRate": 0,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -512,8 +512,8 @@
       "healthScore": 69,
       "missionFitScore": 52,
       "coverageScore": 64,
-      "precisionScore": 69,
-      "sourceWeightScore": 63
+      "precisionScore": 68,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "instagram-apify",
@@ -766,6 +766,86 @@
       "coverageScore": 12,
       "precisionScore": 56,
       "sourceWeightScore": 45
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 2,
+      "uniqueDeals": 0,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 2,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!",
+        "tafelspitz + suppe um 15,40 € beim cafewortner"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "startedAt": "2026-11-28T20:30:08.494Z",
+        "finishedAt": "2026-11-28T20:30:10.376Z",
+        "durationMs": 1882,
+        "counts": {
+          "rawCandidates": 16,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 2,
+          "previousDeals": 0,
+          "acceptedDeals": 2,
+          "rejectedDeals": 13
+        },
+        "rejectedByReason": {
+          "no-concrete-offer": 11,
+          "missing-text": 1,
+          "alcohol-offer": 1
+        },
+        "errors": [
+          "#viennarestaurants: Instagram shared quota paused: shared cooldown",
+          "#wienfoodie: Instagram shared quota paused: shared cooldown",
+          "#wienisst: Instagram shared quota paused: shared cooldown",
+          "#essenwien: Instagram shared quota paused: shared cooldown",
+          "#wienkaffee: Instagram shared quota paused: shared cooldown",
+          "#viennafood: Instagram shared quota paused: shared cooldown"
+        ],
+        "reportFile": "deal-pipeline-last-run-wien-combined.json"
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 83,
+      "topCategories": [
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 60,
+      "missionFitScore": 69,
+      "coverageScore": 12,
+      "precisionScore": 69,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "firecrawl4",
@@ -2227,69 +2307,6 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "startedAt": "2026-11-28T08:20:21.249Z",
-        "finishedAt": "2026-11-28T08:22:03.658Z",
-        "durationMs": 102409,
-        "counts": {
-          "rawCandidates": 21,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 20
-        },
-        "rejectedByReason": {
-          "alcohol-offer": 3,
-          "non-offer-content": 2,
-          "no-concrete-offer": 12,
-          "missing-vienna-evidence": 1,
-          "general-recommendation": 2
-        },
-        "errors": [
-          "#viennafood: Instagram scan paused: request-budget",
-          "#viennaeats: Instagram scan paused: request-budget",
-          "#wienergastro: Instagram scan paused: request-budget"
-        ],
-        "reportFile": "deal-pipeline-last-run-wien-combined.json"
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
