@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:44:41.203Z",
+  "generatedAt": "2026-11-29T01:25:23.843Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 310,
@@ -10,11 +10,12 @@
       "kein konkretes Angebot erkennbar": 232,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 82,
+      "älter als 7 Tage (2026-02-22)": 81,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2026-11-09)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
+      "älter als 7 Tage (2025-07-30)": 1,
       "URL ungültig (HTTP 404)": 9,
       "relative Kurz-Aktion abgelaufen (2026-11-27)": 1,
       "URL ungültig (Inhalt nicht mehr verfügbar)": 3,
@@ -953,18 +954,17 @@
       "reasons": [
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
-        "älter als 7 Tage (2026-02-22)"
+        "älter als 7 Tage (2025-07-30)"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-02-22T21:13:07.698Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 280,
+      "sourceDate": "2025-07-30T05:18:47.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 487,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "extra-21-20260222",
@@ -1146,7 +1146,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-11-29T00:42:38.424Z",
+      "sourceDate": "2026-11-29T01:23:07.432Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -6352,23 +6352,16 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46207748469",
-    "headSha": "0b6319e767e04b6e207dbb9f43f357f662e65ee3",
-    "checkoutSha": "0b6319e767e04b6e207dbb9f43f357f662e65ee3",
-    "triggeringRun": {
-      "runId": "46207406476",
-      "headSha": "bad14ee954d6b1ffb4ef75d160a4ad516f03a35f",
-      "event": "schedule",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-11-29T00:39:07.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46207406476"
-    },
-    "event": "workflow_run",
+    "runId": "46210992121",
+    "headSha": "369df388e0988c256afc2c6924b32ce109803a22",
+    "checkoutSha": "369df388e0988c256afc2c6924b32ce109803a22",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46207748469"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46210992121"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-11-29T00:44:41.276Z",
+    "checkedAt": "2026-11-29T01:25:25.671Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 8,
     "counts": {
@@ -6488,7 +6481,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-11-29T00:44:41.277Z",
+    "checkedAt": "2026-11-29T01:25:25.673Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -6569,6 +6562,7 @@
   },
   "imagePreparationDeferred": {
     "review-held": 10,
-    "budget-paused": 3
+    "budget-paused": 2,
+    "waiting-generation": 1
   }
 }
