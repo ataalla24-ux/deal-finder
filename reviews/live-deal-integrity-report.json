@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-28T21:23:07.998Z",
+  "checkedAt": "2026-11-29T01:08:58.767Z",
   "inputFeedVersion": "ff1-ccdeba08295899eead12",
   "assessedCount": 104,
-  "finalCount": 104,
+  "finalCount": 103,
   "assessedIds": [
     "meta-ig-17914240650306695",
     "fc4g-1ngdroh",
@@ -123,7 +123,6 @@
     "fc4g-19clfuj",
     "gs-608818",
     "gs-609269",
-    "meta-ig-17998595205020247",
     "power-food-186f5a20e785",
     "meta-ig-18112419914357572",
     "meta-ig-17951877888349508",
@@ -216,7 +215,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "f73bbf3408d27b26a79cdb10f1793924649c3a2a6b429c2099f0d593c8f5ee54",
+  "finalAssessedCoreHash": "4821e0064e2289430f215bf809383a5f2b06f861eba589d59efe3c9abdcb734f",
   "source": [
     {
       "id": "meta-ig-17914240650306695",
@@ -374,7 +373,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/p/DgLOMffAF7w/",
         "sourceHash": "654ece11a9c7ca20bb152ad190f3dfc5ef97b93f989e89d2f2239556f133e1eb",
-        "verifiedAt": "2026-11-28T17:54:36.867Z",
+        "verifiedAt": "2026-11-28T23:54:46.334Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -423,34 +422,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-17998595205020247",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [
-        {
-          "code": "source-claim-review",
-          "severity": "review",
-          "message": "Titelbehauptungen nicht vollständig durch diesen Beleg gedeckt."
-        }
-      ],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-merchant-graph-caption",
-        "sourceUrl": "https://www.instagram.com/reel/DgK6XAHt9jY/",
-        "sourceHash": "8447e5f52d5166cf85610b468f30663f843916068f542df4214e81b45f3ca147",
-        "verifiedAt": "2026-11-28T20:09:51.560Z",
-        "currentRead": true
-      },
-      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "power-food-186f5a20e785",
@@ -572,7 +543,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/p/DgIM7i2N4Fd/",
         "sourceHash": "61616a71ecf4c02318dee74dae5e732d881bb6bc134377e6b422f2fa19e295c9",
-        "verifiedAt": "2026-11-28T17:54:36.867Z",
+        "verifiedAt": "2026-11-28T23:54:46.334Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -600,7 +571,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/p/DgHWmA1MY02/",
         "sourceHash": "e81e5d2d77ce8700181b0dc3f9e1803f74943baed633121fcfadf0f790703a0d",
-        "verifiedAt": "2026-11-28T17:54:36.867Z",
+        "verifiedAt": "2026-11-28T23:54:46.334Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -1975,11 +1946,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-17998595205020247",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "power-food-186f5a20e785",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2608,10 +2574,10 @@
     "initial": {
       "mode": "complete-confirmed",
       "assessedCount": 104,
-      "confirmedExpiredCount": 0,
-      "removedCount": 0,
+      "confirmedExpiredCount": 1,
+      "removedCount": 1,
       "deferredCount": 0,
-      "keptCount": 104,
+      "keptCount": 103,
       "assessments": [
         {
           "id": "meta-ig-17914240650306695",
@@ -2687,9 +2653,12 @@
         },
         {
           "id": "meta-ig-17998595205020247",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "eligible": true,
+          "action": "removed",
+          "reason": "reviewed-original-whole-action-day",
+          "validUntil": "2026-11-28",
+          "expires": "2026-11-28T22:59:59.999Z",
+          "evidenceHash": "8f5bbe00ad4400c873f39fecaaa84ccdee2deb7e96533305ca294ba88d8bcd7c"
         },
         {
           "id": "power-food-186f5a20e785",
@@ -3241,11 +3210,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 104,
+      "assessedCount": 103,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 104,
+      "keptCount": 103,
       "assessments": [
         {
           "id": "meta-ig-17914240650306695",
@@ -3315,12 +3284,6 @@
         },
         {
           "id": "gs-609269",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "meta-ig-17998595205020247",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3874,7 +3837,14 @@
       ]
     }
   },
-  "expired": [],
+  "expired": [
+    {
+      "id": "meta-ig-17998595205020247",
+      "validUntil": "2026-11-28",
+      "reason": "reviewed-original-whole-action-day",
+      "replay": false
+    }
+  ],
   "corrections": [],
   "quarantined": [],
   "reviewIds": [
@@ -3890,7 +3860,6 @@
     "fc4g-19clfuj",
     "gs-608818",
     "gs-609269",
-    "meta-ig-17998595205020247",
     "meta-ig-18112419914357572",
     "meta-ig-17951877888349508",
     "g2-n6s0ab",
