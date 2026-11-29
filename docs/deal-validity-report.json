@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T17:10:19.712Z",
+  "generatedAt": "2026-11-29T17:34:03.270Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 281,
@@ -10,12 +10,11 @@
       "kein konkretes Angebot erkennbar": 182,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 79,
+      "älter als 7 Tage (2026-02-22)": 80,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2026-11-09)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
-      "älter als 7 Tage (2025-07-30)": 1,
       "URL ungültig (HTTP 404)": 10,
       "relative Kurz-Aktion abgelaufen (2026-11-27)": 1,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 7,
@@ -713,7 +712,7 @@
       "sourceDate": "2026-11-28T17:16:05.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2026-12-02T11:10:10.301Z",
+      "expiryDate": "2026-12-02T17:24:44.447Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -1294,17 +1293,18 @@
       "reasons": [
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
-        "älter als 7 Tage (2025-07-30)"
+        "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2025-07-30T05:18:47.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 487,
+      "sourceDate": "2026-02-22T21:13:07.698Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 280,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "extra-21-20260222",
@@ -1486,7 +1486,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-11-29T17:08:19.535Z",
+      "sourceDate": "2026-11-29T17:32:45.393Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -4264,7 +4264,7 @@
       "sourceDate": "2026-11-28T19:31:23.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2026-12-02T13:39:57.734Z",
+      "expiryDate": "2026-12-02T17:24:44.447Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -5692,16 +5692,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46287951386",
-    "headSha": "7c7c6346ae40801a25c9a0a51f0642692841afaf",
-    "checkoutSha": "7c7c6346ae40801a25c9a0a51f0642692841afaf",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "46290181651",
+    "headSha": "771f984ec8c1d8fda1fe6ecefbc8f12ee0a61f73",
+    "checkoutSha": "771f984ec8c1d8fda1fe6ecefbc8f12ee0a61f73",
+    "triggeringRun": {
+      "runId": "46289368241",
+      "headSha": "01e4ab792c32f4c0ce4efec3b412da81672bd2d7",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-11-29T17:23:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46289368241"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46287951386"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46290181651"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-11-29T17:10:21.288Z",
+    "checkedAt": "2026-11-29T17:34:04.737Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 11,
     "counts": {
@@ -5864,7 +5871,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-11-29T17:10:21.290Z",
+    "checkedAt": "2026-11-29T17:34:04.738Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -5901,8 +5908,8 @@
     ]
   },
   "imagePreparationDeferred": {
-    "budget-paused": 4,
-    "waiting-generation": 16,
+    "budget-paused": 2,
+    "waiting-generation": 18,
     "review-held": 6
   }
 }
