@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:03:58.576Z",
+  "generatedAt": "2026-11-29T00:07:40.969Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,10 +54,10 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 756,
+    "totalCandidates": 758,
     "uniqueCandidates": 733,
-    "distinctCandidates": 744,
-    "duplicateClusters": 11,
+    "distinctCandidates": 745,
+    "duplicateClusters": 12,
     "topHealthySources": [
       {
         "sourceKey": "tiktok",
@@ -84,10 +84,10 @@
         "totalDeals": 8
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 71,
-        "totalDeals": 2
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 69,
+        "totalDeals": 93
       }
     ],
     "topMissionSources": [
@@ -138,18 +138,18 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 67,
+        "totalDeals": 93,
+        "fresh1dCount": 11
+      },
+      {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 65,
         "totalDeals": 113,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 65,
-        "totalDeals": 91,
-        "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
@@ -173,12 +173,6 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 73,
-        "totalDeals": 2
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
@@ -189,6 +183,12 @@
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 113
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 69,
+        "totalDeals": 2
       }
     ],
     "topWeightedSources": [
@@ -208,7 +208,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 63,
-        "totalDeals": 91
+        "totalDeals": 93
       },
       {
         "sourceKey": "tiktok-browser",
@@ -548,107 +548,27 @@
       "sourceWeightScore": 59
     },
     {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 2,
-      "uniqueDeals": 1,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 2,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!",
-        "tafelspitz + suppe um 15,40 € beim cafewortner"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "startedAt": "2026-11-28T20:30:08.494Z",
-        "finishedAt": "2026-11-28T20:30:10.376Z",
-        "durationMs": 1882,
-        "counts": {
-          "rawCandidates": 16,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 2,
-          "previousDeals": 0,
-          "acceptedDeals": 2,
-          "rejectedDeals": 13
-        },
-        "rejectedByReason": {
-          "no-concrete-offer": 11,
-          "missing-text": 1,
-          "alcohol-offer": 1
-        },
-        "errors": [
-          "#viennarestaurants: Instagram shared quota paused: shared cooldown",
-          "#wienfoodie: Instagram shared quota paused: shared cooldown",
-          "#wienisst: Instagram shared quota paused: shared cooldown",
-          "#essenwien: Instagram shared quota paused: shared cooldown",
-          "#wienkaffee: Instagram shared quota paused: shared cooldown",
-          "#viennafood: Instagram shared quota paused: shared cooldown"
-        ],
-        "reportFile": "deal-pipeline-last-run-wien-combined.json"
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 83,
-      "topCategories": [
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 71,
-      "missionFitScore": 69,
-      "coverageScore": 12,
-      "precisionScore": 73,
-      "sourceWeightScore": 59
-    },
-    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 91,
-      "uniqueDeals": 84,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 9,
-      "fresh7dCount": 81,
-      "viennaCount": 91,
+      "totalDeals": 93,
+      "uniqueDeals": 85,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 11,
+      "fresh7dCount": 83,
+      "viennaCount": 93,
       "foodDrinkCount": 58,
-      "promoCount": 41,
+      "promoCount": 43,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "30 % RABATT",
-        "Und bei direkter telefonischer Bestellung gibt’s sogar eine Pepsi GRATIS dazu",
-        "tafelspitz + suppe um 15,40 € beim cafewortner"
+        "Kostenlos in Wien: die 10 besten Veranstaltungen am Sonntag, 29.11. 1. 18:00 · ConcertCollegium Wien: Barock · Gustav Adolf Kirche (6.) 2. 1",
+        "and you still get a schweinsschnitzel for under 20 € here, which is a really good deal for vienna!!!",
+        "30 % RABATT"
       ],
       "lastRun": null,
       "uniqueRate": 0.9,
-      "duplicateRate": 0,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -674,22 +594,22 @@
           "count": 5
         },
         {
-          "value": "kultur",
+          "value": "kirche",
           "count": 3
         },
         {
-          "value": "technik",
+          "value": "kultur",
           "count": 3
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 61
+          "count": 62
         },
         {
           "value": "gratis",
-          "count": 24
+          "count": 25
         },
         {
           "value": "bogo",
@@ -705,8 +625,8 @@
       ],
       "healthScore": 69,
       "missionFitScore": 52,
-      "coverageScore": 65,
-      "precisionScore": 69,
+      "coverageScore": 67,
+      "precisionScore": 68,
       "sourceWeightScore": 63
     },
     {
@@ -883,6 +803,86 @@
       "coverageScore": 12,
       "precisionScore": 56,
       "sourceWeightScore": 45
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 2,
+      "uniqueDeals": 0,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 2,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!",
+        "tafelspitz + suppe um 15,40 € beim cafewortner"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "startedAt": "2026-11-28T20:30:08.494Z",
+        "finishedAt": "2026-11-28T20:30:10.376Z",
+        "durationMs": 1882,
+        "counts": {
+          "rawCandidates": 16,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 2,
+          "previousDeals": 0,
+          "acceptedDeals": 2,
+          "rejectedDeals": 13
+        },
+        "rejectedByReason": {
+          "no-concrete-offer": 11,
+          "missing-text": 1,
+          "alcohol-offer": 1
+        },
+        "errors": [
+          "#viennarestaurants: Instagram shared quota paused: shared cooldown",
+          "#wienfoodie: Instagram shared quota paused: shared cooldown",
+          "#wienisst: Instagram shared quota paused: shared cooldown",
+          "#essenwien: Instagram shared quota paused: shared cooldown",
+          "#wienkaffee: Instagram shared quota paused: shared cooldown",
+          "#viennafood: Instagram shared quota paused: shared cooldown"
+        ],
+        "reportFile": "deal-pipeline-last-run-wien-combined.json"
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 83,
+      "topCategories": [
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 60,
+      "missionFitScore": 69,
+      "coverageScore": 12,
+      "precisionScore": 69,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "firecrawl4",
