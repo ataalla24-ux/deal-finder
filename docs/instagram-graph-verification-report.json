@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T00:39:29.764Z",
+  "generatedAt": "2026-11-29T00:43:50.184Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -136,7 +136,7 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 93,
+      "deals": 84,
       "candidates": 0
     },
     "deals-pending-power.json": {
@@ -181,28 +181,39 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 19,
+  "fetchedPosts": 0,
   "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "vamoskebap",
+      "message": "Instagram shared quota paused: shared cooldown"
+    }
+  ],
   "accountFailures": {},
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 1,
-    "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 74,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: shared cooldown",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-11-29T00:51:36.064Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "cooldown"
   },
-  "blockedEvidencePosts": 79,
+  "globalError": {
+    "username": "vamoskebap",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: shared cooldown"
+  },
+  "blockedEvidencePosts": 81,
   "unmatchedCandidatePosts": 1,
   "message": "0/1 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
