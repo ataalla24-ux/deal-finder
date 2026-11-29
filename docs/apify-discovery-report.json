@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-29T14:27:26.871Z",
+  "generatedAt": "2026-11-29T23:15:27.167Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46272882489",
-    "headSha": "4640bff931fe9c2caf8a1dd703bc748c21362a44",
-    "checkoutSha": "f8570067a7e34eab1f9bd9e1123fe6f7f35a3410",
+    "runId": "46322274245",
+    "headSha": "f13bbc2091d7cefd43ab2f96b755ad39ac0f1bc1",
+    "checkoutSha": "a48d9aba439776369d996a6db517b3758ebc627e",
     "triggeringRun": null,
     "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46272882489"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46322274245"
   },
   "purpose": "scan",
   "limits": {
@@ -25,7 +25,7 @@
     "reason": "",
     "plan": "FREE",
     "includedCreditUsd": 5,
-    "accountUsageUsd": 0.3091913170124296,
+    "accountUsageUsd": 0.32771646081877137,
     "accountLimitUsd": 5,
     "cycle": {
       "startAt": "2026-11-15T00:00:00.000Z",
@@ -61,15 +61,9 @@
       "verifiedMerchant": true
     },
     {
-      "key": "hashtag:wienisst",
+      "key": "hashtag:wienfood",
       "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/wienisst/",
-      "priority": 0
-    },
-    {
-      "key": "hashtag:wienkaffee",
-      "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/wienkaffee/",
+      "url": "https://www.instagram.com/explore/tags/wienfood/",
       "priority": 0
     },
     {
@@ -83,6 +77,12 @@
       "kind": "hashtag",
       "url": "https://www.instagram.com/explore/tags/neueroeffnungwien/",
       "priority": 0
+    },
+    {
+      "key": "hashtag:wienisst",
+      "kind": "hashtag",
+      "url": "https://www.instagram.com/explore/tags/wienisst/",
+      "priority": 0
     }
   ],
   "status": "succeeded",
@@ -90,15 +90,25 @@
   "freshAcceptedDeals": 0,
   "pendingDeals": 0,
   "unchangedPosts": 2,
-  "duplicatePosts": 0,
+  "duplicatePosts": 1,
   "providerErrors": 0,
   "emptySourceRecords": 0,
-  "ocrCalls": 3,
+  "ocrCalls": 1,
   "candidateAudit": [
     {
-      "key": "instagram:DgU2Ocquiic",
-      "url": "https://www.instagram.com/p/DgU2Ocquiic/",
-      "ownerUsername": "m2_laromana",
+      "key": "instagram:DgUZIkpR6M8",
+      "url": "https://www.instagram.com/p/DgUZIkpR6M8/",
+      "ownerUsername": "longevitycentervienna",
+      "status": "rejected",
+      "reason": "non-food-ad",
+      "ocrUsed": false,
+      "ocrDeferred": false,
+      "ocrErrors": 0
+    },
+    {
+      "key": "instagram:DgViTuHIP_v",
+      "url": "https://www.instagram.com/p/DgViTuHIP_v/",
+      "ownerUsername": "markterei",
       "status": "rejected",
       "reason": "no-consumer-food-benefit",
       "ocrUsed": true,
@@ -106,19 +116,9 @@
       "ocrErrors": 0
     },
     {
-      "key": "instagram:DgUVQndNmOY",
-      "url": "https://www.instagram.com/p/DgUVQndNmOY/",
-      "ownerUsername": "natalieinvienna",
-      "status": "rejected",
-      "reason": "no-consumer-food-benefit",
-      "ocrUsed": true,
-      "ocrDeferred": false,
-      "ocrErrors": 0
-    },
-    {
-      "key": "instagram:DflBEZGgJQW",
-      "url": "https://www.instagram.com/p/DflBEZGgJQW/",
-      "ownerUsername": "coffeeglobetrotter",
+      "key": "instagram:Df66C08xSSu",
+      "url": "https://www.instagram.com/p/Df66C08xSSu/",
+      "ownerUsername": "pitagramvienna",
       "status": "rejected",
       "reason": "post-older-than-seven-days",
       "ocrUsed": false,
@@ -126,21 +126,11 @@
       "ocrErrors": 0
     },
     {
-      "key": "instagram:DgNubcuPlEy",
-      "url": "https://www.instagram.com/p/DgNubcuPlEy/",
-      "ownerUsername": "predikisto",
+      "key": "instagram:DgUW2bIisvs",
+      "url": "https://www.instagram.com/p/DgUW2bIisvs/",
+      "ownerUsername": "wienerchristkindlmarkt",
       "status": "rejected",
-      "reason": "non-food-ad",
-      "ocrUsed": true,
-      "ocrDeferred": false,
-      "ocrErrors": 0
-    },
-    {
-      "key": "instagram:DgN6yw8ivpI",
-      "url": "https://www.instagram.com/p/DgN6yw8ivpI/",
-      "ownerUsername": "markterei",
-      "status": "rejected",
-      "reason": "alcohol-offer",
+      "reason": "giveaway",
       "ocrUsed": false,
       "ocrDeferred": false,
       "ocrErrors": 0
@@ -148,21 +138,21 @@
   ],
   "actorRuns": [
     {
-      "id": "jczAcDmO7MKshIZle",
+      "id": "Rp8OkOyhI7qHOezQ8",
       "actorId": "apify~instagram-scraper",
       "build": "0.0.884",
       "reportedChargeUsd": 0.0081
     },
     {
-      "id": "lIinBD9rdenGJqOb9",
+      "id": "ZxFK4bC3eYevyTeuJ",
       "actorId": "apify~instagram-hashtag-scraper",
       "build": "0.0.762",
-      "reportedChargeUsd": 0
+      "reportedChargeUsd": 0.0078
     }
   ],
   "batchErrors": [],
   "datasetProviderErrors": 0,
-  "reportedChargeUsd": 0.0081,
+  "reportedChargeUsd": 0.015899999999999997,
   "tools": {
     "tesseract": true,
     "ffmpeg": false,
@@ -171,7 +161,7 @@
   "sources": [
     {
       "key": "profile:auradoener.wien",
-      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "lastAttemptAt": "2026-11-29T23:15:27.167Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveFailures": 0,
@@ -180,7 +170,7 @@
     },
     {
       "key": "profile:m2_laromana",
-      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "lastAttemptAt": "2026-11-29T23:15:27.167Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveFailures": 0,
@@ -189,7 +179,7 @@
     },
     {
       "key": "profile:papa.duck.at",
-      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "lastAttemptAt": "2026-11-29T23:15:27.167Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveFailures": 0,
@@ -197,26 +187,17 @@
       "retryAt": ""
     },
     {
-      "key": "hashtag:wienisst",
-      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
-      "postsReturned": 1,
-      "status": "posts-returned",
-      "consecutiveFailures": 0,
-      "retryAt": "",
-      "consecutiveEmpty": 0
-    },
-    {
-      "key": "hashtag:wienkaffee",
-      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "key": "hashtag:wienfood",
+      "lastAttemptAt": "2026-11-29T23:15:27.167Z",
       "postsReturned": 1,
       "status": "stale-results",
-      "consecutiveEmpty": 1,
-      "retryAt": "2026-12-01T14:27:26.871Z",
-      "consecutiveFailures": 0
+      "consecutiveFailures": 0,
+      "retryAt": "2026-12-01T23:15:27.167Z",
+      "consecutiveEmpty": 1
     },
     {
       "key": "hashtag:gratiswien",
-      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "lastAttemptAt": "2026-11-29T23:15:27.167Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveFailures": 0,
@@ -225,12 +206,21 @@
     },
     {
       "key": "hashtag:neueroeffnungwien",
-      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "lastAttemptAt": "2026-11-29T23:15:27.167Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveFailures": 0,
       "consecutiveEmpty": 0,
       "retryAt": ""
+    },
+    {
+      "key": "hashtag:wienisst",
+      "lastAttemptAt": "2026-11-29T23:15:27.167Z",
+      "postsReturned": 1,
+      "status": "posts-returned",
+      "consecutiveFailures": 0,
+      "retryAt": "",
+      "consecutiveEmpty": 0
     }
   ]
 }

@@ -2,44 +2,44 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46272882489",
-    "headSha": "4640bff931fe9c2caf8a1dd703bc748c21362a44",
-    "checkoutSha": "f8570067a7e34eab1f9bd9e1123fe6f7f35a3410",
+    "runId": "46322274245",
+    "headSha": "f13bbc2091d7cefd43ab2f96b755ad39ac0f1bc1",
+    "checkoutSha": "a48d9aba439776369d996a6db517b3758ebc627e",
     "triggeringRun": null,
     "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46272882489"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46322274245"
   },
-  "runId": "instagram-apify2-2026-11-29T14:28:18.522Z",
+  "runId": "instagram-apify2-2026-11-29T23:16:46.456Z",
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
   "status": "completed",
-  "startedAt": "2026-11-29T14:27:26.871Z",
-  "finishedAt": "2026-11-29T14:28:18.522Z",
-  "durationMs": 51651,
+  "startedAt": "2026-11-29T23:15:27.167Z",
+  "finishedAt": "2026-11-29T23:16:46.456Z",
+  "durationMs": 79289,
   "outputFile": "docs/deals-pending-instagram-apify2.json",
   "counts": {
     "rawCandidates": 7,
-    "normalizedCandidates": 5,
+    "normalizedCandidates": 4,
     "verifiedCandidates": 0,
     "previousDeals": 0,
     "acceptedDeals": 0,
-    "rejectedDeals": 5
+    "rejectedDeals": 4
   },
   "rejectedByReason": {
-    "no-consumer-food-benefit": 2,
-    "post-older-than-seven-days": 1,
     "non-food-ad": 1,
-    "alcohol-offer": 1
+    "no-consumer-food-benefit": 1,
+    "post-older-than-seven-days": 1,
+    "giveaway": 1
   },
   "rejectedSamples": [
     {
-      "reason": "no-consumer-food-benefit",
+      "reason": "non-food-ad",
       "deal": {
         "id": "",
         "title": "",
         "brand": "",
-        "url": "https://www.instagram.com/p/DgU2Ocquiic/",
+        "url": "https://www.instagram.com/p/DgUZIkpR6M8/",
         "source": "",
         "pubDate": "",
         "expires": "",
@@ -52,7 +52,7 @@
         "id": "",
         "title": "",
         "brand": "",
-        "url": "https://www.instagram.com/p/DgUVQndNmOY/",
+        "url": "https://www.instagram.com/p/DgViTuHIP_v/",
         "source": "",
         "pubDate": "",
         "expires": "",
@@ -65,7 +65,7 @@
         "id": "",
         "title": "",
         "brand": "",
-        "url": "https://www.instagram.com/p/DflBEZGgJQW/",
+        "url": "https://www.instagram.com/p/Df66C08xSSu/",
         "source": "",
         "pubDate": "",
         "expires": "",
@@ -73,25 +73,12 @@
       }
     },
     {
-      "reason": "non-food-ad",
+      "reason": "giveaway",
       "deal": {
         "id": "",
         "title": "",
         "brand": "",
-        "url": "https://www.instagram.com/p/DgNubcuPlEy/",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
-      "reason": "alcohol-offer",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "https://www.instagram.com/p/DgN6yw8ivpI/",
+        "url": "https://www.instagram.com/p/DgUW2bIisvs/",
         "source": "",
         "pubDate": "",
         "expires": "",
@@ -105,11 +92,11 @@
     "providerErrors": 0,
     "emptySourceRecords": 0,
     "batchErrors": [],
-    "ocrCalls": 3,
+    "ocrCalls": 1,
     "sources": [
       {
         "key": "profile:auradoener.wien",
-        "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+        "lastAttemptAt": "2026-11-29T23:15:27.167Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
@@ -118,7 +105,7 @@
       },
       {
         "key": "profile:m2_laromana",
-        "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+        "lastAttemptAt": "2026-11-29T23:15:27.167Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
@@ -127,7 +114,7 @@
       },
       {
         "key": "profile:papa.duck.at",
-        "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+        "lastAttemptAt": "2026-11-29T23:15:27.167Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
@@ -135,26 +122,17 @@
         "retryAt": ""
       },
       {
-        "key": "hashtag:wienisst",
-        "lastAttemptAt": "2026-11-29T14:27:26.871Z",
-        "postsReturned": 1,
-        "status": "posts-returned",
-        "consecutiveFailures": 0,
-        "retryAt": "",
-        "consecutiveEmpty": 0
-      },
-      {
-        "key": "hashtag:wienkaffee",
-        "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+        "key": "hashtag:wienfood",
+        "lastAttemptAt": "2026-11-29T23:15:27.167Z",
         "postsReturned": 1,
         "status": "stale-results",
-        "consecutiveEmpty": 1,
-        "retryAt": "2026-12-01T14:27:26.871Z",
-        "consecutiveFailures": 0
+        "consecutiveFailures": 0,
+        "retryAt": "2026-12-01T23:15:27.167Z",
+        "consecutiveEmpty": 1
       },
       {
         "key": "hashtag:gratiswien",
-        "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+        "lastAttemptAt": "2026-11-29T23:15:27.167Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
@@ -163,12 +141,21 @@
       },
       {
         "key": "hashtag:neueroeffnungwien",
-        "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+        "lastAttemptAt": "2026-11-29T23:15:27.167Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
         "consecutiveEmpty": 0,
         "retryAt": ""
+      },
+      {
+        "key": "hashtag:wienisst",
+        "lastAttemptAt": "2026-11-29T23:15:27.167Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "retryAt": "",
+        "consecutiveEmpty": 0
       }
     ]
   },
