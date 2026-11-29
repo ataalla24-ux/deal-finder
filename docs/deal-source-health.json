@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T09:39:39.858Z",
+  "generatedAt": "2026-11-29T10:01:55.593Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -238,6 +238,7 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 0,
         "issues": [
+          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -285,7 +286,6 @@
       "failedSources": [],
       "completedWithErrors": [
         "firecrawl5",
-        "food3",
         "joe",
         "power",
         "wien-combined"
@@ -2118,23 +2118,22 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed-with-errors",
-        "startedAt": "2026-11-28T09:58:49.670Z",
-        "finishedAt": "2026-11-28T10:03:01.223Z",
-        "durationMs": 251553,
+        "status": "completed",
+        "startedAt": "2026-11-29T10:00:51.107Z",
+        "finishedAt": "2026-11-29T10:01:12.223Z",
+        "durationMs": 21116,
         "counts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 0
+          "rawCandidates": 2,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 2
         },
-        "rejectedByReason": {},
-        "errors": [
-          "https://www.instagram.com/explore/tags/lunchdealwien/: Refusal: Die angegebene Instagram-Hashtag-Seite ist in diesem Durchlauf nicht zugänglich: Instagram zeigt ausschließlich die Login-Seite und liefert keine Hashtag-Posts, Postdaten, Handles oder direkten Originalpost-Links. Daher kann ich keine Angebote ausschließlich aus dieser Quelle verlässlich extrahieren.",
-          "https://www.instagram.com/explore/tags/neueröffnungwien/: Firecrawl Agent nach 120s abgebrochen"
-        ],
+        "rejectedByReason": {
+          "post-verification-rejected": 2
+        },
+        "errors": [],
         "reportFile": "deal-pipeline-last-run-food3.json"
       },
       "uniqueRate": 0,
@@ -2149,6 +2148,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
