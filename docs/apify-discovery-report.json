@@ -1,10 +1,41 @@
 {
-  "allowed": false,
-  "reason": "daily-budget-reserved",
-  "generatedAt": "2026-11-28T22:53:47.149Z",
-  "runKey": "46198887856",
+  "generatedAt": "2026-11-29T14:27:26.871Z",
+  "runProvenance": {
+    "repository": "ataalla24-ux/deal-finder",
+    "runId": "46272882489",
+    "headSha": "4640bff931fe9c2caf8a1dd703bc748c21362a44",
+    "checkoutSha": "f8570067a7e34eab1f9bd9e1123fe6f7f35a3410",
+    "triggeringRun": null,
+    "event": "schedule",
+    "runAttempt": "1",
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46272882489"
+  },
   "purpose": "scan",
-  "sources": [
+  "limits": {
+    "profiles": 22,
+    "hashtags": 4,
+    "perSource": 1,
+    "posts": 26,
+    "ocrPosts": 8,
+    "dailyUsd": 0.15,
+    "cycleUsd": 4.65
+  },
+  "budget": {
+    "allowed": true,
+    "reason": "",
+    "plan": "FREE",
+    "includedCreditUsd": 5,
+    "accountUsageUsd": 0.3091913170124296,
+    "accountLimitUsd": 5,
+    "cycle": {
+      "startAt": "2026-11-15T00:00:00.000Z",
+      "endAt": "2026-12-14T23:59:59.999Z"
+    },
+    "runCapUsd": 0.075,
+    "creditReserveUsd": 0.35,
+    "pricingModel": "PAY_PER_EVENT"
+  },
+  "selectedSources": [
     {
       "key": "profile:auradoener.wien",
       "kind": "profile",
@@ -14,26 +45,10 @@
       "verifiedMerchant": true
     },
     {
-      "key": "profile:dahabdoener",
-      "kind": "profile",
-      "username": "dahabdoener",
-      "url": "https://www.instagram.com/dahabdoener/",
-      "priority": 0,
-      "verifiedMerchant": true
-    },
-    {
       "key": "profile:m2_laromana",
       "kind": "profile",
       "username": "m2_laromana",
       "url": "https://www.instagram.com/m2_laromana/",
-      "priority": 0,
-      "verifiedMerchant": true
-    },
-    {
-      "key": "profile:maisonnayavienna",
-      "kind": "profile",
-      "username": "maisonnayavienna",
-      "url": "https://www.instagram.com/maisonnayavienna/",
       "priority": 0,
       "verifiedMerchant": true
     },
@@ -70,40 +85,152 @@
       "priority": 0
     }
   ],
-  "budget": {
-    "allowed": true,
-    "reason": "",
-    "plan": "FREE",
-    "includedCreditUsd": 5,
-    "accountUsageUsd": 0.3091723312817765,
-    "accountLimitUsd": 5,
-    "cycle": {
-      "startAt": "2026-11-15T00:00:00.000Z",
-      "endAt": "2026-12-14T23:59:59.999Z"
+  "status": "succeeded",
+  "fetchedRecords": 7,
+  "freshAcceptedDeals": 0,
+  "pendingDeals": 0,
+  "unchangedPosts": 2,
+  "duplicatePosts": 0,
+  "providerErrors": 0,
+  "emptySourceRecords": 0,
+  "ocrCalls": 3,
+  "candidateAudit": [
+    {
+      "key": "instagram:DgU2Ocquiic",
+      "url": "https://www.instagram.com/p/DgU2Ocquiic/",
+      "ownerUsername": "m2_laromana",
+      "status": "rejected",
+      "reason": "no-consumer-food-benefit",
+      "ocrUsed": true,
+      "ocrDeferred": false,
+      "ocrErrors": 0
     },
-    "runCapUsd": 0.075,
-    "creditReserveUsd": 0.35,
-    "pricingModel": "PAY_PER_EVENT"
+    {
+      "key": "instagram:DgUVQndNmOY",
+      "url": "https://www.instagram.com/p/DgUVQndNmOY/",
+      "ownerUsername": "natalieinvienna",
+      "status": "rejected",
+      "reason": "no-consumer-food-benefit",
+      "ocrUsed": true,
+      "ocrDeferred": false,
+      "ocrErrors": 0
+    },
+    {
+      "key": "instagram:DflBEZGgJQW",
+      "url": "https://www.instagram.com/p/DflBEZGgJQW/",
+      "ownerUsername": "coffeeglobetrotter",
+      "status": "rejected",
+      "reason": "post-older-than-seven-days",
+      "ocrUsed": false,
+      "ocrDeferred": false,
+      "ocrErrors": 0
+    },
+    {
+      "key": "instagram:DgNubcuPlEy",
+      "url": "https://www.instagram.com/p/DgNubcuPlEy/",
+      "ownerUsername": "predikisto",
+      "status": "rejected",
+      "reason": "non-food-ad",
+      "ocrUsed": true,
+      "ocrDeferred": false,
+      "ocrErrors": 0
+    },
+    {
+      "key": "instagram:DgN6yw8ivpI",
+      "url": "https://www.instagram.com/p/DgN6yw8ivpI/",
+      "ownerUsername": "markterei",
+      "status": "rejected",
+      "reason": "alcohol-offer",
+      "ocrUsed": false,
+      "ocrDeferred": false,
+      "ocrErrors": 0
+    }
+  ],
+  "actorRuns": [
+    {
+      "id": "jczAcDmO7MKshIZle",
+      "actorId": "apify~instagram-scraper",
+      "build": "0.0.884",
+      "reportedChargeUsd": 0.0081
+    },
+    {
+      "id": "lIinBD9rdenGJqOb9",
+      "actorId": "apify~instagram-hashtag-scraper",
+      "build": "0.0.762",
+      "reportedChargeUsd": 0
+    }
+  ],
+  "batchErrors": [],
+  "datasetProviderErrors": 0,
+  "reportedChargeUsd": 0.0081,
+  "tools": {
+    "tesseract": true,
+    "ffmpeg": false,
+    "ffprobe": false
   },
-  "limits": {
-    "profiles": 22,
-    "hashtags": 4,
-    "perSource": 1,
-    "posts": 26,
-    "ocrPosts": 8,
-    "dailyUsd": 0.15,
-    "cycleUsd": 4.65
-  },
-  "runProvenance": {
-    "repository": "ataalla24-ux/deal-finder",
-    "runId": "46198887856",
-    "headSha": "019e3b4dbcf858a2986671c254efcc269c9c322c",
-    "checkoutSha": "019e3b4dbcf858a2986671c254efcc269c9c322c",
-    "triggeringRun": null,
-    "event": "schedule",
-    "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46198887856"
-  },
-  "status": "deferred",
-  "freshAcceptedDeals": 0
+  "sources": [
+    {
+      "key": "profile:auradoener.wien",
+      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "postsReturned": 1,
+      "status": "posts-returned",
+      "consecutiveFailures": 0,
+      "consecutiveEmpty": 0,
+      "retryAt": ""
+    },
+    {
+      "key": "profile:m2_laromana",
+      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "postsReturned": 1,
+      "status": "posts-returned",
+      "consecutiveFailures": 0,
+      "consecutiveEmpty": 0,
+      "retryAt": ""
+    },
+    {
+      "key": "profile:papa.duck.at",
+      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "postsReturned": 1,
+      "status": "posts-returned",
+      "consecutiveFailures": 0,
+      "consecutiveEmpty": 0,
+      "retryAt": ""
+    },
+    {
+      "key": "hashtag:wienisst",
+      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "postsReturned": 1,
+      "status": "posts-returned",
+      "consecutiveFailures": 0,
+      "retryAt": "",
+      "consecutiveEmpty": 0
+    },
+    {
+      "key": "hashtag:wienkaffee",
+      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "postsReturned": 1,
+      "status": "stale-results",
+      "consecutiveEmpty": 1,
+      "retryAt": "2026-12-01T14:27:26.871Z",
+      "consecutiveFailures": 0
+    },
+    {
+      "key": "hashtag:gratiswien",
+      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "postsReturned": 1,
+      "status": "posts-returned",
+      "consecutiveFailures": 0,
+      "consecutiveEmpty": 0,
+      "retryAt": ""
+    },
+    {
+      "key": "hashtag:neueroeffnungwien",
+      "lastAttemptAt": "2026-11-29T14:27:26.871Z",
+      "postsReturned": 1,
+      "status": "posts-returned",
+      "consecutiveFailures": 0,
+      "consecutiveEmpty": 0,
+      "retryAt": ""
+    }
+  ]
 }
