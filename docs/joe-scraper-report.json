@@ -1,11 +1,21 @@
 {
-  "generatedAt": "2026-11-28T14:20:09.556Z",
+  "generatedAt": "2026-11-29T14:23:29.873Z",
   "status": "degraded",
   "authenticatedCoverage": {
-    "status": "provider-rate-limit-cooldown",
+    "status": "provider-rate-limited",
     "authenticated": false,
     "readableOffers": 0,
-    "retryAt": "2026-11-28T15:15:28.305Z"
+    "technical": {
+      "documentStatus": 429,
+      "bundleStatus": null,
+      "bundleMime": null,
+      "consentScriptStatus": null,
+      "bundleNetworkError": null,
+      "failedOwnRequests": 0,
+      "firstOwnHttpError": null,
+      "firstOwnScriptError": null
+    },
+    "retryAt": "2026-11-30T14:23:29.872Z"
   },
   "publicDiscovery": {
     "pages": [
@@ -96,8 +106,8 @@
   ],
   "privateAccessPause": {
     "reason": "provider-rate-limited",
-    "retryAt": "2026-11-28T15:15:28.305Z",
-    "observedAt": "2026-11-27T15:15:28.305Z",
+    "observedAt": "2026-11-29T14:23:29.872Z",
+    "retryAt": "2026-11-30T14:23:29.872Z",
     "providerWaitRecorded": false
   },
   "expired": [],
@@ -105,6 +115,6 @@
   "publicOmvCandidates": 3,
   "retainedPublicCampaigns": 0,
   "errors": [
-    "jö account coverage: provider-rate-limit-cooldown; readable offers: 0"
+    "jö account coverage: provider-rate-limited; readable offers: 0"
   ]
 }
