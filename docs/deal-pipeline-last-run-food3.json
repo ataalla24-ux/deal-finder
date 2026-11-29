@@ -2,73 +2,98 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46132941570",
-    "headSha": "3928c3c2dc898b30d216aa56184954b2d43ed512",
-    "checkoutSha": "3928c3c2dc898b30d216aa56184954b2d43ed512",
+    "runId": "46250163808",
+    "headSha": "3154ba59b4bb4c738480e99d483d9ca2d2f8ae28",
+    "checkoutSha": "3154ba59b4bb4c738480e99d483d9ca2d2f8ae28",
     "triggeringRun": null,
     "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46132941570"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46250163808"
   },
-  "runId": "food3-2026-11-28T10:03:01.223Z",
+  "runId": "food3-2026-11-29T10:01:12.223Z",
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "status": "completed-with-errors",
-  "startedAt": "2026-11-28T09:58:49.670Z",
-  "finishedAt": "2026-11-28T10:03:01.223Z",
-  "durationMs": 251553,
+  "status": "completed",
+  "startedAt": "2026-11-29T10:00:51.107Z",
+  "finishedAt": "2026-11-29T10:01:12.223Z",
+  "durationMs": 21116,
   "outputFile": "docs/deals-pending-food3.json",
   "counts": {
-    "rawCandidates": 0,
-    "normalizedCandidates": 0,
-    "verifiedCandidates": 1,
-    "previousDeals": 1,
-    "acceptedDeals": 1,
-    "rejectedDeals": 0
+    "rawCandidates": 2,
+    "normalizedCandidates": 2,
+    "verifiedCandidates": 0,
+    "previousDeals": 0,
+    "acceptedDeals": 0,
+    "rejectedDeals": 2
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "post-verification-rejected": 2
+  },
+  "rejectedSamples": [
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "food3-13ax09x",
+        "title": "Instagram: Elissar",
+        "brand": "Instagram",
+        "url": "https://www.instagram.com/p/DgILz-Tx523/",
+        "source": "Firecrawl Food #2",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "food3-16jjrpb",
+        "title": "Instagram: Kurze Pause gefällig? Erdbeere und Matcha auf Eis. ...",
+        "brand": "Instagram",
+        "url": "https://www.instagram.com/p/DgLPSL-Ffnu/",
+        "source": "Firecrawl Food #2",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
-    "agentStatus": "completed-with-errors",
+    "agentStatus": "completed",
     "creditsUsed": 0,
     "configuredSources": 6,
     "attemptedSources": 3,
-    "completedSources": 1,
+    "completedSources": 3,
     "targetsPerRun": 3,
     "agentTimeoutSeconds": 120,
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/explore/tags/happyhourwien/",
-        "status": "completed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
+        "url": "https://www.instagram.com/explore/tags/wienessen/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "searchCandidates": 1,
         "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
-        "status": "failed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0,
-        "error": "Refusal: Die angegebene Instagram-Hashtag-Seite ist in diesem Durchlauf nicht zugänglich: Instagram zeigt ausschließlich die Login-Seite und liefert keine Hashtag-Posts, Postdaten, Handles oder direkten Originalpost-Links. Daher kann ich keine Angebote ausschließlich aus dieser Quelle verlässlich extrahieren."
+        "url": "https://www.instagram.com/explore/tags/viennafood/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
-        "status": "failed",
+        "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
+        "status": "completed-search-empty",
         "rawCandidates": 0,
         "searchCandidates": 0,
-        "creditsUsed": 0,
-        "error": "Firecrawl Agent nach 120s abgebrochen"
+        "creditsUsed": 0
       }
     ],
-    "retainedPreviousDeals": 1,
+    "retainedPreviousDeals": 0,
     "prunedPreviousDeals": 0,
     "duplicateCandidatesMerged": 0,
     "verifier": {
-      "statusCounts": {
-        "verified-meta-graph": 1
-      },
+      "statusCounts": {},
       "verifiedOriginalPosts": 0,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
@@ -76,8 +101,5 @@
     }
   },
   "constraints": {},
-  "errors": [
-    "https://www.instagram.com/explore/tags/lunchdealwien/: Refusal: Die angegebene Instagram-Hashtag-Seite ist in diesem Durchlauf nicht zugänglich: Instagram zeigt ausschließlich die Login-Seite und liefert keine Hashtag-Posts, Postdaten, Handles oder direkten Originalpost-Links. Daher kann ich keine Angebote ausschließlich aus dieser Quelle verlässlich extrahieren.",
-    "https://www.instagram.com/explore/tags/neueröffnungwien/: Firecrawl Agent nach 120s abgebrochen"
-  ]
+  "errors": []
 }
