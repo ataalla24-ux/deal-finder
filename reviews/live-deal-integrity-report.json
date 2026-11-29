@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-29T19:26:33.087Z",
+  "checkedAt": "2026-11-29T23:08:36.092Z",
   "inputFeedVersion": "ff1-b811638985f0684d35bf",
   "assessedCount": 103,
-  "finalCount": 103,
+  "finalCount": 102,
   "assessedIds": [
     "meta-ig-17914240650306695",
     "fc4g-1ngdroh",
@@ -128,7 +128,6 @@
     "g2-n6s0ab",
     "g2-1r6uo4j",
     "g2-1tj2ejf",
-    "meta-ig-18023750390950945",
     "meta-ig-18121024280323002",
     "meta-ig-17983655247129007",
     "meta-ig-18657113116042005",
@@ -214,7 +213,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "e2cffc1d74dc87ea01417645564204df621f89af985889c4892f15b37f936790",
+  "finalAssessedCoreHash": "8729cd913c386682d999218714c409279b3e6ba911f9ac3e3fe1b20b7c37a57f",
   "source": [
     {
       "id": "meta-ig-17914240650306695",
@@ -239,7 +238,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/reel/DgPilcRIgTc/",
         "sourceHash": "95d116f880638f6bb99eb204d2e6cf7a81ebba6a747d20499ec08bb188655395",
-        "verifiedAt": "2026-11-29T16:09:56.780Z",
+        "verifiedAt": "2026-11-29T22:39:53.259Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -507,21 +506,6 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "meta-ig-18023750390950945",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
-    },
-    {
       "id": "meta-ig-18121024280323002",
       "status": "review",
       "quarantineEligible": false,
@@ -544,7 +528,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/p/DgHWmA1MY02/",
         "sourceHash": "e81e5d2d77ce8700181b0dc3f9e1803f74943baed633121fcfadf0f790703a0d",
-        "verifiedAt": "2026-11-29T13:39:57.734Z",
+        "verifiedAt": "2026-11-29T20:10:18.376Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -1949,11 +1933,6 @@
         "reason": "manual-protection"
       },
       {
-        "id": "meta-ig-18023750390950945",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "meta-ig-18121024280323002",
         "action": "review",
         "reason": "manual-protection"
@@ -2547,10 +2526,10 @@
     "initial": {
       "mode": "complete-confirmed",
       "assessedCount": 103,
-      "confirmedExpiredCount": 0,
-      "removedCount": 0,
+      "confirmedExpiredCount": 1,
+      "removedCount": 1,
       "deferredCount": 0,
-      "keptCount": 103,
+      "keptCount": 102,
       "assessments": [
         {
           "id": "meta-ig-17914240650306695",
@@ -2662,9 +2641,12 @@
         },
         {
           "id": "meta-ig-18023750390950945",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "eligible": true,
+          "action": "removed",
+          "reason": "reviewed-original-two-day-event-end",
+          "validUntil": "2026-11-29",
+          "expires": "2026-11-29T20:00:00.000Z",
+          "evidenceHash": "ace110ac5ef8e987d4e1951ee3b9da35d48fe153e96e4f853762ff01a4498421"
         },
         {
           "id": "meta-ig-18121024280323002",
@@ -3174,11 +3156,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 103,
+      "assessedCount": 102,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 103,
+      "keptCount": 102,
       "assessments": [
         {
           "id": "meta-ig-17914240650306695",
@@ -3287,12 +3269,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-18023750390950945",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "meta-ig-18121024280323002",
@@ -3801,7 +3777,14 @@
       ]
     }
   },
-  "expired": [],
+  "expired": [
+    {
+      "id": "meta-ig-18023750390950945",
+      "validUntil": "2026-11-29",
+      "reason": "reviewed-original-two-day-event-end",
+      "replay": false
+    }
+  ],
   "corrections": [],
   "quarantined": [],
   "reviewIds": [
@@ -3822,7 +3805,6 @@
     "g2-n6s0ab",
     "g2-1r6uo4j",
     "g2-1tj2ejf",
-    "meta-ig-18023750390950945",
     "meta-ig-18121024280323002",
     "meta-ig-17983655247129007",
     "meta-ig-18657113116042005",
