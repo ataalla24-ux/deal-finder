@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-11-28T20:30:08.495Z",
+  "generatedAt": "2026-11-29T07:52:59.248Z",
   "status": "degraded",
-  "message": "2 evidence-checked Graph deal(s) from this scan, 0 retained from earlier runs, 0 recovered from media.",
+  "message": "0 evidence-checked Graph deal(s) from this scan, 2 retained from earlier runs, 0 recovered from media.",
   "hashtags": [
+    "wienergastro",
     "viennarestaurants",
-    "wienfoodie",
     "wienisst",
+    "wienfoodie",
     "essenwien",
+    "viennaeats",
     "wienkaffee",
     "wienfood",
-    "viennafood",
-    "wienergastro",
-    "viennaeats"
+    "viennafood"
   ],
-  "fetchedPosts": 16,
-  "cachedGraphPosts": 16,
-  "uniquePosts": 15,
+  "fetchedPosts": 14,
+  "cachedGraphPosts": 0,
+  "uniquePosts": 14,
   "totalDeals": 2,
-  "retainedPreviousDeals": 0,
+  "retainedPreviousDeals": 2,
   "rescueEligible": 0,
   "rescuedDeals": 0,
   "mediaEvidence": {
@@ -38,138 +38,159 @@
     "warnings": []
   },
   "requestBudget": {
-    "requests": 1,
+    "requests": 30,
     "maxRequests": 30,
-    "highestUsagePercent": 0,
-    "stopped": false,
-    "reason": ""
+    "highestUsagePercent": 60,
+    "stopped": true,
+    "reason": "request-budget"
   },
   "budgetDeferred": true,
   "sharedQuota": {
-    "limitPerHour": 190,
+    "limitPerHour": 449,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
-    "stopped": true,
-    "reason": "Instagram shared quota paused: shared cooldown",
-    "highestUsagePercent": 0,
-    "waitedMs": 0,
-    "pacingMs": 0,
-    "retryAt": "2026-11-28T20:31:51.067Z",
+    "requests": 30,
+    "reserved": 34,
+    "stopped": false,
+    "reason": "",
+    "highestUsagePercent": 60,
+    "waitedMs": 343889,
+    "pacingMs": 46186,
+    "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "cooldown"
+    "stopKind": ""
   },
   "sources": [
     {
-      "hashtag": "viennarestaurants",
-      "status": "deferred",
+      "hashtag": "wienergastro",
+      "status": "ok",
+      "coverage": {
+        "pages": 1,
+        "uniquePosts": 0,
+        "newPosts": 0,
+        "stopReason": "exhausted",
+        "incomplete": false,
+        "resumed": false
+      },
       "fetched": 0,
       "accepted": 0,
-      "error": "Instagram shared quota paused: shared cooldown"
+      "mediaFieldMode": "full-media-with-owner",
+      "mediaLimit": 25
     },
     {
-      "hashtag": "wienfoodie",
-      "status": "deferred",
-      "fetched": 0,
+      "hashtag": "viennarestaurants",
+      "status": "ok",
+      "coverage": {
+        "pages": 3,
+        "uniquePosts": 5,
+        "newPosts": 0,
+        "stopReason": "exhausted",
+        "incomplete": false,
+        "resumed": false
+      },
+      "fetched": 5,
       "accepted": 0,
-      "error": "Instagram shared quota paused: shared cooldown"
+      "mediaFieldMode": "full-media-with-owner",
+      "mediaLimit": 25
     },
     {
       "hashtag": "wienisst",
-      "status": "deferred",
+      "status": "partial",
+      "coverage": {
+        "pages": 1,
+        "uniquePosts": 4,
+        "newPosts": 0,
+        "stopReason": "request-budget",
+        "incomplete": true,
+        "resumed": false
+      },
+      "error": "Instagram shared quota paused: request or quota unavailable",
+      "fetched": 4,
+      "accepted": 0,
+      "mediaFieldMode": "basic",
+      "mediaLimit": 25
+    },
+    {
+      "hashtag": "wienfoodie",
+      "status": "error",
       "fetched": 0,
       "accepted": 0,
-      "error": "Instagram shared quota paused: shared cooldown"
+      "error": "Instagram shared quota paused: request or quota unavailable"
     },
     {
       "hashtag": "essenwien",
-      "status": "deferred",
+      "status": "ok",
+      "coverage": {
+        "pages": 1,
+        "uniquePosts": 0,
+        "newPosts": 0,
+        "stopReason": "exhausted",
+        "incomplete": false,
+        "resumed": false
+      },
       "fetched": 0,
       "accepted": 0,
-      "error": "Instagram shared quota paused: shared cooldown"
+      "mediaFieldMode": "full-media-with-owner",
+      "mediaLimit": 25
+    },
+    {
+      "hashtag": "viennaeats",
+      "status": "ok",
+      "coverage": {
+        "pages": 3,
+        "uniquePosts": 5,
+        "newPosts": 1,
+        "stopReason": "page-limit",
+        "incomplete": true,
+        "resumed": true
+      },
+      "fetched": 5,
+      "accepted": 0,
+      "mediaFieldMode": "full-media-with-owner",
+      "mediaLimit": 25
     },
     {
       "hashtag": "wienkaffee",
       "status": "deferred",
       "fetched": 0,
       "accepted": 0,
-      "error": "Instagram shared quota paused: shared cooldown"
+      "error": "Instagram scan paused: request-budget"
     },
     {
       "hashtag": "wienfood",
-      "status": "ok",
-      "coverage": {
-        "pages": 0,
-        "uniquePosts": 11,
-        "newPosts": 6,
-        "stopReason": "exhausted",
-        "incomplete": false,
-        "resumed": true,
-        "cacheHit": true
-      },
-      "fetched": 11,
-      "accepted": 2
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: request-budget"
     },
     {
       "hashtag": "viennafood",
       "status": "deferred",
       "fetched": 0,
       "accepted": 0,
-      "error": "Instagram shared quota paused: shared cooldown"
-    },
-    {
-      "hashtag": "wienergastro",
-      "status": "ok",
-      "coverage": {
-        "pages": 0,
-        "uniquePosts": 0,
-        "newPosts": 0,
-        "stopReason": "exhausted",
-        "incomplete": false,
-        "resumed": false,
-        "cacheHit": true
-      },
-      "fetched": 0,
-      "accepted": 0
-    },
-    {
-      "hashtag": "viennaeats",
-      "status": "ok",
-      "coverage": {
-        "pages": 0,
-        "uniquePosts": 5,
-        "newPosts": 2,
-        "stopReason": "exhausted",
-        "incomplete": false,
-        "resumed": true,
-        "cacheHit": true
-      },
-      "fetched": 5,
-      "accepted": 0
+      "error": "Instagram scan paused: request-budget"
     }
   ],
   "rejectionReasons": {
-    "no-concrete-offer": 11,
-    "missing-text": 1,
+    "no-concrete-offer": 13,
     "alcohol-offer": 1
   },
   "candidateAudit": [
     {
-      "id": "18247363696315729",
-      "status": "collector-accepted",
-      "url": "https://www.instagram.com/reel/DgTAvqqsLCb/",
-      "title": "tafelspitz + suppe um 15,40 € beim cafewortner",
-      "text": "tafelspitz + suppe um 15,40 € beim cafewortner . 8/10 schnitzerln. wo soll ich als nächstes hin? 👇 📍 Café Wortner, Wiedner Hauptstraße 55, 1040 Wien #lillismittagspause #wien #mittagsmenü #wienfood *Empfehlung, keine Kooperation",
+      "id": "18001579383043785",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DgUVQndNmOY/",
+      "title": "Have you tried Inari Sushi? 🍣🇯🇵 A delicious Japanese specialty made with soft, slightly sweet tofu pockets filled with sushi rice and topped with creative combinations. From fre",
+      "text": "Have you tried Inari Sushi? 🍣🇯🇵 A delicious Japanese specialty made with soft, slightly sweet tofu pockets filled with sushi rice and topped with creative combinations. From fresh salmon to tuna and other delicious toppings – every bite is a little surprise! 🤍 Papa Duck – Urban Bistro papa.duck.at 📍Barnabitengasse 1, 1060 Vienna, Austria #sushilovers #sushi #japanesefood #viennafood #viennaeats foodinvienna viennafoodguide",
       "ownerUsername": "",
-      "ownerRole": "unknown",
+      "ownerRole": "",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2026-11-28T19:33:08+0000",
-      "rejectionReason": "",
-      "qualityScore": 78,
-      "viennaVerified": true,
+      "pubDate": "2026-11-29T07:51:31+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
       "mediaEvidence": {
         "analyzedAt": "",
         "ocrText": "",
@@ -181,7 +202,35 @@
         "ai": null
       },
       "hashtags": [
-        "wienfood"
+        "viennaeats"
+      ]
+    },
+    {
+      "id": "18033048416880421",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DgTQhVfMjrI/",
+      "title": "A Pinsa-Sandwich? In Vienna? Say less. 🤤 I recently discovered Pins Up, a pop-up concept bringing Vienna its first Pinsa-Sandwich experience. And the pinsa is genuinely SO good. D",
+      "text": "A Pinsa-Sandwich? In Vienna? Say less. 🤤 I recently discovered Pins Up, a pop-up concept bringing Vienna its first Pinsa-Sandwich experience. And the pinsa is genuinely SO good. Delicious bread, creative fillings and the kind of food that makes you want another one. 📍 Linke Wienzeile 40/12, 1060 Vienna #ViennaFood #ViennaEats #Pinsa",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-11-28T21:50:57+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennaeats"
       ]
     },
     {
@@ -209,7 +258,7 @@
         "ai": null
       },
       "hashtags": [
-        "wienfood"
+        "viennarestaurants"
       ]
     },
     {
@@ -269,16 +318,16 @@
       ]
     },
     {
-      "id": "18016710839761038",
+      "id": "17883163647554683",
       "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgSwocqqZ-d/",
-      "title": "Wien, manchmal braucht es nicht mehr als ein einfaches Danke. ❤️🌹 Hinter gutem Essen stecken Menschen, Geschichten und ganz viel Liebe. Heute geht es um die Menschen, die jeden Ta",
-      "text": "Wien, manchmal braucht es nicht mehr als ein einfaches Danke. ❤️🌹 Hinter gutem Essen stecken Menschen, Geschichten und ganz viel Liebe. Heute geht es um die Menschen, die jeden Tag alles für uns geben. Schick dieses Video jemandem, dem du schon lange Danke sagen wolltest. ❤️ Mit Liebe, euer OTTA. #wien #vienna #wienliebe #wienfood #wiengehtessen",
+      "url": "https://www.instagram.com/reel/DgSuzcFtpoN/",
+      "title": "Frisch vom Grill, direkt auf euren Teller🦑🔥 Außen leicht geröstet, innen wunderbar zart – so schmecken unsere Calamari alla Griglia! Gegrillte Calamari aus Patagonien, serviert m",
+      "text": "Frisch vom Grill, direkt auf euren Teller🦑🔥 Außen leicht geröstet, innen wunderbar zart – so schmecken unsere Calamari alla Griglia! Gegrillte Calamari aus Patagonien, serviert mit Blattspinat-Erdäpfeln und einer frischen Zitronen-Aioli🍋 Manchmal braucht es gar nicht viel für richtig guten Geschmack. Nur frische Zutaten, die richtige Zubereitung und ein bisschen italienisches Lebensgefühl🇮🇹 Schon probiert?👀 📍 Da Moritz | Schellinggasse 6, 1010 Wien #damoritz #wiengenießt #cucinaitaliana #italianfoodvienna #wienisst",
       "ownerUsername": "",
       "ownerRole": "",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2026-11-28T17:13:24+0000",
+      "pubDate": "2026-11-28T16:56:33+0000",
       "rejectionReason": "no-concrete-offer",
       "qualityScore": 0,
       "viennaVerified": false,
@@ -293,20 +342,20 @@
         "ai": null
       },
       "hashtags": [
-        "wienfood"
+        "wienisst"
       ]
     },
     {
-      "id": "18182877901451896",
+      "id": "18083990369379253",
       "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgSwbQ0MkQ3/",
-      "title": "Hungrig geworden? 🔥🍣🥢 Das Stammhaus in Wien-Liesing vereint alles, was asiatische Küche so besonders macht: Sizzle am Live-Teppanyaki Grill, handgerolltes Sushi, aromatische Wok",
-      "text": "Hungrig geworden? 🔥🍣🥢 Das Stammhaus in Wien-Liesing vereint alles, was asiatische Küche so besonders macht: Sizzle am Live-Teppanyaki Grill, handgerolltes Sushi, aromatische Wok-Spezialitäten und ein herzliches Team. Wann kommst du vorbei? Schnapp dir deine Liebsten und erlebe es selbst! 📍 Breitenfurter Straße 472, 1230 Wien 🕚 Täglich von 11:00 bis 22:00 Uhr 📞 Tisch reservieren: 01 / 888 4257 | online auf stammhaus1230.at #stammhaus1230 #teppanyakiwien #buffetwien #sushilover #wienfood #restauranttipp #wien1230 #liesing #viennagourmet",
+      "url": "https://www.instagram.com/p/DgSnubylFlC/",
+      "title": "🎁🎄 #vienna #viennachristmas #wien #parkhyattvienna #viennarestaurants",
+      "text": "🎁🎄 #vienna #viennachristmas #wien #parkhyattvienna #viennarestaurants",
       "ownerUsername": "",
       "ownerRole": "",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2026-11-28T17:10:13+0000",
+      "pubDate": "2026-11-28T15:52:46+0000",
       "rejectionReason": "no-concrete-offer",
       "qualityScore": 0,
       "viennaVerified": false,
@@ -321,91 +370,7 @@
         "ai": null
       },
       "hashtags": [
-        "wienfood"
-      ]
-    },
-    {
-      "id": "18104224841377448",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgSwMpNNef5/",
-      "title": "#1010 #1100d #wienfood #1050 #1120",
-      "text": "#1010 #1100d #wienfood #1050 #1120",
-      "ownerUsername": "",
-      "ownerRole": "",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2026-11-28T17:07:38+0000",
-      "rejectionReason": "missing-text",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "hashtags": [
-        "wienfood"
-      ]
-    },
-    {
-      "id": "18241670431320744",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgSuxo8x7bd/",
-      "title": "Viyana’da ne yenir? Viyana gezi rehberi & yemek önerileri 🇦🇹 Kaydet, gidince lazım olur 📌 İlk gidişimde daha çok gündüzleri gezmiştim; ikincisinde beni asıl geceleri etkiledi. \ud83c",
-      "text": "Viyana’da ne yenir? Viyana gezi rehberi & yemek önerileri 🇦🇹 Kaydet, gidince lazım olur 📌 İlk gidişimde daha çok gündüzleri gezmiştim; ikincisinde beni asıl geceleri etkiledi. 🍽️ Yediklerim 1️⃣ figlmueller : En meşhuru ama fiyatı da meşhur, paylaşarak yiyin. Asıl olay patates salatası, şnitzel bile onu kıskanır! 2️⃣ Schnitzel One: Puanı daha yüksek 4,8. Aramızda kalsın, tadı ikisinin de aynı gibi. 3️⃣ Café Central: İmparatorun tatlısı Kaiserschmarrn 4️⃣ Demel: Sachertorte, yanında Strudel 5️⃣ Bitzinger: Albertina’nın dibinde elde sosisli, yanında lokal bira 6️⃣ Alles Wurscht: Peynirli sosis & trüflü patates 7️⃣ Ferhat Döner: Gurbette döner şart! (Alplerden gelen koyunların sütünden ayran da var 😄) 🍔 Five Guys’a uğramadan olmaz, ara öğün sayılır. 🍺 1516 Brewing Company çok tatlı bir işletme bira, burger, eşlikçi ve maç izlemek için değerlendirebilirsiniz çeşit çeşit lager ve ale biraları var. 🏛️ Müze seviyorsanız Doğa ve Sanat Tarihi müzelerine mutlaka uğrayın. The Kiss için de Belvedere! 🎭 Viyana operasıyla meşhur ama dürüst olayım: balkondan bilet aldık, ilginiz çok yoksa o parayı vermeye bence değmez. 🎢 Prater’deki Avrupa’nın en yüksek salıncağına mutlaka binin! Ayaklarınız geri gidebilir ama değer, bizde de öyle oldu 😅 💡 Pahalı bir şehir evet, ama ön yargılı olmayın ben ikinci gidişimde şehiri baya sevdim. Kışın Prater ve Rathaus tarafı ayrı güzel. Viyana’da en sevdiğin lezzet hangisi? Yorumlara yaz 👇 #viyana #viyanagezirehberi #viyanadayemek #avrupagezi #wienfood",
-      "ownerUsername": "",
-      "ownerRole": "",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2026-11-28T16:55:41+0000",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "hashtags": [
-        "wienfood"
-      ]
-    },
-    {
-      "id": "17947702815090246",
-      "status": "rejected",
-      "url": "https://www.instagram.com/p/DgSo_RSRJDm/",
-      "title": "Neu bei ishi.bakes in Wien 🤍✨ Lust auf Cinnamon Rolls? 😍 Hol dir 1 Stück, eine 4er-Box oder die Familienbox zum Teilen! 💚 Pistazie · 🍫 Nutella · 🍪 Biscoff 📍 Abholung in Wien ",
-      "text": "Neu bei ishi.bakes in Wien 🤍✨ Lust auf Cinnamon Rolls? 😍 Hol dir 1 Stück, eine 4er-Box oder die Familienbox zum Teilen! 💚 Pistazie · 🍫 Nutella · 🍪 Biscoff 📍 Abholung in Wien 💌 Bestellungen per DM Welche Sauce würdest du zuerst probieren? 👀 #CinnamonRollsWien #Zimtschnecken #WienFood #WienDessert #ishibakes",
-      "ownerUsername": "",
-      "ownerRole": "",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2026-11-28T16:06:20+0000",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "hashtags": [
-        "wienfood"
+        "viennarestaurants"
       ]
     },
     {
@@ -433,20 +398,20 @@
         "ai": null
       },
       "hashtags": [
-        "wienfood"
+        "wienisst"
       ]
     },
     {
-      "id": "18036005447857728",
+      "id": "18214398541365817",
       "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgSXnbJIixk/",
-      "title": "🍪🤎 OREO MUFFINS – außen fluffig, innen herrlich schokoladig und einfach unwiderstehlich! 😍🧁 Für alle Oreo-Liebhaber ein absoluter Traum! 🤤✨ Frisch, saftig und mit ganz viel Or",
-      "text": "🍪🤎 OREO MUFFINS – außen fluffig, innen herrlich schokoladig und einfach unwiderstehlich! 😍🧁 Für alle Oreo-Liebhaber ein absoluter Traum! 🤤✨ Frisch, saftig und mit ganz viel Oreo-Liebe gebacken. 🤎 Lust bekommen? Dann gönnt euch diese kleinen Köstlichkeiten! 📩 Ihr könnt unsere Oreo Muffins direkt bei uns bestellen! Schreibt uns einfach eine DM und sichert euch eure süße Portion Glück. 🥰 👇 Wer würde am liebsten sofort reinbeißen? Markiert eure Oreo-Lover! ❤️ #oreomuffins #wienfood #viennafood #foodvienna #wienisst",
+      "url": "https://www.instagram.com/p/DgShtFlCFms/",
+      "title": "Risotto mal anders 🍇 Unser Risotto Venere mit roten Trauben, Ziegenfrischkäse und Kresse. Der schwarze Reis verleiht dem Gericht einen leicht nussigen Geschmack. Reserviere dir de",
+      "text": "Risotto mal anders 🍇 Unser Risotto Venere mit roten Trauben, Ziegenfrischkäse und Kresse. Der schwarze Reis verleiht dem Gericht einen leicht nussigen Geschmack. Reserviere dir deinen Tisch und komm vorbei. 📍 Sperling im Augarten | 📞 +43 660 1170278 #sperlingimaugarten #augartenwien #risotto #risottovenere #wienisst #foodwien",
       "ownerUsername": "",
       "ownerRole": "",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2026-11-28T13:32:20+0000",
+      "pubDate": "2026-11-28T15:00:11+0000",
       "rejectionReason": "no-concrete-offer",
       "qualityScore": 0,
       "viennaVerified": false,
@@ -461,24 +426,23 @@
         "ai": null
       },
       "hashtags": [
-        "wienfood",
-        "viennaeats"
+        "wienisst"
       ]
     },
     {
-      "id": "17923701048459467",
-      "status": "collector-accepted",
-      "url": "https://www.instagram.com/reel/DgSSbxCNMg2/",
-      "title": "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!",
-      "text": "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte! Entdecke unsere wöchentlich wechselnden Lunch Deals – schon ab 10 €. 📅 01.12.–04.12.2026 🕚 Di–Fr | 11–17 Uhr 📍 Marc-Aurel-Straße 2a, 1010 Wien Wir freuen uns auf euch! 🤍 #tinmowien #lunchdeal #mittagspause #wienfood #sushiwien asiancuisine viennafood",
+      "id": "18132969125488976",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DgSdpkps-Lx/",
+      "title": "Dinner at Fine Fine? We have a table for you. Book yours via the link in our bio or simply give us a call. #FineFineVienna #ViennaRestaurants #ViennaFood #ItalianRestaurantVienna #",
+      "text": "Dinner at Fine Fine? We have a table for you. Book yours via the link in our bio or simply give us a call. #FineFineVienna #ViennaRestaurants #ViennaFood #ItalianRestaurantVienna #WienEssen",
       "ownerUsername": "",
-      "ownerRole": "unknown",
+      "ownerRole": "",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2026-11-28T12:48:21+0000",
-      "rejectionReason": "",
-      "qualityScore": 88,
-      "viennaVerified": true,
+      "pubDate": "2026-11-28T14:26:08+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
       "mediaEvidence": {
         "analyzedAt": "",
         "ocrText": "",
@@ -490,7 +454,63 @@
         "ai": null
       },
       "hashtags": [
-        "wienfood"
+        "viennarestaurants"
+      ]
+    },
+    {
+      "id": "18032308346863944",
+      "status": "rejected",
+      "url": "https://www.instagram.com/reel/DgSG4C4N5jr/",
+      "title": "❤️ Vienna, you made us one of your favourites! 🇦🇹✨ We are incredibly grateful to be among the most loved restaurants in Vienna. Every visit, every recommendation, every smile and",
+      "text": "❤️ Vienna, you made us one of your favourites! 🇦🇹✨ We are incredibly grateful to be among the most loved restaurants in Vienna. Every visit, every recommendation, every smile and every moment shared with us means the world. ❤️ Thank you for your continued support and for making us part of your special moments. We promise to keep serving you unforgettable food, great vibes and warm hospitality! 🥂 This is just the beginning! ❤️ 📍 Vienna, Austria #Vienna #ViennaFood #BestRestaurantsVienna #FoodLovers #ViennaRestaurants ThankYou FoodAndPassion VisitVienna",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-11-28T11:07:27+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "viennarestaurants"
+      ]
+    },
+    {
+      "id": "18128932747904348",
+      "status": "rejected",
+      "url": "https://www.instagram.com/p/DgR_xbgFLB2/",
+      "title": "Samstag. Der einzige Termin heute: Bella Luisa. 🍔 Saftiges Patty, Schwammerl, geschmolzener Käse und Röstzwiebeln obendrauf. Frisch vom Grill, direkt ins Papier. Wer kommt mit? 📍",
+      "text": "Samstag. Der einzige Termin heute: Bella Luisa. 🍔 Saftiges Patty, Schwammerl, geschmolzener Käse und Röstzwiebeln obendrauf. Frisch vom Grill, direkt ins Papier. Wer kommt mit? 📍 Rinderwahn Wien 🥡 Auch zum Mitnehmen: Link in Bio #rinderwahn #burgerwien #wienisst",
+      "ownerUsername": "",
+      "ownerRole": "",
+      "scoutUsername": "",
+      "merchantUsername": "",
+      "pubDate": "2026-11-28T10:03:41+0000",
+      "rejectionReason": "no-concrete-offer",
+      "qualityScore": 0,
+      "viennaVerified": false,
+      "mediaEvidence": {
+        "analyzedAt": "",
+        "ocrText": "",
+        "assetCount": 0,
+        "imageCount": 0,
+        "videoFrameCount": 0,
+        "downloadRetries": 0,
+        "errors": [],
+        "ai": null
+      },
+      "hashtags": [
+        "wienisst"
       ]
     },
     {
@@ -522,16 +542,16 @@
       ]
     },
     {
-      "id": "18115072445184056",
+      "id": "18442267867194500",
       "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgQrvfTMmXl/",
-      "title": "Two traditions of Chinese cuisine, one restaurant. 🥢 Hidden in Vienna’s 19th district, Restaurant Wang brings together the delicate, balanced flavors of Huaiyang cuisine and the b",
-      "text": "Two traditions of Chinese cuisine, one restaurant. 🥢 Hidden in Vienna’s 19th district, Restaurant Wang brings together the delicate, balanced flavors of Huaiyang cuisine and the bold, spice-packed dishes of Sichuan. From refined and aromatic to chili-forward and full of character, it’s an opportunity to explore a different side of Chinese cuisine. Adding this one to your Vienna food list? 🤎 Restaurant Wang ⟟ Döblinger Hauptstraße 22, 1190 Vienna #ViennaFood #ChineseCuisine #ViennaEats",
+      "url": "https://www.instagram.com/reel/DgR1DorMBPE/",
+      "title": "Cold streets, warm tables and a mocktail waiting for you. ✨ If you’re looking for a cozy restaurant in Vienna, spend the evening in our heated winter garden near Schönbrunn. 📍 Str",
+      "text": "Cold streets, warm tables and a mocktail waiting for you. ✨ If you’re looking for a cozy restaurant in Vienna, spend the evening in our heated winter garden near Schönbrunn. 📍 Strada Garden · Auhofstraße 80, 1130 Vienna 📞 Reservations · +43 676 971 18 18 🌐 www.stradagarden.at⁠￼ #ViennaRestaurants #RestaurantsWien #DinnerInVienna #VisitVienna #wheretoeatvienna",
       "ownerUsername": "",
       "ownerRole": "",
       "scoutUsername": "",
       "merchantUsername": "",
-      "pubDate": "2026-11-27T21:51:20+0000",
+      "pubDate": "2026-11-28T08:30:05+0000",
       "rejectionReason": "no-concrete-offer",
       "qualityScore": 0,
       "viennaVerified": false,
@@ -546,35 +566,7 @@
         "ai": null
       },
       "hashtags": [
-        "viennaeats"
-      ]
-    },
-    {
-      "id": "17995689135118618",
-      "status": "rejected",
-      "url": "https://www.instagram.com/reel/DgQpmPVIxcB/",
-      "title": "🎅🏻 WIEN, so schmeckt Weihnachten in Italien! 🇮🇹🔥 Bei uns bringt der Weihnachtsmann keine Geschenke, sondern frischen Fisch direkt an deinen Tisch! 🐟 Unser Branzino all’Acqua ",
-      "text": "🎅🏻 WIEN, so schmeckt Weihnachten in Italien! 🇮🇹🔥 Bei uns bringt der Weihnachtsmann keine Geschenke, sondern frischen Fisch direkt an deinen Tisch! 🐟 Unser Branzino all’Acqua Pazza – frischer Wolfsbarsch mit mediterranen Aromen, nach traditionell neapolitanischer Art zubereitet und persönlich am Tisch serviert. Ein Stück Süditalien mitten in Wien. ❤️ Markiere jemanden, mit dem du dieses Gericht unbedingt probieren möchtest! 📍 I Fratelli Pulcinella – myhive Wienerberg, 1100 Wien. #Wien #ViennaFood #WienEssen #WienFood #GeheimtippWien ItalianFood WienRestaurants Branzino WeihnachtenInWien FratelliPulcinella",
-      "ownerUsername": "",
-      "ownerRole": "",
-      "scoutUsername": "",
-      "merchantUsername": "",
-      "pubDate": "2026-11-27T21:31:38+0000",
-      "rejectionReason": "no-concrete-offer",
-      "qualityScore": 0,
-      "viennaVerified": false,
-      "mediaEvidence": {
-        "analyzedAt": "",
-        "ocrText": "",
-        "assetCount": 0,
-        "imageCount": 0,
-        "videoFrameCount": 0,
-        "downloadRetries": 0,
-        "errors": [],
-        "ai": null
-      },
-      "hashtags": [
-        "wienfood"
+        "viennarestaurants"
       ]
     }
   ]
