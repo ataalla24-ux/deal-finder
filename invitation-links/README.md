@@ -1,9 +1,10 @@
 # Invitation links
 
-## Prepared App Clip release
+## App Clip release 1.47
 
-The web changes prepare the Clip association on both hosts. They do not release
-an App Clip. Both AASA paths on `www.freefinder.at` return JSON directly; the apex
+App Store Connect confirmed containing app **1.47 (104)** as Ready for Distribution
+on 2026-11-30. The website switch now enables the prepared App Clip landing.
+Both AASA paths on `www.freefinder.at` return JSON directly; the apex
 copies retain their existing full-app association and add the Clip identifier.
 
 Short links keep their existing 302 destinations unless the Pages deployment
@@ -12,7 +13,7 @@ containing the Clip has been released and its experiences have been verified:
 
 ```text
 APP_CLIP_RELEASE_ENABLED=1
-APP_CLIP_APPROVED_VERSION=<released app version, e.g. 1.42>
+APP_CLIP_APPROVED_VERSION=1.47
 APP_CLIP_RELEASE_VERIFIED_AT=<actual verification time in UTC ISO format>
 ```
 
@@ -55,11 +56,11 @@ reward creation or downstream fetches are used by the invitation route.
 
 ## Compatibility
 
-Published native apps claim the apex domain for universal/App Links but only
-understand the legacy invitation path and code. The `www` host is intentionally
-not added to native associated domains: the server converts the URL before it
-can reach the legacy parser. All other `www` paths and queries keep their
-existing redirect to the apex website.
+Version 1.47 supports compact links and claims both the apex and `www` host.
+Older native versions claim only the apex and understand the legacy invitation
+path and code; the landing preserves that compatible full-app destination.
+Android, desktop and legacy referral links retain their prior redirects. All
+other `www` paths and queries keep their existing redirect to the apex website.
 
 Tests verify encoding and URL compatibility, not OS handoff, installation
 attribution or WhatsApp's cached preview. A controlled handset check is still
