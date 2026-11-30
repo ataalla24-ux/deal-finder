@@ -531,7 +531,7 @@ function normalizePrivateCommunityIntake(deal, sourceKey, graphEvidence) {
     const normalized = normalizeDeal(base, sourceKey);
     for (const key of ['slackTs', 'slackThreadTs', 'slackSentAt', 'pipelineLifecycle', 'editedInSlack', 'slackEditedAt',
       'slackFormEditTs', 'slackEditedFields', 'liveEditedAt', 'liveEditedFields', 'approvedAt', 'rejectedAt',
-      'manualDecision', 'pendingDealImage', 'approvedDealImage', 'approvalBlock', 'metaGraphAccepted', 'communityLinkedSubmissionIds']) {
+      'manualDecision', 'pendingDealImage', 'approvedDealImage', 'approvalBlock', 'metaGraphAccepted', 'communityLinkedSubmissionIds', 'communityPhotoRefresh']) {
       if (Object.hasOwn(deal, key)) normalized[key] = deal[key];
     }
     return normalized;

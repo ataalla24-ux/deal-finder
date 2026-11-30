@@ -202,9 +202,13 @@ test('invalid private identity or file schema is never silently accepted or repl
 });
 
 
-test('raw fallback preserves historical submission aliases and human decisions on a damaged receipt row',t=>{
+test('raw fallback preserves historical submission aliases, human decisions and prepared photo intents on a damaged receipt row',t=>{
   const existing=submission('old-receipt',{slackTs:'1796000000.000001',slackThreadTs:'1796000000.000000',
     communityLinkedSubmissionIds:['old-alias'],location:{address:{toString:null}},
+    communityPhotoRefresh:{version:1,status:'prepared',previousSlackTs:'1796000000.000001',
+      clientMessageId:'12345678-1234-5234-a234-123456789012',preparedAt:at,
+      stagedDeal:{id:'community:old-receipt',submissionId:'old-receipt',originSource:'community-submission',
+        submittedContent:{title:'Retained private copy'},pendingDealImage:{sha256:'a'.repeat(64),previewURL:'https://freefinder.at/fixture.jpg'}}},
     pipelineLifecycle:{stage:'manually-rejected',manualDecision:'rejected'}});
   const f=fixture(t,{queue:[existing],intake:[submission('old-alias'),submission('fresh-after-old-alias')]});
   const result=f.run();assert.equal(result.result.status,0,result.result.stderr+result.result.stdout);
@@ -214,4 +218,7 @@ test('raw fallback preserves historical submission aliases and human decisions o
   assert.equal(retained.slackTs,existing.slackTs);
   assert.deepEqual(retained.communityLinkedSubmissionIds,['old-alias']);
   assert.deepEqual(retained.pipelineLifecycle,existing.pipelineLifecycle);
+  assert.deepEqual(retained.communityPhotoRefresh,existing.communityPhotoRefresh,'the prepared replacement identity and private image snapshot remain recoverable');
+  const retry=f.run();assert.equal(retry.result.status,0,retry.result.stderr+retry.result.stdout);assert.equal(retry.cards.length,0);
+  assert.deepEqual(f.readQueue().find(row=>row.id===existing.id).communityPhotoRefresh,existing.communityPhotoRefresh);
 });
