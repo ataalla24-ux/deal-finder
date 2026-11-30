@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-30T21:40:46.550Z",
-  "inputFeedVersion": "ff1-8e70f98d29fd9aa00836",
-  "assessedCount": 100,
-  "finalCount": 100,
+  "checkedAt": "2026-11-30T22:08:30.685Z",
+  "inputFeedVersion": "ff1-e7c984d3d8e49856e9d9",
+  "assessedCount": 101,
+  "finalCount": 101,
   "assessedIds": [
+    "flight-2ebmv5",
     "meta-ig-18135640468834453",
     "meta-ig-18170121955486731",
     "meta-ig-17914240650306695",
@@ -107,6 +108,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "flight-2ebmv5",
     "meta-ig-18135640468834453",
     "meta-ig-18170121955486731",
     "meta-ig-17914240650306695",
@@ -208,8 +210,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "c67dd1aa48f2ba8595fd00bf64ab88c661580c81922f47d0a84f923dee7aee9d",
+  "finalAssessedCoreHash": "48f72d22ce69dd729e3dfa0dcb9824b7d64219fbf49d8e2cfc1c3b5ad1b96a0d",
   "source": [
+    {
+      "id": "flight-2ebmv5",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "meta-ig-18135640468834453",
       "status": "review",
@@ -1828,6 +1845,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-2ebmv5",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18135640468834453",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2500,12 +2522,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 100,
+      "assessedCount": 101,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 100,
+      "keptCount": 101,
       "assessments": [
+        {
+          "id": "flight-2ebmv5",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "meta-ig-18135640468834453",
           "eligible": false,
@@ -3110,12 +3138,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 100,
+      "assessedCount": 101,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 100,
+      "keptCount": 101,
       "assessments": [
+        {
+          "id": "flight-2ebmv5",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "meta-ig-18135640468834453",
           "eligible": false,
@@ -3723,6 +3757,7 @@
   "corrections": [],
   "quarantined": [],
   "reviewIds": [
+    "flight-2ebmv5",
     "meta-ig-18135640468834453",
     "meta-ig-17914240650306695",
     "fc4g-1ngdroh",
