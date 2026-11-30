@@ -1365,8 +1365,8 @@
       "inputHash": "e54b015734986eef349b9fe34481dde088474e3bd3ca3da643d0a6e46982f5e4",
       "dealHash": "f066671e70ecbc624b58065ed4cce907f2a75432262b9bce529d96e3e110b511",
       "model": "gpt-image-2.6-sunburst",
-      "status": "new",
-      "reason": "budget-paused",
+      "status": "held",
+      "reason": "subject-unproven",
       "nextAttemptAt": "2026-11-30T10:58:26.995Z"
     },
     "972a46bf36a3b852ffbc2284eafd56a252ecdfd3efc15d4f8e91b2b09a82c5d8": {
@@ -1401,9 +1401,53 @@
       "inputHash": "b911ebecc09c336461854d86b2edcb3415d69e46b819c41796f8bd693cb9de85",
       "dealHash": "41c7479c7e746bfeb9a7dfcaea3a64b071e1ca100e4c4c62f441285c5ebafcf1",
       "model": "gpt-image-2.6-sunburst",
-      "status": "new",
-      "reason": "budget-paused",
-      "nextAttemptAt": "2026-11-30T11:00:14.949Z"
+      "status": "ready",
+      "brief": {
+        "eligible": true,
+        "visualSubject": "A single döner kebab sandwich.",
+        "requiredFeatures": [
+          "One sandwich representing the free loyalty reward",
+          "Shaved döner meat visible inside a bread pocket"
+        ],
+        "avoidFeatures": [
+          "Specific meat varieties, sauces or added toppings",
+          "Side dishes, drinks or additional sandwiches",
+          "Stamp cards, promotional text, logos, branded packaging or venue details"
+        ]
+      },
+      "visualSubject": "A single döner kebab sandwich.",
+      "promptHash": "8886d300f9eb5e3433713ddda1a52c0f8983de63f73fe4bc9f779d64e754807b",
+      "generatedAt": "2026-11-30T11:17:35.463Z",
+      "generatedDealImage": {
+        "version": 1,
+        "sourceKind": "generated-owned",
+        "generationKey": "5344cdf80c83911b95cbcce6d9d7ce80bc9dceea9be852b0f8f2a5acb0533e11",
+        "inputHash": "b911ebecc09c336461854d86b2edcb3415d69e46b819c41796f8bd693cb9de85",
+        "identityHash": "a02371fb4278884f10fdcb198c25643d1b3a07c4247dc0190ac534b607fb208a",
+        "photoUrl": "https://freefinder.at/assets/approved-deal-photos/41c7479c7e746bfe-df1e26079d77e36544b195101aaea24d587d3859e6b01fc32c588791c49f8b8a.jpg",
+        "sha256": "df1e26079d77e36544b195101aaea24d587d3859e6b01fc32c588791c49f8b8a",
+        "assetKey": "restaurant",
+        "visualSubject": "A single döner kebab sandwich.",
+        "promptHash": "8886d300f9eb5e3433713ddda1a52c0f8983de63f73fe4bc9f779d64e754807b",
+        "model": "gpt-image-2.6-sunburst",
+        "generatedAt": "2026-11-30T11:17:35.463Z"
+      },
+      "photoUrl": "https://freefinder.at/assets/approved-deal-photos/41c7479c7e746bfe-df1e26079d77e36544b195101aaea24d587d3859e6b01fc32c588791c49f8b8a.jpg",
+      "sha256": "df1e26079d77e36544b195101aaea24d587d3859e6b01fc32c588791c49f8b8a",
+      "readyAt": "2026-11-30T11:17:35.463Z",
+      "visualReview": {
+        "version": 1,
+        "model": "gpt-6.2-astra",
+        "checkedAt": "2026-11-30T11:17:35.463Z",
+        "imageSha256": "df1e26079d77e36544b195101aaea24d587d3859e6b01fc32c588791c49f8b8a",
+        "inputHash": "b911ebecc09c336461854d86b2edcb3415d69e46b819c41796f8bd693cb9de85",
+        "matchesSubject": true,
+        "specificEnough": true,
+        "noContradictions": true,
+        "cropComplete": true,
+        "labelReadable": true,
+        "notMisleading": true
+      }
     },
     "ced3623e2db4d1215538989b972e8283c52750700ab6bea286612129a1157d33": {
       "generationKey": "ced3623e2db4d1215538989b972e8283c52750700ab6bea286612129a1157d33",
