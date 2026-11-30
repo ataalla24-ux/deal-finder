@@ -6,6 +6,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { integrityFallbackDue } from './commit-generated.mjs';
+import { captureApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
 
 const SCRIPT_PATH = fileURLToPath(new URL('./commit-generated.mjs', import.meta.url));
 const FEED = 'docs/deals.json';
@@ -80,7 +82,7 @@ function commit(directory, message) {
   return run('git', ['commit', '-m', message], directory);
 }
 
-function fixture(t, { optionalInputs = false, largeCache = false, integrity = false } = {}) {
+function fixture(t, { optionalInputs = false, largeCache = false, integrity = false, initialDeals, integrityStatus } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'map-commit-consistency-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const seed = path.join(root, 'seed');
@@ -89,7 +91,8 @@ function fixture(t, { optionalInputs = false, largeCache = false, integrity = fa
   const concurrent = path.join(root, 'concurrent');
   fs.mkdirSync(seed);
   run('git', ['init', '--initial-branch=main'], seed);
-  write(seed, FEED, { deals: [{ id: 'base', title: 'Base deal' }] });
+  const deals = initialDeals || [{ id: 'base', title: 'Base deal' }];
+  write(seed, FEED, { deals });
   write(seed, MAP, { locations: [] });
   write(seed, COVERAGE, { totalDeals: 1 });
   write(seed, 'reviews/map-addresses.json', {});
@@ -107,6 +110,7 @@ function fixture(t, { optionalInputs = false, largeCache = false, integrity = fa
       automaticExpiry: true, automaticLocalCopy: false, maxNewHidesPerRun: 5, maxAiCandidatesPerRun: 0 });
     write(seed, 'docs/live-deal-edits.json', { edits: [] });
     write(seed, 'docs/instagram-graph-post-evidence.json', { posts: [], padding: 'x'.repeat(2 * 1024 * 1024) });
+    if (integrityStatus !== undefined) write(seed, 'docs/deal-integrity-status.json', integrityStatus);
   }
 
   // Local hooks deliberately have no network or live-data dependencies. The map
@@ -163,7 +167,7 @@ function publishRemote(f, file, value) {
 function generate(f, files = [MAP, COVERAGE], flags = []) {
   const result = spawnSync(process.execPath, [SCRIPT_PATH, '--message', 'generated map fixture',
     '--remote', 'origin', '--branch', 'main', '--retries', '0', ...flags, '--files', ...files], {
-    cwd: f.local, env: { ...GIT_ENV, PATH: f.gitPath || GIT_ENV.PATH }, encoding: 'utf8',
+    cwd: f.local, env: { ...GIT_ENV, PATH: f.gitPath || GIT_ENV.PATH, ...f.env }, encoding: 'utf8',
   });
   return { ...result, output: `${result.stdout}\n${result.stderr}` };
 }
@@ -179,6 +183,119 @@ function expectRejected(f, result, previousHead, file) {
 function changeMap(f, files = [MAP, COVERAGE]) {
   for (const file of files) write(f.local, file, { generated: 'local' });
 }
+
+const feedVersion = deals => `ff1-${createHash('sha256').update(JSON.stringify(deals)).digest('hex').slice(0, 20)}`;
+const statusFor = (deals, checkedAt) => ({ version: 1, checkedAt,
+  publishedFeedVersion: feedVersion(deals), liveCount: deals.length });
+function denyNetwork(f) {
+  const preload = path.join(f.root, 'no-network.mjs');
+  fs.writeFileSync(preload, 'globalThis.fetch = () => { throw Error("Offline publisher fixture forbids network"); };\n');
+  f.env = { NODE_OPTIONS: `--import=${preload}`, SENTRY_DISABLED: '1' };
+}
+
+test('metadata integrity fallback accepts only a fresh bound status and honors the configured interval', () => {
+  const now = new Date('2026-11-30T10:00:00.000Z'), deals = [{ id: 'base', title: 'Base deal' }];
+  const policy = { version: 1, enabled: true, expectedCheckIntervalMinutes: 60 };
+  const due = status => integrityFallbackDue({ policy, status, deals, now });
+  assert.equal(due(statusFor(deals, new Date(+now - 3600000 + 1).toISOString())), false);
+  assert.equal(due(statusFor(deals, new Date(+now - 3600000).toISOString())), true);
+  assert.equal(due(statusFor(deals, new Date(+now + 1).toISOString())), true);
+  for (const status of [undefined, null, {}, { checkedAt: 'not-a-date' },
+    statusFor(deals, '2026-11-30'), statusFor(deals, '2026-11-30T10:00:00Z'),
+    { ...statusFor(deals, now.toISOString()), publishedFeedVersion: 'ff1-stale' },
+    { ...statusFor(deals, now.toISOString()), liveCount: 2 }]) assert.equal(due(status), true);
+  assert.equal(integrityFallbackDue({ policy: { ...policy, expectedCheckIntervalMinutes: 120 },
+    status: statusFor(deals, new Date(+now - 3600000).toISOString()), deals, now }), false);
+  assert.equal(integrityFallbackDue(), false);
+  assert.equal(integrityFallbackDue({ policy: { ...policy, enabled: false } }), false);
+  assert.throws(() => integrityFallbackDue({ policy: { ...policy, expectedCheckIntervalMinutes: 0 }, deals, now }), /Invalid integrity fallback policy/);
+});
+
+test('overdue metadata publication applies the full offline audit and derives feed, map, featured and status atomically', t => {
+  const now = new Date(), end = new Date(+now - 3 * 86400000).toISOString().slice(0, 10);
+  const day = end.split('-').reverse().join('.');
+  const expired = { id: 'expired', brand: 'Testcafé', title: 'Kaffee für 3 €', description: 'Kaffee im Testcafé.',
+    url: 'https://merchant.example/expired', approvedAt: new Date(+now - 7 * 86400000).toISOString(),
+    validUntil: end, expires: `${end}T23:59:59.999Z`, expiryKind: 'end', expiresOriginal: `Gültig bis ${day}` };
+  expired.approvedExpiryEvidence = captureApprovedExpiryEvidence(expired, { now,
+    verifiedAt: expired.approvedAt, sourceText: `Kaffee für 3 €. Gültig bis ${day}.` });
+  assert.ok(expired.approvedExpiryEvidence);
+  const deals = [{ id: 'base', title: 'Base deal' }, expired];
+  const f = fixture(t, { integrity: true, initialDeals: deals,
+    integrityStatus: statusFor(deals, new Date(+now - 61 * 60000).toISOString()) });
+  denyNetwork(f);
+  const metadata = 'docs/instagram-source-stats.json';
+  write(f.local, metadata, { fixture: 'metadata-only' });
+  const result = generate(f, [metadata]);
+  assert.equal(result.status, 0, result.output);
+  assert.match(result.output, /Due integrity fallback/);
+  const bytes = remoteText(f, FEED), feed = JSON.parse(bytes);
+  assert.deepEqual(feed.deals.map(deal => deal.id), ['base']);
+  const report = JSON.parse(remoteText(f, 'reviews/live-deal-integrity-report.json'));
+  assert.equal(report.assessedCount, 2); assert.equal(report.expired.length, 1);
+  assert.equal(report.providerRequests, 0); assert.equal(report.modelRequests, 0);
+  const map = JSON.parse(remoteText(f, MAP));
+  // remoteText trims the file's newline; the map hashes the actual stored bytes.
+  assert.equal(map.feedHash, createHash('sha256').update(bytes + '\n').digest('hex'));
+  assert.deepEqual(map.dealIds, ['base']);
+  for (const file of ['docs/deal-of-the-day.json', 'docs/deal-of-the-week.json']) {
+    assert.deepEqual(JSON.parse(remoteText(f, file)), { id: 'local' });
+  }
+  const status = JSON.parse(remoteText(f, 'docs/deal-integrity-status.json'));
+  assert.equal(status.liveCount, 1); assert.equal(status.publishedFeedVersion, feedVersion(feed.deals));
+  assert.deepEqual(JSON.parse(remoteText(f, metadata)), { fixture: 'metadata-only' });
+});
+
+test('missing or invalid status also triggers the metadata integrity fallback', t => {
+  for (const integrityStatus of [undefined, '{ invalid JSON', statusFor([{ id: 'base', title: 'Base deal' }], 'invalid')]) {
+    const f = fixture(t, { integrity: true, integrityStatus }); denyNetwork(f);
+    const metadata = 'reviews/slack-live-deal-list-state.json';
+    write(f.local, metadata, { fixture: true });
+    const result = generate(f, [metadata]);
+    assert.equal(result.status, 0, result.output); assert.match(result.output, /Due integrity fallback/);
+    assert.equal(JSON.parse(remoteText(f, 'docs/deal-integrity-status.json')).assessedCount, 1);
+  }
+});
+
+test('fresh status leaves metadata-only publication unchanged', t => {
+  const deals = [{ id: 'base', title: 'Base deal' }], status = statusFor(deals, new Date().toISOString());
+  const f = fixture(t, { integrity: true, integrityStatus: status }); denyNetwork(f);
+  const originalFeed = remoteText(f, FEED), originalMap = remoteText(f, MAP);
+  const metadata = 'reviews/slack-live-deal-list-state.json'; write(f.local, metadata, { fixture: true });
+  const result = generate(f, [metadata]);
+  assert.equal(result.status, 0, result.output); assert.doesNotMatch(result.output, /Due integrity fallback|Live integrity:/);
+  assert.equal(remoteText(f, FEED), originalFeed); assert.equal(remoteText(f, MAP), originalMap);
+  assert.deepEqual(JSON.parse(remoteText(f, 'docs/deal-integrity-status.json')), status);
+  assert.deepEqual(JSON.parse(remoteText(f, metadata)), { fixture: true });
+});
+
+test('metadata integrity fallback rejects a dirty live feed that the writer did not select', t => {
+  const f = fixture(t, { integrity: true }); denyNetwork(f);
+  const metadata = 'docs/instagram-source-stats.json';
+  write(f.local, metadata, { fixture: 'source output' });
+  write(f.local, FEED, { deals: [{ id: 'unapproved-foreign-row', title: 'Unrelated work' }] });
+  const feedBefore = fs.readFileSync(path.join(f.local, FEED), 'utf8');
+  const metadataBefore = fs.readFileSync(path.join(f.local, metadata), 'utf8');
+  const head = remoteHead(f), result = generate(f, [metadata]);
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /dirty unselected feed; explicitly request docs\/deals\.json/);
+  assert.equal(remoteHead(f), head, 'neither foreign feed nor metadata may publish partially');
+  assert.equal(fs.readFileSync(path.join(f.local, FEED), 'utf8'), feedBefore);
+  assert.equal(fs.readFileSync(path.join(f.local, metadata), 'utf8'), metadataBefore);
+  assert.equal(fs.existsSync(path.join(f.local, 'docs/deal-integrity-status.json')), false);
+});
+
+test('metadata integrity fallback cannot publish over a concurrent source observation or feed change', t => {
+  for (const file of ['docs/instagram-graph-post-evidence.json', FEED]) {
+    const f = fixture(t, { integrity: true }); denyNetwork(f);
+    write(f.local, 'reviews/slack-live-deal-list-state.json', { fixture: true });
+    publishRemote(f, file, file === FEED ? { deals: [{ id: 'base', title: 'Newer offer' }] } : { posts: [], padding: 'new proof' });
+    const head = remoteHead(f), result = generate(f, ['reviews/slack-live-deal-list-state.json'], ['--skip-conflicts', '--replace-conflicts']);
+    assert.equal(result.status, 1, result.output);
+    assert.match(result.output, /Live integrity consistency failed: remote changed/);
+    assert.ok(result.output.includes(file)); assert.equal(remoteHead(f), head);
+  }
+});
 
 test('a report-only integrity sweep publishes every assessed ID and preserves unrelated concurrent work', t => {
   const f = fixture(t, { integrity: true });

@@ -3,8 +3,9 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'node:url';
 
-import { stampDealsFeedFile } from './deals-feed-contract.mjs';
+import { computeDealsFeedVersion, stampDealsFeedFile } from './deals-feed-contract.mjs';
 import { isViennaFlight, FLIGHT_ALTERNATIVES_PATH } from '../scraper/vienna-flight-offer.js';
 import { mergeSourceOutbox } from './generated-source-merge.mjs';
 import { privateCommunityRow } from './community-public-boundary.mjs';
@@ -641,6 +642,51 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Reuse an existing metadata writer when the scheduled audit has not started.
+// This only chooses the normal atomic feed path; it cannot fetch or approve.
+export function integrityFallbackDue({ policy, status, deals, now = new Date() } = {}) {
+  if (policy?.enabled !== true) return false;
+  const interval = policy.expectedCheckIntervalMinutes;
+  if (policy.version !== 1 || !Number.isInteger(interval) || interval < 1 || interval > 1440) {
+    throw Error('Invalid integrity fallback policy');
+  }
+  if (!Number.isFinite(+now)) throw Error('Invalid integrity fallback clock');
+  if (!Array.isArray(deals)) throw Error('Invalid integrity fallback feed');
+  const checkedAt = typeof status?.checkedAt === 'string' ? Date.parse(status.checkedAt) : NaN;
+  if (status?.version !== 1 || !Number.isFinite(checkedAt)
+    || new Date(checkedAt).toISOString() !== status.checkedAt || checkedAt > +now
+    || +now - checkedAt >= interval * 60000) return true;
+  return status.publishedFeedVersion !== computeDealsFeedVersion(deals) || status.liveCount !== deals.length;
+}
+
+async function includeOverdueIntegrityFeed(options, dealsPath) {
+  if (options.patterns.map(normalizeRepoPath).includes(dealsPath)) return;
+  const policyPath = 'reviews/live-deal-integrity-policy.json';
+  if (!fs.existsSync(policyPath)) return;
+  const policy = JSON.parse(fs.readFileSync(policyPath, 'utf8'));
+  if (policy.enabled !== true) return;
+  let status = null;
+  try { status = JSON.parse(fs.readFileSync('docs/deal-integrity-status.json', 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error; }
+  const feed = JSON.parse(fs.readFileSync(dealsPath, 'utf8'));
+  const deals = Array.isArray(feed) ? feed : feed?.deals;
+  if (integrityFallbackDue({ policy, status, deals })) {
+    // Lightweight identity writers intentionally have no installed packages.
+    // They may publish their metadata, but must not claim a completed audit.
+    try { await import('./live-deal-integrity.mjs'); }
+    catch (error) {
+      if (!['ERR_MODULE_NOT_FOUND', 'MODULE_NOT_FOUND'].includes(error.code)) throw error;
+      console.log('Due integrity fallback deferred: offline audit dependencies are not installed; status remains unchanged');
+      return;
+    }
+    if (statusChanged(dealsPath)) {
+      throw Error(`Due integrity fallback cannot include a dirty unselected feed; explicitly request ${dealsPath} or use a clean checkout`);
+    }
+    options.patterns.push(dealsPath);
+    console.log('Due integrity fallback: using the existing atomic feed publication path');
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const baseRef = cleanText(gitOutput(['rev-parse', 'HEAD']));
@@ -652,6 +698,7 @@ async function main() {
   let integrityConsistency;
   let integrity;
   const dealsPath = 'docs/deals.json';
+  await includeOverdueIntegrityFeed(options, dealsPath);
   const includesDealsFeed = options.patterns
     .map(normalizeRepoPath)
     .includes(dealsPath);
@@ -879,7 +926,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(`Generated commit failed: ${error.message}`);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(`Generated commit failed: ${error.message}`);
+    process.exit(1);
+  });
+}

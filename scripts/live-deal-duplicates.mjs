@@ -133,6 +133,52 @@ function protectedDeal(deal, edits, policy) {
     || matched.length || (policy.protectedMerchants || []).some(brand => fold(brand) === fold(deal.brand)));
 }
 
+// A literal continuation is a review candidate, never proof for merging records
+// or extending either offer. The older source may still lack merchant approval.
+function monthlyContinuationReviewReason(left, right, leftPeriod, rightPeriod, now, latest) {
+  const months = ['januar|janner|jaenner', 'februar', 'marz|maerz', 'april', 'mai', 'juni',
+    'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+  function month(value) {
+    if (!value?.start || !value.end || !value.start.endsWith('-01')) return null;
+    const [year, number] = value.start.split('-').map(Number);
+    if (new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10) !== value.end) return null;
+    return { index: year * 12 + number - 1, words: months[number - 1] };
+  }
+  const lMonth = month(leftPeriod), rMonth = month(rightPeriod);
+  if (!lMonth || !rMonth || Math.abs(lMonth.index - rMonth.index) !== 1) return false;
+  const [older, newer, from, to, oldPeriod, newPeriod] = lMonth.index < rMonth.index
+    ? [left, right, lMonth, rMonth, leftPeriod, rightPeriod]
+    : [right, left, rMonth, lMonth, rightPeriod, leftPeriod];
+  const owner = fold(older.ownerUsername);
+  if (!fold(older.brand) || fold(older.brand) !== fold(newer.brand) || !owner
+    || owner !== fold(newer.ownerUsername) || owner !== fold(older.merchantUsername)
+    || owner !== fold(newer.merchantUsername)) return false;
+  const title = (deal, value) => fold(deal.title).replace(new RegExp(`^(?:${value.words})\\s*:\\s*`), '');
+  if (!title(older, from) || title(older, from) !== title(newer, to)) return false;
+  const oldOffer = offerFields(older), newOffer = offerFields(newer);
+  if (oldOffer.type && newOffer.type && oldOffer.type !== newOffer.type
+    || Object.keys(oldOffer.explicitTerms).some(key => oldOffer.explicitTerms[key] !== null
+      && newOffer.explicitTerms[key] !== null && !equal(oldOffer.explicitTerms[key], newOffer.explicitTerms[key]))) return false;
+  const key = postKey(older.url), decoded = decodeInstagramShortcodeDate(older.url);
+  const publishedAt = timestamp(older.sourcePublishedAt);
+  if (!key || !decoded || !Number.isFinite(publishedAt) || Math.abs(publishedAt - +decoded) > 300000
+    || viennaDay(publishedAt) !== viennaDay(decoded) || viennaDay(publishedAt).slice(0, 7) !== oldPeriod.start.slice(0, 7)
+    || older.metaGraphVerified !== true || older.metaGraphBlockingReason || older.metaGraphIsRepost
+    || older.metaGraphRejection && older.metaGraphRejection !== 'missing-vienna-evidence'
+    || older.evidencePostUrl && postKey(older.evidencePostUrl) !== key
+    || !new RegExp(`\\b(?:${from.words})\\b`).test(fold(older.metaGraphCaption))) return false;
+  const retained = source(newer, now);
+  if (!retained || retained.owner !== owner || retained.publishedAt <= publishedAt
+    || viennaDay(retained.publishedAt) < oldPeriod.start || viennaDay(retained.publishedAt) > newPeriod.end) return false;
+  const statement = new RegExp(`\\b(?:${from.words})\\s*-?\\s*(?:angebot|aktion)\\s+bleibt\\s+(?:auch\\s+)?im\\s+(?:${to.words})\\s+(?:weiter(?:hin)?\\s+)?bestehen\\b`);
+  if (!fold(retained.caption).split(/[.!?;]/).some(clause => statement.test(clause)
+    && !/\b(?:nicht|kein\w*|nie|niemals|endet|beendet|separat|andere\w*)\b/.test(clause))) return false;
+  // Newer blocked or mismatched evidence vetoes confirmation, but cannot prove
+  // that the explicitly linked months are independent campaigns.
+  return source(newer, now, latest(newer)) ? 'possible-explicit-monthly-continuation'
+    : 'possible-explicit-monthly-continuation-source-uncertain';
+}
+
 /** Pure classification. Similar titles/URLs are candidates, never removal proof. */
 export function classifyDealDuplicatePair(left, right, { now = new Date(), sourceEvidence = new Map() } = {}) {
   const result = (status, reason, proof) => ({ status, reason, ...(proof ? { proof } : {}) });
@@ -141,13 +187,15 @@ export function classifyDealDuplicatePair(left, right, { now = new Date(), sourc
   const lVariant = officialFoodOfferKey(left), rVariant = officialFoodOfferKey(right);
   if (lVariant && rVariant && lVariant !== rVariant) return result('distinct', 'different-official-offer-variants');
   const lPeriod = period(left), rPeriod = period(right);
+  const latest = deal => sourceEvidence instanceof Map ? sourceEvidence.get(deal.id) : sourceEvidence?.[deal.id];
+  const continuationReview = monthlyContinuationReviewReason(left, right, lPeriod, rPeriod, now, latest);
+  if (continuationReview) return result('review', continuationReview);
   if (lPeriod && rPeriod && (lPeriod.end !== rPeriod.end
     || lPeriod.start && rPeriod.start && lPeriod.start !== rPeriod.start
     || lPeriod.clock && rPeriod.clock && lPeriod.clock !== rPeriod.clock)) return result('distinct', 'different-offer-period');
   const lOffer = offerFields(left), rOffer = offerFields(right);
   if (lOffer.title && rOffer.title && lOffer.title !== rOffer.title) return result('review', 'different-offer-copy');
   if (left.couponCode && right.couponCode && left.couponCode !== right.couponCode) return result('distinct', 'different-coupon');
-  const latest = deal => sourceEvidence instanceof Map ? sourceEvidence.get(deal.id) : sourceEvidence?.[deal.id];
   const lSource = source(left, now, latest(left)), rSource = source(right, now, latest(right));
   if (!lSource || !rSource) return result('review', 'original-merchant-source-unconfirmed');
   if ([left, right].some(deal => deal.pipelineLifecycle?.manualDecision !== 'approved'

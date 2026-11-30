@@ -33,15 +33,101 @@ test('confirms an identical sourced record and keeps the older ID in either inpu
   assert.notEqual(classifyDealDuplicatePair(keeper, copy, { now: new Date('invalid') }).status, 'confirmed');
 });
 
-test('actual Dahab cross-posts need review; 3-for-2 and both M2 months remain separate', () => {
+test('actual Dahab cross-posts need review; 3-for-2 remains separate', () => {
   const dahab = originals.filter(row => /dahab/i.test(row.brand));
   const result = assessLiveDealDuplicates(dahab, options);
   assert.deepEqual(result.removals, []);
   assert.ok(result.reviewPairs.some(pair => [pair.leftId, pair.rightId].includes('meta-ig-17998595205020247')
     && [pair.leftId, pair.rightId].includes('meta-ig-18107511371456022')));
-  const months = originals.filter(row => /m2/i.test(row.brand));
-  assert.equal(classifyDealDuplicatePair(...months, options).status, 'distinct');
-  assert.equal(dedupeApprovedDeals(months).length, 2);
+});
+
+test('actual M2 original explicitly continues November into December: review without merging or extending', () => {
+  const months = originals.filter(row => /m2/i.test(row.brand)).map(row => structuredClone(row));
+  const before = structuredClone(months);
+  const december = months.find(row => row.validFrom === '2026-12-01');
+  for (const prefix of ['', 'Dezember: ']) {
+    const rows = structuredClone(months);
+    rows.find(row => row.id === december.id).title = prefix + december.title;
+    for (const pair of [rows, [...rows].reverse()]) {
+      assert.deepEqual(classifyDealDuplicatePair(...pair, options), {
+        status: 'review', reason: 'possible-explicit-monthly-continuation',
+      });
+      const assessed = assessLiveDealDuplicates(pair, options);
+      assert.deepEqual(assessed.removals, []);
+      assert.equal(assessed.reviewPairs.length, 1);
+      assert.equal(assessed.reviewPairs[0].reason, 'possible-explicit-monthly-continuation');
+      assert.equal(canMergeApprovedDealRecords(...pair, options), false);
+      assert.equal(dedupeApprovedDeals(pair).length, 2);
+    }
+  }
+  assert.deepEqual(months, before);
+});
+
+test('independent months, negated continuation and mismatched original identity remain distinct', () => {
+  const rows = originals.filter(row => /m2/i.test(row.brand)).map(row => structuredClone(row));
+  const november = rows.find(row => row.validFrom === '2026-11-01');
+  const december = rows.find(row => row.validFrom === '2026-12-01');
+  const mutations = [
+    d => d.metaGraphCaption = d.metaGraphCaption.replace('bleibt auch im Dezember bestehen', 'endet im November'),
+    d => d.metaGraphCaption = d.metaGraphCaption.replace('bleibt auch', 'bleibt nicht'),
+    d => d.metaGraphCaption = d.metaGraphCaption.replace('Dezember bestehen', 'Dezember nicht bestehen'),
+    d => d.metaGraphCaption = 'Nicht ' + d.metaGraphCaption,
+    d => d.metaGraphCaption = d.metaGraphCaption.replace('November-Angebot', 'Oktober-Angebot'),
+    d => d.metaGraphCaption = d.metaGraphCaption.replace('im Dezember', 'im Januar'),
+    d => d.metaGraphCaption = 'Unser neues Dezember-Angebot: Klassische Pizzen ab 8,50 €, Spezialpizzen 11,50 €.',
+    d => d.brand = 'Andere Pizzeria', d => d.ownerUsername = 'othermerchant',
+    d => d.title = 'Januar: ' + d.title, d => d.title = d.title.replace('8,50', '9,50'),
+    d => d.validUntil = '2026-12-20',
+    d => { d.validFrom = '2027-01-01'; d.validUntil = '2027-01-31'; },
+    d => d.metaGraphVerified = false, d => d.metaGraphAccepted = false,
+    d => d.metaGraphBlockingReason = 'source-unavailable', d => d.metaGraphIsRepost = true,
+    d => d.url = 'https://www.instagram.com/p/DgQIUvqNQm-/',
+  ];
+  for (const mutate of mutations) {
+    const next = structuredClone(december); mutate(next);
+    const result = classifyDealDuplicatePair(november, next, options);
+    assert.equal(result.status, 'distinct', String(mutate));
+    assert.deepEqual(assessLiveDealDuplicates([november, next], options).removals, [], String(mutate));
+  }
+  const noOriginalMonth = { ...november, metaGraphCaption: 'Unsere Pizzen: ab 8,50 €, Spezialpizzen 11,50 €.' };
+  assert.equal(classifyDealDuplicatePair(noOriginalMonth, december, options).status, 'distinct');
+  for (const field of ['couponCode', 'price', 'discountPercent']) {
+    const first = { ...november, [field]: 'first' }, second = { ...december, [field]: 'second' };
+    assert.equal(classifyDealDuplicatePair(first, second, options).status, 'distinct', field);
+  }
+  assert.deepEqual(classifyDealDuplicatePair(november, december, { ...options,
+    sourceEvidence: new Map([[december.id, { blockingReason: 'source-unavailable' }]]),
+  }), { status: 'review', reason: 'possible-explicit-monthly-continuation-source-uncertain' },
+  'a newer source blocker neither confirms a merge nor proves an independent campaign');
+  const protectedDecember = { ...december, title: 'Dezember: ' + december.title,
+    liveEditedAt: '2026-11-28T08:39:26.934Z', liveEditedFields: ['title', 'url'] };
+  assert.equal(classifyDealDuplicatePair(november, protectedDecember, options).status, 'review');
+  const result = assessLiveDealDuplicates([november, protectedDecember], options);
+  assert.deepEqual(result.removals, []);
+  assert.equal(result.reviewPairs[0].reason, 'manual-protection');
+});
+
+test('real current M2 Graph clock discrepancy keeps the explicit continuation in uncertain review', () => {
+  const months = originals.filter(row => /m2/i.test(row.brand)).map(row => structuredClone(row));
+  const december = months.find(row => row.validFrom === '2026-12-01');
+  december.title = 'Dezember: ' + december.title;
+  const retained = JSON.parse(fs.readFileSync(new URL('./fixtures/m2-retained-graph-evidence-20261130.json', import.meta.url)));
+  assert.equal(retained.caption, december.metaGraphCaption);
+  assert.equal(Date.parse(retained.sourcePublishedAt) - Date.parse(december.sourcePublishedAt), 319000);
+  const before = structuredClone(months), currentNow = new Date('2026-11-30T06:00:00.000Z');
+  for (const patch of [{}, { blockingReason: 'source-unavailable' }, { caption: 'Changed offer terms' },
+    { ownerUsername: 'different-owner' }, { graphAccepted: false }]) {
+    const currentOptions = { now: currentNow,
+      sourceEvidence: new Map([[december.id, { ...retained, ...patch }]]) };
+    assert.deepEqual(classifyDealDuplicatePair(...months, currentOptions), {
+      status: 'review', reason: 'possible-explicit-monthly-continuation-source-uncertain',
+    }, JSON.stringify(patch));
+    const result = assessLiveDealDuplicates(months, currentOptions);
+    assert.deepEqual(result.removals, []);
+    assert.equal(result.reviewPairs[0].reason, 'possible-explicit-monthly-continuation-source-uncertain');
+    assert.equal(canMergeApprovedDealRecords(...months, currentOptions), false);
+  }
+  assert.deepEqual(months, before);
 });
 
 test('NORDSEE separate coupons and AIDA benefit tiers are not collapsed by their shared page or source', () => {

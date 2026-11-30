@@ -43,7 +43,7 @@ test('Slack catalogue and approval-isolation tests run without npm dependencies'
   } finally {fs.rmSync(temp,{recursive:true,force:true});}
 });
 
-test('Churches wildcard and Slack identities persist to a local remote without npm dependencies',()=>{
+for (const overdueIntegrity of [false, true]) test(`Churches wildcard and Slack identities persist without npm dependencies${overdueIntegrity ? ' when the integrity audit is due' : ''}`,()=>{
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'church-committer-no-deps-'));
   const repo=path.join(temp,'repo');
   const remote=path.join(temp,'remote.git');
@@ -60,6 +60,11 @@ test('Churches wildcard and Slack identities persist to a local remote without n
     fs.mkdirSync(path.join(repo,'docs'));
     fs.mkdirSync(path.join(repo,'reviews'));
     fs.writeFileSync(path.join(repo,'docs/deals.json'),'{"deals":[]}\n');
+    if (overdueIntegrity) {
+      fs.writeFileSync(path.join(repo,'reviews/live-deal-integrity-policy.json'),JSON.stringify({
+        version:1,enabled:true,expectedCheckIntervalMinutes:60,
+      }));
+    }
     run('git',['init','--initial-branch=main']);
     run('git',['add','.']);
     run('git',['commit','-m','fixture']);
@@ -72,8 +77,12 @@ test('Churches wildcard and Slack identities persist to a local remote without n
     fs.writeFileSync(path.join(repo,slack),'{"version":1,"entries":{}}\n');
     // Dirty live data must neither trigger maintenance nor be included in this source commit.
     fs.writeFileSync(path.join(repo,'docs/deals.json'),'{"deals":[{"id":"unrelated"}]}\n');
-    run(process.execPath,['scripts/commit-generated.mjs','--message','Churches offline fixture',
+    const output=run(process.execPath,['scripts/commit-generated.mjs','--message','Churches offline fixture',
       '--files','docs/deals-pending-church-*.json',slack]);
+    if (overdueIntegrity) {
+      assert.match(output,/Due integrity fallback deferred: offline audit dependencies are not installed/);
+      assert.equal(fs.existsSync(path.join(repo,'docs/deal-integrity-status.json')),false,'missing dependencies cannot manufacture a fresh audit status');
+    }
     for(const file of [church,slack]) assert.equal(run('git',['--git-dir',remote,'show',`main:${file}`]),fs.readFileSync(path.join(repo,file),'utf8').trim());
     assert.equal(run('git',['--git-dir',remote,'show','main:docs/deals.json']),'{"deals":[]}');
   } finally {fs.rmSync(temp,{recursive:true,force:true});}

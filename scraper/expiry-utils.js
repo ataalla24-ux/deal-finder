@@ -1753,6 +1753,12 @@ export function repairStartOnlyExpiry(deal, options = {}) {
 
 export async function normalizeDealExpiry(deal, options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
+  if (deal?.approvedExpiryEvidence) {
+    // Keep a verified, approval-bound period atomic before any parser mutation.
+    // Lazy loading avoids the evidence-utils -> expiry-utils module cycle.
+    const { readApprovedExpiryEvidence } = await import('../scripts/approved-expiry-evidence.mjs');
+    if (readApprovedExpiryEvidence(deal, { now })) return deal;
+  }
   if (reconcileReviewedApprovalExpiry(deal) || reconcileReviewedCampaignExpiry(deal)) return deal;
   // The queue's age limit is not a date for the promoted offer.
   if (clearReviewExpiry(deal) || repairObservationExpiry(deal, { now })) return deal;

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { captureApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+import { normalizeDealExpiry } from '../scraper/expiry-utils.js';
 import { maintainDeals, maintainFeedFile } from './automatic-deal-maintenance.mjs';
 import { applyLiveDealEditsToBundle, loadLiveDealEditStore } from './live-deal-edits-lib.mjs';
 import { filterModeratedDeals } from '../scraper/deal-moderation-utils.js';
@@ -12,6 +13,9 @@ const auditedOriginals = JSON.parse(fs.readFileSync(new URL('./fixtures/expiry-l
 const reviewedCorrections = JSON.parse(fs.readFileSync(new URL('./fixtures/expiry-reviewed-periods-20261128.json', import.meta.url)));
 const linkedDocumentOffer = JSON.parse(fs.readFileSync(new URL('./fixtures/expiry-linked-document-20261128.json', import.meta.url)));
 const originalImageOffer = JSON.parse(fs.readFileSync(new URL('./fixtures/expiry-original-media-20261128.json', import.meta.url)));
+// Actual Aura receipt from the 30-Nov retained feed, with its original bound
+// validFrom restored for this producer regression. No receipt was recaptured.
+const reviewedNormalizationOffer = JSON.parse(fs.readFileSync(new URL('./fixtures/expiry-reviewed-normalization-20261130.json', import.meta.url)));
 
 const policy = { version: 1, enabled: true, automaticExpiry: true, maxNewHidesPerRun: 5, expiryGraceHours: 12 };
 const now = new Date('2026-11-27T20:00:00Z');
@@ -24,6 +28,49 @@ const timed = { id: 'original-clock-offer', brand: 'Example', title: 'Döner gra
   expiryDisplayText: '27.11.2026, 15:00 bis 27.11.2026, 19:00 Uhr' };
 const withReceipt = (deal, sourceText) => ({ ...deal, approvedExpiryEvidence: captureApprovedExpiryEvidence(deal,
   { sourceText, verifiedAt: deal.approvedAt, now }) });
+
+test('normalization preserves actual bound Tea/Aura reviewed periods through exact automatic expiry', async () => {
+  const normalizationNow = new Date('2026-11-30T06:00:00.000Z');
+  for (const fixture of [originalImageOffer, reviewedNormalizationOffer]) {
+    const { edit, latest } = fixture, deal = structuredClone(fixture.deal), before = structuredClone(deal);
+    assert.ok(readApprovedExpiryEvidence(deal, { now: normalizationNow }), deal.id);
+    assert.equal(await normalizeDealExpiry(deal, { now: normalizationNow, allowUrlLookup: false }), deal);
+    await normalizeDealExpiry(deal, { now: normalizationNow, allowUrlLookup: false });
+    assert.deepEqual(deal, before, 'the original period, receipt and verification times remain atomic');
+    assert.ok(readApprovedExpiryEvidence(deal, { now: normalizationNow }), deal.id);
+    const end = Date.parse(deal.expires), options = { policy, scheduledExpiryOnly: true,
+      edits: [edit], sourceEvidence: new Map([[deal.id, latest]]) };
+    assert.equal(maintainDeals([deal], { ...options, now: new Date(end - 1) }).deals.length, 1, deal.id);
+    assert.equal(maintainDeals([deal], { ...options, now: new Date(end) }).deals.length, 0, deal.id);
+    assert.equal(maintainDeals([deal], { ...options, now: normalizationNow }).deals.length, 0, deal.id);
+    const otherOwner = { ...deal, ownerUsername: 'unrelatedmerchant' };
+    await normalizeDealExpiry(otherOwner, { now: normalizationNow, allowUrlLookup: false });
+    assert.equal(maintainDeals([otherOwner], { ...options, now: normalizationNow }).deals.length, 1);
+    assert.equal(maintainDeals([deal], { ...options, now: normalizationNow,
+      sourceEvidence: new Map([[deal.id, { ...latest, blockingReason: 'source-unavailable' }]]) }).deals.length, 1);
+  }
+});
+
+test('invalid reviewed receipts and changed dates still follow ordinary normalization without repair or re-signing', async () => {
+  const normalizationNow = new Date('2026-11-30T06:00:00.000Z');
+  for (const { deal: original, edit, latest } of [originalImageOffer, reviewedNormalizationOffer]) {
+    for (const mutate of [d => d.approvedExpiryEvidence.bindingHash = '0'.repeat(64),
+      d => d.validFrom = '2026-11-27', d => delete d.validFrom]) {
+      const deal = structuredClone(original); mutate(deal);
+      const receiptBefore = structuredClone(deal.approvedExpiryEvidence);
+      assert.equal(readApprovedExpiryEvidence(deal, { now: normalizationNow }), null);
+      const ordinary = structuredClone(deal); delete ordinary.approvedExpiryEvidence;
+      await normalizeDealExpiry(deal, { now: normalizationNow, allowUrlLookup: false });
+      await normalizeDealExpiry(ordinary, { now: normalizationNow, allowUrlLookup: false });
+      const { approvedExpiryEvidence, ...fields } = deal;
+      assert.deepEqual(fields, ordinary, 'an invalid receipt changes no ordinary parser behavior');
+      assert.deepEqual(approvedExpiryEvidence, receiptBefore, 'normalization never repairs a receipt');
+      assert.equal(readApprovedExpiryEvidence(deal, { now: normalizationNow }), null);
+      assert.equal(maintainDeals([deal], { policy, now: normalizationNow, scheduledExpiryOnly: true,
+        edits: [edit], sourceEvidence: new Map([[deal.id, latest]]) }).deals.length, 1);
+    }
+  }
+});
 
 test('an actual privately bound original image confirms its clock without changing a location-only Graph rejection', () => {
   const { deal, edit, latest } = originalImageOffer;
