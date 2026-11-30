@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T03:00:14.658Z",
+  "generatedAt": "2026-11-30T03:40:39.884Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 286,
@@ -1573,7 +1573,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-11-30T02:58:45.459Z",
+      "sourceDate": "2026-11-30T03:39:01.458Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -2563,13 +2563,15 @@
       "reasons": [
         "älter als 7 Tage (2026-11-01)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-11-01T17:42:45.000Z",
       "sourceDateSource": "url.tiktokVideoId",
       "sourceAgeDays": 29,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "g2-h4s9l1",
@@ -2758,7 +2760,6 @@
       ],
       "warnings": [
         "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Quell-/Post-Datum gefunden"
       ],
       "sourceDate": "",
@@ -2766,7 +2767,7 @@
       "sourceAgeDays": null,
       "expiryDate": "2026-05-31",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "g2-1rhbb57",
@@ -2777,13 +2778,15 @@
       "reasons": [
         "älter als 7 Tage (2026-11-01)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-11-01T17:42:45.000Z",
       "sourceDateSource": "url.tiktokVideoId",
       "sourceAgeDays": 29,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "g2-u8qt17",
@@ -5744,23 +5747,16 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46344174916",
-    "headSha": "b5639620e98854be7b2cbeca7bf40254c722fe1c",
-    "checkoutSha": "b5639620e98854be7b2cbeca7bf40254c722fe1c",
-    "triggeringRun": {
-      "runId": "46342171646",
-      "headSha": "bdf68f97deb06057f56c5866a2582ae2e9a74116",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-11-30T02:38:54.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46342171646"
-    },
-    "event": "workflow_run",
+    "runId": "46348375182",
+    "headSha": "7b62599e692e7e2340e4681eb7452b1e24948ed6",
+    "checkoutSha": "7b62599e692e7e2340e4681eb7452b1e24948ed6",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46344174916"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46348375182"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-11-30T03:00:16.132Z",
+    "checkedAt": "2026-11-30T03:40:41.316Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 16,
     "counts": {
@@ -5990,7 +5986,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-11-30T03:00:16.133Z",
+    "checkedAt": "2026-11-30T03:40:41.320Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
