@@ -1,13 +1,13 @@
 # FreeFinder Betriebsbericht
 
-Stand: 2026-11-30T10:40:18.197Z
+Stand: 2026-11-30T10:43:35.432Z
 
 - 98 Live-Angebote; 196 nicht-live Entwuerfe geprueft.
 - 0 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
 - 0 Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.
 - Pilot: 50 Faelle gesammelt, 0 unabhaengig bewertet, 38 regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.
 - Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.
-- API: internal-ledger; 0 USD intern gebucht/reserviert in 24 Stunden. Kein Anbieter-Kontostand.
+- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 0 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 0.110975 USD. Anbieter-Kontostand unbekannt.
 
 ## Naechste Schritte
 
@@ -29,7 +29,7 @@ Stand: 2026-11-30T10:40:18.197Z
 ## Aktualitaet
 
 - Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. 196 unterschiedliche IDs in 196 Eintraegen; doppelte IDs bleiben Prueffaelle.
-- Live-/Bildpruefstand: current; letzte Pruefung 2026-11-30T10:40:16.752Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
+- Live-/Bildpruefstand: current; letzte Pruefung 2026-11-30T10:43:34.347Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
 
 ## Freigabe und Einloesung
 
@@ -44,26 +44,26 @@ Wartezeiten stammen aus gespeicherten Prüfdaten. Ein abgelaufener Termin beweis
 
 | ID | Aufgabe | Wartealter in Stunden | Letzter belegter Versuch | Bekannte Wiederprüfung |
 |---|---|---:|---|---|
-| g2-1kg4kae | description · source-unavailable · no-reviewed-source-adapter | 313.42 | unbekannt | 2026-11-17T15:15:21.252Z |
-| g2-oyxgdj | description · source-unavailable · source-access-pause | 241.74 | unbekannt | 2026-11-20T14:56:11.877Z |
-| g2-acp99i | description · source-unavailable · source-access-pause | 214.94 | unbekannt | 2026-11-21T17:44:07.097Z |
-| fc4g-13jty2q | description · protected-fields · manual-copy-protected | 134.5 | unbekannt | 2026-11-27T20:10:56.814Z |
-| g2-1tj2ejf | description · source-unavailable · no-reviewed-source-adapter | 119.76 | unbekannt | 2026-11-25T16:54:38.959Z |
-| g2-n6s0ab | description · protected-fields · manual-copy-protected | 119.72 | unbekannt | 2026-11-25T16:57:10.391Z |
-| g2-1r6uo4j | description · protected-fields · manual-copy-protected | 119.69 | unbekannt | 2026-11-25T16:58:47.022Z |
-| fc4g-19clfuj | description · source-unavailable · no-reviewed-source-adapter | 112.38 | unbekannt | 2026-11-26T00:17:16.844Z |
-| g2-1iazcd | description · source-unavailable · source-access-pause | 96.97 | unbekannt | 2026-11-26T15:42:14.659Z |
-| fc4g-1ngdroh | description · protected-fields · manual-copy-protected | 88.91 | unbekannt | 2026-11-26T23:45:31.094Z |
-| fc4g-zz2f5b | approval-review-required | 1297.39 | 2026-10-07T09:16:43.127Z | unbekannt |
-| g2-17oj5vl | approval-review-required | 1284.92 | 2026-10-07T21:45:21.681Z | unbekannt |
-| fc4g-133yfhm | approval-review-required | 1281.31 | 2026-10-08T01:21:36.087Z | unbekannt |
-| g2-qtb0i6 | approval-review-required | 1060.45 | 2026-10-17T06:13:05.015Z | unbekannt |
-| fc4g-1sr4zo0 | approval-review-required | 950.74 | 2026-10-21T19:56:02.650Z | unbekannt |
-| g2-17qln4f | approval-review-required | 817.94 | 2026-10-27T08:44:06.634Z | unbekannt |
-| g2-1rns6ax | source-evidence-needed | 806.09 | 2026-10-27T20:34:42.141Z | unbekannt |
-| g2-93n04l | offer-period-needed, source-evidence-needed | 6.44 | 2026-11-30T04:14:16.405Z | unbekannt |
-| g2-59z905 | source-evidence-needed | 6.44 | 2026-11-30T04:14:16.378Z | unbekannt |
-| fc4g-1569bjd | venue-evidence-needed | 214.28 | 2026-11-21T12:23:49.692Z | unbekannt |
+| g2-1kg4kae | description · source-unavailable · no-reviewed-source-adapter | 313.47 | unbekannt | 2026-11-17T15:15:21.252Z |
+| fc4g-13jty2q | description · protected-fields · manual-copy-protected | 134.55 | unbekannt | 2026-11-27T20:10:56.814Z |
+| g2-1tj2ejf | description · source-unavailable · no-reviewed-source-adapter | 119.82 | unbekannt | 2026-11-25T16:54:38.959Z |
+| g2-n6s0ab | description · protected-fields · manual-copy-protected | 119.77 | unbekannt | 2026-11-25T16:57:10.391Z |
+| g2-1r6uo4j | description · protected-fields · manual-copy-protected | 119.75 | unbekannt | 2026-11-25T16:58:47.022Z |
+| fc4g-19clfuj | description · source-unavailable · no-reviewed-source-adapter | 112.44 | unbekannt | 2026-11-26T00:17:16.844Z |
+| fc4g-1ngdroh | description · protected-fields · manual-copy-protected | 88.97 | unbekannt | 2026-11-26T23:45:31.094Z |
+| g2-oyxgdj | description · source-unavailable · source-access-pause | 241.79 | unbekannt | 2026-12-01T10:43:28.221Z |
+| g2-acp99i | description · source-unavailable · promotion-not-confirmed-on-current-menu | 214.99 | unbekannt | 2026-12-01T10:43:28.221Z |
+| meta-ig-17951877888349508 | map · venue-verification-needed | 115.59 | unbekannt | 2026-11-30T11:06:19.842Z |
+| fc4g-zz2f5b | approval-review-required | 1297.45 | 2026-10-07T09:16:43.127Z | unbekannt |
+| g2-17oj5vl | approval-review-required | 1284.97 | 2026-10-07T21:45:21.681Z | unbekannt |
+| fc4g-133yfhm | approval-review-required | 1281.37 | 2026-10-08T01:21:36.087Z | unbekannt |
+| g2-qtb0i6 | approval-review-required | 1060.51 | 2026-10-17T06:13:05.015Z | unbekannt |
+| fc4g-1sr4zo0 | approval-review-required | 950.79 | 2026-10-21T19:56:02.650Z | unbekannt |
+| g2-17qln4f | approval-review-required | 817.99 | 2026-10-27T08:44:06.634Z | unbekannt |
+| g2-1rns6ax | source-evidence-needed | 806.15 | 2026-10-27T20:34:42.141Z | unbekannt |
+| g2-93n04l | offer-period-needed, source-evidence-needed | 6.49 | 2026-11-30T04:14:16.405Z | unbekannt |
+| g2-59z905 | source-evidence-needed | 6.49 | 2026-11-30T04:14:16.378Z | unbekannt |
+| fc4g-1569bjd | venue-evidence-needed | 214.33 | 2026-11-21T12:23:49.692Z | unbekannt |
 
 ## Quellenbetrieb
 
@@ -112,7 +112,7 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 
 Jeder Deal zählt ab seiner ersten belegten Slack-Zustellung einmal. Die Freigabe zählt, sobald für die betreffende Nachricht ein menschliches Häkchen belegt ist. Die letzte Stufe zählt freigegebene Deals, die mit derselben Nachrichtenkennung im öffentlichen Feed beobachtet wurden. Kurzzeitig sichtbare Angebote zwischen zwei Beobachtungen und bereits vor der ersten Beobachtung entfernte Einträge können fehlen.
 
-Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-11-30T10:40:18.197Z.
+Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-11-30T10:43:35.432Z.
 
 ### 7 Tage
 
@@ -180,5 +180,5 @@ Der Test begann am 21. November 2026 um 13:06 Uhr Wiener Zeit. Das Vergleichsfen
 | Wiener Händlerseiten | 15 | 2 | 0 | 1 | 0 | 1 |
 | Direkte marktguru-Cashbacks | 0 | 1 | 0 | 0 | 0 | 0 |
 
-Jeder Deal zählt nach seiner ersten belegten Zustellung. Freigaben und öffentliche Sichtungen werden bis zum Prüfstand nachgetragen. Ältere Nachrichten hatten mehr Zeit für ein Häkchen. Änderungen der Gesamtzahlen können auch von anderen Quellen stammen. Prüfstand 2026-11-30T10:40:18.197Z.
+Jeder Deal zählt nach seiner ersten belegten Zustellung. Freigaben und öffentliche Sichtungen werden bis zum Prüfstand nachgetragen. Ältere Nachrichten hatten mehr Zeit für ein Häkchen. Änderungen der Gesamtzahlen können auch von anderen Quellen stammen. Prüfstand 2026-11-30T10:43:35.432Z.
 
