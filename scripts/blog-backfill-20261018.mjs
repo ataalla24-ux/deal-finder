@@ -243,20 +243,73 @@ export const backfillGuides = [
     related: [['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Lieferando+ mit Drei', 'lieferando-plus-drei-wien.html'], ['foodora GENUSS', 'foodora-60-prozent-rabatt-genuss-wien.html'], ...foodLinks.slice(0, 1)],
   }),
   guide({
-    ids: ['top-6'], slug: 'foodsharing-wien-gratis-lebensmittel', topic: 'essen',
-    modified: '2026-11-05', modifiedLabel: '5. November 2026',
-    title: 'Foodsharing Wien: kostenlose Lebensmittel finden',
-    meta: 'Gratis Lebensmittel in Wien über Foodsharing: Fairteiler und Essenskörbe finden, aktuelle Hinweise lesen und Abholung ohne Bestandsversprechen planen.',
-    eyebrow: 'Lebensmittel retten · Wien',
-    intro: 'Bei Foodsharing geht es um das Weitergeben überschüssiger Lebensmittel. Ein Fairteiler ist keine Filiale mit garantiert gefüllten Regalen; das Angebot hängt davon ab, was gerade geteilt wird.',
-    cover: { lines: ['Foodsharing', 'Lebensmittel in Wien.'], topic: 'Teilen statt verschwenden', brand: 'foodsharing', tone: 'green' },
-    offer: '<p>Die Plattform bietet <strong>kostenlose Lebensmittelweitergabe</strong> über Fairteiler und Essenskörbe. In der <a href="https://foodsharing.at/?bid=13&amp;page=fairteiler" rel="noopener">Wiener Fairteiler-Übersicht</a> findest du Standorte und Hinweise. Essenskörbe sind einzelne Angebote, bei denen du die Abholung mit der anbietenden Person abstimmst.</p>',
-    redeem: '<ol><li>Einen Standort oder Essenskorb in deiner Nähe auswählen.</li><li>Die jüngsten Standortmeldungen lesen: Manche Einträge sind geschlossen oder zeitweise nicht verfügbar.</li><li>Bei privaten Abholungen Termin und Treffpunkt vereinbaren.</li><li>Nur mitnehmen, was du tatsächlich verwenden kannst.</li></ol>',
-    caution: '<p>Die öffentliche Standortaufnahme vom 5. November 2026 umfasst 15 zugängliche institutionelle beziehungsweise geschäftliche Wiener Fairteiler. Das ist eine Quellenaufnahme, keine heutige Öffnungs- oder Bestandskontrolle. Beispiele sind die <a href="https://foodsharing.at/fairteiler/561" rel="noopener">VHS Landstraße, Hainburger Straße 29 in 1030 Wien</a>, <a href="https://foodsharing.at/fairteiler/717" rel="noopener">Das Jetzt, Parhamerplatz 16 in 1170 Wien</a> und der <a href="https://foodsharing.at/fairteiler/881" rel="noopener">Fairteiler Hannovergasse in 1200 Wien</a>.</p><p>Für Seestadt und Ahornergasse ist kein Kühlschrank zugesagt. Prüfe Lagerbedingungen und Hausregeln auf der jeweiligen Standortseite. Nicht mehr verfügbare Punkte gehören nicht allein aufgrund eines alten Screenshots wieder auf deine Abholroute. Private Wohnadressen oder persönliche Essenskorb-Abholkontakte werden hier nicht veröffentlicht.</p><p>Plane einen Fairteiler entlang eines ohnehin vorgesehenen Wegs. Für eine benötigte Mahlzeit zu einer festen Uhrzeit solltest du nicht von sicherer Verfügbarkeit ausgehen. Öffentliche Zugänglichkeit bedeutet außerdem nicht automatisch rund um die Uhr geöffnet oder barrierefrei.</p>',
-    source: 'https://foodsharing.at/', sourceLabel: 'Offizielle Foodsharing-Plattform',
-    evidence: 'Öffentliche Karte und einzelne Wiener Fairteilerseiten am 5. November 2026 im vorhandenen Standortreview geprüft. Nur öffentliche institutionelle/geschäftliche Punkte, keine private Abholliste und kein garantierter Lebensmittelbestand.',
-    faqs: [['Sind immer Lebensmittel vorhanden?', 'Nein. Menge und Auswahl sind nicht garantiert.'], ['Brauche ich einen Rabattcode?', 'Für die Weitergabe wird kein Einkaufsgutschein beschrieben. Bei einzelnen Angeboten gelten die jeweiligen Kontakt- und Abholregeln.']],
-    related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Kostenlose Angebote', 'kostenlose-angebote-wien.html'], ['Günstig essen', 'guenstig-essen-wien.html']],
+    "ids": [
+        "top-6"
+      ],
+      "slug": "foodsharing-wien-gratis-lebensmittel",
+      "topic": "essen",
+      "modified": "2026-11-30",
+      "modifiedLabel": "30. November 2026",
+      "refreshCard": true,
+      "cardLinkLabel": "Fairteiler und Abholung planen",
+      "title": "Foodsharing Wien: Fairteiler ohne Anmeldung & Essenskörbe",
+      "meta": "Gratis Lebensmittel in Wien: Fairteiler ohne Anmeldung nutzen oder einen Essenskorb vereinbaren. Unterschiede, erster Besuch und Abholplan ohne Bestandszusage.",
+      "eyebrow": "Lebensmittel retten · Wien",
+      "intro": "Du möchtest in Wien Lebensmittel abholen und weißt nicht, ob du dafür ein Konto brauchst? Hier findest du den Unterschied zwischen einem Fairteiler und einem Essenskorb, einen Plan für den ersten Besuch und Hinweise zur Abholung. Menge und Auswahl wechseln.",
+      "cover": {
+        "lines": [
+          "Foodsharing",
+          "Lebensmittel in Wien."
+        ],
+        "topic": "Teilen statt verschwenden",
+        "brand": "foodsharing",
+        "tone": "green"
+      },
+      "offerHeading": "Fairteiler, Essenskorb oder Foodsaver: was passt zu dir?",
+      "offer": "<p><strong>Am Fairteiler dürfen alle Menschen kostenlos Lebensmittel mitnehmen.</strong> Laut <a href=\"https://wiki.foodsharing.network/wiki/Fairteiler_und_Abgabestellen\" rel=\"noopener\">offizieller Erklärung von foodsharing</a> sind dafür keine Voraussetzungen zu erfüllen. Du musst also weder registriert noch als Foodsaver aktiv sein. Zugang und Hausregeln des jeweiligen Ortes gelten trotzdem.</p><div class=\"table-scroll\" role=\"region\" aria-label=\"Foodsharing-Möglichkeiten im Vergleich\" tabindex=\"0\"><table style=\"table-layout: fixed\"><colgroup><col style=\"width: 24%\"><col style=\"width: 38%\"><col style=\"width: 38%\"></colgroup><thead><tr><th scope=\"col\">Möglichkeit</th><th scope=\"col\">So funktioniert es</th><th scope=\"col\">Vorher klären</th></tr></thead><tbody><tr><th scope=\"row\">Fairteiler</th><td>Öffentlicher Weitergabeort; kostenlos nehmen oder geeignete Lebensmittel bringen, ohne Anmeldung.</td><td>Standort, Zugang und aktuelle Hinweise lesen. Der Eintrag verspricht keinen Vorrat.</td></tr><tr><th scope=\"row\">Essenskorb</th><td>Einzelnes Angebot auf der Plattform; mit einem foodsharing-Konto anfragen.</td><td>Zusage, Menge, Treffpunkt und Abholzeit mit der anbietenden Person abstimmen.</td></tr><tr><th scope=\"row\">Foodsaver</th><td>Weitergehendes Engagement für die Lebensmittelrettung.</td><td>Die eigene Einführung und Voraussetzungen prüfen; für die einfache Fairteiler-Nutzung nicht erforderlich.</td></tr></tbody></table></div><p>Ein Konto auf foodsharing.at macht dich zum <a href=\"https://wiki.foodsharing.network/wiki/Foodsharer\" rel=\"noopener\">Foodsharer</a>. Dazu gehört die Möglichkeit, Essenskörbe anzubieten oder abzuholen. Foodsaver zu werden ist ein gesonderter Schritt. Du musst diesen Weg nicht durchlaufen, um zuerst einen Fairteiler kennenzulernen.</p><p>Es handelt sich um laufende Lebensmittelweitergabe ohne veröffentlichtes Kalenderende. Daraus folgt weder ein Anspruch auf eine bestimmte Mahlzeit noch eine Zusage, dass ein Standort künftig unverändert zugänglich bleibt.</p>",
+      "redeemHeading": "Erster Fairteiler-Besuch in Wien: in fünf Schritten",
+      "redeem": "<ol><li><strong>Auf deinem Weg suchen:</strong> Öffne die <a href=\"https://foodsharing.at/?bid=13&amp;page=fairteiler\" rel=\"noopener\">Wiener Fairteiler-Übersicht</a> und wähle einen Ort in der Nähe eines ohnehin geplanten Wegs. Ein Punkt auf der Karte bedeutet nicht, dass dort gerade Essen liegt.</li><li><strong>Die Detailseite lesen:</strong> Prüfe Beschreibung, jüngste Hinweise, Zugang und mögliche Schließzeiten. Ein Fairteiler kann in einem Gebäude liegen. „Öffentlich“ bedeutet nicht automatisch jederzeit geöffnet oder barrierefrei.</li><li><strong>Unklare Angaben zuerst klären:</strong> Fehlt die Zugangszeit oder widersprechen sich Meldungen, nutze die auf der Standortseite genannten Kontaktmöglichkeiten. Plane keine lange Anfahrt allein aufgrund eines älteren Fotos.</li><li><strong>Vor Ort die Regeln beachten:</strong> Lies den Aushang und nimm nur mit, was du verwenden kannst. Ein Fairteiler kann aus einem Regal, einem Kühlschrank oder beidem bestehen; leite aus dem Namen keine bestimmte Ausstattung ab.</li><li><strong>Mit einer Alternative planen:</strong> Ist nichts Passendes vorhanden, endet der Besuch ohne Abholung. Wenn du zu einer festen Uhrzeit essen musst, plane eine andere Mahlzeit ein. Im <a href=\"guenstig-essen-wien.html#mittagessen-unter-10\">Guide zu Mittagessen unter 10 Euro</a> stehen kostenpflichtige Alternativen mit datiertem Preisstand.</li></ol><p>Ein kurzer Check spart unnötige Wege: Notiere für dich Standortlink, geplante Ankunft, Zugangsfenster und einen Ersatzplan. Ein fester Abholtermin lässt sich eher über einen bestätigten Essenskorb vereinbaren; auch dafür brauchst du zuerst eine Zusage.</p><h3>Essenskorb anfragen: diese Angaben gehören in die Absprache</h3><p>Wenn du ein einzelnes Angebot auswählst, lies zuerst die vollständige Beschreibung. Frage nach, ob es noch verfügbar ist und welche Menge du übernehmen kannst. Vereinbare anschließend einen konkreten Zeitraum und den Treffpunkt. Die erste Nachricht ist noch keine bestätigte Reservierung.</p><p>Praktische Nachrichtenvorlage: „Ist dein Essenskorb noch verfügbar? Ich könnte am vereinbarten Tag zwischen … und … abholen. Welche Menge ist vorgesehen und brauche ich eigene Behälter?“ Das ist eine Planungshilfe von FreeFinder, keine vorgegebene Plattformfunktion. Verwende für die Absprache den Kontaktweg des Angebots. Private Abholadressen gehören in die persönliche Vereinbarung.</p><p>Warte auf die Bestätigung, bevor du losfährst. Wenn du den Termin nicht einhalten kannst, gib der anbietenden Person rechtzeitig Bescheid. Leite ein beendetes Angebot nicht als aktuelle Gratisquelle weiter.</p>",
+      "cautionHeading": "Wiener Standorte und eigene Lebensmittel: Grenzen beachten",
+      "caution": "<p>Die öffentliche Standortaufnahme vom 5. November 2026 umfasst 15 zugängliche institutionelle beziehungsweise geschäftliche Wiener Fairteiler. Das ist eine Quellenaufnahme, keine heutige Öffnungs- oder Bestandskontrolle. Beispiele sind die <a href=\"https://foodsharing.at/fairteiler/561\" rel=\"noopener\">VHS Landstraße, Hainburger Straße 29 in 1030 Wien</a>, <a href=\"https://foodsharing.at/fairteiler/717\" rel=\"noopener\">Das Jetzt, Parhamerplatz 16 in 1170 Wien</a> und der <a href=\"https://foodsharing.at/fairteiler/881\" rel=\"noopener\">Fairteiler Hannovergasse in 1200 Wien</a>.</p><p>Für Seestadt und Ahornergasse ist kein Kühlschrank zugesagt. Prüfe Lagerbedingungen und Hausregeln auf der jeweiligen Standortseite. Nicht mehr verfügbare Punkte gehören nicht allein aufgrund eines alten Screenshots wieder auf deine Abholroute. Private Wohnadressen oder persönliche Essenskorb-Abholkontakte werden hier nicht veröffentlicht.</p><p>Plane einen Fairteiler entlang eines ohnehin vorgesehenen Wegs. Für eine benötigte Mahlzeit zu einer festen Uhrzeit solltest du nicht von sicherer Verfügbarkeit ausgehen. Öffentliche Zugänglichkeit bedeutet außerdem nicht automatisch rund um die Uhr geöffnet oder barrierefrei.</p><h3>Du möchtest selbst etwas weitergeben?</h3><p>Auch ohne Foodsaver-Rolle kannst du geeignete überschüssige Lebensmittel zu einem Fairteiler bringen. Lies zuerst die dortigen Regeln und die <a href=\"https://wiki.foodsharing.network/wiki/Hygieneregeln\" rel=\"noopener\">offiziellen Hygienevorgaben</a>; örtliche Regeln dürfen strenger sein. Eine private Abholvereinbarung ersetzt diese Vorgaben für den öffentlichen Fairteiler nicht. Kläre unklare Fälle mit der Betreuung, bevor du etwas abstellst.</p><p>Dieser Guide veröffentlicht keine privaten Wohnadressen und keine aktuellen Bestandsmeldungen. Das Foto zeigt Lebensmittel als Symbolmotiv; es ist keine Aufnahme einer Wiener Ausgabestelle.</p>",
+      "source": "https://foodsharing.at/",
+      "sourceLabel": "Offizielle Foodsharing-Plattform",
+      "evidence": "Am 30. November 2026 die offiziellen Wiki-Erklärungen zu Fairteilern und Foodsharern neu gelesen. Der Wiener Standortabschnitt behält ausdrücklich seinen Prüfstand vom 5. November; keine neue Öffnungs- oder Bestandskontrolle. Kein Konto angelegt, keine Person kontaktiert und keine Lebensmittel abgeholt.",
+      "faqs": [
+        [
+          "Kann ich einen Fairteiler in Wien ohne Anmeldung nutzen?",
+          "Ja. Laut foodsharing dürfen alle Menschen am Fairteiler kostenlos Lebensmittel mitnehmen, ohne besondere Voraussetzungen. Zugang und Hausregeln des Standorts beachten."
+        ],
+        [
+          "Brauche ich für einen Essenskorb ein Konto?",
+          "Die Plattform beschreibt das Anbieten und Abholen von Essenskörben als Möglichkeit für registrierte Foodsharer. Abholzeit und Treffpunkt mit der anbietenden Person bestätigen."
+        ],
+        [
+          "Muss ich Foodsaver sein, um Lebensmittel zu bekommen?",
+          "Für die Nutzung eines Fairteilers ist das nicht nötig. Foodsaver ist eine weitergehende Rolle; ein einfaches Plattformkonto macht dich zunächst zum Foodsharer."
+        ],
+        [
+          "Sind immer Lebensmittel vorhanden?",
+          "Nein. Menge und Auswahl sind nicht garantiert. Ein Fairteiler-Eintrag ist kein Live-Bestand und ein Essenskorb muss erst bestätigt werden."
+        ],
+        [
+          "Brauche ich einen Rabattcode?",
+          "Für die Weitergabe wird kein Einkaufsgutschein beschrieben. Bei einzelnen Angeboten gelten die jeweiligen Kontakt- und Abholregeln."
+        ]
+      ],
+      "related": [
+        [
+          "Gratis Essen in Wien",
+          "gratis-essen-wien.html"
+        ],
+        [
+          "Kostenlose Angebote",
+          "kostenlose-angebote-wien.html"
+        ],
+        [
+          "Günstig essen",
+          "guenstig-essen-wien.html"
+        ]
+      ]
   }),
   guide({
     ids: ['joe-omv-xlrh16'], slug: 'omv-topwash-30-prozent-joe', topic: 'shopping', related: shoppingLinks,
