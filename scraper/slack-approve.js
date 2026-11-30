@@ -747,6 +747,14 @@ function normalizePendingDeal(raw) {
 
 function redactPublishedCommunityDraft(deal) {
   const { approvalCopyReview, pendingDealImage, imageApprovalContextHash, imagePreparationState, generatedDealImage, communityPhotoRefresh, ...publicDeal } = deal;
+  if (publicDeal.communityDateReview && Object.hasOwn(publicDeal.communityDateReview, 'user')) {
+    const { user, ...dateReview } = publicDeal.communityDateReview;
+    publicDeal.communityDateReview = dateReview;
+  }
+  if (publicDeal.pipelineLifecycle && Object.hasOwn(publicDeal.pipelineLifecycle, 'manualDecisionUser')) {
+    const { manualDecisionUser, ...lifecycle } = publicDeal.pipelineLifecycle;
+    publicDeal.pipelineLifecycle = lifecycle;
+  }
   if (!isCommunitySubmission(deal)) return publicDeal;
   const { submittedContent, communityExtraction, ...published } = publicDeal;
   return published;

@@ -161,3 +161,18 @@ test('generated v3 replacement UUID changes with the reviewed input even when it
  }
  assert.equal(ids.length,2);assert.notEqual(ids[0],ids[1]);
 });
+
+test('published calendar-review evidence keeps its literal and time but never its reviewer identity',async()=>{
+ const calendar={at:'2026-11-30T15:00:00.000Z',user:'PRIVATE_DATE_REVIEWER',literal:'12.12.2026, 17:00 Uhr',yearAnchoredToSubmission:false};
+ for(const row of [{...previous,imageApprovalRequired:false},{id:'ordinary-date-proof',title:'Fixture',communityDateReview:calendar}]) {
+  const input={...row,communityDateReview:calendar};
+  const expected={at:calendar.at,literal:calendar.literal,yearAnchoredToSubmission:false};
+  const shared=sharedRedact(input);
+  assert.deepEqual(shared.communityDateReview,expected);
+  assert.equal(JSON.stringify(shared).includes(calendar.user),false);
+  const [approved]=await preparePublishedApprovedDeals([input],{enabled:false,now});
+  assert.deepEqual(approved.communityDateReview,expected);
+  assert.equal(JSON.stringify(approved).includes(calendar.user),false);
+  assert.equal(input.communityDateReview.user,calendar.user,'the private review input is not mutated');
+ }
+});

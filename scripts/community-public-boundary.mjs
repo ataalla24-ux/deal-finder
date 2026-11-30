@@ -6,12 +6,17 @@ export function privateCommunityRow(row) {
 export function redactPublishedCommunityDraft(row) {
   const privateDraft = privateCommunityRow(row) || Boolean(row?.communityPhotoRefresh);
   const privateReviewer = row?.pipelineLifecycle && Object.hasOwn(row.pipelineLifecycle, 'manualDecisionUser');
-  if (!privateDraft && !privateReviewer) return row;
+  const privateDateReviewer = row?.communityDateReview && Object.hasOwn(row.communityDateReview, 'user');
+  if (!privateDraft && !privateReviewer && !privateDateReviewer) return row;
   // Keep approval state and offer fields, not raw drafts or reviewer identities.
   const { submittedContent, communityExtraction, communityPhotoRefresh, ...published } = row;
   if (privateReviewer) {
     const { manualDecisionUser, ...lifecycle } = row.pipelineLifecycle;
     published.pipelineLifecycle = lifecycle;
+  }
+  if (privateDateReviewer) {
+    const { user, ...dateReview } = row.communityDateReview;
+    published.communityDateReview = dateReview;
   }
   return published;
 }

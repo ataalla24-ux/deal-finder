@@ -20,6 +20,14 @@ const supersededText = 'Bildvorschau nach Bearbeitung erneuert. Bitte die neue D
 const messageBinding = message => ({ts: message.ts, thread_ts: message.thread_ts, user: message.user,
   bot_id: message.bot_id, client_msg_id: message.client_msg_id || '', edited: message.edited || null,
   text: message.text || '', blocks: message.blocks || [], attachments: message.attachments || []});
+// Slack may reorder object keys and regenerate layout-only block_id values on
+// reads. Keep array order and every content/identity field bound to the proof.
+const canonicalProofValue = (value, slackLayout = false) => Array.isArray(value)
+  ? value.map(child => canonicalProofValue(child, slackLayout))
+  : value && typeof value === 'object'
+    ? Object.fromEntries(Object.keys(value).sort().filter(key => !slackLayout || key !== 'block_id')
+      .map(key => [key, canonicalProofValue(value[key], slackLayout)])) : value;
+const proofHash = (value, slackLayout = false) => photoDigest(JSON.stringify(canonicalProofValue(value, slackLayout)));
 
 function verifySupersededNotice(message) {
   const blocks = message.blocks ?? [], attachments = message.attachments ?? [];
@@ -146,13 +154,13 @@ export function planCommunityPhotoRecovery({previous, newMessageTs, auth, messag
   };
   // These legacy aliases must never carry an earlier text-card approval.
   for (const key of ['manualDecision', 'manualDecisionAt', 'manualDecisionUser', 'communityApprovalIssue']) delete next[key];
-  const proof = {version: 1, dealId: previous.id, previousMessageTs: previous.slackTs, messageTs: newMessageTs,
+  const proof = {version: 2, dealId: previous.id, previousMessageTs: previous.slackTs, messageTs: newMessageTs,
     threadTs: previous.slackThreadTs, queueFingerprint: communityPhotoQueueFingerprint(previous),
-    messageHash: photoDigest(JSON.stringify(messageBinding(current))), oldMessageHash: photoDigest(JSON.stringify(messageBinding(old))),
+    messageHash: proofHash(messageBinding(current), true), oldMessageHash: proofHash(messageBinding(old), true),
     photoSha256: sha256, generationKey, generatedInputHash: generated.inputHash,
-    photoReviewHash: photoDigest(JSON.stringify(review)), botIdentityHash: photoDigest(JSON.stringify([auth.user_id, auth.bot_id])),
+    photoReviewHash: proofHash(review), botIdentityHash: proofHash([auth.user_id, auth.bot_id]),
     currentCheckmarkPresent: true, newApprovalCreated: false};
-  return {next, proof: {...proof, digest: photoDigest(JSON.stringify(proof))}};
+  return {next, proof: {...proof, digest: proofHash(proof)}};
 }
 
 async function slackRead(method, query, {token, request}) {
@@ -196,7 +204,15 @@ export async function recoverCommunityPhotoReceipt({root = ROOT, dealId, newMess
   const bound = readBoundPhotoSnapshot({...previous, photoUrl: imageURL}, {root});
   const cache = JSON.parse(fs.readFileSync(path.join(root, 'reviews/generated-deal-images.json'), 'utf8'));
   const plan = planCommunityPhotoRecovery({previous, newMessageTs, auth, messages, cache, review: bound.review, bytes: bound.bytes, now});
-  if (expectedProof && (!/^[a-f0-9]{64}$/.test(expectedProof) || expectedProof !== plan.proof.digest)) deny('proof-changed');
+  if (expectedProof && (!/^[a-f0-9]{64}$/.test(expectedProof) || expectedProof !== plan.proof.digest)) {
+    // The caller supplies only the expected digest, not its prior components.
+    // Emit current hashes for comparison with that saved proof, never content.
+    deny('proof-changed', {expectedDigest: /^[a-f0-9]{64}$/.test(expectedProof) ? expectedProof : 'invalid',
+      actualDigest: plan.proof.digest, componentHashes: Object.fromEntries([
+        'queueFingerprint', 'messageHash', 'oldMessageHash', 'photoSha256', 'generationKey',
+        'generatedInputHash', 'photoReviewHash', 'botIdentityHash',
+      ].map(key => [key, plan.proof[key]]))});
+  }
   const latest = await readCurrent(dealId, {root, request});
   if (communityPhotoQueueFingerprint(latest) !== plan.proof.queueFingerprint) deny('queue-changed');
   // Also reject local mutation after hydration/verification. The remote helper

@@ -687,6 +687,45 @@ function shouldAllowChurchThisRun(now, options = {}) {
   return startOfUtcDay(now).getUTCDay() === weekday;
 }
 
+function reviewedCommunityClockCalendar(deal, literal, now) {
+  const review = deal.communityDateReview, lifecycle = deal.pipelineLifecycle;
+  const reviewedAt = Date.parse(review?.at), decisionAt = Date.parse(lifecycle?.manualDecisionAt);
+  const publishedAt = Date.parse(lifecycle?.publishedAt), approvedAt = Date.parse(deal.approvedAt);
+  // Public records legitimately omit reviewer IDs. Their existing publication
+  // provenance can retain a reviewed period without reconstructing an identity.
+  const publishedReview = lifecycle?.manualDecision === 'approved' && Number.isFinite(publishedAt)
+    && Number.isFinite(approvedAt) && approvedAt >= reviewedAt && publishedAt >= approvedAt
+    && publishedAt <= now.getTime() + FUTURE_CLOCK_SKEW_MS;
+  if ((!isHumanReviewedCommunity(deal) && !publishedReview)
+    || deal.id !== `community:${deal.submissionId}` || deal.originSource !== 'community-submission'
+    || lifecycle?.manualDecision !== 'approved' || !Number.isFinite(reviewedAt) || !Number.isFinite(decisionAt)
+    || reviewedAt > decisionAt || decisionAt > now.getTime() + FUTURE_CLOCK_SKEW_MS
+    || review?.yearAnchoredToSubmission !== true || cleanText(review.literal) !== literal || deal.communityApprovalIssue
+    || deal.expirySource !== 'slack.community-human-review' || deal.expiresSource !== 'slack.community-human-review'
+    || !['single', 'range'].includes(deal.expiryKind)) return null;
+  const iso = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && toIsoDate(value) === value;
+  const dates = deal.expiryKind === 'single' ? [deal.validOn] : [deal.validFrom, deal.validUntil];
+  if (!dates.every(iso) || (deal.expiryKind === 'single' ? deal.validFrom || deal.validUntil : deal.validOn || dates[0] > dates[1])
+    || deal.expires !== dates.at(-1) || deal.dateConfidence !== 'high') return null;
+  // Verify the existing initial year anchor, without producing any date.
+  const submittedAt = toDate(deal.submittedAt);
+  if (!submittedAt || reviewedAt < submittedAt.getTime()
+    || dates.some(date => Number(date.slice(0, 4)) !== submittedAt.getUTCFullYear())) return null;
+  const calendarToken = /\b(\d{1,2})\.(\d{1,2})(?:\.(20\d{2}))?\.?/g;
+  const tokens = [...literal.matchAll(calendarToken)];
+  if (tokens.length !== dates.length || tokens.some((token, index) => {
+    const [year, month, day] = dates[index].split('-').map(Number);
+    return +token[1] !== day || +token[2] !== month || token[3] && +token[3] !== year;
+  })) return null;
+  // This is a dated clock literal, not a weekly schedule or an unknown period.
+  // Compare only with the already reviewed ISO dates; never infer a new year.
+  const clock = /\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g;
+  if (!clock.test(literal) || literal.replace(calendarToken, '').replace(clock, '')
+    .replace(/\b(?:am|um|uhr|nur|von|vom|bis|und)\b/gi, '').replace(/[\s,;:&–—-]/g, '')) return null;
+  return {kind: deal.expiryKind, validOn: deal.validOn || '', validFrom: deal.validFrom || '', validUntil: deal.validUntil || '',
+    confidence: 'high', evidenceSource: 'slack.community-human-review'};
+}
+
 function collectExpiryCandidates(deal, health, now) {
   const candidates = [];
   const reviewedPeriod = hasReviewedOfferPeriod(deal);
@@ -733,7 +772,9 @@ function collectExpiryCandidates(deal, health, now) {
   if (reviewedPeriod && literal && literalShape.kind !== 'unknown'
       && (explicitLiteralYear || literalShape.kind === 'recurring')
       && (!deal.communityDateReview || parseExplicitOfferPeriod(literal) || literalShape.kind === 'recurring')) {
-    add('deal.reviewed-period', literal, literalShape, 105);
+    const calendar = literalShape.kind === 'recurring' && !literalShape.validOn && !literalShape.validFrom && !literalShape.validUntil
+      ? reviewedCommunityClockCalendar(deal, literal, now) : null;
+    add('deal.reviewed-period', literal, calendar || literalShape, 105);
   }
   const flightDepartureAsExpiry = isViennaOriginFlight(deal)
     && /^\s*(?:abflug|departure|hinflug)\b/i.test(cleanText(rawDealExpiry));
