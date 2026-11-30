@@ -95,3 +95,17 @@ coffee asset files, all 3 image-preflight cases passed. No source change was nee
 that fixture. The complete repository test inventory was not run locally; relevant
 existing cloud checks and two-model production-key probe remain stage 2.
 Offline checks do not establish production recovery or available provider credit.
+
+Stage 2 completed on 30 November 2026: source 9779b9110 integrated nonforce as
+1195f85050d520dbcf0f8225043b6239af54459f, preserving concurrent Ströck map work.
+Actual models-only run 46402605704 succeeded: Sol 6.2 returned 4,060 tokens and
+Astra 6.2 returned 2,878 tokens; each passed all three structured offer cases.
+Both new ledger rows settled (0.062038 USD internal estimate combined); all 2,955
+prior rows remained byte-equivalent under canonical hashing. This is not a provider
+bill or credit balance. Image/recovery/Slack steps were skipped by the diagnostic.
+Approval 46402574163, Graph 46402574121, Production 46402574185, Public Guard
+46402574209 and Server Quality 46402574211 all succeeded. Generated operations
+report 2aba75c316272 confirms provider-enforced mode and no local dollar ceilings.
+Pages 46402701194 and publication verification 46402712029 succeeded.
+All approved work complete. No claim that every scraper or unrelated existing
+model/source failure recovered; this change removes the local monetary blocker.
