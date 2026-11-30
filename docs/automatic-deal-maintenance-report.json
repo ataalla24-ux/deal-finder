@@ -1,26 +1,11 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-11-30T21:37:48.993Z",
-  "beforeCount": 100,
-  "afterCount": 100,
+  "checkedAt": "2026-11-30T22:42:46.182Z",
+  "beforeCount": 102,
+  "afterCount": 102,
   "hidden": [],
-  "corrected": [
-    {
-      "id": "meta-ig-18144789436596678",
-      "fields": [
-        "photoUrl"
-      ],
-      "method": "reviewed-photo-subject-changed"
-    }
-  ],
+  "corrected": [],
   "review": [
-    {
-      "id": "meta-ig-18170121955486731",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
-        "description"
-      ]
-    },
     {
       "id": "fc4g-lz0vhn",
       "reason": "copy-needs-grounded-review",
@@ -150,12 +135,24 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 100,
+    "assessedCount": 102,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 100,
+    "keptCount": 102,
     "assessments": [
+      {
+        "id": "flight-2ebmv5",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "meta-ig-18135640468834453",
         "eligible": false,
@@ -196,7 +193,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -759,7 +756,7 @@
     ]
   },
   "ai": {
-    "attempted": 1,
+    "attempted": 0,
     "corrected": 0,
     "deferred": 0,
     "readyForModel": 1,
@@ -855,14 +852,6 @@
       "nextAttemptAt": null
     },
     {
-      "id": "meta-ig-18170121955486731",
-      "fields": [
-        "description"
-      ],
-      "reason": "not-due",
-      "nextAttemptAt": "2026-12-01T02:52:14.821Z"
-    },
-    {
       "id": "fc4g-lz0vhn",
       "fields": [
         "dates"
@@ -875,9 +864,8 @@
       "fields": [
         "title"
       ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-01T21:37:48.993Z",
-      "lastAttemptAt": "2026-11-30T21:37:48.993Z"
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null
     },
     {
       "id": "gs-608818",
