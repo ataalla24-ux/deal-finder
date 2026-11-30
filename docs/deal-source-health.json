@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-11-30T09:42:54.656Z",
+  "generatedAt": "2026-11-30T09:58:14.909Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-11-29T21:23:24.714Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-11-30T08:43:17.964Z",
-        "attempted": 0,
+        "observedAt": "2026-11-30T09:57:16.841Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-01T09:50:43.440Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-11-29T21:23:24.714Z",
+        "observedAt": "2026-11-30T09:57:16.841Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-11-29T21:23:24.714Z",
+        "observedAt": "2026-11-30T09:57:16.841Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 47,
+        "attempted": 63,
         "deliveredToSlack": null
       },
       {
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 704,
-    "uniqueCandidates": 666,
-    "distinctCandidates": 684,
+    "totalCandidates": 705,
+    "uniqueCandidates": 667,
+    "distinctCandidates": 685,
     "duplicateClusters": 18,
     "topHealthySources": [
       {
@@ -84,10 +84,10 @@
         "totalDeals": 75
       },
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "healthScore": 71,
-        "totalDeals": 2
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 65,
+        "totalDeals": 17
       }
     ],
     "topMissionSources": [
@@ -96,12 +96,6 @@
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 74,
-        "totalDeals": 2
       },
       {
         "sourceKey": "joe",
@@ -116,10 +110,16 @@
         "totalDeals": 113
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 63,
+        "totalDeals": 2
+      },
+      {
+        "sourceKey": "tiktok-browser",
+        "sourceLabel": "TikTok Browser",
         "missionFitScore": 61,
-        "totalDeals": 16
+        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
@@ -140,9 +140,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 53,
+        "coverageScore": 52,
         "totalDeals": 75,
-        "fresh1dCount": 5
+        "fresh1dCount": 4
       },
       {
         "sourceKey": "gutscheine",
@@ -181,8 +181,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 71,
-        "totalDeals": 16
+        "precisionScore": 70,
+        "totalDeals": 17
       },
       {
         "sourceKey": "meta-instagram",
@@ -217,10 +217,10 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "sourceWeightScore": 59,
-        "totalDeals": 2
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 56,
+        "totalDeals": 17
       }
     ],
     "topSourcesToFix": [
@@ -489,8 +489,8 @@
       "uniqueDeals": 65,
       "duplicateDeals": 10,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 5,
-      "fresh7dCount": 65,
+      "fresh1dCount": 4,
+      "fresh7dCount": 64,
       "viennaCount": 75,
       "foodDrinkCount": 49,
       "promoCount": 34,
@@ -559,9 +559,91 @@
       ],
       "healthScore": 71,
       "missionFitScore": 56,
-      "coverageScore": 53,
+      "coverageScore": 52,
       "precisionScore": 70,
       "sourceWeightScore": 62
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 17,
+      "uniqueDeals": 9,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 8,
+      "fresh1dCount": 3,
+      "fresh7dCount": 17,
+      "viennaCount": 17,
+      "foodDrinkCount": 10,
+      "promoCount": 12,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "auradoener.wien: Gratis-Aktion in Wien",
+        "Die gute Nachricht: Es schmeckt heute noch genauso",
+        "🇩🇪 Ab dem 30.11.2026 startet unsere Stempelkarten-Aktion!"
+      ],
+      "lastRun": null,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 79.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 8
+        },
+        {
+          "value": "shopping",
+          "count": 5
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "reisen",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 8
+        },
+        {
+          "value": "gratis",
+          "count": 6
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 65,
+      "missionFitScore": 60,
+      "coverageScore": 21,
+      "precisionScore": 70,
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "instagram-apify",
@@ -571,7 +653,7 @@
       "uniqueDeals": 2,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 2,
       "viennaCount": 0,
       "foodDrinkCount": 2,
@@ -584,7 +666,7 @@
       "lastRun": null,
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.5,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -608,96 +690,14 @@
         }
       ],
       "issues": [
+        "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 71,
-      "missionFitScore": 74,
-      "coverageScore": 12,
-      "precisionScore": 66,
-      "sourceWeightScore": 59
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 16,
-      "uniqueDeals": 8,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 8,
-      "fresh1dCount": 2,
-      "fresh7dCount": 16,
-      "viennaCount": 16,
-      "foodDrinkCount": 9,
-      "promoCount": 12,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Die gute Nachricht: Es schmeckt heute noch genauso",
-        "auradoener.wien: Gratis-Aktion in Wien",
-        "Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere"
-      ],
-      "lastRun": null,
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 79.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 7
-        },
-        {
-          "value": "shopping",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "kirche",
-          "count": 1
-        },
-        {
-          "value": "reisen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 7
-        },
-        {
-          "value": "gratis",
-          "count": 6
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 65,
-      "missionFitScore": 61,
-      "coverageScore": 20,
-      "precisionScore": 71,
-      "sourceWeightScore": 56
+      "healthScore": 64,
+      "missionFitScore": 63,
+      "coverageScore": 11,
+      "precisionScore": 60,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "vienna-websites",
