@@ -34,7 +34,6 @@ test('both AASA locations and hosts retain the full app and associate only the i
 });
 
 test('a missing or incomplete release switch preserves existing iOS redirects without advertising a Clip', async () => {
-  assert.match(fs.readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8'), /APP_CLIP_RELEASE_ENABLED\s*=\s*"0"/);
   for (const env of [{}, { APP_CLIP_RELEASE_ENABLED: '1' }, { ...release, APP_CLIP_RELEASE_ENABLED: '0' },
     { ...release, APP_CLIP_APPROVED_VERSION: '' }, { ...release, APP_CLIP_RELEASE_VERIFIED_AT: '2099-01-01T00:00:00Z' }]) {
     assert.equal(releasedAppClip(env), false);
@@ -49,6 +48,11 @@ test('a missing or incomplete release switch preserves existing iOS redirects wi
 });
 
 test('the released invitation landing keeps its invocation URL and preserves the full-app fallback', async () => {
+  const config = fs.readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8');
+  const deployedRelease = Object.fromEntries([...config.matchAll(/^(APP_CLIP_[A-Z_]+)\s*=\s*"([^"\n]*)"/gm)]
+    .map(match => [match[1], match[2]]));
+  assert.equal(deployedRelease.APP_CLIP_APPROVED_VERSION, '1.47');
+  assert.equal(releasedAppClip(deployedRelease), true, 'production enables only the recorded released version');
   let network = 0;
   const previous = globalThis.fetch;
   globalThis.fetch = async () => { network++; throw Error('Invitation links must not read account or provider data'); };
