@@ -34,7 +34,7 @@ async function fixture(fn) {
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 }
 async function preview(root,deal=base,options={}) {
-  return prepareDealImagePreview(structuredClone(deal),{root,now,enabled:true,checkPreview:async()=>true,...options});
+  return prepareDealImagePreview(structuredClone(deal),{root,now,enabled:true,catalogVersion:1,checkPreview:async()=>true,...options});
 }
 function approve(deal) {
   const approved={...deal,slackTs:'1795176000.123456',pipelineLifecycle:{manualDecision:'approved',manualDecisionAt:now.toISOString()}};

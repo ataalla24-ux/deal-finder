@@ -289,6 +289,21 @@ export function dealImageAssetKey(deal) {
   return 'gift';
 }
 
+// New catalogue choices are versioned so older delivered/approved photos keep
+// their original subject identity when the selection rules improve.
+export function unlabelledDealImageAssetKey(deal) {
+  const title = normalized(deal?.title);
+  const description = normalized(deal?.description);
+  const category = normalized(deal?.category);
+  if (deal?.flight?.destination?.airportCode && deal?.flight?.outbound?.departureDate
+    || category === 'reisen' && /\b(?:hin\s*(?:&|und)\s*zuruck|roundtrip|ruckflug)\b/.test(`${title} ${description}`)) return 'ibiza';
+  if (/\bbuffet\b/.test(title)
+    || /\b(?:all you can eat|buffet)\b/.test(description)
+      && /\b(?:1\s*\+\s*1|zwei|zweite|2)\b/.test(`${title} ${description}`)
+      && /\b(?:isst|essen|eat|speisen)\b/.test(description)) return 'restaurant-buffet';
+  return dealImageAssetKey(deal);
+}
+
 export function dealImageSubjectHash(deal, assetKey = dealImageAssetKey(deal)) {
   if (!assetKeys.has(assetKey)) return '';
   return createHash('sha256').update(JSON.stringify(['approved-photo-product-v2',

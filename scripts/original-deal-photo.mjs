@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {approvedDealPhotoURL, inspectOriginalJPEG, photoDigest, photoSubjectHash,
   normalizeApprovedDealImage,generatedPhotoSubjectHash,validateGeneratedPhotoReceipt} from './deal-photo-contract.mjs';
+import {readUnlabelledCatalogPhoto} from '../scraper/owned-catalog-photos.js';
 
 function boundedRead(file, base, maximum) {
   const real = fs.realpathSync(file);
@@ -97,6 +98,15 @@ export function readBoundPhotoSnapshot(deal,{root=process.cwd()}={}) {
   const bytes = boundedRead(path.join(imageDirectory,filename),imageDirectory,1_500_000);
   if (photoDigest(bytes)!==review.sha256 || filename!==`${photoDigest(deal.id).slice(0,16)}-${review.sha256}.jpg`)
     throw Error('original-photo-integrity-failed');
+  if (Object.hasOwn(review,'ownedCatalog')) {
+    const proof = review.ownedCatalog;
+    const asset = proof?.version === 2 ? readUnlabelledCatalogPhoto(root,proof.assetKey) : null;
+    if (!asset || review.kind !== 'editorial-illustration' || Object.hasOwn(review,'renderedDisclosure')
+      || proof.imageSha256 !== review.sha256 || proof.sourceSha256 !== asset.sourceSha256
+      || asset.sha256 !== review.sha256 || review.sourceURL !== asset.previewURL
+      || review.width !== asset.width || review.height !== asset.height || !asset.bytes.equals(bytes))
+      throw Error('original-photo-catalog-proof-invalid');
+  }
   if (Object.hasOwn(review,'renderedDisclosure') && review.renderedDisclosure?.version !== 2) {
     const disclosure = review.renderedDisclosure;
     const previewDirectory = path.join(root,'docs/assets/deal-image-pilot');

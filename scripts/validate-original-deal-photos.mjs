@@ -3,6 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
 import {normalizeApprovedDealImage} from './deal-photo-contract.mjs';
+import {ownerPhotoReplacementDecision} from './owner-photo-replacements.mjs';
 
 function assertLockedPhoto(deal) {
   if (!Object.hasOwn(deal,'approvedDealImage')) return;
@@ -18,11 +19,13 @@ export async function validateOriginalDealPhotos(deals,{root=process.cwd(),previ
   for(const deal of deals.filter(d=>d.photoUrl || Object.hasOwn(d,'approvedDealImage') || previousLocks.has(d.id))) {
     try {
       const previous = previousLocks.get(deal.id);
+      let ownerReplacement = null;
       if (previous && (previous.photoUrl !== deal.photoUrl
-        || ['version','status','photoUrl','sha256','assetKey','kind','approvedAt','sourceKind',
+        || ['version','status','photoUrl','sha256','assetKey','kind','approvedAt','catalogVersion','sourceKind',
           'generationKey','draftContextHash','visualSubject'].some(field =>
           previous.approvedDealImage[field] !== deal.approvedDealImage?.[field]))) {
-        throw Error('locked-photo-changed-after-approval');
+        ownerReplacement = ownerPhotoReplacementDecision(previous,deal,{root});
+        if (!ownerReplacement) throw Error('locked-photo-changed-after-approval');
       }
       assertLockedPhoto(deal);
       const inspected = await inspectBoundOriginalPhoto(deal,{root});
@@ -30,7 +33,8 @@ export async function validateOriginalDealPhotos(deals,{root=process.cwd(),previ
         || deal.approvedDealImage.kind !== (inspected.review.kind || 'merchant-photo'))) {
         throw Error('locked-photo-review-mismatch');
       }
-      results.push({id:deal.id,status:'verified-file-permission-and-subject'});
+      results.push({id:deal.id,status:'verified-file-permission-and-subject',
+        ...(ownerReplacement ? {ownerReplacementDecisionSha256:ownerReplacement.decisionSha256} : {})});
     }
     catch(error){results.push({id:deal.id,status:'invalid',reason:error.code==='ENOENT'?'photo-review-or-file-missing':error.message});}
   }

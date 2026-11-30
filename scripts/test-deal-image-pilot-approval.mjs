@@ -9,7 +9,7 @@ import {inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
 import {photoDigest} from './deal-photo-contract.mjs';
 
 const repository=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-for(const mode of ['targeted','regular']) for(const scenario of ['original','edited','orphan']) test(`actual ${mode} approval: ${scenario}`,async()=>{
+for(const mode of ['targeted','regular']) for(const scenario of ['original','edited','orphan','legacy-labelled']) test(`actual ${mode} approval: ${scenario}`,async()=>{
   const edited=scenario==='edited',refresh=scenario!=='original';
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'owned-image-approval-'));
   const previousEnv={...process.env},previousFetch=globalThis.fetch;
@@ -34,7 +34,7 @@ for(const mode of ['targeted','regular']) for(const scenario of ['original','edi
     for(const file of ['restaurant-coupon-documents.json','nordsee-coupon-cards-20261113.json'])
       fs.copyFileSync(path.join(repository,'reviews',file),path.join(root,'reviews',file));
     Object.assign(process.env,{SENTRY_DISABLED:'1',SLACK_BOT_TOKEN:'offline-only',SLACK_CHANNEL_ID:'C_TEST',
-      FREEFINDER_DEAL_IMAGE_PILOT:'1',APPROVAL_REQUIRE_MAP:'0',APPROVAL_SOURCE_COPY_REVIEW:'0',APPROVAL_COPY_CACHE_ONLY:'1',
+      FREEFINDER_DEAL_IMAGE_PILOT:'1',FREEFINDER_GENERATED_DEAL_PHOTOS:'0',APPROVAL_REQUIRE_MAP:'0',APPROVAL_SOURCE_COPY_REVIEW:'0',APPROVAL_COPY_CACHE_ONLY:'1',
       APPROVAL_MAP_SOURCE_REQUESTS:'0',APPROVAL_MAP_GEOCODE_REQUESTS:'0'});
     delete process.env.OPENAI_API_KEY;
     delete process.env.APPROVE_SLACK_CHANNEL_ID;delete process.env.APPROVE_SLACK_MESSAGE_TS;
@@ -47,14 +47,15 @@ for(const mode of ['targeted','regular']) for(const scenario of ['original','edi
       address:'Wollzeile 29, 1010 Wien',distance:'Wien',validUntil:until,expires:until,
       expiresOriginal:'Gültig bis '+literal,sourcePublishedAt:new Date(+now-3600000).toISOString(),
       validity:{status:'ok',urlStatus:'HTTP 200',checkedAt:now.toISOString(),finalUrl:'https://cafe-fixture.example/angebote/kaffee'}};
-    const queued=await prepareDealImagePreview(original,{root,now,enabled:true,checkPreview:async()=>true});
+    const queued=await prepareDealImagePreview(original,{root,now,enabled:true,
+      catalogVersion:scenario==='legacy-labelled'?1:2,checkPreview:async()=>true});
     assert.ok(queued.pendingDealImage);
     Object.assign(queued,{slackTs:ts,slackThreadTs:thread});
     Object.assign(queued.pendingDealImage,{slackMessageTs:ts,sentAt:now.toISOString()});
     if(mode==='targeted')Object.assign(process.env,{APPROVE_SLACK_CHANNEL_ID:'C_TEST',APPROVE_SLACK_MESSAGE_TS:ts});
-    const {main}=await import(pathToFileURL(path.join(root,'scraper/slack-approve.js')));
+    let {main}=await import(pathToFileURL(path.join(root,'scraper/slack-approve.js')));
     const {buildSlackMessage}=await import(pathToFileURL(path.join(root,'scraper/slack-notify.js')));
-    const message={ts,thread_ts:thread,user:'BOT',text:buildSlackMessage(queued,1)};
+    let message={ts,thread_ts:thread,user:'BOT',text:buildSlackMessage(queued,1)},hasCurrentApproval=true;
     const external=[],posts=[];
     const editCommand={ts:String(Math.floor(+now/1000)+1)+'.123456',text:'edit 1 titel: Gratis Döner mit Gutschein | beschreibung: Ein Döner gratis gegen Vorlage des Gutscheins.'};
     globalThis.fetch=async(url,init={})=>{
@@ -71,7 +72,7 @@ for(const mode of ['targeted','regular']) for(const scenario of ['original','edi
       if(target.pathname.endsWith('/auth.test'))return Response.json({ok:true,user_id:'BOT'});
       if(target.pathname.endsWith('/conversations.history'))return Response.json({ok:true,messages:[]});
       if(target.pathname.endsWith('/conversations.replies'))return Response.json({ok:true,messages:[message,...edited?[editCommand]:[]]});
-      if(target.pathname.endsWith('/reactions.get'))return Response.json({ok:true,message:{...message,reactions:[{name:'white_check_mark',users:['U_OFFLINE_REVIEWER']}]}});
+      if(target.pathname.endsWith('/reactions.get'))return Response.json({ok:true,message:{...message,reactions:hasCurrentApproval?[{name:'white_check_mark',users:['U_OFFLINE_REVIEWER']}]:[]}});
       if(/\/chat\.(?:postMessage|update)$/.test(target.pathname)) {
         posts.push({method:target.pathname,payload:JSON.parse(init.body)});
         return Response.json({ok:true,ts:String(Math.floor(+now/1000)+2)+'.123456'});
@@ -90,6 +91,30 @@ for(const mode of ['targeted','regular']) for(const scenario of ['original','edi
       assert.equal(remaining[0].pipelineLifecycle.manualDecision,'');
       assert.equal(posts.filter(p=>p.method.endsWith('/chat.postMessage')).length,1);
       assert.equal(external.length,0,'new preview requires its own check before source validation');
+      if(scenario==='legacy-labelled') {
+        const replacement=remaining[0];
+        assert.equal(replacement.pendingDealImage.catalogVersion,2);
+        assert.notEqual(replacement.pendingDealImage.sha256,queued.pendingDealImage.sha256);
+        message={ts:replacement.slackTs,thread_ts:thread,user:'BOT',text:buildSlackMessage(replacement,1)};
+        if(mode==='targeted') {
+          process.env.APPROVE_SLACK_MESSAGE_TS=replacement.slackTs;
+          // A real reaction event starts a new process with a new target TS.
+          ({main}=await import(pathToFileURL(path.join(root,'scraper/slack-approve.js')).href+'?replacement-event'));
+        }
+        hasCurrentApproval=false;
+        await main();
+        assert.equal(read('docs/deals.json').deals.length,0,'no replacement publication before its own check');
+        assert.equal(posts.filter(p=>p.method.endsWith('/chat.postMessage')).length,1,'confirmed replacement is not reposted');
+        assert.equal(external.length,0);
+        hasCurrentApproval=true;
+        await main();
+        const published=read('docs/deals.json').deals[0];
+        assert.ok(published,'fresh human check publishes the replacement');
+        assert.equal(published.approvedDealImage.catalogVersion,2);
+        assert.equal(published.approvedDealImage.sha256,replacement.pendingDealImage.sha256);
+        assert.equal(photoDigest((await inspectBoundOriginalPhoto(published,{root})).bytes),replacement.pendingDealImage.sha256);
+        assert.equal(read('docs/deals-pending-all.json').deals.length,0);
+      }
       return;
     }
     const published=read('docs/deals.json').deals[0];

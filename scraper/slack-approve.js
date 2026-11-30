@@ -29,6 +29,7 @@ import { advanceDealLifecycle } from './deal-lifecycle.js';
 import { isCommunitySubmission, prepareCommunityApproval } from './community-review-utils.js';
 import { preparePublicationTitle } from './pre-publication-title.js';
 import {prepareApprovedDealImage,dealImagePreviewBlock} from './deal-image-pilot.js';
+import {requiresUnlabelledPhotoReview} from './deal-image-review-policy.js';
 import { normalizeApprovedDealImage } from '../scripts/deal-photo-contract.mjs';
 import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from '../scripts/approved-expiry-evidence.mjs';
 import { findApprovalAddresses, isApprovalMapReason, requireApprovalMap } from '../scripts/approval-map-readiness.mjs';
@@ -1450,6 +1451,11 @@ async function runTargetedApproval({ moderation, botUserId }) {
     console.log('📷 Updated offer has a new photo card; waiting for its own human approval');
     return true;
   }
+  if (requiresUnlabelledPhotoReview(dealToApprove)) {
+    savePendingRemaining([...remainingPending,refreshedImage.deal]);
+    console.log('📷 Replacement photo is not ready; retaining the old review without publishing it');
+    return true;
+  }
 
   const manuallyApprovedDeal = advanceDealLifecycle(dealToApprove, 'manually-approved', {
     at: decisionAt,
@@ -1724,6 +1730,10 @@ async function main() {
         unapproved.push(refreshedImage.deal);
         continue;
       }
+      if (requiresUnlabelledPhotoReview(deal)) {
+        unapproved.push(refreshedImage.deal);
+        continue;
+      }
       const approvedDeal = advanceDealLifecycle(deal, 'manually-approved', {
         at: decisionAt,
         user: reviewDecision.user,
@@ -1859,7 +1869,8 @@ async function main() {
 
 async function refreshChangedApprovalImage(deal,now) {
   if (!deal.imageApprovalRequired
-    || dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now})) return {deal,status:'unchanged'};
+    || !requiresUnlabelledPhotoReview(deal)
+      && dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now})) return {deal,status:'unchanged'};
   const {refreshPendingDealPhoto} = await import('../scripts/refresh-pending-deal-photo.mjs');
   return refreshPendingDealPhoto({...deal,imageApprovalContextHash:undefined},{root:ROOT,now});
 }

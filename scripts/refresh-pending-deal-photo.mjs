@@ -6,6 +6,7 @@ import {createDealImagePreviewCheck,prepareDealImagePreview,dealImagePreviewBloc
 import {advanceDealLifecycle} from '../scraper/deal-lifecycle.js';
 import {isCommunitySubmission} from '../scraper/community-identity-utils.js';
 import {generatedPhotoInputHash} from './deal-photo-contract.mjs';
+import {requiresUnlabelledPhotoReview,isLabelledPendingDealImage} from '../scraper/deal-image-review-policy.js';
 
 function refreshedDraft(deal) {
   const next = {...deal};
@@ -64,7 +65,8 @@ export async function refreshPendingDealPhoto(deal,{
   const result = {deal,status:'unchanged'};
   if (!enabled || !deal?.imageApprovalRequired || !deal.slackTs
     || deal.approvedDealImage?.status === 'locked' || deal.pipelineLifecycle?.publishedAt
-    || !deal.communityPhotoRefresh && dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now}) && deal.pendingDealImage.slackMessageTs === deal.slackTs) return result;
+    || !requiresUnlabelledPhotoReview(deal) && !deal.communityPhotoRefresh
+      && dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now}) && deal.pendingDealImage.slackMessageTs === deal.slackTs) return result;
   const unavailable = reason => ({deal,status:'unavailable',reason});
   if (!token || !channel || !deal.slackThreadTs) return unavailable('slack-context-unavailable');
   const checkpoint = isCommunitySubmission(deal) && (privateState || process.env.COMMUNITY_QUEUE_PATH)
@@ -85,6 +87,9 @@ export async function refreshPendingDealPhoto(deal,{
   const staged = existingTransition?.stagedDeal || await prepareImage(refreshedDraft(deal),{root,now,enabled:true,
     checkPreview:createDealImagePreviewCheck({request})});
   const image = dealImagePreviewBlock(staged,{enabled:true,now});
+  if (process.env.FREEFINDER_GENERATED_DEAL_PHOTOS === '0' && isLabelledPendingDealImage(staged.pendingDealImage)) {
+    return unavailable('unlabelled-preview-unavailable');
+  }
   if (!image) {
     if (staged.imagePreparationState) return {deal:{...deal,imagePreparationState:staged.imagePreparationState},
       status:'deferred',reason:staged.imagePreparationState};

@@ -38,8 +38,9 @@ export function inspectDealContentQuality(deal = {}) {
       add('street-as-merchant', 'Anbieter scheint aus einem Straßennamen abgeleitet; Händler anhand der Quelle prüfen');
     }
   }
-  if (social && !deal.merchantUsername && ['creator', 'scout', 'publisher'].includes(deal.sourceAccountType)) {
-    add('unresolved-merchant', 'Creator und tatsächlicher Anbieter noch nicht eindeutig zugeordnet');
+  if (social && (/^(?:instagram|tiktok)(?:\s+(?:deal|gastro))?$/.test(brand)
+      || (!deal.merchantUsername && ['creator', 'scout', 'publisher'].includes(deal.sourceAccountType)))) {
+    add('unresolved-merchant', 'Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet');
   }
   const location = key([deal.address, deal.location, deal.distance].filter(Boolean).join(' '));
   const onlineOnly = /^(?:online|online-only)$/i.test(deal.redemptionChannel || deal.channel || '')

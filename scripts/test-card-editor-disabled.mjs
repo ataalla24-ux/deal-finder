@@ -54,7 +54,7 @@ test('production delivery keeps title drafts and retries disabled while image pr
   const editorialFlag = /^ +DEAL_CARD_EDITOR_ENABLED: ['"]([01])['"]$/m.exec(delivery)?.[1];
   assert.equal(editorialFlag, '0');
   assert.match(delivery, /^ +FREEFINDER_DEAL_IMAGE_PILOT: '1'$/m);
-  assert.match(delivery, /^ +FREEFINDER_GENERATED_DEAL_PHOTOS: '1'$/m);
+  assert.match(delivery, /^ +FREEFINDER_GENERATED_DEAL_PHOTOS: '0'$/m);
   assert.match(delivery, /^ +FREEFINDER_ASTRA_ENRICHMENT: '1'$/m);
   assert.match(delivery, /^ +OPENAI_API_KEY: \$\{\{ secrets\.OPENAI_API_KEY \}\}$/m);
   assert.doesNotMatch(workflow.replace(delivery, ''), /^\s*OPENAI_API_KEY:/m);

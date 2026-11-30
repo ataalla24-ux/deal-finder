@@ -92,7 +92,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           FREEFINDER_ASTRA_ENRICHMENT: '1'
           FREEFINDER_DEAL_IMAGE_PILOT: '1'
-          FREEFINDER_GENERATED_DEAL_PHOTOS: '1'
+          FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
           APPROVAL_SOURCE_COPY_REVIEW: '1'
           APPROVAL_COPY_CACHE_ONLY: ${{ github.event.inputs.cached_review_only == 'true' && '1' || '0' }}
           APPROVE_SLACK_CHANNEL_ID: ${{ github.event.inputs.slack_channel }}

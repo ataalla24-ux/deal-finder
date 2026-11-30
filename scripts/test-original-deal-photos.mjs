@@ -172,7 +172,7 @@ const gitEnv={...Object.fromEntries(Object.entries(process.env).filter(([key])=>
   GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:os.devNull,GIT_ALLOW_PROTOCOL:'file',GIT_TERMINAL_PROMPT:'0'};
 function git(cwd,...args){return execFileSync('git',args,{cwd,env:gitEnv,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();}
 function gitCommit(cwd){git(cwd,'add','.');git(cwd,'commit','-m','offline photo fixture');}
-const photoInputs=['scripts/original-deal-photo.mjs','scripts/deal-photo-contract.mjs','scraper/deal-image-subject.js','scripts/validate-original-deal-photos.mjs'];
+const photoInputs=['scripts/original-deal-photo.mjs','scripts/deal-photo-contract.mjs','scraper/deal-image-subject.js','scraper/owned-catalog-photos.js','scripts/validate-original-deal-photos.mjs','scripts/owner-photo-replacements.mjs'];
 async function photoGitFixture(root,{pilot=false}={}){
   const seed=path.join(root,'seed'),remote=path.join(root,'remote.git'),local=path.join(root,'local'),concurrent=path.join(root,'concurrent');
   fs.mkdirSync(seed);git(seed,'init','--initial-branch=main');
@@ -191,7 +191,7 @@ async function photoGitFixture(root,{pilot=false}={}){
   if(pilot) {
     const current=new Date(),validUntil=new Date(+current+30*86400000).toISOString().slice(0,10);
     const staged=await prepareDealImagePreview({...baseDeal,validUntil,validity:{status:'ok',urlStatus:'HTTP 200',checkedAt:current.toISOString()}},
-      {root:local,now:current,enabled:true,checkPreview:async()=>true});
+      {root:local,now:current,enabled:true,catalogVersion:1,checkPreview:async()=>true});
     staged.slackTs='offline-delivered';staged.pipelineLifecycle={manualDecision:'approved'};
     staged.pendingDealImage.slackMessageTs=staged.slackTs;
     const deal=await prepareApprovedDealImage(staged,{root:local,now:current,enabled:true});
@@ -256,6 +256,7 @@ test('real offline importer records only reviewed fields and preserves foreign e
   }
   fs.mkdirSync(path.join(root,'scraper'),{recursive:true});
   fs.copyFileSync(path.join(repository,'scraper/deal-image-subject.js'),path.join(root,'scraper/deal-image-subject.js'));
+  fs.copyFileSync(path.join(repository,'scraper/owned-catalog-photos.js'),path.join(root,'scraper/owned-catalog-photos.js'));
   fs.symlinkSync(path.join(repository,'node_modules'),path.join(root,'node_modules'));
   write(root,'docs/deals.json',{deals:[baseDeal]});
   write(root,'docs/live-deal-edits.json',{version:1,edits:[{dealId:baseDeal.id,description:baseDeal.description,forceKeep:true},{dealId:'hidden',hidden:true,manualRemovalApproved:true}]});

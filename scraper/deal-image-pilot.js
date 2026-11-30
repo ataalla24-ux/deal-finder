@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {DEAL_IMAGE_ASSETS,dealImageAssetKey,dealImageSubjectHash} from './deal-image-subject.js';
+import {DEAL_IMAGE_ASSETS,dealImageAssetKey,unlabelledDealImageAssetKey,dealImageSubjectHash} from './deal-image-subject.js';
 import {approvedDealPhotoURL,normalizeGeneratedPhotoDraft,generatedPhotoApproval} from '../scripts/deal-photo-contract.mjs';
+import {readUnlabelledCatalogPhoto} from './owned-catalog-photos.js';
+import {requiresUnlabelledPhotoReview} from './deal-image-review-policy.js';
 
 const baseURL = 'https://freefinder.at/assets/deal-image-pilot/';
 const catalogPath = 'docs/assets/deal-image-pilot/catalog.json';
@@ -27,7 +29,9 @@ function canStageImage(deal, now) {
   } catch {return false;}
 }
 
-function ownedAsset(root, key) {
+function ownedAsset(root, key, catalogVersion = 1) {
+  if (catalogVersion === 2) return readUnlabelledCatalogPhoto(root,key);
+  if (catalogVersion !== 1) return null;
   if (!DEAL_IMAGE_ASSETS.some(asset=>asset.key === key)) return null;
   const catalog = read(path.join(root,catalogPath)), row = catalog?.assets?.[key];
   if (catalog.version !== 1 || row?.key !== key || row.kind !== 'editorial-illustration'
@@ -94,13 +98,15 @@ function matchesPreview(deal, row) {
   if (row?.version === 3 && row.sourceKind === 'generated-owned') return Boolean(approvedGeneratedDraft(deal,row));
   if (![1,2].includes(row?.version) || row.offerId !== deal.id || row.sourceURL !== deal.url
     || !DEAL_IMAGE_ASSETS.some(asset=>asset.key === row.key) || !/^[a-f0-9]{64}$/.test(row.sha256 || '')) return false;
-  const expectedSubject = row.version === 1 ? legacySubject(deal) : dealImageSubjectHash(deal);
-  if (row.subjectHash !== expectedSubject || row.key !== dealImageAssetKey(deal)) return false;
+  const expectedKey = row.catalogVersion === 2 ? unlabelledDealImageAssetKey(deal) : dealImageAssetKey(deal);
+  const expectedSubject = row.version === 1 ? legacySubject(deal) : dealImageSubjectHash(deal,expectedKey);
+  if (row.subjectHash !== expectedSubject || row.key !== expectedKey) return false;
   if (row.sourceKind === 'bound-photo') return approvedDealPhotoURL(row.previewURL,deal.id) === row.previewURL;
+  if (row.sourceKind !== 'owned-catalog' || row.catalogVersion !== undefined && ![1,2].includes(row.catalogVersion)) return false;
   return row.previewURL === `${baseURL}${row.key}-${row.sha256}.jpg`;
 }
 
-export async function prepareDealImagePreview(deal,{root=process.cwd(),now=new Date(),enabled=process.env.FREEFINDER_DEAL_IMAGE_PILOT === '1',checkPreview}={}) {
+export async function prepareDealImagePreview(deal,{root=process.cwd(),now=new Date(),enabled=process.env.FREEFINDER_DEAL_IMAGE_PILOT === '1',checkPreview,catalogVersion=2}={}) {
   // A delivered preview is a human review input. Re-running discovery cannot
   // substitute another photograph underneath that Slack message.
   if (deal.slackTs || deal.pendingDealImage?.slackMessageTs || deal.approvedDealImage?.status === 'locked') return deal;
@@ -116,20 +122,27 @@ export async function prepareDealImagePreview(deal,{root=process.cwd(),now=new D
   if (!canStageImage(withoutPreview,now)) return withoutPreview;
   if ([...(deal.slackEditedFields || []),...(deal.liveEditedFields || [])].includes('photoUrl') && !deal.photoUrl) return withoutPreview;
   try {
-    const key = dealImageAssetKey(withoutPreview);
+    let key = catalogVersion === 2 ? unlabelledDealImageAssetKey(withoutPreview) : dealImageAssetKey(withoutPreview);
     let asset;
     if (withoutPreview.photoUrl) {
       const {readBoundPhotoSnapshot} = await import('../scripts/original-deal-photo.mjs');
       const bound = readBoundPhotoSnapshot(withoutPreview,{root});
+      // An existing reviewed photograph keeps its actual selection policy.
+      // Applying today's catalogue key to a legacy merchant photo would make
+      // its otherwise valid Slack preview fail its own identity check.
+      key = bound.review.ownedCatalog?.version === 2
+        ? unlabelledDealImageAssetKey(withoutPreview) : dealImageAssetKey(withoutPreview);
       asset = {key,sha256:bound.review.sha256,previewURL:withoutPreview.photoUrl,bytes:bound.bytes,
+        ...(bound.review.ownedCatalog?.version === 2 ? {catalogVersion:2} : {}),
         sourceKind:'bound-photo',kind:bound.review.kind || 'merchant-photo'};
     } else {
-      asset = ownedAsset(root,key);
+      asset = ownedAsset(root,key,catalogVersion);
       if (asset) asset = {...asset,sourceKind:'owned-catalog',kind:'editorial-illustration'};
     }
     if (!asset || !checkPreview || !await checkPreview(asset)) return withoutPreview;
     return {...withoutPreview,pendingDealImage:{version:2,key,sha256:asset.sha256,previewURL:asset.previewURL,
       sourceKind:asset.sourceKind,kind:asset.kind,offerId:deal.id,sourceURL:deal.url,
+      ...(asset.catalogVersion === 2 ? {catalogVersion:2} : {}),
       subjectHash:dealImageSubjectHash(deal,key),preparedAt:now.toISOString()}};
   } catch {return withoutPreview;}
 }
@@ -150,6 +163,7 @@ export function markDealImagePreviewSent(deal, messageTs, now = new Date()) {
 
 export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new Date(),enabled=process.env.FREEFINDER_DEAL_IMAGE_PILOT === '1'}={}) {
   const {pendingDealImage: staged,...output} = deal;
+  if (requiresUnlabelledPhotoReview(deal)) return output;
   if (!staged) return Object.hasOwn(deal,'pendingDealImage') ? output : deal;
   const stagedAt = Date.parse(staged.preparedAt);
   if (!enabled || !canStageImage(deal,now) || deal.pipelineLifecycle?.manualDecision !== 'approved'
@@ -158,7 +172,7 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
   try {
     const approvedAt = now.toISOString();
     const lock = (photoUrl,kind) => ({version:1,status:'locked',photoUrl,sha256:staged.sha256,
-      assetKey:staged.key,kind,approvedAt});
+      assetKey:staged.key,kind,approvedAt,...(staged.catalogVersion === 2 ? {catalogVersion:2} : {})});
     if (['bound-photo','generated-owned'].includes(staged.sourceKind)) {
       const {readBoundPhotoSnapshot} = await import('../scripts/original-deal-photo.mjs');
       const generatedLock = staged.sourceKind === 'generated-owned' ? approvedGeneratedDraft(deal,staged,now) : null;
@@ -181,7 +195,7 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
         photoSubjectHash:subjectHash,approvedDealImage,editedBy:'FreeFinder image approval'},approvedAt),approvedAt);
       return lockedDeal;
     }
-    const asset = ownedAsset(root,staged.key);
+    const asset = ownedAsset(root,staged.key,staged.catalogVersion ?? 1);
     if (!asset || asset.sha256 !== staged.sha256) return output;
     const {loadLiveDealEditStore,saveLiveDealEditStore,upsertLiveDealEdit} = await import('../scripts/live-deal-edits-lib.mjs');
     const editsPath = path.join(root,'docs/live-deal-edits.json');
@@ -198,7 +212,11 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
       showsActualProduct:false,showsIllustratedProduct:true,matchesOffer:true,cropChecked:true,
     },asset.bytes,now,{reuseNormalizedBytes:true});
     if (digest(prepared.bytes) !== staged.sha256 || prepared.review.photoUrl !== photoUrl) return output;
-    prepared.review.renderedDisclosure = {label:'Symbolbild',assetKey:asset.key,imageSha256:asset.sha256,bounds:asset.labelBounds};
+    if (asset.catalogVersion === 2) {
+      prepared.review.ownedCatalog = {version:2,assetKey:asset.key,imageSha256:asset.sha256,sourceSha256:asset.sourceSha256};
+    } else {
+      prepared.review.renderedDisclosure = {label:'Symbolbild',assetKey:asset.key,imageSha256:asset.sha256,bounds:asset.labelBounds};
+    }
     writePreparedOriginalPhoto(root,prepared);
     saveLiveDealEditStore(editsPath,upsertLiveDealEdit(store,{
       ...existing,dealId:deal.id,photoUrl,photoSubjectHash:prepared.review.subjectHash,approvedDealImage,

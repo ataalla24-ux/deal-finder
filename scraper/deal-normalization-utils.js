@@ -9,6 +9,11 @@ import { hasReviewedOfferPeriod } from './offer-period-fields.js';
 const PUBLIC_BRAND_LOGO_BASE_URL = 'https://freefinder.at/assets/brand-logos';
 
 const BRAND_RULES = [
+  // Merchant spellings present in their captured original announcements.
+  { key: 'abrakebapra', name: 'Abra Kebapra', logo: '🥙', category: 'essen' },
+  { key: 'abra kebapra', name: 'Abra Kebapra', logo: '🥙', category: 'essen' },
+  { key: 'zushimarket', name: 'Zushi Market', logo: '🍣', category: 'essen' },
+  { key: 'zushi market', name: 'Zushi Market', logo: '🍣', category: 'essen' },
   { key: 'noodle king', name: 'Noodle King', logo: '🍜', category: 'essen', domain: 'noodleking.at', logoFile: 'noodle-king-noodleking-at.png' },
   { key: 'noodleking', name: 'Noodle King', logo: '🍜', category: 'essen', domain: 'noodleking.at', logoFile: 'noodle-king-noodleking-at.png' },
   { key: 'cineplexx', name: 'Cineplexx / Constantin Film', logo: '🎬', category: 'kultur', domain: 'cineplexx.at', logoFile: 'cineplexx-cineplexx-at.png' },
@@ -623,6 +628,19 @@ function cinemaRedemptionBrand(deal, explicitBrand) {
   return '';
 }
 
+function cleanSocialMerchantLabel(deal) {
+  const label = cleanUiNoiseText(deal.brand || '');
+  const host = extractHostFromUrl(deal.url || deal.post_url);
+  // Open Graph page titles append the publishing platform to the merchant.
+  // Remove only that exact suffix on its corresponding source; prose and
+  // genuine merchant names from unrelated websites remain untouched.
+  const platform = /(^|\.)instagram\.com$/i.test(host) ? 'Instagram'
+    : /(^|\.)facebook\.com$/i.test(host) ? 'Facebook'
+    : /(^|\.)tiktok\.com$/i.test(host) ? 'TikTok' : '';
+  if (!platform) return label;
+  return label.replace(new RegExp(`\\s+(?:on|auf)\\s+${platform}\\s*:?$`, 'i'), '').trim();
+}
+
 function inferPreferredBrand(deal = {}) {
   // A shared-post placeholder is not a merchant. Keep it for human review until
   // extraction supplies an actual name; never turn a caption's address into it.
@@ -630,7 +648,7 @@ function inferPreferredBrand(deal = {}) {
   const namedFoodMerchant = explicitFoodMerchant(deal);
   if (namedFoodMerchant && isDirectMessageInstruction(deal.description || deal.evidence?.textSample)
     && (!deal.brand || /^dm$|^@|instagram/i.test(deal.brand))) return namedFoodMerchant;
-  const explicitBrand = cleanUiNoiseText(deal.brand || '');
+  const explicitBrand = cleanSocialMerchantLabel(deal);
   const redemptionBrand = cinemaRedemptionBrand(deal, explicitBrand);
   if (redemptionBrand) return redemptionBrand;
   const idSignal = cleanUiNoiseText(deal.id || '');

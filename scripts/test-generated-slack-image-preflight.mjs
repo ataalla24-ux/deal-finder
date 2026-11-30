@@ -34,7 +34,7 @@ test('all three source lanes prepare images before headers and ordinary checkpoi
   assert.ok(before<source.indexOf('for (const group of pendingDealGroups(freshDeals))'));
   for(const name of ['daily-digest','pending-deal-edit','approve-deals']) {
     const workflow=fs.readFileSync(path.join(root,'.github/workflows',name+'.yml'),'utf8');
-    assert.match(workflow,/FREEFINDER_GENERATED_DEAL_PHOTOS: '1'/);
+    assert.match(workflow,/FREEFINDER_GENERATED_DEAL_PHOTOS: '0'/);
     assert.match(workflow,/OPENAI_API_KEY:.*secrets.OPENAI_API_KEY/);
     assert.match(workflow,/GH_TOKEN:.*github.token/);
     const checkpoints=workflow.split('\n').filter(line=>line.includes('scripts/commit-generated.mjs'));

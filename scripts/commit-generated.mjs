@@ -765,7 +765,19 @@ async function main() {
       const validation=await validateOriginalDealPhotos(photoDeals,{previousDeals:previousPhotoDeals});
       if(validation.errors)throw Error(`Original photo verification failed: ${validation.results.filter(r=>r.status==='invalid').map(r=>`${r.id}:${r.reason}`).join(', ')}`);
       const inputs=new Set(['docs/deals.json','docs/live-deal-edits.json','scripts/original-deal-photo.mjs','scripts/deal-photo-contract.mjs','scripts/validate-original-deal-photos.mjs',
-        'scraper/deal-image-subject.js','scraper/deal-image-pilot.js']);
+        'scraper/deal-image-subject.js','scraper/deal-image-pilot.js','scraper/owned-catalog-photos.js',
+        'scripts/owner-photo-replacements.mjs','reviews/owner-photo-replacements.json']);
+      const ownerReplacements=validation.results.filter(result=>result.ownerReplacementDecisionSha256);
+      if (ownerReplacements.length) {
+        const manifest=JSON.parse(fs.readFileSync('reviews/owner-photo-replacements.json','utf8'));
+        for (const result of ownerReplacements) {
+          const decision=manifest.decisions.find(row=>row.dealId===result.id && row.decisionSha256===result.ownerReplacementDecisionSha256);
+          if (!decision) throw Error('Owner photo replacement decision changed during verification');
+          for (const state of [decision.before,decision.after]) {
+            inputs.add(`reviews/deal-photos/${path.basename(new URL(state.photoUrl).pathname)}.json`);
+          }
+        }
+      }
       for(const deal of photoDeals.filter(d=>d.photoUrl)) {
         const filename=path.basename(new URL(deal.photoUrl).pathname);
         inputs.add(`docs/assets/approved-deal-photos/${filename}`);
@@ -784,6 +796,15 @@ async function main() {
           const catalog=JSON.parse(fs.readFileSync(catalogPath,'utf8'));
           const asset=catalog.assets[review.renderedDisclosure.assetKey];
           inputs.add(catalogPath);
+          inputs.add(`docs/assets/deal-image-pilot/${asset.file}`);
+        }
+        if (review.ownedCatalog) {
+          const catalogPath='docs/assets/deal-image-pilot/catalog-unlabelled.json';
+          const catalog=JSON.parse(fs.readFileSync(catalogPath,'utf8'));
+          const asset=catalog.assets[review.ownedCatalog.assetKey];
+          inputs.add(catalogPath);
+          inputs.add('docs/assets/blog/photos/sources.json');
+          inputs.add(`docs/assets/blog/photos/${asset.key}.jpg`);
           inputs.add(`docs/assets/deal-image-pilot/${asset.file}`);
         }
       }
