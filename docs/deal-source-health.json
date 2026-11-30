@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T16:58:01.029Z",
+  "generatedAt": "2026-11-30T17:07:09.880Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-11-29T23:13:30.960Z",
+        "observedAt": "2026-11-30T16:58:02.111Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,11 +43,11 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-11-29T23:13:30.960Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-unavailable",
-        "retryAt": "2026-11-30T03:08:00.369Z",
-        "attempted": 2,
+        "observedAt": "2026-11-30T16:58:02.111Z",
+        "status": "no-block-reported",
+        "reason": "",
+        "retryAt": "",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
@@ -74,7 +74,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "healthScore": 72,
+        "healthScore": 74,
         "totalDeals": 113
       },
       {
@@ -98,6 +98,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "missionFitScore": 63,
+        "totalDeals": 113
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
@@ -110,12 +116,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "missionFitScore": 61,
-        "totalDeals": 113
-      },
-      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "missionFitScore": 61,
@@ -126,16 +126,9 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 74,
+        "coverageScore": 97,
         "totalDeals": 113,
-        "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 71,
-        "totalDeals": 71,
-        "fresh1dCount": 8
+        "fresh1dCount": 16
       },
       {
         "sourceKey": "gastro2",
@@ -143,6 +136,13 @@
         "coverageScore": 62,
         "totalDeals": 103,
         "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 59,
+        "totalDeals": 71,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "vienna-promo-radar",
@@ -175,7 +175,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "precisionScore": 70,
+        "precisionScore": 72,
         "totalDeals": 113
       },
       {
@@ -193,21 +193,21 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "sourceWeightScore": 75,
+        "totalDeals": 113
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 70,
         "totalDeals": 1
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 68,
-        "totalDeals": 113
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 64,
+        "sourceWeightScore": 61,
         "totalDeals": 71
       },
       {
@@ -219,7 +219,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 57,
+        "sourceWeightScore": 56,
         "totalDeals": 17
       }
     ],
@@ -307,7 +307,7 @@
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "1+1 Deal für unsere Follower vorbereitet"
+        "🪔🔥 VIENNA, GET READY"
       ],
       "lastRun": null,
       "uniqueRate": 1,
@@ -318,7 +318,7 @@
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 98,
+      "averageQualityScore": 72,
       "topCategories": [
         {
           "value": "essen",
@@ -327,7 +327,7 @@
       ],
       "topTypes": [
         {
-          "value": "bogo",
+          "value": "gratis",
           "count": 1
         }
       ],
@@ -401,7 +401,7 @@
       "uniqueDeals": 113,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 16,
       "fresh7dCount": 16,
       "viennaCount": 80,
       "foodDrinkCount": 87,
@@ -415,7 +415,7 @@
       "lastRun": null,
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.8,
@@ -474,11 +474,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 72,
-      "missionFitScore": 61,
-      "coverageScore": 74,
-      "precisionScore": 70,
-      "sourceWeightScore": 68
+      "healthScore": 74,
+      "missionFitScore": 63,
+      "coverageScore": 97,
+      "precisionScore": 72,
+      "sourceWeightScore": 75
     },
     {
       "sourceKey": "meta-instagram",
@@ -558,9 +558,9 @@
       ],
       "healthScore": 69,
       "missionFitScore": 52,
-      "coverageScore": 71,
+      "coverageScore": 59,
       "precisionScore": 68,
-      "sourceWeightScore": 64
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "instagram-ai",
@@ -640,9 +640,9 @@
       ],
       "healthScore": 65,
       "missionFitScore": 60,
-      "coverageScore": 28,
+      "coverageScore": 23,
       "precisionScore": 70,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "instagram-apify",
