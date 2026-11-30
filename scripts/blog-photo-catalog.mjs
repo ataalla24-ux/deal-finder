@@ -70,6 +70,11 @@ export const photoRecipes = {
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
   'weihnachtsmaerkte-wien': 'christkindlmarkt-rathausplatz',
+  'panda-eis-fruehstueck-kaffee-wien-ronacher': 'cafe-breakfast',
+  'koefteci-wien-gratis-suppe-sandwich': 'family-lunch',
+  'smash-king-schueler-dueruem-wien-favoriten': 'kebab',
+  'merkez-huehner-doener-getraenk-wien-favoriten': 'kebab',
+  'burger-brothers-gamer-menue-wien-brigittenau': 'burger',
   'dahab-doener-1plus1-wien-floridsdorf': 'kebab',
   'aura-doener-eroeffnung-299-wien-ottakring': 'kebab',
   'zushi-market-babenbergerstrasse-eroeffnung-wien': 'bowl',

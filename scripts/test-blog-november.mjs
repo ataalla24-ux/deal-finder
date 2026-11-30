@@ -55,7 +55,7 @@ assert.match(body('padelzone-wien-rabatt-drei'), /Montag bis Freitag bis 16 Uhr,
 assert.match(body('abby-smashburger-990-wien-rochusmarkt'), /nicht zwei/);
 const updated = ['dahab-doener-1plus1-wien', 'gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
 const published = ['2026-09-23', '2026-09-01', '2026-10-18', '2026-09-28'];
-const modified = ['2026-11-10', '2026-11-05', '2026-11-30', '2026-11-20'];
+const modified = ['2026-11-10', '2026-11-05', '2026-11-30', '2026-11-30'];
 for (const [i, slug] of updated.entries()) {
   const q = load(read(`docs/blog/${slug}.html`));
   const article = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
@@ -69,10 +69,39 @@ assert.match(body(updated[1]), /Westbahnhof.*ausgenommen/);
 assert.match(body(updated[2]), /15 zugängliche institutionelle beziehungsweise geschäftliche Wiener Fairteiler/);
 const foodora = load(read(`docs/blog/${updated[3]}.html`));
 assert.match(foodora('title').text(), /foodora Gutschein Österreich.*GENUSS/);
+assert.match(foodora('title').text(), /GENUSS noch\?/);
 assert.match(foodora('.hero-copy').text(), /keinen festen Rabatt/);
 assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), modified[3]);
 assert.match(foodora('#rabatt + .article-note + p').text(), /60 Prozent.*historischer Wert/);
+assert.ok(foodora('#bedingungen + p a[href="https://www.foodora.at/contents/gutscheinbedingungen.htm"]').length);
 assert.equal(index('.post-card').filter((_, e) => index(e).find('h2 a').attr('href') === `${updated[0]}.html`).attr('data-archive'), 'false');
+
+const november30 = [
+  ['meta-ig-18059054681584811', 'panda-eis-fruehstueck-kaffee-wien-ronacher', /07:30 bis 10:00 Uhr.*4,90 €.*7,50 €.*Seilerstätte 16/s],
+  ['fc4g-lz0vhn', 'koefteci-wien-gratis-suppe-sandwich', /gekauften Sandwich.*Leibnizgasse 9.*keine separate Bestätigung/s],
+  ['meta-ig-17951877888349508', 'smash-king-schueler-dueruem-wien-favoriten', /Schüler-Mittagessen.*Schülerausweis.*Stand 53\/54.*Mitautor/s],
+  ['fc4g-4p4aom', 'merkez-huehner-doener-getraenk-wien-favoriten', /Cola oder Ayran.*3,99 €.*Gudrunstraße 189.*keine heutige Einlösung/s],
+  ['meta-ig-18140009089632190', 'burger-brothers-gamer-menue-wien-brigittenau', /acht Stück Fingerfood.*21,90 €.*Jägerstraße 40.*nicht dieselbe Box/s],
+];
+for (const [id, slug, conditions] of november30) {
+  const html = load(read(`docs/blog/${slug}.html`));
+  const article = JSON.parse(html('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
+  const url = `https://freefinder.at/blog/${slug}.html`;
+  const entry = review.entries.find(e => e.id === id);
+  assert.equal(entry?.status, 'covered');
+  assert.equal(entry?.slug, slug);
+  assert.ok(html(`.article-body a[href="${entry.source}"]`).length);
+  assert.equal(html('link[rel="canonical"]').attr('href'), url);
+  assert.ok(html('title').text().length <= 75);
+  assert.ok(html('meta[name="description"]').attr('content').length <= 165);
+  assert.equal(html('main').attr('data-deal-expires'), '');
+  assert.equal(article.datePublished, '2026-11-30');
+  assert.equal(article.dateModified, '2026-11-30');
+  assert.match(html('.article-body').text(), conditions);
+  assert.match(html('img.article-image').attr('alt'), /^Symbolfoto:/);
+  assert.equal(index(`.post-card h2 a[href="${slug}.html"]`).length, 1);
+  assert.equal(sitemap('loc').filter((_, e) => sitemap(e).text() === url).length, 1);
+}
 
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'blog-november-'));
 try {
@@ -82,7 +111,7 @@ try {
   }
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
   fs.writeFileSync(path.join(fixture, 'docs/deals.json'), 'unchanged-feed-sentinel');
-  const slugs = [...novemberGuides.map(g => g.slug), ...updated];
+  const slugs = [...novemberGuides.map(g => g.slug), ...updated, ...november30.map(([, slug]) => slug)];
   const comparisonTime = Math.max(...slugs.map(slug => {
     const expiry = load(read(`docs/blog/${slug}.html`))('main').attr('data-deal-expires');
     return expiry ? Date.parse(expiry) : Date.parse('2026-11-05T22:00:00+01:00');

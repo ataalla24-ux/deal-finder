@@ -7,6 +7,11 @@ import { photoVisual } from './blog-photo-catalog.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'panda-eis-fruehstueck-kaffee-wien-ronacher': { lines: ['PANDA EIS'], topic: 'Frühstück beim Ronacher', tone: 'yellow' },
+  'koefteci-wien-gratis-suppe-sandwich': { lines: ['Köfteci'], topic: 'Suppe zum Sandwich in Wien', tone: 'green' },
+  'smash-king-schueler-dueruem-wien-favoriten': { lines: ['Smash King'], topic: 'Schüler-Mittagessen in Favoriten', tone: 'yellow' },
+  'merkez-huehner-doener-getraenk-wien-favoriten': { lines: ['Merkez Restaurant'], topic: 'Hühner-Döner in Favoriten', tone: 'yellow' },
+  'burger-brothers-gamer-menue-wien-brigittenau': { lines: ['Burger Brothers'], topic: 'Burger-Box in Brigittenau', tone: 'yellow' },
   'weihnachtsmaerkte-wien': { lines: ['Weihnachtsmärkte Wien'], topic: 'Advent in Wien', tone: 'rose' },
   'dahab-doener-1plus1-wien-floridsdorf': { lines: ['Dahab Döner 1+1'], topic: 'Döner in Floridsdorf', tone: 'yellow' },
   'aura-doener-eroeffnung-299-wien-ottakring': { lines: ['Aura Döner'], topic: 'Eröffnung in Ottakring', tone: 'yellow' },
