@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-30T22:08:30.685Z",
-  "inputFeedVersion": "ff1-e7c984d3d8e49856e9d9",
-  "assessedCount": 101,
-  "finalCount": 101,
+  "checkedAt": "2026-11-30T22:29:16.439Z",
+  "inputFeedVersion": "ff1-3450a2ac836460cddd52",
+  "assessedCount": 102,
+  "finalCount": 102,
   "assessedIds": [
     "flight-2ebmv5",
+    "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
     "meta-ig-18170121955486731",
     "meta-ig-17914240650306695",
@@ -109,6 +110,7 @@
   ],
   "finalIds": [
     "flight-2ebmv5",
+    "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
     "meta-ig-18170121955486731",
     "meta-ig-17914240650306695",
@@ -210,10 +212,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "48f72d22ce69dd729e3dfa0dcb9824b7d64219fbf49d8e2cfc1c3b5ad1b96a0d",
+  "finalAssessedCoreHash": "f7fed58f06ac2cc890b715bac071035d85c18d1e11dacd7ec5df1598f3178c8a",
   "source": [
     {
       "id": "flight-2ebmv5",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1850,6 +1867,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18135640468834453",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2522,17 +2544,23 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 101,
+      "assessedCount": 102,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 101,
+      "keptCount": 102,
       "assessments": [
         {
           "id": "flight-2ebmv5",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "meta-ig-18135640468834453",
@@ -3138,17 +3166,23 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 101,
+      "assessedCount": 102,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 101,
+      "keptCount": 102,
       "assessments": [
         {
           "id": "flight-2ebmv5",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "meta-ig-18135640468834453",
@@ -3758,6 +3792,7 @@
   "quarantined": [],
   "reviewIds": [
     "flight-2ebmv5",
+    "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
     "meta-ig-17914240650306695",
     "fc4g-1ngdroh",
