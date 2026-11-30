@@ -746,7 +746,7 @@ function normalizePendingDeal(raw) {
 }
 
 function redactPublishedCommunityDraft(deal) {
-  const { approvalCopyReview, pendingDealImage, imageApprovalContextHash, imagePreparationState, generatedDealImage, ...publicDeal } = deal;
+  const { approvalCopyReview, pendingDealImage, imageApprovalContextHash, imagePreparationState, generatedDealImage, communityPhotoRefresh, ...publicDeal } = deal;
   if (!isCommunitySubmission(deal)) return publicDeal;
   const { submittedContent, communityExtraction, ...published } = publicDeal;
   return published;

@@ -1,4 +1,7 @@
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {generatedPhotoInputHash} from './deal-photo-contract.mjs';
+import {dealImagePreviewBlock} from '../scraper/deal-image-pilot.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { activeCommunityRecord } from '../referrals-worker/src/community-review-state.js';
@@ -28,15 +31,15 @@ export function reviewDiff(before, after, now = Date.now()) {
   };
 }
 
-async function request(scope, body) {
-  const config = read(path.join(root, 'docs/push-config.json'));
-  const base = process.env.COMMUNITY_API_BASE || config.referralApiBase;
-  const token = process.env.COMMUNITY_SYNC_TOKEN;
+async function request(scope, body, options = {}) {
+  const config = options.apiBase ? {} : read(path.join(options.root || root, 'docs/push-config.json'));
+  const base = options.apiBase || process.env.COMMUNITY_API_BASE || config.referralApiBase;
+  const token = options.token || process.env.COMMUNITY_SYNC_TOKEN;
   if (!base || !token) throw new Error('Missing community service configuration');
   const target = new URL('/api/deals/submissions/admin/review-state', base);
   if (target.protocol !== 'https:') throw new Error('Community API requires HTTPS');
   target.searchParams.set('scope', scope);
-  const response = await fetch(target, {
+  const response = await (options.request || fetch)(target, {
     method: body ? 'POST' : 'GET',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined, redirect: 'error', signal: AbortSignal.timeout(25000),
@@ -47,12 +50,96 @@ async function request(scope, body) {
   return json;
 }
 
-async function get(scope) {
-  const { deals } = await request(scope);
+async function get(scope, options) {
+  const { deals } = await request(scope, undefined, options);
   if (!Array.isArray(deals) || deals.some(row => !privateCommunityRow(row) || !/^community:/.test(row.id))) {
     throw new Error('Unexpected private community state');
   }
   return deals;
+}
+
+const photoSlackTs = value => typeof value === 'string' && /^\d{10}\.\d{6}$/.test(value);
+const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().filter(key => value[key] !== undefined).map(key => [key, canonical(value[key])])) : value;
+export const communityPhotoQueueFingerprint = row => createHash('sha256').update(JSON.stringify(canonical(row))).digest('hex');
+
+export async function readCommunityPhotoQueueDeal(id, options = {}) {
+  const matches = (await get('queue', options)).filter(row => row.id === id);
+  if (matches.length !== 1) throw Error('Community photo queue identity unavailable');
+  return matches[0];
+}
+function assertCommunityPhotoIdentity(previous, next) {
+  if (!previous || !next || previous.pipelineLifecycle?.publishedAt || previous.approvedDealImage?.status === 'locked' || !privateCommunityRow(previous) || previous.id !== `community:${previous.submissionId}`
+    || next.id !== previous.id || next.submissionId !== previous.submissionId || next.originSource !== 'community-submission'
+    || !photoSlackTs(previous.slackTs) || next.slackThreadTs !== previous.slackThreadTs || !photoSlackTs(previous.slackThreadTs)) {
+    throw Error('Invalid Community photo receipt identity');
+  }
+  if (generatedPhotoInputHash(previous) !== generatedPhotoInputHash(next)) throw Error('Community photo offer copy changed');
+}
+function checkpointLocalPhoto(row, options) {
+  if (options.persistLocal === false) return;
+  const localDir = path.join(options.root || root, '.community-internal');
+  // Only update hydrated state. Never invent or replace another submission.
+  for (const [name, isSnapshot] of [['queue.json', false], ['before.json', true]]) {
+    const file = path.join(localDir, name);
+    if (!fs.existsSync(file)) continue;
+    const data = read(file), rows = isSnapshot ? data : data.deals;
+    if (!Array.isArray(rows)) throw Error('Invalid local Community photo checkpoint state');
+    const index = rows.findIndex(item => item.id === row.id);
+    if (index < 0) continue;
+    rows[index] = row;
+    write(file, isSnapshot ? rows : {...data, deals: rows});
+  }
+}
+async function savePhotoQueueRow(previous, replacement, options = {}) {
+  const expected = communityPhotoQueueFingerprint(previous);
+  if (options.expectedFingerprint && options.expectedFingerprint !== expected) throw Error('Community photo expected fingerprint conflicts with prior row');
+  const latest = await readCommunityPhotoQueueDeal(previous.id, options);
+  if (communityPhotoQueueFingerprint(latest) !== expected) throw Error('Community photo queue changed; retry from current state');
+  const result = await request('queue', {upserts: [replacement], removes: []}, options);
+  if (result.updated !== 1) throw Error('Community photo receipt write was not confirmed');
+  const confirmed = await readCommunityPhotoQueueDeal(previous.id, options);
+  if (communityPhotoQueueFingerprint(confirmed) !== communityPhotoQueueFingerprint(replacement)) {
+    throw Error('Community photo receipt readback changed or is not visible yet');
+  }
+  checkpointLocalPhoto(confirmed, options);
+  return confirmed;
+}
+
+export async function prepareCommunityPhotoReceipt(previous, staged, clientMessageId, options = {}) {
+  assertCommunityPhotoIdentity(previous, {...staged, slackThreadTs: previous.slackThreadTs});
+  if (!dealImagePreviewBlock(staged, {enabled: true, now: options.now || new Date()})
+    || !/^[a-f0-9-]{36}$/.test(clientMessageId)) throw Error('Community photo preparation is not bound to a valid preview');
+  const {communityPhotoRefresh, ...draft} = staged;
+  const row = {...previous, communityPhotoRefresh: {version: 1, status: 'prepared', previousSlackTs: previous.slackTs,
+    clientMessageId, preparedAt: (options.now || new Date()).toISOString(), stagedDeal: draft}};
+  return savePhotoQueueRow(previous, row, options);
+}
+
+export async function persistCommunityPhotoReceipt(previous, next, options = {}) {
+  assertCommunityPhotoIdentity(previous, next);
+  if (!photoSlackTs(next.slackTs) || next.slackTs === previous.slackTs
+    || next.pendingDealImage?.slackMessageTs !== next.slackTs
+    || next.pendingDealImage?.supersedesSlackMessageTs !== previous.slackTs
+    || next.approvedAt || next.approvedDealImage || next.manualDecision || next.manualDecisionAt || next.manualDecisionUser
+    || next.communityDateReview || next.communityApprovalIssue || next.pipelineLifecycle?.manualDecision || next.pipelineLifecycle?.publishedAt
+    || !dealImagePreviewBlock(next, {enabled: true, now: options.now || new Date()})) {
+    throw Error('Community photo receipt requires a new unapproved message and its exact image');
+  }
+  // Copy stays authoritative in the latest private row. This checkpoint only
+  // changes photo delivery state; publishing remains behind the feed commit.
+  const row = {...previous};
+  for (const key of ['communityPhotoRefresh', 'approvedAt', 'approvedDealImage', 'approvalBlock', 'photoUrl', 'imageApprovalContextHash',
+    'pendingDealImage', 'generatedDealImage', 'imagePreparationState', 'manualDecision', 'manualDecisionAt', 'manualDecisionUser',
+    'communityApprovalIssue', 'communityDateReview']) delete row[key];
+  for (const key of ['slackTs', 'pendingDealImage', 'generatedDealImage', 'imagePreparationState']) {
+    if (next[key] !== undefined) row[key] = next[key];
+  }
+  row.slackFormEditTs = Number(previous.slackFormEditTs || 0) > Number(next.slackTs) ? previous.slackFormEditTs : next.slackTs;
+  row.imageApprovalRequired = true;
+  row.pipelineLifecycle = {...previous.pipelineLifecycle, ...next.pipelineLifecycle, stage: 'slack-sent',
+    manualDecision: '', manualDecisionAt: '', manualDecisionUser: '', publishedAt: ''};
+  return savePhotoQueueRow(previous, row, options);
 }
 
 async function save(scope, changes) {

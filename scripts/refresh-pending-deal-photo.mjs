@@ -4,10 +4,13 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createDealImagePreviewCheck,prepareDealImagePreview,dealImagePreviewBlock} from '../scraper/deal-image-pilot.js';
 import {advanceDealLifecycle} from '../scraper/deal-lifecycle.js';
+import {isCommunitySubmission} from '../scraper/community-identity-utils.js';
+import {generatedPhotoInputHash} from './deal-photo-contract.mjs';
 
 function refreshedDraft(deal) {
   const next = {...deal};
-  for (const field of ['slackTs','pendingDealImage','approvedDealImage','approvedAt','approvalBlock','photoUrl','imageApprovalContextHash','generatedDealImage','imagePreparationState']) delete next[field];
+  for (const field of ['slackTs','pendingDealImage','approvedDealImage','approvedAt','approvalBlock','photoUrl','imageApprovalContextHash','generatedDealImage','imagePreparationState',
+    'manualDecision','manualDecisionAt','manualDecisionUser','communityApprovalIssue','communityDateReview']) delete next[field];
   if (next.pipelineLifecycle) {
     next.pipelineLifecycle = {...next.pipelineLifecycle,stage:'slack-sent',manualDecision:'',manualDecisionAt:'',
       manualDecisionUser:'',publishedAt:''};
@@ -20,17 +23,66 @@ function messageIdentity(previousTs, subjectHash) {
   return `${digest.slice(0,8)}-${digest.slice(8,12)}-5${digest.slice(13,16)}-a${digest.slice(17,20)}-${digest.slice(20,32)}`;
 }
 
+async function reconcileCommunityPhoto(deal, transition, {request, token, channel}) {
+  const get = async (method, query = {}) => {
+    const response = await request(`https://slack.com/api/${method}?${new URLSearchParams(query)}`, {method: 'GET', redirect: 'error',
+      signal: AbortSignal.timeout(10000), headers: {Authorization: `Bearer ${token}`}});
+    const body = await response.json();
+    if (!response.ok || body?.ok !== true) throw Error('Community photo reconciliation unavailable; no repost');
+    return body;
+  };
+  const identity = await get('auth.test');
+  if (!identity.bot_id && !identity.user_id) throw Error('Community photo bot identity unavailable');
+  let cursor = '';
+  for (let page = 0; page < 4; page++) {
+    const thread = await get('conversations.replies', {channel, ts: deal.slackThreadTs, limit: '100', include_all_metadata: 'true', ...(cursor ? {cursor} : {})});
+    if (!Array.isArray(thread.messages)) throw Error('Community photo thread unavailable');
+    const found = thread.messages.find(message => {
+      const own = identity.user_id && message.user === identity.user_id || identity.bot_id && message.bot_id === identity.bot_id;
+      const images = [...(message.blocks || []), ...(message.attachments || []).flatMap(item => item.blocks || [])];
+      const meta = message.metadata;
+      return own && !(identity.bot_id && message.bot_id && identity.bot_id !== message.bot_id)
+        && message.client_msg_id === transition.clientMessageId && /^\d{10}\.\d{6}$/.test(message.ts || '')
+        && message.text?.includes(`Deal-ID: ${deal.id}`)
+        && images.some(block => block.type === 'image' && block.image_url === transition.stagedDeal.pendingDealImage.previewURL)
+        && meta?.event_type === 'freefinder_community_photo'
+        && meta.event_payload?.dealId === deal.id && meta.event_payload?.previousSlackTs === transition.previousSlackTs
+        && meta.event_payload?.imageSha256 === transition.stagedDeal.pendingDealImage.sha256;
+    });
+    if (found) return found;
+    cursor = thread.response_metadata?.next_cursor || '';
+    if (!cursor && !thread.has_more) return null;
+    if (!cursor) break;
+  }
+  throw Error('Community photo thread incomplete; no repost');
+}
+
 export async function refreshPendingDealPhoto(deal,{
   root=process.cwd(),now=new Date(),enabled=true,request=fetch,
-  token=process.env.SLACK_BOT_TOKEN,channel=process.env.SLACK_CHANNEL_ID,prepareImage=prepareDealImagePreview,
+  token=process.env.SLACK_BOT_TOKEN,channel=process.env.SLACK_CHANNEL_ID,prepareImage=prepareDealImagePreview,privateState,
 }={}) {
   const result = {deal,status:'unchanged'};
   if (!enabled || !deal?.imageApprovalRequired || !deal.slackTs
     || deal.approvedDealImage?.status === 'locked' || deal.pipelineLifecycle?.publishedAt
-    || dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now}) && deal.pendingDealImage.slackMessageTs === deal.slackTs) return result;
+    || !deal.communityPhotoRefresh && dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now}) && deal.pendingDealImage.slackMessageTs === deal.slackTs) return result;
   const unavailable = reason => ({deal,status:'unavailable',reason});
   if (!token || !channel || !deal.slackThreadTs) return unavailable('slack-context-unavailable');
-  const staged = await prepareImage(refreshedDraft(deal),{root,now,enabled:true,
+  const checkpoint = isCommunitySubmission(deal) && (privateState || process.env.COMMUNITY_QUEUE_PATH)
+    ? {root, now, ...privateState} : null;
+  const persistence = checkpoint ? await import('./community-private-state.mjs') : null;
+  let saved = checkpoint ? await persistence.readCommunityPhotoQueueDeal(deal.id, checkpoint) : deal;
+  if (checkpoint && (saved.slackTs !== deal.slackTs || saved.slackThreadTs !== deal.slackThreadTs
+    || Number(saved.slackFormEditTs || 0) > Number(deal.slackFormEditTs || 0)
+    || generatedPhotoInputHash(saved) !== generatedPhotoInputHash(deal))) {
+    throw Error('Community photo review input changed; reload before sending');
+  }
+  const existingTransition = checkpoint && saved.communityPhotoRefresh;
+  if (existingTransition && (existingTransition.version !== 1 || existingTransition.status !== 'prepared'
+    || existingTransition.previousSlackTs !== deal.slackTs
+    || generatedPhotoInputHash(existingTransition.stagedDeal) !== generatedPhotoInputHash(deal))) {
+    throw Error('Community prepared photo no longer matches the current review');
+  }
+  const staged = existingTransition?.stagedDeal || await prepareImage(refreshedDraft(deal),{root,now,enabled:true,
     checkPreview:createDealImagePreviewCheck({request})});
   const image = dealImagePreviewBlock(staged,{enabled:true,now});
   if (!image) {
@@ -53,22 +105,38 @@ export async function refreshPendingDealPhoto(deal,{
       return response.ok && data.ok ? data : null;
     } catch {return null;}
   };
-  // Existing reactions belong to the previous picture. A replacement card gets
-  // its own message identity so only a fresh reaction can approve the new file.
-  const superseded = await slack('chat.update',{ts:deal.slackTs,blocks:[],attachments:[],
+  // Existing reactions never approve a replacement. Community preparation is
+  // stored separately before posting, then reconciled on any ambiguous retry.
+  const clientMessageId = existingTransition?.clientMessageId || messageIdentity(deal.slackTs,staged.pendingDealImage.subjectHash
+    || staged.pendingDealImage.generatedDealImage?.inputHash || staged.pendingDealImage.sha256);
+  if (checkpoint && !existingTransition) saved = await persistence.prepareCommunityPhotoReceipt(saved, staged, clientMessageId, checkpoint);
+  const supersede = () => slack('chat.update',{ts:deal.slackTs,blocks:[],attachments:[],
     text:'Bildvorschau nach Bearbeitung erneuert. Bitte die neue Deal-Nachricht in diesem Thread prüfen und dort ✅ setzen.',
     unfurl_links:false,unfurl_media:false});
-  if (!superseded) return unavailable('slack-update-failed');
-  const posted = await slack('chat.postMessage',{...card,
-    client_msg_id:messageIdentity(deal.slackTs,staged.pendingDealImage.subjectHash),
+  // Ordinary queue behavior is unchanged. For private receipts the new card is
+  // first checkpointed, so even a failed old-card update cannot orphan it.
+  if (!checkpoint && !await supersede()) return unavailable('slack-update-failed');
+  const reconciled = existingTransition ? await reconcileCommunityPhoto(deal, existingTransition, {request,token,channel}) : null;
+  const posted = reconciled || await slack('chat.postMessage',{...card,client_msg_id:clientMessageId,
+    ...(checkpoint ? {metadata:{event_type:'freefinder_community_photo',event_payload:{dealId:deal.id,
+      previousSlackTs:deal.slackTs,imageSha256:staged.pendingDealImage.sha256}}} : {}),
     unfurl_links:false,unfurl_media:false});
-  if (!posted || typeof posted.ts !== 'string' || !/^\d+\.\d+$/.test(posted.ts)) return unavailable('slack-post-failed');
-  const next = advanceDealLifecycle({...staged,slackTs:posted.ts,
+  if (!posted || typeof posted.ts !== 'string' || !/^\d+\.\d+$/.test(posted.ts)) {
+    if (checkpoint) throw Error('Community photo send unconfirmed; prepared identity retained for reconciliation');
+    return unavailable('slack-post-failed');
+  }
+  let next = advanceDealLifecycle({...staged,slackTs:posted.ts,
     // Prevent earlier edit commands from being replayed onto this new card.
     slackFormEditTs:posted.ts,
     pendingDealImage:{...staged.pendingDealImage,slackMessageTs:posted.ts,sentAt:now.toISOString(),
       supersedesSlackMessageTs:deal.slackTs},
   },'slack-sent',{at:now});
+  if (checkpoint) {
+    next = await persistence.persistCommunityPhotoReceipt(saved, next, checkpoint);
+    // This is cosmetic once the exact new receipt is durable. A retry of the
+    // old checkmark cannot find an approvable old card in the private queue.
+    await supersede();
+  }
   return {deal:next,status:'refreshed',previousSlackTs:deal.slackTs};
 }
 

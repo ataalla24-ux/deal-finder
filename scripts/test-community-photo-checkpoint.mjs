@@ -1,0 +1,163 @@
+import test from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {refreshPendingDealPhoto} from './refresh-pending-deal-photo.mjs';
+import {communityPhotoQueueFingerprint,readCommunityPhotoQueueDeal,persistCommunityPhotoReceipt} from './community-private-state.mjs';
+import {redactPublishedCommunityDraft as sharedRedact} from './community-public-boundary.mjs';
+import {generatedPhotoInputHash,generatedPhotoIdentityHash,photoDigest} from './deal-photo-contract.mjs';
+import {preparePublishedApprovedDeals} from '../scraper/slack-approve.js';
+import {dealImageSubjectHash} from '../scraper/deal-image-subject.js';
+const now=new Date();
+const previous={id:'community:fixture',submissionId:'fixture',originSource:'community-submission',submittedAt:now.toISOString(),
+ title:'Gratis Kaffee',brand:'Fixture Cafe',description:'Ein Kaffee gratis.',category:'kaffee',type:'gratis',url:'',
+ slackTs:'1796039404.134759',slackThreadTs:'1796039404.022439',imageApprovalRequired:true,
+ approvalBlock:{reasons:['Bildfreigabe ausstehend']},pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved',manualDecisionUser:'old-human'}};
+const next=()=>({...previous,slackTs:'1796052766.367959',slackFormEditTs:'1796052766.367959',approvedAt:undefined,approvalBlock:undefined,
+ pipelineLifecycle:{stage:'slack-sent',manualDecision:'',manualDecisionAt:'',manualDecisionUser:'',publishedAt:''},
+ pendingDealImage:{version:2,offerId:previous.id,sourceURL:'',key:'coffee',sha256:'a'.repeat(64),
+ previewURL:'https://freefinder.at/assets/deal-image-pilot/coffee-'+ 'a'.repeat(64)+'.jpg',
+ subjectHash:dealImageSubjectHash(previous,'coffee'),sourceKind:'owned-catalog',kind:'editorial-illustration',
+ preparedAt:now.toISOString(),sentAt:now.toISOString(),slackMessageTs:'1796052766.367959',supersedesSlackMessageTs:previous.slackTs}});
+function fixture(row=previous){let current=structuredClone(row);const calls=[];return{calls,get current(){return current},set current(v){current=v},request:async(url,init={})=>{
+ assert.equal(new URL(url).pathname,'/api/deals/submissions/admin/review-state');calls.push(init.method);
+ if(init.method==='POST'){const body=JSON.parse(init.body);assert.deepEqual(body.removes,[]);assert.equal(body.upserts.length,1);current=structuredClone(body.upserts[0]);return Response.json({ok:true,updated:1});}
+ return Response.json({ok:true,deals:[current]});}};}
+const opts=f=>({request:f.request,apiBase:'https://private.example',token:'fixture',persistLocal:false});
+test('confirmed Community photo receipt survives a later unrelated publication failure without publishing or borrowing old approval',async()=>{
+ const f=fixture();const before=await readCommunityPhotoQueueDeal(previous.id,opts(f));
+ const stored=await persistCommunityPhotoReceipt(before,next(),opts(f));
+ assert.throws(()=>{throw Error('foreign locked-photo-binding-invalid');});
+ assert.equal(f.current.slackTs,next().slackTs);assert.deepEqual(f.current.pendingDealImage,next().pendingDealImage);
+ assert.equal(f.current.pipelineLifecycle.manualDecision,'');assert.equal(f.current.approvedAt,undefined);assert.equal(f.current.approvalBlock,undefined);
+ assert.equal(f.current.title,previous.title);assert.equal(stored.slackTs,f.current.slackTs);
+ assert.deepEqual(f.calls,['GET','GET','POST','GET']);
+});
+test('stale copy, new receipt, human decision, or edited form cannot be overwritten by a photo checkpoint',async()=>{
+ for(const patch of [{title:'Changed offer'},{slackTs:'1796053000.000001'},{slackFormEditTs:'1796053001.000001'},{pipelineLifecycle:{manualDecision:'rejected'}}]){
+  const f=fixture({...previous,...patch});await assert.rejects(persistCommunityPhotoReceipt(previous,next(),opts(f)),/changed|conflict|stale/i);
+  assert.equal(f.calls.includes('POST'),false);assert.deepEqual(f.current,{...previous,...patch});
+ }
+});
+test('receipt checkpoint rejects old approval, publication, wrong image message or mismatched offer copy',async()=>{
+ for(const patch of [{approvedAt:now.toISOString()},{pipelineLifecycle:{manualDecision:'approved'}},{pipelineLifecycle:{publishedAt:now.toISOString()}},
+  {slackTs:previous.slackTs},{title:'A different offer'},{pendingDealImage:{...next().pendingDealImage,slackMessageTs:previous.slackTs}}]){
+  const f=fixture();await assert.rejects(persistCommunityPhotoReceipt(previous,{...next(),...patch},opts(f)));
+  assert.equal(f.calls.includes('POST'),false);
+ }
+});
+test('fingerprint is stable across object-key order and changes when a receipt or edit changes',()=>{
+ assert.equal(communityPhotoQueueFingerprint(previous),communityPhotoQueueFingerprint(Object.fromEntries(Object.entries(previous).reverse())));
+ assert.notEqual(communityPhotoQueueFingerprint(previous),communityPhotoQueueFingerprint({...previous,title:'changed'}));
+ assert.match(communityPhotoQueueFingerprint(previous),/^[a-f0-9]{64}$/);
+});
+
+
+test('new receipt clears legacy top-level approval/date aliases and cannot reset a published or locked row',async()=>{
+ const old={...previous,manualDecision:'approved',manualDecisionAt:now.toISOString(),manualDecisionUser:'old-human',
+  communityApprovalIssue:'old issue',communityDateReview:{at:now.toISOString()}};
+ const f=fixture(old);const stored=await persistCommunityPhotoReceipt(old,next(),opts(f));
+ for(const field of ['manualDecision','manualDecisionAt','manualDecisionUser','communityApprovalIssue','communityDateReview']) assert.equal(stored[field],undefined);
+ for(const patch of [{pipelineLifecycle:{publishedAt:now.toISOString()}},{approvedDealImage:{status:'locked'}}]) {
+  const row={...previous,...patch},g=fixture(row);await assert.rejects(persistCommunityPhotoReceipt(row,next(),opts(g)));assert.equal(g.calls.includes('POST'),false);
+ }
+});
+function refreshFixture({crashBeforePost=false,crashAfterPost=false}={}) {
+ const f=fixture();let failed=false,posts=0,prepared=0;const messages=[],slackCalls=[];
+ const privateRequest=f.request;
+ f.request=async(url,init={})=>{
+  if(crashAfterPost&&!failed&&init.method==='POST'&&JSON.parse(init.body).upserts[0].slackTs===next().slackTs){failed=true;throw Error('offline private receipt write failed');}
+  return privateRequest(url,init);
+ };
+ const request=async(url,init={})=>{
+  const method=new URL(url).pathname.split('/').at(-1);slackCalls.push(method);
+  if(method==='auth.test')return Response.json({ok:true,user_id:'U_BOT',bot_id:'B_BOT'});
+  if(method==='conversations.replies')return Response.json({ok:true,messages,has_more:false});
+  const body=JSON.parse(init.body);
+  if(method==='chat.postMessage'){
+   posts++;assert.equal(f.current.slackTs,previous.slackTs);assert.equal(f.current.pendingDealImage,undefined);
+   assert.equal(f.current.communityPhotoRefresh.status,'prepared','durable isolated preparation precedes Slack side effect');
+   if(crashBeforePost&&!failed){failed=true;throw Error('offline interrupted before acceptance');}
+   messages.push({...body,ts:next().slackTs,user:'U_BOT',bot_id:'B_BOT'});
+   return Response.json({ok:true,ts:next().slackTs});
+  }
+  if(method==='chat.update'){assert.equal(f.current.slackTs,next().slackTs,'supersede only after confirmed receipt');return Response.json({ok:true});}
+  throw Error('unexpected network request '+method);
+ };
+ const prepareImage=async deal=>{prepared++;return{...deal,imageApprovalRequired:true,pendingDealImage:{...next().pendingDealImage,slackMessageTs:undefined,supersedesSlackMessageTs:undefined}};};
+ return{f,messages,slackCalls,get posts(){return posts},get prepared(){return prepared},run:()=>refreshPendingDealPhoto(f.current,
+  {now,request,prepareImage,token:'fixture-slack',channel:'C_FIXTURE',privateState:opts(f)})};
+}
+test('crash before Slack acceptance retains isolated preparation and resumes the same photo without generating again',async()=>{
+ const f=refreshFixture({crashBeforePost:true});await assert.rejects(f.run(),/unconfirmed/);
+ assert.equal(f.f.current.pendingDealImage,undefined);assert.equal(f.f.current.slackTs,previous.slackTs);
+ const uuid=f.f.current.communityPhotoRefresh.clientMessageId;
+ assert.equal((await f.run()).status,'refreshed');assert.equal(f.prepared,1);assert.equal(f.messages.length,1);
+ assert.equal(f.messages[0].client_msg_id,uuid);assert.equal(f.f.current.pipelineLifecycle.manualDecision,'');
+});
+test('accepted photo followed by checkpoint failure is reconciled on the next run without reposting or reusing its old approval',async()=>{
+ const f=refreshFixture({crashAfterPost:true});await assert.rejects(f.run(),/receipt write failed/);
+ assert.equal(f.posts,1);assert.equal(f.f.current.slackTs,previous.slackTs);assert.equal(f.f.current.pendingDealImage,undefined);
+ assert.equal((await f.run()).status,'refreshed');assert.equal(f.posts,1);assert.equal(f.prepared,1);
+ assert.equal(f.f.current.slackTs,next().slackTs);assert.equal(f.f.current.pipelineLifecycle.manualDecision,'');assert.equal(f.f.current.approvedAt,undefined);
+ // The later global feed writer can still fail. The private next-run input is
+ // already the actual photo card, which needs its own fresh human checkmark.
+ assert.throws(()=>{throw Error('unrelated feed commit failed');});
+ const count=f.slackCalls.length;assert.equal((await f.run()).status,'unchanged');assert.equal(f.slackCalls.length,count);
+});
+
+
+test('private receipt checkpoint updates only its hydrated local row and baseline, preserving other candidates',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'community-photo-checkpoint-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const dir=path.join(root,'.community-internal');fs.mkdirSync(dir,{mode:0o700});
+ const other={id:'regular-other',title:'Unchanged',slackTs:'1796000000.000001'};
+ fs.writeFileSync(path.join(dir,'queue.json'),JSON.stringify({deals:[other,previous]}),{mode:0o600});
+ fs.writeFileSync(path.join(dir,'before.json'),JSON.stringify([previous]),{mode:0o600});
+ const f=fixture();await persistCommunityPhotoReceipt(previous,next(),{...opts(f),root,persistLocal:true});
+ const local=JSON.parse(fs.readFileSync(path.join(dir,'queue.json'))).deals;
+ const before=JSON.parse(fs.readFileSync(path.join(dir,'before.json')));
+ assert.deepEqual(local[0],other);assert.deepEqual(local[1],f.current);assert.deepEqual(before,[f.current]);
+ for(const name of ['queue.json','before.json'])assert.equal(fs.statSync(path.join(dir,name)).mode&0o777,0o600);
+});
+test('a caller cannot replace the expected previous fingerprint with a different latest row fingerprint',async()=>{
+ const f=fixture({...previous,title:'Concurrent change'});
+ await assert.rejects(persistCommunityPhotoReceipt(previous,next(),{...opts(f),expectedFingerprint:communityPhotoQueueFingerprint(f.current)}),/fingerprint/);
+ assert.equal(f.calls.includes('POST'),false);
+});
+
+
+test('private prepared photo intents never escape through the published Community projection',async()=>{
+ const deal={...previous,imageApprovalRequired:false,communityPhotoRefresh:{stagedDeal:{description:'PRIVATE PREPARED COPY',submittedContent:{secret:'private'}}}};
+ const result=await preparePublishedApprovedDeals([deal],{enabled:false,now});
+ assert.equal(result.length,1);assert.equal(result[0].communityPhotoRefresh,undefined);
+ assert.equal(JSON.stringify(result).includes('PRIVATE PREPARED COPY'),false);
+});
+
+
+test('shared public boundary strips prepared draft content and nested reviewer identity',()=>{
+ for(const row of [{...previous},{id:'regular-carryover'}]) {
+  const published=sharedRedact({...row,communityPhotoRefresh:{stagedDeal:{submittedContent:{description:'PRIVATE SOURCE'},pipelineLifecycle:{manualDecisionUser:'PRIVATE REVIEWER'}}}});
+  assert.equal(published.communityPhotoRefresh,undefined);assert.equal(JSON.stringify(published).includes('PRIVATE SOURCE'),false);
+  assert.equal(JSON.stringify(published).includes('PRIVATE REVIEWER'),false);
+ }
+});
+test('generated v3 replacement UUID changes with the reviewed input even when its former message and image category are the same',async()=>{
+ const ids=[];
+ for(const description of ['Ein Kaffee gratis.','Eine Tasse Espresso gratis.']){
+  const row={...previous,description},f=fixture(row);const sha='a'.repeat(64);
+  const draft={version:1,sourceKind:'generated-owned',generationKey:'b'.repeat(64),inputHash:generatedPhotoInputHash(row),
+   identityHash:generatedPhotoIdentityHash(row),sha256:sha,promptHash:'c'.repeat(64),model:'offline-test',
+   visualSubject:'Eine Tasse Kaffee',assetKey:'coffee',photoUrl:`https://freefinder.at/assets/approved-deal-photos/${photoDigest(row.id).slice(0,16)}-${sha}.jpg`,generatedAt:now.toISOString()};
+  const prepareImage=async deal=>({...deal,imageApprovalRequired:true,pendingDealImage:{version:3,sourceKind:'generated-owned',kind:'editorial-illustration',
+   generationKey:draft.generationKey,draftContextHash:draft.inputHash,visualSubject:draft.visualSubject,key:'coffee',sha256:sha,
+   previewURL:draft.photoUrl,offerId:row.id,sourceURL:row.url,preparedAt:now.toISOString(),generatedDealImage:draft}});
+  const request=async(url,init)=>{
+   const body=JSON.parse(init.body);
+   if(new URL(url).pathname.endsWith('/chat.postMessage')){ids.push(body.client_msg_id);return Response.json({ok:true,ts:next().slackTs});}
+   assert.ok(new URL(url).pathname.endsWith('/chat.update'));return Response.json({ok:true});
+  };
+  assert.equal((await refreshPendingDealPhoto(row,{now,request,prepareImage,token:'fixture',channel:'C_FIXTURE',privateState:opts(f)})).status,'refreshed');
+ }
+ assert.equal(ids.length,2);assert.notEqual(ids[0],ids[1]);
+});

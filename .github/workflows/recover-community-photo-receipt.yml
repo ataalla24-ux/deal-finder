@@ -1,0 +1,71 @@
+name: Recover Community Photo Receipt
+
+on:
+  workflow_dispatch:
+    inputs:
+      deal_id:
+        description: Exact existing private Community submission ID
+        required: true
+        type: string
+      message_ts:
+        description: Exact existing replacement photo message timestamp
+        required: true
+        type: string
+      apply:
+        description: Restore the verified receipt without posting or approving a message
+        type: boolean
+        default: false
+      expected_proof:
+        description: Receipt proof from the preceding read-only check
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deal-state-writer
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Test receipt recovery
+        run: SENTRY_DISABLED=1 node --test scripts/test-recover-community-photo-receipt.mjs
+      - name: Verify the existing photo message and recover its private receipt
+        env:
+          COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+          COMMUNITY_QUEUE_PATH: .community-internal/queue.json
+          RECOVERY_DEAL_ID: ${{ inputs.deal_id }}
+          RECOVERY_MESSAGE_TS: ${{ inputs.message_ts }}
+          RECOVERY_APPLY: ${{ inputs.apply }}
+          RECOVERY_EXPECTED_PROOF: ${{ inputs.expected_proof }}
+          RECOVERY_PROOF_PATH: output/community-photo-recovery.json
+          APPROVAL_COPY_CACHE_ONLY: '1'
+          FREEFINDER_GENERATED_DEAL_PHOTOS: '1'
+          OPENAI_API_KEY: ''
+          SENTRY_DISABLED: '1'
+        run: |
+          node scripts/community-private-state.mjs hydrate
+          node scripts/recover-community-photo-receipt.mjs
+      - name: Retain the sanitized proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-photo-recovery-proof
+          path: output/community-photo-recovery.json
+          if-no-files-found: ignore
+          retention-days: 7
