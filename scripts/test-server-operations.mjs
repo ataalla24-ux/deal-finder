@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { maintenanceEvidenceFor, refreshMaintenanceEvidence } from './refresh-maintenance-evidence.mjs';
-import { buildRecoveryQueue, updatePublicationPilot, creditSnapshot, writeOperationsReport,
+import { buildRecoveryQueue, updatePublicationPilot, creditSnapshot, formatCreditSummary, writeOperationsReport,
   buildPublicationReviewPack, redemptionSummary, summarizeSourceReport, nativeImageSummary, buildEnrichmentQueue } from './server-operations-report.mjs';
 import { auditServerQuality } from './server-quality-audit.mjs';
 import { processDeals } from '../scraper/smart-summary.js';
@@ -211,6 +211,64 @@ test('daily reporting uses the authorized daily share of a pending request and t
   assert.equal(report.periodReservedOrSettledUsd, 1.65);
   assert.equal(report.rollingDayReservedOrSettledUsd, 1.05);
   assert.equal(report.astraEnrichment.regularRollingDayReservedOrSettledUsd, 0.55);
+});
+
+test('provider-enforced reporting separates old unresolved amounts from measured usage without a local ceiling or expiry', () => {
+  const past = '2026-11-05T00:00:00Z';
+  const policy = { mode: 'provider-enforced', periodId: 'fixture', periodLimitUsd: null, rollingDayLimitUsd: null,
+    requestLimitUsd: null, expiresAt: past,
+    astraEnrichment: { notBefore: '2026-11-01T00:00:00Z', rollingDayLimitUsd: null } };
+  const ledger = { creditPeriod: 'fixture', pausedUntil: 0, reservations: [
+    { at: +now - 5000, usd: 122.25, status: 'settled', creditPeriod: 'fixture' },
+    { at: +now - 50, usd: 1, dailyAuthorizedUsd: 0.4, status: 'reserved', creditPeriod: 'fixture' },
+    { at: +now - 2 * 86400000, usd: 2.75, status: 'reserved', creditPeriod: 'old' },
+    { at: +now - 2 * 86400000, usd: 3.5, status: 'settled', creditPeriod: 'old' },
+  ] };
+  const report = creditSnapshot(ledger, policy, now);
+  assert.equal(report.status, 'internal-ledger');
+  assert.equal(report.mode, 'provider-enforced');
+  assert.equal(report.localMonetaryLimitsEnforced, false);
+  for (const field of ['periodLimitUsd', 'rollingDayLimitUsd', 'requestLimitUsd', 'expiresAt', 'expired']) {
+    assert.equal(report[field], null);
+  }
+  assert.equal(report.historicalLocalExpiryAt, '2026-11-05T00:00:00.000Z');
+  assert.equal(report.periodSettledUsd, 122.25);
+  assert.equal(report.periodUnsettledLedgerUsd, 3.75);
+  assert.equal(report.rollingDaySettledUsd, 122.25);
+  assert.equal(report.rollingDayUnsettledLedgerUsd, 1);
+  assert.equal(report.unsettledReservations, 2);
+  assert.equal(report.astraEnrichment.active, true);
+  assert.equal(report.astraEnrichment.rollingDayLimitUsd, null);
+  assert.equal(report.providerBalanceKnown, false);
+  assert.match(formatCreditSummary(report), /Anbieterlimits ohne lokale Geldgrenzen/);
+  assert.match(formatCreditSummary(report), /122\.25 USD mit Nutzungsbeleg/);
+  assert.match(formatCreditSummary(report), /Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 1 USD/);
+});
+
+test('provider-enforced reporting keeps genuine shared and model waits visible and usage unknown without its ledger', () => {
+  const policy = { mode: 'provider-enforced', periodId: 'fixture', periodLimitUsd: null, rollingDayLimitUsd: null,
+    requestLimitUsd: null, astraEnrichment: { notBefore: '2026-11-01T00:00:00Z', rollingDayLimitUsd: null } };
+  const sharedPause = +now + 3600000, astraPause = +now + 7200000;
+  const ledger = { creditPeriod: 'fixture', pausedUntil: sharedPause, astraPausedUntil: astraPause, reservations: [],
+    modelPausedUntil: { 'gpt-6.2-astra': sharedPause, 'gpt-6.2-sol': +now - 50, 'unknown-model': astraPause },
+    costOverrun: { historical: true } };
+  const report = creditSnapshot(ledger, policy, now);
+  assert.equal(report.sharedPauseUntil, new Date(sharedPause).toISOString());
+  assert.deepEqual(report.modelPausedUntil, { 'gpt-6.2-astra': new Date(astraPause).toISOString() });
+  assert.equal(report.astraEnrichment.active, false);
+  assert.match(formatCreditSummary(report), /Gemeinsame Modellsperre bis/);
+  assert.match(formatCreditSummary(report), /gpt-6.2-astra pausiert bis/);
+  for (const missing of [null, { ...ledger, creditPeriod: 'unknown' }, { ...ledger, reservations: [null] }]) {
+    const unknown = creditSnapshot(missing, policy, now);
+    assert.equal(unknown.status, 'unavailable-or-invalid');
+    assert.equal(unknown.mode, 'provider-enforced');
+    assert.equal(unknown.localMonetaryLimitsEnforced, false);
+    assert.equal(unknown.rollingDaySettledUsd, undefined);
+    assert.match(formatCreditSummary(unknown), /Interne Nutzungsdaten sind derzeit nicht verfügbar/);
+  }
+  const invalid = creditSnapshot(ledger, { ...policy, requestLimitUsd: 1 }, now);
+  assert.equal(invalid.localMonetaryLimitsEnforced, null);
+  assert.match(formatCreditSummary(invalid), /API-Richtlinie ungültig/);
 });
 
 test('pilot does not count malformed, future, pre-sample or duplicate-ID labels and exposes missing evidence',()=>{

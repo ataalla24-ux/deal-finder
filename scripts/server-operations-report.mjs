@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { duplicateDealKey } from '../scraper/deal-evidence-utils.js';
-import { creditPeriodExposure, dailyCreditExposureUsd, isAstraEnrichmentActive, loadAiCreditPolicy, modelForTask } from '../scraper/ai-credit-budget.js';
+import { creditPeriodExposure, dailyCreditExposureUsd, DEAL_IMAGE_GENERATION_MODEL, isAstraEnrichmentActive, loadAiCreditPolicy, modelForTask } from '../scraper/ai-credit-budget.js';
 import { inspectSourceBackedQuality } from '../scraper/source-backed-quality.js';
 import { loadDealMapReviewContext, reviewDealMap } from './deal-map-review.mjs';
 import { maintenanceEvidenceFor } from './refresh-maintenance-evidence.mjs';
@@ -220,18 +220,35 @@ export function nativeImageSummary(native) {
 }
 
 export function creditSnapshot(ledger, policy, now = new Date()) {
+  const providerEnforced = policy.mode === 'provider-enforced';
+  const providerMode = providerEnforced ? { mode: policy.mode, localMonetaryLimitsEnforced: false,
+    periodLimitUsd: null, rollingDayLimitUsd: null, requestLimitUsd: null, expiresAt: null, expired: null,
+    historicalLocalExpiryAt: timestamp(policy.expiresAt) } : {};
+  if (providerEnforced && (policy.periodLimitUsd !== null || policy.rollingDayLimitUsd !== null
+      || policy.requestLimitUsd !== null || (policy.astraEnrichment !== undefined && policy.astraEnrichment?.rollingDayLimitUsd !== null))) {
+    return { status: 'invalid-local-policy', mode: policy.mode, localMonetaryLimitsEnforced: null, providerBalanceKnown: false };
+  }
   if (!ledger || ledger.creditPeriod !== policy.periodId || !Array.isArray(ledger.reservations)
-    || ledger.reservations.some(r => !Number.isFinite(r.usd) || r.usd < 0 || !Number.isFinite(r.at) || r.at > +now)) {
-    return { status: 'unavailable-or-invalid', providerBalanceKnown: false };
+    || ledger.reservations.some(r => !Number.isFinite(r?.usd) || r.usd < 0 || !Number.isFinite(r.at) || r.at > +now)) {
+    return { status: 'unavailable-or-invalid', providerBalanceKnown: false, ...providerMode };
   }
   const all = ledger.reservations, recent = all.filter(r => r.at > +now - 86400000);
   const sum = (values, amount = row => row.usd) => Number(values.reduce((total, row) => total + amount(row), 0).toFixed(6));
-  const dayAmount = row => dailyCreditExposureUsd(row, +now);
+  const dayAmount = row => providerEnforced ? row.usd : dailyCreditExposureUsd(row, +now);
   const exposed = creditPeriodExposure(all, policy.periodId);
+  const settled = rows => rows.filter(row => row.status === 'settled');
+  const unsettled = rows => rows.filter(row => row.status !== 'settled');
   const astra = exposed.filter(r => r.profile === 'astra-deal-enrichment');
   const pausedUntil = ledger.pausedUntil;
   const pauseKnown = Number.isFinite(pausedUntil) && Number.isFinite(+new Date(pausedUntil));
   const sharedPauseUntil = pauseKnown && pausedUntil > +now ? new Date(pausedUntil).toISOString() : null;
+  const modelPauses = providerEnforced ? Object.fromEntries(['gpt-6.2-sol', 'gpt-6.2-astra', DEAL_IMAGE_GENERATION_MODEL]
+    .flatMap(model => {
+      const deadlines = [ledger.modelPausedUntil?.[model]];
+      if (model === 'gpt-6.2-astra') deadlines.push(ledger.astraPausedUntil);
+      const at = Math.max(0, ...deadlines.filter(value => Number.isFinite(value) && Number.isFinite(+new Date(value))));
+      return at > +now ? [[model, new Date(at).toISOString()]] : [];
+    })) : {};
   const astraOpen = pauseKnown && !sharedPauseUntil
     && !(ledger.astraPausedUntil > +now || ledger.modelPausedUntil?.['gpt-6.2-astra'] > +now)
     && isAstraEnrichmentActive({ enabled: true, now: +now, policy });
@@ -239,13 +256,30 @@ export function creditSnapshot(ledger, policy, now = new Date()) {
     periodId: policy.periodId, periodLimitUsd: policy.periodLimitUsd, rollingDayLimitUsd: policy.rollingDayLimitUsd,
     periodReservedOrSettledUsd: sum(exposed), rollingDayReservedOrSettledUsd: sum(recent, dayAmount),
     ...(pauseKnown ? { sharedPauseUntil } : {}),
-    unsettledReservations: exposed.filter(r => r.status !== 'settled').length,
+    unsettledReservations: unsettled(exposed).length,
     ...(policy.astraEnrichment ? { astraEnrichment: { active: astraOpen,
       rollingDayLimitUsd: policy.astraEnrichment.rollingDayLimitUsd,
       reservedOrSettledUsd: sum(astra), settledCalls: astra.filter(r => r.status === 'settled').length,
       regularRollingDayReservedOrSettledUsd: sum(recent.filter(r => r.profile !== 'astra-deal-enrichment'), dayAmount) } } : {}),
     expiresAt: policy.expiresAt, expired: +now >= Date.parse(policy.expiresAt),
-    modelsLast24Hours: countBy(recent.map(r => r.model || 'unknown')) };
+    modelsLast24Hours: countBy(recent.map(r => r.model || 'unknown')),
+    ...providerMode,
+    ...(providerEnforced ? { periodSettledUsd: sum(settled(exposed)), periodUnsettledLedgerUsd: sum(unsettled(exposed)),
+      rollingDaySettledUsd: sum(settled(recent)), rollingDayUnsettledLedgerUsd: sum(unsettled(recent)),
+      modelPausedUntil: modelPauses } : {}) };
+}
+
+export function formatCreditSummary(credits) {
+  const pause = credits.sharedPauseUntil ? ' Gemeinsame Modellsperre bis ' + credits.sharedPauseUntil + '.' : '';
+  if (credits.status === 'invalid-local-policy') return 'API-Richtlinie ungültig. Anbieter-Kontostand unbekannt.';
+  if (credits.mode !== 'provider-enforced') {
+    return `API: ${credits.status}; ${credits.rollingDayReservedOrSettledUsd ?? 'unbekannt'} USD intern gebucht/reserviert in 24 Stunden. Kein Anbieter-Kontostand.${pause}`;
+  }
+  const usage = credits.status === 'internal-ledger'
+    ? `In 24 Stunden sind intern ${credits.rollingDaySettledUsd} USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf ${credits.rollingDayUnsettledLedgerUsd} USD.`
+    : 'Interne Nutzungsdaten sind derzeit nicht verfügbar.';
+  const modelPauses = Object.entries(credits.modelPausedUntil || {}).map(([model, at]) => ` ${model} pausiert bis ${at}.`).join('');
+  return `Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. ${usage} Anbieter-Kontostand unbekannt.${pause}${modelPauses}`;
 }
 
 async function readCreditLedger(request) {
@@ -353,7 +387,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
     routingReasoningEffort:'max',routingReasoningMode:'pro',routingScope:'new-requests',
     sourceYield,
     slack:{ newlyDelivered:null, status:'not-proven-by-this-report', reason:'Only actual message IDs/run-linked receipts count, never candidate counts.' } };
-  const markdown = `# FreeFinder Betriebsbericht\n\nStand: ${report.checkedAt}\n\n- ${live.length} Live-Angebote; ${queue.length} nicht-live Entwuerfe geprueft.\n- ${added === null ? 'Erste Bestandsaufnahme' : added.length+' neue IDs seit letzter Bestandsaufnahme'}; keine automatische Erfolgszuordnung.\n- ${queue.filter(r=>r.priority==='human-review-ready').length} Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.\n- Pilot: ${pilot.samples.length} Faelle gesammelt, ${pilot.evaluatedCases} unabhaengig bewertet, ${pilot.regularRuns.length} regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.\n- Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.\n- API: ${report.credits.status}; ${report.credits.rollingDayReservedOrSettledUsd ?? 'unbekannt'} USD intern gebucht/reserviert in 24 Stunden. Kein Anbieter-Kontostand.${report.credits.sharedPauseUntil ? ' Gemeinsame Modellsperre bis ' + report.credits.sharedPauseUntil + '.' : ''}\n\n## Naechste Schritte\n\n${Object.entries(report.sourceRecovery.byPriority).map(([key,n])=>'- '+key+': '+n).join('\n')}\n`;
+  const markdown = `# FreeFinder Betriebsbericht\n\nStand: ${report.checkedAt}\n\n- ${live.length} Live-Angebote; ${queue.length} nicht-live Entwuerfe geprueft.\n- ${added === null ? 'Erste Bestandsaufnahme' : added.length+' neue IDs seit letzter Bestandsaufnahme'}; keine automatische Erfolgszuordnung.\n- ${queue.filter(r=>r.priority==='human-review-ready').length} Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.\n- Pilot: ${pilot.samples.length} Faelle gesammelt, ${pilot.evaluatedCases} unabhaengig bewertet, ${pilot.regularRuns.length} regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.\n- Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.\n- ${formatCreditSummary(report.credits)}\n\n## Naechste Schritte\n\n${Object.entries(report.sourceRecovery.byPriority).map(([key,n])=>'- '+key+': '+n).join('\n')}\n`;
   if(apply) {
     for(const [file,value] of [['server-operations-report.json',report],['automatic-publication-pilot.json',pilot],
       ['automatic-publication-review-pack.json',reviewPack]]) fs.writeFileSync(path.join(root,'reviews',file),JSON.stringify(value,null,2)+'\n');

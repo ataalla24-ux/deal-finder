@@ -243,20 +243,22 @@ test('live cache keeps generic current copy and young posts but rechecks actual 
 });
 
 
-test('real schema, escaped target evidence and the actual per-model reservation determine review batch size', async () => {
+test('real schema and escaped target evidence determine review batches without a monetary cap', async () => {
   const items = Array.from({ length: 24 }, (_, i) => ({
     ...row('escaped-' + i), description: 'Ü"'.repeat(155), targetEvidence: { status: 'ok',
       page: { title: 'Zitat', textSnippet: 'Ü"'.repeat(380), description: 'Ü'.repeat(310) } },
   }));
   const endpoint = 'https://api.openai.com/v1/chat/completions';
   const policy = loadAiCreditPolicy();
+  assert.equal(policy.mode, 'provider-enforced');
+  assert.equal(policy.requestLimitUsd, null);
   for (const model of ['gpt-6.2-astra', 'gpt-6.2-sol']) {
     const sizes = [];
     const output = await reviewLiveDealBatches(items, { now, model, classify: async (batch, date, candidates, chosenModel) => {
       const request = liveReviewRequest(batch, date, candidates, chosenModel);
       const { reservedUsd, init } = prepareFreeCreditCall(endpoint, request);
       assert.equal(chosenModel, model);
-      assert.ok(reservedUsd <= policy.requestLimitUsd);
+      assert.ok(reservedUsd > 0);
       assert.ok(Buffer.byteLength(init.body) <= 80000);
       sizes.push(batch.length);
       return response(batch);

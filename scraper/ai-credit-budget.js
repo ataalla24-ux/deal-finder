@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { githubQuotaStore } from './instagram-shared-quota.js';
+import { retryAfterAt } from './source-http-policy.js';
 import {
   OPENAI_BACKGROUND_TIMEOUT_MS,
   OPENAI_RESPONSES_URL,
@@ -64,7 +65,7 @@ export function isAstraEnrichmentActive({ enabled = process.env.FREEFINDER_ASTRA
   const profile = policy.astraEnrichment;
   return (profile?.rollingDayLimitUsd === null || profile?.rollingDayLimitUsd > 0)
     && now >= Date.parse(profile.notBefore)
-    && now + 120000 < Date.parse(policy.expiresAt);
+    && (policy.mode === 'provider-enforced' || now + 120000 < Date.parse(policy.expiresAt));
 }
 
 export function modelForTask(_task, override) {
@@ -102,23 +103,30 @@ export function validateCreditPolicy(policy, now = Date.now()) {
   const start = Date.parse(policy?.notBefore), end = Date.parse(policy?.expiresAt);
   const guard = policy?.providerGuard;
   const astra = policy?.astraEnrichment;
-  if (policy?.version !== 1 || policy.mode !== 'free-credit-only' || !policy.periodId
+  const localLimits = policy?.mode === 'free-credit-only';
+  if (policy?.version !== 1 || !['free-credit-only', 'provider-enforced'].includes(policy.mode) || !policy.periodId
     || policy.paidFallback !== false || policy.automaticRenewalAssumed !== false
-    || !Number.isFinite(start) || !Number.isFinite(end) || now < start || now + 120000 >= end
+    || !Number.isFinite(start) || !Number.isFinite(end) || start >= end
+    || (localLimits && (now < start || now + 120000 >= end))
     || end - start > 32 * DAY
     || (policy.rolloverFrom !== undefined
       && (typeof policy.rolloverFrom !== 'string' || !policy.rolloverFrom || policy.rolloverFrom === policy.periodId))
     || guard?.enforced !== true || guard.scope !== 'organization'
     || guard.autoReload !== false || guard.paidBalanceAvailable !== false
     || !Number.isFinite(Date.parse(guard.verifiedAt)) || Date.parse(guard.verifiedAt) > now
-    || ![policy.periodLimitUsd, policy.requestLimitUsd, guard.monthlyLimitUsd]
-      .every(value => Number.isFinite(value) && value > 0)
-    || policy.periodLimitUsd > guard.monthlyLimitUsd || !validDailyLimit(policy.rollingDayLimitUsd, policy.periodLimitUsd)
+    || !Number.isFinite(guard.monthlyLimitUsd) || guard.monthlyLimitUsd <= 0
     || (astra !== undefined && (!Number.isFinite(Date.parse(astra?.notBefore))
-      || Date.parse(astra.notBefore) < start || Date.parse(astra.notBefore) >= end
-      || !validDailyLimit(astra.rollingDayLimitUsd, policy.periodLimitUsd)))) {
+      || Date.parse(astra.notBefore) < start || Date.parse(astra.notBefore) >= end))) {
     throw paused('unverified-expired-or-unsafe-credit-policy');
   }
+  const dollarCaps = [policy.periodLimitUsd, policy.requestLimitUsd];
+  const dailyCaps = [policy.rollingDayLimitUsd, ...(astra ? [astra.rollingDayLimitUsd] : [])];
+  const validCaps = localLimits
+    ? dollarCaps.every(value => Number.isFinite(value) && value > 0)
+      && policy.periodLimitUsd <= guard.monthlyLimitUsd
+      && dailyCaps.every(value => validDailyLimit(value, policy.periodLimitUsd))
+    : [...dollarCaps, ...dailyCaps].every(value => value === null);
+  if (!validCaps) throw paused('unverified-expired-or-unsafe-credit-policy');
   return policy;
 }
 
@@ -134,8 +142,8 @@ function prepareImageGenerationRequest(init) {
   }
   if (typeof body.prompt !== 'string' || !body.prompt.trim()
     || Buffer.byteLength(body.prompt,'utf8') > 8000) throw paused('image-prompt-limit');
-  // This fixed single-image operation holds the complete existing per-call dollar
-  // before dispatch; its actual text/image token receipt settles the same ledger.
+  // Retain the conservative estimate for this fixed one-image request until
+  // its actual text/image token receipt settles the shared ledger.
   return { init: {...init,body:JSON.stringify(body)}, model:DEAL_IMAGE_GENERATION_MODEL,
     modality:'image', reservedUsd:1 };
 }
@@ -303,11 +311,15 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     if (stopped) throw paused('runner-paused');
     validateCreditPolicy(policy, clock());
     background = background === true;
-    const grantEndsAt = Date.parse(policy.expiresAt);
+    const localLimits = policy.mode === 'free-credit-only';
+    // In provider-enforced mode the prior grant dates identify ledger entries.
+    // They are not assumptions about the active balance or a dispatch deadline.
+    const fundingPeriodEnd = Date.parse(policy.expiresAt);
+    const grantEndsAt = localLimits ? fundingPeriodEnd : Infinity;
     const deadline = background ? clock() + OPENAI_BACKGROUND_TIMEOUT_MS : 0;
     if (background && deadline >= grantEndsAt) throw paused('background-period-ending');
     const prepared = prepareFreeCreditCall(url, init, { background });
-    if (prepared.modality === 'image' && clock() + OPENAI_IMAGE_TIMEOUT_MS >= Date.parse(policy.expiresAt)) {
+    if (prepared.modality === 'image' && clock() + OPENAI_IMAGE_TIMEOUT_MS >= grantEndsAt) {
       throw paused('image-generation-period-ending');
     }
     if (prepared.modality === 'image' && (typeof imageGenerationKey !== 'string' || !/^[a-f0-9]{64}$/.test(imageGenerationKey))) {
@@ -317,7 +329,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     const profileActive = isAstraEnrichmentActive({ enabled: allowAstraEnrichment, now: clock(), policy });
     if (prepared.modality !== 'image' && astra !== profileActive) throw paused('model-outside-active-profile');
     const { adaptChat, providerUrl } = prepared;
-    if (prepared.reservedUsd > policy.requestLimitUsd) throw paused('request-cost-limit');
+    if (localLimits && prepared.reservedUsd > policy.requestLimitUsd) throw paused('request-cost-limit');
     const id = randomUUID(), at = clock();
     await update(state => {
       if (prepared.modality === 'image' && state.reservations.some(row => row.imageGenerationKey === imageGenerationKey)) {
@@ -325,35 +337,39 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
       }
       if (astra && Number(state.astraPausedUntil) > at) throw paused('astra-provider-pause');
       if (state.modelPausedUntil?.[prepared.model] > at) throw paused('model-provider-pause');
-      // Compare integer microdollars. A cost estimate sizes work but does not
-      // limit what Pro can meter; escrow the entire per-call risk from the grant.
-      const micros = usd => Math.round(usd * 1e6);
-      const periodRows = creditPeriodExposure(state.reservations, policy.periodId);
-      const remainingPeriod = micros(policy.periodLimitUsd) - periodRows.reduce((sum,row) => sum + micros(row.usd), 0);
-      const dailyRows = state.reservations.filter(row => row.at > at - DAY);
-      const remainingDay = (limit, rows) => limit === null ? Infinity
-        : micros(limit) - rows.reduce((sum,row) => sum + micros(dailyCreditExposureUsd(row, at)), 0);
-      const combinedLimit = policy.astraEnrichment ? policy.astraEnrichment.rollingDayLimitUsd : policy.rollingDayLimitUsd;
-      const combined = remainingDay(combinedLimit, dailyRows);
-      const dayCapacity = astra ? combined : Math.min(combined,
-        remainingDay(policy.rollingDayLimitUsd, dailyRows.filter(row => row.profile !== ASTRA_PROFILE)));
-      const ceiling = micros(policy.requestLimitUsd), estimate = micros(prepared.reservedUsd);
-      if (remainingPeriod < ceiling || dayCapacity < estimate) throw paused('shared-spend-limit');
-      const correction = preserveDealCorrectionCapacity
-        ? 2 * Math.min(ceiling, micros(reservedRequestUsd(SOL, MAX_TEXT_BYTES))) : 0;
-      if (remainingPeriod - ceiling < correction || dayCapacity - estimate < correction) throw paused('pending-deal-correction-priority');
-      const dailyAuthorizedUsd = Math.min(ceiling, dayCapacity - correction) / 1e6;
-      return { ...state, reservations: [...state.reservations, { id, at, usd: policy.requestLimitUsd,
-        estimatedUsd: prepared.reservedUsd, dailyAuthorizedUsd, creditPeriod: policy.periodId,
+      let reservedUsd = prepared.reservedUsd;
+      let dailyAuthorizedUsd;
+      if (localLimits) {
+        // The legacy grant mode holds the full per-call allowance before dispatch.
+        const micros = usd => Math.round(usd * 1e6);
+        const periodRows = creditPeriodExposure(state.reservations, policy.periodId);
+        const remainingPeriod = micros(policy.periodLimitUsd) - periodRows.reduce((sum,row) => sum + micros(row.usd), 0);
+        const dailyRows = state.reservations.filter(row => row.at > at - DAY);
+        const remainingDay = (limit, rows) => limit === null ? Infinity
+          : micros(limit) - rows.reduce((sum,row) => sum + micros(dailyCreditExposureUsd(row, at)), 0);
+        const combinedLimit = policy.astraEnrichment ? policy.astraEnrichment.rollingDayLimitUsd : policy.rollingDayLimitUsd;
+        const combined = remainingDay(combinedLimit, dailyRows);
+        const dayCapacity = astra ? combined : Math.min(combined,
+          remainingDay(policy.rollingDayLimitUsd, dailyRows.filter(row => row.profile !== ASTRA_PROFILE)));
+        const ceiling = micros(policy.requestLimitUsd), estimate = micros(prepared.reservedUsd);
+        if (remainingPeriod < ceiling || dayCapacity < estimate) throw paused('shared-spend-limit');
+        const correction = preserveDealCorrectionCapacity
+          ? 2 * Math.min(ceiling, micros(reservedRequestUsd(SOL, MAX_TEXT_BYTES))) : 0;
+        if (remainingPeriod - ceiling < correction || dayCapacity - estimate < correction) throw paused('pending-deal-correction-priority');
+        dailyAuthorizedUsd = Math.min(ceiling, dayCapacity - correction) / 1e6;
+        reservedUsd = policy.requestLimitUsd;
+      }
+      return { ...state, reservations: [...state.reservations, { id, at, usd: reservedUsd,
+        estimatedUsd: prepared.reservedUsd, ...(localLimits ? { dailyAuthorizedUsd } : {}), creditPeriod: policy.periodId,
         model: prepared.model,
         ...(prepared.modality === 'image'
           ? {modality:'image',profile:'deal-image-generation',imageGenerationKey,imageSize:'1536x1024',imageQuality:'high',imageComplexity:'high'}
           : {reasoningEffort:'max',reasoningMode:'pro',...(astra ? {profile:ASTRA_PROFILE} : {})}),
-        count: 1, expiresAt: Date.parse(policy.expiresAt), status: 'reserved' }] };
+        count: 1, expiresAt: fundingPeriodEnd, status: 'reserved' }] };
     });
     // Never send an unreserved call, including after slow storage crosses expiry.
     validateCreditPolicy(policy, clock());
-    if (prepared.modality === 'image' && clock() + OPENAI_IMAGE_TIMEOUT_MS >= Date.parse(policy.expiresAt)) {
+    if (prepared.modality === 'image' && clock() + OPENAI_IMAGE_TIMEOUT_MS >= grantEndsAt) {
       throw paused('image-generation-period-ending');
     }
     if (background && clock() + OPENAI_BACKGROUND_TIMEOUT_MS >= grantEndsAt) throw paused('background-period-ending');
@@ -380,6 +396,9 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
         parameter: SAFE_PARAMETERS.includes(payload.error?.param) ? payload.error.param : null }));
       const billingFailure = codes.some(code => /quota|billing|credit_balance|spend_limit|usage_limit/.test(String(code || '')));
       const authenticationFailure = response.status === 401 || codes.includes('invalid_api_key');
+      const providerRetryAt = response.status === 429
+        ? Date.parse(retryAfterAt(response.headers.get('retry-after'), new Date(clock()))) || 0 : 0;
+      const providerUnavailable = billingFailure || authenticationFailure || response.status === 403;
       const modelAccessFailure = !response.ok && !billingFailure && !authenticationFailure
         && [400, 403, 404].includes(response.status) && codes.includes('model_not_found');
       if (modelAccessFailure) {
@@ -388,9 +407,10 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
           [prepared.model]: Math.max(state.modelPausedUntil?.[prepared.model] || 0, until) },
           // Older deployed Astra workers still read this field.
           ...(astra ? { astraPausedUntil: Math.max(state.astraPausedUntil || 0, until) } : {}) }), { dispatched: true });
-      } else if (billingFailure || authenticationFailure || response.status === 403) {
-        stopped = true;
-        await update(state => ({ ...state, pausedUntil: Math.max(state.pausedUntil || 0, clock() + 6 * 3600000) }), { dispatched: true });
+      } else if (providerUnavailable || providerRetryAt) {
+        stopped ||= providerUnavailable;
+        const until = Math.max(providerRetryAt, providerUnavailable ? clock() + 6 * 3600000 : 0);
+        await update(state => ({ ...state, pausedUntil: Math.max(state.pausedUntil, until) }), { dispatched: true });
       }
       if (response.ok && (background || !billingFailure && !authenticationFailure)) {
         const usage = payload.usage;
@@ -404,7 +424,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
         const actual = !hasUsage ? null : prepared.modality === 'image'
           ? meteredImageUsageUsd(usage) : meteredUsageUsd(prepared.model, input, output);
         if (actual !== null) {
-          const overrun = actual > policy.requestLimitUsd;
+          const overrun = localLimits && actual > policy.requestLimitUsd;
           if (overrun) stopped = true;
           await update(state => {
             // Other workers may have paused new spending after this call was sent.
@@ -412,7 +432,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
             if (!state.reservations.some(row => row.id === id && row.status === 'reserved')) throw paused('missing-reservation');
             return {
               ...state,
-              ...(overrun ? { pausedUntil: Math.max(state.pausedUntil, Date.parse(policy.expiresAt)),
+              ...(overrun ? { pausedUntil: Math.max(state.pausedUntil, fundingPeriodEnd),
                 costOverrun: state.costOverrun || { reservationId: id, model: prepared.model, reservedUsd: policy.requestLimitUsd, actualUsd: actual } } : {}),
               reservations: state.reservations.map(row => row.id === id
                 ? { ...row, usd: actual, status: 'settled', inputTokens: input, outputTokens: output,

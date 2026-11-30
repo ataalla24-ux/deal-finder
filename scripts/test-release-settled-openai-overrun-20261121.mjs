@@ -5,7 +5,7 @@ import { releaseSettledOverrun, requireRecoveryGeneration } from './release-sett
 
 const now = Date.parse('2026-11-21T12:49:00Z');
 const configured = loadAiCreditPolicy();
-const policy = { ...configured, rollingDayLimitUsd: 2,
+const policy = { ...configured, mode: 'free-credit-only', periodLimitUsd: 100, requestLimitUsd: 1, rollingDayLimitUsd: 2,
   astraEnrichment: { ...configured.astraEnrichment, rollingDayLimitUsd: 38 } };
 const commit = 'c0b4829031f8fbb4db9d86744670bd8e111d9ffa';
 function state() {

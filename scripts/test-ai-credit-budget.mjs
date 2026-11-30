@@ -10,7 +10,8 @@ import { classifyWithOpenAi } from '../scraper/instagram-ai-agent.js';
 
 const now = Date.parse('2026-11-06T12:00:00Z');
 const configured = loadAiCreditPolicy();
-const historicPolicy = { ...configured, rollingDayLimitUsd: 2,
+const legacyConfigured = { ...configured, mode: 'free-credit-only', periodLimitUsd: 100, requestLimitUsd: 1 };
+const historicPolicy = { ...legacyConfigured, rollingDayLimitUsd: 2,
   astraEnrichment: { ...configured.astraEnrichment, rollingDayLimitUsd: 38 } };
 const policy = { ...historicPolicy, periodId: 'fixture-grant', rolloverFrom: undefined, periodLimitUsd: 38,
   notBefore: '2026-11-05T23:20:00Z', expiresAt: '2026-11-20T08:10:11Z',
@@ -335,14 +336,14 @@ test('free-only policy rejects expiry, paid fallback, unsafe provider state and 
 });
 
 test('a verified grant can cross a calendar month without assuming another renewal', () => {
-  const inside = Date.parse(configured.notBefore) + 60000;
-  assert.equal(validateCreditPolicy(configured, inside), configured);
-  const atProviderLimit = { ...configured, periodLimitUsd: configured.providerGuard.monthlyLimitUsd };
+  const inside = Date.parse(legacyConfigured.notBefore) + 60000;
+  assert.equal(validateCreditPolicy(legacyConfigured, inside), legacyConfigured);
+  const atProviderLimit = { ...legacyConfigured, periodLimitUsd: legacyConfigured.providerGuard.monthlyLimitUsd };
   assert.equal(validateCreditPolicy(atProviderLimit, inside), atProviderLimit);
   assert.throws(() => validateCreditPolicy({ ...atProviderLimit, periodLimitUsd: atProviderLimit.periodLimitUsd + 0.01 }, inside));
-  const cycleEnd = Date.parse(configured.expiresAt);
-  assert.equal(validateCreditPolicy(configured, cycleEnd - 120001), configured);
-  assert.throws(() => validateCreditPolicy(configured, cycleEnd - 120000));
+  const cycleEnd = Date.parse(legacyConfigured.expiresAt);
+  assert.equal(validateCreditPolicy(legacyConfigured, cycleEnd - 120001), legacyConfigured);
+  assert.throws(() => validateCreditPolicy(legacyConfigured, cycleEnd - 120000));
 });
 
 test('grant rollover preserves every prior reservation and still charges unknown usage', async () => {
@@ -551,21 +552,19 @@ test('full period coverage, shared Astra/Sol day coverage and daily-only exhaust
   await request(store,successful,at+86400000);
 });
 
-test('the active period-only policy admits Sol and Astra above the former daily limits', async () => {
-  assert.equal(configured.rollingDayLimitUsd, null);
-  assert.equal(configured.astraEnrichment.rollingDayLimitUsd, null);
-  assert.equal(configured.periodLimitUsd, 100);
-  assert.equal(configured.requestLimitUsd, 1);
-  const at = Date.parse(configured.astraEnrichment.notBefore) + 60000;
-  const missingSolLimit = { ...configured };
+test('the legacy period-only policy admits Sol and Astra above the former daily limits', async () => {
+  assert.equal(legacyConfigured.rollingDayLimitUsd, null);
+  assert.equal(legacyConfigured.astraEnrichment.rollingDayLimitUsd, null);
+  const at = Date.parse(legacyConfigured.astraEnrichment.notBefore) + 60000;
+  const missingSolLimit = { ...legacyConfigured };
   delete missingSolLimit.rollingDayLimitUsd;
-  const missingAstraLimit = structuredClone(configured);
+  const missingAstraLimit = structuredClone(legacyConfigured);
   delete missingAstraLimit.astraEnrichment.rollingDayLimitUsd;
   assert.throws(() => validateCreditPolicy(missingSolLimit, at), /unverified-expired-or-unsafe-credit-policy/);
   assert.throws(() => validateCreditPolicy(missingAstraLimit, at), /unverified-expired-or-unsafe-credit-policy/);
   const astraProfile = 'astra-deal-enrichment';
   const prior = (usd, profile, hoursAgo = 1) => ({
-    at: at - hoursAgo * 3600000, creditPeriod: configured.periodId, usd, status: 'settled', profile,
+    at: at - hoursAgo * 3600000, creditPeriod: legacyConfigured.periodId, usd, status: 'settled', profile,
   });
   const sent = [];
   const request = (budget, rows, model = 'gpt-6.2-sol', requestInit = init(model)) => {
@@ -581,13 +580,122 @@ test('the active period-only policy admits Sol and Astra above the former daily 
   const aboveFormerDayLimits = [prior(2.55), prior(36, astraProfile)];
   for (const model of ['gpt-6.2-sol', 'gpt-6.2-astra']) {
     await assert.rejects(request(historicPolicy, aboveFormerDayLimits, model), /shared-spend-limit/);
-    assert.equal((await request(configured, aboveFormerDayLimits, model)).status, 200);
-    await assert.rejects(request(configured, [prior(99.5, undefined, 48)], model), /shared-spend-limit/);
+    assert.equal((await request(legacyConfigured, aboveFormerDayLimits, model)).status, 200);
+    await assert.rejects(request(legacyConfigured, [prior(99.5, undefined, 48)], model), /shared-spend-limit/);
   }
   const images = Array.from({ length: 3 }, () => ({ type: 'image_url', image_url: { url: 'https://example.invalid/mock.png' } }));
   const expensive = init('gpt-6.2-astra', { messages: [{ role: 'user', content: images }] });
-  await assert.rejects(request(configured, [], 'gpt-6.2-astra', expensive), /request-cost-limit/);
+  await assert.rejects(request(legacyConfigured, [], 'gpt-6.2-astra', expensive), /request-cost-limit/);
   assert.deepEqual(sent, ['gpt-6.2-sol', 'gpt-6.2-astra']);
+});
+
+test('provider-enforced policy requires explicit null local caps and keeps the existing provider guard', () => {
+  const afterOldGrant = Date.parse(configured.expiresAt) + 60_000;
+  assert.equal(configured.mode, 'provider-enforced');
+  assert.equal(validateCreditPolicy(configured, afterOldGrant), configured);
+  assert.equal(isAstraEnrichmentActive({ enabled: true, now: afterOldGrant, policy: configured }), true);
+  for (const cap of ['periodLimitUsd', 'requestLimitUsd', 'rollingDayLimitUsd']) {
+    const missing = { ...configured };
+    delete missing[cap];
+    assert.throws(() => validateCreditPolicy(missing, afterOldGrant), /unsafe-credit-policy/);
+    assert.throws(() => validateCreditPolicy({ ...configured, [cap]: 1 }, afterOldGrant), /unsafe-credit-policy/);
+  }
+  assert.throws(() => validateCreditPolicy({ ...configured, astraEnrichment: { notBefore: configured.notBefore } }, afterOldGrant), /unsafe-credit-policy/);
+  assert.throws(() => validateCreditPolicy({ ...configured, providerGuard: { ...configured.providerGuard, autoReload: true } }, afterOldGrant), /unsafe-credit-policy/);
+  assert.throws(() => validateCreditPolicy({ ...configured, paidFallback: true }, afterOldGrant), /unsafe-credit-policy/);
+});
+
+test('near-cap old ledger remains intact; estimates reserve and overages settle without a monetary pause', async () => {
+  const at = Date.parse('2026-11-30T10:29:00Z');
+  const prior = { at: at - 2 * 86400000, creditPeriod: configured.periodId, expiresAt: Date.parse(configured.expiresAt), model: 'gpt-6.2-sol', count: 1 };
+  const reservations = [{ ...prior, id: 'historical-settled', status: 'settled', usd: 47.662777 },
+    ...Array.from({ length: 64 }, (_, i) => ({ ...prior, id: 'historical-' + i, status: 'reserved', usd: 0.79 })),
+    { ...prior, id: 'historical-prior-grant', creditPeriod: configured.rolloverFrom, status: 'reserved', usd: 0.780947 }];
+  const store = memory({ version: 1, creditPeriod: configured.periodId, pausedUntil: 0, reservations });
+  let calls = 0;
+  const transport = async (_url, prepared) => {
+    calls++;
+    const row = store.state.reservations.at(-1);
+    assert.equal(row.status, 'reserved');
+    assert.equal(row.usd, row.estimatedUsd);
+    assert.equal(Object.hasOwn(row, 'dailyAuthorizedUsd'), false);
+    const body = JSON.parse(prepared.body);
+    assert.equal(body.max_output_tokens, 8192);
+    if (body.model === 'gpt-6.2-astra') assert(row.usd > 1, 'actual prepared request exceeds the former dollar cap');
+    return calls === 1 ? Response.json({ usage: { input_tokens: 10000, output_tokens: 120000 } }) : successful();
+  };
+  const ordinary = createCreditBudget({ store, policy: configured, clock: () => at, request: transport });
+  assert.equal((await ordinary(url, init(), { preserveDealCorrectionCapacity: true })).status, 200);
+  assert.equal(store.state.reservations.at(-1).usd, 1.225);
+  assert.equal(store.state.reservations.at(-1).status, 'settled');
+  assert.equal(store.state.pausedUntil, 0);
+  assert.equal(store.state.costOverrun, undefined);
+  const astra = createCreditBudget({ store, policy: configured, clock: () => at, request: transport, allowAstraEnrichment: true });
+  const images = Array.from({ length: 3 }, () => ({ type: 'image_url', image_url: { url: 'https://example.invalid/mock.png' } }));
+  assert.equal((await astra(url, init('gpt-6.2-astra', { messages: [{ role: 'user', content: images }] }))).status, 200);
+  assert.deepEqual(store.state.reservations.slice(0, reservations.length), reservations);
+  assert.equal(calls, 2);
+});
+
+test('provider-enforced Background still books the original result after the former grant date', async () => {
+  const at = Date.parse(configured.expiresAt) + 60_000;
+  const store = memory();
+  const request = createCreditBudget({ store, policy: configured, clock: () => at, request: async (target, options) => {
+    assert.equal(target, responsesUrl);
+    assert.equal(options.method, 'POST');
+    assert.equal(store.state.reservations[0].status, 'reserved');
+    return backgroundState('completed', backgroundResult);
+  } });
+  assert.equal((await request(url, init(), { background: true })).status, 200);
+  assert.equal(store.state.reservations[0].status, 'settled');
+  assert.equal(store.state.reservations[0].expiresAt, Date.parse(configured.expiresAt));
+});
+
+test('explicit 429, token-access errors and billing failures still stop new calls across workers', async () => {
+  const at = Date.parse('2026-11-30T10:29:00Z');
+  const initial = { version: 1, creditPeriod: configured.periodId, pausedUntil: 0, reservations: [] };
+  for (const [status, code, headers, waitMs] of [
+    [429, 'rate_limit_exceeded', { 'retry-after': '7200' }, 7_200_000],
+    [401, 'invalid_api_key', {}, 21_600_000],
+    [429, 'insufficient_quota', { 'retry-after': '36000' }, 36_000_000],
+  ]) {
+    const store = memory(initial);
+    let calls = 0;
+    const request = async () => { calls++; return Response.json({ error: { code, message: 'PRIVATE' } }, { status, headers }); };
+    const first = createCreditBudget({ store, policy: configured, clock: () => at, request });
+    assert.equal((await first(url, init())).status, status);
+    assert.equal(store.state.pausedUntil, at + waitMs);
+    const second = createCreditBudget({ store, policy: configured, clock: () => at + waitMs - 1, request });
+    await assert.rejects(second(url, init()), /storage-or-provider-pause/);
+    assert.equal(calls, 1);
+    assert.equal(store.state.reservations.length, 1);
+    assert.doesNotMatch(JSON.stringify(store.state), /PRIVATE/);
+  }
+});
+
+test('existing shared stops and concurrent single-image reservations remain binding without dollar caps', async () => {
+  const at = Date.parse('2026-11-30T10:29:00Z');
+  const initial = { version: 1, creditPeriod: configured.periodId, pausedUntil: at + 60_000, reservations: [] };
+  const held = memory(initial);
+  await assert.rejects(createCreditBudget({ store: held, policy: configured, clock: () => at,
+    request: () => assert.fail('the previous shared stop must prevent dispatch') })(url, init()), /storage-or-provider-pause/);
+  assert.deepEqual(held.state, initial);
+
+  let dispatches = 0;
+  const store = memory();
+  const worker = () => createCreditBudget({ store, policy: configured, clock: () => at, request: async () => {
+    dispatches++;
+    assert.equal(store.state.reservations[0].status, 'reserved');
+    return generatedImage();
+  } });
+  const options = { imageGenerationKey: 'a'.repeat(64) };
+  const race = await Promise.allSettled([worker()(DEAL_IMAGE_GENERATION_URL, imageInit(), options),
+    worker()(DEAL_IMAGE_GENERATION_URL, imageInit(), options)]);
+  assert.equal(race.filter(result => result.status === 'fulfilled').length, 1);
+  assert.match(race.find(result => result.status === 'rejected').reason.message, /image-generation-already-dispatched/);
+  assert.equal(dispatches, 1);
+  assert.equal(store.state.reservations.length, 1);
+  assert.equal(store.state.reservations[0].status, 'settled');
 });
 
 test('concurrent Sol cannot reuse an Astra day reservation and ambiguous calls keep the whole period exposure', async () => {

@@ -30,14 +30,28 @@ export async function verifyModelRouting({ variant, task = 'review', apiKey = pr
   });
   if (!response.ok) throw Error(`Budgeted model probe failed: ${model}, HTTP ${response.status}`);
   const body = await response.json();
-  if (!body.model?.startsWith(model) || body.choices?.[0]?.finish_reason !== 'stop') {
+  const actualModel = body?.model;
+  const dateSuffix = typeof actualModel === 'string' && actualModel.startsWith(model + '-')
+    ? actualModel.slice(model.length + 1) : '';
+  const snapshotDate = new Date(dateSuffix + 'T00:00:00Z');
+  const validSnapshot = /^\d{4}-\d{2}-\d{2}$/.test(dateSuffix) && Number.isFinite(+snapshotDate)
+    && snapshotDate.toISOString().slice(0, 10) === dateSuffix;
+  const choice = body?.choices?.[0];
+  if ((actualModel !== model && !validSnapshot) || body?.choices?.length !== 1 || choice?.finish_reason !== 'stop') {
     throw Error(`Incomplete or unexpected model response: ${model}`);
   }
-  const result = JSON.parse(body.choices[0].message?.content || '{}');
-  if (!cases.every(row => result[row.id] === row.accepted) || !(body.usage?.total_tokens > 0)) {
+  let result;
+  try { result = JSON.parse(choice.message?.content); }
+  catch { throw Error(`Invalid structured model response: ${model}`); }
+  const usage = { inputTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens,
+    totalTokens: body.usage?.total_tokens };
+  if (!result || Object.keys(result).length !== cases.length || !cases.every(row => result[row.id] === row.accepted)
+    || !Object.values(usage).every(value => Number.isSafeInteger(value) && value > 0)
+    || usage.totalTokens !== usage.inputTokens + usage.outputTokens) {
     throw Error(`Structured quality checks failed for ${model}`);
   }
-  return { task, model, status: 'ok', qualityCasesPassed: cases.length, tokens: body.usage.total_tokens, slackDelivery: false };
+  return { task, model, actualModel, status: 'ok', qualityCasesPassed: cases.length,
+    tokens: usage.totalTokens, usage, slackDelivery: false };
 }
 
 async function main() {

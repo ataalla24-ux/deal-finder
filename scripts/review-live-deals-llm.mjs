@@ -760,12 +760,13 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   const errors = [];
   const pending = [];
   const referenceDate = now.toISOString();
-  const { requestLimitUsd } = loadAiCreditPolicy();
+  const { mode, requestLimitUsd } = loadAiCreditPolicy();
+  const uncappedRequestCost = mode === 'provider-enforced' && requestLimitUsd === null;
   function sizeIssue(inputs, peers) {
     try {
       const request = liveReviewRequest(inputs, referenceDate, peers, model);
       const prepared = prepareFreeCreditCall(CHAT_COMPLETIONS_URL, request);
-      return prepared.reservedUsd > requestLimitUsd ? 'request-cost-limit' : '';
+      return !uncappedRequestCost && prepared.reservedUsd > requestLimitUsd ? 'request-cost-limit' : '';
     } catch (error) {
       if (error.budgetReason === 'input-limit') return error.budgetReason;
       throw error;

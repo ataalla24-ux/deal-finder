@@ -115,7 +115,8 @@ function budgetStore(afterWrite=()=>{}) {
 }
 
 test('image admission reserves its full five-minute window, including after a delayed ledger write',async()=>{
-  const policy=loadAiCreditPolicy(),end=Date.parse(policy.expiresAt);
+  const policy={...loadAiCreditPolicy(),mode:'free-credit-only',periodLimitUsd:100,requestLimitUsd:1};
+  const end=Date.parse(policy.expiresAt);
   const imageOptions={imageGenerationKey:'c'.repeat(64)};
   let calls=0;
   const provider=async()=>{calls++;return Response.json({});};
