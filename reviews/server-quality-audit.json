@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-29T19:14:39.526Z",
-  "feedHash": "b811638985f0684d35bf72c8939509ae23293750a757b40c680e91bc39e73f4b",
-  "mapContextHash": "5068c259237d43408adfffc13b1696c5137763d2ce3bb8cae501b00dbfb29fde",
+  "checkedAt": "2026-11-30T10:25:21.927Z",
+  "feedHash": "99211750da920725ad0458065540475c70d9b585cb521c6e1e2a5f94548e77a1",
+  "mapContextHash": "e329d7dee032b6a667f75f5900ec7dc14de2c6f86ba3a15290e024f3641c467f",
   "sourceEvidenceHash": "a360965022cace9dcf84ce7584b6796b6bf1516dd5c5a36e39d6db0b0cd7f98e",
-  "liveCount": 103,
+  "liveCount": 98,
   "checks": {
     "sourceCopyDate": true,
     "map": true,
@@ -70,9 +70,9 @@
     "sharedAssignments": [],
     "caveat": "Current compiled selection and bounded asset/crop review; changed feeds need a fresh observation. No installed-version or recipient UI certification."
   },
-  "modelCalls": 1,
-  "photoDeferred": 1,
-  "visionModel": "gpt-6.2-astra",
+  "modelCalls": 0,
+  "photoDeferred": 0,
+  "visionModel": "gpt-6.2-sol",
   "reasoningEffort": "max",
   "reasoningMode": "pro",
   "automaticPublicationEnabled": false,
@@ -99,17 +99,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/restaurant-buffet.webp",
         "key": "restaurant-buffet",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-28T18:59:02.123Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -144,17 +134,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": true,
-        "status": "needs-review",
-        "checkedAt": "2026-11-28T18:59:02.123Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -187,17 +167,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-28T18:59:02.123Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -236,17 +206,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/pizza.webp",
         "key": "pizza",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-26T20:16:27.933Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -255,39 +215,22 @@
     },
     {
       "id": "meta-ig-18379885654240780",
-      "issues": [
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        },
-        {
-          "code": "map-incomplete",
-          "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-        }
-      ],
-      "requiresReview": true,
+      "issues": [],
+      "requiresReview": false,
       "publicationMode": "human-approval",
       "automaticPublicationAllowed": false,
-      "fingerprint": "570d7593b23b78561035c19367c3e5a43adde3fc633ebbb58234b11a81ed02e9",
+      "fingerprint": "7d77b1e67e0e364c0b66d7b0c25ed2ae49d1dc9465e2be7406f1ad6a8386f3d7",
       "map": {
-        "status": "needs-review",
-        "reason": "missing-exact-address",
-        "locationIds": []
+        "status": "mapped",
+        "reason": "verified-address-reuse",
+        "locationIds": [
+          "address-f0c35efb11d76d4d"
+        ]
       },
       "websitePhoto": {
         "src": "/assets/blog/photos/pizza.webp",
         "key": "pizza",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-28T18:59:02.123Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -322,62 +265,7 @@
       "websitePhoto": {
         "src": "/assets/deal-photos/espresso.webp",
         "key": "espresso",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-26T20:16:27.933Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": null
-      }
-    },
-    {
-      "id": "meta-ig-18126514285942800",
-      "issues": [
-        {
-          "code": "stored-end-past",
-          "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-        },
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        },
-        {
-          "code": "map-incomplete",
-          "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "e0c8149bedd2af50b03033938157d1bbfd232e92a7471b82035aa04cff5bc20d",
-      "map": {
-        "status": "needs-review",
-        "reason": "missing-exact-address",
-        "locationIds": []
-      },
-      "websitePhoto": {
-        "src": "/assets/blog/photos/family-lunch.webp",
-        "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-28T21:21:52.622Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -417,60 +305,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/cherry-latte.webp",
         "key": "cherry-latte",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-28T21:21:52.622Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": null
-      }
-    },
-    {
-      "id": "meta-ig-18615478525066668",
-      "issues": [
-        {
-          "code": "stored-end-past",
-          "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-        },
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "a818328843a2c00558867ca5a64c00b4b24f6fe0bc507ab7e1f9668ef7152a0e",
-      "map": {
-        "status": "mapped",
-        "reason": "verified-address-reuse",
-        "locationIds": [
-          "address-3f68c13b2e0212f3"
-        ]
-      },
-      "websitePhoto": {
-        "src": "/assets/blog/photos/kebab.webp",
-        "key": "kebab",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-28T21:21:52.622Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -505,17 +340,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": true,
-        "status": "needs-review",
-        "checkedAt": "2026-11-25T20:31:07.163Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -542,54 +367,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/gift.webp",
         "key": "gift",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-25T20:31:07.163Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": null
-      }
-    },
-    {
-      "id": "gs-609269",
-      "issues": [
-        {
-          "code": "evidence-missing",
-          "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "b6a48a125e780970ad78ef8cf4f5acd6746db07e3e55e360efd8013bdb1c01d4",
-      "map": {
-        "status": "online-only",
-        "reason": "online-only",
-        "locationIds": []
-      },
-      "websitePhoto": {
-        "src": "/assets/blog/photos/gift.webp",
-        "key": "gift",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-25T20:31:07.163Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -624,7 +402,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "status": "deferred"
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -801,37 +579,6 @@
       }
     },
     {
-      "id": "meta-ig-18023750390950945",
-      "issues": [
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        },
-        {
-          "code": "map-incomplete",
-          "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "f2342ac3429be95a8eb93813729921ac6a1eea0e420d2a9f02366e76fb0a9e62",
-      "map": {
-        "status": "needs-review",
-        "reason": "enrichment-map-pending",
-        "locationIds": []
-      },
-      "websitePhoto": {
-        "src": "/assets/blog/photos/gift.webp",
-        "key": "gift",
-        "status": "not-reviewed"
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": null
-      }
-    },
-    {
       "id": "meta-ig-18121024280323002",
       "issues": [],
       "requiresReview": false,
@@ -935,17 +682,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/burger.webp",
         "key": "burger",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-24T21:11:45.608Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1003,17 +740,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-21T18:00:36.282Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1048,17 +775,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": true,
-        "status": "needs-review",
-        "checkedAt": "2026-11-21T18:00:36.282Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1085,17 +802,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/gift.webp",
         "key": "gift",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-20T19:06:40.621Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1167,17 +874,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": true,
-        "status": "needs-review",
-        "checkedAt": "2026-11-20T14:19:37.734Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1208,17 +905,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/gift.webp",
         "key": "gift",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-20T14:19:37.734Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1249,17 +936,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/gift.webp",
         "key": "gift",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": true,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-20T19:06:40.621Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1396,17 +1073,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/schnitzel.webp",
         "key": "schnitzel",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-22T18:30:34.523Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1712,17 +1379,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/burger.webp",
         "key": "burger",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-23T22:39:38.683Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1927,35 +1584,6 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/gift.webp",
         "key": "gift",
-        "status": "not-reviewed"
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": null
-      }
-    },
-    {
-      "id": "social-food-review-vmehme",
-      "issues": [
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "3f4540d260197023649d09a8003f1833f07dc1c8a462fb93546899aed5069730",
-      "map": {
-        "status": "mapped",
-        "reason": "verified-address-reuse",
-        "locationIds": [
-          "address-aa27c8015d3aa567"
-        ]
-      },
-      "websitePhoto": {
-        "src": "/assets/blog/photos/pizza-alternative.webp",
-        "key": "pizza-alternative",
         "status": "not-reviewed"
       },
       "nativePhoto": {
@@ -3569,32 +3197,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/602f2a64dbd57290-2d30092d343e8ac3aac6b1be7ac70a7290687e8aa95c25764ff1ebfd7c9cf43a.jpg",
         "key": "bound-g2-1gbztrr",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-27T20:01:35.492Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-11-27T20:01:35.492Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/602f2a64dbd57290-2d30092d343e8ac3aac6b1be7ac70a7290687e8aa95c25764ff1ebfd7c9cf43a.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -4327,8 +3935,8 @@
     }
   ],
   "pending": {
-    "count": 210,
-    "reviewNeeded": 210,
+    "count": 196,
+    "reviewNeeded": 196,
     "rows": [
       {
         "id": "fc4g-zz2f5b",
@@ -4633,27 +4241,6 @@
         "fingerprint": "4920636bcfb80e4463f9b5970ffec83fb94244b77b323611084bd3c0e78a4cde"
       },
       {
-        "id": "meta-ig-18431609134156985",
-        "issues": [
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "3c3326b7dbf053b108bb8dbde6c51431dfb15e6de529430b3d51e59f7a56a543"
-      },
-      {
         "id": "merchant-web-96b1c0bcd1665711c0d4",
         "issues": [
           {
@@ -4823,77 +4410,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "32b4df2679b4509a6ddc168c566fa71735a9689a7a0b88aa6d4c056d22393f52"
-      },
-      {
-        "id": "meta-ig-17884704600536030",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "c502494733a8b86a848a42f7b68dfd3b2aa3b49332490bc2f1ecde48ee4b7b50"
-      },
-      {
-        "id": "fc4g-1ilv8cz",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "5775a19af33f232dec5a52feb724a1bf8d2c92a494ff5d03b4873447c33abbd5"
-      },
-      {
-        "id": "meta-ig-17983011855124512",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "0b68237c070ba251f6e24b7be544c9ab3a070447942a6f20b4c4e857f43715fa"
       },
       {
         "id": "gs-549563",
@@ -5158,23 +4674,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "e3db665227cf5d6b40b8814d4959551f893572de36677eb13e1c6b92161cc59b"
-      },
-      {
-        "id": "gs-594170",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "384ca82da2d186c2ee276d9aa2d378d9b3e5d92ce5306907fdfcb67c148bd067"
       },
       {
         "id": "meta-ig-18128195611901514",
@@ -5820,27 +5319,6 @@
         "fingerprint": "c4598632a6f4cfd982cb24e49d6520df73cbe64000d6707c3e429400f21e32e2"
       },
       {
-        "id": "fc4g-rscl3d",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "e6c1c06b3464ab4cda10aed6740f5788532e52582722f6837d45e0cd40ef4bd7"
-      },
-      {
         "id": "gs-595804",
         "issues": [
           {
@@ -6427,27 +5905,6 @@
         "fingerprint": "7403e66dbb3d5c3e7fdd82d18ec2b9246f9b9a13bd30f3b8cb9c76445253ef2a"
       },
       {
-        "id": "meta-ig-17956370598344176",
-        "issues": [
-          {
-            "code": "product-unspecified",
-            "label": "Titel nennt nur den Vorteil, nicht das konkrete Produkt oder die Leistung."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "40d51d02b530716863abca7c26ef2fa163ed68bef14c356141137349e4f2c1e2"
-      },
-      {
         "id": "gs-601463",
         "issues": [
           {
@@ -6894,31 +6351,6 @@
         "fingerprint": "90d45f3d87cff5ddbef462ccb827a7221e06aabcb058390fbea82e989da27bd5"
       },
       {
-        "id": "meta-ig-18068349896521933",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "500119d97a02deac0f5e8b19fe8f943477bd06087f7b889eab928249af3069d5"
-      },
-      {
         "id": "meta-ig-18048293171824296",
         "issues": [
           {
@@ -7057,23 +6489,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "708649f0e4e46168a078a06eed5c3ad34a303414115c82acd50dc63a7ff22e73"
-      },
-      {
-        "id": "meta-ig-18117235097144006",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "491a7d2a5b183b6af54f927849094e9a27c887bffff122faa3ea560f76b43edd"
       },
       {
         "id": "flight-1lizpi2",
@@ -7389,23 +6804,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "ab1083cf0718a8c46209788fd025ed39d24cc322b9e0cebe842ab02440a13db6"
-      },
-      {
-        "id": "power-food-f9b925ca16f0",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "8cef5be3ead28b943709eb0d9504bccceada95a48abdfc13afddd1540235b356"
       },
       {
         "id": "power-food-c7b06d8539c4",
@@ -7764,31 +7162,6 @@
         "fingerprint": "e72da87e240589c9f6e93b8e914310ce8c64e12d5d2cc2e82e15ea7280f1183c"
       },
       {
-        "id": "meta-ig-17875361937641927",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "fbe353d3db6b43e72e987a7716745410b9344d739be151f4259ed7413564b1ff"
-      },
-      {
         "id": "tiktok-2r5v3o",
         "issues": [
           {
@@ -8029,56 +7402,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "75c99ff63a7794ebe59f37a5ea27c2e8026d75a9bf5fd9a2e46dad9c2858c4dd"
-      },
-      {
-        "id": "meta-ig-17946128214399856",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "778256938de503c6d1d168a674e1136feafd404968a4f404fa14822fdca4a505"
-      },
-      {
-        "id": "meta-ig-17921642082494983",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "881968465aa385d372223175135d1acc0473c001976acb6580223f570db7dae8"
       },
       {
         "id": "fc4g-lpmznk",
@@ -8658,19 +7981,6 @@
         "fingerprint": "782b83659c67c368d361fe1cdc76acdb79c85221f4faa9ea845a23b616f6500f"
       },
       {
-        "id": "gs-613044",
-        "issues": [
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "0485dd9373f9d677f1b81fd8deef4dbfa70d5102ceaa857f906282514e01a07c"
-      },
-      {
         "id": "social-food-review-sp7qps",
         "issues": [
           {
@@ -8876,23 +8186,6 @@
         "fingerprint": "577fc8d6e74e3137331a59c86e6a6775e97bfddde5e3b9ec27475ada679d2956"
       },
       {
-        "id": "instagram-ai-b0227f994c1f",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "4422900ecc84dc168b78c080f6a0a0083e27c8eff3f7b3bca17cabc36d39023e"
-      },
-      {
         "id": "instagram-ai-93ceacfee1c3",
         "issues": [
           {
@@ -8914,25 +8207,54 @@
         "fingerprint": "30471aaf888c57585deba94a26c3244bfe596eab9adf3dfaa1f1d787239709d0"
       },
       {
-        "id": "meta-ig-18111956258205571",
+        "id": "meta-ig-17946128214399856",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
             "code": "upstream-validity-review",
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "1369a092848d669f8632c34f4507960630d88a35a212199e6d3fdbf5b1c13b5c"
+        "fingerprint": "e83a24da5b46f250e9c50713adbe59b46a1e552d6f0a373f75f945e00cf95675"
+      },
+      {
+        "id": "meta-ig-17921642082494983",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "881968465aa385d372223175135d1acc0473c001976acb6580223f570db7dae8"
       },
       {
         "id": "g2-12kry07",
@@ -9108,7 +8430,6 @@
       "dealIds": [
         "fc4g-1ngdroh",
         "fc4g-lz0vhn",
-        "meta-ig-18126514285942800",
         "fc4g-19clfuj",
         "power-food-186f5a20e785",
         "meta-ig-17951877888349508",
@@ -9146,19 +8467,9 @@
       ]
     },
     {
-      "src": "/assets/blog/photos/kebab.webp",
-      "dealIds": [
-        "meta-ig-18615478525066668",
-        "fc4g-4p4aom",
-        "community:06d5f18b-d95f-41f3-9768-86d3c37f5bc8"
-      ]
-    },
-    {
       "src": "/assets/blog/photos/gift.webp",
       "dealIds": [
         "gs-608818",
-        "gs-609269",
-        "meta-ig-18023750390950945",
         "meta-ig-17983655247129007",
         "gs-601183",
         "gs-597219",
@@ -9208,6 +8519,13 @@
       "dealIds": [
         "fc4g-vqsqje",
         "power-food-5b071aabb7af"
+      ]
+    },
+    {
+      "src": "/assets/blog/photos/kebab.webp",
+      "dealIds": [
+        "fc4g-4p4aom",
+        "community:06d5f18b-d95f-41f3-9768-86d3c37f5bc8"
       ]
     }
   ],
