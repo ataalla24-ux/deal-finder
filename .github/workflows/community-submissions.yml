@@ -36,13 +36,12 @@ jobs:
           node scripts/test-community-extraction.mjs
           node scripts/test-community-review.mjs
           SENTRY_DISABLED=1 node --test scripts/test-community-card-enrichment.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-community-intake-persistence.mjs
 
       - name: Process submissions in private storage
         env:
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
-          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           SENTRY_DISABLED: '1'
         run: |
           node scripts/community-private-state.mjs load-intake

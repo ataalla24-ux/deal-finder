@@ -2,7 +2,6 @@ import '../sentry/instrument.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { extractCommunityDeal, extractionKey } from './community-extraction.js';
 import { loadInstagramGraphEvidence } from './instagram-graph-evidence.js';
 import { enrichCommunityCard, communityHasHumanDecision } from './community-card-enrichment.js';
 
@@ -34,11 +33,7 @@ function loadEnvFile() {
 loadEnvFile();
 
 function cleanText(value) {
-  return String(value || '').trim().replace(/\s+/g, ' ');
-}
-
-function ensureArray(value) {
-  return Array.isArray(value) ? value : [];
+  return (typeof value === 'string' || typeof value === 'number' ? String(value) : '').trim().replace(/\s+/g, ' ');
 }
 
 function loadPushConfig() {
@@ -60,7 +55,11 @@ function getApiBase() {
 }
 
 function normalizeSubmissionDeal(submission) {
-  const submittedAt = Number(submission?.submittedAt || 0) || Date.now();
+  const rawTimestamp = submission?.submittedAt;
+  const timestamp = typeof rawTimestamp === 'number' || /^\d+$/.test(cleanText(rawTimestamp))
+    ? Number(rawTimestamp) : Date.parse(cleanText(rawTimestamp));
+  const submittedAt = timestamp > 0 && Number.isFinite(new Date(timestamp).getTime())
+    ? new Date(timestamp).toISOString() : '';
   const brand = cleanText(submission?.brand) || 'Community Fund';
   const title = cleanText(submission?.title) || 'Community-Deal prüfen';
   const logo = cleanText(submission?.logo) || '🔗';
@@ -70,9 +69,12 @@ function normalizeSubmissionDeal(submission) {
   const distance = cleanText(submission?.distance) || 'Bitte prüfen';
   const expires = cleanText(submission?.expires);
   const missingFields = [];
-  if (!description) missingFields.push('Beschreibung');
-  if (!distance) missingFields.push('Ort');
+  if (!cleanText(submission?.title)) missingFields.push('Angebot/Titel');
+  if (!cleanText(submission?.brand)) missingFields.push('Anbieter');
+  if (!cleanText(submission?.description)) missingFields.push('Beschreibung');
+  if (!cleanText(submission?.distance)) missingFields.push('Ort');
   if (!expires) missingFields.push('Ablauf');
+  if (!submittedAt) missingFields.push('Einreichungszeitpunkt');
 
   return {
     id: `community:${cleanText(submission?.id)}`,
@@ -93,11 +95,49 @@ function normalizeSubmissionDeal(submission) {
     votes: 1,
     priority: 4,
     qualityScore: 0,
-    pubDate: new Date(submittedAt).toISOString(),
+    pubDate: submittedAt,
     pubDateSource: 'communitySubmission',
-    submittedAt: new Date(submittedAt).toISOString(),
+    // Never replace a malformed original time with "now" and renew retention.
+    submittedAt: submittedAt || cleanText(rawTimestamp),
     missingFields,
+    imageApprovalRequired: true,
+    communityExtraction: { status: 'needs-review', sourceStatus: 'submitted-only', requiresReview: true },
+    // Keep submitted wording separate from optional local Graph additions.
+    // Deliberately whitelist offer fields, never raw submitter/IP metadata.
+    submittedContent: Object.fromEntries(['brand', 'title', 'description', 'distance', 'expires', 'url', 'category', 'type', 'logo']
+      .map(key => [key, typeof submission?.[key] === 'string' ? submission[key] : cleanText(submission?.[key])])),
   };
+}
+
+function readPreviousIntake() {
+  try {
+    const payload = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8'));
+    if (!Array.isArray(payload?.deals)) throw new Error('Invalid private intake');
+    return payload.deals;
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    // A corrupt private cache must not silently erase reviewed/edited content.
+    throw error;
+  }
+}
+
+function writePrivateIntake(payload) {
+  fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true, mode: 0o700 });
+  const temporary = `${OUTPUT_PATH}.${process.pid}.tmp`;
+  let fd;
+  let created = false;
+  try {
+    fd = fs.openSync(temporary, 'wx', 0o600);
+    created = true;
+    fs.writeFileSync(fd, `${JSON.stringify(payload, null, 2)}\n`);
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = undefined;
+    fs.renameSync(temporary, OUTPUT_PATH);
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+    if (created) fs.rmSync(temporary, { force: true });
+  }
 }
 
 async function main() {
@@ -112,6 +152,7 @@ async function main() {
   }
 
   const res = await fetch(`${apiBase}/api/deals/submissions/admin/pending?limit=100&status=pending`, {
+    redirect: 'error', signal: AbortSignal.timeout(25000),
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
@@ -123,36 +164,34 @@ async function main() {
     throw new Error((body && body.error) || `Community fetch failed: ${res.status}`);
   }
 
-  const submissions = ensureArray(body.submissions);
-  let previous = [];
-  try { previous = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8')).deals || []; } catch {}
-  const cached = new Map(previous.map(d => [d.submissionId, d]));
+  if (!Array.isArray(body.submissions)) throw new Error('Invalid community submissions response');
+  const submissions = body.submissions;
+  const previous = readPreviousIntake();
+  const cached = new Map(previous.filter(d => d?.submissionId && d.id === `community:${d.submissionId}`)
+    .map(d => [d.submissionId, d]));
   const graphEvidence = loadInstagramGraphEvidence().byKey;
-  const deals = new Array(submissions.length);
-  let cursor = 0;
-  async function worker() {
-    while (cursor < submissions.length) {
-      const index = cursor++;
-      const submission = submissions[index];
-      const key = extractionKey(submission, graphEvidence);
-      const old = cached.get(cleanText(submission.id));
-      if (old && communityHasHumanDecision(old)) { deals[index] = old; continue; }
-      const age = Date.now() - Date.parse(old?.communityExtraction?.checkedAt || '');
-      if (old?.communityExtraction?.key === key && age >= 0 && age < 6 * 60 * 60 * 1000) {
-        // Only changed exact-post content invalidates this cache, not fetch timestamps.
-        deals[index] = enrichCommunityCard(old, graphEvidence);
-        continue;
-      }
-      const base = normalizeSubmissionDeal(submission);
-      const extracted = await extractCommunityDeal(submission, base, { graphEvidence });
-      extracted.communityExtraction = { ...extracted.communityExtraction, key, checkedAt: new Date().toISOString() };
-      // Preserve submitted facts for review even when the model rewrites a title.
-      extracted.submittedContent = Object.fromEntries(['brand', 'title', 'description', 'distance', 'expires'].map(k => [k, cleanText(submission[k])]));
-      deals[index] = extracted;
+  const deals = [];
+  for (const [index, submission] of submissions.entries()) {
+    const id = cleanText(submission?.id);
+    if (!/^[0-9a-z][0-9a-z-]{0,79}$/i.test(id)) {
+      console.warn(`Community intake: invalid identifier at row ${index + 1}; other submissions continue`);
+      continue;
+    }
+    const old = cached.get(id);
+    if (old && communityHasHumanDecision(old)) { deals.push(old); continue; }
+    // Initial Slack intake is unconditional for saved submissions. Source/model
+    // extraction belongs to later review, never ahead of this private persist.
+    // Preserve checked drafts and their proof times instead of rebuilding them.
+    const base = old || normalizeSubmissionDeal(submission);
+    try { deals.push(enrichCommunityCard(base, graphEvidence)); }
+    catch {
+      // Optional retained evidence can be malformed; keep this row's raw draft
+      // and continue the batch without a request to repair its source.
+      deals.push(base);
+      console.warn(`Community intake: local evidence unavailable at row ${index + 1}; saved draft retained`);
     }
   }
-  await Promise.all([worker(), worker(), worker()]);
-  console.log(`Community extraction: ${deals.filter(d => d.communityExtraction?.status === 'draft').length} drafts; ${deals.filter(d => d.communityExtraction?.status !== 'draft').length} need review`);
+  console.log(`Community intake: ${deals.length} saved drafts; no source or model requests`);
 
   const payload = {
     deals,
@@ -160,7 +199,7 @@ async function main() {
     updatedAt: new Date().toISOString(),
   };
 
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(payload, null, 2));
+  writePrivateIntake(payload);
   console.log(`✅ community submissions fetched: ${deals.length}`);
 }
 

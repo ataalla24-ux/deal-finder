@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
+import {MerchantPromoLedger} from '../src/merchant-promos.js';
 
 for (const transport of ['webhook', 'bot']) {
 test(`paid campaign via ${transport} preserves offer period through storage, Slack, public feed and retry`, async t => {
@@ -18,6 +19,16 @@ test(`paid campaign via ${transport} preserves offer period through storage, Sla
       async put(key, value) { records.set(key, value); },
     },
   };
+  const outbox = new Map();
+  const storage = {
+    async get(key) { return structuredClone(outbox.get(key)); },
+    async put(key, value) { outbox.set(key, structuredClone(value)); },
+    async delete(key) { outbox.delete(key); },
+    async list({prefix = ''} = {}) { return new Map([...outbox].filter(([key]) => key.startsWith(prefix))); },
+    async transaction(callback) { return callback(storage); },
+  };
+  const ledger = new MerchantPromoLedger({storage}, env);
+  env.MERCHANT_PROMOS = {idFromName: name => name, get: () => ledger};
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (String(url).startsWith('https://api.stripe.com/v1/checkout/sessions/')) {
       const isLong = new URL(url).pathname.endsWith('/cs_long_fields');
@@ -26,12 +37,14 @@ test(`paid campaign via ${transport} preserves offer period through storage, Sla
         payment_status: 'paid', status: 'complete', currency: 'eur', amount_total: 2599 });
     }
     assert.equal(String(url), transport === 'webhook' ? env.SLACK_WEBHOOK_URL : 'https://slack.com/api/chat.postMessage');
+    assert.equal([...outbox.keys()].filter(key => key.startsWith('slack:pending:')).length, 1,
+      'the paid campaign is durably queued before the first Slack request');
     if (transport === 'bot') {
       assert.equal(options.headers.authorization, 'Bearer fixture-only-token');
       assert.equal(JSON.parse(options.body).channel, env.SLACK_CHANNEL_ID);
     }
     slack.push(JSON.parse(options.body));
-    return transport === 'webhook' ? new Response('ok') : Response.json({ ok: true });
+    return transport === 'webhook' ? new Response('ok') : Response.json({ ok: true, ts: '1796043600.000001' });
   });
   const payload = {
     platform: 'web', paymentProvider: 'stripe', packageId: 'starter', transactionId: 'pi_test_period',
@@ -58,6 +71,10 @@ test(`paid campaign via ${transport} preserves offer period through storage, Sla
   assert.equal(campaign.offerValidityText, payload.offerValidityText);
   assert.equal(campaign.endsAt - campaign.startsAt, 86400000);
   assert.equal(slack.length, 1);
+  assert.equal(outbox.has(`slack:receipt:${campaign.id}`), true);
+  assert.equal(outbox.has(`slack:pending:${campaign.id}`), false);
+  assert.equal(JSON.parse(records.get(`campaign:${campaign.id}`)).slackNotificationRequired, true);
+  assert.equal(Object.hasOwn(campaign, 'slackNotificationRequired'), false, 'outbox marker stays internal');
   assert.ok(JSON.stringify(slack[0]).includes(payload.offerValidityText));
   assert.equal(campaign.status, 'paid');
   assert.equal(slack[0].attachments.length, 1);

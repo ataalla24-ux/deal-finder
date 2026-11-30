@@ -26,15 +26,18 @@ test(`SPOTLIGHTGRATIS reaches Slack via ${transport} once with complete fields i
       : { SLACK_BOT_TOKEN: 'fixture-only-token', SLACK_CHANNEL_ID: 'fixture-channel' }),
     MERCHANT_PROMOS: { idFromName: name => name, get: () => ledger },
   };
+  ledger.env = env;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(String(url), transport === 'webhook' ? env.SLACK_WEBHOOK_URL : 'https://slack.com/api/chat.postMessage',
       'no payment, provider or other network call is allowed');
+    assert.equal([...records.keys()].filter(key => key.startsWith('slack:pending:')).length, 1,
+      'the promo transaction saves its outbox entry before the first Slack request');
     if (transport === 'bot') {
       assert.equal(options.headers.authorization, 'Bearer fixture-only-token');
       assert.equal(JSON.parse(options.body).channel, env.SLACK_CHANNEL_ID);
     }
     sent.push(JSON.parse(options.body));
-    return transport === 'webhook' ? new Response('ok') : Response.json({ ok: true });
+    return transport === 'webhook' ? new Response('ok') : Response.json({ ok: true, ts: '1796043600.000001' });
   });
   const call = (path, payload, admin = false) => worker.fetch(new Request(`https://fixture.test/api/merchant/promos/${path}`, {
     method: 'POST', headers: { 'content-type': 'application/json',
@@ -77,6 +80,8 @@ test(`SPOTLIGHTGRATIS reaches Slack via ${transport} once with complete fields i
   assert.ok(!JSON.stringify(sent[0]).includes('<!here>'));
   assert.equal((await call('redeem', draft)).status, 200);
   assert.equal(sent.length, 1, 'an idempotent retry must not send a second Slack notification');
+  assert.equal(records.has(`slack:receipt:${campaign.id}`), true);
+  assert.equal(records.has(`slack:pending:${campaign.id}`), false);
   assert.equal((await call('redeem', { ...draft, requestId: crypto.randomUUID() })).status, 409);
   assert.equal(sent.length, 1);
 });

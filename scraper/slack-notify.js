@@ -501,6 +501,43 @@ function getPendingFiles() {
   return requested.filter((name) => allPendingFiles.includes(name) && !EXCLUDED_PENDING_FILES.has(name));
 }
 
+function normalizePrivateCommunityIntake(deal, sourceKey, graphEvidence) {
+  // Identity is durable input, never reconstructed from a URL or generated.
+  if (!deal || typeof deal !== 'object' || Array.isArray(deal)
+    || typeof deal.submissionId !== 'string' || !deal.submissionId.trim()
+    || deal.id !== `community:${deal.submissionId}` || deal.originSource !== 'community-submission') {
+    throw new Error('Invalid private Community submission identity');
+  }
+  try { return normalizeDealWithGraphEvidence(enrichCommunityCard(deal, graphEvidence), sourceKey, graphEvidence); }
+  catch {
+    console.log(`  Community optional enrichment unavailable: ${deal.id}; retaining submitted review copy`);
+  }
+  try { return normalizeDeal(deal, sourceKey); }
+  catch {
+    // Malformed optional metadata must not erase the submitted card. Keep only
+    // scalar offer fields for the fallback, while retaining every human/receipt
+    // guard verbatim so a damaged optional field cannot reset prior decisions.
+    const fields = ['brand', 'title', 'description', 'url', 'category', 'type', 'logo', 'logoUrl', 'distance',
+      'address', 'ort', 'city', 'postalCode', 'expires', 'expiresOriginal', 'expiryDisplayText', 'expiryKind',
+      'expiresSource', 'expirySource', 'validFrom', 'validUntil', 'validOn', 'dateConfidence', 'submittedAt',
+      'pubDate', 'pubDateSource', 'source', 'metaGraphBlockingReason', 'metaGraphRejection'];
+    const scalar = value => typeof value === 'string' || typeof value === 'number' ? cleanText(value) : '';
+    const base = { ...Object.fromEntries(fields.map(key => [key, scalar(deal[key])])),
+      id: deal.id, submissionId: deal.submissionId, originSource: 'community-submission',
+      imageApprovalRequired: true,
+      submittedContent: Object.fromEntries(fields.map(key => [key, scalar(deal.submittedContent?.[key] ?? deal[key])])),
+      communityExtraction: {status: 'needs-review', sourceStatus: 'submitted-only', requiresReview: true},
+    };
+    const normalized = normalizeDeal(base, sourceKey);
+    for (const key of ['slackTs', 'slackThreadTs', 'slackSentAt', 'pipelineLifecycle', 'editedInSlack', 'slackEditedAt',
+      'slackFormEditTs', 'slackEditedFields', 'liveEditedAt', 'liveEditedFields', 'approvedAt', 'rejectedAt',
+      'manualDecision', 'pendingDealImage', 'approvedDealImage', 'approvalBlock', 'metaGraphAccepted', 'communityLinkedSubmissionIds']) {
+      if (Object.hasOwn(deal, key)) normalized[key] = deal[key];
+    }
+    return normalized;
+  }
+}
+
 function loadPendingDeals(files, graphEvidence = new Map()) {
   const deals = [];
   console.log(`📂 Found ${files.length} pending deal files`);
@@ -511,11 +548,18 @@ function loadPendingDeals(files, graphEvidence = new Map()) {
       ? path.join(ROOT, '.community-internal/intake.json') : path.join(DOCS_DIR, file);
     try {
       const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const privateIntake = file === 'deals-pending-community.json' && process.env.COMMUNITY_QUEUE_PATH;
+      if (privateIntake && !Array.isArray(parsed?.deals)) throw new Error('Invalid private Community intake schema');
       const items = ensureArray(parsed.deals || parsed);
-      const normalized = items.map((deal) => normalizeDealWithGraphEvidence(enrichCommunityCard(deal, graphEvidence), sourceKey, graphEvidence));
+      const normalized = items.map((deal) => privateIntake
+        ? normalizePrivateCommunityIntake(deal, sourceKey, graphEvidence)
+        : normalizeDealWithGraphEvidence(enrichCommunityCard(deal, graphEvidence), sourceKey, graphEvidence));
       console.log(`  - ${file}: ${normalized.length} deals`);
       deals.push(...normalized);
     } catch (error) {
+      if (file === 'deals-pending-community.json' && process.env.COMMUNITY_QUEUE_PATH) {
+        throw new Error('Private Community intake is unavailable; retry without acknowledging submissions');
+      }
       console.log(`  ⚠️ Error reading ${file}: ${error.message}`);
     }
   }
@@ -798,14 +842,19 @@ function recordSocialFoodReviewPost(state, deal, at = new Date()) {
 }
 
 function loadPendingQueue(graphEvidence = new Map()) {
-  if (!fs.existsSync(PENDING_ALL_PATH)) return [];
   try {
+    if (!fs.existsSync(PENDING_ALL_PATH)) {
+      if (process.env.COMMUNITY_QUEUE_PATH) throw new Error('missing-private-queue');
+      return [];
+    }
     const parsed = JSON.parse(fs.readFileSync(PENDING_ALL_PATH, 'utf-8'));
+    if (process.env.COMMUNITY_QUEUE_PATH && !Array.isArray(parsed.deals)) throw new Error('invalid-private-queue');
     const deals = ensureArray(parsed.deals);
-    return deals.map((deal) => (
-      normalizeDealWithGraphEvidence(deal, cleanText(deal.source) || 'queue', graphEvidence)
-    ));
-  } catch {
+    return deals.map((deal) => isCommunitySubmission(deal)
+      ? normalizePrivateCommunityIntake(deal, 'community', graphEvidence)
+      : normalizeDealWithGraphEvidence(deal, cleanText(deal.source) || 'queue', graphEvidence));
+  } catch (error) {
+    if (process.env.COMMUNITY_QUEUE_PATH) throw new Error('Private Community delivery receipts are unavailable; retry without resending');
     return [];
   }
 }
@@ -1027,6 +1076,8 @@ function pendingSlackPayload(text, threadTs = null, deal, kind = '') {
   if (isNewCommunityTextIntake(deal)) {
     payload.unfurl_links = false;
     payload.unfurl_media = false;
+    const identity = crypto.createHash('sha256').update(`community-initial:${deal.submissionId}`).digest('hex');
+    payload.client_msg_id = `${identity.slice(0, 8)}-${identity.slice(8, 12)}-5${identity.slice(13, 16)}-a${identity.slice(17, 20)}-${identity.slice(20, 32)}`;
   }
   if (community) {
     payload.attachments = [{ color: '#EAB308', fallback: text, blocks: [
@@ -1800,11 +1851,45 @@ function writePendingAll(deals) {
     updatedAt: new Date().toISOString(),
   };
   const tempPath = `${PENDING_ALL_PATH}.tmp-${process.pid}`;
-  fs.writeFileSync(tempPath, JSON.stringify(payload, null, 2));
+  fs.writeFileSync(tempPath, JSON.stringify(payload, null, 2), process.env.COMMUNITY_QUEUE_PATH ? {mode: 0o600, flag: 'wx'} : undefined);
+  if (process.env.COMMUNITY_QUEUE_PATH) fs.chmodSync(tempPath, 0o600);
   fs.renameSync(tempPath, PENDING_ALL_PATH);
 }
 
+// A saved submission is a review request, not an asserted offer. Only a receipt
+// for this submission may suppress its initial delivery; offer URLs and facts
+// deliberately do not form the intake identity.
+function communitySubmissionKey(deal) {
+  if (!isCommunitySubmission(deal)) return '';
+  const id = cleanText(deal.submissionId);
+  return deal.id === `community:${id}` ? id : '';
+}
+
+function selectUnsentCommunitySubmissions(candidates, queue) {
+  const posted = new Set();
+  for (const deal of queue) {
+    const id = communitySubmissionKey(deal);
+    if (!id || !cleanText(deal.slackTs)) continue;
+    posted.add(id);
+    // These historical aliases were durably acknowledged by the previous
+    // enrichment path. Preserve their existing delivery receipts on retries.
+    for (const linked of ensureArray(deal.communityLinkedSubmissionIds)) {
+      const alias = cleanText(linked).replace(/^community:/, '');
+      if (alias) posted.add(alias);
+    }
+  }
+  const selected = new Map();
+  for (const deal of candidates) {
+    const id = communitySubmissionKey(deal);
+    if (!id || posted.has(id) || cleanText(deal.slackTs) || selected.has(id)) continue;
+    selected.set(id, deal);
+  }
+  return [...selected.values()];
+}
+
 function queueKey(deal) {
+  const submission = communitySubmissionKey(deal);
+  if (submission) return `community-submission:${submission}`;
   const postKey = dealPostKey(deal);
   if (isSocialPostKey(postKey)) return postKey;
   const id = cleanText(deal.id);
@@ -1822,7 +1907,8 @@ function mergePendingQueue(existingDeals, newPostedDeals) {
     // Once sent, every Slack message must remain addressable for edits/reactions.
     // Offer deduplication belongs before sending and at the live-feed merge.
     const keys = cleanText(deal.slackTs) ? [`slack:${deal.slackTs}`]
-      : [queueKey(deal), ...buildDealDuplicateKeys(deal)].filter(Boolean);
+      : communitySubmissionKey(deal) ? [queueKey(deal)]
+        : [queueKey(deal), ...buildDealDuplicateKeys(deal)].filter(Boolean);
     if (keys.length === 0) continue;
     const existingIndex = keys
       .map((key) => keyToIndex.get(key))
@@ -1845,6 +1931,38 @@ function mergePendingQueue(existingDeals, newPostedDeals) {
   return mergedDeals;
 }
 
+async function deliverInitialCommunitySubmissions(candidates, queue, now) {
+  const selected = selectUnsentCommunitySubmissions(candidates, queue);
+  if (!selected.length) return queue;
+  const prepared = await prepareSlackImageDeals(selected, { root: ROOT, now });
+  if (!prepared.ready.length) throw new Error('Community initial delivery is waiting for its retained review state');
+  const headerTs = await postSlackMessage(
+    `*FreeFinder Wien – COMMUNITY-EINSENDUNGEN* — ${prepared.ready.length} neue Einsendung(en)\n`
+    + '*Status: Eingang – manuell prüfen*\n'
+    + 'Von Nutzerinnen und Nutzern eingereicht. Anbieter, Angebot, Ort und Zeitraum prüfen.\n'
+    + '_Jeden Deal mit ✅ bestätigen oder mit ❌ ablehnen. Die App-Veröffentlichung wird separat geprüft._',
+    null, 0, undefined, 'community');
+  if (!headerTs) throw new Error('Community review header could not be delivered');
+  const posted = [];
+  for (const [index, deal] of prepared.ready.entries()) {
+    let ts;
+    try { ts = await postSlackMessage(buildPendingDealMessage(deal, index + 1), headerTs, 0, deal); }
+    catch { console.warn(`Community submission delivery failed: ${deal.id}; continuing other saved submissions`); }
+    if (!ts) continue;
+    markDealSlackSent(deal, ts, headerTs, new Date());
+    deal.order = index + 1;
+    posted.push(deal);
+    // Checkpoint each confirmed submission before any unrelated source or
+    // image work. A later failure must not lose its receipt or resend it.
+    writePendingAll(mergePendingQueue(queue, posted));
+    await sleep(600);
+  }
+  await updateDeliverySummary(headerTs, 'Community-Einsendungen', posted.length, prepared.ready.length, 0, 'community');
+  console.log(`Community initial delivery: ${posted.length}/${selected.length} confirmed`);
+  if (posted.length !== selected.length) throw new Error(`${selected.length - posted.length} Community submission(s) could not be delivered`);
+  return mergePendingQueue(queue, posted);
+}
+
 async function main() {
   console.log('📱 SLACK NOTIFY - APPROVAL PIPELINE');
   console.log('========================================');
@@ -1861,6 +1979,8 @@ async function main() {
   let socialFoodReviewState = loadSocialFoodReviewState(runNow);
   const graphEvidence = loadInstagramGraphEvidence(GRAPH_EVIDENCE_PATH).byKey;
   const loadedPendingDeals = loadPendingDeals(pendingFiles, graphEvidence);
+  const communityIntakeDeals = loadedPendingDeals.filter(isCommunitySubmission);
+  const rawQueue = await deliverInitialCommunitySubmissions(communityIntakeDeals, loadPendingQueue(graphEvidence), runNow);
   const graphMatchedDeals = loadedPendingDeals.filter((deal) => deal.metaGraphVerified === true);
   const graphBlockedDeals = graphMatchedDeals.filter((deal) => cleanText(deal.metaGraphBlockingReason));
   console.log(`🧬 Instagram Graph evidence: ${graphMatchedDeals.length} exakte Treffer, ${graphBlockedDeals.length} harte Widersprüche`);
@@ -1870,7 +1990,7 @@ async function main() {
   const socialFoodReviewArtifact = SOCIAL_FOOD_REVIEW_ENABLED
     ? loadSocialFoodReviewArtifact({ graphEvidence, now: runNow })
     : { deals: [], eligible: 0, discarded: 0, status: 'disabled', rejectionCounts: {} };
-  const moderationPendingFilter = filterModeratedDeals(loadedPendingDeals, moderation);
+  const moderationPendingFilter = filterModeratedDeals(loadedPendingDeals.filter(deal => !isCommunitySubmission(deal)), moderation);
   if (moderationPendingFilter.removed.length > 0) {
     console.log(`🛡️ Moderation filter: ${moderationPendingFilter.removed.length} pending Deals vor Slack entfernt`);
     const counts = formatReasonCategoryCounts(moderationCounts(moderationPendingFilter.removed));
@@ -1906,7 +2026,10 @@ async function main() {
     const reviewRejections = formatReasonCategoryCounts(socialFoodReviewArtifact.rejectionCounts);
     if (reviewRejections) console.log(`🍽️ Social Food Review verworfen: ${reviewRejections}`);
   }
-  const queuePrune = pruneStaleQueueDeals(loadPendingQueue(graphEvidence));
+  // Keep delivery receipts even when the submitted offer is old or moderated.
+  // The private intake store owns retention; offer filters must not erase ACKs.
+  const communityQueue = rawQueue.filter(isCommunitySubmission);
+  const queuePrune = pruneStaleQueueDeals(rawQueue.filter(deal => !isCommunitySubmission(deal)));
   if (queuePrune.removed > 0) {
     console.log(`🧹 Queue prune: ${queuePrune.removed} mehr als ${SEEN_DEAL_SUPPRESSION_DAYS} Tage alte Deals aus der Slack-Queue entfernt`);
   }
@@ -1914,7 +2037,7 @@ async function main() {
   if (moderationQueueFilter.removed.length > 0) {
     console.log(`🛡️ Queue moderation: ${moderationQueueFilter.removed.length} Deals aus der Slack-Queue entfernt`);
   }
-  let existingQueue = moderationQueueFilter.deals;
+  let existingQueue = [...moderationQueueFilter.deals, ...communityQueue];
   let queueChanged = queuePrune.removed > 0 || moderationQueueFilter.removed.length > 0;
   const deduplicatedQueue = mergePendingQueue(existingQueue, []);
   if (deduplicatedQueue.length !== existingQueue.length) {
@@ -1947,7 +2070,7 @@ async function main() {
   });
   existingQueue = communityRefresh.deals;
   console.log(`Community card enrichment: ${communityRefresh.updated} existing cards updated, ${communityRefresh.checked} checked`);
-  const seenPostKeys = await loadRecentlySeenPostKeys();
+  const seenPostKeys = discoveryFilter.deals.length ? await loadRecentlySeenPostKeys() : new Set();
   const preSlackSeenFilter = filterRecentlySeenDeals(
     discoveryFilter.deals,
     seenPostKeys,
@@ -1975,7 +2098,6 @@ async function main() {
   const queuedSocialFoodReviewDeals = preSlackQueueFilter.deals.filter((deal) => (
     deal.socialFoodReview === true
   ));
-  const communityReviewDeals = preSlackQueueFilter.deals.filter(isCommunitySubmission);
   const regularPendingDeals = preSlackQueueFilter.deals.filter((deal) => !isCommunitySubmission(deal) && !(
     deal.firecrawlReview === true && isKey4ReviewDeal(deal)
   ) && deal.socialFoodReview !== true);
@@ -1984,10 +2106,8 @@ async function main() {
   const freshDeals = validatedRun.allowedDeals.map((deal) => (
     advanceDealLifecycle(deal, 'validator-passed', { at: runNow })
   ));
-  // User submissions are requests for human review, not scraper assertions.
-  // Keep moderation/deduplication above, but do not require readable social media.
-  freshDeals.push(...filterDuplicateDealsInRun(communityReviewDeals).deals);
-  console.log(`Community submissions for manual review: ${communityReviewDeals.length}`);
+  // Saved Community intake was already delivered and checkpointed before
+  // these offer filters and source/image preparations ran.
   const blockedSummary = formatReasonCategoryCounts(validation.summary.reasonCategoryCounts);
   const validityFirecrawlReview = FIRECRAWL_REVIEW_ENABLED
     ? selectFirecrawlReviewDeals(validation.results, {

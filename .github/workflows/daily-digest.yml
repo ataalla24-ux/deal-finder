@@ -135,6 +135,7 @@ jobs:
           SENTRY_DISABLED=1 node --test scripts/test-generated-slack-image-preflight.mjs
           SENTRY_DISABLED=1 node --test scripts/test-community-intake-image-gate.mjs
           SENTRY_DISABLED=1 node --test scripts/test-community-intake-dispatch.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-community-initial-delivery.mjs
 
       - name: Deliver validated new deals to Slack
         if: steps.wien-combined.outputs.deferred != 'true'

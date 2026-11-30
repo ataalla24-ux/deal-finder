@@ -136,8 +136,13 @@ export async function refreshQueuedCommunityCards(queue, candidates, {
     const deal = next[i];
     if (!deal.slackTs || !deal.slackThreadTs || liveIds.has(deal.id)
       || livePosts.has(canonicalInstagramPostKey(deal.url))) continue;
-    const replacement = prepareCommunityCardRefresh(deal, candidates, graphEvidence);
-    if (!replacement || discoveryRejection(replacement)) continue;
+    let replacement;
+    // Optional source metadata may be malformed. Preserve this receipt and
+    // keep processing other cards; durable writes below must still fail hard.
+    try {
+      replacement = prepareCommunityCardRefresh(deal, candidates, graphEvidence);
+      if (!replacement || discoveryRejection(replacement)) continue;
+    } catch { continue; }
     checked++;
     try {
       if (!await isUntouched(deal, replacement)) continue;

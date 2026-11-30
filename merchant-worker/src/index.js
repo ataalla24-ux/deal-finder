@@ -1,3 +1,4 @@
+import { queueMerchantSlackNotification, retryMerchantSlackNotifications } from "./merchant-slack-outbox.js";
 import { handlePromoRequest, promoLedger } from './merchant-promos.js';
 import { adContentViolation, AD_POLICY_MESSAGE, validateAdRequest } from './ad-content-policy.js';
 import { publicInteractionCache } from './public-interaction-cache.js';
@@ -279,6 +280,8 @@ const DEFAULT_INSTAGRAM_HASHTAGS = [
 
 export default {
   async scheduled(_controller, env) {
+    try { await retryMerchantSlackNotifications(env); }
+    catch { console.warn("merchant_slack_retry_failed"); }
     await scheduledAccountEmail(env);
     await scheduledCreatorProgram(env);
   },
@@ -334,9 +337,9 @@ const merchantWorker = {
       }
       if (url.pathname.startsWith('/api/merchant/promos/')) {
         const response = await handlePromoRequest(request, env);
-        if (url.pathname.endsWith('/redeem') && response.status === 201) {
+        if (url.pathname.endsWith('/redeem') && [200, 201].includes(response.status)) {
           const result = await response.clone().json();
-          const notification = notifySlackCampaign(env, result.campaign);
+          const notification = notifySlackCampaign(env, result.campaign, {existingOnly: response.status !== 201});
           if (ctx?.waitUntil) ctx.waitUntil(notification); else await notification;
         }
         return response;
@@ -1688,7 +1691,8 @@ async function createCampaign(request, env) {
     const existing = await env.MERCHANT_CAMPAIGNS.get(CAMPAIGN_PREFIX + duplicateId, "json");
     if (existing) {
       await rememberCampaignId(env, existing.id);
-      return json({ ok: true, campaign: existing, duplicate: true });
+      if (existing.slackNotificationRequired === true) await notifySlackCampaign(env, existing);
+      return json({ ok: true, campaign: merchantPublicCampaign(existing), duplicate: true });
     }
   }
 
@@ -1744,7 +1748,7 @@ async function createCampaign(request, env) {
   };
 
   const ttl = Math.ceil(durationMs / 1000) + 7 * 24 * 60 * 60;
-  await env.MERCHANT_CAMPAIGNS.put(CAMPAIGN_PREFIX + campaign.id, JSON.stringify(campaign), {
+  await env.MERCHANT_CAMPAIGNS.put(CAMPAIGN_PREFIX + campaign.id, JSON.stringify({ ...campaign, slackNotificationRequired: true }), {
     expirationTtl: ttl,
   });
   await env.MERCHANT_CAMPAIGNS.put(TRANSACTION_PREFIX + transactionId, campaign.id, {
@@ -1843,85 +1847,18 @@ async function fetchStripeCheckoutSession(sessionId, secretKey) {
   return { ok: true, session: body };
 }
 
-async function notifySlackCampaign(env, campaign) {
-  const webhookURL = cleanURL(env.SLACK_WEBHOOK_URL);
-  const botToken = cleanText(env.SLACK_BOT_TOKEN, 3000);
-  const channel = cleanText(env.SLACK_CHANNEL_ID, 120);
-  if (!webhookURL && (!botToken || !channel)) return;
+function merchantPublicCampaign(campaign) {
+  const {slackNotificationRequired, ...publicCampaign} = campaign;
+  return publicCampaign;
+}
 
-  const slackValue = (value) => String(value ?? "")
-    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  const lines = [
-    `Paket: ${campaign.packageName || campaign.packageId}`,
-    `Anbieter: ${campaign.restaurantName}`,
-    `Deal: ${campaign.dealTitle}`,
-    campaign.description ? `Details und Bedingungen: ${campaign.description}` : "",
-    campaign.address ? `Ort: ${campaign.address}` : "",
-    campaign.oldPrice ? `Normalpreis: ${campaign.oldPrice}` : "",
-    campaign.dealPrice ? `Angebotspreis: ${campaign.dealPrice}` : "",
-    campaign.offerValidityText ? `Angebotszeitraum: ${campaign.offerValidityText}` : "",
-    campaign.ctaURL ? `Link: ${campaign.ctaURL}` : "",
-    campaign.endsAt ? `Sichtbar bis: ${new Date(campaign.endsAt).toISOString()}` : "",
-    `Quelle: ${campaign.paymentProvider || campaign.platform || "unknown"}`,
-  ].filter(Boolean);
-
-  const sections = [];
-  for (const line of lines.map((value) => `* ${slackValue(value)}`)) {
-    const previous = sections.at(-1);
-    if (previous && previous.length + line.length + 1 <= 2800) {
-      sections[sections.length - 1] += `\n${line}`;
-    } else {
-      sections.push(line);
-    }
-  }
-
-  const heading = campaign.paymentProvider === 'promo' ? 'BUSINESS-EINREICHUNG: Promo-Code eingelöst' : 'BUSINESS-EINREICHUNG: Bezahlt';
-  const payload = {
-    text: `${heading}: ${slackValue(campaign.restaurantName)} - ${slackValue(campaign.dealTitle)}`,
-    unfurl_links: false,
-    unfurl_media: false,
-    attachments: [
-      {
-        color: "#DC2626",
-        blocks: [
-          {
-            type: "header",
-            text: { type: "plain_text", text: heading },
-          },
-          ...sections.map((text) => ({
-            type: "section",
-            text: { type: "mrkdwn", text },
-          })),
-        ],
-      },
-    ],
-  };
-
-  try {
-    const response = webhookURL
-      ? await fetch(webhookURL, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      })
-      : await fetch("https://slack.com/api/chat.postMessage", {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${botToken}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ ...payload, channel }),
-      });
-    if (!response.ok) {
-      console.log("Slack campaign notification failed", response.status);
-    } else if (!webhookURL) {
-      const body = await response.json().catch(() => ({}));
-      if (body?.ok === false) {
-        console.log("Slack campaign notification failed", cleanText(body.error, 120) || "unknown error");
-      }
-    }
-  } catch (error) {
-    console.log("Slack campaign notification failed", error?.message || "unknown error");
+async function notifySlackCampaign(env, campaign, options) {
+  try { return await queueMerchantSlackNotification(env, campaign, options); }
+  catch {
+    // The saved paid marker or atomic promo outbox remains retryable. A Slack
+    // outage must not undo a verified purchase or consume its receipt twice.
+    console.warn('merchant_slack_notification_pending');
+    return {status: 'pending'};
   }
 }
 
@@ -2246,7 +2183,7 @@ async function listCampaigns(env) {
       const campaign = await env.MERCHANT_CAMPAIGNS.get(CAMPAIGN_PREFIX + id, "json");
       if (!campaign || campaign.status !== "paid") return;
       if (campaign.endsAt && campaign.endsAt <= now) return;
-      campaigns.push(campaign);
+      campaigns.push(merchantPublicCampaign(campaign));
     })
   );
 

@@ -1,3 +1,4 @@
+import { createMerchantSlackEntry, handleMerchantSlackOutbox } from "./merchant-slack-outbox.js";
 import { adContentViolation, AD_POLICY_MESSAGE } from './ad-content-policy.js';
 const DAY = 86400000;
 const PACKAGES = [
@@ -112,10 +113,11 @@ function publicCode(record) {
 // A single durable ledger owns code consumption AND campaign creation. KV is
 // eventually consistent and cannot safely enforce a one-use promotion.
 export class MerchantPromoLedger {
-  constructor(ctx) { this.storage = ctx.storage; }
+  constructor(ctx, env = {}) { this.storage = ctx.storage; this.env = env; }
   async fetch(request) {
     const path = new URL(request.url).pathname;
     try {
+      if (path.startsWith('/slack/')) return await handleMerchantSlackOutbox(request, this.storage, this.env);
       if (path === '/active') {
         const records = await this.storage.list({ prefix: 'code:' });
         const redemptions = await this.storage.list({ prefix: 'redemption:' });
@@ -228,6 +230,7 @@ export class MerchantPromoLedger {
           createdAt: now, startsAt: now, endsAt: now + pack.durationDays * DAY,
         };
         await txn.put(redemptionKey, { ...(redemptionKey === key ? current : {}), campaign, fingerprint, requestHash });
+        await txn.put(`slack:pending:${campaign.id}`, await createMerchantSlackEntry(campaign, now));
         if (redemptionKey !== key) await txn.put(key, { ...current, redemptionCount: (current.redemptionCount || 0) + 1 });
         return json({ ok: true, campaign, duplicate: false }, 201);
       });
