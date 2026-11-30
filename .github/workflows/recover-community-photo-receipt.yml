@@ -24,7 +24,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: deal-state-writer
+  # A dry-run performs only remote GETs. Applying the verified receipt still
+  # shares the publication writer lock and rechecks its complete proof.
+  group: ${{ inputs.apply && 'deal-state-writer' || format('community-photo-recovery-read-{0}', github.run_id) }}
   cancel-in-progress: false
   queue: max
 
