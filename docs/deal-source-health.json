@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T15:39:39.770Z",
+  "generatedAt": "2026-11-30T16:16:56.090Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,9 +55,9 @@
   "summary": {
     "filesConsidered": 33,
     "totalCandidates": 699,
-    "uniqueCandidates": 661,
-    "distinctCandidates": 679,
-    "duplicateClusters": 18,
+    "uniqueCandidates": 663,
+    "distinctCandidates": 680,
+    "duplicateClusters": 17,
     "topHealthySources": [
       {
         "sourceKey": "tiktok",
@@ -131,6 +131,13 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 71,
+        "totalDeals": 71,
+        "fresh1dCount": 8
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 62,
@@ -138,24 +145,17 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 51,
-        "totalDeals": 71,
-        "fresh1dCount": 6
-      },
-      {
-        "sourceKey": "gutscheine",
-        "sourceLabel": "Gutscheine.at",
-        "coverageScore": 45,
-        "totalDeals": 39,
-        "fresh1dCount": 39
-      },
-      {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 38,
         "totalDeals": 62,
+        "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "coverageScore": 36,
+        "totalDeals": 55,
         "fresh1dCount": 0
       }
     ],
@@ -207,7 +207,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
+        "sourceWeightScore": 64,
         "totalDeals": 71
       },
       {
@@ -219,7 +219,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 56,
+        "sourceWeightScore": 57,
         "totalDeals": 17
       }
     ],
@@ -485,19 +485,19 @@
       "file": "deals-pending-meta-instagram.json",
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 71,
-      "uniqueDeals": 61,
-      "duplicateDeals": 10,
+      "uniqueDeals": 63,
+      "duplicateDeals": 8,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 6,
+      "fresh1dCount": 8,
       "fresh7dCount": 61,
       "viennaCount": 71,
-      "foodDrinkCount": 45,
-      "promoCount": 34,
+      "foodDrinkCount": 44,
+      "promoCount": 35,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Weihnachtsfeier: 3 Gänge nach Wahl und bis zu 4 Getränke nach Wahl für € 49 pro Person",
-        "Und genau diese könnt ihr am 1. Dezember gratis ausprobieren!",
-        "📲 Jeden Werktag kommt eine kurze Auswahl an Mittagsmenüs aus ganz Wien in unseren WhatsApp-Kanal „Mittag heute in Wien“: das günstigste Men"
+        "Der 2. Platz ist gratis",
+        "1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12",
+        "Weihnachtsfeier: 3 Gänge nach Wahl und bis zu 4 Getränke nach Wahl für € 49 pro Person"
       ],
       "lastRun": null,
       "uniqueRate": 0.9,
@@ -508,7 +508,7 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
+      "averageQualityScore": 86.5,
       "topCategories": [
         {
           "value": "essen",
@@ -520,7 +520,7 @@
         },
         {
           "value": "kaffee",
-          "count": 13
+          "count": 12
         },
         {
           "value": "beauty",
@@ -538,11 +538,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 46
+          "count": 45
         },
         {
           "value": "gratis",
-          "count": 20
+          "count": 21
         },
         {
           "value": "bogo",
@@ -558,9 +558,9 @@
       ],
       "healthScore": 69,
       "missionFitScore": 52,
-      "coverageScore": 51,
+      "coverageScore": 71,
       "precisionScore": 68,
-      "sourceWeightScore": 60
+      "sourceWeightScore": 64
     },
     {
       "sourceKey": "instagram-ai",
@@ -640,9 +640,9 @@
       ],
       "healthScore": 65,
       "missionFitScore": 60,
-      "coverageScore": 21,
+      "coverageScore": 28,
       "precisionScore": 70,
-      "sourceWeightScore": 56
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "instagram-apify",
@@ -1575,82 +1575,6 @@
       "sourceWeightScore": 46
     },
     {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 39,
-      "uniqueDeals": 39,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 39,
-      "fresh7dCount": 39,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Black Friday Weekend: Bis zu 70% Rabatt in allen",
-        "TUI Black Deals inkl. Flug: Bis zu 450 € auf Pauschalreisen sparen",
-        "30 € Lampenwelt Gutschein für alles"
-      ],
-      "lastRun": null,
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.1,
-      "promoRate": 0.1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 51.7,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 30
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 2
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "kirche",
-          "count": 1
-        },
-        {
-          "value": "reisen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 32
-        },
-        {
-          "value": "gutschein",
-          "count": 7
-        }
-      ],
-      "issues": [
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 46,
-      "missionFitScore": 28,
-      "coverageScore": 45,
-      "precisionScore": 31,
-      "sourceWeightScore": 37
-    },
-    {
       "sourceKey": "gemeinde",
       "file": "deals-pending-gemeinde.json",
       "sourceLabel": "Kirchen Verzeichnis",
@@ -2082,6 +2006,83 @@
       "coverageScore": 5,
       "precisionScore": 28,
       "sourceWeightScore": 24
+    },
+    {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 39,
+      "uniqueDeals": 39,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 39,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Black Friday Weekend: Bis zu 70% Rabatt in allen",
+        "TUI Black Deals inkl. Flug: Bis zu 450 € auf Pauschalreisen sparen",
+        "30 € Lampenwelt Gutschein für alles"
+      ],
+      "lastRun": null,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.1,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 51.7,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 30
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 2
+        },
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "kirche",
+          "count": 1
+        },
+        {
+          "value": "reisen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 32
+        },
+        {
+          "value": "gutschein",
+          "count": 7
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 32,
+      "missionFitScore": 6,
+      "coverageScore": 22,
+      "precisionScore": 19,
+      "sourceWeightScore": 19
     },
     {
       "sourceKey": "flights",
