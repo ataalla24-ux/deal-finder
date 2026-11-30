@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-30T17:06:12.690Z",
-  "inputFeedVersion": "ff1-bbe21d2927611db03674",
+  "checkedAt": "2026-11-30T17:29:05.272Z",
+  "inputFeedVersion": "ff1-bb790beb03760e8fc62b",
   "assessedCount": 99,
   "finalCount": 99,
   "assessedIds": [
@@ -22,6 +22,7 @@
     "g2-1tj2ejf",
     "meta-ig-18121024280323002",
     "meta-ig-17983655247129007",
+    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -64,7 +65,6 @@
     "meta-ig-18190492012418024",
     "community:06d5f18b-d95f-41f3-9768-86d3c37f5bc8",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
-    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
     "benefit-drei-plus-b23e1ae26ce0bac1",
     "benefit-drei-plus-bc992fd55c290e1f",
@@ -123,6 +123,7 @@
     "g2-1tj2ejf",
     "meta-ig-18121024280323002",
     "meta-ig-17983655247129007",
+    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -165,7 +166,6 @@
     "meta-ig-18190492012418024",
     "community:06d5f18b-d95f-41f3-9768-86d3c37f5bc8",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
-    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
     "benefit-drei-plus-b23e1ae26ce0bac1",
     "benefit-drei-plus-bc992fd55c290e1f",
@@ -206,7 +206,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "f5bdb35bba531d20dc2013353a888a2592fefbd2c8b2d0fcf7174545e67beb70",
+  "finalAssessedCoreHash": "4af1cf1d405b4f7d39c9ee32c183edad1ce0410a079758ad46e316cd268fb83c",
   "source": [
     {
       "id": "meta-ig-18135640468834453",
@@ -495,6 +495,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "current-source-not-bound-or-not-fresh"
+    },
+    {
+      "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "meta-ig-18657113116042005",
@@ -1160,21 +1175,6 @@
     },
     {
       "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1889,6 +1889,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+        "action": "review",
+        "reason": "manual-protection"
+      },
+      {
         "id": "meta-ig-18657113116042005",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2095,11 +2100,6 @@
       },
       {
         "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-        "action": "review",
-        "reason": "manual-protection"
-      },
-      {
-        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
         "action": "review",
         "reason": "manual-protection"
       },
@@ -2580,6 +2580,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18657113116042005",
           "eligible": false,
           "action": "retained",
@@ -2827,12 +2833,6 @@
         },
         {
           "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3184,6 +3184,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18657113116042005",
           "eligible": false,
           "action": "retained",
@@ -3431,12 +3437,6 @@
         },
         {
           "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3698,6 +3698,7 @@
     "g2-1tj2ejf",
     "meta-ig-18121024280323002",
     "meta-ig-17983655247129007",
+    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -3737,7 +3738,6 @@
     "meta-ig-18190492012418024",
     "community:06d5f18b-d95f-41f3-9768-86d3c37f5bc8",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
-    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
     "benefit-drei-plus-b23e1ae26ce0bac1",
     "benefit-drei-plus-bc992fd55c290e1f",
