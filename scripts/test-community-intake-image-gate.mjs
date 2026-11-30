@@ -1,0 +1,173 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SENTRY_DISABLED = '1';
+process.env.SLACK_BOT_TOKEN = 'offline-community-token';
+process.env.SLACK_CHANNEL_ID = 'offline-community-channel';
+process.env.FREEFINDER_DEAL_IMAGE_PILOT = '1';
+const {prepareSlackImageDeals, postSlackMessage, pendingSlackPayload, buildPendingDealMessage} = await import('../scraper/slack-notify.js');
+const {preparePublishedApprovedDeals} = await import('../scraper/slack-approve.js');
+const {dealImageAssetKey, dealImageSubjectHash} = await import('../scraper/deal-image-subject.js');
+const {dealImagePreviewBlock} = await import('../scraper/deal-image-pilot.js');
+const {extractDealsFromThreadMessages} = await import('../scraper/slack-digest-utils.js');
+
+const now = new Date('2026-11-30T11:30:00Z');
+const submission = {
+  id: 'community:offline-concert', submissionId: 'offline-concert', originSource: 'community-submission',
+  title: 'Kostenloses Weihnachtskonzert', brand: 'Fixture Veranstalter', category: 'kultur', type: 'gratis',
+  description: 'Eingereichte Veranstaltungsinformation. Anbieter, Ort und Zeitraum manuell prüfen.',
+  url: '', submittedAt: now.toISOString(),
+};
+const imageFields = ['pendingDealImage', 'approvedDealImage', 'generatedDealImage', 'imageApprovalContextHash',
+  'imagePreparationState', 'photoUrl'];
+const key = dealImageAssetKey(submission), sha256 = 'a'.repeat(64);
+const staleImage = {
+  pendingDealImage: {version: 2, key, sha256, sourceKind: 'owned-catalog', kind: 'editorial-illustration',
+    previewURL: `https://freefinder.at/assets/deal-image-pilot/${key}-${sha256}.jpg`,
+    offerId: submission.id, sourceURL: submission.url, subjectHash: dealImageSubjectHash(submission, key),
+    preparedAt: now.toISOString()},
+  approvedDealImage: {status: 'draft'}, generatedDealImage: {inputHash: 'stale'},
+  imageApprovalContextHash: 'stale', photoUrl: 'https://example.invalid/unreviewed.jpg',
+};
+
+test('new Community intake reaches text review without an editor, image provider or preview request', async () => {
+  for (const state of ['', 'budget-paused', 'review-held', 'waiting-generation', 'waiting-publication']) {
+    const candidate = {...submission, ...staleImage, imageApprovalRequired: false, imagePreparationState: state};
+    const original = structuredClone(candidate);
+    const result = await prepareSlackImageDeals([candidate], {now,
+      editCard: async () => assert.fail('text intake must not invoke an editor'),
+      prepareImage: async () => assert.fail('text intake must not invoke image preparation'),
+      checkPreview: async () => assert.fail('text intake must not request an image'),
+    });
+    assert.equal(result.deferred.length, 0, state);
+    assert.equal(result.ready.length, 1, state);
+    const ready = result.ready[0];
+    assert.equal(ready.imageApprovalRequired, true, 'later app publication still requires a reviewed photo');
+    for (const field of imageFields) assert.equal(Object.hasOwn(ready, field), false, field);
+    for (const field of ['id', 'submissionId', 'originSource', 'title', 'description', 'submittedAt']) {
+      assert.equal(ready[field], submission[field]);
+    }
+    assert.deepEqual(candidate, original, 'private intake input is not mutated');
+  }
+});
+
+test('ordinary deals and incomplete Community identities retain the image preflight', async () => {
+  const candidates = [
+    {...submission, id: 'regular:concert'}, {...submission, submissionId: ''},
+    {...submission, originSource: 'merchant'},
+  ];
+  let edited = 0, prepared = 0;
+  const result = await prepareSlackImageDeals(candidates, {now,
+    editCard: async deal => { edited++; return deal; },
+    prepareImage: async deal => { prepared++; return {...deal, imageApprovalRequired: true, imagePreparationState: 'budget-paused'}; },
+  });
+  assert.equal(edited, candidates.length);
+  assert.equal(prepared, candidates.length);
+  assert.equal(result.ready.length, 0);
+  assert.equal(result.deferred.length, candidates.length);
+});
+
+test('reviewed, edited, delivered or locked Community cards cannot borrow the intake exception', async () => {
+  const changes = [
+    {approvedAt: now.toISOString()}, {rejectedAt: now.toISOString()}, {editedInSlack: true},
+    {slackFormEditTs: '1796038200.01'}, {slackEditedFields: ['title']}, {liveEditedAt: now.toISOString()},
+    {manualDecision: 'rejected'}, {pipelineLifecycle: {manualDecision: 'approved'}},
+    {pipelineLifecycle: {manualDecisionAt: now.toISOString()}}, {pipelineLifecycle: {manualDecisionUser: 'fixture-reviewer'}},
+    {slackTs: '1796038200.01'}, {slackThreadTs: '1796038100.01'}, {slackSentAt: now.toISOString()},
+    {pipelineLifecycle: {slackSentAt: now.toISOString()}}, {pipelineLifecycle: {stage: 'slack-sent'}},
+    {pendingDealImage: {slackMessageTs: '1796038200.01'}}, {approvedDealImage: {status: 'locked'}},
+  ];
+  let prepared = 0;
+  const result = await prepareSlackImageDeals(changes.map(change => ({...submission, ...change})), {now,
+    prepareImage: async deal => { prepared++; return {...deal, imageApprovalRequired: true}; },
+  });
+  assert.equal(prepared, changes.length);
+  assert.equal(result.ready.length, 0);
+  assert.equal(result.deferred.length, changes.length);
+});
+
+test('direct Community intake delivery is a text-only payload even with stale photo fields', async t => {
+  const input = {...submission, ...staleImage, imageApprovalRequired: true, imagePreparationState: 'budget-paused'};
+  assert.ok(dealImagePreviewBlock(input, {enabled: true, now}), 'fixture has a matching preview that the intake must suppress');
+  const original = structuredClone(input);
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://slack.com/api/chat.postMessage');
+    calls.push(JSON.parse(options.body));
+    return Response.json({ok: true, ts: '1796038200.01'});
+  });
+  const text = '*COMMUNITY-EINSENDUNG*\nKostenloses Weihnachtskonzert\nDeal-ID: community:offline-concert';
+  assert.equal(await postSlackMessage(text, '1796038100.01', 0, input), '1796038200.01');
+  assert.equal(calls.length, 1);
+  const payload = calls[0];
+  assert.equal(payload.thread_ts, '1796038100.01');
+  assert.equal(payload.unfurl_links, false);
+  assert.equal(payload.unfurl_media, false);
+  assert.equal(payload.attachments[0].blocks.some(block => block.type === 'image'), false);
+  assert.equal(JSON.stringify(payload).includes('unreviewed.jpg'), false);
+  assert.equal(JSON.stringify(payload).includes(staleImage.pendingDealImage.previewURL), false);
+  assert.deepEqual(input, original);
+  const directPayload = pendingSlackPayload(text, null, input);
+  assert.equal(directPayload.attachments[0].blocks.some(block => block.type === 'image'), false);
+});
+
+test('direct image guard still blocks ordinary, reviewed and delivered cards without a photo', async t => {
+  t.mock.method(globalThis, 'fetch', async () => assert.fail('blocked image cards must not be posted'));
+  for (const change of [
+    {id: 'ordinary'}, {originSource: 'merchant'}, {submissionId: ''}, {approvedAt: now.toISOString()},
+    {pipelineLifecycle: {manualDecision: 'approved'}}, {slackTs: '1796038200.01'},
+    {pendingDealImage: {slackMessageTs: '1796038200.01'}},
+  ]) {
+    assert.equal(await postSlackMessage('Fixture', null, 0, {...submission, ...change, imageApprovalRequired: true}), null);
+  }
+});
+
+test('a checkmark on the text intake card cannot publish it in the app without an approved photo', async () => {
+  const {ready} = await prepareSlackImageDeals([submission], {now,
+    prepareImage: async () => assert.fail('no image call for intake'),
+  });
+  const approved = {...ready[0], slackTs: '1796038200.01', slackThreadTs: '1796038100.01', approvedAt: now.toISOString(),
+    pipelineLifecycle: {stage: 'manually-approved', manualDecision: 'approved',
+      manualDecisionAt: now.toISOString(), manualDecisionUser: 'fixture-reviewer'}};
+  const blockedDeals = [];
+  assert.deepEqual(await preparePublishedApprovedDeals([approved], {now, enabled: true, blockedDeals}), []);
+  assert.equal(blockedDeals.length, 1);
+  assert.equal(blockedDeals[0].id, submission.id);
+  assert.equal(blockedDeals[0].imageApprovalRequired, true);
+});
+
+test('the actual intake message announces a separate photo review while photo cards keep their wording', async () => {
+  const {ready} = await prepareSlackImageDeals([submission], {now,
+    prepareImage: async () => assert.fail('no image call for intake'),
+  });
+  const text = buildPendingDealMessage(ready[0], 1);
+  assert.match(text, /Foto folgt vor der Veröffentlichung zur separaten Freigabe/);
+  assert.doesNotMatch(text, /Genau dieses Foto erscheint in der App/);
+  const deliveredPhotoCard = {...ready[0], slackTs: '1796038200.01', pendingDealImage: staleImage.pendingDealImage};
+  assert.match(buildPendingDealMessage(deliveredPhotoCard, 1), /Genau dieses Foto erscheint in der App/);
+  assert.match(buildPendingDealMessage({...ready[0], id: 'regular-concert'}, 1), /Genau dieses Foto erscheint in der App/);
+});
+
+test('Slack-only recovery retains the new intake photo requirement and the existing photo marker', async () => {
+  const {ready} = await prepareSlackImageDeals([submission], {now,
+    prepareImage: async () => assert.fail('no image call for intake'),
+  });
+  const card = ready[0];
+  const payload = pendingSlackPayload(buildPendingDealMessage(card, 1), null, card);
+  const recovered = extractDealsFromThreadMessages([{...payload, ts: '1796038200.01', thread_ts: '1796038100.01'}], {pendingQueue: []});
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].id, submission.id);
+  assert.equal(recovered[0].imageApprovalRequired, true, 'no private queue is needed to restore the photo gate');
+  const approved = {...recovered[0], approvedAt: now.toISOString(), pipelineLifecycle: {
+    stage: 'manually-approved', manualDecision: 'approved', manualDecisionAt: now.toISOString(), manualDecisionUser: 'fixture-reviewer'}};
+  const blockedDeals = [];
+  assert.deepEqual(await preparePublishedApprovedDeals([approved], {now, enabled: true, blockedDeals}), []);
+  assert.equal(blockedDeals.length, 1);
+
+  const ordinary = {...submission, id: 'ordinary-concert', originSource: 'merchant', imageApprovalRequired: true};
+  const recover = deal => extractDealsFromThreadMessages([
+    {text: buildPendingDealMessage(deal, 1), ts: '1796038200.02'},
+  ], {pendingQueue: []})[0];
+  assert.equal(recover(ordinary).imageApprovalRequired, true, 'the existing photo marker is unchanged');
+  assert.equal(recover({...ordinary, imageApprovalRequired: false}).imageApprovalRequired, undefined);
+});
