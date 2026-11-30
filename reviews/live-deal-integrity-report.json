@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-29T23:08:36.092Z",
-  "inputFeedVersion": "ff1-b811638985f0684d35bf",
-  "assessedCount": 103,
-  "finalCount": 102,
+  "checkedAt": "2026-11-30T02:02:56.392Z",
+  "inputFeedVersion": "ff1-96fa1e7571dc02021700",
+  "assessedCount": 102,
+  "finalCount": 101,
   "assessedIds": [
     "meta-ig-17914240650306695",
     "fc4g-1ngdroh",
@@ -23,7 +23,6 @@
     "g2-n6s0ab",
     "g2-1r6uo4j",
     "g2-1tj2ejf",
-    "meta-ig-18023750390950945",
     "meta-ig-18121024280323002",
     "meta-ig-17983655247129007",
     "meta-ig-18657113116042005",
@@ -121,7 +120,6 @@
     "meta-ig-18615478525066668",
     "fc4g-19clfuj",
     "gs-608818",
-    "gs-609269",
     "power-food-186f5a20e785",
     "meta-ig-18112419914357572",
     "meta-ig-17951877888349508",
@@ -213,7 +211,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "8729cd913c386682d999218714c409279b3e6ba911f9ac3e3fe1b20b7c37a57f",
+  "finalAssessedCoreHash": "db12b4d4444a56074a8741d3bf19dd115adba7bcba56c9ac3b4278d54aff2add",
   "source": [
     {
       "id": "meta-ig-17914240650306695",
@@ -238,7 +236,7 @@
         "kind": "current-merchant-graph-caption",
         "sourceUrl": "https://www.instagram.com/reel/DgPilcRIgTc/",
         "sourceHash": "95d116f880638f6bb99eb204d2e6cf7a81ebba6a747d20499ec08bb188655395",
-        "verifiedAt": "2026-11-29T22:39:53.259Z",
+        "verifiedAt": "2026-11-30T01:24:46.290Z",
         "currentRead": true
       },
       "reason": "claims-or-conditions-need-review"
@@ -380,21 +378,6 @@
     },
     {
       "id": "gs-608818",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "gs-609269",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1898,11 +1881,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "gs-609269",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "power-food-186f5a20e785",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2525,11 +2503,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 103,
+      "assessedCount": 102,
       "confirmedExpiredCount": 1,
       "removedCount": 1,
       "deferredCount": 0,
-      "keptCount": 102,
+      "keptCount": 101,
       "assessments": [
         {
           "id": "meta-ig-17914240650306695",
@@ -2599,9 +2577,11 @@
         },
         {
           "id": "gs-609269",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "eligible": true,
+          "action": "removed",
+          "reason": "captured-coupon-offer-end",
+          "validUntil": "2026-11-29",
+          "evidenceHash": "41ac818e5ad369c943b0c6dfba057432d415e410486995e68692750f7031ee78"
         },
         {
           "id": "power-food-186f5a20e785",
@@ -2638,15 +2618,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-18023750390950945",
-          "eligible": true,
-          "action": "removed",
-          "reason": "reviewed-original-two-day-event-end",
-          "validUntil": "2026-11-29",
-          "expires": "2026-11-29T20:00:00.000Z",
-          "evidenceHash": "ace110ac5ef8e987d4e1951ee3b9da35d48fe153e96e4f853762ff01a4498421"
         },
         {
           "id": "meta-ig-18121024280323002",
@@ -3156,11 +3127,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 102,
+      "assessedCount": 101,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 102,
+      "keptCount": 101,
       "assessments": [
         {
           "id": "meta-ig-17914240650306695",
@@ -3224,12 +3195,6 @@
         },
         {
           "id": "gs-608818",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "gs-609269",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3779,9 +3744,9 @@
   },
   "expired": [
     {
-      "id": "meta-ig-18023750390950945",
+      "id": "gs-609269",
       "validUntil": "2026-11-29",
-      "reason": "reviewed-original-two-day-event-end",
+      "reason": "captured-coupon-offer-end",
       "replay": false
     }
   ],
@@ -3799,7 +3764,6 @@
     "meta-ig-18615478525066668",
     "fc4g-19clfuj",
     "gs-608818",
-    "gs-609269",
     "meta-ig-18112419914357572",
     "meta-ig-17951877888349508",
     "g2-n6s0ab",
