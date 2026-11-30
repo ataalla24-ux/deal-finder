@@ -1,11 +1,26 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-11-30T10:43:32.714Z",
-  "beforeCount": 98,
-  "afterCount": 98,
+  "checkedAt": "2026-11-30T21:37:48.993Z",
+  "beforeCount": 100,
+  "afterCount": 100,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18144789436596678",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
+    {
+      "id": "meta-ig-18170121955486731",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
+    },
     {
       "id": "fc4g-lz0vhn",
       "reason": "copy-needs-grounded-review",
@@ -135,12 +150,24 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 98,
+    "assessedCount": 100,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 98,
+    "keptCount": 100,
     "assessments": [
+      {
+        "id": "meta-ig-18135640468834453",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "meta-ig-18170121955486731",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "meta-ig-17914240650306695",
         "eligible": false,
@@ -169,19 +196,13 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "fc4g-19clfuj",
@@ -224,6 +245,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "g2-1tj2ejf",
@@ -490,7 +517,7 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
-        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+        "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
@@ -732,7 +759,7 @@
     ]
   },
   "ai": {
-    "attempted": 0,
+    "attempted": 1,
     "corrected": 0,
     "deferred": 0,
     "readyForModel": 1,
@@ -828,6 +855,14 @@
       "nextAttemptAt": null
     },
     {
+      "id": "meta-ig-18170121955486731",
+      "fields": [
+        "description"
+      ],
+      "reason": "not-due",
+      "nextAttemptAt": "2026-12-01T02:52:14.821Z"
+    },
+    {
       "id": "fc4g-lz0vhn",
       "fields": [
         "dates"
@@ -840,8 +875,9 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
-      "nextAttemptAt": null
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-01T21:37:48.993Z",
+      "lastAttemptAt": "2026-11-30T21:37:48.993Z"
     },
     {
       "id": "gs-608818",
