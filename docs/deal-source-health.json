@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-30T08:39:31.761Z",
+  "generatedAt": "2026-11-30T08:58:06.659Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-11-29T21:23:24.714Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-11-30T08:43:17.964Z",
         "attempted": 0,
@@ -949,29 +949,28 @@
       ],
       "lastRun": {
         "status": "completed-with-errors",
-        "startedAt": "2026-11-29T20:50:03.785Z",
-        "finishedAt": "2026-11-29T20:50:55.098Z",
-        "durationMs": 51313,
+        "startedAt": "2026-11-30T08:55:33.162Z",
+        "finishedAt": "2026-11-30T08:57:16.101Z",
+        "durationMs": 102939,
         "counts": {
-          "rawCandidates": 10,
+          "rawCandidates": 44,
           "normalizedCandidates": 0,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 10
+          "rejectedDeals": 42
         },
         "rejectedByReason": {
-          "no-concrete-offer": 9,
-          "alcohol-offer": 1
+          "no-concrete-offer": 33,
+          "missing-vienna-evidence": 2,
+          "alcohol-offer": 2,
+          "excluded-promotion-type": 1,
+          "general-recommendation": 1,
+          "missing-text": 3
         },
         "errors": [
-          "#wienisst: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#wienfoodie: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#essenwien: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#viennaeats: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#wienfood: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#viennafood: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#wienkaffee: Instagram shared quota paused: rolling-hour budget exhausted"
+          "#wienkaffee: Instagram scan paused: request-budget",
+          "#viennafood: Instagram scan paused: request-budget"
         ],
         "reportFile": "deal-pipeline-last-run-wien-combined.json"
       },
