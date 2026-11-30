@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+    inputs:
+      community_intake_only:
+        description: 'Only deliver existing private Community intake without new model calls'
+        type: boolean
+        default: false
   workflow_run:
     workflows:
       - "Community Deal Intake"
@@ -79,11 +84,11 @@ jobs:
         if: steps.wien-combined.outputs.deferred != 'true'
 
       - name: Refresh Instagram merchant registry
-        if: steps.wien-combined.outputs.deferred != 'true'
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true) }}
         run: npm run instagram:merchant-registry
 
       - name: Verify fresh Instagram candidates via Graph API
-        if: steps.wien-combined.outputs.deferred != 'true'
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true) }}
         env:
           INSTAGRAM_SHARED_QUOTA_ENABLED: '1'
           GH_TOKEN: ${{ github.token }}
@@ -96,7 +101,7 @@ jobs:
         run: npm run instagram:graph:verify
 
       - name: Reverify Firecrawl outputs
-        if: steps.wien-combined.outputs.deferred != 'true'
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true) }}
         env:
           FIRECRAWL_POST_VERIFY_MAX: "80"
           FIRECRAWL_POST_VERIFY_CONCURRENCY: "4"
@@ -104,11 +109,11 @@ jobs:
         run: npm run firecrawl:reverify
 
       - name: Build Deal Source Health
-        if: steps.wien-combined.outputs.deferred != 'true'
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true) }}
         run: node scraper/build-deal-source-health.js
 
       - name: Build Social Food loss funnel and review candidates
-        if: steps.wien-combined.outputs.deferred != 'true'
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true) }}
         env:
           SOCIAL_FOOD_REVIEW_SEND_ALL: '1'
         run: npm run social-food:audit
@@ -129,10 +134,12 @@ jobs:
           node scripts/test-card-editor-approval.mjs
           SENTRY_DISABLED=1 node --test scripts/test-generated-slack-image-preflight.mjs
           SENTRY_DISABLED=1 node --test scripts/test-community-intake-image-gate.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-community-intake-dispatch.mjs
 
       - name: Deliver validated new deals to Slack
         if: steps.wien-combined.outputs.deferred != 'true'
         env:
+          COMMUNITY_INTAKE_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true }}
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
           COMMUNITY_QUEUE_PATH: .community-internal/queue.json
           SENTRY_DISABLED: '1'
@@ -157,6 +164,11 @@ jobs:
           SOCIAL_FOOD_REVIEW_ARTIFACT_MAX_AGE_HOURS: "12"
         run: |
           node scripts/community-private-state.mjs hydrate
+          if [ "$COMMUNITY_INTAKE_ONLY" = 'true' ]; then
+            export PENDING_FILE_NAMES='deals-pending-community.json'
+            export FIRECRAWL_REVIEW_ENABLED='0' SOCIAL_FOOD_REVIEW_ENABLED='0'
+            export APPROVAL_COPY_CACHE_ONLY='1' OPENAI_API_KEY=''
+          fi
           result=0
           node scraper/slack-notify.js || result=$?
           node scripts/community-private-state.mjs persist
