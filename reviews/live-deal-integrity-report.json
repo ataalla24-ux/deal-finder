@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-11-30T10:25:26.775Z",
-  "inputFeedVersion": "ff1-99211750da920725ad04",
+  "checkedAt": "2026-11-30T10:40:21.978Z",
+  "inputFeedVersion": "ff1-4d61a5fd9e0fe99d3c2a",
   "assessedCount": 98,
   "finalCount": 98,
   "assessedIds": [
@@ -1310,7 +1310,13 @@
       "id": "g2-15kbyb4",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Grundprüfung: Gutschein-/Coupon-Nutzung aus der Quelle fehlt im veröffentlichten Angebot."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -1319,7 +1325,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-11-30T10:40:11.011Z",
+        "currentRead": true
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "tiktok-hog7yq",
