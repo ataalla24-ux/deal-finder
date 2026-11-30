@@ -10,12 +10,57 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const stamp = value => typeof value === 'string' && /^\d{10}\.\d{6}$/.test(value);
 const text = value => typeof value === 'string' ? value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replaceAll(':white_check_mark:', '✅').replace(/\s+/g, ' ').trim() : '';
-const deny = code => { throw new Error(`community-photo-recovery:${code}`); };
+const deny = (code, diagnostic) => {
+  const error = new Error(`community-photo-recovery:${code}`);
+  if (diagnostic) error.diagnostic = diagnostic;
+  throw error;
+};
 const timestamp = value => new Date(Number(value) * 1000).toISOString();
 const supersededText = 'Bildvorschau nach Bearbeitung erneuert. Bitte die neue Deal-Nachricht in diesem Thread prüfen und dort ✅ setzen.';
 const messageBinding = message => ({ts: message.ts, thread_ts: message.thread_ts, user: message.user,
   bot_id: message.bot_id, client_msg_id: message.client_msg_id || '', edited: message.edited || null,
   text: message.text || '', blocks: message.blocks || [], attachments: message.attachments || []});
+
+function verifySupersededNotice(message) {
+  const blocks = message.blocks ?? [], attachments = message.attachments ?? [];
+  const onlyKeys = (value, allowed) => value && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).every(key => allowed.includes(key));
+  const countImages = (value, depth = 0) => {
+    if (!value || typeof value !== 'object' || depth > 16) return 0;
+    return Number(value.type === 'image' || Object.hasOwn(value, 'image_url') || Object.hasOwn(value, 'imageURL'))
+      + Object.values(value).reduce((sum, child) => sum + countImages(child, depth + 1), 0);
+  };
+  const knownTypes = new Set(['rich_text', 'section', 'image', 'context', 'header', 'actions', 'divider', 'video', 'input', 'file']);
+  const diagnostic = {textMatches: text(message.text) === supersededText,
+    blockTypes: Array.isArray(blocks) ? blocks.map(block => knownTypes.has(block?.type) ? block.type : 'unknown') : ['invalid'],
+    attachmentCount: Array.isArray(attachments) ? attachments.length : -1,
+    imageCount: countImages([blocks, attachments])};
+  let valid = Array.isArray(blocks) && blocks.length <= 4 && Array.isArray(attachments) && attachments.length === 0;
+  const rendered = [];
+  // Slack can regenerate a rich_text block even when chat.update supplied
+  // blocks:[]. Accept only its exact plain-text/✅ representation of our own
+  // superseded notice, never another message, attachment or hidden accessory.
+  for (const block of valid ? blocks : []) {
+    if (!onlyKeys(block, ['type', 'block_id', 'elements']) || block.type !== 'rich_text'
+      || !Array.isArray(block.elements) || !block.elements.length || block.elements.length > 4) {valid = false; break;}
+    for (const section of block.elements) {
+      if (!onlyKeys(section, ['type', 'elements']) || section.type !== 'rich_text_section'
+        || !Array.isArray(section.elements) || !section.elements.length || section.elements.length > 20) {valid = false; break;}
+      const fragments = [];
+      for (const element of section.elements) {
+        if (onlyKeys(element, ['type', 'text']) && element.type === 'text' && typeof element.text === 'string'
+          && element.text.length <= 1000) fragments.push(element.text);
+        else if (onlyKeys(element, ['type', 'name', 'unicode']) && element.type === 'emoji'
+          && element.name === 'white_check_mark' && (element.unicode === undefined || element.unicode === '2705')) fragments.push('✅');
+        else {valid = false; break;}
+      }
+      rendered.push(fragments.join(''));
+    }
+  }
+  if (!diagnostic.textMatches || !valid || diagnostic.imageCount || (blocks.length && text(rendered.join('\n')) !== supersededText)) {
+    deny('old-card-not-superseded', diagnostic);
+  }
+}
 
 function offerMarkers(message, previous) {
   const body = message.text;
@@ -57,7 +102,7 @@ export function planCommunityPhotoRecovery({previous, newMessageTs, auth, messag
     return row;
   };
   const old = one(previous.slackTs), current = one(newMessageTs);
-  if (text(old.text) !== supersededText || (old.blocks || []).length || (old.attachments || []).length) deny('old-card-not-superseded');
+  verifySupersededNotice(old);
   // Slack reactions do not expose their creation time. Reject all edited
   // replacement cards rather than guess whether their image changed after ✅.
   if (current.edited || current.subtype && current.subtype !== 'bot_message') deny('replacement-edited');
@@ -182,5 +227,6 @@ async function main() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(error => {
   // Avoid raw API responses, paths, captions, secrets or reviewer identifiers.
   console.error(error?.message?.startsWith('community-photo-recovery:') ? error.message : 'community-photo-recovery:verification-or-persistence-failed');
+  if (error?.diagnostic) console.error(JSON.stringify({diagnostic: error.diagnostic}));
   process.exitCode = 1;
 });
