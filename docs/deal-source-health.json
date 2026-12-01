@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T08:54:33.374Z",
+  "generatedAt": "2026-12-01T09:39:52.819Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -66,16 +66,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "healthScore": 81,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "healthScore": 76,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 75,
+        "totalDeals": 6
       },
       {
         "sourceKey": "member-benefits",
@@ -104,12 +104,6 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 67,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
@@ -118,6 +112,12 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 63,
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 1
       }
@@ -140,9 +140,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 62,
+        "coverageScore": 60,
         "totalDeals": 75,
-        "fresh1dCount": 18
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gutscheine",
@@ -167,12 +167,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 76,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 76,
@@ -189,6 +183,12 @@
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
         "totalDeals": 75
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 71,
+        "totalDeals": 6
       }
     ],
     "topWeightedSources": [
@@ -207,20 +207,20 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 66,
+        "sourceWeightScore": 65,
         "totalDeals": 75
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 63,
-        "totalDeals": 6
       },
       {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "sourceWeightScore": 59,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 57,
+        "totalDeals": 6
       }
     ],
     "topSourcesToFix": [
@@ -340,68 +340,6 @@
       "sourceWeightScore": 70
     },
     {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 6,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 4,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 5,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
-        "Face-Yoga-Workshop: Zweiter Platz gratis",
-        "Lercherl: Wochenmenü mit Tagessuppe ab 9,90 €"
-      ],
-      "lastRun": null,
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.7,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 96.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "wellness",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 81,
-      "missionFitScore": 67,
-      "coverageScore": 16,
-      "precisionScore": 76,
-      "sourceWeightScore": 63
-    },
-    {
       "sourceKey": "tiktok-browser",
       "file": "deals-pending-tiktok-browser.json",
       "sourceLabel": "TikTok Browser",
@@ -453,6 +391,68 @@
       "coverageScore": 14,
       "precisionScore": 76,
       "sourceWeightScore": 59
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 6,
+      "uniqueDeals": 6,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 2,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 5,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
+        "Face-Yoga-Workshop: Zweiter Platz gratis",
+        "Lercherl: Wochenmenü mit Tagessuppe ab 9,90 €"
+      ],
+      "lastRun": null,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 96.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        },
+        {
+          "value": "wellness",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 4
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale"
+      ],
+      "healthScore": 75,
+      "missionFitScore": 58,
+      "coverageScore": 15,
+      "precisionScore": 71,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "member-benefits",
@@ -549,8 +549,8 @@
       "uniqueDeals": 71,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 18,
-      "fresh7dCount": 65,
+      "fresh1dCount": 15,
+      "fresh7dCount": 64,
       "viennaCount": 75,
       "foodDrinkCount": 49,
       "promoCount": 40,
@@ -621,9 +621,9 @@
       "issues": [],
       "healthScore": 73,
       "missionFitScore": 58,
-      "coverageScore": 62,
+      "coverageScore": 60,
       "precisionScore": 72,
-      "sourceWeightScore": 66
+      "sourceWeightScore": 65
     },
     {
       "sourceKey": "church-events",
