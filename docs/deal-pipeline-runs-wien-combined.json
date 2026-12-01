@@ -2,9 +2,72 @@
   "schemaVersion": 1,
   "sourceKey": "wien-combined",
   "sourceLabel": "Wien Deals Combined",
-  "updatedAt": "2026-11-30T08:57:16.101Z",
+  "updatedAt": "2026-12-01T02:59:33.883Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "46565131458",
+        "headSha": "1b320a9d80916c8266cce6ce10c2d354b3adc87c",
+        "checkoutSha": "1b320a9d80916c8266cce6ce10c2d354b3adc87c",
+        "triggeringRun": null,
+        "event": "schedule",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46565131458"
+      },
+      "runId": "wien-combined-2026-12-01T02:59:33.883Z",
+      "sourceKey": "wien-combined",
+      "sourceLabel": "Wien Deals Combined",
+      "status": "deferred",
+      "startedAt": "2026-12-01T02:59:32.933Z",
+      "finishedAt": "2026-12-01T02:59:33.883Z",
+      "durationMs": 950,
+      "outputFile": "docs/deals-pending-wien-combined.json",
+      "counts": {
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "hashtags": 9,
+        "successfulSources": 0,
+        "failedSources": 0,
+        "uniquePosts": 0,
+        "budgetDeferred": true,
+        "quotaRetryAt": "2026-12-01T03:14:20.606Z",
+        "cachedGraphPosts": 0,
+        "retainedPreviousDeals": 2,
+        "skipImmediateDispatch": true,
+        "rescueEligible": 0,
+        "rescuedDeals": 0,
+        "mediaAnalyzed": 0,
+        "mediaAiCalls": 0,
+        "mediaVisionCalls": 0,
+        "mediaTokens": 0,
+        "graphVersion": "v26.0"
+      },
+      "constraints": {
+        "maxSocialPostAgeDays": 7
+      },
+      "errors": [
+        "#wienfoodie: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#essenwien: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#wienisst: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#viennaeats: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#wienkaffee: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#wienergastro: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#wienfood: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#viennafood: Instagram shared quota paused: rolling-hour budget exhausted",
+        "#viennarestaurants: Instagram shared quota paused: rolling-hour budget exhausted"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -28221,32 +28284,6 @@
       },
       "errors": [
         "#viennafood: Instagram shared quota paused: request or quota unavailable"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "wien-combined-2026-10-23T21:36:32.280Z",
-      "sourceKey": "wien-combined",
-      "sourceLabel": "Wien Deals Combined",
-      "status": "failed",
-      "startedAt": "2026-10-23T21:36:31.448Z",
-      "finishedAt": "2026-10-23T21:36:32.280Z",
-      "durationMs": 832,
-      "outputFile": "docs/deals-pending-wien-combined.json",
-      "counts": {
-        "rawCandidates": 0,
-        "normalizedCandidates": 0,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 0,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {},
-      "constraints": {},
-      "errors": [
-        "No Graph hashtag source completed successfully; last-good output was preserved. #wienergastro: Instagram shared quota paused: rolling-hour budget exhausted"
       ]
     }
   ]
