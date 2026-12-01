@@ -12,6 +12,83 @@ import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } fr
 
 const dailyGuides = [
   {
+  "ids": [
+    "meta-ig-18135640468834453"
+  ],
+  "slug": "abra-kebapra-kebab-getraenk-5-euro-wien",
+  "topic": "essen",
+  "title": "Abra Kebapra Wien: Kebab + Getränk um 5 € in 1020",
+  "meta": "Abra Kebapra in 1020 Wien kündigt Kebab mit Pepsi oder Ayran um 5 € an. Adresse an der U1 Vorgartenstraße, Öffnungszeiten und Bedingungen vor dem Besuch.",
+  "eyebrow": "Kebab mit Getränk · 1020 Wien",
+  "headline": "Abra Kebapra: Kebab und Getränk um 5 € in 1020 Wien",
+  "intro": "Kebab plus Pepsi oder Ayran um insgesamt 5 Euro: Das kündigt Abra Kebapra direkt bei der U1 Vorgartenstraße an. Hier findest du die Adresse in der Leopoldstadt, die regulären Öffnungszeiten und die Punkte, die du vor der Bestellung klären solltest. Ein festes Enddatum nennt der Händler nicht.",
+  "published": "2026-12-01",
+  "publishedLabel": "1. Dezember 2026",
+  "modified": "2026-12-01",
+  "modifiedLabel": "1. Dezember 2026",
+  "dealPage": true,
+  "expires": "",
+  "image": "/assets/blog/photos/kebab.jpg",
+  "imageWidth": 1200,
+  "imageHeight": 630,
+  "imageAlt": "Symbolfoto: Döner im Fladenbrot",
+  "sections": [
+    [
+      "angebot",
+      "Was bekommst du für 5 Euro?",
+      "<p>Abra Kebapra kündigt auf seinem <a href=\"https://www.instagram.com/p/DgVZeXSoixf/\" rel=\"noopener\" data-track=\"deal_outbound\">eigenen Instagram-Account</a> eine Kombination aus <strong>einem Kebab nach Wahl und einem Getränk um insgesamt 5 Euro</strong> an. Beim Getränk wählst du zwischen Pepsi und Ayran. Es sind nicht beide Getränke enthalten. Der Beitrag nennt weder die Getränkegröße noch eine separate Pommesbeilage.</p><p>Welche Fleischsorten, Brotvarianten und Änderungen unter die angebotene Auswahl fallen, ist nicht einzeln aufgelistet. Frage bei Sonderwünschen vor dem Bestellen nach einem möglichen Aufpreis. Aus dem Wort Kebab folgt kein bestätigter Aktionspreis für Dürüm, Teller oder eine vegetarische Alternative. Ein Gutscheincode, eine Mitgliedschaft oder eine Follow-Pflicht wird in dieser Ankündigung nicht verlangt.</p>"
+    ],
+    [
+      "budget",
+      "Essen und Getränk unter 6 Euro: so planst du den Betrag",
+      "<p>Für eine angebotene Kombination sind <strong>5 Euro</strong> angekündigt. Bestellt ihr zwei solcher Kombinationen zum unveränderten Aktionspreis, ergibt das rechnerisch <strong>10 Euro für zwei Kebab und zwei Getränke</strong>. Das ist eine Budgetrechnung, kein zusätzlich beworbenes Zweiermenü oder Gruppenrabatt. Extras und Anfahrt sind darin nicht enthalten.</p><p>Ein regulärer Einzelpreis für Kebab und Getränk steht nicht im Beitrag. Deshalb lässt sich daraus keine belegte Ersparnis in Euro oder Prozent berechnen. Für deinen Vergleich zählt, ob du genau diese Kombination möchtest: Ein günstiger Einzelkebab ohne Getränk kann für einen anderen Bedarf sinnvoller sein. Die 5 Euro gelten nicht als allgemeiner Preis für die gesamte Speisekarte.</p>"
+    ],
+    [
+      "adresse",
+      "Vorgartenstraße 144: Adresse und reguläre Öffnungszeiten",
+      "<p>Die Händlerankündigung nennt <strong>Vorgartenstraße 144, 1020 Wien</strong>, direkt beim U1-Aufgang. Auch das <a href=\"https://www.instagram.com/abrakebapra/\" rel=\"noopener\">Profil von Abra Kebapra</a> nennt die Station Vorgartenstraße und dieselbe Hausnummer. Das Angebot ist damit konkret der Leopoldstadt zugeordnet; eine Teilnahme anderer gleichnamiger Lokale wird nicht behauptet.</p><p>Im Profil stehen regulär <strong>Montag bis Sonntag, 10:00–23:00 Uhr</strong>. Das sind Öffnungszeiten, keine gesondert bestätigten Aktionszeiten oder Feiertagszusage. Prüfe vor einer längeren Anfahrt die aktuellen Hinweise des Lokals. Für Lieferung oder einen fremden Bestellshop ist der 5-Euro-Preis nicht bestätigt.</p>"
+    ],
+    [
+      "bestellen",
+      "Vor der Bestellung diese drei Punkte klären",
+      "<ol><li><strong>Aktuellen Preis bestätigen:</strong> Gibt es die Kombination heute noch um 5 Euro?</li><li><strong>Auswahl nennen:</strong> Den gewünschten Kebab und entweder Pepsi oder Ayran bestellen; Getränkegröße und eventuelle Extras klären.</li><li><strong>Gesamtbetrag prüfen:</strong> Vor dem Bezahlen bestätigen lassen, welche Bestandteile zum Angebot gehören.</li></ol><p>Ein festes Enddatum ist nicht veröffentlicht. Der am 1. Dezember lesbare Beitrag belegt die Ankündigung, garantiert aber weder sieben weitere Tage noch einen bestimmten Tagesbestand. Das Angebot deshalb vor Ort bestätigen, bevor du bestellst.</p>"
+    ],
+    [
+      "quelle",
+      "Offizielle Quelle und Prüfdatum",
+      "<p>Geprüft am <time datetime=\"2026-12-01\">1. Dezember 2026</time>: <a href=\"https://www.instagram.com/p/DgVZeXSoixf/embed/captioned/\" rel=\"noopener\">öffentlich lesbarer Originalbeitrag von @abrakebapra</a> und <a href=\"https://www.instagram.com/abrakebapra/\" rel=\"noopener\">Händlerprofil mit Adresse und Öffnungszeiten</a>. Kein Kauf und keine persönliche Einlösung durchgeführt. Das verwendete Dönerfoto stammt aus dem FreeFinder-Bestand und zeigt kein dokumentiertes Produkt von Abra Kebapra.</p>"
+    ]
+  ],
+  "faqs": [
+    [
+      "Welche Getränke sind beim Kebab um 5 Euro dabei?",
+      "Du wählst laut Händler zwischen Pepsi und Ayran. Eine Getränkegröße oder zwei Getränke zugleich sind nicht zugesagt."
+    ],
+    [
+      "Wo ist Abra Kebapra in Wien?",
+      "In der Vorgartenstraße 144, 1020 Wien, laut Händler direkt beim U1-Aufgang der Station Vorgartenstraße. Das Profil nennt regulär täglich 10:00–23:00 Uhr."
+    ],
+    [
+      "Wie lange gilt das Kebab-Angebot?",
+      "Der am 1. Dezember 2026 geprüfte Händlerbeitrag nennt kein festes Enddatum. Den aktuellen Preis und die Verfügbarkeit vor der Bestellung bestätigen."
+    ]
+  ],
+  "related": [
+    [
+      "Günstig essen in Wien nach Bezirk",
+      "guenstig-essen-wien.html#1020"
+    ],
+    [
+      "Restaurant-Gutscheine in Wien",
+      "restaurant-gutscheine-wien.html"
+    ],
+    [
+      "Aktuelle Wien-Deals",
+      "/angebote-wien-heute.html"
+    ]
+  ]
+},
+  {
     ids: ['meta-ig-18059054681584811'], slug: 'panda-eis-fruehstueck-kaffee-wien-ronacher', topic: 'kaffee',
     title: 'PANDA EIS Wien: Frühstück ab 4,90 € beim Ronacher',
     meta: 'PANDA EIS in 1010 Wien nennt Kaffee mit Croissant um 4,90 €, Espresso um 2 € und Frühstück von 07:30 bis 10:00 Uhr. Preise und Adresse.',
@@ -854,7 +931,8 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         </ul>
         <p>Wenn du am Wochenende suchst, ist die Pasta bei Martini laut Speisekarte auch samstags und sonntags gelistet. Für einen günstigen Ausflug nach dem Essen gibt es die <a href="gratis-wien-wochenende.html">Gratis-Tipps fürs Wochenende in Wien</a>.</p>`],
       ['weitere-preistipps', 'Weitere Preistipps in der Innenstadt und in Favoriten', `<p>Für die Frühstückspause nennt <a href="panda-eis-fruehstueck-kaffee-wien-ronacher.html">PANDA EIS in 1010 Wien Kaffee und Croissant um 4,90 €</a> von 07:30 bis 10:00 Uhr. Zwei andere Tipps sind Ankündigungen unter eigenen Bedingungen, keine Ergänzungen zur obigen Liste allgemein verfügbarer Mittagspreise:</p><ul><li><a href="smash-king-schueler-dueruem-wien-favoriten.html">Schüler-Dürüm am Viktor-Adler-Markt um 4 €</a>: beim Stand klären, wann der Tarif gilt und welcher Nachweis nötig ist.</li><li><a href="merkez-huehner-doener-getraenk-wien-favoriten.html">Hühner-Döner mit Getränk um 3,99 € bei Merkez</a>: Preis laut November-Ankündigung, ohne bestätigtes Ende. Vor dem Besuch nachfragen.</li></ul>`],
-      ['bezirke', 'Wiener Angebote nach Bezirk vergleichen', `<p>Dieser Guide ist keine vollständige Liste günstiger Restaurants in Wien. Die ursprünglichen drei Beispiele wurden am 7. Oktober auf Anbieter- oder Gutscheinseiten nachgelesen. Am <strong>30. Oktober 2026</strong> ergänzte lokale App-Ankündigungen sind jeweils als solche gekennzeichnet; sie sind kein neuer Einlösungstest.</p><nav class="topic-nav" aria-label="Bezirke in diesem Guide"><a href="#1010">1010 Innere Stadt</a><a href="#1030">1030 Landstraße</a><a href="#1060">1060 Mariahilf</a><a href="#1080">1080 Josefstadt</a><a href="#1110">1110 Simmering</a><a href="#1150">1150 Westbahnhof</a><a href="#1170">1170 Hernals</a><a href="#1180">1180 Währing</a><a href="#1220">1220 Donaustadt</a></nav><p>Die <a href="/angebote-wien-heute.html">Angebote in Wien heute</a> zeigen eine Auswahl mit bekanntem Enddatum. Bei Ankündigungen ohne feste Frist bestätige die Fortführung vor deinem Besuch.</p><p>Für ein gemeinsames Essen in <strong>1050 Wien</strong> kündigt Dancing Noodles vom 1. bis 13. Dezember 2026 einen 20-€-Gutschein ab 100 € Konsum an. Der <a href="dancing-noodles-20-euro-gutschein-wien.html">Guide zum Dancing-Noodles-Gutschein in Margareten</a> erklärt die Ausgabe und die noch offene Einlösefrist.</p>`],
+      ['bezirke', 'Wiener Angebote nach Bezirk vergleichen', `<p>Dieser Guide ist keine vollständige Liste günstiger Restaurants in Wien. Die ursprünglichen drei Beispiele wurden am 7. Oktober auf Anbieter- oder Gutscheinseiten nachgelesen. Am <strong>30. Oktober 2026</strong> ergänzte lokale App-Ankündigungen sind jeweils als solche gekennzeichnet; sie sind kein neuer Einlösungstest.</p><nav class="topic-nav" aria-label="Bezirke in diesem Guide"><a href="#1010">1010 Innere Stadt</a><a href="#1020">1020 Leopoldstadt</a><a href="#1030">1030 Landstraße</a><a href="#1060">1060 Mariahilf</a><a href="#1080">1080 Josefstadt</a><a href="#1110">1110 Simmering</a><a href="#1150">1150 Westbahnhof</a><a href="#1170">1170 Hernals</a><a href="#1180">1180 Währing</a><a href="#1220">1220 Donaustadt</a></nav><p>Die <a href="/angebote-wien-heute.html">Angebote in Wien heute</a> zeigen eine Auswahl mit bekanntem Enddatum. Bei Ankündigungen ohne feste Frist bestätige die Fortführung vor deinem Besuch.</p><p>Für ein gemeinsames Essen in <strong>1050 Wien</strong> kündigt Dancing Noodles vom 1. bis 13. Dezember 2026 einen 20-€-Gutschein ab 100 € Konsum an. Der <a href="dancing-noodles-20-euro-gutschein-wien.html">Guide zum Dancing-Noodles-Gutschein in Margareten</a> erklärt die Ausgabe und die noch offene Einlösefrist.</p>`],
+      ['1020', '1020 Wien: Kebab mit Getränk um 5 Euro bei Abra Kebapra', `<p>In der <strong>Vorgartenstraße 144</strong> direkt an der U1 kündigt Abra Kebapra <strong>Kebab plus Pepsi oder Ayran um 5 Euro</strong> an. Der <a href="abra-kebapra-kebab-getraenk-5-euro-wien.html">Abra-Kebapra-Guide für die Leopoldstadt</a> erklärt die Auswahl, die regulären Öffnungszeiten und den Preischeck vor der Bestellung. Händlerquelle am 1. Dezember 2026 gelesen; kein festes Enddatum veröffentlicht. Der Preis ist nicht für Lieferbestellungen bestätigt.</p>`],
       ['1170', '1170 Wien: drei Hamburger in der Burgermanufaktur', `<p>In der <strong>Hernalser Hauptstraße 149</strong> bietet die Burgermanufaktur ein Dreierpaket Hamburger um <strong>17,34 Euro bei Online-Zahlung</strong> an. Der <a href="burgermanufaktur-3-hamburger-wien-hernals.html">Burgermanufaktur-Guide für Hernals</a> erklärt den Stückpreis von 5,78 Euro, die Abholung und mögliche Lieferkosten. Kein festes Kalenderende veröffentlicht; Variante und Gesamtbetrag vor der Bestellung kontrollieren.</p>`],
       ['1180', '1180 Wien: Kaffee und Kuchen im Blumencafé', `<p>Für Währing ergänzt der am 31. Oktober 2026 recherchierte <a href="blumencafe-kaffee-kuchen-6-euro-wien.html">Blumencafé-Guide</a> eine Kaffee-und-Kuchen-Kombination für <strong>6 Euro</strong>: Gersthofer Straße 30, 1180 Wien. Werktags angekündigt, ohne festes Kalenderende. Auswahl, Uhrzeit und die Einordnung von Samstag oder Feiertagen vor dem Besuch bestätigen.</p>`],
       ['1030', '1030 Wien: Pizza bei FOOD UP zur Abholung', `<p>In der <strong>Hainburger Straße 52</strong> kündigt FOOD UP Pizza nach Wahl für <strong>7,90 Euro zur Abholung</strong> an. Ein festes Ende des Eröffnungsangebots ist nicht belegt. Die bei anderen Gerichten beworbenen Pommes und Pepsi sind bei der Pizza nicht als inklusive bestätigt.</p><p>Im <a href="food-up-pizza-790-wien-1030.html">FOOD-UP-Guide für 1030 Wien</a> stehen die getrennten Angebote und die gesicherte Händlerankündigung. Bestätige Auswahl, Aufpreise und Fortführung direkt beim Lokal.</p>`],

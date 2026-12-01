@@ -69,6 +69,7 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  "abra-kebapra-kebab-getraenk-5-euro-wien": 'kebab',
   'weihnachtsmaerkte-wien': 'christkindlmarkt-rathausplatz',
   'panda-eis-fruehstueck-kaffee-wien-ronacher': 'cafe-breakfast',
   'koefteci-wien-gratis-suppe-sandwich': 'family-lunch',

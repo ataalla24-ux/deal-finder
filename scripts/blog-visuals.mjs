@@ -7,6 +7,7 @@ import { photoVisual } from './blog-photo-catalog.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  "abra-kebapra-kebab-getraenk-5-euro-wien": { lines: ['Abra Kebapra'], topic: 'Kebab mit Getränk in der Leopoldstadt', tone: 'yellow' },
   'panda-eis-fruehstueck-kaffee-wien-ronacher': { lines: ['PANDA EIS'], topic: 'Frühstück beim Ronacher', tone: 'yellow' },
   'koefteci-wien-gratis-suppe-sandwich': { lines: ['Köfteci'], topic: 'Suppe zum Sandwich in Wien', tone: 'green' },
   'smash-king-schueler-dueruem-wien-favoriten': { lines: ['Smash King'], topic: 'Schüler-Mittagessen in Favoriten', tone: 'yellow' },

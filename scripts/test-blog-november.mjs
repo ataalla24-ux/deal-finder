@@ -74,7 +74,13 @@ assert.match(foodora('.hero-copy').text(), /keinen festen Rabatt/);
 assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), modified[3]);
 assert.match(foodora('#rabatt + .article-note + p').text(), /60 Prozent.*historischer Wert/);
 assert.ok(foodora('#bedingungen + p a[href="https://www.foodora.at/contents/gutscheinbedingungen.htm"]').length);
-assert.equal(index('.post-card').filter((_, e) => index(e).find('h2 a').attr('href') === `${updated[0]}.html`).attr('data-archive'), 'false');
+const dahabCard = index('.post-card').filter((_, e) => index(e).find('h2 a').attr('href') === `${updated[0]}.html`);
+const dahabExpiry = '2026-11-30T23:59:59+01:00';
+assert.equal(dahabCard.attr('data-deal-expires'), dahabExpiry);
+const checkedNow = process.env.SEO_NOW ? Date.parse(process.env.SEO_NOW) : Date.now();
+assert.ok(Number.isFinite(checkedNow));
+assert.equal(dahabCard.attr('data-archive'), String(Date.parse(dahabExpiry) < checkedNow));
+
 
 const november30 = [
   ['meta-ig-18059054681584811', 'panda-eis-fruehstueck-kaffee-wien-ronacher', /07:30 bis 10:00 Uhr.*4,90 €.*7,50 €.*Seilerstätte 16/s],
