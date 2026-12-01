@@ -12,7 +12,8 @@ import { cleanText, extractDealsFromThreadMessages, extractSlackMessageText } fr
 import { normalizeDealRecord } from './deal-normalization-utils.js';
 import { freeCreditOpenAiFetch, modelForTask } from './ai-credit-budget.js';
 import { inspectDealUrlHealth } from './expiry-utils.js';
-import { featuredSelectionHistory, recentFeaturedDealIds } from './featured-selection-history.js';
+import { featuredSelectionHistory, recentFeaturedDealIds, weeklyFeaturedSelectionHistory, recentWeeklyFeaturedDealIds } from './featured-selection-history.js';
+import { FEATURED_SELECTION_POLICY_VERSION, rotationCandidatePool } from './featured-rotation-policy.js';
 import { selectFeaturedDealWithOpenAI } from './featured-api-selection.js';
 import { dailyAvailabilityReason, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from './daily-featured-policy.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
@@ -28,7 +29,6 @@ const FEATURED_LLM_MODEL = modelForTask('review');
 const FEATURED_WEEKLY_LLM_REQUIRED = process.env.FEATURED_WEEKLY_LLM_REQUIRED === '1';
 const FEATURED_API_SELECTION = 'automatic-openai-selection';
 const FEATURED_ROTATION_FALLBACK = 'automatic-rotation-fallback';
-const isRotatedSelection = reason => [FEATURED_API_SELECTION, FEATURED_ROTATION_FALLBACK].includes(reason);
 const FEATURED_WEEKLY_LLM_MIN_CONFIDENCE = Math.max(0, Math.min(1, Number(process.env.FEATURED_WEEKLY_LLM_MIN_CONFIDENCE || 0.55)));
 const FEATURED_TARGET_TIMEOUT_MS = Number(process.env.FEATURED_DEAL_TARGET_TIMEOUT_MS || process.env.URL_CHECK_TIMEOUT_MS || 7000);
 const FOOD_DRINK_CATEGORIES = new Set(['essen', 'kaffee', 'trinken', 'getränke', 'getraenke', 'bars']);
@@ -739,7 +739,8 @@ function isAutomaticFeaturedPresentationReady(deal) {
     const title = cleanText(normalized.title || '');
     const description = cleanText(normalized.description || '');
     if (isWeakAutomaticBrand(normalized.brand)) return false;
-    if (!title || title.length > 140 || /^[\w.@-]+:\s/i.test(title)) return false;
+    const offerPrefix = /^(?:App[- ]Coupons?|Drei[- ]Kunden):\s/i.test(title);
+    if (!title || title.length > 140 || (/^[\w.@-]+:\s/i.test(title) && !offerPrefix)) return false;
     if (/&(?:[a-z][a-z0-9]+|#\d+|#x[a-f0-9]+);/i.test(`${title} ${description}`)) return false;
     if (description && normalizePickCommandText(description) === normalizePickCommandText(title)) return false;
     return true;
@@ -753,7 +754,7 @@ async function selectAutomaticFeaturedDeal(approvedDeals, options = {}) {
     const recentDealIds = options.recentDealIds instanceof Set ? options.recentDealIds : new Set();
     let ranked = kind === 'daily'
         ? rankDailyFeaturedDeals(candidates.filter(deal => !excludedIds.has(deal.id)), now, { recentDealIds, currentId: options.currentId })
-        : rankWeeklyFeaturedDeals(candidates, now, { excludedIds, currentId: options.currentId });
+        : rankWeeklyFeaturedDeals(candidates, now, { excludedIds, recentDealIds, currentId: options.currentId });
     if (options.distinctFromId && ranked.some(({ deal }) => deal.id !== options.distinctFromId)) {
         ranked = ranked.filter(({ deal }) => deal.id !== options.distinctFromId);
     }
@@ -769,11 +770,10 @@ async function selectAutomaticFeaturedDeal(approvedDeals, options = {}) {
         if (!ranked.length) return null;
     }
 
+    ranked = rotationCandidatePool(ranked, { recentDealIds, previousId: options.previousId,
+        previousPicks: options.previousPicks, deals: approvedDeals, now });
     let apiId = '';
     if (options.apiSelector) {
-        const fresh = ranked.filter(({ deal }) => !recentDealIds.has(deal.id));
-        const alternatives = ranked.filter(({ deal }) => deal.id !== options.previousId);
-        ranked = (fresh.length ? fresh : alternatives.length ? alternatives : ranked).slice(0, 8);
         apiId = await options.apiSelector(ranked, { kind, now });
         const selected = ranked.find(({ deal }) => deal.id === apiId);
         if (selected) ranked = [selected, ...ranked.filter(candidate => candidate !== selected)];
@@ -812,7 +812,8 @@ function buildDailyFeaturedSnapshot(deal, { manualPick = true, now = new Date(),
         distance: normalized.distance || 'Wien',
         manualPick,
         selectionReason: manualPick ? 'slack-pick' : selectionReason,
-        pickedAt: now.toISOString()
+        pickedAt: now.toISOString(),
+        selectionPolicyVersion: FEATURED_SELECTION_POLICY_VERSION
   };
 
   output.selectionHistory = featuredSelectionHistory(existing, output, today);
@@ -826,8 +827,7 @@ function saveDealOfTheDay(deal, options = {}) {
     console.log('Saved deal-of-the-day.json:', deal.brand, '-', deal.title);
 }
 
-function saveDealOfTheWeek(deal, options = {}) {
-    const outputPath = path.join(__dirname, '..', 'docs', 'deal-of-the-week.json');
+function buildWeeklyFeaturedSnapshot(deal, options = {}) {
     const now = options.now || new Date();
     const week = getViennaWeekKey(now);
     const normalized = normalizeFeaturedDeal(deal);
@@ -848,9 +848,16 @@ function saveDealOfTheWeek(deal, options = {}) {
         manualPick,
         selectionReason: manualPick ? 'slack-pick' : options.selectionReason || 'automatic-strongest-verified',
         eligibility: options.eligibility || null,
-        pickedAt: now.toISOString()
+        pickedAt: now.toISOString(),
+        selectionPolicyVersion: FEATURED_SELECTION_POLICY_VERSION
     };
+    output.selectionHistory = weeklyFeaturedSelectionHistory(options.existing, output, week);
+    return output;
+}
 
+function saveDealOfTheWeek(deal, options = {}) {
+    const outputPath = path.join(__dirname, '..', 'docs', 'deal-of-the-week.json');
+    const output = buildWeeklyFeaturedSnapshot(deal, { ...options, existing: loadExistingFeaturedDeal('weekly') });
     fs.writeFileSync(outputPath, JSON.stringify(output, null, 2));
     console.log('Saved deal-of-the-week.json:', deal.brand, '-', deal.title);
 }
@@ -986,14 +993,16 @@ async function resolveDailyFeaturedSelection(approvedDeals, existing, now = new 
     if (existing?.manualPick && current && (await getFeaturedDealEligibility(current, 'daily', { now })).eligible) {
         return { deal: current, preserve: true };
     }
+    const recentDealIds = new Set([...recentFeaturedDealIds(existing, today),
+        ...recentWeeklyFeaturedDealIds(weekly, getViennaWeekKey(now))]);
     const strongest = await selectAutomaticFeaturedDeal(approvedDeals, {
-        kind: 'daily', now, currentId, recentDealIds: recentFeaturedDealIds(existing, today), apiSelector,
-        pinnedId: !existing?.manualPick && isRotatedSelection(existing?.selectionReason) ? currentId : '',
+        kind: 'daily', now, currentId, recentDealIds, apiSelector,
+        previousPicks: [existing, weekly].filter(Boolean),
+        pinnedId: !existing?.manualPick && existing?.selectionPolicyVersion === FEATURED_SELECTION_POLICY_VERSION ? currentId : '',
         previousId: existing?.dealId,
         distinctFromId: weekly?.week === getViennaWeekKey(now) ? weekly.dealId : '',
     });
-    return strongest && { ...strongest, preserve: strongest.preserve || (!apiSelector && !existing?.manualPick
-        && strongest.deal.id === currentId && existing?.selectionReason === 'automatic-strongest-verified') };
+    return strongest && { ...strongest, preserve: Boolean(strongest.preserve) };
 }
 
 async function refreshAutomaticDailyDeal(approvedDeals) {
@@ -1028,10 +1037,11 @@ async function resolveWeeklyFeaturedSelection(approvedDeals, existing, daily, no
     }
     const excludedIds = new Set(daily?.date === getViennaDayKey(now) && daily.dealId ? [daily.dealId] : []);
     const strongest = await selectAutomaticFeaturedDeal(approvedDeals, { kind: 'weekly', now, currentId, excludedIds, apiSelector,
-        pinnedId: !existing?.manualPick && isRotatedSelection(existing?.selectionReason) ? currentId : '',
-        recentDealIds: new Set(existing?.dealId ? [existing.dealId] : []), previousId: existing?.dealId });
-    return strongest && { ...strongest, preserve: strongest.preserve || (!apiSelector && !existing?.manualPick
-        && strongest.deal.id === currentId && existing?.selectionReason === 'automatic-strongest-verified') };
+        pinnedId: !existing?.manualPick && existing?.selectionPolicyVersion === FEATURED_SELECTION_POLICY_VERSION ? currentId : '',
+        previousPicks: [existing, daily].filter(Boolean),
+        recentDealIds: new Set([...recentWeeklyFeaturedDealIds(existing, getViennaWeekKey(now)),
+            ...recentFeaturedDealIds(daily, getViennaDayKey(now))]), previousId: existing?.dealId });
+    return strongest && { ...strongest, preserve: Boolean(strongest.preserve) };
 }
 
 async function refreshAutomaticWeeklyDeal(approvedDeals) {
@@ -1042,7 +1052,8 @@ async function refreshAutomaticWeeklyDeal(approvedDeals) {
     if (!selected) {
         const week = getViennaWeekKey(now);
         if (existing?.week !== week || existing?.dealId || existing?.selectionReason !== 'no-verified-weekly-deal') {
-            const output = { week, dealId: '', manualPick: false, selectionReason: 'no-verified-weekly-deal' };
+            const output = { week, dealId: '', manualPick: false, selectionReason: 'no-verified-weekly-deal',
+                selectionHistory: weeklyFeaturedSelectionHistory(existing, {}, week) };
             fs.writeFileSync(path.join(__dirname, '..', 'docs', 'deal-of-the-week.json'), JSON.stringify(output, null, 2));
         }
         console.log('No verified live deal available for automatic weekly selection');
@@ -1066,6 +1077,8 @@ function shouldPreserveManualPick(current, incomingPickedAt) {
 }
 
 export {
+    buildDailyFeaturedSnapshot,
+    buildWeeklyFeaturedSnapshot,
     shouldPreserveManualPick,
     getFeaturedDealEligibility,
     getViennaDayKey,

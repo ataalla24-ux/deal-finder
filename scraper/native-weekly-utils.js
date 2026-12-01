@@ -1,5 +1,7 @@
 import { dailyAvailabilityReason, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from './daily-featured-policy.js';
-import { featuredSelectionHistory, recentFeaturedDealIds } from './featured-selection-history.js';
+import { featuredSelectionHistory, recentFeaturedDealIds, weeklyFeaturedSelectionHistory, recentWeeklyFeaturedDealIds } from './featured-selection-history.js';
+
+import { FEATURED_SELECTION_POLICY_VERSION, rotationCandidatePool } from './featured-rotation-policy.js';
 
 const VIENNA_DAY_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Vienna',
@@ -193,13 +195,18 @@ function featuredIdentityKey(deal = {}) {
   return brand && title ? `${brand}|${title}` : '';
 }
 
-function featuredFallbackDeal(deals, kind, now, dailyDeal = null, previous = {}) {
-  if (kind === 'daily') {
-    const recentDealIds = recentFeaturedDealIds(previous, VIENNA_DAY_FORMATTER.format(now));
-    return rankDailyFeaturedDeals(deals.filter(isFoodOrDrinkDeal), now, { recentDealIds })[0]?.deal || null;
-  }
-  const excludedIds = new Set(dailyDeal?.id ? [dailyDeal.id] : []);
-  return rankWeeklyFeaturedDeals(deals, now, { excludedIds })[0]?.deal || null;
+function featuredFallbackDeal(deals, kind, now, dailyDeal = null, previous = {}, otherPick = {}) {
+  const recentDealIds = new Set([
+    ...recentFeaturedDealIds(kind === 'daily' ? previous : otherPick, VIENNA_DAY_FORMATTER.format(now)),
+    ...recentWeeklyFeaturedDealIds(kind === 'weekly' ? previous : otherPick, getViennaWeekKey(now)),
+  ]);
+  let ranked = kind === 'daily'
+    ? rankDailyFeaturedDeals(deals.filter(isFoodOrDrinkDeal), now, { recentDealIds })
+    : rankWeeklyFeaturedDeals(deals, now, { recentDealIds, excludedIds: new Set(dailyDeal?.id ? [dailyDeal.id] : []) });
+  if (kind === 'daily' && otherPick?.week === getViennaWeekKey(now)
+    && ranked.some(({ deal }) => deal.id !== otherPick.dealId)) ranked = ranked.filter(({ deal }) => deal.id !== otherPick.dealId);
+  return rotationCandidatePool(ranked, { recentDealIds, previousId: previous?.dealId,
+    previousPicks: [previous, otherPick, dailyDeal].filter(Boolean), deals, now })[0]?.deal || null;
 }
 
 function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
@@ -216,7 +223,8 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
   let target = deals.find((deal) => cleanText(deal.id) === targetId) || null;
   let reason = target ? 'current_id' : '';
 
-  if (!target && pick?.selectionReason !== 'automatic-openai-selection') {
+  if (!target && (pick?.manualPick || pick?.selectionPolicyVersion !== FEATURED_SELECTION_POLICY_VERSION)
+    && pick?.selectionReason !== 'automatic-openai-selection') {
     const identityKey = featuredIdentityKey(pick);
     const identityMatches = identityKey
       ? deals.filter((deal) => featuredIdentityKey(deal) === identityKey)
@@ -228,7 +236,7 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
   }
 
   if (!target) {
-    target = featuredFallbackDeal(deals, kind, now, options.dailyDeal, pick);
+    target = featuredFallbackDeal(deals, kind, now, options.dailyDeal, pick, options.otherPick);
     reason = target ? 'automatic_fallback' : 'no_live_candidate';
   }
   if (!target && kind === 'daily' && (targetId || pick?.selectionReason !== 'no-verified-daily-deal')) {
@@ -238,7 +246,9 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
     return { changed: true, payload, report: { kind, reason, previousId: targetId, targetId: '' } };
   }
   if (!target && kind === 'weekly' && (targetId || pick?.selectionReason !== 'no-verified-weekly-deal')) {
-    const payload = { week: getViennaWeekKey(now), dealId: '', manualPick: false, selectionReason: 'no-verified-weekly-deal' };
+    const week = getViennaWeekKey(now);
+    const payload = { week, dealId: '', manualPick: false, selectionReason: 'no-verified-weekly-deal',
+      selectionHistory: weeklyFeaturedSelectionHistory(pick, {}, week) };
     return { changed: true, payload, report: { kind, reason, previousId: targetId, targetId: '' } };
   }
   if (!target) return { changed: false, payload: pick, report: { kind, reason, targetId } };
@@ -255,7 +265,8 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
   }
   if (reason === 'automatic_fallback') {
     payload.manualPick = false;
-    payload.selectionReason = 'automatic-strongest-verified';
+    payload.selectionReason = 'automatic-rotation-fallback';
+    payload.selectionPolicyVersion = FEATURED_SELECTION_POLICY_VERSION;
     if (kind === 'daily') {
       payload.date = VIENNA_DAY_FORMATTER.format(now);
       payload.pickedAt = now.toISOString();
@@ -264,6 +275,7 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
       payload.week = getViennaWeekKey(now);
       payload.pickedAt = now.toISOString();
       payload.eligibility = { eligible: true, reason: 'weekly_verified_value' };
+      payload.selectionHistory = weeklyFeaturedSelectionHistory(pick, payload, payload.week);
     }
   }
 
@@ -283,10 +295,10 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
 function syncFeaturedDealSnapshots(bundle, dailyPick = {}, weeklyPick = {}, options = {}) {
   const deals = dealArrayFromBundle(bundle) || [];
   const now = options.now instanceof Date ? options.now : new Date(options.now || Date.now());
-  const daily = syncFeaturedDealReference(deals, dailyPick, { kind: 'daily', now });
+  const daily = syncFeaturedDealReference(deals, dailyPick, { kind: 'daily', now, otherPick: weeklyPick });
   const dailyDeal = daily.payload?.date === VIENNA_DAY_FORMATTER.format(now)
     ? deals.find((deal) => cleanText(deal.id) === cleanText(daily.payload?.dealId)) || null : null;
-  const weekly = syncFeaturedDealReference(deals, weeklyPick, { kind: 'weekly', now, dailyDeal });
+  const weekly = syncFeaturedDealReference(deals, weeklyPick, { kind: 'weekly', now, dailyDeal, otherPick: daily.payload });
   return {
     changed: daily.changed || weekly.changed,
     daily,

@@ -35,13 +35,13 @@ const weaker = offer('weak', { title: '10 % Rabatt auf Pizza', hot: true, votes:
 const stronger = offer('strong', { title: 'Pizza für 6 € statt 15 €', type: 'rabatt', pubDate: '2026-10-22T12:00:00Z' });
 assert(dailyFeaturedValue(stronger) > dailyFeaturedValue(weaker));
 assert.equal((await selectAutomaticFeaturedDeal([weaker, stronger], { ...options, recentDealIds: new Set(['strong']) })).deal.id,
-  'strong', 'value outranks rotations, popularity and publication age');
+  'weak', 'an unseen verified offer outranks a recent repeat');
 const current = { date: '2026-10-28', dealId: weaker.id, manualPick: false };
 assert.equal((await resolveDailyFeaturedSelection([weaker, stronger], current, now)).deal.id, stronger.id);
 assert.equal((await resolveDailyFeaturedSelection([weaker, stronger], { ...current, manualPick: true }, now)).deal.id, weaker.id);
 assert.equal((await resolveDailyFeaturedSelection([{ ...weaker, validFrom: '2026-10-29' }, stronger], { ...current, manualPick: true }, now)).deal.id, stronger.id);
 assert.equal((await resolveDailyFeaturedSelection([offer('a'), offer('b')],
-  { ...current, dealId: 'b', selectionReason: 'automatic-strongest-verified' }, now)).preserve, true, 'same-day ties do not switch');
+  { ...current, dealId: 'b', selectionReason: 'automatic-strongest-verified', selectionPolicyVersion: 2 }, now)).preserve, true, 'same-day ties do not switch');
 
 for (const change of [
   { validFrom: '2026-10-29' }, { validOn: '2026-10-29' }, { validUntil: '2026-10-27' },
@@ -63,7 +63,7 @@ assert(dailyFeaturedValue(offer('public', { title: '10 € Rabatt ab 20 € für
 assert.equal(dailyFeaturedValue(offer('paid-menu', { title: 'Burger, Pommes & Gratis-Donut für 5,50 €' })), 28,
   'a complimentary extra cannot turn the entire paid menu into a free offer');
 
-const alternative = offer('alt', { title: '25 % Rabatt auf Pizza' });
+const alternative = offer('alt', { title: '25 % Rabatt auf Pizza', approvedAt: now.toISOString() });
 const recentWinner = { date: '2026-10-27', dealId: stronger.id };
 let modelCalls = 0;
 const apiSelector = async (ranked, context) => {
@@ -76,7 +76,7 @@ const fromApi = await resolveDailyFeaturedSelection([weaker, stronger, alternati
   recentWinner, now, { apiSelector });
 assert.equal(fromApi.deal.id, weaker.id, 'the API chooses among verified, unseen offers even if it disagrees with the scorer');
 assert.equal(fromApi.selectionReason, 'automatic-openai-selection');
-const apiPick = { date: current.date, dealId: weaker.id, selectionReason: fromApi.selectionReason };
+const apiPick = { selectionPolicyVersion: 2, date: current.date, dealId: weaker.id, selectionReason: fromApi.selectionReason };
 assert.equal((await resolveDailyFeaturedSelection([stronger, weaker, alternative], apiPick, now, { apiSelector })).preserve, true);
 assert.equal((await resolveDailyFeaturedSelection([stronger, weaker, alternative], { ...current, manualPick: true }, now,
   { apiSelector })).deal.id, weaker.id);

@@ -39,6 +39,8 @@ jobs:
         run: |
           node scripts/test-featured-deal-selection.mjs
           node scripts/test-featured-selection-history.mjs
+          node scripts/test-featured-freshness-policy.mjs
+          node scripts/test-featured-freshness-integration.mjs
           node scripts/test-featured-deal-reference-sync.mjs
           node --test scripts/test-featured-api-selection.mjs
 

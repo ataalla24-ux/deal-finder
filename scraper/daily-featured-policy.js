@@ -14,6 +14,48 @@ const boundedPeriods = new Set(['end', 'range', 'single', 'single_date', 'date',
 const cents = value => Math.round(Number(value.replace(',', '.')) * 100);
 const money = '(\\d{1,4}(?:[,.]\\d{1,2})?)\\s*(?:\u20ac|eur\\b)';
 const privateOffer = /\b(?:personalisier\w*|personlich\w*|privat\w*|personalised|personalized|invite.only|nur fur ausgewahlte (?:konten|kunden|nutzer))\b/;
+const DAY = 86400000;
+
+function originalTimestamp(value, now) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const source = value.trim();
+  // Date-only and explicitly zoned timestamps are independent of the runner's timezone.
+  const isoDay = source.match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/i)?.[1];
+  if (isoDay && (!Number.isFinite(Date.parse(`${isoDay}T00:00:00Z`))
+    || new Date(`${isoDay}T00:00:00Z`).toISOString().slice(0, 10) !== isoDay)) return null;
+  if (!dayPattern.test(source) && !/(?:Z|[+-]\d{2}:?\d{2}|\bGMT|\bUTC)$/i.test(source)) return null;
+  const parsed = Date.parse(source);
+  return Number.isFinite(parsed) && parsed <= now ? parsed : null;
+}
+
+export function featuredFreshness(deal, now) {
+  const current = +now;
+  if (!Number.isFinite(current)) throw new Error('Invalid featured freshness clock');
+  const lifecycle = deal.pipelineLifecycle || {};
+  const valid = values => values.map(value => originalTimestamp(value, current)).filter(value => value !== null);
+  // Approval/publication describes when this offer first reached the app. A later
+  // approval or repair must not rejuvenate an already published offer.
+  const appTimes = valid([deal.approvedAt,
+    lifecycle.manualDecision === 'approved' ? lifecycle.manualDecisionAt : undefined,
+    lifecycle.publishedAt]);
+  const sourceTimes = appTimes.length ? [] : valid([deal.sourcePublishedAt, deal.pubDate, deal.createdAt, deal.discoveredAt]);
+  const timestamps = appTimes.length ? appTimes : sourceTimes;
+  if (!timestamps.length) return { freshnessTier: 2 };
+  const firstSeen = Math.min(...timestamps);
+  const age = current - firstSeen;
+  return { freshnessTier: age <= 7 * DAY ? 0 : age <= 30 * DAY ? 1 : 2,
+    firstSeenAt: new Date(firstSeen).toISOString() };
+}
+
+function compareFeaturedRows(a, b, { recentDealIds, currentId, weekly = false }) {
+  return Number(recentDealIds.has(a.deal.id)) - Number(recentDealIds.has(b.deal.id))
+    || a.freshnessTier - b.freshnessTier
+    || b.value - a.value
+    || (weekly ? b.days.length - a.days.length : 0)
+    || (b.firstSeenAt || '').localeCompare(a.firstSeenAt || '')
+    || Number(b.deal.id === currentId) - Number(a.deal.id === currentId)
+    || a.deal.id.localeCompare(b.deal.id);
+}
 
 function viennaTime(now) {
   const p = Object.fromEntries(clock.formatToParts(now).map(part => [part.type, part.value]));
@@ -103,11 +145,8 @@ export function rankDailyFeaturedDeals(deals, now, { recentDealIds = new Set(), 
   return deals.flatMap(deal => {
     if (dailyAvailabilityReason(deal, now, { verified: true })) return [];
     const value = dailyFeaturedValue(deal);
-    return value > 0 ? [{ deal, value }] : [];
-  }).sort((a, b) => b.value - a.value
-    || Number(b.deal.id === currentId) - Number(a.deal.id === currentId)
-    || Number(recentDealIds.has(a.deal.id)) - Number(recentDealIds.has(b.deal.id))
-    || a.deal.id.localeCompare(b.deal.id));
+    return value > 0 ? [{ deal, value, ...featuredFreshness(deal, now) }] : [];
+  }).sort((a, b) => compareFeaturedRows(a, b, { recentDealIds, currentId }));
 }
 
 export function weeklyRedeemableDays(deal, now, { verified = false } = {}) {
@@ -125,12 +164,11 @@ export function weeklyRedeemableDays(deal, now, { verified = false } = {}) {
   return days;
 }
 
-export function rankWeeklyFeaturedDeals(deals, now, { excludedIds = new Set(), currentId = '' } = {}) {
+export function rankWeeklyFeaturedDeals(deals, now, { excludedIds = new Set(), recentDealIds = new Set(), currentId = '' } = {}) {
   return deals.flatMap(deal => {
     if (excludedIds.has(deal.id)) return [];
     const value = dailyFeaturedValue(deal);
     const days = value > 0 ? weeklyRedeemableDays(deal, now, { verified: true }) : [];
-    return days.length ? [{ deal, value, days }] : [];
-  }).sort((a, b) => b.value - a.value || b.days.length - a.days.length
-    || Number(b.deal.id === currentId) - Number(a.deal.id === currentId) || a.deal.id.localeCompare(b.deal.id));
+    return days.length ? [{ deal, value, days, ...featuredFreshness(deal, now) }] : [];
+  }).sort((a, b) => compareFeaturedRows(a, b, { recentDealIds, currentId, weekly: true }));
 }

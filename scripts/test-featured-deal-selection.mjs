@@ -214,7 +214,7 @@ const chosen = await resolveWeeklyFeaturedSelection([weaker, strongest, sameValu
 });
 assert.equal(chosen.deal.id, sameValue.id);
 assert.equal(chosen.selectionReason, 'automatic-openai-selection');
-const weeklyApiPick = { ...weekly, dealId: sameValue.id, selectionReason: chosen.selectionReason };
+const weeklyApiPick = { ...weekly, selectionPolicyVersion: 2, dealId: sameValue.id, selectionReason: chosen.selectionReason };
 assert.equal((await resolveWeeklyFeaturedSelection([weaker, strongest, sameValue], weeklyApiPick, daily, weekNow, {
   apiSelector: async () => { weeklyModelCalls++; return strongest.id; },
 })).preserve, true);

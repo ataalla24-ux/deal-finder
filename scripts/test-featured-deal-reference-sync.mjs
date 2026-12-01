@@ -93,7 +93,7 @@ const apiChoice = { date: '2026-08-26', dealId: 'gone', brand: coffee.brand, tit
 const changedIdentity = syncFeaturedDealSnapshots({ deals: [coffee] }, apiChoice, {}, { now });
 assert.equal(changedIdentity.daily.report.reason, 'automatic_fallback');
 assert.equal(changedIdentity.daily.payload.dealId, coffee.id);
-assert.equal(changedIdentity.daily.payload.selectionReason, 'automatic-strongest-verified', 'an API selection binds to one exact ID');
+assert.equal(changedIdentity.daily.payload.selectionReason, 'automatic-rotation-fallback', 'an API selection binds to one exact ID');
 const existingApiChoice = syncFeaturedDealSnapshots({ deals: [coffee] }, { ...apiChoice, dealId: coffee.id }, {}, { now });
 assert.equal(existingApiChoice.daily.payload.selectionReason, 'automatic-openai-selection');
 
