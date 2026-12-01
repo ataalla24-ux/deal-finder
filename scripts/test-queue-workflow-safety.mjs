@@ -107,6 +107,7 @@ assert.deepEqual(queueWriterFiles, [
   'daily-digest.yml',
   'deal-moderation.yml',
   'pending-deal-edit.yml',
+  'refresh-pending-food-photos.yml',
   'repair-slack-queued-deal.yml',
 ]);
 const sharedStateWriters = [
@@ -115,6 +116,7 @@ const sharedStateWriters = [
   'deal-moderation.yml',
   'live-deal-edit.yml',
   'pending-deal-edit.yml',
+  'refresh-pending-food-photos.yml',
   'repair-slack-queued-deal.yml',
   'smart-summary.yml',
   'validate-live-deals.yml',
@@ -127,6 +129,33 @@ for (const file of sharedStateWriters) {
     `${file} must checkout the latest main after waiting for the shared writer lock`,
   );
 }
+
+const pendingFoodPhotos = workflows.get('refresh-pending-food-photos.yml');
+assert.match(pendingFoodPhotos, /^  workflow_dispatch:/m, 'targeted photo replacements must be explicitly dispatched');
+assert.doesNotMatch(pendingFoodPhotos, /^  (?:schedule|workflow_run|push|pull_request|repository_dispatch):/m,
+  'targeted photo replacements must not introduce automatic triggers');
+assert.match(pendingFoodPhotos, /targets:[\s\S]*?type: string\s+required: true/,
+  'photo replacements require an explicit exact target inventory');
+assert.match(pendingFoodPhotos, /apply:[\s\S]*?type: boolean\s+default: false/,
+  'photo replacements must default to read-only verification');
+for (const variable of ['FREEFINDER_GENERATED_DEAL_PHOTOS','FREEFINDER_ASTRA_ENRICHMENT',
+  'MAP_SOURCE_REQUESTS','MAP_GEOCODE_REQUESTS','MAP_REFRESH_BUSINESS']) {
+  assert.match(pendingFoodPhotos, new RegExp(`^\\s+${variable}: ['"]0['"]$`, 'm'),
+    `photo-only recovery must keep ${variable} disabled`);
+}
+assert.match(pendingFoodPhotos, /^\s+OPENAI_API_KEY: (['"])\1$/m,
+  'photo-only recovery must have no model API key');
+assert.doesNotMatch(pendingFoodPhotos, /secrets\.OPENAI_API_KEY|apply-pending-deal-edit|apply-pending-edit/,
+  'photo-only recovery must not acquire a model key or apply semantic deal edits');
+assert.match(pendingFoodPhotos, /run: node --test scripts\/test-refresh-pending-food-photos\.mjs/,
+  'targeted replacement safeguards must pass before dispatch');
+assert.ok(pendingFoodPhotos.indexOf('run: node --test scripts/test-refresh-pending-food-photos.mjs')
+  < pendingFoodPhotos.indexOf('run: node scripts/refresh-pending-food-photos.mjs'));
+assert.match(pendingFoodPhotos,
+  /name: Preserve every confirmed replacement receipt\s+if: always\(\) && inputs\.apply\s+run: node scripts\/commit-generated\.mjs[^\n]*--files docs\/deals-pending-all\.json/,
+  'every confirmed per-row receipt must be committed even if a later target fails');
+assert.doesNotMatch(pendingFoodPhotos, /commit-generated\.mjs[^\n]*--skip-conflicts/,
+  'targeted replacement receipts must retain the shared-queue conflict guard');
 
 const moderationWorkflow = workflows.get('deal-moderation.yml');
 assert.match(moderationWorkflow, /deal_ids:/, 'manual moderation accepts multiple exact IDs');
