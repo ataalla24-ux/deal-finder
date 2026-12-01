@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T23:37:55.246Z",
+  "generatedAt": "2026-12-01T23:57:21.183Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 706,
-    "uniqueCandidates": 677,
-    "distinctCandidates": 691,
+    "totalCandidates": 703,
+    "uniqueCandidates": 674,
+    "distinctCandidates": 688,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -80,8 +80,8 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "healthScore": 72,
-        "totalDeals": 113
+        "healthScore": 74,
+        "totalDeals": 110
       },
       {
         "sourceKey": "meta-instagram",
@@ -110,51 +110,51 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "missionFitScore": 63,
+        "totalDeals": 110
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "missionFitScore": 61,
-        "totalDeals": 113
       }
     ],
     "topCoverageSources": [
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 91,
+        "totalDeals": 110,
+        "fresh1dCount": 13
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 79,
+        "coverageScore": 80,
         "totalDeals": 84,
         "fresh1dCount": 17
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 74,
-        "totalDeals": 113,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 67,
+        "coverageScore": 68,
         "totalDeals": 111,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
-        "coverageScore": 41,
+        "coverageScore": 42,
         "totalDeals": 70,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "coverageScore": 33,
+        "coverageScore": 34,
         "totalDeals": 50,
         "fresh1dCount": 0
       }
@@ -179,19 +179,25 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "precisionScore": 72,
+        "totalDeals": 110
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
         "totalDeals": 84
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "precisionScore": 70,
-        "totalDeals": 113
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "sourceWeightScore": 73,
+        "totalDeals": 110
+      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
@@ -203,12 +209,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 69,
         "totalDeals": 84
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 68,
-        "totalDeals": 113
       },
       {
         "sourceKey": "food3",
@@ -467,31 +467,31 @@
       "sourceKey": "member-benefits",
       "file": "deals-pending-member-benefits.json",
       "sourceLabel": "Member Benefits",
-      "totalDeals": 113,
-      "uniqueDeals": 113,
+      "totalDeals": 110,
+      "uniqueDeals": 110,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 16,
+      "fresh1dCount": 13,
+      "fresh7dCount": 13,
       "viennaCount": 80,
-      "foodDrinkCount": 87,
-      "promoCount": 92,
+      "foodDrinkCount": 86,
+      "promoCount": 91,
       "missingUrlCount": 0,
       "sampleTitles": [
         "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "20 % Rabatt bei Wiener Rathauskeller (Vorteilsclub)",
-        "20 % Rabatt bei XXXLutz (Vorteilsclub)"
+        "20 % Rabatt bei Gastwirtschaft NIGLS (Vorteilsclub)",
+        "20 % Rabatt bei GO!Wien (Vorteilsclub)"
       ],
       "lastRun": null,
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.8,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 63.5,
+      "averageQualityScore": 64.5,
       "topCategories": [
         {
           "value": "essen",
@@ -499,7 +499,7 @@
         },
         {
           "value": "kultur",
-          "count": 10
+          "count": 9
         },
         {
           "value": "shopping",
@@ -507,7 +507,7 @@
         },
         {
           "value": "fitness",
-          "count": 4
+          "count": 3
         },
         {
           "value": "technik",
@@ -521,7 +521,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 98
+          "count": 95
         },
         {
           "value": "gratis",
@@ -544,11 +544,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 72,
-      "missionFitScore": 61,
-      "coverageScore": 74,
-      "precisionScore": 70,
-      "sourceWeightScore": 68
+      "healthScore": 74,
+      "missionFitScore": 63,
+      "coverageScore": 91,
+      "precisionScore": 72,
+      "sourceWeightScore": 73
     },
     {
       "sourceKey": "meta-instagram",
@@ -634,7 +634,7 @@
       "issues": [],
       "healthScore": 72,
       "missionFitScore": 57,
-      "coverageScore": 79,
+      "coverageScore": 80,
       "precisionScore": 72,
       "sourceWeightScore": 69
     },
@@ -1230,7 +1230,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 51,
-      "coverageScore": 33,
+      "coverageScore": 34,
       "precisionScore": 50,
       "sourceWeightScore": 48
     },
@@ -1384,7 +1384,7 @@
       ],
       "healthScore": 52,
       "missionFitScore": 46,
-      "coverageScore": 67,
+      "coverageScore": 68,
       "precisionScore": 46,
       "sourceWeightScore": 52
     },
@@ -1466,7 +1466,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 13,
+      "coverageScore": 14,
       "precisionScore": 53,
       "sourceWeightScore": 45
     },
@@ -1834,7 +1834,7 @@
       ],
       "healthScore": 43,
       "missionFitScore": 28,
-      "coverageScore": 24,
+      "coverageScore": 25,
       "precisionScore": 35,
       "sourceWeightScore": 33
     },
@@ -1915,7 +1915,7 @@
       ],
       "healthScore": 41,
       "missionFitScore": 22,
-      "coverageScore": 41,
+      "coverageScore": 42,
       "precisionScore": 30,
       "sourceWeightScore": 33
     },
@@ -2041,7 +2041,7 @@
       ],
       "healthScore": 28,
       "missionFitScore": 0,
-      "coverageScore": 21,
+      "coverageScore": 22,
       "precisionScore": 14,
       "sourceWeightScore": 15
     },
