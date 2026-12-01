@@ -21,7 +21,7 @@ export async function validateOriginalDealPhotos(deals,{root=process.cwd(),previ
       const previous = previousLocks.get(deal.id);
       let ownerReplacement = null;
       if (previous && (previous.photoUrl !== deal.photoUrl
-        || ['version','status','photoUrl','sha256','assetKey','kind','approvedAt','catalogVersion','sourceKind',
+        || ['version','status','photoUrl','sha256','assetKey','kind','approvedAt','catalogVersion','selectionVersion','sourceKind',
           'generationKey','draftContextHash','visualSubject'].some(field =>
           previous.approvedDealImage[field] !== deal.approvedDealImage?.[field]))) {
         ownerReplacement = ownerPhotoReplacementDecision(previous,deal,{root});

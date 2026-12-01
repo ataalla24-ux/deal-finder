@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {DEAL_IMAGE_ASSETS} from './deal-image-subject.js';
+import {ALL_DEAL_IMAGE_ASSETS} from './deal-image-subject.js';
 
 export const UNLABELLED_CATALOG_PATH = 'docs/assets/deal-image-pilot/catalog-unlabelled.json';
 const directory = 'docs/assets/deal-image-pilot';
@@ -11,7 +11,7 @@ const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 // Reuse existing owned JPEGs byte for byte. Historical labelled previews keep
 // their separate catalog and URLs so a delivered Slack card remains immutable.
 export function readUnlabelledCatalogPhoto(root, key) {
-  const definition = DEAL_IMAGE_ASSETS.find(asset => asset.key === key);
+  const definition = ALL_DEAL_IMAGE_ASSETS.find(asset => asset.key === key);
   if (!definition) return null;
   const catalog = read(path.join(root, UNLABELLED_CATALOG_PATH));
   const row = catalog?.assets?.[key];

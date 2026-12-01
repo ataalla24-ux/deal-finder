@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {DEAL_IMAGE_ASSETS} from '../scraper/deal-image-subject.js';
+import {ALL_DEAL_IMAGE_ASSETS} from '../scraper/deal-image-subject.js';
 import {UNLABELLED_CATALOG_PATH} from '../scraper/owned-catalog-photos.js';
 import {normalizeOriginalPhoto} from './original-deal-photo.mjs';
 import {photoDigest} from './deal-photo-contract.mjs';
@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const directory = path.join(root, 'docs/assets/deal-image-pilot');
 const provenance = JSON.parse(fs.readFileSync(path.join(root, 'docs/assets/blog/photos/sources.json'), 'utf8'));
 const catalog = {version: 2, assets: {}};
-for (const asset of DEAL_IMAGE_ASSETS) {
+for (const asset of ALL_DEAL_IMAGE_ASSETS) {
   const proof = provenance.photos?.[asset.key];
   if (proof?.kind !== 'generated-editorial-symbol-photo' || proof.subject !== asset.subject
     || proof.overlays !== false || proof.inputWidth < 600 || proof.inputHeight < 400)

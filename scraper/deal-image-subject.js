@@ -228,7 +228,13 @@ export const DEAL_IMAGE_ASSETS = [
   }
 ];
 
-const assetKeys = new Set(DEAL_IMAGE_ASSETS.map(asset => asset.key));
+// Historic catalogue definitions and selectors stay frozen: delivered previews
+// and approved receipts must keep their original interpretation.
+export const FOOD_FOCUSED_DEAL_IMAGE_ASSETS = [
+  {key:'hot-wings',subject:'Sechs knusprige Hot Wings'},
+];
+export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS];
+const assetKeys = new Set(ALL_DEAL_IMAGE_ASSETS.map(asset => asset.key));
 
 export function dealImageAssetKey(deal) {
   const title = normalized(deal?.title);
@@ -302,6 +308,49 @@ export function unlabelledDealImageAssetKey(deal) {
       && /\b(?:1\s*\+\s*1|zwei|zweite|2)\b/.test(`${title} ${description}`)
       && /\b(?:isst|essen|eat|speisen)\b/.test(description)) return 'restaurant-buffet';
   return dealImageAssetKey(deal);
+}
+
+export const EMPTY_FOOD_SCENE_KEYS = new Set(['restaurant','asian-restaurant','indian-restaurant','takeaway','delivery']);
+
+// Version 3 applies only to newly prepared catalogue previews. The offered
+// product in the title wins over incidental menu/merchant words in the caption.
+export function foodFocusedDealImageAssetKey(deal) {
+  // Imported captions sometimes prefix the account handle. A handle such as
+  // only.pizza.vienna is not evidence that the actual offer is for pizza.
+  const title = normalized(deal?.title).replace(/^@?[\w.-]+:\s+/, '');
+  const description = normalized(deal?.description);
+  const text = `${title} ${description}`;
+  const legacy = unlabelledDealImageAssetKey(deal);
+  if (legacy === 'ibiza') return legacy;
+  const vegetarian = /\b(?:vegan\w*|vegetar\w*|plant[ -]based|fleischlos\w*)\b/.test(text);
+  if (/\b(?:hot[ -]?wings?|chicken[ -]?wings?|huhnerflugel|hahnchenflugel)\b/.test(title)) {
+    const count = title.match(/\b(\d+)(?:er)?\s+(?:(?:hot|chicken)[ -]?)?wings?\b/)
+      || title.match(/\bwings?\s*(?:\(\s*)?(\d+)\s*(?:stuck|pieces?|pcs)\b/);
+    // The available photograph depicts six breaded wings, not grilled wings
+    // or a different expressly advertised portion. Keep prior selection then.
+    if (vegetarian || /\b(?:ohne panade|unpaniert\w*|unbreaded|grill\w*|natur)\b/.test(text)
+      || count && Number(count[1]) !== 6) return legacy;
+    return 'hot-wings';
+  }
+  if (/\b(?:pizza|pizzen)\b/.test(title)) {
+    if (/\b(?:vegan\w*|calzone|salami|prosciutto|schinken|thunfisch|tuna|pepperoni|diavola|funghi|pilze|hawaii|ananas|capricciosa|quattro|burrata|ricotta|salsiccia|truffel|meeresfruchte|seafood)\b/.test(text)) return legacy;
+    return /\bmargherita\b/.test(title) ? 'pizza' : 'pizza-alternative';
+  }
+  if (!EMPTY_FOOD_SCENE_KEYS.has(legacy)) return legacy;
+  if (/\b(?:mittagsbuffets?|abendbuffets?|fruhstucksbuffets?)\b/.test(title)) return 'restaurant-buffet';
+  if (/\bkrapfen(?:genuss|aktion(?:en)?|angebot(?:e)?)\b/.test(title)) return 'krapfen';
+  if (/\b(?:doner|doener|kebab|kebap)(?:aktion(?:en)?|angebot(?:e)?)\b/.test(title)) return vegetarian ? 'vegetable-kebab' : 'kebab';
+  // An unmatched food keeps its historical selection. A food category alone
+  // cannot justify a random meal photo or a new publication hold.
+  return legacy;
+}
+
+export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion}={}) {
+  if (selectionVersion !== undefined) {
+    return selectionVersion === 3 && catalogVersion === 2 ? foodFocusedDealImageAssetKey(deal) : '';
+  }
+  return catalogVersion === 2 ? unlabelledDealImageAssetKey(deal)
+    : catalogVersion === undefined || catalogVersion === 1 ? dealImageAssetKey(deal) : '';
 }
 
 export function dealImageSubjectHash(deal, assetKey = dealImageAssetKey(deal)) {

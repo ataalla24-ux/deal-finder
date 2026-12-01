@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readUnlabelledCatalogPhoto,UNLABELLED_CATALOG_PATH} from '../scraper/owned-catalog-photos.js';
-import {DEAL_IMAGE_ASSETS,dealImageAssetKey,unlabelledDealImageAssetKey} from '../scraper/deal-image-subject.js';
+import {ALL_DEAL_IMAGE_ASSETS,dealImageAssetKey,unlabelledDealImageAssetKey} from '../scraper/deal-image-subject.js';
 import {prepareDealImagePreview,prepareApprovedDealImage,dealImagePreviewBlock} from '../scraper/deal-image-pilot.js';
 import {inspectBoundOriginalPhoto,prepareOriginalPhoto,writePreparedOriginalPhoto} from './original-deal-photo.mjs';
 import {photoDigest,photoSubjectHash,normalizeApprovedDealImage} from './deal-photo-contract.mjs';
@@ -36,8 +36,8 @@ function approve(row) {return {...row,slackTs:'1796076000.123456',pipelineLifecy
 test('all new catalogue files are the original unlabelled library JPEGs, not re-rendered or regenerated',()=>{
   const catalog=JSON.parse(fs.readFileSync(path.join(repository,UNLABELLED_CATALOG_PATH)));
   assert.equal(catalog.version,2);
-  assert.equal(Object.keys(catalog.assets).length,DEAL_IMAGE_ASSETS.length);
-  for(const entry of DEAL_IMAGE_ASSETS) {
+  assert.equal(Object.keys(catalog.assets).length,ALL_DEAL_IMAGE_ASSETS.length);
+  for(const entry of ALL_DEAL_IMAGE_ASSETS) {
     const asset=readUnlabelledCatalogPhoto(repository,entry.key);
     assert.ok(asset,entry.key);
     assert.equal(asset.overlays,false);

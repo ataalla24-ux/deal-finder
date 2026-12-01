@@ -13,6 +13,10 @@ on:
       - 'scraper/owned-catalog-photos.js'
       - 'scraper/deal-image-review-policy.js'
       - 'scripts/test-unlabelled-photo-review.mjs'
+      - 'scripts/test-food-focused-deal-images.mjs'
+      - 'scripts/refresh-pending-food-photos.mjs'
+      - 'scripts/test-refresh-pending-food-photos.mjs'
+      - '.github/workflows/refresh-pending-food-photos.yml'
       - 'scripts/test-merchant-labels.mjs'
       - 'reviews/merchant-labels-20261130/**'
       - 'scripts/build-unlabelled-deal-image-catalog.mjs'
@@ -107,6 +111,10 @@ on:
       - 'scraper/owned-catalog-photos.js'
       - 'scraper/deal-image-review-policy.js'
       - 'scripts/test-unlabelled-photo-review.mjs'
+      - 'scripts/test-food-focused-deal-images.mjs'
+      - 'scripts/refresh-pending-food-photos.mjs'
+      - 'scripts/test-refresh-pending-food-photos.mjs'
+      - '.github/workflows/refresh-pending-food-photos.yml'
       - 'scripts/test-merchant-labels.mjs'
       - 'reviews/merchant-labels-20261130/**'
       - 'scripts/build-unlabelled-deal-image-catalog.mjs'
@@ -219,6 +227,7 @@ jobs:
           scripts/test-deal-image-pilot.mjs scripts/test-deal-image-pilot-approval.mjs
           scripts/test-unlabelled-deal-image-catalog.mjs scripts/test-owner-photo-replacements.mjs
           scripts/test-unlabelled-photo-review.mjs scripts/test-merchant-labels.mjs
+          scripts/test-food-focused-deal-images.mjs scripts/test-refresh-pending-food-photos.mjs
           scripts/test-locked-photo-publication.mjs scripts/test-deal-image-approval-lock.mjs
           scripts/test-refresh-pending-deal-photo.mjs scripts/test-community-photo-checkpoint.mjs scripts/test-recover-community-photo-receipt.mjs
           scripts/test-approved-expiry-evidence.mjs scripts/test-expiry-publication-retention.mjs

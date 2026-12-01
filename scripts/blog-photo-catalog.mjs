@@ -3,6 +3,7 @@ import { november20Guides } from './blog-backfill-20261120.mjs';
 
 // Generic editorial photographs, never evidence of a merchant's exact product.
 export const photoRecipes = {
+  'hot-wings': { generated: 'hot-wings.png', subject: 'Sechs knusprige Hot Wings' },
   'christkindlmarkt-rathausplatz': {
     subject: 'Beleuchteter Christkindlmarkt am Wiener Rathausplatz im Dezember 2023',
     licensed: {

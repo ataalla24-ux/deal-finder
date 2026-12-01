@@ -1,0 +1,61 @@
+name: Refresh Pending Food Photos
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: 'JSON array of 1–3 exact dealId, expectedSlackTs and expectedThreadTs targets'
+        type: string
+        required: true
+      apply:
+        description: 'Replace the verified pending photo cards; each replacement needs its own approval'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: deal-state-writer
+  cancel-in-progress: false
+  queue: max
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SENTRY_DISABLED: '1'
+      FREEFINDER_DEAL_IMAGE_PILOT: '1'
+      FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
+      FREEFINDER_ASTRA_ENRICHMENT: '0'
+      OPENAI_API_KEY: ''
+      MAP_SOURCE_REQUESTS: '0'
+      MAP_GEOCODE_REQUESTS: '0'
+      MAP_REFRESH_BUSINESS: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Verify targeted photo recovery
+        run: node --test scripts/test-refresh-pending-food-photos.mjs
+      - name: Verify and replace only the requested pending cards
+        env:
+          FOOD_PHOTO_TARGETS: ${{ inputs.targets }}
+          FOOD_PHOTO_APPLY: ${{ inputs.apply }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+          DEAL_REMOVE_LINK_SECRET: ${{ secrets.DEAL_REMOVE_LINK_SECRET }}
+        run: node scripts/refresh-pending-food-photos.mjs
+      - name: Preserve every confirmed replacement receipt
+        if: always() && inputs.apply
+        run: node scripts/commit-generated.mjs --message "Refresh requested pending food photographs" --files docs/deals-pending-all.json
+      - name: Retain the public-only result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pending-food-photo-refresh
+          path: output/pending-food-photo-refresh.json
+          if-no-files-found: ignore
+          retention-days: 7

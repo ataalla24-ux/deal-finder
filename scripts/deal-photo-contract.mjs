@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
-import { dealImageAssetKey, unlabelledDealImageAssetKey, dealImageSubjectHash } from '../scraper/deal-image-subject.js';
+import { dealImageAssetKey, dealImageAssetKeyForSelection, dealImageSubjectHash } from '../scraper/deal-image-subject.js';
 
 export const photoDigest = value => createHash('sha256').update(value).digest('hex');
 export function photoSubjectHash(deal) {
   const approved = normalizeApprovedDealImage(deal?.approvedDealImage,deal?.id,deal?.photoUrl);
   if (approved?.version === 2) return generatedPhotoSubjectHash(deal,approved);
-  const selectedKey = approved?.catalogVersion === 2 ? unlabelledDealImageAssetKey(deal) : dealImageAssetKey(deal);
+  const selectedKey = dealImageAssetKeyForSelection(deal,approved || {});
   if (approved && approved.assetKey === selectedKey) return dealImageSubjectHash(deal,approved.assetKey);
   return photoDigest(JSON.stringify(['original-photo-subject-v1',
     ...['id','title','brand','description','category','url'].map(field=>String(deal?.[field]||'').trim())]));
@@ -53,8 +53,11 @@ export function normalizeApprovedDealImage(raw, dealId, photoUrl) {
     || !validGeneratedHash(raw.generationKey) || !validGeneratedHash(raw.draftContextHash)
     || typeof raw.visualSubject !== 'string' || !raw.visualSubject.trim() || raw.visualSubject.length > 1200)) return null;
   if (raw.catalogVersion !== undefined && (raw.catalogVersion !== 2 || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
+  if (raw.selectionVersion !== undefined && (raw.selectionVersion !== 3 || raw.catalogVersion !== 2
+    || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
   return {version:raw.version,status:'locked',photoUrl:raw.photoUrl,sha256:raw.sha256,assetKey:raw.assetKey,
-    kind:raw.kind,approvedAt:raw.approvedAt,...(raw.catalogVersion === 2 ? {catalogVersion:2} : {}),...(raw.version === 2 ? {sourceKind:'generated-owned',
+    kind:raw.kind,approvedAt:raw.approvedAt,...(raw.catalogVersion === 2 ? {catalogVersion:2} : {}),
+    ...(raw.selectionVersion === 3 ? {selectionVersion:3} : {}),...(raw.version === 2 ? {sourceKind:'generated-owned',
       generationKey:raw.generationKey,draftContextHash:raw.draftContextHash,visualSubject:cleanGeneratedPhotoText(raw.visualSubject)} : {})};
 }
 
