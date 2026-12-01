@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T15:54:42.798Z",
+  "generatedAt": "2026-12-01T15:57:23.171Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 687,
-    "uniqueCandidates": 659,
-    "distinctCandidates": 673,
+    "totalCandidates": 688,
+    "uniqueCandidates": 660,
+    "distinctCandidates": 674,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -78,16 +78,16 @@
         "totalDeals": 113
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "healthScore": 74,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 72,
-        "totalDeals": 78
+        "totalDeals": 79
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 71,
+        "totalDeals": 6
       }
     ],
     "topMissionSources": [
@@ -134,7 +134,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 63,
-        "totalDeals": 78,
+        "totalDeals": 79,
         "fresh1dCount": 17
       },
       {
@@ -182,12 +182,12 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
-        "totalDeals": 78
+        "totalDeals": 79
       },
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 70,
+        "precisionScore": 68,
         "totalDeals": 6
       }
     ],
@@ -208,7 +208,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 65,
-        "totalDeals": 78
+        "totalDeals": 79
       },
       {
         "sourceKey": "tiktok-browser",
@@ -219,7 +219,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 55,
+        "sourceWeightScore": 53,
         "totalDeals": 6
       }
     ],
@@ -480,6 +480,94 @@
       "sourceWeightScore": 72
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 79,
+      "uniqueDeals": 73,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 17,
+      "fresh7dCount": 70,
+      "viennaCount": 79,
+      "foodDrinkCount": 51,
+      "promoCount": 45,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "1+1 GRATIS aufs All You Can Eat & Drink Buffet: von 6.12. bis 8.12.2026, täglich von 11 bis 22 Uhr",
+        "20% off our barista courses",
+        "Gratis 6er Hot Wings in Wien 1150 🔥🍗 eat.hendl Hendl ist jetzt bei Reservly Rewards"
+      ],
+      "lastRun": null,
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 36
+        },
+        {
+          "value": "shopping",
+          "count": 15
+        },
+        {
+          "value": "kaffee",
+          "count": 14
+        },
+        {
+          "value": "beauty",
+          "count": 4
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 43
+        },
+        {
+          "value": "gratis",
+          "count": 30
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 72,
+      "missionFitScore": 57,
+      "coverageScore": 63,
+      "precisionScore": 72,
+      "sourceWeightScore": 65
+    },
+    {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
       "sourceLabel": "Instagram AI Agent",
@@ -487,7 +575,7 @@
       "uniqueDeals": 6,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 6,
       "foodDrinkCount": 5,
@@ -501,7 +589,7 @@
       "lastRun": null,
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
@@ -533,97 +621,14 @@
         }
       ],
       "issues": [
+        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale"
       ],
-      "healthScore": 74,
-      "missionFitScore": 56,
+      "healthScore": 71,
+      "missionFitScore": 51,
       "coverageScore": 14,
-      "precisionScore": 70,
-      "sourceWeightScore": 55
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 78,
-      "uniqueDeals": 72,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 17,
-      "fresh7dCount": 68,
-      "viennaCount": 78,
-      "foodDrinkCount": 50,
-      "promoCount": 45,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gratis 6er Hot Wings in Wien 1150 🔥🍗 eat.hendl Hendl ist jetzt bei Reservly Rewards",
-        "Pizza geht immer <3 📍 Franz-Josefs-Kai 29, 1010 Wien [Gutschein Wien, Weihnachtsgeschenk Wien, Italienisches Restaurant Wien, Pizza Wien, R",
-        "🍕 Pizza um 13 € im Zum M&R Bistro!"
-      ],
-      "lastRun": null,
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 36
-        },
-        {
-          "value": "shopping",
-          "count": 15
-        },
-        {
-          "value": "kaffee",
-          "count": 13
-        },
-        {
-          "value": "beauty",
-          "count": 4
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 42
-        },
-        {
-          "value": "gratis",
-          "count": 31
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [],
-      "healthScore": 72,
-      "missionFitScore": 57,
-      "coverageScore": 63,
-      "precisionScore": 72,
-      "sourceWeightScore": 65
+      "precisionScore": 68,
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "church-events",
