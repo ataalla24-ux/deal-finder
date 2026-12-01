@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+import fs from 'node:fs';
+import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+import { assessAutomaticExpiry } from './automatic-deal-maintenance.mjs';
+import { offerPeriodFields } from '../scraper/offer-period-fields.js';
 
 process.env.SENTRY_DISABLED = '1';
-const { validateApprovalCandidates, preparePublishedApprovedDeals } = await import('../scraper/slack-approve.js');
+const { validateApprovalCandidates, preparePublishedApprovedDeals, normalizeDeal,
+  normalizeApprovedDealExpiries } = await import('../scraper/slack-approve.js');
 
 const now = new Date('2026-11-24T12:00:00.000Z');
 const sourceUrl = 'https://www.preisjaeger.at/deals/gratis-kaffee-in-wien-372999';
@@ -19,6 +23,58 @@ const candidate = {
   sourcePublishedAt: '2026-11-24T08:00:00.000Z', sourcePublishedAtSource: 'time.datetime',
   pipelineLifecycle: { manualDecision: 'approved', manualDecisionAt: '2026-11-24T11:59:59.000Z' },
 };
+
+const linkedDocumentOffer = JSON.parse(fs.readFileSync(new URL('./fixtures/expiry-linked-document-20261128.json', import.meta.url)));
+const periodOf = deal => Object.fromEntries(offerPeriodFields.filter(field => Object.hasOwn(deal, field))
+  .map(field => [field, deal[field]]));
+
+test('loading an existing approved PDF offer preserves its exact bound period through repeated approval publication', async () => {
+  const replayAt = new Date('2026-12-01T08:00:00.000Z');
+  const original = structuredClone(linkedDocumentOffer);
+  assert.ok(readApprovedExpiryEvidence(original, { now: replayAt }));
+  assert.equal(Object.hasOwn(original, 'validFrom'), false);
+  assert.equal(Object.hasOwn(original, 'validOn'), false);
+  let replay = original;
+  for (let i = 0; i < 3; i++) {
+    replay = normalizeDeal(replay, { now: replayAt });
+    await normalizeApprovedDealExpiries([replay], { now: replayAt, allowUrlLookup: false });
+    replay = JSON.parse(JSON.stringify((await preparePublishedApprovedDeals([replay], {
+      now: replayAt, enabled: false, existingDeals: [original],
+    }))[0]));
+    assert.deepEqual(periodOf(replay), periodOf(original), 'absent dates must not become empty strings before expiry normalization');
+    assert.deepEqual(replay.approvedExpiryEvidence, original.approvedExpiryEvidence, 'no evidence is recaptured or made fresh');
+    assert.ok(readApprovedExpiryEvidence(replay, { now: replayAt }));
+    const assessment = assessAutomaticExpiry(replay, { now: replayAt });
+    assert.equal(assessment.eligible, true, JSON.stringify(assessment));
+    assert.equal(assessment.reason, 'literal-source-end-with-year');
+  }
+});
+
+test('a valid receipt retains originally empty optional dates while changed dates and invalid receipts are never repaired', async () => {
+  const replayAt = new Date('2026-12-01T08:00:00.000Z');
+  const emptyDates = { ...candidate, approvedAt: now.toISOString(), expiresSource: 'manual', expirySource: 'manual', validFrom: '', validOn: '' };
+  emptyDates.approvedExpiryEvidence = captureApprovedExpiryEvidence(emptyDates, { sourceText, verifiedAt: now.toISOString(), now });
+  assert.ok(readApprovedExpiryEvidence(emptyDates, { now: replayAt }));
+  const preserved = normalizeDeal(emptyDates, { now: replayAt });
+  assert.equal(preserved.validFrom, '');
+  assert.equal(preserved.validOn, '');
+  assert.ok(readApprovedExpiryEvidence(preserved, { now: replayAt }));
+
+  for (const mutate of [deal => deal.validUntil = '2026-12-02',
+    deal => deal.expiresSource = 'text', deal => deal.sourcePublishedAt = '2026-11-25T08:00:00.000Z',
+    deal => deal.approvedExpiryEvidence.bindingHash = '0'.repeat(64)]) {
+    const changed = structuredClone(linkedDocumentOffer); mutate(changed);
+    const before = structuredClone(changed.approvedExpiryEvidence);
+    const unbound = structuredClone(changed); delete unbound.approvedExpiryEvidence;
+    const actual = normalizeDeal(changed, { now: replayAt });
+    const ordinary = normalizeDeal(unbound, { now: replayAt });
+    await normalizeApprovedDealExpiries([actual, ordinary], { now: replayAt, allowUrlLookup: false });
+    const { approvedExpiryEvidence, ...fields } = actual;
+    assert.deepEqual(fields, ordinary, 'invalid evidence has the ordinary normalization behavior');
+    assert.deepEqual(approvedExpiryEvidence, before);
+    assert.equal(readApprovedExpiryEvidence(actual, { now: replayAt }), null);
+  }
+});
 
 async function validate(record = candidate, patch = {}) {
   let healthReads = 0;

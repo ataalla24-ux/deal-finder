@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matchChainRule } from './deal-map-chain-rules.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mapPath = path.join(root, 'docs', 'deal-map-locations.json');
@@ -20,6 +21,25 @@ try {
 const locationIds = new Set();
 const coverageByDealId = new Map();
 const locationsByChainId = new Map();
+let chainRules = [];
+try {
+  const reviewed = JSON.parse(await readFile(path.join(root, 'reviews', 'map-chain-rules.json'), 'utf8'));
+  if (Array.isArray(reviewed.rules)) chainRules = reviewed.rules;
+} catch (error) { if (error.code !== 'ENOENT') throw error; }
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date());
+
+function retiredCampaignCoverage(dealId, ruleId) {
+  if (!ruleId) return false;
+  const matches = chainRules.filter(rule => rule?.id === ruleId);
+  if (matches.length !== 1) return false;
+  const rule = matches[0], deal = dealsPayload.deals.find(row => row.id === dealId);
+  // Only an explicitly bound, fully matching reviewed campaign may retire its
+  // pin minimum. Missing/invalid proof and unrelated or extended offers still
+  // require coverage. Match at the inclusive final day using the map's rules.
+  return Boolean(deal && typeof rule.validUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rule.validUntil)
+    && deal.validUntil === rule.validUntil && today > rule.validUntil
+    && matchChainRule(deal, [rule], rule.validUntil)?.id === rule.id);
+}
 
 const requiredChainCoverage = [
   {
@@ -33,7 +53,8 @@ const requiredChainCoverage = [
     dealCoverage: {
       'g2-1ffpc0f': 12,
       'benefit-drei-plus-aekytk': 12
-    }
+    },
+    campaignRules: { 'g2-1ffpc0f': 'nordsee-november-coupons-2026' }
   },
   {
     chainId: 'ikea-vienna-area',
@@ -88,7 +109,8 @@ for (const [index, location] of locations.entries()) {
 for (const requirement of requiredChainCoverage) {
   const chainLocations = locationsByChainId.get(requirement.chainId) || [];
   const activeDealCoverage = Object.entries(requirement.dealCoverage)
-    .filter(([dealId]) => liveDealIds.has(dealId));
+    .filter(([dealId]) => liveDealIds.has(dealId)
+      && !retiredCampaignCoverage(dealId, requirement.campaignRules?.[dealId]));
   const minimumLocations = activeDealCoverage.reduce(
     (maximum, [, dealMinimum]) => Math.max(maximum, dealMinimum),
     0,

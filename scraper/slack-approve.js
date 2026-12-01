@@ -18,7 +18,7 @@ import {
   moderationCounts,
 } from './deal-moderation-utils.js';
 import { inspectDealUrlHealth, isVagueExpiry, normalizeDealExpiry, parseExpiryDetails, repairObservationExpiry, repairStartOnlyExpiry } from './expiry-utils.js';
-import { offerPeriodFields } from './offer-period-fields.js';
+import { copyOfferPeriod, offerPeriodFields } from './offer-period-fields.js';
 import { hasOnlyPreviewDescription, preisjaegerThreadId } from './approval-source-evidence.js';
 import { isSupportedIamstudentApprovalUrl, isReviewedIamstudentApprovalEvidence, iamstudentApprovalDateHold, prepareIamstudentApprovalCopy, prepareIamstudentApprovalPeriod } from './approval-iamstudent-source-evidence.js';
 import { isRestoredIamstudentApprovalRetry } from './approval-restored-source-retry.js';
@@ -733,6 +733,12 @@ function normalizeDeal(raw, options = {}) {
     approvedAt,
     missingFields,
   };
+  // Loading an already approved offer must preserve the bound period, including
+  // absent optional dates. Empty defaults would invalidate the original receipt
+  // and let a later expiry parser replace its reviewed source marker.
+  if (readApprovedExpiryEvidence(deal, { now: options.now ?? new Date() })) {
+    copyOfferPeriod(normalized, deal);
+  }
   normalized.isNew = isDealNewByDate(normalized);
   return normalized;
 }
