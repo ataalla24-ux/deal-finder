@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-01T08:11:26.367Z",
-  "inputFeedVersion": "ff1-6bd742de89b792c2332d",
-  "assessedCount": 94,
-  "finalCount": 94,
+  "checkedAt": "2026-12-01T08:30:38.530Z",
+  "inputFeedVersion": "ff1-4a319c103f19ce65f38d",
+  "assessedCount": 95,
+  "finalCount": 95,
   "assessedIds": [
     "flight-2ebmv5",
+    "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
     "meta-ig-18170121955486731",
@@ -21,8 +22,8 @@
     "meta-ig-17951877888349508",
     "g2-n6s0ab",
     "g2-1r6uo4j",
-    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "g2-1tj2ejf",
+    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -102,6 +103,7 @@
   ],
   "finalIds": [
     "flight-2ebmv5",
+    "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
     "meta-ig-18170121955486731",
@@ -117,8 +119,8 @@
     "meta-ig-17951877888349508",
     "g2-n6s0ab",
     "g2-1r6uo4j",
-    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "g2-1tj2ejf",
+    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -196,7 +198,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "c1946f50438f3346622f1571d8513e1224dd9372e221aaf985d96ba2f7bcdb19",
+  "finalAssessedCoreHash": "113dfbb4dd7bda6d13f321988611198a90b21d21298cd2036935ac3ac8c28704",
   "source": [
     {
       "id": "flight-2ebmv5",
@@ -212,6 +214,28 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ig-18125799325985907",
+      "status": "consistent",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/reel/DgXugzCtjvW/",
+        "sourceHash": "53a13fbda57152a1bc40f591925797d1ea4941062160b4f26285fc37947dcfee",
+        "verifiedAt": "2026-12-01T05:54:41.892Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -466,7 +490,7 @@
       "reason": "source-blocked-or-repost"
     },
     {
-      "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+      "id": "g2-1tj2ejf",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -481,7 +505,7 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "g2-1tj2ejf",
+      "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1698,6 +1722,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "meta-ig-18125799325985907",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1773,12 +1802,12 @@
         "reason": "manual-protection"
       },
       {
-        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+        "id": "g2-1tj2ejf",
         "action": "review",
         "reason": "manual-protection"
       },
       {
-        "id": "g2-1tj2ejf",
+        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
         "action": "review",
         "reason": "manual-protection"
       },
@@ -2285,17 +2314,23 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 94,
+      "assessedCount": 95,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 94,
+      "keptCount": 95,
       "assessments": [
         {
           "id": "flight-2ebmv5",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "meta-ig-18125799325985907",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -2388,16 +2423,16 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
-          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
           "id": "g2-1tj2ejf",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "meta-ig-18657113116042005",
@@ -2859,17 +2894,23 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 94,
+      "assessedCount": 95,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 94,
+      "keptCount": 95,
       "assessments": [
         {
           "id": "flight-2ebmv5",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "meta-ig-18125799325985907",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -2962,16 +3003,16 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
-          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
           "id": "g2-1tj2ejf",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "meta-ig-18657113116042005",
@@ -3450,8 +3491,8 @@
     "meta-ig-17951877888349508",
     "g2-n6s0ab",
     "g2-1r6uo4j",
-    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "g2-1tj2ejf",
+    "joe-omv-current-5044fa7c7e98-60064851e04f",
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -3525,7 +3566,8 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-18125799325985907"
   ],
   "providerRequests": 0,
   "modelRequests": 0,
