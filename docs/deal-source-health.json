@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T18:54:42.233Z",
+  "generatedAt": "2026-12-01T18:56:49.007Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 699,
-    "uniqueCandidates": 671,
-    "distinctCandidates": 685,
+    "totalCandidates": 702,
+    "uniqueCandidates": 673,
+    "distinctCandidates": 687,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -72,6 +72,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "healthScore": 75,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "healthScore": 72,
@@ -82,12 +88,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 72,
         "totalDeals": 79
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "healthScore": 71,
-        "totalDeals": 6
       }
     ],
     "topMissionSources": [
@@ -96,6 +96,12 @@
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 70,
+        "totalDeals": 3
       },
       {
         "sourceKey": "instagram-apify",
@@ -114,12 +120,6 @@
         "sourceLabel": "TikTok Browser",
         "missionFitScore": 61,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "missionFitScore": 59,
-        "totalDeals": 3
       }
     ],
     "topCoverageSources": [
@@ -167,6 +167,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 79,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 76,
@@ -183,12 +189,6 @@
         "sourceLabel": "Member Benefits",
         "precisionScore": 70,
         "totalDeals": 113
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 68,
-        "totalDeals": 6
       }
     ],
     "topWeightedSources": [
@@ -211,31 +211,22 @@
         "totalDeals": 79
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 62,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "sourceWeightScore": 59,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 53,
-        "totalDeals": 6
       }
     ],
     "topSourcesToFix": [
       {
         "sourceKey": "food-providers",
         "sourceLabel": "food-providers",
-        "healthScore": 0,
-        "issues": [
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 0,
         "issues": [
           "liefert aktuell 0 Deals"
@@ -278,13 +269,21 @@
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
+      },
+      {
+        "sourceKey": "twitter",
+        "sourceLabel": "twitter",
+        "healthScore": 0,
+        "issues": [
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
       }
     ],
     "pipelineRuns": {
       "reportedSources": 9,
       "failedSources": [],
       "completedWithErrors": [
-        "food3",
         "joe",
         "power"
       ]
@@ -391,6 +390,78 @@
       "coverageScore": 14,
       "precisionScore": 76,
       "sourceWeightScore": 59
+    },
+    {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 3,
+      "uniqueDeals": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 3,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Ort unklar: Grün, Rosa und Violett für den perfekten Rundenabschluss ...",
+        "Franz-Josefs-Kai 27: Gratis Döner + Getränk in Wien - @vamoskebap ...",
+        "Döner: 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "startedAt": "2026-12-01T18:54:27.692Z",
+        "finishedAt": "2026-12-01T18:54:52.813Z",
+        "durationMs": 25121,
+        "counts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 6,
+          "verifiedCandidates": 3,
+          "previousDeals": 0,
+          "acceptedDeals": 3,
+          "rejectedDeals": 3
+        },
+        "rejectedByReason": {
+          "post-verification-rejected": 3
+        },
+        "errors": [],
+        "reportFile": "deal-pipeline-last-run-food3.json"
+      },
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 71.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 75,
+      "missionFitScore": 70,
+      "coverageScore": 15,
+      "precisionScore": 79,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "member-benefits",
@@ -2044,62 +2115,6 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": null,
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "startedAt": "2026-11-30T11:18:02.569Z",
-        "finishedAt": "2026-11-30T11:24:17.177Z",
-        "durationMs": 374608,
-        "counts": {
-          "rawCandidates": 2,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 1
-        },
-        "rejectedByReason": {
-          "post-verification-rejected": 1
-        },
-        "errors": [
-          "https://www.instagram.com/explore/tags/neueröffnungwien/: Firecrawl Agent nach 120s abgebrochen"
-        ],
-        "reportFile": "deal-pipeline-last-run-food3.json"
-      },
       "uniqueRate": 0,
       "duplicateRate": 0,
       "fresh1dRate": 0,
