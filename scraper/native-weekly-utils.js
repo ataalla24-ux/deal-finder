@@ -212,18 +212,25 @@ function featuredFallbackDeal(deals, kind, now, dailyDeal = null, previous = {},
 function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
   const kind = options.kind === 'weekly' ? 'weekly' : 'daily';
   const now = options.now instanceof Date ? options.now : new Date(options.now || Date.now());
+  const period = kind === 'weekly' ? pick?.week : pick?.date;
+  const currentPeriod = kind === 'weekly' ? getViennaWeekKey(now) : VIENNA_DAY_FORMATTER.format(now);
+  const periodDate = typeof period === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(period)
+    ? new Date(`${period}T00:00:00Z`) : null;
+  const elapsedPeriod = periodDate && Number.isFinite(+periodDate)
+    && periodDate.toISOString().slice(0, 10) === period
+    && (kind !== 'weekly' || periodDate.getUTCDay() === 1) && period < currentPeriod;
   // Old records may remain for manual review; never promote them as the
   // replacement when a moderator removes the current featured deal.
   deals = deals.filter((deal) => {
     if (kind === 'daily') return !dailyAvailabilityReason(deal, now);
     return isFoodOrDrinkDeal(deal) && weeklyRedeemableDays(deal, now).length > 0
-      && (pick?.manualPick || deal.id !== options.dailyDeal?.id);
+      && ((pick?.manualPick && !elapsedPeriod) || deal.id !== options.dailyDeal?.id);
   });
   const targetId = cleanText(pick?.dealId || pick?.id);
-  let target = deals.find((deal) => cleanText(deal.id) === targetId) || null;
+  let target = elapsedPeriod ? null : deals.find((deal) => cleanText(deal.id) === targetId) || null;
   let reason = target ? 'current_id' : '';
 
-  if (!target && (pick?.manualPick || pick?.selectionPolicyVersion !== FEATURED_SELECTION_POLICY_VERSION)
+  if (!target && !elapsedPeriod && (pick?.manualPick || pick?.selectionPolicyVersion !== FEATURED_SELECTION_POLICY_VERSION)
     && pick?.selectionReason !== 'automatic-openai-selection') {
     const identityKey = featuredIdentityKey(pick);
     const identityMatches = identityKey

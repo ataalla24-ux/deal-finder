@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { resolveDailyFeaturedSelection, resolveWeeklyFeaturedSelection, buildDailyFeaturedSnapshot,
   buildWeeklyFeaturedSnapshot } from '../scraper/set-daily-deal.js';
-import { syncFeaturedDealSnapshots } from '../scraper/native-weekly-utils.js';
+import { syncFeaturedDealReference, syncFeaturedDealSnapshots } from '../scraper/native-weekly-utils.js';
 import { FEATURED_SELECTION_POLICY_VERSION as version } from '../scraper/featured-rotation-policy.js';
 
 const now = new Date('2026-12-01T10:00:00Z');
@@ -68,4 +68,74 @@ for (const title of ['App-Coupons: Cheeseburger & Nuggets 1+1', 'Drei-Kunden: 1+
     'real offer prefixes must not be mistaken for social handles');
 }
 assert.equal(await resolveDailyFeaturedSelection([offer('handle', { title: '@pizza: 1+1 Pizza gratis' })], {}, now), null);
-console.log('Featured freshness integration: stable periods, history, merchant variety, migration and safe fallbacks passed.');
+
+const nextDayPublication = syncFeaturedDealSnapshots({ deals: changedFeed }, snapshot, weekSnapshot, { now: tomorrow });
+assert.equal(nextDayPublication.daily.payload.dealId, 'latest', 'ordinary feed publication rotates an elapsed daily pick even while its old ID remains live');
+assert.equal(nextDayPublication.daily.payload.date, '2026-12-02');
+assert.equal(nextDayPublication.daily.payload.pickedAt, tomorrow.toISOString());
+assert.equal(nextDayPublication.daily.payload.selectionPolicyVersion, version);
+assert.equal(nextDayPublication.daily.payload.manualPick, false);
+assert.deepEqual(nextDayPublication.daily.payload.selectionHistory, [
+  { date: '2026-12-01', dealId: 'new' }, { date: '2026-12-02', dealId: 'latest' },
+], 'publication rollover records both the previous and current daily selection');
+assert.equal(syncFeaturedDealSnapshots({ deals: changedFeed }, nextDayPublication.daily.payload,
+  nextDayPublication.weekly.payload, { now: tomorrow }).changed, false, 'a repeated publication on the same day is stable');
+
+const freshWeek = offer('fresh-week', { approvedAt: '2026-12-06T10:00:00Z' });
+const weekFeed = [...changedFeed, freshWeek];
+const fixedMondayDaily = buildDailyFeaturedSnapshot(newest, { now: nextMonday, manualPick: true });
+const nextWeekPublication = syncFeaturedDealSnapshots({ deals: weekFeed }, fixedMondayDaily, weekSnapshot, { now: nextMonday });
+assert.equal(nextWeekPublication.daily.payload.dealId, newest.id, 'same-period manual daily pick survives publication');
+assert.equal(nextWeekPublication.daily.payload.manualPick, true);
+assert.equal(nextWeekPublication.weekly.payload.dealId, freshWeek.id, 'ordinary publication rotates a live weekly ID after its week ends');
+assert.equal(nextWeekPublication.weekly.payload.week, '2026-12-07');
+assert.equal(nextWeekPublication.weekly.payload.pickedAt, nextMonday.toISOString());
+assert.equal(nextWeekPublication.weekly.payload.selectionPolicyVersion, version);
+assert(nextWeekPublication.weekly.payload.selectionHistory.some(row => row.week === '2026-11-30' && row.dealId === newer.id));
+assert(nextWeekPublication.weekly.payload.selectionHistory.some(row => row.week === '2026-12-07' && row.dealId === freshWeek.id));
+assert.equal(syncFeaturedDealSnapshots({ deals: weekFeed }, nextWeekPublication.daily.payload,
+  nextWeekPublication.weekly.payload, { now: nextMonday }).changed, false, 'second publication in the same week does not rotate again');
+
+const currentManualWeekly = buildWeeklyFeaturedSnapshot(older, { now, manualPick: true });
+const keptManualWeekly = syncFeaturedDealReference(changedFeed, currentManualWeekly, { kind: 'weekly', now, dailyDeal: older });
+assert.equal(keptManualWeekly.payload.dealId, older.id, 'same-period manual weekly selection retains existing override semantics');
+assert.equal(keptManualWeekly.payload.manualPick, true);
+const elapsedManualDaily = { ...snapshot, manualPick: true };
+assert.equal(syncFeaturedDealReference(changedFeed, elapsedManualDaily, { now: tomorrow }).payload.dealId, 'latest',
+  'an elapsed manual daily pick does not pin the same live offer forever');
+const elapsedManualWeekly = { ...currentManualWeekly, dealId: newest.id };
+const manualWeekRollover = syncFeaturedDealReference(weekFeed, elapsedManualWeekly,
+  { kind: 'weekly', now: nextMonday, dailyDeal: newest });
+assert.equal(manualWeekRollover.payload.dealId, freshWeek.id, 'an elapsed manual weekly pick rotates and no longer bypasses daily exclusion');
+assert.equal(manualWeekRollover.payload.manualPick, false);
+const semanticClone = offer('relinked-old', { brand: older.brand, title: older.title, approvedAt: older.approvedAt });
+const staleSemanticPick = { date: '2026-11-30', dealId: 'removed-old', brand: older.brand, title: older.title, manualPick: true };
+assert.equal(syncFeaturedDealReference([semanticClone, newest], staleSemanticPick, { now }).payload.dealId, newest.id,
+  'semantic relinking cannot preserve an elapsed manual daily selection over a fresh eligible alternative');
+
+const expiredManualOffer = { ...older, validUntil: '2026-11-30' };
+const expiredManualCurrent = buildDailyFeaturedSnapshot(expiredManualOffer, { now, manualPick: true });
+const repairedExpiredManual = syncFeaturedDealReference([expiredManualOffer, newest], expiredManualCurrent, { now });
+assert.equal(repairedExpiredManual.payload.dealId, newest.id, 'current-period manual choice still cannot preserve an expired deal');
+assert(repairedExpiredManual.payload.selectionHistory.some(row => row.dealId === older.id), 'expired choice remains in selection history');
+for (const [kind, field, invalidOrFuture] of [
+  ['daily', 'date', '2026-02-30'], ['daily', 'date', '2026-12-02'], ['daily', 'date', 'not-a-date'],
+  ['weekly', 'week', '2026-11-24'], ['weekly', 'week', '2026-11-31'], ['weekly', 'week', '2026-12-07'],
+]) {
+  const pick = { [field]: invalidOrFuture, dealId: older.id, manualPick: true, pickedAt: '2026-11-30T10:00:00Z' };
+  const untouchedPeriod = syncFeaturedDealReference(changedFeed, pick, { kind, now });
+  assert.equal(untouchedPeriod.report.reason, 'current_id', 'only a genuinely elapsed valid period triggers rollover');
+  assert.equal(untouchedPeriod.payload[field], invalidOrFuture, 'invalid/future period keys are not silently restamped as current');
+  assert.equal(untouchedPeriod.payload.pickedAt, pick.pickedAt);
+  assert.equal(untouchedPeriod.payload.manualPick, true);
+}
+const viennaDayRollover = syncFeaturedDealReference([older, newest], { date: '2026-11-30', dealId: older.id },
+  { now: new Date('2026-11-30T23:01:00Z') });
+assert.equal(viennaDayRollover.payload.date, '2026-12-01', 'publication rollover uses Vienna midnight, not UTC midnight');
+assert.equal(viennaDayRollover.payload.dealId, newest.id);
+const viennaWeekRollover = syncFeaturedDealReference([older, freshWeek], { week: '2026-11-30', dealId: older.id },
+  { kind: 'weekly', now: new Date('2026-12-06T23:01:00Z') });
+assert.equal(viennaWeekRollover.payload.week, '2026-12-07', 'weekly rollover starts at Vienna Monday midnight');
+assert.equal(viennaWeekRollover.payload.dealId, freshWeek.id);
+assert.equal(calls, 1, 'publication fallbacks do not make an additional API request');
+console.log('Featured freshness integration: stable periods, history, merchant variety, migration, publication rollover and safe fallbacks passed.');
