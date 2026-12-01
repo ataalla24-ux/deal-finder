@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-01T08:30:38.530Z",
-  "inputFeedVersion": "ff1-4a319c103f19ce65f38d",
+  "checkedAt": "2026-12-01T08:36:02.865Z",
+  "inputFeedVersion": "ff1-0191c78a61c24521c814",
   "assessedCount": 95,
   "finalCount": 95,
   "assessedIds": [
     "flight-2ebmv5",
+    "flight-7krmp",
     "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
@@ -42,7 +43,6 @@
     "flight-132eet5",
     "flight-wyj1bp",
     "flight-iuo7cg",
-    "flight-102r4v2",
     "flight-npa749",
     "flight-rvimqp",
     "flight-1hb51wy",
@@ -103,6 +103,7 @@
   ],
   "finalIds": [
     "flight-2ebmv5",
+    "flight-7krmp",
     "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
@@ -139,7 +140,6 @@
     "flight-132eet5",
     "flight-wyj1bp",
     "flight-iuo7cg",
-    "flight-102r4v2",
     "flight-npa749",
     "flight-rvimqp",
     "flight-1hb51wy",
@@ -198,10 +198,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "113dfbb4dd7bda6d13f321988611198a90b21d21298cd2036935ac3ac8c28704",
+  "finalAssessedCoreHash": "7018d1792d38e693a3c9f9bd2fe6d2a5f845963771764aca74d0d084ea4fc0bc",
   "source": [
     {
       "id": "flight-2ebmv5",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-7krmp",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -776,21 +791,6 @@
     },
     {
       "id": "flight-iuo7cg",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-102r4v2",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1722,6 +1722,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-7krmp",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18125799325985907",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1898,11 +1903,6 @@
       },
       {
         "id": "flight-iuo7cg",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "flight-102r4v2",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2327,6 +2327,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "flight-7krmp",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18125799325985907",
           "eligible": false,
           "action": "retained",
@@ -2538,12 +2544,6 @@
         },
         {
           "id": "flight-iuo7cg",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-102r4v2",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2907,6 +2907,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "flight-7krmp",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18125799325985907",
           "eligible": false,
           "action": "retained",
@@ -3118,12 +3124,6 @@
         },
         {
           "id": "flight-iuo7cg",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-102r4v2",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3478,6 +3478,7 @@
   "quarantined": [],
   "reviewIds": [
     "flight-2ebmv5",
+    "flight-7krmp",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
     "meta-ig-17914240650306695",
@@ -3511,7 +3512,6 @@
     "flight-132eet5",
     "flight-wyj1bp",
     "flight-iuo7cg",
-    "flight-102r4v2",
     "flight-npa749",
     "flight-rvimqp",
     "flight-1hb51wy",
