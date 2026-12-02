@@ -335,12 +335,12 @@ test('the normal CLI saves a degraded report before failing; an intentionally ke
     fs.symlinkSync(path.join(root,utility),path.join(temp,utility));
     fs.writeFileSync(path.join(temp,'docs/deals.json'),JSON.stringify({deals:[row('a'),row('b')]}));
     fs.writeFileSync(path.join(temp,'offline.mjs'), "globalThis.fetch = () => { throw Error('Forbidden network'); };");
-    for (const key of ['offline-fixture','']) {
+    for (const [key,required] of [['offline-fixture',false],['',false],['',true]]) {
       const run = spawnSync(process.execPath,['--import','./offline.mjs',cli],{cwd:temp,encoding:'utf8',
-        env:{ SENTRY_DISABLED:'1', DEAL_REVIEW_TARGET_EVIDENCE:'0', OPENAI_API_KEY:key }});
+        env:{ SENTRY_DISABLED:'1', DEAL_REVIEW_TARGET_EVIDENCE:'0', OPENAI_API_KEY:key, ENABLE_LIVE_DEAL_LLM_REVIEW:required ? '1' : '0' }});
       const report = JSON.parse(fs.readFileSync(path.join(temp,'docs/live-deal-llm-review.json')));
-      assert.equal(run.status,key ? 1 : 0,run.stderr);
-      assert.equal(report.status,key ? 'degraded' : 'skipped');
+      assert.equal(run.status,key || required ? 1 : 0,run.stderr);
+      assert.equal(report.status,key || required ? 'degraded' : 'skipped');
       assert.equal(report.freshnessMet,false);
       assert.equal(report.attemptedDeals,0);
       assert.equal(report.deferredDeals,2);
@@ -348,11 +348,13 @@ test('the normal CLI saves a degraded report before failing; an intentionally ke
       assert.equal(report.reviewedDeals,0);
       assert.match(run.stdout,/0 newly reviewed/);
       assert.doesNotMatch(JSON.stringify(report),/offline-fixture|Forbidden network/);
+      if (required) assert.deepEqual(report.reviewCache.failures,[{phase:'admission',code:'missing-api-key',deals:2}]);
       if (key) assert.deepEqual(report.reviewCache.failures,[{phase:'admission',code:'shared-github-storage-unavailable',deals:2}]);
     }
     const workflow = fs.readFileSync(path.join(root,'.github/workflows/validate-live-deals.yml'),'utf8');
     const review = workflow.indexOf('id: llm_review'), publish = workflow.indexOf('name: Commit validated live deals');
     const requireReview = workflow.indexOf("steps.llm_review.outcome == 'failure'");
     assert.ok(review > 0 && publish > review && requireReview > publish);
+    assert.match(workflow.slice(review, publish), /ENABLE_LIVE_DEAL_LLM_REVIEW: \$\{\{ vars\.ENABLE_LIVE_DEAL_LLM_REVIEW \}\}/);
   } finally { fs.rmSync(temp,{force:true,recursive:true}); }
 });

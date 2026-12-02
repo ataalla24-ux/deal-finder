@@ -935,7 +935,12 @@ async function main() {
   }
 
   finishReviewStats(reviewCache, compactDeals.length);
-  if (!process.env.OPENAI_API_KEY) reviewCache.status = 'skipped';
+  if (!process.env.OPENAI_API_KEY) {
+    if (process.env.ENABLE_LIVE_DEAL_LLM_REVIEW === '1') {
+      reviewCache.status = 'degraded';
+      reviewCache.failures.push({ phase: 'admission', code: 'missing-api-key', deals: compactDeals.length });
+    } else reviewCache.status = 'skipped';
+  }
   const policyResult = applyPolicyOverrides(reviews, dealById, targetEvidence.byDealId);
   const rawPatchFieldCount = policyResult.reviews
     .reduce((sum, review) => sum + Object.keys(review.proposedPatch || {}).length, 0);

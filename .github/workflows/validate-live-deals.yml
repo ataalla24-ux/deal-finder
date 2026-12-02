@@ -71,6 +71,7 @@ jobs:
         continue-on-error: true
         if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
         env:
+          ENABLE_LIVE_DEAL_LLM_REVIEW: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           DEAL_REVIEW_APPLY: '0'

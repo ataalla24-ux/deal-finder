@@ -1,3 +1,4 @@
+import { AiCreditDeferred } from '../scraper/ai-credit-budget.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -600,4 +601,54 @@ test('delivery source holds expose the actual cooldown and prior offer attempt, 
   put('reviews/maintenance-source-evidence.json',{entries:{}});
   const withoutAttempt = await refreshMaintenanceEvidence({root,now,renewRedemptions:true,fetchImpl:()=>assert.fail('paused host')});
   assert.equal(withoutAttempt.report.unresolved[0].lastAttemptAt,null);
+}));
+
+test('budget admission pauses never exhaust a pending description and preserve actual attempt history', () => fixture(async ({ root, put }) => {
+  const deal = pending('admission-paused');
+  put('docs/deals.json', { deals: [deal] });
+  const denied = async () => { throw new AiCreditDeferred('storage-or-provider-pause'); };
+  for (const hour of [0, 25, 50, 75]) {
+    const at = new Date(+now + hour * 3600000);
+    const result = await maintainFeedFile({ cwd: root, now: at, allowAi: true, request: denied });
+    const row = result.report.enrichment[0];
+    assert.equal(row.reason, 'model-admission-deferred');
+    assert.equal(result.report.ai.attempted, 0);
+    assert.equal(result.report.ai.deferred, 1);
+    assert.equal(row.lastAttemptAt, null);
+    assert.ok(Date.parse(row.nextAttemptAt) > +at);
+    assert.deepEqual(result.state.enrichmentRetries || [], []);
+  }
+  const recovered = await maintainFeedFile({ cwd: root, now: new Date(+now + 100 * 3600000),
+    allowAi: true, request: modelMock([]) });
+  assert.equal(recovered.report.ai.corrected, 1);
+  assert.ok(!recovered.deals[0].enrichmentFields.includes('description'));
+}));
+
+test('a later admission pause keeps the last real failure and its retry count', () => fixture(async ({ root, put }) => {
+  const deal = pending('previous-failure');
+  put('docs/deals.json', { deals: [deal] });
+  const slow = await maintainFeedFile({ cwd: root, now, allowAi: true,
+    request: async () => { throw Error('Transport unavailable'); } });
+  assert.equal(slow.state.enrichmentRetries[0].attempts, 1);
+  const later = await maintainFeedFile({ cwd: root, now: new Date(+now + 25 * 3600000), allowAi: true,
+    request: async () => { throw new AiCreditDeferred('runner-paused'); } });
+  assert.equal(later.state.enrichmentRetries[0].attempts, 1);
+  assert.equal(later.report.enrichment[0].lastAttemptAt, now.toISOString());
+  assert.equal(later.report.ai.attempted, 0);
+}));
+
+test('editor already answered when verifier admission pauses: count the actual attempt but keep its content retry available', () => fixture(async ({ root, put }) => {
+  const deal = pending('verification-paused');
+  put('docs/deals.json', { deals: [deal] });
+  const responder = modelMock([]), calls = [];
+  const result = await maintainFeedFile({ cwd: root, now, allowAi: true, request: async (...args) => {
+    calls.push(1);
+    if (calls.length === 2) throw new AiCreditDeferred('shared-storage-unavailable');
+    return responder(...args);
+  } });
+  assert.equal(calls.length, 2);
+  assert.equal(result.report.ai.attempted, 1);
+  assert.equal(result.report.enrichment[0].reason, 'model-admission-deferred');
+  assert.equal(result.report.enrichment[0].lastAttemptAt, now.toISOString());
+  assert.deepEqual(result.state.enrichmentRetries || [], []);
 }));

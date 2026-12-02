@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { preparePublicationTitle } from '../scraper/pre-publication-title.js';
 import { titleClaimGuard } from '../scraper/deal-card-editor.js';
-import { createProductionCreditFetch, dealEnrichmentModelTimeoutMs, freeCreditOpenAiFetch, isAstraEnrichmentActive, modelForTask } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, createProductionCreditFetch, dealEnrichmentModelTimeoutMs, freeCreditOpenAiFetch, isAstraEnrichmentActive, modelForTask } from '../scraper/ai-credit-budget.js';
 import { canonicalInstagramPostKey, decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
 import { parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry } from '../scraper/expiry-utils.js';
 import { viennaInstant } from '../scraper/explicit-offer-period.js';
@@ -891,7 +891,7 @@ function aidaPinkWeeksTitle(deal, evidence, requested, now) {
   return { title: 'AÏDA: 5 € ab 20 €, 10 € ab 40 €, 20 € ab 80 € mit Gutschein', quote: tiers };
 }
 
-async function titleProposal(deal, request, now, latestEvidence, fields = new Set(), requested = copyReviewReasons(deal, fields), editor = null) {
+async function titleProposal(deal, request, now, latestEvidence, fields = new Set(), requested = copyReviewReasons(deal, fields), editor = null, onResponse) {
   const evidence = admissibleEditorSources(deal, latestEvidence);
   if (!evidence.length) return null;
   async function complete(transport, model, schema, prompt, data) {
@@ -902,6 +902,7 @@ async function titleProposal(deal, request, now, latestEvidence, fields = new Se
         response_format: { type: 'json_schema', json_schema: { name: 'grounded_live_title', strict: true, schema } },
         messages: [{ role: 'system', content: prompt }, { role: 'user', content: JSON.stringify(data) }] }),
     });
+    onResponse?.();
     if (!response.ok) throw Error('maintenance-model-deferred');
     const body = await response.json();
     if (body.choices?.[0]?.finish_reason !== 'stop') throw Error('maintenance-incomplete');
@@ -1136,13 +1137,19 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
       if (stoppedAfterError) { row.reason = 'run-stopped-after-model-error'; continue; }
       if (reviewed >= maxReviews) continue;
       reviewed++;
-      result.report.ai.attempted++;
-      row.lastAttemptAt = now.toISOString();
-      if (pendingDescription(deal)) {
-        const delay = deal.enrichmentFields.includes('map') ? 3600000 : 86400000;
+      let attempted = false;
+      const recordAttempt = () => {
+        if (attempted) return;
+        attempted = true;
+        result.report.ai.attempted++;
+        row.lastAttemptAt = now.toISOString();
+      };
+      const schedulePending = delay => {
+        if (!pendingDescription(deal)) return;
         result.deals[index] = updateDealEnrichment(deal, { nextReviewAt: new Date(+now + delay).toISOString(), now });
         result.changed = true;
-      }
+      };
+      const normalDelay = deal.enrichmentFields?.includes('map') ? 3600000 : 86400000;
       const recordRetry = () => {
         if (!retryKey) return;
         const attempts = (sameRetry?.attempts || 0) + 1;
@@ -1152,13 +1159,14 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
         if (!retryAt) { row.reason = 'retry-limit-needs-review'; row.nextAttemptAt = null; }
       };
       try {
-        const proposal = await titleProposal({ ...deal, description: stripEnrichmentNotice(deal.description) }, request, now, sourceEvidence.get(deal.id), fields, requested, editor);
+        const proposal = await titleProposal({ ...deal, description: stripEnrichmentNotice(deal.description) }, request, now, sourceEvidence.get(deal.id), fields, requested, editor, recordAttempt);
+        schedulePending(normalDelay);
         result.state.checks.push({ id:deal.id, hash:checkHash, at:now.toISOString(),
           models:result.report.ai.models,reasoningEffort:'max',reasoningMode:'pro',outcome:proposal ? 'verified-patch' : 'no-safe-patch' });
         if (!proposal) {
           row.reason = sourceEvidence.get(deal.id)?.deliveryOffer ? 'unchanged-source-needs-review' : 'no-safe-patch';
           row.nextAttemptAt = sourceEvidence.get(deal.id)?.deliveryOffer ? null : new Date(+now + 24 * 3600000).toISOString();
-          recordRetry();
+          if (attempted) recordRetry();
           continue;
         }
         const patch = { ...proposal.patch };
@@ -1179,15 +1187,29 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
         result.report.ai.corrected++;
         row.reason = 'completed';
         result.changed = true;
-      } catch {
+      } catch (error) {
+        result.report.ai.deferred++;
+        stoppedAfterError = true;
+        if (error instanceof AiCreditDeferred && error.phase === 'admission') {
+          // A denied reservation has no content outcome. A draft can already
+          // have been dispatched when its independent verifier hits this gate.
+          const delay = attempted ? 86400000 : error.retryAfterMs;
+          schedulePending(delay);
+          row.reason = 'model-admission-deferred';
+          row.nextAttemptAt = new Date(+now + delay).toISOString();
+          if (sameRetry && pendingDescription(deal)) sameRetry.feedDeadline = result.deals[index].enrichmentNextReviewAt;
+          if (attempted) result.state.checks.push({ id: deal.id, hash: checkHash, at: now.toISOString(),
+            models: result.report.ai.models, outcome: 'verification-admission-deferred' });
+          continue;
+        }
+        recordAttempt();
+        schedulePending(normalDelay);
         // A transport failure affects ordinary title/copy work too. Remember it
         // so the same first row cannot monopolize every subsequent scheduled run.
         result.state.checks.push({ id: deal.id, hash: checkHash, at: now.toISOString(),
           models:result.report.ai.models,reasoningEffort:'max',reasoningMode:'pro',outcome: 'deferred' });
         row.reason = 'model-deferred'; row.nextAttemptAt = new Date(+now + 24 * 3600000).toISOString();
         recordRetry();
-        result.report.ai.deferred++;
-        stoppedAfterError = true;
       }
   }
   if (retries.size || result.state.enrichmentRetries) {
