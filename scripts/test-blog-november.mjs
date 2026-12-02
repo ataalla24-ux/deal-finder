@@ -55,7 +55,7 @@ assert.match(body('padelzone-wien-rabatt-drei'), /Montag bis Freitag bis 16 Uhr,
 assert.match(body('abby-smashburger-990-wien-rochusmarkt'), /nicht zwei/);
 const updated = ['dahab-doener-1plus1-wien', 'gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
 const published = ['2026-09-23', '2026-09-01', '2026-10-18', '2026-09-28'];
-const modified = ['2026-11-10', '2026-11-05', '2026-11-30', '2026-11-30'];
+const modified = ['2026-11-10', '2026-11-05', '2026-11-30', '2026-12-02'];
 for (const [i, slug] of updated.entries()) {
   const q = load(read(`docs/blog/${slug}.html`));
   const article = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
@@ -71,9 +71,11 @@ const foodora = load(read(`docs/blog/${updated[3]}.html`));
 assert.match(foodora('title').text(), /foodora Gutschein Österreich.*GENUSS/);
 assert.match(foodora('title').text(), /GENUSS noch\?/);
 assert.match(foodora('.hero-copy').text(), /keinen festen Rabatt/);
-assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), modified[3]);
+assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), '2026-11-30');
 assert.match(foodora('#rabatt + .article-note + p').text(), /60 Prozent.*historischer Wert/);
 assert.ok(foodora('#bedingungen + p a[href="https://www.foodora.at/contents/gutscheinbedingungen.htm"]').length);
+assert.ok(foodora('a[href="wolt-7-euro-neukunden-wien-aida-honu.html"]').length);
+assert.ok(foodora('a[href="lieferando-neu12-12-euro-gutschein-wien.html"]').length);
 const dahabCard = index('.post-card').filter((_, e) => index(e).find('h2 a').attr('href') === `${updated[0]}.html`);
 const dahabExpiry = '2026-11-30T23:59:59+01:00';
 assert.equal(dahabCard.attr('data-deal-expires'), dahabExpiry);

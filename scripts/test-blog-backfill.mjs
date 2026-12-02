@@ -52,7 +52,16 @@ for (const guide of backfillGuides) {
     assert.equal(expired('[data-deal-status-banner][hidden]').length, 0);
   }
 }
-assert.match(read('docs/blog/lieferando-neu12-12-euro-gutschein-wien.html'), /2026-12-31T00:00:00\+01:00/);
+const lieferando = load(read('docs/blog/lieferando-neu12-12-euro-gutschein-wien.html'));
+assert.equal(lieferando('main').attr('data-deal-expires'), '2026-12-31T00:00:00+01:00');
+assert.match(lieferando('title').text(), /Lieferando Gutschein Österreich.*NEU12/);
+assert.match(lieferando('.article-body').text(), /12 € Rabatt ab 20 € Bestellwert.*erste Bestellung/s);
+assert.match(lieferando('.article-body').text(), /keine verlässliche Uhrzeit/);
+assert.match(lieferando('.article-body').text(), /Angebote für Bestandskunden/);
+assert.ok(lieferando('a[href="wolt-7-euro-neukunden-wien-aida-honu.html"]').length);
+const woltPortal = load(read('docs/blog/wolt-12-euro-gutschein-wien.html'));
+assert.match(woltPortal('.article-body').text(), /kein Nachweis für den 12-€-Code/);
+assert.ok(woltPortal('#angebot').nextUntil('h2').find('a[href="wolt-7-euro-neukunden-wien-aida-honu.html"]').length);
 assert.match(read('docs/blog/nordsee-wrap-1plus1-wien.html'), /Thunfisch/);
 assert.doesNotMatch(load(read('docs/blog/nordsee-wrap-1plus1-wien.html'))('title').text(), /Archiv|Garnelen/);
 assert.match(read('docs/blog/therme-wien-drei-plus-mittwoch.html'), /25 Prozent Ersparnis zusammen/);

@@ -961,7 +961,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
     eyebrow: 'foodora Gutschein · Österreich',
     headline: 'foodora Gutschein GENUSS: Gilt der Code in Wien noch?',
     intro: 'Die Wiener Aktionsseite von foodora zeigte GENUSS beim letzten öffentlichen Check. Sie nennt keinen festen Rabatt. Die früher dokumentierten 60 % sind keine Zusage: Ob der Code für dein Konto gilt, siehst du erst im Warenkorb.',
-    published: '2026-09-28', publishedLabel: '28. September 2026', modified: '2026-11-30', modifiedLabel: '30. November 2026', dealPage: true, refreshCard: true,
+    published: '2026-09-28', publishedLabel: '28. September 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026', dealPage: true, refreshCard: true,
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'FreeFinder App mit Foodora-Rabatt und kostenlosen Angeboten in Wien',
     sections: [
@@ -977,7 +977,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
       ['Hat der foodora-Code ein Ablaufdatum?', 'Die am 30. November geprüfte öffentliche Fassung nennt kein festes Enddatum. foodora kann den Code trotzdem ändern oder einschränken.'],
       ['Gilt der Code für jede Bestellung?', 'Nicht garantiert. Konto, Restaurant, Liefergebiet, Mindestbestellwert und Gebühren können die Einlösung beeinflussen.'],
     ],
-    related: [['McDonald’s: 1+1 in App und über foodora', 'mcdonalds-chicken-mcnuggets-1plus1-oesterreich.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Rabatte in Wien', 'rabatte-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
+    related: [['Wolt: Gutscheine und Angebote in Wien', 'wolt-7-euro-neukunden-wien-aida-honu.html'], ['Lieferando: Code NEU12 und Bedingungen', 'lieferando-neu12-12-euro-gutschein-wien.html'], ['McDonald’s: 1+1 in App und über foodora', 'mcdonalds-chicken-mcnuggets-1plus1-oesterreich.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Rabatte in Wien', 'rabatte-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
     slug: 'interpolburger-2-euro-wien',

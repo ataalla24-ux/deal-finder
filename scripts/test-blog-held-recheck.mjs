@@ -37,7 +37,7 @@ for (const guide of heldRecheckGuides) {
   const graph = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'];
   const article = graph.find(e => e['@type'] === 'Article');
   assert.equal(article.datePublished, '2026-11-05');
-  assert.equal(article.dateModified, '2026-11-05');
+  assert.equal(article.dateModified, guide.modified);
   assert.ok(q('.article-body').text().split(/\s+/).length >= 300);
   for (const question of graph.find(e => e['@type'] === 'FAQPage').mainEntity) {
     assert.ok(q('.article-body').text().includes(question.name));
@@ -58,8 +58,13 @@ assert.match(text('brille24-novlens-50-prozent-glaeser-oesterreich'), /bereits r
 assert.match(text('urfa-wien-huhn-steak-sandwich-350'), /bestätigt Aktionen allgemein, nicht erneut jeden Einzelpreis/);
 const wolt = text('wolt-7-euro-neukunden-wien-aida-honu');
 assert.match(load(read('docs/blog/wolt-7-euro-neukunden-wien-aida-honu.html'))('.hero-copy').text(), /nur für neue Nutzer mit lokaler Telefonnummer/);
-assert.match(wolt, /nicht mit anderen Aktionen kombiniert/);
+assert.match(wolt, /nicht mit anderen Aktionen kombinierbar/);
 assert.match(wolt, /früher notierte Honu-Angebot mit fünf Euro.*nicht als weiterhin gültig/);
+assert.match(wolt, /2\. Dezember 2026.*Honu Tiki Bowls.*Five Guys Graben/s);
+assert.match(wolt, /nicht die Teilnahme von AIDA Neubaugasse/);
+assert.match(wolt, /9 € vor Gebühren/);
+assert.match(wolt, /Bestandskunden/);
+assert.match(wolt, /ohne öffentlichen Textcode/);
 for (const id of ['g2-awsiz4', 'g2-ezkkws']) {
   const entry = review.decisions.find(e => e.id === id);
   assert.equal(entry.status, 'held', 'A related current offer does not verify the old exact claim');
