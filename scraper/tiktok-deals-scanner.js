@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
 import { hasTikTokSingleRequestRetry, previousTikTokSearchFailure, runTikTokApiDiscovery, selectTikTokPostVisits, tikTokDiscoveryHealth, tikTokPublicOnlyAccess, tikTokRetryAt } from './tiktok-search-discovery.js';
 import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIndexedLeads } from './tiktok-known-links.js';
+import { createTikTokOriginalInspections } from './tiktok-original-inspections.js';
 import { campaignHash, recordIndexYield, scheduledStarts } from './tiktok-index-yield.js';
 import { discoverTikTokLinksViaTavily } from './tiktok-public-index.js';
 import { INSTAGRAM_TAVILY_CACHE, readInstagramTavilyCache, updateInstagramTavilyCache, writeInstagramTavilyCache } from './instagram-tavily-index.js';
@@ -1657,6 +1658,15 @@ async function main() {
   let previousReport = {};
   try { previousReport = JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8')); } catch {}
   const started = new Date(scannerStartedAt);
+  const originalInspections = createTikTokOriginalInspections(previousReport.originalInspections, {
+    now: started, maxAgeDays: CONFIG.maxAgeDays,
+  });
+  const deferredOriginals = new Map();
+  const originalIsDue = url => {
+    const inspection = originalInspections.deferred(url, started);
+    if (inspection) deferredOriginals.set(canonicalSocialPostKey(url), inspection.outcome);
+    return !inspection;
+  };
   const indexEnabled = booleanEnv(process.env, 'TIKTOK_TAVILY_INDEX_ENABLED', false);
   const indexStarts = scheduledStarts(previousReport.tavilyDiscovery?.scheduledStarts, indexEnabled ? runProvenance : null, started);
   const knownCampaigns = new Set();
@@ -1717,6 +1727,8 @@ async function main() {
     console.log(`🔎 TikTok API candidates: ${apiDiscovery.rows.length}`);
     for (const item of apiDiscovery.rows) {
       const { deal, reason } = buildDealFromPost(item.data.url, item.data);
+      originalInspections.record({ url: item.data.url, originalUrl: item.data.url,
+        publishedAt: parseDateFromPost(item.data)?.date, reason, accepted: Boolean(deal) }, new Date());
       if (deal) {
         deals.push(deal);
         console.log(`  ✅ ${deal.title}`);
@@ -1767,12 +1779,14 @@ async function main() {
       lead.sources.includes('tavily') && !lead.sources.includes('duckduckgo')).map(lead => lead.url) : indexDiscovery.links;
     const indexOnlyLinks = new Set(tavilyLinks.filter(url =>
       !discovery.links.includes(url) && !visibleLinks.includes(url)));
-    const knownLinks = discovery.linkStateUnavailable ? [] : readKnownTikTokLinks(DOCS_DIR).filter(url => !primaryLinks.has(url));
+    const knownLinks = discovery.linkStateUnavailable ? [] : readKnownTikTokLinks(DOCS_DIR)
+      .filter(url => !primaryLinks.has(url) && originalIsDue(url));
     // Reuse a free post-visit slot after the ordinary search. Existing provider pauses apply.
     const lastIndex = previousReport.searchDiscovery?.knownPostLinks?.nextIndex;
     const hintIndex = knownLinks.length && Number.isSafeInteger(lastIndex) && lastIndex >= 0 ? lastIndex % knownLinks.length : 0;
     const hint = knownLinks[hintIndex];
-    const requestedLinks = hint ? [...webLinks, hint] : webLinks;
+    const dueWebLinks = webLinks.filter(originalIsDue);
+    const requestedLinks = hint ? [...dueWebLinks, hint] : dueWebLinks;
     const seenVideos = new Set();
     const firstPublicPermalinks = requestedLinks.filter(url => {
       const key = canonicalSocialPostKey(url) || url;
@@ -1780,9 +1794,14 @@ async function main() {
       seenVideos.add(key);
       return true;
     });
-    const { urls, deferredWebVisits } = selectTikTokPostVisits(apiDiscovery,
+    // Drop cached originals before selecting bounded visit slots so old index
+    // hits cannot crowd out a new video. Raw discovery/attempt counts stay raw.
+    const dueApiDiscovery = { ...apiDiscovery, publicVideoLinks: visibleLinks.filter(originalIsDue) };
+    const { urls, deferredWebVisits } = selectTikTokPostVisits(dueApiDiscovery,
       publicOnly ? firstPublicPermalinks : requestedLinks, CONFIG.maxPostsToVisit);
     discovery.deferredPostVisits = deferredWebVisits;
+    discovery.deferredUnavailableOriginals = [...deferredOriginals.values()]
+      .filter(outcome => outcome === 'transient-read').length;
     discovery.knownPostLinks = {
       available: knownLinks.length, selected: Number(Boolean(hint && urls.includes(hint))), visited: 0, accepted: 0,
       deferredByAccess: Number(Boolean(hint && apiDiscovery.nextRetryAt)), nextIndex: hintIndex,
@@ -1820,6 +1839,8 @@ async function main() {
             && Boolean(extractViennaEvidence([data.title, data.description].filter(Boolean).join(' ')));
         }
         const { deal, reason } = buildDealFromPost(url, data);
+        originalInspections.record({ url, originalUrl: data.url, publishedAt: parseDateFromPost(data)?.date,
+          reason: data.url ? reason : 'original-not-read', accepted: Boolean(deal), readFailed: !data.url }, new Date());
         if (deal) {
           visit.dealCampaign = knownIds.has(deal.id) ? '' : campaignHash(deal);
           if (fromLocalHint) discovery.knownPostLinks.accepted++;
@@ -1830,6 +1851,7 @@ async function main() {
           if (!fromLocalHint && !fromIndex) rescuePool.push({ url, data, initial: { deal, reason } });
         }
       } catch (error) {
+        originalInspections.record({ url, readFailed: true, reason: 'original-read-failed' }, new Date());
         rejected.push(summarizeTikTokRejection(url, {}, error.message));
       }
       await page.waitForTimeout(500);
@@ -1865,6 +1887,7 @@ async function main() {
     }
   }
   deals.push(...mediaRescue.deals);
+  for (const deal of mediaRescue.deals) originalInspections.forget(deal.url);
   const finalRejected = rejected
     .filter((item) => !mediaRescue.rescuedUrls.has(normalizeTikTokVideoUrl(item.url)))
     .map((item) => {
@@ -1915,6 +1938,12 @@ async function main() {
     },
     searchDiscovery: Object.fromEntries(Object.entries(discovery).filter(([key]) => key !== 'links')),
     pendingIndexedTikTokLinks,
+    originalInspections: originalInspections.snapshot(new Date(payload.lastUpdated)),
+    inspectionReuse: {
+      deferredOriginals: deferredOriginals.size,
+      oldOriginals: [...deferredOriginals.values()].filter(outcome => outcome === 'old-original').length,
+      mutableOrUnavailable: [...deferredOriginals.values()].filter(outcome => outcome !== 'old-original').length,
+    },
     tavilyDiscovery: {
       ...indexStatus, scheduledStarts: indexStarts, familyHistory, canonicalVideoLinks: indexedVideos.length, publicPageAttempts: indexVisits.length,
       ...(instagramIndex ? { instagramSearch: {
