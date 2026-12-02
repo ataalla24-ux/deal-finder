@@ -169,8 +169,8 @@ export function assessReviewedTwoDayEventEnd(deal, sourceText, { publishedAt, co
   return { quote, ...period, sourceText: clean(sourceText), proofKind: 'two-day-event' };
 }
 
-/** Reviewed receipt only: an explicit full-year finite German daily campaign. */
-export function assessReviewedDailyCampaignEnd(deal, sourceText, { publishedAt, contextTexts = [] } = {}) {
+// Read the explicit daily clock only in a finite, dated, calendar-consistent campaign.
+function dailyCampaignWindow(deal, sourceText, { publishedAt, contextTexts = [] } = {}) {
   const text = eventFold(sourceText), start = deal.validFrom, end = deal.validUntil;
   if (deal.expiryKind !== 'range' || deal.validOn || !start || !end || start >= end
     || Date.parse(end) - Date.parse(start) > 7 * 86400000 || !nearOriginalPublication(start, end, publishedAt)) return null;
@@ -186,13 +186,37 @@ export function assessReviewedDailyCampaignEnd(deal, sourceText, { publishedAt, 
   if (!from || !until || from >= until) return null;
   const quote = `${sd}.${sm}.${sy || ey}, ${from} bis ${ed}.${em}.${ey}, ${until} Uhr`;
   const period = parseExplicitOfferPeriod(quote), context = [sourceText, ...contextTexts].filter(Boolean);
-  if (!period?.expires || Date.parse(period.expires) !== Date.parse(deal.expires)
+  if (!period?.expires
     || context.some(value => reviewedTimingUnsafe(eventFold(value).replace(/\btaglich\b/g, ''))
       || eventCalendarMentions(value).some(({ year, month, day }) => ![start, end].some(bound =>
         bound.slice(5) === `${month}-${day}` && (!year || year === bound.slice(0, 4)))))
     || hasConflictingOfferClock(quote, context.map(allEventClocks))) return null;
   return { quote, ...period, sourceText: clean(sourceText), literal, proofKind: 'daily-campaign' };
 }
+// The removal path requires the exact existing receipt-bound instant.
+export function assessReviewedDailyCampaignEnd(deal, sourceText, options) {
+  const window = dailyCampaignWindow(deal, sourceText, options);
+  return window && Date.parse(window.expires) === Date.parse(deal.expires) ? window : null;
+}
+
+// A scraped end-of-day fallback can conflict with the actual daily end.
+// Surface that discrepancy for review; a source hint cannot overwrite a
+// human-edited period or rebind an approval receipt.
+export function originalDailyCampaignWindow(deal, caption = deal.metaGraphCaption) {
+  if (!deal.metaGraphVerified || deal.metaGraphAccepted !== true || deal.metaGraphIsRepost !== false
+    || deal.metaGraphRejection || deal.metaGraphBlockingReason || deal.sourceAccountType !== 'merchant'
+    || !deal.ownerUsername || deal.ownerUsername !== deal.merchantUsername
+    || !caption || clean(caption) !== clean(deal.metaGraphCaption) || !deal.metaGraphMediaId
+    || deal.evidence?.mediaId !== deal.metaGraphMediaId || !Number.isFinite(Date.parse(deal.expires))) return null;
+  return dailyCampaignWindow(deal, caption, { publishedAt: deal.sourcePublishedAt,
+    contextTexts: [deal.metaGraphOcrText, deal.evidence?.mediaEvidence?.ocrText] });
+}
+
+export function originalDailyClockMismatch(deal, window = originalDailyCampaignWindow(deal)) {
+  return window && Date.parse(window.expires) !== Date.parse(deal.expires)
+    ? `Gespeicherte Ablaufzeit weicht vom belegten Aktionszeitraum ab (${window.quote}, Wien).` : '';
+}
+
 
 /** Reviewed receipt only: "one day only" and a full-year date with one clock range. */
 export function assessReviewedOneDayWindowEnd(deal, sourceText, options = {}) {

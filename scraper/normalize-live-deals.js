@@ -23,6 +23,7 @@ import {
   normalizeDealFreshnessFlags,
 } from './deal-freshness-utils.js';
 import { alignNativeWeeklyDealRotation } from './native-weekly-utils.js';
+import { correctedBogoTitle, explicitBogoProduct } from './offer-title-utils.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -420,7 +421,11 @@ function buildStructuredSocialTitle(deal = {}) {
     // of a 1+1 offer. Keep the submitted quantity instead of inventing one.
     const oneForOne = /\b(?:1\s*\+\s*1|2\s*(?:for|für|fuer)\s*1|buy\s+one\s+get\s+one|zwei\s+zum\s+preis\s+von\s+einem)\b/i.test(signal);
     if (!oneForOne) return cleanedTitle;
-    const offerLabel = detectOfferLabel(signal);
+    const original = deal.metaGraphCaption || deal.caption;
+    if (original && /^1\s*\+\s*1[ -]/u.test(cleanedTitle)) {
+      return correctedBogoTitle({ ...deal, title: cleanedTitle }, original) || cleanedTitle;
+    }
+    const offerLabel = original ? explicitBogoProduct(original) : detectOfferLabel(signal);
     const channel = /\bfoodora\b/i.test(signal) && !/\bfoodora\b/i.test(brand) ? ' über Foodora' : '';
     return `1+1${offerLabel ? ` ${offerLabel}` : ''} bei ${brand}${channel}`;
   }
@@ -576,7 +581,8 @@ function normalizeSocialDeal(deal) {
     next.brand = inferredBrand;
   }
 
-  if (!editedFields.has('title')) {
+  if (!editedFields.has('title') && !next.liveEditedFields?.includes('title')
+    && !(next.liveEditedAt && !next.liveEditedFields?.length)) {
     const structuredTitle = buildStructuredSocialTitle(next);
     if (shouldPolishSocialTitle(next.title, structuredTitle, next.ownerUsername)) {
       next.title = structuredTitle;

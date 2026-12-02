@@ -18,7 +18,7 @@ import { extractLowFoodPrice, getAdFoodBenefitRejection, getMetaNonOfferRejectio
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 import { locationConflictReason } from './deal-factual-guards.js';
-import { polishOfferTitle } from './offer-title-utils.js';
+import { explicitBogoProduct, polishOfferTitle } from './offer-title-utils.js';
 import { inferPreferredBrand } from './deal-normalization-utils.js';
 import {
   canonicalInstagramPostKey,
@@ -1231,7 +1231,8 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const categoryEvidence = [displayText, trustedAiOffer ? ocrText : ''].filter(Boolean).join(' ');
   const category = inferCategory(categoryEvidence);
   const translatedOffer = trustedAiOffer ? polishOfferTitle(trustedAiOffer) : '';
-  const title = translatedOffer && translatedOffer !== trustedAiOffer
+  const product = promotion.type === 'bogo' && /\bgilt für unser/iu.test(captionProse) && explicitBogoProduct(captionProse);
+  const title = product ? `1+1 ${product}` : translatedOffer && translatedOffer !== trustedAiOffer
     ? translatedOffer : polishOfferTitle(inferTitle(titleText, brand, promotion), displayText);
   const deal = buildDealBase({
     id: `meta-ig-${cleanText(raw?.id, 120) || stableHash(url)}`,

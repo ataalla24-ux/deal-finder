@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
 import { officialFoodOfferKey } from '../scraper/power-food-sources.js';
-import { decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
+import { decodeInstagramShortcodeDate, merchantInstructionCampaign } from '../scraper/deal-evidence-utils.js';
 
 const clean = value => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
 const fold = value => clean(value).normalize('NFKD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss').toLowerCase();
@@ -190,6 +190,12 @@ export function classifyDealDuplicatePair(left, right, { now = new Date(), sourc
   const latest = deal => sourceEvidence instanceof Map ? sourceEvidence.get(deal.id) : sourceEvidence?.[deal.id];
   const continuationReview = monthlyContinuationReviewReason(left, right, lPeriod, rPeriod, now, latest);
   if (continuationReview) return result('review', continuationReview);
+  if (left.id !== right.id && left.ownerUsername && left.ownerUsername === right.ownerUsername
+    && postKey(left.url) !== postKey(right.url)) {
+    const campaign = merchantInstructionCampaign(left), other = campaign && merchantInstructionCampaign(right);
+    if (other && campaign.review === other.review && campaign.exact !== other.exact)
+      return result('review', 'matching-original-campaign-instructions');
+  }
   if (lPeriod && rPeriod && (lPeriod.end !== rPeriod.end
     || lPeriod.start && rPeriod.start && lPeriod.start !== rPeriod.start
     || lPeriod.clock && rPeriod.clock && lPeriod.clock !== rPeriod.clock)) return result('distinct', 'different-offer-period');
@@ -271,7 +277,8 @@ export function assessLiveDealDuplicates(deals, { now = new Date(), edits = [], 
       const protectedPair = protectedDeal(keeper, edits, policy) || protectedDeal(candidate, edits, policy);
       if (assessment.status !== 'confirmed' || protectedPair || keeper.id === candidate.id) {
         const reason = protectedPair ? 'manual-protection' : keeper.id === candidate.id ? 'duplicate-id-needs-review' : assessment.reason;
-        reviewPairs.push({ leftId: keeper.id, rightId: candidate.id, reason });
+        reviewPairs.push({ leftId: keeper.id, rightId: candidate.id, reason,
+          ...(protectedPair && assessment.reason === 'matching-original-campaign-instructions' ? { campaignReason: assessment.reason } : {}) });
         for (const row of [keeper, candidate]) if (decisions.get(row.id).action === 'keep') {
           decisions.set(row.id, { id: row.id, action: 'review', reason });
         }

@@ -47,6 +47,7 @@ const MAP_INPUT_FILES = [
   'scripts/expiry-original-today.mjs',
   'scraper/explicit-offer-period.js',
   'scraper/deal-evidence-utils.js',
+  'scraper/offer-title-utils.js',
   'scripts/original-social-copy.mjs',
   'scripts/expiry-fixed-flight.mjs',
   'scripts/cheapest-city-flights.mjs',

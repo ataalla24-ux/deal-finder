@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { explicitBogoProduct } from './offer-title-utils.js';
 import { locationConflictReason, normalizeDealFacts } from './deal-factual-guards.js';
 import { parseExpiryShape } from './expiry-utils.js';
 import { copyOfferPeriod, hasReviewedOfferPeriod } from './offer-period-fields.js';
@@ -121,6 +123,36 @@ function offerDay(value) {
   const date = new Date(value);
   if (!Number.isFinite(+date)) return '';
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+// Distinct originals can share the literal redemption instructions. This is
+// an advisory comparison. A different heading, footer, OCR or recorded term
+// can still describe a variant, even when the instructions are identical.
+export function merchantInstructionCampaign(deal = {}) {
+  const owner = cleanText(deal.ownerUsername), caption = cleanText(deal.metaGraphCaption);
+  const from = cleanText(deal.validFrom).slice(0, 10), until = cleanText(deal.validUntil).slice(0, 10);
+  if (!owner || owner !== deal.merchantUsername || deal.sourceAccountType !== 'merchant'
+    || deal.metaGraphAccepted !== true || deal.metaGraphVerified !== true || deal.metaGraphIsRepost !== false
+    || deal.metaGraphBlockingReason || deal.metaGraphRejection || deal.evidence?.mediaId !== deal.metaGraphMediaId
+    || !deal.metaGraphMediaId || !canonicalInstagramPostKey(deal.url) || deal.type !== 'bogo'
+    || deal.expiryEstimated || !/^20\d\d-\d\d-\d\d$/.test(from) || !/^20\d\d-\d\d-\d\d$/.test(until) || from > until) return null;
+  const product = explicitBogoProduct(caption);
+  if (!product) return null;
+  const sections = [...caption.matchAll(/\b(?:so funktioniert[’']?s|teilnahmebedingungen)\s*:\s*/giu)];
+  if (sections.length !== 1) return null;
+  const instructions = caption.slice(sections[0].index + sections[0][0].length);
+  const locations = [...instructions.matchAll(/📍\s*([^📍✅.!?]{2,100}\s+\d+[a-z]?,\s*1(?:0[1-9]|1\d|2[0-3])0\s+Wien)\b/giu)];
+  if (locations.length !== 1) return null;
+  const terms = instructions.slice(0, locations[0].index + locations[0][0].length);
+  if (explicitBogoProduct(/\b1\s*\+\s*1\b/u.test(terms) ? terms : '1+1 ' + terms) !== product
+    || !/\b(?:von|vom|am)\b/i.test(terms) || !/\b\d{1,2}(?::\d{2})?\s*(?:bis|[–-])\s*\d{1,2}(?::\d{2})?\s*Uhr\b/iu.test(terms)) return null;
+  const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
+  const review = digest([owner, from, until, product, terms]);
+  const extra = ['title','description','type','category','brand','couponCode','promoCode','price','originalPrice','discount','discountPercent','conditions',
+    'eligibility','membershipRequired','quantity','minimumSpend','minSpend','minOrderValue','locations','onlineOnly','deliveryOnly',
+    'redemptionInstructions','address','expires','validOn','promotionEvidence'].map(field => deal[field] ?? null);
+  const exact = digest([review, caption, deal.metaGraphOcrText, deal.evidence?.mediaEvidence?.ocrText, extra]);
+  return { review, exact };
 }
 
 /**

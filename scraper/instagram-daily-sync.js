@@ -8,6 +8,7 @@ import { locationConflictReason } from './deal-factual-guards.js';
 import { instagramDocumentSnapshot, instagramPageHasAccessWall, normalizeInstagramPublicPostUrl, readInstagramProfileTimeline, readInstagramPostLinkedDate } from './instagram-page-access.js';
 import { createInstagramWebAccess } from './instagram-web-access-policy.js';
 import { applyInstagramCookies, loadInstagramCookieHints } from './instagram-auth-utils.js';
+import { explicitBogoProduct } from './offer-title-utils.js';
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -640,7 +641,7 @@ function scoreDeal({ text, sourcePerformance = 0, sourceType = '' }) {
 
 function buildFallbackTitle({ type, brand, text }) {
   const offer = cleanText(text).toLowerCase();
-  const offerLabel = detectOfferLabel(text);
+  const offerLabel = type === 'bogo' ? explicitBogoProduct(text) : detectOfferLabel(text);
   if (type === 'gratis') {
     if (offerLabel) return `Gratis ${offerLabel} bei ${brand}`;
     return `Gratis bei ${brand}`;
@@ -655,7 +656,7 @@ function buildFallbackTitle({ type, brand, text }) {
 
 function buildDealDescription({ type, brand, text, location }) {
   const cleanLocation = cleanText(location);
-  const offerLabel = detectOfferLabel(text);
+  const offerLabel = type === 'bogo' ? explicitBogoProduct(text) : detectOfferLabel(text);
   if (type === 'gratis') {
     if (offerLabel && cleanLocation) return `Gratis ${offerLabel} bei ${brand} in ${cleanLocation}`;
     if (offerLabel) return `Gratis ${offerLabel} bei ${brand}`;

@@ -78,6 +78,10 @@ on:
       - 'scripts/test-current-public-voucher.mjs'
       - 'scripts/test-approval-unverified-date-recovery.mjs'
       - 'scripts/automatic-deal-maintenance.mjs'
+      - 'scraper/offer-title-utils.js'
+      - 'scraper/deal-evidence-utils.js'
+      - 'scripts/fixtures/zushi-campaigns-20261202.json'
+      - 'scripts/test-source-bogo-campaign.mjs'
       - 'scripts/approved-expiry-evidence.mjs'
       - 'scripts/expiry-embedded-clock-range.mjs'
       - 'scripts/expiry-original-today.mjs'
@@ -176,6 +180,10 @@ on:
       - 'scripts/test-current-public-voucher.mjs'
       - 'scripts/test-approval-unverified-date-recovery.mjs'
       - 'scripts/automatic-deal-maintenance.mjs'
+      - 'scraper/offer-title-utils.js'
+      - 'scraper/deal-evidence-utils.js'
+      - 'scripts/fixtures/zushi-campaigns-20261202.json'
+      - 'scripts/test-source-bogo-campaign.mjs'
       - 'scripts/approved-expiry-evidence.mjs'
       - 'scripts/expiry-embedded-clock-range.mjs'
       - 'scripts/expiry-original-today.mjs'
@@ -211,7 +219,7 @@ jobs:
       - run: npm ci
       - run: >-
           node --test scripts/test-approval-source-copy.mjs scripts/test-approved-copy.mjs
-          scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs
+          scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-source-bogo-campaign.mjs
           scripts/test-reviewed-pending-campaigns.mjs scripts/test-approval-current-source.mjs scripts/test-approval-iamstudent-source.mjs
           scripts/test-approval-restored-source-retry.mjs
           scripts/test-kfc-approval-title.mjs

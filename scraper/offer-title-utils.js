@@ -49,9 +49,63 @@ export function isConditionOnlyOfferTitle(value = '') {
     || /^nur (?:gültig )?(?:bei (?:abholung|lieferung)|für (?:neukunden|mitglieder))$/iu.test(title);
 }
 
-export function needsSourceBackedTitle(value = '') {
+// Bind the benefit to its grammatical object. An included drink, a hashtag
+// or a second menu item mentioned elsewhere does not identify a 1+1 product.
+const bogoProducts = [
+  ['All You Can Eat & Drink Buffet', /all[ -]+you[ -]+can[ -]+eat\s*(?:&|und|and)\s*drink[ -]+buffet/i],
+  ['Buffet', /buffets?/i], ['Pizza', /pizz(?:a|as|en)/i], ['Burger', /burgers?/i],
+  ['Döner', /d(?:ö|oe)ners?/i], ['Kebap', /keba[bp]s?/i], ['Eis', /eis/i],
+  ['Sushi', /sushi/i], ['Gebäck', /geb(?:ä|ae)ck/i], ['Ramen', /ramen/i],
+  ['Bowl', /bowls?/i], ['Kaffee', /kaffees?/i], ['Getränk', /getr(?:ä|ae)nk(?:e)?|drinks?/i],
+];
+const productPattern = bogoProducts.map(([, pattern]) => pattern.source).join('|');
+const titleProduct = new RegExp(`^1\\s*\\+\\s*1[ -]+(${productPattern})(?=$|[ :])`, 'iu');
+const statedProduct = new RegExp(`(?:\\b1\\s*\\+\\s*1[ -]+(?:auf\\s+)?|\\bgilt\\s+für\\s+(?:unser(?:e[ns]?)?\\s+|das\\s+|die\\s+)?)(${productPattern})(?=$|[\\s.!?,;✅])`, 'giu');
+const labelFor = value => bogoProducts.find(([, pattern]) => new RegExp(`^(?:${pattern.source})$`, 'iu').test(value))?.[0];
+
+export function explicitBogoProduct(source = '') {
+  const text = stripSlackEmojiCodes(source);
+  if ([...text.matchAll(/\b1\s*\+\s*1\b/gu)].length !== 1 || /\b(?:nicht|kein\w*|statt|vorbei|abgelaufen|oder|wahlweise|zusätzlich|außerdem|ausgenommen|außer)\b/iu.test(text)
+    || /\b(?!1\s*\+\s*1\b)\d+\s*\+\s*\d+\b/u.test(text)) return '';
+  const products = new Set();
+  for (const match of text.matchAll(statedProduct)) {
+    if (/^gilt/iu.test(match[0]) && !/\b(?:eine Person zahlt,? die zweite (?:isst und trinkt|isst|trinkt) gratis)\s*[✅.!]?\s*$/iu.test(text.slice(0, match.index))) continue;
+    const after = text.slice(match.index + match[0].length);
+    // Keep compound offers (e.g. "1+1 Pizza und Burger") and variants out of
+    // this narrow editor. A complete noun must end at a clause or condition.
+    if (!/^(?:$|\s*(?:[.!?;✅📍]|,\s*(?:nur|vom|am|bis|mit)\b)|\s+(?:bei|nur|mit|vom|am|bis|für)\b)/iu.test(after)) return '';
+    products.add(labelFor(match[1]));
+  }
+  return products.size === 1 ? [...products][0] : '';
+}
+
+export function bogoTitleMismatch(title, source) {
+  const displayed = String(title || '').match(titleProduct);
+  if (!displayed) return '';
+  const suffix = String(title).slice(displayed[0].length);
+  if (suffix && !/^ (?:bei|nur|mit|für|vom|am|bis)\b/iu.test(suffix)) return '';
+  const product = explicitBogoProduct(source);
+  const label = labelFor(displayed[1]);
+  if (!product || product === label || product.endsWith(' Buffet') && label === 'Buffet') return '';
+  return product;
+}
+
+// Only replace a generated bare title. Preserve any individually stated
+// qualifiers for the editor and final source check.
+export function correctedBogoTitle(deal, source) {
+  const product = bogoTitleMismatch(deal.title, source);
+  if (!product) return '';
+  const match = deal.title.match(titleProduct);
+  const suffix = deal.title.slice(match[0].length);
+  if (suffix && suffix !== ` bei ${deal.brand}`) return '';
+  const offer = `1+1 ${product}`;
+  return offer.length + suffix.length > 50 ? offer : offer + suffix;
+}
+
+export function needsSourceBackedTitle(value = '', originalSource = '') {
   const title = String(value || '').replace(/\s+/g, ' ').trim();
-  return title.length > 50 || !title || isBenefitOnlyTitle(title) || isConditionOnlyOfferTitle(title)
+  return title.length > 50 || !title || Boolean(bogoTitleMismatch(title, originalSource))
+    || /^1\s*\+\s*1(?:[- ]Angebot)? bei /iu.test(title) || isBenefitOnlyTitle(title) || isConditionOnlyOfferTitle(title)
     || /^(?:Instagram|TikTok|Community[- ]Deal)|gemeinsam schmeckt|jetzt sichern|mega deal/i.test(title);
 }
 

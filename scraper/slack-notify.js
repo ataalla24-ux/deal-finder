@@ -1,9 +1,10 @@
 import { officialFoodOfferKey } from './power-food-sources.js';
 import { isMerchantWebsiteReview } from './merchant-offer-discovery.js';
-import { polishOfferTitle } from './offer-title-utils.js';
+import { originalDailyClockMismatch } from '../scripts/expiry-embedded-clock-range.mjs';
+import { bogoTitleMismatch, correctedBogoTitle, explicitBogoProduct, polishOfferTitle } from './offer-title-utils.js';
 import { carrierBenefitPostKey } from './carrier-benefits.js';
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
-import { officialFamilyMealCampaignKey, officialOmvVariantKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
+import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
 import { filterDiscoveryDeals, foodDiscoveryPriority } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason, materialOfferConditions } from './deal-factual-guards.js';
 import { isCommunitySubmission } from './community-review-utils.js';
@@ -379,7 +380,8 @@ function normalizeDeal(rawDeal, sourceKey) {
   const protectedTitle = deal.slackTs || deal.editedInSlack || deal.slackEditedAt || deal.slackEditedFields?.length
     || deal.slackFormEditTs || deal.liveEditedAt || deal.liveEditedFields?.length || deal.cardEditorial
     || deal.approvedAt || deal.pipelineLifecycle?.publishedAt || deal.pipelineLifecycle?.manualDecision;
-  const title = protectedTitle ? identity.title : polishOfferTitle(identity.title, deal.description || '');
+  const title = protectedTitle ? identity.title : correctedBogoTitle({ ...deal, ...identity }, deal.metaGraphCaption || deal.caption)
+    || polishOfferTitle(identity.title, deal.description || '');
   const rawDistance = inferDistance(deal);
   const rawExpires = cleanText(deal.expires || deal.validUntil || deal.validOn || deal.end_date || deal.validity_date || '');
   const normalizedExpires = inferExpires(deal);
@@ -924,8 +926,16 @@ function slackTextPrefix(text, limit) {
   return Array.from(String(text).toWellFormed()).slice(0, limit).join('');
 }
 
-function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext()) {
+function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(), liveDeals) {
   const validity = ensureObject(deal.validity);
+  const source = deal.metaGraphCaption || deal.caption;
+  const clockMismatch = originalDailyClockMismatch(deal);
+  const sourceProduct = bogoTitleMismatch(deal.title, source);
+  const unspecifiedProduct = source && deal.type === 'bogo' && /\b1\s*\+\s*1\b/u.test(source)
+    && /^1\s*\+\s*1(?:[ -][\p{L}]+)? bei /iu.test(deal.title) && !explicitBogoProduct(source);
+  const campaign = !isCommunitySubmission(deal) && merchantInstructionCampaign(deal);
+  const similar = campaign && (liveDeals || loadLiveDeals()).find(other => other.id !== deal.id
+    && other.ownerUsername === deal.ownerUsername && merchantInstructionCampaign(other)?.review === campaign.review);
   const displayedType = deal.offerKind === 'low-price' ? 'Preis-Tipp (kein Rabatt behauptet)' : deal.type;
   const displayedOfferDate = validity.status ? validity.sourceDate : deal.pubDate;
   const displayedStart = deal.validFrom || (deal.expiryKind === 'single' ? deal.validOn : '');
@@ -950,6 +960,10 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext())
   ].filter(Boolean).join('\n') : '';
   return [
     `*${index}. ${deal.title}*`,
+    ...(similar ? [`⚠️ Mögliche Wiederholung von ${cleanText(similar.id)}. Der andere Originalpost nennt dieselben Einlösebedingungen, Zeiten und denselben Standort. Unterschiede vor der Freigabe prüfen.`] : []),
+    ...(unspecifiedProduct ? ['⚠️ Das Produkt der 1+1-Aktion ist im Quelltext nicht eindeutig zugeordnet. Bitte am Original prüfen.'] : []),
+    ...(clockMismatch ? [`⚠️ ${clockMismatch}`] : []),
+    ...(sourceProduct ? [`⚠️ Titel prüfen. Die Quelle nennt ein 1+1-Angebot für ${sourceProduct}.`] : []),
     ...(materialOfferConditions(deal) ? [`*Wichtige Bedingungen:* ${slackTextPrefix(materialOfferConditions(deal), 900)}`] : []),
     `🏷️ Marke/Restaurant: ${deal.brand || 'k.A.'}`,
     `📍 Ort: ${deal.address || deal.distance || 'k.A.'}`,
@@ -1418,6 +1432,11 @@ function buildDealDuplicateKeys(deal) {
   if (idKey) {
     keys.push(`deal-id:${idKey}`);
   }
+  // Do not suppress differing originals just because a rewritten title,
+  // merchant and venue match. Exact instructions with a different context
+  // are shown to the reviewer alongside the already published offer.
+  const campaign = merchantInstructionCampaign(deal);
+  if (campaign) return [...keys, `merchant-campaign:${campaign.exact}`];
   const semanticOfferKey = semanticCrossPlatformOfferKey(deal);
   if (semanticOfferKey) keys.push(semanticOfferKey);
   const venueCampaign = semanticVenueCampaignKey(deal);
@@ -1462,7 +1481,7 @@ function collectDealDuplicateKeys(deals, options = {}) {
   for (const deal of ensureArray(deals)) {
     if (requireSlackTs && !cleanText(deal.slackTs)) continue;
     for (const key of buildDealDuplicateKeys(deal)) keys.add(key);
-    const coveredTimeKey = semanticVenueTimeGapKey(deal, true);
+    const coveredTimeKey = !merchantInstructionCampaign(deal) && semanticVenueTimeGapKey(deal, true);
     if (coveredTimeKey) keys.add(coveredTimeKey);
   }
   return keys;

@@ -1,6 +1,8 @@
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
 import { prepareReviewedApprovalCopy } from './approval-reviewed-source-copy.js';
 import { curatedMerchantTask } from './merchant-offer-discovery.js';
+import { originalDailyCampaignWindow, originalDailyClockMismatch } from '../scripts/expiry-embedded-clock-range.mjs';
+import { bogoTitleMismatch } from './offer-title-utils.js';
 import { basicCopyHold, contradictedOfferPriceHold, prepareTwoStagePublication } from './approval-two-stage.js';
 import { captureMapEnrichmentInput, projectEnrichmentDeal } from './deal-enrichment-state.js';
 import { officialFoodOfferKey } from './power-food-sources.js';
@@ -908,7 +910,22 @@ async function validateApprovalCandidates(deals, options = {}) {
     if (humanApproved(deal) && !existingIds.has(deal.id) && !isCommunitySubmission(deal)) {
       const copyPending = hasOnlyPreviewDescription(deal) || deal.approvalCopyReview?.deferred || deal.approvalCopyReview?.waitingForSlot;
       const currentSource = sourceEvidence.get(deal.id);
-      const hold = contradictedOfferPriceHold(deal, currentSource) || (copyPending ? basicCopyHold(deal, currentSource, { now }) : '');
+      const originalCaption = currentSource?.caption || (deal.metaGraphVerified === true && deal.metaGraphAccepted === true
+        && !deal.metaGraphRejection && !deal.metaGraphBlockingReason && !deal.metaGraphIsRepost ? deal.metaGraphCaption : '');
+      const window = originalDailyCampaignWindow(deal, originalCaption);
+      const original = originals.get(deal.id);
+      if (window && +now < Date.parse(window.expires) && deal.expires !== window.expires
+        && original?.expires === window.expires && original.validFrom === window.validFrom
+        && original.validUntil === window.validUntil && originalDailyCampaignWindow(original, originalCaption)?.expires === window.expires) {
+        // The general date normalizer may round a literal clock to end of day.
+        // Restore only the input period independently corroborated by the post.
+        copyOfferPeriod(deal, original);
+      }
+      const sourceProduct = bogoTitleMismatch(deal.title, originalCaption);
+      const hold = sourceProduct ? `Grundprüfung: Der 1+1-Titel widerspricht dem belegten Produkt (${sourceProduct}).`
+        : window && Date.parse(window.expires) <= +now ? 'Grundprüfung: Der belegte Aktionszeitraum ist beendet.'
+        : originalDailyClockMismatch(deal, window) || contradictedOfferPriceHold(deal, currentSource)
+          || (copyPending ? basicCopyHold(deal, currentSource, { now }) : '');
       if (hold) {
         decision.allowed = false;
         decision.reasons.push(hold);

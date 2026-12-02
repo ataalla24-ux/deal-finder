@@ -13,7 +13,7 @@ import { assessInstagramFiniteRangeEnd } from './expiry-instagram-finite-range.m
 import { assessOriginalSocialCopy } from './original-social-copy.mjs';
 import { maintenanceEvidenceFor } from './refresh-maintenance-evidence.mjs';
 import { hasOnlyPreviewDescription } from '../scraper/approval-source-evidence.js';
-import { isConditionOnlyOfferTitle, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
+import { bogoTitleMismatch, correctedBogoTitle, isConditionOnlyOfferTitle, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
 import { reviewedIamstudentCopy } from '../scraper/approval-iamstudent-source-evidence.js';
 import { reviewedMarktguruCopy } from '../scraper/marktguru-cashback-evidence.js';
 import { contradictedOfferPriceHold } from '../scraper/approval-two-stage.js';
@@ -388,7 +388,7 @@ function duplicatedMerchantBenefitBadge(deal) {
 
 export function copyReviewReasons(deal, fields = new Set()) {
   const reasons = [];
-  if (!fields.has('title') && needsSourceBackedTitle(deal.title)) reasons.push('title');
+  if (!fields.has('title') && needsSourceBackedTitle(deal.title, deal.metaGraphCaption)) reasons.push('title');
   if (!fields.has('description') && (pendingDescription(deal) || hasOnlyPreviewDescription(deal)
     || duplicatedMerchantBenefitBadge(deal))) reasons.push('description');
   if (!dateFields.some(key => fields.has(key))
@@ -758,12 +758,35 @@ export function maintainDeals(deals, { policy = {}, state = {}, edits = [], now 
       entry.id === deal.id && entry.inputHash === fingerprint && entry.patch && entry.method !== originalSocialCopyMethod);
     if (!protectedDeal(deal, edits, policy) && cachedPatch
       && cachedPatch.sourceHash === hash(sourceTexts(deal, sourceEvidence.get(deal.id)))
-      && !isConditionOnlyOfferTitle(cachedPatch.patch.title)
+      && !isConditionOnlyOfferTitle(cachedPatch.patch.title) && !bogoTitleMismatch(cachedPatch.patch.title, deal.metaGraphCaption)
+      && cachedPatch.method !== 'explicit-source-bogo-product'
       && !Object.keys(cachedPatch.patch).some(key => fields.has(key))) {
       const replay = { ...deal, ...cachedPatch.patch };
       if (maintenanceFingerprint(replay) === cachedPatch.resultHash) {
         deal = completeDescription(replay, cachedPatch.patch, now);
         corrected.push({id:deal.id, fields:Object.keys(cachedPatch.patch), method:'verified-correction-replay'});
+      }
+    }
+    if (policy.automaticLocalCopy === true && !fields.has('title') && !protectedDeal(deal, edits, policy)
+      && !deal.isBusiness && !deal.liveForceKeep && !deal.metaGraphOcrText && !latestEvidence?.ocrText
+      && !deal.evidence?.mediaEvidence?.ocrText && deal.evidence?.mediaId === deal.metaGraphMediaId
+      && !matchingEdits(deal, edits).some(edit => edit.restoreDeal)
+      && !deal.metaGraphRejection && deal.metaGraphIsRepost === false && bogoTitleMismatch(deal.title, deal.metaGraphCaption)) {
+      const receipt = readApprovedExpiryEvidence(deal, { now });
+      const source = identifiedOriginalEventSource(deal, latestEvidence, now, false, { graphClockTolerance: 300000 });
+      const title = source && receipt && clean(receipt.sourceText) === source.text
+        && correctedBogoTitle(deal, source.text);
+      if (title) {
+        const patch = { title }, originalDeal = deal;
+        deal = { ...deal, ...patch };
+        const inputHash = maintenanceFingerprint(originalDeal), resultHash = maintenanceFingerprint(deal);
+        if (!nextState.corrections.some(entry => entry.id === deal.id && entry.method === 'explicit-source-bogo-product'
+          && entry.inputHash === inputHash && entry.resultHash === resultHash)) {
+          nextState.corrections.push({ id: deal.id, inputHash, resultHash, at: now.toISOString(),
+            sourceHash: hash(sourceTexts(originalDeal, latestEvidence, now)), patch, originalDeal,
+            method: 'explicit-source-bogo-product' });
+        }
+        corrected.push({ id: deal.id, fields: ['title'], method: 'explicit-source-bogo-product' });
       }
     }
     let extracted = null;
@@ -786,7 +809,7 @@ export function maintainDeals(deals, { policy = {}, state = {}, edits = [], now 
       corrected.push({ id: deal.id, fields: Object.keys(patch), method: originalSocialCopyMethod });
     } else if (!protectedDeal(deal, edits, policy) && !pendingDescription(deal) && policy.automaticLocalCopy === true && !fields.has('title') && !fields.has('description')) {
       const cached = nextState.corrections.find(entry => entry.id === deal.id && entry.inputHash === fingerprint
-        && !entry.patch && !isConditionOnlyOfferTitle(entry.title));
+        && !entry.patch && !isConditionOnlyOfferTitle(entry.title) && !bogoTitleMismatch(entry.title, deal.metaGraphCaption));
       if (cached) {
         const replay = { ...deal, title: cached.title, description: cached.description };
         if (maintenanceFingerprint(replay) === cached.resultHash) {
@@ -893,7 +916,7 @@ async function titleProposal(deal, request, now, latestEvidence, fields = new Se
   const patch = {};
   if (requested.includes('title') && title !== clean(deal.title) && title.length >= 8 && title.length <= 60
     && !/[\n<>]|https?:|\b(?:und|oder|für|mit|ab|bis)$/i.test(title)
-    && groundedMaintenanceTitle(title, quote, evidence)) patch.title = title;
+    && !evidence.some(source => bogoTitleMismatch(title, source)) && groundedMaintenanceTitle(title, quote, evidence)) patch.title = title;
   const conditions = clean(proposal.conditionsQuote);
   const description = clean(proposal.description);
   if (requested.includes('description') && conditions.length <= 12000
