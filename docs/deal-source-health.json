@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T17:39:16.440Z",
+  "generatedAt": "2026-12-02T18:13:14.960Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,10 +54,10 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 747,
+    "totalCandidates": 745,
     "uniqueCandidates": 717,
-    "distinctCandidates": 731,
-    "duplicateClusters": 14,
+    "distinctCandidates": 730,
+    "duplicateClusters": 13,
     "topHealthySources": [
       {
         "sourceKey": "tiktok-browser",
@@ -87,7 +87,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 73,
-        "totalDeals": 84
+        "totalDeals": 82
       }
     ],
     "topMissionSources": [
@@ -147,8 +147,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
-        "totalDeals": 84,
+        "coverageScore": 57,
+        "totalDeals": 82,
         "fresh1dCount": 6
       },
       {
@@ -176,7 +176,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 73,
-        "totalDeals": 84
+        "totalDeals": 82
       },
       {
         "sourceKey": "member-benefits",
@@ -201,8 +201,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 66,
-        "totalDeals": 84
+        "sourceWeightScore": 65,
+        "totalDeals": 82
       },
       {
         "sourceKey": "food3",
@@ -569,15 +569,15 @@
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 84,
-      "uniqueDeals": 77,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 2,
+      "totalDeals": 82,
+      "uniqueDeals": 76,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 6,
-      "fresh7dCount": 74,
-      "viennaCount": 84,
-      "foodDrinkCount": 55,
-      "promoCount": 49,
+      "fresh7dCount": 73,
+      "viennaCount": 82,
+      "foodDrinkCount": 54,
+      "promoCount": 48,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Zur Eröffnung haben wir zwei Angebote für euch: 🥐 Do 03.12. & Fr 04.12. Kaffee + Buttercroissant um nur 2,50 € 🍰 Sa 05.12. & So 06.12. Kaf",
@@ -600,16 +600,16 @@
           "count": 40
         },
         {
-          "value": "kaffee",
-          "count": 14
-        },
-        {
           "value": "shopping",
           "count": 14
         },
         {
+          "value": "kaffee",
+          "count": 13
+        },
+        {
           "value": "kultur",
-          "count": 6
+          "count": 5
         },
         {
           "value": "beauty",
@@ -623,11 +623,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 46
+          "count": 45
         },
         {
           "value": "gratis",
-          "count": 31
+          "count": 30
         },
         {
           "value": "bogo",
@@ -651,9 +651,87 @@
       ],
       "healthScore": 73,
       "missionFitScore": 59,
-      "coverageScore": 58,
+      "coverageScore": 57,
       "precisionScore": 73,
-      "sourceWeightScore": 66
+      "sourceWeightScore": 65
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!",
+        "tafelspitz + suppe um 15,40 € beim cafewortner"
+      ],
+      "lastRun": {
+        "status": "deferred",
+        "startedAt": "2026-12-01T02:59:32.933Z",
+        "finishedAt": "2026-12-01T02:59:33.883Z",
+        "durationMs": 950,
+        "counts": {
+          "rawCandidates": 0,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 0
+        },
+        "rejectedByReason": {},
+        "errors": [
+          "#wienfoodie: Instagram shared quota paused: rolling-hour budget exhausted",
+          "#essenwien: Instagram shared quota paused: rolling-hour budget exhausted",
+          "#wienisst: Instagram shared quota paused: rolling-hour budget exhausted",
+          "#viennaeats: Instagram shared quota paused: rolling-hour budget exhausted",
+          "#wienkaffee: Instagram shared quota paused: rolling-hour budget exhausted",
+          "#wienergastro: Instagram shared quota paused: rolling-hour budget exhausted",
+          "#wienfood: Instagram shared quota paused: rolling-hour budget exhausted",
+          "#viennafood: Instagram shared quota paused: rolling-hour budget exhausted"
+        ],
+        "reportFile": "deal-pipeline-last-run-wien-combined.json"
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 83,
+      "topCategories": [
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 68,
+      "missionFitScore": 47,
+      "coverageScore": 11,
+      "precisionScore": 65,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "instagram-apify",
@@ -936,85 +1014,6 @@
       "missionFitScore": 42,
       "coverageScore": 28,
       "precisionScore": 51,
-      "sourceWeightScore": 45
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 2,
-      "uniqueDeals": 1,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!",
-        "tafelspitz + suppe um 15,40 € beim cafewortner"
-      ],
-      "lastRun": {
-        "status": "deferred",
-        "startedAt": "2026-12-01T02:59:32.933Z",
-        "finishedAt": "2026-12-01T02:59:33.883Z",
-        "durationMs": 950,
-        "counts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 0
-        },
-        "rejectedByReason": {},
-        "errors": [
-          "#wienfoodie: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#essenwien: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#wienisst: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#viennaeats: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#wienkaffee: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#wienergastro: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#wienfood: Instagram shared quota paused: rolling-hour budget exhausted",
-          "#viennafood: Instagram shared quota paused: rolling-hour budget exhausted"
-        ],
-        "reportFile": "deal-pipeline-last-run-wien-combined.json"
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 83,
-      "topCategories": [
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 57,
-      "missionFitScore": 47,
-      "coverageScore": 11,
-      "precisionScore": 61,
       "sourceWeightScore": 45
     },
     {
