@@ -58,6 +58,14 @@ test('stale, unavailable, deferred, reversed and future evidence never gets fres
   const m = readEvidence({}, { 'vienna-merchant-discovery-report.json': merchant });
   assert.equal(m.cohorts.get('vienna-websites').count, 0);
   assert.equal(m.runs.get('vienna-websites').outcome, 'unknown');
+  const current = readEvidence({}, { 'vienna-merchant-discovery-report.json':
+    { ...merchant, status: 'completed', startedAt: at(-2000), finishedAt: at(-1000), successfulPages: 8 } });
+  assert.equal(current.runs.get('vienna-websites').lastSuccessfulAt, at(-1000));
+  assert.equal(current.runs.get('vienna-websites').counts.successfulPages, 8);
+  const tiktok = readEvidence({ 'tiktok-scanner-report.json': { status: 'completed', startedAt: at(-2000),
+    finishedAt: at(-1000), lastUpdated: at(-900), timings: { totalScannerMs: 1250 } } });
+  assert.equal(tiktok.runs.get('tiktok').startedAt, at(-2000));
+  assert.equal(tiktok.runs.get('tiktok').finishedAt, at(-1000));
 });
 
 test('current Vienna requires place and an active verified offer period for every new candidate', () => {

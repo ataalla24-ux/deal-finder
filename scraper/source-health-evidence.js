@@ -13,7 +13,7 @@ const numericFields = record => Object.fromEntries(Object.entries(record || {}).
 const outcomes = {
   completed: 'success', ok: 'success', 'legitimate-zero': 'success', collected: 'success',
   'completed-with-errors': 'partial', partial: 'partial', degraded: 'partial', 'discovery-degraded': 'partial',
-  failed: 'failed', deferred: 'deferred', skipped: 'deferred', 'not-configured': 'deferred', disabled: 'disabled',
+  failed: 'failed', deferred: 'deferred', skipped: 'deferred', 'no-pages-due': 'deferred', 'not-configured': 'deferred', disabled: 'disabled',
 };
 
 function normalizeRun(fields, now) {
@@ -48,10 +48,10 @@ function dedicatedRun(key, r, now) {
       counts: { freshPostsFetched: r.freshPostsFetched, freshlyVerified: r.outbox?.freshlyVerified,
         retained: r.outbox?.retained, newCollectorIds: r.newDeals } };
   } else if (key === 'tiktok') {
-    const end = date(r.lastUpdated, now);
+    const end = date(r.finishedAt || r.lastUpdated, now);
     const duration = count(r.timings?.totalScannerMs);
     fields = { status: r.status, finishedAt: end,
-      startedAt: end && duration !== null && duration <= DAY ? new Date(Date.parse(end) - duration).toISOString() : null,
+      startedAt: r.startedAt || (end && duration !== null && duration <= DAY ? new Date(Date.parse(end) - duration).toISOString() : null),
       counts: { checkedVideos: r.coverage?.uniqueVideosChecked, acceptedDeals: r.accepted } };
   } else if (key === 'instagram-apify') {
     const status = r.status === 'SUCCEEDED' && r.usable === true ? 'completed'
@@ -69,8 +69,9 @@ function dedicatedRun(key, r, now) {
   } else if (key === 'vienna-websites') {
     // generatedAt is the start clock here as well. A finished report proves the run produced an outcome,
     // but site attempts alone do not prove any successful page reads.
-    fields = { status: 'unknown', startedAt: r.generatedAt, finishedAt: r.finishedAt,
-      counts: { attemptedPages: r.totalPageSlotsUsed, homepageCandidates: r.homepageCandidatesThisRun,
+    fields = { status: ['completed','completed-with-errors','no-pages-due'].includes(r.status) ? r.status : 'unknown',
+      startedAt: r.startedAt || r.generatedAt, finishedAt: r.finishedAt,
+      counts: { attemptedPages: r.totalPageSlotsUsed, successfulPages: r.successfulPages, homepageCandidates: r.homepageCandidatesThisRun,
         offerPageCandidates: r.offerPageCandidatesThisRun, retained: r.retainedCandidateCount } };
   } else {
     fields = { status: r.status || r.mode, finishedAt: r.updatedAt,
