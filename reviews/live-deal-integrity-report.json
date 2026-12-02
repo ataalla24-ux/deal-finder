@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-02T18:33:49.943Z",
-  "inputFeedVersion": "ff1-378e069d557969518eed",
-  "assessedCount": 79,
-  "finalCount": 79,
+  "checkedAt": "2026-12-02T18:34:58.058Z",
+  "inputFeedVersion": "ff1-1927f1454572daeba133",
+  "assessedCount": 78,
+  "finalCount": 78,
   "assessedIds": [
     "meta-ig-18140797195655932",
     "meta-ig-18144035935652051",
@@ -26,7 +26,6 @@
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
-    "g2-acp99i",
     "g2-oyxgdj",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -107,7 +106,6 @@
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
-    "g2-acp99i",
     "g2-oyxgdj",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -166,7 +164,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "606cb0b473af6767f950b7e2092a28d383ee823554916b6a87c770b7263f4a06",
+  "finalAssessedCoreHash": "3c9039b126935e296839685e67071e68a639f9a9575c43fe0cde11eeb39e18bf",
   "source": [
     {
       "id": "meta-ig-18140797195655932",
@@ -510,21 +508,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "g2-acp99i",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
     },
     {
       "id": "g2-oyxgdj",
@@ -1427,8 +1410,8 @@
     "decisions": [
       {
         "id": "meta-ig-18140797195655932",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
+        "action": "review",
+        "reason": "manual-protection"
       },
       {
         "id": "meta-ig-18144035935652051",
@@ -1457,8 +1440,8 @@
       },
       {
         "id": "meta-ig-18170121955486731",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
+        "action": "review",
+        "reason": "manual-protection"
       },
       {
         "id": "fc4g-1ngdroh",
@@ -1527,11 +1510,6 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "g2-acp99i",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -1882,17 +1860,23 @@
         "leftId": "g2-1gkjf0g",
         "rightId": "fc4g-vqsqje",
         "reason": "manual-protection"
+      },
+      {
+        "leftId": "meta-ig-18170121955486731",
+        "rightId": "meta-ig-18140797195655932",
+        "reason": "manual-protection",
+        "campaignReason": "matching-original-campaign-instructions"
       }
     ]
   },
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 79,
+      "assessedCount": 78,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 79,
+      "keptCount": 78,
       "assessments": [
         {
           "id": "meta-ig-18140797195655932",
@@ -2016,12 +2000,6 @@
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "g2-acp99i",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -2372,11 +2350,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 79,
+      "assessedCount": 78,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 79,
+      "keptCount": 78,
       "assessments": [
         {
           "id": "meta-ig-18140797195655932",
@@ -2500,12 +2478,6 @@
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "g2-acp99i",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -2856,7 +2828,43 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-18140797195655932",
+      "fields": [
+        "title"
+      ],
+      "method": "explicit-source-bogo-product"
+    },
+    {
+      "id": "fc4g-1ngdroh",
+      "fields": [
+        "enrichmentFields"
+      ],
+      "method": "completed-reviewed-description"
+    },
+    {
+      "id": "g2-n6s0ab",
+      "fields": [
+        "enrichmentFields"
+      ],
+      "method": "completed-reviewed-description"
+    },
+    {
+      "id": "g2-1r6uo4j",
+      "fields": [
+        "enrichmentFields"
+      ],
+      "method": "completed-reviewed-description"
+    },
+    {
+      "id": "fc4g-13jty2q",
+      "fields": [
+        "enrichmentFields"
+      ],
+      "method": "completed-reviewed-description"
+    }
+  ],
   "quarantined": [],
   "reviewIds": [
     "meta-ig-18144035935652051",
@@ -2876,7 +2884,6 @@
     "meta-ig-18657113116042005",
     "fc4g-13jty2q",
     "merchant-web-ffa1ce705e966323ca5d",
-    "g2-acp99i",
     "g2-oyxgdj",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -2932,7 +2939,8 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
-    "meta-ig-18140797195655932"
+    "meta-ig-18140797195655932",
+    "meta-ig-18170121955486731"
   ],
   "providerRequests": 0,
   "modelRequests": 0,
