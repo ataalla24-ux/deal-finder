@@ -53,3 +53,16 @@ jobs:
           node scripts/community-private-state.mjs load-intake
           node scraper/fetch-community-submissions.js
           node scripts/community-private-state.mjs save-intake
+
+  dispatch-watchdog-delivery:
+    needs: intake
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.watchdog_recovery == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Start Community-only delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily-digest.yml --repo "$GITHUB_REPOSITORY" --ref main -f watchdog_community_recovery=true

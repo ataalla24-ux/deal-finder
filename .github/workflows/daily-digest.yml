@@ -1,5 +1,5 @@
 name: "Central Deal Dispatch"
-run-name: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.path == '.github/workflows/community-submissions.yml' && github.event.workflow_run.display_title == 'Community intake catch-up' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository) && 'Central community intake catch-up' || '' }}
+run-name: ${{ inputs.watchdog_community_recovery && 'Central community intake catch-up' || '' }}
 # Collectors only write source-specific pending files. This workflow is the
 # single writer that validates, deduplicates and publishes deals to Slack.
 
@@ -10,6 +10,10 @@ on:
     inputs:
       community_intake_only:
         description: 'Only deliver existing private Community intake without new model calls'
+        type: boolean
+        default: false
+      watchdog_community_recovery:
+        description: Deliver Community-only results from a missed intake run
         type: boolean
         default: false
   workflow_run:
@@ -42,10 +46,10 @@ concurrency:
 
 jobs:
   dispatch-deals:
-    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.display_title != 'Meta Graph health audit' && github.event.workflow_run.display_title != 'Wien Combined validation' && github.event.workflow_run.display_title != 'TikTok browser candidate import') }}
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.display_title != 'Meta Graph health audit' && github.event.workflow_run.display_title != 'Wien Combined validation' && github.event.workflow_run.display_title != 'TikTok browser candidate import' && !(github.event.workflow_run.path == '.github/workflows/community-submissions.yml' && github.event.workflow_run.display_title == 'Community intake catch-up')) }}
     runs-on: ubuntu-latest
     env:
-      WATCHDOG_COMMUNITY_RECOVERY: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.path == '.github/workflows/community-submissions.yml' && github.event.workflow_run.display_title == 'Community intake catch-up' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
+      WATCHDOG_COMMUNITY_RECOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.watchdog_community_recovery == true }}
     timeout-minutes: 15
     permissions:
       contents: write
