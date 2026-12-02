@@ -1,13 +1,13 @@
 # FreeFinder Betriebsbericht
 
-Stand: 2026-12-02T19:40:43.567Z
+Stand: 2026-12-02T19:43:05.583Z
 
 - 73 Live-Angebote; 205 nicht-live Entwuerfe geprueft.
-- 1 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
+- 0 neue IDs seit letzter Bestandsaufnahme; keine automatische Erfolgszuordnung.
 - 0 Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.
 - Pilot: 50 Faelle gesammelt, 0 unabhaengig bewertet, 40 regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.
 - Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.
-- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 6.364121 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 3.458983 USD. Anbieter-Kontostand unbekannt.
+- Die API folgt den Anbieterlimits ohne lokale Geldgrenzen. In 24 Stunden sind intern 6.321071 USD mit Nutzungsbeleg erfasst. Offene Ledger-Beträge in diesem Zeitraum summieren sich auf 3.458983 USD. Anbieter-Kontostand unbekannt.
 
 ## Naechste Schritte
 
@@ -29,7 +29,7 @@ Stand: 2026-12-02T19:40:43.567Z
 ## Aktualitaet
 
 - Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. 205 unterschiedliche IDs in 205 Eintraegen; doppelte IDs bleiben Prueffaelle.
-- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-02T19:40:42.416Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
+- Live-/Bildpruefstand: current; letzte Pruefung 2026-12-02T19:43:04.394Z. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.
 
 ## Freigabe und Einloesung
 
@@ -44,20 +44,20 @@ Wartezeiten stammen aus gespeicherten Prüfdaten. Ein abgelaufener Termin beweis
 
 | ID | Aufgabe | Wartealter in Stunden | Letzter belegter Versuch | Bekannte Wiederprüfung |
 |---|---|---:|---|---|
-| instagram-ai-d0f02774b0df | description · waiting-for-model-slot · model-disabled-for-this-run · handled-by-social-evidence · wait-for-existing-model-lane | 0.23 | unbekannt | unbekannt |
-| fc4g-19clfuj | description · waiting · source-unavailable · source-access-pause · obtain-current-offer-evidence | 169.39 | unbekannt | 2026-12-03T18:39:06.564Z |
-| g2-1iazcd | description · waiting · source-unavailable · source-access-pause · obtain-current-offer-evidence | 153.97 | unbekannt | 2026-12-03T18:39:06.564Z |
-| meta-ig-18144035935652051 | map · waiting · venue-verification-needed · verify-venue | 3.34 | unbekannt | 2026-12-02T22:18:28.928Z |
-| fc4g-zz2f5b | approval-review-required | 1354.4 | 2026-10-07T09:16:43.127Z | unbekannt |
-| g2-17oj5vl | approval-review-required | 1341.92 | 2026-10-07T21:45:21.681Z | unbekannt |
-| fc4g-133yfhm | approval-review-required | 1338.32 | 2026-10-08T01:21:36.087Z | unbekannt |
-| g2-qtb0i6 | approval-review-required | 1117.46 | 2026-10-17T06:13:05.015Z | unbekannt |
-| fc4g-1sr4zo0 | approval-review-required | 1007.75 | 2026-10-21T19:56:02.650Z | unbekannt |
-| g2-17qln4f | approval-review-required | 874.94 | 2026-10-27T08:44:06.634Z | unbekannt |
-| g2-1rns6ax | source-evidence-needed | 863.1 | 2026-10-27T20:34:42.141Z | unbekannt |
-| g2-93n04l | offer-period-needed, source-evidence-needed | 0.14 | 2026-12-02T19:32:38.452Z | unbekannt |
-| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 0.14 | 2026-12-02T19:32:38.422Z | unbekannt |
-| fc4g-1569bjd | venue-evidence-needed | 271.28 | 2026-11-21T12:23:49.692Z | unbekannt |
+| instagram-ai-d0f02774b0df | description · waiting-for-model-slot · model-disabled-for-this-run · handled-by-social-evidence · wait-for-existing-model-lane | 0.27 | unbekannt | unbekannt |
+| fc4g-19clfuj | description · waiting · source-unavailable · source-access-pause · obtain-current-offer-evidence | 169.43 | unbekannt | 2026-12-03T18:39:06.564Z |
+| g2-1iazcd | description · waiting · source-unavailable · source-access-pause · obtain-current-offer-evidence | 154.01 | unbekannt | 2026-12-03T18:39:06.564Z |
+| meta-ig-18144035935652051 | map · waiting · venue-verification-needed · verify-venue | 3.38 | unbekannt | 2026-12-02T22:18:28.928Z |
+| fc4g-zz2f5b | approval-review-required | 1354.44 | 2026-10-07T09:16:43.127Z | unbekannt |
+| g2-17oj5vl | approval-review-required | 1341.96 | 2026-10-07T21:45:21.681Z | unbekannt |
+| fc4g-133yfhm | approval-review-required | 1338.36 | 2026-10-08T01:21:36.087Z | unbekannt |
+| g2-qtb0i6 | approval-review-required | 1117.5 | 2026-10-17T06:13:05.015Z | unbekannt |
+| fc4g-1sr4zo0 | approval-review-required | 1007.78 | 2026-10-21T19:56:02.650Z | unbekannt |
+| g2-17qln4f | approval-review-required | 874.98 | 2026-10-27T08:44:06.634Z | unbekannt |
+| g2-1rns6ax | source-evidence-needed | 863.14 | 2026-10-27T20:34:42.141Z | unbekannt |
+| g2-93n04l | offer-period-needed, source-evidence-needed | 0.18 | 2026-12-02T19:32:38.452Z | unbekannt |
+| g2-59z905 | approval-review-required, offer-period-needed, source-evidence-needed | 0.18 | 2026-12-02T19:32:38.422Z | unbekannt |
+| fc4g-1569bjd | venue-evidence-needed | 271.32 | 2026-11-21T12:23:49.692Z | unbekannt |
 
 ## Quellenbetrieb
 
@@ -106,7 +106,7 @@ Erwartete GitHub-Zeiten enthalten einen Toleranzpuffer. Ein Workflow-Erfolg best
 
 Jeder Deal zählt ab seiner ersten belegten Slack-Zustellung einmal. Die Freigabe zählt, sobald für die betreffende Nachricht ein menschliches Häkchen belegt ist. Die letzte Stufe zählt freigegebene Deals, die mit derselben Nachrichtenkennung im öffentlichen Feed beobachtet wurden. Kurzzeitig sichtbare Angebote zwischen zwei Beobachtungen und bereits vor der ersten Beobachtung entfernte Einträge können fehlen.
 
-Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-02T19:40:43.567Z.
+Erste öffentliche Beobachtung: 2026-11-06T23:56:26.741Z. Letzte erfolgreiche Beobachtung: 2026-12-02T19:43:05.583Z.
 
 ### 7 Tage
 
@@ -176,5 +176,5 @@ Der Test begann am 21. November 2026 um 13:06 Uhr Wiener Zeit. Das Vergleichsfen
 | Wiener Händlerseiten | 19 | 2 | 0 | 1 | 0 | 1 |
 | Direkte marktguru-Cashbacks | 0 | 1 | 0 | 0 | 0 | 0 |
 
-Jeder Deal zählt nach seiner ersten belegten Zustellung. Freigaben und öffentliche Sichtungen werden bis zum Prüfstand nachgetragen. Ältere Nachrichten hatten mehr Zeit für ein Häkchen. Änderungen der Gesamtzahlen können auch von anderen Quellen stammen. Prüfstand 2026-12-02T19:40:43.567Z.
+Jeder Deal zählt nach seiner ersten belegten Zustellung. Freigaben und öffentliche Sichtungen werden bis zum Prüfstand nachgetragen. Ältere Nachrichten hatten mehr Zeit für ein Häkchen. Änderungen der Gesamtzahlen können auch von anderen Quellen stammen. Prüfstand 2026-12-02T19:43:05.583Z.
 
