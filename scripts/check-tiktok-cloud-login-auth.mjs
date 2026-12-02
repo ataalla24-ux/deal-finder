@@ -19,9 +19,15 @@ const password = process.env.TIKTOK_PASSWORD;
 delete process.env.TIKTOK_USERNAME;
 delete process.env.TIKTOK_PASSWORD;
 let browser;
+// Local conservative pause after the actual rate-limited run 46973903630.
+// TikTok supplied no Retry-After; this is not a promised provider unblock time.
+const localLoginNotBefore = '2026-12-03T21:25:00.603Z';
 try {
   if (process.env.GITHUB_ACTIONS !== 'true' || process.env.GITHUB_REPOSITORY !== 'ataalla24-ux/deal-finder') {
     report.outcome = 'github-runner-required';
+  } else if (Date.now() < Date.parse(localLoginNotBefore)) {
+    report.outcome = 'local-login-pause';
+    report.localLoginNotBefore = localLoginNotBefore;
   } else if (!username?.trim() || !password?.trim()) {
     report.outcome = 'missing-credentials';
   } else {
