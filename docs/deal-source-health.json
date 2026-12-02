@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-02T04:13:47.368Z",
+  "generatedAt": "2026-12-02T04:32:46.937Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-01T04:01:43.449Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-01T09:50:43.440Z",
-        "attempted": 0,
+        "observedAt": "2026-12-02T04:32:07.719Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-03T04:22:31.793Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-01T04:01:43.449Z",
+        "observedAt": "2026-12-02T04:32:07.719Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-01T04:01:43.449Z",
+        "observedAt": "2026-12-02T04:32:07.719Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 48,
+        "attempted": 45,
         "deliveredToSlack": null
       },
       {
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 744,
-    "uniqueCandidates": 715,
-    "distinctCandidates": 729,
+    "totalCandidates": 745,
+    "uniqueCandidates": 716,
+    "distinctCandidates": 730,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -64,6 +64,12 @@
         "sourceLabel": "TikTok Scanner",
         "healthScore": 86,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 76,
+        "totalDeals": 7
       },
       {
         "sourceKey": "tiktok-browser",
@@ -82,12 +88,6 @@
         "sourceLabel": "Member Benefits",
         "healthScore": 74,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 72,
-        "totalDeals": 81
       }
     ],
     "topMissionSources": [
@@ -179,16 +179,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 74,
+        "totalDeals": 7
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 72,
-        "totalDeals": 81
       }
     ],
     "topWeightedSources": [
@@ -338,6 +338,68 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 70
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 7,
+      "uniqueDeals": 7,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 6,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zur Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
+        "1+1 gratis: Neapolitanische Pizza zum Abholen",
+        "Early Bird: 5-Gänge-Menü um 49 €, vegetarisch um 44 €"
+      ],
+      "lastRun": null,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 96.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 6
+        },
+        {
+          "value": "wellness",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 4
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 76,
+      "missionFitScore": 60,
+      "coverageScore": 16,
+      "precisionScore": 74,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "tiktok-browser",
@@ -638,69 +700,6 @@
       "coverageScore": 62,
       "precisionScore": 72,
       "sourceWeightScore": 65
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 6,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 5,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
-        "Face-Yoga-Workshop: Zweiter Platz gratis",
-        "Lercherl: Wochenmenü mit Tagessuppe ab 9,90 €"
-      ],
-      "lastRun": null,
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 96.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "wellness",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 71,
-      "missionFitScore": 51,
-      "coverageScore": 14,
-      "precisionScore": 68,
-      "sourceWeightScore": 53
     },
     {
       "sourceKey": "instagram-apify",
