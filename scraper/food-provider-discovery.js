@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 import { FoodProviderClient, ProviderError } from './food-provider-client.js';
-import { DAY, SCAN_PROVIDERS, freeBudget, planRequests, scanTargets, validateLedger, sourceAvailable, powerPageAvailable, canonicalPage, taskKey } from './food-provider-policy.js';
+import { DAY, SCAN_PROVIDERS, freeBudget, planRequests, scanTargets, validateLedger, sourceAvailable, powerPageAvailable, coveredPowerPages, canonicalPage, taskKey } from './food-provider-policy.js';
 import { POWER_FOOD_SOURCES } from './power-food-sources.js';
 import { extractFoodOffers, discoverFoodLinks } from './power-food-extraction.js';
 import { fetchOfficialFoodPage, verifyOfficialFoodDeal } from './power-food-verification.js';
@@ -195,6 +195,11 @@ export async function collectPlan(plan, state, powerReport, {
     if (clock() >= deadline || !sourceAvailable(source, powerReport, state, currentTime())
         || !powerPageAvailable(source, powerReport, url, currentTime())) {
       results.push({ ...row, status: clock() >= deadline ? 'runtime-stopped' : 'source-paused' });
+      unspent(); await save(); continue;
+    }
+    if (plan.mode === 'scan' && coveredPowerPages(source, powerReport.sources.find(s =>
+      s.source === source.name && s.url === source.url)).has(canonicalPage(url, source))) {
+      results.push({ ...row, status: 'covered-by-power' });
       unspent(); await save(); continue;
     }
     if (Date.parse(state.pages?.[taskKey(task)]?.retryAt || '') > +currentTime()) {

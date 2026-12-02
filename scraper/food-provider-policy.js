@@ -96,15 +96,21 @@ export function freeBudget(provider, usage, state, amount, now = new Date(), mod
   return '';
 }
 
+export function coveredPowerPages(source, report) {
+  return new Set((report?.pages || []).filter(page => page.status === 'ok')
+    .flatMap(page => [page.url, page.finalUrl]).map(value => canonicalPage(value, source)).filter(Boolean));
+}
+
 export function scanTargets(state, powerReport, now) {
   const targets = new Map();
   for (const source of POWER_FOOD_SOURCES.filter(s => SCAN_SOURCES.includes(s.name) && sourceAvailable(s, powerReport, state, now))) {
     const report = powerReport.sources.find(r => r.source === source.name);
     const saved = (state.discoveredPages?.[source.name] || []).filter(p => Date.parse(p.seenAt) <= +now && Date.parse(p.seenAt) >= +now - 14 * DAY);
-    const urls = [source.url, ...(source.seeds || []), ...(report.pages || []).filter(p => p.status === 'ok').map(p => p.finalUrl || p.url), ...saved.map(p => p.url)];
+    const covered = coveredPowerPages(source, report);
+    const urls = [source.url, ...(source.seeds || []), ...(report.remainingOfferPages || []), ...saved.map(p => p.url)];
     for (const value of urls) {
       const url = canonicalPage(value, source);
-      if (!url || isDirectOnlyTarget(source, url) || !powerPageAvailable(source, powerReport, url, now)) continue;
+      if (!url || covered.has(url) || isDirectOnlyTarget(source, url) || !powerPageAvailable(source, powerReport, url, now)) continue;
       if (url !== source.url && !(source.seeds || []).includes(url)
           && source.providerPagePattern && !source.providerPagePattern.test(url)) continue;
       const target = { source: source.name, url };

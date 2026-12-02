@@ -816,6 +816,7 @@ async function main() {
       rawDeals: scrapedDeals.length,
       acceptedDeals: finalDeals.length,
       officialFoodSources: sourceReport.filter(result => result.sourceKind === 'official-food').length,
+      officialSeedsNeedingMaintenance: sourceReport.reduce((count, row) => count + (row.seedMaintenance?.length || 0), 0),
       productiveFoodSources: sourceReport.filter(result => result.sourceKind === 'official-food' && result.deals > 0).length,
       degradedSources: sourceReport.filter(result => ['degraded', 'rate-limited'].includes(result.operationalStatus)).length,
       note: 'Collector candidates only; publication still requires central validation and manual approval.',

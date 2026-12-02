@@ -342,7 +342,25 @@ export function extractFoodOffers(html, source, options = {}) {
         method,
       });
   };
-  if (bakeryDetail) {
+  if (source.weeklyBakeryBranchUrl && new URL(pageUrl).origin === 'https://www.dermann.at'
+    && new URL(pageUrl).pathname.startsWith('/verwoehnpass/')) {
+    // The undated coffee pass shares a monthly page with a different stamp card.
+    // Read the complete coffee terms together. A city in the product name is
+    // not branch evidence, and the other offer's month is not a coffee expiry.
+    const month = new Intl.DateTimeFormat('de-AT', { month: 'long', year: 'numeric', timeZone: 'Europe/Vienna' }).format(now);
+    const heading = $('main h2').filter((_, el) => foodText($(el).text()) === 'DerMann verwöhnt aber auch Kaffeeliebhaber');
+    const section = heading.parent('div').nextAll();
+    const text = textOf($, section);
+    const eligible = /^Wenn Sie bei uns immer wieder gerne eine Tasse ILLY-Caffè trinken, kommen Sie mit dem Kaffee-Pass in den Genuss einer Gratis-Tasse Wiener Melange! Verlangen Sie bitte bei Ihrem nächsten Besuch einen Kaffee-Pass und bei jeder Tasse Kaffee einen „Kaffeepunkt“, den Sie auf den Pass kleben\. Sind (\d{1,2}) Kaffeepunkte aufgeklebt, verwöhnen wir Sie mit einer Gratis-Tasse Wiener Melange\.$/.exec(text);
+    const hidden = heading.parents().add(heading).add(section).add(section.find('*'));
+    if ($('main h1').length === 1 && foodText($('main h1').text()) === month && heading.length === 1
+      && eligible && Number(eligible[1]) > 0 && !hidden.is('template,[hidden],[inert],[aria-hidden="true"]')
+      && !hidden.filter('[style]').toArray().some(el => /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')))
+      && !/\b(?:nicht|außer|ausgenommen|beendet|abgelaufen|ausschließlich|erst ab)\b/i.test(bodyText)) {
+      blocks.push({ text, title: `Wiener Melange gratis mit ${eligible[1]} Kaffeepunkten`, method: 'coffee-pass-terms',
+        conditional: true });
+    } else rejected.push({ reason: 'unconfirmed-coffee-pass-terms', url: pageUrl });
+  } else if (bakeryDetail) {
     if (bakeryOffer) blocks.push(bakeryOffer);
     else rejected.push({ reason: 'unconfirmed-weekly-bakery-offer', url: pageUrl });
   } else if (source.name === 'Vapiano' && pageUrl === 'https://www.vapiano.at/teilnahmebedingungen/') {
@@ -516,7 +534,7 @@ export function extractFoodOffers(html, source, options = {}) {
           : source.category;
     const bogo = b.method === 'official-campaign-footnote' || /\d+\s*\+\s*\d+|\b2\s*(?:für|for)\s*1\b/i.test(t);
     const conditional =
-      /\b(?:kauf|bestell|mitglied|punkte|coupon|markerl|ab einem|zu jedem|zweite|zweiten)\w*/i.test(
+      b.conditional === true || /\b(?:kauf|bestell|mitglied|punkte|coupon|markerl|ab einem|zu jedem|zweite|zweiten)\w*/i.test(
         t,
       );
     const type = bogo

@@ -132,6 +132,9 @@ export async function crawlFoodSource(source, options) {
     ...(source.cashbackCampaigns ? { cashbackDetailsVerified: verifiedCount, cashbackDetailsRetained: rows.length - verifiedCount } : {}),
     rows,
     pages,
+    // These official links were discovered within the existing page budget
+    // but their content has not yet been read by Power.
+    remainingOfferPages: [...new Set(queue)].filter(url => !seen.has(url) && isAllowedFoodUrl(url, source)).slice(0, 20),
     ...(deferredPages.length ? { deferredPages } : {}),
     rejected,
     rejectedCount: rejected.length,

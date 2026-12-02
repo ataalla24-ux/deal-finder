@@ -28,6 +28,23 @@ function cooldownFor(result, previous, now) {
   };
 }
 
+function withSeedMaintenance(source, result, priorMissing = []) {
+  if (!source.officialFood) return result;
+  const seeds = new Set([source.url, ...(source.seeds || []), ...(source.directOnlyPages || [])]);
+  const missing = [];
+  for (const url of seeds) {
+    const pause = url === source.url ? result.cooldown : result.pageCooldowns?.[url];
+    const observed = (result.pages || []).find(page => page.url === url);
+    const missingRoot = [404, 410].includes(httpStatus(observed || (!result.pages?.length && result.url === url ? result : {})))
+      || priorMissing.some(row => row.url === url);
+    if (pause?.reason === 'missing-endpoint' && (url !== source.url || missingRoot)) {
+      missing.push({ url, reason: 'missing-endpoint', lastAttemptAt: pause.lastAttemptAt,
+        consecutiveFailures: pause.consecutiveFailures, nextRetryAt: pause.nextRetryAt });
+    }
+  }
+  return missing.length ? { ...result, seedMaintenance: missing } : result;
+}
+
 export function prioritizePowerSources(sources) {
   const isFood = source => source.officialFood || ['essen', 'trinken', 'kaffee'].includes(source.category);
   return [...sources].sort((a, b) => Number(isFood(b)) - Number(isFood(a)));
@@ -42,13 +59,13 @@ export async function runScheduledPowerSource(source, previousReport, collect, n
   const cooldown = previous?.cooldown || (previous?.status === 'error' && previousTime
     ? cooldownFor(previous, null, new Date(previousTime)) : null);
   if (timestamp(cooldown?.nextRetryAt) > +now) {
-    return {
+    return withSeedMaintenance(source, {
       source: source.name, url: source.url, status: 'deferred',
       operationalStatus: 'cooldown', deals: 0, rows: [], durationMs: 0,
       ...(source.officialFood ? { sourceKind: 'official-food' } : {}),
       cooldown,
       ...(previous?.pageCooldowns ? { pageCooldowns: previous.pageCooldowns } : {}),
-    };
+    }, previous?.seedMaintenance);
   }
   const pageCooldowns = Object.fromEntries(Object.entries(previous?.pageCooldowns || {})
     .filter(([, value]) => timestamp(value.nextRetryAt) > +now));
@@ -61,6 +78,6 @@ export async function runScheduledPowerSource(source, previousReport, collect, n
       if (pause) pageCooldowns[page.url] = pause;
     }
   }
-  return { ...result, ...(Object.keys(pageCooldowns).length ? { pageCooldowns } : {}),
-    cooldown: cooldownFor(result, cooldown, now) };
+  return withSeedMaintenance(source, { ...result, ...(Object.keys(pageCooldowns).length ? { pageCooldowns } : {}),
+    cooldown: cooldownFor(result, cooldown, now) });
 }

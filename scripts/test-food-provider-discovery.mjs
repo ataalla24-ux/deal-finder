@@ -159,9 +159,9 @@ test('benchmark stays one-shot; scans expand to distinct allowlisted food pages 
   state.reservations.push({ runId: '123', mode: 'benchmark', at: now.toISOString(), tasks: plan.tasks });
   assert.equal(planRequests(state, power(), usages, 'benchmark', now, '124').tasks.length, 0);
   const scan = planRequests(empty(), power(), usages, 'scan', now, '124');
-  assert.equal(scan.tasks.length, 18, '17 official food roots plus one current seed; exclude obsolete/alcohol-only Vapiano seeds');
-  assert.equal(new Set(scan.tasks.map(taskKey)).size, 18);
-  for (const [p, expected] of Object.entries({ scrapingbee: 6, zyte: 6, scraperapi: 6 }))
+  assert.equal(scan.tasks.length, 17, '17 official food roots without the expired DerMann seed');
+  assert.equal(new Set(scan.tasks.map(taskKey)).size, 17);
+  for (const [p, expected] of Object.entries({ scrapingbee: 6, zyte: 6, scraperapi: 5 }))
     assert.equal(scan.tasks.filter(t => t.provider === p).length, expected);
   assert(!scan.tasks.some(t => /vapiano-happy-hour|aufgepassta-jeder-tag-ist-pasta-tag/.test(t.url)));
   assert.deepEqual(scan.tasks.slice(0, 3).map(t => t.provider), ['scrapingbee', 'zyte', 'scraperapi']);
@@ -187,7 +187,7 @@ test('directly readable legal terms stay outside provider reservations and reque
   const state = empty();
   rememberLinks(state, source, [url], now);
   const scan = planRequests(state, report, usages, 'scan', now, '126');
-  assert.equal(scan.tasks.length, 18);
+  assert.equal(scan.tasks.length, 17);
   assert.ok(scan.tasks.every(task => task.url !== url));
   for (const provider of ['scraperapi', 'scrapingbee', 'zyte']) {
     const client = new FoodProviderClient(provider, {env: {}, fetchImpl: () => assert.fail('unexpected request')});
@@ -198,12 +198,12 @@ test('expired trial services leave normal free discovery running; missing guard 
   const later = new Date('2026-11-22T10:00:00Z');
   const report = { ...power(), finishedAt: later.toISOString() };
   const scan = planRequests(empty(), report, { ...usages, scraperapi: { ...usages.scraperapi, maximum: 1000 } }, 'scan', later, '999');
-  assert.equal(scan.tasks.length, 18);
+  assert.equal(scan.tasks.length, 17);
   assert.ok(scan.tasks.every(t => t.provider === 'scraperapi'));
   assert.ok(scan.skipped.find(row => row.provider === 'scrapingbee' && /expired/.test(row.reason)));
   assert.ok(scan.skipped.find(row => row.provider === 'zyte' && /expired/.test(row.reason)));
   const unbound = planRequests(empty(), power(), { ...usages, zyte: { ...usages.zyte, trialKeyBound: false } }, 'scan', now, '1000');
-  assert.equal(unbound.tasks.length, 18);
+  assert.equal(unbound.tasks.length, 17);
   assert.ok(unbound.tasks.every(t => t.provider !== 'zyte'));
 });
 test('source cooldowns remain shared across every provider and rotation favors oldest attempts', () => {
@@ -438,7 +438,7 @@ test('only fresh allowlisted pages qualify; failed child, external, PDF and old 
     { url: `${source.url}aktion/good`, finalUrl: `${source.url}aktion/good`, status: 'ok' }];
   state.discoveredPages.KFC.push({ url: `${source.url}aktion/stale`, seenAt: new Date(+now - 15 * DAY).toISOString() });
   const targets = scanTargets(state, report, now).filter(t => t.source === source.name);
-  assert.deepEqual(targets.map(t => t.url), [source.url, `${source.url}aktion/good`, `${source.url}aktion/a`]);
+  assert.deepEqual(targets.map(t => t.url), [source.url, `${source.url}aktion/a`]);
   state.sources.KFC = { retryAt: new Date(+now + DAY).toISOString() };
   assert.equal(scanTargets(state, report, now).filter(t => t.source === source.name).length, 0);
 });
@@ -452,6 +452,16 @@ test('empty-page cooldown does not hide a different promotion at the same mercha
   assert.ok(targets.some(t => t.url === b));
   assert.equal(state.sources.KFC, undefined);
 });
+test('supplementary scan prefers an official page that Power discovered but did not read', () => {
+  const report = power();
+  const row = report.sources.find(s => s.source === source.name);
+  const old = source.url + 'aktion/previous', next = source.url + 'aktion/new';
+  row.pages = [{ url: source.url, status: 'ok' }, { url: old, status: 'ok' }];
+  row.remainingOfferPages = [next, old];
+  const pages = scanTargets(empty(), report, now).filter(t => t.source === source.name);
+  assert.deepEqual(pages.map(t => t.url), [next]);
+});
+
 test('Power child-page pauses remain binding for every provider and a pre-reserved task', async () => {
   const state = empty(), a = `${source.url}aktion/a`, b = `${source.url}aktion/b`, report = power();
   rememberLinks(state, source, [a, b], now);

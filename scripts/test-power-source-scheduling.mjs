@@ -46,6 +46,18 @@ const partialRetry = await runScheduledPowerSource(source, report(partialSource)
   }), new Date(+now + hour));
 assert.deepEqual(pageRequests, [source.url], 'retry the healthy root but not a quarantined optional page');
 assert(partialRetry.pageCooldowns['https://example.test/old-offer'].nextRetryAt);
+const brokenSeed = 'https://example.test/expired-coupon';
+const maintenance = await runScheduledPowerSource({ ...source, seeds: [brokenSeed] }, {}, async () => ({
+  source: source.name, url: source.url, status: 'ok',
+  pages: [{ url: source.url, status: 'ok' }, { url: brokenSeed, status: 'error', httpStatus: 404, error: 'HTTP 404' }],
+}), now);
+assert.equal(maintenance.cooldown, null);
+assert.equal(maintenance.seedMaintenance[0].url, brokenSeed);
+assert.equal(maintenance.seedMaintenance[0].consecutiveFailures, 1);
+const recoveredSeed = await runScheduledPowerSource({ ...source, seeds: [brokenSeed] }, report(maintenance), async () => ({
+  status: 'ok', pages: [{ url: brokenSeed, status: 'ok' }],
+}), new Date(+now + 4 * 86400000));
+assert.equal(recoveredSeed.seedMaintenance, undefined);
 const longRetry = await runScheduledPowerSource(source, {}, async () => ({
   ...await fail(), retryAt: '2026-11-20T12:00:00.000Z',
 }), now);

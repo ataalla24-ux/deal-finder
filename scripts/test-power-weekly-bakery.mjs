@@ -70,3 +70,21 @@ test('other bakery offer formats keep their existing discovery path', () => {
   assert.equal(result.deals.length, 1);
   assert.equal(result.deals[0].evidence.extractionMethod, 'semantic-block');
 });
+
+test('monthly pass keeps coffee stamps together and never imports the other card’s benefit or scope', () => {
+  const pageUrl = 'https://www.dermann.at/verwoehnpass/dezember-2026/';
+  const now = new Date('2026-12-02T18:41:00Z');
+  const html = '<main><h1>Dezember 2026</h1><p>Mit 30 Verwöhnpunkten im Dezember € 6,- Sofortrabatt.</p>'
+    + '<div><h2>DerMann verwöhnt aber auch Kaffeeliebhaber</h2></div><div>'
+    + '<p>Wenn Sie bei uns immer wieder gerne eine Tasse ILLY-Caffè trinken, kommen Sie mit dem Kaffee-Pass in den Genuss einer Gratis-Tasse Wiener Melange!</p>'
+    + '<p>Verlangen Sie bitte bei Ihrem nächsten Besuch einen Kaffee-Pass und bei jeder Tasse Kaffee einen „Kaffeepunkt“, den Sie auf den Pass kleben. Sind 15 Kaffeepunkte aufgeklebt, verwöhnen wir Sie mit einer Gratis-Tasse Wiener Melange.</p></div></main>';
+  const parse = html => extractFoodOffers(html, source, {now, pageUrl}).deals;
+  const [row] = parse(html);
+  assert.equal(row.title, 'Wiener Melange gratis mit 15 Kaffeepunkten');
+  assert.equal(row.type, 'rabatt');
+  assert.deepEqual(row.missingFields, ['Ort', 'Ablauf']);
+  assert.doesNotMatch(row.description, /30|Sofortrabatt/);
+  assert.equal(parse(html.replace('Dezember 2026', 'November 2026')).length, 0);
+  assert.equal(parse(html.replace('Sind 15 Kaffeepunkte', 'Sind unbekannte Kaffeepunkte')).length, 0);
+  assert.equal(parse(html.replace('</p></div></main>', ' Nur online.</p></div></main>')).length, 0);
+});
