@@ -59,11 +59,40 @@ export function selectTikTokPostVisits(api, webLinks, maxPosts) {
   const knownUrls = new Set(api.rows.map(item => item.data.url));
   const visibleLinks = (api.publicVideoLinks || []).filter(url => !knownUrls.has(url));
   const webCandidates = webLinks.filter(url => !knownUrls.has(url));
-  const urls = [...new Set([...visibleLinks, ...(api.nextRetryAt ? [] : webCandidates)])].slice(0, maxPosts);
+  const publicRetryAt = tikTokPublicPostRetryAt(api);
+  const urls = publicRetryAt ? [] : [...new Set([...visibleLinks, ...webCandidates])].slice(0, maxPosts);
   return {
     urls,
-    deferredWebVisits: api.nextRetryAt ? webCandidates.slice(0, maxPosts).filter(url => !urls.includes(url)).length : 0,
+    deferredWebVisits: publicRetryAt ? webCandidates.slice(0, maxPosts).filter(url => !urls.includes(url)).length : 0,
   };
+}
+
+export function isTikTokSearchLoginOnlyPause(api = {}) {
+  const failure = previousTikTokSearchFailure(api);
+  const isLoginRequired = item => item?.status === 200 && item.code === 'provider-error'
+    && String(item.providerCode) === '2483' && item.providerSignal === 'login-required'
+    && !item.transportReason && item.retryAfter == null && item.retryAt == null;
+  // Only release this exact locally generated search delay. Missing header
+  // evidence, a longer deadline, or another refusal remains a global hold.
+  return api.searchLoginOnlyPause !== false && isLoginRequired(failure)
+    && (!api.lastFailure || isLoginRequired(api.lastFailure))
+    && failure.retryAfterProvided === false && Number.isFinite(Date.parse(failure.failedAt))
+    && Date.parse(api.nextRetryAt) === Date.parse(failure.failedAt) + DAY_MS
+    && ['provider-error', 'api-cooldown', 'public-only'].includes(api.stoppedReason)
+    && api.retryAfter == null && api.retryAt == null
+    && (!api.lastSearchResponse || (api.lastSearchResponse.status === 200
+      && api.lastSearchResponse.retryAfterProvided === false))
+    && (!api.errors || (Array.isArray(api.errors) && api.errors.every(isLoginRequired)));
+}
+
+export function tikTokPublicPostRetryAt(api = {}) {
+  const searchRetryAt = isTikTokSearchLoginOnlyPause(api) ? '' : (api.nextRetryAt || '');
+  const checkedAt = Date.parse(api.publicAccessCheckedAt) || Date.parse(api.lastFailure?.failedAt) || 0;
+  const postStopAt = Date.parse(api.postVisitStop?.retryAt) || 0;
+  // Never infer that a refusal on an original video is confined to search.
+  // Re-evaluate the stop so a refusal observed later in this run wins as well.
+  return postStopAt > checkedAt && postStopAt > (Date.parse(searchRetryAt) || 0)
+    ? new Date(postStopAt).toISOString() : searchRetryAt;
 }
 
 export function tikTokPublicOnlyAccess(previousReport = {}, now = new Date()) {
@@ -75,14 +104,33 @@ export function tikTokPublicOnlyAccess(previousReport = {}, now = new Date()) {
   const deadline = Math.max(0, Date.parse(api.nextRetryAt) || 0, apiStopAt, searchStopAt);
   const nextRetryAt = deadline > +now ? new Date(deadline).toISOString() : '';
   const lastFailure = previousTikTokSearchFailure(api, previousReport.runProvenance);
-  return {
+  const access = {
     rows: [], errors: [], attemptedRequests: 0, rawItems: 0, nextRetryAt,
     stoppedReason: nextRetryAt ? 'api-cooldown' : 'public-only',
+    publicAccessCheckedAt: now.toISOString(),
+    // Keep a disqualifying prior observation when resetting this run's errors.
+    searchLoginOnlyPause: isTikTokSearchLoginOnlyPause(api),
     ...(postVisitStop ? { postVisitStop } : {}),
     ...(api.nextKeywordIndex !== undefined ? { nextKeywordIndex: api.nextKeywordIndex } : {}),
     ...(hasTikTokSingleRequestRetry(api) ? { boundedRetry: api.boundedRetry } : {}),
     ...(lastFailure ? { lastFailure } : {}),
   };
+  access.publicNextRetryAt = tikTokPublicPostRetryAt(access);
+  access.stoppedReason = access.publicNextRetryAt ? 'api-cooldown' : 'public-only';
+  return access;
+}
+
+export function authenticatedTikTokSearchPrevious(previousReport = {}, { verifiedAuthentication = false, now = new Date() } = {}) {
+  const api = previousReport.apiDiscovery || {};
+  const stops = [api.postVisitStop, previousReport.searchDiscovery?.postVisitStop].filter(Boolean);
+  if (verifiedAuthentication !== true || !isTikTokSearchLoginOnlyPause(api)
+      || !Number.isFinite(+now) || stops.some(stop => !Number.isFinite(Date.parse(stop.retryAt))
+        || Date.parse(stop.retryAt) > +now)) return api;
+  const { boundedRetry, ...previous } = api;
+  // The caller must establish fresh authentication. Keep the failed guest
+  // response and its provenance as evidence; only the local search hold ends.
+  return { ...previous, nextRetryAt: '', publicNextRetryAt: '', searchLoginOnlyPause: false,
+    authenticatedSearchTransition: { at: now.toISOString(), reason: 'verified-authentication-after-search-login-required' } };
 }
 
 export function tikTokDiscoveryHealth(api, search, accepted = 0, { index, publicVisits = [] } = {}) {
@@ -90,8 +138,8 @@ export function tikTokDiscoveryHealth(api, search, accepted = 0, { index, public
   const publicSearchUnavailable = api.stoppedReason === 'public-only'
     && ((!search.attemptedQueries && index?.status !== 'completed') || missedOriginals);
   const webSearchUnavailable = !search.skippedThisRun && (search.errors?.length || search.nextRetryAt);
-  const unavailable = Boolean(api.errors?.length || api.nextRetryAt || webSearchUnavailable
-    || publicSearchUnavailable || search.linkStateUnavailable);
+  const unavailable = Boolean(api.errors?.length || tikTokPublicPostRetryAt(api) || webSearchUnavailable
+    || publicSearchUnavailable || search.linkStateUnavailable || search.deferredUnavailableOriginals > 0);
   return { status: unavailable ? 'discovery-degraded' : 'completed',
     outputPreserved: (unavailable || Boolean(search.skippedThisRun)) && accepted === 0 };
 }
