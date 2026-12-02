@@ -23,7 +23,7 @@ test('Community-only dispatch is opt-in and skips exactly the five upstream sour
     assert.doesNotMatch(step(name), /if:.*community_intake_only/);
   }
   assert.match(delivery, /COMMUNITY_INTAKE_ONLY:.*github\.event_name == 'workflow_dispatch'.*inputs\.community_intake_only == true/);
-  assert.match(workflow, /WATCHDOG_COMMUNITY_RECOVERY:.*workflow_run\.name == 'Community Deal Intake'.*workflow_run\.display_title == 'Community intake catch-up'.*workflow_run\.event == 'workflow_dispatch'.*workflow_run\.head_branch == 'main'.*workflow_run\.head_repository\.full_name == github\.repository/);
+  assert.match(workflow, /WATCHDOG_COMMUNITY_RECOVERY:.*workflow_run\.path == '\.github\/workflows\/community-submissions\.yml'.*workflow_run\.display_title == 'Community intake catch-up'.*workflow_run\.event == 'workflow_dispatch'.*workflow_run\.head_branch == 'main'.*workflow_run\.head_repository\.full_name == github\.repository/);
   assert.match(delivery, /COMMUNITY_INTAKE_ONLY:.*env\.WATCHDOG_COMMUNITY_RECOVERY == 'true'/);
   for (const name of ['Refresh Instagram merchant registry', 'Verify fresh Instagram candidates via Graph API',
     'Reverify Firecrawl outputs', 'Build Deal Source Health', 'Build Social Food loss funnel and review candidates',

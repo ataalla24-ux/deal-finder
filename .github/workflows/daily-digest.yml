@@ -1,5 +1,5 @@
 name: "Central Deal Dispatch"
-run-name: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Community Deal Intake' && github.event.workflow_run.display_title == 'Community intake catch-up' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository) && 'Central community intake catch-up' || '' }}
+run-name: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.path == '.github/workflows/community-submissions.yml' && github.event.workflow_run.display_title == 'Community intake catch-up' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository) && 'Central community intake catch-up' || '' }}
 # Collectors only write source-specific pending files. This workflow is the
 # single writer that validates, deduplicates and publishes deals to Slack.
 
@@ -45,7 +45,7 @@ jobs:
     if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.display_title != 'Meta Graph health audit' && github.event.workflow_run.display_title != 'Wien Combined validation' && github.event.workflow_run.display_title != 'TikTok browser candidate import') }}
     runs-on: ubuntu-latest
     env:
-      WATCHDOG_COMMUNITY_RECOVERY: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Community Deal Intake' && github.event.workflow_run.display_title == 'Community intake catch-up' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
+      WATCHDOG_COMMUNITY_RECOVERY: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.path == '.github/workflows/community-submissions.yml' && github.event.workflow_run.display_title == 'Community intake catch-up' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
     timeout-minutes: 15
     permissions:
       contents: write
