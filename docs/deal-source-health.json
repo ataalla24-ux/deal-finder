@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T18:24:24.004Z",
+  "generatedAt": "2026-12-02T18:37:10.444Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,17 +54,11 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 745,
-    "uniqueCandidates": 717,
-    "distinctCandidates": 730,
+    "totalCandidates": 705,
+    "uniqueCandidates": 677,
+    "distinctCandidates": 690,
     "duplicateClusters": 13,
     "topHealthySources": [
-      {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
-        "healthScore": 76,
-        "totalDeals": 2
-      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -75,7 +69,7 @@
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "healthScore": 74,
-        "totalDeals": 110
+        "totalDeals": 109
       },
       {
         "sourceKey": "instagram-ai",
@@ -86,8 +80,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 73,
-        "totalDeals": 82
+        "healthScore": 71,
+        "totalDeals": 74
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 68,
+        "totalDeals": 2
       }
     ],
     "topMissionSources": [
@@ -113,7 +113,7 @@
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
-        "totalDeals": 110
+        "totalDeals": 109
       },
       {
         "sourceKey": "instagram-apify",
@@ -126,37 +126,37 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 77,
-        "totalDeals": 110,
+        "coverageScore": 79,
+        "totalDeals": 109,
         "fresh1dCount": 13
       },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 65,
-        "totalDeals": 118,
+        "totalDeals": 117,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 64,
-        "totalDeals": 110,
+        "coverageScore": 61,
+        "totalDeals": 104,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 57,
-        "totalDeals": 82,
+        "coverageScore": 54,
+        "totalDeals": 74,
         "fresh1dCount": 6
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 45,
-        "totalDeals": 40,
-        "fresh1dCount": 40
+        "coverageScore": 41,
+        "totalDeals": 31,
+        "fresh1dCount": 31
       }
     ],
     "topPrecisionSources": [
@@ -167,28 +167,28 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
-        "precisionScore": 76,
-        "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 73,
-        "totalDeals": 82
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
-        "totalDeals": 110
+        "totalDeals": 109
       },
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
         "totalDeals": 7
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 71,
+        "totalDeals": 74
+      },
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "precisionScore": 66,
+        "totalDeals": 2
       }
     ],
     "topWeightedSources": [
@@ -196,13 +196,7 @@
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 71,
-        "totalDeals": 110
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 65,
-        "totalDeals": 82
+        "totalDeals": 109
       },
       {
         "sourceKey": "food3",
@@ -211,19 +205,34 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
-        "sourceWeightScore": 59,
-        "totalDeals": 2
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 62,
+        "totalDeals": 74
       },
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 57,
         "totalDeals": 7
+      },
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "sourceWeightScore": 53,
+        "totalDeals": 2
       }
     ],
     "topSourcesToFix": [
+      {
+        "sourceKey": "church-gottesdienste",
+        "sourceLabel": "church-gottesdienste",
+        "healthScore": 0,
+        "issues": [
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
       {
         "sourceKey": "food-providers",
         "sourceLabel": "food-providers",
@@ -269,15 +278,6 @@
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
-      },
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "healthScore": 0,
-        "issues": [
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
       }
     ],
     "pipelineRuns": {
@@ -291,59 +291,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "tiktok-browser",
-      "file": "deals-pending-tiktok-browser.json",
-      "sourceLabel": "TikTok Browser",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 2,
-      "foodDrinkCount": 1,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gratis Eintritt: Museum of Change",
-        "Hühner-Döner, Steak-Döner und Bey Gazoz gratis bei VAMOS"
-      ],
-      "lastRun": null,
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.5,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 68,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 76,
-      "missionFitScore": 61,
-      "coverageScore": 14,
-      "precisionScore": 76,
-      "sourceWeightScore": 59
-    },
     {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
@@ -420,14 +367,14 @@
       "sourceKey": "member-benefits",
       "file": "deals-pending-member-benefits.json",
       "sourceLabel": "Member Benefits",
-      "totalDeals": 110,
-      "uniqueDeals": 110,
+      "totalDeals": 109,
+      "uniqueDeals": 109,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 13,
       "fresh7dCount": 13,
       "viennaCount": 80,
-      "foodDrinkCount": 86,
+      "foodDrinkCount": 85,
       "promoCount": 91,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -487,10 +434,6 @@
         {
           "value": "freebie",
           "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
         }
       ],
       "issues": [
@@ -499,7 +442,7 @@
       ],
       "healthScore": 74,
       "missionFitScore": 63,
-      "coverageScore": 77,
+      "coverageScore": 79,
       "precisionScore": 72,
       "sourceWeightScore": 71
     },
@@ -569,15 +512,15 @@
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 82,
-      "uniqueDeals": 76,
+      "totalDeals": 74,
+      "uniqueDeals": 68,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 6,
-      "fresh7dCount": 73,
-      "viennaCount": 82,
-      "foodDrinkCount": 54,
-      "promoCount": 48,
+      "fresh7dCount": 69,
+      "viennaCount": 74,
+      "foodDrinkCount": 46,
+      "promoCount": 43,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Zur Eröffnung haben wir zwei Angebote für euch: 🥐 Do 03.12. & Fr 04.12. Kaffee + Buttercroissant um nur 2,50 € 🍰 Sa 05.12. & So 06.12. Kaf",
@@ -590,14 +533,14 @@
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
-      "foodDrinkRate": 0.7,
+      "foodDrinkRate": 0.6,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 87,
       "topCategories": [
         {
           "value": "essen",
-          "count": 40
+          "count": 35
         },
         {
           "value": "shopping",
@@ -605,7 +548,7 @@
         },
         {
           "value": "kaffee",
-          "count": 13
+          "count": 10
         },
         {
           "value": "kultur",
@@ -623,11 +566,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 45
+          "count": 39
         },
         {
           "value": "gratis",
-          "count": 30
+          "count": 28
         },
         {
           "value": "bogo",
@@ -649,11 +592,11 @@
       "issues": [
         "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 73,
-      "missionFitScore": 59,
-      "coverageScore": 57,
-      "precisionScore": 73,
-      "sourceWeightScore": 65
+      "healthScore": 71,
+      "missionFitScore": 55,
+      "coverageScore": 54,
+      "precisionScore": 71,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "wien-combined",
@@ -732,6 +675,55 @@
       "coverageScore": 11,
       "precisionScore": 65,
       "sourceWeightScore": 49
+    },
+    {
+      "sourceKey": "tiktok-browser",
+      "file": "deals-pending-tiktok-browser.json",
+      "sourceLabel": "TikTok Browser",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Gratis Eintritt: Museum of Change"
+      ],
+      "lastRun": null,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 58,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 66,
+      "missionFitScore": 43,
+      "coverageScore": 11,
+      "precisionScore": 64,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "instagram-apify",
@@ -912,15 +904,15 @@
       "sourceKey": "power",
       "file": "deals-pending-power.json",
       "sourceLabel": "Power Scraper",
-      "totalDeals": 38,
-      "uniqueDeals": 38,
+      "totalDeals": 35,
+      "uniqueDeals": 35,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 16,
-      "foodDrinkCount": 27,
-      "promoCount": 15,
+      "foodDrinkCount": 25,
+      "promoCount": 14,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
@@ -957,19 +949,19 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.4,
+      "viennaRate": 0.5,
       "foodDrinkRate": 0.7,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 62.1,
+      "averageQualityScore": 63.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 18
+          "count": 16
         },
         {
           "value": "trinken",
-          "count": 7
+          "count": 6
         },
         {
           "value": "kaffee",
@@ -991,11 +983,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 29
+          "count": 27
         },
         {
           "value": "gratis",
-          "count": 6
+          "count": 5
         },
         {
           "value": "bogo",
@@ -1010,11 +1002,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 57,
-      "missionFitScore": 42,
-      "coverageScore": 28,
-      "precisionScore": 51,
-      "sourceWeightScore": 45
+      "healthScore": 59,
+      "missionFitScore": 43,
+      "coverageScore": 27,
+      "precisionScore": 54,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "firecrawl2",
@@ -1098,15 +1090,15 @@
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 54,
-      "uniqueDeals": 43,
+      "totalDeals": 51,
+      "uniqueDeals": 40,
       "duplicateDeals": 11,
       "duplicateAcrossSources": 9,
       "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 6,
-      "foodDrinkCount": 53,
-      "promoCount": 27,
+      "foodDrinkCount": 50,
+      "promoCount": 25,
       "missingUrlCount": 0,
       "sampleTitles": [
         "dahabdoener: Let's go🔥 Die 1+1 Aktion hat begonnen✅ Zu jedem Döner ...",
@@ -1146,7 +1138,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 51
+          "count": 48
         },
         {
           "value": "supermarkt",
@@ -1160,11 +1152,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 31
+          "count": 30
         },
         {
           "value": "bogo",
-          "count": 16
+          "count": 14
         },
         {
           "value": "gratis",
@@ -1185,7 +1177,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 51,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 50,
       "sourceWeightScore": 48
     },
@@ -1262,15 +1254,15 @@
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 110,
-      "uniqueDeals": 104,
+      "totalDeals": 104,
+      "uniqueDeals": 98,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
       "fresh1dCount": 0,
       "fresh7dCount": 4,
       "viennaCount": 3,
-      "foodDrinkCount": 110,
-      "promoCount": 46,
+      "foodDrinkCount": 104,
+      "promoCount": 42,
       "missingUrlCount": 0,
       "sampleTitles": [
         "wewrapcigkoefte: 2 WRAPS + 1 WRAP GRATIS Dresdnerstr. 62-64 1200 Wien",
@@ -1308,7 +1300,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 109
+          "count": 103
         },
         {
           "value": "kaffee",
@@ -1318,11 +1310,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 65
+          "count": 63
         },
         {
           "value": "bogo",
-          "count": 25
+          "count": 21
         },
         {
           "value": "gratis",
@@ -1339,7 +1331,7 @@
       ],
       "healthScore": 52,
       "missionFitScore": 46,
-      "coverageScore": 64,
+      "coverageScore": 61,
       "precisionScore": 46,
       "sourceWeightScore": 51
     },
@@ -1420,80 +1412,28 @@
       ],
       "healthScore": 50,
       "missionFitScore": 70,
-      "coverageScore": 17,
+      "coverageScore": 18,
       "precisionScore": 62,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "church-events",
-      "file": "deals-pending-church-events.json",
-      "sourceLabel": "Freikirchen Wien",
-      "totalDeals": 4,
-      "uniqueDeals": 4,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "VCC JesusZentrum Events",
-        "ICF Wien Events",
-        "CIG Wien Events"
-      ],
-      "lastRun": null,
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 74,
-      "topCategories": [
-        {
-          "value": "events",
-          "count": 4
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "event",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 15,
-      "coverageScore": 7,
-      "precisionScore": 42,
-      "sourceWeightScore": 29
     },
     {
       "sourceKey": "church-gemeinde",
       "file": "deals-pending-church-gemeinde.json",
       "sourceLabel": "Freikirchen Wien",
-      "totalDeals": 4,
-      "uniqueDeals": 4,
+      "totalDeals": 3,
+      "uniqueDeals": 3,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
       "foodDrinkCount": 0,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "VCC JesusZentrum",
         "ICF Wien",
-        "CIG Wien"
+        "CIG Wien",
+        "Hillsong Vienna"
       ],
       "lastRun": null,
       "uniqueRate": 1,
@@ -1508,13 +1448,13 @@
       "topCategories": [
         {
           "value": "kirche",
-          "count": 4
+          "count": 3
         }
       ],
       "topTypes": [
         {
           "value": "info",
-          "count": 4
+          "count": 3
         }
       ],
       "issues": [
@@ -1529,23 +1469,21 @@
       "sourceWeightScore": 29
     },
     {
-      "sourceKey": "church-gottesdienste",
-      "file": "deals-pending-church-gottesdienste.json",
+      "sourceKey": "church-events",
+      "file": "deals-pending-church-events.json",
       "sourceLabel": "Freikirchen Wien",
-      "totalDeals": 4,
-      "uniqueDeals": 4,
+      "totalDeals": 1,
+      "uniqueDeals": 1,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
       "foodDrinkCount": 0,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "VCC JesusZentrum Gottesdienste",
-        "ICF Wien Gottesdienste",
-        "CIG Wien Gottesdienste"
+        "VCC JesusZentrum Events"
       ],
       "lastRun": null,
       "uniqueRate": 1,
@@ -1556,17 +1494,17 @@
       "foodDrinkRate": 0,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 78,
+      "averageQualityScore": 74,
       "topCategories": [
         {
-          "value": "kirche",
-          "count": 4
+          "value": "events",
+          "count": 1
         }
       ],
       "topTypes": [
         {
-          "value": "info",
-          "count": 4
+          "value": "event",
+          "count": 1
         }
       ],
       "issues": [
@@ -1576,23 +1514,23 @@
       ],
       "healthScore": 50,
       "missionFitScore": 15,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 42,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 28
     },
     {
       "sourceKey": "gutscheine",
       "file": "deals-pending-gutscheine.json",
       "sourceLabel": "Gutscheine.at",
-      "totalDeals": 40,
-      "uniqueDeals": 40,
+      "totalDeals": 31,
+      "uniqueDeals": 31,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 40,
-      "fresh7dCount": 40,
+      "fresh1dCount": 31,
+      "fresh7dCount": 31,
       "viennaCount": 0,
-      "foodDrinkCount": 3,
-      "promoCount": 3,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Xmas Deals mit bis zu 70% Rabatt bei EMP",
@@ -1608,11 +1546,11 @@
       "foodDrinkRate": 0.1,
       "promoRate": 0.1,
       "missingUrlRate": 0,
-      "averageQualityScore": 52.4,
+      "averageQualityScore": 53.4,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 32
+          "count": 24
         },
         {
           "value": "technik",
@@ -1623,10 +1561,6 @@
           "count": 2
         },
         {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
           "value": "sport",
           "count": 1
         }
@@ -1634,11 +1568,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 30
+          "count": 23
         },
         {
           "value": "gutschein",
-          "count": 8
+          "count": 6
         },
         {
           "value": "gratis",
@@ -1652,9 +1586,9 @@
       ],
       "healthScore": 46,
       "missionFitScore": 28,
-      "coverageScore": 45,
+      "coverageScore": 41,
       "precisionScore": 31,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 36
     },
     {
       "sourceKey": "gemeinde",
@@ -1704,7 +1638,7 @@
       ],
       "healthScore": 44,
       "missionFitScore": 28,
-      "coverageScore": 22,
+      "coverageScore": 23,
       "precisionScore": 36,
       "sourceWeightScore": 33
     },
@@ -1933,15 +1867,15 @@
       "sourceKey": "vienna-promo-radar",
       "file": "deals-pending-vienna-promo-radar.json",
       "sourceLabel": "Vienna Promo Radar",
-      "totalDeals": 118,
-      "uniqueDeals": 116,
+      "totalDeals": 117,
+      "uniqueDeals": 115,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 0,
       "foodDrinkCount": 37,
-      "promoCount": 29,
+      "promoCount": 28,
       "missingUrlCount": 0,
       "sampleTitles": [
         "GRATIS: Prada-Pop-up in Wien: Diese Gratis-Goodies gibt es für Besucher",
@@ -1957,7 +1891,7 @@
       "foodDrinkRate": 0.3,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 42.6,
+      "averageQualityScore": 42.4,
       "topCategories": [
         {
           "value": "reisen",
@@ -1972,11 +1906,11 @@
           "count": 20
         },
         {
-          "value": "fitness",
-          "count": 14
+          "value": "essen",
+          "count": 13
         },
         {
-          "value": "essen",
+          "value": "fitness",
           "count": 13
         },
         {
@@ -1995,7 +1929,7 @@
         },
         {
           "value": "freebie",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
@@ -2062,6 +1996,42 @@
       "coverageScore": 4,
       "precisionScore": 14,
       "sourceWeightScore": 11
+    },
+    {
+      "sourceKey": "church-gottesdienste",
+      "file": "deals-pending-church-gottesdienste.json",
+      "sourceLabel": "church-gottesdienste",
+      "totalDeals": 0,
+      "uniqueDeals": 0,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 0,
+      "foodDrinkCount": 0,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [],
+      "lastRun": null,
+      "uniqueRate": 0,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 0,
+      "topCategories": [],
+      "topTypes": [],
+      "issues": [
+        "liefert aktuell 0 Deals"
+      ],
+      "healthScore": 0,
+      "missionFitScore": 0,
+      "coverageScore": 0,
+      "precisionScore": 0,
+      "sourceWeightScore": 0
     },
     {
       "sourceKey": "food-providers",
