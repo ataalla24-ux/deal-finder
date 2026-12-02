@@ -233,6 +233,16 @@ const PRODUCT_ANALYTICS_RATE_PREFIX = "product-analytics:rate:";
 const PRODUCT_ANALYTICS_RETENTION_DAYS = 35;
 const PRODUCT_ANALYTICS_MAX_BATCH_SIZE = 20;
 const PRODUCT_ANALYTICS_MAX_SUMMARY_EVENTS = 10000;
+const CLIENT_SUBSCRIPTION_EVENTS = new Set([
+  "paywall_viewed", "plan_selected", "checkout_started", "checkout_pending", "checkout_cancelled",
+  "checkout_failed", "client_purchase_completed", "client_trial_started",
+]);
+const FUNNEL_PRODUCTS = {
+  ios: new Set(["com.stefanataalla.freefinderwien.premium.monthly", "com.stefanataalla.freefinderwien.premium.yearly",
+    "com.stefanataalla.freefinderwien.pro.monthly", "com.stefanataalla.freefinderwien.plus.monthly"]),
+  android: new Set(["freefinder.pro.monthly", "freefinder.pro.yearly",
+    "com.stefanataalla.freefinderwien.pro.monthly", "com.stefanataalla.freefinderwien.plus.monthly"]),
+};
 const PRODUCT_ANALYTICS_EVENTS = new Set([
   "app_open",
   "feed_loaded",
@@ -243,7 +253,7 @@ const PRODUCT_ANALYTICS_EVENTS = new Set([
   "map_opened",
   "referral_shared",
   "referral_claimed",
-  "paywall_viewed",
+  ...CLIENT_SUBSCRIPTION_EVENTS,
   "trial_started",
   "subscription_started",
 ]);
@@ -470,6 +480,7 @@ async function productAnalyticsSummary(request, env) {
   const platformTotals = {};
   const planTotals = {};
   const allUsers = new Set();
+  const clientSubscriptionGroups = new Map();
   let scannedEvents = 0;
   let truncated = false;
 
@@ -490,6 +501,13 @@ async function productAnalyticsSummary(request, env) {
       incrementCounter(eventTotals, event.name);
       incrementCounter(platformTotals, event.platform);
       incrementCounter(planTotals, event.plan);
+      if (CLIENT_SUBSCRIPTION_EVENTS.has(event.name) && event.properties?.variant) {
+        const { surface, variant, productId, trialEligibility, trialDuration } = event.properties;
+        const dimensions = { platform: event.platform, surface, variant, productId, trialEligibility, trialDuration };
+        const key = JSON.stringify(dimensions);
+        if (!clientSubscriptionGroups.has(key)) clientSubscriptionGroups.set(key, { ...dimensions, byEvent: {} });
+        incrementCounter(clientSubscriptionGroups.get(key).byEvent, event.name);
+      }
       if (event.anonymousIdHash) {
         dayUsers.add(event.anonymousIdHash);
         allUsers.add(event.anonymousIdHash);
@@ -518,6 +536,7 @@ async function productAnalyticsSummary(request, env) {
       byPlan: planTotals,
     },
     daily,
+    clientSubscriptionFunnel: { source: "client_reported", groups: [...clientSubscriptionGroups.values()] },
     truncated,
   });
 }
@@ -532,6 +551,13 @@ function sanitizeAnalyticsEvent(value, now = Date.now()) {
     return null;
   }
 
+  const isClientFunnel = CLIENT_SUBSCRIPTION_EVENTS.has(name) &&
+    (name !== "paywall_viewed" || Object.hasOwn(value.properties || {}, "variant"));
+  const properties = isClientFunnel
+    ? sanitizeClientFunnelProperties(value.properties, platform)
+    : sanitizeAnalyticsProperties(value.properties);
+  if (!properties || (name === "client_trial_started" && platform !== "ios")) return null;
+
   const plan = cleanAnalyticsToken(value.plan, 20);
   const occurredAt = sanitizedAnalyticsTimestamp(value.occurredAt, now);
   return {
@@ -543,8 +569,22 @@ function sanitizeAnalyticsEvent(value, now = Date.now()) {
     appVersion: cleanAnalyticsVersion(value.appVersion, 40),
     build: cleanAnalyticsVersion(value.build, 30),
     plan: ["free", "pro", "plus"].includes(plan) ? plan : "free",
-    properties: sanitizeAnalyticsProperties(value.properties),
+    properties,
   };
+}
+
+function sanitizeClientFunnelProperties(value, platform) {
+  if (!value || typeof value !== "object") return null;
+  const { surface, variant, productId, method, trialEligibility, trialDuration, purchaseProvider } = value;
+  if (!FUNNEL_PRODUCTS[platform]?.has(productId) || !["monthly", "yearly"].includes(method) ||
+      !productId.endsWith(`.${method}`) ||
+      !["first_launch", "qr_trial", "map", "premium_sheet", "premium_activity"].includes(surface) ||
+      !["legacy_food", "standard"].includes(variant) ||
+      purchaseProvider !== (platform === "ios" ? "app_store" : "google_play")) return null;
+  const validDuration = (trialEligibility === "offered" && ["P7D", "P1M"].includes(trialDuration)) ||
+    (trialEligibility === "not_offered" && trialDuration === "none") ||
+    (trialEligibility === "unknown" && trialDuration === "unknown");
+  return validDuration ? { surface, variant, productId, method, trialEligibility, trialDuration, purchaseProvider } : null;
 }
 
 function sanitizeAnalyticsProperties(value) {
