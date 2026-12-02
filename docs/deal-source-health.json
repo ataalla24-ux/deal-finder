@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T22:17:53.471Z",
+  "generatedAt": "2026-12-02T22:37:51.157Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 700,
+    "totalCandidates": 698,
     "uniqueCandidates": 673,
-    "distinctCandidates": 686,
-    "duplicateClusters": 13,
+    "distinctCandidates": 685,
+    "duplicateClusters": 12,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -82,16 +82,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 54,
+        "totalDeals": 101
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 53,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 52,
-        "totalDeals": 103
       },
       {
         "sourceKey": "instagram-discovery",
@@ -150,8 +150,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 61,
-        "totalDeals": 103,
+        "coverageScore": 60,
+        "totalDeals": 101,
         "fresh1dCount": 0
       },
       {
@@ -498,6 +498,114 @@
       "sourceWeightScore": 39
     },
     {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 101,
+      "uniqueDeals": 96,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 0,
+      "fresh7dCount": 5,
+      "viennaCount": 4,
+      "foodDrinkCount": 101,
+      "promoCount": 44,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Franz-Josefs-Kai 27: Gratis Döner + Getränk in Wien - @vamoskebap ...",
+        "1+1 Schnitzel gratis: zwei Schnitzel zum Preis von einem.",
+        "1+1 Schnitzel gratis: zwei Portionen Schnitzel zum Preis von einer Portion"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-02T22:28:21.417Z",
+        "finishedAt": "2026-12-02T22:37:12.764Z",
+        "observedAt": "2026-12-02T22:37:12.764Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 25,
+          "normalizedCandidates": 25,
+          "verifiedCandidates": 101,
+          "previousDeals": 103,
+          "acceptedDeals": 101,
+          "rejectedDeals": 11,
+          "retained": 91
+        },
+        "durationMs": 531347,
+        "rejectedByReason": {
+          "post-verification-rejected": 11
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-02T22:37:12.764Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 31,
+        "confirmedApproved": 5,
+        "observedPublic": 3
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 100
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 58
+        },
+        {
+          "value": "bogo",
+          "count": 22
+        },
+        {
+          "value": "gratis",
+          "count": 17
+        },
+        {
+          "value": "gutschein",
+          "count": 3
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 46,
+      "coverageScore": 60,
+      "precisionScore": 47,
+      "sourceWeightScore": 51
+    },
+    {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
       "inventoryAvailable": true,
@@ -586,110 +694,6 @@
       "sourceWeightScore": 53
     },
     {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 103,
-      "uniqueDeals": 97,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 3,
-      "foodDrinkCount": 103,
-      "promoCount": 42,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "wewrapcigkoefte: 2 WRAPS + 1 WRAP GRATIS Dresdnerstr. 62-64 1200 Wien",
-        "wewrapcigkoefte: Beim kauf von 2 Wraps erhälst du 1 Wrap GRATIS 🤩 ** ...",
-        "Franz-Josefs-Kai 27: Gratis Döner + Getränk in Wien - @vamoskebap ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-01T17:05:00.231Z",
-        "finishedAt": "2026-12-01T17:17:33.956Z",
-        "observedAt": "2026-12-01T17:17:33.956Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 44,
-          "normalizedCandidates": 44,
-          "verifiedCandidates": 111,
-          "previousDeals": 100,
-          "acceptedDeals": 111,
-          "rejectedDeals": 11,
-          "retained": 82
-        },
-        "durationMs": 753725,
-        "rejectedByReason": {
-          "post-verification-rejected": 11
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-01T17:17:33.956Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 31,
-        "confirmedApproved": 5,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 102
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 62
-        },
-        {
-          "value": "bogo",
-          "count": 21
-        },
-        {
-          "value": "gratis",
-          "count": 17
-        },
-        {
-          "value": "gutschein",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 52,
-      "missionFitScore": 46,
-      "coverageScore": 61,
-      "precisionScore": 46,
-      "sourceWeightScore": 51
-    },
-    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
@@ -699,7 +703,7 @@
       "duplicateDeals": 5,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 8,
-      "fresh7dCount": 71,
+      "fresh7dCount": 70,
       "viennaCount": 76,
       "foodDrinkCount": 47,
       "promoCount": 44,
@@ -815,9 +819,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
       "totalDeals": 51,
-      "uniqueDeals": 40,
-      "duplicateDeals": 11,
-      "duplicateAcrossSources": 9,
+      "uniqueDeals": 41,
+      "duplicateDeals": 10,
+      "duplicateAcrossSources": 8,
       "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 6,
