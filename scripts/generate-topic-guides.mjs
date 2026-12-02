@@ -76,6 +76,66 @@ const dailyGuides = [
     related: [['Offene Weihnachtsmärkte nach Weihnachten', 'weihnachtsmaerkte-wien.html#nach-weihnachten'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html']],
   },
   {
+    slug: 'guenstig-doener-wien', topic: 'essen',
+    title: 'Günstiger Döner in Wien: 4 Adressen und Preise',
+    meta: 'Günstigen Döner in Wien finden: vier Adressen in Leopoldstadt, Margareten, Simmering und Rudolfsheim. Preise im Lokal und online klar getrennt.',
+    eyebrow: 'Döner-Preisvergleich · 4 Wiener Bezirke',
+    headline: 'Günstiger Döner in Wien: Was kostet ein Kebap?',
+    intro: 'Vier Wiener Adressen, vier veröffentlichte Preise: vom Hühner-Kebap im Onlineshop bis zum Kebab mit Getränk in der Leopoldstadt. Bei der Auswahl zählt auch, ob du vor Ort kaufst oder bestellst.',
+    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
+    cardLinkLabel: 'Döner-Preise nach Bezirk vergleichen',
+    image: '/assets/blog/photos/kebab.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Döner im Fladenbrot',
+    sections: [
+      ['preise', 'Döner und Kebap: vier veröffentlichte Preise', `
+        <p><strong>Quellenstand: <time datetime="2026-12-02">2. Dezember 2026</time>.</strong> Die Preise stehen in Händlerankündigungen und Onlinekarten. Bei Onlinebestellungen sind sie Artikelpreise vor möglichen Gebühren. Die Auswahl ist keine Rangliste und keine Aussage über den günstigsten Döner in ganz Wien.</p>
+        <div class="table-scroll" role="region" aria-labelledby="preise" tabindex="0"><table><thead><tr><th scope="col">Lokal und Adresse</th><th scope="col">Preis und Bestellart</th></tr></thead><tbody>
+        <tr><th scope="row">Nur Kebap · 1050<br>Wiedner Hauptstraße 144</th><td><strong>4,50 €</strong> regulärer Online-Artikelpreis fürs Hühner-Kebap-Sandwich; Kalb stand bei <strong>4,90 €</strong>. Das Menü mit Hühner-Kebap und Getränk kostet regulär <strong>5,50 €</strong> online. <a href="https://nur-kebap05.at/" rel="noopener">Onlineshop des Lokals</a> · <a href="https://nur-kebap05.at/nur-kebap/delivery" rel="noopener">Kebap-Karte</a>.</td></tr>
+        <tr><th scope="row">Abra Kebapra · 1020<br>Vorgartenstraße 144</th><td><strong>5,00 €</strong> für Kebab nach Wahl plus Pepsi oder Ayran laut aktueller Händlerankündigung für den Standort bei der U1 Vorgartenstraße. Kein fixes Ende veröffentlicht. <a href="https://www.instagram.com/p/DgVZeXSoixf/embed/captioned/" rel="noopener">Originalangebot</a>.</td></tr>
+        <tr><th scope="row">Shirin’s · 1110<br>Geiselbergstraße 27–31/6/R01</th><td><strong>6,50 €</strong> für das Hühner-Sandwich mit Kebapfleisch, ohne Getränk. Das Rind-Sandwich kostet dort <strong>6,90 €</strong>. <a href="https://wolt.com/de-at/aut/vienna/restaurant/shirins-bowls-sandwichs-wraps" rel="noopener">Menüpreis bei Wolt</a>.</td></tr>
+        <tr><th scope="row">Arya Kebap-Pizza · 1150<br>Ullmannstraße 56</th><td><strong>6,90 €</strong> für das Hühner-Kebab-Sandwich, ohne Getränk. Der Hühner-Dürüm kostet <strong>7,50 €</strong>. <a href="https://wolt.com/de-at/aut/vienna/restaurant/arya-kebap-pizza" rel="noopener">Menüpreis bei Wolt</a>.</td></tr>
+        </tbody></table></div>`],
+      ['budget', 'Wie bleibst du beim Döner wirklich im Budget?', `
+        <p><strong>Mit 5 € und Durst:</strong> Die Abra-Kombi ist ein vor Ort angekündigtes Angebot mit Getränk. Frag vor dem Kauf kurz nach, ob sie noch gilt. Bei Nur Kebap reicht das Budget für den regulären Online-Artikelpreis des Hühner-Sandwichs, nicht automatisch für ein Getränk oder die Zustellung. Kurzfristige Online-Rabatte rechnen wir nicht als Standardpreis ein.</p>
+        <p><strong>Beim Bestellen:</strong> Prüfe den Gesamtpreis für deine Adresse, nicht nur den Preis neben dem Sandwich. Versand, Servicegebühren, Mindestbestellwert und Aufpreise für Extras können die Auswahl ändern. Ist der Gesamtpreis zu hoch, vergleiche Abholung oder frag direkt nach dem Preis an der Theke. Die <a href="app-gutscheine-wien.html#lieferservice-vergleich">Lieferservice-Übersicht</a> erklärt den Unterschied anhand von Warenkörben.</p>
+        <p><strong>Sandwich oder Dürüm:</strong> Vergleiche dieselbe Fleischsorte und Zubereitung. Ein Getränk ist nur dort enthalten, wo es ausdrücklich dabeisteht. Sonderpreise bei Eröffnungen und Schülertarife zählen hier nicht als normaler Preis. Es wurden keine Testbestellungen durchgeführt.</p>`],
+    ],
+    faqs: [
+      ['Wo gibt es Döner um 5 € in Wien?', 'Abra Kebapra nennt für die Vorgartenstraße 144 einen Kebab mit Pepsi oder Ayran um 5 €. Der aktuelle Aushang entscheidet. Nur Kebap listet ein Hühner-Kebap-Sandwich online zum regulären Artikelpreis von 4,50 € vor möglichen Gebühren.'],
+      ['Kostet ein Döner per Lieferung genauso viel wie an der Theke?', 'Nicht unbedingt. Die Wolt- und Onlinepreise hier sind Artikelpreise. Bei Zustellung können Gebühren dazukommen und für Direktkauf können andere Preise gelten.'],
+    ],
+    related: [['Abra Kebapra: Angebot und Bedingungen', 'abra-kebapra-kebab-getraenk-5-euro-wien.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10'], ['Kleines Frühstück in Wien', 'guenstig-fruehstuecken-wien.html']],
+  },
+  {
+    slug: 'guenstig-fruehstuecken-wien', topic: 'kaffee',
+    title: 'Günstig frühstücken in Wien: 4 Adressen von 1 bis 6,20 €',
+    meta: 'Vier kleine Frühstücke in Wien: IKEA ab 1 €, Kaffee und Croissant beim Ronacher, Frühstück am Hauptbahnhof und im Alsergrund. Mit Zeiten und Preisen.',
+    eyebrow: 'Kleines Frühstück · 4 Wiener Bezirke',
+    headline: 'Günstig frühstücken in Wien: 4 Adressen bis 6,20 €',
+    intro: 'Ob Kaffee und Croissant zum Mitnehmen oder ein kleines Frühstück zum Hinsetzen: Diese vier Wiener Adressen nennen konkrete Preise. Der Vergleich zeigt dir auch, wo Kaffee extra kostet und wann du dort frühstücken kannst.',
+    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
+    cardLinkLabel: 'Frühstückspreise und Uhrzeiten ansehen',
+    image: '/assets/blog/photos/cafe-breakfast.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Kaffee und Croissant im Café',
+    sections: [
+      ['preise', 'Vier kleine Frühstücke: Preis, Adresse und Uhrzeit', `
+        <p><strong>Quellenstand: <time datetime="2026-12-02">2. Dezember 2026</time>.</strong> Die Preise stammen aus den Speisekarten, der Händlerankündigung und der offiziellen IKEA-Standortseite. Es geht um kleine Portionen und Kombis, nicht um Brunchbuffets.</p>
+        <div class="table-scroll" role="region" aria-labelledby="preise" tabindex="0"><table><thead><tr><th scope="col">Lokal und Adresse</th><th scope="col">Frühstück, Preis und Zeiten</th></tr></thead><tbody>
+        <tr><th scope="row">IKEA Wien Nord · 1220<br>Sverigestraße 1A</th><td><strong>1 €</strong> statt 2,99 € im Schwedischen Restaurant, bis <strong>2. Jänner 2027</strong>, solange der Vorrat reicht. Fr 09:00–10:30, Sa 08:30–10:30. Am 25. und 26. Dezember sowie 1. Jänner geschlossen; nicht mit anderen Aktionen kombinierbar. Ein Kaffee ist im Angebotstext nicht als Bestandteil ausgewiesen. <a href="https://www.ikea.com/at/de/stores/wien-nord/" rel="noopener">Angebot und Zeiten bei IKEA</a>.</td></tr>
+        <tr><th scope="row">PANDA EIS · 1010<br>Seilerstätte 16</th><td><strong>4,90 €</strong> für Kaffee und Croissant zum Mitnehmen von <strong>07:30 bis 10:00 Uhr</strong>. In der Ankündigung stehen kein fixes Ende und keine einzelnen Wochentage; bei einem Wochenendbesuch vorher nachfragen. <a href="https://www.instagram.com/reel/DgLlgHFBEHY/embed/captioned/" rel="noopener">Originalankündigung</a>.</td></tr>
+        <tr><th scope="row">Pergola · 1100<br>Sonnwendgasse 15</th><td><strong>5,20 €</strong> für zwei kleine Croissants mit Butter und Marmelade oder Bircher-Müsli mit Beeren. Jeweils ohne Getränk. Frühstück laut Karte täglich <strong>07:00–12:00 Uhr</strong>; Eingang über die Lobby des Hotels Zeitgeist beim Hauptbahnhof. <a href="https://www.zeitgeist-vienna.com/restaurants/speisekarte/" rel="noopener">Speisekarte der Pergola</a>.</td></tr>
+        <tr><th scope="row">Café Naschsalon · 1090<br>Liechtensteinstraße 38A</th><td><strong>6,20 €</strong> für das Guten-Morgen-Frühstück mit Kaffee, Brioche und Marillenmarmelade. Größere Getränke wie Caffè latte kosten laut Karte 1 € extra. Frühstück Mo–Fr 08:00–11:00, Sa 09:00–14:00, So 09:00–17:00; feiertags geschlossen. <a href="https://www.naschsalon.at/speisekarte/" rel="noopener">Aktuelle Karte</a> · <a href="https://www.naschsalon.at/fruehstueck/" rel="noopener">Adresse und Zeiten</a>.</td></tr>
+        </tbody></table></div>`],
+      ['auswahl', 'Welches günstige Frühstück passt zu deinem Morgen?', `
+        <p><strong>Kaffee und Gebäck unter 5 €:</strong> PANDA EIS ist die Option zum Mitnehmen in der Innenstadt. Wer länger sitzen oder erst am späten Sonntagvormittag frühstücken will, findet beim Naschsalon eine Kombi mit Kaffee. Das Angebot bei PANDA EIS endet schon um 10 Uhr.</p>
+        <p><strong>Vor einer Zugfahrt:</strong> In der Pergola gibt es auch früh etwas Kleines; rechne ein Getränk separat. <strong>Für den Samstagseinkauf:</strong> Der 1-Euro-Preis bei IKEA ist eine befristete Aktion und gilt nur bis 10:30 Uhr. Nach dem 2. Jänner zuerst auf der Filialseite nachsehen, statt vom Aktionspreis auszugehen.</p>
+        <p>Kontrolliere bei Feiertagen und geänderten Karten die verlinkte Originalquelle. Die Preise sind online nachgelesen; es wurden keine Testbestellungen durchgeführt.</p>`],
+    ],
+    faqs: [
+      ['Wo gibt es Kaffee mit Croissant unter 5 € in Wien?', 'PANDA EIS in der Seilerstätte 16 nennt 4,90 € für Kaffee und Croissant zum Mitnehmen von 07:30 bis 10:00 Uhr. Ein fixes Ende ist nicht angegeben.'],
+      ['Gibt es sonntags günstiges Frühstück in Wien?', 'Die Pergola nennt täglich Frühstück von 07:00 bis 12:00 Uhr. Das Café Naschsalon nennt Sonntag von 09:00 bis 17:00 Uhr, ausgenommen Feiertage. Das 1-Euro-Angebot bei IKEA Wien Nord ist nicht für Sonntag vorgesehen.'],
+    ],
+    related: [['Frühstück bei PANDA EIS am Ronacher', 'panda-eis-fruehstueck-kaffee-wien-ronacher.html'], ['IKEA Wien Nord: 1-Euro-Frühstück', 'ikea-1-euro-fruehstueck-wien.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10']],
+  },
+  {
   "ids": [
     "meta-ig-18135640468834453"
   ],
@@ -992,7 +1052,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
     eyebrow: 'Essen & Trinken in Wien',
     headline: 'Günstig essen in Wien: Mittagessen unter 10 €',
     intro: 'Falafel-Dürüm um 7,50 €, Pasta um 7,90 € oder Leberkäs mit Beilage um 9,90 €: sechs Wiener Adressen für die Mittagspause ohne Gutschein oder App. Weiter unten findest du separat Restaurantaktionen nach Bezirk.',
-    published: '2026-10-07', publishedLabel: '7. Oktober 2026', modified: '2026-11-30', modifiedLabel: '30. November 2026',
+    published: '2026-10-07', publishedLabel: '7. Oktober 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
     topic: 'essen', refreshCard: true, cardLinkLabel: 'Wiener Food-Guide lesen',
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'Wiener Food-Angebote in der FreeFinder App',
@@ -1007,7 +1067,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
           <li><strong>1190 Döbling: Hausmannskost 19, 9,90 €.</strong> Gebackener Leberkäs mit Beilage steht um 9,90 € auf der regulären Karte. Eine Schnitzelsemmel kostet dort 4,90 €, falls ein kleineres Mittagessen reicht. Heiligenstädterstraße 183/2; sonntags geschlossen. <a href="https://www.hausmannskost19.at/index.php" rel="noopener">Reguläre Speisekarte von Hausmannskost 19</a></li>
         </ul>
         <p>Wenn du am Wochenende suchst, ist die Pasta bei Martini laut Speisekarte auch samstags und sonntags gelistet. Für einen günstigen Ausflug nach dem Essen gibt es die <a href="gratis-wien-wochenende.html">Gratis-Tipps fürs Wochenende in Wien</a>.</p>`],
-      ['weitere-preistipps', 'Weitere Preistipps in der Innenstadt und in Favoriten', `<p>Für die Frühstückspause nennt <a href="panda-eis-fruehstueck-kaffee-wien-ronacher.html">PANDA EIS in 1010 Wien Kaffee und Croissant um 4,90 €</a> von 07:30 bis 10:00 Uhr. Zwei andere Tipps sind Ankündigungen unter eigenen Bedingungen, keine Ergänzungen zur obigen Liste allgemein verfügbarer Mittagspreise:</p><ul><li><a href="smash-king-schueler-dueruem-wien-favoriten.html">Schüler-Dürüm am Viktor-Adler-Markt um 4 €</a>: beim Stand klären, wann der Tarif gilt und welcher Nachweis nötig ist.</li><li><a href="merkez-huehner-doener-getraenk-wien-favoriten.html">Hühner-Döner mit Getränk um 3,99 € bei Merkez</a>: Preis laut November-Ankündigung, ohne bestätigtes Ende. Vor dem Besuch nachfragen.</li></ul>`],
+      ['weitere-preistipps', 'Mehr Preisvergleiche für Döner und Frühstück', `<p>Vergleiche <a href="guenstig-doener-wien.html">vier günstige Döner-Adressen in Wien</a> nach Bezirk, Bestellart und veröffentlichtem Preis. Für den Morgen gibt es <a href="guenstig-fruehstuecken-wien.html">vier kleine Frühstücke bis 6,20 €</a> mit Zeiten und Hinweisen dazu, ob Kaffee dabei ist.</p><p>Zwei ältere Ankündigungen haben eigene Bedingungen und zählen nicht zur obigen Liste allgemein verfügbarer Mittagspreise:</p><ul><li><a href="smash-king-schueler-dueruem-wien-favoriten.html">Schüler-Dürüm am Viktor-Adler-Markt um 4 €</a>: beim Stand klären, wann der Tarif gilt und welcher Nachweis nötig ist.</li><li><a href="merkez-huehner-doener-getraenk-wien-favoriten.html">Hühner-Döner mit Getränk um 3,99 € bei Merkez</a>: Preis laut November-Ankündigung, ohne bestätigtes Ende. Vor dem Besuch nachfragen.</li></ul>`],
       ['bezirke', 'Wiener Angebote nach Bezirk vergleichen', `<p>Dieser Guide ist keine vollständige Liste günstiger Restaurants in Wien. Die ursprünglichen drei Beispiele wurden am 7. Oktober auf Anbieter- oder Gutscheinseiten nachgelesen. Am <strong>30. Oktober 2026</strong> ergänzte lokale App-Ankündigungen sind jeweils als solche gekennzeichnet; sie sind kein neuer Einlösungstest.</p><nav class="topic-nav" aria-label="Bezirke in diesem Guide"><a href="#1010">1010 Innere Stadt</a><a href="#1020">1020 Leopoldstadt</a><a href="#1030">1030 Landstraße</a><a href="#1060">1060 Mariahilf</a><a href="#1080">1080 Josefstadt</a><a href="#1110">1110 Simmering</a><a href="#1150">1150 Westbahnhof</a><a href="#1170">1170 Hernals</a><a href="#1180">1180 Währing</a><a href="#1220">1220 Donaustadt</a></nav><p>Die <a href="/angebote-wien-heute.html">Angebote in Wien heute</a> zeigen eine Auswahl mit bekanntem Enddatum. Bei Ankündigungen ohne feste Frist bestätige die Fortführung vor deinem Besuch.</p><p>Für ein gemeinsames Essen in <strong>1050 Wien</strong> kündigt Dancing Noodles vom 1. bis 13. Dezember 2026 einen 20-€-Gutschein ab 100 € Konsum an. Der <a href="dancing-noodles-20-euro-gutschein-wien.html">Guide zum Dancing-Noodles-Gutschein in Margareten</a> erklärt die Ausgabe und die noch offene Einlösefrist.</p>`],
       ['1020', '1020 Wien: Kebab mit Getränk um 5 Euro bei Abra Kebapra', `<p>In der <strong>Vorgartenstraße 144</strong> direkt an der U1 kündigt Abra Kebapra <strong>Kebab plus Pepsi oder Ayran um 5 Euro</strong> an. Der <a href="abra-kebapra-kebab-getraenk-5-euro-wien.html">Abra-Kebapra-Guide für die Leopoldstadt</a> erklärt die Auswahl, die regulären Öffnungszeiten und den Preischeck vor der Bestellung. Händlerquelle am 1. Dezember 2026 gelesen; kein festes Enddatum veröffentlicht. Der Preis ist nicht für Lieferbestellungen bestätigt.</p>`],
       ['1170', '1170 Wien: drei Hamburger in der Burgermanufaktur', `<p>In der <strong>Hernalser Hauptstraße 149</strong> bietet die Burgermanufaktur ein Dreierpaket Hamburger um <strong>17,34 Euro bei Online-Zahlung</strong> an. Der <a href="burgermanufaktur-3-hamburger-wien-hernals.html">Burgermanufaktur-Guide für Hernals</a> erklärt den Stückpreis von 5,78 Euro, die Abholung und mögliche Lieferkosten. Kein festes Kalenderende veröffentlicht; Variante und Gesamtbetrag vor der Bestellung kontrollieren.</p>`],

@@ -74,6 +74,8 @@ export const articlePhotos = {
   'weihnachtsmaerkte-wien': 'christkindlmarkt-rathausplatz',
   'gratis-museen-wien-erster-sonntag': 'museum',
   'silvester-wien-gratis': 'riesenrad',
+  'guenstig-doener-wien': 'kebab',
+  'guenstig-fruehstuecken-wien': 'cafe-breakfast',
   'panda-eis-fruehstueck-kaffee-wien-ronacher': 'cafe-breakfast',
   'koefteci-wien-gratis-suppe-sandwich': 'family-lunch',
   'smash-king-schueler-dueruem-wien-favoriten': 'kebab',

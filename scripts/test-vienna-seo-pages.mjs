@@ -8,7 +8,16 @@ import { load } from 'cheerio';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
-const slugs = ['guenstig-essen-wien', 'geburtstag-gratis-wien', 'kinodonnerstag-wien-drei'];
+const guideDates = {
+  'guenstig-essen-wien': '2026-12-02',
+  'geburtstag-gratis-wien': '2026-11-13',
+  'kinodonnerstag-wien-drei': '2026-11-28',
+  'gratis-museen-wien-erster-sonntag': '2026-12-02',
+  'silvester-wien-gratis': '2026-12-02',
+  'guenstig-doener-wien': '2026-12-02',
+  'guenstig-fruehstuecken-wien': '2026-12-02',
+};
+const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();
 
 for (const slug of slugs) {
@@ -21,7 +30,7 @@ for (const slug of slugs) {
   assert.equal($('meta[property="og:url"]').attr('content'), canonical);
   const entry = sitemap('url').filter((_, element) => sitemap(element).find('loc').text() === canonical);
   assert.equal(entry.length, 1, `${slug}: one sitemap entry`);
-  const modified = { 'guenstig-essen-wien': '2026-11-30', 'geburtstag-gratis-wien': '2026-11-13', 'kinodonnerstag-wien-drei': '2026-11-28' }[slug];
+  const modified = guideDates[slug];
   assert.equal(entry.find('lastmod').text(), modified);
   const graph = JSON.parse($('script[type="application/ld+json"]').text())['@graph'];
   const article = graph.find(item => item['@type'] === 'Article');
@@ -82,6 +91,23 @@ assert.match(newYear('#neujahr').next('p').text(), /1. Jänner: Riesenradplatz u
 assert.equal(index('h2 a[href="silvester-wien-gratis.html"]').length, 1);
 const christmas = load(fs.readFileSync(path.join(docs, 'blog', 'weihnachtsmaerkte-wien.html'), 'utf8'));
 assert.equal(christmas('#nach-weihnachten').nextUntil('h2').find('a[href="silvester-wien-gratis.html"]').length, 1);
+for (const [slug, prices, details] of [
+  ['guenstig-doener-wien', ['4,50 €', '5,00 €', '6,50 €', '6,90 €'], [/1050.*Artikelpreis/s, /1020.*Pepsi oder Ayran/s, /1110.*Menüpreis bei Wolt/s, /1150.*Menüpreis bei Wolt/s]],
+  ['guenstig-fruehstuecken-wien', ['1 €', '4,90 €', '5,20 €', '6,20 €'], [/1220.*2\. Jänner 2027.*nicht als Bestandteil/s, /1010.*Kaffee und Croissant.*07:30 bis 10:00/s, /1100.*ohne Getränk.*07:00–12:00/s, /1090.*Kaffee, Brioche.*1 € extra/s]],
+]) {
+  const $ = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
+  const section = $('#preise').nextUntil('h2');
+  assert.equal(section.find('time').attr('datetime'), '2026-12-02');
+  const table = section.filter('.table-scroll[tabindex="0"][aria-labelledby="preise"]');
+  const entries = table.find('tbody tr');
+  assert.deepEqual(entries.map((_, row) => $(row).find('strong').first().text()).get(), prices);
+  entries.each((i, row) => {
+    assert.match($(row).text(), details[i]);
+    assert.ok($(row).find('a[href^="https://"]').length > 0);
+  });
+  assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1);
+  assert.equal(lunch('#weitere-preistipps').next('p').find(`a[href="${slug}.html"]`).length, 1);
+}
 const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wien.html'), 'utf8'));
 const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
 const rows = comparison.find('tbody tr').toArray().map(row => delivery(row));
@@ -103,7 +129,7 @@ assert.equal(index('h2 a[href="app-gutscheine-wien.html"]').length, 1);
 const lunchCard = index('h2 a[href="guenstig-essen-wien.html"]');
 assert.equal(lunchCard.length, 1);
 assert.match(lunchCard.text(), /Mittagessen unter 10 €/u);
-for (const slug of slugs) {
+for (const slug of ['guenstig-essen-wien', 'geburtstag-gratis-wien', 'kinodonnerstag-wien-drei']) {
   assert.equal(index(`.topic-nav a[href="${slug}.html"]`).length, 1);
   for (const filename of ['index.html', 'angebote-wien-heute.html']) {
     const page = load(fs.readFileSync(path.join(docs, filename), 'utf8'));
