@@ -316,6 +316,8 @@ try {
     [`meta-ig-${taggedNovel.id}`], 'the newer post wins the established offer dedupe');
   assert.equal(taggedWinner.report.sources.instagramGraph.newAccepted, 3);
   assert.equal(taggedWinner.report.sources.instagramGraph.newUniqueAccepted, 1);
+  assert.deepEqual(taggedWinner.report.sources.instagramGraph.newUniqueDealIds, [`meta-ig-${taggedNovel.id}`]);
+  assert(Date.parse(taggedWinner.report.finishedAt) >= Date.parse(taggedWinner.report.generatedAt));
   assert.equal(taggedWinner.state.accountPerformance[account.username].newAccepted, 2,
     'the profile learns once from two distinct posts for the same new campaign');
   assert.equal(taggedWinner.state.hashtagPerformance.viennafood.newAccepted, 1, 'the hashtag learns the same campaign once');

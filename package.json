@@ -57,7 +57,7 @@
     "test:feed-contract": "node scripts/test-deals-feed-contract.mjs",
     "test:featured-sync": "node scripts/test-featured-deal-reference-sync.mjs",
     "test:pipeline-reports": "node scripts/test-pipeline-run-reports.mjs",
-    "test:deal-health-pipeline": "node scripts/test-deal-health-pipeline-report.mjs",
+    "test:deal-health-pipeline": "node --test scripts/test-deal-health-pipeline-report.mjs scripts/test-source-health-evidence.mjs",
     "test:llm-patch-safety": "node scripts/test-live-deal-llm-patches.mjs",
     "test:llm-policy-safety": "node scripts/test-live-deal-llm-policy.mjs",
     "deals:stamp": "node scripts/stamp-deals-feed.mjs",

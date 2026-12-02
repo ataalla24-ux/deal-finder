@@ -46,6 +46,9 @@ try {
     ],
   }));
 
+  fs.writeFileSync(path.join(docsDir, 'deals-pending-community.json'), JSON.stringify({
+    deals: [{ id: 'secret-private-submission', title: 'secret-private-content' }],
+  }));
   const result = spawnSync(process.execPath, ['scraper/build-deal-source-health.js'], {
     cwd: path.resolve('.'),
     env: {
@@ -66,12 +69,19 @@ try {
   assert.deepEqual(health.summary.pipelineRuns.failedSources, ['firecrawl4']);
   const tiktok = health.sources.find((item) => item.sourceKey === 'tiktok-browser');
   assert.equal(tiktok.totalDeals, 2);
+  assert.equal(tiktok.lastRun, null);
+  assert(tiktok.healthScore <= 25);
+  assert.deepEqual(health.summary.topHealthySources, []);
+  assert.equal(tiktok.latestRunYield.newDistinct, null);
+  assert.equal(tiktok.sevenDayDeliveryCohort.confirmedSlack, null);
   assert.equal(tiktok.foodDrinkCount, 1);
   assert.deepEqual(tiktok.topCategories.sort((a, b) => a.value.localeCompare(b.value)), [
     { value: 'essen', count: 1 }, { value: 'kultur', count: 1 },
   ]);
 
   const candidateIndex = JSON.parse(fs.readFileSync(path.join(docsDir, 'deal-candidates-index.json'), 'utf8'));
+  assert(!JSON.stringify(health).includes('secret-private'));
+  assert(!JSON.stringify(candidateIndex).includes('secret-private'));
   const serializedCandidate = JSON.stringify(candidateIndex.candidates[0]);
   assert.doesNotMatch(serializedCandidate, /\\ud83d(?!\\ud[c-f][0-9a-f]{2})/i, 'candidate index must repair lone Unicode surrogates');
   assert.equal(candidateIndex.candidates.find(candidate => candidate.id === 'admission').hasFoodDrinkSignal, false);

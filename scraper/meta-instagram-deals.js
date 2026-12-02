@@ -2172,7 +2172,9 @@ export function retainMetaOutbox(current, previous, now = new Date(), rejectedId
 }
 
 export async function runMetaInstagramCollector(options = {}) {
-  const now = options.now instanceof Date ? options.now : new Date();
+  const clockStart = Date.now();
+  const now = options.now instanceof Date ? options.now : new Date(clockStart);
+  const reportFinish = () => new Date(+now + Math.max(0, Date.now() - clockStart)).toISOString();
   const env = options.env || process.env;
   const config = { ...(options.config || buildConfig(env, now)) };
   const fetchImpl = sharedInstagramFetch(options.fetchImpl || fetch, env);
@@ -2271,6 +2273,7 @@ export async function runMetaInstagramCollector(options = {}) {
 
   if (!configured.adLibrary && !configured.instagramGraph) {
     report.status = 'not-configured';
+    report.finishedAt = reportFinish();
     report.message = 'Configure META_AD_LIBRARY_ACCESS_TOKEN and/or INSTAGRAM_ACCESS_TOKEN.';
     report.preservedDeals = lastGoodPayload?.deals?.length || 0;
     const payload = lastGoodPayload || { lastUpdated: now.toISOString(), source: 'meta-instagram', totalDeals: 0, deals: [] };
@@ -2541,6 +2544,7 @@ export async function runMetaInstagramCollector(options = {}) {
       return [key, { recentFetched, recentAccepted, recentNewAccepted }];
     }));
     report.sources.instagramGraph.newUniqueAccepted = newWinners.length;
+    report.sources.instagramGraph.newUniqueDealIds = newWinners.map(deal => deal.id);
     report.sources.instagramGraph.accountYield = recentYield(accountOutcomes, nextState.accountPerformance);
     report.sources.instagramGraph.hashtagYield = recentYield(hashtagOutcomes, nextState.hashtagPerformance);
   }
@@ -2612,6 +2616,7 @@ export async function runMetaInstagramCollector(options = {}) {
     },
     deals,
   };
+  report.finishedAt = reportFinish();
   if ((report.sources.instagramGraph.budgetDeferred || report.sources.adLibrary.budgetDeferred) && !report.sources.instagramGraph.fetched && !report.sources.adLibrary.fetched && !freshVerifiedDeals.length) {
     report.preservedDeals = lastGoodPayload?.deals?.length || 0;
     report.message = `Shared Meta budget deferred this scan after ${report.selectedAccounts.length} account attempts; preserved ${report.preservedDeals} last-good candidates.`;

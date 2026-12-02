@@ -1,5 +1,6 @@
 import '../sentry/instrument.mjs';
 import { discoveryAvailability } from './discovery-availability.js';
+import { readSourceRunEvidence, measuredSourceYield, currentViennaCount, deliveryStages } from './source-health-evidence.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -27,6 +28,7 @@ const HEALTH_OUTPUT_PATH = path.join(DOCS_DIR, 'deal-source-health.json');
 
 const EXCLUDED_PENDING_FILES = new Set([
   'deals-pending-all.json',
+  'deals-pending-community.json',
   'deals-pending-firecrawl.json',
   'deals-pending-merged.json',
   'deals-pending-instagram.json',
@@ -201,31 +203,6 @@ function loadVerifiedViennaRegistryUsernames() {
     .filter(Boolean));
 }
 
-function loadLatestPipelineReports() {
-  const reports = new Map();
-  const files = fs.readdirSync(DOCS_DIR)
-    .filter((file) => file.startsWith('deal-pipeline-last-run-') && file.endsWith('.json'))
-    .sort((left, right) => left.localeCompare(right));
-  for (const file of files) {
-    const report = readJson(path.join(DOCS_DIR, file), null);
-    const sourceKey = cleanText(report?.sourceKey);
-    if (!sourceKey) continue;
-    reports.set(sourceKey, {
-      status: cleanText(report.status),
-      startedAt: cleanText(report.startedAt),
-      finishedAt: cleanText(report.finishedAt),
-      durationMs: Number(report.durationMs) || 0,
-      counts: report.counts && typeof report.counts === 'object' ? report.counts : {},
-      rejectedByReason: report.rejectedByReason && typeof report.rejectedByReason === 'object'
-        ? report.rejectedByReason
-        : {},
-      errors: Array.isArray(report.errors) ? report.errors.slice(0, 8) : [],
-      reportFile: file,
-    });
-  }
-  return reports;
-}
-
 function hasFoodDrinkSignal(deal) {
   const admission = admissionOfferCategory(deal);
   if (admission) return FOOD_DRINK_CATEGORIES.has(admission);
@@ -261,6 +238,11 @@ function round(value) {
 
 function buildIssues(stats) {
   const issues = [];
+  if (!stats.lastRun || stats.lastRun.evidenceFreshness === 'unknown') issues.push('kein datierter Collector-Lauf belegt');
+  if (stats.lastRun?.evidenceFreshness === 'stale') issues.push('Collector-Bericht älter als 36 Stunden');
+  if (stats.totalDeals && !stats.fresh7dCount) issues.push('kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen');
+  if (stats.lastRun?.counts?.freshlyVerified === 0 && stats.lastRun.counts.retained > 0) issues.push('letzter Lauf enthält nur übernommene Kandidaten');
+  if (stats.lastRun?.outcome === 'partial') issues.push('Collector meldet teilweise Abdeckung');
   if (stats.sourceKey === 'joe' && stats.lastRun?.status === 'completed-with-errors') {
     issues.push('jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht');
   }
@@ -271,7 +253,8 @@ function buildIssues(stats) {
   ) {
     issues.push('letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal');
   }
-  if (stats.totalDeals === 0) issues.push('liefert aktuell 0 Deals');
+  if (!stats.inventoryAvailable) issues.push('Kandidatenbestand fehlt oder ist nicht lesbar');
+  else if (stats.totalDeals === 0) issues.push('liefert aktuell 0 Deals');
   if (stats.totalDeals > 0 && stats.fresh1dRate < 0.2) issues.push('wenige Deals sind frischer als 1 Tag');
   if (stats.totalDeals > 0 && stats.foodDrinkRate < 0.45) issues.push('geringe Food-/Drink-Relevanz');
   if (stats.totalDeals > 0 && stats.promoRate < 0.35) issues.push('wenige klare Gratis-/Promo-Signale');
@@ -290,7 +273,9 @@ function buildHealthScore(stats) {
     stats.promoRate * 16 +
     stats.fresh1dRate * 14 +
     (1 - stats.missingUrlRate) * 6;
-  const ceiling = stats.sourceKey === 'joe' && stats.lastRun?.status === 'completed-with-errors' ? 50 : 100;
+  const freshEvidence = stats.lastRun?.evidenceFreshness === 'fresh' && stats.fresh7dCount > 0;
+  if (stats.lastRun?.counts?.freshlyVerified === 0 && stats.lastRun.counts.retained > 0) return Math.min(25, Math.round(score));
+  const ceiling = !freshEvidence ? 25 : stats.lastRun.outcome === 'success' ? 100 : stats.lastRun.outcome === 'partial' ? 50 : 25;
   return Math.max(0, Math.min(ceiling, Math.round(score)));
 }
 
@@ -343,8 +328,16 @@ function buildSourceWeightScore(stats) {
 async function main() {
   const now = Date.now();
   const verifiedViennaRegistryUsernames = loadVerifiedViennaRegistryUsernames();
-  const latestPipelineReports = loadLatestPipelineReports();
-  const allPendingFiles = fs.readdirSync(DOCS_DIR)
+  const files = fs.readdirSync(DOCS_DIR);
+  const readDocs = file => readJson(path.join(DOCS_DIR, file));
+  const readReviews = file => readJson(path.join(path.dirname(DOCS_DIR), 'reviews', file));
+  const { runs: latestPipelineReports, cohorts } = readSourceRunEvidence(files, readDocs, readReviews, now,
+    readDocs('deal-source-health.json')?.sources || []);
+  const yieldEvidence = measuredSourceYield({ feedback: readDocs('deal-review-feedback.json'),
+    operations: readReviews('server-operations-report.json'), baseline: readReviews('source-publication-baseline.json'),
+    runs: latestPipelineReports, cohorts, now });
+  const dealsBySource = new Map();
+  const allPendingFiles = files
     .filter((file) => file.startsWith('deals-pending-') && file.endsWith('.json'))
     .filter((file) => !EXCLUDED_PENDING_FILES.has(file))
     .sort((a, b) => a.localeCompare(b));
@@ -357,7 +350,12 @@ async function main() {
     const fileData = readJson(filePath, {}) || {};
     const sourceKey = sourceKeyFromFile(file);
     const deals = Array.isArray(fileData.deals) ? fileData.deals : [];
-    filesSummary.push({ sourceKey, file, totalDeals: deals.length });
+    filesSummary.push({ sourceKey, file, inventoryAvailable: Array.isArray(fileData.deals) });
+    const byId = new Map();
+    for (const deal of deals) {
+      if (deal?.id) byId.set(deal.id, byId.has(deal.id) ? null : deal);
+    }
+    dealsBySource.set(sourceKey, byId);
 
     for (const rawDeal of deals) {
       const deal = normalizeDealRecord(rawDeal || {});
@@ -427,11 +425,16 @@ async function main() {
     signatureMap.set(candidate.signature, entry);
   }
 
+  const inventoried = new Set(filesSummary.map(row => row.sourceKey));
+  for (const sourceKey of latestPipelineReports.keys()) {
+    if (!inventoried.has(sourceKey)) filesSummary.push({ sourceKey, file: null, inventoryAvailable: false });
+  }
   const sourceStats = new Map();
   for (const fileSummary of filesSummary) {
     sourceStats.set(fileSummary.sourceKey, {
       sourceKey: fileSummary.sourceKey,
       file: fileSummary.file,
+      inventoryAvailable: fileSummary.inventoryAvailable,
       sourceLabel: SOURCE_LABEL_OVERRIDES[fileSummary.sourceKey] || fileSummary.sourceKey,
       totalDeals: 0,
       uniqueDeals: 0,
@@ -494,8 +497,14 @@ async function main() {
 
   const sources = [...sourceStats.values()].map((stats) => {
     const total = stats.totalDeals || 1;
+    const cohort = cohorts.get(stats.sourceKey);
+    const stages = deliveryStages(stats.sourceKey, yieldEvidence, cohort, stats.lastRun?.startedAt);
     const normalized = {
       ...stats,
+      latestRunYield: { scope: cohort?.scope || null, newDistinct: cohort?.count ?? null,
+        currentVienna: currentViennaCount(cohort, dealsBySource.get(stats.sourceKey), verifiedViennaRegistryUsernames, now),
+        ...stages.latestRun },
+      sevenDayDeliveryCohort: stages.sevenDay,
       uniqueRate: round(stats.uniqueDeals / total),
       duplicateRate: round(stats.duplicateAcrossSources / total),
       fresh1dRate: round(stats.fresh1dCount / total),
@@ -571,12 +580,19 @@ async function main() {
       readJson(path.join(DOCS_DIR, 'instagram-ai-report.json'), {}) || {},
       readJson(path.join(DOCS_DIR, 'tiktok-scanner-report.json'), {}) || {}, new Date(now)),
     summary: {
+      yieldEvidence: {
+        feedbackUpdatedAt: yieldEvidence.feedbackAt, lastPublicCheck: yieldEvidence.lastPublicCheck,
+        unassignedSevenDayReceipts: yieldEvidence.perSource.get('unattributed') || yieldEvidence.empty,
+        basis: 'Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks.'
+      },
       filesConsidered: allPendingFiles.length,
       totalCandidates: candidates.length,
       uniqueCandidates,
       distinctCandidates,
       duplicateClusters,
-      topHealthySources: sources.slice(0, 5).map((source) => ({
+      topHealthySources: sources.filter(source => source.lastRun?.evidenceFreshness === 'fresh'
+        && source.lastRun.outcome === 'success' && source.fresh7dCount > 0
+        && !(source.lastRun.counts.freshlyVerified === 0 && source.lastRun.counts.retained > 0)).slice(0, 5).map((source) => ({
         sourceKey: source.sourceKey,
         sourceLabel: source.sourceLabel,
         healthScore: source.healthScore,
@@ -626,7 +642,7 @@ async function main() {
           .filter(([, report]) => report.status === 'failed')
           .map(([sourceKey]) => sourceKey),
         completedWithErrors: [...latestPipelineReports.entries()]
-          .filter(([, report]) => report.status === 'completed-with-errors')
+          .filter(([, report]) => report.outcome === 'partial')
           .map(([sourceKey]) => sourceKey),
       },
     },
