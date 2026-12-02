@@ -126,13 +126,13 @@ async function revisitHomepage({ at, body = '', responseStatus = 200, finalUrl =
   return { files, requests, report, deals: files['docs/deals-pending-vienna-websites.json'].deals };
 }
 const retainedHome = await revisitHomepage({ at: new Date(+homeNow + 86400000) });
-assert.equal(retainedHome.requests.length, 0, 'the 30-day homepage policy remains unchanged');
+assert.equal(retainedHome.requests.length, 0, 'a successful active homepage is retained until due');
 assert.equal(retainedHome.report.homepageCandidatesThisRun, 0);
 assert.equal(retainedHome.report.retainedCandidateCount, 2);
 assert.equal(retainedHome.deals[0].evidence.checkedAt, homeNow.toISOString(), 'retaining output never refreshes source evidence');
 const staleHome = await revisitHomepage({ at: new Date(+homeNow + 9 * 86400000) });
-assert.equal(staleHome.requests.length, 0);
-assert.equal(staleHome.deals.length, 0, 'homepage proof expires before the next scheduled homepage revisit');
+assert.equal(staleHome.requests.length, 2, 'active homepage is rechecked before its old thirty-day interval');
+assert.equal(staleHome.deals.length, 0, 'a newly checked empty page cannot retain the old deal');
 for (const fixture of [
   { body: '<h2>Unsere Pizza und Pasta</h2><p>Mittagsmenü 12 Euro.</p>' },
   { body: '<h2>20 % Rabatt auf Pizza</h2><p>In Wien bis 30.12.2026.</p>', finalUrl: 'https://other.example/' },
@@ -235,3 +235,27 @@ curatedFiles['reviews/vienna-merchant-website-state.json'] = { [sweetsTask.merch
   status: 'deferred', httpStatus: 429, checkedAt: homeNow.toISOString() } };
 assert.equal((await runCurated()).requests.length, 0, 'curated pages honour host restrictions');
 console.log('Vienna merchant discovery: directory safety, product evidence, legacy replay and curated offer checks passed');
+
+const { merchantPageObservation, merchantRevisitDays } = await import('../scraper/merchant-offer-discovery.js');
+const active = { status: 'ok', deals: [{ id:'known', validUntil:'2026-12-31', evidence:{contentHash:'a'} }] };
+const same = { ...active, ...merchantPageObservation(active, active) };
+assert.equal(merchantRevisitDays(active, false, homeNow), 2);
+assert.equal(merchantRevisitDays(same, false, homeNow), 3);
+assert.equal(merchantPageObservation({ ...active, deals: [] }, same).unchangedChecks, 0);
+assert.equal(merchantRevisitDays({ status:'ok', unchangedChecks:3 }, true, homeNow), 30);
+const conditionalFiles = structuredClone(homeFiles);
+const checkedEmpty = { status: 'ok', policyVersion: 2, checkedAt: new Date(+homeNow - 32 * 86400000).toISOString(),
+  homepageDeals: [], handles: [], offerUrls: [], etag: '"observed"', validatorUrl: homeUrl };
+Object.assign(checkedEmpty, merchantPageObservation(checkedEmpty));
+conditionalFiles['reviews/vienna-merchant-website-state.json'] = { [homeUrl]: checkedEmpty };
+const responses = [];
+await runDiscovery({ now:homeNow, curatedPages:[], read:(f,fb)=>conditionalFiles[f] || fb,
+  save:(f,v)=>{ conditionalFiles[f]=v; }, wait:async()=>{}, log:()=>{},
+  fetchPage:async (url, _hops, _origin, _allowed, validators) => {
+    if(url.endsWith('/robots.txt')) return {url,status:404,headers:{}};
+    responses.push(validators);
+    return {url,status:304,headers:{}};
+  } });
+assert.deepEqual(responses, [{'if-none-match':'"observed"'}]);
+assert.equal(conditionalFiles['reviews/vienna-merchant-website-state.json'][homeUrl].unchangedChecks,1);
+assert.deepEqual(conditionalFiles['docs/deals-pending-vienna-websites.json'].deals,[]);

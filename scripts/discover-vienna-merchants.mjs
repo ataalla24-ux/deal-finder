@@ -5,7 +5,7 @@ import robotsParser from 'robots-parser';
 import { resolve4 } from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 import { VIENNA_FOOD_QUERY, buildMerchantDirectory, discoveryAccounts, extractMerchantLinks, merchantWebsite } from '../scraper/vienna-merchant-discovery.js';
-import { CURATED_MERCHANT_PAGES, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
+import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantRevisitDays, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
 import { sourceHttpError, sourceFailureFields } from '../scraper/source-http-policy.js';
 import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 
@@ -27,7 +27,7 @@ export function publicIPv4(address) {
 }
 
 // Pin a public DNS result for the connection; validate each redirect separately.
-export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true) {
+export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}) {
   const normalized = merchantWebsite(value);
   if (!normalized || hops > 3) throw new Error('Blocked URL or redirect limit');
   const url = new URL(normalized);
@@ -37,7 +37,7 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
   if (!addresses.length || !addresses.every(publicIPv4)) throw new Error('Non-public destination');
   const response = await new Promise((resolve, reject) => {
     const req = https.get(url, {
-      headers: { 'user-agent': userAgent, 'accept': 'text/html,text/plain', 'accept-encoding': 'identity' },
+      headers: { ...validators, 'user-agent': userAgent, 'accept': 'text/html,text/plain', 'accept-encoding': 'identity' },
       lookup: (host, options, callback) => options?.all ? callback(null, [{ address: addresses[0], family: 4 }]) : callback(null, addresses[0], 4),
     }, res => {
       const chunks = []; let size = 0;
@@ -58,7 +58,8 @@ export function robotsAllowsDiscovery(text, url = 'https://example.com/') {
 }
 
 export async function runDiscovery(options = {}) {
-  const now = options.now || new Date();
+  const startTime = Date.now();
+  const now = options.now || new Date(startTime);
   const read = options.read || readJson;
   const save = options.save || writeJson;
   const fetchPage = options.fetchPage || fetchMerchantPage;
@@ -87,13 +88,19 @@ export async function runDiscovery(options = {}) {
   }
   const budget = Math.max(0, Math.min(500, Number(process.env.VIENNA_WEBSITE_BUDGET ?? 200) || 0));
   const offerTasks = selectMerchantOfferPages(directory, state, offerState, now, budget, powerReport, options.curatedPages ?? CURATED_MERCHANT_PAGES);
-  const sites = [...new Set(directory.merchants.map(m => m.website).filter(Boolean))]
-    .filter(url => !merchantOfferHostPaused(url, offerState, now, powerReport)
+  const websiteDueAt = url => {
+    const row = state[url];
+    if (row?.policyVersion !== 2) return 0;
+    return (Date.parse(row.checkedAt) || 0) + merchantRevisitDays(row, true, now) * 86400000;
+  };
+  const sites = [...homepageMerchants.keys()].map(url => ({ url, dueAt: websiteDueAt(url) }))
+    .filter(({ url, dueAt }) => dueAt <= +now && !(Date.parse(state[url]?.retryAt) > +now))
+    .filter(({ url }) => !merchantOfferHostPaused(url, offerState, now, powerReport)
       && !merchantOfferHostPaused(url, state, now))
-    .filter(url => !offerTasks.some(task => new URL(task.url).origin === new URL(url).origin))
-    .filter(url => state[url]?.policyVersion !== 2 || Date.parse(state[url].checkedAt) < now.getTime() - 30 * 86400000)
-    .sort((a,b) => (Date.parse(state[a]?.checkedAt) || 0) - (Date.parse(state[b]?.checkedAt) || 0) || a.localeCompare(b))
-    .slice(0, budget - offerTasks.length);
+    .filter(({ url }) => !offerTasks.some(task => new URL(task.url).origin === new URL(url).origin))
+    .sort((a,b) => a.dueAt - b.dueAt || a.url.localeCompare(b.url))
+    .slice(0, budget - offerTasks.length)
+    .map(task => task.url);
   const tasks = [...offerTasks, ...sites.map(url => ({ url, homepageMerchant: homepageMerchants.get(url) }))];
   const homepageCandidatesThisRun = [], offerPageCandidatesThisRun = [];
   let cursor = 0;
@@ -109,8 +116,20 @@ export async function runDiscovery(options = {}) {
         const delay = robots.status === 200 ? robotsParser(new URL('/robots.txt', url).href, robots.body).getCrawlDelay(userAgent) || 0 : 0;
         if (delay > 15) throw new Error('Long crawl delay deferred');
         await wait(Math.max(500, delay * 1000));
+        const previous = targetState[url];
+        // Positive candidates need full re-extraction of the current terms and dates.
+        const cachedEmpty = previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
+          && !(previous.deals || previous.homepageDeals || []).length;
+        const validators = {};
+        if (cachedEmpty && previous.etag) validators['if-none-match'] = previous.etag;
+        else if (cachedEmpty && previous.lastModified) validators['if-modified-since'] = previous.lastModified;
         const page = await fetchPage(url, 0, task.merchant ? new URL(url).origin : '',
-          task.merchant && robots.status === 200 ? value => robotsAllowsDiscovery(robots.body, value) : () => true);
+          task.merchant && robots.status === 200 ? value => robotsAllowsDiscovery(robots.body, value) : () => true, validators);
+        if (page.status === 304 && page.url === url && Object.keys(validators).length) {
+          targetState[url] = { ...previous, checkedAt: now.toISOString(), ...merchantPageObservation(previous, previous) };
+          save(task.merchant ? 'reviews/vienna-merchant-offer-state.json' : 'reviews/vienna-merchant-website-state.json', targetState);
+          continue;
+        }
         if (page.status !== 200) throw sourceHttpError(page.status, page.headers['retry-after'], now);
         if (page.status !== 200 || !/text\/html/i.test(page.headers['content-type'] || '')) throw new Error(`HTML unavailable (${page.status})`);
         if (task.merchant) {
@@ -128,6 +147,12 @@ export async function runDiscovery(options = {}) {
             ...extractMerchantLinks(page.body, page.url), homepageDeals };
           homepageCandidatesThisRun.push(...homepageDeals);
         }
+        Object.assign(targetState[url], merchantPageObservation(targetState[url], previous));
+        if (page.url === url && (page.headers.etag || page.headers['last-modified'])) {
+          targetState[url].validatorUrl = url;
+          if (page.headers.etag) targetState[url].etag = page.headers.etag;
+          if (page.headers['last-modified']) targetState[url].lastModified = page.headers['last-modified'];
+        }
       } catch (error) {
         targetState[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'deferred', reason: error.message, ...sourceFailureFields(error) };
       }
@@ -139,7 +164,10 @@ export async function runDiscovery(options = {}) {
   save('docs/deals-pending-vienna-websites.json', { lastUpdated: now.toISOString(), runProvenance: githubRunProvenance(), source: 'vienna-merchant-website', deals: candidates });
   const accounts = discoveryAccounts(directory, state, now);
   save('docs/vienna-discovery-accounts.json', { generatedAt: now.toISOString(), attribution: directory.attribution, licenseUrl: directory.licenseUrl, accounts });
-  const report = { generatedAt: now.toISOString(), runProvenance: githubRunProvenance(), venues: directory.merchants.length, websites: new Set(directory.merchants.map(m => m.website).filter(Boolean)).size,
+  const successfulPages = tasks.filter(task => (task.merchant ? offerState : state)[task.url]?.status === 'ok').length;
+  const report = { startedAt: now.toISOString(), finishedAt: new Date(+now + Date.now() - startTime).toISOString(),
+    status: !tasks.length ? 'no-pages-due' : successfulPages === tasks.length ? 'completed' : 'completed-with-errors',
+    successfulPages, generatedAt: now.toISOString(), runProvenance: githubRunProvenance(), venues: directory.merchants.length, websites: new Set(directory.merchants.map(m => m.website).filter(Boolean)).size,
     sitesAttemptedThisRun: sites.length, offerPagesAttemptedThisRun: offerTasks.length,
     totalPageSlotsUsed: tasks.length, pageSlotBudget: budget,
     offerCandidates: candidates.length, offerPagesDeferredThisRun: offerTasks.filter(t => offerState[t.url]?.status !== 'ok').length,

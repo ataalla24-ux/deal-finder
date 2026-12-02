@@ -98,6 +98,29 @@ export function canonicalHomepageUrl(value, website) {
   } catch { return ''; }
 }
 
+// Compare extracted offer evidence, not changing page decorations or crawl timestamps.
+export function merchantPageObservation(row, previous) {
+  const signature = value => createHash('sha256').update(JSON.stringify([
+    [...(value.offerUrls || [])].sort(),
+    (value.deals || value.homepageDeals || []).map(deal =>
+      [deal.id, deal.evidence?.contentHash, deal.validFrom, deal.validUntil]).sort(),
+  ])).digest('hex');
+  const offerHash = signature(row);
+  const same = previous?.status === 'ok' && offerHash === (previous.offerHash || signature(previous));
+  return { offerHash, unchangedChecks: same ? Math.min(10, (Number(previous.unchangedChecks) || 0) + 1) : 0 };
+}
+
+export function merchantRevisitDays(row, homepage, now) {
+  if (row?.status !== 'ok') return homepage ? 30 : 14;
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
+  const productive = (row.deals || row.homepageDeals || []).some(deal =>
+    !deal.validUntil || String(deal.validUntil).slice(0, 10) >= today);
+  const stable = Math.min(3, Math.max(0, Number(row.unchangedChecks) || 0));
+  if (productive) return [2, 3, 5, 7][stable];
+  if (!homepage || row.offerUrls?.length) return [3, 5, 7, 7][stable];
+  return [7, 14, 21, 30][stable];
+}
+
 // Offer pages replace homepage slots; they do not add a second request budget.
 export function selectMerchantOfferPages(directory, websiteState, offerState, now, budget, powerReport = {}, curatedPages = []) {
   const coveredUrls = new Set();
@@ -122,10 +145,10 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
     for (const raw of site.offerUrls || []) {
       const url = canonicalOfferUrl(raw, merchant.website);
       if (!url || byUrl.has(url) || coveredUrls.has(url)
-        || merchantOfferHostPaused(url, offerState, now)
+        || merchantOfferHostPaused(url, offerState, now) || merchantOfferHostPaused(url, websiteState, now)
         || blockedHosts.has(new URL(url).hostname.replace(/^www\./, ''))) continue;
       const previous = offerState[url];
-      const cooldown = previous?.status === 'ok' ? 7 : 14;
+      const cooldown = merchantRevisitDays(previous, false, now);
       if (Date.parse(previous?.retryAt) > +now) continue;
       if (Date.parse(previous?.checkedAt) > +now - cooldown * DAY) continue;
       byUrl.set(url, { url, merchant, checkedAt: previous?.checkedAt || '' });
@@ -138,10 +161,12 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
     if (coveredUrls.has(url) || merchantOfferHostPaused(url, offerState, now, powerReport)
       || merchantOfferHostPaused(url, websiteState, now)) continue;
     const previous = offerState[url];
-    if (Date.parse(previous?.retryAt) > +now || Date.parse(previous?.checkedAt) > +now - (previous?.status === 'ok' ? 7 : 14) * DAY) continue;
+    if (Date.parse(previous?.retryAt) > +now || Date.parse(previous?.checkedAt) > +now - merchantRevisitDays(previous, false, now) * DAY) continue;
     byUrl.set(url, { ...task, checkedAt: previous?.checkedAt || '' });
   }
-  const ranked = [...byUrl.values()].sort((a, b) => Number(Boolean(b.curated)) - Number(Boolean(a.curated)) || (Date.parse(a.checkedAt) || 0) - (Date.parse(b.checkedAt) || 0) || a.url.localeCompare(b.url));
+  const dueAt = row => (Date.parse(row.checkedAt) || 0) + merchantRevisitDays(offerState[row.url], false, now) * DAY;
+  const ranked = [...byUrl.values()].sort((a, b) => dueAt(a) - dueAt(b)
+    || Number(Boolean(b.curated)) - Number(Boolean(a.curated)) || a.url.localeCompare(b.url));
   const domains = new Set();
   return ranked.filter(row => {
     const host = new URL(row.url).hostname;
