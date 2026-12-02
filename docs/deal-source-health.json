@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T21:16:14.951Z",
+  "generatedAt": "2026-12-02T22:17:53.471Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,31 +33,31 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-02T14:27:42.224Z",
+        "observedAt": "2026-12-02T22:17:09.881Z",
         "status": "paused",
-        "reason": "provider-error",
+        "reason": "public-only",
         "retryAt": "2026-12-03T20:57:14.412Z",
-        "attempted": 1,
+        "attempted": 0,
         "rawItems": 0,
         "deliveredToSlack": null
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-02T14:27:42.224Z",
-        "status": "no-block-reported",
-        "reason": "",
-        "retryAt": "",
-        "attempted": 1,
+        "observedAt": "2026-12-02T22:17:09.881Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-03T02:15:28.873Z",
+        "attempted": 2,
         "deliveredToSlack": null
       }
     ]
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-02T20:55:53.342Z",
+      "feedbackUpdatedAt": "2026-12-02T21:25:55.627Z",
       "lastPublicCheck": "2026-12-02T19:43:05.583Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 8,
+        "confirmedSlack": 7,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -302,6 +302,7 @@
         "joe",
         "power",
         "meta-instagram",
+        "tiktok",
         "instagram-ai",
         "food-providers"
       ]
@@ -733,7 +734,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 75,
+        "confirmedSlack": 74,
         "confirmedApproved": 13,
         "observedPublic": 11
       },
@@ -2850,11 +2851,11 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-02T14:25:55.771Z",
-        "finishedAt": "2026-12-02T14:27:42.224Z",
-        "observedAt": "2026-12-02T14:27:42.224Z",
+        "status": "discovery-degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-02T22:15:26.768Z",
+        "finishedAt": "2026-12-02T22:17:09.881Z",
+        "observedAt": "2026-12-02T22:17:09.881Z",
         "evidenceFreshness": "fresh",
         "reportFile": "tiktok-scanner-report.json",
         "counts": {
@@ -2864,12 +2865,12 @@
         "lastSuccessfulAt": "2026-12-02T14:27:42.224Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 2,
@@ -2888,6 +2889,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
