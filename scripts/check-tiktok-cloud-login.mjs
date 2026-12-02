@@ -19,6 +19,8 @@ try {
   if (mode === 'inspect-password' && new URL(page.url()).origin === 'https://www.tiktok.com' && response?.status() === 200) {
     await page.getByRole('link', { name: 'Use phone / email / username', exact: true }).click({ timeout: 5000 });
     await page.waitForTimeout(1500);
+    await page.getByRole('link', { name: 'Log in with email or username', exact: true }).click({ timeout: 5000 });
+    await page.waitForTimeout(1500);
   }
   report.origin = new URL(page.url()).origin;
   report.pathname = new URL(page.url()).pathname;
@@ -29,6 +31,7 @@ try {
         text: (el.getAttribute('aria-label') || el.innerText || '').trim().slice(0, 160),
         placeholder: el.getAttribute('placeholder'), name: el.getAttribute('name') })));
     report.framePaths = page.frames().map(frame => { try { const u = new URL(frame.url()); return { origin: u.origin, pathname: u.pathname }; } catch { return {}; } });
+    report.forms = await page.evaluate(() => [...document.querySelectorAll('form')].map(form => ({ method: form.method, targetOrigin: new URL(form.action || location.href).origin, targetPath: new URL(form.action || location.href).pathname })));
   }
   report.outcome = 'login-page-inspected';
 } catch {
