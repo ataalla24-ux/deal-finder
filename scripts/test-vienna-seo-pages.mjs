@@ -68,6 +68,24 @@ const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
+const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wien.html'), 'utf8'));
+const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
+const rows = comparison.find('tbody tr').toArray().map(row => delivery(row));
+assert.deepEqual(rows.map(row => row.find('th[scope="row"]').text()), ['foodora', 'Wolt', 'Lieferando']);
+assert.match(rows[0].text(), /GENUSS.*Kein allgemein bestätigter Rabatt.*60 % sind keine heutige Zusage/s);
+assert.match(rows[1].text(), /7 € ab 16 €.*Kein öffentlicher allgemeiner Textcode.*früher geprüften Details/s);
+assert.match(rows[2].text(), /12 € ab 20 € mit NEU12.*erste App-Bestellung/s);
+assert.match(comparison.text(), /11 €.*20 − 12 \+ 3.*16 €.*20 − 7 \+ 3.*23 € minus/s);
+assert.match(comparison.text(), /Rechenbeispiele, keine Lieferpreise/);
+assert.match(comparison.text(), /Bestandskunden/);
+assert.equal(comparison.find('.table-scroll[tabindex="0"] table[aria-labelledby="lieferservice-vergleich"]').length, 1);
+for (const row of rows) {
+  assert.equal(row.find('a[href^="https://"]').length, 1);
+  const provider = load(fs.readFileSync(path.join(docs, 'blog', row.find('th a').attr('href')), 'utf8'));
+  assert.equal(provider('a[href="app-gutscheine-wien.html#lieferservice-vergleich"]').length, 1);
+}
+assert.equal(delivery('link[rel="canonical"]').attr('href'), 'https://freefinder.at/blog/app-gutscheine-wien.html');
+assert.equal(index('h2 a[href="app-gutscheine-wien.html"]').length, 1);
 const lunchCard = index('h2 a[href="guenstig-essen-wien.html"]');
 assert.equal(lunchCard.length, 1);
 assert.match(lunchCard.text(), /Mittagessen unter 10 €/u);

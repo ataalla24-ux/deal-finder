@@ -242,7 +242,7 @@ export const backfillGuides = [
       ['Gilt NEU12 am Silvesterabend 2026?', 'Die aktuelle Aktionsseite nennt den 31. Dezember 2026, aber keine gesicherte Uhrzeit. Verlass dich nicht auf Silvesterabend und prüfe den Rabatt im Warenkorb.'],
       ['Kann ich NEU12 mit einem persönlichen Gutschein kombinieren?', 'Die Aktionsbedingungen schließen eine Kombination mit anderen Rabatten aus. Vergleiche den Endpreis mit jeweils einem gültigen Gutschein.'],
     ],
-    related: [['Wolt: 7 € ab 16 € in Wien', 'wolt-7-euro-neukunden-wien-aida-honu.html'], ['foodora: Code GENUSS prüfen', 'foodora-60-prozent-rabatt-genuss-wien.html'], ['Lieferando+ mit Drei', 'lieferando-plus-drei-wien.html'], ...foodLinks.slice(0, 1)],
+    related: [['foodora, Wolt und Lieferando vergleichen', 'app-gutscheine-wien.html#lieferservice-vergleich'], ['Wolt: 7 € ab 16 € in Wien', 'wolt-7-euro-neukunden-wien-aida-honu.html'], ['foodora: Code GENUSS prüfen', 'foodora-60-prozent-rabatt-genuss-wien.html'], ['Lieferando+ mit Drei', 'lieferando-plus-drei-wien.html'], ...foodLinks.slice(0, 1)],
   }),
   guide({
     "ids": [

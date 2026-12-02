@@ -990,7 +990,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
       ['Hat der foodora-Code ein Ablaufdatum?', 'Die am 30. November geprüfte öffentliche Fassung nennt kein festes Enddatum. foodora kann den Code trotzdem ändern oder einschränken.'],
       ['Gilt der Code für jede Bestellung?', 'Nicht garantiert. Konto, Restaurant, Liefergebiet, Mindestbestellwert und Gebühren können die Einlösung beeinflussen.'],
     ],
-    related: [['Wolt: Gutscheine und Angebote in Wien', 'wolt-7-euro-neukunden-wien-aida-honu.html'], ['Lieferando: Code NEU12 und Bedingungen', 'lieferando-neu12-12-euro-gutschein-wien.html'], ['McDonald’s: 1+1 in App und über foodora', 'mcdonalds-chicken-mcnuggets-1plus1-oesterreich.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Rabatte in Wien', 'rabatte-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
+    related: [['foodora, Wolt und Lieferando vergleichen', 'app-gutscheine-wien.html#lieferservice-vergleich'], ['Wolt: Gutscheine und Angebote in Wien', 'wolt-7-euro-neukunden-wien-aida-honu.html'], ['Lieferando: Code NEU12 und Bedingungen', 'lieferando-neu12-12-euro-gutschein-wien.html'], ['McDonald’s: 1+1 in App und über foodora', 'mcdonalds-chicken-mcnuggets-1plus1-oesterreich.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['Rabatte in Wien', 'rabatte-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
     slug: 'interpolburger-2-euro-wien',
@@ -1389,16 +1389,32 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
     related: [['NORDSEE: Coupons und Menüpreise', 'nordsee-coupons-wien.html'], ['Gutscheine in Wien', 'gutscheine-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
-    slug: 'app-gutscheine-wien',
-    title: 'App-Gutscheine in Wien heute sicher nutzen',
-    meta: 'App-Gutscheine in Wien heute nutzen: Aktivierung, Ablaufdatum, Filiale und Einlösefenster vor dem Bezahlen zuverlässig prüfen.',
-    eyebrow: 'App-Gutscheine Wien',
-    headline: 'App-Gutscheine in Wien heute aktivieren, ohne den Coupon zu früh zu verbrauchen.',
-    intro: 'Digitale Coupons können an Konto, Standort, Gerät oder ein kurzes Einlösefenster gebunden sein. Dieser Tagescheck begleitet dich von der aktuellen Angebotsansicht bis zur Kassa.',
-    published: '2026-08-26', publishedLabel: '26. August 2026', modified: '2026-09-20', modifiedLabel: '20. September 2026',
+    slug: 'app-gutscheine-wien', topic: 'essen', refreshCard: true, cardLinkLabel: 'Lieferdienste vergleichen',
+    title: 'App-Gutscheine Wien: foodora, Wolt & Lieferando im Vergleich',
+    meta: 'foodora, Wolt und Lieferando in Wien vergleichen: Gutscheincode, Mindestbestellwert, Liefergebühren und Alternativen für Bestandskunden.',
+    eyebrow: 'App-Gutscheine · Wien',
+    headline: 'foodora, Wolt und Lieferando: App-Gutscheine in Wien vergleichen',
+    intro: 'Welche Liefer-App ist für deine Bestellung günstiger? Vergleiche die Bedingungen, den Mindestbestellwert und den Betrag nach Gebühren. Weiter unten findest du Tipps für digitale Coupons im Restaurant oder Geschäft.',
+    published: '2026-08-26', publishedLabel: '26. August 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
     image: '/og-preview-stores.png', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'FreeFinder für iPhone und Android mit lokalen Wiener Angeboten',
     sections: [
+      ['lieferservice-vergleich', 'Wiener Lieferservice-Gutscheine im Vergleich', `
+        <p><strong>Stand: <time datetime="2026-12-02">2. Dezember 2026</time>.</strong> Die Übersicht vergleicht veröffentlichte Hinweise, keine Testbestellungen. Die tatsächliche Auswahl hängt von Adresse, Restaurant, Bestellzeit und Konto ab.</p>
+        <div class="table-scroll" role="region" aria-label="Gutscheine und Bestellwerte bei drei Lieferdiensten" tabindex="0">
+          <table aria-labelledby="lieferservice-vergleich"><thead><tr><th scope="col">Liefer-App</th><th scope="col">Was ist öffentlich belegt?</th><th scope="col">Was musst du prüfen?</th></tr></thead><tbody>
+            <tr><th scope="row"><a href="foodora-60-prozent-rabatt-genuss-wien.html">foodora</a></th><td><strong>GENUSS</strong> ist auf der <a href="https://www.foodora.at/campaigns?lat=48.20807&amp;lng=16.37122&amp;url_key=AT_food_HVA1_loggedout" rel="noopener">Wiener Aktionsseite</a> sichtbar. Kein allgemein bestätigter Rabatt oder Mindestbestellwert.</td><td>Ob dein Konto den Code annehmen kann und der Abzug wirklich erscheint. Die früher dokumentierten 60 % sind keine heutige Zusage.</td></tr>
+            <tr><th scope="row"><a href="wolt-7-euro-neukunden-wien-aida-honu.html">Wolt</a></th><td><strong>7 € ab 16 €</strong> bei ausgewählten Restaurants in der <a href="https://wolt.com/de-at/aut/vienna" rel="noopener">Wiener Wolt-Auswahl</a>. Kein öffentlicher allgemeiner Textcode dafür bestätigt.</td><td>Aktuelle Restaurant- und Kontobedingungen. In den früher geprüften Details war es ein Vorteil für Neukunden mit lokaler Telefonnummer, nur für Lieferung.</td></tr>
+            <tr><th scope="row"><a href="lieferando-neu12-12-euro-gutschein-wien.html">Lieferando</a></th><td><strong>12 € ab 20 € mit NEU12</strong> laut <a href="https://www.lieferando.at/deals/voucher/" rel="noopener">österreichischer Aktionsseite</a>. Einmalig für die erste App-Bestellung, online bezahlen.</td><td>Kontingent, Zusatzgebühren und Bedingungen des Restaurants. Nicht mit anderen Rabatten kombinierbar.</td></tr>
+          </tbody></table>
+        </div>
+        <h3>Rechenbeispiel: 20 € Warenwert, 3 € Gebühren</h3>
+        <p>Angenommen, dieselben Speisen kosten in jeder App 20 €, sind rabattfähig und die Gebühren betragen in jeder App 3 €. Dann wären es mit angenommenem <strong>NEU12 bei Lieferando 11 €</strong> (20 − 12 + 3) und mit angenommenem <strong>Wolt-Vorteil 16 €</strong> (20 − 7 + 3). Bei <strong>foodora</strong> wären es 23 € minus dem tatsächlich angezeigten GENUSS-Abzug; ohne Abzug bleiben 23 €. Das sind Rechenbeispiele, keine Lieferpreise oder Zusagen für dein Konto.</p>
+        <p>Unter 20 € Warenwert greift NEU12 laut Konditionen nicht. Der gelistete Wolt-Vorteil beginnt bei 16 €. Rechne auch durch, ob es sich wirklich lohnt, dafür etwas zusätzlich in den Warenkorb zu legen.</p>
+        <h3>Was lohnt sich für Bestandskunden?</h3>
+        <p>Wer bereits bestellt hat, sollte den Erstbestellerrabatt nicht einrechnen. Vergleiche stattdessen die Angebote in deinem Konto und für deine Adresse: etwa <a href="https://wolt.com/de-at/aut/vienna/230815_vie_item-discounts" rel="noopener">markierte Wolt-Produktrabatte und 1+1</a>, <a href="https://www.lieferando.at/deals/deals-vorteile/" rel="noopener">Lieferando-Restaurantangebote</a> und bei foodora die im <a href="https://www.foodora.at/contents/deals" rel="noopener">Konto angezeigten Gutscheine</a>. Gratislieferung bedeutet nicht automatisch, dass etwa Servicegebühren entfallen.</p>
+        <h3>So findest du den niedrigsten Endpreis für deine Bestellung</h3>
+        <ol><li>Gleiche Lieferadresse, gleiche Filiale, gleiche Gerichte und Portionsgrößen vergleichen. Auch Speisekartenpreise können abweichen.</li><li>Lieferung mit Lieferung vergleichen. Abholung separat rechnen, falls du sie wirklich nutzen möchtest.</li><li>Nur den im Warenkorb sichtbaren Rabatt abziehen. Liefer-, Service- und Verpackungskosten, gegebenenfalls Pfand und den Aufpreis für Zusatzartikel berücksichtigen.</li><li>Erst danach entscheiden, wie viel du tatsächlich zahlst. Ein beworbener Prozentsatz allein sagt das nicht.</li></ol>`],
       ['funktion', 'So funktionieren digitale Coupons', `<p><strong>App-Gutscheine in Wien</strong> werden häufig einem Kundenkonto zugeordnet. Manche erscheinen automatisch, andere müssen vor dem Einkauf gespeichert oder aktiviert werden. Die Einlösung erfolgt per QR-Code, Barcode, Zahlencode, Bestelllink oder direkt im Warenkorb.</p><p>Prüfe, ob der Coupon nur für Neukunden, ein bestimmtes Gerät oder eine ausgewählte Zahlungsart gilt. Auch ein sichtbarer Gutschein kann noch zusätzliche Bedingungen haben, die erst in der Detailansicht stehen.</p>`],
       ['aktivieren', 'Aktivieren ist nicht immer Einlösen', `<p>Bei manchen Apps bleibt ein aktivierter Coupon bis zum Enddatum verfügbar. Andere starten nach einem Tipp ein kurzes Einlösefenster oder markieren den Vorteil sofort als benutzt. Lies deshalb den Buttontext und die Hinweise, bevor du ihn antippst.</p><div class="article-note"><strong>Einmalcode schützen</strong>Öffne einen zeitlich begrenzten QR- oder Zahlencode erst an der Kassa oder wenn das Personal dazu auffordert. Ein abgelaufener Bildschirm lässt sich möglicherweise nicht erneut erzeugen.</div>`],
       ['konto', 'Konto, App und Berechtigungen prüfen', `<p>Lade die App nur aus dem offiziellen App Store oder Google Play Store und kontrolliere den Herausgeber. Für digitale Gutscheine können E-Mail-Bestätigung, Telefonnummer oder Mitgliedsstatus nötig sein. Gib keine Zugangsdaten über fremde Gutscheinseiten oder Direktnachrichten ein.</p><p>Ist ein App-Vorteil an deinen Geburtstag gebunden, prüfe zusätzlich Mitgliedsstatus und persönliches Einlösefenster. Der <a href="geburtstag-gratis-wien.html">Geburtstagsguide für Wien</a> vergleicht diese Bedingungen mit Angeboten ohne Kundenkonto.</p><p>Prüfe vor der Registrierung die Datenschutzangaben und entscheide bewusst über Newsletter, Push-Mitteilungen und Standortzugriff. Ein Standort kann für Filialangebote hilfreich sein, sollte aber nur freigegeben werden, wenn die Funktion ihn nachvollziehbar benötigt.</p>`],
@@ -1411,6 +1427,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
       ['Warum ist mein App-Coupon verschwunden?', 'Mögliche Gründe sind Ablaufdatum, Einmalnutzung, ein gestartetes Einlösefenster, eine falsche Filiale oder ein anderes Kundenkonto. Prüfe zuerst Verlauf und Bedingungen in der offiziellen App.'],
       ['Wie prüfe ich, ob ein App-Gutschein heute gilt?', 'Öffne den Vorteil in der offiziellen App und kontrolliere Zeitraum, Filiale, Mindestbestellwert sowie den Einlöseweg. Sichtbarkeit allein ist keine Zusage für die heutige Nutzung.'],
       ['Braucht ein App-Gutschein Standortzugriff?', 'Nicht immer. Manche Apps nutzen den Standort zur Filialauswahl. Prüfe die Begründung und erlaube nur Berechtigungen, die für die gewünschte Funktion nachvollziehbar sind.'],
+      ['Was ist in Wien günstiger: foodora, Wolt oder Lieferando?', 'Das hängt vom Endpreis für deine Adresse ab. Vergleiche dieselbe Bestellung und zieh nur den bestätigten Rabatt ab. Warenpreise, Liefergebühr und Servicekosten können sich unterscheiden.'],
     ],
     related: [['Gutscheine in Wien', 'gutscheine-wien.html'], ['Restaurant-Gutscheine in Wien', 'restaurant-gutscheine-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html'], ['Rabatte in Wien', 'rabatte-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
