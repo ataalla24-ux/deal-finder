@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-02T09:01:59.511Z",
-  "feedHash": "213aab38c2ba25966ef782af95fe8d96804d484f9bd3502d7a434d7ccb40a7c3",
-  "mapContextHash": "f8a7c38641ff537bbf00d62825c0d59a3d22386b9ff424cd794fef7a87484302",
+  "checkedAt": "2026-12-02T11:59:46.964Z",
+  "feedHash": "7b59bc4c9695c84b4e8de7424d2c47b29fec2615d5d7aa3e1d990355fe6a1b52",
+  "mapContextHash": "524060287d97559b857424127ed09d32093e957ee1270983c0349e65820f8e70",
   "sourceEvidenceHash": "bd085aca73fecfc6a2fa27f7f4df61bdfa156b24439cad936ca1fb7cb7d8661e",
   "liveCount": 83,
   "checks": {
@@ -43,7 +43,6 @@
       "flight-1sbfgzq",
       "meta-ig-18125799325985907",
       "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
-      "meta-ig-18135640468834453",
       "meta-ig-18170121955486731",
       "meta-ig-18144789436596678",
       "power-food-18b3d86d8172",
@@ -72,8 +71,8 @@
     "sharedAssignments": [],
     "caveat": "Current compiled selection and bounded asset/crop review; changed feeds need a fresh observation. No installed-version or recipient UI certification."
   },
-  "modelCalls": 4,
-  "photoDeferred": 0,
+  "modelCalls": 3,
+  "photoDeferred": 1,
   "visionModel": "gpt-6.2-astra",
   "reasoningEffort": "max",
   "reasoningMode": "pro",
@@ -112,7 +111,8 @@
         "reasoningEffort": "max",
         "reasoningMode": "pro",
         "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "automaticReplacement": false,
+        "cached": true
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -127,6 +127,7 @@
           "reasoningEffort": "max",
           "reasoningMode": "pro",
           "checkedAt": "2026-12-02T09:01:59.511Z",
+          "cached": true,
           "url": "https://freefinder.at/assets/approved-deal-photos/bb7e1d2d97c25e69-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -176,7 +177,8 @@
         "reasoningEffort": "max",
         "reasoningMode": "pro",
         "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "automaticReplacement": false,
+        "cached": true
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -191,6 +193,7 @@
           "reasoningEffort": "max",
           "reasoningMode": "pro",
           "checkedAt": "2026-12-02T09:01:59.511Z",
+          "cached": true,
           "url": "https://freefinder.at/assets/approved-deal-photos/f7c200a18145c4b4-1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -235,12 +238,30 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/5c151a080905acb5-7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748.jpg",
         "key": "bound-community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
-        "status": "not-reviewed"
+        "matchesProduct": false,
+        "emptyTableOrPackaging": false,
+        "uncertain": false,
+        "status": "needs-review",
+        "checkedAt": "2026-12-02T11:59:46.964Z",
+        "model": "gpt-6.2-astra",
+        "reasoningEffort": "max",
+        "reasoningMode": "pro",
+        "provesMerchantPhoto": false,
+        "automaticReplacement": false
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "status": "not-reviewed",
+          "matchesProduct": false,
+          "emptyTableOrPackaging": false,
+          "cropKeepsProduct": true,
+          "visuallyClear": true,
+          "uncertain": true,
+          "status": "needs-review",
+          "model": "gpt-6.2-astra",
+          "reasoningEffort": "max",
+          "reasoningMode": "pro",
+          "checkedAt": "2026-12-02T11:59:46.964Z",
           "url": "https://freefinder.at/assets/approved-deal-photos/5c151a080905acb5-7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -286,22 +307,8 @@
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "status": "not-reviewed",
-          "url": "https://freefinder.at/assets/approved-deal-photos/4bbd6786744d790f-1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d.jpg",
-          "permissionStatus": "documented",
-          "bindingStatus": "current",
-          "imageKind": "editorial-illustration",
-          "fullSha256": "1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d",
-          "cardSha256": "0815447d53dde4b7cda7c639613e0a4e81e69f23042aad69d9bcc8cd71a9dc0b",
-          "crop": {
-            "left": 0,
-            "top": 93,
-            "width": 1200,
-            "height": 444
-          },
-          "provesMerchantPhoto": false,
-          "automaticReplacement": false,
-          "recipientUiTest": false
+          "status": "deferred",
+          "automaticReplacement": false
         }
       }
     },
@@ -3647,8 +3654,8 @@
     }
   ],
   "pending": {
-    "count": 220,
-    "reviewNeeded": 220,
+    "count": 221,
+    "reviewNeeded": 221,
     "rows": [
       {
         "id": "fc4g-zz2f5b",
@@ -8741,6 +8748,27 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "ac09b45f71e8e2ab840b92d52c17c4f455e25bf73325b17d0ce12781c7adec8d"
+      },
+      {
+        "id": "meta-ig-17921138883549710",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "dd49d5007c7c83cebddb1ed5b235d63c4edf78e9763f2fe1f599caaf48e2c001"
       }
     ]
   },
