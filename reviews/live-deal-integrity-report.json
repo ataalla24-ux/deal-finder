@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-02T18:36:26.670Z",
+  "checkedAt": "2026-12-02T18:39:20.381Z",
   "inputFeedVersion": "ff1-102eb984f35030f65518",
   "assessedCount": 76,
   "finalCount": 76,
@@ -875,7 +875,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-bc992fd55c290e1f",
@@ -905,7 +905,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "g2-awsiz4",
@@ -971,7 +971,13 @@
       "id": "g2-15kbyb4",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Grundprüfung: Gutschein-/Coupon-Nutzung aus der Quelle fehlt im veröffentlichten Angebot."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -980,7 +986,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-02T18:39:06.564Z",
+        "currentRead": true
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "tiktok-hog7yq",
