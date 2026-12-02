@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-02T14:36:31.209Z",
-  "inputFeedVersion": "ff1-7b59bc4c9695c84b4e8d",
-  "assessedCount": 83,
-  "finalCount": 83,
+  "checkedAt": "2026-12-02T15:20:22.715Z",
+  "inputFeedVersion": "ff1-5afa67e241dc9ff11e2c",
+  "assessedCount": 84,
+  "finalCount": 84,
   "assessedIds": [
+    "meta-ig-18140797195655932",
     "flight-1sbfgzq",
     "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -43,13 +44,13 @@
     "meta-ig-17985475356121180",
     "fc4g-vqsqje",
     "gs-585940",
+    "meta-ig-18144789436596678",
     "g2-1hlgnly",
     "fc4g-4p4aom",
     "g2-1idbka5",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
     "meta-ig-18109413841942940",
-    "meta-ig-18144789436596678",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -90,6 +91,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "meta-ig-18140797195655932",
     "flight-1sbfgzq",
     "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -128,13 +130,13 @@
     "meta-ig-17985475356121180",
     "fc4g-vqsqje",
     "gs-585940",
+    "meta-ig-18144789436596678",
     "g2-1hlgnly",
     "fc4g-4p4aom",
     "g2-1idbka5",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
     "meta-ig-18109413841942940",
-    "meta-ig-18144789436596678",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -174,8 +176,30 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "ac6ccfbc85df4973e149065076b79772cc6e88d481b9da3e3cecd19900e9bfc3",
+  "finalAssessedCoreHash": "2f355ef59a0fba81d4d507728f0775fe8025a3d7d526a9bbddd9c2d0628525da",
   "source": [
+    {
+      "id": "meta-ig-18140797195655932",
+      "status": "consistent",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/reel/DgclIWoo3YZ/",
+        "sourceHash": "42a7bccb6c2975db5a86e9e04076bb30b9d285251470f044245a367f9a460a8c",
+        "verifiedAt": "2026-12-02T13:09:54.690Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
+    },
     {
       "id": "flight-1sbfgzq",
       "status": "review",
@@ -781,6 +805,21 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "meta-ig-18144789436596678",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
       "id": "g2-1hlgnly",
       "status": "review",
       "quarantineEligible": false,
@@ -864,21 +903,6 @@
     },
     {
       "id": "meta-ig-18109413841942940",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-18144789436596678",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1487,6 +1511,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "meta-ig-18140797195655932",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-1sbfgzq",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1677,6 +1706,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "meta-ig-18144789436596678",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "g2-1hlgnly",
         "action": "review",
         "reason": "manual-protection"
@@ -1705,11 +1739,6 @@
         "id": "meta-ig-18109413841942940",
         "action": "review",
         "reason": "manual-protection"
-      },
-      {
-        "id": "meta-ig-18144789436596678",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -2009,12 +2038,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 83,
+      "assessedCount": 84,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 83,
+      "keptCount": 84,
       "assessments": [
+        {
+          "id": "meta-ig-18140797195655932",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
         {
           "id": "flight-1sbfgzq",
           "eligible": false,
@@ -2244,6 +2279,12 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
+          "id": "meta-ig-18144789436596678",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -2278,12 +2319,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "manual-period-cleared"
-        },
-        {
-          "id": "meta-ig-18144789436596678",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "power-food-18b3d86d8172",
@@ -2517,12 +2552,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 83,
+      "assessedCount": 84,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 83,
+      "keptCount": 84,
       "assessments": [
+        {
+          "id": "meta-ig-18140797195655932",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
         {
           "id": "flight-1sbfgzq",
           "eligible": false,
@@ -2752,6 +2793,12 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
+          "id": "meta-ig-18144789436596678",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -2786,12 +2833,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "manual-period-cleared"
-        },
-        {
-          "id": "meta-ig-18144789436596678",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "power-food-18b3d86d8172",
@@ -3063,12 +3104,12 @@
     "meta-ig-17985475356121180",
     "fc4g-vqsqje",
     "gs-585940",
+    "meta-ig-18144789436596678",
     "g2-1hlgnly",
     "fc4g-4p4aom",
     "g2-1idbka5",
     "g2-1gkjf0g",
     "meta-ig-18109413841942940",
-    "meta-ig-18144789436596678",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "joe-omv-current-5044fa7c7e98-60064851e04f",
@@ -3105,7 +3146,8 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-18140797195655932"
   ],
   "providerRequests": 0,
   "modelRequests": 0,
