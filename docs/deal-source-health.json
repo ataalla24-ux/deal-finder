@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T14:09:23.354Z",
+  "generatedAt": "2026-12-02T14:28:19.631Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-01T07:44:39.676Z",
+        "observedAt": "2026-12-02T14:27:42.224Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,28 +43,22 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-01T07:44:39.676Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-unavailable",
-        "retryAt": "2026-12-01T11:42:58.914Z",
-        "attempted": 2,
+        "observedAt": "2026-12-02T14:27:42.224Z",
+        "status": "no-block-reported",
+        "reason": "",
+        "retryAt": "",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 748,
-    "uniqueCandidates": 718,
-    "distinctCandidates": 732,
+    "totalCandidates": 747,
+    "uniqueCandidates": 717,
+    "distinctCandidates": 731,
     "duplicateClusters": 14,
     "topHealthySources": [
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "healthScore": 86,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
@@ -88,15 +82,15 @@
         "sourceLabel": "Member Benefits",
         "healthScore": 74,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 73,
+        "totalDeals": 84
       }
     ],
     "topMissionSources": [
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "missionFitScore": 78,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -120,6 +114,12 @@
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 63,
+        "totalDeals": 1
       }
     ],
     "topCoverageSources": [
@@ -149,7 +149,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 61,
         "totalDeals": 84,
-        "fresh1dCount": 12
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gutscheine",
@@ -160,12 +160,6 @@
       }
     ],
     "topPrecisionSources": [
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "precisionScore": 88,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -189,6 +183,12 @@
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 73,
         "totalDeals": 84
+      },
+      {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "precisionScore": 72,
+        "totalDeals": 110
       }
     ],
     "topWeightedSources": [
@@ -197,12 +197,6 @@
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 71,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "sourceWeightScore": 70,
-        "totalDeals": 1
       },
       {
         "sourceKey": "meta-instagram",
@@ -221,6 +215,12 @@
         "sourceLabel": "TikTok Browser",
         "sourceWeightScore": 59,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 58,
+        "totalDeals": 7
       }
     ],
     "topSourcesToFix": [
@@ -271,8 +271,8 @@
         "sampleTitles": []
       },
       {
-        "sourceKey": "twitter",
-        "sourceLabel": "twitter",
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
         "healthScore": 0,
         "issues": [
           "liefert aktuell 0 Deals"
@@ -291,54 +291,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "tiktok",
-      "file": "deals-pending-tiktok.json",
-      "sourceLabel": "TikTok Scanner",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🪔🔥 VIENNA, GET READY"
-      ],
-      "lastRun": null,
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 72,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 86,
-      "missionFitScore": 78,
-      "coverageScore": 16,
-      "precisionScore": 88,
-      "sourceWeightScore": 70
-    },
     {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
@@ -621,7 +573,7 @@
       "uniqueDeals": 77,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 12,
+      "fresh1dCount": 11,
       "fresh7dCount": 75,
       "viennaCount": 84,
       "foodDrinkCount": 55,
@@ -2280,6 +2232,42 @@
       "sourceKey": "telegram",
       "file": "deals-pending-telegram.json",
       "sourceLabel": "telegram",
+      "totalDeals": 0,
+      "uniqueDeals": 0,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 0,
+      "foodDrinkCount": 0,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [],
+      "lastRun": null,
+      "uniqueRate": 0,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 0,
+      "topCategories": [],
+      "topTypes": [],
+      "issues": [
+        "liefert aktuell 0 Deals"
+      ],
+      "healthScore": 0,
+      "missionFitScore": 0,
+      "coverageScore": 0,
+      "precisionScore": 0,
+      "sourceWeightScore": 0
+    },
+    {
+      "sourceKey": "tiktok",
+      "file": "deals-pending-tiktok.json",
+      "sourceLabel": "TikTok Scanner",
       "totalDeals": 0,
       "uniqueDeals": 0,
       "duplicateDeals": 0,
