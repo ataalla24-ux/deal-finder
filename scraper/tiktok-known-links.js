@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { campaignHash, TIKTOK_QUERY_FAMILIES } from './tiktok-index-yield.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
 
 const leadQueues = ['deals-pending-firecrawl4.json', 'deals-pending-gastro2.json'];
@@ -54,7 +55,7 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function readTikTokLeadState(docsDir, now) {
+function readTikTokLeadState(docsDir, now, knownCampaigns) {
   const seenKeys = readRows(docsDir, 'slack-seen-posts.json', 'seenPostKeys');
   const knownLists = knownQueues.map(([file, field]) => readRows(docsDir, file, field));
   const moderation = readDocument(docsDir, 'deal-moderation.json');
@@ -72,6 +73,10 @@ function readTikTokLeadState(docsDir, now) {
   for (const list of knownLists) {
     for (const row of list) {
       if (!row) continue;
+      if (knownCampaigns) {
+        const hash = campaignHash(row);
+        if (hash) knownCampaigns.add(hash);
+      }
       if (row.id) knownDealIds.add(row.id);
       if (row.dealId) knownDealIds.add(row.dealId);
       for (const value of [row.postKey, row.key, row.url, row.postUrl]) {
@@ -97,7 +102,7 @@ function readTikTokLeadState(docsDir, now) {
     }
   }
 
-  return { links, knownVideoIds, moderation };
+  return { links, knownVideoIds, knownDealIds, moderation };
 }
 
 export function readKnownTikTokLinks(docsDir, { now = new Date() } = {}) {
@@ -114,12 +119,13 @@ export function readKnownTikTokLinks(docsDir, { now = new Date() } = {}) {
 }
 
 export function selectTikTokIndexedLeads(docsDir, {
-  previous = [], duckduckgo = [], tavily = [], now = new Date(),
+  previous = [], duckduckgo = [], tavily = [], familiesByVideoId = {}, knownCampaigns, knownIds, now = new Date(),
 } = {}) {
-  const state = readTikTokLeadState(docsDir, now);
+  const state = readTikTokLeadState(docsDir, now, knownCampaigns);
   const knownVideoIds = state?.knownVideoIds ?? new Set();
+  if (state && knownIds) for (const id of state.knownDealIds) knownIds.add(id);
   const leads = new Map();
-  function add(url, sources, seenAt) {
+  function add(url, sources, seenAt, families) {
     const match = canonicalVideo(url);
     if (!match) return;
     const [, handle, id] = match;
@@ -137,15 +143,29 @@ export function selectTikTokIndexedLeads(docsDir, {
     } else {
       leads.set(id, { url, sources, firstSeenAt: seenAt });
     }
+    const lead = leads.get(id);
+    if (sources.includes('tavily')) {
+      // A legacy Tavily lead has an unknown originating query. Seeing it
+      // again today cannot retrospectively assign that credit.
+      if (lead.tavilyFamilyUnknown || !Array.isArray(families) || !families.length) {
+        if (families !== undefined || lead.tavilyFamilies) lead.tavilyFamilyUnknown = true;
+        delete lead.tavilyFamilies;
+      } else if (existing && existing.sources.includes('tavily') && !lead.tavilyFamilies) {
+        lead.tavilyFamilyUnknown = true;
+      } else {
+        const combined = TIKTOK_QUERY_FAMILIES.filter(f => families.includes(f) || lead.tavilyFamilies?.includes(f));
+        if (combined.length) lead.tavilyFamilies = combined;
+      }
+    }
   }
 
   for (const row of Array.isArray(previous) ? previous.slice(0, maxPendingIndexLinks) : []) {
     if (!Array.isArray(row?.sources) || typeof row.firstSeenAt !== 'string' || !discoveryTimestamp.test(row.firstSeenAt)) continue;
-    add(row.url, indexSources.filter(source => row.sources.includes(source)), Date.parse(row.firstSeenAt));
+    add(row.url, indexSources.filter(source => row.sources.includes(source)), Date.parse(row.firstSeenAt), row.tavilyFamilyUnknown ? [] : row.tavilyFamilies);
   }
   if (state) {
     for (const [source, urls] of [['tavily', tavily], ['duckduckgo', duckduckgo]]) {
-      for (const url of Array.isArray(urls) ? urls : []) add(url, [source], +now);
+      for (const url of Array.isArray(urls) ? urls : []) add(url, [source], +now, source === 'tavily' ? familiesByVideoId[canonicalVideo(url)?.[2]] : undefined);
     }
   }
 

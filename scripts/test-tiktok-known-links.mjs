@@ -197,3 +197,17 @@ test('missing protections keep only sanitized previous leads queued and hold all
   result = selectTikTokIndexedLeads(dir, { now, previous: result.leads, tavily: [lead(7).url] });
   assert.deepEqual(result, { ready: true, leads: [{ url: lead(7).url, firstSeenAt: discoveredAt, sources: ['tavily'] }] });
 });
+test('pending leads retain bounded query attribution without assigning a legacy or shared lead to a single family', t => {
+  const { dir } = fixture(t);
+  const url = lead(2).url, id = url.split('/').at(-1);
+  const run = (previous, families, duckduckgo=[]) => selectTikTokIndexedLeads(dir, {
+    now, previous, tavily:[url], duckduckgo, familiesByVideoId:{ [id]:families }
+  }).leads;
+  const first = run([],['opening']);
+  assert.deepEqual(first[0].tavilyFamilies,['opening']);
+  assert.deepEqual(run(first,['price'])[0].tavilyFamilies,['opening','price']);
+  assert.deepEqual(run(first,['opening'],[url])[0].sources,['duckduckgo','tavily']);
+  const legacy = [{url, sources:['tavily'],firstSeenAt:discoveredAt}];
+  assert.equal(run(legacy,['price'])[0].tavilyFamilyUnknown,true);
+  assert.equal(run(run(legacy,['price']),['opening'])[0].tavilyFamilies,undefined);
+});

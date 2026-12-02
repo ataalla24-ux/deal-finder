@@ -287,3 +287,40 @@ test('usage rate limits and unexpectedly expensive Basic searches terminate the 
   assert.equal(expensive.requests.length, 2);
   assert.deepEqual(result.links, [video]);
 });
+
+test('actual scheduled starts inform a bounded catch-up only after confirmed yield', async () => {
+  const { getFreeSearchBudget } = await import('../scraper/tiktok-public-index.js');
+  const { scheduledStarts, cadenceForecast, preferredQueryFamily, recordIndexYield } = await import('../scraper/tiktok-index-yield.js');
+  const now = new Date('2026-12-10T10:00:00Z');
+  let starts = [];
+  for (const day of [2,3,4,5,6,7,8,9]) {
+    const t = new Date(Date.UTC(2026,11,day,10));
+    starts = scheduledStarts(starts,{runId:String(1000+day),event:'schedule'},t);
+    starts = scheduledStarts(starts,{runId:String(1000+day),event:'schedule'},t);
+    starts = scheduledStarts(starts,{runId:String(2000+day),event:'workflow_dispatch'},t);
+  }
+  assert.equal(starts.length,8);
+  assert.equal(cadenceForecast(starts,now).startsPerDay,1);
+  const old = getFreeSearchBudget(usage(),now,100);
+  const noYield = getFreeSearchBudget(usage(),now,100,{starts,history:[]});
+  assert.equal(noYield.plannedQueries, old.plannedQueries);
+  assert.ok(noYield.expectedRunSlots < old.remainingRunSlots);
+  const v = { url: video, originalUrl: video, queryFamily: 'opening', dated: true, currentVienna: true, dealCampaign:'hash-a', accepted:true };
+  const joined = recordIndexYield([],now,{opening:4},[v,v],new Set());
+  assert.equal(joined[0].families.opening.confirmedNewCampaigns,1);
+  assert.equal(joined[0].families.opening.newCurrentViennaOriginals,1);
+  assert.equal(preferredQueryFamily(joined,now),'opening');
+  const better = getFreeSearchBudget(usage(),now,100,{starts,history:joined});
+  assert.ok(better.plannedQueries > old.plannedQueries && better.plannedQueries <= old.plannedQueries*1.25);
+  for (const changes of [{dated:false},{currentVienna:false},{accepted:false},{originalUrl:otherVideo},
+    {originalUrl:video.replace('www.tiktok.com','malicioustiktok.com')},{queryFamily:null}]) {
+    assert.equal(preferredQueryFamily(recordIndexYield([],now,{opening:2},[{...v,...changes}],new Set()),now),'');
+  }
+  const other = { ...v, url:otherVideo, originalUrl:otherVideo };
+  assert.equal(preferredQueryFamily(recordIndexYield([],now,{opening:2},[v,{...other,queryFamily:'loyalty'}],new Set()),now),'');
+  assert.equal(preferredQueryFamily(recordIndexYield([],now,{opening:2},[v],new Set(['hash-a'])),now),'');
+  const replay = recordIndexYield(joined,new Date(+now+60_000),{opening:1},[v,other],new Set());
+  assert.equal(replay.at(-1).families.opening.confirmedNewCampaigns,undefined);
+  assert.equal(replay.at(-1).families.opening.newCurrentViennaOriginals,1);
+  assert.equal(getFreeSearchBudget(usage({paygo_usage:1}),now,100,{starts,history:joined}).refusal,'paygo-not-confirmed-off');
+});

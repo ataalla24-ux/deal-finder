@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
 import { hasTikTokSingleRequestRetry, previousTikTokSearchFailure, runTikTokApiDiscovery, selectTikTokPostVisits, tikTokDiscoveryHealth, tikTokPublicOnlyAccess, tikTokRetryAt } from './tiktok-search-discovery.js';
 import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIndexedLeads } from './tiktok-known-links.js';
+import { campaignHash, recordIndexYield, scheduledStarts } from './tiktok-index-yield.js';
 import { discoverTikTokLinksViaTavily } from './tiktok-public-index.js';
 import { INSTAGRAM_TAVILY_CACHE, readInstagramTavilyCache, updateInstagramTavilyCache, writeInstagramTavilyCache } from './instagram-tavily-index.js';
 import { createTikTokDirectSearch, tikTokAccessRefusal } from './tiktok-browser-search.js';
@@ -1655,6 +1656,11 @@ async function main() {
   const runProvenance = githubRunProvenance();
   let previousReport = {};
   try { previousReport = JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8')); } catch {}
+  const started = new Date(scannerStartedAt);
+  const indexEnabled = booleanEnv(process.env, 'TIKTOK_TAVILY_INDEX_ENABLED', false);
+  const indexStarts = scheduledStarts(previousReport.tavilyDiscovery?.scheduledStarts, indexEnabled ? runProvenance : null, started);
+  const knownCampaigns = new Set();
+  const knownIds = new Set();
   const timings = {
     apiDiscoveryMs: 0,
     searchDiscoveryMs: 0,
@@ -1733,7 +1739,7 @@ async function main() {
     }
     const instagramIndexCache = readInstagramTavilyCache(INSTAGRAM_INDEX_PATH);
     indexDiscovery = await discoverTikTokLinksViaTavily({
-      enabled: booleanEnv(process.env, 'TIKTOK_TAVILY_INDEX_ENABLED', false),
+      enabled: indexEnabled, starts: indexStarts, history: previousReport.tavilyDiscovery?.familyHistory,
       previous: previousReport.tavilyDiscovery,
       apiKey: process.env.TAVILY_API_KEY,
       freePlanConfirmed: process.env.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED === '1',
@@ -1747,7 +1753,7 @@ async function main() {
     const selection = selectTikTokIndexedLeads(DOCS_DIR, {
       previous: previousReport.pendingIndexedTikTokLinks,
       duckduckgo: discovery.links,
-      tavily: indexDiscovery.links,
+      tavily: indexDiscovery.links, familiesByVideoId: indexDiscovery.familiesByVideoId, knownCampaigns, knownIds,
     });
     indexedLeads = selection.leads;
     discovery.linkStateUnavailable = publicOnly && !selection.ready;
@@ -1786,7 +1792,10 @@ async function main() {
     const page = apiPage;
     for (const url of urls) {
       const fromIndex = indexOnlyLinks.has(url);
-      const visit = { url, fromIndex };
+      const lead = eligibleIndexedLeads.find(row => canonicalSocialPostKey(row.url) === canonicalSocialPostKey(url));
+      const queryFamily = fromIndex && lead?.sources.length === 1 && lead.tavilyFamilies?.length === 1
+        ? lead.tavilyFamilies[0] : null;
+      const visit = { url, fromIndex, queryFamily };
       publicVisits.push(visit);
       const fromLocalHint = url === hint;
       if (fromLocalHint) {
@@ -1805,10 +1814,14 @@ async function main() {
         }
         if (data.url) {
           visit.originalUrl = data.url;
-          visit.dated = Boolean(parseDateFromPost(data));
+          const published = parseDateFromPost(data)?.date;
+          visit.dated = Boolean(published);
+          visit.currentVienna = published && isCurrentPost(published)
+            && Boolean(extractViennaEvidence([data.title, data.description].filter(Boolean).join(' ')));
         }
         const { deal, reason } = buildDealFromPost(url, data);
         if (deal) {
+          visit.dealCampaign = knownIds.has(deal.id) ? '' : campaignHash(deal);
           if (fromLocalHint) discovery.knownPostLinks.accepted++;
           deals.push(fromIndex ? { ...deal, collectionMode: 'tavily-public-index' } : deal);
           console.log(`  ✅ ${deal.title}`);
@@ -1863,7 +1876,16 @@ async function main() {
   }
 
   const finalDeals = dedupeTikTokDeals(deals);
-  const { links: indexedVideos, instagramIndex, ...indexStatus } = indexDiscovery;
+  const { links: indexedVideos, instagramIndex, familiesByVideoId, ...indexStatus } = indexDiscovery;
+  const attributedUrls = new Set(publicVisits.filter(visit => visit.queryFamily).map(visit => canonicalSocialPostKey(visit.url)));
+  for (const row of deals) {
+    const hash = campaignHash(row);
+    if (hash && !attributedUrls.has(canonicalSocialPostKey(row.url))) knownCampaigns.add(hash);
+  }
+  const winningUrls = new Set(finalDeals.map(row => canonicalSocialPostKey(row.url)));
+  const yieldVisits = publicVisits.map(visit => ({ ...visit, accepted: winningUrls.has(canonicalSocialPostKey(visit.url)) }));
+  const familyHistory = recordIndexYield(previousReport.tavilyDiscovery?.familyHistory, started,
+    indexDiscovery.completedQueriesByFamily, yieldVisits, knownCampaigns);
   const indexVisits = publicVisits.filter(visit => visit.fromIndex);
   const pendingIndexedTikTokLinks = retainUnattemptedTikTokIndexLeads(indexedLeads, publicVisits.map(visit => visit.url));
   timings.totalScannerMs = Date.now() - scannerStartedAt;
@@ -1876,6 +1898,7 @@ async function main() {
     deals: finalDeals,
   };
   const report = {
+    startedAt: started.toISOString(), finishedAt: payload.lastUpdated,
     lastUpdated: payload.lastUpdated,
     runProvenance,
     ...tikTokDiscoveryHealth(apiDiscovery, discovery, finalDeals.length, {
@@ -1893,7 +1916,7 @@ async function main() {
     searchDiscovery: Object.fromEntries(Object.entries(discovery).filter(([key]) => key !== 'links')),
     pendingIndexedTikTokLinks,
     tavilyDiscovery: {
-      ...indexStatus, canonicalVideoLinks: indexedVideos.length, publicPageAttempts: indexVisits.length,
+      ...indexStatus, scheduledStarts: indexStarts, familyHistory, canonicalVideoLinks: indexedVideos.length, publicPageAttempts: indexVisits.length,
       ...(instagramIndex ? { instagramSearch: {
         status: instagramIndex.status, attemptedQueries: instagramIndex.attemptedQueries,
         indexRows: instagramIndex.indexRows, canonicalLinks: instagramIndex.links.length,

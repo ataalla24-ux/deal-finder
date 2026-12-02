@@ -419,6 +419,7 @@ test('Tavily keyless search makes one cache-only request and yields canonical le
   assert.deepEqual(result, {
     status: 'completed', httpStatus: 200, nextRetryAt: '', queryIndex: 0, nextQueryIndex: 1,
     accessMode: 'keyless', attemptedQueries: 1, indexRows: 6, links: [original],
+    completedQueriesByFamily: { opening: 1 }, familiesByVideoId: { [original.split('/').at(-1)]: ['opening'] },
   });
 });
 

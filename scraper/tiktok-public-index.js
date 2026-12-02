@@ -1,5 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { retryAfterAt } from './source-http-policy.js';
+import { cadenceForecast, preferredQueryFamily, queryFamily } from './tiktok-index-yield.js';
 import { buildTavilyTikTokQueries } from './tiktok-public-index-queries.js';
 import {
   buildInstagramTavilyQuery, normalizeInstagramTavilyUrl, selectInstagramTavilyProductionQuery,
@@ -61,7 +62,7 @@ export async function requestTavilyJson(url, options, { fetcher, clock, isValid 
   }
 }
 
-export function getFreeSearchBudget({ account, key }, now, queryCount) {
+export function getFreeSearchBudget({ account, key }, now, queryCount, { starts, history } = {}) {
   const nonnegativeInteger = value => Number.isSafeInteger(value) && value >= 0;
   const plan = typeof account?.current_plan === 'string' ? account.current_plan.trim().toLowerCase() : '';
   if (!['researcher', 'free'].includes(plan)) return { refusal: 'account-plan-unrecognized' };
@@ -80,13 +81,21 @@ export function getFreeSearchBudget({ account, key }, now, queryCount) {
   // slots strictly after it through the end of the current UTC month.
   const laterToday = [5 * 60 + 15, 17 * 60 + 15].filter(slot => slot > minutes).length;
   const remainingRunSlots = 1 + laterToday + 2 * (finalDay - now.getUTCDate());
-  return { remainingCredits, remainingRunSlots,
-    plannedQueries: Math.min(queryCount, Math.ceil(remainingCredits / remainingRunSlots)) };
+  const planned = Math.ceil(remainingCredits / remainingRunSlots);
+  const cadence = cadenceForecast(starts, now);
+  if (!cadence) return { remainingCredits, remainingRunSlots, plannedQueries: Math.min(queryCount, planned) };
+  const expectedSlots = 1 + laterToday + Math.ceil(cadence.startsPerDay * (finalDay - now.getUTCDate()));
+  // Missing starts alone do not justify more queries. Require confirmed new
+  // campaigns, then catch up by at most 25% of the normal fair share.
+  const catchUp = Boolean(preferredQueryFamily(history, now));
+  const plannedQueries = Math.min(queryCount, remainingCredits, Math.ceil(remainingCredits / expectedSlots),
+    catchUp ? Math.floor(planned * 1.25) : planned);
+  return { remainingCredits, remainingRunSlots, expectedRunSlots: expectedSlots, cadence, catchUp, plannedQueries };
 }
 
 export async function discoverTikTokLinksViaTavily({
   enabled = false, previous = {}, apiKey = '', freePlanConfirmed = false,
-  instagramIndex = undefined,
+  instagramIndex = undefined, starts, history,
   fetcher = fetch, clock = () => new Date(), sleep = wait,
 } = {}) {
   const now = clock();
@@ -123,7 +132,7 @@ export async function discoverTikTokLinksViaTavily({
     attempt.queriesWithCreditUsage = 0;
     attempt.reportedSearchCredits = 0;
     if (usage.status !== 'completed') return { ...attempt, status: usage.status, nextRetryAt: usage.nextRetryAt };
-    const budget = getFreeSearchBudget(usage.payload, now, queries.length);
+    const budget = getFreeSearchBudget(usage.payload, now, queries.length, { starts, history });
     if (budget.refusal) return { ...attempt, status: 'free-plan-unverified', budgetRefusalReason: budget.refusal };
     attempt.budget = budget;
     queryBudget = budget.plannedQueries;
@@ -145,11 +154,27 @@ export async function discoverTikTokLinksViaTavily({
     ...(key ? { include_usage: true } : {}),
   };
   const distinct = new Map();
+  attempt.completedQueriesByFamily = {};
+  attempt.familiesByVideoId = {};
+  const preferred = key && preferredQueryFamily(history, now);
+  const used = new Set();
   for (let index = 0; index < queryBudget; index++) {
     if (index > 0) await sleep(REQUEST_INTERVAL_MS);
     const forInstagram = index === instagramSlot;
     const productionQuery = forInstagram && !instagramProbe ? selectInstagramTavilyProductionQuery(instagramIndex.previous) : null;
-    const query = forInstagram ? productionQuery?.query || buildInstagramTavilyQuery(now) : queries[attempt.nextQueryIndex];
+    let selectedIndex = attempt.nextQueryIndex;
+    // Spend at most one in four TikTok slots on the best observed family.
+    // The ordinary cursor still walks the full query list for exploration.
+    const bonus = !forInstagram && preferred && index % 4 === 3;
+    if (bonus) {
+      for (let offset = 0; offset < queries.length; offset++) {
+        const candidate = (attempt.nextQueryIndex + offset) % queries.length;
+        if (!used.has(candidate) && queryFamily(queries[candidate]) === preferred) { selectedIndex = candidate; break; }
+      }
+    }
+    while (!forInstagram && used.has(selectedIndex) && used.size < queries.length) selectedIndex = (selectedIndex + 1) % queries.length;
+    const query = forInstagram ? productionQuery?.query || buildInstagramTavilyQuery(now) : queries[selectedIndex];
+    const family = forInstagram ? null : queryFamily(query);
     const instagram = forInstagram ? { attemptedQueries: 1, indexRows: 0, links: [] } : null;
     if (instagram) {
       attempt.instagramIndex = instagram;
@@ -185,7 +210,11 @@ export async function discoverTikTokLinksViaTavily({
         if (instagram) instagram.reportedSearchCredits = reportedCredits;
       }
     }
-    if (!instagram) attempt.nextQueryIndex = (attempt.nextQueryIndex + 1) % queries.length;
+    if (!instagram) {
+      used.add(selectedIndex);
+      if (!bonus || selectedIndex === attempt.nextQueryIndex) attempt.nextQueryIndex = (selectedIndex + 1) % queries.length;
+      attempt.completedQueriesByFamily[family] = (attempt.completedQueriesByFamily[family] || 0) + 1;
+    }
     // Index result content cannot become deal evidence. Keep exact URLs only.
     for (const row of rows.slice(0, MAX_RESULTS)) {
       if (instagram) {
@@ -194,7 +223,11 @@ export async function discoverTikTokLinksViaTavily({
         continue;
       }
       const target = publicVideoTarget(row?.url);
-      if (target && !distinct.has(target.id)) distinct.set(target.id, target.url);
+      if (target) {
+        if (!distinct.has(target.id)) distinct.set(target.id, target.url);
+        const families = attempt.familiesByVideoId[target.id] ||= [];
+        if (!families.includes(family)) families.push(family);
+      }
     }
     if (key && Number.isSafeInteger(reportedCredits) && reportedCredits > 1) {
       if (instagram) Object.assign(instagram, { status: 'unexpected-search-credit-cost', links: [] });
