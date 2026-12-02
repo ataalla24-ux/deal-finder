@@ -68,6 +68,13 @@ const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
+const museums = load(fs.readFileSync(path.join(docs, 'blog', 'gratis-museen-wien-erster-sonntag.html'), 'utf8'));
+const museumHours = museums('#oeffnungszeiten').nextUntil('h2');
+assert.equal(museumHours.filter('h3').length, 4);
+assert.match(museumHours.text(), /10:00–18:00 Uhr.*Karlsplatz 8.*10:00–17:00 Uhr.*Hoher Markt 3.*10:00–17:00 Uhr.*Schulhof 2.*10:00–13:00 und 14:00–17:00 Uhr.*Probusgasse 6/s);
+assert.match(museums('#geschlossen').next('ul').text(), /Pratermuseum.*Winterpause.*Hermesvilla.*Winterpause.*Virgilkapelle.*geschlossen/s);
+assert.doesNotMatch(museumHours.text(), /Pratermuseum|Hermesvilla|Virgilkapelle/);
+assert.equal(index('h2 a[href="gratis-museen-wien-erster-sonntag.html"]').length, 1);
 const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wien.html'), 'utf8'));
 const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
 const rows = comparison.find('tbody tr').toArray().map(row => delivery(row));

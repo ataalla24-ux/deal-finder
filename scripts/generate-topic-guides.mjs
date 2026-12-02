@@ -12,6 +12,39 @@ import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } fr
 
 const dailyGuides = [
   {
+    slug: 'gratis-museen-wien-erster-sonntag', topic: 'freizeit',
+    title: 'Gratis Museen in Wien: erster Sonntag am 6. Dezember',
+    meta: 'Vier Museen in Wien mit freiem Eintritt am Sonntag, 6. Dezember 2026: geprüfte Öffnungszeiten, Adressen, Reservierung und Winterpausen.',
+    eyebrow: 'Eintritt frei · Sonntag, 6. Dezember 2026',
+    headline: 'Gratis Museen in Wien am 6. Dezember 2026',
+    intro: 'Der 6. Dezember ist der erste Sonntag im Monat. Dann ist der Ausstellungseintritt an geöffneten Standorten des Wien Museums frei. Hier findest du vier geprüfte Adressen, ihre Sonntagszeiten und Hinweise zu Winterpausen.',
+    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
+    cardLinkLabel: 'Gratis-Museen und Zeiten ansehen',
+    image: '/assets/blog/photos/museum.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Ausstellungsraum mit Gemälden',
+    sections: [
+      ['oeffnungszeiten', 'Welche Museen sind am 6. Dezember gratis und geöffnet?', `
+        <p><strong>Quellenstand: <time datetime="2026-12-02">2. Dezember 2026</time>.</strong> Die <a href="https://www.wienmuseum.at/besucherinformation" rel="noopener">Regel des Wien Museums</a> betrifft Dauer- und Sonderausstellungen an seinen geöffneten Standorten. Sie gilt nicht automatisch für andere Wiener Museen oder für gebuchte Führungen.</p>
+        <h3>Wien Museum am Karlsplatz</h3><p><strong>10:00–18:00 Uhr · Karlsplatz 8, 1040 Wien.</strong> Die Dauerausstellung zur Wiener Stadtgeschichte ist ohnehin kostenlos. Am ersten Sonntag kommen die geöffneten Sonderausstellungen hinzu. Für Gruppen ab zehn Personen nennt das Haus eine Terminreservierung. <a href="https://www.wienmuseum.at/wien_museum" rel="noopener">Öffnungszeiten am Karlsplatz</a> · <a href="https://www.wienmuseum.at/eintrittspreise" rel="noopener">Eintritt und Gruppenregel</a>.</p>
+        <h3>Römermuseum am Hohen Markt</h3><p><strong>10:00–17:00 Uhr · Hoher Markt 3, 1010 Wien.</strong> Das Museum zeigt Funde aus dem römischen Vindobona und Reste antiker Bauten. Gratis ist der reguläre Ausstellungsbesuch, nicht automatisch ein separat gebuchtes Programm. <a href="https://www.wienmuseum.at/roemermuseum" rel="noopener">Sonntagszeiten und Eintritt</a>.</p>
+        <h3>Uhrenmuseum in der Innenstadt</h3><p><strong>10:00–17:00 Uhr · Schulhof 2, 1010 Wien.</strong> Die Sammlung reicht von historischen Taschen- und Wanduhren bis zu einem großen Turmuhrwerk. Das Museum liegt in derselben Gegend wie das Römermuseum, sodass du beide ohne zusätzliche Anfahrt verbinden kannst. <a href="https://www.wienmuseum.at/uhrenmuseum" rel="noopener">Zeiten, Eintritt und Zugang</a>.</p>
+        <h3>Beethoven Museum in Heiligenstadt</h3><p><strong>10:00–13:00 und 14:00–17:00 Uhr · Probusgasse 6, 1190 Wien.</strong> Das Museum erzählt anhand von Dokumenten und Hörbeispielen von Beethovens Zeit in Heiligenstadt. Zwischen 13:00 und 14:00 Uhr ist es geschlossen. <a href="https://www.wienmuseum.at/beethoven_museum" rel="noopener">Sonntagszeiten, Mittagspause und Eintritt</a>.</p>`],
+      ['planung', 'So planst du den Gratis-Museumssonntag', `
+        <p><strong>Für zwei Stationen in der Innenstadt:</strong> Kombiniere Römermuseum und Uhrenmuseum. Beide öffnen von 10 bis 17 Uhr. Plane für den Einlass etwas Spielraum ein. <strong>Mit Kindern bei Regen:</strong> Das Wien Museum am Karlsplatz ist eine Option, wenn ihr lieber an einem Ort bleibt. Gruppen ab zehn planen den Termin im Voraus.</p>
+        <p>Gratis ist der beschriebene Ausstellungseintritt. Verkehrsmittel, Cafébesuch, Führungen und Sonderveranstaltungen können separat kosten. Prüfe für ein konkretes Programm, ob ein Ticket oder eine Anmeldung nötig ist. Für diesen Guide wurden keine Plätze reserviert.</p>`],
+      ['geschlossen', 'Welche Museen solltest du an diesem Sonntag nicht einplanen?', `
+        <ul><li><a href="https://www.wienmuseum.at/pratermuseum" rel="noopener">Pratermuseum</a>: laut Betreiber Winterpause vom 1. November bis 14. März.</li>
+        <li><a href="https://www.wienmuseum.at/hermesvilla" rel="noopener">Hermesvilla</a>: laut Betreiber Winterpause vom 1. Oktober bis 1. Mai.</li>
+        <li><a href="https://www.wienmuseum.at/virgilkapelle" rel="noopener">Virgilkapelle</a>: vorübergehend wegen Restaurierungsarbeiten geschlossen.</li></ul>
+        <p>Die Eintrittsregel öffnet keine geschlossenen Standorte. Nutze die verlinkte Standortseite, wenn du den Guide für einen anderen ersten Sonntag liest.</p>`],
+    ],
+    faqs: [
+      ['Was ist am 6. Dezember 2026 im Wien Museum gratis?', 'An den geöffneten Standorten des Wien Museums ist am ersten Sonntag der Eintritt zu Dauer- und Sonderausstellungen frei. Führungen und eigene Veranstaltungen haben separate Bedingungen.'],
+      ['Ist das Wien Museum am Karlsplatz nur am ersten Sonntag gratis?', 'Nein. Die Dauerausstellung „Wien. Meine Geschichte“ ist auch an anderen geöffneten Tagen kostenlos.'],
+      ['Hat das Pratermuseum am 6. Dezember offen?', 'Nein. Der Standort ist laut Wien Museum in der Winterpause.'],
+    ],
+    related: [['Wien. Meine Geschichte: kostenloser Eintritt', 'wien-meine-geschichte-gratis-eintritt.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html']],
+  },
+  {
   "ids": [
     "meta-ig-18135640468834453"
   ],
@@ -1591,7 +1624,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
     eyebrow: 'Gratis Museum Wien',
     headline: 'Wien. Meine Geschichte: kostenlos ins Wien Museum.',
     intro: 'Die Dauerausstellung „Wien. Meine Geschichte“ ist laut offizieller Wien-Info kostenlos zugänglich. Hier findest du die wichtigsten Hinweise für deinen Besuch.',
-    published: '2026-09-13', publishedLabel: '13. September 2026', modified: '2026-09-13', modifiedLabel: '13. September 2026',
+    published: '2026-09-13', publishedLabel: '13. September 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
     image: '/assets/blog/wiener-feuerwehrfest-2026.png', imageWidth: 1672, imageHeight: 941,
     imageAlt: 'Markenfreies Symbolbild für einen kostenlosen Museumsbesuch in Wien',
     sections: [
@@ -1605,7 +1638,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
       ['Ist auch jede Sonderausstellung kostenlos?', 'Nicht automatisch. Sonderausstellungen und Zusatzangebote können eigene Preise und Bedingungen haben.'],
       ['Soll ich Öffnungszeiten vorher prüfen?', 'Ja. Öffnungszeiten und Einlasshinweise können sich ändern; die offizielle Seite ist dafür maßgeblich.'],
     ],
-    related: [['Kostenlose Freizeitangebote in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Produktproben in Wien', 'produktproben-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
+    related: [['Gratis-Museen am ersten Sonntag', 'gratis-museen-wien-erster-sonntag.html'], ['Kostenlose Freizeitangebote in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Produktproben in Wien', 'produktproben-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
     slug: 'filmsommer-moebelmuseum-wien-gratis',

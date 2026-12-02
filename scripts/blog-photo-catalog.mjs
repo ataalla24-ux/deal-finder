@@ -72,6 +72,7 @@ export const photoRecipes = {
 export const articlePhotos = {
   "abra-kebapra-kebab-getraenk-5-euro-wien": 'kebab',
   'weihnachtsmaerkte-wien': 'christkindlmarkt-rathausplatz',
+  'gratis-museen-wien-erster-sonntag': 'museum',
   'panda-eis-fruehstueck-kaffee-wien-ronacher': 'cafe-breakfast',
   'koefteci-wien-gratis-suppe-sandwich': 'family-lunch',
   'smash-king-schueler-dueruem-wien-favoriten': 'kebab',
