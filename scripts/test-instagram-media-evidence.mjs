@@ -627,6 +627,29 @@ const textFallback = await enrichInstagramGraphMedia([{ ...waiting[0], item: { .
 });
 assert.equal(textFallback.report.aiCalls, 1, 'a successful same-source read can recover previous text-only inputs');
 
+const freshEntries = waiting.map(({ item, context }) => ({
+  item: { ...item, id: item.id + '-fresh', _mediaEvidence: undefined }, context,
+}));
+let freshDownloads = 0, freshOcr = 0;
+const freshBatch = await enrichInstagramGraphMedia(freshEntries, { ...config, mediaLlmMaxCallsPerRun: 1 }, now, {
+  tools: { tesseract: true, ffmpeg: false },
+  mediaFetchImpl: async () => { freshDownloads++; return imageResponse(); },
+  execFileImpl: async command => {
+    assert.equal(command, 'tesseract');
+    freshOcr++;
+    return { stdout: 'Zweiter Kaffee gratis in Wien' };
+  },
+  classifyOcr: async input => {
+    assert.equal(input.visionImages.length, 1);
+    return { isDeal: false };
+  },
+});
+assert.equal(freshOcr, 3);
+assert.equal(freshDownloads, 3, 'deferred thumbnail preparation uses the same downloaded original');
+assert.equal(freshBatch.report.withVisionImages, 1);
+assert.equal(freshBatch.report.aiCalls, 1);
+assert.equal(Object.values(freshBatch.cache).filter(e => e.aiPending).length, 2);
+
 // A changed source invalidates the cache even when a pending model retry is not due.
 const changedItem = { ...waiting[0].item, caption: 'Changed source caption', _mediaEvidence: queuedCache[waiting[0].item.id] };
 let rereads = 0;
