@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T00:01:42.060Z",
+  "generatedAt": "2026-12-02T00:08:03.891Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 751,
-    "uniqueCandidates": 722,
-    "distinctCandidates": 736,
+    "totalCandidates": 743,
+    "uniqueCandidates": 714,
+    "distinctCandidates": 728,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -880,15 +880,15 @@
       "sourceKey": "power",
       "file": "deals-pending-power.json",
       "sourceLabel": "Power Scraper",
-      "totalDeals": 46,
-      "uniqueDeals": 46,
+      "totalDeals": 38,
+      "uniqueDeals": 38,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
-      "viennaCount": 12,
-      "foodDrinkCount": 35,
-      "promoCount": 17,
+      "viennaCount": 16,
+      "foodDrinkCount": 27,
+      "promoCount": 15,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
@@ -897,22 +897,22 @@
       ],
       "lastRun": {
         "status": "completed-with-errors",
-        "startedAt": "2026-11-30T17:14:16.448Z",
-        "finishedAt": "2026-11-30T17:14:46.153Z",
-        "durationMs": 29705,
+        "startedAt": "2026-12-02T00:06:07.039Z",
+        "finishedAt": "2026-12-02T00:06:33.886Z",
+        "durationMs": 26847,
         "counts": {
-          "rawCandidates": 46,
-          "normalizedCandidates": 46,
+          "rawCandidates": 38,
+          "normalizedCandidates": 38,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 46,
+          "acceptedDeals": 38,
           "rejectedDeals": 0
         },
         "rejectedByReason": {},
         "errors": [
           "Too Good To Go: deferred until 2026-12-03T15:31:42.308Z",
           "Mömax Restaurant: deferred until 2026-12-05T14:24:47.362Z",
-          "Mussty: The operation was aborted due to timeout",
+          "Der Mann: HTTP 404",
           "Spar: deferred until 2026-12-04T15:25:39.485Z",
           "Müller: deferred until 2026-12-04T15:25:39.746Z",
           "Conrad: deferred until 2026-12-03T15:32:00.002Z",
@@ -925,15 +925,19 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.8,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.7,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 61,
+      "averageQualityScore": 62.1,
       "topCategories": [
         {
           "value": "essen",
-          "count": 28
+          "count": 18
+        },
+        {
+          "value": "trinken",
+          "count": 7
         },
         {
           "value": "kaffee",
@@ -945,11 +949,7 @@
         },
         {
           "value": "sport",
-          "count": 4
-        },
-        {
-          "value": "trinken",
-          "count": 3
+          "count": 2
         },
         {
           "value": "supermarkt",
@@ -959,7 +959,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 35
+          "count": 29
         },
         {
           "value": "gratis",
@@ -967,7 +967,7 @@
         },
         {
           "value": "bogo",
-          "count": 4
+          "count": 2
         },
         {
           "value": "freebie",
@@ -979,10 +979,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 57,
-      "missionFitScore": 44,
-      "coverageScore": 32,
-      "precisionScore": 50,
-      "sourceWeightScore": 46
+      "missionFitScore": 42,
+      "coverageScore": 28,
+      "precisionScore": 51,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "wien-combined",
