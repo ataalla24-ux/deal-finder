@@ -1,7 +1,7 @@
 {
-  "runId": "46507024250",
+  "runId": "46813930430",
   "mode": "scan",
-  "createdAt": "2026-11-30T20:31:44.688Z",
+  "createdAt": "2026-12-02T05:00:44.897Z",
   "usage": {
     "scrapingbee": {
       "provider": "scrapingbee",
@@ -45,32 +45,50 @@
   },
   "tasks": [
     {
-      "source": "Der Mann",
-      "url": "https://www.dermann.at/aktion/teebaeckerei-2/",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13749710/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/alaska_seelachsfilet_11?pdf=true",
       "provider": "scraperapi",
       "cap": 10
     },
     {
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13307726/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13728787/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/mix_box?pdf=true",
       "provider": "scraperapi",
       "cap": 10
     },
     {
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754096/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13753641/",
+      "provider": "scraperapi",
+      "cap": 10
+    },
+    {
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/2_fish__chips?pdf=true",
       "provider": "scraperapi",
       "cap": 10
     },
     {
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754124/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754071/",
       "provider": "scraperapi",
       "cap": 10
     },
     {
-      "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754129/",
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/premium_men___lachsfilet_auf_der_haut_gebraten?pdf=true",
       "provider": "scraperapi",
       "cap": 10
     }
@@ -85,78 +103,115 @@
       "reason": "zyte-trial-guard-unverified-or-expired"
     }
   ],
-  "eligiblePages": 5,
-  "finishedAt": "2026-11-30T20:31:54.005Z",
-  "status": "completed",
+  "eligiblePages": 8,
+  "finishedAt": "2026-12-02T05:00:54.289Z",
+  "status": "partial",
   "results": [
     {
       "provider": "scraperapi",
-      "source": "Der Mann",
-      "url": "https://www.dermann.at/aktion/teebaeckerei-2/",
+      "source": "IKEA Food",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13749710/",
       "reserved": 10,
       "directCandidates": 0,
       "directRejected": [],
-      "directVisibleTextCharacters": 2765,
+      "directVisibleTextCharacters": 479,
       "status": "direct-no-offer",
       "reason": "readable-page-without-extractable-offer",
       "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
     },
     {
       "provider": "scraperapi",
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/alaska_seelachsfilet_11?pdf=true",
+      "reserved": 10,
+      "status": "failed",
+      "stage": "direct-request",
+      "scope": "page",
+      "reason": "source-or-processing-error",
+      "httpStatus": 0,
+      "retryAt": "2026-12-03T05:00:49.971Z"
+    },
+    {
+      "provider": "scraperapi",
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13307726/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13728787/",
       "reserved": 10,
       "directCandidates": 0,
       "directRejected": [],
-      "directVisibleTextCharacters": 944,
+      "directVisibleTextCharacters": 2366,
       "status": "direct-no-offer",
       "reason": "readable-page-without-extractable-offer",
       "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
     },
     {
       "provider": "scraperapi",
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/mix_box?pdf=true",
+      "reserved": 10,
+      "status": "failed",
+      "stage": "direct-request",
+      "scope": "page",
+      "reason": "source-or-processing-error",
+      "httpStatus": 0,
+      "retryAt": "2026-12-03T05:00:51.563Z"
+    },
+    {
+      "provider": "scraperapi",
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754096/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13753641/",
       "reserved": 10,
       "directCandidates": 0,
       "directRejected": [],
-      "directVisibleTextCharacters": 1610,
+      "directVisibleTextCharacters": 530,
       "status": "direct-no-offer",
       "reason": "readable-page-without-extractable-offer",
       "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
     },
     {
       "provider": "scraperapi",
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/2_fish__chips?pdf=true",
+      "reserved": 10,
+      "status": "failed",
+      "stage": "direct-request",
+      "scope": "page",
+      "reason": "source-or-processing-error",
+      "httpStatus": 0,
+      "retryAt": "2026-12-03T05:00:53.069Z"
+    },
+    {
+      "provider": "scraperapi",
       "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754124/",
+      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754071/",
       "reserved": 10,
       "directCandidates": 0,
       "directRejected": [],
-      "directVisibleTextCharacters": 978,
+      "directVisibleTextCharacters": 1824,
       "status": "direct-no-offer",
       "reason": "readable-page-without-extractable-offer",
       "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
     },
     {
       "provider": "scraperapi",
-      "source": "IKEA Food",
-      "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/PRF13754129/",
+      "source": "NORDSEE",
+      "url": "https://www.nordsee.com/at/coupons/premium_men___lachsfilet_auf_der_haut_gebraten?pdf=true",
       "reserved": 10,
-      "directCandidates": 0,
-      "directRejected": [],
-      "directVisibleTextCharacters": 1771,
-      "status": "direct-no-offer",
-      "reason": "readable-page-without-extractable-offer",
-      "note": "No browser credit spent; image/PDF-only offers are not established by this HTML check."
+      "status": "failed",
+      "stage": "direct-request",
+      "scope": "page",
+      "reason": "source-or-processing-error",
+      "httpStatus": 0,
+      "retryAt": "2026-12-03T05:00:54.250Z"
     }
   ],
   "funnel": {
     "pagesBySource": {
-      "Der Mann": 1,
-      "IKEA Food": 4
+      "IKEA Food": 4,
+      "NORDSEE": 4
     },
     "statuses": {
-      "direct-no-offer": 5
+      "direct-no-offer": 4,
+      "failed": 4
     },
     "rejectionReasons": {},
     "verificationReasons": {},
