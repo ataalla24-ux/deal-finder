@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-02T00:09:04.418Z",
+  "generatedAt": "2026-12-02T00:23:16.168Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 305,
-    "allowed": 1,
+    "total": 304,
+    "allowed": 0,
     "blocked": 304,
-    "warnings": 1,
+    "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 230,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -16,7 +16,7 @@
       "älter als 7 Tage (2026-11-09)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 9,
+      "URL ungültig (HTTP 404)": 6,
       "relative Kurz-Aktion abgelaufen (2026-11-27)": 1,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 6,
       "älter als 7 Tage (2026-11-21)": 6,
@@ -56,7 +56,7 @@
       "kein konkreter Deal": 234,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 141,
-      "ungültige URL": 17,
+      "ungültige URL": 14,
       "abgelaufen": 11,
       "ausgeschlossene Quelle": 17,
       "nicht Wien": 17,
@@ -114,7 +114,7 @@
           "kein konkreter Deal": 34,
           "Gottesdienste außerhalb Wochenlauf": 35,
           "älter als 7 Tage": 33,
-          "ungültige URL": 2,
+          "ungültige URL": 1,
           "sonstiges": 1
         }
       },
@@ -171,7 +171,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 96,
-          "ungültige URL": 7,
+          "ungültige URL": 5,
           "Gottesdienste außerhalb Wochenlauf": 1,
           "sonstiges": 2,
           "nicht Wien": 1
@@ -197,30 +197,30 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 6,
+        "total": 7,
         "allowed": 0,
-        "blocked": 6,
+        "blocked": 7,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 5,
+          "kein konkreter Deal": 6,
           "sonstiges": 1
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 8,
+        "total": 7,
         "allowed": 0,
-        "blocked": 8,
+        "blocked": 7,
         "warnings": 0,
         "reasonCategoryCounts": {
           "sonstiges": 2,
-          "kein konkreter Deal": 6
+          "kein konkreter Deal": 5
         }
       },
       "power-official-food": {
-        "total": 2,
-        "allowed": 1,
+        "total": 1,
+        "allowed": 0,
         "blocked": 1,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 1
         }
@@ -237,25 +237,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "power-food-a561bf41d039",
-      "title": "IKEA Family Angebot: Lachs-Menü € 13,99",
-      "brand": "IKEA",
-      "source": "power-official-food",
-      "url": "https://www.ikea.com/at/de/food/",
-      "reasons": [],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
-      ],
-      "sourceDate": "2026-12-02T00:06:10.771Z",
-      "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 0,
-      "expiryDate": "2027-01-02",
-      "expirySource": "deal.evidence.offerTiming",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261130",
@@ -899,7 +881,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-02T00:06:55.721Z",
+      "sourceDate": "2026-12-02T00:20:36.446Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1275,18 +1257,19 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 227,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-7-20260419",
@@ -2272,17 +2255,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 283,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -3071,17 +3055,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 283,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -3486,7 +3471,9 @@
       "reasons": [
         "nicht eindeutig in Wien"
       ],
-      "warnings": [],
+      "warnings": [
+        "Inhalt prüfen: Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
       "sourceDate": "2026-11-29T10:07:28.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 3,
@@ -3520,7 +3507,9 @@
       "reasons": [
         "nicht eindeutig in Wien"
       ],
-      "warnings": [],
+      "warnings": [
+        "Inhalt prüfen: Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
       "sourceDate": "2026-11-29T10:07:28.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 3,
@@ -3608,8 +3597,8 @@
     {
       "id": "meta-ig-18118907993172741",
       "title": "🎮🥟 🥟 18 dumplings of your choice 🥤 2 drinks – choose from Red Bull, Red Bull Sugarfree or ORGANICS Simply Cola redbullaustria All for €2",
-      "brand": "BALLROOM",
-      "source": "Meta Instagram Hashtag API",
+      "brand": "Ballroom - damn.good.dumplings",
+      "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/reel/DgagAf6gqiN/",
       "reasons": [
         "kein konkretes Angebot erkennbar"
@@ -3620,7 +3609,7 @@
       "sourceDate": "2026-12-01T17:19:14.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2026-12-04T19:09:55.809Z",
+      "expiryDate": "2026-12-05T00:09:56.382Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -3679,7 +3668,7 @@
       "sourceDate": "2026-11-30T11:33:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2026-12-04T19:09:55.809Z",
+      "expiryDate": "2026-12-05T00:09:56.382Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -5128,7 +5117,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5136,7 +5124,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-bvpcal",
@@ -5760,7 +5748,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5768,7 +5755,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-zdfrvp",
@@ -6256,23 +6243,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46775972114",
-    "headSha": "9ef52710c7bf5e641799b3e8a9fa61d327a224a1",
-    "checkoutSha": "9ef52710c7bf5e641799b3e8a9fa61d327a224a1",
+    "runId": "46778218709",
+    "headSha": "decead40f4daba594175de123390e587125c1e43",
+    "checkoutSha": "decead40f4daba594175de123390e587125c1e43",
     "triggeringRun": {
-      "runId": "46775738095",
-      "headSha": "505203a541f43ea25812d30fb635093e1d965c71",
-      "event": "schedule",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-02T00:05:11.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46775738095"
+      "runId": "46776303000",
+      "headSha": "9ef52710c7bf5e641799b3e8a9fa61d327a224a1",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-02T00:08:56.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46776303000"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46775972114"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46778218709"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-02T00:09:04.763Z",
+    "checkedAt": "2026-12-02T00:23:16.197Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -6373,7 +6360,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-02T00:09:04.765Z",
+    "checkedAt": "2026-12-02T00:23:16.199Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
