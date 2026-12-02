@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { cloudLoginAdmission, claimCloudLogin, completeCloudLogin, trustedSessionArtifact,
+  githubCloudAuthApi, TIKTOK_AUTH_NOT_BEFORE, TIKTOK_AUTH_BOOTSTRAP_ID } from '../scraper/tiktok-cloud-auth-control.js';
+const env = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'ataalla24-ux/deal-finder', GITHUB_REF: 'refs/heads/main',
+  GITHUB_EVENT_NAME: 'schedule', GITHUB_RUN_ID: '123' };
+const state = { version: 1, bootstrapId: TIKTOK_AUTH_BOOTSTRAP_ID, notBefore: TIKTOK_AUTH_NOT_BEFORE, attempt: null };
+const options = { now: new Date('2026-12-04T05:15:00Z'), env, credentialsAvailable: true, keyAvailable: true, artifactLookup: 'absent' };
+test('current local pause cannot be reset by changing state to an earlier date', () => {
+  assert.equal(cloudLoginAdmission({ ...state, notBefore: '2000-01-01' }, { ...options, now: new Date('2026-12-03T20:00Z') }), 'local-login-pause');
+  assert.equal(cloudLoginAdmission(state, options), 'eligible-once');
+});
+test('a claimed or ambiguous attempt can never automatically submit again', () => {
+  const claimed = claimCloudLogin(state, options);
+  assert.equal(claimed.attempt.outcome, 'claimed');
+  assert.equal(cloudLoginAdmission(claimed, options), 'bootstrap-not-armed');
+  for (const outcome of ['rate-limited', 'challenge-required', 'otp-required', 'not-authenticated', 'authenticated']) {
+    const completed = completeCloudLogin(claimed, { runId: env.GITHUB_RUN_ID, outcome, now: options.now });
+    assert.equal(cloudLoginAdmission(completed, options), 'bootstrap-not-armed');
+  }
+  assert.throws(() => completeCloudLogin(claimed, { runId: 'other', outcome: 'authenticated' }));
+});
+test('untrusted runs, unknown artifact lookup, missing keys and prior stops never authorize login', () => {
+  for (const changes of [{ GITHUB_ACTIONS: '' }, { GITHUB_REF: 'refs/heads/fork' }, { GITHUB_EVENT_NAME: 'pull_request' }, { GITHUB_REPOSITORY: 'other/repo' }]) {
+    assert.equal(cloudLoginAdmission(state, { ...options, env: { ...env, ...changes } }), 'trusted-main-run-required');
+  }
+  assert.equal(cloudLoginAdmission(state, { ...options, artifactLookup: 'unavailable' }), 'session-lookup-unavailable');
+  assert.equal(cloudLoginAdmission(state, { ...options, artifactLookup: 'found' }), 'session-available');
+  assert.equal(cloudLoginAdmission(state, { ...options, keyAvailable: false }), 'session-key-unavailable');
+  assert.equal(cloudLoginAdmission(state, { ...options, credentialsAvailable: false }), 'missing-credentials');
+  assert.equal(cloudLoginAdmission({ ...state, sessionBlockedAt: options.now.toISOString() }, options), 'session-needs-manual-review');
+});
+test('GitHub claim requires file SHA compare-and-set and exact subsequent readback', async () => {
+  let requests = [], saved = state;
+  const sha = 'a'.repeat(40);
+  const api = githubCloudAuthApi({ token: 'test-token', fetchImpl: async (url, init) => {
+    requests.push({ url, init });
+    if (init.method === 'PUT') {
+      const body = JSON.parse(init.body);
+      assert.equal(body.sha, sha); assert.equal(body.branch, 'main');
+      saved = JSON.parse(Buffer.from(body.content, 'base64'));
+      return Response.json({ content: { sha: 'b'.repeat(40) } });
+    }
+    return Response.json({ type: 'file', encoding: 'base64', size: 512, sha, content: Buffer.from(JSON.stringify(saved)).toString('base64') });
+  } });
+  const original = await api.readState(), next = claimCloudLogin(original.state, options);
+  const result = await api.writeState(original, next);
+  assert.deepEqual(result.state, next);
+  assert.deepEqual(requests.map(r => r.init.method), ['GET', 'PUT', 'GET']);
+  assert.ok(requests.every(r => r.init.redirect === 'error'));
+  const conflict = githubCloudAuthApi({ token: 'test-token', fetchImpl: async () => new Response('private response', { status: 409 }) });
+  await assert.rejects(conflict.writeState(original, next), /^Error: cloud-auth-github-unavailable$/);
+});
+test('session artifact provenance excludes forks, other workflows, expired or oversized archives', () => {
+  const artifact = { name: 'tiktok-cloud-session-v1', expired: false, id: 8, size_in_bytes: 4096,
+    created_at: '2026-12-04T04:00:00Z', workflow_run: { id: 4, head_branch: 'main', repository_id: 3, head_repository_id: 3 } };
+  const run = { id: 4, path: '.github/workflows/tiktok-deals.yml', head_branch: 'main', status: 'completed', event: 'schedule', repository: { id: 3 }, head_repository: { id: 3 } };
+  assert.equal(trustedSessionArtifact(artifact, run, 3, options.now), true);
+  for (const change of [{ expired: true }, { size_in_bytes: 1_000_001 }, { created_at: '2020-01-01' }, { name: 'other' }]) {
+    assert.equal(trustedSessionArtifact({ ...artifact, ...change }, run, 3, options.now), false);
+  }
+  for (const change of [{ event: 'pull_request' }, { path: '.github/workflows/evil.yml' }, { head_repository: { id: 9 } }]) {
+    assert.equal(trustedSessionArtifact(artifact, { ...run, ...change }, 3, options.now), false);
+  }
+});

@@ -1,3 +1,5 @@
+import { restoreVerifiedTikTokSession, cloudBrowserEnvironment, mergeTikTokPublicCandidateLinks } from './tiktok-cloud-session-runtime.js';
+import { authenticatedTikTokSearchPrevious, tikTokPublicPostRetryAt } from './tiktok-search-discovery.js';
 import '../sentry/instrument.mjs';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 
@@ -1651,6 +1653,20 @@ export function summarizeTikTokCoverage(directRows, publicVisits) {
   };
 }
 
+// A failed anonymous verification must not turn a logged-in-only URL or error
+// into public rejection/cache evidence. All original-result persistence uses this gate.
+export function recordTikTokOriginalResult({ url, data = {}, reason = '', accepted = false,
+  fromAuthenticatedSearch = false, readFailed = false, inspections, now = new Date() }) {
+  const publicOriginal = Boolean(data.url && canonicalSocialPostKey(data.url)
+    && canonicalSocialPostKey(data.url) === canonicalSocialPostKey(url));
+  if (fromAuthenticatedSearch && !publicOriginal) return { retained: false };
+  inspections.record({ url, originalUrl: publicOriginal ? data.url : undefined,
+    publishedAt: publicOriginal ? parseDateFromPost(data)?.date : undefined,
+    reason: publicOriginal ? reason : readFailed ? 'original-read-failed' : 'original-not-read',
+    accepted, readFailed: !publicOriginal }, now);
+  return { retained: true, rejection: accepted ? null : summarizeTikTokRejection(url, data, reason) };
+}
+
 async function main() {
   const scannerStartedAt = Date.now();
   const searchQueries = buildTikTokWebSearchQueries(new Date(scannerStartedAt));
@@ -1681,13 +1697,17 @@ async function main() {
   console.log('========================================');
   console.log(` freshness: max ${CONFIG.maxAgeDays} Tage, ohne Post-Datum blockiert`);
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, env: cloudBrowserEnvironment() });
   const context = await browser.newContext({
     viewport: { width: 1366, height: 900 },
     locale: 'de-AT',
     timezoneId: 'Europe/Vienna',
   });
 
+  const cloudSession = await restoreVerifiedTikTokSession(browser);
+  const authenticatedCandidateLinks = [];
+  let authenticatedCandidatesClassified = 0;
+  let unverifiedAuthenticatedOriginals = 0;
   const deals = [];
   const rejected = [];
   const rescuePool = [];
@@ -1705,12 +1725,12 @@ async function main() {
     let apiPage;
     try {
       apiPage = await context.newPage();
-      if (publicOnly) {
+      if (publicOnly && !cloudSession.authenticated) {
         await apiPage.route('**/api/search/**', route => route.abort('blockedbyclient'));
         apiDiscovery = tikTokPublicOnlyAccess(previousReport);
       } else {
-        apiDiscovery = await fetchTikTokApiCandidates(apiPage, {
-          previous: previousReport.apiDiscovery, previousRunProvenance: previousReport.runProvenance,
+        apiDiscovery = await fetchTikTokApiCandidates(cloudSession.authenticated ? cloudSession.page : apiPage, {
+          previous: authenticatedTikTokSearchPrevious(previousReport, { verifiedAuthentication: cloudSession.authenticated }), previousRunProvenance: previousReport.runProvenance,
           runProvenance, fullKeywordScan: true,
         });
       }
@@ -1727,6 +1747,13 @@ async function main() {
     console.log(`🔎 TikTok API candidates: ${apiDiscovery.rows.length}`);
     for (const item of apiDiscovery.rows) {
       const { deal, reason } = buildDealFromPost(item.data.url, item.data);
+      if (cloudSession.authenticated) {
+        // Search metadata only selects links. A separate anonymous browser must
+        // verify the exact public original before a deal or caption is exported.
+        authenticatedCandidatesClassified++;
+        if (deal) authenticatedCandidateLinks.push(item.data.url);
+        continue;
+      }
       originalInspections.record({ url: item.data.url, originalUrl: item.data.url,
         publishedAt: parseDateFromPost(item.data)?.date, reason, accepted: Boolean(deal) }, new Date());
       if (deal) {
@@ -1772,7 +1799,7 @@ async function main() {
     const eligibleIndexedLeads = selection.ready ? indexedLeads : [];
     const webLinks = publicOnly ? eligibleIndexedLeads.map(lead => lead.url)
       : [...new Set([...discovery.links, ...indexDiscovery.links])];
-    const visibleLinks = apiDiscovery.publicVideoLinks || [];
+    const visibleLinks = cloudSession.authenticated ? [] : (apiDiscovery.publicVideoLinks || []);
     const primaryLinks = new Set([...webLinks, ...visibleLinks,
       ...apiDiscovery.rows.map(row => row.data.url)]);
     const tavilyLinks = publicOnly ? eligibleIndexedLeads.filter(lead =>
@@ -1785,8 +1812,7 @@ async function main() {
     const lastIndex = previousReport.searchDiscovery?.knownPostLinks?.nextIndex;
     const hintIndex = knownLinks.length && Number.isSafeInteger(lastIndex) && lastIndex >= 0 ? lastIndex % knownLinks.length : 0;
     const hint = knownLinks[hintIndex];
-    const dueWebLinks = webLinks.filter(originalIsDue);
-    const requestedLinks = hint ? [...dueWebLinks, hint] : dueWebLinks;
+    const requestedLinks = mergeTikTokPublicCandidateLinks(authenticatedCandidateLinks, webLinks, hint, originalIsDue);
     const seenVideos = new Set();
     const firstPublicPermalinks = requestedLinks.filter(url => {
       const key = canonicalSocialPostKey(url) || url;
@@ -1796,7 +1822,7 @@ async function main() {
     });
     // Drop cached originals before selecting bounded visit slots so old index
     // hits cannot crowd out a new video. Raw discovery/attempt counts stay raw.
-    const dueApiDiscovery = { ...apiDiscovery, publicVideoLinks: visibleLinks.filter(originalIsDue) };
+    const dueApiDiscovery = { ...apiDiscovery, ...(cloudSession.authenticated ? { rows: [] } : {}), publicVideoLinks: visibleLinks.filter(originalIsDue) };
     const { urls, deferredWebVisits } = selectTikTokPostVisits(dueApiDiscovery,
       publicOnly ? firstPublicPermalinks : requestedLinks, CONFIG.maxPostsToVisit);
     discovery.deferredPostVisits = deferredWebVisits;
@@ -1804,12 +1830,14 @@ async function main() {
       .filter(outcome => outcome === 'transient-read').length;
     discovery.knownPostLinks = {
       available: knownLinks.length, selected: Number(Boolean(hint && urls.includes(hint))), visited: 0, accepted: 0,
-      deferredByAccess: Number(Boolean(hint && apiDiscovery.nextRetryAt)), nextIndex: hintIndex,
+      deferredByAccess: Number(Boolean(hint && tikTokPublicPostRetryAt(apiDiscovery))), nextIndex: hintIndex,
     };
     const publicLinkCount = apiDiscovery.publicVideoLinks?.length || 0;
     console.log(`🔎 public-page videos: ${publicLinkCount}; search-engine videos: ${discovery.links.length}; Tavily index videos: ${indexDiscovery.links.length}; selected fallback pages: ${urls.length}`);
     const page = apiPage;
+    const authenticatedCandidateIds = new Set(authenticatedCandidateLinks.map(canonicalSocialPostKey));
     for (const url of urls) {
+      const fromAuthenticatedSearch = authenticatedCandidateIds.has(canonicalSocialPostKey(url));
       const fromIndex = indexOnlyLinks.has(url);
       const lead = eligibleIndexedLeads.find(row => canonicalSocialPostKey(row.url) === canonicalSocialPostKey(url));
       const queryFamily = fromIndex && lead?.sources.length === 1 && lead.tavilyFamilies?.length === 1
@@ -1831,6 +1859,13 @@ async function main() {
           apiDiscovery.postVisitStop = discovery.postVisitStop;
           break;
         }
+        if (fromAuthenticatedSearch && (!data.url || canonicalSocialPostKey(data.url) !== canonicalSocialPostKey(url))) {
+          // A logged-in result may be private. Do not export even its URL or a
+          // rejection/cache row unless the anonymous exact original is public.
+          unverifiedAuthenticatedOriginals++;
+          await page.waitForTimeout(500);
+          continue;
+        }
         if (data.url) {
           visit.originalUrl = data.url;
           const published = parseDateFromPost(data)?.date;
@@ -1839,20 +1874,23 @@ async function main() {
             && Boolean(extractViennaEvidence([data.title, data.description].filter(Boolean).join(' ')));
         }
         const { deal, reason } = buildDealFromPost(url, data);
-        originalInspections.record({ url, originalUrl: data.url, publishedAt: parseDateFromPost(data)?.date,
-          reason: data.url ? reason : 'original-not-read', accepted: Boolean(deal), readFailed: !data.url }, new Date());
+        const recorded = recordTikTokOriginalResult({ url, data, reason, accepted: Boolean(deal),
+          fromAuthenticatedSearch, inspections: originalInspections });
+        if (!recorded.retained) { unverifiedAuthenticatedOriginals++; await page.waitForTimeout(500); continue; }
         if (deal) {
           visit.dealCampaign = knownIds.has(deal.id) ? '' : campaignHash(deal);
           if (fromLocalHint) discovery.knownPostLinks.accepted++;
           deals.push(fromIndex ? { ...deal, collectionMode: 'tavily-public-index' } : deal);
           console.log(`  ✅ ${deal.title}`);
         } else {
-          rejected.push(summarizeTikTokRejection(url, data, reason));
+          rejected.push(recorded.rejection);
           if (!fromLocalHint && !fromIndex) rescuePool.push({ url, data, initial: { deal, reason } });
         }
       } catch (error) {
-        originalInspections.record({ url, readFailed: true, reason: 'original-read-failed' }, new Date());
-        rejected.push(summarizeTikTokRejection(url, {}, error.message));
+        const recorded = recordTikTokOriginalResult({ url, reason: error.message, readFailed: true,
+          fromAuthenticatedSearch, inspections: originalInspections });
+        if (!recorded.retained) { unverifiedAuthenticatedOriginals++; await page.waitForTimeout(500); continue; }
+        rejected.push(recorded.rejection);
       }
       await page.waitForTimeout(500);
     }
@@ -1871,6 +1909,7 @@ async function main() {
       timings.mediaRescueMs += Date.now() - mediaRescueStartedAt;
     }
   } finally {
+    await cloudSession.context?.close().catch(() => {});
     await context.close();
     await browser.close();
   }
@@ -1927,6 +1966,9 @@ async function main() {
     ...tikTokDiscoveryHealth(apiDiscovery, discovery, finalDeals.length, {
       index: { status: indexDiscovery.tikTokStatus || indexDiscovery.status }, publicVisits,
     }),
+    cloudSession: { status: cloudSession.status, authenticated: cloudSession.authenticated,
+      metadataCandidatesClassified: authenticatedCandidatesClassified, publicVerificationCandidates: authenticatedCandidateLinks.length,
+      unverifiedOriginalsNotExported: unverifiedAuthenticatedOriginals },
     config: CONFIG,
     searchQueries,
     apiKeywords: TIKTOK_API_KEYWORDS,

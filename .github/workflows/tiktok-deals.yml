@@ -34,10 +34,11 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   scan-deals:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '' }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -64,10 +65,37 @@ jobs:
       - name: Test TikTok scanner
         run: |
           npm run test:tiktok-deal-scanner
+          node --test scripts/test-tiktok-public-access-lanes.mjs scripts/test-tiktok-original-inspections.mjs scripts/test-tiktok-cloud-*.mjs
           node --test scripts/test-tiktok-known-links.mjs scripts/test-social-search-reliability.mjs scripts/test-tiktok-opening-merchant.mjs scripts/test-tavily-free-budget.mjs scripts/test-instagram-tavily-index.mjs
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium chromium-headless-shell
+
+      - name: Find a trusted encrypted TikTok session
+        id: session_lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/find-tiktok-cloud-session.mjs
+
+      - name: Download encrypted session only
+        continue-on-error: true
+        if: ${{ steps.session_lookup.outputs.status == 'found' }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.session_lookup.outputs.run_id }}
+          artifact-ids: ${{ steps.session_lookup.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/tiktok-session-input
+
+      - name: Prepare the saved session or the one authorized login after its pause
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIKTOK_ARTIFACT_LOOKUP: ${{ steps.session_lookup.outputs.status }}
+          TIKTOK_USERNAME: ${{ secrets.TIKTOK_USERNAME }}
+          TIKTOK_PASSWORD: ${{ secrets.TIKTOK_PASSWORD }}
+          TIKTOK_SESSION_ENCRYPTION_KEY: ${{ secrets.TIKTOK_SESSION_ENCRYPTION_KEY }}
+        run: node scripts/prepare-tiktok-cloud-session.mjs
 
       - name: Inspect TikTok media OCR tools
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.text_only == false }}
@@ -88,6 +116,7 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.text_only == false && secrets.OPENAI_API_KEY || '' }}
           GH_TOKEN: ${{ github.token }}
+          TIKTOK_SESSION_ENCRYPTION_KEY: ${{ secrets.TIKTOK_SESSION_ENCRYPTION_KEY }}
           TIKTOK_PUBLIC_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.legacy_search && '0' || '1' }}
           TIKTOK_TAVILY_INDEX_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.tavily_index) || vars.TIKTOK_TAVILY_INDEX_ENABLED == '1' }}
           TIKTOK_TAVILY_FREE_PLAN_CONFIRMED: ${{ vars.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED }}
@@ -104,6 +133,29 @@ jobs:
           TIKTOK_MEDIA_LLM_MIN_CONFIDENCE: '0.84'
           TIKTOK_MEDIA_VISION_DETAIL: 'low'
         run: node scraper/tiktok-deals-scanner.js
+
+      - name: Retain only a verified encrypted session
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-cloud-session-v1
+          path: ${{ runner.temp }}/freefinder-tiktok-session/verified/session.enc.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Retain safe cloud-login status
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-cloud-auth-status
+          path: output/tiktok-cloud-auth/report.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Remove runner-local session material
+        if: ${{ always() }}
+        run: |
+          rm -rf -- "$RUNNER_TEMP/tiktok-session-input" "$RUNNER_TEMP/freefinder-tiktok-session"
 
       - name: Commit TikTok scanner state
         if: always()
