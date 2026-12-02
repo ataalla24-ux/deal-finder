@@ -88,6 +88,12 @@ test('failed creator search preserves its cursor and respects the existing stop/
   assert.ok(Date.parse(result.nextRetryAt)>+now);
 });
 
+test('a short-budget run preserves the independent creator cursor for the next eligible run',async()=>{
+  const {result}=await replay([original(),original('second.wien')],{remaining:4,previous:{nextFocusIndex:1}});
+  assert.equal(result.nextFocusIndex,1);
+  assert.equal(result.creatorFocus,undefined);
+});
+
 test('source reader fails closed for moderation and excludes removed records',t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tiktok-focus-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));

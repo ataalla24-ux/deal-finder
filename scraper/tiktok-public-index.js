@@ -103,7 +103,10 @@ export async function discoverTikTokLinksViaTavily({
   const nextRetryAt = deadline > +now ? new Date(deadline).toISOString() : '';
   const cursor = previous?.nextQueryIndex;
   const nextQueryIndex = Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : 0;
-  const result = { status: 'disabled', nextRetryAt, nextQueryIndex, attemptedQueries: 0, indexRows: 0, links: [] };
+  const savedFocusIndex = Number.isSafeInteger(previous?.nextFocusIndex) && previous.nextFocusIndex >= 0
+    ? previous.nextFocusIndex : undefined;
+  const result = { status: 'disabled', nextRetryAt, nextQueryIndex, attemptedQueries: 0, indexRows: 0, links: [],
+    ...(savedFocusIndex === undefined ? {} : { nextFocusIndex: savedFocusIndex }) };
   if (!enabled) return result;
   const key = typeof apiKey === 'string' ? apiKey.trim() : '';
   const accessMode = freePlanConfirmed || apiKey ? 'keyed' : 'keyless';
