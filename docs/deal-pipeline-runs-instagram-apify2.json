@@ -2,9 +2,202 @@
   "schemaVersion": 1,
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
-  "updatedAt": "2026-12-01T07:50:49.589Z",
-  "runCount": 71,
+  "updatedAt": "2026-12-02T14:34:36.700Z",
+  "runCount": 72,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "46903753697",
+        "headSha": "51477fed83086305c607d10bf3cd0e19c6c85e62",
+        "checkoutSha": "4af3c2e4cd25e0c3c88c33143cf19fad39e717db",
+        "triggeringRun": null,
+        "event": "schedule",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46903753697"
+      },
+      "runId": "instagram-apify2-2026-12-02T14:34:36.700Z",
+      "sourceKey": "instagram-apify2",
+      "sourceLabel": "Apify 2 Vienna Food Discovery",
+      "status": "completed",
+      "startedAt": "2026-12-02T14:33:29.356Z",
+      "finishedAt": "2026-12-02T14:34:36.700Z",
+      "durationMs": 67344,
+      "outputFile": "docs/deals-pending-instagram-apify2.json",
+      "counts": {
+        "rawCandidates": 8,
+        "normalizedCandidates": 5,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 5
+      },
+      "rejectedByReason": {
+        "expired-offer": 1,
+        "non-food-ad": 2,
+        "no-consumer-food-benefit": 2
+      },
+      "rejectedSamples": [
+        {
+          "reason": "expired-offer",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgVKa3XMDWE/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "non-food-ad",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/Dgabp5bCBA9/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-consumer-food-benefit",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgcxKiajaEV/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-consumer-food-benefit",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgcsjMztr3Q/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "non-food-ad",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgcoOt7oWr3/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        }
+      ],
+      "diagnostics": {
+        "pendingDeals": 0,
+        "unchangedPosts": 1,
+        "providerErrors": 0,
+        "emptySourceRecords": 0,
+        "batchErrors": [],
+        "ocrCalls": 4,
+        "sources": [
+          {
+            "key": "profile:auradoener.wien",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:dahabdoener",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:m2_laromana",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:papa.duck.at",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "hashtag:wienkaffee",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveEmpty": 0,
+            "retryAt": "",
+            "consecutiveFailures": 0
+          },
+          {
+            "key": "hashtag:wienfood",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "retryAt": "",
+            "consecutiveEmpty": 0
+          },
+          {
+            "key": "hashtag:wienpizza",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveEmpty": 0,
+            "retryAt": "",
+            "consecutiveFailures": 0
+          },
+          {
+            "key": "hashtag:esseninwien",
+            "lastAttemptAt": "2026-12-02T14:33:29.356Z",
+            "status": "posts-returned",
+            "postsReturned": 1,
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          }
+        ]
+      },
+      "constraints": {
+        "profiles": 22,
+        "hashtags": 4,
+        "perSource": 1,
+        "posts": 26,
+        "ocrPosts": 8,
+        "dailyUsd": 0.15,
+        "cycleUsd": 4.65
+      },
+      "errors": []
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
