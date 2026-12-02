@@ -1,11 +1,19 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-02T19:07:56.810Z",
-  "beforeCount": 72,
-  "afterCount": 72,
+  "checkedAt": "2026-12-02T19:40:40.798Z",
+  "beforeCount": 73,
+  "afterCount": 73,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "instagram-ai-d0f02774b0df",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
     {
       "id": "fc4g-lz0vhn",
       "reason": "copy-needs-grounded-review",
@@ -32,17 +40,23 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 72,
+    "assessedCount": 73,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 72,
+    "keptCount": 73,
     "assessments": [
       {
         "id": "meta-ig-18144035935652051",
         "eligible": false,
         "action": "retained",
         "reason": "manual-period-cleared"
+      },
+      {
+        "id": "instagram-ai-d0f02774b0df",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "flight-1sbfgzq",
@@ -145,12 +159,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "meta-ig-18144789436596678",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "g2-13q9t1x",
@@ -393,6 +401,12 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
+        "id": "meta-ig-18144789436596678",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
         "id": "benefit-drei-plus-1m300u0",
         "eligible": false,
         "action": "retained",
@@ -476,7 +490,7 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 0,
+    "readyForModel": 1,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -500,6 +514,16 @@
         "description"
       ],
       "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
+      "id": "instagram-ai-d0f02774b0df",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "model-disabled-for-this-run",
       "nextAttemptAt": null,
       "lastAttemptAt": null
     },
