@@ -33,21 +33,32 @@ const fakeCouponCommand = (command,args) => ({stdout:command==='ffprobe'
   ? JSON.stringify({streams:[{width:800,height:740}]})
   : command==='ffmpeg' && args.includes('rawvideo') ? Buffer.alloc(800*740*3)
     : command==='tesseract' ? 'readable text' : ''});
+async function readWithFakeCommands(asset, bytes, options) {
+  assert.equal(typeof options.execute, 'function');
+  const previous = process.env.COUPON_TOOLS_AVAILABLE;
+  process.env.COUPON_TOOLS_AVAILABLE = '1';
+  try {
+    return await readCouponAsset(asset, bytes, options);
+  } finally {
+    if (previous === undefined) delete process.env.COUPON_TOOLS_AVAILABLE;
+    else process.env.COUPON_TOOLS_AVAILABLE = previous;
+  }
+}
 test('coupon deadline expires before the first subprocess without starting any tool',async()=>{
   let ticks=0,calls=0;
-  await assert.rejects(readCouponAsset({kind:'image'},data,{now:()=>ticks++?180000:0,
+  await assert.rejects(readWithFakeCommands({kind:'image'},data,{now:()=>ticks++?180000:0,
     execute:async()=>{calls++;return {stdout:''};}}),/coupon-ocr-total-time-limit/);
   assert.equal(calls,0);
 });
 test('a late probe cannot start a new full-image hash phase',async()=>{
   let clock=0;const calls=[];
-  await assert.rejects(readCouponAsset({kind:'image'},data,{now:()=>clock,
+  await assert.rejects(readWithFakeCommands({kind:'image'},data,{now:()=>clock,
     execute:async(command,args,options)=>{calls.push({command,timeout:options.timeout});clock=180001;return fakeCouponCommand(command,args);}}),/coupon-ocr-total-time-limit/);
   assert.deepEqual(calls,[{command:'ffprobe',timeout:20000}]);
 });
 test('full-image hash timeout is capped by the remaining budget and late pixels are discarded',async()=>{
   let clock=0;const calls=[];
-  await assert.rejects(readCouponAsset({kind:'image'},data,{now:()=>clock,
+  await assert.rejects(readWithFakeCommands({kind:'image'},data,{now:()=>clock,
     execute:async(command,args,options)=>{
       calls.push({command,timeout:options.timeout});clock=calls.length===1?179999:180000;
       return fakeCouponCommand(command,args);
@@ -56,7 +67,7 @@ test('full-image hash timeout is capped by the remaining budget and late pixels 
 });
 test('last OCR phase receives only remaining time and cannot return a late coupon',async()=>{
   let clock=0;const calls=[];
-  await assert.rejects(readCouponAsset({kind:'image'},data,{now:()=>clock,
+  await assert.rejects(readWithFakeCommands({kind:'image'},data,{now:()=>clock,
     execute:async(command,args,options)=>{
       calls.push({command,timeout:options.timeout});
       if(calls.length===9)clock=179990;
@@ -67,13 +78,13 @@ test('last OCR phase receives only remaining time and cannot return a late coupo
 });
 test('final file hashing cannot return a card after the total deadline',async()=>{
   let calls=0,finished=false,checks=0;
-  await assert.rejects(readCouponAsset({kind:'image'},data,{now:()=>finished?(++checks>=3?180000:179999):0,
+  await assert.rejects(readWithFakeCommands({kind:'image'},data,{now:()=>finished?(++checks>=3?180000:179999):0,
     execute:async(command,args)=>{if(++calls===10)finished=true;return fakeCouponCommand(command,args);}}),/coupon-ocr-total-time-limit/);
   assert.equal(calls,10);assert.equal(checks,3);
 });
 test('PDF inspection and extraction share the same deadline as image OCR',async()=>{
   let clock=0;const calls=[];
-  await assert.rejects(readCouponAsset({kind:'pdf'},data,{now:()=>clock,
+  await assert.rejects(readWithFakeCommands({kind:'pdf'},data,{now:()=>clock,
     execute:async(command,args,options)=>{
       calls.push({command,timeout:options.timeout});clock=calls.length===1?179999:180000;
       return {stdout:command==='pdfinfo'?'Pages: 1\n':'1 0 image 800 740 rgb 3 8 jpeg no 1 0 300 300 342K 20%'};
