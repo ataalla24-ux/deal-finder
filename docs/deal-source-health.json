@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T20:01:33.971Z",
+  "generatedAt": "2026-12-02T21:16:14.951Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -34,10 +34,10 @@
       {
         "name": "tiktok-public-search",
         "observedAt": "2026-12-02T14:27:42.224Z",
-        "status": "recovery-not-yet-proven",
-        "reason": "public-only",
-        "retryAt": "",
-        "attempted": 0,
+        "status": "paused",
+        "reason": "provider-error",
+        "retryAt": "2026-12-03T20:57:14.412Z",
+        "attempted": 1,
         "rawItems": 0,
         "deliveredToSlack": null
       },
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-02T19:55:59.472Z",
+      "feedbackUpdatedAt": "2026-12-02T20:55:53.342Z",
       "lastPublicCheck": "2026-12-02T19:43:05.583Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 8,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 699,
-    "uniqueCandidates": 672,
-    "distinctCandidates": 685,
+    "totalCandidates": 700,
+    "uniqueCandidates": 673,
+    "distinctCandidates": 686,
     "duplicateClusters": 13,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 75,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 71,
-        "totalDeals": 75
       },
       {
         "sourceKey": "firecrawl2",
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 52,
         "totalDeals": 103
+      },
+      {
+        "sourceKey": "instagram-discovery",
+        "sourceLabel": "Daily Sync Instagram Discovery",
+        "healthScore": 39,
+        "totalDeals": 3
       }
     ],
     "topMissionSources": [
@@ -158,7 +158,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 56,
-        "totalDeals": 75,
+        "totalDeals": 76,
         "fresh1dCount": 8
       },
       {
@@ -192,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 71,
-        "totalDeals": 75
+        "totalDeals": 76
       },
       {
         "sourceKey": "firecrawl5",
@@ -203,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
-        "totalDeals": 75
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 62,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 57,
+        "totalDeals": 76
       },
       {
         "sourceKey": "member-benefits",
@@ -301,6 +301,7 @@
         "firecrawl4",
         "joe",
         "power",
+        "meta-instagram",
         "instagram-ai",
         "food-providers"
       ]
@@ -397,125 +398,6 @@
       "coverageScore": 15,
       "precisionScore": 79,
       "sourceWeightScore": 62
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 75,
-      "uniqueDeals": 70,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 8,
-      "fresh7dCount": 70,
-      "viennaCount": 75,
-      "foodDrinkCount": 46,
-      "promoCount": 44,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück",
-        "❄️ KINDERSTIEFEL FÜR NUR 10 €!",
-        "Zur Eröffnung haben wir zwei Angebote für euch: 🥐 Do 03.12. & Fr 04.12. Kaffee + Buttercroissant um nur 2,50 € 🍰 Sa 05.12. & So 06.12. Kaf"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-02T19:55:03.573Z",
-        "finishedAt": "2026-12-02T20:00:42.077Z",
-        "observedAt": "2026-12-02T20:00:42.077Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 799,
-          "freshlyVerified": 14,
-          "retained": 61,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-02T20:00:42.077Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 77,
-        "confirmedApproved": 13,
-        "observedPublic": 11
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 87,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 36
-        },
-        {
-          "value": "shopping",
-          "count": 15
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 4
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 39
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "bogo",
-          "count": 5
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 71,
-      "missionFitScore": 55,
-      "coverageScore": 56,
-      "precisionScore": 71,
-      "sourceWeightScore": 63
     },
     {
       "sourceKey": "firecrawl2",
@@ -805,6 +687,126 @@
       "coverageScore": 61,
       "precisionScore": 46,
       "sourceWeightScore": 51
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 76,
+      "uniqueDeals": 71,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 8,
+      "fresh7dCount": 71,
+      "viennaCount": 76,
+      "foodDrinkCount": 47,
+      "promoCount": 44,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Mutti's Mittagsmenü für €13,90: Tagessuppe oder kleiner gemischter Salat plus Pizza oder Pasta nach Wahl.",
+        "Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück",
+        "❄️ KINDERSTIEFEL FÜR NUR 10 €!"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-02T21:09:59.153Z",
+        "finishedAt": "2026-12-02T21:15:27.826Z",
+        "observedAt": "2026-12-02T21:15:27.826Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 193,
+          "freshlyVerified": 3,
+          "retained": 73,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-02T20:00:42.077Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 75,
+        "confirmedApproved": 13,
+        "observedPublic": 11
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 87,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 36
+        },
+        {
+          "value": "shopping",
+          "count": 15
+        },
+        {
+          "value": "kaffee",
+          "count": 10
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "beauty",
+          "count": 4
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 40
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "bogo",
+          "count": 5
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 55,
+      "coverageScore": 56,
+      "precisionScore": 71,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "firecrawl4",
