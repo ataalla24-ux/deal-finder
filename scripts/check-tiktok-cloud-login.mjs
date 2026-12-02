@@ -12,6 +12,11 @@ const report = {
 const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'Europe/Vienna', viewport: { width: 1366, height: 900 } });
+  const postOrigins = new Map();
+  context.on('request', request => {
+    if (request.method() !== 'POST') return;
+    try { const origin = new URL(request.url()).origin; postOrigins.set(origin, (postOrigins.get(origin) || 0) + 1); } catch {}
+  });
   const page = await context.newPage();
   const response = await page.goto('https://www.tiktok.com/login', { waitUntil: 'domcontentloaded', timeout: 30000 });
   report.httpStatus = response?.status() ?? null;
@@ -32,6 +37,24 @@ try {
         placeholder: el.getAttribute('placeholder'), name: el.getAttribute('name') })));
     report.framePaths = page.frames().map(frame => { try { const u = new URL(frame.url()); return { origin: u.origin, pathname: u.pathname }; } catch { return {}; } });
     report.forms = await page.evaluate(() => [...document.querySelectorAll('form')].map(form => ({ method: form.method, targetOrigin: new URL(form.action || location.href).origin, targetPath: new URL(form.action || location.href).pathname })));
+    report.publicConfigOrigins = await page.evaluate(() => {
+      const found = [];
+      const visit = (value, key = '', depth = 0) => {
+        if (depth > 12 || found.length >= 40) return;
+        if (typeof value === 'string' && /domain|origin|host|passport/i.test(key)) {
+          try { const u = new URL(value.startsWith('http') ? value : 'https://' + value);
+            if (/(?:^|\.)tiktok(?:v)?\.(?:com|us)$/.test(u.hostname)) found.push({ key, origin: u.origin });
+          } catch {}
+        } else if (value && typeof value === 'object') {
+          for (const [childKey, child] of Object.entries(value)) visit(child, childKey, depth + 1);
+        }
+      };
+      for (const id of ['__UNIVERSAL_DATA_FOR_REHYDRATION__', 'SIGI_STATE']) {
+        try { visit(JSON.parse(document.getElementById(id)?.textContent || '{}')); } catch {}
+      }
+      return found;
+    });
+    report.publicPostOrigins = [...postOrigins].map(([origin, count]) => ({ origin, count }));
   }
   report.outcome = 'login-page-inspected';
 } catch {
