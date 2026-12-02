@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T04:09:22.768Z",
+  "generatedAt": "2026-12-02T04:11:12.726Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 740,
-    "uniqueCandidates": 711,
-    "distinctCandidates": 725,
+    "totalCandidates": 744,
+    "uniqueCandidates": 715,
+    "distinctCandidates": 729,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -284,6 +284,7 @@
       "reportedSources": 9,
       "failedSources": [],
       "completedWithErrors": [
+        "firecrawl4",
         "joe",
         "power"
       ]
@@ -1145,38 +1146,40 @@
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 50,
-      "uniqueDeals": 39,
+      "totalDeals": 54,
+      "uniqueDeals": 43,
       "duplicateDeals": 11,
       "duplicateAcrossSources": 9,
       "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 5,
-      "foodDrinkCount": 49,
-      "promoCount": 25,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 53,
+      "promoCount": 27,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "1+1-Eröffnungsdeal: Bei zwei Personen zahlt eine Person, die zweite isst und trinkt am All-You-Can-Eat-&-Drink-Buffet gratis; Follow muss an der Kasse vorgezeigt werden",
-        "1+1 Schnitzel gratis: zwei Portionen zum Preis von einer",
-        "10 € Rabatt ab 40 € Konsumation (25 % rechnerische Ersparnis am Mindestumsatz)"
+        "dahabdoener: Let's go🔥 Die 1+1 Aktion hat begonnen✅ Zu jedem Döner ...",
+        "20-€-Gutschein für den nächsten Besuch für jedes Geburtstagskind im Dezember; einmalig pro Person, gegen Vorlage eines Ausweises und nach dem Folgen von @hiroaustria",
+        "1+1 Schnitzel gratis: zwei Portionen zum Preis von einer"
       ],
       "lastRun": {
-        "status": "completed",
-        "startedAt": "2026-11-30T19:59:09.531Z",
-        "finishedAt": "2026-11-30T20:04:25.508Z",
-        "durationMs": 315977,
+        "status": "completed-with-errors",
+        "startedAt": "2026-12-02T04:02:57.250Z",
+        "finishedAt": "2026-12-02T04:09:12.381Z",
+        "durationMs": 375131,
         "counts": {
-          "rawCandidates": 14,
-          "normalizedCandidates": 14,
-          "verifiedCandidates": 51,
-          "previousDeals": 55,
-          "acceptedDeals": 51,
-          "rejectedDeals": 6
+          "rawCandidates": 17,
+          "normalizedCandidates": 17,
+          "verifiedCandidates": 54,
+          "previousDeals": 50,
+          "acceptedDeals": 54,
+          "rejectedDeals": 9
         },
         "rejectedByReason": {
-          "post-verification-rejected": 6
+          "post-verification-rejected": 9
         },
-        "errors": [],
+        "errors": [
+          "#kostenlosessenwien: Die angegebene Instagram-Hashtag-Seite war in diesem Abruf nicht zugänglich: Der direkte Abruf wurde vom Datenanbieter blockiert und der Browser wurde auf die Instagram-Anmeldeseite umgeleitet. Dadurch konnten keine konkreten, auf dieser Hashtag-Seite sichtbaren Originalposts geprüft werden; um keine Deals oder Gültigkeitsdaten zu erfinden, kann ich keinen belastbaren Datensatz erstellen."
+        ],
         "reportFile": "deal-pipeline-last-run-firecrawl4.json"
       },
       "uniqueRate": 0.8,
@@ -1187,11 +1190,11 @@
       "foodDrinkRate": 1,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.7,
+      "averageQualityScore": 64.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 47
+          "count": 51
         },
         {
           "value": "supermarkt",
@@ -1205,11 +1208,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 29
+          "count": 31
         },
         {
           "value": "bogo",
-          "count": 14
+          "count": 16
         },
         {
           "value": "gratis",
@@ -1230,7 +1233,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 51,
-      "coverageScore": 32,
+      "coverageScore": 34,
       "precisionScore": 50,
       "sourceWeightScore": 48
     },
