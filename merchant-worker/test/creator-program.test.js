@@ -1372,6 +1372,25 @@ test('Google confirmation books complete history once and refund callbacks rever
   assert.equal(foodie(await l.call('summary')).commissionCents, 120);
   assert.equal(Object.keys(state).filter(k => k.startsWith('payment:')).length, 2);
 });
+test('Google read failure on an existing creator holds the payout before recording any lifecycle receipt', async () => {
+  const l = await ledger(); await l.seed();
+  const receipt = { ...google(), now: NOW };
+  receipt.purchase.lineItems[0].latestSuccessfulOrderId = receipt.order.orderId;
+  await l.fixture('put', { values: { ['fixture:receipt:' + TOKEN]: receipt } });
+  await l.api('confirm', { platform: 'android', purchaseToken: TOKEN });
+  const key = 'android:' + await creatorHash(TOKEN);
+  await l.fixture('put', { values: { ['fixture:receipt:' + TOKEN]: {},
+    'fixture:google-proof': { messageId: 'publisher-retry', purchaseToken: TOKEN } } });
+  const options = { headers: { authorization: 'Bearer fixture-google-notification' } };
+  await l.api('google-notifications', {}, 503, options);
+  const state = await l.inspect();
+  assert.equal(state['chain:' + key].reviewRequired, true);
+  assert.equal(state['notification-review:' + await creatorHash(key)].reason, 'store_evidence_requires_review');
+  assert.equal(Object.keys(state).filter(k => /^(subscription-lifecycle:|event:)/.test(k)).length, 0);
+  await l.fixture('put', { values: { ['fixture:receipt:' + TOKEN]: receipt } });
+  assert.equal((await l.api('google-notifications', {}, 200, options)).recorded, true);
+  assert.equal((await l.api('google-notifications', {}, 200, options)).duplicate, true);
+});
 test('mixed-owner confirmation history cannot partially book payments', async () => {
   const l = await ledger(); await l.seed();
   const first = google(), second = structuredClone(first);

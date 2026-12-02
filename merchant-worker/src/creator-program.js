@@ -339,6 +339,13 @@ export class CreatorProgramLedger {
     const partners = await this.partners();
     const key = apple ? 'ios:' + proof.rawTransaction?.originalTransactionId : 'android:' + await creatorHash(proof.purchaseToken);
     const known = await this.storage.get('chain:' + key);
+    const markForReview = async () => {
+      if (known) await this.hold(key, now);
+      await this.storage.put('notification-review:' + await creatorHash(key), {
+        platform: apple ? 'ios' : 'android', at: now, receiptId: apple ? proof.transactionId : null,
+        reason: 'store_evidence_requires_review',
+      });
+    };
     const lifecycleKey = 'subscription-lifecycle:' + eventKey;
     let marker = await this.storage.get(lifecycleKey);
     let play = null, throttled = false;
@@ -346,7 +353,12 @@ export class CreatorProgramLedger {
       if (!apple) {
         await this.throttle('notifications', now);
         throttled = true;
-        play = await this.readSubscriptionPlay(proof, known);
+        try {
+          play = await this.readSubscriptionPlay(proof, known);
+        } catch (error) {
+          if (known) await markForReview();
+          throw error;
+        }
       }
       const fact = apple ? subscriptionLifecycleApple(proof, now) : subscriptionLifecycleGoogle(proof, play, now);
       // A renewal without the original offer can belong to a creator. Leave it on the creator retry path.
@@ -376,11 +388,7 @@ export class CreatorProgramLedger {
       return { ok: true, recorded: true };
     } catch (error) {
       if (!known && error.creatorReason === 'unrelated_offer') return { ok: true, ignored: true };
-      if (known) await this.hold(key, now);
-      await this.storage.put('notification-review:' + await creatorHash(key), {
-        platform: apple ? 'ios' : 'android', at: now, receiptId: apple ? proof.transactionId : null,
-        reason: 'store_evidence_requires_review',
-      });
+      await markForReview();
       throw error;
     }
   }
