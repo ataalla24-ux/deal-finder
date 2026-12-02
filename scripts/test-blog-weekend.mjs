@@ -25,7 +25,13 @@ assert.match(checked, /^\d{4}-\d{2}-\d{2}$/);
 assert.ok(checked >= weekendDate(-3).toISOString().slice(0, 10) && checked <= expiryValue.slice(0, 10));
 const article = JSON.parse($('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
 assert.equal(article.datePublished, '2026-11-13');
-assert.equal(article.dateModified, checked);
+const holidayNotice = $('#feiertag-8-dezember').next('p');
+const holidayChecked = holidayNotice.find('time').attr('datetime') || checked;
+assert.equal(article.dateModified, [checked, holidayChecked].sort().at(-1));
+const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date());
+if (viennaDay >= '2026-12-02' && viennaDay <= '2026-12-08') {
+  assert.equal(holidayNotice.find('a[href="weihnachtsmaerkte-wien.html#8-dezember"]').length, 1);
+}
 for (const [offset, day] of ['freitag', 'samstag', 'sonntag'].entries()) {
   assert.ok($(`#${day}`).text().includes(dateLabel.format(weekendDate(offset - 2))));
   const section = $(`#${day}`).nextUntil('h2');
@@ -50,9 +56,9 @@ const entry = sitemap('loc').filter((_, loc) => sitemap(loc).text() === canonica
 assert.equal(entry.length, 1);
 const lastmod = entry.find('lastmod').text();
 assert.match(lastmod, /^\d{4}-\d{2}-\d{2}$/);
-assert.ok(lastmod >= checked, 'Archive maintenance must not predate the source review');
-assert.ok(lastmod <= new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date()), 'Sitemap must not claim a future modification');
-if (lastmod > checked) assert.ok($('body').hasClass('deal-is-expired'), 'A later lastmod reflects the visible archive publication');
+assert.ok(lastmod >= article.dateModified, 'Sitemap maintenance must not predate a visible update');
+assert.ok(lastmod <= viennaDay, 'Sitemap must not claim a future modification');
+if (lastmod > article.dateModified) assert.ok($('body').hasClass('deal-is-expired'), 'A later lastmod reflects the visible archive publication');
 
 const adventFile = 'blog/weihnachtsmaerkte-wien.html';
 const adventHtml = read(adventFile);
@@ -73,6 +79,18 @@ assert.equal(advent('#heiligabend').next('ul').find('li').length, 4);
 const openToday = advent('#heute').nextUntil('h2').text();
 assert.match(openToday, /20\. November bis 20\. Dezember 2026.*außer am 7\. und 8\. Dezember/s);
 assert.match(openToday, /keine Live-Anzeige/);
+const holiday = advent('[id="8-dezember"]').nextUntil('h2');
+assert.equal(holiday.filter('h3').length, 4);
+assert.match(holiday.text(), /Dienstag, 8\. Dezember 2026.*0 €/s);
+assert.equal(holiday.find('time').attr('datetime'), '2026-12-02');
+for (const [hours, place] of [['10:00 bis 20:00', '1220 Wien'], ['12:00 bis 20:00', '1040 Wien'], ['11:00 bis 21:30', '1070 Wien'], ['19:30 Uhr', '1130 Wien']]) {
+  assert.ok(holiday.filter('p').toArray().some(element => {
+    const tip = advent(element);
+    return tip.text().includes(hours) && tip.text().includes(place) && tip.find('a[href^="https://"]').length > 0;
+  }));
+}
+assert.match(holiday.text(), /Lichterpfad ab 16:00 Uhr/);
+assert.doesNotMatch(holiday.text(), /Tag im ORF/);
 const punsch = advent('#punschpreise').nextUntil('h2');
 assert.equal(punsch.find('li').length, 5);
 assert.deepEqual(punsch.find('li strong:last-child').map((_, item) => advent(item).text()).get(),
