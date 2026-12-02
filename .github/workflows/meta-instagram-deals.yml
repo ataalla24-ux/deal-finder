@@ -50,6 +50,7 @@ jobs:
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
           npm run test:instagram-shared-quota
+          node --test scripts/test-instagram-request-timeout.mjs
           npm run test:meta-ad-coverage
           npm run test:meta-recall
 

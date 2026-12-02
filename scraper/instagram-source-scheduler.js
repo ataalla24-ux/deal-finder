@@ -123,7 +123,11 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
   };
   const due = [...new Set(hashtags)].filter((tag) => {
     const stats = performance[tag] || {};
-    const hours = Number(stats.recentNewAccepted || 0) > 0.1 ? 3 : Number(stats.recentFetched || 0) > 0 ? 12 : 24;
+    const productive = Number(stats.recentNewAccepted || 0) > 0.1;
+    const lastNew = time(stats.lastNewAcceptedAt);
+    const slow = Number(stats.runs || 0) >= 20 && !productive && !feedback.get(tag)?.approved.size
+      && (lastNew ? +now - lastNew >= 28 * 24 * HOUR : !Number(stats.newAccepted || 0));
+    const hours = slow ? 72 : productive ? 3 : Number(stats.recentFetched || 0) > 0 ? 12 : 24;
     return !time(stats.lastRunAt) || +now - time(stats.lastRunAt) >= hours * HOUR;
   });
   const ranked = due.sort((a, b) => score(b) - score(a) || a.localeCompare(b));
@@ -135,12 +139,21 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
     selected.push(tag);
   };
   if (config.foodSourcesOnly) {
+    if (!limit || !ranked.length) return selected;
+    // Reserve the oldest due tag before filling the score-ranked slots so
+    // discovery and broad-tag ceilings cannot exclude the reservation.
+    const oldest = ranked.reduce((prior, tag) =>
+      time(performance[tag]?.lastRunAt) < time(performance[prior]?.lastRunAt) ? tag : prior);
+    add(oldest);
     const foods = ranked.filter(isDedicatedFoodHashtag);
-    for (const tag of foods.slice(0, Math.min(6, limit))) add(tag);
-    // At most two discovery searches, even if old non-food hits score higher.
-    for (const tag of ranked.filter(tag => !isDedicatedFoodHashtag(tag)).slice(0, Math.min(2, Math.max(0, limit - selected.length)))) add(tag);
-    for (const tag of foods) if (!selected.includes(tag) && selected.length < limit) add(tag);
-    return selected;
+    const discovery = ranked.filter((tag) => !isDedicatedFoodHashtag(tag));
+    const priority = [...foods.slice(0, 6), ...discovery, ...foods.slice(6)];
+    for (const tag of priority) {
+      if (selected.length >= limit) break;
+      if (!selected.includes(tag) && (isDedicatedFoodHashtag(tag)
+        || selected.filter((item) => !isDedicatedFoodHashtag(item)).length < 2)) add(tag);
+    }
+    return priority.filter((tag) => selected.includes(tag));
   }
   for (const tag of ranked) {
     if (selected.length >= Math.max(0, limit - 2)) break;

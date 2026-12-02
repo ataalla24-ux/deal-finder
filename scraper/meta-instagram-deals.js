@@ -1,4 +1,4 @@
-import { sharedInstagramFetch } from './instagram-shared-quota.js';
+import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout } from './instagram-shared-quota.js';
 import { currentOriginalOffer, graphOriginalRecord } from './current-original-offer.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
@@ -1338,10 +1338,9 @@ async function fetchMetaJson(url, config, fetchImpl = fetch) {
   for (let attempt = 0; attempt <= config.maxRetries; attempt += 1) {
     let response;
     try {
-      response = await fetchImpl(url, {
+      response = await fetchWithGraphRequestTimeout(fetchImpl, url, {
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(config.requestTimeoutMs),
-      });
+      }, config.requestTimeoutMs);
       const text = await response.text();
       let payload = {};
       try {
@@ -1729,12 +1728,12 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   const selectedHashtags = [];
   const hashtagRequestReserve = config.coverageMode ? Math.min(40, plannedHashtags.length * (config.maxPagesPerSource + 1)) : 0;
   const accountRequestCeiling = Math.max(0, config.maxGraphRequests - hashtagRequestReserve - Number(config.taggedMediaEnabled));
-  const accountFetch = (...args) => {
+  const accountFetch = inheritGraphRequestTimeout((...args) => {
     if (config.coverageMode && budget.stats.requests >= accountRequestCeiling) {
       throw Object.assign(new Error('Account phase reserved the remaining calls for hashtags'), { code: 'ACCOUNT_BUDGET' });
     }
     return budget.fetch(...args);
-  };
+  }, budget.fetch);
   const skippedAccounts = accountCatalog.length - availableAccounts.length;
   const skippedHashtags = config.hashtags.length - availableHashtags.length;
   let taggedAttempted = false;
@@ -2087,6 +2086,24 @@ function updateHashtagPerformance(previous, selectedHashtags, outcomes, now) {
   return Object.fromEntries(Object.entries(next).slice(-100));
 }
 
+function graphSourceObservations({ coverage, raw }) {
+  const sources = new Map(coverage.filter((row) => row.pages > 0 && !row.cacheHit)
+    .map((row) => [row.source, new Map()]));
+  for (const { item, context } of raw) {
+    sources.get(context.sourceName)?.set(String(item.id || item.permalink || ''), null);
+  }
+  return sources;
+}
+
+function graphLearningOutcome(rows, newWinnerId) {
+  const accepted = [...rows.values()].filter(Boolean);
+  return {
+    fetched: rows.size,
+    accepted: new Set(accepted.map((deal) => deal.id)).size,
+    newAccepted: new Set(accepted.map(newWinnerId).filter(Boolean)).size,
+  };
+}
+
 function graphCandidateAuditRow(entry, outcome, config) {
   const item = entry?.item || {};
   const context = entry?.context || {};
@@ -2287,6 +2304,7 @@ export async function runMetaInstagramCollector(options = {}) {
   const rejectedAdIds = new Set();
   const graphEvidenceEntries = [];
   const candidateAudit = [];
+  let graphObservations = new Map();
   const discoveredThisRun = new Set();
   const nextState = {
     version: 4,
@@ -2362,6 +2380,7 @@ export async function runMetaInstagramCollector(options = {}) {
       scope: `${config.graphVersion}:${config.instagramUserId}`, now, write: options.write !== false, state: options.scanState,
     });
     const result = await collectInstagramGraph(config, accountCatalog, state, now, fetchImpl);
+    graphObservations = graphSourceObservations(result);
     report.sources.instagramGraph.coverage = result.coverage;
     report.sources.instagramGraph.requestBudget = result.requestBudget;
     report.sources.instagramGraph.sharedQuota = fetchImpl.quotaStats || null;
@@ -2443,66 +2462,22 @@ export async function runMetaInstagramCollector(options = {}) {
       remaining: Math.max(0, mediaBudget.report.dailyRemaining - Number(media.report.aiCalls || 0)),
       pacingRemainingAfterRun: Math.max(0, mediaBudget.report.pacingRemaining - Number(media.report.aiCalls || 0)),
     };
-    const accountOutcomes = new Map(result.selectedAccounts.map((account) => [account.username, { fetched: 0, accepted: 0, newAccepted: 0 }]));
-    const hashtagOutcomes = new Map(result.selectedHashtags.map((tag) => [tag, { fetched: 0, accepted: 0, newAccepted: 0 }]));
     for (const entry of media.entries) {
       const normalized = normalizeGraphMediaItem(entry.item, entry.context, config, now);
       graphEvidenceEntries.push({ entry, outcome: normalized });
       candidateAudit.push(graphCandidateAuditRow(entry, normalized, config));
       learnGraphAccounts(nextState.discoveredAccounts, entry, normalized, now, discoveredThisRun);
-      const isNewAccepted = Boolean(normalized.deal && !previousAcceptedSeenIds[normalized.deal.id]);
-      const accountUsername = normalizedUsername(entry.context?.account?.username || (entry.context?.sourceType === 'account' ? entry.item?.username : ''));
-      if (accountUsername && accountOutcomes.has(accountUsername)) {
-        const outcome = accountOutcomes.get(accountUsername);
-        outcome.fetched += 1;
-        if (normalized.deal) outcome.accepted += 1;
-        if (isNewAccepted) outcome.newAccepted += 1;
-      }
-      const hashtag = entry.context?.sourceType === 'hashtag'
-        ? cleanText(entry.context?.sourceName, 80).replace(/^#/, '').toLowerCase()
-        : '';
-      if (hashtag && hashtagOutcomes.has(hashtag)) {
-        const outcome = hashtagOutcomes.get(hashtag);
-        outcome.fetched += 1;
-        if (normalized.deal) outcome.accepted += 1;
-        if (isNewAccepted) outcome.newAccepted += 1;
-      }
       if (!normalized.deal) {
         incrementReason(report.rejectionReasons, normalized.rejection);
         continue;
       }
+      const observed = graphObservations.get(entry.context?.sourceName);
+      const mediaId = String(entry.item?.id || entry.item?.permalink || '');
+      if (observed?.has(mediaId)) observed.set(mediaId, normalized.deal);
       accepted.push(normalized.deal);
       report.sources.instagramGraph.accepted += 1;
-      if (isNewAccepted) report.sources.instagramGraph.newAccepted += 1;
+      if (!previousAcceptedSeenIds[normalized.deal.id]) report.sources.instagramGraph.newAccepted += 1;
     }
-    nextState.accountPerformance = updateAccountPerformance(
-      state?.accountPerformance,
-      result.selectedAccounts,
-      accountOutcomes,
-      now,
-    );
-    report.sources.instagramGraph.accountYield = Object.fromEntries(result.selectedAccounts.map((account) => {
-      const stats = nextState.accountPerformance[account.username] || {};
-      return [account.username, {
-        recentFetched: Number(stats.recentFetched || 0),
-        recentAccepted: Number(stats.recentAccepted || 0),
-        recentNewAccepted: Number(stats.recentNewAccepted || 0),
-      }];
-    }));
-    nextState.hashtagPerformance = updateHashtagPerformance(
-      state?.hashtagPerformance,
-      result.selectedHashtags,
-      hashtagOutcomes,
-      now,
-    );
-    report.sources.instagramGraph.hashtagYield = Object.fromEntries(result.selectedHashtags.map((tag) => {
-      const stats = nextState.hashtagPerformance[tag] || {};
-      return [tag, {
-        recentFetched: Number(stats.recentFetched || 0),
-        recentAccepted: Number(stats.recentAccepted || 0),
-        recentNewAccepted: Number(stats.recentNewAccepted || 0),
-      }];
-    }));
     nextState.discoveredAccounts = pruneDiscoveredAccounts(nextState.discoveredAccounts, now);
     report.accountDiscovery = {
       stored: Object.keys(nextState.discoveredAccounts).length,
@@ -2540,6 +2515,35 @@ export async function runMetaInstagramCollector(options = {}) {
   };
 
   const freshVerifiedDeals = dedupeDeals(accepted);
+  if (configured.instagramGraph && config.instagramUserId) {
+    // Learn from distinct, previously unknown offers using the same keys as
+    // output deduplication, including when two sources read different posts.
+    const previousDeals = lastGoodPayload?.deals || [];
+    const knownCanonical = new Set(previousDeals.map(canonicalDealKey));
+    const knownSemantic = new Set(previousDeals.map(semanticDealKey).filter(Boolean));
+    const knownOffer = (deal) => previousAcceptedSeenIds[deal.id] || knownCanonical.has(canonicalDealKey(deal))
+      || knownSemantic.has(semanticDealKey(deal));
+    const newWinners = freshVerifiedDeals.filter((deal) => deal.id.startsWith('meta-ig-') && !knownOffer(deal));
+    const winnersByCanonical = new Map(newWinners.map((deal) => [canonicalDealKey(deal), deal.id]));
+    const winnersBySemantic = new Map(newWinners.map((deal) => [semanticDealKey(deal), deal.id]).filter(([key]) => key));
+    const newWinnerId = (deal) => knownOffer(deal) ? null
+      : winnersByCanonical.get(canonicalDealKey(deal)) || winnersBySemantic.get(semanticDealKey(deal));
+    const scannedAccounts = report.selectedAccounts.filter((account) => graphObservations.has(`@${account.username}`));
+    const scannedHashtags = report.selectedHashtags.filter((tag) => graphObservations.has(`#${tag}`));
+    const accountOutcomes = new Map(scannedAccounts.map(({ username }) =>
+      [username, graphLearningOutcome(graphObservations.get(`@${username}`), newWinnerId)]));
+    const hashtagOutcomes = new Map(scannedHashtags.map((tag) =>
+      [tag, graphLearningOutcome(graphObservations.get(`#${tag}`), newWinnerId)]));
+    nextState.accountPerformance = updateAccountPerformance(state?.accountPerformance, scannedAccounts, accountOutcomes, now);
+    nextState.hashtagPerformance = updateHashtagPerformance(state?.hashtagPerformance, scannedHashtags, hashtagOutcomes, now);
+    const recentYield = (outcomes, performance) => Object.fromEntries([...outcomes.keys()].map((key) => {
+      const { recentFetched, recentAccepted, recentNewAccepted } = performance[key] || {};
+      return [key, { recentFetched, recentAccepted, recentNewAccepted }];
+    }));
+    report.sources.instagramGraph.newUniqueAccepted = newWinners.length;
+    report.sources.instagramGraph.accountYield = recentYield(accountOutcomes, nextState.accountPerformance);
+    report.sources.instagramGraph.hashtagYield = recentYield(hashtagOutcomes, nextState.hashtagPerformance);
+  }
   for (const deal of freshVerifiedDeals) nextState.acceptedSeenIds[deal.id] = now.toISOString();
   const rejectedIds = new Set([...rejectedAdIds, ...candidateAudit.filter((row) => row.status === 'rejected').map((row) => `meta-ig-${row.id}`)]);
   const allVerifiedDeals = config.outputAllVerified
@@ -2582,7 +2586,8 @@ export async function runMetaInstagramCollector(options = {}) {
   report.freshPostsFetched = report.sources.instagramGraph.fetched;
   report.accountCoverage = accountCoverageSummary(accountCatalog, nextState.accountPerformance, now);
   report.accountCoverage.mode = config.coverageMode ? 'breadth-first-fair-rotation' : 'legacy-weighted-shards';
-  report.accountCoverage.firstChecksThisRun = report.selectedAccounts.filter((account) => account.selectionLane === 'first-check').length;
+  report.accountCoverage.firstChecksThisRun = report.selectedAccounts.filter((account) =>
+    account.selectionLane === 'first-check' && graphObservations.has(`@${account.username}`)).length;
   report.accountCoverage.selectionLanes = report.selectedAccounts.reduce((counts, account) => {
     const lane = account.selectionLane || 'legacy'; counts[lane] = (counts[lane] || 0) + 1; return counts;
   }, {});

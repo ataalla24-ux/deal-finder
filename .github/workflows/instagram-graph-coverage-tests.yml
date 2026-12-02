@@ -47,6 +47,7 @@ on:
       - 'scripts/test-review-clarity.mjs'
       - 'scripts/test-instagram-media-budget.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
+      - 'scripts/test-instagram-request-timeout.mjs'
       - 'scripts/test-meta-instagram-deals.mjs'
       - 'scripts/test-meta-recall.mjs'
       - 'scripts/check-meta-instagram-graph.mjs'
@@ -102,6 +103,7 @@ on:
       - '.github/workflows/apify-discovery.yml'
       - 'scripts/test-instagram-graph*.mjs'
       - 'scripts/test-instagram-shared-quota.mjs'
+      - 'scripts/test-instagram-request-timeout.mjs'
       - 'scripts/test-instagram-media-budget.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
       - 'scripts/test-meta-token-health.mjs'
@@ -177,6 +179,7 @@ jobs:
           node scripts/test-instagram-entity-resolution.mjs
           node scripts/test-slack-approval-validation.mjs
           npm run test:instagram-shared-quota
+          node --test scripts/test-instagram-request-timeout.mjs
           npm run test:meta-ad-coverage
           npm run test:meta-recall
           npm run test:discovery-watchdog

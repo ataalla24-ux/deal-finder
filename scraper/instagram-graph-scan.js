@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readMetaRateUsage } from './instagram-shared-quota.js';
+import { readMetaRateUsage, inheritGraphRequestTimeout } from './instagram-shared-quota.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -16,7 +16,7 @@ export function createGraphRequestBudget(fetchImpl, { maxRequests = 120, usageTh
   const stats = { requests: 0, maxRequests: boundedInteger(maxRequests, 120, 1, 300), highestUsagePercent: 0, stopped: false, reason: '' };
   return {
     stats,
-    fetch: async (...args) => {
+    fetch: inheritGraphRequestTimeout(async (...args) => {
       if (stats.stopped || stats.requests >= stats.maxRequests) {
         stats.stopped = true;
         stats.reason ||= 'request-budget';
@@ -32,7 +32,7 @@ export function createGraphRequestBudget(fetchImpl, { maxRequests = 120, usageTh
         stats.reason = response.status === 429 ? 'rate-limit' : 'api-usage';
       }
       return response;
-    },
+    }, fetchImpl),
   };
 }
 

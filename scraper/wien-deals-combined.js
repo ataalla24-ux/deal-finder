@@ -1,4 +1,4 @@
-import { sharedInstagramFetch } from './instagram-shared-quota.js';
+import { sharedInstagramFetch, fetchWithGraphRequestTimeout } from './instagram-shared-quota.js';
 import '../sentry/instrument.mjs';
 
 import { createGraphRequestBudget, createGraphScanStore, scanGraphSource, boundedInteger } from './instagram-graph-scan.js';
@@ -164,14 +164,15 @@ async function graphRequest(pathname, params, options) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
   }
   url.searchParams.set('access_token', options.accessToken);
-  const response = await options.fetchImpl(url, {
+  const response = await fetchWithGraphRequestTimeout(options.fetchImpl, url, {
     headers: { accept: 'application/json' },
-    signal: AbortSignal.timeout(options.timeoutMs),
-  });
+  }, options.timeoutMs);
   let payload = {};
   try {
     payload = await response.json();
-  } catch {}
+  } catch (error) {
+    if (['TimeoutError', 'AbortError'].includes(error?.name)) throw error;
+  }
   if (!response.ok || payload?.error) {
     const message = cleanText(payload?.error?.message || `HTTP ${response.status}`, 500);
     const code = Number(payload?.error?.code || response.status || 0);

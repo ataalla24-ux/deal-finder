@@ -93,16 +93,20 @@ export function getLeadGenerationOnlyPromotionReason(value) {
   return 'kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung';
 }
 
-export function getEditorialRoundupPromotionReason(value) {
+export function getEditorialRoundupPromotionReason(value, evidenceBlocks) {
   const text = cleanPromotionText(value);
   if (!text) return '';
-  const datedBulletEntries = text
+  // Count every dated bullet inside a source block. Across blocks, a caption
+  // and its preview can repeat the same dated bullet for one offer.
+  const datedBulletEntriesByBlock = (evidenceBlocks || [text]).map(block => cleanPromotionText(block)
     .split(/[•▪◦]/)
     .slice(1)
-    .map((entry) => entry.trim())
-    .filter((entry) => entry.length >= 20 && EDITORIAL_BULLET_DATE_PATTERN.test(entry));
+    .map(entry => entry.trim())
+    .filter(entry => entry.length >= 20 && EDITORIAL_BULLET_DATE_PATTERN.test(entry)));
+  const hasMultipleDatedBullets = datedBulletEntriesByBlock.some(entries => entries.length >= 2)
+    || new Set(datedBulletEntriesByBlock.flat().map(entry => entry.normalize('NFC').toLowerCase())).size >= 2;
   const numberedEventRoundup = /\b\d{1,2}\s+things\s+happening\s+in\s+(?:wien|vienna)\b/i.test(text);
-  if (!EDITORIAL_ROUNDUP_PATTERN.test(text) && !numberedEventRoundup && datedBulletEntries.length < 2) return '';
+  if (!EDITORIAL_ROUNDUP_PATTERN.test(text) && !numberedEventRoundup && !hasMultipleDatedBullets) return '';
   return 'redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot';
 }
 

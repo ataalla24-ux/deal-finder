@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildInstagramDeliveryAudit, buildTikTokDeliveryAudit } from '../scraper/instagram-delivery-audit.js';
 import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
+import { filterDuplicateDealsInRun } from '../scraper/slack-notify.js';
 import { getEditorialRoundupPromotionReason } from '../scraper/promotion-quality-utils.js';
 
 const now = new Date('2026-11-10T21:25:42Z');
@@ -91,4 +92,56 @@ test('duplicate evidence cleanup cannot relax age, ordinary-price, contest or fo
     assert.equal(result.allowedDeals.length,0);
     assert.match(result.results[0].decision.reasons.join('; '),expected);
   }
+});
+
+test('DCIP Bistro one original offer stays eligible across variant-formatted preview and Graph evidence', async () => {
+  // Retained Meta Graph evidence for DgaaIoeiAls, published 2026-12-01 at 16:27:56 UTC.
+  const original = 'Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or lesser value)_ completely for free! Airy, crisp crust, rich toppings, and double the pleasure from the very first slice. How it works: • Call to order: +43 676 5912424 • Valid for take-away orders only through January 31, 2027 • Pick up at Hintschiggasse 1, 1100 Wien! Opening hours: Mon–Sun: 6:00 PM – 10:30 PM Tag who you’re sharing the second pizza with and call us to order! _Cannot be combined with other offers or discounts_ #dcipbistro #neapolitanpizza #pizzawien #deliveryvienna #viennafood';
+  const base = { ...candidate('DgaaIoeiAls'), brand: 'DCIP Bistro', category: 'essen & trinken', type: 'bogo',
+    distance: '1100 Wien', city: 'Wien', viennaVerified: true, sourcePublishedAt: '2026-12-01T16:27:56.000Z',
+    sourcePublishedAtSource: 'instagram-graph-timestamp', validUntil: '2027-01-31', expires: '2027-01-31' };
+  const ai = { ...base, id: 'instagram-ai-d0f02774b0df', source: 'Instagram AI Agent',
+    title: '1+1 gratis: Neapolitanische Pizza zum Abholen', description: 'Zur Eröffnung beim DCIP Bistro eine neapolitanische Pizza zur Abholung bestellen. Die zweite Pizza ist gratis, wenn sie gleich viel oder weniger kostet. Gültig bis einschließlich 31. Januar 2027. Abholung in der Hintschiggasse 1, 1100 Wien. Nicht mit anderen Angeboten oder Rabatten kombinierbar.',
+    evidence: { textSample: original.slice(0, 500) } };
+  const meta = { ...base, id: 'meta-ig-18136682497774774', source: 'Instagram', originSource: 'Meta Instagram Hashtag API',
+    title: original.slice(0, 137), description: original, caption: original, promotionEvidence: '1+1' };
+  const normalPreview = async url => ({ ok: true, status: 200, finalUrl: url, dateHints: {}, contentHints: {
+    title: 'DCIP Bistro auf Instagram: "' + original.replaceAll('_', '') + '"',
+    description: 'dcipbistro: "' + original + '".',
+  } });
+  const stamp = new Date('2026-12-02T18:25:24Z');
+  const result = await validateDealsForSlack([ai, meta], { now: stamp, inspectDealUrlHealth: normalPreview });
+  assert.equal(result.allowedDeals.length, 2, JSON.stringify(result.results.map(row => row.decision.reasons)));
+  assert(result.allowedDeals.every(row => row.validUntil.startsWith('2027-01-31')));
+  const deduped = filterDuplicateDealsInRun(result.allowedDeals);
+  assert.equal(deduped.removed, 1);
+  assert.equal(deduped.deals.length, 1);
+  assert.equal(deduped.deals[0].url, base.url);
+
+  const actualRoundup = 'Zwei Angebote in Wien: • Gratis Kaffee im Café Alpha, 1010 Wien, am 03.12.2026. '
+    + '• Gratis Pizza bei Bistro Beta, 1100 Wien, am 04.12.2026.';
+  const separate = await validateDealsForSlack([{ ...ai, metaGraphCaption: actualRoundup }], { now: stamp, inspectDealUrlHealth: normalPreview });
+  assert.equal(separate.allowedDeals.length, 0);
+  assert(separate.results[0].decision.reasons.some(reason => reason.includes('Mehrfach-Roundup')));
+
+  // The actual original does not exempt a conflicting public preview.
+  const conflicting = await validateDealsForSlack([meta], { now: stamp, inspectDealUrlHealth: inspect(actualRoundup) });
+  assert.equal(conflicting.allowedDeals.length, 0);
+  assert(conflicting.results[0].decision.reasons.some(reason => reason.includes('Mehrfach-Roundup')));
+
+  const datedBullet = '• Gratis Kaffee im Café Alpha, 1010 Wien, am 03.12.2026.';
+  const repeatedInsideOriginal = await validateDealsForSlack([{
+    ...meta, metaGraphCaption: `${datedBullet} ${datedBullet}`,
+  }], { now: stamp, inspectDealUrlHealth: inspect('') });
+  assert.equal(repeatedInsideOriginal.allowedDeals.length, 0);
+  assert(repeatedInsideOriginal.results[0].decision.reasons.some(reason => reason.includes('Mehrfach-Roundup')));
+
+  // Separate date-labelled bullets retain their meaning across evidence blocks.
+  const spread = await validateDealsForSlack([{
+    ...meta, title: datedBullet,
+    description: '• Gratis Pizza bei Bistro Beta, 1100 Wien, am 03.12.2026.',
+    caption: '',
+  }], { now: stamp, inspectDealUrlHealth: inspect('') });
+  assert.equal(spread.allowedDeals.length, 0);
+  assert(spread.results[0].decision.reasons.some(reason => reason.includes('Mehrfach-Roundup')));
 });

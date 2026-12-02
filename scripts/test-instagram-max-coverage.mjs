@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary, accountRescanHours } from '../scraper/instagram-source-scheduler.js';
-import { buildConfig, loadAccountCatalog, runMetaInstagramCollector, isGlobalMetaGraphError } from '../scraper/meta-instagram-deals.js';
+import { buildConfig, loadAccountCatalog, normalizeGraphMediaItem, runMetaInstagramCollector, isGlobalMetaGraphError } from '../scraper/meta-instagram-deals.js';
 import { selectDiscoveryAccounts } from '../scraper/vienna-merchant-discovery.js';
 import { createSharedQuotaFetch } from '../scraper/instagram-shared-quota.js';
 
@@ -69,6 +69,35 @@ const broadLimited = selectCoverageHashtags(pool, config, broadLeaders, start);
 assert.equal(broadLimited.length, 8, 'skip the second broad leader without losing a food or discovery slot');
 assert.equal(broadLimited.filter((tag) => ['wien', 'vienna'].includes(tag)).length, 1);
 assert.deepEqual(selectCoverageHashtags(pool, { ...config, maxHashtagsPerRun: 0 }, broadLeaders, start), []);
+
+const foodTagConfig = { ...config, foodSourcesOnly: true, maxHashtagsPerRun: 3 };
+const recentSlowTag = { runs: 152, newAccepted: 1, recentNewAccepted: 0.002, recentFetched: 0.002,
+  lastRunAt: new Date(+start - 30 * HOUR).toISOString(), lastNewAcceptedAt: new Date(+start - 40 * 24 * HOUR).toISOString() };
+const dueProductive = { runs: 470, newAccepted: 142, recentNewAccepted: 1.727, recentFetched: 81,
+  lastRunAt: new Date(+start - 4 * HOUR).toISOString(), lastNewAcceptedAt: new Date(+start - 5 * HOUR).toISOString() };
+const discoveryTags = ['viennafood', 'wienessen', 'wienisst', 'wienangebot'];
+const tagPerformance = { viennafood: dueProductive, wienessen: dueProductive,
+  wienisst: { ...dueProductive, recentNewAccepted: 0.5 }, wienangebot: recentSlowTag };
+assert.deepEqual(selectCoverageHashtags(discoveryTags, foodTagConfig, { hashtagPerformance: tagPerformance }, start),
+  ['viennafood', 'wienessen', 'wienisst'], 'mature low-yield tags wait longer while proven sources stay due');
+const oldestDueTag = { ...recentSlowTag, lastRunAt: new Date(+start - 72 * HOUR).toISOString() };
+assert.deepEqual(selectCoverageHashtags(discoveryTags, foodTagConfig,
+  { hashtagPerformance: { ...tagPerformance, wienangebot: oldestDueTag } }, start),
+  ['viennafood', 'wienessen', 'wienangebot'], 'one eligible oldest due tag gets an exploration slot');
+const fewerFoodTags = ['viennafood', 'wienessen', 'wien', 'vienna', 'gratisinwien', 'wienangebot'];
+const broadCompetition = { hashtagPerformance: {
+  ...Object.fromEntries(fewerFoodTags.map((tag) => [tag, dueProductive])),
+  wien: { ...dueProductive, recentNewAccepted: 100 },
+  vienna: oldestDueTag,
+} };
+assert.deepEqual(selectCoverageHashtags(fewerFoodTags, { ...foodTagConfig, maxHashtagsPerRun: 0 }, broadCompetition, start), []);
+assert.deepEqual(selectCoverageHashtags(fewerFoodTags, { ...foodTagConfig, maxHashtagsPerRun: 1 }, broadCompetition, start),
+  ['vienna'], 'the single food-mode slot goes to the oldest due source');
+const reservedWhenFoodIsScarce = selectCoverageHashtags(fewerFoodTags,
+  { ...foodTagConfig, maxHashtagsPerRun: 8 }, broadCompetition, start);
+assert(reservedWhenFoodIsScarce.includes('vienna'), 'reserve the oldest discovery tag before other tags exhaust the discovery slots');
+assert(!reservedWhenFoodIsScarce.includes('wien'), 'the older broad tag shares the existing one-broad ceiling');
+assert.equal(reservedWhenFoodIsScarce.length, 4, 'two due food tags and at most two discovery tags');
 
 const makeStore = () => {
   let state = { version: 1, reservations: [], pausedUntil: 0 }; let revision = 0;
@@ -151,6 +180,7 @@ try {
   assert.equal(oneUnavailable.report.sources.instagramGraph.successfulAccounts, 3);
   assert.equal(oneUnavailable.report.sources.instagramGraph.globalError, null);
   assert(oneUnavailable.state.sourceFailures.accounts[blockedUsername].cooldownUntil);
+  assert.equal(oneUnavailable.state.accountPerformance[blockedUsername], undefined, 'a failed source must not count as a successful read');
   write('state.json', { accountPerformance: historical });
   const largeState = await runMetaInstagramCollector({ config: testConfig, env: {}, now: start, paths, write: false, fetchImpl: async (url) => {
     const parsed = new URL(url);
@@ -220,5 +250,95 @@ try {
   assert.deepEqual(migrated.report.discardedWebsiteLeads, ['wien.orf.at']);
   assert.equal(migrated.report.mediaClassificationBudget.limitReason, 'pacing-window');
   assert.equal(migrated.report.sources.instagramGraph.successfulAccounts, 3);
+
+  const yieldAt = new Date('2026-12-02T18:00:27.382Z');
+  const account = { username: 'gustolab.vienna', name: 'GustoLab', accountType: 'merchant', category: 'food', verifiedVienna: true };
+  const graphContext = { sourceName: '@gustolab.vienna', sourceType: 'account', account };
+  const offerCaption = '🎒 SCHÜLERANGEBOT bei GUSTOLAB! 😎 Schnapp dir dein Hühnersandwich + Pepsi oder Ayran für nur 5,99 €! '
+    + '📍 Modecenterstraße 20 | 1030 Wien 📍 Josefstädter Str. 5 | 1080 Wien 📍 WIEN MITTE – The Mall | 1030 Wien '
+    + '📅 Angebot gültig bis 31.12.2026';
+  const graphRows = [
+    ['18102469580324737', 'https://www.instagram.com/reel/DeJ-khqi39u/', '2026-10-06T14:17:45.000Z'],
+    ['18407811460095766', 'https://www.instagram.com/reel/Dd_srESCz9E/', '2026-10-02T14:29:49.000Z'],
+    ['18086912018688238', 'https://www.instagram.com/reel/Dd6qpf0ibm3/', '2026-09-30T15:34:29.000Z'],
+    ['17931305937142855', 'https://www.instagram.com/p/DdUVJtRCs5D/', '2026-09-15T18:17:42.000Z'],
+  ].map(([id, permalink, timestamp]) => ({ id, permalink, timestamp, caption: offerCaption, username: account.username, name: account.name }));
+  const novel = { ...graphRows[0], id: '18100000000000123', permalink: 'https://www.instagram.com/p/newOfferFixture/',
+    timestamp: '2026-12-02T12:00:00.000Z', caption: '1+1 gratis: Zwei Pizzen zum Preis von einer bei GustoLab. '
+      + 'Modecenterstraße 20, 1030 Wien. Angebot gültig bis 10.12.2026.' };
+  const backlog = { ...novel, id: '18100000000000456', permalink: 'https://www.instagram.com/p/backlogOnlyFixture/',
+    caption: 'Gratis Kaffee für alle ab 8 Uhr bei GustoLab. Modecenterstraße 20, 1030 Wien. Angebot gültig bis 11.12.2026.' };
+  const learningConfig = { ...testConfig, explicitAccounts: [account.username], maxAccountsPerRun: 1, foodAccountShare: 0,
+    hashtags: ['viennafood'], verifiedAccounts: new Set([account.username]), outputAllVerified: true };
+  const learningPaths = { ...migrationPaths, watchlistPath: path.join(dir, 'none'),
+    registryPath: write('learning-registry.json', { accounts: [account] }), candidatePaths: [] };
+  const prior = normalizeGraphMediaItem(graphRows[0], graphContext, learningConfig, yieldAt).deal;
+  assert(prior, 'fixture preserves the source-backed offer with explicit December expiry');
+  const lastScanAt = new Date(+yieldAt - 12 * HOUR).toISOString();
+  const existingPerformance = { runs: 1, fetched: 2, accepted: 1, newAccepted: 1, recentNewAccepted: 1,
+    lastRunAt: lastScanAt, lastNewAcceptedAt: lastScanAt };
+  write('pending.json', { deals: [prior] });
+  write('state.json', { acceptedSeenIds: { [prior.id]: lastScanAt }, hashtagIds: { viennafood: '789' },
+    accountPerformance: { [account.username]: existingPerformance } });
+  const runLearning = (options = {}) => runMetaInstagramCollector({ config: learningConfig, env: {}, now: yieldAt,
+    paths: learningPaths, write: false, ...options });
+  let liveRows = 0;
+  const learned = await runLearning({
+    fetchImpl: async (value) => {
+      liveRows += 1;
+      const url = new URL(value);
+      if (url.pathname.endsWith('/recent_media')) return Response.json({ data: [novel] });
+      assert.match(url.searchParams.get('fields'), /username\(gustolab\.vienna\)/);
+      return Response.json({ business_discovery: { ...account, media: { data: [...graphRows, novel] } } });
+    },
+    enrichGraphMedia: async (entries) => ({
+      entries: [...entries, { item: backlog, context: graphContext }], cache: {}, report: {},
+    }),
+  });
+  assert.equal(liveRows, 2);
+  assert.equal(learned.report.sources.instagramGraph.newAccepted, 6, 'diagnostic still exposes new source observations before dedupe');
+  assert.equal(learned.report.sources.instagramGraph.newUniqueAccepted, 2, 'new offer and recovered backlog offer survive final dedupe');
+  assert.deepEqual(new Set(learned.payload.deals.map(({ id }) => id)), new Set([prior.id, `meta-ig-${novel.id}`, `meta-ig-${backlog.id}`]));
+  assert.equal(learned.state.accountPerformance[account.username].fetched, 7, 'backlog alone does not count as a current source observation');
+  assert.equal(learned.state.accountPerformance[account.username].newAccepted, 2, 'three copies of the known offer do not inflate source priority');
+  assert.equal(learned.state.hashtagPerformance.viennafood.newAccepted, 1, 'a truly new winner can be credited once to each source that observed it');
+
+  const taggedNovel = { ...novel, id: '18100000000000789', permalink: 'https://www.instagram.com/p/taggedOfferFixture/',
+    timestamp: '2026-12-02T13:00:00.000Z' };
+  const secondProfilePost = { ...novel, id: '18100000000000788', permalink: 'https://www.instagram.com/p/secondProfileOffer/',
+    timestamp: '2026-12-02T11:00:00.000Z' };
+  const taggedWinner = await runLearning({
+    fetchImpl: async (value) => new URL(value).pathname.endsWith('/recent_media')
+      ? Response.json({ data: [taggedNovel] })
+      : Response.json({ business_discovery: { ...account, media: { data: [novel, secondProfilePost] } } }),
+  });
+  assert.deepEqual(taggedWinner.payload.deals.filter((deal) => deal.id !== prior.id).map((deal) => deal.id),
+    [`meta-ig-${taggedNovel.id}`], 'the newer post wins the established offer dedupe');
+  assert.equal(taggedWinner.report.sources.instagramGraph.newAccepted, 3);
+  assert.equal(taggedWinner.report.sources.instagramGraph.newUniqueAccepted, 1);
+  assert.equal(taggedWinner.state.accountPerformance[account.username].newAccepted, 2,
+    'the profile learns once from two distinct posts for the same new campaign');
+  assert.equal(taggedWinner.state.hashtagPerformance.viennafood.newAccepted, 1, 'the hashtag learns the same campaign once');
+
+  const onlyRepeated = await runLearning({
+    config: { ...learningConfig, hashtags: [] },
+    fetchImpl: async () => Response.json({ business_discovery: { ...account, media: { data: graphRows.slice(1) } } }),
+  });
+  assert.equal(onlyRepeated.report.sources.instagramGraph.newAccepted, 3);
+  assert.equal(onlyRepeated.report.sources.instagramGraph.newUniqueAccepted, 0, 'a different post winning this scan still matches the known campaign');
+  assert.equal(onlyRepeated.state.accountPerformance[account.username].lastNewAcceptedAt, lastScanAt);
+
+  const cached = await runLearning({
+    config: { ...learningConfig, hashtags: [] },
+    scanState: { scope: `${learningConfig.graphVersion}:${learningConfig.instagramUserId}`, sources: {
+      [`account:${account.username}`]: {
+        rows: [novel], report: { pages: 1, incomplete: false }, updatedAt: new Date(+yieldAt - 5 * 60000).toISOString(),
+      },
+    } },
+    fetchImpl: () => assert.fail('cached Graph proof should not contact the provider'),
+  });
+  assert.equal(cached.report.sources.instagramGraph.coverage[0].cacheHit, true);
+  assert.equal(cached.report.sources.instagramGraph.newUniqueAccepted, 1, 'cached proof still flows through existing candidate validation');
+  assert.deepEqual(cached.state.accountPerformance[account.username], existingPerformance, 'cache replay must not affect learning or the due clock');
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 console.log('Maximum Instagram coverage: 891-account starvation simulation, fair lanes, hashtag rotation, shared 190-call ceiling, CPU headroom, budget waiting and collector integration passed');

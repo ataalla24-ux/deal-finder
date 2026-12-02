@@ -483,7 +483,7 @@ function getEditorialPriceListingReason(deal, health = null) {
     : 'redaktioneller Preis-/Restauranttipp statt zeitlich belegter Aktion';
 }
 
-function getOfferText(deal, health = null, { distinctEvidence = false } = {}) {
+function getOfferEvidenceBlocks(deal, health = null) {
   const contentHints = reliableContentHints(health);
   const title = cleanText(deal.title);
   const source = [deal.source, deal.originSource].map(cleanText).join(' ');
@@ -495,7 +495,7 @@ function getOfferText(deal, health = null, { distinctEvidence = false } = {}) {
   const description = cleanText(deal.description);
   const syntheticDescription = /\b(?:apify|meta instagram business discovery)\b/i.test(source)
     && /^(?:1\s*\+\s*1|gratis|rabatt|aktuell(?:es|er)?)[-\s]+angebot\s+bei\b/i.test(description);
-  const blocks = [
+  return [
     usableTitle,
     syntheticDescription ? '' : description,
     deal.metaGraphCaption,
@@ -508,19 +508,10 @@ function getOfferText(deal, health = null, { distinctEvidence = false } = {}) {
     contentHints.title,
     contentHints.description,
   ].map(cleanText).filter(Boolean);
-  if (!distinctEvidence) return blocks.join(' ');
-  // Graph and URL previews can repeat the exact caption with different author
-  // wrappers. Keep every distinct word, but do not count copies as new lists.
-  // Repetition inside one original block and short shared conditions stay intact.
-  const unique = [...new Set(blocks)];
-  return unique.map((block, index) => {
-    const previous = unique.slice(0, index);
-    if (block.length >= 80 && previous.some(value => value.includes(block))) return '';
-    for (const value of previous.filter(value => value.length >= 80).sort((a,b) => b.length-a.length)) {
-      block = block.split(value).join(' ');
-    }
-    return block;
-  }).filter(Boolean).join(' ');
+}
+
+function getOfferText(deal, health = null) {
+  return getOfferEvidenceBlocks(deal, health).join(' ');
 }
 
 function hasLowProductPrice(value) {
@@ -547,7 +538,8 @@ function getConcreteOfferDecision(deal, health = null) {
     && !ownOfferText.replace(bareSignup, '').replace(/[\s.!,:;|–-]+/g, '')) {
     return { concrete: false, reason: 'Anmeldung/Registrierung ohne eigenständigen Vorteil' };
   }
-  const offerText = getOfferText(deal, health);
+  const offerBlocks = getOfferEvidenceBlocks(deal, health);
+  const offerText = offerBlocks.join(' ');
   const isMetaAd = deal.originSource === 'Meta Ad Library API' || ['Instagram Anzeige', 'Meta Anzeige'].includes(deal.source);
   let hasAdFoodBenefit = false;
   if (isMetaAd && deal.evidence?.foodBenefitRequired !== false) {
@@ -571,7 +563,7 @@ function getConcreteOfferDecision(deal, health = null) {
   if (nonGuaranteedPromotionReason) return { concrete: false, reason: nonGuaranteedPromotionReason };
   const infrastructurePromotionReason = getInfrastructureOnlyPromotionReason(offerText);
   if (infrastructurePromotionReason) return { concrete: false, reason: infrastructurePromotionReason };
-  const editorialRoundupPromotionReason = getEditorialRoundupPromotionReason(getOfferText(deal, health, { distinctEvidence: true }));
+  const editorialRoundupPromotionReason = getEditorialRoundupPromotionReason(offerText, offerBlocks);
   if (editorialRoundupPromotionReason) return { concrete: false, reason: editorialRoundupPromotionReason };
   const inboundTravelPromotionReason = getInboundForeignTravelPromotionReason(offerText);
   if (inboundTravelPromotionReason) return { concrete: false, reason: inboundTravelPromotionReason };

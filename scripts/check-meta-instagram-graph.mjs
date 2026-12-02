@@ -1,4 +1,4 @@
-import { sharedInstagramFetch } from '../scraper/instagram-shared-quota.js';
+import { sharedInstagramFetch, fetchWithGraphRequestTimeout } from '../scraper/instagram-shared-quota.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -79,6 +79,7 @@ function safeUrl(value, secrets) {
 }
 
 function classifyMetaError(error) {
+  if (['TimeoutError', 'AbortError'].includes(error?.name)) return 'temporary-meta-error';
   const status = Number(error?.status || 0);
   const code = cleanText(error?.code, 40);
   const message = cleanText(error?.message, 1200);
@@ -120,10 +121,9 @@ function graphUrl(config, pathname, params = {}, token = config.instagramAccessT
 }
 
 async function fetchMetaJson(url, config, tokenName = 'instagram', fetchImpl = fetch) {
-  const response = await fetchImpl(url, {
+  const response = await fetchWithGraphRequestTimeout(fetchImpl, url, {
     headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(config.requestTimeoutMs),
-  });
+  }, config.requestTimeoutMs);
   const text = await response.text();
   let payload = {};
   try {
@@ -201,6 +201,7 @@ async function runCheck(options = {}) {
       const stats = fetchImpl.quotaStats;
       report.sharedQuota = {
         requests: stats.requests, reserved: stats.reserved, stopped: stats.stopped,
+        waitedMs: stats.waitedMs, pacingMs: stats.pacingMs,
         reason: redact(stats.reason, secrets), retryAt: stats.retryAt,
         storageFailure: stats.storageFailure,
       };

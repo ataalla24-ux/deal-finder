@@ -46,6 +46,7 @@ const summary = [
   `- Shared calls used before Ads: ${report.collectionPolicy?.sharedRequestsBeforeAds ?? 'not recorded'}; by Ads: ${report.sources?.adLibrary?.coverage?.sharedRequestsUsed ?? 'not recorded'}`,
   `- Ad coverage: ${report.sources?.adLibrary?.coverage?.requests || 0} requests, ${report.sources?.adLibrary?.selectedTerms?.length || 0}/${report.sources?.adLibrary?.coverage?.queries || 0} queries, ${report.sources?.adLibrary?.coverage?.pendingPages || 0} resumable queries; ${report.sources?.adLibrary?.coverage?.stopReason || 'legacy scan'}`,
   `- Instagram Graph: ${report.sources?.instagramGraph?.status || 'unknown'} (${report.sources?.instagramGraph?.fetched || 0} fetched)`,
+  `- Distinct new Graph candidates against collector history: ${report.sources?.instagramGraph?.newUniqueAccepted ?? 'not recorded'} (includes validated media backlog; source priority learns only from actual current reads)`,
   `- Media OCR: ${report.sources?.instagramGraph?.mediaEvidence?.status || 'not-run'} (${report.sources?.instagramGraph?.mediaEvidence?.withOcrText || 0} with text)`,
   `- OCR cache hits: ${report.sources?.instagramGraph?.mediaEvidence?.cached || 0}`,
   `- Durable media backlog: ${report.sources?.instagramGraph?.mediaEvidence?.backlogPending || 0} pending, ${report.sources?.instagramGraph?.mediaEvidence?.backlogResumed || 0} resumed, ${report.sources?.instagramGraph?.mediaEvidence?.backlogExpired || 0} passed the source-age window`,

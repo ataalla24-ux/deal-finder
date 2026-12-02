@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const HOUR = 3600000;
 const LEASE = 5 * 60000;
@@ -7,6 +8,45 @@ const WIEN_COMBINED = 'wien-combined';
 const WIEN_COMBINED_RESERVED_SLOTS = 8;
 const BRANCH = 'automation/instagram-quota';
 const FILE = 'instagram-quota.json';
+const DEFERRED_GRAPH_TIMEOUT = Symbol('deferredGraphRequestTimeout');
+
+const callerSignal = (input, init) => init && Object.hasOwn(init, 'signal')
+  ? init.signal : input?.signal;
+
+function timedRequestInit(input, init, timeoutMs) {
+  if (timeoutMs === undefined) return init;
+  const external = callerSignal(input, init);
+  external?.throwIfAborted();
+  const timeout = AbortSignal.timeout(timeoutMs);
+  return { ...init, signal: external ? AbortSignal.any([external, timeout]) : timeout };
+}
+
+// Only known forwarding decorators inherit this capability. Plain fetch and
+// injected transports retain their ordinary two-argument, timed interface.
+export function inheritGraphRequestTimeout(wrapper, inner) {
+  if (inner?.[DEFERRED_GRAPH_TIMEOUT]) wrapper[DEFERRED_GRAPH_TIMEOUT] = true;
+  return wrapper;
+}
+
+export async function fetchWithGraphRequestTimeout(fetchImpl, input, init, timeoutMs) {
+  callerSignal(input, init)?.throwIfAborted();
+  return fetchImpl[DEFERRED_GRAPH_TIMEOUT]
+    ? fetchImpl(input, init, timeoutMs)
+    : fetchImpl(input, timedRequestInit(input, init, timeoutMs));
+}
+
+function abortable(promise, signal) {
+  if (!signal) return promise;
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    if (signal.aborted) abort();
+    else signal.addEventListener('abort', abort, { once: true });
+    // Always observe completion, including an in-flight CAS. Cancellation must
+    // never turn a possibly committed reservation into an optimistic refund.
+    Promise.resolve(promise).then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
+}
+
 const pause = (reason, quotaReason = 'unavailable') => Object.assign(new Error(`Instagram shared quota paused: ${String(reason).replace(/^(?:Instagram shared quota paused: )+/, '')}`), { code: 'SCAN_BUDGET', quotaReason });
 
 function storageFailure(result, operation) {
@@ -144,7 +184,7 @@ export function readMetaRateUsage(headers) {
 export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blockSize = 5,
   maxRequestsPerHour = LIMIT, usageThreshold = 85, waitForBudgetMs = 0,
   minRequestIntervalMs = 0, adaptiveMaxRequestsPerHour = 0, lane = '',
-  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  sleep = (ms, signal) => delay(ms, undefined, { signal }),
 } = {}) {
   let remaining = 0;
   let leaseUntil = 0;
@@ -160,6 +200,13 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
   const stats = { limitPerHour: limit, usageThreshold: threshold, requests: 0, reserved: 0, stopped: false,
     reason: '', highestUsagePercent: 0, waitedMs: 0, pacingMs: 0, retryAt: '',
     adaptiveSafetyCeiling: adaptiveMax, adaptiveIncreases: 0, storageFailure: null, stopKind: '' };
+  const wait = async (ms, signal, metric) => {
+    const started = clock();
+    try { await abortable(sleep(ms, signal), signal); }
+    finally {
+      stats[metric] += signal?.aborted ? Math.min(ms, Math.max(0, clock() - started)) : ms;
+    }
+  };
   const stopForStorage = (error) => {
     stats.stopped = true;
     stats.reason = error?.code === 'SCAN_BUDGET' ? error.message : 'quota storage unavailable';
@@ -174,9 +221,11 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
       ? Math.max(0, Math.min(capacity, WIEN_COMBINED_RESERVED_SLOTS) - combinedUsed) : 0;
     return capacity - used - held;
   };
-  const acquire = async () => {
+  const acquire = async (signal) => {
     for (let attempt = 0; attempt < 8; attempt += 1) {
+      signal?.throwIfAborted();
       const { state, revision } = await store.read();
+      signal?.throwIfAborted();
       const now = clock();
       if (state.pausedUntil > now) {
         stats.retryAt = new Date(state.pausedUntil).toISOString();
@@ -217,16 +266,15 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
         const events = [...new Set([...reservations.map((r) => r.expiresAt), ...(!isWienCombined && priorityUntil > now ? [priorityUntil] : [])])].sort((a, b) => a - b);
         const retryAt = events.find((time) => availableSlots(effectiveLimit, reservations.filter((r) => r.expiresAt > time), priorityUntil, time) > 0);
         stats.retryAt = new Date(retryAt).toISOString();
-        const wait = Math.max(1, retryAt - now + 1);
-        if (stats.waitedMs + wait > waitBudget) throw pause('rolling-hour budget exhausted', 'budget');
+        const waitMs = Math.max(1, retryAt - now + 1);
+        if (stats.waitedMs + waitMs > waitBudget) throw pause('rolling-hour budget exhausted', 'budget');
         // Claim a small share of upcoming releases while waiting. With no
         // active Combined runner general callers keep the full shared cap.
         if (announcePriority) {
           if (!await store.compareAndSwap(revision, { ...state, ...claim, reservations })) continue;
           priorityWindowStarted = true;
         }
-        stats.waitedMs += wait;
-        await sleep(wait);
+        await wait(waitMs, signal, 'waitedMs');
         attempt -= 1;
         continue;
       }
@@ -278,22 +326,32 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
   // Serialize this wrapper's calls so concurrent callers cannot spend the same
   // locally reserved slot. Other processes coordinate through compare-and-swap.
   let tail = Promise.resolve();
-  const wrapped = (...args) => {
+  const wrapped = (input, init, timeoutMs) => {
+    const signal = callerSignal(input, init);
     const task = tail.then(async () => {
       try {
+        signal?.throwIfAborted();
         if (stats.stopped) throw pause(stats.reason, stats.stopKind);
         if (lastRequestAt !== null) {
           const delay = Math.max(0, lastRequestAt + interval - clock());
-          if (delay) { stats.pacingMs += delay; await sleep(delay); }
+          if (delay) await wait(delay, signal, 'pacingMs');
         }
-        await acquire();
+        await acquire(signal);
+        signal?.throwIfAborted();
+        // The provider timeout starts at admission, after quota/storage/pacing
+        // waits. Its signal remains live while the caller reads the body.
+        const requestInit = timedRequestInit(input, init, timeoutMs);
         lastRequestAt = clock();
         stats.requests += 1;
-        const response = await fetchImpl(...args);
+        const response = await fetchImpl(input, requestInit);
         const metaUsage = readMetaRateUsage(response.headers);
         stats.highestUsagePercent = Math.max(stats.highestUsagePercent, metaUsage.highestPercent);
         let code = 0;
-        if (!response.ok) { try { code = Number((await response.clone().json())?.error?.code); } catch { /* non-JSON response */ } }
+        // HTTP 429 already proves throttling without reading a possibly stalled
+        // body. Other error codes still distinguish a full throttle from headroom.
+        if (!response.ok && response.status !== 429) {
+          try { code = Number((await response.clone().json())?.error?.code); } catch { /* non-JSON response */ }
+        }
         const throttled = response.status === 429 || [4, 17, 32, 613, 80002].includes(code);
         if (throttled || stats.highestUsagePercent >= threshold) {
           stats.stopped = true;
@@ -315,7 +373,9 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
         return response;
       } catch (error) {
         // Storage errors must never cause an unbudgeted Graph request.
-        if (error?.code === 'SCAN_BUDGET' || stats.requests === 0) {
+        // A caller abort cannot erase a separate in-flight storage refusal.
+        const callerCancelled = signal?.aborted && error === signal.reason;
+        if (!callerCancelled && (error?.code === 'SCAN_BUDGET' || (!signal?.aborted && stats.requests === 0))) {
           stats.stopped = true;
           stats.reason = error?.code === 'SCAN_BUDGET' ? error.message : 'quota unavailable';
           stats.stopKind = error?.quotaReason || 'unavailable';
@@ -324,13 +384,15 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
             if (error.storage.retryAt) stats.retryAt = error.storage.retryAt;
           }
         }
+        if (signal?.aborted) throw signal.reason;
         throw error?.code === 'SCAN_BUDGET' ? error : pause('request or quota unavailable');
       }
     });
     tail = task.catch(() => {});
-    return task;
+    return abortable(task, signal);
   };
   wrapped.quotaStats = stats;
+  wrapped[DEFERRED_GRAPH_TIMEOUT] = true;
   return wrapped;
 }
 
@@ -346,10 +408,11 @@ export function sharedInstagramFetch(fetchImpl, env = process.env, { lane = '' }
     adaptiveMaxRequestsPerHour: Number(env.INSTAGRAM_SHARED_ADAPTIVE_MAX_REQUESTS_PER_HOUR || 0),
     lane,
   });
-  const wrapped = (url, ...args) => {
+  const wrapped = (url, init, timeoutMs) => {
     const hostname = new URL(url instanceof URL || typeof url === 'string' ? url : url.url).hostname;
-    return ['graph.facebook.com', 'graph.instagram.com'].includes(hostname) ? shared(url, ...args) : fetchImpl(url, ...args);
+    return ['graph.facebook.com', 'graph.instagram.com'].includes(hostname)
+      ? shared(url, init, timeoutMs) : fetchImpl(url, timedRequestInit(url, init, timeoutMs));
   };
   wrapped.quotaStats = shared.quotaStats;
-  return wrapped;
+  return inheritGraphRequestTimeout(wrapped, shared);
 }
