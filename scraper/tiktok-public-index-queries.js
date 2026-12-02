@@ -146,3 +146,60 @@ export function buildTavilyTikTokQueries(now = new Date()) {
     ...foodDealTerms.map(terms => `Wien ${terms} ${period}`),
   ];
 }
+import fs from 'node:fs';
+import path from 'node:path';
+import { moderationReasonForDeal } from './deal-moderation-utils.js';
+
+
+const originalTimestampSources = new Set(['time.datetime', 'script.createTime', 'jsonLd.uploadDate', 'jsonLd.datePublished', 'tiktok-timestamp']);
+const originalVideo = /^https:\/\/www\.tiktok\.com\/@([a-zA-Z0-9._-]{2,40})\/video\/[1-9]\d{15,21}$/;
+const isoTimestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
+const viennaDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+export function buildVerifiedTikTokFocusQueries(originals, now = new Date()) {
+  if (!Number.isFinite(+now)) return [];
+  const creators = new Map();
+  for (const row of Array.isArray(originals) ? originals.slice(0, 5000) : []) {
+    const match = typeof row?.url === 'string' && originalVideo.exec(row.url);
+    if (!match || match[0] !== row.url || row.originSource !== 'tiktok-deals-scanner'
+        || !['essen', 'kaffee'].includes(row.category) || row.viennaEvidence?.verified !== true
+        || row.viennaEvidence.source !== 'tiktok-post' || !row.viennaEvidence.detail
+        || !originalTimestampSources.has(row.pubDateSource) || !isoTimestamp.test(row.pubDate || '')
+        || row.sourcePublishedAt !== row.pubDate || row.sourcePublishedAtSource !== row.pubDateSource
+        || !isoTimestamp.test(row.pipelineLifecycle?.extractedAt || '')
+        || ['rejected', 'removed'].includes(row.pipelineLifecycle?.manualDecision)
+        || ['rejected', 'removed'].includes(row.manualDecision)) continue;
+    const published = Date.parse(row.pubDate);
+    const extracted = Date.parse(row.pipelineLifecycle.extractedAt);
+    if (!Number.isFinite(published) || !Number.isFinite(extracted) || extracted < published || extracted > +now
+        || published > +now || +now - published > 7 * 86400000) continue;
+    if (row.validUntil) {
+      if (!/^\d{4}-\d{2}-\d{2}(?:T[^\s]+)?$/.test(row.validUntil) || !Number.isFinite(Date.parse(row.validUntil))) continue;
+      if (row.validUntil.includes('T') ? Date.parse(row.validUntil) <= +now : row.validUntil < viennaDay.format(now)) continue;
+    }
+    const handle = match[1].toLowerCase();
+    if (row.ownerUsername?.toLowerCase() !== handle || /^(?:freefinder|freefinderat|freefinderwien)$/.test(handle.replace(/[^a-z0-9]/g, ''))) continue;
+    const entry = { handle, originalUrl: row.url, publishedAt: row.pubDate,
+      query: `site:tiktok.com/@${handle}/ Wien gratis Essen Aktion Angebot ${viennaMonth.format(now)}` };
+    if (!creators.has(handle) || creators.get(handle).publishedAt < row.pubDate) creators.set(handle, entry);
+  }
+  return [...creators.values()].sort((a, b) => a.handle.localeCompare(b.handle)).slice(0, 40);
+}
+
+export function readVerifiedTikTokFocusOriginals(docsDir, { now = new Date() } = {}) {
+  let moderation;
+  try { moderation = JSON.parse(fs.readFileSync(path.join(docsDir, 'deal-moderation.json'), 'utf8')); } catch { return []; }
+  if (!moderation || typeof moderation !== 'object' || Array.isArray(moderation)
+      || ['hiddenDeals', 'blockedIds', 'blockedUrls', 'blockedProviders', 'blockedText'].some(key => key in moderation && !Array.isArray(moderation[key]))) return [];
+  const rows = [];
+  for (const file of ['deals-pending-tiktok.json', 'deals-pending-tiktok-browser.json', 'deals.json', 'deals-pending-all.json']) {
+    try {
+      const payload = JSON.parse(fs.readFileSync(path.join(docsDir, file), 'utf8'));
+      for (const row of Array.isArray(payload?.deals) ? payload.deals.slice(0, 5000) : []) {
+        if (row && !moderationReasonForDeal(row, moderation)) rows.push(row);
+      }
+    } catch { /* Optional outboxes do not supply evidence while unavailable. */ }
+  }
+  const verified = new Set(buildVerifiedTikTokFocusQueries(rows, now).map(row => row.originalUrl));
+  return rows.filter(row => verified.has(row.url));
+}

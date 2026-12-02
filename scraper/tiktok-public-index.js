@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { retryAfterAt } from './source-http-policy.js';
 import { cadenceForecast, preferredQueryFamily, queryFamily } from './tiktok-index-yield.js';
-import { buildTavilyTikTokQueries } from './tiktok-public-index-queries.js';
+import { buildTavilyTikTokQueries, buildVerifiedTikTokFocusQueries } from './tiktok-public-index-queries.js';
 import {
   buildInstagramTavilyQuery, normalizeInstagramTavilyUrl, selectInstagramTavilyProductionQuery,
 } from './instagram-tavily-index.js';
@@ -95,7 +95,7 @@ export function getFreeSearchBudget({ account, key }, now, queryCount, { starts,
 
 export async function discoverTikTokLinksViaTavily({
   enabled = false, previous = {}, apiKey = '', freePlanConfirmed = false,
-  instagramIndex = undefined, starts, history,
+  instagramIndex = undefined, starts, history, verifiedOriginals = [],
   fetcher = fetch, clock = () => new Date(), sleep = wait,
 } = {}) {
   const now = clock();
@@ -140,6 +140,14 @@ export async function discoverTikTokLinksViaTavily({
   }
   if (instagramProbe) queryBudget = 1;
   const instagramSlot = instagramProbe || (key && instagramIndex?.enabled && queryBudget >= 2) ? queryBudget - 1 : -1;
+  const focusQueries = key && !instagramProbe && queryBudget - Number(instagramSlot >= 0) >= 4
+    ? buildVerifiedTikTokFocusQueries(verifiedOriginals, now) : [];
+  const focusCursor = Number.isSafeInteger(previous?.nextFocusIndex) && previous.nextFocusIndex >= 0 ? previous.nextFocusIndex : 0;
+  const focused = focusQueries.length ? focusQueries[focusCursor % focusQueries.length] : null;
+  if (focused) {
+    attempt.nextFocusIndex = focusCursor % focusQueries.length;
+    attempt.creatorFocus = { eligibleHandles: focusQueries.length, attemptedQueries: 0, completedQueries: 0 };
+  }
   const searchOptions = {
     search_depth: 'basic',
     country: 'austria',
@@ -161,11 +169,14 @@ export async function discoverTikTokLinksViaTavily({
   for (let index = 0; index < queryBudget; index++) {
     if (index > 0) await sleep(REQUEST_INTERVAL_MS);
     const forInstagram = index === instagramSlot;
+    // Replace one of the existing one-in-four preferred slots; never add a
+    // query or consume the Instagram reservation/exploration cursor.
+    const forCreator = Boolean(focused && !forInstagram && index === 3);
     const productionQuery = forInstagram && !instagramProbe ? selectInstagramTavilyProductionQuery(instagramIndex.previous) : null;
     let selectedIndex = attempt.nextQueryIndex;
     // Spend at most one in four TikTok slots on the best observed family.
     // The ordinary cursor still walks the full query list for exploration.
-    const bonus = !forInstagram && preferred && index % 4 === 3;
+    const bonus = !forCreator && !forInstagram && preferred && index % 4 === 3;
     if (bonus) {
       for (let offset = 0; offset < queries.length; offset++) {
         const candidate = (attempt.nextQueryIndex + offset) % queries.length;
@@ -173,7 +184,8 @@ export async function discoverTikTokLinksViaTavily({
       }
     }
     while (!forInstagram && used.has(selectedIndex) && used.size < queries.length) selectedIndex = (selectedIndex + 1) % queries.length;
-    const query = forInstagram ? productionQuery?.query || buildInstagramTavilyQuery(now) : queries[selectedIndex];
+    const query = forInstagram ? productionQuery?.query || buildInstagramTavilyQuery(now)
+      : forCreator ? focused.query : queries[selectedIndex];
     const family = forInstagram ? null : queryFamily(query);
     const instagram = forInstagram ? { attemptedQueries: 1, indexRows: 0, links: [] } : null;
     if (instagram) {
@@ -185,6 +197,7 @@ export async function discoverTikTokLinksViaTavily({
       }
     }
     attempt.attemptedQueries++;
+    if (forCreator) Object.assign(attempt.creatorFocus, { attemptedQueries: 1, handle: focused.handle, originalUrl: focused.originalUrl });
     const search = await requestTavilyJson('https://api.tavily.com/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authorization },
@@ -211,8 +224,13 @@ export async function discoverTikTokLinksViaTavily({
       }
     }
     if (!instagram) {
-      used.add(selectedIndex);
-      if (!bonus || selectedIndex === attempt.nextQueryIndex) attempt.nextQueryIndex = (selectedIndex + 1) % queries.length;
+      if (forCreator) {
+        attempt.creatorFocus.completedQueries = 1;
+        attempt.nextFocusIndex = (focusCursor + 1) % focusQueries.length;
+      } else {
+        used.add(selectedIndex);
+        if (!bonus || selectedIndex === attempt.nextQueryIndex) attempt.nextQueryIndex = (selectedIndex + 1) % queries.length;
+      }
       attempt.completedQueriesByFamily[family] = (attempt.completedQueriesByFamily[family] || 0) + 1;
     }
     // Index result content cannot become deal evidence. Keep exact URLs only.
