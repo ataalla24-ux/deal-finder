@@ -45,6 +45,37 @@ const dailyGuides = [
     related: [['Wien. Meine Geschichte: kostenloser Eintritt', 'wien-meine-geschichte-gratis-eintritt.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html']],
   },
   {
+    slug: 'silvester-wien-gratis', topic: 'freizeit',
+    title: 'Silvester in Wien 2026 gratis: Silvesterpfad und Prater',
+    meta: 'Silvester 2026 gratis in Wien: Silvesterpfad von 14 bis 2 Uhr, Wintermarkt im Prater und das kostenlose Neujahrskonzert auf der Leinwand.',
+    eyebrow: 'Eintritt frei · Silvester 2026 und Neujahr 2027',
+    headline: 'Silvester in Wien 2026: Wo du gratis feiern kannst',
+    intro: 'Am 31. Dezember kannst du beim Wiener Silvesterpfad in der Innenstadt oder am Riesenradplatz im Prater ohne Eintritt feiern. Wer erst am 1. Jänner los will, kann das Neujahrskonzert gratis auf einer Leinwand verfolgen.',
+    published: '2026-12-02', publishedLabel: '2. Dezember 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
+    expires: '2027-01-01T23:59:59+01:00', cardLinkLabel: 'Silvester und Neujahr planen',
+    image: '/assets/blog/photos/riesenrad.jpg', imageWidth: 1200, imageHeight: 630,
+    imageAlt: 'Symbolbild: Riesenrad mit roten Kabinen',
+    sections: [
+      ['silvesterpfad', 'Wiener Silvesterpfad in der Innenstadt: 14:00 bis 02:00 Uhr', `
+        <p><strong>Quellenstand: <time datetime="2026-12-02">2. Dezember 2026</time>.</strong> Der Silvesterpfad findet <strong>am Donnerstag, 31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner</strong> statt. Der Eintritt ist frei. Für einen Spaziergang im 1. Bezirk bietet sich die Strecke ab Freyung über Am Hof und Graben zum Stephansplatz an. WienTourismus nennt auch die Kärntner Straße, Neuer Markt und Rathausplatz.</p>
+        <p><strong>Nachmittags:</strong> Die Stadt kündigt Kinderprogramm und Walzerkurse am Graben an. Für einzelne Programmpunkte und Bühnen die aktuelle Jahresangabe im Veranstalterprogramm prüfen. Gastronomiestände öffnen laut WienTourismus ab 11:00 Uhr; Speisen und Getränke kosten extra. <a href="https://www.wien.info/de/aktuell/veranstaltungen/wiener-silvesterpfad-2024-1046670" rel="noopener">Termin 2026 bei WienTourismus</a> · <a href="https://www.wien.gv.at/en/leisure/vienna-new-years-eve-trail" rel="noopener">Programmübersicht der Stadt Wien</a>.</p>`],
+      ['prater', 'Silvester am Riesenradplatz: Wintermarkt ab 12:00 Uhr', `
+        <p><strong>Riesenradplatz 2, 1020 Wien.</strong> Der Wintermarkt öffnet am 31. Dezember um <strong>12:00 Uhr</strong>. Das Bühnenprogramm läuft laut Prater Wien von <strong>18:00 bis 02:00 Uhr</strong> mit DJs und Live-Musik. Eintritt und Bühnenprogramm sind kostenlos. Fahrgeschäfte, Essen und Getränke sind nicht enthalten.</p>
+        <p><strong>Ab 18:00 Uhr:</strong> An den Zugängen gibt es Kontrollen; Fahrräder und Kinderwagen dürfen dann laut Veranstalter nicht auf den Platz. Wer mit Kinderwagen kommt, plant besser einen Marktbesuch am Nachmittag oder prüft den ausgewiesenen Abstellbereich vorab. <a href="https://www.wintermarkt.at/silvester/neujahr/" rel="noopener">Programm, Einlass und Regeln des Wintermarkts</a>.</p>`],
+      ['neujahr', 'Gratis am 1. Jänner 2027: Neujahrskonzert auf der Leinwand', `
+        <p><strong>Freitag, 1. Jänner: Riesenradplatz und Stephansplatz.</strong> Der Wintermarkt führt sein Public Viewing ab <strong>11:00 Uhr</strong> an. Das <a href="https://www.wienerphilharmoniker.at/de/konzerte/neujahrskonzert/10876/" rel="noopener">Konzert im Musikverein beginnt um 11:15 Uhr</a>. <a href="https://www.wien.info/de/aktuell/weihnachten/silvester-358870" rel="noopener">WienTourismus nennt die Übertragung ab 11:15 Uhr</a> für beide Plätze. Wer im Prater zuschauen will, kann sich an der früheren Veranstalterzeit orientieren. Für die Gratis-Übertragung am Riesenradplatz ist keine Eintrittskarte für den Musikverein nötig.</p>`],
+      ['planung', 'So planst du einen Silvesterabend ohne Eintritt', `
+        <p><strong>Für einen kurzen Ausflug mit Kindern:</strong> Eine Station am Nachmittag reicht. Am Graben geht es um Walzer und Innenstadt, am Riesenradplatz um den Markt vor den abendlichen Zutrittskontrollen. <strong>Zum Feiern am Abend:</strong> Such dir einen der beiden Bereiche aus und prüfe vor dem Aufbruch die Rückfahrt mit <a href="https://www.wienerlinien.at/wienmobil-app" rel="noopener">WienMobil</a>. Der Guide setzt keinen Sonderfahrplan voraus.</p>
+        <p>Wer vor dem Jahreswechsel auf einen Markt will, findet im <a href="weihnachtsmaerkte-wien.html#nach-weihnachten">Weihnachtsmarkt-Guide</a> die Stände, die nach Weihnachten noch offen sind.</p>`],
+    ],
+    faqs: [
+      ['Kostet der Wiener Silvesterpfad 2026 Eintritt?', 'Nein. Das Straßenprogramm ist kostenlos; Essen und Getränke bezahlst du separat.'],
+      ['Wann beginnt Silvester im Prater?', 'Der Wintermarkt am Riesenradplatz öffnet am 31. Dezember um 12:00 Uhr. Das Bühnenprogramm und die Zugangskontrollen beginnen um 18:00 Uhr.'],
+      ['Wo sehe ich das Neujahrskonzert 2027 ohne Ticket für den Musikverein?', 'Der Riesenradplatz hat ein kostenloses Public Viewing. WienTourismus nennt zusätzlich den Stephansplatz als Ort der Übertragung.'],
+    ],
+    related: [['Offene Weihnachtsmärkte nach Weihnachten', 'weihnachtsmaerkte-wien.html#nach-weihnachten'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html']],
+  },
+  {
   "ids": [
     "meta-ig-18135640468834453"
   ],
@@ -290,7 +321,7 @@ const dailyGuides = [
       ['nach-weihnachten', 'Welche Weihnachtsmärkte in Wien bleiben nach Weihnachten offen?', `
         <p><strong>Am 25. und 26. Dezember</strong> bleiben von diesen sechs Märkten drei offen: Rathausplatz von 10:00 bis 22:00 Uhr, Schönbrunn von 10:00 bis 19:00 Uhr und Riesenradplatz von 11:00 bis 22:00 Uhr. Favoriten, Spittelberg und Hirschstetten sind dann bereits beendet.</p>
         <p><strong>Ab 27. Dezember bis 6. Jänner 2027:</strong> Für einen Marktbesuch kommen in dieser Auswahl nur noch <a href="#schoenbrunn">Schönbrunn</a> und der <a href="#prater">Wintermarkt im Prater</a> infrage. Der Eistraum am Rathaus ist eine eigene Veranstaltung: Er läuft länger als der Christkindlmarkt, ist aber am 31. Dezember geschlossen. <a href="https://www.christkindlmarkt.at/eislaufen/" rel="noopener">Eislaufzeiten am Rathausplatz</a>.</p>
-        <p><strong>Silvester und Neujahr im Prater:</strong> Am 31. Dezember startet der Markt um 12:00 Uhr, das Bühnenprogramm um 18:00 Uhr. Am 1. Jänner zeigt der Veranstalter ab 11:00 Uhr das Neujahrskonzert auf der Leinwand am Riesenradplatz bei freiem Eintritt. Zutrittsregeln für den Silvesterabend und aktuelle Zeiten stehen im <a href="https://www.wintermarkt.at/silvester/neujahr/" rel="noopener">Programm des Wintermarkts</a>.</p>`],
+        <p><strong>Silvester und Neujahr im Prater:</strong> Am 31. Dezember startet der Markt um 12:00 Uhr, das Bühnenprogramm um 18:00 Uhr. Am 1. Jänner nennt der Veranstalter 11:00 Uhr für das Public Viewing am Riesenradplatz; das Neujahrskonzert im Musikverein beginnt um 11:15 Uhr. <a href="silvester-wien-gratis.html">Gratis-Silvesterprogramm mit Zutrittsregeln und Neujahrskonzert</a> · <a href="https://www.wintermarkt.at/silvester/neujahr/" rel="noopener">Programm des Wintermarkts</a>.</p>`],
     ],
     faqs: [
       ['Welche Weihnachtsmärkte in Wien öffnen am 24. Dezember 2026?', 'Unter den sechs verglichenen Märkten öffnen Favoriten von 09:00 bis 17:00 Uhr, Schönbrunn von 10:00 bis 16:00 Uhr, der Rathausplatz von 10:00 bis 18:30 Uhr und der Wintermarkt im Prater von 11:00 bis 17:00 Uhr.'],

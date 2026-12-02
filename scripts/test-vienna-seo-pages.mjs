@@ -75,6 +75,13 @@ assert.match(museumHours.text(), /10:00–18:00 Uhr.*Karlsplatz 8.*10:00–17:00
 assert.match(museums('#geschlossen').next('ul').text(), /Pratermuseum.*Winterpause.*Hermesvilla.*Winterpause.*Virgilkapelle.*geschlossen/s);
 assert.doesNotMatch(museumHours.text(), /Pratermuseum|Hermesvilla|Virgilkapelle/);
 assert.equal(index('h2 a[href="gratis-museen-wien-erster-sonntag.html"]').length, 1);
+const newYear = load(fs.readFileSync(path.join(docs, 'blog', 'silvester-wien-gratis.html'), 'utf8'));
+assert.match(newYear('#silvesterpfad').next('p').text(), /31. Dezember 2026, von 14:00 bis 02:00 Uhr am 1. Jänner/);
+assert.match(newYear('#prater').nextUntil('h2').text(), /12:00 Uhr.*18:00 bis 02:00 Uhr.*Fahrräder und Kinderwagen/s);
+assert.match(newYear('#neujahr').next('p').text(), /1. Jänner: Riesenradplatz und Stephansplatz.*11:00 Uhr.*11:15 Uhr/s);
+assert.equal(index('h2 a[href="silvester-wien-gratis.html"]').length, 1);
+const christmas = load(fs.readFileSync(path.join(docs, 'blog', 'weihnachtsmaerkte-wien.html'), 'utf8'));
+assert.equal(christmas('#nach-weihnachten').nextUntil('h2').find('a[href="silvester-wien-gratis.html"]').length, 1);
 const delivery = load(fs.readFileSync(path.join(docs, 'blog', 'app-gutscheine-wien.html'), 'utf8'));
 const comparison = delivery('#lieferservice-vergleich').nextUntil('h2');
 const rows = comparison.find('tbody tr').toArray().map(row => delivery(row));

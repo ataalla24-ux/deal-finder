@@ -8,6 +8,7 @@ import { photoVisual } from './blog-photo-catalog.mjs';
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
   'gratis-museen-wien-erster-sonntag': { lines: ['Gratis Museen in Wien'], topic: 'Erster Sonntag im Monat', tone: 'blue' },
+  'silvester-wien-gratis': { lines: ['Silvester in Wien'], topic: 'Gratis zum Jahreswechsel', tone: 'rose' },
   "abra-kebapra-kebab-getraenk-5-euro-wien": { lines: ['Abra Kebapra'], topic: 'Kebab mit Getränk in der Leopoldstadt', tone: 'yellow' },
   'panda-eis-fruehstueck-kaffee-wien-ronacher': { lines: ['PANDA EIS'], topic: 'Frühstück beim Ronacher', tone: 'yellow' },
   'koefteci-wien-gratis-suppe-sandwich': { lines: ['Köfteci'], topic: 'Suppe zum Sandwich in Wien', tone: 'green' },
