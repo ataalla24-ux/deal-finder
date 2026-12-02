@@ -118,7 +118,9 @@ test('TikTok uses current saved pauses and does not lose captions to optional OC
   assert.match(install, /continue-on-error: true/);
   assert.match(install, /timeout-minutes: 5/);
   assert.match(install, /Acquire::Retries=1/);
-  const collect = workflow.split('- name: Scan current TikTok deals')[1].split('- name: Commit')[0];
+  // Inspect the collector step only; later artifact cleanup intentionally runs on failure.
+  const collect = workflow.split('- name: Scan current TikTok deals')[1].split(/\n {6}- /)[0];
+  assert.match(collect, /run: node scraper\/tiktok-deals-scanner\.js/);
   assert.doesNotMatch(collect, /steps\.media_tools|always\(\)/);
   assert.match(workflow, /TIKTOK_SEARCH_PAGES: 3/);
   assert.match(workflow, /TIKTOK_SEARCH_COUNT: 30/);
