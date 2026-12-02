@@ -1,17 +1,26 @@
 {
-  "lastUpdated": "2026-12-02T14:27:42.224Z",
+  "startedAt": "2026-12-02T22:15:26.768Z",
+  "finishedAt": "2026-12-02T22:17:09.881Z",
+  "lastUpdated": "2026-12-02T22:17:09.881Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "46902316923",
-    "headSha": "04213df8ce6305f1c837233650fae3f7b2b59191",
-    "checkoutSha": "04213df8ce6305f1c837233650fae3f7b2b59191",
+    "runId": "46982945228",
+    "headSha": "2140e2aa1de75b4ffcda7652a9a0beae62075893",
+    "checkoutSha": "2140e2aa1de75b4ffcda7652a9a0beae62075893",
     "triggeringRun": null,
-    "event": "schedule",
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46902316923"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46982945228"
   },
-  "status": "completed",
-  "outputPreserved": false,
+  "status": "discovery-degraded",
+  "outputPreserved": true,
+  "cloudSession": {
+    "status": "no-saved-session",
+    "authenticated": false,
+    "metadataCandidatesClassified": 0,
+    "publicVerificationCandidates": 0,
+    "unverifiedOriginalsNotExported": 0
+  },
   "config": {
     "maxAgeDays": 7,
     "maxPostsToVisit": 120,
@@ -122,34 +131,17 @@
   "discovered": 10,
   "apiCandidates": 0,
   "apiDiscovery": {
-    "errors": [
-      {
-        "keyword": "wien gratis 2 dezember 2026",
-        "offset": 0,
-        "error": "TikTok returned a provider error",
-        "status": 200,
-        "code": "provider-error",
-        "providerCode": "2483",
-        "providerSignal": "login-required"
-      }
-    ],
-    "attemptedRequests": 1,
-    "emptyResponses": 0,
+    "errors": [],
+    "attemptedRequests": 0,
     "rawItems": 0,
-    "normalizedItems": 0,
-    "ignoredItems": 0,
-    "stoppedReason": "provider-error",
     "nextRetryAt": "2026-12-03T20:57:14.412Z",
+    "stoppedReason": "public-only",
+    "publicAccessCheckedAt": "2026-12-02T22:15:27.263Z",
+    "searchLoginOnlyPause": true,
     "nextKeywordIndex": 2,
-    "checkedBy": {
-      "repository": "ataalla24-ux/deal-finder",
-      "runId": "46968878808",
-      "headSha": "7dc0a5dacec49bdd44a168a6802913596cb993fe",
-      "checkoutSha": "7dc0a5dacec49bdd44a168a6802913596cb993fe",
-      "triggeringRun": null,
-      "event": "workflow_dispatch",
-      "runAttempt": "1",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46968878808"
+    "boundedRetry": {
+      "mode": "single-request",
+      "failures": 2
     },
     "lastFailure": {
       "status": 200,
@@ -169,35 +161,33 @@
         "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46968878808"
       }
     },
-    "boundedRetry": {
-      "mode": "single-request",
-      "failures": 2
-    },
-    "transport": "direct-browser-search",
-    "navigations": 1,
-    "searchRequests": 1,
-    "siteAdjustedSearchRequests": 1,
-    "lastSearchResponse": {
-      "status": 200,
-      "declaredBytes": 125,
-      "decodedBytes": 125,
-      "retryAfterProvided": false,
-      "bodyState": "json"
-    },
-    "homepageNavigation": "root",
-    "normalizedCandidates": 0,
-    "inspectedPublicLinks": 0
+    "publicNextRetryAt": "",
+    "publicVideoLinks": 0
   },
   "searchDiscovery": {
-    "errors": [],
-    "attemptedQueries": 1,
-    "stoppedReason": "",
-    "nextRetryAt": "",
-    "lastAttemptAt": "2026-12-02T14:25:57.850Z",
-    "nextQueryIndex": 0,
+    "errors": [
+      {
+        "query": "site:tiktok.com Wien gratis Essen Eröffnung Dezember 2026",
+        "error": "Search challenge; no bypass attempted",
+        "httpStatus": 403,
+        "retryAt": "",
+        "retryAfterProvided": false
+      }
+    ],
+    "attemptedQueries": 2,
+    "stoppedReason": "search-unavailable",
+    "nextRetryAt": "2026-12-03T02:15:28.873Z",
+    "lastAttemptAt": "2026-12-02T22:15:28.848Z",
+    "nextQueryIndex": 2,
+    "boundedRetry": {
+      "reason": "challenge-without-retry-after",
+      "failures": 1,
+      "failedAt": "2026-12-02T22:15:28.873Z"
+    },
     "parsedResultLinks": 10,
     "linkStateUnavailable": false,
     "deferredPostVisits": 0,
+    "deferredUnavailableOriginals": 0,
     "knownPostLinks": {
       "available": 1,
       "selected": 1,
@@ -208,41 +198,217 @@
     }
   },
   "pendingIndexedTikTokLinks": [],
+  "originalInspections": {
+    "version": 1,
+    "maxAgeDays": 7,
+    "entries": [
+      {
+        "url": "https://www.tiktok.com/@vienna_honest_testing/video/7703259921176972566",
+        "attemptedAt": "2026-12-02T22:17:09.240Z",
+        "verifiedAt": "2026-12-02T22:17:09.240Z",
+        "publishedAt": "2026-11-01T17:42:52.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-11-01)",
+        "retryAt": "2027-01-02T22:17:09.240Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dahabdoener/video/7606736534800321814",
+        "attemptedAt": "2026-12-02T22:17:06.106Z",
+        "verifiedAt": "2026-12-02T22:17:06.106Z",
+        "publishedAt": "2026-02-14T15:02:48.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-02-14)",
+        "retryAt": "2027-01-02T22:17:06.106Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@tasteofvienna/video/7585895478043397379",
+        "attemptedAt": "2026-12-02T22:17:02.978Z",
+        "verifiedAt": "2026-12-02T22:17:02.978Z",
+        "publishedAt": "2025-12-20T11:08:54.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2025-12-20)",
+        "retryAt": "2027-01-02T22:17:02.978Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dahabdoener/video/7645770973437840662",
+        "attemptedAt": "2026-12-02T22:16:58.934Z",
+        "verifiedAt": "2026-12-02T22:16:58.934Z",
+        "publishedAt": "2026-05-30T19:36:24.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-05-30)",
+        "retryAt": "2027-01-02T22:16:58.934Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dahabdoener/video/7606073750475328790",
+        "attemptedAt": "2026-12-02T22:16:55.993Z",
+        "verifiedAt": "2026-12-02T22:16:55.993Z",
+        "publishedAt": "2026-02-12T20:10:51.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-02-12)",
+        "retryAt": "2027-01-02T22:16:55.993Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dahabdoener/video/7636013734216912150",
+        "attemptedAt": "2026-12-02T22:16:52.915Z",
+        "verifiedAt": "2026-12-02T22:16:52.915Z",
+        "publishedAt": "2026-05-04T12:33:21.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-05-04)",
+        "retryAt": "2027-01-02T22:16:52.915Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@ciiosgrill/video/7702412114262019350",
+        "attemptedAt": "2026-12-02T22:16:49.926Z",
+        "verifiedAt": "2026-12-02T22:16:49.926Z",
+        "publishedAt": "2026-10-30T10:53:01.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-10-30)",
+        "retryAt": "2027-01-02T22:16:49.926Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@doenerwerkwien/video/7641336968613285141",
+        "attemptedAt": "2026-12-02T22:16:46.802Z",
+        "verifiedAt": "2026-12-02T22:16:46.802Z",
+        "publishedAt": "2026-05-18T20:50:10.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-05-18)",
+        "retryAt": "2027-01-02T22:16:46.802Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@doenerwerkwien/video/7641343928251469077",
+        "attemptedAt": "2026-12-02T22:16:43.642Z",
+        "verifiedAt": "2026-12-02T22:16:43.642Z",
+        "publishedAt": "2026-05-18T21:17:14.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-05-18)",
+        "retryAt": "2027-01-02T22:16:43.642Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@nina.shopping3/video/7712555613296856359",
+        "attemptedAt": "2026-12-02T22:16:40.267Z",
+        "verifiedAt": "2026-12-02T22:16:40.267Z",
+        "publishedAt": "2026-11-26T18:54:51.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-03T04:16:40.267Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@muenchen_in_5_minuten/video/7714226078239165729",
+        "attemptedAt": "2026-12-02T22:16:36.904Z",
+        "verifiedAt": "2026-12-02T22:16:36.904Z",
+        "publishedAt": "2026-12-01T06:57:14.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-03T04:16:36.904Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@tehbings/video/7713508217887788295",
+        "attemptedAt": "2026-12-02T22:16:32.748Z",
+        "verifiedAt": "2026-12-02T22:16:32.748Z",
+        "publishedAt": "2026-11-29T08:31:40.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-03T04:16:32.748Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@sevrenkay/video/7712573265100754209",
+        "attemptedAt": "2026-12-02T22:16:29.465Z",
+        "verifiedAt": "2026-12-02T22:16:29.465Z",
+        "publishedAt": "2026-11-26T20:03:21.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-03T04:16:29.465Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@veganharbourvienna/video/7713150308037168406",
+        "attemptedAt": "2026-12-02T22:16:26.308Z",
+        "verifiedAt": "2026-12-02T22:16:26.308Z",
+        "publishedAt": "2026-11-28T09:22:40.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+        "retryAt": "2026-12-03T04:16:26.308Z"
+      }
+    ]
+  },
+  "inspectionReuse": {
+    "deferredOriginals": 0,
+    "oldOriginals": 0,
+    "mutableOrUnavailable": 0
+  },
   "tavilyDiscovery": {
     "status": "completed",
     "nextRetryAt": "",
-    "nextQueryIndex": 36,
+    "nextQueryIndex": 52,
     "attemptedQueries": 17,
-    "indexRows": 3,
+    "indexRows": 8,
     "accessMode": "keyed",
-    "queryIndex": 20,
+    "queryIndex": 36,
     "usageChecks": 1,
     "usageHttpStatus": 200,
     "completedQueries": 17,
     "queriesWithCreditUsage": 17,
     "reportedSearchCredits": 17,
     "budget": {
-      "remainingCredits": 983,
-      "remainingRunSlots": 60,
+      "remainingCredits": 966,
+      "remainingRunSlots": 59,
       "plannedQueries": 17
+    },
+    "completedQueriesByFamily": {
+      "price": 2,
+      "two-for-one": 4,
+      "meal": 4,
+      "opening": 4,
+      "loyalty": 2
     },
     "httpStatus": 200,
     "tikTokStatus": "completed",
-    "canonicalVideoLinks": 3,
-    "publicPageAttempts": 3,
+    "scheduledStarts": [],
+    "familyHistory": [
+      {
+        "at": "2026-12-02T22:15:26.768Z",
+        "families": {
+          "opening": {
+            "completedQueries": 4,
+            "originalReads": 1
+          },
+          "two-for-one": {
+            "completedQueries": 4,
+            "originalReads": 2,
+            "newCurrentViennaOriginals": 1
+          },
+          "loyalty": {
+            "completedQueries": 2
+          },
+          "meal": {
+            "completedQueries": 4,
+            "originalReads": 1
+          },
+          "price": {
+            "completedQueries": 2,
+            "originalReads": 1
+          }
+        },
+        "videoHashes": [
+          "364b39ea732b3a9b1db18b37554ab7aace539e383180545bdee3b56cd6cbbd04"
+        ],
+        "campaignHashes": []
+      }
+    ],
+    "canonicalVideoLinks": 6,
+    "publicPageAttempts": 5,
     "instagramSearch": {
       "status": "completed",
       "attemptedQueries": 1,
       "indexRows": 0,
       "canonicalLinks": 0,
-      "productionQueryId": "vienna-bogo-restaurant-coffee",
+      "productionQueryId": "vienna-opening-benefits",
       "productionQueryPlanVersion": 1,
       "nextProductionQueryCursor": {
         "version": 1,
-        "nextTopicId": "vienna-opening-benefits"
+        "nextTopicId": "vienna-bogo-restaurant-coffee"
       }
     },
-    "publicPagesWithDatedOriginal": 3,
+    "publicPagesWithDatedOriginal": 5,
     "acceptedDeals": 0
   },
   "coverage": {
@@ -258,17 +424,15 @@
   "initialRejected": 14,
   "finalRejected": 14,
   "rejectionReasons": {
-    "kein eindeutiges Wien-Signal": 3,
-    "TikTok-Post älter als 7 Tage (2026-10-05)": 1,
-    "TikTok-Post älter als 7 Tage (2026-04-13)": 1,
-    "TikTok-Post älter als 7 Tage (2026-04-14)": 1,
-    "TikTok-Post älter als 7 Tage (2026-05-23)": 1,
-    "TikTok-Post älter als 7 Tage (2026-04-03)": 1,
-    "TikTok-Post älter als 7 Tage (2026-10-28)": 1,
-    "TikTok-Post älter als 7 Tage (2025-10-02)": 1,
-    "TikTok-Post älter als 7 Tage (2025-12-15)": 1,
-    "TikTok-Post älter als 7 Tage (2026-05-07)": 1,
-    "TikTok-Post älter als 7 Tage (2023-10-03)": 1,
+    "kein eindeutiges Wien-Signal": 4,
+    "TikTok-Post älter als 7 Tage (2026-05-18)": 2,
+    "explizites/relatives Aktionsdatum ist abgelaufen": 1,
+    "TikTok-Post älter als 7 Tage (2026-10-30)": 1,
+    "TikTok-Post älter als 7 Tage (2026-05-04)": 1,
+    "TikTok-Post älter als 7 Tage (2026-02-12)": 1,
+    "TikTok-Post älter als 7 Tage (2026-05-30)": 1,
+    "TikTok-Post älter als 7 Tage (2025-12-20)": 1,
+    "TikTok-Post älter als 7 Tage (2026-02-14)": 1,
     "TikTok-Post älter als 7 Tage (2026-11-01)": 1
   },
   "mediaConfig": {
@@ -287,7 +451,7 @@
   },
   "mediaEvidence": {
     "status": "disabled",
-    "rescueCandidates": 10,
+    "rescueCandidates": 8,
     "eligible": 0,
     "deduplicatedEligible": 0,
     "duplicateCandidatesSkipped": 0,
@@ -309,24 +473,33 @@
     "errors": []
   },
   "timings": {
-    "apiDiscoveryMs": 45,
-    "searchDiscoveryMs": 104219,
+    "apiDiscoveryMs": 38,
+    "searchDiscoveryMs": 102476,
     "mediaRescueMs": 1,
-    "totalScannerMs": 106453
+    "totalScannerMs": 103113
   },
-  "discoveryErrors": [],
-  "apiErrors": [
+  "discoveryErrors": [
     {
-      "keyword": "wien gratis 2 dezember 2026",
-      "offset": 0,
-      "error": "TikTok returned a provider error",
-      "status": 200,
-      "code": "provider-error",
-      "providerCode": "2483",
-      "providerSignal": "login-required"
+      "query": "site:tiktok.com Wien gratis Essen Eröffnung Dezember 2026",
+      "error": "Search challenge; no bypass attempted",
+      "httpStatus": 403,
+      "retryAt": "",
+      "retryAfterProvided": false
     }
   ],
+  "apiErrors": [],
   "rejected": [
+    {
+      "url": "https://www.tiktok.com/@veganharbourvienna/video/7713150308037168406",
+      "keyword": "",
+      "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+      "title": "NEU: Weihnachts-Specials im MORIZ X-MAS Pop-Up 100% vegan im Veganista 1. Bezirk 🤩✨ AB MORGEN ERHÄLTLICH ✨ Advent Specials, ab 29.11.: Maroni-Preiselbeer Törtchen, Lebkuchen-Mandarinen Törtchen, Weihnachtskugel, Weihnachtskekse, Vanillekipferl ✨ Von 06. November bis 31. Dezember übernimmt die vegane Bäckerei & Patisserie MORIZ den Veganista Standort in der Wiener Innenstadt. 🥐 100% vegan Bakery Mandelcroissant, Pain au Chocolat, Sacherwürfel, Zimtschnecke, Topfengolatsche, Käsestangerl, Macaro",
+      "description": "NEU: Weihnachts-Specials im MORIZ X-MAS Pop-Up 100% vegan im Veganista 1. Bezirk 🤩✨ AB MORGEN ERHÄLTLICH ✨ Advent Specials, ab 29.11.: Maroni-Preiselbeer Törtchen, Lebkuchen-Mandarinen Törtchen, Weihnachtskugel, Weihnachtskekse, Vanillekipferl ✨ Von 06. November bis 31. Dezember übernimmt die vegane Bäckerei & Patisserie MORIZ den Veganista Standort in der Wiener Innenstadt. 🥐 100% vegan Bakery Mandelcroissant, Pain au Chocolat, Sacherwürfel, Zimtschnecke, Topfengolatsche, Käsestangerl, Macarons,… SOON ✨💝 Bio-Schokoladen, Pralinen, Weihnachtsgeschenk-Körbe ☕️🍵Coffee, Tee, homemade Punsch ✨Alles handgemacht ✨100% bio & vegan ✨auch am 24.12. geöffnet! Schönes Wochenende! 🥰✨ 📍Neueröffnung Pop up Bäckerei & Konditorei, Tuchlauben 12, 1010 Wien ⏱️Mo-Do: 9-18 Fr+SA: 9-20, So: 10-18 Uhr geöffnet . . . #viennapopup #neuinwien #veganvienna #veganpopup #viennafoodguide unbeauftragt",
+      "ownerUsername": "veganharbourvienna",
+      "pubDate": "2026-11-28T09:22:40.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
     {
       "url": "https://www.tiktok.com/@sevrenkay/video/7712573265100754209",
       "keyword": "",
@@ -339,134 +512,123 @@
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@geheimtippkoeln/video/7714640278707080470",
+      "url": "https://www.tiktok.com/@tehbings/video/7713508217887788295",
       "keyword": "",
       "reason": "kein eindeutiges Wien-Signal",
-      "title": "Anzeige | Wir wollten mal das @nikolausdorf.kln auf dem Rudolfplatz erkunden. Denn wir haben bereits vieles über das weihnachtliche Dorf gehört. Aber, um unsere Erkundungstour ein wenig anders zu gestalten, haben wir euch gefragt, wo es für uns hingehen soll 🎄 Wir würden sagen: ein voller Erfolg - und hoffen, dass auch ihr das kleine Dorf mitten in Köln erkundet. Denn hier kommt ihr garantiert in Weihnachtsstimmung ⭐️ Und für euren perfekte Weihnachtsbesuch verlosen wir jetzt vier Kannen Glühwe",
-      "description": "Anzeige | Wir wollten mal das @nikolausdorf.kln auf dem Rudolfplatz erkunden. Denn wir haben bereits vieles über das weihnachtliche Dorf gehört. Aber, um unsere Erkundungstour ein wenig anders zu gestalten, haben wir euch gefragt, wo es für uns hingehen soll 🎄 Wir würden sagen: ein voller Erfolg - und hoffen, dass auch ihr das kleine Dorf mitten in Köln erkundet. Denn hier kommt ihr garantiert in Weihnachtsstimmung ⭐️ Und für euren perfekte Weihnachtsbesuch verlosen wir jetzt vier Kannen Glühwein oder Punch, dafür müsst ihr folgendes tun, einfach bei uns auf Insta vorbeischauen!✨ (7.12.2026 - 9 Uhr) #geheimtippkoeln #köln #weihnachten #christmas",
-      "ownerUsername": "geheimtippkoeln",
-      "pubDate": "2026-12-02T09:44:41.000Z",
+      "title": "Early bird pricing: $108++ for adults, when you book before 1 Dec. Mosella’s Christmas brunch, happens on 5, 12, 19, 25 and 26 Dec. regular pricing: $148++ , after 1 Dec. #sg #buffets #christmas2026 #dinnerideas #sgfyp",
+      "description": "Early bird pricing: $108++ for adults, when you book before 1 Dec. Mosella’s Christmas brunch, happens on 5, 12, 19, 25 and 26 Dec. regular pricing: $148++ , after 1 Dec. #sg #buffets #christmas2026 #dinnerideas #sgfyp",
+      "ownerUsername": "tehbings",
+      "pubDate": "2026-11-29T08:31:40.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@smut_tay/video/7712936965481516302",
+      "url": "https://www.tiktok.com/@muenchen_in_5_minuten/video/7714226078239165729",
       "keyword": "",
       "reason": "kein eindeutiges Wien-Signal",
-      "title": "pov: you’re souvenir shopping in salzburg with the weird girl 🛍️🗡️ #salzburg #austria #visitaustria #sword #swordtiktok",
-      "description": "pov: you’re souvenir shopping in salzburg with the weird girl 🛍️🗡️ #salzburg #austria #visitaustria #sword #swordtiktok",
-      "ownerUsername": "smut_tay",
-      "pubDate": "2026-11-27T19:35:05.000Z",
+      "title": "uff ne 10! 🫠❤️🎅🏻🎄 #christmas",
+      "description": "uff ne 10! 🫠❤️🎅🏻🎄 #christmas",
+      "ownerUsername": "muenchen_in_5_minuten",
+      "pubDate": "2026-12-01T06:57:14.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@frauenmesse/video/7693107683854961942",
+      "url": "https://www.tiktok.com/@nina.shopping3/video/7712555613296856359",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-10-05)",
-      "title": "wir verschenken 100 Gratis Goodiebags in Wien und so funktioniert es 👇 • für die ersten 100 Gäste gibt es eine Nummer • direkt nach Event Beginn kannst du dein Goodiebag abholen #frauenmesse#wien#goodiebag#goodies#event",
-      "description": "wir verschenken 100 Gratis Goodiebags in Wien und so funktioniert es 👇 • für die ersten 100 Gäste gibt es eine Nummer • direkt nach Event Beginn kannst du dein Goodiebag abholen #frauenmesse#wien#goodiebag#goodies#event",
-      "ownerUsername": "frauenmesse",
-      "pubDate": "2026-10-05T09:07:03.000Z",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "GUESS-Portemonnaies in Düsseldorf entdeckt! 👀#portmonee #guess #blackfriday #düsseldorf",
+      "description": "GUESS-Portemonnaies in Düsseldorf entdeckt! 👀#portmonee #guess #blackfriday #düsseldorf",
+      "ownerUsername": "nina.shopping3",
+      "pubDate": "2026-11-26T18:54:51.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@frauen_messe.offic/video/7628311279681441026",
+      "url": "https://www.tiktok.com/@doenerwerkwien/video/7641343928251469077",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-04-13)",
-      "title": "Eintritt: KOSTENLOS!!! #vienna#frauen#messe#goodiebag",
-      "description": "Eintritt: KOSTENLOS!!! #vienna#frauen#messe#goodiebag",
-      "ownerUsername": "frauen_messe.offic",
-      "pubDate": "2026-04-13T18:23:51.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2026-05-18)",
+      "title": "Nach einem Jahr ist der Bau endlich abgeschlossen & wir eröffnen wieder. 🥳 Für alle, die so lange auf uns gewartet haben, aber auch für jeden, der uns noch kennenlernen möchte, haben wir zur Eröffnung am Mittwoch, 20.05.2026 von 11:00-18:00 Uhr gratis Döner (solange der Vorrat reicht).❤️ Can’t wait to meet you all again. 🌯 #wien #vienna #viennafood #foodievienna #1090wien",
+      "description": "Nach einem Jahr ist der Bau endlich abgeschlossen & wir eröffnen wieder. 🥳 Für alle, die so lange auf uns gewartet haben, aber auch für jeden, der uns noch kennenlernen möchte, haben wir zur Eröffnung am Mittwoch, 20.05.2026 von 11:00-18:00 Uhr gratis Döner (solange der Vorrat reicht).❤️ Can’t wait to meet you all again. 🌯 #wien #vienna #viennafood #foodievienna #1090wien",
+      "ownerUsername": "doenerwerkwien",
+      "pubDate": "2026-05-18T21:17:14.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@frauenmesse/video/7628589875784191254",
+      "url": "https://www.tiktok.com/@doenerwerkwien/video/7641336968613285141",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-04-14)",
-      "title": "so gewinnst du gratis Goodiebags in WIEN!! Am 19.04.2026 findet ihr uns in der Perfektastraße 81| 1230 Wie, dort erwarten die ersten 100 Gäste kostenlose Goodiebags, bitte beachtet, für die Goodiebags müsst ihr mindestens 13 sein. Alle Frauen und Kinder sind herzlich willkommen. #wien#goodiebag#geschenke#event#womenownedbusiness",
-      "description": "so gewinnst du gratis Goodiebags in WIEN!! Am 19.04.2026 findet ihr uns in der Perfektastraße 81| 1230 Wie, dort erwarten die ersten 100 Gäste kostenlose Goodiebags, bitte beachtet, für die Goodiebags müsst ihr mindestens 13 sein. Alle Frauen und Kinder sind herzlich willkommen. #wien#goodiebag#geschenke#event#womenownedbusiness",
-      "ownerUsername": "frauenmesse",
-      "pubDate": "2026-04-14T12:25:00.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2026-05-18)",
+      "title": "Leute 🥹🥹 Wir wissen ihr habt auf die Wiedereröffnung lange gewartet. Nun freuen wir uns euch endlich mitteilen zu dürfen, dass wir am Mittwoch, den 20.05.2026 wieder eröffnen. Als Wiedersehensgeschenk, wollen wir euch an diesem Tag von 11:00-18:00 mit GRATIS DÖNER begrüßen. (Solange der Vorrat reicht) ❤️ Freuen uns schon mega auf euch. 🌯 #foodie #vienna #wien #1090wien #viennafood",
+      "description": "Leute 🥹🥹 Wir wissen ihr habt auf die Wiedereröffnung lange gewartet. Nun freuen wir uns euch endlich mitteilen zu dürfen, dass wir am Mittwoch, den 20.05.2026 wieder eröffnen. Als Wiedersehensgeschenk, wollen wir euch an diesem Tag von 11:00-18:00 mit GRATIS DÖNER begrüßen. (Solange der Vorrat reicht) ❤️ Freuen uns schon mega auf euch. 🌯 #foodie #vienna #wien #1090wien #viennafood",
+      "ownerUsername": "doenerwerkwien",
+      "pubDate": "2026-05-18T20:50:10.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@viennaafterclass/video/7643076970078686486",
+      "url": "https://www.tiktok.com/@ciiosgrill/video/7702412114262019350",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-05-23)",
-      "title": "Goodie bags , free photos ,such a nice eyperience #ysl #wien #free #austria #fyp",
-      "description": "Goodie bags , free photos ,such a nice eyperience #ysl #wien #free #austria #fyp",
-      "ownerUsername": "viennaafterclass",
-      "pubDate": "2026-05-23T13:22:22.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2026-10-30)",
+      "title": "🎃 CIO’S HALLOWEEN GRAND OPENING! 🎃 📅 Samstag, 31. Oktober 2026 ⏰ 12:00–17:00 Uhr 🌯 GRATIS DÖNER? So geht’s: 🎭 Im Halloween-Kostüm vorbeikommen 📸 Instagram-Story posten & Cio’s Grill markieren 📲 Story vorzeigen & gratis Döner genießen! 🏆 KOSTÜMWETTBEWERB: 3 × 150 € BARGELD! Am 1. November teilen wir eure Storys auf unserem Instagram-Account. Die drei Kostüme mit den meisten Likes innerhalb von 24 Stunden gewinnen jeweils 150 € in bar! 🔥 📍 Cio’s – Rotenturmstraße 19, 1010 Wien",
+      "description": "🎃 CIO’S HALLOWEEN GRAND OPENING! 🎃 📅 Samstag, 31. Oktober 2026 ⏰ 12:00–17:00 Uhr 🌯 GRATIS DÖNER? So geht’s: 🎭 Im Halloween-Kostüm vorbeikommen 📸 Instagram-Story posten & Cio’s Grill markieren 📲 Story vorzeigen & gratis Döner genießen! 🏆 KOSTÜMWETTBEWERB: 3 × 150 € BARGELD! Am 1. November teilen wir eure Storys auf unserem Instagram-Account. Die drei Kostüme mit den meisten Likes innerhalb von 24 Stunden gewinnen jeweils 150 € in bar! 🔥 📍 Cio’s – Rotenturmstraße 19, 1010 Wien",
+      "ownerUsername": "ciiosgrill",
+      "pubDate": "2026-10-30T10:53:01.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@frauenmesse/video/7624592248595844354",
+      "url": "https://www.tiktok.com/@dahabdoener/video/7636013734216912150",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-04-03)",
-      "title": "Antwort auf @Nini Leoni für die Frauen Messe musst du einfach nur vorbeikommen und gute Laune mitnehmen ❤️💪🏻 #frauen#frauenpower#womenownedbusiness#wien#vienna",
-      "description": "Antwort auf @Nini Leoni für die Frauen Messe musst du einfach nur vorbeikommen und gute Laune mitnehmen ❤️💪🏻 #frauen#frauenpower#womenownedbusiness#wien#vienna",
-      "ownerUsername": "frauenmesse",
-      "pubDate": "2026-04-03T17:52:05.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2026-05-04)",
+      "title": "SO EIN ANGEBOT GAB ES NOCH NIE! Zur Eröffnung unserer neuen Filiale bekommt ihr zu jedem Döner 1 Döner GRATIS🔥 3 GANZE TAGE! das Angebot gilt von 8. - 10.5 📍 Wagramer Straße 126, 1220 Wien #wien #angebot #döner #gratis #viral",
+      "description": "SO EIN ANGEBOT GAB ES NOCH NIE! Zur Eröffnung unserer neuen Filiale bekommt ihr zu jedem Döner 1 Döner GRATIS🔥 3 GANZE TAGE! das Angebot gilt von 8. - 10.5 📍 Wagramer Straße 126, 1220 Wien #wien #angebot #döner #gratis #viral",
+      "ownerUsername": "dahabdoener",
+      "pubDate": "2026-05-04T12:33:21.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@didiscoffeeco/video/7701783331414822166",
+      "url": "https://www.tiktok.com/@dahabdoener/video/7606073750475328790",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-10-28)",
-      "title": "Ist das nicht die coolste Goodiebag ever?🛍️✨ Sichere dir deine Goodiebag! (Nur noch 5 Tickets verfügbar) #viennaevents #goodiebag #whattodoinvienna #girlsevent #giveaway",
-      "description": "Ist das nicht die coolste Goodiebag ever?🛍️✨ Sichere dir deine Goodiebag! (Nur noch 5 Tickets verfügbar) #viennaevents #goodiebag #whattodoinvienna #girlsevent #giveaway",
-      "ownerUsername": "didiscoffeeco",
-      "pubDate": "2026-10-28T18:12:57.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2026-02-12)",
+      "title": "MORGEN 1+1 Döner GRATIS🔥 13.2 Neueröffnung 📍 Rußbergstraße 9, 1210 Wien #vienna #fyp #viral #döner #gratis",
+      "description": "MORGEN 1+1 Döner GRATIS🔥 13.2 Neueröffnung 📍 Rußbergstraße 9, 1210 Wien #vienna #fyp #viral #döner #gratis",
+      "ownerUsername": "dahabdoener",
+      "pubDate": "2026-02-12T20:10:51.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@mimi_iv19/video/7556621424979365142",
+      "url": "https://www.tiktok.com/@dahabdoener/video/7645770973437840662",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2025-10-02)",
-      "title": "Kärntner Str. 17, 1010 Wien. #douglas #wien #vienna #fyp",
-      "description": "Kärntner Str. 17, 1010 Wien. #douglas #wien #vienna #fyp",
-      "ownerUsername": "mimi_iv19",
-      "pubDate": "2025-10-02T13:50:37.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2026-05-30)",
+      "title": "1 + 1 Döner GRATIS! Am 1.6 und 3.6 in der Wagramer Straße 126, 1220 Wien🔥 #wien #döner #gratis #viral #fyp",
+      "description": "1 + 1 Döner GRATIS! Am 1.6 und 3.6 in der Wagramer Straße 126, 1220 Wien🔥 #wien #döner #gratis #viral #fyp",
+      "ownerUsername": "dahabdoener",
+      "pubDate": "2026-05-30T19:36:24.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@janine.griesser/video/7584133162377202966",
+      "url": "https://www.tiktok.com/@tasteofvienna/video/7585895478043397379",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2025-12-15)",
-      "title": "Apothekentour Wien 2025 … hier packe ich mein Goodie Bag 🛍️ aus Wenn ich davon was haben wollt, schreibt „VERLOSUNG“ in die Kommentare, dann starte ich eine Verlosung 😘 #apotheke #verlosung #goodiebag #fyp #weihnachten",
-      "description": "Apothekentour Wien 2025 … hier packe ich mein Goodie Bag 🛍️ aus Wenn ich davon was haben wollt, schreibt „VERLOSUNG“ in die Kommentare, dann starte ich eine Verlosung 😘 #apotheke #verlosung #goodiebag #fyp #weihnachten",
-      "ownerUsername": "janine.griesser",
-      "pubDate": "2025-12-15T17:10:10.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2025-12-20)",
+      "title": "🥙🔥 Ein gratis Döner mitten in Wien?! Dann kommt mit zum neu eröffneten Dönermeister! 🤯 🎉 Nur heute bekommt ihr bis 17:00 Uhr einen Döner eurer Wahl komplett GRATIS – 👉 dafür müsst ihr uns beiden folgen! 🙌 📍 Dönermeister Brünner Straße 19, 1210 Wien #vienna #viennafood #wien #döner #gratis",
+      "description": "🥙🔥 Ein gratis Döner mitten in Wien?! Dann kommt mit zum neu eröffneten Dönermeister! 🤯 🎉 Nur heute bekommt ihr bis 17:00 Uhr einen Döner eurer Wahl komplett GRATIS – 👉 dafür müsst ihr uns beiden folgen! 🙌 📍 Dönermeister Brünner Straße 19, 1210 Wien #vienna #viennafood #wien #döner #gratis",
+      "ownerUsername": "tasteofvienna",
+      "pubDate": "2025-12-20T11:08:54.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@schoendorfernails/video/7637209308991606038",
+      "url": "https://www.tiktok.com/@dahabdoener/video/7606736534800321814",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-05-07)",
-      "title": "✨ Morgen werden in Wien kleine Schöndorfer Nails Goodie-Packs verteilt 💅🖤 Mit QR-Code, kleinen Extras & ganz viel Liebe verpackt ✨ Wer weiß, vielleicht findest du ja eins 😍 #wien #vienna #wienliebe #wienmädels #pressonnails",
-      "description": "✨ Morgen werden in Wien kleine Schöndorfer Nails Goodie-Packs verteilt 💅🖤 Mit QR-Code, kleinen Extras & ganz viel Liebe verpackt ✨ Wer weiß, vielleicht findest du ja eins 😍 #wien #vienna #wienliebe #wienmädels #pressonnails",
-      "ownerUsername": "schoendorfernails",
-      "pubDate": "2026-05-07T17:52:43.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@liana.per/video/7285667145793490208",
-      "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2023-10-03)",
-      "title": "I have to say it's better than last year #edubag #wien #student #haul #goodiebag #vienna #uniwien",
-      "description": "I have to say it's better than last year #edubag #wien #student #haul #goodiebag #vienna #uniwien",
-      "ownerUsername": "liana.per",
-      "pubDate": "2023-10-03T09:49:43.000Z",
+      "reason": "TikTok-Post älter als 7 Tage (2026-02-14)",
+      "title": "Unser 2. Standort hat gestern Eröffnet☺️ 📍Rußbergstraße 9 , 1210 Wien #vienna #eröffnung #döner #wien #viral",
+      "description": "Unser 2. Standort hat gestern Eröffnet☺️ 📍Rußbergstraße 9 , 1210 Wien #vienna #eröffnung #döner #wien #viral",
+      "ownerUsername": "dahabdoener",
+      "pubDate": "2026-02-14T15:02:48.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
