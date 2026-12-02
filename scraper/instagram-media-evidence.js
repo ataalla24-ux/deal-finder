@@ -383,7 +383,7 @@ export async function analyzeInstagramMediaItem(item, config, options = {}) {
   let processedAssets = 0;
   let downloadAttempts = 0;
   let downloadRetries = 0;
-  const addVisionImage = async (inputPath, name) => {
+  const prepareImage = async (inputPath, name) => {
     if (!visionEnabled || visionImages.length >= config.mediaVisionMaxImagesPerPost) return;
     try {
       const prepared = await prepareVisionImage(
@@ -398,6 +398,13 @@ export async function analyzeInstagramMediaItem(item, config, options = {}) {
       errors.push(cleanText(error?.message || error, 160));
     }
   };
+  const frames = [];
+  const addVisionImage = async (inputPath, name) => {
+    if (!options.deferVision) return prepareImage(inputPath, name);
+    if (visionEnabled) frames.push({ inputPath, name });
+  };
+  const dispose = () => fs.rm(tempDir, { recursive: true, force: true });
+  let keepFrames = false;
   try {
     for (let index = 0; index < assets.length; index += 1) {
       const asset = assets[index];
@@ -447,10 +454,21 @@ export async function analyzeInstagramMediaItem(item, config, options = {}) {
         errors.push(cleanText(error?.message || error, 160));
       }
     }
+    keepFrames = frames.length > 0;
   } finally {
-    await fs.rm(tempDir, { recursive: true, force: true });
+    if (!keepFrames) await dispose();
   }
   return {
+    ...(keepFrames && {
+      dispose,
+      prepareVision: async () => {
+        for (const { inputPath, name } of frames) {
+          if (visionImages.length >= config.mediaVisionMaxImagesPerPost) break;
+          await prepareImage(inputPath, name);
+        }
+        return { visionImages, errors };
+      },
+    }),
     ocrText: mergeOcrParts(textParts, config.mediaOcrMaxTextChars),
     visionImages,
     assetCount: processedAssets,
@@ -666,7 +684,7 @@ export function mediaContentKey(item) {
 export function reusableOcrEvidence(cached, item, now) {
   const capturedAt = finiteDateMs(cached?.ocrAnalyzedAt || cached?.analyzedAt);
   return cached?.contentKey === mediaContentKey(item)
-    && Number(cached.visionImageCount || 0) === 0
+    && extractInstagramMediaAssets(item).length > 0
     && Boolean(cleanText(cached.ocrText)) && !(cached.errors || []).length && !(cached.warnings || []).length
     && capturedAt >= +now - DAY_MS && capturedAt <= +now;
 }
@@ -730,6 +748,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     totalTokens: 0,
     errors: [],
     warnings: [],
+    downloadAttempts: 0,
     downloadRetries: 0,
     retryableFailures: 0,
     retriedCacheEntries: 0,
@@ -783,15 +802,23 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   for (const entry of uniqueEntries.values()) {
     const id = mediaId(entry?.item);
     const cached = id ? cache[id] : null;
+    const sourceChanged = Boolean(cached?.contentKey && cached.contentKey !== mediaContentKey(entry.item));
     const aiRetryReady = (cached?.aiError || cached?.aiPending) && !circuit
       && now.getTime() >= (finiteDateMs(cached.aiFailure?.retryAt) || finiteDateMs(cached.analyzedAt) + 30 * 60 * 1000);
     const aiRetryDue = aiRetryReady && llmConfigured && config.mediaLlmMaxCallsPerRun > 0;
     if (aiRetryReady && !aiRetryDue) report.aiRetryBudgetDeferred += 1;
     const ocrRetryDue = cached && !cached.ai?.isDeal && (cached.warnings || []).some((warning) => /tesseract timeout/i.test(warning))
       && now.getTime() - finiteDateMs(cached.analyzedAt) >= 6 * 60 * 60 * 1000;
-    if (cached && (retryableMediaEvidence(cached) || aiRetryDue || ocrRetryDue)) {
-      if (!visionConfigured && aiRetryDue && !ocrRetryDue && reusableOcrEvidence(cached, entry.item, now)) reusableOcr.set(id, cached);
-      delete cache[id];
+    if (cached && (sourceChanged || retryableMediaEvidence(cached) || aiRetryDue || ocrRetryDue)) {
+      if (aiRetryDue && !ocrRetryDue && reusableOcrEvidence(cached, entry.item, now)) {
+        reusableOcr.set(id, cached);
+      }
+      // A retry can lose selection to a higher-priority item or the run deadline.
+      // Keep same-source pending evidence until its replacement has actually been analyzed.
+      if (sourceChanged || retryableMediaEvidence(cached)) {
+        delete cache[id];
+        delete entry.item._mediaEvidence;
+      }
       report.retriedCacheEntries += 1;
     } else if (cached) {
       entry.item._mediaEvidence = cached;
@@ -820,64 +847,79 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     .slice(0, explorationSlots));
   report.selected = selected.length;
   const analyzeItem = options.analyzeItem || analyzeInstagramMediaItem;
-  const analysisStartedAt = Date.now();
-  const results = await mapWithConcurrency(selected, config.mediaOcrConcurrency, async (entry) => {
+  const readMedia = async (entry, mediaConfig, savedOcr = null, deferVision = false) => {
+    const analyze = async () => {
+      try {
+        return await analyzeItem(entry.item, {
+          ...mediaConfig,
+          // Refreshing a signed URL can change the source hash.
+          mediaOcrEnabled: savedOcr && reusableOcrEvidence(savedOcr, entry.item, now)
+            ? false : config.mediaOcrEnabled,
+        }, { tools, fetchImpl: options.mediaFetchImpl, execFileImpl: options.execFileImpl, deferVision });
+      } catch (error) {
+        return { errors: [cleanText(error?.message || error, 160)] };
+      }
+    };
+    let result = await analyze();
+    if (options.refreshMediaItem && report.mediaRefreshAttempts < 4 && Date.now() < deadline
+      && (result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) {
+      report.mediaRefreshAttempts += 1;
+      try {
+        const refreshed = await options.refreshMediaItem(entry);
+        if (refreshed && String(refreshed.id) === String(entry.item.id)) {
+          for (const key of ['media_url', 'thumbnail_url', 'children', 'media_type']) {
+            if (refreshed[key]) entry.item[key] = refreshed[key];
+            else delete entry.item[key];
+          }
+          await result.dispose?.();
+          const first = result;
+          result = await analyze();
+          result.downloadAttempts = Number(first.downloadAttempts || 0) + Number(result.downloadAttempts || 0);
+          result.downloadRetries = Number(first.downloadRetries || 0) + Number(result.downloadRetries || 0);
+          if ((result.imageCount || result.videoFrameCount || result.ocrText)
+            && !(result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) report.mediaRefreshRecovered += 1;
+        }
+      } catch { report.warnings.push('media-url-refresh-unavailable'); }
+    }
+    return result;
+  };
+  const analyze = async (entry) => {
     if (Date.now() >= deadline) { report.runtimeDeferred += 1; return null; }
-    const itemStartedAt = Date.now();
+    const savedOcr = reusableOcr.get(mediaId(entry.item));
+    if (savedOcr && remainingAiCalls === 0) {
+      entry.item._mediaEvidence = savedOcr;
+      report.aiRetryBudgetDeferred += 1;
+      return null;
+    }
+    const started = Date.now();
     try {
-      const savedOcr = reusableOcr.get(mediaId(entry.item));
       if (savedOcr) {
         report.ocrReused += 1;
         return { ...savedOcr, ocrAnalyzedAt: savedOcr.ocrAnalyzedAt || savedOcr.analyzedAt,
-          visionImages: [], downloadAttempts: 0, downloadRetries: 0 };
+          visionDeferred: visionConfigured, visionImages: [], downloadAttempts: 0, downloadRetries: 0 };
       }
-      const analyze = () => analyzeItem(entry.item, { ...config, mediaVisionEnabled: visionConfigured }, {
-        tools,
-        fetchImpl: options.mediaFetchImpl,
-        execFileImpl: options.execFileImpl,
-      });
-      let result = await analyze();
-      if (options.refreshMediaItem && report.mediaRefreshAttempts < 4 && Date.now() < deadline
-        && (result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) {
-        report.mediaRefreshAttempts += 1;
-        try {
-          const refreshed = await options.refreshMediaItem(entry);
-          if (refreshed && String(refreshed.id) === String(entry.item.id)) {
-            for (const key of ['media_url', 'thumbnail_url', 'children', 'media_type']) {
-              if (refreshed[key]) entry.item[key] = refreshed[key];
-            }
-            result = await analyze();
-            if ((result.imageCount || result.videoFrameCount || result.ocrText)
-              && !(result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) report.mediaRefreshRecovered += 1;
-          }
-        } catch { report.warnings.push('media-url-refresh-unavailable'); }
+      if (!report.ocrAvailable && visionConfigured) {
+        // With no OCR tool the caption is all the gate can use before a vision call.
+        return { visionDeferred: true };
       }
-      return result;
+      return await readMedia(entry, { ...config, mediaVisionEnabled: visionConfigured && remainingAiCalls > 0 && !circuit }, null, true);
     } catch (error) {
-      return {
-        ocrText: '', visionImages: [], assetCount: 0, availableAssetCount: 0, imageCount: 0,
-        videoFrameCount: 0, downloadAttempts: 0, downloadRetries: 0,
-        errors: [cleanText(error?.message || error, 160)], warnings: [],
-      };
+      return { errors: [cleanText(error?.message || error, 160)] };
     } finally {
-      const itemTimeMs = Date.now() - itemStartedAt;
-      report.analysisTotalItemTimeMs += itemTimeMs;
-      report.analysisMaxItemTimeMs = Math.max(report.analysisMaxItemTimeMs, itemTimeMs);
+      const elapsed = Date.now() - started;
+      report.analysisTotalItemTimeMs += elapsed;
+      report.analysisMaxItemTimeMs = Math.max(report.analysisMaxItemTimeMs, elapsed);
     }
-  });
-  report.analysisWallTimeMs = Date.now() - analysisStartedAt;
+  };
 
   const classify = options.classifyOcr || classifyInstagramOcrWithOpenAI;
   let remainingAiCalls = config.mediaLlmMaxCallsPerRun;
   const aiTasks = [];
-  for (let index = 0; index < selected.length; index += 1) {
-    const entry = selected[index];
-    if (!results[index]) continue;
-    const result = results[index] || {};
-    const visionImages = (Array.isArray(result.visionImages) ? result.visionImages : [])
-      .map(safeInputImage)
-      .filter(Boolean)
+  const admit = async (entry, result) => {
+    let visionImages = (result.visionImages || []).map(safeInputImage).filter(Boolean)
       .slice(0, config.mediaVisionMaxImagesPerPost || 3);
+    const canUseVision = visionConfigured && Boolean(result.prepareVision || result.visionDeferred
+      || visionImages.length || result.imageCount || result.videoFrameCount);
     const evidence = {
       analyzedAt: now.toISOString(),
       ocrAnalyzedAt: result.ocrAnalyzedAt || now.toISOString(),
@@ -894,6 +936,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       warnings: Array.isArray(result.warnings) ? result.warnings.map((value) => cleanText(value, 160)).filter(Boolean).slice(0, 5) : [],
     };
     report.analyzed += 1;
+    report.downloadAttempts += evidence.downloadAttempts;
     report.downloadRetries += evidence.downloadRetries;
     evidence.retryableFailure = retryableMediaEvidence(evidence);
     if (evidence.retryableFailure) report.retryableFailures += 1;
@@ -907,9 +950,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       .test(`${caption} ${evidence.ocrText}`);
     const trustedAccountLocation = entry?.context?.account?.verifiedVienna === true;
     const needsEvidenceClassification = !obviousDealText(caption)
-      || (visionImages.length > 0 && !visibleViennaText && !trustedAccountLocation);
+      || (canUseVision && !visibleViennaText && !trustedAccountLocation);
     const hasClassifiableEvidence = evidence.ocrText.length >= config.mediaLlmMinOcrChars
-      || (visionConfigured && visionImages.length > 0);
+      || canUseVision;
     const highIntent = foodDrinkText(`${caption} ${evidence.ocrText} ${entry?.context?.account?.category || ''}`)
       || obviousDealText(`${caption} ${evidence.ocrText}`);
     const passesCollectorGate = typeof options.shouldClassifyEvidence !== 'function'
@@ -925,24 +968,97 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && !passesCollectorGate) {
       report.aiSkippedUnrecoverable += 1;
     } else if (report.llmConfigured && remainingAiCalls > 0 && hasClassifiableEvidence && needsEvidenceClassification && highIntent) {
-      remainingAiCalls -= 1;
-      aiTasks.push({ entry, evidence, visionImages });
+      if (Date.now() >= deadline) {
+        evidence.aiPending = true;
+        report.runtimeDeferred += 1;
+      } else {
+        if (result.prepareVision && !circuit) {
+          const prepared = await result.prepareVision();
+          visionImages = prepared.visionImages.map(safeInputImage).filter(Boolean);
+          evidence.visionImageCount = visionImages.length;
+          report.errors.push(...prepared.errors.filter(error => !evidence.errors.includes(error)));
+          evidence.errors = prepared.errors.slice(0, 5);
+          if (visionImages.length) report.withVisionImages += 1;
+        }
+        if (visionImages.length || result.visionDeferred || evidence.ocrText.length >= config.mediaLlmMinOcrChars) {
+          remainingAiCalls -= 1;
+          aiTasks.push({ entry, evidence, visionImages, prepareFromSource: result.visionDeferred });
+        }
+      }
     } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && !highIntent) {
       report.aiSkippedLowIntent += 1;
     } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && passesCollectorGate && highIntent && remainingAiCalls === 0) {
+      const savedOcr = reusableOcr.get(mediaId(entry.item));
+      if (savedOcr) {
+        entry.item._mediaEvidence = savedOcr;
+        report.aiRetryBudgetDeferred += 1;
+        return;
+      }
       evidence.aiPending = true;
     }
     entry.item._mediaEvidence = evidence;
   }
 
+  const analysisStartedAt = Date.now();
+  // Bound the lifetime of downloaded originals to one OCR worker batch. Admission
+  // stays in rank order even when the extracts finish out of order.
+  for (let i = 0; i < selected.length; i += report.analysisConcurrency) {
+    const batch = selected.slice(i, i + report.analysisConcurrency);
+    const results = await Promise.all(batch.map(analyze));
+    try {
+      for (let j = 0; j < batch.length; j += 1) {
+        if (results[j]) await admit(batch[j], results[j]);
+      }
+    } finally {
+      await Promise.all(results.map(result => result?.dispose?.()));
+    }
+  }
+  report.analysisWallTimeMs = Date.now() - analysisStartedAt;
+
   const aiStartedAt = Date.now();
-  await mapWithConcurrency(aiTasks, report.aiConcurrency, async ({ entry, evidence, visionImages }) => {
-    if (Date.now() >= deadline) { evidence.aiPending = true; report.runtimeDeferred += 1; return; }
-    if (circuit) {
+  await mapWithConcurrency(aiTasks, report.aiConcurrency, async ({ entry, evidence, visionImages, prepareFromSource }) => {
+    const canStart = () => {
+      if (Date.now() >= deadline) { evidence.aiPending = true; report.runtimeDeferred += 1; return false; }
+      if (!circuit) return true;
       report.aiSkippedCircuitOpen += 1;
       evidence.aiError = circuit.message;
       evidence.aiFailure = circuit;
-      return;
+      return false;
+    };
+    if (!canStart()) return;
+    if (prepareFromSource) {
+      const cachedOcr = reusableOcr.get(mediaId(entry.item));
+      let prepared;
+      try {
+        prepared = await readMedia(entry, { ...config, mediaVisionEnabled: true }, cachedOcr);
+      } catch (error) {
+        prepared = { errors: [cleanText(error?.message || error, 160)] };
+      }
+      visionImages = (prepared.visionImages || []).map(safeInputImage).filter(Boolean)
+        .slice(0, config.mediaVisionMaxImagesPerPost || 3);
+      evidence.visionImageCount = visionImages.length;
+      for (const key of ['assetCount', 'availableAssetCount', 'imageCount', 'videoFrameCount', 'downloadAttempts', 'downloadRetries']) {
+        evidence[key] = Number(prepared[key] || 0);
+      }
+      report.downloadAttempts += evidence.downloadAttempts;
+      report.downloadRetries += evidence.downloadRetries;
+      evidence.errors = (prepared.errors || []).slice(0, 5);
+      evidence.warnings = (prepared.warnings || []).slice(0, 5);
+      report.errors.push(...evidence.errors);
+      report.warnings.push(...evidence.warnings);
+      evidence.retryableFailure = retryableMediaEvidence(evidence);
+      if (evidence.retryableFailure) report.retryableFailures += 1;
+      if (visionImages.length) report.withVisionImages += 1;
+      if (!cachedOcr || !reusableOcrEvidence(cachedOcr, entry.item, now)) {
+        if (cachedOcr) report.ocrReused -= 1;
+        evidence.ocrText = cleanText(prepared.ocrText, config.mediaOcrMaxTextChars);
+        evidence.ocrAnalyzedAt = now.toISOString();
+        evidence.contentKey = mediaContentKey(entry.item);
+        // Re-run the normal collector and intent gates on changed media next time.
+        if (cachedOcr) { evidence.aiPending = true; return; }
+      }
+      if (!visionImages.length) { evidence.aiPending = true; return; }
+      if (!canStart()) return;
     }
     report.aiCalls += 1;
     if (visionImages.length) report.visionCalls += 1;
@@ -980,12 +1096,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
 
   for (const entry of selected) {
     const evidence = entry.item?._mediaEvidence;
-    if (evidence) entry.mediaLastAttemptAt = now.toISOString();
-    if (evidence && !evidence.retryableFailure) cache[mediaId(entry.item)] = evidence;
+    if (evidence && evidence !== reusableOcr.get(mediaId(entry.item))) entry.mediaLastAttemptAt = now.toISOString();
+    if (evidence?.retryableFailure) delete cache[mediaId(entry.item)];
+    else if (evidence) cache[mediaId(entry.item)] = evidence;
   }
   for (const entry of safeEntries) {
     const evidence = uniqueEntries.get(mediaId(entry?.item))?.item?._mediaEvidence;
-    if (evidence) entry.item._mediaEvidence = evidence;
+    if (evidence && (!evidence.contentKey || evidence.contentKey === mediaContentKey(entry.item))) {
+      entry.item._mediaEvidence = evidence;
+    }
   }
 
   const errorCounts = {};

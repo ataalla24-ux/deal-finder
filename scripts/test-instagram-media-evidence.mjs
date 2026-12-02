@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 import {
   analyzeInstagramMediaItem,
+  mediaContentKey,
   classifyInstagramOcrWithOpenAI,
   enrichInstagramGraphMedia,
   extractInstagramMediaAssets,
@@ -583,5 +584,69 @@ const staleCache = await enrichInstagramGraphMedia([], config, now, {
   },
 });
 assert.equal(staleCache.cache.stale, undefined, 'expired OCR cache entries must be pruned');
+
+// A full AI window must not eliminate matching cached OCR or refresh its retry clocks.
+const waiting = concurrentEntries.map(({ item, context }) => ({ item: { ...item }, context }));
+const queuedCache = Object.fromEntries(waiting.map(({ item }) => [item.id, {
+  analyzedAt: new Date(+now - 3_600_000).toISOString(),
+  contentKey: mediaContentKey(item), ocrText: 'Zweiter Kaffee gratis in Wien',
+  imageCount: 1, visionImageCount: 2, aiPending: true, errors: [], warnings: [],
+}]));
+const visionInputs = [];
+const replay = await enrichInstagramGraphMedia(waiting, { ...config, mediaLlmMaxCallsPerRun: 1 }, now, {
+  tools: { tesseract: true, ffmpeg: false },
+  cache: queuedCache,
+  analyzeItem: async (item, config) => {
+    assert.equal(config.mediaOcrEnabled, false);
+    assert.equal(config.mediaVisionEnabled, true);
+    visionInputs.push(item.id);
+    return { visionImages: ['data:image/jpeg;base64,AQID'], downloadAttempts: 1 };
+  },
+  classifyOcr: async ({ visionImages, ocrText }) => {
+    assert.equal(visionImages.length, 1);
+    assert.equal(ocrText, 'Zweiter Kaffee gratis in Wien');
+    return { isDeal: false };
+  },
+});
+assert.equal(visionInputs.length, 1);
+assert.equal(replay.report.downloadAttempts, 1);
+assert.equal(replay.report.aiCalls, 1);
+for (const { item } of waiting.filter(row => row.item.id !== visionInputs[0])) {
+  assert.deepEqual(replay.cache[item.id], queuedCache[item.id]);
+}
+
+// A changed source invalidates the cache even when a pending model retry is not due.
+const changedItem = { ...waiting[0].item, caption: 'Changed source caption', _mediaEvidence: queuedCache[waiting[0].item.id] };
+let rereads = 0;
+const changed = await enrichInstagramGraphMedia([{ item: changedItem }], { ...config, mediaLlmMaxCallsPerRun: 0 }, now, {
+  tools: { tesseract: true }, cache: queuedCache,
+  analyzeItem: async (_item, config) => {
+    assert.equal(config.mediaOcrEnabled, true);
+    assert.equal(config.mediaVisionEnabled, false);
+    rereads++;
+    return { ocrText: 'New text from changed source', imageCount: 1 };
+  },
+});
+assert.equal(rereads, 1);
+assert.equal(changed.cache[changedItem.id].ocrText, 'New text from changed source');
+
+const retry = { ...waiting[0].item };
+const refreshedUrl = 'https://cdn.example/changed-source.jpg';
+const refreshed = await enrichInstagramGraphMedia([{ item: retry }], config, now, {
+  tools: { tesseract: true }, cache: queuedCache,
+  analyzeItem: async (item, config) => {
+    if (item.media_url === refreshedUrl) {
+      assert.equal(config.mediaOcrEnabled, true);
+      return { ocrText: 'Different offer after source refresh', visionImages: ['data:image/jpeg;base64,AQID'] };
+    }
+    assert.equal(config.mediaOcrEnabled, false);
+    return { errors: ['media HTTP 403'] };
+  },
+  refreshMediaItem: async ({ item }) => ({ id: item.id, media_type: 'IMAGE', media_url: refreshedUrl }),
+  classifyOcr: async () => assert.fail('changed media must pass evidence gates again'),
+});
+assert.equal(refreshed.report.aiCalls, 0);
+assert.equal(refreshed.cache[retry.id].ocrText, 'Different offer after source refresh');
+assert.equal(refreshed.cache[retry.id].aiPending, true);
 
 console.log('instagram media evidence tests passed');

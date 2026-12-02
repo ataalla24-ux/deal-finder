@@ -160,7 +160,7 @@ const mediaItem = { id: 'ocr-retry', caption: 'Unser Pizza-Wochenplan in Wien', 
 const saved = { analyzedAt: '2026-11-11T10:00:00Z', contentKey: mediaContentKey(mediaItem), ocrText: 'Zweite Pizza gratis in 1070 Wien bis 30.11.2026', visionImageCount: 0, errors: [], warnings: [], aiPending: true };
 assert.ok(reusableOcrEvidence(saved, mediaItem, now));
 assert.equal(reusableOcrEvidence(saved, { ...mediaItem, caption: 'Updated' }, now), false);
-assert.equal(reusableOcrEvidence({ ...saved, visionImageCount: 1 }, mediaItem, now), false);
+assert.ok(reusableOcrEvidence({ ...saved, visionImageCount: 1 }, mediaItem, now));
 assert.equal(reusableOcrEvidence(saved, { ...mediaItem, media_url: mediaItem.media_url + '?variant=2' }, now), false);
 assert.equal(reusableOcrEvidence({ ...saved, ocrAnalyzedAt: '2026-11-09T10:00:00Z' }, mediaItem, now), false);
 let analyses = 0, calls = 0;
@@ -177,10 +177,12 @@ assert.equal(media.cache[mediaItem.id].ocrAnalyzedAt, saved.analyzedAt, 'reuse c
 const vision = await enrichInstagramGraphMedia([{ item: { ...mediaItem }, context }], buildConfig({
   OPENAI_API_KEY: 'offline-fixture', META_INSTAGRAM_MEDIA_OCR_ENABLED: '1', META_INSTAGRAM_MEDIA_LLM_ENABLED: '1', META_INSTAGRAM_MEDIA_VISION_ENABLED: '1',
 }, now), now, { tools: { tesseract: true }, cache: { [mediaItem.id]: saved },
-  analyzeItem: async () => { analyses++; return { ocrText: '', visionImages: [], errors: [], warnings: [] }; },
+  analyzeItem: async (_item, config) => { analyses++; assert.equal(config.mediaOcrEnabled, false); return { ocrText: '', visionImages: [], errors: [], warnings: [] }; },
   classifyOcr: async () => { throw new Error('no evidence'); } });
-assert.equal(analyses, 1, 'enabling vision must not reuse incomplete OCR-only input');
-assert.equal(vision.report.ocrReused, 0);
+assert.equal(analyses, 1, 'an admitted vision retry fetches fresh image input');
+assert.equal(vision.report.ocrReused, 1);
+assert.equal(vision.report.aiCalls, 0, 'a missing thumbnail does not silently downgrade vision to text');
+assert.equal(vision.cache[mediaItem.id].aiPending, true);
 const deferred = await enrichInstagramGraphMedia([{ item: { ...mediaItem }, context }], {
   ...buildConfig({ OPENAI_API_KEY: 'offline-fixture', META_INSTAGRAM_MEDIA_VISION_ENABLED: '1' }, now),
   mediaLlmMaxCallsPerRun: 0,
