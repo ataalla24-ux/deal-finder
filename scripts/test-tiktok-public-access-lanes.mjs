@@ -136,6 +136,24 @@ test('authenticated transition requires verified authentication and only clears 
   assert.deepEqual(api, snapshot);
 });
 
+test('a later search-side public refusal also holds direct requests after the old API clock expires', async () => {
+  const api = previous();
+  const afterSearchPause = new Date(Date.parse(deadline) + 3600000);
+  const publicDeadline = '2026-12-05T05:00:00.000Z';
+  const report = { apiDiscovery: api, searchDiscovery: { postVisitStop: { status: 429, retryAt: publicDeadline } } };
+  for (const verifiedAuthentication of [false, true]) {
+    const held = authenticatedTikTokSearchPrevious(report, { verifiedAuthentication, now: afterSearchPause });
+    assert.equal(held.nextRetryAt, publicDeadline);
+    assert.deepEqual(held.boundedRetry, api.boundedRetry);
+    assert.deepEqual(held.lastFailure, api.lastFailure);
+    const result = await runTikTokApiDiscovery({ previous: held, now: afterSearchPause,
+      keywords: ['food'], request: never, wait: never });
+    assert.equal(result.attemptedRequests, 0);
+    assert.equal(result.nextRetryAt, publicDeadline);
+  }
+  assert.equal(api.nextRetryAt, deadline);
+});
+
 test('public health reports actual public failures and deferred transient reads without treating a search-only pause as failure', () => {
   const api = tikTokPublicOnlyAccess({ apiDiscovery: previous() }, now);
   const search = { attemptedQueries: 1, errors: [] };

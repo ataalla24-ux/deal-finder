@@ -123,9 +123,13 @@ export function tikTokPublicOnlyAccess(previousReport = {}, now = new Date()) {
 export function authenticatedTikTokSearchPrevious(previousReport = {}, { verifiedAuthentication = false, now = new Date() } = {}) {
   const api = previousReport.apiDiscovery || {};
   const stops = [api.postVisitStop, previousReport.searchDiscovery?.postVisitStop].filter(Boolean);
+  const activeStop = stops.filter(stop => Date.parse(stop.retryAt) > +now)
+    .sort((left, right) => Date.parse(right.retryAt) - Date.parse(left.retryAt))[0];
+  const held = activeStop && Date.parse(activeStop.retryAt) > (Date.parse(api.nextRetryAt) || 0)
+    ? { ...api, nextRetryAt: new Date(activeStop.retryAt).toISOString(), postVisitStop: activeStop } : api;
   if (verifiedAuthentication !== true || !isTikTokSearchLoginOnlyPause(api)
       || !Number.isFinite(+now) || stops.some(stop => !Number.isFinite(Date.parse(stop.retryAt))
-        || Date.parse(stop.retryAt) > +now)) return api;
+        || Date.parse(stop.retryAt) > +now)) return held;
   const { boundedRetry, ...previous } = api;
   // The caller must establish fresh authentication. Keep the failed guest
   // response and its provenance as evidence; only the local search hold ends.
