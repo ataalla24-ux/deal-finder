@@ -14,6 +14,7 @@ import { HotDataStorage } from './hot-data-storage.js';
 import { measureStorage, storageIdentity, StorageQuotaError } from './storage-usage.js';
 import { CreatorProgramLedger, creatorAppleEvidence, creatorPlayEvidence, creatorPlayOrderIds, creatorPlayRefundEvidence, creatorHash,
   handleCreatorProgram, scheduledCreatorProgram } from './creator-program.js';
+import { subscriptionLifecyclePlayProduct } from './subscription-lifecycle.js';
 import { verifyAppleCreatorNotification, verifyGoogleCreatorNotification } from './creator-store-notifications.js';
 export { MerchantPromoLedger } from './merchant-promos.js';
 
@@ -121,23 +122,46 @@ export class CreatorProgram extends CreatorProgramLedger {
     const byId = new Map(result.orders.map(o => [o.orderId, o]));
     return ids.map(id => byId.get(id));
   }
-  async verifyGoogleRefund(proof, partners, knownChain) {
+  async readSubscriptionPlay(proof, knownChain) {
+    // An expired token can no longer be fetched. Its previously verified order still binds the refund.
+    if (proof.voided) {
+      const prior = await this.storage.get('subscription-lifecycle:receipt:' + await creatorHash('android:' + proof.orderId));
+      const priorProduct = prior?.chainHash === await creatorHash('android:' + proof.purchaseToken) ? prior.product
+        : knownChain?.paymentKeys?.includes('payment:android:' + proof.orderId) ? 'freefinder.pro.monthly' : null;
+      if (priorProduct) {
+        const [order] = await this.playOrders([proof.orderId]);
+        return { order, priorProduct };
+      }
+    }
+    const purchase = await ReferralMonths.prototype.playPurchase.call(this, proof.purchaseToken);
+    const item = purchase.lineItems?.[0];
+    if (Object.hasOwn(purchase, 'testPurchase') || purchase.lineItems?.length !== 1
+      || !subscriptionLifecyclePlayProduct(item?.productId)) return { purchase };
+    const id = proof.voided ? proof.orderId : item.latestSuccessfulOrderId || purchase.latestOrderId;
+    if (!id) {
+      if (['SUBSCRIPTION_STATE_PENDING','SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED'].includes(purchase.subscriptionState)) return { purchase };
+      throw Error('Store order not yet available');
+    }
+    const [order] = await this.playOrders([id]);
+    return { purchase, order };
+  }
+  async verifyGoogleRefund(proof, partners, knownChain, play = null) {
     if (proof.productType !== 1 || ![1, 2].includes(proof.refundType)) throw Error('Unsupported refund');
     const hash = await creatorHash(proof.purchaseToken);
     let evidence;
     if (knownChain?.paymentKeys?.includes('payment:android:' + proof.orderId)) {
-      const [order] = await this.playOrders([proof.orderId]);
+      const order = play?.order?.orderId === proof.orderId ? play.order : (await this.playOrders([proof.orderId]))[0];
       if (order.purchaseToken !== proof.purchaseToken) throw Error('Order mismatch');
       evidence = [creatorPlayRefundEvidence(order, hash, partners, Date.now(), knownChain)];
     } else {
-      evidence = await this.verify({ platform: 'android', purchaseToken: proof.purchaseToken }, partners, knownChain, proof.orderId);
+      evidence = await this.verify({ platform: 'android', purchaseToken: proof.purchaseToken }, partners, knownChain, proof.orderId, play);
     }
     const refunded = evidence.find(e => e.receiptId === proof.orderId);
     if (!refunded || refunded.refundedCents <= 0 ||
         proof.refundType === 1 && refunded.refundedCents !== refunded.grossCents) throw Error('Refund not yet confirmed');
     return evidence;
   }
-  async verify(body, partners, knownChain = null, triggeredOrder = null) {
+  async verify(body, partners, knownChain = null, triggeredOrder = null, play = null) {
     const now = Date.now();
     if (body.platform === 'ios') {
       const decode = signed => {
@@ -173,10 +197,14 @@ export class CreatorProgram extends CreatorProgramLedger {
         !/^[A-Za-z0-9._-]{10,4096}$/.test(body.purchaseToken)) throw Error('Invalid purchase token');
     const hash = await creatorHash(body.purchaseToken);
     let chain = knownChain || await this.storage.get('chain:android:' + hash);
-    const purchase = await ReferralMonths.prototype.playPurchase.call(this, body.purchaseToken);
+    const purchase = play?.purchase || await ReferralMonths.prototype.playPurchase.call(this, body.purchaseToken);
     const orderId = purchase.lineItems?.[0]?.latestSuccessfulOrderId || purchase.latestOrderId;
     const ids = creatorPlayOrderIds(orderId, chain?.paymentKeys || [], triggeredOrder);
-    const orders = await this.playOrders(ids);
+    const remaining = ids.filter(id => id !== play?.order?.orderId);
+    const fetched = remaining.length ? await this.playOrders(remaining) : [];
+    const byId = new Map(fetched.map(order => [order.orderId, order]));
+    if (play?.order) byId.set(play.order.orderId, play.order);
+    const orders = ids.map(id => byId.get(id));
     const evidence = [];
     for (const order of orders) {
       if (order.purchaseToken !== body.purchaseToken) throw Error('Order mismatch');

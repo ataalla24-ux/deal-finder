@@ -267,7 +267,7 @@ test('Google processed partial refunds sum actual cents and full refunds take pr
 });
 
 function apiRequest(action, body = {}, options = {}) {
-  const method = options.method || (['config', 'admin/partners', 'admin/summary', 'admin/readiness'].includes(action) ? 'GET' : 'POST');
+  const method = options.method || (['config', 'admin/partners', 'admin/summary', 'admin/lifecycle-summary', 'admin/readiness'].includes(action) ? 'GET' : 'POST');
   return new Request('https://fixture.invalid/api/creators/' + action, {
     method, headers: { 'content-type': 'application/json', ...options.headers },
     ...(method === 'GET' ? {} : { body: options.raw ?? JSON.stringify(body) }),
@@ -322,7 +322,7 @@ test('real auth rejects absent bearer and malformed JWT without forwarding to a 
   }
 });
 test('admin routes require exact admin bearer, never account JWT or body principal', async () => {
-  const actions = ['admin/partners', 'admin/summary', 'admin/readiness', 'admin/test-apple-notification', 'admin/seed', 'admin/settings', 'admin/partner',
+  const actions = ['admin/partners', 'admin/summary', 'admin/lifecycle-summary', 'admin/readiness', 'admin/test-apple-notification', 'admin/seed', 'admin/settings', 'admin/partner',
     'admin/reconcile', 'admin/statement', 'admin/paid', 'admin/adjust-refund'];
   for (const action of actions) {
     for (const authorization of ['', 'Bearer fixture-account-jwt', 'Bearer ' + ADMIN + '-suffix']) {
@@ -406,6 +406,12 @@ async function runtime() {
               throw Object.assign(Error('Unverified fixture Apple notification'), {status:401});
             }
             return trusted.proof;
+          }
+          async readSubscriptionPlay(proof) {
+            const f = await this.storage.get('fixture:receipt:' + proof.purchaseToken);
+            const row = f?.entries?.find(x => x.order.orderId === proof.orderId) || f?.entries?.at(-1) || f;
+            if (!row?.order || !row.purchase) throw Error('Missing fixture order');
+            return { purchase: row.purchase, order: { ...row.order, purchaseToken: proof.purchaseToken } };
           }
           async verifyGoogleRefund(proof, partners, existing) {
             return this.verify({platform:'android',purchaseToken:proof.purchaseToken}, partners, existing);
@@ -515,7 +521,7 @@ async function ledger() {
     return data;
   }
   const api = (action, body = {}, expected = 200, options = {}) => request('/api/creators/' + action, body, expected,
-    { method: ['config', 'admin/partners', 'admin/summary', 'admin/readiness'].includes(action) ? 'GET' : 'POST', ...options });
+    { method: ['config', 'admin/partners', 'admin/summary', 'admin/lifecycle-summary', 'admin/readiness'].includes(action) ? 'GET' : 'POST', ...options });
   const fixture = (op, values = {}, expected = 200) => request('/__fixture', { op, ...values }, expected);
   const call = async (op, args = [], expected = 200) => (await fixture(op, { args }, expected)).result;
   const inspect = () => fixture('inspect');
@@ -1279,6 +1285,45 @@ test('paused commerce acknowledges unrelated Apple subscriptions but never loses
   await l.api('apple-notifications', { signedPayload: creator.signedPayload }, 503);
   const state = await l.inspect();
   assert.equal(Object.keys(state).filter(k => /^(payment:|chain:|event:|notification-review:)/.test(k)).length, 0);
+});
+test('signed ordinary subscription is counted with creator commerce disabled, and only the admin route can read totals', async () => {
+  const l = await ledger();
+  await l.fixture('env', { values: { CREATOR_PROGRAM_ENABLED: '0', CREATOR_APPLE_NOTIFICATIONS_ENABLED: '1' } });
+  const base = appleNotificationFixture({ productId: 'com.stefanataalla.freefinderwien.premium.yearly',
+    type: 'Auto-Renewable Subscription', transactionReason: 'PURCHASE', transactionId: '100000001', originalTransactionId: '100000001',
+    price: 0, offerIdentifier: undefined, offerDiscountType: 'FREE_TRIAL' }, 'ordinary-trial');
+  await l.fixture('put', {values:{'fixture:apple-proof':base}});
+  await l.api('apple-notifications',{signedPayload:base.signedPayload});
+  await l.api('apple-notifications',{signedPayload:base.signedPayload});
+  await l.api('admin/lifecycle-summary',undefined,401,{headers:{authorization:'Bearer wrong'}});
+  const summary=await l.api('admin/lifecycle-summary');
+  assert.equal(summary.byPlatform.ios.initialTrials,1);
+  assert.equal(summary.byPlatform.ios.paidTransactions,0);
+  const state=await l.inspect();
+  assert.equal(Object.keys(state).filter(key=>/^(payment:|chain:)/.test(key)).length,0);
+  assert(!JSON.stringify(summary).includes('100000001'));
+});
+test('ordinary Google notifications measure confirmed annual orders while creator commerce is off and deduplicate transport retries', async () => {
+  const l = await ledger();
+  await l.fixture('env',{values:{CREATOR_PROGRAM_ENABLED:'0',CREATOR_GOOGLE_NOTIFICATIONS_ENABLED:'1'}});
+  const fixture = google(), product = 'freefinder.pro.yearly', now = Date.now();
+  fixture.order.lineItems[0].productId = product;
+  fixture.purchase.lineItems[0].productId = product;
+  const start = new Date(now - DAY).toISOString(), end = new Date(now + 364 * DAY).toISOString();
+  fixture.purchase.startTime = start;
+  fixture.purchase.lineItems[0].latestSuccessfulOrderId = fixture.order.orderId;
+  Object.assign(fixture.order.lineItems[0].subscriptionDetails, { servicePeriodStartTime: start, servicePeriodEndTime: end });
+  await l.fixture('put',{values:{'fixture:google-proof':{messageId:'1234512345',purchaseToken:TOKEN},
+    ['fixture:receipt:'+TOKEN]:fixture}});
+  const headers={headers:{authorization:'Bearer fixture-google-notification'}};
+  assert.deepEqual(await l.api('google-notifications',{},200,headers),{ok:true,ignored:true});
+  assert.deepEqual(await l.api('google-notifications',{},200,headers),{ok:true,ignored:true});
+  const summary=await l.api('admin/lifecycle-summary');
+  assert.equal(summary.byProduct[product].paidTransactions,1);assert.equal(summary.byPlatform.android.confirmedFirstPaidChains,1);
+  const state=await l.inspect();
+  assert.equal(state['store-budget'].calls,1);
+  assert.equal(Object.keys(state).filter(key=>/^(payment:|chain:)/.test(key)).length,0);
+  assert(!JSON.stringify(Object.entries(state).filter(([k])=>k.startsWith('subscription-lifecycle:'))).includes(TOKEN));
 });
 test('verified Google test records only one hashed receipt while all commerce remains disabled', async () => {
   const l = await ledger();

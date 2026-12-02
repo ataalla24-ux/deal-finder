@@ -1,4 +1,6 @@
 import { authenticateAccount, boundedJSON } from './account-auth.js';
+import { subscriptionLifecycleApple, subscriptionLifecycleGoogle, subscriptionLifecycleSummary,
+  recordSubscriptionLifecycle } from './subscription-lifecycle.js';
 
 const PREFIX = '/api/creators/';
 const DAY = 86400000;
@@ -226,6 +228,7 @@ export class CreatorProgramLedger {
   async verify() { fail('Store-Transport noch nicht eingerichtet.', 503); }
   async verifyAppleNotification() { fail('Apple-Servereingang noch nicht eingerichtet.', 503); }
   async verifyGoogleNotification() { fail('Google-Servereingang noch nicht eingerichtet.', 503); }
+  async readSubscriptionPlay() { fail('Google-Storeprüfung nicht eingerichtet.', 503); }
   async requestAppleTestNotification() { fail('Apple-Testtransport nicht eingerichtet.', 503); }
   async verifyGoogleRefund() { fail('Google-Erstattungsprüfung nicht eingerichtet.', 503); }
   async fetch(request) {
@@ -234,6 +237,7 @@ export class CreatorProgramLedger {
       const now = Date.now();
       if (path === '/config') return json({ ok: true, enabled: await this.ready() && (await this.partners()).some(p => active(p, now)) });
       if (path === '/admin/partners' && request.method === 'GET') return json({ ok: true, settings: await this.settings(), partners: await this.partners() });
+      if (path === '/admin/lifecycle-summary' && request.method === 'GET') return json(await subscriptionLifecycleSummary(this.storage));
       if (path === '/admin/summary' && request.method === 'GET') return json(await this.summary());
       if (path === '/admin/readiness' && request.method === 'GET') return json(await this.readiness(now));
       const body = await boundedJSON(request, ['/apple-notifications', '/google-notifications'].includes(path) ? 65536 : 16000);
@@ -335,16 +339,36 @@ export class CreatorProgramLedger {
     const partners = await this.partners();
     const key = apple ? 'ios:' + proof.rawTransaction?.originalTransactionId : 'android:' + await creatorHash(proof.purchaseToken);
     const known = await this.storage.get('chain:' + key);
+    const lifecycleKey = 'subscription-lifecycle:' + eventKey;
+    let marker = await this.storage.get(lifecycleKey);
+    let play = null, throttled = false;
+    if (!marker) {
+      if (!apple) {
+        await this.throttle('notifications', now);
+        throttled = true;
+        play = await this.readSubscriptionPlay(proof, known);
+      }
+      const fact = apple ? subscriptionLifecycleApple(proof, now) : subscriptionLifecycleGoogle(proof, play, now);
+      // A renewal without the original offer can belong to a creator. Leave it on the creator retry path.
+      const offer = play?.order?.lineItems?.[0]?.subscriptionDetails?.offerId;
+      const isInitial = play?.order?.orderId && !play.order.orderId.includes('..') && !play.purchase?.linkedPurchaseToken;
+      const excludedCreator = !apple && !known && (!partners.some(p => p.playOfferId)
+        || play.purchase?.lineItems?.length === 1 && play.purchase.lineItems[0].productId !== MONTHLY.android
+        || isInitial && !partners.some(p => p.playOfferId && p.playOfferId === offer));
+      marker = apple && !fact ? { excludedCreator: false }
+        : await recordSubscriptionLifecycle(this.storage, lifecycleKey, fact, Boolean(excludedCreator), creatorHash, now);
+    }
+    if (!apple && !known && marker.excludedCreator) return { ok: true, ignored: true };
     if (apple && (!proof.rawTransaction || proof.rawTransaction.productId !== MONTHLY.ios)) return { ok: true, ignored: true };
     if (apple && !known && !partners.some(p => p.appleOfferId && [proof.rawTransaction.offerIdentifier, proof.renewalInfo?.offerIdentifier].includes(p.appleOfferId))) {
       return { ok: true, ignored: true };
     }
     if (!await this.ready()) fail('Creator-Abrechnung noch nicht freigeschaltet.', 503);
-    await this.throttle('notifications', now);
+    if (!throttled) await this.throttle('notifications', now);
     try {
       const evidence = apple ? creatorAppleEvidence(proof.rawTransaction, partners, now, known, proof.renewalInfo) :
-        proof.voided ? await this.verifyGoogleRefund(proof, partners, known) :
-        await this.verify({ platform: 'android', purchaseToken: proof.purchaseToken }, partners, known);
+        proof.voided ? await this.verifyGoogleRefund(proof, partners, known, play) :
+        await this.verify({ platform: 'android', purchaseToken: proof.purchaseToken }, partners, known, null, play);
       for (const item of Array.isArray(evidence) ? evidence : [evidence]) {
         await this.book(item, apple ? null : proof.purchaseToken, now);
       }
@@ -543,9 +567,9 @@ export async function handleCreatorProgram(request, env, authenticate = authenti
   const action = new URL(request.url).pathname.slice(PREFIX.length);
   const admin = action.startsWith('admin/');
   const notification = ['apple-notifications', 'google-notifications'].includes(action);
-  if (!['config', 'quote', 'confirm', 'admin/partners', 'admin/summary', 'admin/readiness', 'admin/test-apple-notification', 'admin/seed', 'admin/settings',
+  if (!['config', 'quote', 'confirm', 'admin/partners', 'admin/summary', 'admin/lifecycle-summary', 'admin/readiness', 'admin/test-apple-notification', 'admin/seed', 'admin/settings',
     'admin/partner', 'admin/reconcile', 'admin/statement', 'admin/paid', 'admin/adjust-refund', 'apple-notifications', 'google-notifications'].includes(action)) return json({ ok: false }, 404);
-  const get = ['config', 'admin/partners', 'admin/summary', 'admin/readiness'].includes(action);
+  const get = ['config', 'admin/partners', 'admin/summary', 'admin/lifecycle-summary', 'admin/readiness'].includes(action);
   if (request.method !== (get ? 'GET' : 'POST')) return json({ ok: false }, 405);
   try {
     if (admin) {

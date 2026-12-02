@@ -181,6 +181,7 @@ export function createCreatorNotificationVerifiers({
           }
           // Product/offer eligibility, receipt accounting and access remain the server caller's responsibility.
           return { notificationId: notification.notificationUUID, notificationType: notification.notificationType, transactionId: rawTransaction.transactionId,
+            ...(typeof notification.subtype === 'string' && /^[A-Z_]{1,80}$/.test(notification.subtype) ? { subtype: notification.subtype } : {}),
             rawTransaction, renewalInfo, test };
         });
       } catch (error) {

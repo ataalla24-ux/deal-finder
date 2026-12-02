@@ -40,6 +40,12 @@ test('creator transport trusts only authenticated Store HTTP evidence, including
             await ledger.requestAppleTestNotification();
             return Response.json({ok:true,requested:true});
           }
+          if (body.request.readLifecycle === true) {
+            const store = await ledger.readSubscriptionPlay(body.request, body.chain || null);
+            const evidence = body.request.alsoVerify ? await ledger.verify({platform:'android',purchaseToken:body.request.purchaseToken},
+              body.partners, body.chain || null, null, store) : null;
+            return Response.json({eligible: !!store.order, evidence});
+          }
           if (body.request.voided === true) return Response.json({ok:true,evidence:await ledger.verifyGoogleRefund(body.request,body.partners,body.chain || null)});
           return Response.json({ok:true,evidence:await ledger.verify(body.request,body.partners,body.chain || null)});
         }
@@ -108,6 +114,19 @@ test('creator transport trusts only authenticated Store HTTP evidence, including
     const response = await mf.dispatchFetch('https://test/verify', { method: 'POST', body: JSON.stringify({ request, partners: [p], ...extra }) });
     return { status: response.status, body: await response.json() };
   }
+  await t.test('Google subscription lifecycle reuses the authenticated subscription and exact order in creator verification',async()=>{
+    mode='google'; calls=[];
+    const result=await verify({readLifecycle:true,alsoVerify:true,purchaseToken:TOKEN});
+    assert.equal(result.status,200);
+    assert.equal(result.body.eligible,true);
+    assert.equal(calls.filter(c=>c.path.includes('/subscriptionsv2/tokens/')).length,1);
+    assert.equal(calls.filter(c=>c.path.includes('/orders:batchGet')).length,2);
+    mode='google-test';calls=[];
+    const sandbox=await verify({readLifecycle:true,purchaseToken:TOKEN});
+    assert.equal(sandbox.status,200);assert.equal(sandbox.body.eligible,false);
+    assert.equal(calls.filter(c=>c.path.includes('/orders:batchGet')).length,0);
+    mode='apple';calls=[];
+  });
   await t.test('Apple test request uses only fixed authenticated production test endpoint and rejects malformed responses', async () => {
     assert.equal((await verify({ testNotification: true })).status, 200);
     assert.deepEqual(calls, [{ host: 'api.storekit.itunes.apple.com', path: '/inApps/v1/notifications/test' }]);

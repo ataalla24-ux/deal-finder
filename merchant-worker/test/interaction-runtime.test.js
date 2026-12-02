@@ -8,7 +8,7 @@ import { bundledAppleClaims } from './bundled-apple-claims.js';
 import { bundledCreatorNotifications } from './bundled-creator-notifications.js';
 
 test('Workers runtime retains public cache across requests and invalidates after real KV writes', async t => {
-  const modules = await Promise.all(['index.js', 'creator-program.js', 'invitation-push.js', 'hot-data-storage.js', 'referral-months.js', 'ad-content-policy.js', 'merchant-promos.js', 'merchant-slack-outbox.js', 'public-interaction-cache.js', 'storage-usage.js', 'subscription-trial.js', 'store-catalog.js', 'store-test-receipt.js'].map(async name => ({
+  const modules = await Promise.all(['index.js', 'creator-program.js', 'subscription-lifecycle.js', 'invitation-push.js', 'hot-data-storage.js', 'referral-months.js', 'ad-content-policy.js', 'merchant-promos.js', 'merchant-slack-outbox.js', 'public-interaction-cache.js', 'storage-usage.js', 'subscription-trial.js', 'store-catalog.js', 'store-test-receipt.js'].map(async name => ({
     type: 'ESModule', path: `src/${name}`, contents: await readFile(new URL(`../src/${name}`, import.meta.url), 'utf8'),
   })));
   modules.push(await bundledAuth());
