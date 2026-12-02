@@ -33,6 +33,10 @@ on:
       - 'scripts/test-source-access-oct30.mjs'
       - 'scripts/test-instagram-food-sources.mjs'
       - 'scripts/test-tiktok-deal-scanner.mjs'
+      - 'scripts/test-tavily-free-budget.mjs'
+      - 'scripts/test-tiktok-known-links.mjs'
+      - 'scripts/test-deal-health-pipeline-report.mjs'
+      - 'scripts/test-source-health-evidence.mjs'
       - 'scripts/test-deal-evidence.mjs'
       - 'scripts/*tiktok*browser*.mjs'
       - 'scripts/test-social-search-reliability.mjs'
@@ -74,6 +78,10 @@ on:
       - 'scripts/test-source-access-oct30.mjs'
       - 'scripts/test-food-quality-oct30.mjs'
       - 'scripts/test-tiktok-deal-scanner.mjs'
+      - 'scripts/test-tavily-free-budget.mjs'
+      - 'scripts/test-tiktok-known-links.mjs'
+      - 'scripts/test-deal-health-pipeline-report.mjs'
+      - 'scripts/test-source-health-evidence.mjs'
       - 'scripts/test-deal-evidence.mjs'
       - 'scripts/*tiktok*browser*.mjs'
       - 'scripts/test-review-clarity.mjs'
@@ -157,6 +165,8 @@ jobs:
           node --test scripts/test-social-access-repair-nov13.mjs
           node --test scripts/test-instagram-food-sources.mjs
           node scripts/test-tiktok-deal-scanner.mjs
+          node --test scripts/test-tavily-free-budget.mjs scripts/test-tiktok-known-links.mjs
+          npm run test:deal-health-pipeline
           node --test scripts/test-tiktok-browser-import.mjs
           node --test scripts/test-social-search-reliability.mjs scripts/test-lightweight-state-committer.mjs
           node --test scripts/test-instagram-delivery-audit.mjs
