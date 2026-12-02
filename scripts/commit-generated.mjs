@@ -3,6 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import { computeDealsFeedVersion, stampDealsFeedFile } from './deals-feed-contract.mjs';
@@ -94,7 +95,6 @@ function runGit(args, options = {}) {
       ...process.env,
       ...(options.env || {}),
     },
-    input: options.input,
     encoding: options.binary ? null : 'utf8',
     ...(options.maxBuffer ? { maxBuffer: options.maxBuffer } : {}),
   });
@@ -267,8 +267,18 @@ function capturedMatchesRemote(state, ref) {
   return remoteContent !== null && Buffer.compare(state.content, remoteContent) === 0;
 }
 
-function contentHash(content) {
-  return content === null ? null : cleanText(gitOutput(['hash-object', '--stdin'], { input: content }));
+let repositoryObjectFormat;
+export function contentHash(content) {
+  if (content === null) return null;
+  if (!repositoryObjectFormat) {
+    const format = cleanText(gitOutput(['rev-parse', '--show-object-format=storage']));
+    if (!['sha1', 'sha256'].includes(format)) throw new Error(`Unsupported Git object format: ${format}`);
+    repositoryObjectFormat = format;
+  }
+  // Git hashes the raw blob bytes after this length-prefixed header. Keep the
+  // buffer in-process: a synchronous pipe can stall on large generated files.
+  const bytes = Buffer.isBuffer(content) ? content : Buffer.from(content);
+  return createHash(repositoryObjectFormat).update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 }
 
 function mapInputHashes(ref, files = MAP_INPUT_FILES) {

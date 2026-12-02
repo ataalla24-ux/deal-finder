@@ -634,3 +634,31 @@ test('a concurrent redemption correction must survive an unrelated feed update',
   assert.match(result.output, /Redemption consistency failed: remote changed reviews\/deal-redemptions.json/);
   assert.equal(remoteHead(f), before);
 });
+
+test('captured blob IDs match repository Git for absent, empty, Unicode, binary and multi-megabyte inputs', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-blob-object-id-'));
+  const publisher = new URL('./commit-generated.mjs', import.meta.url).href;
+  const inputs = [Buffer.alloc(0), Buffer.from('Wien · Größen 🥐\r\n'), Buffer.from([255,0,10,128,13]),
+    Buffer.alloc(8 * 1024 * 1024, 0xcb)];
+  try {
+    for (const format of ['sha1', 'sha256']) {
+      const cwd = path.join(parent,format);
+      fs.mkdirSync(cwd);
+      const init = spawnSync('git',['init','-q','--object-format=' + format],{cwd,env:GIT_ENV,encoding:'utf8'});
+      assert.equal(init.status,0,init.stderr);
+      const files = inputs.map((content, index) => {
+        const name = 'blob-' + index;
+        fs.writeFileSync(path.join(cwd,name),content);
+        return name;
+      });
+      const reference = spawnSync('git',['hash-object','--no-filters',...files],{cwd,env:GIT_ENV,encoding:'utf8'});
+      assert.equal(reference.status,0,reference.stderr);
+      const invocation = `import fs from 'node:fs'; import {contentHash} from ${JSON.stringify(publisher)};
+        console.log(JSON.stringify([contentHash(null), ...process.argv.slice(1).map(file=>contentHash(fs.readFileSync(file)))]));`;
+      const actual = spawnSync(process.execPath,['--input-type=module','-e',invocation,...files],
+        {cwd,env:GIT_ENV,encoding:'utf8',timeout:10000});
+      assert.equal(actual.status,0,actual.error?.message || actual.stderr);
+      assert.deepEqual(JSON.parse(actual.stdout),[null,...reference.stdout.trim().split('\n')]);
+    }
+  } finally { fs.rmSync(parent,{recursive:true,force:true}); }
+});
