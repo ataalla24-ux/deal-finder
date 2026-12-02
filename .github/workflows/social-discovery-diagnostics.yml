@@ -1,6 +1,13 @@
+# Diagnostic branch only. Do not replace the main branch's production diagnostics.
 name: TikTok Cloud Login Test
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Inspect the public form or try one login with repository secrets
+        type: choice
+        options: [inspect-password, password-login]
+        default: inspect-password
 permissions:
   contents: read
 concurrency:
@@ -9,7 +16,7 @@ concurrency:
 jobs:
   login-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     env:
       SENTRY_DISABLED: '1'
       PLAYWRIGHT_BROWSERS_PATH: '0'
@@ -22,11 +29,19 @@ jobs:
         with:
           node-version: '22'
       - run: command -v npx && npm ci --no-audit --no-fund
+      - run: node --test scripts/test-tiktok-cloud-login-guard.mjs scripts/test-tiktok-cloud-login-browser.mjs
       - run: npx playwright install --with-deps chromium
       - name: Inspect public TikTok login controls without credentials
+        if: inputs.mode == 'inspect-password'
         env:
           TIKTOK_LOGIN_TEST_MODE: inspect-password
         run: node scripts/check-tiktok-cloud-login.mjs
+      - name: Try one TikTok login and count actual search results
+        if: inputs.mode == 'password-login'
+        env:
+          TIKTOK_USERNAME: ${{ secrets.TIKTOK_USERNAME }}
+          TIKTOK_PASSWORD: ${{ secrets.TIKTOK_PASSWORD }}
+        run: node scripts/check-tiktok-cloud-login-auth.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
