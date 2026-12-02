@@ -60,15 +60,48 @@ export function selectTikTokPostVisits(api, webLinks, maxPosts) {
   const visibleLinks = (api.publicVideoLinks || []).filter(url => !knownUrls.has(url));
   const webCandidates = webLinks.filter(url => !knownUrls.has(url));
   const publicRetryAt = tikTokPublicPostRetryAt(api);
-  const urls = publicRetryAt ? [] : [...new Set([...visibleLinks, ...webCandidates])].slice(0, maxPosts);
+  const allowedVisibleLinks = !publicRetryAt || canReuseRenderedTikTokLinks(api) ? visibleLinks : [];
+  const urls = [...new Set([...allowedVisibleLinks, ...(publicRetryAt ? [] : webCandidates)])].slice(0, maxPosts);
   return {
     urls,
     deferredWebVisits: publicRetryAt ? webCandidates.slice(0, maxPosts).filter(url => !urls.includes(url)).length : 0,
   };
 }
 
+function canReuseRenderedTikTokLinks(api) {
+  const failure = previousTikTokSearchFailure(api);
+  if (api.transport !== 'public-browser-search' || !(api.attemptedRequests > 0) || !(api.navigations > 0)
+      || api.stoppedReason !== 'transport-unavailable' || failure?.code !== 'transport-unavailable'
+      || failure.providerCode != null || failure.retryAfterProvided === true
+      || api.retryAfter != null || api.retryAt != null || !Array.isArray(api.errors) || api.errors.length !== 1
+      || api.errors.some(item => item.status !== failure.status || item.code !== failure.code
+        || item.transportReason !== failure.transportReason || item.providerCode != null
+        || item.retryAfter != null || item.retryAt != null)) return false;
+  const failedAt = Date.parse(failure.failedAt);
+  const stopAt = Date.parse(api.postVisitStop?.retryAt);
+  if (!Number.isFinite(failedAt) || (api.postVisitStop && (!Number.isFinite(stopAt) || stopAt > failedAt))) return false;
+  const wait = Date.parse(api.nextRetryAt) - failedAt;
+  if (wait !== DAY_MS && !(failure.transportReason === 'request-policy-blocked' && wait === LOCAL_RETRY_MS)) return false;
+  // The transport exposes these links only after reading the same rendered
+  // public page without an access refusal. A local search failure still holds
+  // other web/index candidates and the next direct-search attempt.
+  const noResultRequest = failure.status === 0 && api.searchRequests === 0 && api.lastSearchResponse == null
+    && ['request-policy-blocked', 'no-search-request', 'unrecognized-search-request', 'ancillary-search-only']
+      .includes(failure.transportReason);
+  const response = api.lastSearchResponse;
+  const observedEmpty = failure.status === 200 && failure.transportReason === 'empty-response'
+    && failure.retryAfterProvided === false && api.searchRequests > 0
+    && response?.status === 200 && response.retryAfterProvided === false
+    && ((response.bodyState === 'declared-empty' && response.declaredBytes === 0)
+      || (response.bodyState === 'decoded-empty' && response.decodedBytes === 0));
+  return noResultRequest || observedEmpty;
+}
+
 export function isTikTokSearchLoginOnlyPause(api = {}) {
   const failure = previousTikTokSearchFailure(api);
+  const localDeadline = Date.parse(failure?.failedAt) + DAY_MS;
+  const expiredKnownPause = api.nextRetryAt === '' && api.searchLoginOnlyPause === true
+    && Date.parse(api.publicAccessCheckedAt) >= localDeadline;
   const isLoginRequired = item => item?.status === 200 && item.code === 'provider-error'
     && String(item.providerCode) === '2483' && item.providerSignal === 'login-required'
     && !item.transportReason && item.retryAfter == null && item.retryAt == null;
@@ -77,7 +110,7 @@ export function isTikTokSearchLoginOnlyPause(api = {}) {
   return api.searchLoginOnlyPause !== false && isLoginRequired(failure)
     && (!api.lastFailure || isLoginRequired(api.lastFailure))
     && failure.retryAfterProvided === false && Number.isFinite(Date.parse(failure.failedAt))
-    && Date.parse(api.nextRetryAt) === Date.parse(failure.failedAt) + DAY_MS
+    && (Date.parse(api.nextRetryAt) === localDeadline || expiredKnownPause)
     && ['provider-error', 'api-cooldown', 'public-only'].includes(api.stoppedReason)
     && api.retryAfter == null && api.retryAt == null
     && (!api.lastSearchResponse || (api.lastSearchResponse.status === 200

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createTikTokBrowserSearch, createTikTokDirectSearch } from '../scraper/tiktok-browser-search.js';
 import {
   authenticatedTikTokSearchPrevious, isTikTokSearchLoginOnlyPause, runTikTokApiDiscovery,
   selectTikTokPostVisits, tikTokDiscoveryHealth, tikTokPublicOnlyAccess, tikTokPublicPostRetryAt,
@@ -18,6 +19,84 @@ const previous = () => ({
   lastSearchResponse: { status: 200, retryAfterProvided: false },
   lastFailure: { ...loginFailure(), failedAt: failedAt.toISOString(), retryAfterProvided: false,
     runProvenance: { runId: 'offline-fixture' } },
+});
+
+const renderedFailure = (reason = 'ancillary-search-only') => ({
+  rows: [], publicVideoLinks: [lead], transport: 'public-browser-search', attemptedRequests: 1,
+  navigations: 1, searchRequests: 0, lastSearchResponse: null,
+  stoppedReason: 'transport-unavailable', nextRetryAt: deadline,
+  errors: [{ code: 'transport-unavailable', status: 0, transportReason: reason }],
+  lastFailure: { code: 'transport-unavailable', status: 0, transportReason: reason,
+    failedAt: failedAt.toISOString(), runProvenance: null },
+});
+
+test('both actual search transports stop on an HTTP200 document Retry-After before reading page state', async () => {
+  for (const createTransport of [createTikTokBrowserSearch, createTikTokDirectSearch]) {
+    const navigations = [];
+    const page = {
+      route: async () => {}, unroute: async () => {}, on: () => {}, off: () => {},
+      goto: async url => {
+        navigations.push(url);
+        return { status: () => 200, ok: () => true, headerValue: async name => {
+          assert.equal(name, 'retry-after'); return '172800';
+        } };
+      },
+      title: never, locator: never, evaluate: never, waitForTimeout: never,
+    };
+    const transport = await createTransport(page);
+    try {
+      const result = await runTikTokApiDiscovery({ keywords: ['food', 'coffee'], now: failedAt,
+        request: transport.request, wait: never });
+      assert.equal(result.attemptedRequests, 1);
+      assert.equal(result.errors[0].status, 200);
+      assert.equal(result.errors[0].transportReason, 'document-http-error');
+      assert.equal(result.nextRetryAt, '2026-12-04T20:57:14.412Z');
+      assert.equal(navigations.length, 1);
+      assert.equal(transport.stats.searchRequests, 0);
+    } finally { await transport.close(); }
+  }
+});
+
+test('proven local search absence retains only already rendered public links under the unchanged search pause', () => {
+  const indexed = lead.replace('7551234567891234567', '7551234567891234568');
+  for (const reason of ['ancillary-search-only', 'no-search-request', 'unrecognized-search-request', 'request-policy-blocked']) {
+    const api = renderedFailure(reason);
+    const snapshot = structuredClone(api);
+    assert.deepEqual(selectTikTokPostVisits(api, [lead, indexed], 120), { urls: [lead], deferredWebVisits: 1 });
+    assert.equal(tikTokPublicPostRetryAt(api), deadline, 'only rendered links get the local exception');
+    assert.deepEqual(selectTikTokPostVisits(api, [lead, indexed], 0).urls, []);
+    assert.deepEqual(api, snapshot);
+  }
+});
+
+test('an observed empty HTTP200 can retain its rendered link, while unknown responses and all real refusals cannot', () => {
+  const empty = renderedFailure('empty-response');
+  empty.searchRequests = 1;
+  empty.errors[0].status = 200;
+  empty.lastFailure = { ...empty.lastFailure, status: 200, retryAfterProvided: false };
+  empty.lastSearchResponse = { status: 200, retryAfterProvided: false, bodyState: 'declared-empty', declaredBytes: 0 };
+  assert.deepEqual(selectTikTokPostVisits(empty, [lead], 120).urls, [lead]);
+  for (const variant of [
+    { postVisitStop: { status: 403, retryAt: deadline } },
+    { postVisitStop: { status: 429 } },
+    { retryAfter: '3600' },
+    { errors: [{ ...empty.errors[0], retryAfter: '3600' }] },
+    { lastFailure: { ...empty.lastFailure, retryAfterProvided: true } },
+    { lastSearchResponse: { ...empty.lastSearchResponse, retryAfterProvided: true } },
+    { lastSearchResponse: { ...empty.lastSearchResponse, retryAfterProvided: undefined } },
+    { lastSearchResponse: { ...empty.lastSearchResponse, status: 429 } },
+    { lastSearchResponse: { ...empty.lastSearchResponse, declaredBytes: 10 } },
+    { nextRetryAt: new Date(Date.parse(deadline) + 1).toISOString() },
+    { stoppedReason: 'api-cooldown' },
+    { transport: 'direct-browser-search' },
+  ]) assert.deepEqual(selectTikTokPostVisits({ ...empty, ...variant }, [lead], 120).urls, [], JSON.stringify(variant));
+  for (const reason of ['access-challenge', 'login-wall', 'response-timeout', 'request-failed', 'document-http-error']) {
+    assert.deepEqual(selectTikTokPostVisits(renderedFailure(reason), [lead], 120).urls, []);
+  }
+  const provider = previous();
+  provider.publicVideoLinks = [lead];
+  provider.lastFailure = { ...provider.lastFailure, providerSignal: 'throttled' };
+  assert.deepEqual(selectTikTokPostVisits(provider, [lead], 120).urls, []);
 });
 
 test('proven search-only login pause permits public originals while preserving the direct clock and evidence', async () => {
@@ -152,6 +231,38 @@ test('a later search-side public refusal also holds direct requests after the ol
     assert.equal(result.nextRetryAt, publicDeadline);
   }
   assert.equal(api.nextRetryAt, deadline);
+});
+
+test('fresh authentication after repeated post-expiry public runs releases only the proven guest request cap', async () => {
+  const afterExpiry = new Date(Date.parse(deadline) + 3600000);
+  const first = tikTokPublicOnlyAccess({ apiDiscovery: previous() }, afterExpiry);
+  const second = tikTokPublicOnlyAccess({ apiDiscovery: first }, new Date(+afterExpiry + 3600000));
+  assert.equal(first.nextRetryAt, '');
+  assert.equal(second.nextRetryAt, '');
+  assert.equal(second.searchLoginOnlyPause, true);
+  assert.deepEqual(second.boundedRetry, previous().boundedRetry);
+  const ready = authenticatedTikTokSearchPrevious({ apiDiscovery: second },
+    { verifiedAuthentication: true, now: new Date(+afterExpiry + 7200000) });
+  assert.equal(ready.boundedRetry, undefined);
+  assert.deepEqual(ready.lastFailure, previous().lastFailure);
+  let requests = 0;
+  const result = await runTikTokApiDiscovery({ previous: ready, now: afterExpiry, fullKeywordScan: true,
+    keywords: Array.from({ length: 14 }, (_, index) => `term${index}`), normalize: item => item,
+    request: async () => {
+      const start = requests++ * 30;
+      return { ok: true, status: 200, retryAfter: null, body: { status_code: 0, has_more: true,
+        data: Array.from({ length: 30 }, (_, index) => ({ url: `https://fixture.invalid/${start + index}` })) } };
+    }, wait: async () => {} });
+  assert.equal(requests, 40);
+  assert.equal(result.rows.length, 1200);
+  assert.equal(result.stoppedReason, 'candidate-limit');
+  for (const changes of [{ searchLoginOnlyPause: false }, { searchLoginOnlyPause: undefined },
+    { publicAccessCheckedAt: now.toISOString() }, { publicAccessCheckedAt: undefined },
+    { lastFailure: { ...second.lastFailure, retryAfterProvided: true } }]) {
+    const unknown = { ...second, ...changes };
+    assert.equal(authenticatedTikTokSearchPrevious({ apiDiscovery: unknown },
+      { verifiedAuthentication: true, now: afterExpiry }), unknown);
+  }
 });
 
 test('public health reports actual public failures and deferred transient reads without treating a search-only pause as failure', () => {

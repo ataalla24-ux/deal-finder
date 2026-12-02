@@ -10,7 +10,7 @@ const item = id => ({ id:String(id),author:{uniqueId:'vienna.cafe'},desc:'Wien: 
 const body = (items, more=false) => ({status_code:0,data:items,has_more:more});
 const response = data => ({status:200,contentType:'application/json',body:JSON.stringify(data)});
 
-async function fixture({ documentStatus=200, html, homepage, api=()=>response(body([item(123)])) }, run) {
+async function fixture({ documentStatus=200, documentHeaders={}, html, homepage, api=()=>response(body([item(123)])) }, run) {
   const browser=await chromium.launch({headless:true});
   try {
     const context=await browser.newContext({serviceWorkers:'block'});
@@ -21,8 +21,8 @@ async function fixture({ documentStatus=200, html, homepage, api=()=>response(bo
       const url=new URL(route.request().url());
       if (url.origin !== 'https://www.tiktok.com') return route.abort();
       if (route.request().isNavigationRequest()) documents.push(url.pathname);
-      if (url.pathname === '/' && homepage) return route.fulfill({status:documentStatus,contentType:'text/html',body:homepage});
-      if (url.pathname === '/search') return route.fulfill({status:documentStatus,contentType:'text/html',body:html || `
+      if (url.pathname === '/' && homepage) return route.fulfill({status:documentStatus,headers:documentHeaders,contentType:'text/html',body:homepage});
+      if (url.pathname === '/search') return route.fulfill({status:documentStatus,headers:documentHeaders,contentType:'text/html',body:html || `
         <body>Search results<script>
         const keyword=new URLSearchParams(location.search).get('q');
         const search=offset=>fetch('/api/search/general/full/?keyword='+encodeURIComponent(keyword)+'&count=30&offset='+offset);
@@ -42,6 +42,36 @@ const scan = (page,options={}) => fetchTikTokApiCandidates(page,{keywords:['wien
   wait:async()=>{},timeoutMs:1500,createTransport:createTikTokBrowserSearch,...options});
 
 const scanDirect = (page, options) => scan(page, { ...options, createTransport: undefined });
+
+test('HTTP200 Retry-After on either homepage or public document stops before using rendered links', async () => {
+  const html = '<main><a href="/@vienna.cafe/video/1234567890123456789">Coffee clip</a></main>';
+  for (const scanner of [scan, scanDirect]) {
+    await fixture({ html, homepage: html, documentHeaders: { 'Retry-After': '172800' } }, async (page, calls) => {
+      const result = await scanner(page);
+      assert.equal(calls.length, 0);
+      assert.equal(result.errors[0].status, 200);
+      assert.equal(result.errors[0].transportReason, 'document-http-error');
+      assert.equal(result.nextRetryAt, '2026-11-13T12:00:00.000Z');
+      assert.deepEqual(result.publicVideoLinks, []);
+      assert.deepEqual(selectTikTokPostVisits(result, ['https://www.tiktok.com/@vienna.cafe/video/1234567890123456789'], 1).urls, []);
+    });
+  }
+});
+
+test('HTTP200 Retry-After on either search transport wins over an otherwise valid JSON result', async () => {
+  for (const scanner of [scan, scanDirect]) {
+    await fixture({ homepage: '<body>Home</body>', api: () => ({ ...response(body([item(123)])),
+      headers: { 'Retry-After': '172800' } }) }, async (page, calls) => {
+      const result = await scanner(page);
+      assert.equal(calls.length, 1);
+      assert.equal(result.rows.length, 0);
+      assert.equal(result.errors[0].status, 200);
+      assert.equal(result.errors[0].transportReason, 'response-http-error');
+      assert.equal(result.nextRetryAt, '2026-11-13T12:00:00.000Z');
+      assert.deepEqual(result.publicVideoLinks, []);
+    });
+  }
+});
 
 test('the normal public page comparison reports visible links and respects a refusal', async () => {
   const html = '<main><a href="/@public.creator/video/1234567890">Original</a>'
@@ -195,7 +225,8 @@ test('provider error 2483 and HTTP 429 stay refusals, with persisted Retry-After
       const result=await scan(page,{keywords:['food','coffee']});
       assert.equal(result.rows.length,0);assert.equal(calls.length,1);assert.equal(result.errors.length,1);
       assert.equal(result.nextRetryAt,reply.headers ? '2026-11-13T12:00:00.000Z' : '2026-11-12T12:00:00.000Z');
-      if (reply.status===200) assert.equal(result.errors[0].providerCode,'2483');
+      if (reply.status===200 && !reply.headers) assert.equal(result.errors[0].providerCode,'2483');
+      else assert.equal(result.errors[0].transportReason,'response-http-error','an explicit provider wait wins before reading its body');
     });
   }
 });
@@ -354,6 +385,8 @@ test('a zero-length HTTP 200 still permits an already rendered public link on th
     assert.equal(result.lastSearchResponse.retryAfterProvided,false);
     assert.deepEqual(result.publicVideoLinks,[exactPublicClip]);
     assert.ok(result.nextRetryAt,'public links must not clear the transport pause');
+    assert.deepEqual(selectTikTokPostVisits(result,[exactPublicClip,'https://www.tiktok.com/@vienna.cafe/video/6789012345678901234'],2),
+      {urls:[exactPublicClip],deferredWebVisits:1});
   });
 });
 
@@ -367,7 +400,7 @@ test('a late wall and an explicit wait with empty HTTP 200 both suppress public 
       const result = await scan(page);
       assert.equal(calls.length,1);
       assert.deepEqual(result.publicVideoLinks,[]);
-      assert.equal(result.errors[0].transportReason,lateWall ? 'access-challenge' : 'empty-response');
+      assert.equal(result.errors[0].transportReason,lateWall ? 'access-challenge' : 'response-http-error');
       if(!lateWall) {
         assert.equal(result.lastSearchResponse.retryAfterProvided,true);
         assert.equal(result.nextRetryAt,'2026-11-13T12:00:00.000Z');

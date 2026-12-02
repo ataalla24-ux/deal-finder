@@ -171,8 +171,9 @@ export async function createTikTokDirectSearch(page, { timeoutMs = 12000 } = {})
       if (!stats.navigations) {
         stats.navigations++;
         const document = await page.goto(publicSearchOrigin + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-        if (document && !document.ok()) {
-          return { ok: false, status: document.status(), retryAfter: await document.headerValue('retry-after'),
+        const documentRetryAfter = document ? await document.headerValue('retry-after') : null;
+        if (document && (!document.ok() || documentRetryAfter !== null)) {
+          return { ok: false, status: document.status(), retryAfter: documentRetryAfter,
             transportReason: 'document-http-error' };
         }
         await page.waitForTimeout(2200);
@@ -203,7 +204,7 @@ export async function createTikTokDirectSearch(page, { timeoutMs = 12000 } = {})
           const unavailable = (transportReason, bodyState) => ({
             ok: false, status, retryAfter, transportReason, evidence: { ...evidence, bodyState },
           });
-          if (!response.ok) return unavailable('response-http-error', 'http-error');
+          if (!response.ok || retryAfter !== null) return unavailable('response-http-error', 'http-error');
           if (declaredBytes > 4_000_000) return unavailable('response-too-large', 'too-large');
           if (declaredBytes === 0) return unavailable('empty-response', 'declared-empty');
           const decoder = new TextDecoder();
@@ -364,7 +365,7 @@ export async function createTikTokBrowserSearch(page, { pages = 3, count = 30, t
       const declaredBytes = Number(length);
       if (length && /^\d+$/.test(length) && Number.isSafeInteger(declaredBytes)) evidence.declaredBytes = declaredBytes;
       evidence.content = responseMediaClass(await response.headerValue('content-type'));
-      if (!response.ok()) {
+      if (!response.ok() || retryAfter !== null) {
         evidence.bodyState = 'http-error';
         result = unavailable(evidence.status, retryAfter, 'response-http-error');
       } else if (evidence.declaredBytes === 0) {
@@ -443,7 +444,8 @@ export async function createTikTokBrowserSearch(page, { pages = 3, count = 30, t
           const document = await page.goto(`https://www.tiktok.com/search?q=${encodeURIComponent(keyword)}`, {
             waitUntil: 'domcontentloaded', timeout: timeoutMs,
           });
-          if (document && !document.ok()) return unavailable(document.status(), await document.headerValue('retry-after'), 'document-http-error');
+          const documentRetryAfter = document ? await document.headerValue('retry-after') : null;
+          if (document && (!document.ok() || documentRetryAfter !== null)) return unavailable(document.status(), documentRetryAfter, 'document-http-error');
           const refusal = await tikTokAccessRefusal(page);
           if (refusal) return { ok: false, ...refusal };
         } else if (!buffered && requests < pages) {
