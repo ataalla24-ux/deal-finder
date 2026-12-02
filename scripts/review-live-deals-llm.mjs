@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { canonicalDealUrl } from '../scraper/deal-evidence-utils.js';
 import { inspectDealUrlHealth } from '../scraper/expiry-utils.js';
 import { sanitizeLlmProposedPatch } from './live-deal-llm-patch-utils.mjs';
-import { freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall } from '../scraper/ai-credit-budget.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
   reviewFingerprint, saveSourceReviewCache } from '../scraper/source-review-cache.js';
 
@@ -280,8 +280,8 @@ async function collectTargetEvidence(deals, checkedAt) {
       const health = await inspectUrlWithCache(url, cache);
       return buildTargetEvidence(deal, health, checkedAt);
     } catch (error) {
-      const message = cleanText(error?.message || error, 220);
-      errors.push(`${cleanText(deal?.id, 120) || url}: ${message}`);
+      const message = error?.name === 'TimeoutError' ? 'target-timeout' : 'target-request-unavailable';
+      errors.push(`${cleanText(deal?.id, 120) || 'unknown-deal'}: ${message}`);
       return buildTargetEvidence(deal, { transientError: true, reason: message, finalUrl: url }, checkedAt);
     }
   });
@@ -698,18 +698,43 @@ async function requestLiveDealChunk(deals, referenceDate, duplicateCandidates, m
     ...liveReviewRequest(deals, referenceDate, duplicateCandidates, model),
   });
 
-  const text = await response.text();
   if (!response.ok) {
-    throw new Error(`OpenAI HTTP ${response.status}: ${text.slice(0, 260)}`);
+    const code = safeProviderErrorCode(await response.json().catch(() => null));
+    const error = new ReviewFailure('provider-response', code, [401, 403, 429].includes(response.status));
+    error.httpStatus = response.status;
+    throw error;
   }
+  try {
+    const data = await response.json();
+    const content = data?.choices?.[0]?.message?.content;
+    if (!content) throw new ReviewFailure('provider-response', 'missing-content');
+    return { parsed: JSON.parse(content), usage: data?.usage || null };
+  } catch (error) {
+    if (error instanceof ReviewFailure) throw error;
+    throw new ReviewFailure('provider-response', 'unreadable-response');
+  }
+}
 
-  const data = JSON.parse(text);
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('OpenAI response did not include message content');
-  return {
-    parsed: JSON.parse(content),
-    usage: data?.usage || null,
-  };
+class ReviewFailure extends Error {
+  constructor(phase, code, haltBatch = false) {
+    super(code);
+    this.phase = phase;
+    this.code = code;
+    this.haltBatch = haltBatch;
+  }
+}
+
+function reviewStats() {
+  return { aiCalls: 0, attemptedDeals: 0, aiReviewedDeals: 0, failedDeals: 0, deferredDeals: 0,
+    cachedDeals: 0, cachedGroups: 0, uncachedIncompleteGroups: 0, failures: [],
+    deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [] };
+}
+
+function finishReviewStats(stats, selectedDeals) {
+  stats.freshnessMet = selectedDeals > 0 && stats.aiReviewedDeals + stats.cachedDeals === selectedDeals
+    && !stats.deferredDuplicateDealIDs.length && !stats.uncachedIncompleteGroups;
+  stats.status = !selectedDeals ? 'empty' : stats.freshnessMet ? 'complete' : 'degraded';
+  return stats;
 }
 
 function completeReviews(value, deals) {
@@ -774,8 +799,7 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   }
   const maxBatch = Math.max(1, Math.min(CHUNK_SIZE, Math.trunc(chunkSize) || CHUNK_SIZE));
   const usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
-  const stats = { aiCalls: 0, aiReviewedDeals: 0, cachedDeals: 0, cachedGroups: 0, uncachedIncompleteGroups: 0,
-    deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [] };
+  const stats = reviewStats();
   for (const deal of compactDeals) {
     const peers = comparisons.get(deal.id);
     const input = { ...deal, duplicateCandidateIDs: peers.map(other => other.id) };
@@ -815,38 +839,64 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       issue = sizeIssue(inputs, peers);
     }
     if (issue) {
+      stats.deferredDeals += inputs.length;
       errors.push(`Review input deferred for ${inputs[0].id}: ${issue}`);
       continue;
     }
+    let result;
     try {
-      stats.aiCalls++;
-      stats.aiReviewedDeals += inputs.length;
-      const result = await classify(inputs, referenceDate, peers, model);
-      for (const field of Object.keys(usage)) usage[field] += Number(result.usage?.[field] || 0);
-      if (!completeReviews(result.parsed, inputs)) {
-        stats.uncachedIncompleteGroups++;
-        errors.push(`Incomplete or invalid AI review group: ${inputs.map(deal => deal.id).join(', ')}`);
-        // Preserve individually valid suggestions in this run. A partial
-        // response must never become a durable review or a duplicate decision.
-        const partial = Array.isArray(result.parsed?.reviews) ? result.parsed.reviews : [];
-        for (const input of inputs) {
-          const rows = partial.filter(row => row?.dealID === input.id);
-          if (rows.length === 1 && rows[0].reason !== 'duplicate' && completeReviews({ reviews: rows }, [input])) {
-            reviews.set(input.id, rows[0]);
-          }
-        }
-        continue;
-      }
-      const keyById = new Map(batch.map(({ input, key }) => [input.id, key]));
-      for (const row of result.parsed.reviews) {
-        reviews.set(row.dealID, row);
-        if (!incompleteComparison) rememberSourceReview(store, keyById.get(row.dealID), row, now);
-      }
+      result = await classify(inputs, referenceDate, peers, model);
     } catch (error) {
-      errors.push(cleanText(error?.message || error, 500));
+      const budget = error instanceof AiCreditDeferred;
+      const phase = budget || error instanceof ReviewFailure ? error.phase : 'classification';
+      const code = budget ? error.budgetReason : error instanceof ReviewFailure ? error.code : 'classification-failed';
+      if (phase === 'admission') {
+        stats.deferredDeals += inputs.length;
+      } else {
+        stats.aiCalls++;
+        stats.attemptedDeals += inputs.length;
+        stats.failedDeals += inputs.length;
+      }
+      const httpStatus = error instanceof ReviewFailure ? error.httpStatus : null;
+      stats.failures.push({ phase, code, deals: inputs.length, ...(httpStatus ? { httpStatus } : {}),
+        ...(budget && error.transportCode ? { transportCode: error.transportCode } : {}) });
+      errors.push(`${phase}: ${code}${httpStatus ? ' (HTTP ' + httpStatus + ')' : ''}`);
+      if (error?.haltBatch === true) {
+        stats.deferredDeals += pending.length - start;
+        break;
+      }
+      continue;
+    }
+    let completed = 0;
+    for (const field of Object.keys(usage)) usage[field] += Number(result?.usage?.[field] || 0);
+    stats.aiCalls++;
+    stats.attemptedDeals += inputs.length;
+    if (!completeReviews(result?.parsed, inputs)) {
+      stats.uncachedIncompleteGroups++;
+      errors.push(`Incomplete or invalid AI review group: ${inputs.map(deal => deal.id).join(', ')}`);
+      // Preserve individually valid suggestions in this run. A partial
+      // response must never become a durable review or a duplicate decision.
+      const partial = Array.isArray(result?.parsed?.reviews) ? result.parsed.reviews : [];
+      for (const input of inputs) {
+        const rows = partial.filter(row => row?.dealID === input.id);
+        if (rows.length === 1 && rows[0].reason !== 'duplicate' && completeReviews({ reviews: rows }, [input])) {
+          reviews.set(input.id, rows[0]);
+          completed++;
+        }
+      }
+      stats.aiReviewedDeals += completed;
+      stats.failedDeals += inputs.length - completed;
+      stats.failures.push({ phase: 'validation', code: 'invalid-review-group', deals: inputs.length - completed });
+      continue;
+    }
+    stats.aiReviewedDeals += inputs.length;
+    const keyById = new Map(batch.map(({ input, key }) => [input.id, key]));
+    for (const row of result.parsed.reviews) {
+      reviews.set(row.dealID, row);
+      if (!incompleteComparison) rememberSourceReview(store, keyById.get(row.dealID), row, now);
     }
   }
-  return { reviews: compactDeals.map(deal => reviews.get(deal.id)).filter(Boolean), usage, errors, stats, cache: store };
+  return { reviews: compactDeals.map(deal => reviews.get(deal.id)).filter(Boolean), usage, errors, stats: finishReviewStats(stats, compactDeals.length), cache: store };
 }
 
 async function writeJson(filePath, value) {
@@ -867,9 +917,10 @@ async function main() {
   const errors = [];
   let reviews = [];
   let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
-  let reviewCache = { aiCalls: 0, aiReviewedDeals: 0, cachedDeals: 0, cachedGroups: 0 };
+  let reviewCache = reviewStats();
 
   if (!process.env.OPENAI_API_KEY) {
+    reviewCache.deferredDeals = compactDeals.length;
     errors.push('OPENAI_API_KEY fehlt, LLM-Review uebersprungen.');
   } else if (!compactDeals.length) {
     errors.push('Keine Deals im Live-Feed gefunden.');
@@ -883,6 +934,8 @@ async function main() {
     saveSourceReviewCache(CACHE_PATH, result.cache, new Date(generatedAt));
   }
 
+  finishReviewStats(reviewCache, compactDeals.length);
+  if (!process.env.OPENAI_API_KEY) reviewCache.status = 'skipped';
   const policyResult = applyPolicyOverrides(reviews, dealById, targetEvidence.byDealId);
   const rawPatchFieldCount = policyResult.reviews
     .reduce((sum, review) => sum + Object.keys(review.proposedPatch || {}).length, 0);
@@ -980,6 +1033,13 @@ async function main() {
     minRemoveConfidence: MIN_REMOVE_CONFIDENCE,
     totalDealsBefore: deals.length,
     selectedDeals: compactDeals.length,
+    status: reviewCache.status,
+    freshnessMet: reviewCache.freshnessMet,
+    attemptedDeals: reviewCache.attemptedDeals,
+    completedDeals: reviewCache.aiReviewedDeals,
+    failedDeals: reviewCache.failedDeals,
+    deferredDeals: reviewCache.deferredDeals,
+    cachedDeals: reviewCache.cachedDeals,
     reviewedDeals: finalReviews.length,
     totalDealsAfter: keptDeals.length,
     removedCount: APPLY ? removedDeals.length : 0,
@@ -1012,7 +1072,8 @@ async function main() {
   }
 
   await writeJson(REPORT_PATH, report);
-  console.log(`LLM live deal review: ${reviewCache.aiReviewedDeals} newly reviewed, ${reviewCache.cachedDeals} reused, ${APPLY ? removedDeals.length : 0} removed, ${APPLY ? 0 : removedDeals.length} would remove, ${errors.length} errors.`);
+  console.log(`LLM live deal review (${reviewCache.status}): ${reviewCache.attemptedDeals} attempted, ${reviewCache.aiReviewedDeals} newly reviewed, ${reviewCache.failedDeals} failed, ${reviewCache.deferredDeals} deferred, ${reviewCache.cachedDeals} reused, ${APPLY ? removedDeals.length : 0} removed, ${APPLY ? 0 : removedDeals.length} would remove, ${errors.length} errors.`);
+  if (reviewCache.status === 'degraded') process.exitCode = 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {

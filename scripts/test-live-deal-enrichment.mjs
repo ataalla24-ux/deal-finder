@@ -523,3 +523,81 @@ test('a field-specific title edit permits original coupon terms to be refreshed;
   put('docs/deals.json',{deals:[{...manual,liveEditedFields:[]}]});
   await refreshMaintenanceEvidence({root,now:new Date(+now+2*86400000),fetchPage:()=>assert.fail('unspecified manual edit')});
 }));
+
+test('a newly approved description is due at the first opportunity; explicit retry clocks survive', async () => {
+  const { updateDealEnrichment } = await import('../scraper/deal-enrichment-state.js');
+  const first = updateDealEnrichment({ id:'new' }, { pendingFields:['description'], now });
+  assert.equal(first.enrichmentNextReviewAt, now.toISOString());
+  const retry = new Date(+now + 86400000).toISOString();
+  assert.equal(updateDealEnrichment({ ...first, enrichmentNextReviewAt: retry },
+    { pendingFields:['map'], now }).enrichmentNextReviewAt, retry);
+});
+
+test('the approved Burger King merchant label retains the reviewed Lugner City menu adapter', async () => {
+  const { isReviewedDeliveryMenu, extractDeliveryOffer } = await import('../scraper/delivery-menu-evidence.js');
+  const fixed = { ...deliveryBurger, brand:'Burger King', liveEditedFields:['brand','url','title'] };
+  const page = menuPage(fixed.url,'Burger King Lugner City','1+1 Deals',
+    '1+1 gratis auf den Crispy Chicken bei Bestellung in der Filiale Lugner City.');
+  assert.equal(isReviewedDeliveryMenu(fixed), true);
+  assert.match(extractDeliveryOffer(fixed,page,fixed.url,now), /Crispy Chicken/);
+  assert.equal(isReviewedDeliveryMenu({ ...fixed, brand:'Other' }), false);
+  assert.equal(extractDeliveryOffer(fixed,page.replace('Burger King Lugner City','Andere Filiale'),fixed.url,now),null);
+});
+
+test('unchanged enrichment transport failures stop after three daily slots and new material can recover', () => fixture(async ({root,put}) => {
+  const deal = { ...pending('retry'), enrichmentFields:['description'] };
+  put('docs/deals.json', { deals:[deal] });
+  let calls = 0;
+  const attempt = at => maintainFeedFile({cwd:root,now:new Date(+now+at*3600000),allowAi:true, request:async () => {
+    calls++; throw Error('transport');
+  }});
+  for (const hour of [0,1,25,26,50,51,75,99]) await attempt(hour);
+  assert.equal(calls,3);
+  const held = await attempt(100);
+  assert.equal(held.report.enrichment[0].reason,'retry-limit-needs-review');
+  assert.equal(held.report.enrichment[0].nextAttemptAt,null);
+  assert.equal(held.report.enrichment[0].lastAttemptAt,new Date(+now+50*3600000).toISOString());
+  const refreshed = { ...held.deals[0], caption:deal.caption + ' Einmal pro Person.' };
+  put('docs/deals.json',{deals:[refreshed]});
+  await attempt(101);
+  assert.equal(calls,4);
+}));
+
+test('only the exact reviewed active manual description completes its field and strips the display notice', () => {
+  const body = 'Gespeicherte Konditionen. Der Nachlass wird bei der Bestellung angezeigt.';
+  const editAt = new Date(+now-3600000).toISOString();
+  const deal = { ...pending('bound'), description:'Details werden ergänzt. '+body, approvedAt:new Date(+now-86400000).toISOString(),
+    liveEditedAt:editAt, liveEditedFields:['description'],enrichmentFields:['map','description'] };
+  const entry = { dealId:deal.id, url:deal.url, hidden:false, updatedAt:editAt, description:body };
+  const policy = {version:1,enabled:true,reviewedDescriptionCompletions:{[deal.id]:{sourceUrl:deal.url,
+    editedAt:editAt,descriptionSha256:createHash('sha256').update(body).digest('hex')}}};
+  const run = (d,edits) => maintainDeals([d],{now,policy,edits}).deals[0];
+  const result = run(deal,[entry]);
+  assert.equal(result.description,body);
+  assert.deepEqual(result.enrichmentFields,['map']);
+  assert.deepEqual(result.liveEditedFields,['description']);
+  assert.equal(result.liveEditedAt,editAt);
+  assert.deepEqual(run(result,[entry]),result);
+  for (const [d,edits] of [[deal,[]],[deal,[entry,entry]],[deal,[{...entry,hidden:true}]],
+    [deal,[{...entry,description:'Andere Fassung'}]],[{...deal,url:'https://example.org/new'},[entry]],
+    [{...deal,description:'Andere Fassung'},[entry]],[{...deal,liveEditedFields:['title']},[entry]]]) {
+    assert.ok(run(d,edits).enrichmentFields.includes('description'));
+  }
+});
+
+test('delivery source holds expose the actual cooldown and prior offer attempt, without requesting a paused page', () => fixture(async ({root,put}) => {
+  const d = { ...deliveryBurger, brand:'Burger King', liveEditedFields:['title','brand'] };
+  const last = new Date(+now-86400000).toISOString(), retryAt = new Date(+now+20*86400000).toISOString();
+  put('docs/deals.json',{deals:[d]});
+  put('reviews/vienna-merchant-website-state.json',{[d.url]:{httpStatus:403,checkedAt:last,retryAt}});
+  put('reviews/maintenance-source-evidence.json',{entries:{[d.url]:{url:d.url,checkedAt:last,status:'deferred'}}});
+  const result = await refreshMaintenanceEvidence({root,now,renewRedemptions:true,fetchImpl:()=>assert.fail('paused host')});
+  assert.equal(result.report.sourceRequests,0);
+  const [unresolved] = result.report.unresolved;
+  assert.equal(unresolved.reason,'source-access-pause');
+  assert.equal(unresolved.nextAttemptAt,retryAt);
+  assert.equal(unresolved.lastAttemptAt,last);
+  put('reviews/maintenance-source-evidence.json',{entries:{}});
+  const withoutAttempt = await refreshMaintenanceEvidence({root,now,renewRedemptions:true,fetchImpl:()=>assert.fail('paused host')});
+  assert.equal(withoutAttempt.report.unresolved[0].lastAttemptAt,null);
+}));

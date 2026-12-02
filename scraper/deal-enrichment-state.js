@@ -12,8 +12,11 @@ export function stripEnrichmentNotice(value) {
 export function updateDealEnrichment(deal, { completedFields = [], pendingFields = [], nextReviewAt, now = new Date() } = {}) {
   const fields = [...new Set([...fieldsOf(deal).filter(field => !completedFields.includes(field)), ...pendingFields])]
     .filter(field => ['description', 'map'].includes(field));
+  const firstDescription = fields.includes('description') && !fieldsOf(deal).includes('description');
+  const next = nextReviewAt || (firstDescription ? now.toISOString() : deal.enrichmentNextReviewAt)
+    || (fields.includes('description') ? now.toISOString() : new Date(+now + 6 * 3600000).toISOString());
   return { ...deal, enrichmentPending: fields.length > 0, enrichmentFields: fields,
-    enrichmentNextReviewAt: fields.length ? nextReviewAt || deal.enrichmentNextReviewAt || new Date(+now + 6 * 3600000).toISOString() : null };
+    enrichmentNextReviewAt: fields.length ? next : null };
 }
 
 // Store only public offer inputs, never Slack/reviewer/credential metadata.

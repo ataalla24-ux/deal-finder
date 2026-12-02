@@ -93,16 +93,35 @@ export function buildEnrichmentQueue(live, maintenance, sourceRefresh, now = new
       const sourceReason = fields.includes('description') ? reasonCode(latestSource?.reason) : null;
       const copyRetry = fields.includes('description')
         ? [latestMaintenance?.nextAttemptAt, latestSource?.nextAttemptAt].map(timestamp).filter(Boolean).sort().at(-1) : null;
-      const knownRetry = copyRetry || timestamp(deal.enrichmentNextReviewAt);
-      const status = knownRetry && Date.parse(knownRetry) > +now ? 'waiting'
-        : knownRetry ? 'retry-due' : 'needs-review';
+      const reason = copyReason || (fields.includes('map') ? 'venue-verification-needed' : 'description-review-needed');
+      let nextAttemptAt = copyRetry || timestamp(deal.enrichmentNextReviewAt);
+      let status = nextAttemptAt && Date.parse(nextAttemptAt) > +now ? 'waiting' : nextAttemptAt ? 'retry-due' : 'needs-review';
+      let nextAction = fields.includes('description') ? 'review-copy-in-existing-lane' : 'verify-venue';
+      const sourceMissing = !copyReason || copyReason === 'source-unavailable';
+      if (fields.includes('description') && (copyReason === 'protected-fields' || sourceReason === 'manual-copy-protected')) {
+        status = 'manual-hold'; nextAction = 'review-protected-description'; nextAttemptAt = null;
+      } else if (sourceMissing && sourceReason === 'no-reviewed-source-adapter') {
+        status = 'needs-source-adapter'; nextAction = 'verify-exact-offer-source'; nextAttemptAt = null;
+      } else if (copyReason === 'unchanged-source-needs-review' || copyReason === 'retry-limit-needs-review') {
+        status = 'needs-review'; nextAction = 'review-terms-or-supply-new-evidence'; nextAttemptAt = null;
+      } else if (sourceMissing && (copyReason === 'source-unavailable' || sourceReason)) {
+        nextAttemptAt = timestamp(latestSource?.nextAttemptAt);
+        status = nextAttemptAt ? (Date.parse(nextAttemptAt) > +now ? 'waiting' : 'retry-due') : 'source-blocked';
+        nextAction = 'obtain-current-offer-evidence';
+        if (sourceReason === 'run-request-budget' || sourceReason === 'offline') {
+          status = 'waiting-for-source-slot'; nextAction = 'wait-for-source-slot';
+        }
+      } else if (['waiting-for-model-slot','model-disabled-for-this-run','run-stopped-after-model-error'].includes(copyReason)
+        && !(Date.parse(nextAttemptAt) > +now)) {
+        status = 'waiting-for-model-slot'; nextAction = 'wait-for-existing-model-lane'; nextAttemptAt = null;
+      }
+      const observed = [latestMaintenance?.lastAttemptAt, latestSource?.lastAttemptAt].map(timestamp)
+        .filter(at => at && Date.parse(at) >= earliestEvidence && Date.parse(at) <= +now).sort();
       return [{ id: deal.id, title: deal.title, fields, status, queuedAt, ageHours: ageHours(now, queuedAt),
-        reason: copyReason || (fields.includes('map') ? 'venue-verification-needed' : 'description-review-needed'),
-        sourceReason, nextAttemptAt: knownRetry,
-        lastAttemptAt: lastObservedTime(now, latestMaintenance?.lastAttemptAt) }];
+        reason, sourceReason, nextAction, nextAttemptAt, lastAttemptAt: observed.at(-1) || null }];
     }).sort((a, b) => Number(b.status !== 'waiting') - Number(a.status !== 'waiting')
       || (b.ageHours ?? -1) - (a.ageHours ?? -1) || a.id.localeCompare(b.id));
-  return { count: rows.length, byReason: countBy(rows.map(row => row.reason)), rows };
+  return { count: rows.length, byStatus: countBy(rows.map(row => row.status)), byReason: countBy(rows.map(row => row.reason)), rows };
 }
 
 function formatRecoveryQueues(sourceRecovery, enrichment) {
@@ -113,7 +132,7 @@ function formatRecoveryQueues(sourceRecovery, enrichment) {
   const blocked = sourceRecovery.rows.filter(row => row.approvalRecordedAt || row.blockedReasons.length)
     .sort((a, b) => (b.ageHours ?? -1) - (a.ageHours ?? -1)).slice(0, 10);
   const visible = [...enrichment.rows.slice(0, 10).map(row => [row.id,
-    [row.fields.join(', '), row.reason, row.sourceReason].filter(Boolean).join(' · '),
+    [row.fields.join(', '), row.status, row.reason, row.sourceReason, row.nextAction].filter(Boolean).join(' · '),
     row.ageHours, row.lastAttemptAt, row.nextAttemptAt]),
   ...blocked.map(row => [row.id, row.blockedReasons.join(', ') || row.priority,
     row.approvalAgeHours ?? row.ageHours, row.lastCheckedAt, row.retryAt])];

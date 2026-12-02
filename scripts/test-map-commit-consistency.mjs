@@ -23,6 +23,8 @@ const SOURCE_INPUTS = [
   'reviews/map-chain-rules.json',
   'reviews/enrichment-inputs.json',
   'scraper/deal-enrichment-state.js',
+  'scraper/delivery-menu-evidence.js',
+  'scraper/source-http-policy.js',
   'scraper/offer-period-fields.js',
   'scripts/deals-feed-contract.mjs',
   'docs/live-deal-edits.json',

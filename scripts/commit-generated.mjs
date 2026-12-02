@@ -61,6 +61,8 @@ const MAP_INPUT_FILES = [
   'reviews/map-addresses.json',
   'reviews/enrichment-inputs.json',
   'scraper/deal-enrichment-state.js',
+  'scraper/delivery-menu-evidence.js',
+  'scraper/source-http-policy.js',
   'scraper/offer-period-fields.js',
   'scripts/deals-feed-contract.mjs',
   'reviews/map-chain-rules.json',

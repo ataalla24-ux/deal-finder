@@ -738,6 +738,22 @@ export function maintainDeals(deals, { policy = {}, state = {}, edits = [], now 
       result.push(deal);
       continue;
     }
+    // A reviewed edit can finish the copy task while retaining its explicit
+    // uncertainty about a dynamic offer. Completing copy does not verify availability.
+    const receipt = policy.reviewedDescriptionCompletions?.[deal.id];
+    if (receipt && pendingDescription(deal) && deal.approvalPublicationMode === 'two-stage-v1'
+      && deal.liveEditedFields?.includes('description') && deal.liveEditedAt === receipt.editedAt
+      && receipt.sourceUrl === deal.url && Date.parse(receipt.editedAt) >= Date.parse(deal.approvedAt)
+      && Date.parse(receipt.editedAt) <= +now) {
+      const description = stripEnrichmentNotice(deal.description);
+      const matching = edits.filter(edit => edit.dealId === deal.id);
+      if (matching.length === 1 && matching[0].hidden === false && matching[0].url === deal.url
+        && matching[0].updatedAt === receipt.editedAt && matching[0].description === description
+        && createHash('sha256').update(description).digest('hex') === receipt.descriptionSha256) {
+        deal = completeDescription(deal, { description }, now);
+        corrected.push({ id: deal.id, fields: ['enrichmentFields'], method: 'completed-reviewed-description' });
+      }
+    }
     const cachedPatch = nextState.corrections.find(entry =>
       entry.id === deal.id && entry.inputHash === fingerprint && entry.patch && entry.method !== originalSocialCopyMethod);
     if (!protectedDeal(deal, edits, policy) && cachedPatch
@@ -1023,17 +1039,31 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
   const normalReviews = Math.min(4, Math.max(0, Number(policy.maxAiCandidatesPerRun) || 0));
   const maxReviews = astra && normalReviews ? 8 : normalReviews;
   let stoppedAfterError = false;
+  const retries = new Map((result.state.enrichmentRetries || []).map(entry => [entry.id, entry]));
+  const lastChecks = new Map();
+  for (const check of result.state.checks) {
+    if (Date.parse(check.at) > (Date.parse(lastChecks.get(check.id)) || 0)) lastChecks.set(check.id, check.at);
+  }
   for (const { index } of order) {
       const deal = result.deals[index], fields = fieldsForReview(deal);
       const requested = copyReviewReasons(deal, fields);
       if (!requested.length && !pendingDescription(deal)) continue;
       const row = { id: deal.id, fields: requested.length ? requested : ['description'], reason: 'waiting-for-model-slot', nextAttemptAt: null };
+      const previousRetry = retries.get(deal.id);
+      row.lastAttemptAt = previousRetry?.at || lastChecks.get(deal.id) || null;
       result.report.enrichment.push(row);
       if (protectedDeal(deal, edits, policy) || !requested.length) { row.reason = 'protected-fields'; continue; }
-      if (pendingDescription(deal) && !dueDescription(deal, now)) {
+      const texts = sourceTexts(deal, sourceEvidence.get(deal.id));
+      const retryKey = pendingDescription(deal) ? hash([deal.url, deal.brand, deal.title, stripEnrichmentNotice(deal.description),
+        requested, [...fields].sort(), [...texts].sort()]) : null;
+      const sameRetry = previousRetry?.key === retryKey ? previousRetry : null;
+      if (sameRetry?.attempts >= 3) { row.reason = 'retry-limit-needs-review'; continue; }
+      // Only reopen our own delay when the material inputs actually change.
+      const revised = previousRetry && !sameRetry && texts.length && previousRetry.feedDeadline === deal.enrichmentNextReviewAt;
+      if (pendingDescription(deal) && !dueDescription(deal, now) && !revised) {
         row.reason = 'not-due'; row.nextAttemptAt = deal.enrichmentNextReviewAt; continue;
       }
-      if (!sourceTexts(deal, sourceEvidence.get(deal.id)).length) { row.reason = 'source-unavailable'; continue; }
+      if (!texts.length) { row.reason = 'source-unavailable'; continue; }
       const inputHash = maintenanceFingerprint(deal);
       const fixed = pendingDescription(deal) && !fields.has('description')
         ? reviewedIamstudentCopy(sourceEvidence.get(deal.id)?.approvalSourceEvidence)
@@ -1058,6 +1088,9 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
       const lastCheck = result.state.checks.filter(check => check.hash === checkHash)
         .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
       if (lastCheck) row.lastAttemptAt = lastCheck.at;
+      if (sameRetry && Date.parse(sameRetry.retryAt) > +now) {
+        row.reason = 'model-cooldown'; row.nextAttemptAt = sameRetry.retryAt; continue;
+      }
       if (lastCheck && (+now - Date.parse(lastCheck.at) < 24 * 3600000
         || sourceEvidence.get(deal.id)?.deliveryOffer && lastCheck.outcome === 'no-safe-patch')) {
         row.reason = sourceEvidence.get(deal.id)?.deliveryOffer && lastCheck.outcome === 'no-safe-patch'
@@ -1087,6 +1120,14 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
         result.deals[index] = updateDealEnrichment(deal, { nextReviewAt: new Date(+now + delay).toISOString(), now });
         result.changed = true;
       }
+      const recordRetry = () => {
+        if (!retryKey) return;
+        const attempts = (sameRetry?.attempts || 0) + 1;
+        const retryAt = attempts < 3 ? new Date(+now + 24 * 3600000).toISOString() : null;
+        retries.set(deal.id, { id: deal.id, key: retryKey, attempts, at: now.toISOString(), retryAt,
+          feedDeadline: result.deals[index].enrichmentNextReviewAt });
+        if (!retryAt) { row.reason = 'retry-limit-needs-review'; row.nextAttemptAt = null; }
+      };
       try {
         const proposal = await titleProposal({ ...deal, description: stripEnrichmentNotice(deal.description) }, request, now, sourceEvidence.get(deal.id), fields, requested, editor);
         result.state.checks.push({ id:deal.id, hash:checkHash, at:now.toISOString(),
@@ -1094,6 +1135,7 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
         if (!proposal) {
           row.reason = sourceEvidence.get(deal.id)?.deliveryOffer ? 'unchanged-source-needs-review' : 'no-safe-patch';
           row.nextAttemptAt = sourceEvidence.get(deal.id)?.deliveryOffer ? null : new Date(+now + 24 * 3600000).toISOString();
+          recordRetry();
           continue;
         }
         const patch = { ...proposal.patch };
@@ -1120,9 +1162,15 @@ export async function maintainFeedFile({ cwd = process.cwd(), allowAi = false, a
         result.state.checks.push({ id: deal.id, hash: checkHash, at: now.toISOString(),
           models:result.report.ai.models,reasoningEffort:'max',reasoningMode:'pro',outcome: 'deferred' });
         row.reason = 'model-deferred'; row.nextAttemptAt = new Date(+now + 24 * 3600000).toISOString();
+        recordRetry();
         result.report.ai.deferred++;
         stoppedAfterError = true;
       }
+  }
+  if (retries.size || result.state.enrichmentRetries) {
+    const active = new Set((targetDealId ? fullFeed.filter(deal => deal.id !== targetDealId).concat(result.deals) : result.deals)
+      .filter(pendingDescription).map(deal => deal.id));
+    result.state.enrichmentRetries = [...retries.values()].filter(entry => active.has(entry.id));
   }
   result.state.checks = result.state.checks.slice(-2000);
   for (let index=0;index<result.deals.length;index++) {

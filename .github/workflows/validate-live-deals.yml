@@ -66,6 +66,9 @@ jobs:
           retention-days: 90
 
       - name: LLM review live feed
+        id: llm_review
+        # Persist the report and finish independent expiry work before flagging the run.
+        continue-on-error: true
         if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -131,3 +134,9 @@ jobs:
           name: launch-readiness
           path: output/launch-readiness.json
           retention-days: 30
+
+      - name: Require completed live LLM review
+        if: ${{ always() && steps.llm_review.outcome == 'failure' }}
+        run: |
+          echo "::error::Live LLM review failed or has incomplete coverage. See the review report and step log."
+          exit 1

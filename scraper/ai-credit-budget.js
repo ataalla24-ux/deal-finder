@@ -40,13 +40,28 @@ const SAFE_ERRORS = ['insufficient_quota', 'credit_balance_exhausted', 'billing_
   'invalid_request_error', 'invalid_value', 'unsupported_parameter', 'unsupported_value', 'invalid_image', 'invalid_json_schema'];
 const SAFE_PARAMETERS = ['model', 'reasoning_effort', 'reasoning.effort', 'reasoning.mode', 'service_tier', 'response_format',
   'text.format', 'max_completion_tokens', 'max_output_tokens', 'messages', 'input', 'prompt_cache_options'];
-const paused = reason => Object.assign(new Error(`AI free-credit budget deferred: ${reason}`), {
-  code: 'free_credit_budget_deferred', budgetReason: reason, haltBatch: true, retryAfterMs: 3600000,
-});
+// These fields are generated locally. Provider bodies, URLs and exception messages
+// never enter the review report.
+export class AiCreditDeferred extends Error {
+  constructor(reason, phase = 'admission') {
+    super(`AI free-credit budget deferred: ${reason}`);
+    this.code = 'free_credit_budget_deferred';
+    this.budgetReason = reason;
+    this.phase = phase;
+    this.haltBatch = true;
+    this.retryAfterMs = 3600000;
+  }
+}
+const paused = (reason, phase) => new AiCreditDeferred(reason, phase);
+const transportCodes = new Set(['ECONNRESET','ECONNREFUSED','ENOTFOUND','EAI_AGAIN','ETIMEDOUT',
+  'UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT','UND_ERR_SOCKET','AbortError','TimeoutError']);
 const money = value => Math.ceil(value * 1000000) / 1000000;
+export function safeProviderErrorCode(payload) {
+  return [payload?.error?.code, payload?.error?.type].find(value => SAFE_ERRORS.includes(value)) || 'unclassified';
+}
 function safeResponse(response, payload) {
   if (response.ok) return response;
-  const code = [payload?.error?.code, payload?.error?.type].find(value => SAFE_ERRORS.includes(value)) || 'unclassified';
+  const code = safeProviderErrorCode(payload);
   return new Response(JSON.stringify({ error: { code, type: code, message: 'AI request deferred' } }), {
     status: response.status, headers: { 'content-type': 'application/json',
       ...(response.headers.get('retry-after') ? { 'retry-after': response.headers.get('retry-after') } : {}) },
@@ -375,6 +390,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     if (background && clock() + OPENAI_BACKGROUND_TIMEOUT_MS >= grantEndsAt) throw paused('background-period-ending');
     let response, payload;
     let backgroundReason = '';
+    let phase = 'provider-transport';
     try {
       if (background) {
         ({ response, payload, reason: backgroundReason } = await readOpenAiBackgroundResponse(prepared.init, {
@@ -390,9 +406,10 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
             AbortSignal.timeout(prepared.modality === 'image' ? OPENAI_IMAGE_TIMEOUT_MS : OPENAI_MODEL_TIMEOUT_MS)]) });
         payload = await response.clone().json().catch(() => ({}));
       }
+      phase = 'provider-response';
       const codes = [payload.error?.code, payload.error?.type];
       if (!response.ok) console.warn(JSON.stringify({ model: prepared.model, status: response.status,
-        code: codes.find(value => SAFE_ERRORS.includes(value)) || 'unclassified',
+        code: safeProviderErrorCode(payload),
         parameter: SAFE_PARAMETERS.includes(payload.error?.param) ? payload.error.param : null }));
       const billingFailure = codes.some(code => /quota|billing|credit_balance|spend_limit|usage_limit/.test(String(code || '')));
       const authenticationFailure = response.status === 401 || codes.includes('invalid_api_key');
@@ -426,6 +443,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
         if (actual !== null) {
           const overrun = localLimits && actual > policy.requestLimitUsd;
           if (overrun) stopped = true;
+          phase = 'ledger-settlement';
           await update(state => {
             // Other workers may have paused new spending after this call was sent.
             // Always reconcile its own reservation and preserve any existing hold.
@@ -443,6 +461,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
           }, { dispatched: true });
         }
       }
+      phase = 'provider-response';
       if (!backgroundReason) {
         if (background && !adaptChat && response.ok) {
           const { model, status, output, usage } = payload;
@@ -453,13 +472,17 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     } catch (error) {
       stopped = true;
       // Ambiguous failure remains fully charged; never persist credentials or payloads.
-      if (error instanceof OpenAiBackgroundFailure) throw paused(error.message);
-      if (response?.ok && (adaptChat || background)) throw paused('model-response-unavailable');
+      if (error instanceof OpenAiBackgroundFailure) throw paused(error.message, 'provider-response');
+      if (phase === 'ledger-settlement' && response?.ok && (adaptChat || background)) throw paused(error instanceof AiCreditDeferred ? error.budgetReason : 'ledger-unavailable', phase);
+      if (response?.ok && (adaptChat || background)) throw paused('model-response-unavailable', phase);
       if (response) return safeResponse(response, payload);
-      throw paused('request-or-ledger-unavailable');
+      const failure = paused('provider-transport-unavailable', phase);
+      const transportCode = [error?.cause?.code, error?.code, error?.name].find(code => transportCodes.has(code));
+      if (transportCode) failure.transportCode = transportCode;
+      throw failure;
     }
     stopped = true;
-    throw paused(backgroundReason);
+    throw paused(backgroundReason, 'provider-response');
   };
 }
 

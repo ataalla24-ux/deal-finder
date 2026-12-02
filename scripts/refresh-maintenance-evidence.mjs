@@ -110,21 +110,31 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   };
   let checkedRouteUrls = [];
   const readRouteUrls = new Set();
-  let allowDeliveryPage;
+  let allowDeliveryPage, hostPause;
   if (renewRedemptions && !offline) {
     const { checkDueRedemptionPages, allowFoodOfferPage } = await import('./food-redemption-sources.mjs');
-    const { merchantOfferHostPaused } = await import('../scraper/merchant-offer-discovery.js');
+    const { merchantOfferHostPauseUntil } = await import('../scraper/source-http-policy.js');
     const states = [read(root, 'reviews/vienna-merchant-website-state.json', {}), read(root, 'reviews/vienna-merchant-offer-state.json', {})];
     const power = read(root, 'docs/power-scraper-report.json', {});
     const socialPause = read(root, 'docs/reviewed-social-source-pause.json', {});
-    const paused = url => {
+    hostPause = url => {
       const origin = new URL(url).origin;
-      if ([pauseState, socialPause].some(state => state[origin]?.retryAt
-        && !(Date.parse(state[origin].retryAt) <= +now))) return true;
-      if (Object.values(cache.entries).some(entry => entry.url && new URL(entry.url).origin === origin
-        && [401, 403, 429].includes(entry.httpStatus) && !(Date.parse(entry.nextAttemptAt) <= +now))) return true;
-      return states.some(state => merchantOfferHostPaused(url, state, now, power));
+      const deadlines = [pauseState[origin]?.retryAt, socialPause[origin]?.retryAt].filter(Boolean);
+      for (const entry of Object.values(cache.entries)) {
+        if (entry.url && new URL(entry.url).origin === origin && [401, 403, 429].includes(entry.httpStatus)) {
+          deadlines.push(entry.nextAttemptAt);
+        }
+      }
+      for (const state of states) {
+        const deadline = merchantOfferHostPauseUntil(url, state, now, power);
+        if (deadline) deadlines.push(deadline);
+      }
+      const active = deadlines.filter(value => !(Date.parse(value) <= +now));
+      if (!active.length) return null;
+      const times = active.map(Date.parse);
+      return { nextAttemptAt: times.every(Number.isFinite) ? new Date(Math.max(...times)).toISOString() : null };
     };
+    const paused = url => Boolean(hostPause(url));
     const getRobots = async url => {
       const response = await boundedFetch(url, { redirect: 'manual', signal: AbortSignal.timeout(9000),
         headers: { 'user-agent': 'FreeFinderWien/1.0 (public offer maintenance)', accept: 'text/plain' } });
@@ -193,7 +203,14 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     }
     if (requests >= 4 || sourceRequests >= 5) { note(deal, 'run-request-budget'); continue; }
     if (delivery && !await allowDeliveryPage(deal.url)) {
-      note(deal, 'source-access-pause', [cache.foodRedemptions?.pauses?.[origin], cache.foodRedemptions?.robots?.[origin]?.expiresAt]); continue;
+      const external = hostPause(deal.url);
+      const gate = cache.foodRedemptions?.robots?.[origin];
+      const until = cache.foodRedemptions?.pauses?.[origin];
+      if (external) note(deal, 'source-access-pause', [external.nextAttemptAt]);
+      else if (Date.parse(until) > +now || Date.parse(gate?.expiresAt) > +now && !gate.paths.includes(deal.url)) {
+        note(deal, 'source-access-pause', [until, !gate?.paths.includes(deal.url) && gate?.expiresAt]);
+      } else note(deal, 'run-request-budget');
+      continue;
     }
     requests++;
     let next = { url: deal.url, parserVersion, checkedAt: now.toISOString(), nextAttemptAt: new Date(+now + 86400000).toISOString(), status: 'deferred' };
@@ -234,8 +251,8 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   }
   const verified = maintenanceEvidenceFor(deals, cache, now);
   const unresolvedReason = deal => {
-    if (deferred.has(deal.id)) return deferred.get(deal.id);
     if (!editableSource(deal) || editedCopyFields(deal).includes('description')) return { reason: 'manual-copy-protected', nextAttemptAt: null };
+    if (deferred.has(deal.id)) return deferred.get(deal.id);
     if (pendingDescription(deal) && !dueDescription(deal, now)) return { reason: 'not-due', nextAttemptAt: deal.enrichmentNextReviewAt };
     if (canonicalInstagramPostKey(deal.url)) return { reason: 'handled-by-social-evidence', nextAttemptAt: null };
     const previous = cache.entries[deal.url];
@@ -246,7 +263,11 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   const report = { checkedAt: now.toISOString(), missingDescriptions: missing.length, offerPageAttempts: requests,
     sourceRequests,
     verified: missing.filter(d => verified.get(d.id)?.officialText).map(d => d.id),
-    unresolved: missing.filter(d => !verified.get(d.id)?.officialText).map(d => ({ id: d.id, title: d.title, ...unresolvedReason(d) })),
+    unresolved: missing.filter(d => !verified.get(d.id)?.officialText).map(d => {
+      const entry = cache.entries[d.url], at = Date.parse(entry?.checkedAt);
+      const lastAttemptAt = entry?.url === d.url && Number.isFinite(at) && at <= +now ? entry.checkedAt : null;
+      return { id: d.id, title: d.title, ...unresolvedReason(d), lastAttemptAt };
+    }),
     noAutomaticApproval: true };
   if (apply) for (const [file, value] of [['reviews/maintenance-source-evidence.json', cache], ['reviews/maintenance-source-report.json', report]]) {
     fs.writeFileSync(path.join(root, file), JSON.stringify(value, null, 2) + '\n');

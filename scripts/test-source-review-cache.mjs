@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
   reviewFingerprint, saveSourceReviewCache } from '../scraper/source-review-cache.js';
@@ -283,4 +285,74 @@ test('oversize comparison neighbourhoods preserve factual reviews and disclose u
   assert.equal(result.reviews.length, items.length);
   assert.equal(result.stats.deferredDuplicateDealIDs.length, items.length);
   assert.equal(Object.keys(store.entries).length, 0);
+});
+
+test('83 selected, one transport failure and a halted run cannot become 83 completed reviews', async () => {
+  const deals = Array.from({ length: 83 }, (_, i) => ({ id: 'item-' + i, title: 'Artikel ' + i,
+    brand: 'Brand ' + i, url: 'https://example.com/' + i }));
+  let calls = 0;
+  const result = await reviewLiveDealBatches(deals, { now, classify: async () => {
+    calls++;
+    throw Object.assign(Error('PRIVATE url or credential'), { haltBatch: true });
+  } });
+  assert.equal(calls, 1);
+  assert.equal(result.stats.aiReviewedDeals, 0);
+  assert.equal(result.stats.attemptedDeals, 24);
+  assert.equal(result.stats.failedDeals, 24);
+  assert.equal(result.stats.deferredDeals, 59);
+  assert.equal(result.stats.status, 'degraded');
+  assert.equal(result.stats.freshnessMet, false);
+  assert.doesNotMatch(JSON.stringify(result), /PRIVATE/);
+  assert.deepEqual(result.reviews, []);
+  assert.equal(Object.keys(result.cache.entries).length, 0);
+});
+
+test('partial validation counts only unambiguous rows and preserves cache-only freshness', async () => {
+  const deals = ['a', 'b', 'c'].map(row);
+  const partial = await reviewLiveDealBatches(deals, { now, classify: async rows => response(rows.slice(0, 1)) });
+  assert.equal(partial.stats.aiReviewedDeals, 1);
+  assert.equal(partial.stats.failedDeals, 2);
+  assert.equal(partial.stats.attemptedDeals, 3);
+  assert.equal(partial.stats.deferredDeals, 0);
+  assert.equal(partial.stats.freshnessMet, false);
+  const first = await reviewLiveDealBatches(deals, { now, classify: async rows => response(rows) });
+  const reused = await reviewLiveDealBatches(deals, { now, cache: first.cache, classify: () => assert.fail() });
+  assert.equal(reused.stats.cachedDeals, 3);
+  assert.equal(reused.stats.attemptedDeals, 0);
+  assert.equal(reused.stats.status, 'complete');
+  assert.equal(reused.stats.freshnessMet, true);
+});
+
+test('the normal CLI saves a degraded report before failing; an intentionally keyless run skips', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-review-outcome-'));
+  try {
+    for (const dir of ['scripts','docs']) fs.mkdirSync(path.join(temp,dir));
+    const cli = 'scripts/review-live-deals-llm.mjs';
+    fs.copyFileSync(path.join(root, cli),path.join(temp,cli));
+    fs.symlinkSync(path.join(root,'scraper'),path.join(temp,'scraper'));
+    const utility = 'scripts/live-deal-llm-patch-utils.mjs';
+    fs.symlinkSync(path.join(root,utility),path.join(temp,utility));
+    fs.writeFileSync(path.join(temp,'docs/deals.json'),JSON.stringify({deals:[row('a'),row('b')]}));
+    fs.writeFileSync(path.join(temp,'offline.mjs'), "globalThis.fetch = () => { throw Error('Forbidden network'); };");
+    for (const key of ['offline-fixture','']) {
+      const run = spawnSync(process.execPath,['--import','./offline.mjs',cli],{cwd:temp,encoding:'utf8',
+        env:{ SENTRY_DISABLED:'1', DEAL_REVIEW_TARGET_EVIDENCE:'0', OPENAI_API_KEY:key }});
+      const report = JSON.parse(fs.readFileSync(path.join(temp,'docs/live-deal-llm-review.json')));
+      assert.equal(run.status,key ? 1 : 0,run.stderr);
+      assert.equal(report.status,key ? 'degraded' : 'skipped');
+      assert.equal(report.freshnessMet,false);
+      assert.equal(report.attemptedDeals,0);
+      assert.equal(report.deferredDeals,2);
+      assert.equal(report.completedDeals,0);
+      assert.equal(report.reviewedDeals,0);
+      assert.match(run.stdout,/0 newly reviewed/);
+      assert.doesNotMatch(JSON.stringify(report),/offline-fixture|Forbidden network/);
+      if (key) assert.deepEqual(report.reviewCache.failures,[{phase:'admission',code:'shared-github-storage-unavailable',deals:2}]);
+    }
+    const workflow = fs.readFileSync(path.join(root,'.github/workflows/validate-live-deals.yml'),'utf8');
+    const review = workflow.indexOf('id: llm_review'), publish = workflow.indexOf('name: Commit validated live deals');
+    const requireReview = workflow.indexOf("steps.llm_review.outcome == 'failure'");
+    assert.ok(review > 0 && publish > review && requireReview > publish);
+  } finally { fs.rmSync(temp,{force:true,recursive:true}); }
 });

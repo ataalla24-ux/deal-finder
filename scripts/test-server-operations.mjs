@@ -394,3 +394,24 @@ test('queue ages and retries come from current public deal and maintenance recei
   assert.equal(awaiting.retryAt, retry);
   assert(!JSON.stringify(awaiting).includes('private'));
 });
+
+test('aged protected fields, missing adapters and inaccessible sources carry distinct recovery actions', () => {
+  const past = '2026-11-02T09:00:00.000Z', at = '2026-11-06T10:00:00.000Z';
+  const live = ['locked','unsupported','paused'].map(id => ({ ...ready, id, approvedAt:past,
+    enrichmentFields:['description'], enrichmentPending:true, enrichmentNextReviewAt:past }));
+  const maintenance = { checkedAt:at, enrichment:live.map(d => ({ id:d.id, reason:d.id === 'locked' ? 'protected-fields' : 'source-unavailable' })) };
+  const sources = { checkedAt:at, unresolved:[
+    { id:'locked', reason:'manual-copy-protected' }, { id:'unsupported', reason:'no-reviewed-source-adapter' },
+    { id:'paused', reason:'source-access-pause', lastAttemptAt:at }
+  ] };
+  const rows = Object.fromEntries(buildEnrichmentQueue(live, maintenance, sources, now).rows.map(r => [r.id, r]));
+  assert.equal(rows.locked.status, 'manual-hold');
+  assert.equal(rows.unsupported.status, 'needs-source-adapter');
+  assert.equal(rows.paused.status, 'source-blocked');
+  assert.equal(rows.paused.lastAttemptAt, at);
+  for (const row of Object.values(rows)) {
+    assert.equal(row.nextAttemptAt, null);
+    assert.ok(row.nextAction);
+  }
+  assert.equal(rows.locked.lastAttemptAt, null);
+});

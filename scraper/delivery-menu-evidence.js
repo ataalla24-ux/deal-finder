@@ -12,7 +12,7 @@ const offers = {
   'g2-oyxgdj': { url: 'https://www.lieferando.at/speisekarte/kitchen-23-1230', brand: 'Kitchen 23',
     title: '30 % auf ausgewählte Super-Deals', venue: /^kitchen 23(?:\s*(?:[-–|]\s*)?(?:1230|wien))?$/i,
     benefit: /(?<![\d.,])30\s*%\s*(?:Rabatt|discount|off|auf)\b/i, terms: /(?:ausgewählte|selected)\s+super[ -]?deals/i },
-  'g2-1kg4kae': { url: 'https://www.lieferando.at/en/menu/bk-lc-wien-lugner-city', brand: 'Lieferando',
+  'g2-1kg4kae': { url: 'https://www.lieferando.at/en/menu/bk-lc-wien-lugner-city', brand: 'Burger King', previousBrand: 'Lieferando',
     title: '1+1 gratis: ausgewählte Burger und Nuggets bei Lieferando', venue: /^burger king\b.*(?:lugner city|gablenzgasse)/i,
     benefit: /\b1\s*\+\s*1\b|buy one[, ]+get one(?: free)?/i, terms: /whopper jr\.?|crispy chicken|(?:hd|plant[- ]based)\s+(?:chicken\s+)?nuggets/i },
 };
@@ -32,7 +32,7 @@ function approvedDescription(deal) {
 }
 export function isReviewedDeliveryMenu(deal) {
   const offer = offers[deal?.id];
-  if (offer) return deal.url === offer.url && deal.brand === offer.brand && deal.title === offer.title;
+  if (offer) return deal.url === offer.url && (deal.brand === offer.brand || offer.previousBrand !== undefined && deal.brand === offer.previousBrand) && deal.title === offer.title;
   return !!deal?.id && Number.isFinite(Date.parse(deal.approvedAt)) && menuUrl.test(deal.url)
     && /\b1(?:0[1-9]|1\d|2[0-3])0\s+Wien\b/i.test(clean(deal.distance || deal.address))
     && clean(deal.brand).length >= 3 && !/^(?:wolt|lieferando|unbekannt)$/i.test(clean(deal.brand))

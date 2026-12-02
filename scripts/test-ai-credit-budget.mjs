@@ -1176,3 +1176,32 @@ test('an image refused before reservation can retry its identity after shared st
   assert.equal(calls,1);
   assert.equal(base.state.reservations.length,1);
 });
+
+test('admission, dispatch and settlement expose distinct sanitized failure phases with no replay', async () => {
+  for (const phase of ['admission','provider-transport','ledger-settlement']) {
+    const store = memory();
+    const failingStore = { ...store, read: async () => {
+      if (phase === 'admission' || phase === 'ledger-settlement' && store.state.reservations.length) throw Error('private-ledger-content');
+      return store.read();
+    }};
+    let calls = 0;
+    const run = createCreditBudget({ store:failingStore, policy, clock:() => now, request:async () => {
+      calls++;
+      if (phase === 'provider-transport') throw Error('private-transport-content', {cause:{code:'ECONNRESET'}});
+      return successful();
+    }});
+    await assert.rejects(run(url, init()), error => {
+      assert.equal(error.phase, phase);
+      assert.equal(error.transportCode,phase === 'provider-transport' ? 'ECONNRESET' : undefined);
+      assert.equal(error.budgetReason, phase === 'provider-transport' ? 'provider-transport-unavailable' : 'shared-storage-unavailable');
+      assert.doesNotMatch(JSON.stringify(error) + error.message, /private-/);
+      return true;
+    });
+    assert.equal(calls, phase === 'admission' ? 0 : 1);
+    if (calls) {
+      assert.equal(store.state.reservations[0].status,'reserved');
+      await assert.rejects(run(url, init()), /runner-paused/);
+      assert.equal(calls,1);
+    }
+  }
+});
