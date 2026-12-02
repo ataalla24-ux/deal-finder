@@ -315,6 +315,7 @@ export function unlabelledDealImageAssetKey(deal) {
 }
 
 export const EMPTY_FOOD_SCENE_KEYS = new Set(['restaurant','asian-restaurant','indian-restaurant','takeaway','delivery']);
+export const GENERIC_PRODUCT_SCENE_KEYS = new Set([...EMPTY_FOOD_SCENE_KEYS,'clothes-alternative','fashion']);
 
 // Version 3 applies only to newly prepared catalogue previews. The offered
 // product in the title wins over incidental menu/merchant words in the caption.
@@ -376,7 +377,7 @@ export function productFocusedDealImageAssetKey(deal) {
     }
     return '';
   }
-  return legacy === 'clothes-alternative' ? '' : legacy;
+  return GENERIC_PRODUCT_SCENE_KEYS.has(legacy) ? '' : legacy;
 }
 
 export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion}={}) {

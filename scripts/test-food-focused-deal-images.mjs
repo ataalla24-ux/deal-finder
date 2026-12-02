@@ -169,6 +169,7 @@ test('v4 selects the offered product from truncated captions and refuses unrelat
     {...pizza,title:'Lachsmaki mit Avocado',description:''},
     {...pizza,title:'Gratis Matcha'},
     {...pizza,title:'40% auf alles',category:'shopping'},
+    {...pizza,title:'Gratis Schuhe',category:'shopping'},
     {...pizza,title:'Kinder-Reitstiefel',category:'shopping'},
   ]) assert.equal(productFocusedDealImageAssetKey(row),'',row.title);
   assert.equal(productFocusedDealImageAssetKey({...pizza,title:'Gratis Kaffee'}),'coffee');
@@ -184,6 +185,12 @@ test('v4 missing product holds only the photograph and old deliveries remain unt
   assert.equal(dealImagePreviewBlock(next,{enabled:true,now}),null);
   const delivered=checked(legacyPreview(root,deal));
   assert.deepEqual(await prepareDealImagePreview(delivered,{root,now,enabled:true}),delivered);
+  assert.equal(requiresUnlabelledPhotoReview(delivered),true,'old generic scene cannot gain a new app approval');
+  assert.equal((await prepareApprovedDealImage(delivered,{root,now,enabled:true})).photoUrl,undefined);
+  const held=await refreshPendingDealPhoto(delivered,{root,now,token:'offline-token',channel:'offline-channel',
+    request:()=>assert.fail('no replacement image exists; no requests or reposts')});
+  assert.equal(held.status,'deferred');assert.equal(held.reason,'product-image-missing');
+  assert.equal(held.deal.slackTs,delivered.slackTs);
 });
 
 test('v4 new product photos require their own approval and preserve exact bytes through publication',async t=>{
