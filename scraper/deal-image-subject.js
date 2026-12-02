@@ -236,6 +236,7 @@ export const FOOD_FOCUSED_DEAL_IMAGE_ASSETS = [
 export const PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS = [
   {key:'salmon-maki',subject:'Sechs Lachsmaki'},
   {key:'children-winter-boots',subject:'Ein Paar Kinder-Winterstiefel'},
+  {key:'mcflurry-tree-ornament',subject:'McFlurry-Baumschmuck mit roter Schleife'},
 ];
 export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS];
 const assetKeys = new Set(ALL_DEAL_IMAGE_ASSETS.map(asset => asset.key));
@@ -357,6 +358,8 @@ export function productFocusedDealImageAssetKey(deal) {
   const description = normalized(deal?.description);
   const legacy = foodFocusedDealImageAssetKey(deal);
   if (legacy === 'ibiza') return legacy;
+  if (GENERIC_PRODUCT_SCENE_KEYS.has(legacy)
+    && /\bmcflurry[\s\u002d\u2010-\u2014]+baumschmuck\b/.test(title)) return 'mcflurry-tree-ornament';
   if (/\b(?:kinder[ -]?(?:winter[ -]?)?stiefel|winterstiefel fur kinder)\b/.test(title)
     && !/\b(?:gummi|regen|reit|ski|snowboard|leder|barfuss|sneaker)/.test(title)) return 'children-winter-boots';
   if (/\b(?:lachs[ -]?maki|salmon[ -]?maki|sake[ -]?maki)\b/.test(title)

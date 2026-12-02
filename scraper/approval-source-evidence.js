@@ -1,3 +1,4 @@
+import { mcflurryPost, readMcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { reviewedThreadCampaign, reviewedVisibleCampaign } from './reviewed-pending-campaigns.js';
 import { load } from 'cheerio';
 
@@ -115,6 +116,7 @@ function describeCurrentThread(title, description, requestedUrl, unavailable) {
 // Read only the current thread, never neighbouring recommendations/comments or
 // executable script contents. Called on the existing URL-health response.
 export function extractApprovalSourceEvidence(html, requestedUrl, finalUrl = requestedUrl) {
+  if (requestedUrl === mcflurryPost) return readMcflurryPost(html, requestedUrl, finalUrl);
   const id = preisjaegerThreadId(requestedUrl);
   if (!id) return null;
   const unavailable = { sourceUrl: requestedUrl, blockingReason: 'Aktueller Angebotsbeleg nicht eindeutig lesbar.' };

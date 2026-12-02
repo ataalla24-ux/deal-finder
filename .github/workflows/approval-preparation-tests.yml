@@ -50,6 +50,13 @@ on:
       - 'docs/assets/blog/photos/pizza.jpg'
       - 'docs/assets/blog/photos/double-smashburger.jpg'
       - 'scraper/approval-source-evidence.js'
+      - 'scraper/reviewed-mcflurry-coupon.js'
+      - 'scripts/fixtures/mcflurry-coupon-20261202.json'
+      - 'scripts/fixtures/pending-hitomi-source-repair.json'
+      - 'scripts/repair-pending-source-content.mjs'
+      - 'scripts/refresh-pending-source-content.mjs'
+      - 'scripts/test-pending-source-content-repair.mjs'
+      - '.github/workflows/pending-deal-edit.yml'
       - 'scraper/reviewed-pending-campaigns.js'
       - 'scripts/test-reviewed-pending-campaigns.mjs'
       - 'scripts/fixtures/reviewed-pending-campaigns-20261121.json'
@@ -152,6 +159,13 @@ on:
       - 'docs/assets/blog/photos/pizza.jpg'
       - 'docs/assets/blog/photos/double-smashburger.jpg'
       - 'scraper/approval-source-evidence.js'
+      - 'scraper/reviewed-mcflurry-coupon.js'
+      - 'scripts/fixtures/mcflurry-coupon-20261202.json'
+      - 'scripts/fixtures/pending-hitomi-source-repair.json'
+      - 'scripts/repair-pending-source-content.mjs'
+      - 'scripts/refresh-pending-source-content.mjs'
+      - 'scripts/test-pending-source-content-repair.mjs'
+      - '.github/workflows/pending-deal-edit.yml'
       - 'scraper/reviewed-pending-campaigns.js'
       - 'scripts/test-reviewed-pending-campaigns.mjs'
       - 'scripts/fixtures/reviewed-pending-campaigns-20261121.json'
@@ -238,7 +252,7 @@ jobs:
           scripts/test-unlabelled-photo-review.mjs scripts/test-merchant-labels.mjs
           scripts/test-food-focused-deal-images.mjs scripts/test-refresh-pending-food-photos.mjs
           scripts/test-locked-photo-publication.mjs scripts/test-deal-image-approval-lock.mjs
-          scripts/test-refresh-pending-deal-photo.mjs scripts/test-community-photo-checkpoint.mjs scripts/test-recover-community-photo-receipt.mjs
+          scripts/test-refresh-pending-deal-photo.mjs scripts/test-pending-source-content-repair.mjs scripts/test-community-photo-checkpoint.mjs scripts/test-recover-community-photo-receipt.mjs
           scripts/test-approved-expiry-evidence.mjs scripts/test-expiry-publication-retention.mjs
           scripts/test-expiry-embedded-clock-range.mjs scripts/test-expiry-original-today.mjs scripts/test-expiry-reliability.mjs
           scripts/test-ai-credit-budget.mjs scripts/test-generated-deal-photo-contract.mjs

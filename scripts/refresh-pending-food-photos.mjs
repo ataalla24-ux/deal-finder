@@ -88,7 +88,7 @@ function offerFacts(deal) {
 // ambiguous and no exact replacement can be read back, a retry never posts blind.
 export async function refreshPendingFoodPhotos({document, liveDeals, targets, apply = false, root = process.cwd(),
   now = new Date(), request = fetch, token = process.env.SLACK_BOT_TOKEN, channel = process.env.SLACK_CHANNEL_ID,
-  prepareImage = prepareDealImagePreview, persist = async () => {}}) {
+  prepareImage = prepareDealImagePreview, persist = async () => {}, allowChangedSubjectSamePhoto = false}) {
   targets = foodPhotoTargets(targets);
   if (!token || !channel || !Array.isArray(document?.deals) || !Array.isArray(liveDeals)) throw Error('Missing photo review context');
   for (const target of targets) {
@@ -154,7 +154,10 @@ export async function refreshPendingFoodPhotos({document, liveDeals, targets, ap
       continue;
     }
     const prior = original(messages), existing = replacement(messages);
-    if (image.sha256 === deal.pendingDealImage.sha256) throw Error('No better photo was selected; no repost');
+    const samePhotoNewSubject = allowChangedSubjectSamePhoto === true
+      && image.subjectHash !== deal.pendingDealImage.subjectHash
+      && ['key', 'sha256', 'previewURL', 'sourceKind', 'catalogVersion', 'selectionVersion'].every(key => image[key] === deal.pendingDealImage[key]);
+    if (image.sha256 === deal.pendingDealImage.sha256 && !samePhotoNewSubject) throw Error('No better photo was selected; no repost');
     if (prior.superseded && !existing) throw Error('Previous delivery is ambiguous; no blind repost');
     if (!apply) {
       results.push({dealId:deal.id, status:existing ? 'reconcilable' : 'ready', oldSlackTs:deal.slackTs,

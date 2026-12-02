@@ -1217,8 +1217,9 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
     brand: fallbackBrand,
     description: contentText,
     ownerUsername: brandUsername,
+    merchantUsername: entities.merchantUsername,
     url,
-  }) || fallbackBrand;
+  }, originalRecord) || fallbackBrand;
   if (locationConflictReason({ brand, originSource: 'Meta Instagram', metaGraphCaption: captionProse })) {
     return { deal: null, rejection: 'non-vienna-location' };
   }

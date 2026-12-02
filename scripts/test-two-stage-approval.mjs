@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { extractApprovalSourceEvidence } from '../scraper/approval-source-evidence.js';
+import { mcflurryApprovalHold, mcflurryPost, prepareReviewedMcflurryQueue } from '../scraper/reviewed-mcflurry-coupon.js';
+import { normalizeDeal, validateApprovalCandidates } from '../scraper/slack-approve.js';
 import { basicCopyHold, prepareTwoStagePublication } from '../scraper/approval-two-stage.js';
 import { captureMapEnrichmentInput, projectEnrichmentDeal, restoreMapEnrichmentInput, updateDealEnrichment } from '../scraper/deal-enrichment-state.js';
 import { requireApprovalMap } from './approval-map-readiness.mjs';
@@ -221,4 +224,62 @@ test('an explicit absence of minimum spend does not create a mandatory descripti
   }
   assert.match(basicCopyHold(deal, { caption: '5 Euro Rabatt. Mindestbestellwert 20 Euro.' }), /Mindestbetrag/);
   assert.match(basicCopyHold(deal, { caption: '5 Euro Rabatt. Kein Mindestbestellwert erforderlich. Mindestbestellwert 20 Euro bei Lieferung.' }), /Mindestbetrag/);
+});
+
+const ornament = JSON.parse(readFileSync(new URL('./fixtures/mcflurry-coupon-20261202.json', import.meta.url)));
+const couponDay = new Date('2026-12-02T20:30:00Z');
+const officialHtml = `<head><link rel="canonical" href="${mcflurryPost}">
+  <meta property="al:ios:url" content="instagram://media?id=4040258837177268739">
+  <meta property="og:url" content="https://www.instagram.com/mcdonalds_austria/p/DgR4gGWlXoD/">
+  <meta property="og:description" content="395 likes - mcdonalds_austria on November 28, 2026: &quot;${ornament.officialCaption}&quot;."></head>`;
+const officialEvidence = { ...extractApprovalSourceEvidence(officialHtml, mcflurryPost), checkedAt: couponDay.toISOString() };
+const replacementTs = '1796244100.000123';
+const replacement = normalizeDeal({ ...ornament.queued, ...ornament.prepared, validFrom: '', expires: '',
+  approvedAt: couponDay.toISOString(), slackTs: replacementTs, slackFormEditTs: replacementTs,
+  pipelineLifecycle: { manualDecision: 'approved', manualDecisionAt: couponDay.toISOString() },
+  pendingDealImage: { ...ornament.queued.pendingDealImage, sourceURL: mcflurryPost, slackMessageTs: replacementTs },
+  approvalCopyReview: undefined });
+
+test('McFlurry approval distinguishes the Eis Mission from the product coupon and requires its own corrected card', async () => {
+  const unrelated = { caption: 'Jeden Tag spielst du um Gutscheine! Codes sind nur 1 mal pro Account einlösbar.' };
+  assert.match(basicCopyHold(ornament.queued, unrelated), /Coupon-Nutzung/);
+  assert.match(mcflurryApprovalHold(ornament.queued, unrelated, couponDay), /Eis Mission/);
+  assert.match(mcflurryApprovalHold({ ...replacement, slackTs: ornament.queued.slackTs }, officialEvidence, couponDay), /Freigabe/i);
+  assert.match(mcflurryApprovalHold({ ...replacement, pendingDealImage: ornament.queued.pendingDealImage }, officialEvidence, couponDay), /Freigabe/i);
+  assert.equal(mcflurryApprovalHold(replacement, officialEvidence, couponDay), '');
+  const result = await validateApprovalCandidates([replacement], { now: couponDay, existingDeals: [], requireMap: false,
+    approvalCachedReviewOnly: true, inspectDealUrlHealth: async url => {
+      assert.equal(url, mcflurryPost);
+      return { status: 200, finalUrl: url, checkedAt: couponDay.toISOString(), approvalSourceEvidence: officialEvidence };
+    } });
+  assert.equal(result.allowedDeals.length, 1, JSON.stringify(result.results[0].decision));
+  const [allowed] = result.allowedDeals;
+  assert.equal(allowed.description, ornament.prepared.description);
+  assert.equal(allowed.url, mcflurryPost);
+  assert.equal(allowed.sourcePublishedAtSource, 'url.instagramShortcode');
+  assert.equal(allowed.expiryKind, 'unknown');
+  assert.ok(!allowed.expires && !allowed.validUntil && !allowed.address);
+});
+
+test('McFlurry merchant, evidence, redemption, age and identity changes stay held', async () => {
+  for (const html of [officialHtml.replace('mit Gutschein', 'ohne Gutschein'), officialHtml.replace('mcdonalds_austria on', 'other on'),
+    officialHtml.replace('4040258837177268739', '4040258837177268740'), officialHtml.replace('rel="canonical"', 'rel="other"')]) {
+    assert.ok(extractApprovalSourceEvidence(html, mcflurryPost).blockingReason);
+  }
+  assert.ok(extractApprovalSourceEvidence(officialHtml, mcflurryPost, mcflurryPost + '?redirect').blockingReason);
+  for (const description of [ornament.queued.description, 'McFlurry-Baumschmuck per App ohne Gutschein.',
+    'Gratis McFlurry mit Gutschein bei jeder Bestellung.']) {
+    assert.match(mcflurryApprovalHold({ ...replacement, description }, officialEvidence, couponDay), /Kaufbedingung/);
+  }
+  assert.match(mcflurryApprovalHold(replacement, { ...officialEvidence, checkedAt: '2026-12-01T20:30:00Z' }, couponDay), /unbestätigt/);
+  const localInsteadOfNational = { ...replacement.reviewedSourceCopy, programTerms: replacement.reviewedSourceCopy.vouchers[0] };
+  assert.match(mcflurryApprovalHold({ ...replacement, reviewedSourceCopy: localInsteadOfNational }, officialEvidence, couponDay), /unbestätigt/);
+  assert.match(mcflurryApprovalHold(replacement, officialEvidence, new Date('2026-12-04T23:00:00Z')), /Aktualisierter/);
+  for (const change of [{ url: mcflurryPost }, { slackTs: replacementTs }, { approvedDealImage: { status: 'locked' } },
+    { liveEditedAt: couponDay.toISOString() }, { validUntil: '2026-12-14' }]) {
+    await assert.rejects(prepareReviewedMcflurryQueue({ ...ornament.queued, ...change },
+      { now: couponDay, request: () => assert.fail('Unexpected GET') }), /nicht identisch/);
+  }
+  await assert.rejects(prepareReviewedMcflurryQueue(ornament.queued, { now: couponDay, request: async () =>
+    new Response(officialHtml.replace('mit Gutschein', 'ohne Gutschein'), { headers: { 'content-type': 'text/html' } }) }), /nicht bestätigt/);
 });

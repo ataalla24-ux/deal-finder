@@ -5,6 +5,9 @@ import { inspectDealContentQuality } from '../scraper/deal-content-quality-utils
 import { applyReviewedContent } from './apply-reviewed-content.mjs';
 import { readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
 import { enrichMap } from './deal-map-enrichment.mjs';
+import { buildConfig, normalizeGraphMediaItem } from '../scraper/meta-instagram-deals.js';
+import { basicCopyHold } from '../scraper/approval-two-stage.js';
+import { dealImageSubjectHash } from '../scraper/deal-image-subject.js';
 
 const instagram = 'https://www.instagram.com/p/TEST/';
 for (const [label, expected] of [
@@ -36,6 +39,49 @@ for (const brand of ['Instagram', 'TikTok', 'Instagram Deal']) {
   assert.ok(inspectDealContentQuality({brand, url: instagram}).some(issue => issue.code === 'unresolved-merchant'));
 }
 assert.ok(!inspectDealContentQuality({brand: 'Zushi Market', url: instagram}).some(issue => issue.code === 'unresolved-merchant'));
+
+// Captured Graph original and pending photo receipt for the December Hitomi offer.
+{
+  const id = '18116992763200443', url = 'https://www.instagram.com/reel/Dgc9X7EIA5Q/';
+  const caption = 'Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück) Chilli 🦆 Peking Ente Rolle -20% 🐟 Crispy Salmon Rolle -20% 🐔 Chili Chicken -20% 📍Rechte Wienzeile 1B, 1040 Wien #wien #österreich #asianfood #cheapeats #viennafood';
+  const checkedAt = new Date('2026-12-02T18:41:09.053Z');
+  const raw = { id, permalink: url, caption, timestamp: '2026-12-02T16:16:23.000Z' };
+  const extracted = normalizeGraphMediaItem(raw, { sourceType: 'hashtag', sourceName: '#viennafood' }, buildConfig({}, checkedAt), checkedAt);
+  assert.equal(extracted.deal?.brand, 'Hitomi Naschmarkt', 'Graph collection reads the named offer venue');
+  assert.equal(extracted.deal.caption, caption);
+  const queued = { ...extracted.deal, brand: 'Instagram', metaGraphVerified: true, metaGraphAccepted: true,
+    metaGraphMediaId: id, metaGraphCaption: caption, slackTs: '1796240791.123759', category: 'essen',
+    pendingDealImage: { key: 'salmon-maki', subjectHash: 'f61e063b64328d0d243308dbc0f22ec0c09864436008e675874e71da3ea66f21' } };
+  assert.match(basicCopyHold(queued), /Anbieter ist noch nicht ausreichend belegt/);
+  const corrected = normalizeDealRecord(queued);
+  assert.equal(corrected.brand, 'Hitomi Naschmarkt');
+  assert.equal(basicCopyHold(corrected), '', 'the merchant hold clears against the same original');
+  for (const field of ['url', 'type', 'category', 'caption', 'metaGraphCaption', 'validFrom', 'validUntil', 'expires',
+    'pipelineLifecycle', 'slackTs', 'pendingDealImage']) assert.deepEqual(corrected[field], queued[field], field);
+  assert.equal(dealImageSubjectHash(queued, 'salmon-maki'), queued.pendingDealImage.subjectHash);
+  assert.notEqual(dealImageSubjectHash(corrected, 'salmon-maki'), queued.pendingDealImage.subjectHash,
+    'an existing card cannot approve the changed merchant');
+  const noMerchant = { ...queued, title: '1+1 Lachsmaki', description: '1+1 Lachsmaki in Wien', location: 'Wien' };
+  for (const changes of [
+    { metaGraphVerified: false }, { metaGraphAccepted: false }, { metaGraphBlockingReason: 'blocked' },
+    { metaGraphRejection: 'withdrawn' }, { metaGraphIsRepost: true }, { metaGraphMediaId: '12345' },
+    { url: 'https://instagram.com.example.com/reel/Dgc9X7EIA5Q/' },
+    { metaGraphCaption: '1+1 Lachsmaki am Naschmarkt. 📍Rechte Wienzeile 1B, 1040 Wien' },
+    { metaGraphCaption: 'Foodblog Hitomi Naschmarkt empfiehlt 1+1 Lachsmaki im Dezember.' },
+    { metaGraphCaption: 'Das Hitomi Naschmarkt hat im Dezember keine Aktionen. 1+1 Lachsmaki beim Nachbarn.' },
+    { metaGraphCaption: '1+1 Lachsmaki in Wien. Danke an Hitomi Naschmarkt für das Foto.' },
+    { metaGraphCaption: '', description: caption, metaGraphOcrText: caption },
+    { slackEditedFields: ['brand'] }, { liveEditedFields: ['brand'] },
+    { approvedDealImage: { status: 'locked' } }, { approvedExpiryEvidence: { version: 1 } },
+    { evidence: { mediaId: '12345' } }, { ownerUsername: 'anderefiliale', sourceAccountType: 'merchant' },
+  ]) assert.equal(inferPreferredBrand({ ...noMerchant, ...changes }), 'Instagram', JSON.stringify(changes));
+  assert.equal(inferPreferredBrand({ ...noMerchant, brand: 'Anderes Restaurant' }), 'Anderes Restaurant');
+  assert.equal(inferPreferredBrand({ ...noMerchant, merchantUsername: 'anderefiliale' }), 'Instagram');
+  const later = { ...noMerchant, id: 'meta-ig-19000000000000001', metaGraphMediaId: '19000000000000001',
+    evidence: { mediaId: '19000000000000001' }, url: 'https://www.instagram.com/p/NEWPOST/',
+    metaGraphCaption: 'Das Hitomi Naschmarkt hat im Jänner folgende Angebote: 1+1 Lachsmaki.' };
+  assert.equal(inferPreferredBrand(later), 'Hitomi Naschmarkt', 'another directly announced offer also resolves');
+}
 
 // Reproduce both real erroneous source records without using live network data.
 const evidence = JSON.parse(fs.readFileSync(new URL('../reviews/merchant-labels-20261130/source-evidence.json', import.meta.url)));
@@ -81,4 +127,4 @@ assert.equal(mapResult.map.locations[0].longitude,correctedMapRow.before.longitu
 mapResult = await enrichMap({deals:[abra],map:mapResult.map,catalog:mapResult.catalog,maxRequests:0,
   lookup:async()=>{throw new Error('No external geocode request permitted');}});
 assert.equal(mapResult.map.locations[0].name,'Abra Kebapra','repeated offline map projection retains repaired name');
-console.log('Merchant labels: platform suffixes, known aliases, unknown-merchant hints, real corrections and strict original expiry proof PASS');
+console.log('Merchant labels: platform suffixes, known aliases, verified Hitomi attribution, unknown-merchant hints, real corrections and strict original expiry proof PASS');

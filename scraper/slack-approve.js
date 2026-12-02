@@ -1,3 +1,4 @@
+import { mcflurryApprovalHold, mcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
 import { prepareReviewedApprovalCopy } from './approval-reviewed-source-copy.js';
 import { curatedMerchantTask } from './merchant-offer-discovery.js';
@@ -805,8 +806,8 @@ async function validateApprovalCandidates(deals, options = {}) {
   const sourceEvidence = new Map();
   for (const deal of candidates) {
     if (!humanApproved(deal) || existingIds.has(deal.id)
-      || (!preisjaegerThreadId(deal.url) && !isSupportedIamstudentApprovalUrl(deal.url) && deal.url !== pizzaPost)
-      || deal.editedInSlack || deal.slackFormEditTs || deal.liveEditedAt || isCommunitySubmission(deal)) continue;
+      || (!preisjaegerThreadId(deal.url) && !isSupportedIamstudentApprovalUrl(deal.url) && deal.url !== pizzaPost && deal.url !== mcflurryPost)
+      || deal.editedInSlack || (deal.slackFormEditTs && deal.url !== mcflurryPost) || deal.liveEditedAt || isCommunitySubmission(deal)) continue;
     let health;
     try { health = await inspect(deal.url, { now, timeoutMs: options.timeoutMs }); } catch { health = {}; }
     const evidence = !health.invalid && !health.transientError && !health.blockedByProtection
@@ -899,7 +900,8 @@ async function validateApprovalCandidates(deals, options = {}) {
       addedBlock = true;
       continue;
     }
-    const sourceHold = sourceEvidence.get(deal.id)?.blockingReason
+    const sourceHold = (!existingIds.has(deal.id) && mcflurryApprovalHold(deal, sourceEvidence.get(deal.id), now))
+      || sourceEvidence.get(deal.id)?.blockingReason
       || (!existingIds.has(deal.id) && reviewedCampaignHold(originals.get(deal.id), sourceEvidence.get(deal.id), now));
     if (sourceHold) {
       decision.allowed = false;

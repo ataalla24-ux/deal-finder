@@ -641,7 +641,30 @@ function cleanSocialMerchantLabel(deal) {
   return label.replace(new RegExp(`\\s+(?:on|auf)\\s+${platform}\\s*:?$`, 'i'), '').trim();
 }
 
-function inferPreferredBrand(deal = {}) {
+function reviewedGraphOfferMerchant(deal, graphOriginal, explicitBrand) {
+  // A platform placeholder may use the venue explicitly offering the product
+  // in the original Graph caption. OCR, editorial copy and the scout are separate.
+  if ((explicitBrand && explicitBrand !== 'Instagram') || deal.merchantUsername
+    || (deal.ownerUsername && deal.sourceAccountType === 'merchant')
+    || deal.slackEditedFields?.includes('brand') || deal.liveEditedFields?.includes('brand')
+    || deal.approvedDealImage?.status === 'locked' || deal.approvedExpiryEvidence
+    || deal.approvedAt || deal.publishedAt || deal.pipelineLifecycle?.publishedAt) return '';
+  const original = graphOriginal || deal;
+  const mediaId = original.metaGraphMediaId;
+  if (original.metaGraphVerified !== true || (!graphOriginal && original.metaGraphAccepted !== true)
+    || original.metaGraphRejection || original.metaGraphBlockingReason || original.metaGraphIsRepost || deal.isRepost
+    || !/^\d+$/.test(mediaId || '') || (deal.id && deal.id !== `meta-ig-${mediaId}`)
+    || (deal.evidence?.mediaId && deal.evidence.mediaId !== mediaId) || original.url !== deal.url
+    || !/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[\w-]+\/?(?:\?[^#]*)?$/.test(deal.url || '')) return '';
+  // Only the directly attributed product announcement qualifies, optionally
+  // preceded by the original local introduction.
+  const offer = cleanText(original.metaGraphCaption)
+    .replace(/^Am Naschmarkt gibt[’']s auch Schnäppchen Essen[\s\p{Extended_Pictographic}!.]*/iu, '');
+  return /^Das Hitomi Naschmarkt hat (?:im (?:Jänner|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) )?(?:diese|folgende) (?:Aktionen|Angebote)[\s\p{Extended_Pictographic}\uFE0F]*:[\s\p{Extended_Pictographic}\uFE0F]*1\s*\+\s*1 Lachsmaki\b/iu.test(offer)
+    ? 'Hitomi Naschmarkt' : '';
+}
+
+function inferPreferredBrand(deal = {}, graphOriginal = null) {
   // A shared-post placeholder is not a merchant. Keep it for human review until
   // extraction supplies an actual name; never turn a caption's address into it.
   if (isCommunitySubmission(deal) && /^(?:Community Fund|Instagram|TikTok|Facebook)$/i.test(cleanUiNoiseText(deal.brand))) return deal.brand;
@@ -649,6 +672,8 @@ function inferPreferredBrand(deal = {}) {
   if (namedFoodMerchant && isDirectMessageInstruction(deal.description || deal.evidence?.textSample)
     && (!deal.brand || /^dm$|^@|instagram/i.test(deal.brand))) return namedFoodMerchant;
   const explicitBrand = cleanSocialMerchantLabel(deal);
+  const reviewedMerchant = reviewedGraphOfferMerchant(deal, graphOriginal, explicitBrand);
+  if (reviewedMerchant) return reviewedMerchant;
   const redemptionBrand = cinemaRedemptionBrand(deal, explicitBrand);
   if (redemptionBrand) return redemptionBrand;
   const idSignal = cleanUiNoiseText(deal.id || '');

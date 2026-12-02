@@ -5,6 +5,10 @@ on:
       edit_payload:
         required: true
         type: string
+      source_repair:
+        description: 'Repair an exact reviewed source record without models or inherited photo approval'
+        type: boolean
+        default: false
 concurrency:
   group: deal-state-writer
   cancel-in-progress: false
@@ -25,30 +29,64 @@ jobs:
       - name: Test edited photo approval
         env:
           SENTRY_DISABLED: '1'
-        run: node --test scripts/test-refresh-pending-deal-photo.mjs
+        run: node --test scripts/test-refresh-pending-deal-photo.mjs scripts/test-refresh-pending-food-photos.mjs scripts/test-pending-source-content-repair.mjs
       - name: Edit pending draft only
         env:
           PENDING_DEAL_EDIT_PAYLOAD: ${{ inputs.edit_payload }}
-        run: node scripts/apply-pending-deal-edit.mjs
+          PENDING_SOURCE_REPAIR: ${{ inputs.source_repair && '1' || '0' }}
+          SENTRY_DISABLED: '1'
+          OPENAI_API_KEY: ''
+        run: |
+          if [ "$PENDING_SOURCE_REPAIR" = '1' ]; then
+            node scripts/repair-pending-source-content.mjs
+          else
+            node scripts/apply-pending-deal-edit.mjs
+          fi
       - name: Save draft
         run: node scripts/commit-generated.mjs --message "Update Slack draft" --files docs/deals-pending-all.json
+      - name: Advance verified draft baseline before photo refresh
+        if: inputs.source_repair == true
+        run: |
+          git fetch --no-tags origin main
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          if (process.env.GITHUB_ACTIONS !== 'true' || process.cwd() !== process.env.GITHUB_WORKSPACE) throw Error('Disposable Actions checkout required');
+          const git = args => execFileSync('git', args, {maxBuffer: 64 * 1024 * 1024});
+          const head = git(['rev-parse', 'origin/main']).toString().trim();
+          git(['merge-base', '--is-ancestor', 'HEAD', head]);
+          const files = new Set(['docs/deals-pending-all.json', ...git(['diff', '--name-only', '-z', 'HEAD']).toString().split('\0').filter(Boolean)]);
+          for (const file of files) {
+            if (!fs.readFileSync(file).equals(git(['show', `${head}:${file}`]))) throw Error(`Published draft differs at ${file}; stop before sending a new card`);
+          }
+          // All local tracked changes are confirmed published byte-for-byte.
+          // commit-generated uses a temporary index and does not advance HEAD.
+          git(['reset', '--hard', head]);
+          JS
       - name: Refresh edited photo preview for a new approval
         env:
           PENDING_DEAL_EDIT_PAYLOAD: ${{ inputs.edit_payload }}
+          PENDING_SOURCE_REPAIR: ${{ inputs.source_repair && '1' || '0' }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
           DEAL_REMOVE_LINK_SECRET: ${{ secrets.DEAL_REMOVE_LINK_SECRET }}
           FREEFINDER_DEAL_IMAGE_PILOT: '1'
           FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
-          FREEFINDER_ASTRA_ENRICHMENT: '1'
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FREEFINDER_ASTRA_ENRICHMENT: ${{ inputs.source_repair && '0' || '1' }}
+          OPENAI_API_KEY: ${{ github.event.inputs.source_repair != 'true' && secrets.OPENAI_API_KEY || '' }}
           GH_TOKEN: ${{ github.token }}
           SENTRY_DISABLED: '1'
-        run: node scripts/refresh-pending-deal-photo.mjs
+        run: |
+          if [ "$PENDING_SOURCE_REPAIR" = '1' ]; then
+            node scripts/refresh-pending-source-content.mjs
+          else
+            node scripts/refresh-pending-deal-photo.mjs
+          fi
       - name: Save refreshed Slack draft
         if: always()
         run: node scripts/commit-generated.mjs --message "Refresh edited Slack photo preview" --files docs/deals-pending-all.json reviews/generated-deal-images.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg'
       - name: Confirm saved draft in Slack
+        if: inputs.source_repair != true
         env:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}

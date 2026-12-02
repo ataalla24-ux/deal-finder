@@ -33,7 +33,7 @@ async function fixture(t) {
     fs.mkdirSync(path.dirname(path.join(root,name)),{recursive:true});fs.copyFileSync(path.join(repository,name),path.join(root,name));
   }
   const legacy=JSON.parse(fs.readFileSync(path.join(repository,'docs/assets/deal-image-pilot/catalog.json')));
-  for(const key of ['pizza','pizza-alternative','restaurant','hot-wings','coffee','salmon-maki','children-winter-boots']) {
+  for(const key of ['pizza','pizza-alternative','restaurant','hot-wings','coffee','salmon-maki','children-winter-boots','mcflurry-tree-ornament']) {
     const asset=readUnlabelledCatalogPhoto(repository,key);assert(asset,key);
     for(const name of [`docs/assets/blog/photos/${key}.jpg`,`docs/assets/deal-image-pilot/${asset.file}`,
       ...(legacy.assets[key]?[`docs/assets/deal-image-pilot/${legacy.assets[key].file}`]:[])]) {
@@ -193,10 +193,25 @@ test('v4 missing product holds only the photograph and old deliveries remain unt
   assert.equal(held.deal.slackTs,delivered.slackTs);
 });
 
+test('only an explicitly titled McFlurry ornament replaces an otherwise missing product image',()=>{
+  const raw={...pizza,brand:"McDonald's",description:'Mit dem Coupon zum großen Klassiker McMenü.'};
+  for(const title of ['McFlurry-Baumschmuck gratis zum großen Klassiker McMenü','Gratis McFlurry Baumschmuck','McFlurry‑Baumschmuck mit App-Coupon']) {
+    const deal={...raw,title};
+    assert.equal(productFocusedDealImageAssetKey(deal),'mcflurry-tree-ornament');
+    assert.equal(foodFocusedDealImageAssetKey(deal),'restaurant');
+    assert.equal(unlabelledDealImageAssetKey(deal),'restaurant');
+  }
+  for(const title of ['McFlurry gratis','Baumschmuck gratis','Gratis Eis zum McMenü']) {
+    assert.equal(productFocusedDealImageAssetKey({...raw,title,description:'Auch McFlurry-Baumschmuck im Angebot.'}),'');
+  }
+  assert.equal(productFocusedDealImageAssetKey({...raw,title:'Burger zum McFlurry-Baumschmuck'}),'burger');
+});
+
 test('v4 new product photos require their own approval and preserve exact bytes through publication',async t=>{
   const root=await fixture(t);
   for(const [title,category,key] of [['1+1 Lachsmaki (6 Stück oder 12 Stück)','essen','salmon-maki'],
-    ['Kinderstiefel für 10 EUR','shopping','children-winter-boots']]) {
+    ['Kinderstiefel für 10 EUR','shopping','children-winter-boots'],
+    ['McFlurry-Baumschmuck gratis zum großen Klassiker McMenü','essen','mcflurry-tree-ornament']]) {
     const raw={...pizza,id:key,title,category,description:''};
     const preview=await staged(root,raw,{selectionVersion:4});
     assert.equal(preview.pendingDealImage.key,key);assert.equal(preview.pendingDealImage.selectionVersion,4);

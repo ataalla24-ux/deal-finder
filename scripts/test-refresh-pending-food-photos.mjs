@@ -96,6 +96,33 @@ test('dry run verifies public photo and own-bot card without any writes',async()
   assert.deepEqual(document,before);
 });
 
+test('explicit source repair rebinds unchanged photo only for a changed subject and still respects current rejection',async()=>{
+  async function currentPhoto() {
+    const document=await fixture(), old=document.deals[0];
+    const staged=await prepareDealImagePreview({...old,slackTs:undefined,pendingDealImage:undefined,
+      approvedAt:undefined,pipelineLifecycle:{stage:'slack-sent',manualDecision:''}},
+      {root,now,enabled:true,checkPreview:async()=>true});
+    old.pendingDealImage={...staged.pendingDealImage,slackMessageTs:old.slackTs,sentAt:now.toISOString()};
+    return document;
+  }
+  const document=await currentPhoto(), sha=document.deals[0].pendingDealImage.sha256;
+  document.deals[0].brand='Corrected Fixture Pizza';
+  const f=transport(document);
+  await assert.rejects(run(document,f,{apply:true}),/No better photo/);
+  assert.equal(f.writes.length,0);
+  const result=await run(document,f,{apply:true,allowChangedSubjectSamePhoto:true});
+  assert.equal(result[0].status,'refreshed');
+  assert.equal(document.deals[0].pendingDealImage.sha256,sha);
+  assert.equal(document.deals[0].pipelineLifecycle.manualDecision,'');
+  const unchanged=await currentPhoto(), same=transport(unchanged);
+  await assert.rejects(run(unchanged,same,{apply:true,allowChangedSubjectSamePhoto:true}),/No better photo/);
+  assert.equal(same.writes.length,0);
+  const rejected=await currentPhoto(); rejected.deals[0].brand='Corrected Fixture Pizza';
+  const no=transport(rejected); no.messages[0].reactions.push({name:'x',count:1,users:['REJECTOR']});
+  await assert.rejects(run(rejected,no,{apply:true,allowChangedSubjectSamePhoto:true}),/rejection/);
+  assert.equal(no.writes.length,0);
+});
+
 test('three requested cards persist separately with exact food pictures, unchanged facts and no inherited approval',async()=>{
   const document=await fixture(3), before=structuredClone(document), selection=targets(document), f=transport(document), saves=[];
   const result=await run(document,f,{apply:true,persist:async value=>saves.push(structuredClone(value))});
