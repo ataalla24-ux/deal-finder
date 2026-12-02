@@ -1057,7 +1057,12 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         // Re-run the normal collector and intent gates on changed media next time.
         if (cachedOcr) { evidence.aiPending = true; return; }
       }
-      if (!visionImages.length) { evidence.aiPending = true; return; }
+      // Preserve text-only recovery when the original was successfully reread
+      // and the previous evidence did not depend on usable vision inputs.
+      const readableTextOnly = cachedOcr && !cachedOcr.visionImageCount && !evidence.retryableFailure
+        && (prepared.imageCount > 0 || prepared.videoFrameCount > 0)
+        && evidence.ocrText.length >= config.mediaLlmMinOcrChars;
+      if (!visionImages.length && !readableTextOnly) { evidence.aiPending = true; return; }
       if (!canStart()) return;
     }
     report.aiCalls += 1;

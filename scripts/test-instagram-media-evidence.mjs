@@ -615,6 +615,18 @@ for (const { item } of waiting.filter(row => row.item.id !== visionInputs[0])) {
   assert.deepEqual(replay.cache[item.id], queuedCache[item.id]);
 }
 
+const priorTextOnly = { ...queuedCache[waiting[0].item.id], visionImageCount: 0 };
+const textFallback = await enrichInstagramGraphMedia([{ ...waiting[0], item: { ...waiting[0].item } }], config, now, {
+  tools: { tesseract: true }, cache: { [waiting[0].item.id]: priorTextOnly },
+  analyzeItem: async () => ({ imageCount: 1, visionImages: [], errors: ['vision image exceeds byte limit'] }),
+  classifyOcr: async input => {
+    assert.equal(input.ocrText, priorTextOnly.ocrText);
+    assert.deepEqual(input.visionImages, []);
+    return { isDeal: false };
+  },
+});
+assert.equal(textFallback.report.aiCalls, 1, 'a successful same-source read can recover previous text-only inputs');
+
 // A changed source invalidates the cache even when a pending model retry is not due.
 const changedItem = { ...waiting[0].item, caption: 'Changed source caption', _mediaEvidence: queuedCache[waiting[0].item.id] };
 let rereads = 0;
