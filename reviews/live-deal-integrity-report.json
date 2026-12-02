@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-02T19:09:37.679Z",
-  "inputFeedVersion": "ff1-81794af4158c8012f1e0",
-  "assessedCount": 72,
-  "finalCount": 72,
+  "checkedAt": "2026-12-02T19:26:57.334Z",
+  "inputFeedVersion": "ff1-413c2633e37b8bad5bda",
+  "assessedCount": 73,
+  "finalCount": 73,
   "assessedIds": [
     "meta-ig-18144035935652051",
+    "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -23,7 +24,6 @@
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
-    "meta-ig-18144789436596678",
     "g2-13q9t1x",
     "flight-138vxgk",
     "flight-12vxnfq",
@@ -64,6 +64,7 @@
     "gs-91769",
     "g2-31pd49",
     "g2-1gbztrr",
+    "meta-ig-18144789436596678",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
     "benefit-drei-plus-aekytk",
@@ -80,6 +81,7 @@
   ],
   "finalIds": [
     "meta-ig-18144035935652051",
+    "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "meta-ig-18125799325985907",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -97,7 +99,6 @@
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
-    "meta-ig-18144789436596678",
     "g2-13q9t1x",
     "flight-138vxgk",
     "flight-12vxnfq",
@@ -138,6 +139,7 @@
     "gs-91769",
     "g2-31pd49",
     "g2-1gbztrr",
+    "meta-ig-18144789436596678",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
     "benefit-drei-plus-aekytk",
@@ -152,10 +154,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "c7b0b87fa20c7dd1b8fe606bf4e94059f701b01adcf463966617e0bdfb0f4a23",
+  "finalAssessedCoreHash": "c542cdf959032bd2034d61e867a9f7d691f1dff228e645f6c4ec83fef3f017ab",
   "source": [
     {
       "id": "meta-ig-18144035935652051",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
+    {
+      "id": "instagram-ai-d0f02774b0df",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -425,21 +442,6 @@
     },
     {
       "id": "fc4g-1f2mc3",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-18144789436596678",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1114,6 +1116,21 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "meta-ig-18144789436596678",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
       "id": "benefit-drei-plus-1m300u0",
       "status": "review",
       "quarantineEligible": false,
@@ -1318,6 +1335,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "instagram-ai-d0f02774b0df",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-1sbfgzq",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1399,11 +1421,6 @@
       },
       {
         "id": "fc4g-1f2mc3",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-18144789436596678",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -1608,6 +1625,11 @@
         "reason": "manual-protection"
       },
       {
+        "id": "meta-ig-18144789436596678",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "benefit-drei-plus-1m300u0",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1735,17 +1757,23 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 72,
+      "assessedCount": 73,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 72,
+      "keptCount": 73,
       "assessments": [
         {
           "id": "meta-ig-18144035935652051",
           "eligible": false,
           "action": "retained",
           "reason": "manual-period-cleared"
+        },
+        {
+          "id": "instagram-ai-d0f02774b0df",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "flight-1sbfgzq",
@@ -1848,12 +1876,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-18144789436596678",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "g2-13q9t1x",
@@ -2091,6 +2113,12 @@
         },
         {
           "id": "g2-1gbztrr",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ig-18144789436596678",
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
@@ -2177,17 +2205,23 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 72,
+      "assessedCount": 73,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 72,
+      "keptCount": 73,
       "assessments": [
         {
           "id": "meta-ig-18144035935652051",
           "eligible": false,
           "action": "retained",
           "reason": "manual-period-cleared"
+        },
+        {
+          "id": "instagram-ai-d0f02774b0df",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "flight-1sbfgzq",
@@ -2290,12 +2324,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-18144789436596678",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "g2-13q9t1x",
@@ -2533,6 +2561,12 @@
         },
         {
           "id": "g2-1gbztrr",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ig-18144789436596678",
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
@@ -2623,6 +2657,7 @@
   "quarantined": [],
   "reviewIds": [
     "meta-ig-18144035935652051",
+    "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
     "meta-ig-18135640468834453",
@@ -2638,7 +2673,6 @@
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
-    "meta-ig-18144789436596678",
     "g2-13q9t1x",
     "flight-138vxgk",
     "flight-12vxnfq",
@@ -2676,6 +2710,7 @@
     "gs-91769",
     "g2-31pd49",
     "g2-1gbztrr",
+    "meta-ig-18144789436596678",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
     "benefit-drei-plus-aekytk",
