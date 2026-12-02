@@ -8,10 +8,6 @@ on:
         type: choice
         options: [inspect-password, password-login]
         default: inspect-password
-      owner_retry_after_credentials_update:
-        description: Explicit owner-requested retry with updated credentials; temporary local-pause exception
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency:
@@ -45,7 +41,6 @@ jobs:
         env:
           TIKTOK_USERNAME: ${{ secrets.TIKTOK_USERNAME }}
           TIKTOK_PASSWORD: ${{ secrets.TIKTOK_PASSWORD }}
-          TIKTOK_OWNER_REQUESTED_RETRY: ${{ inputs.owner_retry_after_credentials_update }}
         run: node scripts/check-tiktok-cloud-login-auth.mjs
       - uses: actions/upload-artifact@v4
         if: always()
