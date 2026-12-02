@@ -198,6 +198,9 @@ test('official source verification precedes editorial copy; cached retries never
   const input = { ...original, pipelineLifecycle: { manualDecision: 'approved' } };
   const description = 'Bis einschließlich 30.11.2026 gibt es bei foodora zum Kauf eines Big Mac, McChicken, Filet-o-Fish, Crispy Veggie Burgers oder McPops in Strawberry, Chocolate oder Stracciatella ein zweites Exemplar desselben Produkts gratis. Der Mindestbestellwert bleibt unverändert. Das Angebot gilt in teilnehmenden Restaurants in Österreich, solange der Vorrat reicht. Produkte enthalten teilweise Schmelzkäsezubereitung; panierte Hühnerprodukte sind aus Hühnerfleischstücken geformt und zusammengefügt. Weitere Infos: www.foodora.at/mcdonalds';
   const previous = process.env.APPROVAL_SOURCE_COPY_REVIEW;
+  const previousKey = process.env.OPENAI_API_KEY;
+  const previousCacheOnly = process.env.APPROVAL_COPY_CACHE_ONLY;
+  const originalFetch = globalThis.fetch;
   process.env.APPROVAL_SOURCE_COPY_REVIEW = '1';
   let calls = 0, reads = 0;
   let pageHtml = html;
@@ -229,6 +232,23 @@ test('official source verification precedes editorial copy; cached retries never
     assert.deepEqual(waiting.allowedDeals[0].enrichmentFields, ['description']);
     assert.equal(waiting.allowedDeals[0].approvalPublicationMode, 'two-stage-v1');
     assert.equal(calls, 2, 'cache-only mode must never call a model');
+    // The watchdog workflow deliberately supplies an empty key. Replay a real
+    // bound memo without an injected model request, then exercise a cache miss.
+    process.env.OPENAI_API_KEY = '';
+    process.env.APPROVAL_COPY_CACHE_ONLY = '1';
+    let forbiddenRequests = 0;
+    globalThis.fetch = async () => { forbiddenRequests++; throw Error('No network is permitted in this cache-only test'); };
+    const { approvalModelRequest, ...noKeyOptions } = options;
+    const noKeyCached = await validateApprovalCandidates([retry], noKeyOptions);
+    assert.equal(noKeyCached.allowedDeals.length, 1);
+    assert.equal(noKeyCached.allowedDeals[0].description, description, 'a blank key must not skip the verified cache patch');
+    assert.deepEqual(noKeyCached.allowedDeals[0].approvalCopyReview, approved.approvalCopyReview);
+    const noKeyMissing = await validateApprovalCandidates([input], noKeyOptions);
+    assert.equal(noKeyMissing.allowedDeals.length, 1);
+    assert.equal(noKeyMissing.allowedDeals[0].approvalCopyReview.waitingForSlot, true);
+    assert.deepEqual(noKeyMissing.allowedDeals[0].enrichmentFields, ['description']);
+    assert.equal(forbiddenRequests, 0, 'cache hit and cache miss cannot start a provider request');
+    assert.equal(calls, 2, 'only the initial offline memo fixture used the injected request');
     pageHtml = html.replaceAll('30.11.2026', '12.11.2026');
     const withdrawn = await validateApprovalCandidates([retry], { ...options, approvalCachedReviewOnly: true });
     assert.equal(withdrawn.allowedDeals.length, 0);
@@ -240,6 +260,11 @@ test('official source verification precedes editorial copy; cached retries never
     assert.equal(forged.allowedDeals.length, 0, 'original source fields must still match; a memo/hash is no proof');
     assert.equal(calls, 2);
   } finally {
+    globalThis.fetch = originalFetch;
+    if (previousKey === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = previousKey;
+    if (previousCacheOnly === undefined) delete process.env.APPROVAL_COPY_CACHE_ONLY;
+    else process.env.APPROVAL_COPY_CACHE_ONLY = previousCacheOnly;
     if (previous === undefined) delete process.env.APPROVAL_SOURCE_COPY_REVIEW;
     else process.env.APPROVAL_SOURCE_COPY_REVIEW = previous;
   }

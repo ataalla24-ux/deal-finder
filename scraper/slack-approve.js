@@ -826,7 +826,7 @@ async function validateApprovalCandidates(deals, options = {}) {
     || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
     .map(deal => [deal.id, { title: deal.title, description: deal.description }]));
   candidates = candidates.map(deal => preparePublicationTitle(deal, { existingIds }));
-  if (process.env.APPROVAL_SOURCE_COPY_REVIEW === '1' && (options.approvalModelRequest || process.env.OPENAI_API_KEY)) {
+  if (process.env.APPROVAL_SOURCE_COPY_REVIEW === '1' && (options.approvalModelRequest || process.env.OPENAI_API_KEY || process.env.APPROVAL_COPY_CACHE_ONLY === '1')) {
     const { reviewApprovedCopy } = await import('../scripts/automatic-deal-maintenance.mjs');
     const reviewed = await reviewApprovedCopy(candidates.filter(deal => humanApproved(deal) && !isCommunitySubmission(deal)
       && !(deal.reviewedSourceCopy?.rule === deal.id && sourceEvidence.get(deal.id)?.campaignId === deal.id)), {

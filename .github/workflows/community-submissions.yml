@@ -1,9 +1,15 @@
 name: "Community Deal Intake"
+run-name: ${{ inputs.watchdog_recovery && 'Community intake catch-up' || 'Community Deal Intake' }}
 
 on:
   schedule:
     - cron: '2,17,32,47 * * * *'
   workflow_dispatch:
+    inputs:
+      watchdog_recovery:
+        description: Deliver Community submissions without running unrelated collectors or models
+        type: boolean
+        default: false
 
 concurrency:
   group: deal-state-writer

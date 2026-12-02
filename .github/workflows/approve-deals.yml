@@ -1,4 +1,5 @@
 name: ✅ Approve Deals from Slack
+run-name: ${{ inputs.message_ts && 'Slack approval targeted' || 'Slack approval full scan' }}
 
 on:
   schedule:
@@ -89,7 +90,7 @@ jobs:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
           GH_TOKEN: ${{ github.token }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ github.event.inputs.cached_review_only != 'true' && secrets.OPENAI_API_KEY || '' }}
           FREEFINDER_ASTRA_ENRICHMENT: '1'
           FREEFINDER_DEAL_IMAGE_PILOT: '1'
           FREEFINDER_GENERATED_DEAL_PHOTOS: '0'

@@ -23,6 +23,20 @@ test('Community-only dispatch is opt-in and skips exactly the five upstream sour
     assert.doesNotMatch(step(name), /if:.*community_intake_only/);
   }
   assert.match(delivery, /COMMUNITY_INTAKE_ONLY:.*github\.event_name == 'workflow_dispatch'.*inputs\.community_intake_only == true/);
+  assert.match(workflow, /WATCHDOG_COMMUNITY_RECOVERY:.*workflow_run\.name == 'Community Deal Intake'.*workflow_run\.display_title == 'Community intake catch-up'.*workflow_run\.event == 'workflow_dispatch'.*workflow_run\.head_branch == 'main'.*workflow_run\.head_repository\.full_name == github\.repository/);
+  assert.match(delivery, /COMMUNITY_INTAKE_ONLY:.*env\.WATCHDOG_COMMUNITY_RECOVERY == 'true'/);
+  for (const name of ['Refresh Instagram merchant registry', 'Verify fresh Instagram candidates via Graph API',
+    'Reverify Firecrawl outputs', 'Build Deal Source Health', 'Build Social Food loss funnel and review candidates',
+    'Commit dispatch state']) {
+    assert.match(step(name), /if:.*env\.WATCHDOG_COMMUNITY_RECOVERY != 'true'/);
+  }
+  const intake = fs.readFileSync(path.join(root, '.github/workflows/community-submissions.yml'), 'utf8');
+  assert.match(intake, /run-name:.*inputs\.watchdog_recovery.*'Community intake catch-up'/);
+  assert.match(intake, /watchdog_recovery:\s+description:[^\n]+\s+type: boolean\s+default: false/);
+  assert.match(intake, /load-intake\s+node scraper\/fetch-community-submissions\.js\s+node scripts\/community-private-state\.mjs save-intake/);
+  const approval = fs.readFileSync(path.join(root, '.github/workflows/approve-deals.yml'), 'utf8');
+  assert.match(approval, /run-name:.*inputs\.message_ts.*'Slack approval targeted'.*'Slack approval full scan'/);
+  assert.match(approval, /OPENAI_API_KEY:.*cached_review_only != 'true'.*secrets\.OPENAI_API_KEY \|\| ''/);
   assert.match(delivery, /DEAL_CARD_EDITOR_ENABLED: '0'/);
   assert.match(step('Mark posted community submissions as queued'), /node scraper\/ack-community-submissions\.js/);
 });

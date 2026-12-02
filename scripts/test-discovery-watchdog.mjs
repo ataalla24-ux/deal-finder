@@ -13,46 +13,105 @@ class MemoryKV {
   async list({ prefix }) { return { keys: [...this.data.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })) }; }
 }
 const now = new Date('2026-10-07T18:00:00Z');
-const env = { META_DISCOVERY_WATCHDOG_ENABLED: '1', GITHUB_WORKFLOW_TOKEN: 'test', REFERRAL_KV: new MemoryKV() };
-let dispatched = [], enabled = '1', state = 'active', runs = [], failMeta = false;
-const api = async (url, init) => {
-  if (url.includes('/variables/')) return Response.json({ value: enabled });
-  if (failMeta && url.includes('meta-instagram-deals.yml')) return new Response('', { status: 503 });
-  if (url.endsWith('/dispatches')) { dispatched.push(url); assert.deepEqual(JSON.parse(init.body), { ref: 'main' }); return new Response(null, { status: 204 }); }
-  if (url.includes('/runs?')) return Response.json({ workflow_runs: runs });
-  return Response.json({ state });
-};
+const meta = 'meta-instagram-deals.yml';
+const central = 'daily-digest.yml';
+const intake = 'community-submissions.yml';
+const approval = 'approve-deals.yml';
+const jobs = [meta, central, intake, approval];
+
+function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, lostResponse = false } = {}) {
+  const dispatched = [];
+  const env = { META_DISCOVERY_WATCHDOG_ENABLED: '1', GITHUB_WORKFLOW_TOKEN: 'test', REFERRAL_KV: new MemoryKV() };
+  const fetchImpl = async (url, init) => {
+    if (url.includes('/variables/')) {
+      if (failure === 'variable') return new Response('', { status: 503 });
+      return Response.json({ value: enabled });
+    }
+    const job = jobs.find(name => url.includes('/workflows/' + name));
+    assert.ok(job, 'Only existing repository workflows may be requested');
+    if (job === failure) return new Response('', { status: 503 });
+    if (url.endsWith('/dispatches')) {
+      dispatched.push([job, JSON.parse(init.body)]);
+      if (lostResponse) throw new Error('Response lost');
+      return new Response(null, { status: 204 });
+    }
+    if (url.includes('/runs?')) return Response.json({ workflow_runs: runs[job] || [] });
+    return Response.json({ state });
+  };
+  return { dispatched, run: (time = now) => runDiscoveryWatchdog(env, { fetchImpl, now: time }) };
+}
+const actions = report => Object.fromEntries(report.results.map(({ workflow, action }) => [workflow, action]));
+const approvalRun = (properties = {}) => ({ event: 'schedule', status: 'completed', conclusion: 'success',
+  created_at: '2026-10-07T16:30:00Z', updated_at: '2026-10-07T17:55:00Z', ...properties });
+
 assert.equal((await runDiscoveryWatchdog({}, { fetchImpl: () => assert.fail('disabled') })).status, 'disabled');
-enabled = '0';
-assert.equal((await runDiscoveryWatchdog(env, { fetchImpl: api, now })).status, 'paused');
-assert.equal(dispatched.length, 0);
-enabled = '1'; state = 'disabled_manually';
-assert((await runDiscoveryWatchdog(env, { fetchImpl: api, now })).results.every((r) => r.action === 'disabled'));
-state = 'active'; runs = [{ status: 'in_progress', created_at: '2026-10-07T15:00:00Z' }];
-assert((await runDiscoveryWatchdog(env, { fetchImpl: api, now })).results.every((r) => r.action === 'already-running'));
-runs = [{ status: 'completed', created_at: '2026-10-07T17:50:00Z' }];
-assert((await runDiscoveryWatchdog(env, { fetchImpl: api, now })).results.every((r) => r.action === 'recent'));
-runs = [];
-assert((await runDiscoveryWatchdog(env, { fetchImpl: api, now })).results.every((r) => r.action === 'requested'));
-assert.equal(dispatched.length, 2);
-assert((await runDiscoveryWatchdog(env, { fetchImpl: api, now: new Date(+now + 15 * 60000) })).results.every((r) => r.action === 'cooldown'));
-assert.equal(dispatched.length, 2);
-const mixed = await runDiscoveryWatchdog(env, { fetchImpl: api, now: new Date(+now + 35 * 60000) });
-assert.equal(mixed.results[0].action, 'cooldown'); assert.equal(mixed.results[1].action, 'requested');
-env.REFERRAL_KV = new MemoryKV(); failMeta = true;
-const degraded = await runDiscoveryWatchdog(env, { fetchImpl: api, now });
-assert.equal(degraded.status, 'degraded');
-assert.equal(degraded.results[0].action, 'failed');
-assert.equal(degraded.results[1].action, 'requested', 'independent delivery retry survives collector API errors');
-env.REFERRAL_KV = new MemoryKV(); failMeta = false;
-let lost = 0;
-const lostResponse = async (url, init) => {
-  if (url.endsWith('/dispatches')) { lost += 1; throw new Error('Response lost'); }
-  return api(url, init);
-};
-await runDiscoveryWatchdog(env, { fetchImpl: lostResponse, now });
-await runDiscoveryWatchdog(env, { fetchImpl: lostResponse, now: new Date(+now + 60000) });
-assert.equal(lost, 2, 'no immediate duplicate dispatch after ambiguous network outcome');
+const paused = watchdogFixture({ enabled: '0' });
+assert.deepEqual(actions(await paused.run()), { [meta]: 'paused', [central]: 'paused', [intake]: 'requested', [approval]: 'requested' });
+assert.deepEqual(paused.dispatched, [
+  [intake, { ref: 'main', inputs: { watchdog_recovery: 'true' } }],
+  [approval, { ref: 'main', inputs: { cached_review_only: 'true' } }],
+]);
+const disabled = watchdogFixture({ state: 'disabled_manually' });
+assert((await disabled.run()).results.every(row => row.action === 'disabled'));
+assert.equal(disabled.dispatched.length, 0);
+
+for (const state of ['queued', 'in_progress', 'waiting', 'pending']) {
+  const active = watchdogFixture({ runs: {
+    [meta]: [{ status: state }], [central]: [{ status: state }],
+    [intake]: [{ status: state }], [approval]: [approvalRun({ status: state })],
+  } });
+  assert((await active.run()).results.every(row => row.action === 'already-running'));
+  assert.equal(active.dispatched.length, 0);
+}
+const recent = watchdogFixture({ runs: {
+  [meta]: [{ status: 'completed', created_at: '2026-10-07T17:50:00Z' }],
+  [central]: [{ status: 'completed', created_at: '2026-10-07T17:50:00Z' }],
+  [intake]: [approvalRun({ event: 'workflow_dispatch' })],
+  [approval]: [approvalRun({ event: 'workflow_dispatch', display_title: 'Slack approval full scan' })],
+} });
+assert((await recent.run()).results.every(row => row.action === 'recent'));
+assert.equal(recent.dispatched.length, 0);
+
+for (const status of ['completed', 'queued']) {
+  const followup = watchdogFixture({ runs: {
+    [central]: [
+      { status, display_title: 'Central community intake catch-up', created_at: '2026-10-07T17:55:00Z' },
+      { status: 'completed', display_title: 'Central Deal Dispatch', created_at: '2026-10-07T16:55:00Z' },
+    ],
+  } });
+  assert.equal(actions(await followup.run())[central], status === 'completed' ? 'requested' : 'already-running');
+}
+
+const overdue = watchdogFixture({ runs: {
+  [intake]: [approvalRun({ conclusion: 'failure' })],
+  [approval]: [
+    approvalRun({ event: 'workflow_dispatch', display_title: 'Slack approval targeted' }),
+    approvalRun({ event: 'workflow_dispatch', display_title: 'Legacy dispatch' }),
+    approvalRun({ conclusion: 'cancelled' }),
+    approvalRun({ updated_at: '2026-10-07T18:01:00Z' }),
+    approvalRun({ updated_at: '2026-10-07T17:44:59Z' }),
+  ],
+} });
+assert((await overdue.run()).results.every(row => row.action === 'requested'));
+assert.deepEqual(overdue.dispatched.slice(0, 2), [[meta, { ref: 'main' }], [central, { ref: 'main' }]]);
+assert((await overdue.run(new Date(+now + 60_000))).results.every(row => row.action === 'cooldown'));
+assert.equal(overdue.dispatched.length, 4);
+const mixed = await overdue.run(new Date(+now + 35 * 60_000));
+assert.deepEqual(actions(mixed), { [meta]: 'cooldown', [central]: 'requested', [intake]: 'requested', [approval]: 'requested' });
+
+for (const failure of [meta, 'variable', approval]) {
+  const broken = watchdogFixture({ failure });
+  const result = await broken.run();
+  assert.equal(result.status, 'degraded');
+  assert.equal(actions(result)[intake], 'requested');
+  assert.equal(actions(result)[approval], failure === approval ? 'failed' : 'requested');
+  assert.equal(actions(result)[central], failure === 'variable' ? 'failed' : 'requested');
+}
+
+const lost = watchdogFixture({ lostResponse: true });
+assert((await lost.run()).results.every(row => row.action === 'failed'));
+assert((await lost.run(new Date(+now + 60_000))).results.every(row => row.action === 'cooldown'));
+assert.equal(lost.dispatched.length, 4, 'No immediate retry after an ambiguous dispatch');
 
 const kv = new MemoryKV();
 const workerEnv = { REFERRAL_KV: kv, COMMUNITY_SYNC_TOKEN: 'test-sync' };
