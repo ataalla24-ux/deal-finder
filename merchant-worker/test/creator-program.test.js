@@ -411,7 +411,7 @@ async function runtime() {
             const f = await this.storage.get('fixture:receipt:' + proof.purchaseToken);
             const row = f?.entries?.find(x => x.order.orderId === proof.orderId) || f?.entries?.at(-1) || f;
             if (!row?.order || !row.purchase) throw Error('Missing fixture order');
-            return { purchase: row.purchase, order: { ...row.order, purchaseToken: proof.purchaseToken } };
+            return { purchase: row.purchase, order: { purchaseToken: proof.purchaseToken, ...row.order } };
           }
           async verifyGoogleRefund(proof, partners, existing) {
             return this.verify({platform:'android',purchaseToken:proof.purchaseToken}, partners, existing);
@@ -1372,14 +1372,16 @@ test('Google confirmation books complete history once and refund callbacks rever
   assert.equal(foodie(await l.call('summary')).commissionCents, 120);
   assert.equal(Object.keys(state).filter(k => k.startsWith('payment:')).length, 2);
 });
-test('Google read failure on an existing creator holds the payout before recording any lifecycle receipt', async () => {
+for (const mismatch of [false, true]) test('Google ' + (mismatch ? 'receipt mismatch' : 'read failure') +
+  ' on an existing creator holds the payout before recording any lifecycle receipt', async () => {
   const l = await ledger(); await l.seed();
   const receipt = { ...google(), now: NOW };
   receipt.purchase.lineItems[0].latestSuccessfulOrderId = receipt.order.orderId;
   await l.fixture('put', { values: { ['fixture:receipt:' + TOKEN]: receipt } });
   await l.api('confirm', { platform: 'android', purchaseToken: TOKEN });
   const key = 'android:' + await creatorHash(TOKEN);
-  await l.fixture('put', { values: { ['fixture:receipt:' + TOKEN]: {},
+  const invalid = mismatch ? { ...receipt, order: { ...receipt.order, purchaseToken: 'different-token' } } : {};
+  await l.fixture('put', { values: { ['fixture:receipt:' + TOKEN]: invalid,
     'fixture:google-proof': { messageId: 'publisher-retry', purchaseToken: TOKEN } } });
   const options = { headers: { authorization: 'Bearer fixture-google-notification' } };
   await l.api('google-notifications', {}, 503, options);

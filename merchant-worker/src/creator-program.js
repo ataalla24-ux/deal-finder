@@ -353,22 +353,22 @@ export class CreatorProgramLedger {
       if (!apple) {
         await this.throttle('notifications', now);
         throttled = true;
-        try {
-          play = await this.readSubscriptionPlay(proof, known);
-        } catch (error) {
-          if (known) await markForReview();
-          throw error;
-        }
       }
-      const fact = apple ? subscriptionLifecycleApple(proof, now) : subscriptionLifecycleGoogle(proof, play, now);
-      // A renewal without the original offer can belong to a creator. Leave it on the creator retry path.
-      const offer = play?.order?.lineItems?.[0]?.subscriptionDetails?.offerId;
-      const isInitial = play?.order?.orderId && !play.order.orderId.includes('..') && !play.purchase?.linkedPurchaseToken;
-      const excludedCreator = !apple && !known && (!partners.some(p => p.playOfferId)
-        || play.purchase?.lineItems?.length === 1 && play.purchase.lineItems[0].productId !== MONTHLY.android
-        || isInitial && !partners.some(p => p.playOfferId && p.playOfferId === offer));
-      marker = apple && !fact ? { excludedCreator: false }
-        : await recordSubscriptionLifecycle(this.storage, lifecycleKey, fact, Boolean(excludedCreator), creatorHash, now);
+      try {
+        if (!apple) play = await this.readSubscriptionPlay(proof, known);
+        const fact = apple ? subscriptionLifecycleApple(proof, now) : subscriptionLifecycleGoogle(proof, play, now);
+        // A renewal without the original offer can belong to a creator. Leave it on the creator retry path.
+        const offer = play?.order?.lineItems?.[0]?.subscriptionDetails?.offerId;
+        const isInitial = play?.order?.orderId && !play.order.orderId.includes('..') && !play.purchase?.linkedPurchaseToken;
+        const excludedCreator = !apple && !known && (!partners.some(p => p.playOfferId)
+          || play.purchase?.lineItems?.length === 1 && play.purchase.lineItems[0].productId !== MONTHLY.android
+          || isInitial && !partners.some(p => p.playOfferId && p.playOfferId === offer));
+        marker = apple && !fact ? { excludedCreator: false }
+          : await recordSubscriptionLifecycle(this.storage, lifecycleKey, fact, Boolean(excludedCreator), creatorHash, now);
+      } catch (error) {
+        if (known) await markForReview();
+        throw error;
+      }
     }
     if (!apple && !known && marker.excludedCreator) return { ok: true, ignored: true };
     if (apple && (!proof.rawTransaction || proof.rawTransaction.productId !== MONTHLY.ios)) return { ok: true, ignored: true };
