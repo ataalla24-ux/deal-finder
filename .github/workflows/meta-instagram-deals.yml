@@ -110,10 +110,11 @@ jobs:
           META_AD_LIBRARY_FOOD_ONLY: '1'
           META_AD_LIBRARY_MAX_COVERAGE: '1'
           META_AD_LIBRARY_MAX_TERMS_PER_RUN: '200'
-          META_AD_LIBRARY_MAX_PAGES_PER_TERM: '1000'
+          META_AD_LIBRARY_MAX_PAGES_PER_TERM: '3'
           META_AD_LIBRARY_PAGE_SIZE: '1000'
-          META_AD_LIBRARY_SEED_REQUESTS: '2'
-          META_AD_LIBRARY_MAX_REQUESTS: ${{ inputs.validation_scan && '16' || '1000' }}
+          META_AD_LIBRARY_MAX_REQUESTS: ${{ inputs.validation_scan && '16' || '24' }}
+          META_AD_LIBRARY_HEAD_RESCAN_HOURS: '6'
+          META_AD_LIBRARY_EMPTY_HEAD_RESCAN_HOURS: '12'
           META_AD_LIBRARY_RUNTIME_MINUTES: '50'
           INSTAGRAM_SHARED_QUOTA_ENABLED: '1'
           INSTAGRAM_SHARED_ADAPTIVE_MAX_REQUESTS_PER_HOUR: ${{ inputs.validation_scan && '0' || '1000' }}

@@ -14,6 +14,7 @@ export function smallerAdPageSize(size) {
 // promise chronological order, so every result page is eventually visited.
 export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now = new Date(),
   maxRequests = 190, maxPagesPerTerm = 190, headsOnly = false, fetchPage, pageSize = 1000,
+  headRescanHours = 1, emptyHeadRescanHours = 3,
   onItem, seen = new Set(), deadline = Infinity, clock = Date.now, safeError = (error) => String(error.message),
 }) {
   const state = { version: 1, scope, queries: {} };
@@ -30,36 +31,54 @@ export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now =
   }
   const raw = [], errors = [], usage = [], selectedTerms = new Set();
   const result = { raw, errors, usage, selectedTerms: [], state, requests: 0, fetched: 0,
-    failure: null, budgetDeferred: false, stopReason: '', completedQueries: 0 };
+    headRequests: 0, backfillRequests: 0, failure: null, budgetDeferred: false, stopReason: '', completedQueries: 0 };
   const visits = new Map();
+  const retryAt = (error, fallbackHours) => {
+    const hint = String(error?.retryAfter || '').trim();
+    const hintedTime = /^\d+(?:\.\d+)?$/.test(hint)
+      ? clock() + Number(hint) * 1000 : Date.parse(hint);
+    return new Date(Math.max(now.getTime() + fallbackHours * HOUR,
+      Number.isFinite(hintedTime) ? hintedTime : 0)).toISOString();
+  };
+  const canRetry = (query) => !(Date.parse(query.retryAt || '') > now.getTime());
+  const regularHours = Number.isFinite(headRescanHours) && headRescanHours >= 1 ? headRescanHours : 1;
+  const emptyHours = Number.isFinite(emptyHeadRescanHours) && emptyHeadRescanHours >= 3 ? emptyHeadRescanHours : 3;
   const heads = terms.filter((term) => {
     const query = state.queries[term];
-    return Date.parse(query.retryAt || '') > now.getTime() ? false
-      : now.getTime() - (Date.parse(query.lastHeadAt) || 0) >= (query.emptyHead ? 3 : 1) * HOUR;
+    return canRetry(query)
+      && now.getTime() - (Date.parse(query.lastHeadAt) || 0) >= (query.emptyHead ? emptyHours : regularHours) * HOUR;
   }).sort((a, b) => (Date.parse(state.queries[a].lastHeadAt) || 0) - (Date.parse(state.queries[b].lastHeadAt) || 0));
   const queue = heads.map((term) => ({ term, head: true }));
-  const backfill = terms.filter((term) => state.queries[term].resumeAfter && !(Date.parse(state.queries[term].retryAt || '') > now.getTime()))
+  const backfill = terms.filter((term) => state.queries[term].resumeAfter && canRetry(state.queries[term]))
     .sort((a, b) => (Date.parse(state.queries[a].lastPageAt) || 0) - (Date.parse(state.queries[b].lastPageAt) || 0))
     .map((term) => ({ term, head: false }));
-  // The seed reserves a small share for unfinished pages even if organic
-  // discovery subsequently consumes all shared capacity. Fresh heads dominate.
-  if (headsOnly) queue.splice(Math.min(queue.length, Math.max(1, Math.floor(maxRequests * 0.75))), 0,
-    ...backfill.slice(0, Math.max(1, Math.floor(maxRequests / 4))));
-  else queue.push(...backfill);
+  // Reserve part of a bounded run for its oldest unfinished cursors even
+  // when more query heads are due than the run can visit.
+  const backfillShare = Math.max(1, Math.floor(maxRequests / 4));
+  const headShare = Math.max(1, Math.floor(maxRequests * 0.75));
+  const reservedBackfill = backfill.slice(0, backfillShare);
+  if (!headsOnly && reservedBackfill.length) queue.unshift(reservedBackfill.shift());
+  queue.splice(Math.min(queue.length, headShare), 0, ...reservedBackfill);
+  if (!headsOnly) queue.push(...backfill.slice(backfillShare));
+  const queuedBackfills = new Set(queue.filter((entry) => !entry.head).map((entry) => entry.term));
   const attempted = new Set();
+  let stoppedByTermLimit = false;
   while (queue.length && result.requests < maxRequests) {
     if (clock() >= deadline) { result.stopReason = 'runtime-deadline'; break; }
     const { term, head } = queue.shift();
+    if (!head) queuedBackfills.delete(term);
     const query = state.queries[term];
     const after = head ? '' : query.resumeAfter;
-    if (!head && !after) continue;
-    if ((visits.get(term) || 0) >= maxPagesPerTerm) continue;
+    if ((!head && !after) || !canRetry(query)) continue;
+    if ((visits.get(term) || 0) >= maxPagesPerTerm) { stoppedByTermLimit = true; continue; }
     const key = `${term}:${after}:${query.pageSize}`;
     if (attempted.has(key)) continue;
     attempted.add(key);
     selectedTerms.add(term);
     try {
       result.requests += 1;
+      if (head) result.headRequests += 1;
+      else result.backfillRequests += 1;
       const response = await fetchPage(term, after, query.pageSize);
       query.retryAt = '';
       usage.push(response.usage);
@@ -94,7 +113,10 @@ export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now =
         query.pagesSinceHead += 1;
       }
       if (!cursor && !query.resumeAfter) { query.lastCompletedAt = now.toISOString(); result.completedQueries += 1; }
-      if (!headsOnly && query.resumeAfter) queue.push({ term, head: false });
+      if (!headsOnly && query.resumeAfter && !queuedBackfills.has(term)) {
+        queue.push({ term, head: false });
+        queuedBackfills.add(term);
+      }
     } catch (error) {
       const failure = { term, status: Number(error.status || 0), code: error.code || '', message: safeError(error) };
       if (isAdPayloadTooLarge(error)) {
@@ -102,10 +124,11 @@ export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now =
         if (smaller) {
           query.pageSize = smaller;
           queue.unshift({ term, head });
+          if (!head) queuedBackfills.add(term);
           continue;
         }
         // A heavy query must not stop the other independent searches.
-        query.retryAt = new Date(now.getTime() + HOUR).toISOString();
+        query.retryAt = retryAt(error, 1);
         errors.push({ ...failure, retryAt: query.retryAt });
         continue;
       }
@@ -118,14 +141,15 @@ export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now =
         query.resumeAfter = ''; query.lastHeadAt = ''; query.pagesSinceHead = 0;
         continue;
       }
-      result.failure = { ...failure, retryAt: new Date(now.getTime() + 6 * HOUR).toISOString() };
+      result.failure = { ...failure, retryAt: retryAt(error, 6) };
       result.stopReason = 'api-error'; break;
     }
   }
   result.selectedTerms = [...selectedTerms];
   result.pendingPages = Object.values(state.queries).filter((query) => query.resumeAfter).length;
   result.dueQueries = heads.filter((term) => state.queries[term].lastHeadAt !== now.toISOString()).length;
-  result.stopReason ||= queue.length ? 'request-budget' : headsOnly ? 'seed-complete' : 'relevant-queries-complete';
+  result.stopReason ||= queue.length ? 'request-budget'
+    : stoppedByTermLimit ? 'term-page-budget' : headsOnly ? 'seed-complete' : 'relevant-queries-complete';
   return result;
 }
 

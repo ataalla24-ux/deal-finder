@@ -65,6 +65,75 @@ const stale = await scan({ previous: first.state, maxRequests: 2, fetchPage: asy
 assert.equal(stale.failure, null);
 assert.equal(stale.pendingPages, 0);
 
+const intervalSeed = await scan({ now, fetchPage: async (term) => term.includes('Kebab') ? page(['nonempty']) : page([]) });
+const intervalCalls = [];
+const readIntervals = (hours, rescan = {}) => scan({
+  previous: intervalSeed.state, now: new Date(+now + hours * 3600000), ...rescan,
+  fetchPage: async (term, after) => { intervalCalls.push({ term, after }); return page([]); },
+});
+assert.equal((await readIntervals(0.99)).requests, 0, 'legacy heads still wait their original first hour');
+await readIntervals(1);
+assert.deepEqual(intervalCalls.splice(0), [{ term: 'Wien Kebab', after: '' }], 'legacy defaults still skip recent empty heads');
+await readIntervals(3);
+assert.deepEqual(intervalCalls.splice(0).map(call => call.term), ['Wien Kebab', 'Wien Kaffee']);
+const quietHeads = { headRescanHours: 6, emptyHeadRescanHours: 12 };
+assert.equal((await readIntervals(5.99, quietHeads)).requests, 0);
+const firstDue = await readIntervals(6, quietHeads);
+assert.equal(firstDue.headRequests, 1);
+assert.equal(firstDue.backfillRequests, 0);
+assert.deepEqual(intervalCalls.splice(0), [{ term: 'Wien Kebab', after: '' }]);
+assert.equal((await readIntervals(12, quietHeads)).headRequests, 2);
+assert.deepEqual(intervalCalls.splice(0).map(call => call.term), ['Wien Kebab', 'Wien Kaffee']);
+
+const tailTerm = 'persisted tail';
+const manyHeads = Array.from({ length: 10 }, (_, index) => 'pending head ' + index);
+const headBurstCalls = [];
+const headBurst = await scan({ terms: [...manyHeads, tailTerm], maxRequests: 4, ...quietHeads,
+  previous: { version: 1, scope: 'test', queries: {
+    [tailTerm]: { resumeAfter: 'persistent-cursor', lastHeadAt: now.toISOString(), pagesSinceHead: 1 },
+  } }, fetchPage: async (term, after) => { headBurstCalls.push({ term, after }); return page(['row']); } });
+assert.deepEqual(headBurstCalls, [{ term: tailTerm, after: 'persistent-cursor' },
+  ...manyHeads.slice(0, 3).map(term => ({ term, after: '' }))], 'a burst of due heads cannot starve the oldest continuation');
+assert.equal(headBurst.requests, 4);
+assert.equal(headBurst.headRequests, 3);
+assert.equal(headBurst.backfillRequests, 1);
+assert.equal(headBurst.stopReason, 'request-budget');
+
+const termCalls = [];
+const limitedTerm = await scan({ terms: ['Wien Kebab'], previous: first.state, now: later,
+  maxRequests: 8, maxPagesPerTerm: 2, fetchPage: async (term, after) => {
+    termCalls.push(after);
+    return after === 'k1' ? page(['continued'], 'saved-next') : page(['fresh-head'], 'new-cycle');
+  } });
+assert.deepEqual(termCalls, ['k1', ''], 'one unfinished and one refreshed page both count against the term ceiling');
+assert.equal(limitedTerm.state.queries['Wien Kebab'].resumeAfter, 'saved-next');
+assert.equal(limitedTerm.stopReason, 'term-page-budget');
+assert.equal(limitedTerm.pendingPages, 1);
+
+const pausedTermCalls = [];
+const termCooldown = await scan({ terms: ['heavy', 'healthy'], now, maxRequests: 8, pageSize: 25,
+  previous: { version: 1, scope: 'test', queries: { heavy: { resumeAfter: 'held-cursor' } } },
+  fetchPage: async (term) => {
+    pausedTermCalls.push(term);
+    if (term === 'heavy') throw Object.assign(new Error('Please reduce the amount of data'), { status: 500, code: 1 });
+    return page(['healthy']);
+  } });
+assert.deepEqual(pausedTermCalls, ['heavy', 'healthy'], 'a term cooldown also cancels its own already queued head');
+assert.equal(termCooldown.state.queries.heavy.resumeAfter, 'held-cursor');
+assert.equal(termCooldown.state.queries.heavy.retryAt, new Date(+now + 3600000).toISOString());
+assert.equal(termCooldown.failure, null);
+assert.equal((await scan({ terms: ['heavy', 'healthy'], previous: termCooldown.state,
+  now: new Date(+now + 1800000), fetchPage: () => assert.fail('cooldowns and recent heads must not fetch') })).requests, 0);
+
+for (const hint of ['43200', new Date(+now + 12 * 3600000).toUTCString()]) {
+  const providerWait = await scan({ now, clock: () => +now, fetchPage: async () => {
+    throw Object.assign(new Error('temporarily unavailable'), { status: 503, retryAfter: hint });
+  } });
+  assert.equal(providerWait.requests, 1);
+  assert.equal(providerWait.failure.retryAt, new Date(+now + 12 * 3600000).toISOString(),
+    'provider Retry-After beyond the ordinary error pause remains authoritative');
+}
+
 const config = buildConfig({ META_AD_LIBRARY_ACCESS_TOKEN: 'private-token', META_AD_LIBRARY_MAX_COVERAGE: '1',
   META_AD_LIBRARY_MAX_TERMS_PER_RUN: '200', META_AD_LIBRARY_MAX_PAGES_PER_TERM: '20',
   META_AD_LIBRARY_PAGE_SIZE: '5000', META_INSTAGRAM_MAX_RETRIES: '0' }, now);
@@ -189,7 +258,7 @@ assert.equal(classifyPromotion('Vienna Painting Workshop: 40 EUR statt 60 EUR, 2
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meta-ad-coverage-test-'));
 try {
   const env = { META_AD_LIBRARY_ACCESS_TOKEN: 'test', META_AD_LIBRARY_MAX_COVERAGE: '1', META_AD_LIBRARY_SEARCH_TERMS: 'Wien Kebab,Wien Kaffee',
-    META_AD_LIBRARY_MAX_TERMS_PER_RUN: '200', META_AD_LIBRARY_SEED_REQUESTS: '1', META_AD_LIBRARY_MAX_REQUESTS: '10',
+    META_AD_LIBRARY_MAX_TERMS_PER_RUN: '200', META_AD_LIBRARY_MAX_REQUESTS: '10',
     META_AD_LIBRARY_MAX_PAGES_PER_TERM: '10', META_AD_LIBRARY_PAGE_SIZE: '5000', META_INSTAGRAM_MAX_RETRIES: '0',
     META_INSTAGRAM_OUTPUT_ALL_VERIFIED: '1', META_INSTAGRAM_MAX_DEALS_PER_RUN: '1',
     META_INSTAGRAM_OUTPUT_PATH: path.join(tmp, 'output.json'), META_INSTAGRAM_REPORT_PATH: path.join(tmp, 'report.json'),
@@ -215,6 +284,47 @@ try {
       if (query.pathname.endsWith('/ads_archive')) { sequence.push('ads'); return Response.json({ data: [ad] }); }
       sequence.push('organic'); return Response.json({ business_discovery: { username: 'testrestaurant', media: { data: [] } } });
     } });
-  assert.deepEqual(sequence, ['ads', 'organic', 'ads'], 'a seed, organic coverage, then spare-capacity fill in that order');
+  assert.deepEqual(sequence, ['organic', 'ads', 'ads'], 'organic discovery precedes every advertising request');
+
+  // Two available slots must reach organic collection and its media refresh.
+  // Advertising receives none, and cannot reserve or retry its way past the stop.
+  const protectedSequence = [];
+  const limitedFetch = async (url) => {
+    assert.equal(limitedFetch.quotaStats.stopped, false, 'no call admitted after shared stop');
+    limitedFetch.quotaStats.requests += 1;
+    const query = new URL(url);
+    assert.equal(query.pathname.endsWith('/ads_archive'), false, 'ads cannot take organic media capacity');
+    if (query.pathname.endsWith('/321')) {
+      protectedSequence.push('media-refresh');
+      Object.assign(limitedFetch.quotaStats, { stopped: true, retryAt: later.toISOString(), stopKind: 'headroom' });
+      return Response.json({ id: '321', media_type: 'IMAGE', media_url: 'https://example.invalid/refreshed.jpg' });
+    }
+    protectedSequence.push('organic');
+    return Response.json({ business_discovery: { username: 'testrestaurant', media: { data: [] } } });
+  };
+  limitedFetch.quotaStats = { requests: 0, stopped: false, retryAt: '' };
+  const protectedRun = await runMetaInstagramCollector({ env, config: graphConfig, now: later, paths, write: false,
+    scanStatePath: path.join(tmp, 'protected-scan.json'), peerScanStatePath: path.join(tmp, 'peer.json'),
+    fetchImpl: limitedFetch,
+    enrichGraphMedia: async (entries, mediaConfig, checkedAt, options) => {
+      const refreshed = await options.refreshMediaItem({ item: { id: '321' } });
+      assert.equal(refreshed.id, '321');
+      return { entries, cache: {}, backlog: [], report: { aiCalls: 0 } };
+    },
+  });
+  assert.deepEqual(protectedSequence, ['organic', 'media-refresh']);
+  assert.equal(protectedRun.report.collectionPolicy.sharedRequestsBeforeAds, 2);
+  assert.equal(protectedRun.report.sources.instagramGraph.status, 'degraded', 'media protection stop must be reported');
+  assert.equal(protectedRun.report.sources.adLibrary.coverage.requests, 0);
+  assert.equal(protectedRun.report.sources.adLibrary.coverage.sharedRequestsUsed, 0);
+  assert.equal(protectedRun.report.sources.adLibrary.coverage.stopReason, 'shared-quota-before-ads');
+  assert.deepEqual(protectedRun.state.adLibraryScan, collected.state.adLibraryScan, 'skipped ads do not refresh saved evidence');
+
+  let failedAdCalls = 0;
+  const noHiddenRetries = await collectAdLibrary({ ...config, maxRetries: 3, adSearchTerms: ['Wien Kebab'] }, now,
+    async () => { failedAdCalls += 1; return Response.json({ error: { code: 2, message: 'temporarily unavailable' } }, { status: 503 }); });
+  assert.equal(failedAdCalls, 1, 'coverage allowance counts every real call, without hidden adapter retries');
+  assert.equal(noHiddenRetries.requests, 1);
+  assert.equal(noHiddenRetries.stopReason, 'api-error');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 console.log('Meta ad maximum coverage: pagination, checkpoints, fairness, telemetry, shared growth, active-ad validity and unlimited verified output passed');

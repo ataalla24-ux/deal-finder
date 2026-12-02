@@ -269,8 +269,9 @@ export function buildConfig(env = process.env, now = new Date()) {
     adPlatforms: ['INSTAGRAM', 'FACEBOOK'],
     maxAdTermsPerRun: numberEnv(env, 'META_AD_LIBRARY_MAX_TERMS_PER_RUN', 4, 1, 200),
     adCoverageMode: booleanEnv(env, 'META_AD_LIBRARY_MAX_COVERAGE', false),
-    adSeedRequests: numberEnv(env, 'META_AD_LIBRARY_SEED_REQUESTS', 8, 1, 200),
     maxAdRequests: numberEnv(env, 'META_AD_LIBRARY_MAX_REQUESTS', 190, 1, 1000),
+    adHeadRescanHours: numberEnv(env, 'META_AD_LIBRARY_HEAD_RESCAN_HOURS', 1, 1, 24),
+    adEmptyHeadRescanHours: numberEnv(env, 'META_AD_LIBRARY_EMPTY_HEAD_RESCAN_HOURS', 3, 3, 24),
     adPageSize: numberEnv(env, 'META_AD_LIBRARY_PAGE_SIZE', 100, 1, 5000),
     adRuntimeMinutes: numberEnv(env, 'META_AD_LIBRARY_RUNTIME_MINUTES', 50, 1, 55),
     instagramAccessToken: cleanText(env.INSTAGRAM_ACCESS_TOKEN || env.META_INSTAGRAM_ACCESS_TOKEN || '', 700),
@@ -1488,6 +1489,7 @@ export async function collectAdLibrary(config, now, fetchImpl, previousFailure =
       scope: `${config.graphVersion}:AT:${(config.adPlatforms || ['INSTAGRAM', 'FACEBOOK']).join(',')}:ACTIVE:ALL:KEYWORD_UNORDERED`, now,
       maxRequests: options.maxRequests ?? config.maxAdRequests,
       maxPagesPerTerm: config.maxAdPagesPerTerm, headsOnly: options.headsOnly,
+      headRescanHours: config.adHeadRescanHours, emptyHeadRescanHours: config.adEmptyHeadRescanHours,
       pageSize: config.adPageSize,
       onItem: options.onItem, seen: options.seen, deadline: options.deadline,
       safeError: (error) => safeErrorMessage(error, config),
@@ -1495,7 +1497,9 @@ export async function collectAdLibrary(config, now, fetchImpl, previousFailure =
         const url = new URL(adLibraryUrl(config, term));
         url.searchParams.set('limit', String(pageSize));
         if (after) url.searchParams.set('after', after);
-        return fetchMetaJson(url.toString(), config, fetchImpl);
+        // Every coverage attempt must fit the ad lane's request allowance.
+        // Payload-size retries are separately counted by the coverage scanner.
+        return fetchMetaJson(url.toString(), { ...config, maxRetries: 0 }, fetchImpl);
       },
     });
   }
@@ -2211,6 +2215,14 @@ export async function runMetaInstagramCollector(options = {}) {
     source: 'meta-instagram',
     status: 'running',
     configured,
+    collectionPolicy: {
+      order: 'instagram-and-media-before-ads',
+      adCoverageMode: config.adCoverageMode,
+      adMaxRequests: config.adCoverageMode ? config.maxAdRequests : null,
+      adMaxPagesPerTerm: config.maxAdPagesPerTerm,
+      adHeadRescanHours: config.adHeadRescanHours,
+      adEmptyHeadRescanHours: config.adEmptyHeadRescanHours,
+    },
     accountCatalogSize: accountCatalog.length,
     accountSourceSelection: { foodOnly: config.foodSourcesOnly, catalogBeforeFilter: loadedAccounts.length,
       retained: accountCatalog.length, excluded: sourceSelection.excluded },
@@ -2305,10 +2317,19 @@ export async function runMetaInstagramCollector(options = {}) {
     report.sources.adLibrary.accepted += 1;
     if (!previousAcceptedSeenIds[normalized.deal.id]) report.sources.adLibrary.newAccepted += 1;
   };
-  const scanAds = async (headsOnly) => {
+  const scanAds = async () => {
+    if (fetchImpl.quotaStats?.stopped) {
+      Object.assign(report.sources.adLibrary, {
+        status: 'degraded', budgetDeferred: true, retryAt: fetchImpl.quotaStats.retryAt || null,
+        sharedQuota: fetchImpl.quotaStats,
+        coverage: { requests: 0, sharedRequestsUsed: 0, stopReason: 'shared-quota-before-ads' },
+      });
+      return;
+    }
+    const sharedRequestsBefore = fetchImpl.quotaStats?.requests;
     const result = await collectAdLibrary(config, now, fetchImpl, nextState.adLibraryFailure, {
-      previous: nextState.adLibraryScan, headsOnly, seen: adSeen, onItem: acceptAd, deadline: adDeadline,
-      maxRequests: headsOnly ? Math.min(config.adSeedRequests, config.maxAdRequests) : config.maxAdRequests - adRequests,
+      previous: nextState.adLibraryScan, seen: adSeen, onItem: acceptAd, deadline: adDeadline,
+      maxRequests: config.maxAdRequests,
     });
     adRequests += result.requests || 0;
     nextState.adLibraryFailure = result.failure;
@@ -2325,19 +2346,14 @@ export async function runMetaInstagramCollector(options = {}) {
         mode: 'persistent-fair-pagination', queries: config.adSearchTerms.slice(0, config.maxAdTermsPerRun).length,
         pageSize: config.adPageSize, requests: adRequests, pendingPages: result.pendingPages,
         dueQueries: result.dueQueries, stopReason: result.stopReason,
+        sharedRequestsUsed: Number.isFinite(sharedRequestsBefore)
+          ? fetchImpl.quotaStats.requests - sharedRequestsBefore : null,
+        headRequests: result.headRequests, backfillRequests: result.backfillRequests,
       };
       report.sources.adLibrary.sharedQuota = fetchImpl.quotaStats || null;
     }
     for (const raw of result.raw) acceptAd(raw);
   };
-  const fillAds = async () => {
-    if (configured.adLibrary && config.adCoverageMode && adRequests < config.maxAdRequests
-      && !nextState.adLibraryFailure && !report.sources.adLibrary.budgetDeferred) await scanAds(false);
-  };
-  if (configured.adLibrary) {
-    await scanAds(config.adCoverageMode);
-  }
-
   if (configured.instagramGraph && config.instagramUserId) {
     config.scanStore = createGraphScanStore({
       ownPath: options.scanStatePath || path.join(DOCS_DIR, 'meta-instagram-scan-state.json'),
@@ -2386,9 +2402,8 @@ export async function runMetaInstagramCollector(options = {}) {
           : (result.errors.length >= requestedSources && !result.raw.length ? 'failed' : (result.errors.length ? 'degraded' : 'ok')));
     if ((result.requestBudget.stopped || fetchImpl.quotaStats?.stopped)
       && report.sources.instagramGraph.status === 'ok') report.sources.instagramGraph.status = 'degraded';
-    // Only unused shared capacity is filled after organic account/hashtag scans.
-    // Do this before slow OCR so API progress can still be saved in this run.
-    await fillAds();
+    // Organic media refreshes use the same quota as discovery and must finish
+    // before lower-priority advertising queries consume the remaining capacity.
     const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(result.raw, config, now, {
       cache: state?.mediaEvidence,
       backlog: state?.mediaBacklog,
@@ -2495,7 +2510,12 @@ export async function runMetaInstagramCollector(options = {}) {
     };
   }
 
-  if (!configured.instagramGraph || !config.instagramUserId) await fillAds();
+  report.collectionPolicy.sharedRequestsBeforeAds = fetchImpl.quotaStats?.requests ?? null;
+  if (fetchImpl.quotaStats?.stopped && report.sources.instagramGraph.status === 'ok') {
+    report.sources.instagramGraph.status = 'degraded';
+    report.sources.instagramGraph.budgetDeferred = true;
+  }
+  if (configured.adLibrary) await scanAds();
   const graphEvidence = buildInstagramGraphEvidencePayload(graphEvidenceEntries, {
     now,
     previous: previousGraphEvidence,

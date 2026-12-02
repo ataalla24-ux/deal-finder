@@ -42,6 +42,8 @@ const summary = [
   `- Food candidates: ${report.foodDiscovery?.foodDeals || 0} (${report.foodDiscovery?.newFoodDeals || 0} newly observed)`,
   `- Food account share: ${report.foodDiscovery?.selectedFoodAccounts || 0}/${report.selectedAccounts?.length || 0}`,
   `- Ad Library: ${report.sources?.adLibrary?.status || 'unknown'} (${report.sources?.adLibrary?.fetched || 0} fetched)`,
+  `- Collection priority: ${report.collectionPolicy?.order || 'legacy order'}; Ad Library allowance ${report.collectionPolicy?.adMaxRequests ?? 'legacy'} calls, head refresh ${report.collectionPolicy?.adHeadRescanHours ?? 1}h / empty ${report.collectionPolicy?.adEmptyHeadRescanHours ?? 3}h`,
+  `- Shared calls used before Ads: ${report.collectionPolicy?.sharedRequestsBeforeAds ?? 'not recorded'}; by Ads: ${report.sources?.adLibrary?.coverage?.sharedRequestsUsed ?? 'not recorded'}`,
   `- Ad coverage: ${report.sources?.adLibrary?.coverage?.requests || 0} requests, ${report.sources?.adLibrary?.selectedTerms?.length || 0}/${report.sources?.adLibrary?.coverage?.queries || 0} queries, ${report.sources?.adLibrary?.coverage?.pendingPages || 0} resumable queries; ${report.sources?.adLibrary?.coverage?.stopReason || 'legacy scan'}`,
   `- Instagram Graph: ${report.sources?.instagramGraph?.status || 'unknown'} (${report.sources?.instagramGraph?.fetched || 0} fetched)`,
   `- Media OCR: ${report.sources?.instagramGraph?.mediaEvidence?.status || 'not-run'} (${report.sources?.instagramGraph?.mediaEvidence?.withOcrText || 0} with text)`,
