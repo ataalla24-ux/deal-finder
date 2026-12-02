@@ -31,6 +31,14 @@ assert.equal(selectMerchantOfferPages({ merchants: [merchant] }, sites, { [task.
 const manyMerchants = Array.from({ length: 300 }, (_, i) => ({ ...merchant, website: `https://cafe${i}.example/` }));
 const manySites = Object.fromEntries(manyMerchants.map(m => [m.website, { status: 'ok', checkedAt: now.toISOString(), offerUrls: [`${m.website}angebote`] }]));
 assert.equal(selectMerchantOfferPages({ merchants: manyMerchants }, manySites, {}, now, 200).length, 40);
+const productiveRows = Object.fromEntries(manyMerchants.slice(-20).map(m => [m.website + 'angebote', {
+  status: 'ok', checkedAt: new Date(+now - 30 * 86400000).toISOString(), deals: [{ id: 'existing' }],
+}]));
+const congested = selectMerchantOfferPages({ merchants: manyMerchants }, manySites, productiveRows, now, 200);
+assert.equal(congested.length, 40);
+assert.equal(congested.filter(row => productiveRows[row.url]).length, 8);
+assert.equal(new Set(congested.map(row => new URL(row.url).hostname)).size, 40);
+
 assert.equal(selectMerchantOfferPages({ merchants: [merchant] }, sites, {}, now, 200, { sources: [{ url: website,
   cooldown: { reason: 'access-denied', nextRetryAt: '2026-11-15' } }] }).length, 0, 'respect Power host restriction');
 assert.equal(selectMerchantOfferPages({ merchants: [merchant] }, sites, { [task.url]: { status: 'deferred', checkedAt: '2026-10-01', retryAt: '2026-12-01' } }, now, 200)[0].url, `${website}special`, 'respect longer Retry-After');

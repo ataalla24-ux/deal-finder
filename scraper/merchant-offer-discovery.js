@@ -121,6 +121,29 @@ export function merchantRevisitDays(row, homepage, now) {
   return [7, 14, 21, 30][stable];
 }
 
+// Reserve a fifth of due slots for pages that previously produced an offer.
+// Unused slots return to the ordinary oldest-due queue, including unread pages.
+export function selectDueMerchantPages(ranked, state, limit, onePerHost = false) {
+  const selected = [], used = new Set();
+  function take(row) {
+    const key = onePerHost ? new URL(row.url).hostname : row.url;
+    if (used.has(key)) return;
+    used.add(key);
+    selected.push(row);
+  }
+  const reserved = Math.floor(limit / 5);
+  for (const row of ranked) {
+    if (selected.length >= reserved) break;
+    const previous = state[row.url];
+    if (previous?.status === 'ok' && (previous.deals?.length || previous.homepageDeals?.length)) take(row);
+  }
+  for (const row of ranked) {
+    if (selected.length >= limit) break;
+    take(row);
+  }
+  return selected;
+}
+
 // Offer pages replace homepage slots; they do not add a second request budget.
 export function selectMerchantOfferPages(directory, websiteState, offerState, now, budget, powerReport = {}, curatedPages = []) {
   const coveredUrls = new Set();
@@ -167,13 +190,8 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
   const dueAt = row => (Date.parse(row.checkedAt) || 0) + merchantRevisitDays(offerState[row.url], false, now) * DAY;
   const ranked = [...byUrl.values()].sort((a, b) => dueAt(a) - dueAt(b)
     || Number(Boolean(b.curated)) - Number(Boolean(a.curated)) || a.url.localeCompare(b.url));
-  const domains = new Set();
-  return ranked.filter(row => {
-    const host = new URL(row.url).hostname;
-    if (domains.has(host)) return false;
-    domains.add(host);
-    return true;
-  }).slice(0, Math.max(0, Math.min(40, Math.floor(budget / 5))));
+  const limit = Math.max(0, Math.min(40, Math.floor(budget / 5)));
+  return selectDueMerchantPages(ranked, offerState, limit, true);
 }
 
 export function extractMerchantOfferCandidates(html, task, now) {

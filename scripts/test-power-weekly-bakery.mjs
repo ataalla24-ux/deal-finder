@@ -85,6 +85,10 @@ test('monthly pass keeps coffee stamps together and never imports the other card
   assert.deepEqual(row.missingFields, ['Ort', 'Ablauf']);
   assert.doesNotMatch(row.description, /30|Sofortrabatt/);
   assert.equal(parse(html.replace('Dezember 2026', 'November 2026')).length, 0);
+  for (const heading of ['<h1 hidden>Dezember 2026</h1>', '<div aria-hidden="true"><h1>Dezember 2026</h1></div>',
+    '<h1><span style="display: none">Dezember 2026</span></h1>']) {
+    assert.equal(parse(html.replace('<h1>Dezember 2026</h1>', heading)).length, 0);
+  }
   assert.equal(parse(html.replace('Sind 15 Kaffeepunkte', 'Sind unbekannte Kaffeepunkte')).length, 0);
   assert.equal(parse(html.replace('</p></div></main>', ' Nur online.</p></div></main>')).length, 0);
 });

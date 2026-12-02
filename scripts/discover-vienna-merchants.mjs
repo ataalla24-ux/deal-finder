@@ -5,7 +5,7 @@ import robotsParser from 'robots-parser';
 import { resolve4 } from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 import { VIENNA_FOOD_QUERY, buildMerchantDirectory, discoveryAccounts, extractMerchantLinks, merchantWebsite } from '../scraper/vienna-merchant-discovery.js';
-import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantRevisitDays, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
+import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantRevisitDays, selectDueMerchantPages, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
 import { sourceHttpError, sourceFailureFields } from '../scraper/source-http-policy.js';
 import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 
@@ -93,13 +93,13 @@ export async function runDiscovery(options = {}) {
     if (row?.policyVersion !== 2) return 0;
     return (Date.parse(row.checkedAt) || 0) + merchantRevisitDays(row, true, now) * 86400000;
   };
-  const sites = [...homepageMerchants.keys()].map(url => ({ url, dueAt: websiteDueAt(url) }))
+  const dueSites = [...homepageMerchants.keys()].map(url => ({ url, dueAt: websiteDueAt(url) }))
     .filter(({ url, dueAt }) => dueAt <= +now && !(Date.parse(state[url]?.retryAt) > +now))
     .filter(({ url }) => !merchantOfferHostPaused(url, offerState, now, powerReport)
       && !merchantOfferHostPaused(url, state, now))
     .filter(({ url }) => !offerTasks.some(task => new URL(task.url).origin === new URL(url).origin))
-    .sort((a,b) => a.dueAt - b.dueAt || a.url.localeCompare(b.url))
-    .slice(0, budget - offerTasks.length)
+    .sort((a,b) => a.dueAt - b.dueAt || a.url.localeCompare(b.url));
+  const sites = selectDueMerchantPages(dueSites, state, budget - offerTasks.length)
     .map(task => task.url);
   const tasks = [...offerTasks, ...sites.map(url => ({ url, homepageMerchant: homepageMerchants.get(url) }))];
   const homepageCandidatesThisRun = [], offerPageCandidatesThisRun = [];

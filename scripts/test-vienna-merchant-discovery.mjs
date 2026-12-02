@@ -130,6 +130,11 @@ assert.equal(retainedHome.requests.length, 0, 'a successful active homepage is r
 assert.equal(retainedHome.report.homepageCandidatesThisRun, 0);
 assert.equal(retainedHome.report.retainedCandidateCount, 2);
 assert.equal(retainedHome.deals[0].evidence.checkedAt, homeNow.toISOString(), 'retaining output never refreshes source evidence');
+const congestedHome = await revisitHomepage({ directoryMerchants: [homeMerchant, ...Array.from({ length: 205 }, (_, i) =>
+  ({ ...homeMerchant, observedAt: homeNow.toISOString(), website: `https://a${i}.example/` }))] });
+assert.ok(congestedHome.requests.includes(homeUrl), 'new domains cannot starve a productive due homepage');
+assert.ok(congestedHome.requests.some(url => url === 'https://a0.example/'), 'new homepages retain discovery slots');
+assert.equal(congestedHome.requests.filter(url => !url.endsWith('robots.txt')).length, 200);
 const staleHome = await revisitHomepage({ at: new Date(+homeNow + 9 * 86400000) });
 assert.equal(staleHome.requests.length, 2, 'active homepage is rechecked before its old thirty-day interval');
 assert.equal(staleHome.deals.length, 0, 'a newly checked empty page cannot retain the old deal');

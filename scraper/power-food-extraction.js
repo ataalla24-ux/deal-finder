@@ -352,8 +352,10 @@ export function extractFoodOffers(html, source, options = {}) {
     const section = heading.parent('div').nextAll();
     const text = textOf($, section);
     const eligible = /^Wenn Sie bei uns immer wieder gerne eine Tasse ILLY-Caffè trinken, kommen Sie mit dem Kaffee-Pass in den Genuss einer Gratis-Tasse Wiener Melange! Verlangen Sie bitte bei Ihrem nächsten Besuch einen Kaffee-Pass und bei jeder Tasse Kaffee einen „Kaffeepunkt“, den Sie auf den Pass kleben\. Sind (\d{1,2}) Kaffeepunkte aufgeklebt, verwöhnen wir Sie mit einer Gratis-Tasse Wiener Melange\.$/.exec(text);
-    const hidden = heading.parents().add(heading).add(section).add(section.find('*'));
-    if ($('main h1').length === 1 && foodText($('main h1').text()) === month && heading.length === 1
+    const monthHeading = $('main h1');
+    const hidden = monthHeading.parents().add(monthHeading).add(monthHeading.find('*'))
+      .add(heading.parents()).add(heading).add(heading.find('*')).add(section).add(section.find('*'));
+    if (monthHeading.length === 1 && foodText(monthHeading.text()) === month && heading.length === 1
       && eligible && Number(eligible[1]) > 0 && !hidden.is('template,[hidden],[inert],[aria-hidden="true"]')
       && !hidden.filter('[style]').toArray().some(el => /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')))
       && !/\b(?:nicht|außer|ausgenommen|beendet|abgelaufen|ausschließlich|erst ab)\b/i.test(bodyText)) {
