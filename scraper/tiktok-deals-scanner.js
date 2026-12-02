@@ -1,3 +1,4 @@
+import { readVerifiedTikTokFocusOriginals } from './tiktok-public-index-queries.js';
 import { restoreVerifiedTikTokSession, cloudBrowserEnvironment, mergeTikTokPublicCandidateLinks } from './tiktok-cloud-session-runtime.js';
 import { authenticatedTikTokSearchPrevious, tikTokPublicPostRetryAt } from './tiktok-search-discovery.js';
 import '../sentry/instrument.mjs';
@@ -1780,6 +1781,7 @@ async function main() {
     indexDiscovery = await discoverTikTokLinksViaTavily({
       enabled: indexEnabled, starts: indexStarts, history: previousReport.tavilyDiscovery?.familyHistory,
       previous: previousReport.tavilyDiscovery,
+      verifiedOriginals: readVerifiedTikTokFocusOriginals(DOCS_DIR, { now: started }),
       apiKey: process.env.TAVILY_API_KEY,
       freePlanConfirmed: process.env.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED === '1',
       instagramIndex: { enabled: true, previous: instagramIndexCache },
