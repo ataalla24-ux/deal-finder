@@ -1,11 +1,43 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-01T15:05:33.645Z",
-  "beforeCount": 86,
-  "afterCount": 86,
+  "checkedAt": "2026-12-02T06:03:40.306Z",
+  "beforeCount": 83,
+  "afterCount": 83,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "g2-1hlgnly",
+      "fields": [
+        "title"
+      ],
+      "models": {
+        "editor": "gpt-6.2-sol",
+        "review": "gpt-6.2-sol"
+      },
+      "reasoningEffort": "max",
+      "reasoningMode": "pro",
+      "method": "source-grounded-draft-and-verification"
+    },
+    {
+      "id": "meta-ig-18170121955486731",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    },
+    {
+      "id": "meta-ig-18144789436596678",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
+    {
+      "id": "fc4g-13jty2q",
+      "reason": "manual-period-cleared"
+    },
     {
       "id": "fc4g-lz0vhn",
       "reason": "copy-needs-grounded-review",
@@ -61,48 +93,29 @@
       "fields": [
         "description"
       ]
-    },
-    {
-      "id": "g2-1hlgnly",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
-        "title"
-      ]
     }
   ],
   "newHides": 0,
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 86,
+    "assessedCount": 83,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 86,
+    "keptCount": 83,
     "assessments": [
       {
-        "id": "flight-2ebmv5",
+        "id": "flight-1sbfgzq",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
       },
       {
-        "id": "flight-16krx2t",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "flight-7krmp",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
         "id": "meta-ig-18125799325985907",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -144,7 +157,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -187,12 +200,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "meta-ig-18657113116042005",
@@ -291,12 +298,6 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
-        "id": "flight-rvimqp",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "flight-1hb51wy",
         "eligible": false,
         "action": "retained",
@@ -387,6 +388,18 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
+        "id": "meta-ig-18144789436596678",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "joe-omv-current-5044fa7c7e98-60064851e04f",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
         "id": "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
         "eligible": false,
         "action": "retained",
@@ -433,12 +446,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "meta-ig-18144789436596678",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "g2-15kbyb4",
@@ -599,8 +606,8 @@
     ]
   },
   "ai": {
-    "attempted": 0,
-    "corrected": 0,
+    "attempted": 2,
+    "corrected": 1,
     "deferred": 0,
     "readyForModel": 1,
     "models": {
@@ -688,8 +695,9 @@
       "fields": [
         "dates"
       ],
-      "reason": "source-unavailable",
-      "nextAttemptAt": null
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-03T06:03:40.306Z",
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     },
     {
       "id": "fc4g-w3wqsu",
@@ -712,9 +720,9 @@
       "fields": [
         "title"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "completed",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-11-28T17:07:20.701Z"
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ]
 }
