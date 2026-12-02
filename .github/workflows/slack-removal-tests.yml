@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/slack-removal-tests.yml'
+      - 'referrals-worker/src/deal-removal-recovery.js'
+      - 'referrals-worker/test/deal-removal*.test.js'
+      - 'scripts/check-deal-removal-intent.mjs'
+      - 'scripts/test-deal-removal-intent.mjs'
       - '.github/workflows/deal-moderation.yml'
       - '.github/workflows/live-deal-edit.yml'
       - 'scripts/test-moderation-feed-validation.mjs'
@@ -46,3 +50,7 @@ jobs:
         run: node scripts/test-queue-workflow-safety.mjs
       - name: Check currently valid featured replacements
         run: node scripts/test-featured-deal-reference-sync.mjs
+      - name: Check durable removal recovery without live requests
+        run: |
+          node --test referrals-worker/test/deal-removal*.test.js
+          node scripts/test-deal-removal-intent.mjs

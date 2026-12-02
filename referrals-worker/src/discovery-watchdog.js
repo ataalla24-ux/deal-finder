@@ -1,3 +1,5 @@
+import { runDealRemovalRecovery } from './deal-removal-recovery.js';
+
 // Independent of GitHub's best-effort cron; never bypasses the collector's
 // shared quota, source validation, manual approval or an explicit pause.
 function verifiedRunTime(value, now) {
@@ -87,6 +89,13 @@ export async function runDiscoveryWatchdog(env, { fetchImpl = fetch, now = new D
     } catch (error) {
       results.push({ workflow, action: 'failed', error: String(error.message).slice(0, 200) });
     }
+  }
+  // Exact saved owner removals survive failed GitHub jobs and publication delays.
+  // Recovery is independent of discovery freshness and never invents a target.
+  try {
+    results.push({ workflow: 'deal-moderation.yml', ...(await runDealRemovalRecovery(env, { fetchImpl, now })) });
+  } catch (error) {
+    results.push({ workflow: 'deal-moderation.yml', action: 'failed', error: String(error.message).slice(0, 200) });
   }
   // A paused discovery lane is explicit per workflow; independent intake and
   // approval recovery can still be healthy. Failures make the combined report degraded.

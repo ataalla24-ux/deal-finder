@@ -10,7 +10,7 @@ class MemoryKV {
   reads = 0;
   async get(key, type) { this.reads += 1; const value = this.data.get(key); return value == null ? null : type === 'json' ? JSON.parse(value) : value; }
   async put(key, value) { this.writes += 1; this.data.set(key, value); }
-  async list({ prefix }) { return { keys: [...this.data.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })) }; }
+  async list({ prefix }) { return { keys: [...this.data.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; }
 }
 const now = new Date('2026-10-07T18:00:00Z');
 const meta = 'meta-instagram-deals.yml';
@@ -40,7 +40,12 @@ function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, 
   };
   return { dispatched, run: (time = now) => runDiscoveryWatchdog(env, { fetchImpl, now: time }) };
 }
-const actions = report => Object.fromEntries(report.results.map(({ workflow, action }) => [workflow, action]));
+const regularResults = report => {
+  const recovery = report.results.find(row => row.workflow === 'deal-moderation.yml');
+  assert.equal(recovery?.action, 'idle', 'without saved owner removal intents no moderation workflow may dispatch');
+  return report.results.filter(row => jobs.includes(row.workflow));
+};
+const actions = report => Object.fromEntries(regularResults(report).map(({ workflow, action }) => [workflow, action]));
 const approvalRun = (properties = {}) => ({ event: 'schedule', status: 'completed', conclusion: 'success',
   created_at: '2026-10-07T16:30:00Z', updated_at: '2026-10-07T17:55:00Z', ...properties });
 
@@ -52,7 +57,7 @@ assert.deepEqual(paused.dispatched, [
   [approval, { ref: 'main', inputs: { cached_review_only: 'true' } }],
 ]);
 const disabled = watchdogFixture({ state: 'disabled_manually' });
-assert((await disabled.run()).results.every(row => row.action === 'disabled'));
+assert(regularResults(await disabled.run()).every(row => row.action === 'disabled'));
 assert.equal(disabled.dispatched.length, 0);
 
 for (const state of ['queued', 'in_progress', 'waiting', 'pending']) {
@@ -60,7 +65,7 @@ for (const state of ['queued', 'in_progress', 'waiting', 'pending']) {
     [meta]: [{ status: state }], [central]: [{ status: state }],
     [intake]: [{ status: state }], [approval]: [approvalRun({ status: state })],
   } });
-  assert((await active.run()).results.every(row => row.action === 'already-running'));
+  assert(regularResults(await active.run()).every(row => row.action === 'already-running'));
   assert.equal(active.dispatched.length, 0);
 }
 const recent = watchdogFixture({ runs: {
@@ -69,7 +74,7 @@ const recent = watchdogFixture({ runs: {
   [intake]: [approvalRun({ event: 'workflow_dispatch' })],
   [approval]: [approvalRun({ event: 'workflow_dispatch', display_title: 'Slack approval full scan' })],
 } });
-assert((await recent.run()).results.every(row => row.action === 'recent'));
+assert(regularResults(await recent.run()).every(row => row.action === 'recent'));
 assert.equal(recent.dispatched.length, 0);
 
 for (const status of ['completed', 'queued']) {
@@ -92,9 +97,9 @@ const overdue = watchdogFixture({ runs: {
     approvalRun({ updated_at: '2026-10-07T17:44:59Z' }),
   ],
 } });
-assert((await overdue.run()).results.every(row => row.action === 'requested'));
+assert(regularResults(await overdue.run()).every(row => row.action === 'requested'));
 assert.deepEqual(overdue.dispatched.slice(0, 2), [[meta, { ref: 'main' }], [central, { ref: 'main' }]]);
-assert((await overdue.run(new Date(+now + 60_000))).results.every(row => row.action === 'cooldown'));
+assert(regularResults(await overdue.run(new Date(+now + 60_000))).every(row => row.action === 'cooldown'));
 assert.equal(overdue.dispatched.length, 4);
 const mixed = await overdue.run(new Date(+now + 35 * 60_000));
 assert.deepEqual(actions(mixed), { [meta]: 'cooldown', [central]: 'requested', [intake]: 'requested', [approval]: 'requested' });
@@ -109,8 +114,8 @@ for (const failure of [meta, 'variable', approval]) {
 }
 
 const lost = watchdogFixture({ lostResponse: true });
-assert((await lost.run()).results.every(row => row.action === 'failed'));
-assert((await lost.run(new Date(+now + 60_000))).results.every(row => row.action === 'cooldown'));
+assert(regularResults(await lost.run()).every(row => row.action === 'failed'));
+assert(regularResults(await lost.run(new Date(+now + 60_000))).every(row => row.action === 'cooldown'));
 assert.equal(lost.dispatched.length, 4, 'No immediate retry after an ambiguous dispatch');
 
 const kv = new MemoryKV();

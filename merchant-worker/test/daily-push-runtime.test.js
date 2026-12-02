@@ -51,6 +51,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     } };
   ` }];
   for (const path of ['referrals-worker/src/index.js', 'referrals-worker/src/public-deal-state-cache.js',
+    'referrals-worker/src/deal-removal-recovery.js',
     'referrals-worker/src/pending-deal-editor.js', 'referrals-worker/src/community-review-state.js',
     'referrals-worker/src/daily-push.js', 'referrals-worker/src/daily-push-policy.js', 'referrals-worker/src/fcm-push.js',
     'scraper/deal-discovery-policy.js', 'scraper/deal-factual-guards.js', 'scraper/category-utils.js',

@@ -1,6 +1,7 @@
 import { isFoodOrDrinkDeal } from '../../scraper/native-weekly-utils.js';
 import { readPublicDealRecords, invalidatePublicDealRecords } from './public-deal-state-cache.js';
 import { DailyPushService } from './daily-push.js';
+import { enqueueDealRemoval, checkDealRemovalIntent, cancelDealRemovalRecovery } from './deal-removal-recovery.js';
 import * as pendingDealEditor from './pending-deal-editor.js';
 import { acknowledgeCommunitySlackCleanup, activeCommunityRecord, communityExpiry, dueCommunitySlackReceipts,
   getCommunityReview, listCommunityKeys, purgeExpiredCommunitySubmissions, putCommunityReview,
@@ -1891,40 +1892,7 @@ function normalizeDealRestoreInput(body = {}) {
 }
 
 async function triggerDealModerationWorkflow(env, removal) {
-  const token = envString(env, 'GITHUB_WORKFLOW_TOKEN') || envString(env, 'GITHUB_TOKEN');
-  if (!token) throw new Error('GITHUB_WORKFLOW_TOKEN is not configured');
-
-  const owner = envString(env, 'GITHUB_OWNER') || 'ataalla24-ux';
-  const repo = envString(env, 'GITHUB_REPO') || 'deal-finder';
-  const workflow = envString(env, 'GITHUB_DEAL_MODERATION_WORKFLOW') || 'deal-moderation.yml';
-  const ref = envString(env, 'GITHUB_REF') || 'main';
-  const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`;
-
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${token}`,
-      accept: 'application/vnd.github+json',
-      'content-type': 'application/json',
-      'user-agent': 'freefinder-referrals-worker',
-      'x-github-api-version': '2022-11-28',
-    },
-    body: JSON.stringify({
-      ref,
-      inputs: {
-        deal_id: removal.dealId,
-        deal_url: removal.dealUrl,
-        provider: '',
-        text: '',
-        reason: removal.reason,
-      },
-    }),
-  });
-
-  if (response.status === 204) return { ok: true, status: response.status };
-
-  const detail = cleanLongText(await response.text().catch(() => ''), 700);
-  throw new Error(`GitHub workflow dispatch failed (${response.status})${detail ? `: ${detail}` : ''}`);
+  return enqueueDealRemoval(env, removal);
 }
 
 async function triggerDealEditWorkflow(env, edit, pending = false) {
@@ -2201,8 +2169,11 @@ async function handleSignedDealRemoveLink(request, env) {
   if (request.method === 'GET') return reviewActionConfirmation('Deal entfernen', label, payload, sig);
 
   try {
-    await triggerDealModerationWorkflow(env, removal);
-    return dealRemovalHtml('Entfernung gestartet', `${label} wird entfernt. Der GitHub-Workflow laeuft jetzt; danach verschwindet der Deal aus iOS, Web und Android.`);
+    const result = await triggerDealModerationWorkflow(env, removal);
+    return dealRemovalHtml(result.dispatched ? 'Entfernung gestartet' : 'Entfernung gespeichert',
+      result.dispatched
+        ? `${label} wird entfernt. Der Auftrag bleibt bis zur bestaetigten Veroeffentlichung gespeichert.`
+        : `${label}: Dein Entfernungsauftrag ist gespeichert. Der Ausweichdienst holt die Verarbeitung automatisch nach.`);
   } catch (error) {
     return dealRemovalHtml('Entfernen fehlgeschlagen', error?.message || 'Der GitHub-Workflow konnte nicht gestartet werden.', 502);
   }
@@ -2228,6 +2199,7 @@ async function handleSignedDealRestoreLink(request, env) {
   if (request.method === 'GET') return reviewActionConfirmation('Deal wiederherstellen', restore.title || restore.dealId, payload, sig);
 
   try {
+    await cancelDealRemovalRecovery(env, { dealId: restore.dealId, dealUrl: restore.url });
     await putJsonKV(env, dealOverrideKey(restore.dealId), normalizeDealOverrideInput(restore) || {
       dealId: restore.dealId,
       url: restore.url,
@@ -2765,9 +2737,11 @@ async function handleSlackInteraction(request, env) {
   }
 
   try {
-    await triggerDealModerationWorkflow(env, removal);
+    const result = await triggerDealModerationWorkflow(env, removal);
     const label = cleanShortText(removal.title || removal.brand || removal.dealId || removal.dealUrl, 120);
-    return slackEphemeral(`Entfernung gestartet: ${label}. Der Deal verschwindet nach dem GitHub-Workflow aus iOS, Web und Android.`);
+    return slackEphemeral(result.dispatched
+      ? `Entfernung gestartet: ${label}. Der Auftrag bleibt bis zur bestaetigten Veroeffentlichung gespeichert.`
+      : `Entfernung gespeichert: ${label}. Der Ausweichdienst holt die Verarbeitung automatisch nach.`);
   } catch (error) {
     return slackEphemeral(`Entfernen fehlgeschlagen: ${error?.message || 'unbekannter Fehler'}`);
   }
@@ -4308,6 +4282,11 @@ export default {
 
     if (path === '/api/slack/events' && request.method === 'POST') {
       return handleSlackEvent(request, env);
+    }
+
+    if (path === '/api/deals/admin/removal-intent' && request.method === 'GET') {
+      if (!requireCommunitySync(request, env) && !requireAdmin(request, env)) return invalid('Unauthorized', 401);
+      return json(await checkDealRemovalIntent(env, url.searchParams.get('request_id')));
     }
 
     if (path === '/api/deals/admin/remove' && request.method === 'POST') {
