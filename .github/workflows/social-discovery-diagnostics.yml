@@ -24,6 +24,8 @@ jobs:
       - run: command -v npx && npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Inspect public TikTok login controls without credentials
+        env:
+          TIKTOK_LOGIN_TEST_MODE: inspect-password
         run: node scripts/check-tiktok-cloud-login.mjs
       - uses: actions/upload-artifact@v4
         if: always()

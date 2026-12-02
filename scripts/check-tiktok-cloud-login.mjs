@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 
 const mode = process.env.TIKTOK_LOGIN_TEST_MODE || 'inspect';
-if (mode !== 'inspect') throw new Error('Unsupported login inspection mode');
+if (!['inspect', 'inspect-password'].includes(mode)) throw new Error('Unsupported login inspection mode');
 const report = {
   checkedAt: new Date().toISOString(), mode,
   runId: process.env.GITHUB_RUN_ID || null,
@@ -16,6 +16,10 @@ try {
   const response = await page.goto('https://www.tiktok.com/login', { waitUntil: 'domcontentloaded', timeout: 30000 });
   report.httpStatus = response?.status() ?? null;
   await page.waitForTimeout(2500);
+  if (mode === 'inspect-password' && new URL(page.url()).origin === 'https://www.tiktok.com' && response?.status() === 200) {
+    await page.getByRole('link', { name: 'Use phone / email / username', exact: true }).click({ timeout: 5000 });
+    await page.waitForTimeout(1500);
+  }
   report.origin = new URL(page.url()).origin;
   report.pathname = new URL(page.url()).pathname;
   if (report.origin === 'https://www.tiktok.com') {
