@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T03:14:45.721Z",
+  "generatedAt": "2026-12-02T03:22:18.227Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,9 +54,9 @@
   },
   "summary": {
     "filesConsidered": 33,
-    "totalCandidates": 739,
-    "uniqueCandidates": 710,
-    "distinctCandidates": 724,
+    "totalCandidates": 740,
+    "uniqueCandidates": 711,
+    "distinctCandidates": 725,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -126,16 +126,9 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 88,
+        "coverageScore": 77,
         "totalDeals": 110,
         "fresh1dCount": 13
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 76,
-        "totalDeals": 81,
-        "fresh1dCount": 16
       },
       {
         "sourceKey": "vienna-promo-radar",
@@ -152,11 +145,18 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "coverageScore": 32,
-        "totalDeals": 50,
-        "fresh1dCount": 0
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 62,
+        "totalDeals": 81,
+        "fresh1dCount": 16
+      },
+      {
+        "sourceKey": "gutscheine",
+        "sourceLabel": "Gutscheine.at",
+        "coverageScore": 45,
+        "totalDeals": 40,
+        "fresh1dCount": 40
       }
     ],
     "topPrecisionSources": [
@@ -195,7 +195,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 73,
+        "sourceWeightScore": 71,
         "totalDeals": 110
       },
       {
@@ -207,7 +207,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 68,
+        "sourceWeightScore": 65,
         "totalDeals": 81
       },
       {
@@ -546,9 +546,9 @@
       ],
       "healthScore": 74,
       "missionFitScore": 63,
-      "coverageScore": 88,
+      "coverageScore": 77,
       "precisionScore": 72,
-      "sourceWeightScore": 73
+      "sourceWeightScore": 71
     },
     {
       "sourceKey": "meta-instagram",
@@ -634,9 +634,9 @@
       "issues": [],
       "healthScore": 72,
       "missionFitScore": 57,
-      "coverageScore": 76,
+      "coverageScore": 62,
       "precisionScore": 72,
-      "sourceWeightScore": 68
+      "sourceWeightScore": 65
     },
     {
       "sourceKey": "instagram-ai",
@@ -1465,9 +1465,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 70,
-      "coverageScore": 22,
+      "coverageScore": 17,
       "precisionScore": 62,
-      "sourceWeightScore": 53
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "church-events",
@@ -1624,6 +1624,82 @@
       "coverageScore": 7,
       "precisionScore": 42,
       "sourceWeightScore": 29
+    },
+    {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 40,
+      "uniqueDeals": 40,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 40,
+      "fresh7dCount": 40,
+      "viennaCount": 0,
+      "foodDrinkCount": 3,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Xmas Deals mit bis zu 70% Rabatt bei EMP",
+        "Cyber Week: Bis zu 61% Rabatt auf ausgewählte Technik-Highlights",
+        "Bis zu 74% Rabatt auf KARL LAGERFELD"
+      ],
+      "lastRun": null,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.1,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 52.4,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 32
+        },
+        {
+          "value": "technik",
+          "count": 4
+        },
+        {
+          "value": "essen",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "sport",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 30
+        },
+        {
+          "value": "gutschein",
+          "count": 8
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 46,
+      "missionFitScore": 28,
+      "coverageScore": 45,
+      "precisionScore": 31,
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "gemeinde",
@@ -1978,71 +2054,6 @@
       "coverageScore": 65,
       "precisionScore": 26,
       "sourceWeightScore": 34
-    },
-    {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 39,
-      "uniqueDeals": 39,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 39,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Cyber Week: Bis zu 400 € Rabattcode für ausgewählte Möbel-Deals",
-        "Cyber Monday: Bis zu 20 € Gutschein für Technik bei Conrad",
-        "30 € Rabatt auf das Homematic IP Smart Home Set Heizen mit Access Point 2 und 2x Heizkörperthermostat"
-      ],
-      "lastRun": null,
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 52.3,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 37
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "technik",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 32
-        },
-        {
-          "value": "gutschein",
-          "count": 7
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 28,
-      "missionFitScore": 0,
-      "coverageScore": 21,
-      "precisionScore": 14,
-      "sourceWeightScore": 15
     },
     {
       "sourceKey": "flights",
