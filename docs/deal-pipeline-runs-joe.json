@@ -2,9 +2,64 @@
   "schemaVersion": 1,
   "sourceKey": "joe",
   "sourceLabel": "jö Bonus Club",
-  "updatedAt": "2026-11-30T17:07:46.565Z",
-  "runCount": 29,
+  "updatedAt": "2026-12-02T00:00:36.284Z",
+  "runCount": 30,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "46774632089",
+        "headSha": "9bd3d04af73fad91822de5fbe488fff6b90b21f0",
+        "checkoutSha": "9bd3d04af73fad91822de5fbe488fff6b90b21f0",
+        "triggeringRun": null,
+        "event": "schedule",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/46774632089"
+      },
+      "runId": "joe-2026-12-02T00:00:36.284Z",
+      "sourceKey": "joe",
+      "sourceLabel": "jö Bonus Club",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-02T00:00:14.401Z",
+      "finishedAt": "2026-12-02T00:00:36.284Z",
+      "durationMs": 21883,
+      "outputFile": "docs/deals-pending-joe.json",
+      "counts": {
+        "rawCandidates": 9,
+        "normalizedCandidates": 9,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 9,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "authenticatedCoverage": {
+          "status": "provider-rate-limited",
+          "authenticated": false,
+          "readableOffers": 0,
+          "technical": {
+            "documentStatus": 429,
+            "bundleStatus": null,
+            "bundleMime": null,
+            "consentScriptStatus": null,
+            "bundleNetworkError": null,
+            "failedOwnRequests": 0,
+            "firstOwnHttpError": null,
+            "firstOwnScriptError": null
+          },
+          "retryAt": "2026-12-03T00:00:36.282Z"
+        },
+        "publicOmvCandidates": 3,
+        "note": "Candidates require normal Slack validation and human approval; zero readable private offers is not healthy account coverage."
+      },
+      "constraints": {},
+      "errors": [
+        "jö account coverage: provider-rate-limited; readable offers: 0"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
