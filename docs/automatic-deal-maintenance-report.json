@@ -1,11 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-02T11:59:45.019Z",
-  "beforeCount": 83,
-  "afterCount": 83,
+  "checkedAt": "2026-12-02T17:36:17.142Z",
+  "beforeCount": 85,
+  "afterCount": 85,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "meta-ig-18140797195655932",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
+    },
     {
       "id": "fc4g-lz0vhn",
       "reason": "copy-needs-grounded-review",
@@ -74,12 +81,24 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 83,
+    "assessedCount": 85,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 83,
+    "keptCount": 85,
     "assessments": [
+      {
+        "id": "meta-ig-18140797195655932",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "meta-ig-18144035935652051",
+        "eligible": false,
+        "action": "retained",
+        "reason": "manual-period-cleared"
+      },
       {
         "id": "flight-1sbfgzq",
         "eligible": false,
@@ -225,6 +244,12 @@
         "reason": "missing-or-conflicting-explicit-end"
       },
       {
+        "id": "meta-ig-18144789436596678",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
         "id": "g2-1kg4kae",
         "eligible": false,
         "action": "retained",
@@ -343,12 +368,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "manual-period-cleared"
-      },
-      {
-        "id": "meta-ig-18144789436596678",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -586,8 +605,8 @@
     "deferred": 0,
     "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -666,13 +685,21 @@
       "nextAttemptAt": null
     },
     {
+      "id": "meta-ig-18140797195655932",
+      "fields": [
+        "description"
+      ],
+      "reason": "not-due",
+      "nextAttemptAt": "2026-12-02T21:18:22.815Z"
+    },
+    {
       "id": "fc4g-lz0vhn",
       "fields": [
         "dates"
       ],
       "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-03T09:01:22.523Z",
-      "lastAttemptAt": "2026-12-02T09:01:22.523Z"
+      "nextAttemptAt": "2026-12-03T06:03:40.306Z",
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     },
     {
       "id": "fc4g-w3wqsu",
