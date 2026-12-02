@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import test from 'node:test';
-import { encryptTikTokSession, decryptTikTokSession } from '../scraper/tiktok-cloud-session.js';
+import { captureTikTokStorageState, encryptTikTokSession, decryptTikTokSession } from '../scraper/tiktok-cloud-session.js';
 
 const NOW = new Date('2026-12-03T22:00:00.000Z');
 const KEY = Buffer.alloc(32, 7).toString('base64');
@@ -133,4 +133,30 @@ test('unexpected getter failures never expose their private error text', () => {
   const unsafe = state();
   Object.defineProperty(unsafe, 'cookies', { enumerable: true, get() { throw new Error(COOKIE_SECRET); } });
   rejectsSafe(() => encode({ storageState: unsafe }), 'encryption-failed');
+});
+
+test('capture excludes security-SDK and unrelated storage while preserving actual TikTok state', () => {
+  const browserState = state({ cookies: [cookie(), cookie({ domain: '.tiktokw.us', value: 'security-sdk-private-value' }),
+    cookie({ domain: 'tiktok.com.evil.invalid', value: 'foreign-private-value' })], origins: [...state().origins,
+    { origin: 'https://verification.tiktokw.us', localStorage: [{ name: 'token', value: 'security-sdk-private-value' }] }] });
+  const captured = captureTikTokStorageState(browserState, { now: NOW });
+  assert.deepEqual(captured, state());
+  assert.equal(browserState.cookies.length, 3);
+  assert.notEqual(captured.cookies[0], browserState.cookies[0]);
+  assert.deepEqual(decode(encode({ storageState: captured })).storageState, state());
+  // The direct archive path still refuses mixed/foreign state.
+  rejectsSafe(() => encode({ storageState: browserState }), 'invalid-state');
+});
+
+test('capture cannot manufacture TikTok authentication from a foreign auth cookie', () => {
+  rejectsSafe(() => captureTikTokStorageState(state({ cookies: [cookie({ domain: '.tiktokw.us' })] }), { now: NOW }), 'no-live-auth-cookie');
+  rejectsSafe(() => captureTikTokStorageState(state({ cookies: [cookie({ domain: 'eviltiktok.com' })] }), { now: NOW }), 'no-live-auth-cookie');
+});
+
+test('capture keeps strict validation for retained state and rejects unbounded browser snapshots', () => {
+  rejectsSafe(() => captureTikTokStorageState(state({ cookies: [cookie({ value: 'x'.repeat(8193) })] }), { now: NOW }), 'invalid-state');
+  rejectsSafe(() => captureTikTokStorageState(state({ cookies: Array.from({ length: 1025 }, () => cookie({ domain: '.tiktokw.us' })) }), { now: NOW }), 'invalid-state');
+  const unsafe = state();
+  Object.defineProperty(unsafe, 'cookies', { enumerable: true, get() { throw new Error(COOKIE_SECRET); } });
+  rejectsSafe(() => captureTikTokStorageState(unsafe, { now: NOW }), 'capture-failed');
 });

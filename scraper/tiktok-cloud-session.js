@@ -127,6 +127,23 @@ function metadataFor(header, proof, state) {
   return { ...header, authenticatedAt: proof.inspectedAt, cookieCount: state.cookies.length, originCount: state.origins.length };
 }
 
+/** Select only TikTok storage from a real browser snapshot; strict archive validation remains unchanged. */
+export function captureTikTokStorageState(browserState, { now } = {}) {
+  try {
+    exactKeys(browserState, ['cookies', 'origins']);
+    if (!Array.isArray(browserState.cookies) || browserState.cookies.length > 1024
+        || !Array.isArray(browserState.origins) || browserState.origins.length > 64) fail('invalid-state');
+    const cookies = browserState.cookies.filter(cookie => object(cookie) && trustedCookieDomain(cookie.domain));
+    const origins = browserState.origins.filter(origin => object(origin) && ALLOWED_ORIGINS.has(origin.origin));
+    // Foreign auth-looking cookies cannot satisfy the live TikTok session gate.
+    // Allowed rows are cloned and validated, including bounds, expiry and scope.
+    return validateStorageState({ cookies, origins }, nowMs(now));
+  } catch (error) {
+    if (error instanceof SessionError) throw error;
+    throw new SessionError('capture-failed');
+  }
+}
+
 /** Returns ciphertext JSON only. The caller must obtain proof from a fresh real authenticated UI inspection. */
 export function encryptTikTokSession({ storageState, proof, key, now } = {}) {
   let keyBytes, plainBytes;
