@@ -107,5 +107,11 @@ test('source and run stages require independent exact delivery, decision and pub
   assert.equal(deliveryStages(key, measuredSourceYield({ ...data, baseline: null }),
     cohorts.get(key), graph.generatedAt).latestRun.observedPublic, null);
   assert.deepEqual(deliveryStages('google', measured, null, null).sevenDay, empty);
+  const ambiguous = { ...good, originSource: 'power-official-food', source: 'Der Mann' };
+  const sharedCohort = { ids: [good.dealId], count: 1 };
+  const ambiguousEvidence = measuredSourceYield({ ...data, feedback: { ...data.feedback, events: [ambiguous] },
+    cohorts: new Map([['power', sharedCohort]]), runs: new Map([['power', { startedAt: graph.generatedAt }]]) });
+  assert.deepEqual(deliveryStages('power', ambiguousEvidence, sharedCohort, graph.generatedAt),
+    { sevenDay: empty, latestRun: empty }, 'a shared origin proves neither a Power receipt nor a Power zero');
   assert.equal(JSON.stringify(stages).includes(good.slackTs), false);
 });

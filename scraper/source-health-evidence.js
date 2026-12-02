@@ -158,7 +158,8 @@ const origins = new Map(Object.entries({
   firecrawl2: ['Firecrawl Key 3 - Consumables'],
   firecrawl4: ['Firecrawl Gastro #4','Firecrawl Gastro #4 Search'],
   firecrawl5: ['Firecrawl Instagram Gastro #5','Firecrawl Instagram Gastro #5 Search'],
-  'vienna-websites': ['vienna-merchant-website'], power: ['power-official-food'],
+  // Power and supplemental food discovery emit the same official-food origin.
+  'vienna-websites': ['vienna-merchant-website'],
   'member-benefits': ['member-benefits-scraper','vienna-food-benefits'],
   joe: ['jö Bonus Club', 'OMV official public promotion'], flights: ['Flights Vienna'], gutscheine: ['Gutscheine.at'],
 }).flatMap(([key, labels]) => labels.map(label => [label, key])));
@@ -178,7 +179,7 @@ export function deliveryStages(sourceKey, evidence, cohort, startedAt) {
   let latestRun = unknown;
   if (cohort?.count === 0) {
     latestRun = { confirmedSlack: 0, confirmedApproved: 0, observedPublic: 0 };
-  } else if (cohort?.ids && startedAt && evidence.feedbackAt >= startedAt) {
+  } else if (mappedSources.has(sourceKey) && cohort?.ids && startedAt && evidence.feedbackAt >= startedAt) {
     latestRun = { ...(evidence.perRun.get(sourceKey) || evidence.empty) };
     if (!latestRun.observedPublic && !(evidence.lastPublicCheck >= startedAt)) latestRun.observedPublic = null;
   }
