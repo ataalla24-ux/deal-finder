@@ -12,6 +12,7 @@ const report = {
   slackMessagesSent: 0,
   blockedRequests: { credentialUrl: 0, externalNavigation: 0, externalWrite: 0, unreadableRequest: 0 },
   passportResponses: [],
+  passportRequests: { beforeSubmit: 0, afterSubmit: 0, credentialLogin: 0, locallyBlocked: 0 },
 };
 const username = process.env.TIKTOK_USERNAME;
 const password = process.env.TIKTOK_PASSWORD;
@@ -31,11 +32,22 @@ try {
       ...TIKTOK_OBSERVED_AUTH_ORIGINS.map(origin => origin + '/passport/web/store_region/'),
       'https://verification.tiktokw.us/vc/setting',
     ]);
+    // These are the official page's observed security SDKs, needed for its normal
+    // login initialization. No proxy, stealth, or challenge-solving service is used.
+    const observedSecurityOrigins = new Set(['https://verification.tiktokw.us', 'https://mssdk.tiktokw.us']);
     let submittedPhase = false;
     const requestPhase = new WeakMap();
     const providerBlock = { rateLimited: false, challenge: false, otp: false, retryAfter: false };
     const responseTasks = [];
-    context.on('request', request => { requestPhase.set(request, submittedPhase); });
+    context.on('request', request => {
+      requestPhase.set(request, submittedPhase);
+      try { const u = new URL(request.url());
+        if (request.method() === 'POST' && recognizedTikTokAuthOrigin(u.href) && /^\/passport\/web\//.test(u.pathname)) {
+          report.passportRequests[submittedPhase ? 'afterSubmit' : 'beforeSubmit']++;
+          if (/\/login\/?$/.test(u.pathname) && !/\/fido2\//.test(u.pathname)) report.passportRequests.credentialLogin++;
+        }
+      } catch {}
+    });
     context.on('response', response => {
       const request = response.request();
       let u;
@@ -70,14 +82,21 @@ try {
         const request = route.request();
         const u = new URL(request.url());
         const trusted = u.origin === 'https://www.tiktok.com';
+        const regionalPassport = TIKTOK_OBSERVED_AUTH_ORIGINS.includes(u.origin)
+          && /^\/passport\/web\/[a-z0-9_/-]{1,160}$/i.test(u.pathname);
         const credentialQuery = [...u.searchParams].some(([key, value]) => value &&
           (/^(?:password|username|email)$/i.test(key) || value === password || value === username));
         const passwordInUrl = u.href.includes(encodeURIComponent(password)) || u.href.includes(password);
         const reason = credentialQuery || passwordInUrl ? 'credentialUrl'
           : request.isNavigationRequest() && !trusted ? 'externalNavigation'
           : !['GET', 'HEAD', 'OPTIONS'].includes(request.method()) && !trusted
-            && !(request.method() === 'POST' && observedBootstrap.has(u.origin + u.pathname)) ? 'externalWrite' : null;
-        if (reason) { report.blockedRequests[reason]++; return await route.abort(); }
+            && !(request.method() === 'POST' && (observedBootstrap.has(u.origin + u.pathname)
+              || regionalPassport || observedSecurityOrigins.has(u.origin))) ? 'externalWrite' : null;
+        if (reason) {
+          report.blockedRequests[reason]++;
+          if (recognizedTikTokAuthOrigin(u.href) && /^\/passport\/web\//.test(u.pathname)) report.passportRequests.locallyBlocked++;
+          return await route.abort();
+        }
         return await route.continue();
       } catch { report.blockedRequests.unreadableRequest++; return await route.abort().catch(() => {}); }
     });
@@ -88,6 +107,8 @@ try {
     } else {
       await page.getByRole('link', { name: 'Use phone / email / username', exact: true }).click({ timeout: 8000 });
       await page.getByRole('link', { name: 'Log in with email or username', exact: true }).click({ timeout: 8000 });
+      await page.getByPlaceholder('Password', { exact: true }).waitFor({ state: 'visible', timeout: 8000 });
+      await page.waitForTimeout(3000);
       const adapter = createTikTokLoginAdapter(page);
       const finalState = async () => { const ui = await adapter.inspect(); return { ...ui,
         rateLimited: ui.rateLimited || providerBlock.rateLimited || providerBlock.retryAfter,
