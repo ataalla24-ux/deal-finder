@@ -20,6 +20,7 @@ import crypto from 'node:crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {createDealImagePreviewCheck,prepareDealImagePreview,dealImagePreviewBlock,markDealImagePreviewSent} from './deal-image-pilot.js';
+import {productFocusedDealImageAssetKey} from './deal-image-subject.js';
 
 import {
   DEFAULT_REPORT_PATH,
@@ -981,7 +982,9 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
     `🆔 Deal-ID: ${deal.id}`,
     ...(deal.imageApprovalRequired ? [isNewCommunityTextIntake(deal)
       ? '📷 Foto folgt vor der Veröffentlichung zur separaten Freigabe.'
-      : '📷 Bildfreigabe: Genau dieses Foto erscheint in der App.'] : []),
+      : isNewProductTextReview(deal)
+        ? '📷 Passendes Produktbild fehlt. Foto folgt vor der Veröffentlichung zur separaten Freigabe.'
+        : '📷 Bildfreigabe: Genau dieses Foto erscheint in der App.'] : []),
     validationDetails,
     editorialNote,
     missingNote,
@@ -1056,6 +1059,18 @@ function prepareCommunityTextIntake(deal) {
   return {...textIntake, imageApprovalRequired: true};
 }
 
+function isNewProductTextReview(deal) {
+  if (!deal?.id || !deal.title || !deal.category || deal.imageApprovalRequired !== true
+    || deal.imagePreparationState !== 'product-image-missing' || communityHasHumanDecision(deal)
+    || productFocusedDealImageAssetKey(deal) !== '') return false;
+  const lifecycle=deal.pipelineLifecycle;
+  return !deal.slackTs && !deal.slackThreadTs && !deal.slackSentAt && !deal.publishedAt
+    && !lifecycle?.slackSentAt && !lifecycle?.publishedAt && !lifecycle?.manualDecisionAt && !lifecycle?.manualDecisionUser
+    && !['slack-sent','manually-approved','manually-rejected','published'].includes(lifecycle?.stage)
+    && !deal.pendingDealImage && !deal.approvedDealImage && !deal.generatedDealImage && !deal.photoUrl
+    && !deal.imageApprovalContextHash;
+}
+
 function pendingEditBlocks(text, deal) {
   text = String(text).toWellFormed();
   const dealId = text.match(/Deal-ID:\s*([^\s]+)/)?.[1];
@@ -1087,6 +1102,10 @@ function pendingSlackPayload(text, threadTs = null, deal, kind = '') {
   const body = community ? text.replace(/^\*COMMUNITY-EINSENDUNG\*\n/, '') : text;
   const blocks = pendingEditBlocks(body, deal);
   const payload = { channel: SLACK_CHANNEL_ID, text };
+  if (isNewProductTextReview(deal)) {
+    payload.unfurl_links = false;
+    payload.unfurl_media = false;
+  }
   if (isNewCommunityTextIntake(deal)) {
     payload.unfurl_links = false;
     payload.unfurl_media = false;
@@ -1115,7 +1134,7 @@ export async function prepareSlackImageDeals(deals, {
       continue;
     }
     const deal = await prepareImage(await editCard(candidate), { root, now, checkPreview });
-    if (deal.imageApprovalRequired && !dealImagePreviewBlock(deal, { enabled: true, now })) deferred.push(deal);
+    if (deal.imageApprovalRequired && !isNewProductTextReview(deal) && !dealImagePreviewBlock(deal, { enabled: true, now })) deferred.push(deal);
     else ready.push(deal);
   }
   return { ready, deferred };
@@ -1124,7 +1143,7 @@ export async function prepareSlackImageDeals(deals, {
 async function postSlackMessage(text, threadTs = null, attempt = 0, deal, kind = '') {
   text = String(text).toWellFormed();
   deal = prepareCommunityTextIntake(deal) || deal;
-  if (deal?.imageApprovalRequired && !isNewCommunityTextIntake(deal) && !dealImagePreviewBlock(deal)) {
+  if (deal?.imageApprovalRequired && !isNewCommunityTextIntake(deal) && !isNewProductTextReview(deal) && !dealImagePreviewBlock(deal)) {
     console.log('Deal image is not ready for Slack approval; delivery deferred');
     return null;
   }

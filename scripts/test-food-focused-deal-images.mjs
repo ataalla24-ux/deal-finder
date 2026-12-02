@@ -6,7 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {dealImageAssetKey,unlabelledDealImageAssetKey,foodFocusedDealImageAssetKey,
-  dealImageSubjectHash,dealImageAssetKeyForSelection} from '../scraper/deal-image-subject.js';
+  productFocusedDealImageAssetKey,dealImageSubjectHash,dealImageAssetKeyForSelection} from '../scraper/deal-image-subject.js';
 import {readUnlabelledCatalogPhoto} from '../scraper/owned-catalog-photos.js';
 import {prepareDealImagePreview,prepareApprovedDealImage,dealImagePreviewBlock} from '../scraper/deal-image-pilot.js';
 import {requiresUnlabelledPhotoReview} from '../scraper/deal-image-review-policy.js';
@@ -33,7 +33,7 @@ async function fixture(t) {
     fs.mkdirSync(path.dirname(path.join(root,name)),{recursive:true});fs.copyFileSync(path.join(repository,name),path.join(root,name));
   }
   const legacy=JSON.parse(fs.readFileSync(path.join(repository,'docs/assets/deal-image-pilot/catalog.json')));
-  for(const key of ['pizza','pizza-alternative','restaurant','hot-wings','coffee']) {
+  for(const key of ['pizza','pizza-alternative','restaurant','hot-wings','coffee','salmon-maki','children-winter-boots']) {
     const asset=readUnlabelledCatalogPhoto(repository,key);assert(asset,key);
     for(const name of [`docs/assets/blog/photos/${key}.jpg`,`docs/assets/deal-image-pilot/${asset.file}`,
       ...(legacy.assets[key]?[`docs/assets/deal-image-pilot/${legacy.assets[key].file}`]:[])]) {
@@ -42,7 +42,7 @@ async function fixture(t) {
   }
   return root;
 }
-const staged=(root,deal=pizza,options={})=>prepareDealImagePreview(deal,{root,now,enabled:true,checkPreview:async()=>true,...options});
+const staged=(root,deal=pizza,options={})=>prepareDealImagePreview(deal,{root,now,enabled:true,selectionVersion:3,checkPreview:async()=>true,...options});
 function checked(deal,ts='1796136300.000001') {return {...deal,slackTs:ts,slackThreadTs:'1796136200.000001',
   pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'},pendingDealImage:{...deal.pendingDealImage,slackMessageTs:ts,sentAt:now.toISOString()}};}
 function legacyPreview(root,deal=pizza) {
@@ -83,7 +83,7 @@ test('new product selection fixes all three reported subjects without changing h
   assert.equal(dealImageAssetKeyForSelection(pizza,{catalogVersion:2}),'restaurant');
   assert.equal(dealImageAssetKeyForSelection(pizza,{catalogVersion:2,selectionVersion:3}),'pizza-alternative');
   assert.equal(dealImageAssetKeyForSelection(pizza,{catalogVersion:1,selectionVersion:3}),'');
-  assert.equal(dealImageAssetKeyForSelection(pizza,{catalogVersion:2,selectionVersion:4}),'');
+  assert.equal(dealImageAssetKeyForSelection(pizza,{catalogVersion:2,selectionVersion:99}),'');
 });
 
 test('new approved photos keep the exact reviewed bytes and versioned subject after copy enrichment',async t=>{
@@ -103,7 +103,7 @@ test('new approved photos keep the exact reviewed bytes and versioned subject af
     assert.equal((await validateOriginalDealPhotos([live],{root,previousDeals:[live]})).errors,0);
     assert.equal((await validateOriginalDealPhotos([{...live,approvedDealImage:{...live.approvedDealImage,selectionVersion:undefined}}],
       {root,previousDeals:[live]})).errors,1,'policy metadata is immutable with the approved lock');
-    assert.equal(normalizeApprovedDealImage({...live.approvedDealImage,selectionVersion:4},live.id,live.photoUrl),null);
+    assert.equal(normalizeApprovedDealImage({...live.approvedDealImage,selectionVersion:99},live.id,live.photoUrl),null);
   }
   assert.equal(requests,0);
 });
@@ -144,11 +144,61 @@ test('an old checked table preview requires a fresh food card and never transfer
     assert.fail('Unexpected transport request');
   };
   const result=await refreshPendingDealPhoto(old,{root,now,request,token:'offline-token',channel:'offline-channel'});
-  assert.equal(result.status,'refreshed');assert.equal(result.deal.pendingDealImage.selectionVersion,3);
+  assert.equal(result.status,'refreshed');assert.equal(result.deal.pendingDealImage.selectionVersion,4);
   assert.equal(result.deal.pendingDealImage.key,'pizza-alternative');assert.notEqual(result.deal.slackTs,old.slackTs);
   assert.equal(result.deal.pipelineLifecycle.manualDecision,'');assert.equal(result.deal.approvedAt,undefined);
   assert.equal(result.deal.pendingDealImage.supersedesSlackMessageTs,old.slackTs);
   assert.equal((await prepareApprovedDealImage(result.deal,{root,now,enabled:true})).photoUrl,undefined);
   assert.equal((await refreshPendingDealPhoto(result.deal,{root,now,request:()=>assert.fail('No repost on retry')})).status,'unchanged');
   assert.equal(posts,1);assert.equal(modelCalls,0);
+});
+
+test('v4 selects the offered product from truncated captions and refuses unrelated replacement scenes',()=>{
+  const dcip={...pizza,title:'Fresh out of the oven and officially in Vienna: our 1+1 take-away special. Order any Neapolitan',
+    description:'Order any Neapolitan pizza for pick-up and get a second pizza of equal or lesser value free.'};
+  assert.equal(productFocusedDealImageAssetKey(dcip),'pizza-alternative');
+  assert.equal(productFocusedDealImageAssetKey({...dcip,title:'1+1 bei DCIP Bistro'}),'pizza-alternative');
+  assert.equal(productFocusedDealImageAssetKey({...pizza,title:'1+1 Lachsmaki (6 Stück oder 12 Stück)',description:'Auch Crispy Salmon Rolle -20% und Chili Chicken.'}),'salmon-maki');
+  assert.equal(productFocusedDealImageAssetKey({...pizza,title:'KINDERSTIEFEL FÜR NUR 10 EUR!',category:'shopping'}),'children-winter-boots');
+  for(const row of [
+    {...dcip,title:'1+1 Getränke'},
+    {...dcip,title:'only.pizza.vienna: Heute sparen!',description:'Pizza auch auf der Speisekarte.'},
+    {...dcip,description:'1+1 Pizza Salami'},
+    {...pizza,title:'Gratis 12 Stück Lachsmaki',description:''},
+    {...pizza,title:'Vegane Lachsmaki',description:''},
+    {...pizza,title:'Lachsmaki mit Avocado',description:''},
+    {...pizza,title:'Gratis Matcha'},
+    {...pizza,title:'40% auf alles',category:'shopping'},
+    {...pizza,title:'Kinder-Reitstiefel',category:'shopping'},
+  ]) assert.equal(productFocusedDealImageAssetKey(row),'',row.title);
+  assert.equal(productFocusedDealImageAssetKey({...pizza,title:'Gratis Kaffee'}),'coffee');
+  assert.equal(dealImageAssetKeyForSelection(dcip,{catalogVersion:2,selectionVersion:3}),'restaurant');
+  assert.equal(dealImageAssetKeyForSelection(dcip,{catalogVersion:2,selectionVersion:4}),'pizza-alternative');
+});
+
+test('v4 missing product holds only the photograph and old deliveries remain untouched',async t=>{
+  const root=await fixture(t),deal={...pizza,title:'Gratis Matcha'};
+  const next=await prepareDealImagePreview(deal,{root,now,enabled:true,checkPreview:()=>assert.fail('no generic asset request')});
+  assert.equal(next.imageApprovalRequired,true);
+  assert.equal(next.imagePreparationState,'product-image-missing');assert.equal(next.pendingDealImage,undefined);
+  assert.equal(dealImagePreviewBlock(next,{enabled:true,now}),null);
+  const delivered=checked(legacyPreview(root,deal));
+  assert.deepEqual(await prepareDealImagePreview(delivered,{root,now,enabled:true}),delivered);
+});
+
+test('v4 new product photos require their own approval and preserve exact bytes through publication',async t=>{
+  const root=await fixture(t);
+  for(const [title,category,key] of [['1+1 Lachsmaki (6 Stück oder 12 Stück)','essen','salmon-maki'],
+    ['Kinderstiefel für 10 EUR','shopping','children-winter-boots']]) {
+    const raw={...pizza,id:key,title,category,description:''};
+    const preview=await staged(root,raw,{selectionVersion:4});
+    assert.equal(preview.pendingDealImage.key,key);assert.equal(preview.pendingDealImage.selectionVersion,4);
+    assert.equal((await prepareApprovedDealImage(preview,{root,now,enabled:true})).photoUrl,undefined);
+    const live=await prepareApprovedDealImage(checked(preview),{root,now,enabled:true});assert(live.photoUrl);
+    const bound=readBoundPhotoSnapshot(live,{root});assert.equal(bound.review.ownedCatalog.selectionVersion,4);
+    assert.deepEqual(bound.bytes,readUnlabelledCatalogPhoto(root,key).bytes);
+    assert.equal((await validateOriginalDealPhotos([live],{root,previousDeals:[live]})).errors,0);
+    assert.equal(requiresUnlabelledPhotoReview(live),false);
+    assert.deepEqual(await prepareDealImagePreview(live,{root,now,enabled:true}),live);
+  }
 });

@@ -1,4 +1,4 @@
-import {EMPTY_FOOD_SCENE_KEYS,foodFocusedDealImageAssetKey} from './deal-image-subject.js';
+import {EMPTY_FOOD_SCENE_KEYS,productFocusedDealImageAssetKey} from './deal-image-subject.js';
 
 // A policy change never transfers the checkmark on an older photograph to its
 // replacement. Only unpublished pending image reviews are eligible here.
@@ -13,6 +13,8 @@ export function requiresUnlabelledPhotoReview(deal,{generatedPhotos=process.env.
     && deal.pipelineLifecycle?.stage !== 'published' && !deal.publishedAt
     && (isLabelledPendingDealImage(deal.pendingDealImage)
       || deal.pendingDealImage?.sourceKind === 'owned-catalog' && deal.pendingDealImage.catalogVersion === 2
-        && deal.pendingDealImage.selectionVersion === undefined && EMPTY_FOOD_SCENE_KEYS.has(deal.pendingDealImage.key)
-        && foodFocusedDealImageAssetKey(deal) !== deal.pendingDealImage.key);
+        && [undefined,3].includes(deal.pendingDealImage.selectionVersion)
+        && (EMPTY_FOOD_SCENE_KEYS.has(deal.pendingDealImage.key) || deal.pendingDealImage.key === 'clothes-alternative')
+        && Boolean(productFocusedDealImageAssetKey(deal))
+        && productFocusedDealImageAssetKey(deal) !== deal.pendingDealImage.key);
 }

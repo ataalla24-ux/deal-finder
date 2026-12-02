@@ -102,7 +102,7 @@ export function readBoundPhotoSnapshot(deal,{root=process.cwd()}={}) {
     const proof = review.ownedCatalog;
     const asset = proof?.version === 2 ? readUnlabelledCatalogPhoto(root,proof.assetKey) : null;
     const approved = normalizeApprovedDealImage(deal.approvedDealImage,deal.id,deal.photoUrl);
-    if (proof?.selectionVersion !== undefined && proof.selectionVersion !== 3
+    if (proof?.selectionVersion !== undefined && ![3,4].includes(proof.selectionVersion)
       || proof?.selectionVersion !== approved?.selectionVersion) throw Error('original-photo-selection-policy-mismatch');
     if (!asset || review.kind !== 'editorial-illustration' || Object.hasOwn(review,'renderedDisclosure')
       || proof.imageSha256 !== review.sha256 || proof.sourceSha256 !== asset.sourceSha256

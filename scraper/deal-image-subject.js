@@ -233,7 +233,11 @@ export const DEAL_IMAGE_ASSETS = [
 export const FOOD_FOCUSED_DEAL_IMAGE_ASSETS = [
   {key:'hot-wings',subject:'Sechs knusprige Hot Wings'},
 ];
-export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS];
+export const PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS = [
+  {key:'salmon-maki',subject:'Sechs Lachsmaki'},
+  {key:'children-winter-boots',subject:'Ein Paar Kinder-Winterstiefel'},
+];
+export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS];
 const assetKeys = new Set(ALL_DEAL_IMAGE_ASSETS.map(asset => asset.key));
 
 export function dealImageAssetKey(deal) {
@@ -345,9 +349,41 @@ export function foodFocusedDealImageAssetKey(deal) {
   return legacy;
 }
 
+// Version 4 never substitutes an empty dining scene or generic shopping scene
+// for an unidentified product. Historical policies above remain immutable.
+export function productFocusedDealImageAssetKey(deal) {
+  const title = normalized(deal?.title).replace(/^@?[\w.-]+:\s+/, '');
+  const description = normalized(deal?.description);
+  const legacy = foodFocusedDealImageAssetKey(deal);
+  if (legacy === 'ibiza') return legacy;
+  if (/\b(?:kinder[ -]?(?:winter[ -]?)?stiefel|winterstiefel fur kinder)\b/.test(title)
+    && !/\b(?:gummi|regen|reit|ski|snowboard|leder|barfuss|sneaker)/.test(title)) return 'children-winter-boots';
+  if (/\b(?:lachs[ -]?maki|salmon[ -]?maki|sake[ -]?maki)\b/.test(title)
+    && !/\b(?:vegan\w*|vegetar\w*|avocado|gurke|cucumber|frischkase|cream cheese|frittiert\w*|gebacken\w*|crispy)\b/.test(title)) {
+    const portions = [...title.matchAll(/\b(\d+)\s*(?:stuck|pieces?|pcs)\b/g)].map(match=>Number(match[1]));
+    if (!portions.length || portions.includes(6)) return 'salmon-maki';
+  }
+  if (EMPTY_FOOD_SCENE_KEYS.has(legacy)) {
+    // A truncated social caption or a generic 1+1 headline can omit the product.
+    // Require a pizza offer in the caption, not an account name or menu mention.
+    const genericTitle = /\b(?:1\s*\+\s*1|one\s*\+\s*one|1[ -]for[ -]1|2[ -]for[ -]1)\b/.test(title)
+      && !/\b(?:drinks?|getranke?|kaffee|coffee|maki|sushi|burger|doner|kebab|kebap|buffet|nudeln|pasta|ramen|matcha|tee|tea|wings?)\b/.test(title);
+    const pizzaOffer = /\b(?:order|bestell\w*)\b[^.!?\n]{0,80}\bpizza\b[^.!?\n]{0,150}\b(?:second|zweite\w*)\b[^.!?\n]{0,80}\b(?:free|gratis|kostenlos)\b/.test(description)
+      || /\b(?:1\s*\+\s*1|2\s*(?:fur|for)\s*1)\s+(?:neapolitan\w*\s+)?pizz(?:a|en)\b/.test(description);
+    if (genericTitle && pizzaOffer) {
+      const selected = foodFocusedDealImageAssetKey({...deal,title:'1+1 Pizza',description});
+      if (!EMPTY_FOOD_SCENE_KEYS.has(selected)) return selected;
+    }
+    return '';
+  }
+  return legacy === 'clothes-alternative' ? '' : legacy;
+}
+
 export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion}={}) {
   if (selectionVersion !== undefined) {
-    return selectionVersion === 3 && catalogVersion === 2 ? foodFocusedDealImageAssetKey(deal) : '';
+    if (catalogVersion !== 2) return '';
+    return selectionVersion === 4 ? productFocusedDealImageAssetKey(deal)
+      : selectionVersion === 3 ? foodFocusedDealImageAssetKey(deal) : '';
   }
   return catalogVersion === 2 ? unlabelledDealImageAssetKey(deal)
     : catalogVersion === undefined || catalogVersion === 1 ? dealImageAssetKey(deal) : '';

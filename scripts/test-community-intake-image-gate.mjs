@@ -67,6 +67,43 @@ test('ordinary deals and incomplete Community identities retain the image prefli
   assert.equal(result.deferred.length, candidates.length);
 });
 
+test('new unidentified product reaches honest text review without generic imagery or publication permission',async t=>{
+  const candidate={id:'product-photo-fixture',title:'Gratis Matcha',description:'Ein Matcha gratis.',category:'essen',
+    brand:'Fixture',url:'https://merchant.example/matcha'};
+  const {ready,deferred}=await prepareSlackImageDeals([candidate],{now,
+    checkPreview:()=>assert.fail('an unmatched product must not fetch a generic scene')});
+  assert.equal(ready.length,1);assert.equal(deferred.length,0);
+  const deal=ready[0];assert.equal(deal.imagePreparationState,'product-image-missing');
+  assert.equal(deal.imageApprovalRequired,true);assert.equal(deal.pendingDealImage,undefined);
+  const text=buildPendingDealMessage(deal,1);assert.match(text,/Passendes Produktbild fehlt/);
+  assert.doesNotMatch(text,/Genau dieses Foto erscheint/);
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(url,'https://slack.com/api/chat.postMessage');calls.push(JSON.parse(options.body));
+    return Response.json({ok:true,ts:'1796038200.02'});
+  });
+  assert.equal(await postSlackMessage(text,'1796038100.01',0,deal),'1796038200.02');
+  assert.equal(calls.length,1);assert.equal(calls[0].unfurl_media,false);assert.equal(calls[0].unfurl_links,false);
+  assert.equal(calls[0].blocks?.some(block=>block.type==='image')||false,false);
+  const approved={...deal,slackTs:'1796038200.02',approvedAt:now.toISOString(),
+    pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved'}};
+  const blockedDeals=[];
+  assert.deepEqual(await preparePublishedApprovedDeals([approved],{now,enabled:true,blockedDeals}),[]);
+  assert.equal(blockedDeals.length,1);
+});
+
+test('product-missing text exception never covers transport failure, old review or stale photo state',async t=>{
+  const base={id:'product-photo-fixture',title:'Gratis Matcha',category:'essen',url:'https://merchant.example/matcha',
+    imageApprovalRequired:true,imagePreparationState:'product-image-missing'};
+  t.mock.method(globalThis,'fetch',()=>assert.fail('no bypass for reviewed/stale/mismatched image context'));
+  for(const delta of [{title:'Gratis Kaffee'},{imagePreparationState:'waiting-publication'},
+    {slackTs:'1796038200.02'},{approvedAt:now.toISOString()},{rejectedAt:now.toISOString()},
+    {pendingDealImage:{}},{approvedDealImage:{}},{photoUrl:'https://example.invalid/photo.jpg'},
+    {pipelineLifecycle:{stage:'published'}},{pipelineLifecycle:{manualDecision:'rejected'}}]) {
+    assert.equal(await postSlackMessage('fixture',null,0,{...base,...delta}),null);
+  }
+});
+
 test('reviewed, edited, delivered or locked Community cards cannot borrow the intake exception', async () => {
   const changes = [
     {approvedAt: now.toISOString()}, {rejectedAt: now.toISOString()}, {editedInSlack: true},

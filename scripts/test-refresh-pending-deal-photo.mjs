@@ -12,7 +12,7 @@ const original = {id:'photo-refresh',title:'Gratis Essen',brand:'Fixture Lokal',
   url:'https://merchant.example/free-meal',category:'essen',type:'gratis',distance:'Wien',order:3};
 
 async function draft() {
-  const staged = await prepareDealImagePreview(original,{root,now,enabled:true,checkPreview:async()=>true});
+  const staged = await prepareDealImagePreview(original,{root,now,enabled:true,selectionVersion:3,checkPreview:async()=>true});
   assert.ok(staged.pendingDealImage);
   return {...staged,slackTs:'1795760400.001',slackThreadTs:'1795760000.001',
     approvedAt:now.toISOString(),pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved',manualDecisionUser:'previous-reviewer'},

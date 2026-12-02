@@ -105,7 +105,7 @@ test('three requested cards persist separately with exact food pictures, unchang
     const next=document.deals[i], old=before.deals[i];
     for(const key of ['title','brand','description','url','distance','address','validFrom','validUntil','sourceText','expiryReview']) assert.deepEqual(next[key],old[key]);
     assert.equal(next.pendingDealImage.key,'pizza-alternative');
-    assert.equal(next.pendingDealImage.selectionVersion,3);
+    assert.equal(next.pendingDealImage.selectionVersion,4);
     assert.equal(next.pendingDealImage.supersedesSlackMessageTs,old.slackTs);
     assert.equal(next.approvedAt,undefined); assert.equal(next.manualDecision,undefined);
     assert.equal(next.pipelineLifecycle.manualDecision,'');
