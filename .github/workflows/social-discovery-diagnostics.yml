@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: '22'
       - run: command -v npx && npm ci --no-audit --no-fund
-      - run: node --test scripts/test-tiktok-cloud-login-guard.mjs scripts/test-tiktok-cloud-login-browser.mjs
+      - run: node --test scripts/test-tiktok-cloud-login-guard.mjs scripts/test-tiktok-cloud-login-browser.mjs scripts/test-tiktok-cloud-login-diagnostics.mjs
       - run: npx playwright install --with-deps chromium
       - name: Inspect public TikTok login controls without credentials
         if: inputs.mode == 'inspect-password'
