@@ -1,9 +1,10 @@
 {
-  "generatedAt": "2026-12-03T19:57:50.834Z",
+  "generatedAt": "2026-12-03T21:11:12.948Z",
   "source": "github-live-deal-llm-review",
   "model": "gpt-6.2-sol",
-  "aiEnabled": true,
-  "mode": "slack-review-only",
+  "aiEnabled": false,
+  "mode": "cache-reconcile",
+  "inProgress": false,
   "apply": false,
   "applyRequested": false,
   "removalsEnabled": false,
@@ -14,15 +15,15 @@
   "selectedDeals": 75,
   "status": "degraded",
   "freshnessMet": false,
-  "attemptedDeals": 12,
-  "completedDeals": 6,
-  "failedDeals": 6,
+  "attemptedDeals": 0,
+  "completedDeals": 0,
+  "failedDeals": 0,
   "deferredDeals": 58,
-  "cachedDeals": 5,
-  "reviewedDeals": 11,
+  "cachedDeals": 17,
+  "reviewedDeals": 17,
   "totalDealsAfter": 75,
   "removedCount": 0,
-  "wouldRemoveCount": 1,
+  "wouldRemoveCount": 6,
   "flaggedCount": 6,
   "policyOverrides": [
     {
@@ -84,40 +85,65 @@
     },
     "withPageText": 65,
     "withPublicationDate": 27,
-    "withValidityDate": 22
+    "withValidityDate": 22,
+    "fetchedNow": false
   },
   "targetEvidenceErrors": [],
   "errors": [
-    "provider-response: background-timeout"
+    "producer-review-failure"
   ],
   "usage": {
-    "prompt_tokens": 38539,
-    "completion_tokens": 15187,
-    "total_tokens": 53726
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
   },
   "reviewCache": {
-    "aiCalls": 2,
-    "attemptedDeals": 12,
-    "aiReviewedDeals": 6,
-    "failedDeals": 6,
+    "aiCalls": 0,
+    "attemptedDeals": 0,
+    "aiReviewedDeals": 0,
+    "failedDeals": 0,
     "deferredDeals": 58,
-    "cachedDeals": 5,
+    "cachedDeals": 17,
     "cachedGroups": 0,
     "uncachedIncompleteGroups": 0,
-    "failures": [
-      {
-        "phase": "provider-response",
-        "code": "background-timeout",
-        "deals": 6
-      }
-    ],
+    "failures": [],
     "deferredDuplicateDealIDs": [],
     "maxReviewAgeHours": 72,
     "requiresMatchingInputEvidence": true,
     "reusedReviews": [
       {
         "dealIDs": [
+          "meta-ig-18116992763200443"
+        ],
+        "reviewedAt": "2026-12-03T19:57:50.834Z"
+      },
+      {
+        "dealIDs": [
+          "meta-ig-18144035935652051"
+        ],
+        "reviewedAt": "2026-12-03T21:03:46.709Z"
+      },
+      {
+        "dealIDs": [
+          "flight-1sbfgzq"
+        ],
+        "reviewedAt": "2026-12-03T19:57:50.834Z"
+      },
+      {
+        "dealIDs": [
+          "meta-ig-18125799325985907"
+        ],
+        "reviewedAt": "2026-12-03T21:03:46.709Z"
+      },
+      {
+        "dealIDs": [
           "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af"
+        ],
+        "reviewedAt": "2026-12-03T19:38:33.369Z"
+      },
+      {
+        "dealIDs": [
+          "meta-ig-18135640468834453"
         ],
         "reviewedAt": "2026-12-03T19:38:33.369Z"
       },
@@ -135,7 +161,25 @@
       },
       {
         "dealIDs": [
+          "fc4g-lz0vhn"
+        ],
+        "reviewedAt": "2026-12-03T19:38:33.369Z"
+      },
+      {
+        "dealIDs": [
           "g2-1iazcd"
+        ],
+        "reviewedAt": "2026-12-03T19:38:33.369Z"
+      },
+      {
+        "dealIDs": [
+          "meta-ig-18379885654240780"
+        ],
+        "reviewedAt": "2026-12-03T21:03:46.709Z"
+      },
+      {
+        "dealIDs": [
+          "meta-ig-18059054681584811"
         ],
         "reviewedAt": "2026-12-03T19:38:33.369Z"
       },
@@ -144,24 +188,173 @@
           "fc4g-19clfuj"
         ],
         "reviewedAt": "2026-12-03T19:38:33.369Z"
+      },
+      {
+        "dealIDs": [
+          "flight-wyj1bp"
+        ],
+        "reviewedAt": "2026-12-03T21:03:46.709Z"
+      },
+      {
+        "dealIDs": [
+          "flight-iuo7cg"
+        ],
+        "reviewedAt": "2026-12-03T21:03:46.709Z"
+      },
+      {
+        "dealIDs": [
+          "flight-npa749"
+        ],
+        "reviewedAt": "2026-12-03T21:03:46.709Z"
+      },
+      {
+        "dealIDs": [
+          "flight-1hb51wy"
+        ],
+        "reviewedAt": "2026-12-03T21:03:46.709Z"
       }
     ],
-    "retryDeferredDeals": 8,
-    "nextRetryAt": "2026-12-03T20:17:25.217Z",
-    "requestLimitReached": false,
+    "retryDeferredDeals": 7,
+    "nextRetryAt": "2026-12-03T22:10:10.983Z",
+    "requestLimitReached": true,
     "runtimeLimitReached": false,
     "startBudgetDeferred": false,
-    "largestCompletedBatchMs": 184481,
+    "largestCompletedBatchMs": 0,
     "requiredBatchRunMs": null,
     "remainingRunMs": null,
+    "incompleteRefreshGroups": 0,
+    "refreshedDeals": 0,
+    "deferredRefreshDeals": 0,
     "freshnessMet": false,
     "status": "degraded"
   },
-  "freshTargetEvidenceChecks": 75,
+  "freshTargetEvidenceChecks": 0,
+  "reusedTargetEvidenceChecks": 75,
+  "reconciliation": {
+    "stageId": "9a3edc9e286aa17c9f14f111f145c1767efea5ac4968d1127f695858a422f081",
+    "currentFeedHash": "77ac2086d330fe95e0d8f6f6f531ddb5b2ef48f3327f7e71d415ec6c3813e55f",
+    "checkedAt": "2026-12-03T21:11:12.948Z",
+    "modelRequests": 0,
+    "sourceRequests": 0,
+    "excludedDealIds": []
+  },
+  "producerSummary": {
+    "generatedAt": "2026-12-03T21:03:46.709Z",
+    "status": "degraded",
+    "inProgress": false,
+    "reviewCache": {
+      "aiCalls": 2,
+      "attemptedDeals": 14,
+      "aiReviewedDeals": 7,
+      "failedDeals": 7,
+      "deferredDeals": 51,
+      "cachedDeals": 10,
+      "cachedGroups": 0,
+      "uncachedIncompleteGroups": 0,
+      "failures": [
+        {
+          "phase": "provider-response",
+          "code": "background-response-unavailable",
+          "deals": 7
+        }
+      ],
+      "deferredDuplicateDealIDs": [],
+      "maxReviewAgeHours": 72,
+      "requiresMatchingInputEvidence": true,
+      "reusedReviews": [
+        {
+          "dealIDs": [
+            "meta-ig-18116992763200443"
+          ],
+          "reviewedAt": "2026-12-03T19:57:50.834Z"
+        },
+        {
+          "dealIDs": [
+            "flight-1sbfgzq"
+          ],
+          "reviewedAt": "2026-12-03T19:57:50.834Z"
+        },
+        {
+          "dealIDs": [
+            "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18135640468834453"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18170121955486731"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        },
+        {
+          "dealIDs": [
+            "fc4g-1ngdroh"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        },
+        {
+          "dealIDs": [
+            "fc4g-lz0vhn"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        },
+        {
+          "dealIDs": [
+            "g2-1iazcd"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        },
+        {
+          "dealIDs": [
+            "meta-ig-18059054681584811"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        },
+        {
+          "dealIDs": [
+            "fc4g-19clfuj"
+          ],
+          "reviewedAt": "2026-12-03T19:38:33.369Z"
+        }
+      ],
+      "retryDeferredDeals": 0,
+      "nextRetryAt": "2026-12-03T22:10:10.983Z",
+      "requestLimitReached": false,
+      "runtimeLimitReached": false,
+      "startBudgetDeferred": false,
+      "largestCompletedBatchMs": 184340,
+      "requiredBatchRunMs": null,
+      "remainingRunMs": null,
+      "incompleteRefreshGroups": 0,
+      "refreshedDeals": 0,
+      "deferredRefreshDeals": 0,
+      "freshnessMet": false,
+      "status": "degraded"
+    },
+    "attemptedDeals": 14,
+    "completedDeals": 7,
+    "failedDeals": 7,
+    "deferredDeals": 51,
+    "cachedDeals": 10,
+    "usage": {
+      "prompt_tokens": 40480,
+      "completion_tokens": 16116,
+      "total_tokens": 56596
+    },
+    "errors": [
+      "provider-response: background-response-unavailable"
+    ]
+  },
   "patchSanitization": {
-    "rawFieldCount": 2,
+    "rawFieldCount": 1,
     "acceptedFieldCount": 0,
-    "droppedFieldCount": 2
+    "droppedFieldCount": 1
   },
   "reviewCandidates": [
     {
@@ -171,14 +364,14 @@
       "description": "Eröffnungsangebote bei Mokka in der Millennium City, Kinoebene, 1200 Wien: Am 3. und 4. Dezember 2026 gibt es Kaffee mit Buttercroissant um 2,50 €. Am 5. und 6. Dezember 2026 gibt es Kaffee mit Mini-Törtchen um 4,90 €. Eröffnung am Donnerstag, 3. Dezember, um 10 Uhr.",
       "category": "kaffee",
       "type": "rabatt",
-      "distance": "Wien",
+      "distance": "Wien · Standort folgt",
       "url": "https://www.instagram.com/p/DgcjRUoiKxl/",
       "pubDate": "2026-12-02T12:26:14.000Z",
       "expires": "2026-12-06T22:59:59.999Z",
       "reason": "ok",
       "confidence": 0.99,
-      "message": "Der Beitrag bestätigt Kaffee mit Buttercroissant um 2,50 € am 3. und 4. Dezember sowie Kaffee mit Mini-Törtchen um 4,90 € am 5. und 6. Dezember. Millennium City ist der Standort, nicht die Marke.",
-      "suggestion": "Mokka als Marke eintragen und Millennium City, Kinoebene, nur als Standort führen.",
+      "message": "Der Instagram-Post bestätigt beide Eröffnungsangebote vom 3. bis 6. Dezember. Die Millennium City ist der Standort, nicht die Marke.",
+      "suggestion": "Als Marke „Bäckerei Mokka“ und als Standort „Millennium City, Kinoebene, 1200 Wien“ angeben.",
       "proposedPatch": {},
       "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
@@ -234,8 +427,8 @@
       "expires": "",
       "reason": "ok",
       "confidence": 0.98,
-      "message": "Der Beitrag vom 29. November bestätigt Kebap nach Wahl mit Pepsi oder Ayran um 5 € in 1020 Wien und nennt kein Enddatum. Im Standortfeld hängt ein Teil des Werbetexts an der Adresse.",
-      "suggestion": "Die Markenschreibweise „AbraKebapRa“ übernehmen und das Standortfeld auf „Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang)“ kürzen.",
+      "message": "Der Beitrag bestätigt Kebap mit Pepsi oder Ayran für 5 € am angegebenen Standort. Nur das Standortfeld enthält einen angehängten Werbesatz. Das Merkez-Angebot ist kein Duplikat.",
+      "suggestion": "Den abgeschnittenen Werbesatz aus dem Standortfeld entfernen. Die bestätigte Angabe lautet „Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang)“.",
       "proposedPatch": {},
       "decision": "flag",
       "sourceSystem": "llm-live-review-candidate"
@@ -279,6 +472,25 @@
       "sourceSystem": "llm-live-review-candidate"
     },
     {
+      "id": "meta-ig-18059054681584811",
+      "title": "PANDA EIS: Espresso um 2 €",
+      "brand": "PANDA EIS",
+      "description": "Bei PANDA EIS (Seilerstätte 16, 1010 Wien) kostet ein Espresso 2,00 €. Zum Frühstück von 07:30 bis 10:00 Uhr gibt es ein Croissant mit Kaffee für 4,90 € oder eine Panda Müsli Bowl mit Kaffee für 7,50 €. Ein Smash Toast kostet 4,90 €, ein frischer Crêpe 5,00 €. Alle Speisen und Getränke gibt es zum Mitnehmen. Ab einem Bestellwert von 20 € liefert PANDA EIS in den 1., 3. und 4. Bezirk.",
+      "category": "kaffee",
+      "type": "rabatt",
+      "distance": "Seilerstätte 16, 1010 Wien",
+      "url": "https://www.instagram.com/reel/DgLlgHFBEHY/",
+      "pubDate": "2026-11-25T22:18:38.000Z",
+      "expires": "",
+      "reason": "not_a_deal",
+      "confidence": 0.94,
+      "message": "Der Beitrag führt den Espresso um 2 € als Menüpreis auf, ohne eine Ermäßigung oder Aktion dafür auszuweisen. Die separaten Frühstückskombis belegen keinen Rabatt auf den Espresso.",
+      "suggestion": "Den Espresso erst wieder als Rabatt veröffentlichen, wenn ein Preisvorteil belegt ist.",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
       "id": "fc4g-19clfuj",
       "title": "Burger King Annagasse: 1+1 bei Lieferando",
       "brand": "Burger King",
@@ -295,6 +507,82 @@
       "suggestion": "Die teilnehmenden 1+1-Produkte und ihre aktuelle Verfügbarkeit für die Filiale Annagasse direkt bei Lieferando prüfen.",
       "proposedPatch": {},
       "decision": "flag",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-wyj1bp",
+      "title": "Wien–Rom hin und zurück ab 44,98 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Rom und zurück für eine erwachsene Person. Hinflug: 14.01.2027; Rückflug: 16.01.2027. Abgefragter Gesamtpreis: 44,98 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "distance": "Rome, Italy",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=FCO&dateOut=2027-01-14&dateIn=2027-01-16&isReturn=true&discount=0&promoCode=",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-14T23:59:59.999Z",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Rom. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 44,98 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-iuo7cg",
+      "title": "Wien–Barcelona hin und zurück ab 89,98 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Barcelona und zurück für eine erwachsene Person. Hinflug: 11.01.2027; Rückflug: 14.01.2027. Abgefragter Gesamtpreis: 89,98 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "distance": "Barcelona, Spain",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=BCN&dateOut=2027-01-11&dateIn=2027-01-14&isReturn=true&discount=0&promoCode=",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-11T23:59:59.999Z",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Barcelona. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 89,98 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-npa749",
+      "title": "Wien–Lissabon hin und zurück ab 130,69 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Lissabon und zurück für eine erwachsene Person. Hinflug: 09.01.2027; Rückflug: 15.01.2027. Abgefragter Gesamtpreis: 130,69 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "distance": "Lisbon, Portugal",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=LIS&dateOut=2027-01-09&dateIn=2027-01-15&isReturn=true&discount=0&promoCode=",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-09T23:59:59.999Z",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Lissabon. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 130,69 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
+      "proposedPatch": {},
+      "decision": "remove",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-1hb51wy",
+      "title": "Wien–Alicante hin und zurück ab 60,11 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Alicante und zurück für eine erwachsene Person. Hinflug: 14.01.2027; Rückflug: 16.01.2027. Abgefragter Gesamtpreis: 60,11 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "distance": "Alicante, Spain",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=ALC&dateOut=2027-01-14&dateIn=2027-01-16&isReturn=true&discount=0&promoCode=",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-14T23:59:59.999Z",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Alicante. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 60,11 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
+      "proposedPatch": {},
+      "decision": "remove",
       "sourceSystem": "llm-live-review-candidate"
     }
   ],
@@ -335,6 +623,191 @@
       "confidence": 0.95,
       "message": "Der Link führt zur Ryanair-Flugsuche für Wien–Thessaloniki mit passenden Reisedaten. Die Zielseite enthält aber nur allgemeine Ryanair-Angaben und belegt den beworbenen Hin- und Rückflugpreis ab 59,98 € nicht.",
       "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "meta-ig-18059054681584811",
+      "title": "PANDA EIS: Espresso um 2 €",
+      "brand": "PANDA EIS",
+      "description": "Bei PANDA EIS (Seilerstätte 16, 1010 Wien) kostet ein Espresso 2,00 €. Zum Frühstück von 07:30 bis 10:00 Uhr gibt es ein Croissant mit Kaffee für 4,90 € oder eine Panda Müsli Bowl mit Kaffee für 7,50 €. Ein Smash Toast kostet 4,90 €, ein frischer Crêpe 5,00 €. Alle Speisen und Getränke gibt es zum Mitnehmen. Ab einem Bestellwert von 20 € liefert PANDA EIS in den 1., 3. und 4. Bezirk.",
+      "category": "kaffee",
+      "type": "rabatt",
+      "logo": "☕",
+      "distance": "Seilerstätte 16, 1010 Wien",
+      "url": "https://www.instagram.com/reel/DgLlgHFBEHY/",
+      "source": "Instagram",
+      "originSource": "Meta Instagram Hashtag API",
+      "pubDate": "2026-11-25T22:18:38.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 88,
+      "votes": 1,
+      "priority": 7,
+      "hot": true,
+      "isNew": false,
+      "slackTs": "1795646525.144279",
+      "slackThreadTs": "1795646524.976809",
+      "approvedAt": "2026-11-25T23:07:20.691Z",
+      "removedAutomatically": false,
+      "reason": "not_a_deal",
+      "confidence": 0.94,
+      "message": "Der Beitrag führt den Espresso um 2 € als Menüpreis auf, ohne eine Ermäßigung oder Aktion dafür auszuweisen. Die separaten Frühstückskombis belegen keinen Rabatt auf den Espresso.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-wyj1bp",
+      "title": "Wien–Rom hin und zurück ab 44,98 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Rom und zurück für eine erwachsene Person. Hinflug: 14.01.2027; Rückflug: 16.01.2027. Abgefragter Gesamtpreis: 44,98 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Rome, Italy",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=FCO&dateOut=2027-01-14&dateIn=2027-01-16&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-14T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-14",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-14",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-14",
+      "qualityScore": 79,
+      "votes": 16,
+      "priority": 1,
+      "hot": true,
+      "isNew": false,
+      "slackTs": "1794847355.334469",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T17:53:26.598Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Rom. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 44,98 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-iuo7cg",
+      "title": "Wien–Barcelona hin und zurück ab 89,98 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Barcelona und zurück für eine erwachsene Person. Hinflug: 11.01.2027; Rückflug: 14.01.2027. Abgefragter Gesamtpreis: 89,98 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Barcelona, Spain",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=BCN&dateOut=2027-01-11&dateIn=2027-01-14&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-11T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-11",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-11",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-11",
+      "qualityScore": 79,
+      "votes": 16,
+      "priority": 2,
+      "hot": true,
+      "isNew": false,
+      "slackTs": "1794847356.819049",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T17:57:02.516Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Barcelona. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 89,98 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-npa749",
+      "title": "Wien–Lissabon hin und zurück ab 130,69 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Lissabon und zurück für eine erwachsene Person. Hinflug: 09.01.2027; Rückflug: 15.01.2027. Abgefragter Gesamtpreis: 130,69 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Lisbon, Portugal",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=LIS&dateOut=2027-01-09&dateIn=2027-01-15&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-09T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-09",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-09",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-09",
+      "qualityScore": 65,
+      "votes": 10,
+      "priority": 2,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1794847359.030929",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T18:02:30.980Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Lissabon. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 130,69 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-1hb51wy",
+      "title": "Wien–Alicante hin und zurück ab 60,11 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Alicante und zurück für eine erwachsene Person. Hinflug: 14.01.2027; Rückflug: 16.01.2027. Abgefragter Gesamtpreis: 60,11 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Alicante, Spain",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=ALC&dateOut=2027-01-14&dateIn=2027-01-16&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-14T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-14",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-14",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-14",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1794847356.071789",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T21:03:56.547Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Alicante. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 60,11 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
     }
   ],
   "removedDeals": [
@@ -374,6 +847,191 @@
       "confidence": 0.95,
       "message": "Der Link führt zur Ryanair-Flugsuche für Wien–Thessaloniki mit passenden Reisedaten. Die Zielseite enthält aber nur allgemeine Ryanair-Angaben und belegt den beworbenen Hin- und Rückflugpreis ab 59,98 € nicht.",
       "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "meta-ig-18059054681584811",
+      "title": "PANDA EIS: Espresso um 2 €",
+      "brand": "PANDA EIS",
+      "description": "Bei PANDA EIS (Seilerstätte 16, 1010 Wien) kostet ein Espresso 2,00 €. Zum Frühstück von 07:30 bis 10:00 Uhr gibt es ein Croissant mit Kaffee für 4,90 € oder eine Panda Müsli Bowl mit Kaffee für 7,50 €. Ein Smash Toast kostet 4,90 €, ein frischer Crêpe 5,00 €. Alle Speisen und Getränke gibt es zum Mitnehmen. Ab einem Bestellwert von 20 € liefert PANDA EIS in den 1., 3. und 4. Bezirk.",
+      "category": "kaffee",
+      "type": "rabatt",
+      "logo": "☕",
+      "distance": "Seilerstätte 16, 1010 Wien",
+      "url": "https://www.instagram.com/reel/DgLlgHFBEHY/",
+      "source": "Instagram",
+      "originSource": "Meta Instagram Hashtag API",
+      "pubDate": "2026-11-25T22:18:38.000Z",
+      "expires": "",
+      "expiresOriginal": "",
+      "expiresPrecision": "",
+      "expiresSource": "",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "",
+      "expiryKind": "unknown",
+      "expiryDisplayText": "",
+      "qualityScore": 88,
+      "votes": 1,
+      "priority": 7,
+      "hot": true,
+      "isNew": false,
+      "slackTs": "1795646525.144279",
+      "slackThreadTs": "1795646524.976809",
+      "approvedAt": "2026-11-25T23:07:20.691Z",
+      "removedAutomatically": false,
+      "reason": "not_a_deal",
+      "confidence": 0.94,
+      "message": "Der Beitrag führt den Espresso um 2 € als Menüpreis auf, ohne eine Ermäßigung oder Aktion dafür auszuweisen. Die separaten Frühstückskombis belegen keinen Rabatt auf den Espresso.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-wyj1bp",
+      "title": "Wien–Rom hin und zurück ab 44,98 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Rom und zurück für eine erwachsene Person. Hinflug: 14.01.2027; Rückflug: 16.01.2027. Abgefragter Gesamtpreis: 44,98 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Rome, Italy",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=FCO&dateOut=2027-01-14&dateIn=2027-01-16&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-14T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-14",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-14",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-14",
+      "qualityScore": 79,
+      "votes": 16,
+      "priority": 1,
+      "hot": true,
+      "isNew": false,
+      "slackTs": "1794847355.334469",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T17:53:26.598Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Rom. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 44,98 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-iuo7cg",
+      "title": "Wien–Barcelona hin und zurück ab 89,98 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Barcelona und zurück für eine erwachsene Person. Hinflug: 11.01.2027; Rückflug: 14.01.2027. Abgefragter Gesamtpreis: 89,98 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Barcelona, Spain",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=BCN&dateOut=2027-01-11&dateIn=2027-01-14&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-11T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-11",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-11",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-11",
+      "qualityScore": 79,
+      "votes": 16,
+      "priority": 2,
+      "hot": true,
+      "isNew": false,
+      "slackTs": "1794847356.819049",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T17:57:02.516Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Barcelona. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 89,98 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-npa749",
+      "title": "Wien–Lissabon hin und zurück ab 130,69 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Lissabon und zurück für eine erwachsene Person. Hinflug: 09.01.2027; Rückflug: 15.01.2027. Abgefragter Gesamtpreis: 130,69 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Lisbon, Portugal",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=LIS&dateOut=2027-01-09&dateIn=2027-01-15&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-09T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-09",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-09",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-09",
+      "qualityScore": 65,
+      "votes": 10,
+      "priority": 2,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1794847359.030929",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T18:02:30.980Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Lissabon. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 130,69 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
+    },
+    {
+      "id": "flight-1hb51wy",
+      "title": "Wien–Alicante hin und zurück ab 60,11 €",
+      "brand": "Ryanair",
+      "description": "Direktflug ab Wien nach Alicante und zurück für eine erwachsene Person. Hinflug: 14.01.2027; Rückflug: 16.01.2027. Abgefragter Gesamtpreis: 60,11 € (Preisstand 28.11.2026, 09:32 Uhr MEZ, Ryanair). Preis und Verfügbarkeit können sich ändern; maßgeblich ist der Preis vor der Buchung. Optionale Zusatzleistungen sind nicht enthalten.",
+      "category": "reisen",
+      "type": "rabatt",
+      "logo": "✈️",
+      "distance": "Alicante, Spain",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=ALC&dateOut=2027-01-14&dateIn=2027-01-16&isReturn=true&discount=0&promoCode=",
+      "source": "Flights Vienna",
+      "originSource": "Flights Vienna",
+      "pubDate": "2026-11-16T16:39:37.486Z",
+      "expires": "2027-01-14T23:59:59.999Z",
+      "expiresOriginal": "Abflug 2027-01-14",
+      "expiresPrecision": "day",
+      "expiresSource": "text",
+      "expiresDetectedFromUrl": false,
+      "validOn": "",
+      "validFrom": "",
+      "validUntil": "2027-01-14",
+      "expiryKind": "end",
+      "expiryDisplayText": "Abflug 2027-01-14",
+      "qualityScore": 0,
+      "votes": 1,
+      "priority": 3,
+      "hot": false,
+      "isNew": false,
+      "slackTs": "1794847356.071789",
+      "slackThreadTs": "1794847353.022339",
+      "approvedAt": "2026-11-16T21:03:56.547Z",
+      "removedAutomatically": false,
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Alicante. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 60,11 € nicht.",
+      "sourceSystem": "llm-live-review-candidate"
     }
   ],
   "reviews": [
@@ -393,8 +1051,8 @@
       "decision": "flag",
       "reason": "ok",
       "confidence": 0.99,
-      "message": "Der Beitrag bestätigt Kaffee mit Buttercroissant um 2,50 € am 3. und 4. Dezember sowie Kaffee mit Mini-Törtchen um 4,90 € am 5. und 6. Dezember. Millennium City ist der Standort, nicht die Marke.",
-      "suggestion": "Mokka als Marke eintragen und Millennium City, Kinoebene, nur als Standort führen.",
+      "message": "Der Instagram-Post bestätigt beide Eröffnungsangebote vom 3. bis 6. Dezember. Die Millennium City ist der Standort, nicht die Marke.",
+      "suggestion": "Als Marke „Bäckerei Mokka“ und als Standort „Millennium City, Kinoebene, 1200 Wien“ angeben.",
       "proposedPatch": {}
     },
     {
@@ -405,6 +1063,16 @@
       "confidence": 0.95,
       "message": "Der Link führt zur Ryanair-Flugsuche für Wien–Thessaloniki mit passenden Reisedaten. Die Zielseite enthält aber nur allgemeine Ryanair-Angaben und belegt den beworbenen Hin- und Rückflugpreis ab 59,98 € nicht.",
       "suggestion": "Einen direkt prüfbaren Tarifbeleg für dieselbe Strecke und dieselben Reisedaten verlinken.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-meta-ig-18125799325985907",
+      "dealID": "meta-ig-18125799325985907",
+      "decision": "keep",
+      "reason": "ok",
+      "confidence": 0.99,
+      "message": "Das Reel von Dahab Döner bestätigt die 1+1-Aktion für alle Dönersorten am 5. Dezember 2026 in der Schönbrunner Straße 149, 1050 Wien.",
+      "suggestion": "",
       "proposedPatch": {}
     },
     {
@@ -423,8 +1091,8 @@
       "decision": "flag",
       "reason": "ok",
       "confidence": 0.98,
-      "message": "Der Beitrag vom 29. November bestätigt Kebap nach Wahl mit Pepsi oder Ayran um 5 € in 1020 Wien und nennt kein Enddatum. Im Standortfeld hängt ein Teil des Werbetexts an der Adresse.",
-      "suggestion": "Die Markenschreibweise „AbraKebapRa“ übernehmen und das Standortfeld auf „Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang)“ kürzen.",
+      "message": "Der Beitrag bestätigt Kebap mit Pepsi oder Ayran für 5 € am angegebenen Standort. Nur das Standortfeld enthält einen angehängten Werbesatz. Das Merkez-Angebot ist kein Duplikat.",
+      "suggestion": "Den abgeschnittenen Werbesatz aus dem Standortfeld entfernen. Die bestätigte Angabe lautet „Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang)“.",
       "proposedPatch": {}
     },
     {
@@ -453,8 +1121,8 @@
       "decision": "keep",
       "reason": "ok",
       "confidence": 0.97,
-      "message": "Der Wiener Beitrag von Köfteci Viyana vom 26. November bestätigt eine Gratis-Suppe zu jedem Sandwich. Ein Enddatum oder eine genaue Straßenadresse nennt der Beitrag nicht.",
-      "suggestion": "Die Straßenadresse bei Bedarf separat mit dem Restaurantprofil abgleichen.",
+      "message": "Der Wiener Instagram-Beitrag vom 26.11.2026 bestätigt eine gratis Suppe zu jedem Sandwich. Er nennt kein Enddatum.",
+      "suggestion": "",
       "proposedPatch": {}
     },
     {
@@ -472,9 +1140,19 @@
       "dealID": "meta-ig-18379885654240780",
       "decision": "keep",
       "reason": "ok",
-      "confidence": 0.98,
-      "message": "Der Beitrag vom 26. November bestätigt die Fortsetzung des Angebots im Dezember bei M2 La Romana in Wien: klassische Pizzen ab 8,50 €, Spezialpizzen um 11,50 €. Ein genauer letzter Aktionstag wird nicht genannt.",
+      "confidence": 0.97,
+      "message": "Der Wiener Restaurantpost bestätigt klassische Pizzen ab 8,50 €, Spezialpizzen um 11,50 € und die Verlängerung des November-Angebots in den Dezember. Genaue Start- und Endtage nennt er nicht.",
       "suggestion": "",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-meta-ig-18059054681584811",
+      "dealID": "meta-ig-18059054681584811",
+      "decision": "remove",
+      "reason": "not_a_deal",
+      "confidence": 0.94,
+      "message": "Der Beitrag führt den Espresso um 2 € als Menüpreis auf, ohne eine Ermäßigung oder Aktion dafür auszuweisen. Die separaten Frühstückskombis belegen keinen Rabatt auf den Espresso.",
+      "suggestion": "Den Espresso erst wieder als Rabatt veröffentlichen, wenn ein Preisvorteil belegt ist.",
       "proposedPatch": {}
     },
     {
@@ -485,6 +1163,46 @@
       "confidence": 0.8,
       "message": "Policy override: Zielseite blockiert die Prüfung oder ist vorübergehend nicht erreichbar; Deal manuell prüfen.",
       "suggestion": "Die teilnehmenden 1+1-Produkte und ihre aktuelle Verfügbarkeit für die Filiale Annagasse direkt bei Lieferando prüfen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-flight-wyj1bp",
+      "dealID": "flight-wyj1bp",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Rom. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 44,98 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-flight-iuo7cg",
+      "dealID": "flight-iuo7cg",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Barcelona. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 89,98 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-flight-npa749",
+      "dealID": "flight-npa749",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Lissabon. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 130,69 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
+      "proposedPatch": {}
+    },
+    {
+      "id": "llm-flight-1hb51wy",
+      "dealID": "flight-1hb51wy",
+      "decision": "remove",
+      "reason": "bad_source",
+      "confidence": 0.94,
+      "message": "Der Link führt zur vorausgefüllten Ryanair-Flugsuche Wien–Alicante. Der ausgelesene Seiteninhalt zeigt nur allgemeinen Ryanair-Text und belegt den Preis von 60,11 € nicht.",
+      "suggestion": "Einen Buchungslink mit sichtbarem Gesamtpreis für Hin- und Rückflug an den genannten Reisedaten hinterlegen.",
       "proposedPatch": {}
     }
   ],
@@ -500,7 +1218,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.420Z",
+      "checkedAt": "2026-12-03T21:03:47.938Z",
       "page": {
         "title": "Jetzt anmelden und Kaffee um € 1,– genießen",
         "description": "Ab sofort gibt es für alle, die sich neu zu unserem Newsletter anmelden, ein kleines Dankeschön: einen Gutschein für ein kleines Kaffeegetränk um nur € 1,–.",
@@ -544,13 +1262,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.687Z",
+      "checkedAt": "2026-12-03T21:03:47.482Z",
       "page": {
         "title": "Jennifer Yang on Instagram: \"Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück) Chilli 🦆 Peking Ente Rolle -20% 🐟 Crispy Salmon",
         "description": "84 likes, 13 comments - thejenniferyang on December 2, 2026: \"Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück) Chilli 🦆 Peking Ente Rolle -20% 🐟 Crispy Salmon Rolle -20% 🐔 Chili Chicken -20% 📍Rechte Wienzeile 1B, 1040 Wien #wien #österreich #asianfood #cheapeats #viennafood\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from thejenniferyang Sign up for Instagram to stay in the loop. Sign up Log in thejenniferyang and hitomi.vienna Original audio thejenniferyang 1d Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück) Chilli 🦆 Peking Ente Rolle -20% 🐟 Crispy Salmon Rolle -20% 🐔 Chili Chicken -20% 📍Rechte Wienzeile 1B, 1040 Wien #wien #österreich #asianfood #cheapeats #viennafood chenghao6789 1h 😋 Like Reply amelievibez 10h 😋😋 Like Reply nadjastasteofvienna 21h ❤️❤️❤️ Like Reply chenx198808 23h ❤️ 1 like Reply game_taku 1d Schlechtes Schauspiel.😂😂 Like Reply just_me_nadja 1d Oh Yummy 1 like Reply zhengjianhui1980 1d ❤️ 1 like Reply thejenniferyang 1d Portionen sind riesig zu günstigen Preisen 💃🙈 Like Reply thejenniferyang 1d Was esst ihr so am Naschmarkt? 🙈 Like Re"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from thejenniferyang Sign up for Instagram to stay in the loop. Sign up Log in thejenniferyang and hitomi.vienna Original audio thejenniferyang 1d Am Naschmarkt gibt’s auch Schnäppchen Essen🙈 Das Hitomi Naschmarkt hat im Dezember diese Aktionen✨: 🍣 1+1 Lachsmaki (6 Stück oder 12 Stück) Chilli 🦆 Peking Ente Rolle -20% 🐟 Crispy Salmon Rolle -20% 🐔 Chili Chicken -20% 📍Rechte Wienzeile 1B, 1040 Wien #wien #österreich #asianfood #cheapeats #viennafood chenghao6789 2h 😋 Like Reply amelievibez 11h 😋😋 Like Reply nadjastasteofvienna 23h ❤️❤️❤️ Like Reply chenx198808 1d ❤️ 1 like Reply game_taku 1d Schlechtes Schauspiel.😂😂 Like Reply just_me_nadja 1d Oh Yummy 1 like Reply zhengjianhui1980 1d ❤️ 1 like Reply thejenniferyang 1d Portionen sind riesig zu günstigen Preisen 💃🙈 Like Reply thejenniferyang 1d Was esst ihr so am Naschmarkt? 🙈 Like Rep"
       },
       "dates": {
         "publicationDate": "2026-12-02T23:59:59.999Z",
@@ -582,7 +1300,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.577Z",
+      "checkedAt": "2026-12-03T21:03:47.444Z",
       "page": {
         "title": "Bäckerei Mokka on Instagram: \"Schon morgen ist es so weit: Mokka öffnet in der Millennium City! ☕️🥐 Ab morgen, Donnerstag, 03.12., um 10 Uhr sind wir auf der Kinoebene für euch da: mit frischem Gebäck, feinen Törtchen ",
         "description": "95 likes, 3 comments - mokkabaeckerei on December 2, 2026: \"Schon morgen ist es so weit: Mokka öffnet in der Millennium City! ☕️🥐 Ab morgen, Donnerstag, 03.12., um 10 Uhr sind wir auf der Kinoebene für euch da: mit frischem Gebäck, feinen Törtchen und Kaffee aus unserer brandneuen XLVI-Kaffeemaschine. Zur Eröffnung haben wir zwei Angebote für euch: 🥐 Do 03.12. & Fr 04.12. Kaffee + Buttercroissant um nur 2,50 € 🍰 S",
@@ -620,7 +1338,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.484Z",
+      "checkedAt": "2026-12-03T21:03:47.556Z",
       "page": {
         "title": "DCIP BISTRO on Instagram: \"Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or",
         "description": "6 likes, 0 comments - dcip.bistro on December 1, 2026: \"Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or lesser value)_ completely for free! Airy, crisp crust, rich toppings, and double the pleasure from the very first slice. How it works: • Call to order: +43 676 5912424 • ",
@@ -660,7 +1378,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.235Z",
+      "checkedAt": "2026-12-03T21:03:47.153Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -698,13 +1416,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.628Z",
+      "checkedAt": "2026-12-03T21:03:47.537Z",
       "page": {
         "title": "Dahab Döner on Instagram: \"1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner\"",
         "description": "198 likes, 5 comments - dahabdoener on November 30, 2026: \"1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from dahabdoener Sign up for Instagram to stay in the loop. Sign up Log in dahabdoener • Follow Original audio dahabdoener 3d 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner chemigovarbi 2d Der mit rote Hemd macht den beste Döner der Welt vertraut mir wenn ich sage Like Reply isso87er 3d Spieß schaut so Geil aus 1 like Reply michaelguney 3d Du bist der beste 1 like Reply roni_vienna 3d Ab wieviel Uhr? Like Reply al.andjkvc 3d 🔥🔥🔥 1 like Reply 198 5 3 days ago Log in to like or comment. More posts from dahabdoener See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Esp"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from dahabdoener Sign up for Instagram to stay in the loop. Sign up Log in dahabdoener • Follow Original audio dahabdoener 3d 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner chemigovarbi 2d Der mit rote Hemd macht den beste Döner der Welt vertraut mir wenn ich sage Like Reply isso87er 3d Spieß schaut so Geil aus 1 like Reply michaelguney 3d Du bist der beste 1 like Reply roni_vienna 3d Ab wieviel Uhr? Like Reply al.andjkvc 3d 🔥🔥🔥 1 like Reply 198 5 3 days ago Log in to like or comment. More posts from dahabdoener See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فا"
       },
       "dates": {
         "publicationDate": "2026-11-30T23:59:59.999Z",
@@ -736,7 +1454,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.356Z",
+      "checkedAt": "2026-12-03T21:03:47.654Z",
       "page": {
         "title": "Weihnachtskonzert VCC Jesus Zentrum - Events - VCC JesusZentrum",
         "description": "Weihnachtskonzert im VCC Jesuszentrum im Entertainment Center Ost Gasometer 5. Stock, Guglgasse 11, 1110 Wien. Datum: 13.12.2024 um 16:45 Einlass und Beginn um 17:00. Eintritt ist frei!",
@@ -776,13 +1494,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.869Z",
+      "checkedAt": "2026-12-03T21:03:47.735Z",
       "page": {
         "title": "AbraKebapRa on Instagram: \"🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vo",
         "description": "1 likes, 1 comments - abrakebapra on November 29, 2026: \"🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang) Komm vorbei und gönn dir den Deal! 👇 #abraKEBAPra #KebabWien #1020Wien #Leopoldstadt #WienEssen\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from abrakebapra Sign up for Instagram to stay in the loop. Sign up Log in abrakebapra • Follow U-Bahn-Station Vorgartenstraße abrakebapra 4d 🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang) Komm vorbei und gönn dir den Deal! 👇 #abraKEBAPra #KebabWien #1020Wien #Leopoldstadt #WienEssen d.n.s.aa 4d 👏👏👏🙌 1 like Reply 1 1 4 days ago Log in to like or comment. More posts from abrakebapra See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from abrakebapra Sign up for Instagram to stay in the loop. Sign up Log in abrakebapra • Follow U-Bahn-Station Vorgartenstraße abrakebapra 4d 🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang) Komm vorbei und gönn dir den Deal! 👇 #abraKEBAPra #KebabWien #1020Wien #Leopoldstadt #WienEssen d.n.s.aa 4d 👏👏👏🙌 1 like Reply 1 1 4 days ago Log in to like or comment. More posts from abrakebapra See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی "
       },
       "dates": {
         "publicationDate": "2026-11-29T23:59:59.999Z",
@@ -814,7 +1532,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.962Z",
+      "checkedAt": "2026-12-03T21:03:47.757Z",
       "page": {
         "title": "Zushi Market on Instagram: \"Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere Follower! So funktioniert’s: ✅ Folge @zushi",
         "description": "66 likes, 2 comments - zushimarket on November 29, 2026: \"Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere Follower! So funktioniert’s: ✅ Folge @zushimarket und zeig dein Follow an der Kasse vor ✅ Kommt zu zweit: Eine Person zahlt, die zweite isst und trinkt GRATIS ✅ Gilt für unser All You Can Eat & Drink Buffet ✅ Von ",
@@ -852,7 +1570,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -890,13 +1608,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:51.984Z",
+      "checkedAt": "2026-12-03T21:03:48.216Z",
       "page": {
         "title": "Köfteci Viyana on Instagram: \"Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #k",
         "description": "22 likes, 1 comments - kofteci_wien on November 26, 2026: \"Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #köfteci #wien\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from kofteci_wien Sign up for Instagram to stay in the loop. Sign up Log in sevdaaydin80 sezginaydin58 meteaydnn kofteci_wien and 2 others Vienna, Austria kofteci_wien 1w Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #köfteci #wien sezginaydin58 1w 🔥🔥🔥🔥🔥 Like Reply 22 1 7 days ago Log in to like or comment. More posts from kofteci_wien See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederla"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from kofteci_wien Sign up for Instagram to stay in the loop. Sign up Log in sevdaaydin80 sezginaydin58 meteaydnn kofteci_wien and 2 others Vienna, Austria kofteci_wien 1w Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #köfteci #wien sezginaydin58 1w 🔥🔥🔥🔥🔥 Like Reply 22 1 7 days ago Log in to like or comment. More posts from kofteci_wien See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederlands Polski Português (Br"
       },
       "dates": {
         "publicationDate": "2026-11-26T23:59:59.999Z",
@@ -928,7 +1646,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -966,7 +1684,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.176Z",
+      "checkedAt": "2026-12-03T21:03:48.079Z",
       "page": {
         "title": "M2 La Romana on Instagram: \"Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen",
         "description": "「Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen nur 11,50 € 🛵 JETZT BESTELLEN ! 📍 ODER DIREKT VORBEIKOMMEN ! Wir freuen uns auf euch 🤍 #pizzawien #wienessen #viennafood #1120wien #fypシ」 - 2026年11月26日、m2_laromana",
@@ -974,7 +1692,7 @@
         "headings": [
           "No comments yet."
         ],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from m2_laromana Sign up for Instagram to stay in the loop. Sign up Log in m2_laromana • Follow AI content Wien, Austria m2_laromana 1w Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen nur 11,50 € 🛵 JETZT BESTELLEN ! 📍 ODER DIREKT VORBEIKOMMEN ! Wir freuen uns auf euch 🤍 #pizzawien #wienessen #viennafood #1120wien #fypシ No comments yet. Start the conversation. 7 days ago Log in to like or comment. More posts from m2_laromana See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Españ"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from m2_laromana Sign up for Instagram to stay in the loop. Sign up Log in m2_laromana • Follow AI content Wien, Austria m2_laromana 1w Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen nur 11,50 € 🛵 JETZT BESTELLEN ! 📍 ODER DIREKT VORBEIKOMMEN ! Wir freuen uns auf euch 🤍 #pizzawien #wienessen #viennafood #1120wien #fypシ No comments yet. Start the conversation. 7 days ago Log in to like or comment. More posts from m2_laromana See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français "
       },
       "dates": {
         "publicationDate": "2026-11-26T09:20:13.000Z",
@@ -1006,13 +1724,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.147Z",
+      "checkedAt": "2026-12-03T21:03:48.434Z",
       "page": {
         "title": "Panda Eis Wien | Eis & Café on Instagram: \"Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 ",
         "description": "27 likes, 1 comments - panda.eis on November 25, 2026: \"Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 € und frischer Crêpe 5,00 €. Alles to go. Lieferung im 1., 3. und 4. Bezirk ab 20 € Bestellwert. 📍 PANDA EIS · Seilerstätte 16, 1010 Wien Visiting Vienna? Stop by for coffee, breakfast a",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from panda.eis Sign up for Instagram to stay in the loop. Sign up Log in panda.eis • Follow Original audio panda.eis 1w Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 € und frischer Crêpe 5,00 €. Alles to go. Lieferung im 1., 3. und 4. Bezirk ab 20 € Bestellwert. 📍 PANDA EIS · Seilerstätte 16, 1010 Wien Visiting Vienna? Stop by for coffee, breakfast and fresh crêpes near the Ronacher theatre. #PandaEis #Wien #VisitVienna #FrühstückWien #Ronacher edmondshima76 1w Ma boni je krepe me nutela daje😂 1 like Reply 55 1 7 days ago Log in to like or comment. More posts from panda.eis See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contac"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from panda.eis Sign up for Instagram to stay in the loop. Sign up Log in panda.eis • Follow Original audio panda.eis 1w Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 € und frischer Crêpe 5,00 €. Alles to go. Lieferung im 1., 3. und 4. Bezirk ab 20 € Bestellwert. 📍 PANDA EIS · Seilerstätte 16, 1010 Wien Visiting Vienna? Stop by for coffee, breakfast and fresh crêpes near the Ronacher theatre. #PandaEis #Wien #VisitVienna #FrühstückWien #Ronacher edmondshima76 1w Ma boni je krepe me nutela daje😂 1 like Reply 55 1 7 days ago Log in to like or comment. More posts from panda.eis See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users "
       },
       "dates": {
         "publicationDate": "2026-11-25T23:59:59.999Z",
@@ -1044,7 +1762,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -1082,7 +1800,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.205Z",
+      "checkedAt": "2026-12-03T21:03:48.275Z",
       "page": {
         "title": "Zushi Market on Instagram: \"Bei diesen Preisen musst du keinen Karton essen! 😂🔥 Unser neuer Zushi Market in der Babenbergerstraße 5 eröffnet am 6. Dezember! Zur Feier der Neueröffnung bekommt ihr am 7. Dezember unsere ",
         "description": "89 likes, 2 comments - zushimarket on November 25, 2026: \"Bei diesen Preisen musst du keinen Karton essen! 😂🔥 Unser neuer Zushi Market in der Babenbergerstraße 5 eröffnet am 6. Dezember! Zur Feier der Neueröffnung bekommt ihr am 7. Dezember unsere Zushi Bowls um nur 1 €! 🤩 So sicherst du dir deine 1 € Bowl: 1️⃣ Komm am 7. Dezember um 13 Uhr in die Babenbergerstraße 5. 2️⃣ Zeige an der Kassa, dass du @zushimarket f",
@@ -1120,7 +1838,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.448Z",
+      "checkedAt": "2026-12-03T21:03:48.407Z",
       "page": {
         "title": "EatinVienna – Genuss in Wien on Instagram: \"Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfe",
         "description": "eatinvienna_ on November 25, 2026: \"Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfekt fürs Schülerbudget 👀 @smashking_burger Auch den Trüffelburger und die Trüffelpommes hab ich richtig gefeiert 🤤 Seid ihr Team Burger oder Smash Dürüm? 👇 📍 Viktor Adler Markt 53/54, 1100 Wien #eatinvienn",
@@ -1158,7 +1876,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.473Z",
+      "checkedAt": "2026-12-03T21:03:48.367Z",
       "page": {
         "title": "Burgermanufaktur on Instagram: \"Kauf 3, zahl 2 – der dritte Burger geht auf uns 🍔🍔🍔 Drei saftige Hamburger, frisch zubereitet, um nur 17,34 € statt 28,15 €. Das sind 38 % weniger! Perfekt für den Abend mit Freunden, f",
         "description": "0 likes, 0 comments - burgermanufaktur_at on November 23, 2026: \"Kauf 3, zahl 2 – der dritte Burger geht auf uns 🍔🍔🍔 Drei saftige Hamburger, frisch zubereitet, um nur 17,34 € statt 28,15 €. Das sind 38 % weniger! Perfekt für den Abend mit Freunden, fürs Büro oder einfach für dich allein – wir verraten's niemandem 😏 Wen nimmst du mit? Markier deine Leute 👇 Online bestellen – zum Abholen oder liefern lassen: 👉 bu",
@@ -1198,7 +1916,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.643Z",
+      "checkedAt": "2026-12-03T21:03:48.495Z",
       "page": {
         "title": "Aktuelle Angebote | Vienna Sweets & Gifts",
         "description": "Kostproben, Sonderpreise und ein Blick in unser Geschäft am Neuer Markt.",
@@ -1242,13 +1960,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.678Z",
+      "checkedAt": "2026-12-03T21:03:48.713Z",
       "page": {
         "title": "Lisa entdeckt 🇦🇹 on Instagram: \"anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien\"",
         "description": "69 likes, 13 comments - lisa.maria.b on November 19, 2026: \"anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from lisa.maria.b Sign up for Instagram to stay in the loop. Sign up Log in lisa.maria.b and 2 others Original audio lisa.maria.b 2w anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien keshsia_ 1w 🔥🔥 Like Reply doganaydin81 1w Sie können den besten Döner bei Cio's finden🫵 2 likes Reply sumandenis 1w 🔥🔥🔥 1 like Reply talkingholistic 1w 😍😍 1 like Reply sanela.suman 1w 😍😍😍 Like Reply cihanozcelik 1w 🔥🔥 2 likes Reply viennas_joy 2w yes ich liebs😍🔥 Like Reply protein.denis 2w 🔥🔥🔥 Like Reply lisabackt 2w 👏 Like Reply amelievibez 2w Mega 😍 2 likes Reply natalieinvienna 2w 😍😍😍 1 like Reply 69 13 November 19 Log in to like or comment. More posts from lisa.maria.b See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locati"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from lisa.maria.b Sign up for Instagram to stay in the loop. Sign up Log in lisa.maria.b and 2 others Original audio lisa.maria.b 2w anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien keshsia_ 1w 🔥🔥 Like Reply doganaydin81 1w Sie können den besten Döner bei Cio's finden🫵 2 likes Reply sumandenis 1w 🔥🔥🔥 1 like Reply talkingholistic 1w 😍😍 1 like Reply sanela.suman 1w 😍😍😍 Like Reply cihanozcelik 1w 🔥🔥 2 likes Reply viennas_joy 2w yes ich liebs😍🔥 Like Reply protein.denis 2w 🔥🔥🔥 Like Reply lisabackt 2w 👏 Like Reply amelievibez 2w Mega 😍 2 likes Reply natalieinvienna 2w 😍😍😍 1 like Reply 69 13 November 19 Log in to like or comment. More posts from lisa.maria.b See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Li"
       },
       "dates": {
         "publicationDate": "2026-11-19T23:59:59.999Z",
@@ -1280,7 +1998,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.510Z",
+      "checkedAt": "2026-12-03T21:03:48.551Z",
       "page": {
         "title": "EVO Fitness Österreich| Eröffnung Anfang 2027",
         "description": "Get early access to the opening offer of EVO Fitness in Vienna. Offer available for the first 500 members only.",
@@ -1318,7 +2036,7 @@
       "transientError": true,
       "blockedByProtection": false,
       "reason": "HTTP 403",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -1356,7 +2074,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.258Z",
+      "checkedAt": "2026-12-03T21:03:48.439Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1394,7 +2112,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.427Z",
+      "checkedAt": "2026-12-03T21:03:48.569Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1432,7 +2150,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.428Z",
+      "checkedAt": "2026-12-03T21:03:48.642Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1470,7 +2188,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.515Z",
+      "checkedAt": "2026-12-03T21:03:48.574Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1508,7 +2226,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.518Z",
+      "checkedAt": "2026-12-03T21:03:48.616Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1546,7 +2264,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.517Z",
+      "checkedAt": "2026-12-03T21:03:48.717Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1584,7 +2302,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.530Z",
+      "checkedAt": "2026-12-03T21:03:48.640Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1622,7 +2340,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.107Z",
+      "checkedAt": "2026-12-03T21:03:49.518Z",
       "page": {
         "title": "DANCINGNOODLES on Instagram: \"🎄 Weihnachtszeit bei Dancing Noodles in Wien! 🍜 🎁 Vom 1. - 13. Dezember schenken wir euch ab 100 € Konsum bei uns im Restaurant einen Gutschein im Wert von 20 €. Ob Weihnachtsessen mit de",
         "description": "3 likes, 0 comments - dancingnoodlesvienna on November 11, 2026: \"🎄 Weihnachtszeit bei Dancing Noodles in Wien! 🍜 🎁 Vom 1. - 13. Dezember schenken wir euch ab 100 € Konsum bei uns im Restaurant einen Gutschein im Wert von 20 €. Ob Weihnachtsessen mit der Familie, gemütlicher Abend mit Freunden oder Firmenweihnachtsfeier – bei uns erwarten euch festliche Weihnachtsdeko und frisch von Hand gezogene Nudeln. In unsere",
@@ -1662,7 +2380,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.377Z",
+      "checkedAt": "2026-12-03T21:03:49.146Z",
       "page": {
         "title": "IKEA Wien Nord: Freitags länger offen",
         "description": "Hier findest du alle Informationen und Aktionen zum IKEA Einrichtungshaus Wien Nord. Ab 4.9.2026 kannst du jeden Freitag bis 21:00 Uhr shoppen.",
@@ -1674,7 +2392,7 @@
           "Nur im Einrichtungshaus: \"Mach's dir gemütlich\" Angebote*",
           "1€ Frühstück bei IKEA Wien Nord"
         ],
-        "textSnippet": "IKEA Wien Nord: Freitags länger offen - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Remote Shopping Standorte Wien Nord IKEA Einrichtungshaus Wien Nord Hej, VÄLKOMMEN (Willkommen auf Schwedisch) bei IKEA Wien Nord. Wir freuen uns, dich in unserem Einrichtungshaus begrüßen zu dürfen. Angebote | Events & Aktuelles | Services | Anfahrt | Öffnungszeiten Heute schon dein Türchen geöffnet? Vom 1. bis 23. Dezember gibt es in unseren IKEA Einrichtungshäusern Vösendorf, Wien Nord und Wien Westbahnhof an jedem geöffneten Tag ein neues Angebot für dich. * Freu dich auf tolle Adventangebote! *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Family und IKEA Business Network Mitglieder nur bei IKEA Vösendorf, IK"
+        "textSnippet": "IKEA Wien Nord: Freitags länger offen - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Jetzt IKEA App herunterladen! ★ ★ ★ ★ ★ Standorte Wien Nord IKEA Einrichtungshaus Wien Nord Hej, VÄLKOMMEN (Willkommen auf Schwedisch) bei IKEA Wien Nord. Wir freuen uns, dich in unserem Einrichtungshaus begrüßen zu dürfen. Angebote | Events & Aktuelles | Services | Anfahrt | Öffnungszeiten Heute schon dein Türchen geöffnet? Vom 1. bis 23. Dezember gibt es in unseren IKEA Einrichtungshäusern Vösendorf, Wien Nord und Wien Westbahnhof an jedem geöffneten Tag ein neues Angebot für dich. * Freu dich auf tolle Adventangebote! *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Family und IKEA Business Network Mitglieder nu"
       },
       "dates": {
         "publicationDate": "",
@@ -1706,7 +2424,7 @@
       "transientError": true,
       "blockedByProtection": false,
       "reason": "HTTP 403",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -1744,13 +2462,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.189Z",
+      "checkedAt": "2026-12-03T21:03:49.483Z",
       "page": {
         "title": "merkezrestaurant on Instagram: \"🔥 Hühner Döner Kebab + Sariyer Cola oder Ayran nur 3,99 €! 🔥 Frisch gebackenes Pide-Brot, saftiges Dönerfleisch und der echte, klassische Geschmack – wie in alten Zeiten. 🥙✨ #merkezrest",
         "description": "17 likes, 3 comments - merkezrestaurant.at on November 7, 2026: \"🔥 Hühner Döner Kebab + Sariyer Cola oder Ayran nur 3,99 €! 🔥 Frisch gebackenes Pide-Brot, saftiges Dönerfleisch und der echte, klassische Geschmack – wie in alten Zeiten. 🥙✨ #merkezrestaurant #hähnchen #döner #kebab #wien\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from merkezrestaurant.at Sign up for Instagram to stay in the loop. Sign up Log in merkezrestaurant.at • Follow Original audio merkezrestaurant.at 3w 🔥 Hühner Döner Kebab + Sariyer Cola oder Ayran nur 3,99 €! 🔥 Frisch gebackenes Pide-Brot, saftiges Dönerfleisch und der echte, klassische Geschmack – wie in alten Zeiten. 🥙✨ #merkezrestaurant #hähnchen #döner #kebab #wien havaleozarslan 3w 🔥🔥👏👏👏👏👏 Like Reply fatos__sol 3w 🔥🔥🔥👏👏👏 Like Reply stamboli_12 3w Super präsentiert! Leckerer Döner! 😍🔥 Like Reply 17 3 November 7 Log in to like or comment. More posts from merkezrestaurant.at See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English ("
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from merkezrestaurant.at Sign up for Instagram to stay in the loop. Sign up Log in merkezrestaurant.at • Follow Original audio merkezrestaurant.at 3w 🔥 Hühner Döner Kebab + Sariyer Cola oder Ayran nur 3,99 €! 🔥 Frisch gebackenes Pide-Brot, saftiges Dönerfleisch und der echte, klassische Geschmack – wie in alten Zeiten. 🥙✨ #merkezrestaurant #hähnchen #döner #kebab #wien havaleozarslan 3w 🔥🔥👏👏👏👏👏 Like Reply fatos__sol 3w 🔥🔥🔥👏👏👏 Like Reply stamboli_12 3w Super präsentiert! Leckerer Döner! 😍🔥 Like Reply 17 3 November 7 Log in to like or comment. More posts from merkezrestaurant.at See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Esp"
       },
       "dates": {
         "publicationDate": "2026-11-07T23:59:59.999Z",
@@ -1782,7 +2500,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.132Z",
+      "checkedAt": "2026-12-03T21:03:49.288Z",
       "page": {
         "title": "Napoleon Wien on Instagram: \"Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob ",
         "description": "napoleon.wien on November 6, 2026: \"Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob nach der Schule, dem Kindergarten oder einem Ausflug - bei uns im Gasthaus Napoleon könnt ihr mit der ganzen Familie stressfrei essen und genießen. Für unsere kleinen Gäste gibt’s eine eigene K",
@@ -1790,7 +2508,7 @@
         "headings": [
           "No comments yet."
         ],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from napoleon.wien Sign up for Instagram to stay in the loop. Sign up Log in napoleon.wien • Follow Napoleon Wien napoleon.wien 3w Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob nach der Schule, dem Kindergarten oder einem Ausflug - bei uns im Gasthaus Napoleon könnt ihr mit der ganzen Familie stressfrei essen und genießen. Für unsere kleinen Gäste gibt’s eine eigene Kinderspeisekarte, eine Spielecke und einen großen Spielplatz im Gastgarten. 🛝🎈 Jetzt reservieren: 👉 www.napoleon.wien . #napoleonwien #gasthaus #familienfreundlich No comments yet. Start the conversation. November 6 Log in to like or comment. More posts from napoleon.wien See more posts Meta About Blog Jobs Help API Privacy Consumer Heal"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from napoleon.wien Sign up for Instagram to stay in the loop. Sign up Log in napoleon.wien • Follow Napoleon Wien napoleon.wien 3w Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob nach der Schule, dem Kindergarten oder einem Ausflug - bei uns im Gasthaus Napoleon könnt ihr mit der ganzen Familie stressfrei essen und genießen. Für unsere kleinen Gäste gibt’s eine eigene Kinderspeisekarte, eine Spielecke und einen großen Spielplatz im Gastgarten. 🛝🎈 Jetzt reservieren: 👉 www.napoleon.wien . #napoleonwien #gasthaus #familienfreundlich No comments yet. Start the conversation. November 6 Log in to like or comment. More posts from napoleon.wien See more posts Meta About Blog Jobs Help API Privacy Terms Locatio"
       },
       "dates": {
         "publicationDate": "2026-11-06T23:59:59.999Z",
@@ -1822,7 +2540,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.013Z",
+      "checkedAt": "2026-12-03T21:03:49.690Z",
       "page": {
         "title": "IKEA Wien Westbahnhof Angebote",
         "description": "Hier findest du alle Angebote im IKEA Einrichtungshaus Wien Westbahnhof.",
@@ -1834,7 +2552,7 @@
           "Nur im Einrichtungshaus: \"Mach's dir gemütlich\" Angebote*",
           "Iss dich satt für den Rabatt"
         ],
-        "textSnippet": "IKEA Wien Westbahnhof Angebote - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Remote Shopping Standorte Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Entdecke den IKEA Store-Adventskalender! Vom 1. bis 23. Dezember gibt es bei IKEA Wien Westbahnhof jeden Tag ein neues Angebot für dich.* Heute schon dein Türchen geöffnet? *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Family und IKEA Business Network Mitglieder nur bei IKEA Vösendorf, IKEA Wien Nord und IKEA Wien Westbahnhof und an den Tagen, an denen geöffnet ist. Nicht gültig bei Telefonbestellung und im IKEA.at Onlineshop. Nur solange der Vorrat reicht. Druck- und Satzfehl"
+        "textSnippet": "IKEA Wien Westbahnhof Angebote - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Jetzt IKEA App herunterladen! ★ ★ ★ ★ ★ Standorte Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Entdecke den IKEA Store-Adventskalender! Vom 1. bis 23. Dezember gibt es bei IKEA Wien Westbahnhof jeden Tag ein neues Angebot für dich.* Heute schon dein Türchen geöffnet? *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Family und IKEA Business Network Mitglieder nur bei IKEA Vösendorf, IKEA Wien Nord und IKEA Wien Westbahnhof und an den Tagen, an denen geöffnet ist. Nicht gültig bei Telefonbestellung und im IKEA.at Onlineshop. Nur solange der Vorrat rei"
       },
       "dates": {
         "publicationDate": "",
@@ -1866,13 +2584,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.168Z",
+      "checkedAt": "2026-12-03T21:03:49.502Z",
       "page": {
         "title": "Vorteilsclub der Stadt Wien on Instagram: \"Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied s",
         "description": "50 likes, 2 comments - vorteilsclub.wien on November 4, 2026: \"Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied sparst du bei den rund 20 Wiener Filialen 20 % auf Nudelboxen und ein Getränk deiner Wahl. Das ist nur einer von mehr als 850 Vorteilen in ganz Wien.🎉 Den Link zum Vorteil findest ",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from vorteilsclub.wien Sign up for Instagram to stay in the loop. Sign up Log in vorteilsclub.wien • Follow Original audio vorteilsclub.wien 4w Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied sparst du bei den rund 20 Wiener Filialen 20 % auf Nudelboxen und ein Getränk deiner Wahl. Das ist nur einer von mehr als 850 Vorteilen in ganz Wien.🎉 Den Link zum Vorteil findest du in unserer Bio! #VorteilsclubWien #NoodleKing #AsiatischEssen #EssenWien #Vorteilsclub #wienfoodguide rebekkaisabella_ 4w 🔥 1 like Reply tschalapinke_ 4w 🙌 1 like Reply 50 2 November 4 Log in to like or comment. More posts from vorteilsclub.wien See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Inst"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from vorteilsclub.wien Sign up for Instagram to stay in the loop. Sign up Log in vorteilsclub.wien • Follow Original audio vorteilsclub.wien 4w Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied sparst du bei den rund 20 Wiener Filialen 20 % auf Nudelboxen und ein Getränk deiner Wahl. Das ist nur einer von mehr als 850 Vorteilen in ganz Wien.🎉 Den Link zum Vorteil findest du in unserer Bio! #VorteilsclubWien #NoodleKing #AsiatischEssen #EssenWien #Vorteilsclub #wienfoodguide rebekkaisabella_ 4w 🔥 1 like Reply tschalapinke_ 4w 🙌 1 like Reply 50 2 November 4 Log in to like or comment. More posts from vorteilsclub.wien See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse "
       },
       "dates": {
         "publicationDate": "2026-11-04T23:59:59.999Z",
@@ -1904,7 +2622,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:52.989Z",
+      "checkedAt": "2026-12-03T21:03:49.000Z",
       "page": {
         "title": "Aktionen | Bäckerei Schwarz",
         "description": "",
@@ -1944,7 +2662,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.504Z",
+      "checkedAt": "2026-12-03T21:03:49.543Z",
       "page": {
         "title": "Restaurant Abby am Rochusmarkt on Instagram: \"🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Ges",
         "description": "41 likes, 6 comments - abby.am.rochusmarkt on November 3, 2026: \"🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Geschmack dort, wo er hingehört. 🤤 Diese Qualität zu diesem Preis? Eigentlich kaum möglich. Aber für unsere Kunden machen wir es möglich! ❤️ 🔥 2x saftiges Beef 🍔 Frisch gesmasht 💥 ",
@@ -1982,7 +2700,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:54.982Z",
+      "checkedAt": "2026-12-03T21:03:50.374Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für - ikp Newsroom",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort...",
@@ -2026,7 +2744,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:54.982Z",
+      "checkedAt": "2026-12-03T21:03:50.374Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für - ikp Newsroom",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort...",
@@ -2070,7 +2788,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:54.982Z",
+      "checkedAt": "2026-12-03T21:03:50.374Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für - ikp Newsroom",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort...",
@@ -2114,7 +2832,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.744Z",
+      "checkedAt": "2026-12-03T21:03:50.216Z",
       "page": {
         "title": "PADELZONE: Vorteil f&uuml;r alle bei Drei | Drei.at",
         "description": "Dein Plus auf dem Padel-Court. Jetzt bis zu 50 % Rabatt auf eine Doppelstunde Padel-Tennis sichern.",
@@ -2157,7 +2875,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.782Z",
+      "checkedAt": "2026-12-03T21:03:50.228Z",
       "page": {
         "title": "Flix sparen: 10 % Online-Rabatt bei FlixBus | Drei.at",
         "description": "Vorteil f&uuml;r alle bei Drei: Flix sparen: 10 % Online-Rabatt bei FlixBus.",
@@ -2200,7 +2918,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:53.883Z",
+      "checkedAt": "2026-12-03T21:03:50.238Z",
       "page": {
         "title": "Ihr Plus beim Fitbleiben | Drei.at",
         "description": "Kr&auml;ftige +Ersparnisse im Fitnessstudio clever fit.",
@@ -2243,7 +2961,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:54.559Z",
+      "checkedAt": "2026-12-03T21:03:51.050Z",
       "page": {
         "title": "AIDA Neubaugasse | Wolt | Delivery | Vienna",
         "description": "Check out the store and order now | We bake the world a better place",
@@ -2287,13 +3005,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:54.069Z",
+      "checkedAt": "2026-12-03T21:03:50.255Z",
       "page": {
         "title": "Blumen Café Vienna • All Day Brunch on Instagram: \"Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedi",
         "description": "54 likes, 3 comments - blumencafe.wien on October 30, 2026: \"Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedingt eine Kaffeepause im Blumencafé einlegen musst! ✨\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from blumencafe.wien Sign up for Instagram to stay in the loop. Sign up Log in blumencafe.wien • Follow Original audio blumencafe.wien 4w Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedingt eine Kaffeepause im Blumencafé einlegen musst! ✨ nelliaa24 4w @lucrezialanotte soon 😍😂 Like Reply vvladkaaa 4w 😍😍😍😍 Like Reply 72 3 October 30 Log in to like or comment. More posts from blumencafe.wien See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from blumencafe.wien Sign up for Instagram to stay in the loop. Sign up Log in blumencafe.wien • Follow Original audio blumencafe.wien 4w Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedingt eine Kaffeepause im Blumencafé einlegen musst! ✨ nelliaa24 4w @lucrezialanotte soon 😍😂 Like Reply vvladkaaa 4w 😍😍😍😍 Like Reply 72 3 October 30 Log in to like or comment. More posts from blumencafe.wien See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Nor"
       },
       "dates": {
         "publicationDate": "2026-10-30T23:59:59.999Z",
@@ -2325,7 +3043,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.mcdonalds.at",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -2363,7 +3081,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -2391,6 +3109,46 @@
       }
     },
     {
+      "dealID": "meta-ig-18144789436596678",
+      "sourceUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
+      "finalUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
+      "finalHost": "www.instagram.com",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-03T21:03:50.948Z",
+      "page": {
+        "title": "Papa Duck Vienna on Instagram: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestauran",
+        "description": "27 likes, 0 comments - papa.duck.at on October 26, 2026: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood\".",
+        "heading": "No comments yet.",
+        "headings": [
+          "No comments yet."
+        ],
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from papa.duck.at Sign up for Instagram to stay in the loop. Sign up Log in papa.duck.at • Follow Original audio papa.duck.at 5w Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood No comments yet. Start the conversation. 27 October 26 Log in to like or comment. More posts from papa.duck.at See more posts Meta About Blog Jobs Help API Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederlands Polski Português (Brasil) Português (Portugal) Ру"
+      },
+      "dates": {
+        "publicationDate": "2026-10-26T23:59:59.999Z",
+        "publicationDateSource": "contextPublished",
+        "targetDateSource": "",
+        "targetDateRaw": "",
+        "targetDateKind": "",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": true,
+        "hasValidityDate": false
+      }
+    },
+    {
       "dealID": "g2-15kbyb4",
       "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
       "finalUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
@@ -2401,7 +3159,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:54.646Z",
+      "checkedAt": "2026-12-03T21:03:51.291Z",
       "page": {
         "title": "1+1 gratis Pasta mit VAPIANO Studentenrabatt genießen!",
         "description": "Für extra viel Amore: Hol dir diesen verführenden VAPIANO Studentenrabatt aus dem neuen Gutscheinheft mit 1+1 gratis Pasta über die VAPIANO Lovers Ap...",
@@ -2445,7 +3203,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:54.359Z",
+      "checkedAt": "2026-12-03T21:03:51.138Z",
       "page": {
         "title": "TikTok - Make Your Day",
         "description": "",
@@ -2483,7 +3241,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:55.920Z",
+      "checkedAt": "2026-12-03T21:03:51.769Z",
       "page": {
         "title": "Startseite",
         "description": "Genießen Sie Ihren Kaffee mit sämtlichen in- und ausländischen Tageszeitungen, Bundesländer-Blättern und Journalen Ihrer Wahl. Probieren Sie unsere Kaffeehaus-Schmankerl, verbringen Sie mit Freunden einen gemütlichen Abend mit diversen Schach- und Kartenspielen in unserem Club- und Fernsehraum oder",
@@ -2527,7 +3285,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:55.828Z",
+      "checkedAt": "2026-12-03T21:03:51.557Z",
       "page": {
         "title": "Ganesha Restaurant 10 EUR Gutschein - Gutschein.at",
         "description": "10 EUR Gutschein für eine kulinarische Reise durch Indien. Jetzt entdecken und sparen!",
@@ -2571,7 +3329,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:57.079Z",
+      "checkedAt": "2026-12-03T21:03:51.655Z",
       "page": {
         "title": "HITOMI 10 EUR Gutschein - Gutschein.at",
         "description": "10 EUR Gutschein für feine asiatische Küche, frisch zubereitet am Wok & Grill. Jetzt schlemmen und sparen!",
@@ -2615,7 +3373,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -2643,6 +3401,49 @@
       }
     },
     {
+      "dealID": "benefit-drei-plus-aekytk",
+      "sourceUrl": "https://www.drei.at/de/dreiplus/ersparnisse/nordsee/",
+      "finalUrl": "https://www.drei.at/de/dreiplus/ersparnisse/nordsee/",
+      "finalHost": "www.drei.at",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-03T21:03:51.302Z",
+      "page": {
+        "title": "Nordsee: 1+1 Wrap | Drei.at",
+        "description": "Hier erf&auml;hrst du mehr &uuml;ber deinen Vorteil bei Nordsee >> Jetzt informieren.",
+        "heading": "Weitere Anwendungen",
+        "headings": [
+          "Weitere Anwendungen",
+          "Dein Plus beim Fischgenuss.",
+          "So funktioniert's:",
+          "Die Genusswelt von NORDSEE."
+        ],
+        "textSnippet": "> Jetzt informieren.\" /> > Jetzt informieren.\" /> > Jetzt informieren.\" /> Nordsee: 1+1 Wrap | Drei.at Privat Business Drei Shops Hilfe & Kontakt Telefonie Telefonie Handys Xmas-Deals Handys mit Tarif Samsung Galaxy S26 Ultra Samsung Galaxy S26 vivo X500 Pro Max iPhone 18 Pro iPhone 18 Pro Max Alle Hersteller Tarife Alle Telefonietarife Tarife mit Handy Tarife ohne Bindung Online Mobilfunk up Jugend-Tarife Kinder-Tarife Wertkarte Zusatzpakete Services & Watches Alle Smartwatches Einfach bezahlen Drei SmartSIM Google One Handyversicherung Handy-Zusatzservices Angebote & mehr Telefonie Angebote Black Weeks Angebote Drei Eintauschvorteil Unlimited Mix Drei Plus Vorteile Vertrag verlängern Roaming Internet & TV Internet & TV Tarife Internet-Aktion Alle Internet-Tarife Internet für zuhause Internet ohne Bindung Internet Basispaket Internet Jugend-Tarife Internet für unterwegs Wertkarte Servic"
+      },
+      "dates": {
+        "publicationDate": "",
+        "publicationDateSource": "",
+        "targetDateSource": "url",
+        "targetDateRaw": "03.01.2027",
+        "targetDateKind": "end",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": "2027-01-03"
+      },
+      "signals": {
+        "mentionsVienna": false,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": false,
+        "hasValidityDate": true
+      }
+    },
+    {
       "dealID": "g2-sfff19",
       "sourceUrl": "https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis",
       "finalUrl": "https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis",
@@ -2653,7 +3454,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.114Z",
+      "checkedAt": "2026-12-03T21:03:52.059Z",
       "page": {
         "title": "Alleewirt 1+1 Schnitzel GRATIS - Gutschein.at",
         "description": "1+1 Schnitzel GRATIS beim Alleewirt im 22. Bezirk. Jetzt geniesen und sparen!",
@@ -2697,7 +3498,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:57.391Z",
+      "checkedAt": "2026-12-03T21:03:52.931Z",
       "page": {
         "title": "Wiener Riesenrad Gutschein: 1+1 Fahrt GRATIS mit dem Wiener Riesenrad - Gutschein.at",
         "description": "Jetzt im Wiener Prater sparen: 1+1 Fahrt mit dem Wiener Riesenrad GRATIS. Gutschein gleich unterwegs mit dem Smartphone einlösen!",
@@ -2741,7 +3542,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.280Z",
+      "checkedAt": "2026-12-03T21:03:52.380Z",
       "page": {
         "title": "Matratzen Discount Gutscheine ▷ Exklusiv 15% Rabatt + 50% Gutschein!",
         "description": "Aktuelle Top Matratzen Discount Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen",
@@ -2785,7 +3586,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.magenta.at",
-      "checkedAt": "2026-12-03T19:57:50.834Z",
+      "checkedAt": "2026-12-03T21:03:46.709Z",
       "page": {
         "title": "",
         "description": "",
@@ -2823,7 +3624,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.316Z",
+      "checkedAt": "2026-12-03T21:03:52.709Z",
       "page": {
         "title": "SHEIN Rabattcode ▷ 30% Rabatt + 70% Gutschein!",
         "description": "Aktuelle Top SHEIN Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen",
@@ -2857,46 +3658,6 @@
       }
     },
     {
-      "dealID": "meta-ig-18144789436596678",
-      "sourceUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
-      "finalUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
-      "finalHost": "www.instagram.com",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.439Z",
-      "page": {
-        "title": "Papa Duck Vienna on Instagram: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestauran",
-        "description": "27 likes, 0 comments - papa.duck.at on October 26, 2026: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood\".",
-        "heading": "No comments yet.",
-        "headings": [
-          "No comments yet."
-        ],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from papa.duck.at Sign up for Instagram to stay in the loop. Sign up Log in papa.duck.at • Follow Original audio papa.duck.at 5w Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood No comments yet. Start the conversation. 27 October 26 Log in to like or comment. More posts from papa.duck.at See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederlands Polski Português (Brasil)"
-      },
-      "dates": {
-        "publicationDate": "2026-10-26T23:59:59.999Z",
-        "publicationDateSource": "contextPublished",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": true,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": true,
-        "hasValidityDate": false
-      }
-    },
-    {
       "dealID": "g2-31pd49",
       "sourceUrl": "https://wienerlazizfood.com/",
       "finalUrl": "https://wienerlazizfood.com/",
@@ -2907,7 +3668,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.100Z",
+      "checkedAt": "2026-12-03T21:03:51.716Z",
       "page": {
         "title": "Wiener Laziz Food — Echte Geschmäcker",
         "description": "Authentische Küche aus dem Herzen Wiens – Döner, Pizza, Burger, Pasta & mehr.",
@@ -2951,7 +3712,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:57.059Z",
+      "checkedAt": "2026-12-03T21:03:52.535Z",
       "page": {
         "title": "Burger King Gutschein: 1+1 Crispy Chicken GRATIS - Gutschein.at",
         "description": "Jetzt bei Burger King Österreich sparen: 2 Crispy Chicken zum Preis von einem. Gutschein online einlösen – gültig bis 31.12.2026. Jetzt sichern!",
@@ -2995,7 +3756,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.396Z",
+      "checkedAt": "2026-12-03T21:03:51.941Z",
       "page": {
         "title": "Vorteil Pizzamann: Donnerstags 2 + 1 Pizza gratis | Drei.at",
         "description": "Jeden Donnerstag bekommen alle bei Drei bei PIZZAMANN beim Kauf von 2 Pizzen die g&uuml;nstigere gratis dazu. >> Mehr erfahren",
@@ -3038,7 +3799,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.532Z",
+      "checkedAt": "2026-12-03T21:03:51.993Z",
       "page": {
         "title": "Drei KinoDonnerstag: 2 Tickets zum Preis von 1 | Drei.at",
         "description": "F&uuml;r alle bei Drei: Zwei Kinotickets zum Preis von einem bekommen - jeden Donnerstag in jedem Cineplexx-Kino oder Constantin-Film Kino. >> Mehr erfahren",
@@ -3071,49 +3832,6 @@
       }
     },
     {
-      "dealID": "benefit-drei-plus-aekytk",
-      "sourceUrl": "https://www.drei.at/de/dreiplus/ersparnisse/nordsee/",
-      "finalUrl": "https://www.drei.at/de/dreiplus/ersparnisse/nordsee/",
-      "finalHost": "www.drei.at",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.589Z",
-      "page": {
-        "title": "Nordsee: 1+1 Wrap | Drei.at",
-        "description": "Hier erf&auml;hrst du mehr &uuml;ber deinen Vorteil bei Nordsee >> Jetzt informieren.",
-        "heading": "Weitere Anwendungen",
-        "headings": [
-          "Weitere Anwendungen",
-          "Dein Plus beim Fischgenuss.",
-          "So funktioniert's:",
-          "Die Genusswelt von NORDSEE."
-        ],
-        "textSnippet": "> Jetzt informieren.\" /> > Jetzt informieren.\" /> > Jetzt informieren.\" /> Nordsee: 1+1 Wrap | Drei.at Privat Business Drei Shops Hilfe & Kontakt Telefonie Telefonie Handys Xmas-Deals Handys mit Tarif Samsung Galaxy S26 Ultra Samsung Galaxy S26 vivo X500 Pro Max iPhone 18 Pro iPhone 18 Pro Max Alle Hersteller Tarife Alle Telefonietarife Tarife mit Handy Tarife ohne Bindung Online Mobilfunk up Jugend-Tarife Kinder-Tarife Wertkarte Zusatzpakete Services & Watches Alle Smartwatches Einfach bezahlen Drei SmartSIM Google One Handyversicherung Handy-Zusatzservices Angebote & mehr Telefonie Angebote Black Weeks Angebote Drei Eintauschvorteil Unlimited Mix Drei Plus Vorteile Vertrag verlängern Roaming Internet & TV Internet & TV Tarife Internet-Aktion Alle Internet-Tarife Internet für zuhause Internet ohne Bindung Internet Basispaket Internet Jugend-Tarife Internet für unterwegs Wertkarte Servic"
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "url",
-        "targetDateRaw": "03.01.2027",
-        "targetDateKind": "end",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": "2027-01-03"
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": false,
-        "hasValidityDate": true
-      }
-    },
-    {
       "dealID": "benefit-drei-plus-1ivo36q",
       "sourceUrl": "https://www.drei.at/de/dreiplus/ersparnisse/therme-wien/",
       "finalUrl": "https://www.drei.at/de/dreiplus/ersparnisse/therme-wien/",
@@ -3124,7 +3842,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.949Z",
+      "checkedAt": "2026-12-03T21:03:52.157Z",
       "page": {
         "title": "Dein Plus bei der reinsten Entspannung | Drei.at",
         "description": "50 % +Ersparnis f&uuml;r die 2. Eintrittskarte in der Therme Wien.",
@@ -3167,7 +3885,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:57.515Z",
+      "checkedAt": "2026-12-03T21:03:53.107Z",
       "page": {
         "title": "Honu Tiki Bowls - Schultergasse | Wolt | Delivery | Vienna",
         "description": "Order now online from the menu | The Tiki makes the difference!",
@@ -3211,7 +3929,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.705Z",
+      "checkedAt": "2026-12-03T21:03:52.294Z",
       "page": {
         "title": "Madame Tussauds Wien: 2 Karten zum Preis von 1 | Drei.at",
         "description": "Ihr Vorteil bei Drei: Hol dir deinen Gutschein f&uuml;r Madame Tussauds Wien: Mit Kaiserin Sisi ein Foto machen, mit David Alaba 11er schie&szlig;en & mit Conchita auf der B&uuml;hne stehen.",
@@ -3254,7 +3972,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.923Z",
+      "checkedAt": "2026-12-03T21:03:52.977Z",
       "page": {
         "title": "IKEA Family Vorteile",
         "description": "Als IKEA Family Mitglied erwarten dich viele exklusive Vorteile. Werde gleich kostenlos Mitglied und profitiere von den tollen Vorteilen.",
@@ -3298,7 +4016,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:57.375Z",
+      "checkedAt": "2026-12-03T21:03:53.018Z",
       "page": {
         "title": "Lebensmittel teilen statt wegwerfen – foodsharing",
         "description": "Auf foodsharing.de kannst du deine Lebensmittel vor dem Verfall an soziale Einrichtungen oder andere Personen abgeben",
@@ -3336,7 +4054,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.902Z",
+      "checkedAt": "2026-12-03T21:03:52.537Z",
       "page": {
         "title": "",
         "description": "",
@@ -3374,7 +4092,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:56.990Z",
+      "checkedAt": "2026-12-03T21:03:52.676Z",
       "page": {
         "title": "Hillsong Wien - Austria",
         "description": "",
@@ -3418,7 +4136,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:57.779Z",
+      "checkedAt": "2026-12-03T21:03:53.459Z",
       "page": {
         "title": "CIG Wien · Internationale Kirche in Wien – Come as you are",
         "description": "Zweisprachige Gottesdienste auf Deutsch & Englisch, jeden Sonntag um 10:30 und 17:00 in Wien-Favoriten. Menschen aus 30+ Nationen. Komm, wie du bist.",
@@ -3445,7 +4163,7 @@
       "signals": {
         "mentionsVienna": true,
         "mentionsBrand": false,
-        "mentionsDealTitle": false,
+        "mentionsDealTitle": true,
         "mentionsDealTerms": false,
         "hasPublicationDate": true,
         "hasValidityDate": false
@@ -3462,7 +4180,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:58.264Z",
+      "checkedAt": "2026-12-03T21:03:53.968Z",
       "page": {
         "title": "ICF Wien - Kirche erleben",
         "description": "ICF Wien ist eine christliche Freikirche auf biblischer Grundlage ✓ Jeden Sonntag Gottesdienste ✓ authentisch & relevant ► Mehr erfahren!",
@@ -3489,7 +4207,7 @@
       "signals": {
         "mentionsVienna": true,
         "mentionsBrand": false,
-        "mentionsDealTitle": false,
+        "mentionsDealTitle": true,
         "mentionsDealTerms": false,
         "hasPublicationDate": false,
         "hasValidityDate": false
@@ -3506,7 +4224,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-03T19:57:58.060Z",
+      "checkedAt": "2026-12-03T21:03:53.397Z",
       "page": {
         "title": "Events - VCC JesusZentrum",
         "description": "Bleib im VCC Jesus Zentrum immer auf dem Laufenden! Entdecke aktuelle Events, Gottesdienste und Angebote. In unserem Infoscreen findest du alle wichtigen Termine und Neuigkeiten. Erlebe inspirierende Veranstaltungen und sei Teil unserer lebendigen Gemeinschaft.",
