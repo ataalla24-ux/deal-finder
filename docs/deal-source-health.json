@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T13:14:14.484Z",
+  "generatedAt": "2026-12-03T13:33:25.016Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-03T12:07:30.058Z",
-      "lastPublicCheck": "2026-12-02T19:43:05.583Z",
+      "feedbackUpdatedAt": "2026-12-03T13:15:36.598Z",
+      "lastPublicCheck": "2026-12-03T13:26:36.636Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
         "confirmedApproved": 0,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 739,
-    "uniqueCandidates": 707,
-    "distinctCandidates": 722,
+    "totalCandidates": 742,
+    "uniqueCandidates": 710,
+    "distinctCandidates": 725,
     "duplicateClusters": 15,
     "topHealthySources": [
       {
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 52,
-        "totalDeals": 81,
-        "fresh1dCount": 11
+        "coverageScore": 57,
+        "totalDeals": 84,
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gastro2",
@@ -177,6 +177,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 73,
+        "totalDeals": 84
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
@@ -187,12 +193,6 @@
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 70,
-        "totalDeals": 81
       },
       {
         "sourceKey": "firecrawl5",
@@ -211,8 +211,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 81
+        "sourceWeightScore": 59,
+        "totalDeals": 84
       },
       {
         "sourceKey": "member-benefits",
@@ -550,7 +550,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 29,
+        "confirmedSlack": 28,
         "confirmedApproved": 2,
         "observedPublic": 1
       },
@@ -806,67 +806,67 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 81,
-      "uniqueDeals": 69,
+      "totalDeals": 84,
+      "uniqueDeals": 72,
       "duplicateDeals": 12,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 11,
-      "fresh7dCount": 75,
-      "viennaCount": 81,
-      "foodDrinkCount": 47,
-      "promoCount": 52,
+      "fresh1dCount": 15,
+      "fresh7dCount": 78,
+      "viennaCount": 84,
+      "foodDrinkCount": 51,
+      "promoCount": 56,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "FREE YOGA CLASS?",
-        "FREE YOGA CLASS?",
-        "FREE YOGA CLASS?"
+        "Das feiern wir mit einer exklusiven Kennenlernaktion für unsere Community: 🍣 1+1 GRATIS BUFFET (inklusive alkoholfreie Getränke!) nur gülti",
+        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet",
+        "🥤🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße gibt’s einen exklusiven 1+1 Deal für unsere Follower"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-03T11:54:57.845Z",
-        "finishedAt": "2026-12-03T12:05:28.449Z",
-        "observedAt": "2026-12-03T12:05:28.449Z",
+        "startedAt": "2026-12-03T13:26:12.396Z",
+        "finishedAt": "2026-12-03T13:32:35.295Z",
+        "observedAt": "2026-12-03T13:32:35.295Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 174,
-          "freshlyVerified": 10,
-          "retained": 71,
-          "newCollectorIds": 6
+          "freshPostsFetched": 786,
+          "freshlyVerified": 15,
+          "retained": 69,
+          "newCollectorIds": 4
         },
         "lastSuccessfulAt": "2026-12-02T20:00:42.077Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 6,
-        "currentVienna": null,
-        "confirmedSlack": 4,
-        "confirmedApproved": 0,
+        "newDistinct": 2,
+        "currentVienna": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 73,
+        "confirmedSlack": 74,
         "confirmedApproved": 9,
         "observedPublic": 7
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.7,
+      "averageQualityScore": 87,
       "topCategories": [
         {
           "value": "essen",
-          "count": 40
+          "count": 44
         },
         {
           "value": "shopping",
-          "count": 16
+          "count": 15
         },
         {
           "value": "kaffee",
@@ -896,7 +896,7 @@
         },
         {
           "value": "bogo",
-          "count": 6
+          "count": 9
         },
         {
           "value": "freebie",
@@ -912,14 +912,13 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 55,
-      "coverageScore": 52,
-      "precisionScore": 70,
-      "sourceWeightScore": 56
+      "missionFitScore": 60,
+      "coverageScore": 57,
+      "precisionScore": 73,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "instagram-ai",
