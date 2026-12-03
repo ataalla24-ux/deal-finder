@@ -8,11 +8,30 @@ import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INPUT_PATH = path.join(ROOT, 'docs', 'deals.json');
+const MAP_PATH = path.join(ROOT, 'docs', 'deal-map-locations.json');
 const OUTPUT_PATH = path.join(ROOT, 'docs', 'angebote-wien-heute.html');
 const SITEMAP_PATH = path.join(ROOT, 'docs', 'sitemap.xml');
 const BLOG_DIR = path.join(ROOT, 'docs', 'blog');
 const EXCLUDED_CATEGORIES = new Set(['events', 'flights', 'gottesdienste', 'kirche']);
 const MAX_DEALS = 24;
+
+// Exact offer bindings for confirmed locations not yet complete in the map.
+const VERIFIED_LOCATIONS = new Map([
+  ['meta-ig-18144035935652051', {
+    url: 'https://www.instagram.com/p/DgcjRUoiKxl/',
+    // https://millennium-city.at/shop/mokka-patisserie/ and /anreise/
+    label: 'Millennium City, Handelskai 94–96, 1200 Wien',
+  }],
+  ['fc4g-1f2mc3', {
+    url: 'https://join.evofitness.at/eroffnungen/',
+    label: 'Ruckergasse 30, 1120 Wien · Sonnenallee 30, 1220 Wien',
+  }],
+  ['g2-1gbztrr', {
+    url: 'https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis',
+    // Postcodes: https://www.tqsr.at/gastronomy/?lang=en
+    label: 'Hauptbahnhof (1100 Wien) · Elterleinplatz (1170 Wien) · Prater (1020 Wien)',
+  }],
+]);
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -190,7 +209,7 @@ function scoreDeal(deal) {
     + Math.min(Number(deal.priority || 0), 5);
 }
 
-function selectDeals(feed, now) {
+function selectDeals(feed, now, mappedAddresses) {
   return (Array.isArray(feed.deals) ? feed.deals : [])
     .filter((deal) => !isFlightDeal(deal))
     .flatMap((deal) => {
@@ -201,7 +220,6 @@ function selectDeals(feed, now) {
         publishedTwoStage: Boolean(isPublishedTwoStage(deal, now)),
         sourceUrl: safeUrl(deal.url),
         displayTitle: cleanTitle(deal.title, deal.brand),
-        displayLocation: cleanLocation(deal.distance || deal.location || deal.address || 'Wien'),
       }] : [];
     })
     .filter((deal) => deal.sourceUrl)
@@ -211,17 +229,53 @@ function selectDeals(feed, now) {
     .filter((deal) => deal.displayTitle.length >= 8)
     .sort((left, right) => scoreDeal(right) - scoreDeal(left)
       || (left.expiryDate?.getTime() ?? Infinity) - (right.expiryDate?.getTime() ?? Infinity))
-    .slice(0, MAX_DEALS);
+    .slice(0, MAX_DEALS)
+    .map(deal => ({ ...deal, ...locationDetails(deal, mappedAddresses.get(deal.id) || []) }));
 }
 
 function icon(name) {
   return `<img class="deal-icon" src="/assets/deal-icons/${name}.svg" alt="" width="18" height="18" aria-hidden="true">`;
 }
 
-function districtCodes(deal) {
-  const location = [deal.address, deal.location, deal.distance].filter(Boolean).join(' ');
-  return [...new Set([...location.matchAll(/\b(1\d{2}0)\b/g)]
-    .map(match => match[1]).filter(code => Number(code.slice(1, 3)) >= 1 && Number(code.slice(1, 3)) <= 23))];
+function viennaDistricts(location) {
+  // Vienna can use a delivery-specific last digit, e.g. 1232 in Liesing.
+  return [...String(location || '').matchAll(/\b(1(?:0[1-9]|1\d|2[0-3]))\d\s+(?:Wien|Vienna)\b/gi)]
+    .map(match => `${match[1]}0`);
+}
+
+function mapAddressesByDeal(locations) {
+  const byDeal = new Map();
+  for (const point of locations) {
+    if (!point?.source || !(point.confidence >= 0.95) || !viennaDistricts(point.address).length) continue;
+    for (const id of Array.isArray(point.dealIds) ? point.dealIds : []) {
+      if (!byDeal.has(id)) byDeal.set(id, new Set());
+      byDeal.get(id).add(point.address);
+    }
+  }
+  return byDeal;
+}
+
+function locationDetails(deal, mapped) {
+  const verified = VERIFIED_LOCATIONS.get(deal.id);
+  if (verified?.url === deal.sourceUrl) {
+    return { displayLocation: verified.label, districts: [...new Set(viennaDistricts(verified.label))].sort() };
+  }
+
+  const direct = [deal.address, deal.distance, deal.location].filter(Boolean);
+  const districtCodes = [...new Set(direct.flatMap(viennaDistricts))];
+  const fallback = cleanLocation(deal.distance || deal.location || deal.address || 'Wien');
+  const conditional = /teilnehmend|in der App prüfen/i.test(fallback);
+  const multiple = /mehrere|verschiedene|alle (?:Filialen|Standorte)|österreichweit/i.test(fallback);
+  // Do not infer extra branches when an offer already identifies a district.
+  const addresses = [...mapped].filter(address => !districtCodes.length || multiple
+    || viennaDistricts(address).every(code => districtCodes.includes(code)));
+  const explicit = [deal.address, deal.distance].find(value => viennaDistricts(value).length);
+  const displayLocation = conditional || (multiple && !explicit) ? fallback
+    : cleanLocation(explicit || (addresses.length === 1 ? addresses[0] : direct.find(value => viennaDistricts(value).length) || fallback));
+  return {
+    displayLocation,
+    districts: [...new Set([...districtCodes, ...addresses.flatMap(viennaDistricts)])].sort(),
+  };
 }
 
 function localLogo(deal) {
@@ -258,13 +312,13 @@ function renderDealCard(deal, index, now) {
   const pendingFields = deal.publishedTwoStage && deal.enrichmentPending === true && Array.isArray(deal.enrichmentFields)
     ? deal.enrichmentFields : [];
   const notices = [pendingFields.includes('description') ? 'Details werden ergänzt' : '',
-    pendingFields.includes('map') ? 'Standort folgt' : ''].filter(Boolean);
+    pendingFields.includes('map') && !viennaDistricts(location).length ? 'Standort folgt' : ''].filter(Boolean);
   const expiryAttribute = deal.expiryUnknown ? ' data-expiry-unknown="true"'
     : ` data-expiry="${deal.expiryDate.getTime()}"${deal.expiryDay ? ` data-expiry-day="${deal.expiryDay}"` : ''}`;
   const validityText = deal.expiryUnknown ? escapeHtml(deal.expiryLabel)
     : `${escapeHtml(deal.expiryLabel)} <time datetime="${escapeHtml(calendarDate(deal.expiryRaw) || deal.expiryDate.toISOString())}">${escapeHtml(formatExpiryDate(deal.expiryRaw))}</time>`;
   return `
-        <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${districtCodes(deal).join(' ')}" data-order="${index}"${expiryAttribute}>
+        <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute}>
           <div class="deal-card-top${photo ? ' has-photo' : ''}">
             ${photo ? `<picture class="deal-photo"><img src="${photo.src}" srcset="${photo.srcset}" sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 950px) calc((100vw - 66px) / 2), 360px" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></picture>` : `<span class="deal-brand-image" aria-hidden="true">${logo ? `<img src="${escapeHtml(logo)}" alt="" width="52" height="52" loading="lazy">` : `<span>${escapeHtml(initials)}</span>`}</span>`}
             <div class="deal-card-heading">
@@ -325,7 +379,7 @@ function renderPage(feed, deals, now) {
     ],
   };
   const cards = deals.length ? deals.map((deal, index) => renderDealCard(deal, index, now)).join('') : '<p class="empty-deals">Aktuell gibt es hier keine passenden freigegebenen Angebote. Weitere Wien-Tipps findest du im <a href="/blog/">Blog</a>.</p>';
-  const districts = [...new Set(deals.flatMap(districtCodes))].sort();
+  const districts = [...new Set(deals.flatMap(deal => deal.districts))].sort();
   const types = [['all', 'Alle'], ['gratis', 'Gratis'], ['bogo', '1+1'], ['rabatt', 'Rabatte']];
   const filters = types.map(([type, label]) => {
     const count = type === 'all' ? deals.length : deals.filter(deal => deal.type === type).length;
@@ -356,13 +410,13 @@ function renderPage(feed, deals, now) {
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/deals.css?v=5">
-  <script defer src="/deals.js?v=3"></script>
+  <script defer src="/deals.js?v=4"></script>
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
   <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
 </head>
 <body class="deals-page">
-  <!-- Generated from docs/deals.json by scripts/generate-seo-deals-page.mjs. -->
+  <!-- Generated from docs/deals.json and docs/deal-map-locations.json by scripts/generate-seo-deals-page.mjs. -->
   <header class="site-header"><nav class="nav" aria-label="Hauptnavigation"><a class="brand" href="/"><img class="brand-mark" src="/icon-192.svg" alt="" width="38" height="38">FreeFinder</a><div class="nav-links"><a href="/angebote-wien-heute.html" aria-current="page">Deals</a><a href="/blog/">Blog</a><a class="nav-download" href="/#download">App laden</a></div></nav></header>
   <main>
     <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Deals in Wien.</h1><p>Gratis-Angebote, 1+1 und Rabatte für deinen Alltag.</p><a class="deals-weekend" href="/blog/gratis-wien-wochenende.html">Gratis in Wien am Wochenende ${icon('chevron-right')}</a><div class="deals-app-note"><div><strong>Hier eine Auswahl. Alle Deals in der App.</strong><p>Auf der Website zeigen wir ausgewählte freigegebene Wien-Deals. Fehlende Angaben sind gekennzeichnet. Die vollständige Deal-Übersicht findest du in der kostenlosen FreeFinder App.</p></div><nav aria-label="Vollständige Deal-Übersicht in der App"><a href="https://apps.apple.com/app/id6758958213">App Store ${icon('arrow-up-right')}</a><a href="https://play.google.com/store/apps/details?id=com.stefanataalla.freefinderwien">Google Play ${icon('arrow-up-right')}</a></nav></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(modified)}">${escapeHtml(formatDate(updated))}</time></div></div></header>
@@ -392,8 +446,9 @@ function renderPage(feed, deals, now) {
 }
 
 const feed = JSON.parse(fs.readFileSync(INPUT_PATH, 'utf8'));
+const map = fs.existsSync(MAP_PATH) ? JSON.parse(fs.readFileSync(MAP_PATH, 'utf8')) : {};
 const now = parseDate(process.env.SEO_NOW) || new Date();
-const deals = selectDeals(feed, now);
+const deals = selectDeals(feed, now, mapAddressesByDeal(Array.isArray(map.locations) ? map.locations : []));
 fs.writeFileSync(OUTPUT_PATH, polishHtml(renderPage(feed, deals, now), 'angebote-wien-heute.html', now.getTime()));
 const sitemap = fs.readFileSync(SITEMAP_PATH, 'utf8');
 const currentDealsUrl = 'https://freefinder.at/angebote-wien-heute.html';

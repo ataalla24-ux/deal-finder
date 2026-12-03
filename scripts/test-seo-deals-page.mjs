@@ -36,16 +36,20 @@ function deal(id, fields = {}) {
     category: 'essen', type: 'rabatt', expires: '2026-10-31T23:59:59.999Z', ...fields };
 }
 
-function generate(deals, now = '2026-10-05T10:00:00Z') {
+function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   const feedText = JSON.stringify({ lastUpdated: '2026-10-05T09:00:00Z', deals });
   const feedPath = path.join(fixtureRoot, 'docs/deals.json');
   fs.writeFileSync(feedPath, feedText);
+  const mapPath = path.join(fixtureRoot, 'docs/deal-map-locations.json');
+  const mapText = JSON.stringify({ locations });
+  fs.writeFileSync(mapPath, mapText);
   fs.writeFileSync(path.join(fixtureRoot, 'docs/sitemap.xml'), '<urlset><url><loc>https://freefinder.at/angebote-wien-heute.html</loc><lastmod>2026-09-01</lastmod></url></urlset>');
   const result = spawnSync(process.execPath, [path.join(fixtureRoot, 'scripts/generate-seo-deals-page.mjs')], {
     env: { ...process.env, SEO_NOW: now }, encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fs.readFileSync(feedPath, 'utf8'), feedText, 'SEO generation must never mutate its feed');
+  assert.equal(fs.readFileSync(mapPath, 'utf8'), mapText, 'SEO generation must never mutate the map');
   const html = fs.readFileSync(path.join(fixtureRoot, 'docs/angebote-wien-heute.html'), 'utf8');
   const ids = [...html.matchAll(/<article class="live-deal-card" id="deal-([^"]+)"/g)].map(match => match[1]);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
@@ -62,13 +66,13 @@ function generate(deals, now = '2026-10-05T10:00:00Z') {
 
 // Exercise the shipped filter script against generated cards without network
 // or a browser install. The adapter supplies only the DOM methods it uses.
-function filterPage(html, now, sort = 'recommended') {
+function filterPage(html, now, sort = 'recommended', district = 'all', search = '') {
   const $ = load(html), wrappers = new Map();
   function wrap(node) {
     if (!node) return null;
     if (wrappers.has(node)) return wrappers.get(node);
     const element = {
-      node, value: $(node).attr('id') === 'dealSort' ? sort : $(node).is('select') ? 'all' : '',
+      node, value: ({ dealSort: sort, dealDistrict: district, dealSearch: search })[$(node).attr('id')] || '',
       hidden: $(node).attr('hidden') !== undefined,
       dataset: Object.fromEntries(Object.entries(node.attribs || {}).filter(([key]) => key.startsWith('data-'))
         .map(([key, value]) => [key.slice(5).replace(/-([a-z])/g, (_, char) => char.toUpperCase()), value])),
@@ -231,6 +235,42 @@ try {
     'Browser ending-first sorting places unknown ends last without treating the next review as an expiry');
   assert.deepEqual(filterPage(staged.html, '2026-10-08T12:00:00Z').visible.sort(),
     ['deal-published-enriched', 'deal-published-unknown'], 'Browser filtering still removes real ended offers');
+  const districtTime = '2026-10-05T10:00:00Z';
+  const point = (address, dealIds, confidence = 1) => ({ address, dealIds, confidence, source: 'verified-fixture' });
+  const districtPage = generate([
+    published('mapped'),
+    deal('paying-conditions', { distance: 'Teilnehmende Stationen in Wien (in der App prüfen)' }),
+    deal('not-linked'),
+    deal('low-confidence'),
+    deal('specific', { address: 'Europaplatz 1, 1150 Wien' }),
+    deal('numbers', { distance: 'Wien, 1100 Bonuspunkte oder 1220 Rabattpunkte' }),
+    deal('multiple', { distance: 'Wien · mehrere Standorte' }),
+    published('meta-ig-18144035935652051', { url: 'https://www.instagram.com/p/DgcjRUoiKxl/' }),
+    deal('fc4g-1f2mc3', { url: 'https://example.com/different-campaign' }),
+  ], districtTime, [
+    point('Europaplatz 1, 1150 Wien', ['mapped', 'multiple']),
+    point('Sonnenallee 30, 1220 Wien', ['different-campaign', 'specific', 'multiple']),
+    point('Wagramer Straße 80, 1220 Wien', ['low-confidence'], 0.6),
+    point('Triester Straße 219, 1232 Wien', ['paying-conditions']),
+  ]);
+  const $district = districtPage.$;
+  assert.match($district('#deal-mapped .live-deal-location').text(), /Europaplatz 1, 1150 Wien/);
+  assert.doesNotMatch($district('#deal-mapped .deal-card-badges').text(), /Standort folgt/);
+  assert.match($district('#deal-mapped .deal-card-badges').text(), /Details werden ergänzt/);
+  assert.match($district('#deal-paying-conditions .live-deal-location').text(), /in der App prüfen/);
+  assert.match($district('#deal-meta-ig-18144035935652051 .live-deal-location').text(), /Handelskai 94–96, 1200 Wien/);
+  for (const id of ['not-linked', 'low-confidence', 'numbers', 'fc4g-1f2mc3']) {
+    assert.equal($district(`#deal-${id}`).attr('data-districts'), '');
+  }
+  assert.deepEqual($district('#dealDistrict option').map((_, option) => $district(option).val()).get(),
+    ['all', '1150', '1200', '1220', '1230']);
+  const visibleIn = code => filterPage(districtPage.html, districtTime, 'recommended', code).visible.sort();
+  assert.deepEqual(visibleIn('1150'), ['deal-mapped', 'deal-multiple', 'deal-specific']);
+  assert.deepEqual(visibleIn('1200'), ['deal-meta-ig-18144035935652051']);
+  assert.deepEqual(visibleIn('1220'), ['deal-multiple'], 'Another district cannot override an explicit single branch');
+  assert.deepEqual(visibleIn('1230'), ['deal-paying-conditions'], 'Delivery postcode belongs to its district');
+  assert.ok(filterPage(districtPage.html, districtTime, 'recommended', 'all', '1220').visible.includes('deal-multiple'),
+    'Free-text postcode search also finds cards with multi-branch labels');
   const conflictingMarker = load(staged.html);
   conflictingMarker('#deal-published-known').attr('data-expiry-unknown', 'true');
   assert.ok(!filterPage(conflictingMarker.html(), '2026-10-08T12:00:00Z').visible.includes('deal-published-known'),

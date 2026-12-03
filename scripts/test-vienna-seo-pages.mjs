@@ -9,13 +9,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
-  'guenstig-essen-wien': '2026-12-02',
+  'guenstig-essen-wien': '2026-12-03',
   'geburtstag-gratis-wien': '2026-11-13',
   'kinodonnerstag-wien-drei': '2026-11-28',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
   'silvester-wien-gratis': '2026-12-02',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
+  'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
+  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-03',
+  'restaurant-gutscheine-wien': '2026-12-03',
 };
 const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();

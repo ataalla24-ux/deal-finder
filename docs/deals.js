@@ -15,7 +15,7 @@
   });
   const normalize = value => value.toLocaleLowerCase('de-AT').replace(/ß/g, 'ss')
     .replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-  const searchable = new Map(cards.map(card => [card, normalize(card.textContent)]));
+  const searchable = new Map(cards.map(card => [card, normalize(`${card.textContent} ${card.dataset.districts}`)]));
   const expiryOrder = card => card.dataset.expiry === undefined ? Infinity : Number(card.dataset.expiry);
   let type = 'all';
 
