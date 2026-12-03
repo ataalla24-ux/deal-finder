@@ -9,7 +9,7 @@ import { sanitizeLlmProposedPatch } from './live-deal-llm-patch-utils.mjs';
 import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
   reviewFingerprint, saveSourceReviewCache } from '../scraper/source-review-cache.js';
-import { canonicalReviewEvidence, reviewClockEvidence, resolveEvidenceAliases,
+import { canonicalReviewEvidence, canonicalReviewEvidenceBeforeInstagramFooter, reviewClockEvidence, resolveEvidenceAliases,
   sanitizeEvidenceAliases } from '../scraper/live-review-evidence.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -821,7 +821,7 @@ function completeReviews(value, deals) {
 
 // Candidate comparisons span the selected feed and remain stable when the feed
 // is reordered. Keep the other offer's actual conditions in the model input.
-function duplicateIndex(deals) {
+export function duplicateIndex(deals) {
   const normalized = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const entries = deals.map(deal => ({
     id: deal.id, brand: normalized(deal.brand), title: normalized(deal.title),
@@ -888,7 +888,14 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     if (excluded.has(deal.id)) { stats.deferredDeals++; continue; }
     const peers = comparisons.get(deal.id);
     const input = { ...deal, duplicateCandidateIDs: peers.map(other => other.id) };
-    const evidence = canonicalReviewEvidence({ input, original: originalById.get(deal.id), peers });
+    const rawEvidence = { input, original: originalById.get(deal.id), peers };
+    const evidence = canonicalReviewEvidence(rawEvidence);
+    const previousEvidence = canonicalReviewEvidenceBeforeInstagramFooter(rawEvidence);
+    // Existing keys still require every old source byte to match. Retaining
+    // their frozen projection prevents a presentation fix from bypassing a
+    // saved failure hold or discarding an otherwise identical completed review.
+    const compatibleEvidence = [evidence];
+    if (reviewFingerprint(previousEvidence) !== reviewFingerprint(evidence)) compatibleEvidence.push(previousEvidence);
     // A fresh source check with the same unavailable response or unknown end
     // adds no new evidence for the model. Explicit date/age boundaries and
     // relative wording still invalidate, and the 72-hour hard TTL remains.
@@ -896,14 +903,17 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     const key = reviewFingerprint({ policyKey, evidence, clock });
     const retryKeys = new Set();
     for (const retryPolicyKey of new Set([policyKey, ...HISTORICAL_RETRY_POLICY_KEYS])) {
-      const currentRetryKey = reviewFingerprint({ policyKey: retryPolicyKey, evidence, clock });
-      if (retryState.retries[currentRetryKey]) retryKeys.add(currentRetryKey);
-      for (const aliasKey of resolveEvidenceAliases(retryState.aliases, { kind: 'retry', evidence,
-        policyKey: retryPolicyKey, now, records: retryState.retries })) retryKeys.add(aliasKey);
-      for (const at of failedClocks) {
-        const previousKey = reviewFingerprint({ policyKey: retryPolicyKey, evidence,
-          clock: reviewClockContext(reviewClockEvidence(evidence), new Date(at), { liveFeedReview: true }) });
-        if (retryState.retries[previousKey]) retryKeys.add(previousKey);
+      for (const projection of compatibleEvidence) {
+        const currentRetryKey = reviewFingerprint({ policyKey: retryPolicyKey, evidence: projection,
+          clock: reviewClockContext(reviewClockEvidence(projection), now, { liveFeedReview: true }) });
+        if (retryState.retries[currentRetryKey]) retryKeys.add(currentRetryKey);
+        for (const aliasKey of resolveEvidenceAliases(retryState.aliases, { kind: 'retry', evidence: projection,
+          policyKey: retryPolicyKey, now, records: retryState.retries })) retryKeys.add(aliasKey);
+        for (const at of failedClocks) {
+          const previousKey = reviewFingerprint({ policyKey: retryPolicyKey, evidence: projection,
+            clock: reviewClockContext(reviewClockEvidence(projection), new Date(at), { liveFeedReview: true }) });
+          if (retryState.retries[previousKey]) retryKeys.add(previousKey);
+        }
       }
     }
     const matchingRetries = [...retryKeys].map(previousKey => retryState.retries[previousKey]);
@@ -918,7 +928,11 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       nextRetryAt: new Date(Math.max(...matchingRetries.map(row => Date.parse(row.nextRetryAt)),
         attempts >= 3 ? firstFailedMs + RETRY_WINDOW_MS : 0)).toISOString(),
     } : undefined;
-    const cacheKeys = [key, ...resolveEvidenceAliases(store.aliases, { kind: 'cache', evidence, policyKey, now, records: store.entries })];
+    const cacheKeys = [...new Set(compatibleEvidence.flatMap(projection => [
+      reviewFingerprint({ policyKey, evidence: projection,
+        clock: reviewClockContext(reviewClockEvidence(projection), now, { liveFeedReview: true }) }),
+      ...resolveEvidenceAliases(store.aliases, { kind: 'cache', evidence: projection, policyKey, now, records: store.entries }),
+    ]))];
     const cached = cacheKeys.map(cacheKey => cachedSourceReview(store, cacheKey, { now, liveFeedReview: true,
       validate: row => completeReviews({ reviews: [row] }, [input]) }))
       .filter(Boolean).sort((a, b) => Date.parse(b.reviewedAt) - Date.parse(a.reviewedAt))[0];

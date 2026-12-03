@@ -81,7 +81,8 @@ function canonicalInstagramPage(input, original) {
   };
 }
 
-export function canonicalReviewEvidence({ input, original, peers = [] }) {
+// Frozen projection for verifying pre-footer cache keys and failed attempts.
+export function canonicalReviewEvidenceBeforeInstagramFooter({ input, original, peers = [] }) {
   const evidence = legacyReviewEvidence({ input, original, peers });
   evidence.evidenceVersion = evidenceVersion;
   for (const key of PRESENTATION_FIELDS) {
@@ -91,6 +92,55 @@ export function canonicalReviewEvidence({ input, original, peers = [] }) {
   if (evidence.original?.validity) delete evidence.original.validity.sourceAgeDays;
   const page = canonicalInstagramPage(evidence.input, evidence.original);
   if (page) evidence.input.targetEvidence.page = page;
+  return evidence;
+}
+
+const INSTAGRAM_FOOTER_START = 'Meta About Blog Jobs Help API Privacy ';
+const INSTAGRAM_FOOTER_TAIL = 'Terms Locations Popular Instagram Lite Meta AI Muse Threads '
+  + 'Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά '
+  + 'English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano '
+  + '日本語 한국어 Bahasa Melayu Norsk Nederlands Polski Português (Brasil)';
+
+function withoutKnownInstagramFooter(input, original) {
+  const target = input?.targetEvidence, page = target?.page;
+  const source = instagramPost(input?.url);
+  if (!source || instagramPost(original?.url) !== source || instagramPost(target?.finalUrl) !== source
+    || !/\/\/(?:www\.)?instagram\.com\/(?:p|reel)\//u.test(input.url)
+    || target?.status !== 'ok' || target?.httpStatus !== 200 || typeof page?.textSnippet !== 'string') return null;
+  // A contradictory known identity is never repaired by a presentation rule.
+  if (original.metaGraphMediaId && (original.metaGraphVerified !== true
+    || original.id !== `meta-ig-${original.metaGraphMediaId}`
+    || original.evidence?.mediaId && String(original.evidence.mediaId) !== String(original.metaGraphMediaId))) return null;
+  const snippet = page.textSnippet;
+  const author = snippet.match(/^Instagram Log In Sign Up Never miss a post from ([A-Za-z0-9._]{1,30}) Sign up for Instagram to stay in the loop\. Sign up Log in /u)?.[1];
+  if (!author || original.ownerUsername && original.ownerUsername !== author) return null;
+  const boundary = `Log in to like or comment. More posts from ${author} See more posts `;
+  const boundaryAt = snippet.indexOf(boundary);
+  if (boundaryAt < 0 || snippet.indexOf(boundary, boundaryAt + boundary.length) >= 0) return null;
+  const footerAt = boundaryAt + boundary.length;
+  if (!snippet.startsWith(INSTAGRAM_FOOTER_START, footerAt)) return null;
+  let tail = snippet.slice(footerAt + INSTAGRAM_FOOTER_START.length);
+  if (tail.startsWith('Consumer Health Privacy ')) tail = tail.slice('Consumer Health Privacy '.length);
+  // The text window may end midway through this exact platform chain. Unknown
+  // footer words fail closed; this is not a generic "everything after Meta" cut.
+  if (!tail.startsWith('Terms ') || !INSTAGRAM_FOOTER_TAIL.startsWith(tail)) return null;
+  const completeTitle = page.title?.match(/^.{1,100}? on Instagram: ["“](.{24,})["”]\.?$/u)?.[1];
+  const captions = [original.metaGraphCaption, original.caption, original.postCaption, completeTitle]
+    .filter(value => typeof value === 'string' && normalized(value).length >= 24);
+  const footerMarker = /Log in to like or comment\.|More posts from |Meta About Blog Jobs Help API Privacy/u;
+  // A footer-shaped passage inside the primary caption is still primary text.
+  if (!captions.length || captions.some(caption => footerMarker.test(caption))
+    || footerMarker.test(page.title || '') || footerMarker.test(page.description || '')
+    || !captions.some(caption => normalized(snippet.slice(0, boundaryAt)).includes(normalized(caption)))) return null;
+  // Preserve every byte of the caption, comments, author/location labels and
+  // engagement before the recognized footer. No other source field changes.
+  return snippet.slice(0, footerAt);
+}
+
+export function canonicalReviewEvidence(value) {
+  const evidence = canonicalReviewEvidenceBeforeInstagramFooter(value);
+  const snippet = withoutKnownInstagramFooter(evidence.input, evidence.original);
+  if (snippet !== null) evidence.input.targetEvidence.page.textSnippet = snippet;
   return evidence;
 }
 
@@ -138,7 +188,7 @@ function evidenceIdentity(evidence, at) {
   };
 }
 
-export function createEvidenceAlias({ legacyKey, legacyEvidence, policyKey, at, record, kind }) {
+function verifiedAliasTime({ legacyKey, policyKey, at, record, kind }) {
   if (!['cache', 'retry'].includes(kind) || !SHA.test(legacyKey || '') || !SHA.test(policyKey || '')) throw new Error('Invalid review evidence alias identity');
   const time = new Date(at);
   if (!Number.isFinite(+time)) throw new Error('Invalid review evidence alias time');
@@ -150,11 +200,31 @@ export function createEvidenceAlias({ legacyKey, legacyEvidence, policyKey, at, 
     || Date.parse(record.firstFailedAt) > +time || Date.parse(record.nextRetryAt) <= +time
     || Date.parse(record.nextRetryAt) > Date.parse(record.firstFailedAt) + MAX_AGE_MS
     || (record.lastFailedAt || record.firstFailedAt) !== time.toISOString())) throw new Error('Unverified retry record time');
+  return time;
+}
+
+export function createEvidenceAlias({ legacyKey, legacyEvidence, policyKey, at, record, kind }) {
+  const time = verifiedAliasTime({ legacyKey, policyKey, at, record, kind });
   const legacy = legacyReviewEvidence(legacyEvidence);
   const expected = reviewFingerprint({ policyKey, evidence: legacy,
     clock: reviewClockContext(legacy, time, { liveFeedReview: true }) });
   if (expected !== legacyKey) throw new Error('Legacy review fingerprint mismatch');
   const canonical = canonicalReviewEvidence(legacy);
+  return { version: 1, evidenceVersion, kind, legacyKey, policyKey,
+    recordHash: reviewFingerprint(record), at: time.toISOString(), ...evidenceIdentity(canonical, time) };
+}
+
+// Used only with an actual saved input snapshot and its unchanged result/hold.
+// The old opaque key must prove every prior source byte, policy and date clock;
+// an alias is never permission to manufacture a completed judgment or retry.
+export function createInstagramFooterEvidenceAlias({ legacyKey, legacyEvidence, policyKey, at, record, kind }) {
+  const time = verifiedAliasTime({ legacyKey, policyKey, at, record, kind });
+  const previous = canonicalReviewEvidenceBeforeInstagramFooter(legacyEvidence);
+  const canonical = canonicalReviewEvidence(legacyEvidence);
+  if (reviewFingerprint(previous) === reviewFingerprint(canonical)) throw new Error('No verified Instagram footer change');
+  const expected = reviewFingerprint({ policyKey, evidence: previous,
+    clock: reviewClockContext(reviewClockEvidence(previous), time, { liveFeedReview: true }) });
+  if (expected !== legacyKey) throw new Error('Pre-footer review fingerprint mismatch');
   return { version: 1, evidenceVersion, kind, legacyKey, policyKey,
     recordHash: reviewFingerprint(record), at: time.toISOString(), ...evidenceIdentity(canonical, time) };
 }

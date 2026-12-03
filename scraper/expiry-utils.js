@@ -1476,9 +1476,21 @@ export function extractTargetPageDateHints(html, options = {}) {
     targetDateHint = focusedContextHint;
   }
 
-  const htmlHint = extractExpiryDateFromHtml(hintHtml || html, options) || extractExpiryDateFromHtml(html, options);
+  let htmlHint = extractExpiryDateFromHtml(hintHtml || html, options) || extractExpiryDateFromHtml(html, options);
+  // A bare article byline date is not an offer deadline. Keep the publication
+  // fact, and let genuine structured offer dates below supply any validity.
+  // Explicit expiry language remains authoritative even on publication day.
+  const publicationOnlyDate = htmlHint?.evidence === 'broad-token'
+    && ['articlePublished', 'ogPublishedTime', 'parselyPubDate', 'itempropDatePublished', 'ldDatePublished'].includes(publication?.source)
+    && [isoDateFromMs(publication.ts), publication.raw.match(/^(\d{4}-\d{2}-\d{2})(?:T|\s|$)/)?.[1]]
+      .filter(Boolean).includes(isoDateFromMs(htmlHint.date?.getTime()));
+  if (publicationOnlyDate) {
+    const explicitBodyHint = extractExpiryDateFromHtml(html, options);
+    htmlHint = explicitBodyHint?.evidence === 'explicit-phrase' ? explicitBodyHint : null;
+  }
   if (!targetDateHint && htmlHint?.date) {
-    const shouldUseFocusedContext = ['single', 'range', 'start', 'end', 'month', 'approx-range'].includes(cleanText(focusedShape.kind));
+    const shouldUseFocusedContext = !publicationOnlyDate
+      && ['single', 'range', 'start', 'end', 'month', 'approx-range'].includes(cleanText(focusedShape.kind));
     targetDateHint = buildStructuredTargetDateHint({
       source: htmlHint.source || 'url',
       rawText: cleanText(
