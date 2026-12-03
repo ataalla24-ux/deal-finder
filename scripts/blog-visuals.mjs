@@ -7,6 +7,9 @@ import { photoVisual } from './blog-photo-catalog.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'leopoldstadt-1020-wien-angebote': { lines: ['Prater und Leopoldstadt'], topic: 'Grätzl-Guide für 1020 Wien', tone: 'green' },
+  'rudolfsheim-fuenfhaus-1150-wien-angebote': { lines: ['Deals am Westbahnhof'], topic: 'Grätzl-Guide für 1150 Wien', tone: 'blue' },
+  'donaustadt-1220-wien-angebote': { lines: ['Donaustadt 1+1 und gratis'], topic: 'Grätzl-Guide für 1220 Wien', tone: 'yellow' },
   'neubau-1070-wien-gratis-guenstig': { lines: ['Neubau gratis und günstig'], topic: 'Grätzl-Guide für 1070 Wien', tone: 'green' },
   'favoriten-1100-wien-angebote': { lines: ['Favoriten 1+1 und gratis'], topic: 'Grätzl-Guide für 1100 Wien', tone: 'yellow' },
   'dcip-bistro-pizza-1plus1-wien-favoriten': { lines: ['DCIP Bistro Pizza'], topic: 'Pizza 1+1 zur Abholung in Favoriten', tone: 'yellow' },

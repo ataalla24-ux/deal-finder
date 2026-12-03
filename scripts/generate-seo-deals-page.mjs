@@ -446,8 +446,11 @@ function renderPage(feed, deals, now) {
         <div class="deals-guides-heading"><p class="eyebrow">Wien entdecken</p><h2 id="dealsGuidesTitle">Angebote nach Grätzl und Anlass</h2></div>
         <h3 id="dealsDistrictGuides">Nach Bezirk</h3>
         <nav aria-labelledby="dealsDistrictGuides">
+          <a href="/blog/leopoldstadt-1020-wien-angebote.html"><span>1020 Leopoldstadt<strong>Prater-Gutscheine und Gratis-Tipps</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/neubau-1070-wien-gratis-guenstig.html"><span>1070 Neubau<strong>Gratis-Kultur und günstig essen</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/favoriten-1100-wien-angebote.html"><span>1100 Favoriten<strong>1+1-Essen und Gratis-Tipps</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/rudolfsheim-fuenfhaus-1150-wien-angebote.html"><span>1150 Rudolfsheim-Fünfhaus<strong>Westbahnhof und Gratis-Ziele</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/donaustadt-1220-wien-angebote.html"><span>1220 Donaustadt<strong>1+1-Essen und Alte Donau</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/guenstig-essen-wien.html"><span>Wiener Bezirke<strong>Mittagessen unter 10 €</strong></span>${icon('chevron-right')}</a>
         </nav>
         <h3 id="dealsOccasionGuides">Nach Anlass</h3>

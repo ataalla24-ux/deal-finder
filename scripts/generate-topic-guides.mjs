@@ -1235,6 +1235,101 @@ const PUBLISHED_LABEL = '17. August 2026';
 
 const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   {
+    slug: 'leopoldstadt-1020-wien-angebote', topic: 'freizeit', refreshCard: true,
+    title: 'Leopoldstadt 1020 Wien: Prater, Gutscheine & Gratis-Tipps',
+    meta: 'Deals und Gratis-Tipps in 1020 Wien: Riesenrad 1+1, Kebab mit Getränk um 5 € sowie kostenlos in den Prater und Augarten. Mit Bedingungen und Adressen.',
+    eyebrow: 'Grätzl-Guide · 1020 Wien · Leopoldstadt',
+    headline: '1020 Wien: Prater-Deals und Gratis-Tipps in der Leopoldstadt',
+    intro: 'Eine Runde im Prater kostet ohne Fahrgeschäft nichts. Wer fahren oder essen möchte, findet hier den Riesenrad-Gutschein, zwei Angebote fürs Essen und einen ruhigen Gratis-Stopp im Augarten.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    cardLinkLabel: 'Prater-Gutscheine und Gratis-Tipps ansehen',
+    image: '/assets/blog/photos/riesenrad.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Riesenrad mit roten Kabinen',
+    sections: [
+      ['deals', 'Gutscheine und günstiges Essen in 1020 Wien', `
+        <h3>Wiener Riesenrad: 1+1 zum Vollpreis</h3>
+        <p>Am <strong>Riesenradplatz 1, 1020 Wien</strong>, gilt der <a href="https://www.gutschein.at/wiener-riesenrad/1-plus-1-fahrt-gratis" rel="noopener">Smartphone-Gutschein fürs Riesenrad</a> laut Gutscheinseite bis <strong>30. September 2027</strong>. Eine Fahrt zum Vollpreis bezahlen, die zweite mit Gutschein dazubekommen. Nicht mit anderen Aktionen kombinierbar; pro Person kann nur ein Gutschein eingelöst werden. Zeig ihn vor dem Kauf an der Kassa. Die <a href="https://wienerriesenrad.com/" rel="noopener">betrieblichen Öffnungszeiten</a> für den gewünschten Tag prüfen.</p>
+        <h3>Abra Kebapra: Kebab plus Getränk um 5 €</h3>
+        <p>Direkt beim U1-Aufgang an der <strong>Vorgartenstraße 144, 1020 Wien</strong>, kündigt <a href="https://www.instagram.com/p/DgVZeXSoixf/embed/captioned/" rel="noopener">Abra Kebapra im Originalbeitrag</a> einen Kebab nach Wahl mit entweder Pepsi oder Ayran um insgesamt 5 € an. Kein festes Enddatum genannt: vor dem Kauf bestätigen lassen. Der Preis ist nicht für Lieferbestellungen belegt. Details stehen im <a href="abra-kebapra-kebab-getraenk-5-euro-wien.html">Kebab-Guide für die Vorgartenstraße</a>.</p>
+        <h3>Burger King im Prater: Crispy Chicken 1+1</h3>
+        <p>Für die Filiale <strong>Straße des 1. Mai 114, 1020 Wien</strong>, nennt <a href="https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis" rel="noopener">Gutschein.at</a> zwei Crispy Chicken zum Preis von einem bis <strong>31. Dezember 2026</strong>. Gutschein am Smartphone vorzeigen; den Einlösecode erhältst du vom Personal. Keine Kombination mit anderen Aktionen. Beilage und Getränk sind nicht als Teil des Coupons ausgewiesen.</p>
+        <p>Quellenstand: <time datetime="2026-12-03">3. Dezember 2026</time>. Die Angebote wurden online abgeglichen, nicht eingelöst.</p>`],
+      ['gratis', 'Gratis in der Leopoldstadt: Prater und Augarten', `
+        <h3>Wurstelprater ohne Fahrkarte</h3>
+        <p>Der <a href="https://www.praterwien.com/faq/" rel="noopener">Eintritt ins Gelände des Wurstelpraters</a> ist kostenlos; das Areal ist rund um die Uhr zugänglich. Du kannst vom Riesenradplatz durch den Prater spazieren, ohne etwas zu kaufen. Für einzelne Fahrgeschäfte gelten eigene Betriebszeiten und Preise.</p>
+        <h3>Winterspaziergang im Augarten</h3>
+        <p>Auch der Augarten ist ohne Eintritt zugänglich. Für November bis Februar nennen die <a href="https://www.bundesgaerten.at/augarten/oeffnungszeiten.html" rel="noopener">Österreichischen Bundesgärten</a> regulär <strong>7:00 bis 17:30 Uhr</strong>; bei Schneefall kann die Öffnung später erfolgen. Wer beide Orte am selben Tag besucht, plant den Augarten deshalb zuerst ein.</p>`],
+      ['planen', 'Prater-Besuch zu zweit: Was bleibt gratis?', `
+        <p>Der Spaziergang durch das Areal bleibt bei 0 €. Nehmt ihr den Riesenrad-Gutschein dazu, kostet euch die Fahrt zu zweit einen Vollpreis statt zwei. Wollt ihr nur günstig essen, vergleicht den fixen Preis der Abra-Kombi mit dem nicht fest ausgewiesenen Einzelpreis des Crispy Chicken. Der Riesenrad-Coupon, das Essen und die Anreise sind getrennte Posten.</p>`],
+    ],
+    faqs: [
+      ['Ist der Eintritt in den Wiener Prater gratis?', 'Ja, das Gelände des Wurstelpraters ist frei zugänglich. Fahrgeschäfte und andere Einzelleistungen kosten separat.'],
+      ['Wie lange ist der 1+1-Gutschein für das Wiener Riesenrad gelistet?', 'Die Gutscheinseite nennt den 30. September 2027 als Ende. Er gilt auf den Vollpreis während der betrieblichen Öffnungszeiten, nicht zusammen mit anderen Aktionen.'],
+    ],
+    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Detailguide zum Riesenrad-Gutschein', 'wiener-riesenrad-1plus1-gutschein.html'], ['Alte Donau und Angebote in 1220 Wien', 'donaustadt-1220-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
+  },
+  {
+    slug: 'rudolfsheim-fuenfhaus-1150-wien-angebote', topic: 'essen', refreshCard: true,
+    title: 'Rudolfsheim-Fünfhaus 1150: Deals & Gratis-Tipps',
+    meta: '1150 Wien: IKEA-Gutschein am Westbahnhof, Geburtstagsrabatt bei Viet Soup und gratis ins Bezirksmuseum und in den Auer-Welsbach-Park.',
+    eyebrow: 'Grätzl-Guide · 1150 Wien · Rudolfsheim-Fünfhaus',
+    headline: '1150 Wien: Westbahnhof-Deals und Gratis-Tipps',
+    intro: 'Rudolfsheim-Fünfhaus zwischen Westbahnhof, Märzstraße und Auer-Welsbach-Park: Hier findest du zwei Rabatte mit klaren Mindestbeträgen und zwei kostenlose Ziele, für die du nichts kaufen musst.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    cardLinkLabel: 'Westbahnhof-Gutscheine und Gratis-Tipps ansehen',
+    image: '/assets/blog/photos/restaurant.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Gedeckter Restauranttisch',
+    sections: [
+      ['deals', 'Gutscheine in 1150 Wien: Einkauf und Geburtstag', `
+        <h3>IKEA Westbahnhof: 10 € Einkaufsgutschein nach dem Essen</h3>
+        <p>Im Schwedischen Restaurant am <strong>Europaplatz 1, 1150 Wien</strong>, listet <a href="https://www.ikea.com/at/de/stores/wien-westbahnhof/ikea-wien-westbahnhof-angebote-pub1aba7a60/" rel="noopener">IKEA</a> bis <strong>31. Dezember 2026</strong> Montag bis Samstag einen 10-€-Gutschein ab 10 € Konsumation. Er gilt nur <strong>am selben Tag</strong> für einen Einkauf ab 50 € im Einrichtungshaus. Das ist ein Einkaufsgutschein, keine Barauszahlung und kein Gratisessen ohne Einkauf. Vor der Anfahrt die Sonderöffnungszeiten prüfen. Beispiele und Einlösung im <a href="ikea-westbahnhof-10-euro-gutschein-restaurant-wien.html">Westbahnhof-Gutschein-Guide</a>.</p>
+        <h3>Viet Soup: 20 € Rabatt am Geburtstag</h3>
+        <p>Beim Viet Soup in der <strong>Märzstraße 108, 1150 Wien</strong>, nennt die <a href="https://vietsoup.at/pages/geburtstagsangebot" rel="noopener">offizielle Geburtstagsaktion</a> 20 € Rabatt ab 40 € Mindestkonsumation, mit Reservierung und <strong>genau am Geburtstag</strong>. Ein fixes Kalenderende nennt die Seite nicht. Nachweis und Bedingungen bei der Reservierung klären. Der <a href="geburtstag-gratis-wien.html#vietsoup">Geburtstagsguide</a> erklärt, wie du die tatsächlichen Kosten einordnest.</p>
+        <p>Beide Anbieterseiten am <time datetime="2026-12-03">3. Dezember 2026</time> abgeglichen. Die Rabatte setzen unterschiedliche Käufe voraus: Möbelhaus-Einkauf am selben Tag oder Restaurantrechnung am Geburtstag.</p>`],
+      ['gratis', 'Gratis in Rudolfsheim-Fünfhaus: Museum und Park', `
+        <h3>Bezirksmuseum Rudolfsheim-Fünfhaus</h3>
+        <p>Das <a href="https://www.bezirksmuseum.at/museum/rudolfsheim-fuenfhaus/" rel="noopener">Bezirksmuseum in der Rosinagasse 4</a> hat freien Eintritt. Regulär geöffnet am Montag <strong>17 bis 19 Uhr</strong> und Freitag <strong>15:30 bis 17:30 Uhr</strong>. In den Schulferien und an Feiertagen geschlossen. Über das Amtshaus barrierefrei zugänglich; Sondertermine in der <a href="https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/" rel="noopener">offiziellen Übersicht</a> nachsehen.</p>
+        <h3>Auer-Welsbach-Park</h3>
+        <p>Für eine kostenlose Runde im Grünen bietet sich der <a href="https://www.wien.gv.at/freizeit/auer-welsbach-park" rel="noopener">Auer-Welsbach-Park</a> im 15. Bezirk an. Die Stadt Wien führt Spielplätze, Ballspielflächen und Tischtennis an. Für die separate Jugendsportanlage gelten eigene Zugangszeiten; der normale Parkbesuch braucht kein Ticket.</p>`],
+      ['planen', 'Westbahnhof mit kleinem Budget: So vergleichst du die Angebote', `
+        <p>Der IKEA-Vorteil passt, wenn du nach dem Essen ohnehin mindestens 50 € einkaufen willst. Bei 10 € Konsumation und 50 € Einkaufswert bleiben nach Gutscheineinlösung rechnerisch 50 € Gesamtausgabe. Bei einer berechtigten 40-€-Rechnung bei Viet Soup bleiben 20 € zu zahlen. Wenn du heute weder einkaufen noch reservieren willst, sind Museum und Park die bessere Gratis-Runde.</p>`],
+    ],
+    faqs: [
+      ['Kann ich den IKEA-Gutschein am Westbahnhof später verwenden?', 'Nein. Die veröffentlichte Aktion nennt denselben Tag und mindestens 50 € Einkaufswert im Einrichtungshaus. Den Gutschein erhältst du ab 10 € Konsumation im Schwedischen Restaurant.'],
+      ['Was kann man in 1150 Wien kostenlos machen?', 'Der Auer-Welsbach-Park ist frei zugänglich. Das Bezirksmuseum in der Rosinagasse 4 hat zu seinen Öffnungszeiten freien Eintritt.'],
+    ],
+    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Günstiger Döner in Wien nach Bezirk', 'guenstig-doener-wien.html'], ['Gratis und günstig in Neubau', 'neubau-1070-wien-gratis-guenstig.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html#adressen']],
+  },
+  {
+    slug: 'donaustadt-1220-wien-angebote', topic: 'essen', refreshCard: true,
+    title: 'Donaustadt 1220 Wien: 1+1-Essen & Gratis-Tipps',
+    meta: 'Deals in 1220 Wien: 1+1-Schnitzel in Süßenbrunn, IKEA-Frühstück um 1 € und kostenlose Ziele an der Alten Donau und am Kagraner Platz.',
+    eyebrow: 'Grätzl-Guide · 1220 Wien · Donaustadt',
+    headline: '1220 Wien: 1+1-Essen und Gratis-Tipps in der Donaustadt',
+    intro: 'Ein Frühstück um 1 € in Kagran, zwei Schnitzel zum Preis von einem in Süßenbrunn oder ein Spaziergang an der Alten Donau: Hier stehen die bestätigten Adressen, Fristen und Bedingungen.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    cardLinkLabel: 'Donaustadt-Deals und Gratis-Ziele ansehen',
+    image: '/assets/blog/photos/schnitzel.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Paniertes Schnitzel mit Zitrone',
+    sections: [
+      ['deals', 'Günstig und 1+1 essen in 1220 Wien', `
+        <h3>Alleewirt in Süßenbrunn: Schnitzel 1+1</h3>
+        <p>Beim Alleewirt in der <strong>Weingartenallee 22, 1220 Wien</strong>, gibt es mit dem <a href="https://www.gutschein.at/alleewirt/1-plus-1-schnitzel-gratis" rel="noopener">Smartphone-Gutschein</a> zwei Schnitzelportionen zum Preis von einer. Bis <strong>31. Dezember 2026</strong>, nur beim Essen im Restaurant, nicht mit anderen Aktionen. Zeig den Gutschein vor der Bestellung. Die Seite nennt warme Küche bis 19:30 Uhr, aber keinen festen Preis oder eine bestimmte Fleischsorte. Mehr zur Einlösung steht im <a href="alleewirt-schnitzel-1plus1-wien.html">Alleewirt-Guide</a>.</p>
+        <h3>IKEA Wien Nord: Frühstück für 1 €</h3>
+        <p>Im Restaurant an der <strong>Sverigestraße 1A, 1220 Wien</strong>, listet <a href="https://www.ikea.com/at/de/stores/wien-nord/" rel="noopener">IKEA Wien Nord</a> das Frühstück um 1 € statt 2,99 €, freitags und samstags von Restaurantöffnung bis <strong>10:30 Uhr</strong>. Verlängert bis <strong>2. Jänner 2027</strong>, solange der Vorrat reicht. Regulärer Start: Freitag 9:00 Uhr, Samstag 8:30 Uhr. An den laut Standortseite geschlossenen Tagen <strong>25. und 26. Dezember sowie 1. Jänner</strong> fällt die Aktion aus. Weitere Details im <a href="ikea-1-euro-fruehstueck-wien.html">IKEA-Frühstücksguide</a>.</p>
+        <p>Die Angebotsbedingungen wurden am <time datetime="2026-12-03">3. Dezember 2026</time> bei IKEA und auf der Gutscheinseite nachgelesen. Preise für Extras und Verfügbarkeit vor dem Besuch abgleichen.</p>`],
+      ['gratis', 'Gratis in der Donaustadt: Alte Donau und Kagran', `
+        <h3>ArbeiterInnenstrand an der Alten Donau</h3>
+        <p>Der <a href="https://www.wien.gv.at/freizeit/arbeiterinnenstrand" rel="noopener">ArbeiterInnenstrand</a> ist laut Stadt Wien kostenlos zugänglich. Von der U1-Station Alte Donau sind es etwa 13 Minuten zu Fuß. Im Winter eignet sich der Uferabschnitt für eine Runde am Wasser. Den Naturbadeplatz nicht mit dem benachbarten kostenpflichtigen Strandbad Alte Donau verwechseln.</p>
+        <h3>Bezirksmuseum Donaustadt am Kagraner Platz</h3>
+        <p>Im <a href="https://www.bezirksmuseum.at/museum/donaustadt/" rel="noopener">Bezirksmuseum</a>, <strong>Kagraner Platz 53–54, 1220 Wien</strong>, ist der Eintritt frei. Die <a href="https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/" rel="noopener">Besuchsübersicht</a> nennt Dienstag <strong>9 bis 12 Uhr</strong> und Freitag <strong>14 bis 16 Uhr</strong>. An Schulferien, Feiertagen und Fenstertagen geschlossen. Das Museum liegt nahe der U1-Station Kagraner Platz.</p>`],
+      ['planen', 'Ein günstiger Ausflug: Welche Stopps passen zusammen?', `
+        <p>Am Freitag kannst du früh in Kagran frühstücken und am Nachmittag das Bezirksmuseum besuchen, sofern es geöffnet ist. Am Samstag funktioniert statt des Museums der Spaziergang an der Alten Donau. Den Alleewirt in Süßenbrunn planst du als eigenen Stopp ein: Das 1+1-Schnitzel gilt nur vor Ort, nicht für Abholung oder Lieferung.</p>`],
+    ],
+    faqs: [
+      ['Wo gibt es 1+1-Schnitzel in der Donaustadt?', 'Beim Alleewirt in Süßenbrunn, Weingartenallee 22, mit Smartphone-Gutschein bis 31. Dezember 2026 und nur beim Essen im Restaurant.'],
+      ['Wo kann man in 1220 Wien gratis etwas unternehmen?', 'Der ArbeiterInnenstrand an der Alten Donau ist kostenlos zugänglich. Das Bezirksmuseum am Kagraner Platz hat zu seinen Öffnungszeiten freien Eintritt.'],
+    ],
+    related: [['Weitere Deals nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Frühstück unter 10 € in Wien', 'guenstig-fruehstuecken-wien.html'], ['Prater und Gratis-Tipps in der Leopoldstadt', 'leopoldstadt-1020-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
+  },
+  {
     slug: 'neubau-1070-wien-gratis-guenstig', topic: 'freizeit', refreshCard: true,
     title: 'Neubau 1070 Wien: gratis Kultur & günstig essen',
     meta: 'Vier Tipps für Wien-Neubau: gratis ins Bezirksmuseum und in die MQ-Höfe, Leberkäsweckerl um 4,50 € und Linsensuppe um 6,40 €. Mit Adressen und Zeiten.',

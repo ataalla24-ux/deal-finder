@@ -5,6 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
 
+const districtGuides = [
+  'neubau-1070-wien-gratis-guenstig', 'favoriten-1100-wien-angebote', 'leopoldstadt-1020-wien-angebote',
+  'rudolfsheim-fuenfhaus-1150-wien-angebote', 'donaustadt-1220-wien-angebote',
+];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
@@ -19,8 +23,7 @@ const guideDates = {
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-03',
   'restaurant-gutscheine-wien': '2026-12-03',
-  'neubau-1070-wien-gratis-guenstig': '2026-12-03',
-  'favoriten-1100-wien-angebote': '2026-12-03',
+  ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
 };
 const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();
@@ -82,6 +85,20 @@ assert.match(neubau('#eins-plus-eins').next('p').text(), /kein aktuelles 1\+1-Es
 const favoriten = load(fs.readFileSync(path.join(docs, 'blog/favoriten-1100-wien-angebote.html'), 'utf8'));
 assert.match(favoriten('#eins-plus-eins').nextUntil('h2').text(), /Hintschiggasse 1.*31\. Jänner 2027.*31\. Dezember 2026.*Hauptbahnhof/s);
 assert.match(favoriten('#gratis').nextUntil('h2').text(), /Kurpark Oberlaa.*Ada-Christen-Gasse 2b/s);
+const newDistrictChecks = [
+  [districtGuides[2], /30\. September 2027.*Vorgartenstraße 144.*5 €.*Straße des 1\. Mai 114.*31\. Dezember 2026/s,
+    /Wurstelpraters.*kostenlos.*Augarten.*7:00 bis 17:30 Uhr/s],
+  [districtGuides[3], /Europaplatz 1.*31\. Dezember 2026.*am selben Tag.*ab 50 €.*Märzstraße 108.*20 € Rabatt ab 40 €.*genau am Geburtstag/s,
+    /Rosinagasse 4.*15:30 bis 17:30 Uhr.*Auer-Welsbach-Park/s],
+  [districtGuides[4], /Weingartenallee 22.*31\. Dezember 2026.*nur beim Essen im Restaurant.*Sverigestraße 1A.*10:30 Uhr.*2\. Jänner 2027/s,
+    /ArbeiterInnenstrand.*kostenlos.*Kagraner Platz 53–54.*14 bis 16 Uhr/s],
+];
+for (const [slug, dealFacts, freeTips] of newDistrictChecks) {
+  const $ = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
+  assert.match($('#deals').nextUntil('h2').text(), dealFacts);
+  assert.match($('#gratis').nextUntil('h2').text(), freeTips);
+  assert.equal($('#deals').nextUntil('h2').find('time').attr('datetime'), '2026-12-03');
+}
 
 const kino = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[2]}.html`), 'utf8'));
 assert.equal(kino('#wien').nextUntil('h2').find('li').length, 9);
@@ -89,7 +106,7 @@ const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
-for (const slug of ['neubau-1070-wien-gratis-guenstig', 'favoriten-1100-wien-angebote']) {
+for (const slug of districtGuides) {
   assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1, `${slug}: discoverable from the blog`);
 }
 const museums = load(fs.readFileSync(path.join(docs, 'blog', 'gratis-museen-wien-erster-sonntag.html'), 'utf8'));

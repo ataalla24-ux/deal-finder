@@ -61,8 +61,10 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   assert.equal($('.deals-intro a[href="/blog/gratis-wien-wochenende.html"]').length, 1);
   assert.equal($('.deals-intro a[href="#graetzl"]').length, 1);
   assert.equal($('#angebote .deal-filters').length, 1);
-  assert.equal($('#graetzl a[href="/blog/neubau-1070-wien-gratis-guenstig.html"]').length, 1);
-  assert.equal($('#graetzl a[href="/blog/favoriten-1100-wien-angebote.html"]').length, 1);
+  for (const slug of ['leopoldstadt-1020-wien-angebote', 'neubau-1070-wien-gratis-guenstig',
+    'favoriten-1100-wien-angebote', 'rudolfsheim-fuenfhaus-1150-wien-angebote', 'donaustadt-1220-wien-angebote']) {
+    assert.equal($(`#graetzl a[href="/blog/${slug}.html"]`).length, 1, slug);
+  }
   assert.equal($('#graetzl a[href="/blog/geburtstag-gratis-wien.html#adressen"]').length, 1);
   assert.match($('#dealHubTitle').text(), /Web-Auswahl/);
   assert.equal(schema['@graph'][0].mainEntity.numberOfItems, ids.length, 'Schema and visible card counts must agree');
