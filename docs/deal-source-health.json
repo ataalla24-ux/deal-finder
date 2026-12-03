@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-03T08:50:13.836Z",
+  "generatedAt": "2026-12-03T09:06:35.437Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-02T04:32:07.719Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-03T09:05:58.317Z",
+        "status": "paused",
         "reason": "search-unavailable",
-        "retryAt": "2026-12-03T04:22:31.793Z",
+        "retryAt": "2026-12-04T08:59:46.044Z",
         "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-02T04:32:07.719Z",
+        "observedAt": "2026-12-03T09:05:58.317Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-02T04:32:07.719Z",
+        "observedAt": "2026-12-03T09:05:58.317Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 45,
+        "attempted": 46,
         "deliveredToSlack": null
       },
       {
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 733,
-    "uniqueCandidates": 712,
-    "distinctCandidates": 722,
-    "duplicateClusters": 10,
+    "totalCandidates": 735,
+    "uniqueCandidates": 706,
+    "distinctCandidates": 720,
+    "duplicateClusters": 14,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -120,16 +120,16 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 64,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 63,
-        "totalDeals": 1
       }
     ],
     "topCoverageSources": [
@@ -157,7 +157,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 48,
+        "coverageScore": 47,
         "totalDeals": 75,
         "fresh1dCount": 7
       },
@@ -177,21 +177,21 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 73,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 110
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 72,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 71,
+        "precisionScore": 70,
         "totalDeals": 75
       },
       {
@@ -227,8 +227,8 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 52,
         "totalDeals": 9
       }
@@ -807,9 +807,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 75,
-      "uniqueDeals": 70,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 1,
+      "uniqueDeals": 66,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 7,
       "fresh7dCount": 69,
       "viennaCount": 75,
@@ -851,7 +851,7 @@
         "observedPublic": 8
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -917,9 +917,107 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 48,
-      "precisionScore": 71,
+      "coverageScore": 47,
+      "precisionScore": 70,
       "sourceWeightScore": 55
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 9,
+      "uniqueDeals": 5,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 3,
+      "fresh7dCount": 9,
+      "viennaCount": 9,
+      "foodDrinkCount": 8,
+      "promoCount": 4,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zur Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
+        "Zushi Market: 1+1 Deal in Wien",
+        "Mit einem Gutschein von Marco Simonis verschenkt ihr nicht einfach einen Restaurantbesuch, sondern einen schön"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-03T09:05:58.317Z",
+        "observedAt": "2026-12-03T09:05:58.317Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 57,
+          "acceptedDeals": 9
+        },
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 12,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 7
+        },
+        {
+          "value": "fitness",
+          "count": 1
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 64,
+      "coverageScore": 17,
+      "precisionScore": 73,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "joe",
@@ -1018,96 +1116,6 @@
       "coverageScore": 17,
       "precisionScore": 62,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 7,
-      "uniqueDeals": 7,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 6,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zur Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
-        "1+1 gratis: Neapolitanische Pizza zum Abholen",
-        "Early Bird: 5-Gänge-Menü um 49 €, vegetarisch um 44 €"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-02T04:32:07.719Z",
-        "observedAt": "2026-12-02T04:32:07.719Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 60,
-          "acceptedDeals": 7
-        },
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 12,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.9,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 96.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 6
-        },
-        {
-          "value": "wellness",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 58,
-      "coverageScore": 14,
-      "precisionScore": 72,
-      "sourceWeightScore": 50
     },
     {
       "sourceKey": "wien-combined",
