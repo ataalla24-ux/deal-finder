@@ -71,6 +71,9 @@ export const photoRecipes = {
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
   'dcip-bistro-pizza-1plus1-wien-favoriten': 'pizza',
+  'mokka-millennium-city-eroeffnung-wien': 'cafe-breakfast',
+  'weihnachtspostamt-wien-stadthalle': 'gift',
+  'gratis-adventkonzerte-wien': 'christkindlmarkt-rathausplatz',
   "abra-kebapra-kebab-getraenk-5-euro-wien": 'kebab',
   'weihnachtsmaerkte-wien': 'christkindlmarkt-rathausplatz',
   'gratis-museen-wien-erster-sonntag': 'museum',

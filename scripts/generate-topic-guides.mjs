@@ -12,6 +12,113 @@ import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } fr
 
 const dailyGuides = [
   {
+    ids: ['meta-ig-18144035935652051'], slug: 'mokka-millennium-city-eroeffnung-wien', topic: 'kaffee',
+    title: 'Mokka-Eröffnung Millennium City: Kaffee & Gebäck ab 2,50 €',
+    meta: 'Mokka-Eröffnung in der Millennium City: Kaffee und Buttercroissant um 2,50 € am 3.–4. Dezember, Kaffee und Mini-Törtchen um 4,90 € am 5.–6. Dezember.',
+    eyebrow: 'Eröffnungsangebote · 3.–6. Dezember 2026 · 1200 Wien',
+    headline: 'Mokka in der Millennium City: Kaffee und Gebäck ab 2,50 €',
+    intro: 'Die Patisserie Mokka kündigt zur Eröffnung in Wien-Brigittenau zwei Kaffee-Kombis an. Am Donnerstag und Freitag gibt es Kaffee mit Buttercroissant um 2,50 €, am Samstag und Sonntag Kaffee mit Mini-Törtchen um 4,90 €. Entscheidend ist der Besuchstag.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    dealPage: true, expires: '2026-12-06T23:59:59+01:00',
+    cardLinkLabel: 'Preise und Standort ansehen',
+    image: '/assets/blog/photos/cafe-breakfast.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Kaffee und Buttercroissant',
+    sections: [
+      ['preise', 'Was kostet Kaffee und Gebäck bei der Mokka-Eröffnung?', `
+        <p>Der <a href="https://www.instagram.com/p/DgcjRUoiKxl/embed/captioned/" rel="noopener">Originalbeitrag von Mokka</a> nennt Donnerstag, 3. Dezember 2026, um <strong>10:00 Uhr</strong> als Eröffnungszeit. Die angekündigten Preise gelten jeweils für die Kombination aus Kaffee und dem Gebäck des Tages:</p>
+        <div class="table-scroll" role="region" aria-labelledby="preise" tabindex="0"><table><thead><tr><th scope="col">Datum 2026</th><th scope="col">Angebot</th><th scope="col">Preis</th></tr></thead><tbody>
+        <tr><th scope="row">Do, 3. und Fr, 4. Dezember</th><td>Kaffee mit Buttercroissant</td><td>2,50 €</td></tr>
+        <tr><th scope="row">Sa, 5. und So, 6. Dezember</th><td>Kaffee mit Mini-Törtchen</td><td>4,90 €</td></tr>
+        </tbody></table></div>
+        <p>Die 2,50 € sind ein Kombipreis, kein bestätigter Einzelpreis für Kaffee und kein Preis für das ganze Wochenende. Wer mit einer zweiten Person kommt, zahlt für zwei angekündigte Kombis rechnerisch 5,00 € am Donnerstag oder Freitag bzw. 9,80 € am Samstag oder Sonntag, jeweils ohne Extras.</p>`],
+      ['standort', 'Wo ist Mokka in der Millennium City am Handelskai?', `
+        <p>Die Adresse des Centers ist <strong>Handelskai 94–96, 1200 Wien</strong>. Mokka nennt die <strong>Kinoebene</strong>; die <a href="https://millennium-city.at/shop/mokka-patisserie/" rel="noopener">Centerseite zu Mokka</a> führt die Einheit als <strong>EG | 127</strong>. Frag beim Infopunkt nach Mokka – Patisserie, wenn die Beschilderung vor Ort nicht eindeutig ist. Mit der U6 fährst du bis Handelskai. <a href="https://millennium-city.at/anreise/" rel="noopener">Anfahrt und Centeradresse</a>.</p>
+        <p>Gemeint ist nur der neue Standort in der Brigittenau. Aus der Ankündigung lässt sich nicht ableiten, dass andere Mokka-Filialen dieselbe Kaffeeaktion anbieten.</p>`],
+      ['besuch', 'Wann lohnt sich die Anfahrt und was ist nicht bestätigt?', `
+        <p>Wer vor allem wegen des günstigen Croissants kommt, sollte Freitag einplanen; für Kaffee und Kuchen ist die Wochenendkombi die passende Option. Der Post nennt die Eröffnungszeit am Donnerstag, aber keine eigenen Aktionsstunden für Freitag bis Sonntag. Die <a href="https://millennium-city.at/oeffnungszeiten/" rel="noopener">Übersicht des Centers</a> war beim Abruf noch nicht auf den angekündigten Start aktualisiert. Insbesondere vor einem Sonntagsbesuch die aktuellen Zeiten bei Mokka klären. Die Centerseite nennt dafür <a href="tel:+4369917096510">+43 699 17096510</a>.</p>
+        <p>Im Händlerpost stehen weder ein Gutschein noch eine Mitgliedschaft als Voraussetzung. Welche Kaffeegrößen, Milchalternativen oder Törtchensorten zur Aktion gehören und ob Extras mehr kosten, ist nicht angegeben. Frag an der Theke nach der Kombi deines Besuchstags, bevor du bestellst. Für den Zeitraum danach hilft unser <a href="guenstig-fruehstuecken-wien.html">Vergleich für günstiges Frühstück in Wien</a> mit regulären Alternativen.</p>`],
+      ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-12-03">3. Dezember 2026</time> anhand des Originalposts von @mokkabaeckerei und der offiziellen Centerseiten geprüft. Das sind angekündigte Eröffnungspreise; Öffnung und Bestand wurden nicht vor Ort kontrolliert. Das Kaffee- und Croissantfoto dient als Illustration.</p>`],
+    ],
+    faqs: [
+      ['Gibt es den Kaffee mit Croissant auch am Sonntag für 2,50 €?', 'Nein. Mokka nennt für den 6. Dezember Kaffee mit Mini-Törtchen um 4,90 €. Der Croissant-Preis ist für den 3. und 4. Dezember angekündigt.'],
+      ['Wann öffnet Mokka zur Eröffnung am Handelskai?', 'Der Händlerpost nennt Donnerstag, 3. Dezember 2026, um 10:00 Uhr. Für spätere Besuchstage bitte die aktuellen Zeiten bei Mokka prüfen.'],
+      ['Welche Mokka-Filiale macht mit?', 'Die Ankündigung gilt für die Patisserie in der Millennium City, Handelskai 94–96, 1200 Wien.'],
+    ],
+    related: [['Günstig frühstücken in Wien', 'guenstig-fruehstuecken-wien.html'], ['Kaffee-Angebote in Wien', 'gratis-kaffee-wien.html'], ['Aktuelle Angebote in 1200 und ganz Wien', '/angebote-wien-heute.html']],
+  },
+  {
+    slug: 'weihnachtspostamt-wien-stadthalle', topic: 'freizeit',
+    title: 'Weihnachtspostamt Wien 2026: Eintritt, Zeiten und Preise',
+    meta: 'Weihnachtspostamt in der Wiener Stadthalle bis 23. Dezember 2026: Eintritt frei. Öffnungszeiten, Anfahrt und Preise für Wunschbriefe und Weihnachtspost.',
+    eyebrow: 'Advent mit Kindern · Eintritt frei · 1150 Wien',
+    headline: 'Weihnachtspostamt Wien 2026: Was ist gratis, was kostet ein Brief?',
+    intro: 'Im Studio F der Wiener Stadthalle kannst du das Weihnachtspostamt bis 23. Dezember kostenlos besuchen. Wer einen Wunschbrief ans Christkind oder Weihnachtsgrüße verschicken möchte, bezahlt ein Briefpaket. Hier findest du die aktuellen Öffnungszeiten, die Preise und die Anreise.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    expires: '2026-12-23T19:00:00+01:00', cardLinkLabel: 'Öffnungszeiten und Briefpreise ansehen',
+    image: '/assets/blog/photos/gift.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Geschenkbox mit Schleife',
+    sections: [
+      ['zeiten', 'Wann hat das Weihnachtspostamt in Wien geöffnet?', `
+        <p><strong>12. November bis 23. Dezember 2026 · Studio F, Wiener Stadthalle, Roland-Rainer-Platz 1, 1150 Wien.</strong> Auf der aktuellen Seite des Veranstalters und im Besuchshinweis der Stadthalle stehen dieselben regulären Zeiten:</p>
+        <ul><li><strong>Montag bis Freitag: 15:00–19:00 Uhr.</strong></li><li><strong>Samstag und Sonntag: 10:00–19:00 Uhr.</strong></li><li><strong>Gruppen nach Voranmeldung: ab 08:00 Uhr möglich.</strong> Das ist keine allgemeine Öffnungszeit für Familien.</li></ul>
+        <p>Ältere Ankündigungen und die Uhrzeit bei einzelnen Termin-Kacheln weichen davon ab. Für einen Besuch am Vormittag oder am Feiertag, 8. Dezember, prüfe die aktuellen Angaben beim <a href="https://www.weihnachtspostamt.at/" rel="noopener">Weihnachtspostamt</a> und bei der <a href="https://www.stadthalle.com/de/events/alle-events/51574/Das-Weihnachtspostamt" rel="noopener">Wiener Stadthalle</a>. Für den regulären Besuch ist laut Veranstalter kein Eintrittsticket nötig.</p>`],
+      ['preise', 'Was kostet ein Wunschbrief ans Christkind?', `
+        <p><strong>0 € kostet das Hineingehen.</strong> Schreiben, Gestalten und Verschicken über das Weihnachtspostamt sind dagegen Teil eines kostenpflichtigen Briefpakets. Die <a href="https://press.sisteract.at/news-briefe-schreiben-freude-schenken?id=251027&amp;l=deutsch&amp;menueid=34993" rel="noopener">Preisübersicht des Veranstalters</a> nennt unter anderem:</p>
+        <div class="table-scroll" role="region" aria-labelledby="preise" tabindex="0"><table><thead><tr><th scope="col">Veröffentlichte Option</th><th scope="col">Preis</th></tr></thead><tbody>
+        <tr><th scope="row">Eigenen fertigen Brief mitbringen und verschicken</th><td>4,50 €</td></tr>
+        <tr><th scope="row">Kleine Weihnachtspost mit Postkartenmotiv</th><td>6,50 €</td></tr>
+        <tr><th scope="row">Wunschbrief ans Christkind mit Briefpapier, Stickern und Kuvert</th><td>7,50 €</td></tr>
+        <tr><th scope="row">Briefpaket „Von Herzen“</th><td>9,50 €</td></tr>
+        <tr><th scope="row">Paket „Das Weihnachtssiegel“</th><td>14,50 €</td></tr>
+        </tbody></table></div>
+        <p>Der Versand gehört laut Preisübersicht zum jeweiligen Paket. Zum Christkind-Paket erklärt der Veranstalter, dass das Original an die Eltern zurückgeschickt wird; eine persönliche Antwort des Christkinds wird nicht zugesagt. Je verkauftem Briefpaket geht 1 € an Licht ins Dunkel. Das ist keine zusätzliche Pflichtspende zum Eintritt. Vor Ort ist laut Veranstalter nur Kartenzahlung möglich; aktuelle Paketwahl und Preise vor dem Kauf prüfen.</p>`],
+      ['familie', 'So planst du den Adventausflug mit Kindern', `
+        <p><strong>Nur schauen:</strong> Für einen Besuch der Weihnachtskulisse braucht ihr kein Briefpaket. <strong>Mit Wunschzettel:</strong> Wer den Brief verschicken möchte, kann vorher entscheiden, ob er das fertige Schreiben mitbringt oder sich Papier und Material vor Ort aussucht. Zwei Christkind-Pakete kosten zum angekündigten Preis zusammen 15,00 €. Verfügbarkeit wurde nicht im Bestellprozess getestet.</p>
+        <p>Mit der <strong>U6 bis Burggasse-Stadthalle</strong>, Ausgang Urban-Loritz-Platz, erreichst du das Gelände zu Fuß. Folge vor Ort der Beschilderung zum Studio F. Der Veranstalter nennt einen barrierefreien Zugang. <a href="https://www.stadthalle.com/de-de/information/anreise" rel="noopener">Anreise der Wiener Stadthalle</a>. Wer noch etwas draußen machen möchte, findet weitere <a href="weihnachtsmaerkte-wien.html#mit-kindern">Gratis-Tipps mit Kindern im Advent</a>.</p>`],
+      ['quelle', 'Quellen und Stand', `<p>Geprüft am <time datetime="2026-12-03">3. Dezember 2026</time> auf der Veranstalterseite, der aktuellen Veranstaltungsseite der Stadthalle und in der veröffentlichten Paketübersicht. Das Geschenkfoto ist ein Symbolfoto und zeigt nicht das Studio F. Es wurde kein Briefpaket gekauft.</p>`],
+    ],
+    faqs: [
+      ['Ist das Weihnachtspostamt Wien gratis?', 'Ja, der Besuch im Studio F ist kostenlos und laut Veranstalter ohne Eintrittsticket möglich. Briefpakete und Versand eines eigenen Briefes sind kostenpflichtig.'],
+      ['Wie lange ist das Weihnachtspostamt in der Wiener Stadthalle offen?', 'Bis einschließlich 23. Dezember 2026. Regulär Montag bis Freitag 15:00 bis 19:00 Uhr, Samstag und Sonntag 10:00 bis 19:00 Uhr.'],
+      ['Was kostet der Brief ans Christkind?', 'Das angekündigte Christkind-Paket kostet 7,50 €. Der Versand eines eigenen fertigen Briefes ist in der Preisübersicht mit 4,50 € ausgewiesen.'],
+    ],
+    related: [['Weihnachtsmärkte und Gratis-Ausflüge in Wien', 'weihnachtsmaerkte-wien.html'], ['Gratis-Adventkonzerte in Wien', 'gratis-adventkonzerte-wien.html'], ['Gratis in Wien am Wochenende', 'gratis-wien-wochenende.html']],
+  },
+  {
+    slug: 'gratis-adventkonzerte-wien', topic: 'freizeit',
+    title: 'Gratis Adventkonzerte in Wien 2026: 3 Orte und Termine',
+    meta: 'Kostenlose Adventkonzerte in Wien: Karmelitermarkt, Margaretner Weihnachtskonzert und Konzert in Hietzing. Termine, Uhrzeiten und Gratis-Zählkarten.',
+    eyebrow: 'Adventmusik · 1020, 1050 und 1130 Wien',
+    headline: 'Gratis Adventkonzerte in Wien 2026: Markt, Festsaal und Zählkarten',
+    intro: 'Weihnachtsmusik ohne Eintritt gibt es im Dezember am Karmelitermarkt, im Amtshaus Margareten und im Festsaal in Hietzing. Am Markt kannst du den Anlass spontan planen; für die beiden Saalkonzerte gibt es kostenlose Zählkarten. Die Unterschiede bei Ort und Einlass stehen hier im Überblick.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    expires: '2026-12-19T23:59:59+01:00', cardLinkLabel: 'Konzerttermine und Gratis-Tickets ansehen',
+    image: '/assets/blog/photos/christkindlmarkt-rathausplatz.jpg', imageWidth: 1200, imageHeight: 630,
+    imageAlt: 'Archivfoto: Adventbeleuchtung am Wiener Rathausplatz 2023, nicht Konzertort',
+    sections: [
+      ['termine', 'Kostenlose Weihnachtskonzerte nach Datum', `
+        <p><small>Archivfoto: <a href="https://commons.wikimedia.org/wiki/File:Rathausplatz_Christkindlmarkt_0.jpg" rel="noopener">Geolina163 / Wikimedia Commons</a>, Dezember 2023, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>. Zugeschnitten und verkleinert. Das Bild dient der Illustration und zeigt keinen der Konzertorte.</small></p>
+        <p>Für die Auswahl zählt nicht nur „0 € Eintritt“. Am Karmelitermarkt findet die Musik im Freien statt. Die beiden Konzerte im Amtshaus sind mit Gratis-Zählkarten verknüpft; das Kontingent ist begrenzt und kann sich ändern.</p>
+        <div class="table-scroll" role="region" aria-labelledby="termine" tabindex="0"><table><thead><tr><th scope="col">Termin</th><th scope="col">Ort</th><th scope="col">Einlass</th></tr></thead><tbody>
+        <tr><th scope="row">Sa, 5., 12. und 19. Dezember, ab 13:00 Uhr</th><td>Karmelitermarkt 21, 1020 Wien</td><td>Eintritt frei, im Freien</td></tr>
+        <tr><th scope="row">Mo, 14. Dezember, 18:00–19:30 Uhr</th><td>Festsaal der Bezirksvorstehung, Schönbrunner Straße 54, 1050 Wien</td><td>Kostenlose Zählkarte</td></tr>
+        <tr><th scope="row">Di, 15. Dezember, 18:30–20:00 Uhr</th><td>Amtshaus Hietzing, großer Festsaal, Hietzinger Kai 1–3, 1130 Wien</td><td>Kostenlose Zählkarte</td></tr>
+        </tbody></table></div>`],
+      ['karmelitermarkt', 'Samstags gratis Adventmusik am Karmelitermarkt', `
+        <p>Die Wiener Kunstkommission spielt laut <a href="https://www.wien.gv.at/veranstaltungen/adventskonzerte-karmelitermarkt" rel="noopener">Stadt Wien</a> am <strong>5., 12. und 19. Dezember 2026 jeweils ab 13:00 Uhr</strong>. Das ist ein Freilufttermin in der Leopoldstadt. Bei der Stadt ist keine Anmeldung angegeben, aber auch keine Endzeit. Wer zum Zuhören kommt, muss für das Konzert nichts kaufen; Einkäufe und Getränke am Markt kosten separat.</p>
+        <p>Wenn das Wetter schlecht ist, sieh vor dem Weg auf die Veranstaltungsseite. Für einen anderen Gratis-Ausflug am selben Wochenende gibt es den <a href="gratis-wien-wochenende.html">Wiener Wochenendguide</a>.</p>`],
+      ['zaehlkarten', 'So sicherst du dir eine Gratis-Zählkarte im Amtshaus', `
+        <h3>Margaretner Weihnachtskonzert am 14. Dezember</h3><p>Im <a href="https://www.wien.gv.at/veranstaltungen/margaretner-weihnachtskonzert" rel="noopener">Amtshaus in Margareten</a> sind Werke von Bach, Haydn und Schubert sowie Weihnachtslieder angekündigt. <a href="https://kupfticket.com/events/margaretner-weihnachtskonzert" rel="noopener">Kostenlose Zählkarte für Margareten</a> auf der verlinkten Ticketseite auswählen und die Bestätigung abwarten.</p>
+        <h3>Hietzinger Adventskonzert am 15. Dezember</h3><p>Im <a href="https://www.wien.gv.at/veranstaltungen/hietzinger-adventskonzert" rel="noopener">großen Festsaal in Hietzing</a> stehen unter anderem Haydn, Schubert und Tschaikowsky auf dem Programm. <a href="https://kupfticket.com/events/hietzinger-adventskonzert" rel="noopener">Kostenlose Zählkarte für Hietzing</a> separat auswählen. Beide Saaltermine sind bei der Stadt als barrierefrei ausgewiesen.</p>
+        <p>Die verlinkten Ticketseiten wiesen beim Abruf 0 € und verfügbare Zählkarten aus. Das ist keine Platzgarantie. Plane den Saalbesuch erst nach Bestätigung und bring diese zum Einlass mit. Ist das Kontingent weg, bleibt der Freilufttermin am Markt eine Alternative.</p>`],
+      ['quelle', 'Quellen und Prüfstand', `<p>Die Einzeltermine der Stadt Wien und die beiden verlinkten Ticketangebote wurden am <time datetime="2026-12-03">3. Dezember 2026</time> nachgelesen. Es wurde kein Ticket gebucht. Veranstaltungen und Verfügbarkeit vor dem Weg erneut prüfen.</p>`],
+    ],
+    faqs: [
+      ['Wo höre ich in Wien Adventmusik ohne Eintritt und ohne Ticketbestellung?', 'Am Karmelitermarkt findet am 5., 12. und 19. Dezember ab 13:00 Uhr kostenlos Adventmusik statt. Die Stadt nennt für diesen Freilufttermin keine Anmeldung.'],
+      ['Brauche ich für das Weihnachtskonzert in Margareten eine Zählkarte?', 'Ja, für den Termin am 14. Dezember verweist die Stadt auf eine kostenlose Zählkarte. Erst mit bestätigter Buchung planen.'],
+      ['Wann ist das kostenlose Adventskonzert in Hietzing?', 'Am 15. Dezember 2026 von 18:30 bis 20:00 Uhr im großen Festsaal des Amtshauses. Die Zählkarte ist kostenlos.'],
+    ],
+    related: [['Weihnachtsmärkte Wien 2026', 'weihnachtsmaerkte-wien.html'], ['Weihnachtspostamt in der Stadthalle', 'weihnachtspostamt-wien-stadthalle.html'], ['Weitere kostenlose Freizeitangebote', 'kostenlose-freizeitangebote-wien.html']],
+  },
+  {
   "ids": [
     "instagram-ai-d0f02774b0df"
   ],
@@ -382,7 +489,7 @@ const dailyGuides = [
     eyebrow: 'Advent in Wien · Saison 2026/27',
     headline: 'Weihnachtsmärkte Wien 2026',
     intro: 'Sechs Weihnachtsmärkte in Wien im Vergleich: Welche Märkte haben heute offen? Was kostet ein Punsch mit Häferlpfand? Dazu Gratis-Tipps mit Kindern, geprüfte Rabatte und die Öffnungszeiten an Heiligabend und nach Weihnachten.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-02', modifiedLabel: '2. Dezember 2026',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
     expires: '2027-01-06T22:00:00+01:00', cardLinkLabel: 'Adventmärkte vergleichen',
     image: '/assets/blog/photos/christkindlmarkt-rathausplatz.jpg', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'Beleuchteter Christkindlmarkt am Wiener Rathausplatz im Dezember 2023',
@@ -451,7 +558,8 @@ const dailyGuides = [
         <h3>Spittelberg am Nachmittag: Puppentheater oder Adventkino</h3>
         <p>Wer drinnen etwas unternehmen möchte, kann das kostenlose Puppentheater am 2. oder 9. Dezember mit dem Adventmarkt in Neubau verbinden. Alternativ kostet eine Vorstellung im <a href="https://www.filmhaus.at/special/adventkino/" rel="noopener">Adventkino</a> für eine erwachsene Begleitperson und zwei berechtigte Kinder nach den veröffentlichten Tarifen zusammen <strong>9 € Eintritt</strong>. Für das Kino Termin und freie Plätze prüfen; das Puppentheater ist ein separates Gratisangebot.</p>
         <h3>Hirschstetten am späten Nachmittag: Lichter ohne Eintritt</h3>
-        <p>Wer ohne Fixtermin losziehen möchte, kann den <a href="#hirschstetten">Lichterpfad in den Blumengärten</a> und die Ausstellung verbinden. Für den Zugang fällt kein Eintritt an. Die Stadt nennt außerdem die <a href="https://www.wien.gv.at/veranstaltungen/blumengaerten-weihnachten" rel="noopener">Weihnachtsbastelstation im Glashaus 2</a> für Kinder ab fünf Jahren während der Öffnungszeiten. Prüft das Programm vor der Fahrt; Getränke und Einkäufe sind unabhängig davon kostenpflichtig.</p>`],
+        <p>Wer ohne Fixtermin losziehen möchte, kann den <a href="#hirschstetten">Lichterpfad in den Blumengärten</a> und die Ausstellung verbinden. Für den Zugang fällt kein Eintritt an. Die Stadt nennt außerdem die <a href="https://www.wien.gv.at/veranstaltungen/blumengaerten-weihnachten" rel="noopener">Weihnachtsbastelstation im Glashaus 2</a> für Kinder ab fünf Jahren während der Öffnungszeiten. Prüft das Programm vor der Fahrt; Getränke und Einkäufe sind unabhängig davon kostenpflichtig.</p>
+        <p><strong>Wenn ihr lieber drinnen seid:</strong> Das <a href="weihnachtspostamt-wien-stadthalle.html">Weihnachtspostamt in der Stadthalle</a> kostet keinen Eintritt; Briefpakete kosten extra. Für Musik gibt es drei <a href="gratis-adventkonzerte-wien.html">Gratis-Adventkonzerte mit Terminen und Zählkarten</a>.</p>`],
       ['heiligabend', 'Welche Weihnachtsmärkte haben am 24. Dezember offen?', `
         <ul><li><a href="#favoriten">Favoriten</a>: 09:00–17:00 Uhr.</li><li><a href="#schoenbrunn">Schönbrunn</a>: 10:00–16:00 Uhr.</li><li><a href="#rathausplatz">Rathausplatz</a>: 10:00–18:30 Uhr.</li><li><a href="#prater">Riesenradplatz</a>: 11:00–17:00 Uhr.</li></ul>
         <p><strong>Spittelberg und Hirschstetten</strong> sind an Heiligabend bereits beendet. Schau für ein konkretes Konzert oder eine Eisfläche zusätzlich in den jeweiligen Programmkalender. Für tagesaktuelle Gratis-Tipps siehe auch den <a href="gratis-wien-wochenende.html">Wiener Wochenendguide</a>.</p>`],

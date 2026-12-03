@@ -8,6 +8,9 @@ import { photoVisual } from './blog-photo-catalog.mjs';
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
   'dcip-bistro-pizza-1plus1-wien-favoriten': { lines: ['DCIP Bistro Pizza'], topic: 'Pizza 1+1 zur Abholung in Favoriten', tone: 'yellow' },
+  'mokka-millennium-city-eroeffnung-wien': { lines: ['Mokka am Handelskai'], topic: 'Kaffee und Gebäck zur Eröffnung', tone: 'yellow' },
+  'weihnachtspostamt-wien-stadthalle': { lines: ['Weihnachtspostamt Wien'], topic: 'Weihnachtspost in der Stadthalle', tone: 'rose' },
+  'gratis-adventkonzerte-wien': { lines: ['Gratis Adventkonzerte'], topic: 'Kostenlose Adventmusik in Wien', tone: 'blue' },
   'gratis-museen-wien-erster-sonntag': { lines: ['Gratis Museen in Wien'], topic: 'Erster Sonntag im Monat', tone: 'blue' },
   'silvester-wien-gratis': { lines: ['Silvester in Wien'], topic: 'Gratis zum Jahreswechsel', tone: 'rose' },
   'guenstig-doener-wien': { lines: ['Döner in Wien'], topic: 'Vier Preise nach Bezirk', tone: 'yellow' },
