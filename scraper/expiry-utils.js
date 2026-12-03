@@ -5,6 +5,7 @@ import { cardEditorialWhen } from './deal-card-editor.js';
 import { clearReviewExpiry, copyOfferPeriod, hasReviewedOfferPeriod } from './offer-period-fields.js';
 import { readReviewedPizzaPost, reconcileReviewedCampaignExpiry } from './reviewed-pending-campaigns.js';
 import { extractApprovalSourceEvidence } from './approval-source-evidence.js';
+import { readCommunityCurrentOffer } from './community-current-offer.js';
 import { reconcileReviewedApprovalExpiry } from './approval-reviewed-source-copy.js';
 import { isSupportedIamstudentApprovalUrl, extractIamstudentApprovalSourceEvidence } from './approval-iamstudent-source-evidence.js';
 
@@ -1716,6 +1717,7 @@ export async function inspectDealUrlHealth(url, options = {}) {
       dateHints,
       ...(merchantOffers ? { merchantOffers } : {}),
       approvalSourceEvidence: iamstudentEvidence || extractApprovalSourceEvidence(html, url, finalUrl) || readReviewedPizzaPost(html, url, finalUrl),
+      communityCurrentOffer: readCommunityCurrentOffer(html, url, finalUrl),
       checkedAt: (options.now instanceof Date && Number.isFinite(+options.now) ? options.now : new Date()).toISOString(),
     };
   } catch {

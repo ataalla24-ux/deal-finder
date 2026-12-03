@@ -6,6 +6,7 @@ import { verifyCarrierBenefit } from './carrier-benefits.js';
 import { hasFreshActiveAdEvidence } from './meta-ad-library-coverage.js';
 import { currentOriginalOffer } from './current-original-offer.js';
 import { currentPublicVoucherEvidence } from './current-public-voucher-evidence.js';
+import { currentCommunityOffer } from './community-current-offer.js';
 import { verifyReviewedSocialOfficialOffer } from './reviewed-social-official-source.js';
 import fs from 'fs';
 import path from 'path';
@@ -17,7 +18,7 @@ import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
 import { inspectDealUrlHealth, isVagueExpiry, matchingTimedOfferPeriod, parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry, sparhamsterCouponRoundPath } from './expiry-utils.js';
 import { hasReviewedOfferPeriod, hasReviewExpiry, isReviewExpirySource } from './offer-period-fields.js';
-import { isHumanReviewedCommunity } from './community-review-utils.js';
+import { isHumanReviewedCommunity, resolveCommunityYearlessDate } from './community-review-utils.js';
 import {
   decodeInstagramShortcodeDate,
   getPublicationEvidence,
@@ -702,7 +703,10 @@ function reviewedCommunityClockCalendar(deal, literal, now) {
   // Verify the existing initial year anchor, without producing any date.
   const submittedAt = toDate(deal.submittedAt);
   if (!submittedAt || reviewedAt < submittedAt.getTime()
-    || dates.some(date => Number(date.slice(0, 4)) !== submittedAt.getUTCFullYear())) return null;
+    || dates.some(date => {
+      const [, month, day] = date.split('-').map(Number);
+      return resolveCommunityYearlessDate(day, month, submittedAt) !== date;
+    })) return null;
   const calendarToken = /\b(\d{1,2})\.(\d{1,2})(?:\.(20\d{2}))?\.?/g;
   const tokens = [...literal.matchAll(calendarToken)];
   if (tokens.length !== dates.length || tokens.some((token, index) => {
@@ -1213,7 +1217,8 @@ async function validateDeal(deal, context) {
   }
   // A live, exact merchant block supplies its own dates. Page-level dates may
   // refer to a different offer or the original creation of an evergreen page.
-  const evidenceHealth = officialFood?.ok || merchantMatch ? { ...health, dateHints: {} } : health;
+  const communityCurrentOffer = reviewedCommunity && currentCommunityOffer(deal, health, now);
+  const evidenceHealth = officialFood?.ok || merchantMatch || communityCurrentOffer ? { ...health, dateHints: {} } : health;
   const excludedSource = getExcludedSourceMatch(deal, health);
   const socialPostDeal = isSocialPostDeal(deal);
   const selfSyndicatedSocialDeal = socialPostDeal && isSelfSyndicatedSocialDeal(deal, health);
@@ -1261,7 +1266,7 @@ async function validateDeal(deal, context) {
       ? freshlyActiveAd || Boolean(currentOriginal) || reviewedCampaign || reviewedOfficial?.ok || reviewedCommunity && !publicationCandidates.length && activeValidity
       : activeValidity,
     recurring: socialPostDeal ? false : recurring,
-    currentOfficialOffer: !socialPostDeal && !newsAggregatorDeal && (Boolean(merchantMatch) || (deal.originSource === 'power-official-food'
+    currentOfficialOffer: !socialPostDeal && !newsAggregatorDeal && (Boolean(merchantMatch) || Boolean(communityCurrentOffer) || (deal.originSource === 'power-official-food'
       && officialFood?.ok === true && officialFood.currentOfferVerification?.checkedAt === now.toISOString())),
     currentPublicVoucher: !socialPostDeal && !newsAggregatorDeal ? currentPublicVoucherEvidence(deal, health, now) || reviewedCampaign : null,
     extendedMaxAgeDays: freshlyActiveAd ? 365 : currentOriginal ? 90 : reviewedOfficial?.ok ? 45 : context.extendedMaxAgeDays,
@@ -1292,7 +1297,8 @@ async function validateDeal(deal, context) {
   if (reviewedOfficial?.ok) warnings.push('Bestehender manuell bestätigter Originalpost: identische Aktion und Wiener Standort im aktuellen offiziellen Homepage-Angebotssegment erneut bestätigt; ursprüngliches Postdatum unverändert');
   if (currentOriginal && currentOriginal.ageDays > 7) warnings.push('Älterer Originalpost: konkretes Aktionsende mit Jahr frisch über Graph bestätigt; keine automatische Freigabe');
   if (freshlyActiveAd) warnings.push('Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft');
-  if (reviewedCommunity && deal.communityApprovalIssue) reasons.push(deal.communityApprovalIssue);
+  if (reviewedCommunity && deal.communityApprovalIssue && !communityCurrentOffer) reasons.push(deal.communityApprovalIssue);
+  if (communityCurrentOffer) warnings.push('Identisches Newsletter-Angebot auf offizieller Quelle aktuell bestätigt; kein öffentliches Ablaufdatum genannt. Persönliche Gutscheinbedingungen beachten.');
   if (officialFood && !officialFood.ok) reasons.push(`Offizielle Aktion nicht erneut bestätigt (${officialFood.reason})`);
   if (officialFood?.current) warnings.push('Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum');
   if (officialFood?.ok && deal.evidence?.media) warnings.push('Lokale Coupon-OCR: Produkt, Mengen, Bedingungen und Wiener Filialteilnahme am verlinkten Original vor Freigabe prüfen; kein garantierter OCR-Preis');
@@ -1396,6 +1402,7 @@ async function validateDeal(deal, context) {
     ...deal,
     url: url || deal.url,
     validity: buildPublicValidationMeta(decision),
+    ...(communityCurrentOffer ? { communityApprovalIssue: '', communityCurrentOfferReview: communityCurrentOffer } : {}),
     ...(officialFood?.ok || merchantMatch ? { officialFoodReverifiedAt: now.toISOString() } : {}),
     ...(reviewedOfficial?.ok ? { officialSourceCorroboration: reviewedOfficial.proof } : {}),
   };

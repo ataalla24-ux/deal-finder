@@ -8,13 +8,22 @@ function calendarDate(year, month, day) {
     && date.getUTCDate() === day ? date.toISOString().slice(0, 10) : '';
 }
 
+export function resolveCommunityYearlessDate(day, month, reference) {
+  if (!Number.isFinite(reference?.getTime())) return '';
+  const year = reference.getUTCFullYear();
+  const nearby = [year - 1, year, year + 1].map(value => calendarDate(value, month, day))
+    .filter(value => value && Math.abs(Date.parse(value) - reference.getTime()) <= 60 * 86400000);
+  return nearby.length === 1 ? nearby[0] : '';
+}
+
 // Only a recent human review can anchor a yearless community date. This is
 // never used by extraction or crawler validation, and never invents a post date.
 export function prepareCommunityApproval(deal, now = new Date()) {
   if (!isHumanReviewedCommunity(deal)) return deal;
   const raw = String(deal.expiresOriginal || deal.expires || '').trim();
-  const fail = () => ({ ...deal, communityApprovalIssue:
-    'Community-Aktionszeitraum unklar: bitte unter Bearbeiten ein eindeutiges Ablaufdatum mit Jahr eintragen' });
+  const fail = () => ({ ...deal, communityApprovalIssue: !raw
+    ? 'Community-Aktionszeitraum unklar: kein Ablaufdatum angegeben. Aktuelles Angebot ohne Enddatum muss an der offiziellen Quelle bestätigt werden.'
+    : 'Community-Aktionszeitraum unklar: Datum nicht eindeutig zuordenbar. Bitte den belegten Zeitraum unter Bearbeiten ergänzen.' });
   const structuredEnd = String(deal.validOn || deal.validUntil || deal.expires || '').slice(0, 10);
   const nativePeriod = raw.match(/^(\d{2})\.(\d{2})\.(20\d{2})(?:, ([0-2]\d):([0-5]\d))?(?: bis (\d{2})\.(\d{2})\.(20\d{2})(?:, ([0-2]\d):([0-5]\d))?)?(?: Uhr)?$/);
   if (nativePeriod) {
@@ -60,7 +69,9 @@ export function prepareCommunityApproval(deal, now = new Date()) {
   if (yearless && (!Number.isFinite(reference.getTime()) || now - reference < 0
       || now - reference > 14 * 86400000 || reviewAge < 0 || reviewAge > 86400000)) return fail();
   const year = yearless ? reference.getUTCFullYear() : Number([...explicitYears][0]);
-  const dates = tokens.map(match => calendarDate(Number(match[3]) || year, Number(match[2]), Number(match[1])));
+  const dates = tokens.map(match => yearless
+    ? resolveCommunityYearlessDate(Number(match[1]), Number(match[2]), reference)
+    : calendarDate(Number(match[3]) || year, Number(match[2]), Number(match[1])));
   if (dates.some(date => !date) || dates[0] > dates.at(-1)) return fail();
   // Do not turn separated offer days into a continuous promotion.
   if (dates.length === 2) {
