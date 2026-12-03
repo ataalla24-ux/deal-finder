@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T21:59:28.295Z",
+  "generatedAt": "2026-12-03T23:06:42.933Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-03T21:40:17.605Z",
-      "lastPublicCheck": "2026-12-03T21:48:22.390Z",
+      "feedbackUpdatedAt": "2026-12-03T22:40:24.310Z",
+      "lastPublicCheck": "2026-12-03T22:44:22.318Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
         "confirmedApproved": 0,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 742,
-    "uniqueCandidates": 720,
-    "distinctCandidates": 730,
-    "duplicateClusters": 10,
+    "totalCandidates": 756,
+    "uniqueCandidates": 732,
+    "distinctCandidates": 743,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "instagram-apify",
@@ -88,16 +88,16 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 57,
+        "totalDeals": 113
+      },
+      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
         "totalDeals": 41
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 55,
-        "totalDeals": 2
       }
     ],
     "topMissionSources": [
@@ -136,7 +136,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 70,
+        "coverageScore": 69,
         "totalDeals": 93,
         "fresh1dCount": 26
       },
@@ -157,8 +157,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 49,
-        "totalDeals": 99,
+        "coverageScore": 55,
+        "totalDeals": 113,
         "fresh1dCount": 0
       },
       {
@@ -205,7 +205,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 71,
+        "sourceWeightScore": 70,
         "totalDeals": 93
       },
       {
@@ -227,10 +227,10 @@
         "totalDeals": 110
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 52,
-        "totalDeals": 9
+        "totalDeals": 113
       }
     ],
     "topSourcesToFix": [
@@ -389,9 +389,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 93,
-      "uniqueDeals": 84,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 83,
+      "duplicateDeals": 10,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 26,
       "fresh7dCount": 86,
       "viennaCount": 93,
@@ -496,9 +496,9 @@
       "issues": [],
       "healthScore": 76,
       "missionFitScore": 63,
-      "coverageScore": 70,
+      "coverageScore": 69,
       "precisionScore": 76,
-      "sourceWeightScore": 71
+      "sourceWeightScore": 70
     },
     {
       "sourceKey": "food3",
@@ -590,6 +590,126 @@
       "coverageScore": 15,
       "precisionScore": 79,
       "sourceWeightScore": 62
+    },
+    {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 113,
+      "uniqueDeals": 108,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 0,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 110,
+      "promoCount": 50,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "foodora: HUNGER? IT'S SATURDAY. GÖNN DIR. 🍕😮‍💨 Keine Pläne ...",
+        "Red Bull Angebote in Wien",
+        "Stempelkarte: Für jeden gekauften Döner gibt es einen Stempel; nach 10 Stempeln ist der 11. Döner gratis."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-03T22:54:41.502Z",
+        "finishedAt": "2026-12-03T23:06:01.370Z",
+        "observedAt": "2026-12-03T23:06:01.370Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 35,
+          "normalizedCandidates": 35,
+          "verifiedCandidates": 113,
+          "previousDeals": 99,
+          "acceptedDeals": 113,
+          "rejectedDeals": 10,
+          "retained": 88
+        },
+        "durationMs": 679868,
+        "rejectedByReason": {
+          "post-verification-rejected": 10
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-03T23:06:01.370Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 30,
+        "confirmedApproved": 2,
+        "observedPublic": 1
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0.1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 108
+        },
+        {
+          "value": "shopping",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 64
+        },
+        {
+          "value": "bogo",
+          "count": 23
+        },
+        {
+          "value": "gratis",
+          "count": 20
+        },
+        {
+          "value": "gutschein",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 57,
+      "missionFitScore": 48,
+      "coverageScore": 55,
+      "precisionScore": 50,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "firecrawl4",
@@ -792,114 +912,6 @@
       "sourceWeightScore": 39
     },
     {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 99,
-      "uniqueDeals": 95,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 99,
-      "promoCount": 43,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Franz-Josefs-Kai 27: Gratis Döner + Getränk in Wien - @vamoskebap ...",
-        "1+1 Schnitzel gratis: zwei Schnitzel zum Preis von einem.",
-        "1+1 Schnitzel gratis: zwei Portionen Schnitzel zum Preis von einer Portion"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-02T22:28:21.417Z",
-        "finishedAt": "2026-12-02T22:37:12.764Z",
-        "observedAt": "2026-12-02T22:37:12.764Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 25,
-          "normalizedCandidates": 25,
-          "verifiedCandidates": 101,
-          "previousDeals": 103,
-          "acceptedDeals": 101,
-          "rejectedDeals": 11,
-          "retained": 91
-        },
-        "durationMs": 531347,
-        "rejectedByReason": {
-          "post-verification-rejected": 11
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-02T22:37:12.764Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 30,
-        "confirmedApproved": 2,
-        "observedPublic": 1
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 98
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 57
-        },
-        {
-          "value": "bogo",
-          "count": 21
-        },
-        {
-          "value": "gratis",
-          "count": 17
-        },
-        {
-          "value": "gutschein",
-          "count": 3
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 54,
-      "missionFitScore": 46,
-      "coverageScore": 49,
-      "precisionScore": 47,
-      "sourceWeightScore": 49
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1040,7 +1052,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 16,
+        "confirmedSlack": 14,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
