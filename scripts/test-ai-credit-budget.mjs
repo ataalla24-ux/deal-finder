@@ -159,6 +159,46 @@ test('Background terminal failure settles only complete receipts and never retur
   }
 });
 
+test('Background terminal diagnostics distinguish output exhaustion using only whitelisted metadata', async () => {
+  const logged = [], originalWarn = console.warn;
+  console.warn = value => logged.push(value);
+  try {
+    for (const [status, details, expected] of [
+      ['incomplete', { incomplete_details: { reason: 'max_output_tokens' } },
+        { status: 'incomplete', incompleteReason: 'max_output_tokens', errorCode: null }],
+      ['incomplete', { incomplete_details: { reason: 'content_filter' } },
+        { status: 'incomplete', incompleteReason: 'content_filter', errorCode: null }],
+      ['incomplete', { incomplete_details: { reason: 'PRIVATE NEW REASON' }, error: { code: 'PRIVATE CODE' } },
+        { status: 'incomplete', incompleteReason: 'unclassified', errorCode: 'unclassified' }],
+      ['failed', { error: { code: 'server_error', message: 'PRIVATE ERROR', param: 'PRIVATE PARAMETER' } },
+        { status: 'failed', incompleteReason: null, errorCode: 'server_error' }],
+      ['cancelled', { incomplete_details: { reason: 'PRIVATE NON-INCOMPLETE REASON' } },
+        { status: 'cancelled', incompleteReason: null, errorCode: null }],
+    ]) {
+      const fixture = backgroundFixture(target => target === responsesUrl ? backgroundState('queued')
+        : backgroundState(status, { ...backgroundResult,
+          output: [{ type: 'message', content: [{ type: 'output_text', text: 'PRIVATE PARTIAL OUTPUT' }] }], ...details }));
+      await assert.rejects(fixture.fetch(url, init(), { background: true }), error => {
+        assert.equal(error.budgetReason, expected.incompleteReason === 'max_output_tokens'
+          ? 'background-incomplete-max-output-tokens' : 'background-response-unavailable');
+        assert.equal(error.phase, 'provider-response');
+        assert.equal(error.haltBatch, true);
+        assert.equal(error.retryAfterMs, 3600000);
+        assert.deepEqual(error.backgroundDiagnostics, expected);
+        assert.doesNotMatch(JSON.stringify(error) + error.message, /PRIVATE|resp_|deals/);
+        return true;
+      });
+      assert.equal(fixture.store.state.reservations[0].status, 'settled');
+      assert.equal(fixture.store.state.reservations[0].usd, meteredUsageUsd('gpt-6.2-sol', receipt.input_tokens, receipt.output_tokens));
+      await assert.rejects(fixture.fetch(url, init(), { background: true }), /runner-paused/);
+      assert.equal(fixture.calls.length, 2);
+      assert.equal(fixture.calls.filter(({ options }) => options.method === 'POST').length, 1);
+      assert.deepEqual(JSON.parse(logged.at(-1)).background, expected);
+    }
+    assert.doesNotMatch(logged.join('\n'), /PRIVATE|resp_|deals|message|param/);
+  } finally { console.warn = originalWarn; }
+});
+
 test('Background completed output needs a positive, safe and consistent metering receipt', async () => {
   for (const usage of [undefined, { input_tokens: 10, output_tokens: 10, total_tokens: 200 },
     { input_tokens: 0, output_tokens: 0, total_tokens: 0 },

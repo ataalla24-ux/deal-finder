@@ -390,10 +390,11 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     if (background && clock() + OPENAI_BACKGROUND_TIMEOUT_MS >= grantEndsAt) throw paused('background-period-ending');
     let response, payload;
     let backgroundReason = '';
+    let backgroundDiagnostics;
     let phase = 'provider-transport';
     try {
       if (background) {
-        ({ response, payload, reason: backgroundReason } = await readOpenAiBackgroundResponse(prepared.init, {
+        ({ response, payload, reason: backgroundReason, diagnostics: backgroundDiagnostics } = await readOpenAiBackgroundResponse(prepared.init, {
           model: prepared.model, request, clock, deadline, grantEndsAt, sleep,
           recordProviderWait: retryAt => update(state => ({
             ...state,
@@ -482,7 +483,13 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
       throw failure;
     }
     stopped = true;
-    throw paused(backgroundReason, 'provider-response');
+    const failure = paused(backgroundReason, 'provider-response');
+    if (backgroundDiagnostics) {
+      failure.backgroundDiagnostics = backgroundDiagnostics;
+      console.warn(JSON.stringify({ model: prepared.model, code: backgroundReason,
+        background: backgroundDiagnostics }));
+    }
+    throw failure;
   };
 }
 

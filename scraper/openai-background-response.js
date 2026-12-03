@@ -10,6 +10,26 @@ const MAX_POLLS = 60;
 const PENDING = new Set(['queued', 'in_progress']);
 const TERMINAL = new Set(['completed', 'incomplete', 'failed', 'cancelled']);
 const RESPONSE_ID = /^resp_[A-Za-z0-9]{1,128}$/;
+// Only documented enum values may leave the provider boundary. Never expose
+// response IDs, free-form messages, partial output or unknown provider values.
+const INCOMPLETE_REASONS = new Set(['max_output_tokens', 'max_messages', 'content_filter', 'steered']);
+const TERMINAL_ERROR_CODES = new Set(['server_error', 'rate_limit_exceeded', 'invalid_prompt',
+  'data_residency_mismatch', 'bio_policy', 'misalignment_policy_violation', 'vector_store_timeout',
+  'invalid_image', 'invalid_image_format', 'invalid_base64_image', 'invalid_image_url', 'image_too_large',
+  'image_too_small', 'image_parse_error', 'image_content_policy_violation', 'invalid_image_mode',
+  'image_file_too_large', 'unsupported_image_media_type', 'empty_image_file', 'failed_to_download_image', 'image_file_not_found']);
+
+function terminalDiagnostics(payload) {
+  return {
+    status: payload.status,
+    incompleteReason: payload.status === 'incomplete'
+      ? INCOMPLETE_REASONS.has(payload.incomplete_details?.reason) ? payload.incomplete_details.reason : 'unclassified'
+      : null,
+    errorCode: payload.error
+      ? TERMINAL_ERROR_CODES.has(payload.error.code) ? payload.error.code : 'unclassified'
+      : null,
+  };
+}
 
 export class OpenAiBackgroundFailure extends Error {}
 
@@ -64,11 +84,15 @@ export async function readOpenAiBackgroundResponse(init, {
   };
   const read = async response => ({ response, payload: await response.json().catch(() => null) });
   const result = (response, payload) => {
+    const diagnostics = terminalDiagnostics(payload);
     let reason = '';
     if (outOfTime()) reason = 'background-timeout';
+    else if (diagnostics.status === 'incomplete' && diagnostics.incompleteReason === 'max_output_tokens') {
+      reason = 'background-incomplete-max-output-tokens';
+    }
     else if (payload.status !== 'completed') reason = 'background-response-unavailable';
     else if (!completeTextOutput(payload.output)) reason = 'background-response-invalid';
-    return { response, payload, reason };
+    return { response, payload, reason, diagnostics };
   };
 
   async function cancel(reason) {
@@ -83,7 +107,7 @@ export async function readOpenAiBackgroundResponse(init, {
         const { payload } = await read(response);
         if (response.ok && TERMINAL.has(payload?.status)) {
           validateResponse(payload, model, identity);
-          return { response, payload, reason };
+          return { response, payload, reason, diagnostics: terminalDiagnostics(payload) };
         }
       } catch { /* cleanup is best effort and never enables another generation */ }
     }
