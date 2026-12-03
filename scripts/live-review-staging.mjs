@@ -230,6 +230,7 @@ function receipts(checkpoint) {
 
 export async function mergeStage(options) {
   const c = context(options), manifest = await verify(c);
+  const producerStartedAt = Date.parse((await json(path.join(c.stageDir, 'result/live-deal-llm-review.json'))).generatedAt);
   const baselineCache = validateCache(await json(path.join(c.stageDir, 'baseline/cache.json')));
   const stagedCache = validateCache(await json(path.join(c.stageDir, 'result/source-review-cache.json')));
   const currentCache = validateCache(await json(path.join(c.repoRoot, 'docs/source-review-cache.json')));
@@ -246,7 +247,11 @@ export async function mergeStage(options) {
     for (const [targetKey, row] of Object.entries(stagedRetry.retries)) {
       const baselineTarget = baselineRetry.retries[targetKey], currentTarget = currentRetry.retries[targetKey];
       if (same(row, baselineTarget)) continue; // Historical proof is not new removal authority.
-      let incorporatedAttempts = baselineTarget?.attempts || 0, migratedSources = 0;
+      // Match the producer's retry window at its verified start, not the later
+      // writer clock. A target already expired before computation was not used.
+      let incorporatedAttempts = baselineTarget && producerStartedAt - Date.parse(baselineTarget.firstFailedAt) < RETRY_WINDOW_MS
+        ? baselineTarget.attempts : 0;
+      let migratedSources = 0;
       for (const proof of row.superseded || []) {
         assert(!Object.hasOwn(stagedRetry.retries, proof.key), 'Retry replacement retains its superseded source');
         const old = baselineRetry.retries[proof.key], current = currentRetry.retries[proof.key];

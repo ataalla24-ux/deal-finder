@@ -140,7 +140,7 @@ test('snapshot rejects stale reports, unvalidated results and generation cap vio
 });
 
 async function retryMigrationFixture(t, { interrupted = false, admission = false, extraOld = false,
-  historicalProof = false } = {}) {
+  historicalProof = false, expiredTarget = false } = {}) {
   const row = { id: 'legacy-a', brand: 'Cafe', title: 'Kaffee um2EUR', description: 'Belegte Konditionen',
     url: 'https://example.invalid/a', validUntil: '2027-01-31', targetEvidence: { status: 'ok', page: { title: 'Kaffee um2EUR' } } };
   const prior = JSON.parse(await fs.readFile(new URL('./fixtures/live-review-prior-policy.json', import.meta.url), 'utf8'));
@@ -156,7 +156,11 @@ async function retryMigrationFixture(t, { interrupted = false, admission = false
   const oldKey = reviewFingerprint({ policyKey: prior.policyKey, evidence,
     clock: reviewClockContext(reviewClockEvidence(evidence), firstAt, { liveFeedReview: true }) });
   const extraKey = key('second incorporated source');
-  const oldRetries = { [oldKey]: oldRecord, ...(extraOld ? { [extraKey]: structuredClone(oldRecord) } : {}) };
+  const expiredAt = new Date(+now - 73 * 3600000);
+  const oldRetries = { [oldKey]: oldRecord, ...(extraOld ? { [extraKey]: structuredClone(oldRecord) } : {}),
+    ...(expiredTarget ? { [Object.keys(first.retryState.retries)[0]]: { attempts: 3,
+      firstFailedAt: expiredAt.toISOString(), lastFailedAt: expiredAt.toISOString(),
+      nextRetryAt: new Date(+expiredAt + 72 * 3600000).toISOString() } } : {}) };
   const f = await fixture(t, { retries: oldRetries, feed: [row] });
   let pending;
   const producer = await reviewLiveDealBatches([row], { now: f.now, clock: () => 0, model: 'gpt-6.2-sol',
@@ -203,6 +207,18 @@ test('interrupted pre-POST replacement proof survives staging with the conservat
   assert.deepEqual(f.pending.retryState.retries[targetKey].superseded,
     [{ key: f.oldKey, recordHash: reviewFingerprint(f.oldRecord) }]);
   assert.equal(f.manifest.producer.inProgress, true);
+  await mergeStage(f);
+  const merged = await read(f.repoRoot, 'docs/live-deal-llm-checkpoint.json');
+  assert.deepEqual(Object.keys(merged.retries), [targetKey]);
+  assert.equal(merged.retries[targetKey].attempts, 2);
+  assert.equal(merged.retries[targetKey].nextRetryAt, new Date(+f.producedAt + 6 * 3600000).toISOString());
+});
+
+test('a target already expired before producer start cannot inflate the migrated active source count', async t => {
+  const f = await retryMigrationFixture(t, { expiredTarget: true });
+  const [targetKey, replacement] = Object.entries(f.producer.retryState.retries)[0];
+  assert.equal(f.oldRetries[targetKey].attempts, 3);
+  assert.equal(replacement.attempts, 2);
   await mergeStage(f);
   const merged = await read(f.repoRoot, 'docs/live-deal-llm-checkpoint.json');
   assert.deepEqual(Object.keys(merged.retries), [targetKey]);
