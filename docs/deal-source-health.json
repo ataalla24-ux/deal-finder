@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T04:59:04.903Z",
+  "generatedAt": "2026-12-03T05:05:55.371Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 700,
-    "uniqueCandidates": 675,
-    "distinctCandidates": 687,
+    "totalCandidates": 701,
+    "uniqueCandidates": 676,
+    "distinctCandidates": 688,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -114,16 +114,16 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "missionFitScore": 63,
+        "totalDeals": 110
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "missionFitScore": 61,
-        "totalDeals": 109
       },
       {
         "sourceKey": "instagram-ai",
@@ -134,18 +134,11 @@
     ],
     "topCoverageSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 72,
-        "totalDeals": 74,
-        "fresh1dCount": 8
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 70,
-        "totalDeals": 109,
-        "fresh1dCount": 0
+        "coverageScore": 93,
+        "totalDeals": 110,
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "vienna-promo-radar",
@@ -153,6 +146,13 @@
         "coverageScore": 65,
         "totalDeals": 117,
         "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 64,
+        "totalDeals": 74,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
@@ -177,6 +177,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "precisionScore": 72,
+        "totalDeals": 110
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
@@ -187,12 +193,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 71,
         "totalDeals": 74
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "precisionScore": 70,
-        "totalDeals": 109
       },
       {
         "sourceKey": "firecrawl5",
@@ -209,16 +209,16 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 74
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 55,
-        "totalDeals": 109
+        "sourceWeightScore": 60,
+        "totalDeals": 110
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 59,
+        "totalDeals": 74
       },
       {
         "sourceKey": "firecrawl5",
@@ -703,7 +703,7 @@
       "duplicateDeals": 5,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 8,
-      "fresh7dCount": 68,
+      "fresh7dCount": 67,
       "viennaCount": 74,
       "foodDrinkCount": 44,
       "promoCount": 45,
@@ -809,9 +809,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 72,
+      "coverageScore": 64,
       "precisionScore": 71,
-      "sourceWeightScore": 60
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "firecrawl4",
@@ -1306,20 +1306,20 @@
       "file": "deals-pending-member-benefits.json",
       "inventoryAvailable": true,
       "sourceLabel": "Member Benefits",
-      "totalDeals": 109,
-      "uniqueDeals": 109,
+      "totalDeals": 110,
+      "uniqueDeals": 110,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 13,
       "fresh7dCount": 13,
       "viennaCount": 80,
-      "foodDrinkCount": 85,
+      "foodDrinkCount": 86,
       "promoCount": 91,
       "missingUrlCount": 0,
       "sampleTitles": [
         "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "20 % Rabatt bei Gastwirtschaft NIGLS (Vorteilsclub)",
-        "20 % Rabatt bei GO!Wien (Vorteilsclub)"
+        "20 % Rabatt bei Gösser Eck im Wurstelprater (Vorteilsclub)",
+        "20 % Rabatt bei Hard Rock Cafe (Vorteilsclub)"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -1337,7 +1337,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.8,
@@ -1386,6 +1386,10 @@
         {
           "value": "freebie",
           "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
         }
       ],
       "issues": [
@@ -1394,10 +1398,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 61,
-      "coverageScore": 70,
-      "precisionScore": 70,
-      "sourceWeightScore": 55
+      "missionFitScore": 63,
+      "coverageScore": 93,
+      "precisionScore": 72,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "events",
