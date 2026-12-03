@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T02:21:53.900Z",
+  "generatedAt": "2026-12-03T03:29:58.881Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-02T23:57:07.398Z",
+      "feedbackUpdatedAt": "2026-12-03T02:22:58.115Z",
       "lastPublicCheck": "2026-12-02T19:43:05.583Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -134,6 +134,13 @@
     ],
     "topCoverageSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 73,
+        "totalDeals": 75,
+        "fresh1dCount": 8
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 70,
@@ -155,18 +162,11 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
-        "totalDeals": 75,
-        "fresh1dCount": 8
-      },
-      {
-        "sourceKey": "gutscheine",
-        "sourceLabel": "Gutscheine.at",
-        "coverageScore": 41,
-        "totalDeals": 31,
-        "fresh1dCount": 31
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "coverageScore": 33,
+        "totalDeals": 51,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -211,7 +211,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
+        "sourceWeightScore": 60,
         "totalDeals": 75
       },
       {
@@ -627,26 +627,26 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-01T22:16:16.031Z",
-        "finishedAt": "2026-12-01T22:17:35.930Z",
-        "observedAt": "2026-12-01T22:17:35.930Z",
+        "startedAt": "2026-12-03T03:27:59.491Z",
+        "finishedAt": "2026-12-03T03:29:14.246Z",
+        "observedAt": "2026-12-03T03:29:14.246Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl5.json",
         "counts": {
-          "rawCandidates": 5,
-          "normalizedCandidates": 5,
+          "rawCandidates": 4,
+          "normalizedCandidates": 4,
           "verifiedCandidates": 2,
           "previousDeals": 2,
           "acceptedDeals": 2,
-          "rejectedDeals": 4,
+          "rejectedDeals": 3,
           "retained": 2
         },
-        "durationMs": 79899,
+        "durationMs": 74755,
         "rejectedByReason": {
-          "post-verification-rejected": 4
+          "post-verification-rejected": 3
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-01T22:17:35.930Z"
+        "lastSuccessfulAt": "2026-12-03T03:29:14.246Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -738,7 +738,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 73,
+        "confirmedSlack": 72,
         "confirmedApproved": 11,
         "observedPublic": 9
       },
@@ -809,9 +809,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 56,
+      "coverageScore": 73,
       "precisionScore": 71,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "firecrawl4",
@@ -1616,7 +1616,7 @@
       "uniqueDeals": 31,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 31,
+      "fresh1dCount": 0,
       "fresh7dCount": 31,
       "viennaCount": 0,
       "foodDrinkCount": 2,
@@ -1643,7 +1643,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 0.1,
@@ -1684,15 +1684,16 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 28,
-      "coverageScore": 41,
-      "precisionScore": 31,
-      "sourceWeightScore": 30
+      "missionFitScore": 6,
+      "coverageScore": 18,
+      "precisionScore": 19,
+      "sourceWeightScore": 16
     },
     {
       "sourceKey": "gottesdienste",
@@ -1927,7 +1928,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
