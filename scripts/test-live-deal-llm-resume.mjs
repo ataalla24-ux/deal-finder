@@ -172,3 +172,99 @@ test('workflow checkpoints only review files under the existing writer queue bef
   assert.match(workflow, /DEAL_REVIEW_CHUNK_SIZE: '6'/);
   assert.match(workflow, /DEAL_REVIEW_MAX_BATCHES: '6'/);
 });
+
+test('clock-only retry bridge preserves actual lifecycle-age hold, attempt ceiling and success cleanup', async () => {
+  const firstAt = new Date('2026-12-03T19:17:25.217Z');
+  const row = { ...deals(1)[0], pipelineLifecycle: { publishedAt: '2026-12-02T19:26:48.000Z' } };
+  const first = await reviewLiveDealBatches([row], { now: firstAt, classify: async () => { throw timeout(); } });
+  const held = await reviewLiveDealBatches([row], { now: new Date('2026-12-03T19:30:00Z'), retryState: first.retryState,
+    classify: () => assert.fail('same evidence cannot retry when an internal lifecycle age crosses 24h') });
+  assert.equal(held.stats.retryDeferredDeals, 1);
+  assert.equal(held.stats.freshnessMet, false);
+  assert.deepEqual(held.cache.entries, {});
+  assert.deepEqual(held.retryState, first.retryState);
+  const dueAt = new Date(+firstAt + 3600001);
+  const second = await reviewLiveDealBatches([row], { now: dueAt, retryState: first.retryState,
+    classify: async () => { throw timeout(); } });
+  assert.equal(Object.keys(second.retryState.retries).length, 1);
+  assert.equal(Object.values(second.retryState.retries)[0].attempts, 2);
+  assert.equal(Object.values(second.retryState.retries)[0].firstFailedAt, firstAt.toISOString());
+  const third = await reviewLiveDealBatches([row], { now: new Date(+dueAt + 6 * 3600000 + 1), retryState: second.retryState,
+    classify: async () => { throw timeout(); } });
+  assert.equal(Object.values(third.retryState.retries)[0].attempts, 3);
+  assert.equal(Object.values(third.retryState.retries)[0].nextRetryAt, new Date(+firstAt + 72 * 3600000).toISOString());
+  const thirdHeld = await reviewLiveDealBatches([row], { now: new Date(+firstAt + 24 * 3600000), retryState: third.retryState,
+    classify: () => assert.fail('midnight cannot reset the three-attempt hold') });
+  assert.equal(thirdHeld.stats.retryDeferredDeals, 1);
+  const completed = await reviewLiveDealBatches([row], { now: dueAt, retryState: first.retryState, classify: async rows => success(rows) });
+  assert.deepEqual(completed.retryState.retries, {});
+  assert.equal(completed.stats.status, 'complete');
+  const changed = await reviewLiveDealBatches([{ ...row, validUntil: '2026-12-30' }], {
+    now: new Date('2026-12-03T19:30:00Z'), retryState: first.retryState, classify: async rows => success(rows) });
+  assert.equal(changed.stats.retryDeferredDeals, 0, 'material date changes still invalidate evidence');
+  assert.equal(changed.stats.aiCalls, 1);
+});
+
+test('retry lookup is bounded to 256 receipts and never weakens decision-cache expiry invalidation', async () => {
+  const row = { ...deals(1)[0], validUntil: '2026-12-03' };
+  const first = await reviewLiveDealBatches([row], { now, classify: async () => { throw timeout(); } });
+  const unrelated = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [i.toString(16).padStart(64, '0'),
+    { attempts: 1, firstFailedAt: new Date(+now - i * 1000).toISOString(), nextRetryAt: new Date(+now + 3600000).toISOString() }]));
+  const retryState = { version: 1, retries: { ...unrelated, ...first.retryState.retries } };
+  const held = await reviewLiveDealBatches([row], { now: new Date(+now + 1000), retryState,
+    classify: () => assert.fail('bounded lookup must retain the matching current receipt') });
+  assert.equal(Object.keys(held.retryState.retries).length, 256);
+  assert.equal(held.stats.retryDeferredDeals, 1);
+  const reviewed = await reviewLiveDealBatches([row], { now, classify: async rows => success(rows) });
+  const expired = await reviewLiveDealBatches([row], { now: new Date(+now + 86400000), cache: reviewed.cache,
+    classify: async rows => success(rows) });
+  assert.equal(expired.stats.cachedDeals, 0);
+  assert.equal(expired.stats.aiCalls, 1, 'a date boundary still requires a fresh decision');
+});
+
+test('multiple legacy clocks preserve the strongest retry receipt and clean all matching keys only after a real result', async () => {
+  const row = { ...deals(1)[0], title: 'Heute Aktion', validUntil: '2026-12-10' };
+  const firstAt = new Date('2026-12-03T19:17:25.217Z'), secondAt = new Date('2026-12-04T09:30:00Z');
+  const fail = async () => { throw timeout(); };
+  const first = await reviewLiveDealBatches([row], { now: firstAt, classify: fail });
+  const second = await reviewLiveDealBatches([row], { now: secondAt, classify: fail });
+  const combined = { version: 1, retries: { ...first.retryState.retries, ...second.retryState.retries } };
+  assert.equal(Object.keys(combined.retries).length, 2);
+  const laterKey = Object.keys(second.retryState.retries)[0];
+  combined.retries[laterKey].attempts = 3;
+  combined.retries[laterKey].nextRetryAt = new Date(+secondAt + 72 * 3600000).toISOString();
+  const checkedAt = new Date('2026-12-05T09:30:00Z');
+  const held = await reviewLiveDealBatches([row], { now: checkedAt, retryState: combined,
+    classify: () => assert.fail('an older weaker receipt must not override the newer three-attempt hold') });
+  assert.equal(held.stats.retryDeferredDeals, 1);
+  assert.equal(held.stats.nextRetryAt, combined.retries[laterKey].nextRetryAt);
+  assert.deepEqual(held.retryState, combined);
+  const current = await reviewLiveDealBatches([row], { now: checkedAt, classify: fail });
+  const withCurrent = { version: 1, retries: { ...combined.retries, ...current.retryState.retries } };
+  const currentHeld = await reviewLiveDealBatches([row], { now: checkedAt, retryState: withCurrent,
+    classify: () => assert.fail('a current weaker key must not hide a stronger historical hold') });
+  assert.equal(currentHeld.stats.nextRetryAt, combined.retries[laterKey].nextRetryAt);
+  assert.deepEqual(currentHeld.retryState, withCurrent);
+  const legacyThree = structuredClone(withCurrent);
+  for (const saved of Object.values(legacyThree.retries)) {
+    saved.attempts = 1;
+    saved.nextRetryAt = new Date(Date.parse(saved.firstFailedAt) + 3600000).toISOString();
+  }
+  const aggregateHeld = await reviewLiveDealBatches([row], { now: checkedAt, retryState: legacyThree,
+    classify: () => assert.fail('three distinct legacy failed calls must not permit a fourth generation') });
+  assert.equal(aggregateHeld.stats.retryDeferredDeals, 1);
+  assert.equal(aggregateHeld.stats.nextRetryAt, new Date(+firstAt + 72 * 3600000).toISOString());
+  assert.deepEqual(aggregateHeld.retryState, legacyThree);
+  const due = structuredClone(combined);
+  due.retries[laterKey].attempts = 1;
+  due.retries[laterKey].nextRetryAt = new Date(+secondAt + 6 * 3600000).toISOString();
+  const failed = await reviewLiveDealBatches([row], { now: checkedAt, retryState: due, classify: fail });
+  assert.equal(Object.keys(failed.retryState.retries).length, 1);
+  const saved = Object.values(failed.retryState.retries)[0];
+  assert.equal(saved.attempts, 3);
+  assert.equal(saved.firstFailedAt, firstAt.toISOString());
+  assert.equal(saved.nextRetryAt, new Date(+firstAt + 72 * 3600000).toISOString());
+  const completed = await reviewLiveDealBatches([row], { now: checkedAt, retryState: due, classify: async rows => success(rows) });
+  assert.deepEqual(completed.retryState.retries, {});
+  assert.equal(completed.stats.status, 'complete');
+});

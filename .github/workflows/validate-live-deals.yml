@@ -66,7 +66,7 @@ jobs:
           retention-days: 90
 
       - name: Test live review checkpoints and cache boundaries
-        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs
+        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-live-deal-llm-background.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs
 
       - name: LLM review live feed
         id: llm_review
@@ -84,6 +84,7 @@ jobs:
           DEAL_REVIEW_CHUNK_SIZE: '6'
           DEAL_REVIEW_MAX_BATCHES: '6'
           DEAL_REVIEW_MAX_RUN_MS: '480000'
+          DEAL_REVIEW_BACKGROUND: '1'
           DEAL_REVIEW_MIN_REMOVE_CONFIDENCE: '0.86'
           DEAL_REVIEW_TARGET_EVIDENCE: '1'
           DEAL_REVIEW_TARGET_CONCURRENCY: '8'

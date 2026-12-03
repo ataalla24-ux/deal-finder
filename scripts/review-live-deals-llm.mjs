@@ -25,6 +25,7 @@ const CHUNK_SIZE = Math.max(1, Math.min(24, numberEnv('DEAL_REVIEW_CHUNK_SIZE', 
 // No extra POST is made to retry an ambiguous response within this run.
 const MAX_BATCHES = Math.max(1, Math.min(6, numberEnv('DEAL_REVIEW_MAX_BATCHES', 6)));
 const MAX_RUN_MS = Math.max(0, Math.min(480000, numberEnv('DEAL_REVIEW_MAX_RUN_MS', 480000)));
+const BACKGROUND_REVIEW = process.env.DEAL_REVIEW_BACKGROUND === '1';
 const RETRY_WINDOW_MS = 72 * 3600000;
 const MIN_REMOVE_CONFIDENCE = Math.max(0, Math.min(1, numberEnv('DEAL_REVIEW_MIN_REMOVE_CONFIDENCE', 0.86)));
 const APPLY_REQUESTED = process.env.DEAL_REVIEW_APPLY === '1';
@@ -694,15 +695,24 @@ export function liveReviewRequest(deals, referenceDate, duplicateCandidates, mod
   };
 }
 
-async function requestLiveDealChunk(deals, referenceDate, duplicateCandidates, model = MODEL) {
-  const response = await freeCreditOpenAiFetch(CHAT_COMPLETIONS_URL, {
+export async function requestLiveDealChunk(deals, referenceDate, duplicateCandidates, model = MODEL,
+  { remainingRunMs = MAX_RUN_MS, background = BACKGROUND_REVIEW, fetchWithBudget = freeCreditOpenAiFetch } = {}) {
+  const remaining = Math.min(MAX_RUN_MS, remainingRunMs);
+  const cancellationReserveMs = background ? 5000 : 0;
+  if (!(remaining > cancellationReserveMs)) throw new AiCreditDeferred('live-review-runtime-exhausted');
+  // The existing background transport starts exactly one generation. Its status
+  // polls and best-effort cancellation must fit the remaining whole-run budget,
+  // rather than granting another eight minutes to a later batch.
+  const signal = AbortSignal.timeout(Math.ceil(remaining - cancellationReserveMs));
+  const response = await fetchWithBudget(CHAT_COMPLETIONS_URL, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
     ...liveReviewRequest(deals, referenceDate, duplicateCandidates, model),
-  });
+    signal,
+  }, { background });
 
   if (!response.ok) {
     const code = safeProviderErrorCode(await response.json().catch(() => null));
@@ -749,8 +759,8 @@ export function liveReviewRetryState(value, now = new Date()) {
 }
 
 function deferFailedReview(retryState, batch, now, error) {
-  for (const { key } of batch) {
-    const previous = retryState.retries[key];
+  for (const { key, retryKeys = [key], retry } of batch) {
+    const previous = retry || retryState.retries[key];
     const attempts = Math.min(3, (previous?.attempts || 0) + 1);
     const firstFailedAt = previous?.firstFailedAt || now.toISOString();
     const backoffMs = attempts === 1 ? 3600000 : 6 * 3600000;
@@ -759,6 +769,7 @@ function deferFailedReview(retryState, batch, now, error) {
         +now + Math.max(backoffMs, Number(error?.retryAfterMs) || 0));
     retryState.retries[key] = { attempts, firstFailedAt, lastFailedAt: now.toISOString(),
       nextRetryAt: new Date(until).toISOString() };
+    for (const previousKey of retryKeys) if (previousKey !== key) delete retryState.retries[previousKey];
   }
 }
 
@@ -837,7 +848,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   function sizeIssue(inputs, peers) {
     try {
       const request = liveReviewRequest(inputs, referenceDate, peers, model);
-      const prepared = prepareFreeCreditCall(CHAT_COMPLETIONS_URL, request);
+      const prepared = prepareFreeCreditCall(CHAT_COMPLETIONS_URL, { method: 'POST', ...request },
+        { background: BACKGROUND_REVIEW });
       return !uncappedRequestCost && prepared.reservedUsd > requestLimitUsd ? 'request-cost-limit' : '';
     } catch (error) {
       if (error.budgetReason === 'input-limit') return error.budgetReason;
@@ -845,6 +857,12 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     }
   }
   const maxBatch = Math.max(1, Math.min(CHUNK_SIZE, Math.trunc(chunkSize) || CHUNK_SIZE));
+  // Time passing can invalidate a cached decision, but it does not authorize an
+  // early retry of the identical ambiguous request. Match its bounded saved
+  // failure clocks while keeping every source/prompt/model byte in the key.
+  const failedClocks = [...new Set(Object.values(retryState.retries)
+    .map(row => row.lastFailedAt || row.firstFailedAt))]
+    .filter(at => Number.isFinite(Date.parse(at)) && Date.parse(at) <= +now);
   const usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
   const stats = reviewStats();
   for (const deal of compactDeals) {
@@ -856,24 +874,42 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     // relative wording still invalidate, and the 72-hour hard TTL remains.
     const clock = reviewClockContext(evidence, now, { liveFeedReview: true });
     const key = reviewFingerprint({ policyKey, evidence, clock });
+    const retryKeys = new Set(retryState.retries[key] ? [key] : []);
+    for (const at of failedClocks) {
+      const previousKey = reviewFingerprint({ policyKey, evidence,
+        clock: reviewClockContext(evidence, new Date(at), { liveFeedReview: true }) });
+      if (retryState.retries[previousKey]) retryKeys.add(previousKey);
+    }
+    const matchingRetries = [...retryKeys].map(previousKey => retryState.retries[previousKey]);
+    // Older versions could record the same evidence under several clocks.
+    // Each distinct old key records separate failed calls. Preserve their known
+    // attempts (capped at three) and every existing hold, not the first match.
+    const attempts = Math.min(3, matchingRetries.reduce((sum, row) => sum + row.attempts, 0));
+    const firstFailedMs = Math.min(...matchingRetries.map(row => Date.parse(row.firstFailedAt)));
+    const retry = matchingRetries.length ? {
+      attempts,
+      firstFailedAt: new Date(firstFailedMs).toISOString(),
+      nextRetryAt: new Date(Math.max(...matchingRetries.map(row => Date.parse(row.nextRetryAt)),
+        attempts >= 3 ? firstFailedMs + RETRY_WINDOW_MS : 0)).toISOString(),
+    } : undefined;
     const cached = cachedSourceReview(store, key, { now, liveFeedReview: true, validate: row => completeReviews({ reviews: [row] }, [input]) });
     if (cached && (cached.result.decision !== 'remove' || cached.day === today)) {
       delete retryState.retries[key];
+      for (const previousKey of retryKeys) delete retryState.retries[previousKey];
       reviews.set(deal.id, cached.result);
       stats.cachedDeals++;
       stats.reusedReviews.push({ dealIDs: [deal.id], reviewedAt: cached.reviewedAt });
     } else {
-      const retry = retryState.retries[key];
       if (retry && Date.parse(retry.nextRetryAt) > +now) {
         stats.deferredDeals++;
         stats.retryDeferredDeals++;
         if (!stats.nextRetryAt || retry.nextRetryAt < stats.nextRetryAt) stats.nextRetryAt = retry.nextRetryAt;
-      } else pending.push({ input, peers, key });
+      } else pending.push({ input, peers, key, retryKeys: [...retryKeys], retry });
     }
   }
   // An old failing first group must not starve untouched offers on every
   // daily run. Retry the previously failed evidence after unattempted work.
-  pending.sort((a, b) => Number(Boolean(retryState.retries[a.key])) - Number(Boolean(retryState.retries[b.key])));
+  pending.sort((a, b) => Number(Boolean(a.retry)) - Number(Boolean(b.retry)));
   const snapshot = async () => checkpoint({ cache: store, retryState,
     stats: { ...stats }, reviews: [...reviews.values()], errors: [...errors] });
   // Fit unique peer summaries and new reviews under the existing provider
@@ -911,7 +947,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     }
     let result;
     try {
-      result = await classify(inputs, referenceDate, peers, model);
+      result = await classify(inputs, referenceDate, peers, model,
+        { remainingRunMs: Math.max(0, maxRunMs - (clock() - startedAt)) });
     } catch (error) {
       const budget = error instanceof AiCreditDeferred;
       const phase = budget || error instanceof ReviewFailure ? error.phase : 'classification';
@@ -965,15 +1002,19 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     }
     stats.aiReviewedDeals += inputs.length;
     const keyById = new Map(batch.map(({ input, key }) => [input.id, key]));
+    const retryKeysById = new Map(batch.map(({ input, retryKeys }) => [input.id, retryKeys]));
     for (const row of result.parsed.reviews) {
       reviews.set(row.dealID, row);
       if (!incompleteComparison) rememberSourceReview(store, keyById.get(row.dealID), row, now);
       delete retryState.retries[keyById.get(row.dealID)];
+      for (const previousKey of retryKeysById.get(row.dealID)) delete retryState.retries[previousKey];
     }
     await snapshot();
   }
-  for (const row of Object.values(retryState.retries)) {
-    if (!stats.nextRetryAt || row.nextRetryAt < stats.nextRetryAt) stats.nextRetryAt = row.nextRetryAt;
+  for (const item of pending) {
+    const row = retryState.retries[item.key];
+    if (row && Date.parse(row.nextRetryAt) > +now
+      && (!stats.nextRetryAt || row.nextRetryAt < stats.nextRetryAt)) stats.nextRetryAt = row.nextRetryAt;
   }
   await snapshot();
   return { reviews: compactDeals.map(deal => reviews.get(deal.id)).filter(Boolean), usage, errors,
