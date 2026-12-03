@@ -31,6 +31,7 @@
   function initialize() {
     document.querySelectorAll("[data-deal-expires]").forEach(function (element) {
       if (!hasExpired(element.getAttribute("data-deal-expires"))) return;
+      if (element.matches("[data-app-deal-link]")) element.hidden = true;
       if (element.matches(".post-card")) markExpiredCard(element);
       if (element.matches("[data-deal-page]")) markExpiredPage(element);
     });

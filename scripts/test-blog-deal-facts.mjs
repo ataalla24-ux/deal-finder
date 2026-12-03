@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { load } from 'cheerio';
 import { polishHtml } from './polish-website.mjs';
 import { inspectBlogRevision } from './server-blog-content.mjs';
@@ -53,4 +54,46 @@ for (const [slug, published, checked, price, addresses, conditions] of cases) {
   }
 }
 assert.match(read('blog/blog.css'), /\.deal-is-expired \.deal-facts\s*\{\s*display:\s*none/);
-console.log('Four deal summaries: sourced dates, prices, conditions, exact-address Maps links, sitemap and archive handling.');
+
+const zushi = load(read('blog/zushi-market-babenbergerstrasse-eroeffnung-wien.html'));
+const offers = [
+  ['bowl', 'meta-ig-18112419914357572', '2026-12-07T23:59:59.999+01:00', /ab 13:00 Uhr.*1 €.*500 Gäste/is],
+  ['buffet', 'meta-ig-18170121955486731', '2026-12-08T22:00:00+01:00', /6\. bis einschließlich 8\. Dezember.*11:00 bis 22:00 Uhr/s],
+];
+const appLinks = offers.map(([section, id, expiry, details]) => {
+  const content = zushi(`#${section}`).nextUntil('h2');
+  const row = content.filter('[data-app-deal-link]');
+  assert.equal(row.length, 1, section);
+  assert.equal(row.attr('data-deal-expires'), expiry);
+  assert.match(content.not('[data-app-deal-link]').text(), details, 'Offer details are readable without the app');
+  assert.equal(content.not('[data-app-deal-link]').find('a[href^="https://www.instagram.com/"]').length, 1);
+  const link = row.find('a');
+  assert.equal(link.attr('href'), `freefinder://deal?deal=${id}`);
+  assert.equal(link.attr('data-track'), 'deal_outbound');
+  assert.equal(link.attr('data-deal-brand'), 'Zushi Market');
+  assert.match(link.text(), /in der installierten App öffnen$/);
+  return row;
+});
+assert.equal(zushi('a[href^="freefinder://"]').length, 2);
+assert.match(zushi('#filiale').next('p').text(), /Babenbergerstraße 5, 1010 Wien/);
+function hiddenAppLinks(day) {
+  class FixedDate extends Date { static now() { return Date.parse(day); } }
+  const links = appLinks.map(row => ({
+    hidden: false,
+    matches: selector => row.is(selector),
+    getAttribute: name => row.attr(name),
+  }));
+  vm.runInNewContext(read('blog/deal-status.js'), {
+    Date: FixedDate,
+    document: {
+      readyState: 'complete',
+      getElementById: () => null,
+      querySelectorAll: selector => links.filter(link => link.matches(selector)),
+    },
+  });
+  return links.map(link => link.hidden);
+}
+assert.deepEqual(hiddenAppLinks('2026-12-07T14:00:00+01:00'), [false, false]);
+assert.deepEqual(hiddenAppLinks('2026-12-08T14:00:00+01:00'), [true, false]);
+assert.deepEqual(hiddenAppLinks('2026-12-08T22:00:01+01:00'), [true, true]);
+console.log('Deal summaries and Zushi links: verified content, distinct native targets, web details and independent expiries.');
