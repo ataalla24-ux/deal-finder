@@ -23,10 +23,6 @@ expiry before approving a candidate.
 
 ## Lanes and safeguards
 
-- Vienna Advantage Club: sample the public gastronomy directory, then extract
-  the concrete benefit, membership requirements, redemption and Vienna address
-  from each detail page. The directory can include other categories; they are
-  filtered again at the detail level.
 - Donau Zentrum: read public restaurant pages and exact official offer detail
   links; the seeded offer pages cover the cases where the general offers page
   does not expose a server-rendered listing. No access to private endpoints.
@@ -45,6 +41,6 @@ candidates, not approval or entitlement.
 
 Only narrowly allowlisted HTTPS pages are fetched. The run reads robots
 directives and stops a host on a challenge or explicit access/rate response.
-Redirects are not followed. Maximum 32 requests, serial pacing, bounded body
+Redirects are not followed. Maximum 15 content pages and 2 robots.txt requests (17 total), serial pacing, bounded body
 and timeout, no automatic network retries. GitHub Actions is manual-only in
 this pilot; it emits aggregate metrics, not raw reports or private deal data.

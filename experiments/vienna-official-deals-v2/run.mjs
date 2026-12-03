@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {createPublicReader} from './fetch.mjs';
-import {cityIndex,CATALOG,SITE_IDS,IKEA_WIEN_NORD} from './sources.mjs';
-import {cityLinks,venueLinks,readCityOffer,readVenueOffer,readIkeaWienNord,screen,viennaDay} from './offers.mjs';
+import {CATALOG,SITE_IDS,IKEA_WIEN_NORD} from './sources.mjs';
+import {venueLinks,readVenueOffer,readIkeaWienNord,screen,viennaDay} from './offers.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const files=['docs/deals.json','docs/deals-pending-all.json'];
@@ -43,14 +43,6 @@ async function scan({lane,discover,parse,cap}){
   lanes.push({lane,detailsChecked:links.length,sourceBacked:rows.length,errors});
   return rows;
 }
-const city = await scan({lane:'stadt-wien',cap:12,parse:readCityOffer,discover:async readPage=>{
-  const out=[];
-  for(const page of [1,2+(rotation%5)]){
-    const url=cityIndex(page), html=await readPage(url);
-    if(html)out.push(...cityLinks(html,url));
-  }
-  return [...new Set(out)];
-}});
 const venue = await scan({lane:'donau-zentrum',cap:8,parse:readVenueOffer,discover:async readPage=>{
   const html=await readPage(CATALOG), out=[];
   if(html){
@@ -65,7 +57,7 @@ const venue = await scan({lane:'donau-zentrum',cap:8,parse:readVenueOffer,discov
 const merchant = await scan({lane:'haendler-direkt',cap:1,parse:readIkeaWienNord,discover:async()=>[IKEA_WIEN_NORD]});
 const output={schemaVersion:1,mode:'review-only',generatedAt:new Date().toISOString(),viennaDate:day,
   comparedKnownRows:known.length,comparison:'Repository feed and pending snapshot; private queue not queried',
-  lanes,metrics,...screen([...city,...venue,...merchant],known)};
+  lanes,metrics,...screen([...venue,...merchant],known)};
 const content=JSON.stringify(output,null,2)+'\n';
 if(out) await fs.writeFile(out,content,{flag:'wx'});
 console.log(content);

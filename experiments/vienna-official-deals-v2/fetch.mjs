@@ -28,8 +28,8 @@ export function robotsAllows(text, url, agent=USER_AGENT) {
   return rules[0]?.allow??true;
 }
 
-export function createPublicReader({request=fetch,budget=32,delay=650,byteLimit=2_200_000}={}) {
-  const robots=new Map(), stopped=new Set(), visited=new Map(), metrics={requests:0,blockedHosts:0};
+export function createPublicReader({request=fetch,budget=17,delay=650,byteLimit=2_200_000}={}) {
+  const robots=new Map(), stopped=new Set(), visited=new Map(), metrics={requests:0,pageRequests:0,robotsRequests:0,blockedHosts:0};
   const get=async (url, maxBytes, robotsRequest=false)=>{
     if(!allowedPublicUrl(url)) throw Error('url-out-of-scope');
     const {origin}=new URL(url);
@@ -37,6 +37,7 @@ export function createPublicReader({request=fetch,budget=32,delay=650,byteLimit=
     if(metrics.requests>=budget) throw Error('request-budget');
     if(delay && metrics.requests) await new Promise(resolve=>setTimeout(resolve,delay));
     metrics.requests++;
+    metrics[robotsRequest ? 'robotsRequests' : 'pageRequests']++;
     const response=await request(url,{redirect:'manual',signal:AbortSignal.timeout(6500),
       headers:{'user-agent':USER_AGENT,accept:robotsRequest?'text/plain':'text/html'}});
     if([401,403,429,503].includes(response.status)) {stopped.add(origin);metrics.blockedHosts=stopped.size;}

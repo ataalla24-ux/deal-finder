@@ -1,6 +1,6 @@
 import {load} from 'cheerio';
 import {createHash} from 'node:crypto';
-import {allowedPublicUrl,CITY} from './sources.mjs';
+import {allowedPublicUrl} from './sources.mjs';
 
 export const clean = s=>String(s??'').replace(/\s+/gu,' ').trim();
 const fold=s=>clean(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/ß/g,'ss');
@@ -39,17 +39,6 @@ const publicHtml=html=>{const $=load(html);$('script,style,noscript,template').r
 function link(raw,base){
   try {const u=new URL(raw,base);u.hash='';return allowedPublicUrl(u.href)?u.href:''}catch{return ''}
 }
-export function cityLinks(html,url) {
-  const $=publicHtml(html), result=new Set();
-  $('main h3[slot="heading"] a[href^="/meine-vorteile/"]').each((_,a)=>{
-    const card=$(a).parent().parent(), title=clean($(a).text()), headline=clean(card.find('[slot="content"] p').first().text());
-    if(isFood(title+' '+headline)&&benefits(headline)){
-      const href=link($(a).attr('href'),url);
-      if(href)result.add(href);
-    }
-  });
-  return [...result];
-}
 export function venueLinks(html,url,kind) {
   const $=publicHtml(html), out=new Map();
   $('main a[href]').each((_,a)=>{
@@ -67,20 +56,6 @@ function row(source,url,brand,title,conditions,address,dateText,level='',explici
   return {source,url,brand,title,conditions,address,level,benefit:b,dateText,
     validFrom:known?dates[0]:'',validUntil:known?dates[1]:'',datesVerified:known,
     evidenceHash:createHash('sha256').update(JSON.stringify([brand,title,conditions,address,dateText])).digest('hex')};
-}
-export function readCityOffer(html,url) {
-  const $=publicHtml(html);
-  const title=clean($('main wm-highlight strong').first().text());
-  const brand=clean($('main wm-stage h1').first().text());
-  const address=clean($('main wm-icon[iconid="pin"]').first().parent().find('span').text());
-  const detail=$('main wm-accordion').filter((_,e)=>clean($(e).find('h3').first().text())==='Details').first();
-  const conditions=detail.find('li').map((_,e)=>clean($(e).text())).get().filter(Boolean).join(' | ');
-  const lead=clean($('main wm-highlight').first().parent().children('div').first().text());
-  if(!isFood([brand,title,conditions,lead].join(' ')) || !/vorteilsclub|mitgliedskarte|mitglied\b/i.test(title+' '+conditions)) return null;
-  if(alcoholOnly.test(brand) && !isFood(brand+' '+title)) return null;
-  const dates=[title,lead,conditions].filter(v=>isSeasonal(v)||sourceDates(v).length).join(' | ');
-  const explicit=[title,...conditions.split(' | '),lead].find(v=>/\bgültig\w*\s+(?:im zeitraum\s+)?(?:vom|von)\b.{0,80}\bbis\b/iu.test(v)&&sourceDates(v).length===2)||'';
-  return row('Stadt Wien · Vorteilsclub',url,brand,title,conditions,address,dates,'',explicit);
 }
 export function readVenueOffer(html,url) {
   const $=publicHtml(html), title=clean($('main h1').first().text());
@@ -122,7 +97,6 @@ export const viennaDay = (at = new Date())=>{
 function urlIdentity(raw) {
  try {
   const u=new URL(raw);
-  if(u.origin===CITY) return u.origin+u.pathname.replace(/\/$/,'');
   if(u.hostname==='www.westfield.com' && u.pathname.includes('/restaurants/offers/')) return 'westfield:offer:'+u.pathname.match(/\d+\/?$/)?.[0].replace('/','');
   return u.origin+u.pathname.replace(/\/$/,'')+(u.hostname==='www.ikea.com'?u.search:'');
  } catch {return '';}
