@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T08:04:28.853Z",
+  "generatedAt": "2026-12-03T08:08:19.794Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-03T02:22:58.115Z",
+      "feedbackUpdatedAt": "2026-12-03T08:05:50.748Z",
       "lastPublicCheck": "2026-12-02T19:43:05.583Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 6,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 740,
-    "uniqueCandidates": 715,
-    "distinctCandidates": 727,
+    "totalCandidates": 739,
+    "uniqueCandidates": 714,
+    "distinctCandidates": 726,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -301,6 +301,7 @@
         "firecrawl4",
         "joe",
         "power",
+        "wien-combined",
         "meta-instagram",
         "tiktok",
         "instagram-ai",
@@ -1115,6 +1116,97 @@
       "sourceWeightScore": 50
     },
     {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-03T08:05:58.214Z",
+        "finishedAt": "2026-12-03T08:07:40.311Z",
+        "observedAt": "2026-12-03T08:07:40.311Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 28,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 28,
+          "retained": 1
+        },
+        "durationMs": 102097,
+        "rejectedByReason": {
+          "no-concrete-offer": 21,
+          "excluded-promotion-type": 4,
+          "non-offer-content": 1,
+          "general-recommendation": 2
+        },
+        "errorCount": 3,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 88,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 43,
+      "coverageScore": 10,
+      "precisionScore": 64,
+      "sourceWeightScore": 43
+    },
+    {
       "sourceKey": "instagram-discovery",
       "file": "deals-pending-instagram-discovery.json",
       "inventoryAvailable": true,
@@ -1757,7 +1849,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 12,
+        "confirmedSlack": 13,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -2186,95 +2278,6 @@
       "coverageScore": 6,
       "precisionScore": 42,
       "sourceWeightScore": 21
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🥢 NEXT WEEK’S LUNCH DEAL Neue Woche, neue Lieblingsgerichte!",
-        "tafelspitz + suppe um 15,40 € beim cafewortner"
-      ],
-      "lastRun": {
-        "status": "deferred",
-        "outcome": "deferred",
-        "startedAt": "2026-12-01T02:59:32.933Z",
-        "finishedAt": "2026-12-01T02:59:33.883Z",
-        "observedAt": "2026-12-01T02:59:33.883Z",
-        "evidenceFreshness": "stale",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 0,
-          "retained": 2
-        },
-        "durationMs": 950,
-        "rejectedByReason": {},
-        "errorCount": 9,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 83,
-      "topCategories": [
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector-Bericht älter als 36 Stunden",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 47,
-      "coverageScore": 11,
-      "precisionScore": 65,
-      "sourceWeightScore": 37
     },
     {
       "sourceKey": "church-events",
