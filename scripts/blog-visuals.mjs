@@ -4,9 +4,13 @@ import { catchupCovers } from './blog-backfill-20261030.mjs';
 import { novemberGuides, heldRecheckGuides } from './blog-backfill-20261105.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
 import { photoVisual } from './blog-photo-catalog.mjs';
+import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  ...Object.fromEntries(newDistrictGuides.map(({code, slug, short}) => [
+    slug, { lines: [short], topic: `Grätzl-Guide für ${code} Wien`, tone: 'green' },
+  ])),
   'leopoldstadt-1020-wien-angebote': { lines: ['Prater und Leopoldstadt'], topic: 'Grätzl-Guide für 1020 Wien', tone: 'green' },
   'rudolfsheim-fuenfhaus-1150-wien-angebote': { lines: ['Deals am Westbahnhof'], topic: 'Grätzl-Guide für 1150 Wien', tone: 'blue' },
   'donaustadt-1220-wien-angebote': { lines: ['Donaustadt 1+1 und gratis'], topic: 'Grätzl-Guide für 1220 Wien', tone: 'yellow' },

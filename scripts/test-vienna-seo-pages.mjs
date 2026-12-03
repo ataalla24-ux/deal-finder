@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { load } from 'cheerio';
+import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
 
 const districtGuides = [
   'neubau-1070-wien-gratis-guenstig', 'favoriten-1100-wien-angebote', 'leopoldstadt-1020-wien-angebote',
@@ -24,6 +25,7 @@ const guideDates = {
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-03',
   'restaurant-gutscheine-wien': '2026-12-03',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
+  ...Object.fromEntries(newDistrictGuides.map(({ slug }) => [slug, districtReviewDay])),
 };
 const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();
@@ -109,6 +111,26 @@ const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'
 for (const slug of districtGuides) {
   assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1, `${slug}: discoverable from the blog`);
 }
+const dealPage = load(fs.readFileSync(path.join(docs, 'angebote-wien-heute.html'), 'utf8'));
+for (const { slug, code, deals, free } of newDistrictGuides) {
+  const $ = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
+  assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1, slug);
+  assert.equal(dealPage(`#graetzl .district-guide-grid a[href="/blog/${slug}.html"]`).length, 1, slug);
+  assert.equal($('time').attr('datetime'), districtReviewDay, slug);
+  assert.match($('.article-image').attr('alt'), /^Symbolfoto: /, slug);
+  for (const [kind, entries] of [['deal', deals], ['free', free]]) {
+    assert.ok(entries.length >= 2, `${slug}: at least two verified ${kind} entries`);
+    const items = $(`[data-district-item="${kind}"]`).toArray();
+    assert.equal(items.length, entries.length, slug);
+    for (const [at, [title, address, , source]] of entries.entries()) {
+      const item = $(items[at]);
+      assert.equal(item.find('h3').text(), title, slug);
+      assert.ok(item.text().includes(`${address}, ${code} Wien`), slug);
+      assert.ok(new URL(source).protocol === 'https:');
+      assert.equal(item.find('a').first().attr('href'), source, slug);
+    }
+  }
+}
 const museums = load(fs.readFileSync(path.join(docs, 'blog', 'gratis-museen-wien-erster-sonntag.html'), 'utf8'));
 const museumHours = museums('#oeffnungszeiten').nextUntil('h2');
 assert.equal(museumHours.filter('h3').length, 4);
@@ -180,7 +202,7 @@ for (const href of ['lugner-city-50-prozent-gastronomie-5-oktober-2026.html', 'i
 fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'freefinder-vienna-seo-test-'));
 try {
-  for (const filename of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml']) {
+  for (const filename of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'reviews/deal-guides.json', 'docs/sitemap.xml']) {
     const destination = path.join(fixture, filename);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(path.join(root, filename), destination);

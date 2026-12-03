@@ -1,5 +1,6 @@
 import { photoDefinitions, photoKey } from './deal-photos.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
+import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Generic editorial photographs, never evidence of a merchant's exact product.
 export const photoRecipes = {
@@ -70,6 +71,7 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  ...Object.fromEntries(newDistrictGuides.map(({slug, photo}) => [slug, photo])),
   'leopoldstadt-1020-wien-angebote': 'riesenrad',
   'rudolfsheim-fuenfhaus-1150-wien-angebote': 'restaurant',
   'donaustadt-1220-wien-angebote': 'schnitzel',

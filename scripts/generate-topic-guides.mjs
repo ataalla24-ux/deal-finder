@@ -8,6 +8,8 @@ import { backfillGuides } from './blog-backfill-20261018.mjs';
 import { catchupGuides } from './blog-backfill-20261030.mjs';
 import { novemberGuides, heldRecheckGuides } from './blog-backfill-20261105.mjs';
 import { november20Guides } from './blog-backfill-20261120.mjs';
+import { districtReviewDay, newDistrictGuides } from './blog-district-guides.mjs';
+import { blogVisual } from './blog-visuals.mjs';
 import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } from './server-blog-content.mjs';
 
 const dailyGuides = [
@@ -1058,7 +1060,43 @@ const dailyGuides = [
   },
 ];
 
-const editorialGuides = [...backfillGuides, ...catchupGuides, ...dailyGuides, ...novemberGuides, ...heldRecheckGuides, ...november20Guides];
+function districtGuide(district) {
+  const { code, name, slug, short, intro, deals, free, route, faq } = district;
+  const place = `${code} Wien · ${name}`;
+  const dateLabel = '3. Dezember 2026';
+  const card = ([title, address, description, source, related], kind) => `
+      <section data-district-item="${kind}">
+        <h3>${escapeHtml(title)}</h3>
+        <p><strong>Wo:</strong> ${escapeHtml(address)}, ${code} Wien. ${escapeHtml(description)}</p>
+        <p><a href="${escapeHtml(source)}" rel="noopener">${kind === 'deal' ? 'Angebot und Bedingungen' : 'Ort und Besuchsinfos'}</a>${related ? ` · <a href="${escapeHtml(related[0])}">${escapeHtml(related[1])}</a>` : ''}</p>
+      </section>`;
+  const visual = blogVisual(slug);
+  return {
+    slug,
+    title: `${name} (${code} Wien): Deals & Gratis-Tipps`,
+    headline: `Deals und Gratis-Tipps in ${name} (${code} Wien)`,
+    meta: `${short} in ${code} Wien. Geprüfte Angebote in ${name} mit Adressen, Preisen, Einlösebedingungen und kostenlosen Ausflugszielen.`,
+    eyebrow: `Grätzl-Guide · ${place}`,
+    intro,
+    published: districtReviewDay, modified: districtReviewDay, reviewedAt: districtReviewDay,
+    publishedLabel: dateLabel, modifiedLabel: dateLabel,
+    topic: 'freizeit', cardLinkLabel: 'Grätzl-Guide lesen',
+    image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
+    sections: [
+      ['deals', `Angebote in ${code} Wien`, `<p><strong>Quellen geprüft am <time datetime="${districtReviewDay}">${dateLabel}</time>.</strong> Die Angebote wurden online abgeglichen, nicht vor Ort eingelöst. Beachte die jeweils genannten Termine und kontrolliere Preise und Verfügbarkeit vor dem Besuch.</p>${deals.map(entry => card(entry, 'deal')).join('')}`],
+      ['gratis', `Kostenlose Ziele in ${escapeHtml(name)}`, free.map(entry => card(entry, 'free')).join('')],
+      ['route', 'So kannst du deinen Besuch planen', `<p>${escapeHtml(route)}</p>`],
+    ],
+    faqs: [faq],
+    related: [
+      ['Weitere Grätzl-Guides und Wien-Deals', '/angebote-wien-heute.html#graetzl'],
+      ['Günstig essen in Wien', '/blog/guenstig-essen-wien.html'],
+      ['Gratis in Wien am Wochenende', '/blog/gratis-wien-wochenende.html'],
+    ],
+  };
+}
+
+const editorialGuides = [...backfillGuides, ...catchupGuides, ...dailyGuides, ...novemberGuides, ...heldRecheckGuides, ...november20Guides, ...newDistrictGuides.map(districtGuide)];
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BLOG_DIR = path.join(ROOT, 'docs', 'blog');

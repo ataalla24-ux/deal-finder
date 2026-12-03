@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import { load } from 'cheerio';
 import { photoKey, photoDefinitions } from './deal-photos.mjs';
+import { districtGuideLinks } from './blog-district-guides.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tempRoot = path.join(ROOT, 'tmp');
@@ -25,6 +26,7 @@ fs.copyFileSync(path.join(ROOT, 'scripts/blog-backfill-20261018.mjs'), path.join
 fs.copyFileSync(path.join(ROOT, 'scripts/blog-backfill-20261030.mjs'), path.join(fixtureRoot, 'scripts/blog-backfill-20261030.mjs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/blog-backfill-20261105.mjs'), path.join(fixtureRoot, 'scripts/blog-backfill-20261105.mjs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/blog-backfill-20261120.mjs'), path.join(fixtureRoot, 'scripts/blog-backfill-20261120.mjs'));
+fs.copyFileSync(path.join(ROOT, 'scripts/blog-district-guides.mjs'), path.join(fixtureRoot, 'scripts/blog-district-guides.mjs'));
 fs.copyFileSync(path.join(ROOT, 'scripts/deal-photos.mjs'), path.join(fixtureRoot, 'scripts/deal-photos.mjs'));
 for (const file of ['original-deal-photo.mjs','deal-photo-contract.mjs'])
   fs.copyFileSync(path.join(ROOT,'scripts',file),path.join(fixtureRoot,'scripts',file));
@@ -61,10 +63,11 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   assert.equal($('.deals-intro a[href="/blog/gratis-wien-wochenende.html"]').length, 1);
   assert.equal($('.deals-intro a[href="#graetzl"]').length, 1);
   assert.equal($('#angebote .deal-filters').length, 1);
-  for (const slug of ['leopoldstadt-1020-wien-angebote', 'neubau-1070-wien-gratis-guenstig',
-    'favoriten-1100-wien-angebote', 'rudolfsheim-fuenfhaus-1150-wien-angebote', 'donaustadt-1220-wien-angebote']) {
-    assert.equal($(`#graetzl a[href="/blog/${slug}.html"]`).length, 1, slug);
-  }
+  const districtNav = $('#graetzl .district-guide-grid');
+  assert.deepEqual(districtNav.find('a').map((_, a) => $(a).attr('href')).get(),
+    districtGuideLinks.map(([, slug]) => `/blog/${slug}.html`));
+  assert.equal(districtNav.find('a[href*="1180"]').length, 0, 'No placeholder for an unconfirmed district');
+  assert.equal($('#graetzl a[href="/blog/guenstig-essen-wien.html"]').length, 1);
   assert.equal($('#graetzl a[href="/blog/geburtstag-gratis-wien.html#adressen"]').length, 1);
   assert.match($('#dealHubTitle').text(), /Web-Auswahl/);
   assert.equal(schema['@graph'][0].mainEntity.numberOfItems, ids.length, 'Schema and visible card counts must agree');

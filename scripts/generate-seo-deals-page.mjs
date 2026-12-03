@@ -3,6 +3,7 @@ import fs from 'fs';
 import { polishHtml } from './polish-website.mjs';
 import { dealPhoto } from './deal-photos.mjs';
 import { websiteDealArticle } from './website-deal-articles.mjs';
+import { districtGuideLinks } from './blog-district-guides.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -415,7 +416,7 @@ function renderPage(feed, deals, now) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
-  <link rel="stylesheet" href="/deals.css?v=6">
+  <link rel="stylesheet" href="/deals.css?v=7">
   <script defer src="/deals.js?v=5"></script>
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
@@ -445,16 +446,12 @@ function renderPage(feed, deals, now) {
       <div class="deals-width">
         <div class="deals-guides-heading"><p class="eyebrow">Wien entdecken</p><h2 id="dealsGuidesTitle">Angebote nach Grätzl und Anlass</h2></div>
         <h3 id="dealsDistrictGuides">Nach Bezirk</h3>
-        <nav aria-labelledby="dealsDistrictGuides">
-          <a href="/blog/leopoldstadt-1020-wien-angebote.html"><span>1020 Leopoldstadt<strong>Prater-Gutscheine und Gratis-Tipps</strong></span>${icon('chevron-right')}</a>
-          <a href="/blog/neubau-1070-wien-gratis-guenstig.html"><span>1070 Neubau<strong>Gratis-Kultur und günstig essen</strong></span>${icon('chevron-right')}</a>
-          <a href="/blog/favoriten-1100-wien-angebote.html"><span>1100 Favoriten<strong>1+1-Essen und Gratis-Tipps</strong></span>${icon('chevron-right')}</a>
-          <a href="/blog/rudolfsheim-fuenfhaus-1150-wien-angebote.html"><span>1150 Rudolfsheim-Fünfhaus<strong>Westbahnhof und Gratis-Ziele</strong></span>${icon('chevron-right')}</a>
-          <a href="/blog/donaustadt-1220-wien-angebote.html"><span>1220 Donaustadt<strong>1+1-Essen und Alte Donau</strong></span>${icon('chevron-right')}</a>
-          <a href="/blog/guenstig-essen-wien.html"><span>Wiener Bezirke<strong>Mittagessen unter 10 €</strong></span>${icon('chevron-right')}</a>
+        <nav class="district-guide-grid" aria-labelledby="dealsDistrictGuides">
+          ${districtGuideLinks.map(([code, slug, label]) => `<a href="/blog/${slug}.html"><span><strong>${code} ${escapeHtml(DISTRICT_NAMES[(code - 1000) / 10 - 1])}</strong>${escapeHtml(label)}</span>${icon('chevron-right')}</a>`).join('\n          ')}
         </nav>
         <h3 id="dealsOccasionGuides">Nach Anlass</h3>
         <nav aria-labelledby="dealsOccasionGuides">
+          <a href="/blog/guenstig-essen-wien.html"><span>Wiener Bezirke<strong>Mittagessen unter 10 €</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/geburtstag-gratis-wien.html#adressen"><span>Geburtstag<strong>Gratis-Geburtstagsgeschenke in Wien</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/eins-plus-eins-wien.html"><span>Essen zu zweit<strong>1+1-Angebote in Wien</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/kinodonnerstag-wien-drei.html"><span>KinoDonnerstag<strong>Zwei Tickets, ein Preis</strong></span>${icon('chevron-right')}</a>

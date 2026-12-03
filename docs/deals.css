@@ -90,6 +90,11 @@
 .deals-guides nav a { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 2px solid #dbe6df; padding: 16px 0 0; color: #5e6b63; font-size: 12px; text-decoration: none; }
 .deals-guides nav a:hover { border-color: #087f5b; }
 .deals-guides strong { display: block; color: #17221e; font-size: 16px; margin-top: 5px; }
+.deals-guides .district-guide-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; }
+.deals-guides .district-guide-grid a { min-height: 62px; padding: 9px 0; align-items: flex-start; }
+.district-guide-grid a > span { min-width: 0; overflow-wrap: anywhere; }
+.district-guide-grid a strong { font-size: 14px; margin: 0 0 3px; }
+.district-guide-grid a:focus-visible { outline: 2px solid #087f5b; outline-offset: 3px; }
 .deals-page .download-band { background: #183b2e; }
 .deals-page .download-inner h2 { font-size: 30px; }
 .deals-page .site-footer { background: #fff; }
@@ -99,6 +104,7 @@
   .deals-page .live-deal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .deal-filter-fields { grid-template-columns: minmax(0, 1fr) 232px 175px; }
   .deals-guides nav { gap: 16px; }
+  .deals-guides .district-guide-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
   .deals-page main { scroll-margin-top: 112px; }
@@ -125,6 +131,8 @@
   .deal-card-top { margin-bottom: 12px; }
   .deal-facts p, .deals-page .deal-facts .live-deal-location { font-size: 13px; }
   .deals-guides nav { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .deals-guides .district-guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+  .district-guide-grid a .deal-icon { display: none; }
   .deals-guides { padding: 30px 0; }
   .deals-page .download-inner h2 { font-size: 27px; }
 }
