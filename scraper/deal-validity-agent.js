@@ -515,9 +515,10 @@ function getOfferText(deal, health = null) {
   return getOfferEvidenceBlocks(deal, health).join(' ');
 }
 
-function hasLowProductPrice(value) {
+function hasLowProductPrice(value, reviewedCommunity = false) {
   const text = cleanText(value);
-  const product = '(?:pizza|döner|doener|doner|kebab|kebap|dürüm|dueruem|burger|kaffee|coffee|espresso|latte|matcha|drink|cocktail|bier|spritzer|taco|wrap|falafel|croissant|baklava|cannoli|tiramisu|sushi|bowl|menü|menue)';
+  // Extend only human-reviewed intake; discovery keeps its existing vocabulary.
+  const product = `(?:pizza|döner|doener|doner|kebab|kebap|dürüm|dueruem|burger|kaffee|coffee|espresso|latte|matcha|drink|cocktail|bier|spritzer|taco|wrap|falafel|croissant|baklava|cannoli|tiramisu|sushi|bowl|menü|menue${reviewedCommunity ? '|punsch' : ''})`;
   const amount = '(\\d{1,2}(?:[.,]\\d{1,2})?)';
   const patterns = [
     new RegExp(`\\b${product}\\b[^.!?]{0,24}\\b(?:um|ab|für|fuer)\\s*(?:je\\s*)?€\\s*${amount}(?![\\d.,])`, 'gi'),
@@ -530,7 +531,7 @@ function hasLowProductPrice(value) {
   )));
 }
 
-function getConcreteOfferDecision(deal, health = null) {
+function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false) {
   // A bare signup CTA stays a non-offer even when the destination's generic
   // page preview advertises unrelated discounts. Actual candidate terms win.
   const ownOfferText = getOfferText(deal);
@@ -610,7 +611,7 @@ function getConcreteOfferDecision(deal, health = null) {
   const concrete = concreteOfferPatterns.some((pattern) => pattern.test(offerEvidenceText))
     || hasAdFoodBenefit
     || Boolean(extractLowFoodPrice(offerEvidenceText))
-    || hasLowProductPrice(offerEvidenceText)
+    || hasLowProductPrice(offerEvidenceText, reviewedCommunity)
     || (isViennaOriginFlight(deal)
       && /\b(?:hin\s*&?\s*zurück|roundtrip|return)\b[^.!?]{0,100}\bab\s*(?:€\s*)?\d+(?:[.,]\d{1,2})?/i.test(offerEvidenceText));
   if (!concrete && shippingSignal.test(offerText)) {
@@ -1280,7 +1281,7 @@ async function validateDeal(deal, context) {
     health,
     recurring,
   });
-  let offer = getConcreteOfferDecision(deal, health);
+  let offer = getConcreteOfferDecision(deal, health, reviewedCommunity);
   if (officialFood?.ok && offer.reason === 'kein konkretes Angebot erkennbar') offer = { concrete: true };
   const reasons = [];
   if (curatedMerchant && !merchantMatch) reasons.push('Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt');

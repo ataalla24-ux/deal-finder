@@ -105,6 +105,22 @@ test('failed Slack post stays unacknowledged and its original submission is deli
   assert.equal(failed.cards[0].body.client_msg_id,retried.cards[0].body.client_msg_id,'same submission has a stable transport identity across retries');
 });
 
+test('opt-in preflight retains incomplete private intake and a later normal delivery can recover it',t=>{
+  const incomplete=submission('preflight-incomplete',{brand:'',title:'',description:'',distance:'',expires:'',url:''});
+  const f=fixture(t,{intake:[incomplete]});
+  const original=fs.readFileSync(path.join(f.directory,'.community-internal/intake.json'),'utf8');
+  const held=f.run('',{FREEFINDER_COMMUNITY_SINGLE_APPROVAL:'1',FREEFINDER_GENERATED_DEAL_PHOTOS:'0'});
+  assert.equal(held.result.status,0,held.result.stderr+held.result.stdout);
+  assert.equal(held.cards.length,0);
+  assert.deepEqual(postedCommunitySubmissionIds(f.readQueue()),[]);
+  assert.equal(fs.readFileSync(path.join(f.directory,'.community-internal/intake.json'),'utf8'),original,
+    'preflight must not consume or rewrite an incomplete submission');
+  const recovered=f.run('',{FREEFINDER_COMMUNITY_SINGLE_APPROVAL:'0'});
+  assert.equal(recovered.result.status,0,recovered.result.stderr+recovered.result.stdout);
+  assert.equal(recovered.cards.length,1);
+  assert.deepEqual(postedCommunitySubmissionIds(f.readQueue()),[incomplete.submissionId]);
+});
+
 test('unposted Community queue rows deduplicate by submission identity while regular offers keep URL deduplication',()=>{
   const a=submission('first',{url:'https://www.instagram.com/p/DgQ3gXfgCuP/'});
   const b=submission('second',{url:a.url});

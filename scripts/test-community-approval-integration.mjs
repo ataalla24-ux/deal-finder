@@ -12,15 +12,7 @@ const write = (file, value) => fs.writeFileSync(path.join(temp, 'docs', file), J
 const read = file => JSON.parse(fs.readFileSync(path.join(temp, 'docs', file), 'utf8'));
 try {
   for (const dir of ['scraper', 'sentry']) fs.cpSync(path.join(root, dir), path.join(temp, dir), { recursive: true });
-  fs.mkdirSync(path.join(temp, 'scripts'));
-  for (const file of ['deal-map-review.mjs', 'deal-map-enrichment.mjs', 'deal-map-chain-rules.mjs',
-    'deal-map-source-addresses.mjs', 'approval-map-readiness.mjs', 'discover-vienna-merchants.mjs',
-    'automatic-deal-maintenance.mjs', 'original-social-copy.mjs', 'automatic-maintenance-review.mjs', 'refresh-maintenance-evidence.mjs',
-    'live-deal-duplicates.mjs', 'approved-expiry-evidence.mjs', 'expiry-embedded-clock-range.mjs', 'expiry-original-today.mjs',
-    'expiry-fixed-flight.mjs', 'expiry-instagram-finite-range.mjs',
-    'deal-photo-contract.mjs']) {
-    fs.copyFileSync(path.join(root, 'scripts', file), path.join(temp, 'scripts', file));
-  }
+  fs.cpSync(path.join(root, 'scripts'), path.join(temp, 'scripts'), { recursive: true });
   fs.copyFileSync(path.join(root, 'package.json'), path.join(temp, 'package.json'));
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(temp, 'node_modules'), 'dir');
   fs.mkdirSync(path.join(temp, 'docs'));
@@ -231,6 +223,67 @@ try {
   assert.deepEqual(batch.blockedDeals, []);
   assert.equal(batch.allowedDeals[1].approvalCopyReview.waitingForSlot, true);
   assert.deepEqual(batch.allowedDeals[1].enrichmentFields, ['description']);
+
+  // Exercise the real validation, reaction lookup and publisher with a prepared
+  // card. Every network response here is a fixture, never a production approval.
+  process.env.FREEFINDER_DEAL_IMAGE_PILOT = '1';
+  process.env.FREEFINDER_GENERATED_DEAL_PHOTOS = '0';
+  process.env.APPROVAL_SOURCE_COPY_REVIEW = '0';
+  process.env.APPROVAL_MAP_GEOCODE_REQUESTS = '0';
+  process.env.APPROVAL_MAP_SOURCE_REQUESTS = '0';
+  fs.mkdirSync(path.join(temp, 'docs/assets'), {recursive:true});
+  for (const sub of ['deal-image-pilot','blog']) fs.symlinkSync(path.join(root,'docs/assets',sub),path.join(temp,'docs/assets',sub));
+  const {prepareSingleCommunityCard} = await import(pathToFileURL(path.join(temp,'scraper/community-single-approval.js')));
+  const {prepareDealImagePreview,dealImagePreviewBlock,markDealImagePreviewSent} = await import(pathToFileURL(path.join(temp,'scraper/deal-image-pilot.js')));
+  const {createHash} = await import('node:crypto');
+  const fixtureNow = new Date();
+  const coffee = {...source,title:'Kleiner Kaffee um 1 Euro',brand:'Fixture Cafe',category:'kaffee',type:'rabatt',
+    description:'Ein kleiner Kaffee um 1 Euro bei der ersten Newsletter-Anmeldung.',
+    url:'https://fixture.example/coffee',slackTs:'',slackThreadTs:'',
+    expires:nextMonth,validUntil:nextMonth,expiresOriginal:nextMonth};
+  write('deals.json',{deals:[],totalDeals:0});
+  write('deals-pending-all.json',{deals:[]});
+  write('deal-review-feedback.json',{events:[]});
+  write('deal-map-locations.json',{locations:[{id:'prepared-coffee-pin',name:coffee.brand,address:coffee.address,
+    latitude:48.232,longitude:16.386,confidence:1,source:'official-fixture',dealIds:[coffee.id]}]});
+  const preflight = await prepareSingleCommunityCard(coffee,{now:fixtureNow,
+    validate:row=>validateApprovalCandidates([row],{now:fixtureNow,preflight:true,requireMap:true,
+      inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url,dateHints:{},contentHints:{}})}),
+    prepareImage:row=>prepareDealImagePreview(row,{now:fixtureNow,root:temp,enabled:true,
+      checkPreview:asset=>createHash('sha256').update(asset.bytes).digest('hex')===asset.sha256}),
+    hasPreview:row=>Boolean(dealImagePreviewBlock(row,{now:fixtureNow,enabled:true}))});
+  assert.ok(preflight.deal,preflight.reason);
+  const preparedCard=preflight.deal;
+  assert.notEqual(preparedCard.pipelineLifecycle?.manualDecision,'approved');
+  const shownPhoto=preparedCard.pendingDealImage.sha256;
+  const preparedPayload=pendingSlackPayload(buildPendingDealMessage(preparedCard,1),source.slackThreadTs,preparedCard);
+  markDealImagePreviewSent(preparedCard,source.slackTs,fixtureNow);
+  preparedCard.slackTs=source.slackTs;
+  preparedCard.slackThreadTs=source.slackThreadTs;
+  message={...preparedPayload,ts:source.slackTs,thread_ts:source.slackThreadTs,user:'BOT'};
+  const offlineSlackFetch=globalThis.fetch;
+  globalThis.fetch=async(url,init)=>String(url)===coffee.url
+    ? new Response(`<main><h1>${coffee.title}</h1><p>${coffee.description}</p></main>`,{status:200,headers:{'content-type':'text/html'}})
+    : offlineSlackFetch(url,init);
+  write('deals-pending-all.json',{deals:[preparedCard]});
+  reactions=[];
+  await main();
+  assert.equal(read('deals.json').deals.length,0,'preflight is not approval');
+  assert.equal(read('deals-pending-all.json').deals.length,1);
+  const noticesBeforeApproval=notices.length;
+  reactions=[{name:'white_check_mark',users:['U_REVIEWER']}];
+  await main();
+  assert.equal(read('deals.json').deals.length,1,
+    `One fixture human check must publish the unchanged prepared card: ${JSON.stringify(read('deals-pending-all.json').deals.map(row=>row.approvalBlock))}`);
+  const publishedCoffee=read('deals.json').deals[0];
+  assert.equal(publishedCoffee.approvedDealImage.sha256,shownPhoto,'published photo is exactly the reviewed image');
+  const photoBytes=fs.readFileSync(path.join(temp,'docs',new URL(publishedCoffee.photoUrl).pathname.slice(1)));
+  assert.equal(createHash('sha256').update(photoBytes).digest('hex'),shownPhoto);
+  assert.equal(notices.slice(noticesBeforeApproval).some(notice=>/Deal-ID:/.test(notice.text||'')),false,
+    'publication cannot silently send a replacement approval card');
+  assert.equal(read('deals-pending-all.json').deals.length,0,'no replacement card or second check is required');
+  await main();
+  assert.equal(read('deals.json').deals.length,1,'the same reaction is idempotent on retry');
   console.log('Isolated approval workflow: block, retain, notify, edit, approve, deduplicate, reject and scheduled retry passed');
 } finally {
   globalThis.fetch = previousFetch;
