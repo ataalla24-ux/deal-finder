@@ -56,6 +56,7 @@ jobs:
       - name: Test immediate approval safeguards
         run: |
           node scripts/test-generated-state-merge.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-isolate-new-approval-photo-failures.mjs scripts/test-community-single-approval.mjs
           SENTRY_DISABLED=1 node --test scripts/test-reviewed-social-official-source.mjs
           SENTRY_DISABLED=1 node scripts/test-discovery-non-consumer-offers.mjs
           SENTRY_DISABLED=1 node scripts/test-map-location-classification.mjs
@@ -109,6 +110,7 @@ jobs:
           APPROVAL_MAP_SOURCE_REQUESTS: '4'
         run: |
           node scripts/community-private-state.mjs hydrate
+          cp -p .community-internal/queue.json .community-internal/approval-before.json
           node scraper/slack-approve.js
           node scripts/community-private-state.mjs stage-public
           if git diff --quiet -- docs/deals.json; then
@@ -148,6 +150,7 @@ jobs:
           # Replay newly verified locations from the approval cache, without another lookup.
           MAP_SOURCE_REQUESTS: '0'
           MAP_GEOCODE_REQUESTS: '0'
+          APPROVAL_ISOLATE_NEW_INVALID_PHOTOS: '1'
         run: |
           DEAL_COUNT=$(cat docs/deals.json | python3 -c "import sys, json; print(json.load(sys.stdin)['totalDeals'])" 2>/dev/null || echo "?")
           TIMESTAMP=$(date -u +"%H:%M")

@@ -9,7 +9,7 @@ export function redactPublishedCommunityDraft(row) {
   const privateDateReviewer = row?.communityDateReview && Object.hasOwn(row.communityDateReview, 'user');
   if (!privateDraft && !privateReviewer && !privateDateReviewer) return row;
   // Keep approval state and offer fields, not raw drafts or reviewer identities.
-  const { submittedContent, communityExtraction, communityPhotoRefresh, ...published } = row;
+  const { submittedContent, communityExtraction, communityPhotoRefresh, communitySingleApproval, ...published } = row;
   if (privateReviewer) {
     const { manualDecisionUser, ...lifecycle } = row.pipelineLifecycle;
     published.pipelineLifecycle = lifecycle;

@@ -147,6 +147,7 @@ jobs:
       - name: Deliver validated new deals to Slack
         if: steps.wien-combined.outputs.deferred != 'true'
         env:
+          FREEFINDER_COMMUNITY_SINGLE_APPROVAL: ${{ vars.FREEFINDER_COMMUNITY_SINGLE_APPROVAL || '0' }}
           COMMUNITY_INTAKE_ONLY: ${{ env.WATCHDOG_COMMUNITY_RECOVERY == 'true' || (github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true) }}
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
           COMMUNITY_QUEUE_PATH: .community-internal/queue.json

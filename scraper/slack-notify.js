@@ -21,6 +21,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {createDealImagePreviewCheck,prepareDealImagePreview,dealImagePreviewBlock,markDealImagePreviewSent} from './deal-image-pilot.js';
 import {productFocusedDealImageAssetKey} from './deal-image-subject.js';
+import {communityApprovalVersionMatches,prepareSingleCommunityCard} from './community-single-approval.js';
 
 import {
   DEFAULT_REPORT_PATH,
@@ -1005,7 +1006,7 @@ function buildFirecrawlReviewMessage(deal, index, mapContext) {
 
 function buildPendingDealMessage(deal, index, mapContext) {
   return (isCommunitySubmission(deal)
-    ? '*COMMUNITY-EINSENDUNG*\n*Status: Neu – manuell prüfen*\n' : '')
+    ? (communityApprovalVersionMatches(deal) ? '*COMMUNITY-EINSENDUNG*\n*Status: Freigabebereit – Angebot und Bild einmal bestätigen*\n' : '*COMMUNITY-EINSENDUNG*\n*Status: Neu – manuell prüfen*\n') : '')
     + buildSlackMessage(deal, index, mapContext);
 }
 
@@ -1039,7 +1040,7 @@ async function sleep(ms) {
 }
 
 function isNewCommunityTextIntake(deal) {
-  if (!isCommunitySubmission(deal) || communityHasHumanDecision(deal)) return false;
+  if (!isCommunitySubmission(deal) || communityHasHumanDecision(deal) || communityApprovalVersionMatches(deal)) return false;
   const lifecycle = deal.pipelineLifecycle;
   return !deal.slackTs && !deal.slackThreadTs && !deal.slackSentAt
     && !lifecycle?.slackSentAt && !lifecycle?.manualDecisionAt && !lifecycle?.manualDecisionUser
@@ -1106,10 +1107,10 @@ function pendingSlackPayload(text, threadTs = null, deal, kind = '') {
     payload.unfurl_links = false;
     payload.unfurl_media = false;
   }
-  if (isNewCommunityTextIntake(deal)) {
+  if (isNewCommunityTextIntake(deal) || communityApprovalVersionMatches(deal)) {
     payload.unfurl_links = false;
     payload.unfurl_media = false;
-    const identity = crypto.createHash('sha256').update(`community-initial:${deal.submissionId}`).digest('hex');
+    const identity = crypto.createHash('sha256').update(`community-initial:${deal.submissionId}${deal.communitySingleApproval ? ':'+deal.communitySingleApproval.version : ''}`).digest('hex');
     payload.client_msg_id = `${identity.slice(0, 8)}-${identity.slice(8, 12)}-5${identity.slice(13, 16)}-a${identity.slice(17, 20)}-${identity.slice(20, 32)}`;
   }
   if (community) {
@@ -1972,13 +1973,34 @@ function mergePendingQueue(existingDeals, newPostedDeals) {
 async function deliverInitialCommunitySubmissions(candidates, queue, now) {
   const selected = selectUnsentCommunitySubmissions(candidates, queue);
   if (!selected.length) return queue;
-  const prepared = await prepareSlackImageDeals(selected, { root: ROOT, now });
+  const singleApproval = process.env.FREEFINDER_COMMUNITY_SINGLE_APPROVAL === '1';
+  const prepared = singleApproval ? {ready:[]} : await prepareSlackImageDeals(selected, { root: ROOT, now });
+  if (singleApproval) {
+    const {validateApprovalCandidates,normalizePendingDeal} = await import('./slack-approve.js');
+    const checkPreview = createDealImagePreviewCheck();
+    const start = (Math.floor(+now / 900000) * 5) % selected.length;
+    const batch = [...selected.slice(start), ...selected.slice(0,start)].slice(0,5);
+    for (const candidate of batch) {
+      try {
+        const outcome = await prepareSingleCommunityCard(normalizePendingDeal(candidate),{
+          now,
+          validate: deal => validateApprovalCandidates([deal],{now,preflight:true,requireMap:true,timeoutMs:5000}),
+          prepareImage: deal => prepareDealImagePreview(deal,{root:ROOT,now,checkPreview}),
+          hasPreview: deal => Boolean(dealImagePreviewBlock(deal,{now})),
+        });
+        if (outcome.deal) prepared.ready.push(outcome.deal);
+        else console.log('Community preflight retained a candidate:', outcome.reason);
+      } catch {
+        console.warn('Community preflight unavailable; candidate retained for retry');
+      }
+    }
+    if (!prepared.ready.length) return queue;
+  }
   if (!prepared.ready.length) throw new Error('Community initial delivery is waiting for its retained review state');
   const headerTs = await postSlackMessage(
     `*FreeFinder Wien – COMMUNITY-EINSENDUNGEN* — ${prepared.ready.length} neue Einsendung(en)\n`
-    + '*Status: Eingang – manuell prüfen*\n'
-    + 'Von Nutzerinnen und Nutzern eingereicht. Anbieter, Angebot, Ort und Zeitraum prüfen.\n'
-    + '_Jeden Deal mit ✅ bestätigen oder mit ❌ ablehnen. Die App-Veröffentlichung wird separat geprüft._',
+    + (singleApproval ? '*Angebot und Bild sind vorbereitet. Pro Karte einmal ✅ oder ❌.*'
+      : '*Status: Eingang – manuell prüfen*\nVon Nutzerinnen und Nutzern eingereicht. Anbieter, Angebot, Ort und Zeitraum prüfen.\n_Jeden Deal mit ✅ bestätigen oder mit ❌ ablehnen. Die App-Veröffentlichung wird separat geprüft._'),
     null, 0, undefined, 'community');
   if (!headerTs) throw new Error('Community review header could not be delivered');
   const posted = [];
@@ -1997,7 +2019,7 @@ async function deliverInitialCommunitySubmissions(candidates, queue, now) {
   }
   await updateDeliverySummary(headerTs, 'Community-Einsendungen', posted.length, prepared.ready.length, 0, 'community');
   console.log(`Community initial delivery: ${posted.length}/${selected.length} confirmed`);
-  if (posted.length !== selected.length) throw new Error(`${selected.length - posted.length} Community submission(s) could not be delivered`);
+  if (posted.length !== (singleApproval ? prepared.ready.length : selected.length)) throw new Error('One or more prepared Community cards could not be delivered');
   return mergePendingQueue(queue, posted);
 }
 
@@ -2102,7 +2124,7 @@ async function main() {
   console.log(`Discovery policy: ${discoveryFilter.deals.length} candidates retained; excluded ${JSON.stringify(discoveryFilter.reasonCounts)}`);
   const liveDeals = loadLiveDeals();
   const communityRefresh = await refreshQueuedCommunityCards(existingQueue, discoveryFilter.deals, {
-    graphEvidence, liveDeals, now: runNow, isUntouched: untouchedCommunityCard,
+    graphEvidence, liveDeals, now: runNow, isUntouched: (...args) => !args[0]?.communitySingleApproval && untouchedCommunityCard(...args),
     updateMessage: updateEditorialMessage,
     persist: writePendingAll,
   });

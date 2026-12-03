@@ -98,12 +98,21 @@ async function savePhotoQueueRow(previous, replacement, options = {}) {
   if (communityPhotoQueueFingerprint(latest) !== expected) throw Error('Community photo queue changed; retry from current state');
   const result = await request('queue', {upserts: [replacement], removes: []}, options);
   if (result.updated !== 1) throw Error('Community photo receipt write was not confirmed');
-  const confirmed = await readCommunityPhotoQueueDeal(previous.id, options);
-  if (communityPhotoQueueFingerprint(confirmed) !== communityPhotoQueueFingerprint(replacement)) {
-    throw Error('Community photo receipt readback changed or is not visible yet');
+  const replacementHash = communityPhotoQueueFingerprint(replacement);
+  const wait = options.waitForPhotoReadback || (ms => new Promise(resolve => setTimeout(resolve, ms)));
+  for (const delay of [0, 1000, 4000, 12000]) {
+    if (delay) await wait(delay);
+    const confirmed = await readCommunityPhotoQueueDeal(previous.id, options);
+    const hash = communityPhotoQueueFingerprint(confirmed);
+    if (hash === replacementHash) {
+      checkpointLocalPhoto(confirmed, options);
+      return confirmed;
+    }
+    // A KV read can briefly return the old row. Only retry reads, never a
+    // write or Slack send. Unrelated material changes still fail closed.
+    if (hash !== expected) break;
   }
-  checkpointLocalPhoto(confirmed, options);
-  return confirmed;
+  throw Error('Community photo receipt readback changed or is not visible yet');
 }
 
 export async function prepareCommunityPhotoReceipt(previous, staged, clientMessageId, options = {}) {

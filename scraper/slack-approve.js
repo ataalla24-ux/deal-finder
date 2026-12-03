@@ -1,3 +1,4 @@
+import {communityApprovalVersionMatches} from './community-single-approval.js';
 import { mcflurryApprovalHold, mcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
 import { prepareReviewedApprovalCopy } from './approval-reviewed-source-copy.js';
@@ -756,7 +757,7 @@ function normalizePendingDeal(raw) {
 }
 
 function redactPublishedCommunityDraft(deal) {
-  const { approvalCopyReview, pendingDealImage, imageApprovalContextHash, imagePreparationState, generatedDealImage, communityPhotoRefresh, ...publicDeal } = deal;
+  const { approvalCopyReview, pendingDealImage, imageApprovalContextHash, imagePreparationState, generatedDealImage, communityPhotoRefresh, communitySingleApproval, ...publicDeal } = deal;
   if (publicDeal.communityDateReview && Object.hasOwn(publicDeal.communityDateReview, 'user')) {
     const { user, ...dateReview } = publicDeal.communityDateReview;
     publicDeal.communityDateReview = dateReview;
@@ -785,8 +786,8 @@ async function validateApprovalCandidates(deals, options = {}) {
     sourceCache: loadJson(path.join(ROOT, 'reviews/map-source-address-cache.json'), {}),
     lookup: options.approvalGeocode,
     fetchPage: options.approvalFetchPage,
-    maxRequests: process.env.APPROVAL_MAP_GEOCODE_REQUESTS ?? 8,
-    maxSourceRequests: process.env.APPROVAL_MAP_SOURCE_REQUESTS ?? 0,
+    maxRequests: options.preflight ? 0 : process.env.APPROVAL_MAP_GEOCODE_REQUESTS ?? 8,
+    maxSourceRequests: options.preflight ? 0 : process.env.APPROVAL_MAP_SOURCE_REQUESTS ?? 0,
   } : null;
   const inputs = ensureArray(deals).map(deal => {
     const input = { ...deal };
@@ -944,6 +945,23 @@ async function validateApprovalCandidates(deals, options = {}) {
       addedBlock = true;
     }
   }
+  for (const row of validation.results) {
+    if (options.preflight && row.decision.allowed) {
+      let health;
+      try { health = await inspect(row.deal.url, {now,timeoutMs:options.timeoutMs}); } catch { health = {}; }
+      if (health?.status !== 200 || health.invalid || health.transientError || health.blockedByProtection) {
+        row.decision.allowed = false;
+        row.decision.reasons.push('Offizielle Quelle ist noch nicht zuverlässig erreichbar');
+        addedBlock = true;
+      }
+    }
+    const expected = originals.get(row.deal.id)?.communitySingleApproval?.version;
+    if (expected && row.decision.allowed && !communityApprovalVersionMatches(row.deal, expected)) {
+      row.decision.allowed = false;
+      row.decision.reasons.push('Inhalt hat sich seit der Slack-Freigabe geändert; neue Vorschau erforderlich');
+      addedBlock = true;
+    }
+  }
   if (addedBlock) {
     validation.allowedDeals = validation.results.filter(row => row.decision.allowed).map(row => row.deal);
     validation.blockedDeals = validation.results.filter(row => !row.decision.allowed).map(row => row.deal);
@@ -971,7 +989,7 @@ async function validateApprovalCandidates(deals, options = {}) {
     if (receipt) deal.approvedExpiryEvidence = receipt;
   }
   const cacheCandidates = validation.allowedDeals.filter(deal => deal.enrichmentFields?.includes('description') && sourceEvidence.has(deal.id));
-  if (cacheCandidates.length) {
+  if (!options.preflight && cacheCandidates.length) {
     const { createMaintenanceSourceEntry } = await import('../scripts/refresh-maintenance-evidence.mjs');
     const cache = loadJson(path.join(ROOT, 'reviews/maintenance-source-evidence.json'), { version: 1, entries: {} });
     let changed = false;
@@ -998,7 +1016,7 @@ async function validateApprovalCandidates(deals, options = {}) {
   };
   if (!mapOptions) return restorePending(validation);
   const readiness = await requireApprovalMap(validation, { ...mapOptions, sourceLookup, twoStage: true });
-  if (readiness.changed) {
+  if (!options.preflight && readiness.changed) {
     for (const [file, payload] of [
       ...(readiness.projectionChanged ? [
         ['docs/deal-map-locations.json', readiness.map],
@@ -1010,6 +1028,7 @@ async function validateApprovalCandidates(deals, options = {}) {
         sourceRequests: readiness.sourceRequests, checks: readiness.checks }],
     ]) fs.writeFileSync(path.join(ROOT, file), JSON.stringify(payload, null, 2) + '\n');
   }
+  if (options.preflight) return restorePending(readiness.validation);
   const enrichmentInputs = loadJson(path.join(ROOT, 'reviews/enrichment-inputs.json'), { version: 1, entries: {} });
   let inputsChanged = false;
   for (const deal of readiness.validation.allowedDeals) {

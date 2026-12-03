@@ -6,7 +6,7 @@ import { spawnSync } from 'child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-import { computeDealsFeedVersion, stampDealsFeedFile } from './deals-feed-contract.mjs';
+import { computeDealsFeedVersion, stampDealsFeedFile, stampDealsFeedBundle } from './deals-feed-contract.mjs';
 import { isViennaFlight, FLIGHT_ALTERNATIVES_PATH } from '../scraper/vienna-flight-offer.js';
 import { mergeSourceOutbox } from './generated-source-merge.mjs';
 import { privateCommunityRow } from './community-public-boundary.mjs';
@@ -759,6 +759,25 @@ async function main() {
       const maintenance = await maintainFeedFile({ allowAi: false, apply: true });
       if (maintenance.changed) console.log(`Source-backed maintenance: ${maintenance.report.hidden.length} expired, ${maintenance.report.corrected.length} corrected`);
     }
+    if (process.env.APPROVAL_ISOLATE_NEW_INVALID_PHOTOS === '1') {
+      const {isolateApprovalPhotoFailures} = await import('./isolate-new-approval-photo-failures.mjs');
+      const previousFeed = JSON.parse(remoteFileContent(baseRef, dealsPath)?.toString('utf8') || '{"deals":[]}');
+      const isolate = () => isolateApprovalPhotoFailures({
+        previousFeed, prepareFeed: deals => stampDealsFeedBundle({deals}).deals,
+        queuePath: '.community-internal/queue.json', snapshotPath: '.community-internal/approval-before.json',
+        readPreviousFile: file => remoteFileContent(baseRef, file),
+        previousEdits: JSON.parse(remoteFileContent(baseRef, 'docs/live-deal-edits.json')?.toString('utf8') || '{"edits":[]}'),
+      });
+      for (let pass = 0; ; pass++) {
+        const blocked = await isolate();
+        if (!blocked.length) break;
+        console.log(`Held ${blocked.length} new approval candidate(s); existing live locks remain protected`);
+        if (!integrity?.enabled) break;
+        if (pass >= 2) throw Error('Approval feed did not stabilize after photo isolation');
+        const {runLiveDealIntegrity} = await import('./live-deal-integrity.mjs');
+        await runLiveDealIntegrity();
+      }
+    }
     options.patterns.push('reviews/automatic-deal-maintenance-state.json');
     const guideSync = spawnSync(process.execPath, ['scripts/sync-deal-guides.mjs'], {
       cwd: process.cwd(), env: process.env, encoding: 'utf8',
@@ -779,7 +798,8 @@ async function main() {
       if(validation.errors)throw Error(`Original photo verification failed: ${validation.results.filter(r=>r.status==='invalid').map(r=>`${r.id}:${r.reason}`).join(', ')}`);
       const inputs=new Set(['docs/deals.json','docs/live-deal-edits.json','scripts/original-deal-photo.mjs','scripts/deal-photo-contract.mjs','scripts/validate-original-deal-photos.mjs',
         'scraper/deal-image-subject.js','scraper/deal-image-pilot.js','scraper/owned-catalog-photos.js',
-        'scripts/owner-photo-replacements.mjs','reviews/owner-photo-replacements.json']);
+        'scripts/owner-photo-replacements.mjs','reviews/owner-photo-replacements.json',
+        'scripts/isolate-new-approval-photo-failures.mjs','scraper/community-single-approval.js']);
       const ownerReplacements=validation.results.filter(result=>result.ownerReplacementDecisionSha256);
       if (ownerReplacements.length) {
         const manifest=JSON.parse(fs.readFileSync('reviews/owner-photo-replacements.json','utf8'));
