@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-03T03:29:58.881Z",
+  "generatedAt": "2026-12-03T04:59:04.903Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-02T04:32:07.719Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-unavailable",
         "retryAt": "2026-12-03T04:22:31.793Z",
         "attempted": 1,
@@ -57,16 +57,16 @@
       "feedbackUpdatedAt": "2026-12-03T02:22:58.115Z",
       "lastPublicCheck": "2026-12-02T19:43:05.583Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 7,
+        "confirmedSlack": 6,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 701,
-    "uniqueCandidates": 676,
-    "distinctCandidates": 688,
+    "totalCandidates": 700,
+    "uniqueCandidates": 675,
+    "distinctCandidates": 687,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -136,8 +136,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 73,
-        "totalDeals": 75,
+        "coverageScore": 72,
+        "totalDeals": 74,
         "fresh1dCount": 8
       },
       {
@@ -186,7 +186,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 71,
-        "totalDeals": 75
+        "totalDeals": 74
       },
       {
         "sourceKey": "member-benefits",
@@ -212,7 +212,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 60,
-        "totalDeals": 75
+        "totalDeals": 74
       },
       {
         "sourceKey": "member-benefits",
@@ -698,15 +698,15 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 75,
-      "uniqueDeals": 70,
+      "totalDeals": 74,
+      "uniqueDeals": 69,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 8,
-      "fresh7dCount": 69,
-      "viennaCount": 75,
-      "foodDrinkCount": 45,
-      "promoCount": 46,
+      "fresh7dCount": 68,
+      "viennaCount": 74,
+      "foodDrinkCount": 44,
+      "promoCount": 45,
       "missingUrlCount": 0,
       "sampleTitles": [
         "10 % RABATT",
@@ -716,15 +716,15 @@
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-03T02:09:47.159Z",
-        "finishedAt": "2026-12-03T02:21:09.551Z",
-        "observedAt": "2026-12-03T02:21:09.551Z",
+        "startedAt": "2026-12-03T04:39:57.304Z",
+        "finishedAt": "2026-12-03T04:58:21.694Z",
+        "observedAt": "2026-12-03T04:58:21.694Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 528,
-          "freshlyVerified": 2,
-          "retained": 73,
+          "freshPostsFetched": 3127,
+          "freshlyVerified": 14,
+          "retained": 60,
           "newCollectorIds": 0
         },
         "lastSuccessfulAt": "2026-12-02T20:00:42.077Z"
@@ -738,7 +738,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 72,
+        "confirmedSlack": 71,
         "confirmedApproved": 11,
         "observedPublic": 9
       },
@@ -754,7 +754,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 38
+          "count": 37
         },
         {
           "value": "shopping",
@@ -780,7 +780,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 39
+          "count": 38
         },
         {
           "value": "gratis",
@@ -809,7 +809,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 73,
+      "coverageScore": 72,
       "precisionScore": 71,
       "sourceWeightScore": 60
     },
