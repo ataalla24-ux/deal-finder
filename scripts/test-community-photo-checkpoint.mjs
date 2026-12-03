@@ -53,6 +53,23 @@ test('fingerprint is stable across object-key order and changes when a receipt o
  assert.match(communityPhotoQueueFingerprint(previous),/^[a-f0-9]{64}$/);
 });
 
+test('receipt readback tolerates exact two-write KV lag but requires the final receipt',async()=>{
+ const prepared={...previous,communityPhotoRefresh:{version:1,status:'prepared',previousSlackTs:previous.slackTs}};
+ for(const outcome of ['confirmed','stale','foreign']){
+  const f=fixture(prepared),request=f.request;let wrote=false,reads=0,posts=0;
+  f.request=async(url,init)=>{
+   if(init.method==='POST'){wrote=true;posts++;return request(url,init);}
+   if(wrote){reads++;if(outcome==='foreign')return Response.json({ok:true,deals:[{...previous,title:'Concurrent edit'}]});
+    if(outcome==='stale'||reads<3)return Response.json({ok:true,deals:[reads%2?previous:prepared]});}
+   return request(url,init);
+  };
+  const operation=persistCommunityPhotoReceipt(prepared,next(),{...opts(f),waitForPhotoReadback:async()=>{}});
+  if(outcome==='confirmed'){const result=await operation;assert.equal(result.slackTs,next().slackTs);assert.equal(reads,3);}
+  else{await assert.rejects(operation,/readback/);assert.equal(reads,outcome==='foreign'?1:4);}
+  assert.equal(posts,1,'no rewrite or duplicate Slack side effect during readback');
+ }
+});
+
 
 test('new receipt clears legacy top-level approval/date aliases and cannot reset a published or locked row',async()=>{
  const old={...previous,manualDecision:'approved',manualDecisionAt:now.toISOString(),manualDecisionUser:'old-human',

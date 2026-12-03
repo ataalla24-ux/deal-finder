@@ -99,6 +99,14 @@ async function savePhotoQueueRow(previous, replacement, options = {}) {
   const result = await request('queue', {upserts: [replacement], removes: []}, options);
   if (result.updated !== 1) throw Error('Community photo receipt write was not confirmed');
   const replacementHash = communityPhotoQueueFingerprint(replacement);
+  const knownOldHashes = new Set([expected]);
+  if (previous.communityPhotoRefresh?.status === 'prepared'
+    && previous.communityPhotoRefresh.previousSlackTs === previous.slackTs
+    && !replacement.communityPhotoRefresh
+    && replacement.pendingDealImage?.supersedesSlackMessageTs === previous.slackTs) {
+    const {communityPhotoRefresh, ...beforePreparation} = previous;
+    knownOldHashes.add(communityPhotoQueueFingerprint(beforePreparation));
+  }
   const wait = options.waitForPhotoReadback || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   for (const delay of [0, 1000, 4000, 12000]) {
     if (delay) await wait(delay);
@@ -108,9 +116,10 @@ async function savePhotoQueueRow(previous, replacement, options = {}) {
       checkpointLocalPhoto(confirmed, options);
       return confirmed;
     }
-    // A KV read can briefly return the old row. Only retry reads, never a
-    // write or Slack send. Unrelated material changes still fail closed.
-    if (hash !== expected) break;
+    // The prepared intent and final receipt are two successive writes. A KV
+    // read may still see the exact pre-preparation row. Never accept it as
+    // success or repeat a write/send; unrelated changes still fail closed.
+    if (!knownOldHashes.has(hash)) break;
   }
   throw Error('Community photo receipt readback changed or is not visible yet');
 }
