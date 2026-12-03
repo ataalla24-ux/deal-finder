@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { duplicateDealKey } from '../scraper/deal-evidence-utils.js';
-import { creditPeriodExposure, dailyCreditExposureUsd, DEAL_IMAGE_GENERATION_MODEL, isAstraEnrichmentActive, loadAiCreditPolicy, modelForTask } from '../scraper/ai-credit-budget.js';
+import { creditPeriodExposure, dailyCreditExposureUsd, DEAL_IMAGE_GENERATION_MODEL, executionProfileSettings, LIVE_DEAL_REVIEW_EXECUTION_PROFILE, isAstraEnrichmentActive, loadAiCreditPolicy, modelForTask } from '../scraper/ai-credit-budget.js';
 import { inspectSourceBackedQuality } from '../scraper/source-backed-quality.js';
 import { loadDealMapReviewContext, reviewDealMap } from './deal-map-review.mjs';
 import { maintenanceEvidenceFor } from './refresh-maintenance-evidence.mjs';
@@ -403,7 +403,10 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
     sources,
     credits:creditSnapshot(ledger,loadAiCreditPolicy(),now),
     routing:Object.fromEntries(['extract','vision','editor','review'].map(role=>[role,modelForTask(role)])),
-    routingReasoningEffort:'max',routingReasoningMode:'pro',routingScope:'new-requests',
+    routingReasoningEffort:'max',routingReasoningMode:'pro',routingScope:'default-new-requests',
+    routingExecutionProfiles:{default:executionProfileSettings(),
+      [LIVE_DEAL_REVIEW_EXECUTION_PROFILE]:{...executionProfileSettings(LIVE_DEAL_REVIEW_EXECUTION_PROFILE),
+        model:'gpt-6.2-sol',transport:'background-responses'}},
     sourceYield,
     slack:{ newlyDelivered:null, status:'not-proven-by-this-report', reason:'Only actual message IDs/run-linked receipts count, never candidate counts.' } };
   const markdown = `# FreeFinder Betriebsbericht\n\nStand: ${report.checkedAt}\n\n- ${live.length} Live-Angebote; ${queue.length} nicht-live Entwuerfe geprueft.\n- ${added === null ? 'Erste Bestandsaufnahme' : added.length+' neue IDs seit letzter Bestandsaufnahme'}; keine automatische Erfolgszuordnung.\n- ${queue.filter(r=>r.priority==='human-review-ready').length} Entwuerfe ohne formale Pruefluecke, weiterhin menschliche Freigabe.\n- Pilot: ${pilot.samples.length} Faelle gesammelt, ${pilot.evaluatedCases} unabhaengig bewertet, ${pilot.regularRuns.length} regulaere Qualitaetslaeufe beobachtet. Automatische Freigabe AUS.\n- Zugestellte und veröffentlichte Angebote nach Quelle stehen unten im Abschnitt Ertrag je Quelle.\n- ${formatCreditSummary(report.credits)}\n\n## Naechste Schritte\n\n${Object.entries(report.sourceRecovery.byPriority).map(([key,n])=>'- '+key+': '+n).join('\n')}\n`;

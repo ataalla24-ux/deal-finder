@@ -124,7 +124,7 @@ test('only the live request explicitly opts into bounded continuation after a kn
       captured = options;
       return Response.json({ choices: [{ message: { content: JSON.stringify(result([offer()]).parsed) } }] });
     } });
-  assert.deepEqual(captured, { background: true, allowIncompleteBatchContinuation: true, backgroundWaitProfile: 'live-review' });
+  assert.deepEqual(captured, { background: true, allowIncompleteBatchContinuation: true, executionProfile: 'live-deal-review', backgroundWaitProfile: 'live-review' });
   assert.equal(checked.parsed.reviews.length, 1);
 });
 

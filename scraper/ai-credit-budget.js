@@ -19,6 +19,7 @@ const SOL = 'gpt-6.2-sol';
 const ASTRA_PROFILE = 'astra-deal-enrichment';
 const CHAT = 'https://api.openai.com/v1/chat/completions';
 const RESPONSES = OPENAI_RESPONSES_URL;
+export const LIVE_DEAL_REVIEW_EXECUTION_PROFILE = 'live-deal-review';
 export const DEAL_IMAGE_GENERATION_URL = 'https://api.openai.com/v1/images/generations';
 export const DEAL_IMAGE_GENERATION_MODEL = 'gpt-image-2.6-sunburst';
 export const OPENAI_MODEL_TIMEOUT_MS = 110000;
@@ -55,6 +56,15 @@ export class AiCreditDeferred extends Error {
   }
 }
 const paused = (reason, phase) => new AiCreditDeferred(reason, phase);
+// Only this bounded, background field-verification workload uses the lighter
+// execution setting. Models, admission, reservations and token caps stay shared.
+export function executionProfileSettings(executionProfile = 'default') {
+  if (executionProfile === 'default') return { executionProfile, reasoningEffort: 'max', reasoningMode: 'pro' };
+  if (executionProfile === LIVE_DEAL_REVIEW_EXECUTION_PROFILE) {
+    return { executionProfile, reasoningEffort: 'medium', reasoningMode: 'standard' };
+  }
+  throw paused('execution-profile-invalid');
+}
 const transportCodes = new Set(['ECONNRESET','ECONNREFUSED','ENOTFOUND','EAI_AGAIN','ETIMEDOUT',
   'UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT','UND_ERR_SOCKET','AbortError','TimeoutError']);
 const money = value => Math.ceil(value * 1000000) / 1000000;
@@ -165,11 +175,21 @@ function prepareImageGenerationRequest(init) {
     modality:'image', reservedUsd:1 };
 }
 
-export function prepareBudgetedRequest(url, init, { background = false, backgroundInput = background } = {}) {
-  if (String(url) === DEAL_IMAGE_GENERATION_URL) return prepareImageGenerationRequest(init);
+export function prepareBudgetedRequest(url, init, { background = false, backgroundInput = background,
+  executionProfile = 'default' } = {}) {
+  const execution = executionProfileSettings(executionProfile);
+  if (String(url) === DEAL_IMAGE_GENERATION_URL) {
+    if (executionProfile !== 'default') throw paused('execution-profile-outside-scope');
+    return prepareImageGenerationRequest(init);
+  }
   if (![CHAT, RESPONSES].includes(String(url))) throw paused('unsupported-endpoint');
   let body;
   try { body = JSON.parse(init.body); } catch { throw paused('invalid-request'); }
+  if (executionProfile === LIVE_DEAL_REVIEW_EXECUTION_PROFILE
+    && (body?.model !== SOL || backgroundInput !== true || init.method !== 'POST'
+      || String(url) === RESPONSES && background !== true)) {
+    throw paused('execution-profile-outside-scope');
+  }
   if (!body || !Object.hasOwn(RATES, body.model) || body.tools?.length || body.functions?.length
     || body.function_call || body.previous_response_id || body.conversation || body.background || body.stream
     || Object.hasOwn(body, 'background_options')
@@ -184,7 +204,7 @@ export function prepareBudgetedRequest(url, init, { background = false, backgrou
     delete body[key];
   }
   if (responses) {
-    body.reasoning = { effort: 'max', mode: 'pro' };
+    body.reasoning = { effort: execution.reasoningEffort, mode: execution.reasoningMode };
     body.prompt_cache_options = { ttl: '30m' };
     body.max_output_tokens = outputTokens;
     if (background) {
@@ -192,7 +212,7 @@ export function prepareBudgetedRequest(url, init, { background = false, backgrou
       body.background_options = { completion_window: 'soonest' };
     }
   } else {
-    body.reasoning_effort = 'max';
+    body.reasoning_effort = execution.reasoningEffort;
     delete body.max_tokens;
     body.max_completion_tokens = outputTokens;
   }
@@ -218,7 +238,7 @@ export function prepareBudgetedRequest(url, init, { background = false, backgrou
   if (bytes > MAX_TEXT_BYTES || images > 3 || Buffer.byteLength(init.body, 'utf8') > 20 * 1024 * 1024) throw paused('input-limit');
   // Reserve well above the previous generation's documented high-detail image size.
   // The text and image ceilings keep the request below long-context pricing.
-  return { init: { ...init, body: JSON.stringify(body) }, model: body.model,
+  return { init: { ...init, body: JSON.stringify(body) }, model: body.model, ...execution,
     reservedUsd: reservedRequestUsd(body.model, bytes, images) };
 }
 
@@ -269,14 +289,16 @@ function responsesRequest(init) {
 
 // Admission and offline batch sizing must price the identical Responses body,
 // including the serialized prompt/schema and both input-encoding passes.
-export function prepareFreeCreditCall(url, init, { background = false } = {}) {
+export function prepareFreeCreditCall(url, init, { background = false, executionProfile = 'default' } = {}) {
   const adaptChat = String(url) === CHAT;
   const providerUrl = adaptChat ? RESPONSES : url;
   if (background && (![CHAT, RESPONSES].includes(String(url)) || init.method !== 'POST')) {
     throw paused('unsupported-background-operation');
   }
-  const original = prepareBudgetedRequest(url, init, { background: background && !adaptChat, backgroundInput: background });
-  const prepared = adaptChat ? prepareBudgetedRequest(providerUrl, responsesRequest(original.init), { background }) : original;
+  const original = prepareBudgetedRequest(url, init, {
+    background: background && !adaptChat, backgroundInput: background, executionProfile,
+  });
+  const prepared = adaptChat ? prepareBudgetedRequest(providerUrl, responsesRequest(original.init), { background, executionProfile }) : original;
   return { ...prepared, adaptChat, providerUrl };
 }
 
@@ -326,7 +348,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     throw paused('reservation-contention');
   };
   return async (url, init, { preserveDealCorrectionCapacity = false, imageGenerationKey, background = false,
-    allowIncompleteBatchContinuation = false, backgroundWaitProfile = 'default' } = {}) => {
+    allowIncompleteBatchContinuation = false, backgroundWaitProfile = 'default', executionProfile = 'default' } = {}) => {
     if (stopped) throw paused('runner-paused');
     validateCreditPolicy(policy, clock());
     background = background === true;
@@ -341,7 +363,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     const grantEndsAt = localLimits ? fundingPeriodEnd : Infinity;
     const deadline = background ? clock() + backgroundWait.timeoutMs : 0;
     if (background && deadline >= grantEndsAt) throw paused('background-period-ending');
-    const prepared = prepareFreeCreditCall(url, init, { background });
+    const prepared = prepareFreeCreditCall(url, init, { background, executionProfile });
     const requestFingerprint = background
       ? createHash('sha256').update(prepared.init.body).digest('hex') : null;
     if (requestFingerprint && failedOutputLimitRequests.has(requestFingerprint)) {
@@ -392,7 +414,8 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
         model: prepared.model,
         ...(prepared.modality === 'image'
           ? {modality:'image',profile:'deal-image-generation',imageGenerationKey,imageSize:'1536x1024',imageQuality:'high',imageComplexity:'high'}
-          : {reasoningEffort:'max',reasoningMode:'pro',...(astra ? {profile:ASTRA_PROFILE} : {})}),
+          : {executionProfile:prepared.executionProfile,reasoningEffort:prepared.reasoningEffort,
+            reasoningMode:prepared.reasoningMode,...(astra ? {profile:ASTRA_PROFILE} : {})}),
         count: 1, expiresAt: fundingPeriodEnd, status: 'reserved' }] };
     });
     // Never send an unreserved call, including after slow storage crosses expiry.
@@ -483,6 +506,11 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
       }
       phase = 'provider-response';
       if (!backgroundReason) {
+        if (Number.isSafeInteger(backgroundDiagnostics?.earlyWakeCount)
+          && backgroundDiagnostics.earlyWakeCount > 0 && backgroundDiagnostics.earlyWakeCount <= 1_000_000) {
+          console.info(JSON.stringify({ code: 'background-poll-wait-resumed', model: prepared.model,
+            executionProfile: prepared.executionProfile, earlyWakeCount: backgroundDiagnostics.earlyWakeCount }));
+        }
         if (background && !adaptChat && response.ok) {
           const { model, status, output, usage } = payload;
           return Response.json({ model, status, output, usage }, { status: response.status });

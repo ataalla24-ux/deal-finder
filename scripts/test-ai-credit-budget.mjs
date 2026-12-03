@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createCreditBudget, creditPeriodExposure, dailyCreditExposureUsd, isAstraEnrichmentActive, loadAiCreditPolicy, meteredUsageUsd, modelForTask, prepareBudgetedRequest, prepareFreeCreditCall, validateCreditPolicy, DEAL_IMAGE_GENERATION_MODEL, DEAL_IMAGE_GENERATION_URL, meteredImageUsageUsd } from '../scraper/ai-credit-budget.js';
-import { OPENAI_BACKGROUND_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { OPENAI_BACKGROUND_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS,
+  executionProfileSettings, LIVE_DEAL_REVIEW_EXECUTION_PROFILE } from '../scraper/ai-credit-budget.js';
 import { reconcileKnownOverrun } from './reconcile-openai-budget-20261120.mjs';
 import { requestOpenAi } from '../scraper/instagram-media-evidence.js';
 import { githubQuotaStore } from '../scraper/instagram-shared-quota.js';
@@ -57,6 +58,144 @@ function backgroundFixture(transport, grant = policy) {
 }
 
 const liveWait = { background: true, backgroundWaitProfile: 'live-review' };
+const liveExecution = { ...liveWait, executionProfile: LIVE_DEAL_REVIEW_EXECUTION_PROFILE };
+
+test('named live execution is closed, background-only and Sol-only before reservation or dispatch', async () => {
+  assert.deepEqual(executionProfileSettings(), { executionProfile: 'default', reasoningEffort: 'max', reasoningMode: 'pro' });
+  assert.deepEqual(executionProfileSettings(LIVE_DEAL_REVIEW_EXECUTION_PROFILE), {
+    executionProfile: 'live-deal-review', reasoningEffort: 'medium', reasoningMode: 'standard',
+  });
+  assert.throws(() => prepareBudgetedRequest(responsesUrl, init(), {
+    background: false, backgroundInput: true, executionProfile: LIVE_DEAL_REVIEW_EXECUTION_PROFILE,
+  }), /execution-profile-outside-scope/, 'adapter preflight cannot produce synchronous Responses with the live profile');
+  for (const bad of [null, '', 'medium', 'live-review', {}, ['live-deal-review']]) {
+    assert.throws(() => executionProfileSettings(bad), /execution-profile-invalid/);
+    const f = backgroundFixture(() => assert.fail('invalid profile cannot reach provider'));
+    await assert.rejects(f.fetch(url, init(), { ...liveWait, executionProfile: bad }), /execution-profile-invalid/);
+    assert.equal(f.store.state.reservations.length, 0);
+  }
+  for (const [target, request, options] of [
+    [url, init(), { executionProfile: LIVE_DEAL_REVIEW_EXECUTION_PROFILE }],
+    [url, init('gpt-6.2-astra'), liveExecution],
+    [DEAL_IMAGE_GENERATION_URL, init(), { executionProfile: LIVE_DEAL_REVIEW_EXECUTION_PROFILE }],
+    [url, { ...init(), method: 'GET' }, liveExecution],
+  ]) {
+    const f = backgroundFixture(() => assert.fail('out-of-scope profile cannot reach provider'));
+    await assert.rejects(f.fetch(target, request, options), /execution-profile-outside-scope|unsupported-background-operation/);
+    assert.equal(f.store.state.reservations.length, 0);
+  }
+});
+
+test('live execution preflight and actual Responses dispatch use identical medium/standard input and truthful ledger', async () => {
+  const direct = { method: 'POST', headers: {}, body: JSON.stringify({ model: 'gpt-6.2-sol',
+    input: [{ role: 'user', content: 'synthetic direct input' }], reasoning: { effort: 'max', mode: 'pro' } }) };
+  for (const [target, request] of [[url, init()], [responsesUrl, direct]]) {
+    const prepared = prepareFreeCreditCall(target, request, liveExecution);
+    const f = backgroundFixture(() => backgroundState('completed', backgroundResult));
+    const response = await f.fetch(target, request, liveExecution);
+    assert.equal(response.status, 200);
+    assert.equal(f.calls.length, 1);
+    assert.equal(f.calls[0].target, responsesUrl);
+    assert.equal(f.calls[0].options.body, prepared.init.body);
+    const body = JSON.parse(prepared.init.body);
+    assert.deepEqual(body.reasoning, { effort: 'medium', mode: 'standard' });
+    assert.equal(body.model, 'gpt-6.2-sol');
+    assert.equal(body.max_output_tokens, 8192);
+    assert.equal(body.service_tier, 'default');
+    assert.equal(body.background, true);
+    assert.deepEqual(body.background_options, { completion_window: 'soonest' });
+    assert.equal(body.executionProfile, undefined);
+    assert.equal(prepared.executionProfile, LIVE_DEAL_REVIEW_EXECUTION_PROFILE);
+    assert.equal(prepared.reasoningEffort, 'medium');
+    assert.equal(prepared.reasoningMode, 'standard');
+    const row = f.store.state.reservations[0];
+    assert.equal(row.executionProfile, prepared.executionProfile);
+    assert.equal(row.reasoningEffort, prepared.reasoningEffort);
+    assert.equal(row.reasoningMode, prepared.reasoningMode);
+    assert.equal(row.model, prepared.model);
+    assert.equal(row.estimatedUsd, prepared.reservedUsd);
+    assert.equal(row.status, 'settled');
+    assert.equal(row.usd, meteredUsageUsd('gpt-6.2-sol', 20, 5));
+  }
+});
+
+test('live execution retains conservative Pro reservation headroom and the existing input/output bounds', () => {
+  const previous = prepareFreeCreditCall(url, init(), { background: true });
+  const prepared = prepareFreeCreditCall(url, init(), liveExecution);
+  const bytes = Buffer.byteLength(prepared.init.body, 'utf8');
+  assert.equal(prepared.reservedUsd, meteredUsageUsd('gpt-6.2-sol', bytes + 1024 + Math.min(bytes, 8192), 8192 + 2048));
+  assert(prepared.reservedUsd >= previous.reservedUsd, 'no standard-mode reservation discount');
+  for (const changes of [{ max_tokens: 8193 }, { service_tier: 'priority' },
+    { messages: [{ role: 'user', content: 'x'.repeat(80000) }] }, { tools: [{ type: 'web_search' }] }]) {
+    assert.throws(() => prepareFreeCreditCall(url, init('gpt-6.2-sol', changes), liveExecution),
+      /output-limit|input-limit|unbounded-or-unpriced-request/);
+  }
+});
+
+test('omitted and explicit default execution preserve max/pro for Sol and Astra', () => {
+  for (const model of ['gpt-6.2-sol', 'gpt-6.2-astra']) {
+    for (const background of [false, true]) {
+      const original = prepareFreeCreditCall(url, init(model), { background });
+      const explicit = prepareFreeCreditCall(url, init(model), { background, executionProfile: 'default' });
+      assert.deepEqual(explicit, original);
+      assert.deepEqual(JSON.parse(original.init.body).reasoning, { effort: 'max', mode: 'pro' });
+      assert.equal(original.executionProfile, 'default');
+      assert.equal(original.reasoningEffort, 'max');
+      assert.equal(original.reasoningMode, 'pro');
+    }
+  }
+});
+
+test('live execution records actual profile even when an incomplete generation is settled and held', async () => {
+  const f = backgroundFixture(() => backgroundState('incomplete', {
+    usage: receipt, incomplete_details: { reason: 'max_output_tokens' }, output: [],
+  }));
+  await assert.rejects(f.fetch(url, init(), liveExecution), /background-incomplete-max-output-tokens/);
+  const row = f.store.state.reservations[0];
+  assert.equal(row.executionProfile, 'live-deal-review');
+  assert.equal(row.reasoningEffort, 'medium');
+  assert.equal(row.reasoningMode, 'standard');
+  assert.equal(row.status, 'settled');
+  assert.equal(row.usd, meteredUsageUsd('gpt-6.2-sol', 20, 5));
+  await assert.rejects(f.fetch(url, init(), liveExecution), /runner-paused/);
+  assert.equal(f.calls.length, 1);
+});
+
+test('live execution cannot bypass shared provider holds or the unchanged request cost cap', async () => {
+  const store = memory({ version: 1, reservations: [], pausedUntil: now + 60000 });
+  const fetch = createCreditBudget({ store, policy, clock: () => now,
+    request: () => assert.fail('provider pause must precede dispatch') });
+  await assert.rejects(fetch(url, init(), liveExecution), /storage-or-provider-pause/);
+  assert.equal(store.state.reservations.length, 0);
+  const expensive = backgroundFixture(() => assert.fail('request cap must precede dispatch'), { ...policy, requestLimitUsd: 0.01 });
+  await assert.rejects(expensive.fetch(url, init(), liveExecution), /request-cost-limit/);
+  assert.equal(expensive.store.state.reservations.length, 0);
+});
+
+test('a successfully resumed early timer logs only a bounded count and trusted execution metadata', async () => {
+  let time = now, sleeps = 0;
+  const logged = [], calls = [], originalInfo = console.info;
+  const store = memory();
+  console.info = value => logged.push(JSON.parse(value));
+  try {
+    const fetch = createCreditBudget({ store, policy, clock: () => time,
+      sleep: async delay => { time += delay - (sleeps++ === 0 ? 1 : 0); },
+      request: async (target, options) => {
+        calls.push({ target, method: options.method, time });
+        return target === responsesUrl ? backgroundState('queued') : backgroundState('completed', backgroundResult);
+      } });
+    const response = await fetch(url, init(), liveExecution);
+    assert.equal(response.status, 200);
+    assert.equal(sleeps, 2);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].method, 'GET');
+    assert.equal(calls[1].time, now + 15_000);
+    assert.deepEqual(logged, [{ code: 'background-poll-wait-resumed', model: 'gpt-6.2-sol',
+      executionProfile: 'live-deal-review', earlyWakeCount: 1 }]);
+    assert.doesNotMatch(JSON.stringify(logged), /resp_|PRIVATE|synthetic|deals/);
+    assert.equal(store.state.reservations[0].status, 'settled');
+  } finally { console.info = originalInfo; }
+});
 
 test('only the fixed live wait profile completes beyond eight minutes with the same generation and charge', async () => {
   const slow = (target, _options, time) => target.endsWith('/cancel')
@@ -355,7 +494,7 @@ test('Background terminal diagnostics distinguish output exhaustion using only w
       ['failed', { error: { code: 'server_error', message: 'PRIVATE ERROR', param: 'PRIVATE PARAMETER' } },
         { status: 'failed', incompleteReason: null, errorCode: 'server_error' }],
       ['cancelled', { incomplete_details: { reason: 'PRIVATE NON-INCOMPLETE REASON' } },
-        { status: 'cancelled', incompleteReason: null, errorCode: null }],
+        { status: 'cancelled', incompleteReason: null, errorCode: null, cancellationOrigin: 'provider-terminal' }],
     ]) {
       const fixture = backgroundFixture(target => target === responsesUrl ? backgroundState('queued')
         : backgroundState(status, { ...backgroundResult,

@@ -114,7 +114,12 @@ test('operations rechecks current drafts, withholds stale live/image audits and 
     const report=async(options={})=>writeOperationsReport({root,now,apply:false,request:async()=>new Response('',{status:503}),...options});
     const current=await report();
     assert.deepEqual(current.routing,{extract:'gpt-6.2-sol',vision:'gpt-6.2-sol',editor:'gpt-6.2-sol',review:'gpt-6.2-sol'});
-    assert.equal(current.routingReasoningEffort,'max');assert.equal(current.routingReasoningMode,'pro');assert.equal(current.routingScope,'new-requests');
+    assert.equal(current.routingReasoningEffort,'max');assert.equal(current.routingReasoningMode,'pro');assert.equal(current.routingScope,'default-new-requests');
+    assert.deepEqual(current.routingExecutionProfiles,{
+      default:{executionProfile:'default',reasoningEffort:'max',reasoningMode:'pro'},
+      'live-deal-review':{executionProfile:'live-deal-review',reasoningEffort:'medium',reasoningMode:'standard',
+        model:'gpt-6.2-sol',transport:'background-responses'},
+    });
     assert.equal(current.qualitySnapshot.status,'current');
     assert.deepEqual(current.images.review,['live']);
     assert.equal(current.images.native.status,'fixture-current');

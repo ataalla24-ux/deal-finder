@@ -131,7 +131,11 @@ function unionAliases(current = [], staged = []) {
   for (const row of [...current, ...staged]) {
     const identity = reviewFingerprint({ legacyKey: row.legacyKey, recordHash: row.recordHash,
       policyKey: row.policyKey, at: row.at, version: row.version,
-      evidenceVersion: row.evidenceVersion, kind: row.kind });
+      evidenceVersion: row.evidenceVersion, kind: row.kind,
+      // One exact historical record may have both a frozen presentation and a
+      // separately verified normalized view. Preserve each source binding;
+      // contradictory clocks for the same binding still fail closed below.
+      semanticEvidenceHash: row.semanticEvidenceHash });
     const previous = byIdentity.get(identity);
     assert(!previous || same(previous, row), 'Conflicting review evidence alias');
     byIdentity.set(identity, row);

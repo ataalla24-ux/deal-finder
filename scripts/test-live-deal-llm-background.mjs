@@ -39,7 +39,7 @@ test('real live request and budget wrapper complete after 120s using one generat
       const body = JSON.parse(init.body);
       assert.equal(body.background, true);
       assert.deepEqual(body.background_options, { completion_window: 'soonest' });
-      assert.deepEqual(body.reasoning, { effort: 'max', mode: 'pro' });
+      assert.deepEqual(body.reasoning, { effort: 'medium', mode: 'standard' });
       assert.equal(body.max_output_tokens, 8192);
       assert.equal(body.service_tier, 'default');
       assert.equal(body.store, false);

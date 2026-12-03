@@ -20,7 +20,7 @@ const TERMINAL_ERROR_CODES = new Set(['server_error', 'rate_limit_exceeded', 'in
   'image_too_small', 'image_parse_error', 'image_content_policy_violation', 'invalid_image_mode',
   'image_file_too_large', 'unsupported_image_media_type', 'empty_image_file', 'failed_to_download_image', 'image_file_not_found']);
 
-function terminalDiagnostics(payload) {
+function terminalDiagnostics(payload, { earlyWakeCount = 0, localCancellationReason } = {}) {
   return {
     status: payload.status,
     incompleteReason: payload.status === 'incomplete'
@@ -29,6 +29,11 @@ function terminalDiagnostics(payload) {
     errorCode: payload.error
       ? TERMINAL_ERROR_CODES.has(payload.error.code) ? payload.error.code : 'unclassified'
       : null,
+    ...(payload.status === 'cancelled' || localCancellationReason ? {
+      cancellationOrigin: localCancellationReason ? 'local-cleanup' : 'provider-terminal',
+      ...(localCancellationReason ? { localCancellationReason } : {}),
+    } : {}),
+    ...(earlyWakeCount > 0 ? { earlyWakeCount } : {}),
   };
 }
 
@@ -88,6 +93,7 @@ export async function readOpenAiBackgroundResponse(init, {
   let identity;
   let nextPollAt = 0;
   let providerWaitUntil = 0;
+  let earlyWakeCount = 0;
   const outOfTime = () => clock() >= deadline || signal.aborted;
   const send = async (url, options) => {
     const timeout = AbortSignal.timeout(Math.max(1, Math.min(HTTP_TIMEOUT_MS, Math.ceil(deadline - clock()))));
@@ -95,7 +101,7 @@ export async function readOpenAiBackgroundResponse(init, {
   };
   const read = async response => ({ response, payload: await response.json().catch(() => null) });
   const result = (response, payload) => {
-    const diagnostics = terminalDiagnostics(payload);
+    const diagnostics = terminalDiagnostics(payload, { earlyWakeCount });
     let reason = '';
     if (outOfTime()) reason = 'background-timeout';
     else if (diagnostics.status === 'incomplete' && diagnostics.incompleteReason === 'max_output_tokens') {
@@ -110,6 +116,9 @@ export async function readOpenAiBackgroundResponse(init, {
     // A provider hold may outlive the run. Do not send even a control request
     // during such a hold or after the grant boundary.
     const cancelTime = Math.min(CANCEL_TIMEOUT_MS, grantEndsAt - clock());
+    const localCancellationReason = reason === 'background-timeout'
+      ? init.signal?.aborted && clock() < deadline ? 'caller-abort' : 'deadline'
+      : 'poll-limit';
     if (identity && providerWaitUntil <= clock() && cancelTime > 0) {
       try {
         const response = await request(OPENAI_RESPONSES_URL + '/' + identity.id + '/cancel', {
@@ -118,7 +127,8 @@ export async function readOpenAiBackgroundResponse(init, {
         const { payload } = await read(response);
         if (response.ok && TERMINAL.has(payload?.status)) {
           validateResponse(payload, model, identity);
-          return { response, payload, reason, diagnostics: terminalDiagnostics(payload) };
+          return { response, payload, reason,
+            diagnostics: terminalDiagnostics(payload, { earlyWakeCount, localCancellationReason }) };
         }
       } catch { /* cleanup is best effort and never enables another generation */ }
     }
@@ -136,10 +146,17 @@ export async function readOpenAiBackgroundResponse(init, {
     nextPollAt = clock() + pollIntervalMs;
 
     const route = OPENAI_RESPONSES_URL + '/' + identity.id;
-    for (let polls = 0; polls < MAX_POLLS; polls += 1) {
+    for (let polls = 0; polls < MAX_POLLS;) {
       if (outOfTime()) break;
-      await sleep(Math.max(0, Math.min(nextPollAt, deadline) - clock()), signal);
-      if (outOfTime() || clock() < nextPollAt) break;
+      // Timers can wake slightly early. Wait out the remaining interval instead
+      // of cancelling a valid running response or polling before Retry-After.
+      // Only actual status GETs consume the existing sixty-request allowance.
+      while (!outOfTime() && clock() < nextPollAt) {
+        await sleep(Math.max(1, Math.ceil(Math.min(nextPollAt, deadline) - clock())), signal);
+        if (!outOfTime() && clock() < nextPollAt) earlyWakeCount = Math.min(1_000_000, earlyWakeCount + 1);
+      }
+      if (outOfTime()) break;
+      polls += 1;
       const response = await send(route, { method: 'GET', headers });
       nextPollAt = clock() + pollIntervalMs;
       if (response.status === 429) {

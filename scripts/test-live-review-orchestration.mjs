@@ -31,7 +31,7 @@ function cached(id, at = start, decision = 'keep') {
 function failed({ attempts = 1, first = start, last = first, next = new Date(+first + 3600000) } = {}) {
   return { attempts, firstFailedAt: first.toISOString(), lastFailedAt: last.toISOString(), nextRetryAt: next.toISOString() };
 }
-async function fixture(t, { cache = {}, retries = {} } = {}) {
+async function fixture(t, { cache = {}, retries = {}, cacheAliases } = {}) {
   const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ff-live-review-orchestration-'));
   t.after(() => fs.rm(repoRoot, { recursive: true, force: true }));
   await fs.mkdir(path.join(repoRoot, 'scripts'), { recursive: true });
@@ -43,7 +43,8 @@ async function fixture(t, { cache = {}, retries = {} } = {}) {
   await write(path.join(repoRoot, 'reviews/ai-credit-policy.json'), { providerGuard: { monthlyLimitUsd: 100 } });
   await write(path.join(repoRoot, 'package.json'), { type: 'module' });
   await write(path.join(repoRoot, 'package-lock.json'), { lockfileVersion: 3 });
-  await write(path.join(repoRoot, 'docs/source-review-cache.json'), { version: 1, entries: cache });
+  await write(path.join(repoRoot, 'docs/source-review-cache.json'), { version: 1, entries: cache,
+    ...(cacheAliases ? { aliases: cacheAliases } : {}) });
   await write(path.join(repoRoot, 'docs/live-deal-llm-checkpoint.json'), { version: 1, retries });
   await write(path.join(repoRoot, 'docs/deals.json'), { deals: [{ id: 'a', title: 'Source-bound offer' }] });
   execFileSync('git', ['init', '-q'], { cwd: repoRoot });
@@ -162,6 +163,40 @@ test('verified legacy cache aliases survive actual staged publication in the evi
   assert.deepEqual(resolveEvidenceAliases(merged.aliases, { kind: 'cache', evidence: canonicalReviewEvidence(evidence),
     policyKey, now: finish, records: merged.entries }), [legacyKey]);
   assert.deepEqual(merged.entries[legacyKey], record, 'migration must not reset reviewedAt or alter the saved result');
+});
+
+test('distinct verified source views of one record survive actual stage merge without losing fresh results', async t => {
+  const record = cached('a');
+  const alias = { version: 1, evidenceVersion: 'live-review-semantic-v1', kind: 'cache',
+    legacyKey: keyA, policyKey: hash('policy'), recordHash: reviewFingerprint(record), at: start.toISOString(),
+    semanticEvidenceHash: hash('frozen-footer'), semanticClockHash: hash('same-clock') };
+  const normalized = { ...alias, semanticEvidenceHash: hash('verified-normalized-footer') };
+  const f = await fixture(t, { cache: { [keyA]: record }, cacheAliases: [alias, normalized] });
+  const fresh = cached('b', finish);
+  // Capture uses the staged cache including both authenticated alias views.
+  await write(path.join(f.docs, 'source-review-cache.json'), { version: 1,
+    entries: { [keyA]: record, [keyB]: fresh }, aliases: [alias, normalized] });
+  await capture(f);
+  await write(path.join(f.docs, 'source-review-cache.json'), { version: 1,
+    entries: { [keyA]: record }, aliases: [alias, normalized] });
+  await mergeStage({ ...f.options, now: finish });
+  const merged = await read(path.join(f.docs, 'source-review-cache.json'));
+  assert.deepEqual(merged.aliases, [alias, normalized]);
+  assert.deepEqual(merged.entries, { [keyA]: record, [keyB]: fresh });
+});
+
+test('contradictory clocks for one exact source binding still reject the stage before writes', async t => {
+  const record = cached('a');
+  const alias = { version: 1, evidenceVersion: 'live-review-semantic-v1', kind: 'cache',
+    legacyKey: keyA, policyKey: hash('policy'), recordHash: reviewFingerprint(record), at: start.toISOString(),
+    semanticEvidenceHash: hash('one-view'), semanticClockHash: hash('clock-one') };
+  const f = await fixture(t, { cache: { [keyA]: record } });
+  await capture(f);
+  await write(path.join(f.docs, 'source-review-cache.json'), { version: 1,
+    entries: { [keyA]: record }, aliases: [alias, { ...alias, semanticClockHash: hash('clock-two') }] });
+  const before = await fs.readFile(path.join(f.docs, 'source-review-cache.json'), 'utf8');
+  await assert.rejects(mergeStage({ ...f.options, now: finish }), /Conflicting review evidence alias/);
+  assert.equal(await fs.readFile(path.join(f.docs, 'source-review-cache.json'), 'utf8'), before);
 });
 
 const offers = count => Array.from({ length: count }, (_, n) => ({ id: `offer-${n}`,

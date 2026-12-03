@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { canonicalDealUrl } from '../scraper/deal-evidence-utils.js';
 import { inspectDealUrlHealth } from '../scraper/expiry-utils.js';
 import { sanitizeLlmProposedPatch } from './live-deal-llm-patch-utils.mjs';
-import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS, LIVE_DEAL_REVIEW_EXECUTION_PROFILE, executionProfileSettings } from '../scraper/ai-credit-budget.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
   reviewFingerprint, saveSourceReviewCache } from '../scraper/source-review-cache.js';
 import { canonicalReviewEvidence, canonicalReviewEvidenceBeforeInstagramFooter, reviewClockEvidence, resolveEvidenceAliases,
@@ -713,6 +713,25 @@ export function liveReviewRequest(deals, referenceDate, duplicateCandidates, mod
   };
 }
 
+function requestedReviewExecutionProfile(model, background) {
+  return background && model === 'gpt-6.2-sol' ? LIVE_DEAL_REVIEW_EXECUTION_PROFILE : 'default';
+}
+
+function configuredReviewExecution(model, background) {
+  return { model, ...executionProfileSettings(requestedReviewExecutionProfile(model, background)) };
+}
+
+function reviewExecutionMetadata(value, model, { legacy = false } = {}) {
+  const unknown = { executionProfile: legacy ? 'legacy-profile-not-recorded' : 'profile-not-recorded' };
+  if (!value || typeof value !== 'object' || Array.isArray(value) || value.model !== model
+    || typeof value.executionProfile !== 'string') return unknown;
+  try {
+    const settings = executionProfileSettings(value.executionProfile);
+    if (value.reasoningEffort !== settings.reasoningEffort || value.reasoningMode !== settings.reasoningMode) return unknown;
+    return { model, ...settings };
+  } catch { return unknown; }
+}
+
 export async function requestLiveDealChunk(deals, referenceDate, duplicateCandidates, model = MODEL,
   { remainingRunMs = MAX_RUN_MS, background = BACKGROUND_REVIEW, fetchWithBudget = freeCreditOpenAiFetch } = {}) {
   const requiredRunMs = background ? OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 5000 : OPENAI_MODEL_TIMEOUT_MS;
@@ -720,14 +739,23 @@ export async function requestLiveDealChunk(deals, referenceDate, duplicateCandid
   // The shared budget transport alone owns the fixed live wait,
   // polling limits, cancellation and charging. Never truncate a later generation
   // merely because an earlier independent generation consumed wall-clock time.
-  const response = await fetchWithBudget(CHAT_COMPLETIONS_URL, {
+  const init = {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
     ...liveReviewRequest(deals, referenceDate, duplicateCandidates, model),
-  }, { background, allowIncompleteBatchContinuation: true,
+  };
+  const executionProfile = requestedReviewExecutionProfile(model, background);
+  // Use the exact same fixed profile in sizing and dispatch. Provenance comes
+  // from locally prepared settings, never from free-form provider output.
+  const prepared = prepareFreeCreditCall(CHAT_COMPLETIONS_URL, init, { background, executionProfile });
+  const execution = { model: prepared.model, executionProfile: prepared.executionProfile,
+    reasoningEffort: prepared.reasoningEffort, reasoningMode: prepared.reasoningMode };
+  const response = await fetchWithBudget(CHAT_COMPLETIONS_URL, init,
+    { background, allowIncompleteBatchContinuation: true,
+    ...(executionProfile !== 'default' ? { executionProfile } : {}),
     ...(background ? { backgroundWaitProfile: 'live-review' } : {}) });
 
   if (!response.ok) {
@@ -740,7 +768,7 @@ export async function requestLiveDealChunk(deals, referenceDate, duplicateCandid
     const data = await response.json();
     const content = data?.choices?.[0]?.message?.content;
     if (!content) throw new ReviewFailure('provider-response', 'missing-content');
-    return { parsed: JSON.parse(content), usage: data?.usage || null };
+    return { parsed: JSON.parse(content), usage: data?.usage || null, execution };
   } catch (error) {
     if (error instanceof ReviewFailure) throw error;
     throw new ReviewFailure('provider-response', 'unreadable-response');
@@ -759,7 +787,7 @@ class ReviewFailure extends Error {
 function reviewStats() {
   return { aiCalls: 0, attemptedDeals: 0, aiReviewedDeals: 0, failedDeals: 0, deferredDeals: 0,
     cachedDeals: 0, cachedGroups: 0, uncachedIncompleteGroups: 0, failures: [],
-    deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [],
+    deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [], completedReviewExecutions: [],
     retryDeferredDeals: 0, nextRetryAt: null, requestLimitReached: false, runtimeLimitReached: false,
     startBudgetDeferred: false, largestCompletedBatchMs: 0, requiredBatchRunMs: null, remainingRunMs: null,
     incompleteRefreshGroups: 0 };
@@ -865,7 +893,7 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     try {
       const request = liveReviewRequest(inputs, referenceDate, peers, model);
       const prepared = prepareFreeCreditCall(CHAT_COMPLETIONS_URL, { method: 'POST', ...request },
-        { background: BACKGROUND_REVIEW });
+        { background, executionProfile: requestedReviewExecutionProfile(model, background) });
       return !uncappedRequestCost && prepared.reservedUsd > requestLimitUsd ? 'request-cost-limit' : '';
     } catch (error) {
       if (error.budgetReason === 'input-limit') return error.budgetReason;
@@ -945,7 +973,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       }
       reviews.set(deal.id, cached.result);
       stats.cachedDeals++;
-      stats.reusedReviews.push({ dealIDs: [deal.id], reviewedAt: cached.reviewedAt });
+      stats.reusedReviews.push({ dealIDs: [deal.id], reviewedAt: cached.reviewedAt,
+        execution: reviewExecutionMetadata(cached.execution, model, { legacy: !Object.hasOwn(cached, 'execution') }) });
       if (refreshCached && (!retry || Date.parse(retry.nextRetryAt) <= +now)) {
         const oldExpiryMs = Date.parse(cached.reviewedAt) + RETRY_WINDOW_MS;
         // Inspect only existing daily assessments. At TTL equality a source
@@ -1054,7 +1083,7 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     let result;
     try {
       result = await classify(inputs, referenceDate, peers, model,
-        { remainingRunMs });
+        { remainingRunMs, background });
     } catch (error) {
       retryState.retries = savedRetryRows;
       delete retryState.inFlight;
@@ -1123,9 +1152,15 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     }
     const keyById = new Map(batch.map(({ input, key }) => [input.id, key]));
     const retryKeysById = new Map(batch.map(({ input, retryKeys }) => [input.id, retryKeys]));
+    const execution = reviewExecutionMetadata(result.execution, model);
     for (const row of result.parsed.reviews) {
       reviews.set(row.dealID, row);
-      if (!incompleteComparison) rememberSourceReview(store, keyById.get(row.dealID), row, now);
+      stats.completedReviewExecutions.push({ dealIDs: [row.dealID], execution,
+        stored: !incompleteComparison });
+      if (!incompleteComparison) {
+        rememberSourceReview(store, keyById.get(row.dealID), row, now);
+        store.entries[keyById.get(row.dealID)].execution = structuredClone(execution);
+      }
       delete retryState.retries[keyById.get(row.dealID)];
       for (const previousKey of retryKeysById.get(row.dealID)) delete retryState.retries[previousKey];
     }
@@ -1219,6 +1254,7 @@ async function main() {
           maxBatchDeals: CHUNK_SIZE, maxProviderCalls: MAX_BATCHES, maxRunMs: MAX_RUN_MS });
         if (!RECONCILE_ONLY) await writeJson(REPORT_PATH, {
           generatedAt, source: 'github-live-deal-llm-review', model: MODEL,
+          newGenerationExecutionProfile: configuredReviewExecution(MODEL, BACKGROUND_REVIEW),
           inProgress: true, ...(retryState.inFlight ? { inFlight: retryState.inFlight } : {}),
           apply: false, removedCount: 0, mode: 'slack-review-only', status: 'degraded', freshnessMet: false,
           selectedDeals: compactDeals.length, totalDealsBefore: deals.length,
@@ -1338,6 +1374,7 @@ async function main() {
     generatedAt,
     source: 'github-live-deal-llm-review',
     model: MODEL,
+    newGenerationExecutionProfile: RECONCILE_ONLY ? null : configuredReviewExecution(MODEL, BACKGROUND_REVIEW),
     aiEnabled: Boolean(process.env.OPENAI_API_KEY),
     mode: RECONCILE_ONLY ? 'cache-reconcile' : APPLY ? 'apply-approved-llm-removals' : 'slack-review-only',
     inProgress: false,
@@ -1373,6 +1410,7 @@ async function main() {
       currentFeedHash: createHash('sha256').update(feedBytes).digest('hex'), checkedAt: generatedAt,
       modelRequests: 0, sourceRequests: 0, excludedDealIds: targetEvidence.excludedDealIds },
       producerSummary: { generatedAt: stagedReport.generatedAt, status: stagedReport.status,
+        newGenerationExecutionProfile: stagedReport.newGenerationExecutionProfile || null,
         inProgress: Boolean(stagedReport.inProgress), reviewCache: stagedReport.reviewCache,
         attemptedDeals: stagedReport.attemptedDeals, completedDeals: stagedReport.completedDeals,
         failedDeals: stagedReport.failedDeals, deferredDeals: stagedReport.deferredDeals,
