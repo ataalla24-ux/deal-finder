@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T06:06:19.929Z",
+  "generatedAt": "2026-12-03T10:36:19.965Z",
   "source": "github-live-deal-llm-review",
   "model": "gpt-6.2-sol",
   "aiEnabled": true,
@@ -10,34 +10,38 @@
   "llmLiveRemovalsAllowed": false,
   "removalsPaused": true,
   "minRemoveConfidence": 0.86,
-  "totalDealsBefore": 83,
-  "selectedDeals": 83,
+  "totalDealsBefore": 73,
+  "selectedDeals": 73,
+  "status": "degraded",
+  "freshnessMet": false,
+  "attemptedDeals": 24,
+  "completedDeals": 0,
+  "failedDeals": 24,
+  "deferredDeals": 49,
+  "cachedDeals": 0,
   "reviewedDeals": 0,
-  "totalDealsAfter": 83,
+  "totalDealsAfter": 73,
   "removedCount": 0,
   "wouldRemoveCount": 0,
   "flaggedCount": 0,
   "policyOverrides": [],
   "targetEvidenceSummary": {
     "enabled": true,
-    "checkedDeals": 83,
+    "checkedDeals": 73,
     "urlConcurrency": 8,
     "timeoutMs": 7000,
     "maxTextChars": 900,
     "statusCounts": {
-      "ok": 71,
-      "blocked": 12
+      "ok": 66,
+      "blocked": 7
     },
-    "withPageText": 70,
-    "withPublicationDate": 28,
-    "withValidityDate": 27
+    "withPageText": 65,
+    "withPublicationDate": 27,
+    "withValidityDate": 23
   },
   "targetEvidenceErrors": [],
   "errors": [
-    "AI free-credit budget deferred: request-or-ledger-unavailable",
-    "AI free-credit budget deferred: runner-paused",
-    "AI free-credit budget deferred: runner-paused",
-    "AI free-credit budget deferred: runner-paused"
+    "provider-transport: provider-transport-unavailable"
   ],
   "usage": {
     "prompt_tokens": 0,
@@ -45,17 +49,30 @@
     "total_tokens": 0
   },
   "reviewCache": {
-    "aiCalls": 4,
-    "aiReviewedDeals": 83,
+    "aiCalls": 1,
+    "attemptedDeals": 24,
+    "aiReviewedDeals": 0,
+    "failedDeals": 24,
+    "deferredDeals": 49,
     "cachedDeals": 0,
     "cachedGroups": 0,
     "uncachedIncompleteGroups": 0,
+    "failures": [
+      {
+        "phase": "provider-transport",
+        "code": "provider-transport-unavailable",
+        "deals": 24,
+        "transportCode": "TimeoutError"
+      }
+    ],
     "deferredDuplicateDealIDs": [],
     "maxReviewAgeHours": 72,
     "requiresMatchingInputEvidence": true,
-    "reusedReviews": []
+    "reusedReviews": [],
+    "freshnessMet": false,
+    "status": "degraded"
   },
-  "freshTargetEvidenceChecks": 83,
+  "freshTargetEvidenceChecks": 73,
   "patchSanitization": {
     "rawFieldCount": 0,
     "acceptedFieldCount": 0,
@@ -67,6 +84,84 @@
   "reviews": [],
   "targetEvidence": [
     {
+      "dealID": "meta-ig-18144035935652051",
+      "sourceUrl": "https://www.instagram.com/p/DgcjRUoiKxl/",
+      "finalUrl": "https://www.instagram.com/p/DgcjRUoiKxl/",
+      "finalHost": "www.instagram.com",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-03T10:36:20.775Z",
+      "page": {
+        "title": "Bäckerei Mokka on Instagram: \"Schon morgen ist es so weit: Mokka öffnet in der Millennium City! ☕️🥐 Ab morgen, Donnerstag, 03.12., um 10 Uhr sind wir auf der Kinoebene für euch da: mit frischem Gebäck, feinen Törtchen ",
+        "description": "89 likes, 3 comments - mokkabaeckerei on December 2, 2026: \"Schon morgen ist es so weit: Mokka öffnet in der Millennium City! ☕️🥐 Ab morgen, Donnerstag, 03.12., um 10 Uhr sind wir auf der Kinoebene für euch da: mit frischem Gebäck, feinen Törtchen und Kaffee aus unserer brandneuen XLVI-Kaffeemaschine. Zur Eröffnung haben wir zwei Angebote für euch: 🥐 Do 03.12. & Fr 04.12. Kaffee + Buttercroissant um nur 2,50 € 🍰 S",
+        "heading": "",
+        "headings": [],
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from mokkabaeckerei Sign up for Instagram to stay in the loop. Sign up Log in mokkabaeckerei • Follow mokkabaeckerei 22h Schon morgen ist es so weit: Mokka öffnet in der Millennium City! ☕️🥐 Ab morgen, Donnerstag, 03.12., um 10 Uhr sind wir auf der Kinoebene für euch da: mit frischem Gebäck, feinen Törtchen und Kaffee aus unserer brandneuen XLVI-Kaffeemaschine. Zur Eröffnung haben wir zwei Angebote für euch: 🥐 Do 03.12. & Fr 04.12. Kaffee + Buttercroissant um nur 2,50 € 🍰 Sa 05.12. & So 06.12. Kaffee + Mini Törtchen um nur 4,90 € Wir warten schon auf euch! Kommt vorbei und lasst euch von uns verwöhnen. 🤎 📍 Millennium City · Kinoebene · 1200 Wien #mokka #mokkabaeckerei #millenniumcity #neueröffnung #wien #1200wien #brigittenau #kaffeeundkuchen #croissant #wienfood xlvi_austria 18h 😍😍😍 1 like Reply maandiiiii 21h 😍Habt ihr auch Sitzplätze"
+      },
+      "dates": {
+        "publicationDate": "2026-12-02T23:59:59.999Z",
+        "publicationDateSource": "contextPublished",
+        "targetDateSource": "",
+        "targetDateRaw": "",
+        "targetDateKind": "",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": true,
+        "hasValidityDate": false
+      }
+    },
+    {
+      "dealID": "instagram-ai-d0f02774b0df",
+      "sourceUrl": "https://www.instagram.com/p/DgaaIoeiAls/",
+      "finalUrl": "https://www.instagram.com/p/DgaaIoeiAls/",
+      "finalHost": "www.instagram.com",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-03T10:36:20.707Z",
+      "page": {
+        "title": "DCIP BISTRO on Instagram: \"Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or",
+        "description": "5 likes, 0 comments - dcip.bistro on December 1, 2026: \"Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or lesser value)_ completely for free! Airy, crisp crust, rich toppings, and double the pleasure from the very first slice. How it works: • Call to order: +43 676 5912424 • ",
+        "heading": "No comments yet.",
+        "headings": [
+          "No comments yet."
+        ],
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from dcip.bistro Sign up for Instagram to stay in the loop. Sign up Log in dcip.bistro • Follow Wien, Austria dcip.bistro 1d Fresh out of the oven and officially in Vienna — celebrate the opening of DCIP Bistro with our 1+1 take-away special 🔥 Order any Neapolitan pizza for pick-up and get a second one _(of equal or lesser value)_ completely for free! Airy, crisp crust, rich toppings, and double the pleasure from the very first slice. How it works: • Call to order: +43 676 5912424 • Valid for take-away orders only through January 31, 2027 • Pick up at Hintschiggasse 1, 1100 Wien! Opening hours: Mon–Sun: 6:00 PM – 10:30 PM Tag who you’re sharing the second pizza with and call us to order! _Cannot be combined with other offers or discounts_ #dcipbistro #neapolitanpizza #pizzawien #deliveryvienna #viennafood No comments yet. Start the conversation"
+      },
+      "dates": {
+        "publicationDate": "2026-12-01T23:59:59.999Z",
+        "publicationDateSource": "contextPublished",
+        "targetDateSource": "",
+        "targetDateRaw": "",
+        "targetDateKind": "",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": true,
+        "hasValidityDate": false
+      }
+    },
+    {
       "dealID": "flight-1sbfgzq",
       "sourceUrl": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=SKG&dateOut=2027-01-28&dateIn=2027-01-31&isReturn=true&discount=0&promoCode=",
       "finalUrl": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&tpAdults=1&teens=0&tpTeens=0&children=0&tpChildren=0&infants=0&tpInfants=0&originIata=VIE&tpOriginIata=VIE&destinationIata=SKG&tpDestinationIata=SKG&dateOut=2027-01-28&tpStartDate=2027-01-28&dateIn=2027-01-31&tpEndDate=2027-01-31&isReturn=true&tpIsReturn=true&discount=0&tpDiscount=0&promoCode=&tpPromoCode=",
@@ -77,7 +172,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.309Z",
+      "checkedAt": "2026-12-03T10:36:20.491Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -115,13 +210,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.660Z",
+      "checkedAt": "2026-12-03T10:36:20.799Z",
       "page": {
         "title": "Dahab Döner on Instagram: \"1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner\"",
-        "description": "187 likes, 5 comments - dahabdoener on November 30, 2026: \"1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner\".",
+        "description": "197 likes, 5 comments - dahabdoener on November 30, 2026: \"1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from dahabdoener Sign up for Instagram to stay in the loop. Sign up Log in dahabdoener • Follow Original audio dahabdoener 1d 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner chemigovarbi 23h Der mit rote Hemd macht den beste Döner der Welt vertraut mir wenn ich sage Like Reply isso87er 1d Spieß schaut so Geil aus 1 like Reply michaelguney 1d Du bist der beste 1 like Reply roni_vienna 1d Ab wieviel Uhr? Like Reply al.andjkvc 1d 🔥🔥🔥 1 like Reply 187 5 1 day ago Log in to like or comment. More posts from dahabdoener See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Esp"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from dahabdoener Sign up for Instagram to stay in the loop. Sign up Log in dahabdoener • Follow Original audio dahabdoener 2d 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 Schönbrunner Straße 149, 1050 Wien ⏰ 5.12 #gratis #fyp #viral #wien #döner chemigovarbi 2d Der mit rote Hemd macht den beste Döner der Welt vertraut mir wenn ich sage Like Reply isso87er 2d Spieß schaut so Geil aus 1 like Reply michaelguney 2d Du bist der beste 1 like Reply roni_vienna 2d Ab wieviel Uhr? Like Reply al.andjkvc 2d 🔥🔥🔥 1 like Reply 197 5 2 days ago Log in to like or comment. More posts from dahabdoener See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Esp"
       },
       "dates": {
         "publicationDate": "2026-11-30T23:59:59.999Z",
@@ -153,7 +248,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.695Z",
+      "checkedAt": "2026-12-03T10:36:20.529Z",
       "page": {
         "title": "Weihnachtskonzert VCC Jesus Zentrum - Events - VCC JesusZentrum",
         "description": "Weihnachtskonzert im VCC Jesuszentrum im Entertainment Center Ost Gasometer 5. Stock, Guglgasse 11, 1110 Wien. Datum: 13.12.2024 um 16:45 Einlass und Beginn um 17:00. Eintritt ist frei!",
@@ -193,13 +288,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.711Z",
+      "checkedAt": "2026-12-03T10:36:20.872Z",
       "page": {
         "title": "AbraKebapRa on Instagram: \"🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vo",
         "description": "1 likes, 1 comments - abrakebapra on November 29, 2026: \"🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang) Komm vorbei und gönn dir den Deal! 👇 #abraKEBAPra #KebabWien #1020Wien #Leopoldstadt #WienEssen\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from abrakebapra Sign up for Instagram to stay in the loop. Sign up Log in abrakebapra • Follow U-Bahn-Station Vorgartenstraße abrakebapra 2d 🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang) Komm vorbei und gönn dir den Deal! 👇 #abraKEBAPra #KebabWien #1020Wien #Leopoldstadt #WienEssen d.n.s.aa 2d 👏👏👏🙌 1 like Reply 1 1 2 days ago Log in to like or comment. More posts from abrakebapra See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from abrakebapra Sign up for Instagram to stay in the loop. Sign up Log in abrakebapra • Follow U-Bahn-Station Vorgartenstraße abrakebapra 3d 🔥 AKTION KEBAP + PEPSI ODER AYRAN um 5,00 EUR! 🔥 Frisch zubereitet, saftig und direkt beim U1-Aufgang für dich am Start: 🥙 Kebab nach Wahl 🥤 + Pepsi oder Ayran obendrauf 💶 Nur 5,00 € 📍 Vorgartenstrasse 144, 1020 Wien (direkt beim U1-Aufgang) Komm vorbei und gönn dir den Deal! 👇 #abraKEBAPra #KebabWien #1020Wien #Leopoldstadt #WienEssen d.n.s.aa 3d 👏👏👏🙌 1 like Reply 1 1 3 days ago Log in to like or comment. More posts from abrakebapra See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español"
       },
       "dates": {
         "publicationDate": "2026-11-29T23:59:59.999Z",
@@ -231,19 +326,19 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.776Z",
+      "checkedAt": "2026-12-03T10:36:20.820Z",
       "page": {
         "title": "Zushi Market on Instagram: \"Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere Follower! So funktioniert’s: ✅ Folge @zushi",
-        "description": "61 likes, 2 comments - zushimarket on November 29, 2026: \"Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere Follower! So funktioniert’s: ✅ Folge @zushimarket und zeig dein Follow an der Kasse vor ✅ Kommt zu zweit: Eine Person zahlt, die zweite isst und trinkt GRATIS ✅ Gilt für unser All You Can Eat & Drink Buffet ✅ Von ",
+        "description": "64 likes, 2 comments - zushimarket on November 29, 2026: \"Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere Follower! So funktioniert’s: ✅ Folge @zushimarket und zeig dein Follow an der Kasse vor ✅ Kommt zu zweit: Eine Person zahlt, die zweite isst und trinkt GRATIS ✅ Gilt für unser All You Can Eat & Drink Buffet ✅ Von ",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from zushimarket Sign up for Instagram to stay in the loop. Sign up Log in zushimarket • Follow Original audio zushimarket 2d Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere Follower! So funktioniert’s: ✅ Folge @zushimarket und zeig dein Follow an der Kasse vor ✅ Kommt zu zweit: Eine Person zahlt, die zweite isst und trinkt GRATIS ✅ Gilt für unser All You Can Eat & Drink Buffet ✅ Von Sonntag, 6.12. bis Dienstag, 8.12.2026, täglich von 11 bis 22 Uhr 📍 Babenbergerstraße 5, 1010 Wien Markiere die Person, die du mitbringst! 👇💚 #zushimarket #grandopening #allyoucaneat #restaurantvienna #neueröffnung chiara_reutterer 1d 😍😍😍😍 Like Reply elena.katrin.pojer 1d 😍 Like Reply 82 2 2 days ago Log in to like or comment. More posts from zushimarket See "
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from zushimarket Sign up for Instagram to stay in the loop. Sign up Log in zushimarket • Follow Original audio zushimarket 4d Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exklusiven 1+1 Deal für unsere Follower! So funktioniert’s: ✅ Folge @zushimarket und zeig dein Follow an der Kasse vor ✅ Kommt zu zweit: Eine Person zahlt, die zweite isst und trinkt GRATIS ✅ Gilt für unser All You Can Eat & Drink Buffet ✅ Von Sonntag, 6.12. bis Dienstag, 8.12.2026, täglich von 11 bis 22 Uhr 📍 Babenbergerstraße 5, 1010 Wien Markiere die Person, die du mitbringst! 👇💚 #zushimarket #grandopening #allyoucaneat #restaurantvienna #neueröffnung chiara_reutterer 3d 😍😍😍😍 Like Reply elena.katrin.pojer 3d 😍 Like Reply 90 2 4 days ago Log in to like or comment. More posts from zushimarket See "
       },
       "dates": {
         "publicationDate": "2026-11-29T23:59:59.999Z",
         "publicationDateSource": "contextPublished",
         "targetDateSource": "url",
-        "targetDateRaw": "61 likes, 2 comments - zushimarket on November 29, 2026: \"Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exkl",
+        "targetDateRaw": "64 likes, 2 comments - zushimarket on November 29, 2026: \"Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’s einen exkl",
         "targetDateKind": "end",
         "validOn": "",
         "validFrom": "",
@@ -269,7 +364,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
+      "checkedAt": "2026-12-03T10:36:19.965Z",
       "page": {
         "title": "",
         "description": "",
@@ -307,13 +402,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.550Z",
+      "checkedAt": "2026-12-03T10:36:21.000Z",
       "page": {
         "title": "Köfteci Viyana on Instagram: \"Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #k",
-        "description": "19 likes, 1 comments - kofteci_wien on November 26, 2026: \"Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #köfteci #wien\".",
+        "description": "22 likes, 1 comments - kofteci_wien on November 26, 2026: \"Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #köfteci #wien\".",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from kofteci_wien Sign up for Instagram to stay in the loop. Sign up Log in sevdaaydin80 sezginaydin58 meteaydnn kofteci_wien and 2 others Vienna, Austria kofteci_wien 5d Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #köfteci #wien sezginaydin58 5d 🔥🔥🔥🔥🔥 Like Reply 19 1 5 days ago Log in to like or comment. More posts from kofteci_wien See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederla"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from kofteci_wien Sign up for Instagram to stay in the loop. Sign up Log in sevdaaydin80 sezginaydin58 meteaydnn kofteci_wien and 2 others Vienna, Austria kofteci_wien 6d Draußen kalt? Hier bei uns wird‘s warm! 🥣 Zu jedem Sandwich gibt’s jetzt eine Suppe GRATIS dazu - perfekt um die kalten Wintertage gemeinsam zu überbrücken! #winter #angebot #comfortfood #köfteci #wien sezginaydin58 6d 🔥🔥🔥🔥🔥 Like Reply 22 1 6 days ago Log in to like or comment. More posts from kofteci_wien See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederla"
       },
       "dates": {
         "publicationDate": "2026-11-26T23:59:59.999Z",
@@ -345,7 +440,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
+      "checkedAt": "2026-12-03T10:36:19.965Z",
       "page": {
         "title": "",
         "description": "",
@@ -383,7 +478,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.929Z",
+      "checkedAt": "2026-12-03T10:36:21.361Z",
       "page": {
         "title": "M2 La Romana on Instagram: \"Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen",
         "description": "「Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen nur 11,50 € 🛵 JETZT BESTELLEN ! 📍 ODER DIREKT VORBEIKOMMEN ! Wir freuen uns auf euch 🤍 #pizzawien #wienessen #viennafood #1120wien #fypシ」 - 2026年11月26日、m2_laromana",
@@ -391,7 +486,7 @@
         "headings": [
           "No comments yet."
         ],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from m2_laromana Sign up for Instagram to stay in the loop. Sign up Log in m2_laromana • Follow AI content Wien, Austria m2_laromana 5d Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen nur 11,50 € 🛵 JETZT BESTELLEN ! 📍 ODER DIREKT VORBEIKOMMEN ! Wir freuen uns auf euch 🤍 #pizzawien #wienessen #viennafood #1120wien #fypシ No comments yet. Start the conversation. 5 days ago Log in to like or comment. More posts from m2_laromana See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Españ"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from m2_laromana Sign up for Instagram to stay in the loop. Sign up Log in m2_laromana • Follow AI content Wien, Austria m2_laromana 1w Unser November-Angebot bleibt auch im Dezember bestehen ! ✨ Egal ob klassisch oder etwas Besonderes - bei uns ist für jeden Geschmack etwas dabei. • Klassische Pizzen ab 8,50 € • Spezialpizzen nur 11,50 € 🛵 JETZT BESTELLEN ! 📍 ODER DIREKT VORBEIKOMMEN ! Wir freuen uns auf euch 🤍 #pizzawien #wienessen #viennafood #1120wien #fypシ No comments yet. Start the conversation. 7 days ago Log in to like or comment. More posts from m2_laromana See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Españ"
       },
       "dates": {
         "publicationDate": "2026-11-26T09:20:13.000Z",
@@ -423,13 +518,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:20.848Z",
+      "checkedAt": "2026-12-03T10:36:21.459Z",
       "page": {
         "title": "Panda Eis Wien | Eis & Café on Instagram: \"Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 ",
-        "description": "24 likes, 1 comments - panda.eis on November 25, 2026: \"Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 € und frischer Crêpe 5,00 €. Alles to go. Lieferung im 1., 3. und 4. Bezirk ab 20 € Bestellwert. 📍 PANDA EIS · Seilerstätte 16, 1010 Wien Visiting Vienna? Stop by for coffee, breakfast a",
+        "description": "27 likes, 1 comments - panda.eis on November 25, 2026: \"Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 € und frischer Crêpe 5,00 €. Alles to go. Lieferung im 1., 3. und 4. Bezirk ab 20 € Bestellwert. 📍 PANDA EIS · Seilerstätte 16, 1010 Wien Visiting Vienna? Stop by for coffee, breakfast a",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from panda.eis Sign up for Instagram to stay in the loop. Sign up Log in panda.eis • Follow Original audio panda.eis 6d Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 € und frischer Crêpe 5,00 €. Alles to go. Lieferung im 1., 3. und 4. Bezirk ab 20 € Bestellwert. 📍 PANDA EIS · Seilerstätte 16, 1010 Wien Visiting Vienna? Stop by for coffee, breakfast and fresh crêpes near the Ronacher theatre. #PandaEis #Wien #VisitVienna #FrühstückWien #Ronacher edmondshima76 5d Ma boni je krepe me nutela daje😂 1 like Reply 52 1 6 days ago Log in to like or comment. More posts from panda.eis See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contac"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from panda.eis Sign up for Instagram to stay in the loop. Sign up Log in panda.eis • Follow Original audio panda.eis 1w Frühstück in Wien, gleich beim Ronacher 🐼☕ 07:30–10:00 Uhr 🥐 Kaffee & Croissant · 4,90 € 🥣 Panda Müsli Bowl & Kaffee · 7,50 € Auch bei uns: Espresso 2,00 €, Smash Toast 4,90 € und frischer Crêpe 5,00 €. Alles to go. Lieferung im 1., 3. und 4. Bezirk ab 20 € Bestellwert. 📍 PANDA EIS · Seilerstätte 16, 1010 Wien Visiting Vienna? Stop by for coffee, breakfast and fresh crêpes near the Ronacher theatre. #PandaEis #Wien #VisitVienna #FrühstückWien #Ronacher edmondshima76 6d Ma boni je krepe me nutela daje😂 1 like Reply 55 1 7 days ago Log in to like or comment. More posts from panda.eis See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contac"
       },
       "dates": {
         "publicationDate": "2026-11-25T23:59:59.999Z",
@@ -461,7 +556,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
+      "checkedAt": "2026-12-03T10:36:19.965Z",
       "page": {
         "title": "",
         "description": "",
@@ -489,50 +584,6 @@
       }
     },
     {
-      "dealID": "power-food-186f5a20e785",
-      "sourceUrl": "https://stroeck.at/",
-      "finalUrl": "https://stroeck.at/",
-      "finalHost": "stroeck.at",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.419Z",
-      "page": {
-        "title": "Home Bäckerei Ströck | Backkunst seit 1970.",
-        "description": "Brot & Gebäck regional & Bio, FAIRTRADE, Kaffee, Heiß- und Kaltgetränke vom Barista (auch To-Go), großes Frühstücks-, Snack- und Jausenangebot.",
-        "heading": "Karl macht sichtbar, wer zu Weihnachten fehlt.",
-        "headings": [
-          "Karl macht sichtbar, wer zu Weihnachten fehlt.",
-          "So schmeckt Weihnachten!",
-          "Unsere Winterheißgetränke",
-          "Kittseer Bio-Holzofenbrot",
-          "Zur Zeit sind folgende Produkte bei Ströck in Aktion"
-        ],
-        "textSnippet": "Bäckerei Ströck | Backkunst seit 1970. Zum Inhalt springen Sortiment Filialfinder Neuigkeiten Neuigkeiten dropdown toggle Der Ströck-Adventkalender Aktuelle Neuigkeiten griffig & glatt Gewinnspiele #teamströck Bröselpost Rezepte Karriere Neuigkeiten dropdown toggle Karriere bei Ströck Ströck Karrierezentrum Lehre bei Ströck Mitarbeiter:innenwerbung Alle Jobangebote Über uns Neuigkeiten dropdown toggle Unsere Geschichte Backkunst Nachhaltigkeit FAQ Kontakt Shop Suchen Submit Toggle navigation So schmeckt Weihnachten! Unsere Winterheißgetränke Karl macht sichtbar, wer zu Weihnachten fehlt. Jeder Euro zählt. So schmeckt Weihnachten! Mit unseren Keksen kommen Sie schnell in die richtige Weihnachtsstimmung. Unsere Winterheißgetränke Warme Genussmomente für kalte Tage. Entdecken Sie unsere drei neuen Winterkreationen! Kittseer Bio-Holzofenbrot Unser Meisterstück aus dem Kittseer Holzbackofen. "
-      },
-      "dates": {
-        "publicationDate": "2021-01-27T13:55:29.000Z",
-        "publicationDateSource": "ldDatePublished",
-        "targetDateSource": "url",
-        "targetDateRaw": "8. Dezember",
-        "targetDateKind": "end",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": "2026-12-08"
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": true,
-        "hasValidityDate": true
-      }
-    },
-    {
       "dealID": "meta-ig-18112419914357572",
       "sourceUrl": "https://www.instagram.com/reel/DgK0yyFo1_X/",
       "finalUrl": "https://www.instagram.com/reel/DgK0yyFo1_X/",
@@ -543,13 +594,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.193Z",
+      "checkedAt": "2026-12-03T10:36:21.414Z",
       "page": {
         "title": "Zushi Market on Instagram: \"Bei diesen Preisen musst du keinen Karton essen! 😂🔥 Unser neuer Zushi Market in der Babenbergerstraße 5 eröffnet am 6. Dezember! Zur Feier der Neueröffnung bekommt ihr am 7. Dezember unsere ",
-        "description": "83 likes, 2 comments - zushimarket on November 25, 2026: \"Bei diesen Preisen musst du keinen Karton essen! 😂🔥 Unser neuer Zushi Market in der Babenbergerstraße 5 eröffnet am 6. Dezember! Zur Feier der Neueröffnung bekommt ihr am 7. Dezember unsere Zushi Bowls um nur 1 €! 🤩 So sicherst du dir deine 1 € Bowl: 1️⃣ Komm am 7. Dezember um 13 Uhr in die Babenbergerstraße 5. 2️⃣ Zeige an der Kassa, dass du @zushimarket f",
+        "description": "88 likes, 2 comments - zushimarket on November 25, 2026: \"Bei diesen Preisen musst du keinen Karton essen! 😂🔥 Unser neuer Zushi Market in der Babenbergerstraße 5 eröffnet am 6. Dezember! Zur Feier der Neueröffnung bekommt ihr am 7. Dezember unsere Zushi Bowls um nur 1 €! 🤩 So sicherst du dir deine 1 € Bowl: 1️⃣ Komm am 7. Dezember um 13 Uhr in die Babenbergerstraße 5. 2️⃣ Zeige an der Kassa, dass du @zushimarket f",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from zushimarket Sign up for Instagram to stay in the loop. Sign up Log in zushimarket • Follow Original audio zushimarket 6d Bei diesen Preisen musst du keinen Karton essen! 😂🔥 Unser neuer Zushi Market in der Babenbergerstraße 5 eröffnet am 6. Dezember! Zur Feier der Neueröffnung bekommt ihr am 7. Dezember unsere Zushi Bowls um nur 1 €! 🤩 So sicherst du dir deine 1 € Bowl: 1️⃣ Komm am 7. Dezember um 13 Uhr in die Babenbergerstraße 5. 2️⃣ Zeige an der Kassa, dass du @zushimarket folgst. 3️⃣ Hol dir deine 1 € Bowl mit einem Topping deiner Wahl! Aber Achtung: Die Aktion gilt nur für die ersten 500 Gäste, schnell sein lohnt sich! 👀 📅 1 € Bowl Aktion: 07.12.2026 ab 13 Uhr 📍 Babenbergerstraße 5, 1010 Wien Schick das Video deinen Freunden und sichert euch gemeinsam eure 1 € Bowls! 💚 #zushimarket #grandopening #1eurodeal #neueröffnung #viennafoo"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from zushimarket Sign up for Instagram to stay in the loop. Sign up Log in zushimarket • Follow Original audio zushimarket 1w Bei diesen Preisen musst du keinen Karton essen! 😂🔥 Unser neuer Zushi Market in der Babenbergerstraße 5 eröffnet am 6. Dezember! Zur Feier der Neueröffnung bekommt ihr am 7. Dezember unsere Zushi Bowls um nur 1 €! 🤩 So sicherst du dir deine 1 € Bowl: 1️⃣ Komm am 7. Dezember um 13 Uhr in die Babenbergerstraße 5. 2️⃣ Zeige an der Kassa, dass du @zushimarket folgst. 3️⃣ Hol dir deine 1 € Bowl mit einem Topping deiner Wahl! Aber Achtung: Die Aktion gilt nur für die ersten 500 Gäste, schnell sein lohnt sich! 👀 📅 1 € Bowl Aktion: 07.12.2026 ab 13 Uhr 📍 Babenbergerstraße 5, 1010 Wien Schick das Video deinen Freunden und sichert euch gemeinsam eure 1 € Bowls! 💚 #zushimarket #grandopening #1eurodeal #neueröffnung #viennafoo"
       },
       "dates": {
         "publicationDate": "2026-11-25T23:59:59.999Z",
@@ -581,13 +632,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.436Z",
+      "checkedAt": "2026-12-03T10:36:21.595Z",
       "page": {
         "title": "EatinVienna – Genuss in Wien on Instagram: \"Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfe",
         "description": "eatinvienna_ on November 25, 2026: \"Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfekt fürs Schülerbudget 👀 @smashking_burger Auch den Trüffelburger und die Trüffelpommes hab ich richtig gefeiert 🤤 Seid ihr Team Burger oder Smash Dürüm? 👇 📍 Viktor Adler Markt 53/54, 1100 Wien #eatinvienn",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from eatinvienna_ Sign up for Instagram to stay in the loop. Sign up Log in eatinvienna_ and smashking_burger Original audio eatinvienna_ 6d Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfekt fürs Schülerbudget 👀 @smashking_burger Auch den Trüffelburger und die Trüffelpommes hab ich richtig gefeiert 🤤 Seid ihr Team Burger oder Smash Dürüm? 👇 📍 Viktor Adler Markt 53/54, 1100 Wien #eatinvienna #wien #smashking #smashburger #dürüm hsmhsyn2361 1d 🔥🔥🔥 Like Reply sara738265 6d 👏 Like Reply burhantekbas 6d 🔥🔥🔥 1 like Reply gulaybyrktr61 6d 👏👏👏👏👏👏👏👏 2 likes Reply sevotekbas 6d 😍😍😍😍😍😍😍😍😍 1 like Reply carlos_fatih 6d schmeckt echt super nur empfehlenswerrt... eigentlich schmeckt alles superrr 😋😋😋 1 "
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from eatinvienna_ Sign up for Instagram to stay in the loop. Sign up Log in eatinvienna_ and smashking_burger Original audio eatinvienna_ 1w Schüler Mittagessen für nur 4 € im Zehnten? 🌯🔥 Bei Smash King bekommt ihr einen Smash Dürüm mit gesmashtem Rindfleisch, Salat, Soße und sogar Pommes im arabischen Brot, perfekt fürs Schülerbudget 👀 @smashking_burger Auch den Trüffelburger und die Trüffelpommes hab ich richtig gefeiert 🤤 Seid ihr Team Burger oder Smash Dürüm? 👇 📍 Viktor Adler Markt 53/54, 1100 Wien #eatinvienna #wien #smashking #smashburger #dürüm hsmhsyn2361 2d 🔥🔥🔥 Like Reply sara738265 1w 👏 Like Reply burhantekbas 1w 🔥🔥🔥 1 like Reply gulaybyrktr61 1w 👏👏👏👏👏👏👏👏 2 likes Reply sevotekbas 1w 😍😍😍😍😍😍😍😍😍 1 like Reply carlos_fatih 1w schmeckt echt super nur empfehlenswerrt... eigentlich schmeckt alles superrr 😋😋😋 1 "
       },
       "dates": {
         "publicationDate": "2026-11-25T23:59:59.999Z",
@@ -609,82 +660,6 @@
       }
     },
     {
-      "dealID": "g2-n6s0ab",
-      "sourceUrl": "https://www.lieferando.at/speisekarte/kaisers-landstrasser-hauptstrasse",
-      "finalUrl": "https://www.lieferando.at/speisekarte/kaisers-landstrasser-hauptstrasse",
-      "finalHost": "www.lieferando.at",
-      "status": "blocked",
-      "httpStatus": 403,
-      "invalid": false,
-      "transientError": true,
-      "blockedByProtection": true,
-      "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
-      "page": {
-        "title": "",
-        "description": "",
-        "heading": "",
-        "headings": [],
-        "textSnippet": ""
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": false,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": false,
-        "hasPublicationDate": false,
-        "hasValidityDate": false
-      }
-    },
-    {
-      "dealID": "g2-1r6uo4j",
-      "sourceUrl": "https://www.lieferando.at/speisekarte/nordsee-wien-waehringer-strasse",
-      "finalUrl": "https://www.lieferando.at/speisekarte/nordsee-wien-waehringer-strasse",
-      "finalHost": "www.lieferando.at",
-      "status": "blocked",
-      "httpStatus": 403,
-      "invalid": false,
-      "transientError": true,
-      "blockedByProtection": true,
-      "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
-      "page": {
-        "title": "",
-        "description": "",
-        "heading": "",
-        "headings": [],
-        "textSnippet": ""
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": false,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": false,
-        "hasPublicationDate": false,
-        "hasValidityDate": false
-      }
-    },
-    {
       "dealID": "meta-ig-18657113116042005",
       "sourceUrl": "https://www.instagram.com/reel/DgFPuNaRrFg/",
       "finalUrl": "https://www.instagram.com/reel/DgFPuNaRrFg/",
@@ -695,7 +670,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.377Z",
+      "checkedAt": "2026-12-03T10:36:21.442Z",
       "page": {
         "title": "Burgermanufaktur on Instagram: \"Kauf 3, zahl 2 – der dritte Burger geht auf uns 🍔🍔🍔 Drei saftige Hamburger, frisch zubereitet, um nur 17,34 € statt 28,15 €. Das sind 38 % weniger! Perfekt für den Abend mit Freunden, f",
         "description": "0 likes, 0 comments - burgermanufaktur_at on November 23, 2026: \"Kauf 3, zahl 2 – der dritte Burger geht auf uns 🍔🍔🍔 Drei saftige Hamburger, frisch zubereitet, um nur 17,34 € statt 28,15 €. Das sind 38 % weniger! Perfekt für den Abend mit Freunden, fürs Büro oder einfach für dich allein – wir verraten's niemandem 😏 Wen nimmst du mit? Markier deine Leute 👇 Online bestellen – zum Abholen oder liefern lassen: 👉 bu",
@@ -725,44 +700,6 @@
       }
     },
     {
-      "dealID": "fc4g-13jty2q",
-      "sourceUrl": "https://www.instagram.com/p/DgFPlPJoqt-/",
-      "finalUrl": "https://www.instagram.com/p/DgFPlPJoqt-/",
-      "finalHost": "www.instagram.com",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.021Z",
-      "page": {
-        "title": "Instagram",
-        "description": "",
-        "heading": "",
-        "headings": [],
-        "textSnippet": "Instagram"
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": false,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": false,
-        "hasPublicationDate": false,
-        "hasValidityDate": false
-      }
-    },
-    {
       "dealID": "merchant-web-ffa1ce705e966323ca5d",
       "sourceUrl": "https://viennasweets.com/de/offers",
       "finalUrl": "https://viennasweets.com/de/offers",
@@ -773,7 +710,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.323Z",
+      "checkedAt": "2026-12-03T10:36:21.472Z",
       "page": {
         "title": "Aktuelle Angebote | Vienna Sweets & Gifts",
         "description": "Kostproben, Sonderpreise und ein Blick in unser Geschäft am Neuer Markt.",
@@ -807,126 +744,6 @@
       }
     },
     {
-      "dealID": "g2-acp99i",
-      "sourceUrl": "https://wolt.com/de-at/aut/vienna/restaurant/dont-call-it-pizza",
-      "finalUrl": "https://wolt.com/de-at/aut/vienna/restaurant/dont-call-it-pizza",
-      "finalHost": "wolt.com",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.641Z",
-      "page": {
-        "title": "Don't Call It Pizza 1120 | Wolt | Lieferservice | Wien",
-        "description": "Jetzt Speisekarte ansehen und bestellen | It's Not Just Pizza, It's a Culinary Revolution: Don't Call it Pizza",
-        "heading": "Don't Call It Pizza 1120",
-        "headings": [
-          "Don't Call It Pizza 1120",
-          "Seasonal Highlights",
-          "Torta della Nonna",
-          "Ähnliche Restaurants ansehen",
-          "Adresse"
-        ],
-        "textSnippet": "Don't Call It Pizza 1120 | Wolt | Lieferservice | Wien 0 Bestellung ansehen € 0,00 Don't Call It Pizza 1120 It's Not Just Pizza, It's a Culinary Revolution: Don't Call it Pizza Seasonal Highlights VORSPEISEN SUPPEN SALATE PASTA KLASSISCHE PIZZEN BIANCHE PIZZEN SPEZIELLE PIZZEN NACHTISCH ALKOHOLFREIE GETRÄNKE ALKOHOLISCHE GETRÄNKE Dieses Menü ist in Deutsch. Möchtest du eine maschinell erstellte Übersetzung des Menüs sehen? Übersetzen Immer Seasonal Highlights € 8,90 Torta della Nonna VORSPEISEN It's Not Just Pizza, It's a Culinary Revolution: Don't Call it Pizza Ähnliche Restaurants ansehen Pizza , Suppe , Salat , Pasta , Don't Call It Pizza Adresse Breitenfurter Str. 6 1120 Wien Siehe Karte Lieferzeiten Montag 17:45–22:30 Dienstag 18:00–22:30 Mittwoch 18:00–22:30 Donnerstag 18:00–22:30 Freitag 18:00–22:30 Samstag 12:00–22:30 Sonntag 12:00–22:30 Weitere Informationen +4319346350 Wolt Wie"
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": true,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": false,
-        "hasPublicationDate": false,
-        "hasValidityDate": false
-      }
-    },
-    {
-      "dealID": "meta-ig-18140009089632190",
-      "sourceUrl": "https://www.instagram.com/reel/Df9Ve88trp-/",
-      "finalUrl": "https://www.instagram.com/reel/Df9Ve88trp-/",
-      "finalHost": "www.instagram.com",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.502Z",
-      "page": {
-        "title": "𝗕𝗨𝗥𝗚𝗘𝗥 𝗕𝗥𝗢𝗧𝗛𝗘𝗥𝗦 on Instagram: \"Zocken bis in die Nacht und der Magen knurrt? Wir liefern den Nachschub. 🎮🍔 Der GTA GAMER DEAL beinhaltet: 🍔 1 Burger 🍟 1 Fries 🍗 8 pcs Fingerfood 🥤 1 Getränk 0,33 l All",
-        "description": "burgerbrothers20 on November 20, 2026: \"Zocken bis in die Nacht und der Magen knurrt? Wir liefern den Nachschub. 🎮🍔 Der GTA GAMER DEAL beinhaltet: 🍔 1 Burger 🍟 1 Fries 🍗 8 pcs Fingerfood 🥤 1 Getränk 0,33 l Alles in einer Box, ab € 21,90. 📲 Bestell direkt in der Burger Brothers App (Link in Bio) 🛵 Auch bei Lieferando, Wolt und foodora 📍 Jägerstraße 40, 1200 Wien Controller in der Hand lassen, ums Essen kümmer",
-        "heading": "",
-        "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from burgerbrothers20 Sign up for Instagram to stay in the loop. Sign up Log in burgerbrothers20 • Follow Original audio burgerbrothers20 1w Zocken bis in die Nacht und der Magen knurrt? Wir liefern den Nachschub. 🎮🍔 Der GTA GAMER DEAL beinhaltet: 🍔 1 Burger 🍟 1 Fries 🍗 8 pcs Fingerfood 🥤 1 Getränk 0,33 l Alles in einer Box, ab € 21,90. 📲 Bestell direkt in der Burger Brothers App (Link in Bio) 🛵 Auch bei Lieferando, Wolt und foodora 📍 Jägerstraße 40, 1200 Wien Controller in der Hand lassen, ums Essen kümmern wir uns. Mission erfüllt. ✅ #burgerbrothers #gamerdeal #gta6 #gaming #zocken #burgerwien #fingerfood #wienisst #foodwien #lieferservicewien #brigittenau #1200wien orhans_1907 1w 🔥🔥🔥 Like Reply 1 November 20 Log in to like or comment. More posts from burgerbrothers20 See more posts Meta About Blog Jobs Help API Privacy Consumer He"
-      },
-      "dates": {
-        "publicationDate": "2026-11-20T23:59:59.999Z",
-        "publicationDateSource": "contextPublished",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": true,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": true,
-        "hasValidityDate": false
-      }
-    },
-    {
-      "dealID": "g2-oyxgdj",
-      "sourceUrl": "https://www.lieferando.at/speisekarte/kitchen-23-1230",
-      "finalUrl": "https://www.lieferando.at/speisekarte/kitchen-23-1230",
-      "finalHost": "www.lieferando.at",
-      "status": "blocked",
-      "httpStatus": 403,
-      "invalid": false,
-      "transientError": true,
-      "blockedByProtection": true,
-      "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
-      "page": {
-        "title": "",
-        "description": "",
-        "heading": "",
-        "headings": [],
-        "textSnippet": ""
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": false,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": false,
-        "hasPublicationDate": false,
-        "hasValidityDate": false
-      }
-    },
-    {
       "dealID": "meta-ig-17957451630296459",
       "sourceUrl": "https://www.instagram.com/reel/Df6-pVox_B_/",
       "finalUrl": "https://www.instagram.com/reel/Df6-pVox_B_/",
@@ -937,7 +754,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.079Z",
+      "checkedAt": "2026-12-03T10:36:21.731Z",
       "page": {
         "title": "Lisa entdeckt 🇦🇹 on Instagram: \"anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien\"",
         "description": "69 likes, 13 comments - lisa.maria.b on November 19, 2026: \"anzeige bis zu -40% Rabatt mit den Lieferando Super Deals bei @ciosgrill 🤝 @lieferandoat @ciosgrill 📍Franz-Josefs-Kai 15, 1010 Wien\".",
@@ -975,7 +792,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.520Z",
+      "checkedAt": "2026-12-03T10:36:21.481Z",
       "page": {
         "title": "EVO Fitness Österreich| Eröffnung Anfang 2027",
         "description": "Get early access to the opening offer of EVO Fitness in Vienna. Offer available for the first 500 members only.",
@@ -1003,44 +820,6 @@
       }
     },
     {
-      "dealID": "g2-1kg4kae",
-      "sourceUrl": "https://www.lieferando.at/en/menu/bk-lc-wien-lugner-city",
-      "finalUrl": "https://www.lieferando.at/en/menu/bk-lc-wien-lugner-city",
-      "finalHost": "www.lieferando.at",
-      "status": "blocked",
-      "httpStatus": 403,
-      "invalid": false,
-      "transientError": true,
-      "blockedByProtection": true,
-      "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
-      "page": {
-        "title": "",
-        "description": "",
-        "heading": "",
-        "headings": [],
-        "textSnippet": ""
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": false,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": false,
-        "hasPublicationDate": false,
-        "hasValidityDate": false
-      }
-    },
-    {
       "dealID": "g2-13q9t1x",
       "sourceUrl": "https://www.preisjaeger.at/deals/xxxlutz-restaurant-gutscheine-ab-1711-zb-2x-schnitzel-mit-pommer-fur-8eur-oder-2x-grillteller-fur-12eur-372595",
       "finalUrl": "https://www.preisjaeger.at/deals/xxxlutz-restaurant-gutscheine-ab-1711-zb-2x-schnitzel-mit-pommer-fur-8eur-oder-2x-grillteller-fur-12eur-372595",
@@ -1051,7 +830,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.602Z",
+      "checkedAt": "2026-12-03T10:36:21.694Z",
       "page": {
         "title": "XXXLutz Restaurant Gutscheine ab 17.11 z.B. 2x Schnitzel mit Pommes für 8€ oder 2x Grillteller für 12€",
         "description": "Hey PJ Ab morgen gibt es im XXXLutz Restaurant wieder neue Gutscheine. Unter anderem 2x Schnitzel mit Pommes um 8€, 2x Grillteller für 12€ oder Winzer…",
@@ -1095,7 +874,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.614Z",
+      "checkedAt": "2026-12-03T10:36:21.706Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1133,7 +912,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.613Z",
+      "checkedAt": "2026-12-03T10:36:21.707Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1171,7 +950,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.705Z",
+      "checkedAt": "2026-12-03T10:36:21.710Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1209,7 +988,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.754Z",
+      "checkedAt": "2026-12-03T10:36:21.931Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1247,7 +1026,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.710Z",
+      "checkedAt": "2026-12-03T10:36:21.709Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1285,7 +1064,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.868Z",
+      "checkedAt": "2026-12-03T10:36:21.935Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1323,7 +1102,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.822Z",
+      "checkedAt": "2026-12-03T10:36:21.964Z",
       "page": {
         "title": "Ryanair",
         "description": "Book direct at the official Ryanair.com website to guarantee that you get the best prices on Ryanair's cheap flights.",
@@ -1351,88 +1130,6 @@
       }
     },
     {
-      "dealID": "fc4g-w3wqsu",
-      "sourceUrl": "https://www.marktguru.at/mb/nescafe-espresso-concentrate-1-1-gratis-cashback-6566",
-      "finalUrl": "https://www.marktguru.at/mb/nescafe-espresso-concentrate-1-1-gratis-cashback-6566",
-      "finalHost": "www.marktguru.at",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.227Z",
-      "page": {
-        "title": "NESCAFÉ Espresso Concentrate 1+1 gratis! mit 1+1 - Cashback - marktguru.at",
-        "description": "NESCAFÉ Espresso Concentrate 1+1 gratis! jetzt mit 1+1 Cashback auf deinen Einkauf. Mit dieser Aktion erhältst du bares Geld zurück. Mehr Angebote & Prospekte auf marktguru.at",
-        "heading": "NESCAFÉ Espresso Concentrate",
-        "headings": [
-          "NESCAFÉ Espresso Concentrate",
-          "Bedingungen",
-          "Einfach Geld zurück mit der marktguru App!",
-          "Beliebte Cashback Angebote",
-          "Jetzt App downloaden und beim nächsten Einkauf sparen!"
-        ],
-        "textSnippet": "NESCAFÉ Espresso Concentrate 1+1 gratis! mit 1+1 - Cashback - marktguru.at Zum Hauptinhalt springen marktguru Prospekte & Cashback marktguru Österreich Kostenlos bei Google Play Installieren DIE Angebote App 4.080.771 Flugblätter & Angebote EIN KLICK - DEINE PROSPEKTE IM BLICK Standort festlegen Prospekte Angebote Cashback NESCAFÉ Espresso Concentrate 1+1 Cashback 54% verfügbar 3x Einlösbar pro Person App Downloaden & Cashback kassieren Aktuelle Nestlé Angebote Bedingungen Kurzinfo zur Aktion: Start der Aktion: 6.11.2026 9:00 Aktion : 1+1 gratis beim Kauf von zwei NESCAFÉ Espresso Concentrate Wo gültig : Alle Geschäfte in Österreich (Erhältlich bei: Billa, Billa Plus, Interspar, Eurospar) Einlösebedingungen: - Der ganze Kassenbon muss vollständig, gut und scharf erkennbar sein. Gefaltete Kassenbons werden nicht akzeptiert, da wir sonst den Cashback-Betrag nicht gutschreiben können. - Rec"
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "url",
-        "targetDateRaw": "6.11.2026",
-        "targetDateKind": "end",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": "2026-11-06"
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": false,
-        "hasValidityDate": true
-      }
-    },
-    {
-      "dealID": "g2-1ibrcmr",
-      "sourceUrl": "https://www.lieferando.at/speisekarte/burger-king-r-wien-am-hauptbahnhof",
-      "finalUrl": "https://www.lieferando.at/speisekarte/burger-king-r-wien-am-hauptbahnhof",
-      "finalHost": "www.lieferando.at",
-      "status": "blocked",
-      "httpStatus": 403,
-      "invalid": false,
-      "transientError": true,
-      "blockedByProtection": true,
-      "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
-      "page": {
-        "title": "",
-        "description": "",
-        "heading": "",
-        "headings": [],
-        "textSnippet": ""
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": false,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": false,
-        "hasPublicationDate": false,
-        "hasValidityDate": false
-      }
-    },
-    {
       "dealID": "meta-ig-17985475356121180",
       "sourceUrl": "https://www.instagram.com/p/Dfm29sfOd1X/",
       "finalUrl": "https://www.instagram.com/p/Dfm29sfOd1X/",
@@ -1443,7 +1140,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.790Z",
+      "checkedAt": "2026-12-03T10:36:22.564Z",
       "page": {
         "title": "DANCINGNOODLES on Instagram: \"🎄 Weihnachtszeit bei Dancing Noodles in Wien! 🍜 🎁 Vom 1. - 13. Dezember schenken wir euch ab 100 € Konsum bei uns im Restaurant einen Gutschein im Wert von 20 €. Ob Weihnachtsessen mit de",
         "description": "3 likes, 0 comments - dancingnoodlesvienna on November 11, 2026: \"🎄 Weihnachtszeit bei Dancing Noodles in Wien! 🍜 🎁 Vom 1. - 13. Dezember schenken wir euch ab 100 € Konsum bei uns im Restaurant einen Gutschein im Wert von 20 €. Ob Weihnachtsessen mit der Familie, gemütlicher Abend mit Freunden oder Firmenweihnachtsfeier – bei uns erwarten euch festliche Weihnachtsdeko und frisch von Hand gezogene Nudeln. In unsere",
@@ -1451,7 +1148,7 @@
         "headings": [
           "No comments yet."
         ],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from dancingnoodlesvienna Sign up for Instagram to stay in the loop. Sign up Log in dancingnoodlesvienna • Follow Dancing Noodles dancingnoodlesvienna 2w 🎄 Weihnachtszeit bei Dancing Noodles in Wien! 🍜 🎁 Vom 1. - 13. Dezember schenken wir euch ab 100 € Konsum bei uns im Restaurant einen Gutschein im Wert von 20 €. Ob Weihnachtsessen mit der Familie, gemütlicher Abend mit Freunden oder Firmenweihnachtsfeier – bei uns erwarten euch festliche Weihnachtsdeko und frisch von Hand gezogene Nudeln. In unserer offenen Küche könnt ihr live zusehen, wie unser Koch den Teig von Hand zu langen, feinen Nudeln zieht. Ein Genuss für Augen und Gaumen! ✨ 📍 Dancing Noodles · Schönbrunner Straße 40, 1050 Wien 📞 Reserviert euren Tisch unter 01 545 38 81 Wir freuen uns auf euch! ❤️ #DancingNoodles #WeihnachtsfeierWien #WeihnachtenInWien #HandgezogeneNudeln #Marg"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from dancingnoodlesvienna Sign up for Instagram to stay in the loop. Sign up Log in dancingnoodlesvienna • Follow Dancing Noodles dancingnoodlesvienna 3w 🎄 Weihnachtszeit bei Dancing Noodles in Wien! 🍜 🎁 Vom 1. - 13. Dezember schenken wir euch ab 100 € Konsum bei uns im Restaurant einen Gutschein im Wert von 20 €. Ob Weihnachtsessen mit der Familie, gemütlicher Abend mit Freunden oder Firmenweihnachtsfeier – bei uns erwarten euch festliche Weihnachtsdeko und frisch von Hand gezogene Nudeln. In unserer offenen Küche könnt ihr live zusehen, wie unser Koch den Teig von Hand zu langen, feinen Nudeln zieht. Ein Genuss für Augen und Gaumen! ✨ 📍 Dancing Noodles · Schönbrunner Straße 40, 1050 Wien 📞 Reserviert euren Tisch unter 01 545 38 81 Wir freuen uns auf euch! ❤️ #DancingNoodles #WeihnachtsfeierWien #WeihnachtenInWien #HandgezogeneNudeln #Marg"
       },
       "dates": {
         "publicationDate": "2026-11-11T23:59:59.999Z",
@@ -1483,7 +1180,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.656Z",
+      "checkedAt": "2026-12-03T10:36:22.170Z",
       "page": {
         "title": "IKEA Wien Nord: Freitags länger offen",
         "description": "Hier findest du alle Informationen und Aktionen zum IKEA Einrichtungshaus Wien Nord. Ab 4.9.2026 kannst du jeden Freitag bis 21:00 Uhr shoppen.",
@@ -1495,7 +1192,7 @@
           "Nur im Einrichtungshaus: \"Mach's dir gemütlich\" Angebote*",
           "1€ Frühstück bei IKEA Wien Nord"
         ],
-        "textSnippet": "IKEA Wien Nord: Freitags länger offen - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Remote Shopping Standorte Wien Nord IKEA Einrichtungshaus Wien Nord Hej, VÄLKOMMEN (Willkommen auf Schwedisch) bei IKEA Wien Nord. Wir freuen uns, dich in unserem Einrichtungshaus begrüßen zu dürfen. Angebote | Events & Aktuelles | Services | Anfahrt | Öffnungszeiten Heute schon dein Türchen geöffnet? Vom 1. bis 23. Dezember gibt es in unseren IKEA Einrichtungshäusern Vösendorf, Wien Nord und Wien Westbahnhof an jedem geöffneten Tag ein neues Angebot für dich. * Freu dich auf tolle Adventangebote! *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Family und IKEA Business Network Mitglieder nur bei IKEA Vösendorf, IK"
+        "textSnippet": "IKEA Wien Nord: Freitags länger offen - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Late Night Shopping & Late Night Angebot: Freitags in vielen Einrichtungshäusern Standorte Wien Nord IKEA Einrichtungshaus Wien Nord Hej, VÄLKOMMEN (Willkommen auf Schwedisch) bei IKEA Wien Nord. Wir freuen uns, dich in unserem Einrichtungshaus begrüßen zu dürfen. Angebote | Events & Aktuelles | Services | Anfahrt | Öffnungszeiten Heute schon dein Türchen geöffnet? Vom 1. bis 23. Dezember gibt es in unseren IKEA Einrichtungshäusern Vösendorf, Wien Nord und Wien Westbahnhof an jedem geöffneten Tag ein neues Angebot für dich. * Freu dich auf tolle Adventangebote! *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Famil"
       },
       "dates": {
         "publicationDate": "",
@@ -1517,50 +1214,6 @@
       }
     },
     {
-      "dealID": "gs-585940",
-      "sourceUrl": "https://www.gutscheine.at/converse",
-      "finalUrl": "https://www.gutscheine.at/converse",
-      "finalHost": "www.gutscheine.at",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.469Z",
-      "page": {
-        "title": "Converse Rabattcode ▷ 15% Rabatt + 50% Gutschein!",
-        "description": "Aktuelle Top Converse Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen",
-        "heading": "Converse Rabattcode – Dezember 2026",
-        "headings": [
-          "Converse Rabattcode – Dezember 2026",
-          "Converse Gutscheincodes & Aktionen in Österreich",
-          "Angebot: 15% Studentenrabatt bei Converse!",
-          "Bis zu 50% Rabatt im Converse Sale",
-          "Personalisierte Converse entdecken bei Converse"
-        ],
-        "textSnippet": "Converse Rabattcode ▷ 15% Rabatt + 50% Gutschein! Gutscheine Neueste Gutscheine Exklusive Gutscheine Die besten Gutscheine Shops Die beliebtesten Shops Shops A-Z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0-9 Alle Shops Kategorien Geschenkgutscheine Specials Converse jetzt teilen Converse Rabattcodes Ähnliche Rabattcodes Newsletter abonnieren Häufige Fragen zum Converse Rabattcode Wichtige Fragen zum Angebot, den Aktionen und dem Service bei Converse Ohne Converse Rabattcode: Sparen im Converse Sale Converse Gutscheine 5 Höchster Converse Rabatt € 7,50 Bestandskunden Gutscheine 5 Letztes Update 27.11.2026 Im Onlineshop der Marke Converse wartet auf Sie das komplette Sortiment des Labels. Im Store haben Sie einen direkten Zugriff auf die Neuheiten und die Aktionen der Lifestyle-Marke. Neben einer großen Auswahl an Sport- und Freizeitschuhen entdecken Sie Klamotten mit Kult-Charak"
-      },
-      "dates": {
-        "publicationDate": "",
-        "publicationDateSource": "",
-        "targetDateSource": "url",
-        "targetDateRaw": "Aktuelle Top Converse Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen Converse Rabattcode ▷ 15% Rabatt + 50% Gutschein!",
-        "targetDateKind": "month",
-        "validOn": "",
-        "validFrom": "2026-12-01",
-        "validUntil": "2026-12-31"
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": true,
-        "mentionsDealTitle": false,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": false,
-        "hasValidityDate": true
-      }
-    },
-    {
       "dealID": "g2-1hlgnly",
       "sourceUrl": "https://www.preisjaeger.at/deals/noodle-king-magentakunden-371850",
       "finalUrl": "https://www.preisjaeger.at/deals/noodle-king-magentakunden-371850",
@@ -1571,7 +1224,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:21.819Z",
+      "checkedAt": "2026-12-03T10:36:21.816Z",
       "page": {
         "title": "[Magenta Moments] Noodle King: Ab 10€ Bestellung 6 Mini Frühlingsrollen gratis dazu",
         "description": "Für Magentakunden:Ab 10€ gibt es 6 Mini Frühlingsrollen gratis dazu.Der Gutschein kann nur vorort eingelöst werden.",
@@ -1615,7 +1268,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.690Z",
+      "checkedAt": "2026-12-03T10:36:22.526Z",
       "page": {
         "title": "merkezrestaurant on Instagram: \"🔥 Hühner Döner Kebab + Sariyer Cola oder Ayran nur 3,99 €! 🔥 Frisch gebackenes Pide-Brot, saftiges Dönerfleisch und der echte, klassische Geschmack – wie in alten Zeiten. 🥙✨ #merkezrest",
         "description": "17 likes, 3 comments - merkezrestaurant.at on November 7, 2026: \"🔥 Hühner Döner Kebab + Sariyer Cola oder Ayran nur 3,99 €! 🔥 Frisch gebackenes Pide-Brot, saftiges Dönerfleisch und der echte, klassische Geschmack – wie in alten Zeiten. 🥙✨ #merkezrestaurant #hähnchen #döner #kebab #wien\".",
@@ -1643,50 +1296,6 @@
       }
     },
     {
-      "dealID": "g2-1idbka5",
-      "sourceUrl": "https://www.sparhamster.at/burger-king-gutscheine-oesterreich/",
-      "finalUrl": "https://www.sparhamster.at/burger-king-gutscheine-oesterreich/",
-      "finalHost": "www.sparhamster.at",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.768Z",
-      "page": {
-        "title": "Burger King Gutscheine Österreich – bis 6. Dezember 2026",
-        "description": "Burger King bringt in Österreich regelmäßig neue Gutscheine und Coupons heraus – mit Klassikern wie „1 + 1 gratis“ oder vergünstigten Menüs. Die Burger King Gutscheine findet ihr vor allem in der Burger King App, wo sie meist schon vor dem offiziellen Start verfügbar sind. Wir sammeln für euch jede neue Coupon-Runde, p",
-        "heading": "Passende Deals",
-        "headings": [
-          "Passende Deals",
-          "Burger King Gutscheine Österreich – bis 6. Dezember 2026",
-          "Aktuelle Burger King Gutscheine auf einen Blick",
-          "So löst ihr Burger King Gutscheine ein",
-          "App-Coupons oder Gutscheinheft?"
-        ],
-        "textSnippet": "Burger King Gutscheine Österreich – Coupons & App-Angebote Zum Hauptinhalt springen [uk-sticky]\",\"boundary\":\".tm-header-mobile .uk-navbar-container\"}\"> Passende Deals Bitte Suchbegriff eingeben. Menü .uk-parent; animation: false\" uk-scrollspy-nav=\"closest: li; scroll: true;\"> Angebote Aktionen & Events Black Friday 2026 Cyber Monday Adventkalender Alle Angebote Supermarkt & Getränke Red Bull Energy Drinks Bier Coca-Cola Kaffee Milka Barilla Waschmittel Katzenfutter Technik & Gaming Nintendo Switch PlayStation Xbox Fernseher iPhone AirPods Samsung Handy & TV Haushalt & Pflege Saugroboter Heißluftfritteuse Kaffeevollautomat Dyson Waschmaschine Rasierer Oral-B Spielzeug & Kinder LEGO Tonies Paw Patrol Pokémon Disney Spielzeug Barbie Pampers Shops Elektronik & Haushalt Alza Amazon Bosch electronic4you iBOOD MediaMarkt Ninja Fashion & Beauty Humanic Peek & Cloppenburg s.Oliver Möbel & Baumark"
-      },
-      "dates": {
-        "publicationDate": "2026-11-03T10:00:40.000Z",
-        "publicationDateSource": "ldDatePublished",
-        "targetDateSource": "url",
-        "targetDateRaw": "6. Dezember 2026",
-        "targetDateKind": "end",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": "2026-12-06"
-      },
-      "signals": {
-        "mentionsVienna": false,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": true,
-        "hasValidityDate": true
-      }
-    },
-    {
       "dealID": "meta-ig-18101671448672416",
       "sourceUrl": "https://www.instagram.com/p/DfZ9qMYsGRG/",
       "finalUrl": "https://www.instagram.com/p/DfZ9qMYsGRG/",
@@ -1697,7 +1306,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.487Z",
+      "checkedAt": "2026-12-03T10:36:22.663Z",
       "page": {
         "title": "Napoleon Wien on Instagram: \"Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob ",
         "description": "napoleon.wien on November 6, 2026: \"Napoleon Familienzeit: 50% auf Kindergerichte 😍 Bei unserer Napoleon Familienzeit gibt’s von Montag bis Freitag -50% auf die Kindergerichte 15:30–17:30 Uhr, für alle Kinder bis 12 Jahre! Ob nach der Schule, dem Kindergarten oder einem Ausflug - bei uns im Gasthaus Napoleon könnt ihr mit der ganzen Familie stressfrei essen und genießen. Für unsere kleinen Gäste gibt’s eine eigene K",
@@ -1737,7 +1346,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.899Z",
+      "checkedAt": "2026-12-03T10:36:22.547Z",
       "page": {
         "title": "IKEA Wien Westbahnhof Angebote",
         "description": "Hier findest du alle Angebote im IKEA Einrichtungshaus Wien Westbahnhof.",
@@ -1749,7 +1358,7 @@
           "Nur im Einrichtungshaus: \"Mach's dir gemütlich\" Angebote*",
           "Iss dich satt für den Rabatt"
         ],
-        "textSnippet": "IKEA Wien Westbahnhof Angebote - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Late Night Shopping & Late Night Angebot: Freitags in vielen Einrichtungshäusern Standorte Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Entdecke den IKEA Store-Adventskalender! Vom 1. bis 23. Dezember gibt es bei IKEA Wien Westbahnhof jeden Tag ein neues Angebot für dich.* Heute schon dein Türchen geöffnet? *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Family und IKEA Business Network Mitglieder nur bei IKEA Vösendorf, IKEA Wien Nord und IKEA Wien Westbahnhof und an den Tagen, an denen geöffnet ist. Nicht gültig bei Telefonbestellung und im IKEA."
+        "textSnippet": "IKEA Wien Westbahnhof Angebote - IKEA Österreich Weiter zum Inhalt DE AT Deutsch Deine PLZ Einrichtungshaus auswählen Produkte Räume Angebote & Mehr Planung & Ideen Services Sucheingabefeld leeren Suchen Suche Hej! Jetzt anmelden. Einkaufsliste Warenkorb Remote Shopping Standorte Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Angebote im IKEA Einrichtungshaus Wien Westbahnhof Entdecke den IKEA Store-Adventskalender! Vom 1. bis 23. Dezember gibt es bei IKEA Wien Westbahnhof jeden Tag ein neues Angebot für dich.* Heute schon dein Türchen geöffnet? *Die Angebote gelten nur an den jeweils gültigen Tagen, für IKEA Family und IKEA Business Network Mitglieder nur bei IKEA Vösendorf, IKEA Wien Nord und IKEA Wien Westbahnhof und an den Tagen, an denen geöffnet ist. Nicht gültig bei Telefonbestellung und im IKEA.at Onlineshop. Nur solange der Vorrat reicht. Druck- und Satzfehl"
       },
       "dates": {
         "publicationDate": "",
@@ -1781,13 +1390,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.806Z",
+      "checkedAt": "2026-12-03T10:36:22.584Z",
       "page": {
         "title": "Vorteilsclub der Stadt Wien on Instagram: \"Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied s",
         "description": "50 likes, 2 comments - vorteilsclub.wien on November 4, 2026: \"Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied sparst du bei den rund 20 Wiener Filialen 20 % auf Nudelboxen und ein Getränk deiner Wahl. Das ist nur einer von mehr als 850 Vorteilen in ganz Wien.🎉 Den Link zum Vorteil findest ",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from vorteilsclub.wien Sign up for Instagram to stay in the loop. Sign up Log in vorteilsclub.wien • Follow Original audio vorteilsclub.wien 3w Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied sparst du bei den rund 20 Wiener Filialen 20 % auf Nudelboxen und ein Getränk deiner Wahl. Das ist nur einer von mehr als 850 Vorteilen in ganz Wien.🎉 Den Link zum Vorteil findest du in unserer Bio! #VorteilsclubWien #NoodleKing #AsiatischEssen #EssenWien #Vorteilsclub #wienfoodguide rebekkaisabella_ 3w 🔥 1 like Reply tschalapinke_ 3w 🙌 1 like Reply 50 2 November 4 Log in to like or comment. More posts from vorteilsclub.wien See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Inst"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from vorteilsclub.wien Sign up for Instagram to stay in the loop. Sign up Log in vorteilsclub.wien • Follow Original audio vorteilsclub.wien 4w Nudeln, Sushi oder doch Wok-Gerichte? 🍜 Bei Noodle King gibt es eine große Auswahl frisch zubereiteter asiatischer Köstlichkeiten. 🍣 Und das Beste: Als Vorteilsclub-Mitglied sparst du bei den rund 20 Wiener Filialen 20 % auf Nudelboxen und ein Getränk deiner Wahl. Das ist nur einer von mehr als 850 Vorteilen in ganz Wien.🎉 Den Link zum Vorteil findest du in unserer Bio! #VorteilsclubWien #NoodleKing #AsiatischEssen #EssenWien #Vorteilsclub #wienfoodguide rebekkaisabella_ 4w 🔥 1 like Reply tschalapinke_ 4w 🙌 1 like Reply 50 2 November 4 Log in to like or comment. More posts from vorteilsclub.wien See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Inst"
       },
       "dates": {
         "publicationDate": "2026-11-04T23:59:59.999Z",
@@ -1819,7 +1428,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:22.830Z",
+      "checkedAt": "2026-12-03T10:36:22.310Z",
       "page": {
         "title": "Aktionen | Bäckerei Schwarz",
         "description": "",
@@ -1859,13 +1468,13 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:23.341Z",
+      "checkedAt": "2026-12-03T10:36:22.725Z",
       "page": {
         "title": "Restaurant Abby am Rochusmarkt on Instagram: \"🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Ges",
         "description": "41 likes, 6 comments - abby.am.rochusmarkt on November 3, 2026: \"🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Geschmack dort, wo er hingehört. 🤤 Diese Qualität zu diesem Preis? Eigentlich kaum möglich. Aber für unsere Kunden machen wir es möglich! ❤️ 🔥 2x saftiges Beef 🍔 Frisch gesmasht 💥 ",
         "heading": "",
         "headings": [],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from abby.am.rochusmarkt Sign up for Instagram to stay in the loop. Sign up Log in abby.am.rochusmarkt • Follow altego_music • DROP IT LIKE ITS HOT x STAYIN ALIVE (ALTÉGO MIX) abby.am.rochusmarkt 4w 🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Geschmack dort, wo er hingehört. 🤤 Diese Qualität zu diesem Preis? Eigentlich kaum möglich. Aber für unsere Kunden machen wir es möglich! ❤️ 🔥 2x saftiges Beef 🍔 Frisch gesmasht 💥 Voller Geschmack 💰 Nur 9,90 € ⏳ Achtung: Dieses Angebot gilt nur bis zum 31.12.2026! 📍 ABBY Restaurant – Wien Wer sagt, dass Qualität teuer sein muss? 😉 #AbbyRestaurant #Smashburger #Doppelsmashburger #WienFood #BurgerLiebe WienEats BurgerDeal xhxsxnx 3w halal? Like Reply kimi.as11 4w 🔥 🔥🌶️ 1 lik"
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from abby.am.rochusmarkt Sign up for Instagram to stay in the loop. Sign up Log in abby.am.rochusmarkt • Follow altego_music • DROP IT LIKE ITS HOT x STAYIN ALIVE (ALTÉGO MIX) abby.am.rochusmarkt 4w 🍔 DOPPEL SMASHBURGER FÜR NUR 9,90 €! 🔥 Ein Smashburger ist nicht einfach nur ein Burger! Bei ABBY smashen wir nicht den ganzen Saft aus dem Fleisch – bei uns bleibt der Geschmack dort, wo er hingehört. 🤤 Diese Qualität zu diesem Preis? Eigentlich kaum möglich. Aber für unsere Kunden machen wir es möglich! ❤️ 🔥 2x saftiges Beef 🍔 Frisch gesmasht 💥 Voller Geschmack 💰 Nur 9,90 € ⏳ Achtung: Dieses Angebot gilt nur bis zum 31.12.2026! 📍 ABBY Restaurant – Wien Wer sagt, dass Qualität teuer sein muss? 😉 #AbbyRestaurant #Smashburger #Doppelsmashburger #WienFood #BurgerLiebe WienEats BurgerDeal xhxsxnx 4w halal? Like Reply kimi.as11 4w 🔥 🔥🌶️ 1 lik"
       },
       "dates": {
         "publicationDate": "2026-11-03T23:59:59.999Z",
@@ -1897,7 +1506,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.326Z",
+      "checkedAt": "2026-12-03T10:36:24.102Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für - ikp Newsroom",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort...",
@@ -1931,46 +1540,6 @@
       }
     },
     {
-      "dealID": "meta-ig-18144789436596678",
-      "sourceUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
-      "finalUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
-      "finalHost": "www.instagram.com",
-      "status": "ok",
-      "httpStatus": 200,
-      "invalid": false,
-      "transientError": false,
-      "blockedByProtection": false,
-      "reason": "",
-      "checkedAt": "2026-12-02T06:06:23.375Z",
-      "page": {
-        "title": "Papa Duck Vienna on Instagram: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestauran",
-        "description": "27 likes, 0 comments - papa.duck.at on October 26, 2026: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood\".",
-        "heading": "No comments yet.",
-        "headings": [
-          "No comments yet."
-        ],
-        "textSnippet": "Instagram Log In Sign Up Never miss a post from papa.duck.at Sign up for Instagram to stay in the loop. Sign up Log in papa.duck.at • Follow Original audio papa.duck.at 5w Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood No comments yet. Start the conversation. 27 October 26 Log in to like or comment. More posts from papa.duck.at See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederlands Polski Português (Brasil)"
-      },
-      "dates": {
-        "publicationDate": "2026-10-26T23:59:59.999Z",
-        "publicationDateSource": "contextPublished",
-        "targetDateSource": "",
-        "targetDateRaw": "",
-        "targetDateKind": "",
-        "validOn": "",
-        "validFrom": "",
-        "validUntil": ""
-      },
-      "signals": {
-        "mentionsVienna": true,
-        "mentionsBrand": true,
-        "mentionsDealTitle": true,
-        "mentionsDealTerms": true,
-        "hasPublicationDate": true,
-        "hasValidityDate": false
-      }
-    },
-    {
       "dealID": "joe-omv-current-5044fa7c7e98-60064851e04f",
       "sourceUrl": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
       "finalUrl": "https://presse.ikp.at/news-wintergenuss-bei-omv-viva-drei-neue-kaffee-kreationen-fuer-die-kalte-jahreszeit?id=251130&menueid=33632&l=deutsch",
@@ -1981,7 +1550,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.326Z",
+      "checkedAt": "2026-12-03T10:36:24.102Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für - ikp Newsroom",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort...",
@@ -2025,7 +1594,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.326Z",
+      "checkedAt": "2026-12-03T10:36:24.102Z",
       "page": {
         "title": "Wintergenuss bei OMV VIVA: Drei neue Kaffee-Kreationen für - ikp Newsroom",
         "description": "Wien, am 2. November 2026. Fruchtig, cremig, winterlich warm: OMV VIVA erweitert sein Sortiment um drei neue Winterdrinks, die Wärme und gute Laune in die kalte Jahreszeit bringen und ab sofort...",
@@ -2069,7 +1638,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:23.642Z",
+      "checkedAt": "2026-12-03T10:36:23.382Z",
       "page": {
         "title": "PADELZONE: Vorteil f&uuml;r alle bei Drei | Drei.at",
         "description": "Dein Plus auf dem Padel-Court. Jetzt bis zu 50 % Rabatt auf eine Doppelstunde Padel-Tennis sichern.",
@@ -2112,7 +1681,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:23.900Z",
+      "checkedAt": "2026-12-03T10:36:23.706Z",
       "page": {
         "title": "Flix sparen: 10 % Online-Rabatt bei FlixBus | Drei.at",
         "description": "Vorteil f&uuml;r alle bei Drei: Flix sparen: 10 % Online-Rabatt bei FlixBus.",
@@ -2155,7 +1724,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.061Z",
+      "checkedAt": "2026-12-03T10:36:23.866Z",
       "page": {
         "title": "Ihr Plus beim Fitbleiben | Drei.at",
         "description": "Kr&auml;ftige +Ersparnisse im Fitnessstudio clever fit.",
@@ -2198,19 +1767,19 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.510Z",
+      "checkedAt": "2026-12-03T10:36:24.782Z",
       "page": {
         "title": "AIDA Neubaugasse | Wolt | Delivery | Vienna",
         "description": "Check out the store and order now | We bake the world a better place",
         "heading": "AIDA Neubaugasse",
         "headings": [
           "AIDA Neubaugasse",
-          "Torte des Monats",
-          "Torte des Monats \"Marokkanertorte\"",
-          "See similar stores",
-          "Address"
+          "Most ordered",
+          "San Sebastian Cheesecake Stück",
+          "Maronitorte Stück",
+          "Apfelstrudel Vanillesauce Gezogen"
         ],
-        "textSnippet": "AIDA Neubaugasse | Wolt | Delivery | Vienna 0 View order €0.00 AIDA Neubaugasse We bake the world a better place Torte des Monats Aktionen und Specials Plunder & Strudel Tortenschnitten Ganze Strudel Ganze Torten Glückwunschtorten Wiener Kaffespezialitäten Italienische Kaffespezialitäten Snacks Frühstück Tee & Heiße Schokolade Smoothies Alkoholfreie Getränke Alkoholische Getränke Geschenke Krapfen Weihnachten This product offering is in German. Would you like to view a machine translation in another language? Translate Not now Torte des Monats €69.00 Torte des Monats \"Marokkanertorte\" 1 pc €69.00/pc Aktionen und Specials We bake the world a better place See similar stores Bakery , Coffee & tea , Aida Address Neubaugasse 64, wien 1070 Vienna See map Delivery times Monday 09:00–17:30 Tuesday 09:00–18:00 Wednesday 09:00–17:30 Thursday 09:00–17:30 Friday 09:00–17:30 Saturday 09:00–17:30 Sund"
+        "textSnippet": "AIDA Neubaugasse | Wolt | Delivery | Vienna 0 View order €0.00 AIDA Neubaugasse We bake the world a better place Discover Most ordered New Torte des Monats Aktionen und Specials Plunder & Strudel Tortenschnitten Ganze Strudel Ganze Torten Glückwunschtorten Wiener Kaffespezialitäten Italienische Kaffespezialitäten Snacks Frühstück Tee & Heiße Schokolade Smoothies Alkoholfreie Getränke Alkoholische Getränke Geschenke Krapfen Weihnachten This product offering is in German. Would you like to view a machine translation in another language? Translate Not now Most ordered See all €7.80 San Sebastian Cheesecake Stück 1 pc €7.80/pc €6.60 Maronitorte Stück 1 pc €6.60/pc €9.50 Apfelstrudel Vanillesauce Gezogen 1 pc €9.50/pc €6.60 Honey Cake 1 pc €6.60/pc €11.90 Wiener Würstel 1 pc €11.90/pc New See all €22.90 Aida Marzipanfrüchte 200 g €114.50/kg €13.20 Windringe 1 pc €13.20/pc €13.20 Windbusserl 1"
       },
       "dates": {
         "publicationDate": "",
@@ -2242,7 +1811,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.052Z",
+      "checkedAt": "2026-12-03T10:36:23.350Z",
       "page": {
         "title": "Blumen Café Vienna • All Day Brunch on Instagram: \"Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedi",
         "description": "54 likes, 3 comments - blumencafe.wien on October 30, 2026: \"Kaffee & Kuchen für nur 6 €? Ja, richtig gelesen! Statt 12 € genießt du bei uns an Werktagen deine Lieblingskombi zum halben Preis🌷 Markiere jemanden, mit dem du unbedingt eine Kaffeepause im Blumencafé einlegen musst! ✨\".",
@@ -2280,7 +1849,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.mcdonalds.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
+      "checkedAt": "2026-12-03T10:36:19.965Z",
       "page": {
         "title": "",
         "description": "",
@@ -2318,7 +1887,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
+      "checkedAt": "2026-12-03T10:36:19.965Z",
       "page": {
         "title": "",
         "description": "",
@@ -2356,7 +1925,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.860Z",
+      "checkedAt": "2026-12-03T10:36:24.406Z",
       "page": {
         "title": "1+1 gratis Pasta mit VAPIANO Studentenrabatt genießen!",
         "description": "Für extra viel Amore: Hol dir diesen verführenden VAPIANO Studentenrabatt aus dem neuen Gutscheinheft mit 1+1 gratis Pasta über die VAPIANO Lovers Ap...",
@@ -2374,11 +1943,11 @@
         "publicationDate": "2026-10-01T00:00:00.000Z",
         "publicationDateSource": "itempropDatePublished",
         "targetDateSource": "url",
-        "targetDateRaw": "28.11.2026",
+        "targetDateRaw": "03.12.2026",
         "targetDateKind": "end",
         "validOn": "",
         "validFrom": "",
-        "validUntil": "2026-11-28"
+        "validUntil": "2026-12-03"
       },
       "signals": {
         "mentionsVienna": false,
@@ -2400,7 +1969,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:24.566Z",
+      "checkedAt": "2026-12-03T10:36:24.416Z",
       "page": {
         "title": "TikTok - Make Your Day",
         "description": "",
@@ -2438,7 +2007,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.443Z",
+      "checkedAt": "2026-12-03T10:36:25.192Z",
       "page": {
         "title": "Startseite",
         "description": "Genießen Sie Ihren Kaffee mit sämtlichen in- und ausländischen Tageszeitungen, Bundesländer-Blättern und Journalen Ihrer Wahl. Probieren Sie unsere Kaffeehaus-Schmankerl, verbringen Sie mit Freunden einen gemütlichen Abend mit diversen Schach- und Kartenspielen in unserem Club- und Fernsehraum oder",
@@ -2482,7 +2051,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.316Z",
+      "checkedAt": "2026-12-03T10:36:25.775Z",
       "page": {
         "title": "Ganesha Restaurant 10 EUR Gutschein - Gutschein.at",
         "description": "10 EUR Gutschein für eine kulinarische Reise durch Indien. Jetzt entdecken und sparen!",
@@ -2526,7 +2095,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.323Z",
+      "checkedAt": "2026-12-03T10:36:25.814Z",
       "page": {
         "title": "HITOMI 10 EUR Gutschein - Gutschein.at",
         "description": "10 EUR Gutschein für feine asiatische Küche, frisch zubereitet am Wok & Grill. Jetzt schlemmen und sparen!",
@@ -2570,7 +2139,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.lieferando.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
+      "checkedAt": "2026-12-03T10:36:19.965Z",
       "page": {
         "title": "",
         "description": "",
@@ -2608,7 +2177,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.561Z",
+      "checkedAt": "2026-12-03T10:36:25.306Z",
       "page": {
         "title": "Alleewirt 1+1 Schnitzel GRATIS - Gutschein.at",
         "description": "1+1 Schnitzel GRATIS beim Alleewirt im 22. Bezirk. Jetzt geniesen und sparen!",
@@ -2652,7 +2221,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.284Z",
+      "checkedAt": "2026-12-03T10:36:25.983Z",
       "page": {
         "title": "Wiener Riesenrad Gutschein: 1+1 Fahrt GRATIS mit dem Wiener Riesenrad - Gutschein.at",
         "description": "Jetzt im Wiener Prater sparen: 1+1 Fahrt mit dem Wiener Riesenrad GRATIS. Gutschein gleich unterwegs mit dem Smartphone einlösen!",
@@ -2696,7 +2265,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.415Z",
+      "checkedAt": "2026-12-03T10:36:25.747Z",
       "page": {
         "title": "Matratzen Discount Gutscheine ▷ Exklusiv 15% Rabatt + 50% Gutschein!",
         "description": "Aktuelle Top Matratzen Discount Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen",
@@ -2708,7 +2277,7 @@
           "Aktion: 50% Rabatt bei Matratzen Discount",
           "Bis zu 44% Rabatt in der Cyber Monday Week"
         ],
-        "textSnippet": "Matratzen Discount Gutscheine ▷ Exklusiv 15% Rabatt + 50% Gutschein! Gutscheine Neueste Gutscheine Exklusive Gutscheine Die besten Gutscheine Shops Die beliebtesten Shops Shops A-Z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0-9 Alle Shops Kategorien Geschenkgutscheine Specials Matratzen Discount jetzt teilen Matratzen Discount Gutscheine Ähnliche Gutscheine Newsletter abonnieren Matratzen Discount Gutschein-FAQ: Wichtige Hinweise Ihre neue Matratze aus dem Matratzen Discount Angebote und Rabatte im Matratzen Discount Matratzen Discount Shop-FAQ: Auf einen Blick Matratzen Discount Gutscheine 3 Höchster Matratzen Discount Rabatt 50 % Bestandskunden Gutscheine 3 Letztes Update 27.11.2026 Sie suchen eine neue Matratze? Dann sollten Sie sich die zahlreichen Angebote im Matratzen Discount nicht entgehen lassen! Freuen Sie sich auf ein herrliches Schlaferlebnis und sichern Sie sich für"
+        "textSnippet": "Matratzen Discount Gutscheine ▷ Exklusiv 15% Rabatt + 50% Gutschein! Gutscheine Neueste Gutscheine Exklusive Gutscheine Die besten Gutscheine Shops Die beliebtesten Shops Shops A-Z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0-9 Alle Shops Kategorien Geschenkgutscheine Specials Matratzen Discount jetzt teilen Matratzen Discount Gutscheine Ähnliche Gutscheine Newsletter abonnieren Matratzen Discount Gutschein-FAQ: Wichtige Hinweise Ihre neue Matratze aus dem Matratzen Discount Angebote und Rabatte im Matratzen Discount Matratzen Discount Shop-FAQ: Auf einen Blick Matratzen Discount Gutscheine 3 Höchster Matratzen Discount Rabatt 50 % Bestandskunden Gutscheine 3 Letztes Update 28.11.2026 Sie suchen eine neue Matratze? Dann sollten Sie sich die zahlreichen Angebote im Matratzen Discount nicht entgehen lassen! Freuen Sie sich auf ein herrliches Schlaferlebnis und sichern Sie sich für"
       },
       "dates": {
         "publicationDate": "",
@@ -2740,7 +2309,7 @@
       "transientError": true,
       "blockedByProtection": true,
       "reason": "www.magenta.at",
-      "checkedAt": "2026-12-02T06:06:19.929Z",
+      "checkedAt": "2026-12-03T10:36:19.965Z",
       "page": {
         "title": "",
         "description": "",
@@ -2778,7 +2347,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.398Z",
+      "checkedAt": "2026-12-03T10:36:25.825Z",
       "page": {
         "title": "SHEIN Rabattcode ▷ 30% Rabatt + 70% Gutschein!",
         "description": "Aktuelle Top SHEIN Gutscheine im Dezember 2026 ✓ Brandneu ✓ frisch geprüft & kostenlos ► Jetzt sichern & sparen",
@@ -2790,7 +2359,7 @@
           "Mehr kaufen - mehr sparen! Bis zu 70% Rabatt",
           "30% Gutschein für Newsletter-Anmeldung + Gratis Versand"
         ],
-        "textSnippet": "SHEIN Rabattcode ▷ 30% Rabatt + 70% Gutschein! Gutscheine Neueste Gutscheine Exklusive Gutscheine Die besten Gutscheine Shops Die beliebtesten Shops Shops A-Z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0-9 Alle Shops Kategorien Geschenkgutscheine Specials SHEIN jetzt teilen SHEIN Rabattcodes Ähnliche Rabattcodes Newsletter abonnieren Häufige Fragen zum Shein Gutscheincode Häufige Fragen zum Shein Service Mit dem Shein Newsletter und den Angeboten im Sale Bares sparen SHEIN Gutscheine 9 Höchster SHEIN Rabatt 99 % Bestandskunden Gutscheine 7 Letztes Update 27.11.2026 Egal, ob Sie Kleider, Schals oder Blusen suchen. Shein bietet Bekleidung und Accessoires für Damen und Herren an. Obendrein finden Sie Beauty-Produkte sowie Dekoration für Ihr Zuhause. Vergessen Sie bei der nächsten Bestellung nicht, mit Ihrem Shein Gutscheincode zu sparen. Mehr anzeigen SHEIN Rabattcode – Dezember 20"
+        "textSnippet": "SHEIN Rabattcode ▷ 30% Rabatt + 70% Gutschein! Gutscheine Neueste Gutscheine Exklusive Gutscheine Die besten Gutscheine Shops Die beliebtesten Shops Shops A-Z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0-9 Alle Shops Kategorien Geschenkgutscheine Specials SHEIN jetzt teilen SHEIN Rabattcodes Ähnliche Rabattcodes Newsletter abonnieren Häufige Fragen zum Shein Gutscheincode Häufige Fragen zum Shein Service Mit dem Shein Newsletter und den Angeboten im Sale Bares sparen SHEIN Gutscheine 9 Höchster SHEIN Rabatt 99 % Bestandskunden Gutscheine 7 Letztes Update 28.11.2026 Egal, ob Sie Kleider, Schals oder Blusen suchen. Shein bietet Bekleidung und Accessoires für Damen und Herren an. Obendrein finden Sie Beauty-Produkte sowie Dekoration für Ihr Zuhause. Vergessen Sie bei der nächsten Bestellung nicht, mit Ihrem Shein Gutscheincode zu sparen. Mehr anzeigen SHEIN Rabattcode – Dezember 20"
       },
       "dates": {
         "publicationDate": "",
@@ -2812,6 +2381,46 @@
       }
     },
     {
+      "dealID": "meta-ig-18144789436596678",
+      "sourceUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
+      "finalUrl": "https://www.instagram.com/reel/De9jT6GspGW/",
+      "finalHost": "www.instagram.com",
+      "status": "ok",
+      "httpStatus": 200,
+      "invalid": false,
+      "transientError": false,
+      "blockedByProtection": false,
+      "reason": "",
+      "checkedAt": "2026-12-03T10:36:25.953Z",
+      "page": {
+        "title": "Papa Duck Vienna on Instagram: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestauran",
+        "description": "27 likes, 0 comments - papa.duck.at on October 26, 2026: \"Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood\".",
+        "heading": "No comments yet.",
+        "headings": [
+          "No comments yet."
+        ],
+        "textSnippet": "Instagram Log In Sign Up Never miss a post from papa.duck.at Sign up for Instagram to stay in the loop. Sign up Log in papa.duck.at • Follow Original audio papa.duck.at 5w Jeden Donnerstag gibt es bei Papa Duck bis Ende 2026 eine „1+1“-Pizza-Aktion 🍕 📍Barnabitengasse 1, 1060 Wien 🕚 Opening hours: 11:00-22:00, kitchen until 21:30 #PapaDuck #ViennaRestaurant #ViennaFoodie #ViennaFood No comments yet. Start the conversation. 27 October 26 Log in to like or comment. More posts from papa.duck.at See more posts Meta About Blog Jobs Help API Privacy Consumer Health Privacy Terms Locations Popular Instagram Lite Meta AI Muse Threads Contact Uploading & Non-Users Meta Verified English Afrikaans العربية Čeština Dansk Deutsch Ελληνικά English English (UK) Español (España) Español فارسی Suomi Français עברית Bahasa Indonesia Italiano 日本語 한국어 Bahasa Melayu Norsk Nederlands Polski Português (Brasil)"
+      },
+      "dates": {
+        "publicationDate": "2026-10-26T23:59:59.999Z",
+        "publicationDateSource": "contextPublished",
+        "targetDateSource": "",
+        "targetDateRaw": "",
+        "targetDateKind": "",
+        "validOn": "",
+        "validFrom": "",
+        "validUntil": ""
+      },
+      "signals": {
+        "mentionsVienna": true,
+        "mentionsBrand": true,
+        "mentionsDealTitle": true,
+        "mentionsDealTerms": true,
+        "hasPublicationDate": true,
+        "hasValidityDate": false
+      }
+    },
+    {
       "dealID": "g2-31pd49",
       "sourceUrl": "https://wienerlazizfood.com/",
       "finalUrl": "https://wienerlazizfood.com/",
@@ -2822,7 +2431,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.513Z",
+      "checkedAt": "2026-12-03T10:36:25.525Z",
       "page": {
         "title": "Wiener Laziz Food — Echte Geschmäcker",
         "description": "Authentische Küche aus dem Herzen Wiens – Döner, Pizza, Burger, Pasta & mehr.",
@@ -2866,7 +2475,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.292Z",
+      "checkedAt": "2026-12-03T10:36:26.260Z",
       "page": {
         "title": "Burger King Gutschein: 1+1 Crispy Chicken GRATIS - Gutschein.at",
         "description": "Jetzt bei Burger King Österreich sparen: 2 Crispy Chicken zum Preis von einem. Gutschein online einlösen – gültig bis 31.12.2026. Jetzt sichern!",
@@ -2910,7 +2519,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.646Z",
+      "checkedAt": "2026-12-03T10:36:26.010Z",
       "page": {
         "title": "Vorteil Pizzamann: Donnerstags 2 + 1 Pizza gratis | Drei.at",
         "description": "Jeden Donnerstag bekommen alle bei Drei bei PIZZAMANN beim Kauf von 2 Pizzen die g&uuml;nstigere gratis dazu. >> Mehr erfahren",
@@ -2953,7 +2562,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.672Z",
+      "checkedAt": "2026-12-03T10:36:26.039Z",
       "page": {
         "title": "Drei KinoDonnerstag: 2 Tickets zum Preis von 1 | Drei.at",
         "description": "F&uuml;r alle bei Drei: Zwei Kinotickets zum Preis von einem bekommen - jeden Donnerstag in jedem Cineplexx-Kino oder Constantin-Film Kino. >> Mehr erfahren",
@@ -2996,7 +2605,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.727Z",
+      "checkedAt": "2026-12-03T10:36:26.029Z",
       "page": {
         "title": "Nordsee: 1+1 Wrap | Drei.at",
         "description": "Hier erf&auml;hrst du mehr &uuml;ber deinen Vorteil bei Nordsee >> Jetzt informieren.",
@@ -3039,7 +2648,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.206Z",
+      "checkedAt": "2026-12-03T10:36:26.654Z",
       "page": {
         "title": "Dein Plus bei der reinsten Entspannung | Drei.at",
         "description": "50 % +Ersparnis f&uuml;r die 2. Eintrittskarte in der Therme Wien.",
@@ -3082,19 +2691,19 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.475Z",
+      "checkedAt": "2026-12-03T10:36:27.167Z",
       "page": {
         "title": "Honu Tiki Bowls - Schultergasse | Wolt | Delivery | Vienna",
         "description": "Order now online from the menu | The Tiki makes the difference!",
         "heading": "Honu Tiki Bowls - Schultergasse",
         "headings": [
           "Honu Tiki Bowls - Schultergasse",
-          "See similar venues",
-          "Address",
-          "Delivery times",
-          "More information"
+          "Most ordered",
+          "Build Your Own Bowl",
+          "Maui Chicken",
+          "Truffle Salmon Teriyaki"
         ],
-        "textSnippet": "Honu Tiki Bowls - Schultergasse | Wolt | Delivery | Vienna 0 View order €0.00 Honu Tiki Bowls - Schultergasse The Tiki makes the difference! BOWLS ALKOHOLFREIE GETRÄNKE ALKOHOLISCHE GETRÄNKE This menu is in German. Would you like to view a machine translation in another language? Translate Not now Something unexpected happened We’re sorry, but something unexpected happened, and this didn’t go as planned. Any chance you could try again? Try again The Tiki makes the difference! See similar venues Bowl , Honu Tiki Bowls Address Schultergasse 2 1010 Vienna See map Delivery times Monday 11:00–20:30 Tuesday 11:00–20:30 Wednesday 11:00–20:30 Thursday 11:00–20:30 Friday 11:00–20:30 Saturday 11:30–21:00 Sunday Closed More information +436763117349 Visit website Wolt Vienna Restaurants | Vienna Honu Tiki Bowls | Vienna Honu Tiki Bowls - Schultergasse Partner with Wolt For couriers For merchants Fo"
+        "textSnippet": "Honu Tiki Bowls - Schultergasse | Wolt | Delivery | Vienna 0 View order €0.00 Honu Tiki Bowls - Schultergasse The Tiki makes the difference! Most ordered BOWLS ALKOHOLFREIE GETRÄNKE ALKOHOLISCHE GETRÄNKE More ( 0 ) This menu is in German. Would you like to view a machine translation in another language? Translate Not now Most ordered Build Your Own Bowl Base, Dressing, Protein, 4 Greens, Soße und Topping deiner Wahl €13.00 Maui Chicken Sushi Reis, Sous-vide Chicken, Teriyaki Soße, Edamame, Gurke, Frühlingszwie-bel, Kirschtomate, Creamy Mayo, Röstzwiebel €14.00 Truffle Salmon Teriyaki Reis, Teriyaki, Lachs, Gurke, Mango, Edamame, Japanese Slaw, Trüffel Mayo, Crunchy Sunflower Seeds €16.00 Spicy Korean Chicken 🌶 Sushi Reis, Spicy Korean Dressing Sous-vide Chicken, Gurke, Edamame, Mais Babyspinat, Creamy Mayo & Crunchy Sunflowers Seed €14.00 Honu Classic Sushi Reis, Lachs, Sesam Dressing A"
       },
       "dates": {
         "publicationDate": "",
@@ -3126,7 +2735,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:25.899Z",
+      "checkedAt": "2026-12-03T10:36:26.670Z",
       "page": {
         "title": "Madame Tussauds Wien: 2 Karten zum Preis von 1 | Drei.at",
         "description": "Ihr Vorteil bei Drei: Hol dir deinen Gutschein f&uuml;r Madame Tussauds Wien: Mit Kaiserin Sisi ein Foto machen, mit David Alaba 11er schie&szlig;en & mit Conchita auf der B&uuml;hne stehen.",
@@ -3169,7 +2778,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.155Z",
+      "checkedAt": "2026-12-03T10:36:26.518Z",
       "page": {
         "title": "IKEA Family Vorteile",
         "description": "Als IKEA Family Mitglied erwarten dich viele exklusive Vorteile. Werde gleich kostenlos Mitglied und profitiere von den tollen Vorteilen.",
@@ -3213,7 +2822,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.490Z",
+      "checkedAt": "2026-12-03T10:36:27.001Z",
       "page": {
         "title": "Lebensmittel teilen statt wegwerfen – foodsharing",
         "description": "Auf foodsharing.de kannst du deine Lebensmittel vor dem Verfall an soziale Einrichtungen oder andere Personen abgeben",
@@ -3251,7 +2860,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.986Z",
+      "checkedAt": "2026-12-03T10:36:27.257Z",
       "page": {
         "title": "",
         "description": "",
@@ -3289,7 +2898,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.299Z",
+      "checkedAt": "2026-12-03T10:36:26.417Z",
       "page": {
         "title": "Hillsong Wien - Austria",
         "description": "",
@@ -3333,7 +2942,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:26.977Z",
+      "checkedAt": "2026-12-03T10:36:27.238Z",
       "page": {
         "title": "CIG Wien · Internationale Kirche in Wien – Come as you are",
         "description": "Zweisprachige Gottesdienste auf Deutsch & Englisch, jeden Sonntag um 10:30 und 17:00 in Wien-Favoriten. Menschen aus 30+ Nationen. Komm, wie du bist.",
@@ -3377,7 +2986,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:27.304Z",
+      "checkedAt": "2026-12-03T10:36:28.067Z",
       "page": {
         "title": "ICF Wien - Kirche erleben",
         "description": "ICF Wien ist eine christliche Freikirche auf biblischer Grundlage ✓ Jeden Sonntag Gottesdienste ✓ authentisch & relevant ► Mehr erfahren!",
@@ -3421,7 +3030,7 @@
       "transientError": false,
       "blockedByProtection": false,
       "reason": "",
-      "checkedAt": "2026-12-02T06:06:27.353Z",
+      "checkedAt": "2026-12-03T10:36:27.083Z",
       "page": {
         "title": "Events - VCC JesusZentrum",
         "description": "Bleib im VCC Jesus Zentrum immer auf dem Laufenden! Entdecke aktuelle Events, Gottesdienste und Angebote. In unserem Infoscreen findest du alle wichtigen Termine und Neuigkeiten. Erlebe inspirierende Veranstaltungen und sei Teil unserer lebendigen Gemeinschaft.",

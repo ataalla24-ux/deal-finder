@@ -1,6 +1,6 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-02T19:43:02.590Z",
+  "checkedAt": "2026-12-03T10:34:23.592Z",
   "beforeCount": 73,
   "afterCount": 73,
   "hidden": [],
@@ -68,7 +68,7 @@
         "id": "meta-ig-18125799325985907",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -110,7 +110,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -389,6 +389,12 @@
         "reason": "missing-or-conflicting-explicit-end"
       },
       {
+        "id": "meta-ig-18144789436596678",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
         "id": "g2-31pd49",
         "eligible": false,
         "action": "retained",
@@ -396,12 +402,6 @@
       },
       {
         "id": "g2-1gbztrr",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "meta-ig-18144789436596678",
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
@@ -487,9 +487,9 @@
     ]
   },
   "ai": {
-    "attempted": 0,
+    "attempted": 1,
     "corrected": 0,
-    "deferred": 0,
+    "deferred": 1,
     "readyForModel": 1,
     "models": {
       "editor": "gpt-6.2-sol",
@@ -523,17 +523,17 @@
         "title",
         "description"
       ],
-      "reason": "model-disabled-for-this-run",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "reason": "model-deferred",
+      "nextAttemptAt": "2026-12-04T10:34:23.592Z",
+      "lastAttemptAt": "2026-12-03T10:34:23.592Z"
     },
     {
       "id": "fc4g-lz0vhn",
       "fields": [
         "dates"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-03T06:03:40.306Z",
+      "reason": "run-stopped-after-model-error",
+      "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ]
