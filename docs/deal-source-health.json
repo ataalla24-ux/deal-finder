@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T01:21:45.448Z",
+  "generatedAt": "2026-12-03T02:05:02.729Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 697,
-    "uniqueCandidates": 672,
-    "distinctCandidates": 684,
+    "totalCandidates": 701,
+    "uniqueCandidates": 676,
+    "distinctCandidates": 688,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -304,7 +304,8 @@
         "meta-instagram",
         "tiktok",
         "instagram-ai",
-        "food-providers"
+        "food-providers",
+        "vienna-websites"
       ]
     }
   },
@@ -1881,6 +1882,101 @@
       "sourceWeightScore": 39
     },
     {
+      "sourceKey": "vienna-websites",
+      "file": "deals-pending-vienna-websites.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wiener Lokal-Angebotsseiten",
+      "totalDeals": 11,
+      "uniqueDeals": 11,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 2,
+      "foodDrinkCount": 10,
+      "promoCount": 8,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Jeden Sonntag gibt es unser Kindermenü für nur 5,90 statt 10,90 – für gemeinsame Genussmomente mit der ganzen Familie!",
+        "Ist deine Stempelkarte voll, schenken wir dir 18,80 € Rabatt auf deinen nächsten Einkauf in unserem Restaurant.",
+        "Bei jeder Bestellung eines Burgers oder einer Bowl zusammen mit einer Beilage gibt es ein 0,3l Omnom Lager oder eine 0,3l Kräuterlimonade gratis dazu."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-03T02:02:03.677Z",
+        "finishedAt": "2026-12-03T02:04:24.670Z",
+        "observedAt": "2026-12-03T02:04:24.670Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "vienna-merchant-discovery-report.json",
+        "counts": {
+          "attemptedPages": 200,
+          "successfulPages": 198,
+          "homepageCandidates": 4,
+          "offerPageCandidates": 7,
+          "retained": 0
+        },
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.2,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 53.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 10
+        },
+        {
+          "value": "trinken",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 7
+        },
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 54,
+      "coverageScore": 15,
+      "precisionScore": 57,
+      "sourceWeightScore": 39
+    },
+    {
       "sourceKey": "flights",
       "file": "deals-pending-flights.json",
       "inventoryAvailable": true,
@@ -1947,99 +2043,6 @@
       "coverageScore": 4,
       "precisionScore": 14,
       "sourceWeightScore": 11
-    },
-    {
-      "sourceKey": "vienna-websites",
-      "file": "deals-pending-vienna-websites.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 7,
-      "uniqueDeals": 7,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 2,
-      "foodDrinkCount": 6,
-      "promoCount": 4,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Jeden Sonntag gibt es unser Kindermenü für nur 5,90 statt 10,90 – für gemeinsame Genussmomente mit der ganzen Familie!",
-        "Ist deine Stempelkarte voll, schenken wir dir 18,80 € Rabatt auf deinen nächsten Einkauf in unserem Restaurant.",
-        "Bei jeder Bestellung eines Burgers oder einer Bowl zusammen mit einer Beilage gibt es ein 0,3l Omnom Lager oder eine 0,3l Kräuterlimonade gratis dazu."
-      ],
-      "lastRun": {
-        "status": "unknown",
-        "outcome": "unknown",
-        "startedAt": "2026-12-01T20:54:21.808Z",
-        "finishedAt": null,
-        "observedAt": "2026-12-01T20:54:21.808Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "vienna-merchant-discovery-report.json",
-        "counts": {
-          "attemptedPages": 10,
-          "homepageCandidates": 0,
-          "offerPageCandidates": 0,
-          "retained": 7
-        },
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.9,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 56.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 6
-        },
-        {
-          "value": "trinken",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 3
-        },
-        {
-          "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 53,
-      "coverageScore": 13,
-      "precisionScore": 57,
-      "sourceWeightScore": 38
     },
     {
       "sourceKey": "instagram-verified",
