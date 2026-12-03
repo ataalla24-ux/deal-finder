@@ -1,0 +1,32 @@
+name: Vienna Official Deals V2 (Review Only)
+on:
+  workflow_dispatch:
+    inputs:
+      live_scan:
+        description: Check official sources and emit aggregate review metrics
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: vienna-official-deals-v2-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Test offline fixtures
+        run: node --test experiments/vienna-official-deals-v2/test.mjs
+      - name: Read-only pilot and aggregate results
+        if: inputs.live_scan
+        run: |
+          node experiments/vienna-official-deals-v2/run.mjs --out "$RUNNER_TEMP/ff-official-deal-review.json" > /dev/null
+          jq '{mode,comparedKnownRows,metrics,lanes:[.lanes[]|{lane,detailsChecked,sourceBacked,failures:(.errors|length)}],candidates:(.candidates|length),held:(.held|length),duplicates:(.duplicates|length),skipped:(.skipped|length)}' "$RUNNER_TEMP/ff-official-deal-review.json"
