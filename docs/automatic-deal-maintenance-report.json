@@ -1,6 +1,6 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-03T10:34:23.592Z",
+  "checkedAt": "2026-12-03T13:23:48.489Z",
   "beforeCount": 73,
   "afterCount": 73,
   "hidden": [],
@@ -68,7 +68,7 @@
         "id": "meta-ig-18125799325985907",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -110,7 +110,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -489,11 +489,11 @@
   "ai": {
     "attempted": 1,
     "corrected": 0,
-    "deferred": 1,
-    "readyForModel": 1,
+    "deferred": 0,
+    "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -523,7 +523,7 @@
         "title",
         "description"
       ],
-      "reason": "model-deferred",
+      "reason": "not-due",
       "nextAttemptAt": "2026-12-04T10:34:23.592Z",
       "lastAttemptAt": "2026-12-03T10:34:23.592Z"
     },
@@ -532,9 +532,9 @@
       "fields": [
         "dates"
       ],
-      "reason": "run-stopped-after-model-error",
-      "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-04T13:23:48.489Z",
+      "lastAttemptAt": "2026-12-03T13:23:48.489Z"
     }
   ]
 }
