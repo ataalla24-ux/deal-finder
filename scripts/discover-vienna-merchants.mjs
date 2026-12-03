@@ -4,7 +4,8 @@ import https from 'node:https';
 import robotsParser from 'robots-parser';
 import { resolve4 } from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
-import { VIENNA_FOOD_QUERY, buildMerchantDirectory, discoveryAccounts, extractMerchantLinks, merchantWebsite } from '../scraper/vienna-merchant-discovery.js';
+import { VIENNA_FOOD_QUERY, buildMerchantDirectory, discoveryAccounts, extractMerchantLinks,
+  merchantCoverageProfile, merchantCoverageWebsite, merchantWebsite } from '../scraper/vienna-merchant-discovery.js';
 import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantPageDueAt, selectDueMerchantPages, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
 import { sourceHttpError } from '../scraper/source-http-policy.js';
 import { merchantFailureRecovery } from '../scraper/merchant-source-recovery.js';
@@ -56,6 +57,59 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
 
 export function robotsAllowsDiscovery(text, url = 'https://example.com/') {
   return robotsParser(new URL('/robots.txt', url).href, text).isAllowed(url, userAgent) === true;
+}
+
+const coverageHostname = value => new URL(value).hostname.replace(/^www\./, '');
+
+function safeCoveragePage(requested, redirected) {
+  const initial = merchantCoverageWebsite(requested), final = merchantCoverageWebsite(redirected);
+  return initial && final && coverageHostname(initial) === coverageHostname(final) ? final : '';
+}
+
+function boundedLinks(values, limit, normalize) {
+  return Array.isArray(values) ? [...new Set(values.slice(0, limit).map(normalize).filter(Boolean))] : [];
+}
+
+function coverageClock(value, now) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && time <= +now && new Date(time).toISOString() === value ? value : null;
+}
+
+function coverageLinks(links, pageUrl, observedAt, basis) {
+  const origin = new URL(pageUrl).origin;
+  const handles = boundedLinks(links.handles, 15, value => {
+    if (typeof value !== 'string' || !/^[a-z0-9._]{1,30}$/i.test(value)) return '';
+    const url = merchantCoverageProfile(`https://www.instagram.com/${value}/`, 'instagram');
+    return url ? new URL(url).pathname.split('/')[1] : '';
+  });
+  const offerUrls = boundedLinks(links.offerUrls, 10, value => {
+    const url = merchantCoverageWebsite(value);
+    return url && new URL(url).origin === origin ? url : '';
+  });
+  const socialLinks = Object.fromEntries(['instagram', 'facebook', 'tiktok'].flatMap(platform => {
+    const profiles = boundedLinks(links.socialLinks?.[platform], 10, value => merchantCoverageProfile(value, platform));
+    return profiles.length ? [[platform, profiles]] : [];
+  }));
+  return { pageUrl, observedAt, handles, offerUrls, socialLinks, basis };
+}
+
+function coverageHistory(row, url, now) {
+  const initial = merchantCoverageWebsite(url);
+  if (!row || !initial) return { lastSuccessfulAt: null, coverageLinkEvidence: undefined };
+  const lastSuccessfulAt = coverageClock(Object.hasOwn(row, 'lastSuccessfulAt')
+    ? row.lastSuccessfulAt : row.status === 'ok' ? row.checkedAt : null, now);
+  if (row.coverageLinkEvidence) {
+    const previous = row.coverageLinkEvidence, page = safeCoveragePage(initial, previous.pageUrl);
+    const observedAt = coverageClock(previous.observedAt, now);
+    if (!page || !observedAt || !lastSuccessfulAt || observedAt > lastSuccessfulAt) {
+      return { lastSuccessfulAt: null, coverageLinkEvidence: undefined };
+    }
+    return { lastSuccessfulAt, coverageLinkEvidence: coverageLinks(previous, page, observedAt,
+      previous.basis === 'legacy-homepage-response' ? 'legacy-homepage-response' : 'same-merchant-host-response') };
+  }
+  return { lastSuccessfulAt, coverageLinkEvidence: lastSuccessfulAt && Array.isArray(row.handles)
+    ? coverageLinks(row, initial, lastSuccessfulAt, 'legacy-homepage-response') : undefined };
 }
 
 export async function runDiscovery(options = {}) {
@@ -110,6 +164,8 @@ export async function runDiscovery(options = {}) {
       const task = tasks[cursor++];
       const { url } = task;
       const targetState = task.merchant ? offerState : state;
+      const previous = targetState[url];
+      const previousCoverage = coverageHistory(previous, url, now);
       try {
         const robots = await fetchPage(new URL('/robots.txt', url).href);
         if ([401, 403, 429].includes(robots.status)) throw sourceHttpError(robots.status, robots.headers['retry-after'], now);
@@ -117,7 +173,6 @@ export async function runDiscovery(options = {}) {
         const delay = robots.status === 200 ? robotsParser(new URL('/robots.txt', url).href, robots.body).getCrawlDelay(userAgent) || 0 : 0;
         if (delay > 15) throw new Error('Long crawl delay deferred');
         await wait(Math.max(500, delay * 1000));
-        const previous = targetState[url];
         // Positive candidates need full re-extraction of the current terms and dates.
         const cachedEmpty = previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
           && !(previous.deals || previous.homepageDeals || []).length;
@@ -127,15 +182,19 @@ export async function runDiscovery(options = {}) {
         const page = await fetchPage(url, 0, task.merchant ? new URL(url).origin : '',
           task.merchant && robots.status === 200 ? value => robotsAllowsDiscovery(robots.body, value) : () => true, validators);
         if (page.status === 304 && page.url === url && Object.keys(validators).length) {
-          targetState[url] = { ...previous, checkedAt: now.toISOString(), ...merchantPageObservation(previous, previous) };
+          targetState[url] = { ...previous, ...previousCoverage,
+            lastSuccessfulAt: previousCoverage.lastSuccessfulAt ? now.toISOString() : null, checkedAt: now.toISOString(),
+            ...merchantPageObservation(previous, previous) };
+          delete targetState[url].socialLinks;
           save(task.merchant ? 'reviews/vienna-merchant-offer-state.json' : 'reviews/vienna-merchant-website-state.json', targetState);
           continue;
         }
         if (page.status !== 200) throw sourceHttpError(page.status, page.headers['retry-after'], now);
         if (page.status !== 200 || !/text\/html/i.test(page.headers['content-type'] || '')) throw new Error(`HTML unavailable (${page.status})`);
+        const coveragePage = safeCoveragePage(url, page.url);
         if (task.merchant) {
           // The final URL is the evidence URL; directory locations remain unverified leads.
-          offerState[url] = { checkedAt: now.toISOString(), status: 'ok',
+          offerState[url] = { checkedAt: now.toISOString(), lastSuccessfulAt: coveragePage ? now.toISOString() : previousCoverage.lastSuccessfulAt, status: 'ok',
             deals: extractMerchantOfferCandidates(page.body, { ...task, url: page.url }, now) };
           offerPageCandidatesThisRun.push(...offerState[url].deals);
         } else {
@@ -144,8 +203,13 @@ export async function runDiscovery(options = {}) {
             : [];
           // Replace the previous proof with this response. Empty pages must not
           // renew old offers; failed reads also replace the row below.
+          const { handles, offerUrls, socialLinks } = extractMerchantLinks(page.body, page.url);
+          const currentCoverage = coveragePage ? {
+            lastSuccessfulAt: now.toISOString(), coverageLinkEvidence: coverageLinks({ handles, offerUrls, socialLinks },
+              coveragePage, now.toISOString(), 'same-merchant-host-response'),
+          } : previousCoverage;
           state[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'ok',
-            ...extractMerchantLinks(page.body, page.url), homepageDeals };
+            handles, offerUrls, ...currentCoverage, homepageDeals };
           homepageCandidatesThisRun.push(...homepageDeals);
         }
         Object.assign(targetState[url], merchantPageObservation(targetState[url], previous));
@@ -155,7 +219,7 @@ export async function runDiscovery(options = {}) {
           if (page.headers['last-modified']) targetState[url].lastModified = page.headers['last-modified'];
         }
       } catch (error) {
-        targetState[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'deferred', reason: error.message,
+        targetState[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'deferred', reason: error.message, ...previousCoverage,
           ...merchantFailureRecovery(error, targetState[url], now, !task.merchant) };
       }
       save(task.merchant ? 'reviews/vienna-merchant-offer-state.json' : 'reviews/vienna-merchant-website-state.json', targetState);

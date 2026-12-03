@@ -40,7 +40,14 @@ jobs:
         if: steps.window.outputs.run == 'true'
       - name: Run both isolated V2 test suites
         if: steps.window.outputs.run == 'true'
-        run: node --test experiments/vienna-deal-coverage-v2/test.mjs experiments/vienna-official-deals-v2/test.mjs
+        run: node --test experiments/vienna-deal-coverage-v2/test.mjs experiments/vienna-official-deals-v2/test.mjs scripts/test-vienna-coverage-*.mjs
+      - name: Validate source coverage reports using saved inputs only
+        id: coverage_reports
+        continue-on-error: true
+        if: steps.window.outputs.run == 'true'
+        run: |
+          node scripts/build-vienna-coverage.mjs --write
+          node scripts/vienna-coverage-funnel.mjs --write
       - uses: actions/cache/restore@v4
         if: steps.window.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.live_scan)
         with:
@@ -48,6 +55,7 @@ jobs:
           key: ff-coverage-v2-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ff-coverage-v2-state-
       - name: Check public offers and previously verified Instagram evidence
+        id: scan
         if: steps.window.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.live_scan)
         env:
           EVENT: ${{ github.event_name }}
@@ -58,10 +66,48 @@ jobs:
           if [ "$EVENT" = schedule ]; then pages=300; fi
           node experiments/vienna-deal-coverage-v2/run.mjs --pages "$pages" \
             --state "$RUNNER_TEMP/ff-coverage-state/state.json" \
-            > "$RUNNER_TEMP/ff-coverage-result.json"
+            --out "$RUNNER_TEMP/ff-coverage-result.json" > /dev/null
           jq 'if .status then {localDay,status} else {localDay,mode,comparedKnownRows,web,instagram,candidates:(.candidates|length),held:(.held|length),duplicates:(.duplicates|length),skipped:(.skipped|length)} end' "$RUNNER_TEMP/ff-coverage-result.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check whether a cooldown checkpoint exists
+        id: checkpoint
+        if: ${{ always() && steps.window.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.live_scan) }}
+        run: |
+          if [ -s "$RUNNER_TEMP/ff-coverage-state/state.json" ]; then
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/cache/save@v4
-        if: steps.window.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.live_scan)
+        if: ${{ always() && steps.checkpoint.outputs.exists == 'true' }}
         with:
           path: ${{ runner.temp }}/ff-coverage-state/state.json
           key: ff-coverage-v2-state-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Prepare minimal public-source review evidence
+        if: ${{ always() && steps.window.outputs.run == 'true' }}
+        env:
+          COVERAGE_REPORT_OUTCOME: ${{ steps.coverage_reports.outcome }}
+          COVERAGE_SCAN_OUTCOME: ${{ steps.scan.outcome }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ff-coverage-proof"
+          if [ "$COVERAGE_REPORT_OUTCOME" = success ]; then
+            cp docs/vienna-coverage-report.json docs/vienna-coverage-funnel.json "$RUNNER_TEMP/ff-coverage-proof/"
+          fi
+          if [ -s "$RUNNER_TEMP/ff-coverage-result.json" ]; then
+            node scripts/vienna-coverage-artifact.mjs "$RUNNER_TEMP/ff-coverage-result.json" "$RUNNER_TEMP/ff-coverage-proof/pilot.json"
+          fi
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          writeFileSync(join(process.env.RUNNER_TEMP, 'ff-coverage-proof', 'run.json'), JSON.stringify({
+            runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,
+            sourceSha: process.env.GITHUB_SHA,
+            reports: process.env.COVERAGE_REPORT_OUTCOME, scan: process.env.COVERAGE_SCAN_OUTCOME,
+            note: 'Review-only; aggregate counts and minimal public source references. No publication or fresh Instagram access implied.'
+          }, null, 2) + '\n');
+          JS
+      - name: Retain the bounded public-source review evidence
+        if: ${{ always() && steps.window.outputs.run == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vienna-coverage-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ff-coverage-proof/
+          if-no-files-found: ignore
+          retention-days: 14

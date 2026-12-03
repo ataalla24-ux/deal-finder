@@ -191,7 +191,12 @@ jobs:
           SENTRY_DISABLED: '1'
         run: node scraper/ack-community-submissions.js
 
+      - name: Measure source-to-public coverage without extra requests
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.WATCHDOG_COMMUNITY_RECOVERY != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.community_intake_only == true) }}
+        continue-on-error: true
+        run: node scripts/vienna-coverage-funnel.mjs --write
+
       - name: Commit dispatch state
         if: ${{ always() && env.WATCHDOG_COMMUNITY_RECOVERY != 'true' && steps.wien-combined.outputs.deferred != 'true' }}
         run: |
-          node scripts/commit-generated.mjs --skip-conflicts --message "Central deal dispatch $(date +%Y-%m-%dT%H:%MZ)" --files docs/deals-pending-all.json docs/deals-pending-gastro2.json docs/deals-pending-food3.json docs/deals-pending-firecrawl2.json docs/deals-pending-firecrawl4.json docs/deals-pending-firecrawl5.json docs/deal-candidates-index.json docs/deal-source-health.json docs/deal-validity-report.json docs/instagram-merchant-registry.json docs/instagram-graph-post-evidence.json docs/instagram-graph-verification-report.json docs/slack-seen-posts.json docs/social-food-candidate-audit.json docs/deals-review-social-food.json docs/social-food-review-state.json docs/deal-review-feedback.json docs/deal-card-editor-cache.json docs/vienna-food-benefit-pause.json docs/carrier-benefit-pause.json reviews/generated-deal-images.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg'
+          node scripts/commit-generated.mjs --skip-conflicts --message "Central deal dispatch $(date +%Y-%m-%dT%H:%MZ)" --files docs/deals-pending-all.json docs/deals-pending-gastro2.json docs/deals-pending-food3.json docs/deals-pending-firecrawl2.json docs/deals-pending-firecrawl4.json docs/deals-pending-firecrawl5.json docs/deal-candidates-index.json docs/deal-source-health.json docs/vienna-coverage-funnel.json docs/deal-validity-report.json docs/instagram-merchant-registry.json docs/instagram-graph-post-evidence.json docs/instagram-graph-verification-report.json docs/slack-seen-posts.json docs/social-food-candidate-audit.json docs/deals-review-social-food.json docs/social-food-review-state.json docs/deal-review-feedback.json docs/deal-card-editor-cache.json docs/vienna-food-benefit-pause.json docs/carrier-benefit-pause.json reviews/generated-deal-images.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg'
