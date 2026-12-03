@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:57:00.716Z",
+  "generatedAt": "2026-12-03T17:29:04.531Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 739,
-    "uniqueCandidates": 711,
-    "distinctCandidates": 724,
+    "totalCandidates": 741,
+    "uniqueCandidates": 713,
+    "distinctCandidates": 726,
     "duplicateClusters": 13,
     "topHealthySources": [
       {
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
-        "totalDeals": 85,
-        "fresh1dCount": 16
+        "coverageScore": 61,
+        "totalDeals": 87,
+        "fresh1dCount": 19
       },
       {
         "sourceKey": "gastro2",
@@ -177,12 +177,6 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 73,
-        "totalDeals": 85
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
@@ -193,6 +187,12 @@
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 71,
+        "totalDeals": 87
       },
       {
         "sourceKey": "wien-combined",
@@ -212,7 +212,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 59,
-        "totalDeals": 85
+        "totalDeals": 87
       },
       {
         "sourceKey": "member-benefits",
@@ -713,44 +713,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 85,
-      "uniqueDeals": 73,
+      "totalDeals": 87,
+      "uniqueDeals": 75,
       "duplicateDeals": 12,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 16,
-      "fresh7dCount": 79,
-      "viennaCount": 85,
-      "foodDrinkCount": 52,
-      "promoCount": 56,
+      "fresh1dCount": 19,
+      "fresh7dCount": 81,
+      "viennaCount": 87,
+      "foodDrinkCount": 53,
+      "promoCount": 55,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Mit einem Gutschein von Marco Simonis verschenkt ihr nicht einfach einen Restaurantbesuch, sondern einen schönen Anlass, wieder einmal gemei",
-        "Das feiern wir mit einer exklusiven Kennenlernaktion für unsere Community: 🍣 1+1 GRATIS BUFFET (inklusive alkoholfreie Getränke!) nur gülti",
-        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet"
+        "Im Advent sind eure Kids bei uns Ehrengäste – und Ehrengäste essen gratis!",
+        "15 % Rabatt",
+        "Frühstücken für 9,90 € danach Burek und Mantije 🤤❤️ korn.baeckerei"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-03T14:39:59.648Z",
-        "finishedAt": "2026-12-03T14:46:03.847Z",
-        "observedAt": "2026-12-03T14:46:03.847Z",
+        "startedAt": "2026-12-03T17:12:12.205Z",
+        "finishedAt": "2026-12-03T17:28:11.300Z",
+        "observedAt": "2026-12-03T17:28:11.300Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 231,
-          "freshlyVerified": 13,
+          "freshPostsFetched": 1957,
+          "freshlyVerified": 15,
           "retained": 72,
-          "newCollectorIds": 1
+          "newCollectorIds": 4
         },
         "lastSuccessfulAt": "2026-12-02T20:00:42.077Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 4,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 77,
@@ -763,17 +763,17 @@
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
-      "promoRate": 0.7,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
       "averageQualityScore": 86.9,
       "topCategories": [
         {
           "value": "essen",
-          "count": 45
+          "count": 46
         },
         {
           "value": "shopping",
-          "count": 15
+          "count": 16
         },
         {
           "value": "kaffee",
@@ -795,11 +795,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 40
+          "count": 41
         },
         {
           "value": "gratis",
-          "count": 33
+          "count": 34
         },
         {
           "value": "bogo",
@@ -822,9 +822,9 @@
         "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 60,
-      "coverageScore": 58,
-      "precisionScore": 73,
+      "missionFitScore": 57,
+      "coverageScore": 61,
+      "precisionScore": 71,
       "sourceWeightScore": 59
     },
     {
@@ -1757,7 +1757,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 13,
+        "confirmedSlack": 12,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
