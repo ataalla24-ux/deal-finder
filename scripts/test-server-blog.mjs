@@ -22,6 +22,88 @@ test('blog accepts same-day verified existing guide, rejects stale, held and sho
   assert.equal(blogCandidates([deal],coverage,new Map([[deal.id,{...source,verifiedAt:'2026-11-05T20:00:00Z'}]]),now).length,0);
 });
 
+test('blog holds malformed source timestamps individually and keeps other verified candidates',()=>{
+  const invalid = {...deal,id:'invalid'};
+  const allCoverage = {entries:[{...coverage.entries[0],id:invalid.id},...coverage.entries]};
+  const cases = [
+    [undefined,'source-verification-time-missing'],
+    [null,'source-verification-time-missing'],
+    ['','source-verification-time-missing'],
+    ['  ','source-verification-time-missing'],
+    ['invalid-date','source-verification-time-invalid'],
+    [0,'source-verification-time-invalid'],
+    [true,'source-verification-time-invalid'],
+    [{},'source-verification-time-invalid'],
+    ['2026-11-06','source-verification-time-invalid'],
+    ['2026-11-06T10:00:00','source-verification-time-invalid'],
+    ['2026-02-30T10:00:00Z','source-verification-time-invalid'],
+    ['2026-11-06T24:00:00Z','source-verification-time-invalid'],
+    ['2026-11-06T11:00:00.001Z','source-verification-time-future'],
+    ['2026-11-07T10:00:00Z','source-verification-time-future'],
+    ['2026-11-05T22:59:59.999Z','source-verification-not-today'],
+  ];
+  for (const [verifiedAt,reason] of cases) {
+    const heldSources=[];
+    const badSource={...source,verifiedAt};
+    const before=JSON.stringify(badSource);
+    const candidates=blogCandidates([invalid,deal],allCoverage,new Map([[invalid.id,badSource],[deal.id,source]]),now,{heldSources});
+    assert.deepEqual(candidates.map(row=>row.id),[deal.id],String(verifiedAt));
+    assert.deepEqual(heldSources,[{id:invalid.id,slug:'clever-fit-wien',reason}]);
+    assert.equal(JSON.stringify(badSource),before,'source timestamp must not be repaired or invented');
+  }
+});
+
+test('blog respects Vienna midnight and DST boundaries without accepting future verification',()=>{
+  for (const [current,verifiedAt] of [
+    ['2026-11-06T11:00:00Z','2026-11-05T23:00:00Z'],
+    ['2026-11-06T11:00:00Z','2026-11-06T12:00:00+01:00'],
+    ['2026-07-14T05:00:00Z','2026-07-13T22:00:00Z'],
+    ['2026-03-29T01:00:00Z','2026-03-28T23:00:00Z'],
+    ['2026-10-25T02:00:00Z','2026-10-24T22:00:00Z'],
+  ]) {
+    const clock=new Date(current),heldSources=[];
+    assert.equal(blogCandidates([deal],coverage,new Map([[deal.id,{...source,verifiedAt}]]),clock,{heldSources}).length,1);
+    assert.deepEqual(heldSources,[]);
+    const beforeMidnight=new Date(Date.parse(verifiedAt)-1).toISOString();
+    if (Date.parse(verifiedAt)!==+clock) {
+      assert.equal(blogCandidates([deal],coverage,new Map([[deal.id,{...source,verifiedAt:beforeMidnight}]]),clock).length,0);
+    }
+  }
+});
+
+test('blog preserves explicit source blocks even when a current timestamp is present',()=>{
+  for (const blocked of [{blockingReason:'maintenance-current-source-unavailable'},{...source,blockingReason:'maintenance-current-source-unavailable'}]) {
+    const heldSources=[];
+    assert.deepEqual(blogCandidates([deal],coverage,new Map([[deal.id,blocked]]),now,{heldSources}),[]);
+    assert.deepEqual(heldSources,[{id:deal.id,slug:'clever-fit-wien',reason:'source-evidence-blocked',sourceReason:'maintenance-current-source-unavailable'}]);
+  }
+});
+
+test('server blog reports a real maintenance source block and continues eligible guide preparation offline',async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ff-blog-source-block-'));
+  try {
+    fs.mkdirSync(path.join(root,'docs/blog'),{recursive:true});fs.mkdirSync(path.join(root,'reviews'));
+    const blocked={...deal,id:'blocked',url:'https://www.preisjaeger.at/deals/test-373434',enrichmentPending:true,enrichmentFields:['description']};
+    const files={
+      'docs/deals.json':{deals:[blocked,deal]},
+      'reviews/blog-coverage-2026-10-30.json':{entries:[{...coverage.entries[0],id:blocked.id},...coverage.entries]},
+      'reviews/maintenance-source-evidence.json':{entries:{[url]:{url,brand:deal.brand,status:'verified',text,hash:digest(text),checkedAt:now.toISOString()}}},
+    };
+    for (const [file,value] of Object.entries(files)) fs.writeFileSync(path.join(root,file),JSON.stringify(value));
+    const original='<link rel="canonical" href="https://freefinder.at/blog/clever-fit-wien.html"><script type="application/ld+json">{"@type":"Article"}</script><div class="article-meta"><span>Original date</span><span>Original reading time</span></div><article class="article-body">Existing verified guide<h2 id="quelle">Quelle</h2></article>';
+    fs.writeFileSync(path.join(root,'docs/blog/clever-fit-wien.html'),original);
+    const report=await prepareServerBlog({root,now,allowAi:false,request:async()=>assert.fail('offline preparation must not call a model')});
+    assert.equal(report.status,'offline-or-key-unavailable');
+    assert.deepEqual(report.eligible,[{id:deal.id,slug:'clever-fit-wien'}]);
+    assert.deepEqual(report.heldSources,[{id:blocked.id,slug:'clever-fit-wien',reason:'source-evidence-blocked',sourceReason:'maintenance-current-source-unavailable'}]);
+    assert.equal(report.modelCalls,0);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'reviews/server-blog-report.json'))).heldSources,report.heldSources);
+    for (const [file,value] of Object.entries(files)) assert.equal(fs.readFileSync(path.join(root,file),'utf8'),JSON.stringify(value));
+    assert.equal(fs.readFileSync(path.join(root,'docs/blog/clever-fit-wien.html'),'utf8'),original);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'reviews/server-blog-state.json'))).attempts,[]);
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});
+
 test('blog draft rejects thin text, markup and invented evidence quotes',()=>{
   const draft={useful:true,title:'Der Mitgliedervorteil im Detail',sections:Array.from({length:3},()=>({heading:'Bedingungen beachten',text:Array(100).fill('Beispiel').join(' '),quote:text}))};
   assert.equal(validateBlogDraft(draft,{source}),true);

@@ -14,11 +14,34 @@ const hash = value => createHash('sha256').update(JSON.stringify(value)).digest(
 const localDay = date => new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'}).format(date);
 const clean = value => String(value || '').replace(/\s+/g,' ').trim();
 
-export function blogCandidates(deals, coverage, evidence, now) {
+function sourceFreshnessReason(source, now, day) {
+  // Maintenance may deliberately supply only a blocking reason. That is not
+  // verified source evidence, even if a timestamp is also present.
+  if (source.blockingReason) return 'source-evidence-blocked';
+  const value = source.verifiedAt;
+  if (value == null || typeof value === 'string' && !value.trim()) return 'source-verification-time-missing';
+  // Producers store an actual instant, never a date-only value or a timestamp
+  // in the runner's local timezone. Reject coercions and normalized bad dates.
+  if (typeof value !== 'string'
+    || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(value)) return 'source-verification-time-invalid';
+  const at = Date.parse(value), date = new Date(value.slice(0, 10) + 'T00:00:00Z');
+  if (!Number.isFinite(at) || !Number.isFinite(+date) || date.toISOString().slice(0, 10) !== value.slice(0, 10)) return 'source-verification-time-invalid';
+  if (at > +now) return 'source-verification-time-future';
+  return localDay(new Date(at)) === day ? null : 'source-verification-not-today';
+}
+
+export function blogCandidates(deals, coverage, evidence, now, { heldSources = [] } = {}) {
   const reviewed = new Map((coverage.entries || []).map(row=>[row.id,row]));
+  const day = localDay(now);
   return deals.flatMap(deal=>{
     const entry=reviewed.get(deal.id), source=evidence.get(deal.id);
-    if(!source || localDay(new Date(source.verifiedAt))!==localDay(now))return [];
+    if(!source)return [];
+    const reason = sourceFreshnessReason(source, now, day);
+    if(reason){
+      heldSources.push({id:deal.id,...(entry?.slug?{slug:entry.slug}:{}),reason,
+        ...(source.blockingReason?{sourceReason:source.blockingReason}:{})});
+      return [];
+    }
     if(entry && entry.status!=='covered')return [];
     if(deal.validUntil && (!/^20\d{2}-\d{2}-\d{2}$/.test(deal.validUntil)
       ||!Number.isFinite(Date.parse(deal.validUntil+'T00:00:00Z'))
@@ -35,8 +58,8 @@ export async function prepareServerBlog({root=process.cwd(),now=new Date(),allow
   const state=read(root,'reviews/server-blog-state.json',{version:1,attempts:[]});
   const evidence=maintenanceEvidenceFor(deals,read(root,'reviews/maintenance-source-evidence.json',{}),now);
   const publications=read(root,'reviews/server-blog-publications.json',{entries:{}});
-  const heldGuides=[];
-  const candidates=blogCandidates(deals,read(root,'reviews/blog-coverage-2026-10-30.json',{}),evidence,now).filter(candidate=>{
+  const heldGuides=[],heldSources=[];
+  const candidates=blogCandidates(deals,read(root,'reviews/blog-coverage-2026-10-30.json',{}),evidence,now,{heldSources}).filter(candidate=>{
     const file=path.join(root,'docs/blog',candidate.slug+'.html');
     const prior=publications.entries[candidate.slug];
     let reason=!fs.existsSync(file)?'guide-file-missing':mode === 'revision'
@@ -50,7 +73,7 @@ export async function prepareServerBlog({root=process.cwd(),now=new Date(),allow
     return !reason;
   });
   const report={checkedAt:now.toISOString(),day,status:'no-fresh-substantive-candidate',eligible:candidates.map(c=>({id:c.id,slug:c.slug})),
-    heldGuides,
+    heldGuides,heldSources,
     mode,modelCalls:0,automaticPublicationEnabled:false,localBlogReplacementReady:false,
     note:'Draft preparation only. Existing daily editorial publication stays active until equivalent server publication is verified.'};
   // A dated existing editorial result prevents competing work, even if its live
