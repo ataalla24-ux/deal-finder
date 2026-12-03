@@ -3,6 +3,7 @@ import { retryAfterAt } from './source-http-policy.js';
 
 export const OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses';
 export const OPENAI_BACKGROUND_TIMEOUT_MS = 8 * 60_000;
+export const OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS = 15 * 60_000;
 const HTTP_TIMEOUT_MS = 30_000;
 const CANCEL_TIMEOUT_MS = 5_000;
 const POLL_INTERVAL_MS = 8_000;
@@ -32,6 +33,14 @@ function terminalDiagnostics(payload) {
 }
 
 export class OpenAiBackgroundFailure extends Error {}
+
+// These are local waiting profiles, not changes to provider request or token
+// limits. The slower live review polls less often under the same GET ceiling.
+export function openAiBackgroundWaitSettings(profile = 'default') {
+  if (profile === 'default') return { timeoutMs: OPENAI_BACKGROUND_TIMEOUT_MS, pollIntervalMs: POLL_INTERVAL_MS };
+  if (profile === 'live-review') return { timeoutMs: OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS, pollIntervalMs: 15_000 };
+  throw new OpenAiBackgroundFailure('background-wait-profile-invalid');
+}
 
 function validateResponse(payload, model, identity) {
   if (typeof payload?.id !== 'string' || !RESPONSE_ID.test(payload.id)
@@ -69,8 +78,10 @@ function completeTextOutput(output) {
 
 export async function readOpenAiBackgroundResponse(init, {
   model, request, clock, deadline, grantEndsAt, recordProviderWait,
+  backgroundWaitProfile = 'default',
   sleep = (ms, signal) => waitForDelay(ms, undefined, { signal }),
 }) {
+  const { pollIntervalMs } = openAiBackgroundWaitSettings(backgroundWaitProfile);
   const totalSignal = AbortSignal.timeout(Math.max(1, Math.ceil(deadline - clock())));
   const signal = init.signal ? AbortSignal.any([init.signal, totalSignal]) : totalSignal;
   const headers = responseHeaders(init.headers);
@@ -122,7 +133,7 @@ export async function readOpenAiBackgroundResponse(init, {
     if (!initial.payload && outOfTime()) throw new OpenAiBackgroundFailure('background-timeout');
     identity = validateResponse(initial.payload, model);
     if (TERMINAL.has(initial.payload.status)) return result(initial.response, initial.payload);
-    nextPollAt = clock() + POLL_INTERVAL_MS;
+    nextPollAt = clock() + pollIntervalMs;
 
     const route = OPENAI_RESPONSES_URL + '/' + identity.id;
     for (let polls = 0; polls < MAX_POLLS; polls += 1) {
@@ -130,7 +141,7 @@ export async function readOpenAiBackgroundResponse(init, {
       await sleep(Math.max(0, Math.min(nextPollAt, deadline) - clock()), signal);
       if (outOfTime() || clock() < nextPollAt) break;
       const response = await send(route, { method: 'GET', headers });
-      nextPollAt = clock() + POLL_INTERVAL_MS;
+      nextPollAt = clock() + pollIntervalMs;
       if (response.status === 429) {
         const retryAt = Date.parse(retryAfterAt(response.headers.get('retry-after'), new Date(clock())));
         providerWaitUntil = Number.isFinite(retryAt) ? retryAt : 0;

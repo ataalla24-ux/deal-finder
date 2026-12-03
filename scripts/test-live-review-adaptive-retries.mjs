@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AiCreditDeferred } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 
 process.env.DEAL_REVIEW_CHUNK_SIZE = '8';
 const { reviewLiveDealBatches } = await import('./review-live-deals-llm.mjs');
@@ -10,7 +10,7 @@ const offers = count => Array.from({ length: count }, (_, n) => ({ id: `adaptive
 const success = rows => ({ parsed: { reviews: rows.map(row => ({ dealID: row.id, duplicateDealID: '',
   decision: 'keep', reason: 'ok', confidence: .9, message: 'Static verified fixture.', suggestion: '', proposedPatch: {} })) } });
 const run = (rows, options) => reviewLiveDealBatches(rows, { now, clock: () => 0, background: true,
-  chunkSize: 8, maxBatches: 6, maxRunMs: 2940000, ...options });
+  chunkSize: 8, maxBatches: 6, maxRunMs: 6 * OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 60000, ...options });
 const incomplete = () => Object.assign(new AiCreditDeferred('background-output-budget-exhausted', 'provider-response'),
   { haltBatch: false, backgroundDiagnostics: { status: 'incomplete', incompleteReason: 'max_output_tokens', errorCode: null } });
 const failedSeven = async () => run(offers(7), { classify: async () => { throw incomplete(); } });

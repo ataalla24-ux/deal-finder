@@ -4,12 +4,14 @@ import { githubQuotaStore } from './instagram-shared-quota.js';
 import { retryAfterAt } from './source-http-policy.js';
 import {
   OPENAI_BACKGROUND_TIMEOUT_MS,
+  OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS,
   OPENAI_RESPONSES_URL,
   OpenAiBackgroundFailure,
+  openAiBackgroundWaitSettings,
   readOpenAiBackgroundResponse,
 } from './openai-background-response.js';
 
-export { OPENAI_BACKGROUND_TIMEOUT_MS };
+export { OPENAI_BACKGROUND_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS };
 
 const DAY = 86400000;
 const ASTRA = 'gpt-6.2-astra';
@@ -324,16 +326,20 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     throw paused('reservation-contention');
   };
   return async (url, init, { preserveDealCorrectionCapacity = false, imageGenerationKey, background = false,
-    allowIncompleteBatchContinuation = false } = {}) => {
+    allowIncompleteBatchContinuation = false, backgroundWaitProfile = 'default' } = {}) => {
     if (stopped) throw paused('runner-paused');
     validateCreditPolicy(policy, clock());
     background = background === true;
+    let backgroundWait;
+    try { backgroundWait = openAiBackgroundWaitSettings(backgroundWaitProfile); }
+    catch { throw paused('background-wait-profile-invalid'); }
+    if (!background && backgroundWaitProfile !== 'default') throw paused('background-wait-profile-invalid');
     const localLimits = policy.mode === 'free-credit-only';
     // In provider-enforced mode the prior grant dates identify ledger entries.
     // They are not assumptions about the active balance or a dispatch deadline.
     const fundingPeriodEnd = Date.parse(policy.expiresAt);
     const grantEndsAt = localLimits ? fundingPeriodEnd : Infinity;
-    const deadline = background ? clock() + OPENAI_BACKGROUND_TIMEOUT_MS : 0;
+    const deadline = background ? clock() + backgroundWait.timeoutMs : 0;
     if (background && deadline >= grantEndsAt) throw paused('background-period-ending');
     const prepared = prepareFreeCreditCall(url, init, { background });
     const requestFingerprint = background
@@ -394,7 +400,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     if (prepared.modality === 'image' && clock() + OPENAI_IMAGE_TIMEOUT_MS >= grantEndsAt) {
       throw paused('image-generation-period-ending');
     }
-    if (background && clock() + OPENAI_BACKGROUND_TIMEOUT_MS >= grantEndsAt) throw paused('background-period-ending');
+    if (background && clock() + backgroundWait.timeoutMs >= grantEndsAt) throw paused('background-period-ending');
     let response, payload;
     let backgroundReason = '';
     let backgroundDiagnostics;
@@ -403,7 +409,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     try {
       if (background) {
         ({ response, payload, reason: backgroundReason, diagnostics: backgroundDiagnostics } = await readOpenAiBackgroundResponse(prepared.init, {
-          model: prepared.model, request, clock, deadline, grantEndsAt, sleep,
+          model: prepared.model, request, clock, deadline, grantEndsAt, sleep, backgroundWaitProfile,
           recordProviderWait: retryAt => update(state => ({
             ...state,
             pausedUntil: Math.max(state.pausedUntil, retryAt),

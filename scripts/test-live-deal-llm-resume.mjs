@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { AiCreditDeferred, OPENAI_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { loadSourceReviewCache, saveSourceReviewCache } from '../scraper/source-review-cache.js';
 import { liveReviewRetryState, reviewLiveDealBatches as runLiveDealBatches } from './review-live-deals-llm.mjs';
 
@@ -120,8 +120,8 @@ test('request and elapsed-time bounds defer untouched work without inventing fai
   assert.equal(result.stats.failedDeals, 0);
   assert.equal(result.stats.requestLimitReached, true);
   let time = 0;
-  const timed = await reviewLiveDealBatches(deals(4), { now, chunkSize: 2, background: true, maxRunMs: OPENAI_BACKGROUND_TIMEOUT_MS + 5000, clock: () => time,
-    classify: async rows => { time = OPENAI_BACKGROUND_TIMEOUT_MS + 5001; return success(rows); } });
+  const timed = await reviewLiveDealBatches(deals(4), { now, chunkSize: 2, background: true, maxRunMs: OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 5000, clock: () => time,
+    classify: async rows => { time = OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 5001; return success(rows); } });
   assert.equal(timed.stats.aiCalls, 1);
   assert.equal(timed.stats.deferredDeals, 2);
   assert.equal(timed.stats.runtimeLimitReached, true);
@@ -218,7 +218,7 @@ test('workflow publishes only review files in a short writer job after independe
   assert.match(compute, /name: Preserve bounded LLM review checkpoint/);
   assert.match(workflow, /DEAL_REVIEW_CHUNK_SIZE: '8'/);
   assert.match(workflow, /DEAL_REVIEW_MAX_BATCHES: '6'/);
-  assert.match(workflow, /DEAL_REVIEW_MAX_RUN_MS: '2940000'/);
+  assert.match(workflow, /DEAL_REVIEW_MAX_RUN_MS: '5460000'/);
 });
 
 test('semantic clock ignores internal lifecycle age while preserving actual retry holds and success cleanup', async () => {

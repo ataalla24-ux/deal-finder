@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { AiCreditDeferred } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS, OPENAI_MODEL_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { reviewClockContext, reviewFingerprint } from '../scraper/source-review-cache.js';
 import { canonicalReviewEvidence, reviewClockEvidence, legacyReviewEvidence, createEvidenceAlias } from '../scraper/live-review-evidence.js';
 import { liveReviewRequest, requestLiveDealChunk, reviewLiveDealBatches } from './review-live-deals-llm.mjs';
@@ -31,6 +31,8 @@ const run = (rows, options) => reviewLiveDealBatches(rows, { clock: () => 0, mod
 
 test('concision changes policy identity while preserving every prior criterion, input and all nine patch fields', () => {
   assert.notEqual(currentPolicy, oldPolicy);
+  assert.equal(currentPolicy, '4ae2642540a2c59ca8500ee904efde3f4dcea246f9fedb71eba77b94a7c8c00f',
+    'wait and recovery-group changes must preserve completed review identity');
   const rows = [offer()], peers = [{ id: 'other', title: 'Unmodified comparison', description: 'All conditions kept' }];
   const request = JSON.parse(liveReviewRequest(rows, now.toISOString(), peers, model).body);
   for (const sentence of prior.systemPrompt.split(/(?<=[.!?])\s+(?=[A-Z])/u)) assert.ok(request.messages[0].content.includes(sentence), sentence);
@@ -118,10 +120,21 @@ test('unknown prior policy keys cannot bridge unverifiable retry state', async (
 test('only the live request explicitly opts into bounded continuation after a known terminal incomplete response', async () => {
   let captured;
   const checked = await requestLiveDealChunk([offer()], now.toISOString(), [], model,
-    { remainingRunMs: 485000, background: true, fetchWithBudget: async (_url, _init, options) => {
+    { remainingRunMs: OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 5000, background: true, fetchWithBudget: async (_url, _init, options) => {
       captured = options;
       return Response.json({ choices: [{ message: { content: JSON.stringify(result([offer()]).parsed) } }] });
     } });
-  assert.deepEqual(captured, { background: true, allowIncompleteBatchContinuation: true });
+  assert.deepEqual(captured, { background: true, allowIncompleteBatchContinuation: true, backgroundWaitProfile: 'live-review' });
+  assert.equal(checked.parsed.reviews.length, 1);
+});
+
+test('synchronous live requests do not opt into an unrelated background wait profile', async () => {
+  let captured;
+  const checked = await requestLiveDealChunk([offer()], now.toISOString(), [], model,
+    { remainingRunMs: OPENAI_MODEL_TIMEOUT_MS, background: false, fetchWithBudget: async (_url, _init, options) => {
+      captured = options;
+      return Response.json({ choices: [{ message: { content: JSON.stringify(result([offer()]).parsed) } }] });
+    } });
+  assert.deepEqual(captured, { background: false, allowIncompleteBatchContinuation: true });
   assert.equal(checked.parsed.reviews.length, 1);
 });

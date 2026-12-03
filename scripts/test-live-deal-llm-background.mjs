@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { createCreditBudget, loadAiCreditPolicy, meteredUsageUsd, OPENAI_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { createCreditBudget, loadAiCreditPolicy, meteredUsageUsd, OPENAI_BACKGROUND_TIMEOUT_MS,
+  OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { requestLiveDealChunk, reviewLiveDealBatches } from './review-live-deals-llm.mjs';
 
 const now = new Date('2026-12-03T19:00:00Z');
 const endpoint = 'https://api.openai.com/v1/responses';
 const model = 'gpt-6.2-sol';
-const fullRequestMs = OPENAI_BACKGROUND_TIMEOUT_MS + 5000;
-const fullRunMs = 6 * OPENAI_BACKGROUND_TIMEOUT_MS + 60000;
+const fullRequestMs = OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 5000;
+const fullRunMs = 6 * OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 60000;
 const receipt = { input_tokens: 200, output_tokens: 100, total_tokens: 300 };
 const deals = n => Array.from({ length: n }, (_, i) => ({ id: `test-${i}`, title: `Offer ${i}`,
   brand: `Shop ${i}`, url: `https://example.test/${i}`, validUntil: '2026-12-31' }));
@@ -57,19 +58,20 @@ test('real live request and budget wrapper complete after 120s using one generat
   assert.equal(checked.stats.aiReviewedDeals, 6);
   assert.deepEqual(checked.usage, { prompt_tokens: 200, completion_tokens: 100, total_tokens: 300 });
   assert.equal(f.calls.filter(call => call.method === 'POST').length, 1);
-  assert.equal(f.calls.filter(call => call.method === 'GET').length, 15);
+  assert.equal(f.calls.filter(call => call.method === 'GET').length, 8);
+  assert.ok(f.calls.filter(call => call.method === 'GET').every((call, index) => call.at - +now === (index + 1) * 15000));
   assert.equal(f.state().reservations.length, 1);
   assert.equal(f.state().reservations[0].status, 'settled');
   assert.equal(f.state().reservations[0].usd, meteredUsageUsd(model, 200, 100));
 });
 
-test('existing provider eight-minute deadline cancels once, regardless of larger orchestration budget', async () => {
+test('live-only fifteen-minute wait cancels once, with the existing bounded poll and cancellation counts', async () => {
   let posts = 0;
   const f = fixture((url, init, f) => {
     if (url === endpoint) { posts++; return result('resp_timeout', 'queued'); }
     if (url.endsWith('/cancel')) {
       assert.equal(init.method, 'POST'); assert.equal(init.body, undefined);
-      assert.equal(f.clock() - +now, OPENAI_BACKGROUND_TIMEOUT_MS);
+      assert.equal(f.clock() - +now, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS);
       f.advance(5000);
       return result('resp_timeout', 'cancelled');
     }
@@ -78,8 +80,9 @@ test('existing provider eight-minute deadline cancels once, regardless of larger
   });
   await assert.rejects(requestLiveDealChunk(deals(6), now.toISOString(), [], model,
     { remainingRunMs: fullRunMs, background: true, fetchWithBudget: f.fetchWithBudget }), /background-timeout/);
-  assert.equal(OPENAI_BACKGROUND_TIMEOUT_MS, 480000, 'existing provider limit remains unchanged');
-  assert.equal(f.clock() - +now, fullRequestMs, 'only existing cancellation allowance follows the provider deadline');
+  assert.equal(OPENAI_BACKGROUND_TIMEOUT_MS, 480000, 'other background consumers retain their existing wait');
+  assert.equal(OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS, 900000);
+  assert.equal(f.clock() - +now, fullRequestMs, 'only the existing cancellation allowance follows the fixed live wait');
   assert.equal(posts, 1);
   assert.equal(f.calls.filter(call => call.url.endsWith('/cancel')).length, 1);
   assert.equal(f.calls.filter(call => call.method === 'GET').length, 59);
@@ -87,18 +90,16 @@ test('existing provider eight-minute deadline cancels once, regardless of larger
   assert.equal(f.state().reservations[0].status, 'reserved', 'unknown cancelled usage stays conservatively reserved');
 });
 
-test('195s then 400s generations each retain the full existing provider deadline and complete sequentially', async () => {
+test('510s then 840s generations finish with one POST each instead of cancelling at the old 480s wait', async () => {
   const rows = deals(12); let generation = -1, started = 0, activeRows;
   const f = fixture((url, init, f) => {
     if (url === endpoint) {
       generation++; started = f.clock(); activeRows = rows.slice(generation * 6, generation * 6 + 6);
-      // A three-second initial response makes the first polling boundary exactly 195s.
-      if (generation === 0) f.advance(3000);
       return result(`resp_slow${generation}`, 'queued');
     }
     assert.equal(init.method, 'GET', 'completed generations require no cancellation or retry POST');
     assert.equal(url, endpoint + `/resp_slow${generation}`);
-    return f.clock() - started >= [195000, 400000][generation]
+    return f.clock() - started >= [510000, 840000][generation]
       ? result(`resp_slow${generation}`, 'completed', activeRows) : result(`resp_slow${generation}`, 'in_progress');
   });
   const checked = await reviewLiveDealBatches(rows, { now, model, background: true,
@@ -106,14 +107,16 @@ test('195s then 400s generations each retain the full existing provider deadline
   assert.equal(checked.stats.status, 'complete');
   assert.equal(checked.stats.aiCalls, 2); assert.equal(checked.stats.aiReviewedDeals, 12);
   assert.equal(checked.stats.failedDeals, 0); assert.equal(checked.stats.startBudgetDeferred, false);
-  assert.equal(checked.stats.largestCompletedBatchMs, 400000);
-  assert.equal(f.clock() - +now, 595000, 'the second independent call is not truncated at the first whole-run 480s mark');
+  assert.equal(checked.stats.largestCompletedBatchMs, 840000);
+  assert.equal(f.clock() - +now, 1350000, 'each independent generation receives the complete live wait');
   assert.equal(f.calls.filter(call => call.method === 'POST').length, 2);
+  for (const ordinal of [0, 1]) assert.ok(f.calls.filter(call => call.method === 'GET'
+    && call.url.endsWith(`/resp_slow${ordinal}`)).length <= 60);
   assert.equal(f.state().reservations.filter(row => row.status === 'settled').length, 2);
   assert.deepEqual(checked.retryState.retries, {});
 });
 
-test('a full existing provider deadline must fit before every new POST', async () => {
+test('the full live wait plus cancellation allowance must fit before every new POST', async () => {
   for (const remainingRunMs of [0, fullRequestMs - 1]) await assert.rejects(
     requestLiveDealChunk(deals(1), now.toISOString(), [], model, { remainingRunMs, background: true,
       fetchWithBudget: () => assert.fail('short orchestration remainder must not dispatch') }), /runtime-exhausted/);
@@ -123,11 +126,11 @@ test('a full existing provider deadline must fit before every new POST', async (
   assert.equal(short.stats.deferredDeals, 12); assert.equal(short.stats.requiredBatchRunMs, fullRequestMs);
   assert.deepEqual(short.retryState.retries, {});
   let time = +now, calls = 0;
-  const late = await reviewLiveDealBatches(deals(12), { now, background: true, maxRunMs: 600000,
+  const late = await reviewLiveDealBatches(deals(12), { now, background: true, maxRunMs: 1000000,
     clock: () => time, classify: async rows => { calls++; time += 195000; return { parsed: reviews(rows) }; } });
   assert.equal(calls, 1); assert.equal(late.stats.aiReviewedDeals, 6);
   assert.equal(late.stats.failedDeals, 0); assert.equal(late.stats.deferredDeals, 6);
-  assert.equal(late.stats.startBudgetDeferred, true); assert.equal(late.stats.remainingRunMs, 405000);
+  assert.equal(late.stats.startBudgetDeferred, true); assert.equal(late.stats.remainingRunMs, 805000);
   assert.equal(late.stats.requiredBatchRunMs, fullRequestMs);
   assert.deepEqual(late.retryState.retries, {}, 'admission-only deferral is not a failed model attempt');
 });
@@ -135,7 +138,7 @@ test('a full existing provider deadline must fit before every new POST', async (
 test('six sequential generations and the orchestration wall bound remain enforced', async () => {
   let time = +now, calls = 0;
   const fast = await reviewLiveDealBatches(deals(42), { now, background: true, maxRunMs: fullRunMs,
-    maxBatches: 6, clock: () => time, classify: async rows => { calls++; time += 400000; return { parsed: reviews(rows) }; } });
+    maxBatches: 6, clock: () => time, classify: async rows => { calls++; time += 885000; return { parsed: reviews(rows) }; } });
   assert.equal(calls, 6); assert.equal(fast.stats.aiReviewedDeals, 36);
   assert.equal(fast.stats.deferredDeals, 6); assert.equal(fast.stats.requestLimitReached, true);
   assert.equal(fast.stats.startBudgetDeferred, false); assert.ok(time - +now <= fullRunMs);
@@ -159,18 +162,21 @@ test('ambiguous generation POST and exhausted remaining time never start a secon
     { remainingRunMs: 0, background: true, fetchWithBudget: () => assert.fail('no exhausted generation') }), /runtime-exhausted/);
 });
 
-test('workflow separates bounded orchestration from the unchanged per-call provider cap', () => {
+test('workflow gives six bounded live waits room outside the unchanged short writer job', () => {
   const source = fs.readFileSync(new URL('../.github/workflows/validate-live-deals.yml', import.meta.url), 'utf8');
   assert.match(source, /DEAL_REVIEW_BACKGROUND: '1'/);
   assert.match(source, /DEAL_REVIEW_MAX_BATCHES: '6'/);
   assert.match(source, /DEAL_REVIEW_CHUNK_SIZE: '8'/);
-  assert.match(source, /DEAL_REVIEW_MAX_RUN_MS: '2940000'/);
-  assert.match(source, /timeout-minutes: 55/);
+  assert.match(source, /DEAL_REVIEW_MAX_RUN_MS: '5460000'/);
   assert.match(source, /^  maintain-live-deals:/m);
   assert.match(source, /^  review-live-deals:/m);
   assert.match(source, /^  publish-live-review:/m);
   const compute = source.split('  review-live-deals:')[1].split('  publish-live-review:')[0];
+  assert.match(compute, /timeout-minutes: 100/);
+  assert.match(compute, /timeout-minutes: 95/);
   assert.doesNotMatch(compute, /group: deal-state-writer|commit-generated/);
-  assert.equal(fullRunMs, 2940000);
+  assert.match(source.split('  publish-live-review:')[1], /timeout-minutes: 10/);
+  assert.equal(fullRunMs, 5460000);
   assert.equal(OPENAI_BACKGROUND_TIMEOUT_MS, 480000);
+  assert.equal(OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS, 900000);
 });

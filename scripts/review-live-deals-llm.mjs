@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { canonicalDealUrl } from '../scraper/deal-evidence-utils.js';
 import { inspectDealUrlHealth } from '../scraper/expiry-utils.js';
 import { sanitizeLlmProposedPatch } from './live-deal-llm-patch-utils.mjs';
-import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
   reviewFingerprint, saveSourceReviewCache } from '../scraper/source-review-cache.js';
 import { canonicalReviewEvidence, reviewClockEvidence, resolveEvidenceAliases,
@@ -27,9 +27,10 @@ const CHUNK_SIZE = Math.max(1, Math.min(24, numberEnv('DEAL_REVIEW_CHUNK_SIZE', 
 // Six POSTs is below the former seven nominal 24-deal batches for 160 deals.
 // No extra POST is made to retry an ambiguous response within this run.
 const MAX_BATCHES = Math.max(1, Math.min(6, numberEnv('DEAL_REVIEW_MAX_BATCHES', 6)));
-// Orchestration time is distinct from the existing per-generation API deadline.
-// Each of the at most six sequential generations retains its full eight minutes.
-const MAX_ORCHESTRATION_MS = 6 * OPENAI_BACKGROUND_TIMEOUT_MS + 60000;
+// Orchestration time is distinct from the per-generation client wait.
+// Live review waits longer between the same bounded number of status polls.
+// Six sequential generations each receive the complete fixed live-review wait.
+const MAX_ORCHESTRATION_MS = 6 * OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 60000;
 const MAX_RUN_MS = Math.max(0, Math.min(MAX_ORCHESTRATION_MS,
   numberEnv('DEAL_REVIEW_MAX_RUN_MS', MAX_ORCHESTRATION_MS)));
 const BACKGROUND_REVIEW = process.env.DEAL_REVIEW_BACKGROUND === '1';
@@ -714,9 +715,9 @@ export function liveReviewRequest(deals, referenceDate, duplicateCandidates, mod
 
 export async function requestLiveDealChunk(deals, referenceDate, duplicateCandidates, model = MODEL,
   { remainingRunMs = MAX_RUN_MS, background = BACKGROUND_REVIEW, fetchWithBudget = freeCreditOpenAiFetch } = {}) {
-  const requiredRunMs = background ? OPENAI_BACKGROUND_TIMEOUT_MS + 5000 : OPENAI_MODEL_TIMEOUT_MS;
+  const requiredRunMs = background ? OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 5000 : OPENAI_MODEL_TIMEOUT_MS;
   if (!(remainingRunMs >= requiredRunMs)) throw new AiCreditDeferred('live-review-runtime-exhausted');
-  // The shared budget transport alone owns the unchanged per-response deadline,
+  // The shared budget transport alone owns the fixed live wait,
   // polling limits, cancellation and charging. Never truncate a later generation
   // merely because an earlier independent generation consumed wall-clock time.
   const response = await fetchWithBudget(CHAT_COMPLETIONS_URL, {
@@ -726,7 +727,8 @@ export async function requestLiveDealChunk(deals, referenceDate, duplicateCandid
       authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
     ...liveReviewRequest(deals, referenceDate, duplicateCandidates, model),
-  }, { background, allowIncompleteBatchContinuation: true });
+  }, { background, allowIncompleteBatchContinuation: true,
+    ...(background ? { backgroundWaitProfile: 'live-review' } : {}) });
 
   if (!response.ok) {
     const code = safeProviderErrorCode(await response.json().catch(() => null));
@@ -1016,9 +1018,9 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       continue;
     }
     const remainingRunMs = Math.max(0, maxRunMs - (clock() - startedAt));
-    const requiredBatchRunMs = background ? OPENAI_BACKGROUND_TIMEOUT_MS + 5000 : OPENAI_MODEL_TIMEOUT_MS;
+    const requiredBatchRunMs = background ? OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 5000 : OPENAI_MODEL_TIMEOUT_MS;
     if (remainingRunMs < requiredBatchRunMs) {
-      // Admit only if the complete existing provider deadline fits. A previous
+      // Admit only if the complete live wait and cancellation allowance fit. A previous
       // faster generation is not a reliable latency bound for another offer.
       stats.startBudgetDeferred = true;
       stats.requiredBatchRunMs = requiredBatchRunMs;

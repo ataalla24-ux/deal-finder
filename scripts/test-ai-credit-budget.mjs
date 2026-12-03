@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createCreditBudget, creditPeriodExposure, dailyCreditExposureUsd, isAstraEnrichmentActive, loadAiCreditPolicy, meteredUsageUsd, modelForTask, prepareBudgetedRequest, prepareFreeCreditCall, validateCreditPolicy, DEAL_IMAGE_GENERATION_MODEL, DEAL_IMAGE_GENERATION_URL, meteredImageUsageUsd } from '../scraper/ai-credit-budget.js';
-import { OPENAI_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { OPENAI_BACKGROUND_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { reconcileKnownOverrun } from './reconcile-openai-budget-20261120.mjs';
 import { requestOpenAi } from '../scraper/instagram-media-evidence.js';
 import { githubQuotaStore } from '../scraper/instagram-shared-quota.js';
@@ -55,6 +55,188 @@ function backgroundFixture(transport, grant = policy) {
     sleep: async delay => { time += delay; }, request });
   return { fetch, store, calls };
 }
+
+const liveWait = { background: true, backgroundWaitProfile: 'live-review' };
+
+test('only the fixed live wait profile completes beyond eight minutes with the same generation and charge', async () => {
+  const slow = (target, _options, time) => target.endsWith('/cancel')
+    ? backgroundState('cancelled', { usage: receipt })
+    : target === responsesUrl ? backgroundState('queued')
+      : time - now >= 600_000 ? backgroundState('completed', backgroundResult) : backgroundState('in_progress');
+  for (const backgroundWaitProfile of [undefined, 'default']) {
+    const ordinary = backgroundFixture(slow);
+    await assert.rejects(ordinary.fetch(url, init(), { background: true, backgroundWaitProfile }), /background-timeout/);
+    assert.equal(ordinary.calls.at(-1).time - now, OPENAI_BACKGROUND_TIMEOUT_MS);
+    assert.equal(ordinary.calls.filter(call => call.target === responsesUrl).length, 1);
+    assert.equal(ordinary.calls.filter(call => call.options.method === 'GET').length, 59);
+  }
+  const extended = backgroundFixture(slow);
+  const response = await extended.fetch(url, init(), liveWait);
+  const result = await response.json();
+  assert.equal(extended.calls.at(-1).time - now, 600_000);
+  assert.equal(result.choices[0].message.content, '{"deals":[]}');
+  assert.equal(extended.calls.filter(call => call.target === responsesUrl).length, 1);
+  const polls = extended.calls.filter(call => call.options.method === 'GET');
+  assert.equal(polls.length, 40);
+  assert(polls.every((call, index) => call.time - (polls[index - 1]?.time || now) === 15_000));
+  assert.equal(extended.calls.some(call => call.target.endsWith('/cancel')), false);
+  assert.equal(extended.store.state.reservations.length, 1);
+  assert.equal(extended.store.state.reservations[0].status, 'settled');
+  assert.equal(extended.store.state.reservations[0].usd, meteredUsageUsd('gpt-6.2-sol', 20, 5));
+  const body = JSON.parse(extended.calls[0].options.body);
+  assert.deepEqual(body.reasoning, { effort: 'max', mode: 'pro' });
+  assert.equal(body.max_output_tokens, 8192);
+  assert.equal(body.service_tier, 'default');
+  assert.equal(body.backgroundWaitProfile, undefined, 'waiting profile never enters provider input');
+});
+
+test('live wait stops at fifteen minutes with at most sixty polls and one bounded cancellation', async () => {
+  for (const terminalReceipt of [true, false]) {
+    const f = backgroundFixture(target => target.endsWith('/cancel')
+      ? backgroundState('completed', { ...backgroundResult, usage: terminalReceipt ? receipt : undefined })
+      : backgroundState('in_progress'));
+    await assert.rejects(f.fetch(url, init(), liveWait), error => {
+      assert.equal(error.budgetReason, 'background-timeout');
+      assert.equal(error.haltBatch, true);
+      return true;
+    });
+    assert.equal(f.calls.at(-1).time - now, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS);
+    assert.equal(f.calls.filter(call => call.target === responsesUrl).length, 1);
+    assert.equal(f.calls.filter(call => call.options.method === 'GET').length, 59);
+    assert.equal(f.calls.filter(call => call.target.endsWith('/cancel')).length, 1);
+    assert.equal(f.store.state.reservations[0].status, terminalReceipt ? 'settled' : 'reserved');
+    assert.equal(f.store.state.reservations[0].usd, terminalReceipt
+      ? meteredUsageUsd('gpt-6.2-sol', 20, 5) : policy.requestLimitUsd);
+    await assert.rejects(f.fetch(url, init(), liveWait), /runner-paused/);
+    assert.equal(f.calls.length, 61, 'timeout never launches another generation');
+  }
+});
+
+test('live wait retains the thirty-second HTTP and five-second cancellation signal limits', async () => {
+  const original = AbortSignal.timeout, deadlines = [];
+  AbortSignal.timeout = milliseconds => { deadlines.push(milliseconds); return original(milliseconds); };
+  try {
+    const f = backgroundFixture(target => target.endsWith('/cancel')
+      ? backgroundState('cancelled', { usage: receipt }) : backgroundState('in_progress'));
+    await assert.rejects(f.fetch(url, init(), liveWait), /background-timeout/);
+    assert.equal(deadlines[0], 900_000, 'only the total local wait window is extended');
+    assert.equal(deadlines.at(-1), 5000);
+    assert.equal(deadlines.length, f.calls.length + 1);
+    assert(deadlines.slice(1, -1).every(milliseconds => milliseconds > 0 && milliseconds <= 30_000));
+    assert.equal(deadlines[1], 30_000);
+    assert.equal(deadlines.at(-2), 15_000, 'last status request is clipped by the remaining total deadline');
+  } finally { AbortSignal.timeout = original; }
+});
+
+test('late settled output exhaustion keeps its body blocked while a distinct live batch can proceed', async () => {
+  let time = now, generations = 0;
+  const store = memory(), calls = [];
+  const request = createCreditBudget({ store, policy, clock: () => time,
+    sleep: async delay => { time += delay; }, request: async (target, options) => {
+      calls.push({ target, options, time });
+      if (target === responsesUrl) {
+        generations++;
+        return generations === 1 ? backgroundState('queued')
+          : backgroundState('completed', { ...backgroundResult, id: 'resp_nextbatch' });
+      }
+      return time - now < 600_000 ? backgroundState('in_progress') : backgroundState('incomplete', {
+        ...backgroundResult, incomplete_details: { reason: 'max_output_tokens' } });
+    } });
+  const options = { ...liveWait, allowIncompleteBatchContinuation: true };
+  await assert.rejects(request(url, init(), options), error => {
+    assert.equal(error.budgetReason, 'background-incomplete-max-output-tokens');
+    assert.equal(error.haltBatch, false);
+    assert.equal(error.retryAfterMs, 3600000);
+    return true;
+  });
+  assert.equal(time - now, 600_000);
+  assert.equal(store.state.reservations[0].status, 'settled');
+  await assert.rejects(request(url, init(), options), /background-output-limit-repeat/);
+  assert.equal(store.state.reservations.length, 1);
+  assert.equal((await request(url, init('gpt-6.2-sol', { messages: [{ role: 'user', content: 'next independent batch' }] }), options)).status, 200);
+  assert.equal(generations, 2);
+  assert.equal(store.state.reservations.length, 2);
+  assert(store.state.reservations.every(row => row.status === 'settled'
+    && row.usd === meteredUsageUsd('gpt-6.2-sol', 20, 5)));
+});
+
+test('unknown, numeric and non-background live wait profiles fail before storage or provider work', async () => {
+  const f = createCreditBudget({ policy, clock: () => now,
+    store: { read: () => assert.fail('invalid profile cannot reserve') },
+    request: () => assert.fail('invalid profile cannot dispatch') });
+  for (const options of [{ background: true, backgroundWaitProfile: 'other' },
+    { background: true, backgroundWaitProfile: 900000 }, { background: true, backgroundWaitProfile: null },
+    { background: true, backgroundWaitProfile: { timeoutMs: 900000 } }, { backgroundWaitProfile: 'live-review' }]) {
+    await assert.rejects(f(url, init(), options), error => {
+      assert.equal(error.phase, 'admission');
+      assert.equal(error.budgetReason, 'background-wait-profile-invalid');
+      return true;
+    });
+  }
+});
+
+test('extended polling preserves provider holds beyond the old deadline and never cancels inside a hold', async () => {
+  const resumed = backgroundFixture((_target, _options, _time, count) => count === 1 ? backgroundState('queued')
+    : count === 2 ? new Response('{}', { status: 429, headers: { 'Retry-After': '600' } })
+      : backgroundState('completed', backgroundResult));
+  assert.equal((await resumed.fetch(url, init(), liveWait)).status, 200);
+  assert.deepEqual(resumed.calls.map(call => call.time - now), [0, 15_000, 615_000]);
+  assert.equal(resumed.store.state.pausedUntil, now + 615_000);
+  assert.equal(resumed.store.state.reservations[0].status, 'settled');
+  const held = backgroundFixture((_target, _options, _time, count) => count === 1 ? backgroundState('queued')
+    : new Response('{}', { status: 429, headers: { 'Retry-After': '3600' } }));
+  await assert.rejects(held.fetch(url, init(), liveWait), /background-timeout/);
+  assert.equal(held.calls.length, 2);
+  assert.equal(held.store.state.pausedUntil, now + 3_615_000);
+  assert.equal(held.store.state.reservations[0].status, 'reserved');
+  const restarted = createCreditBudget({ store: held.store, policy,
+    clock: () => now + OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 1,
+    request: () => assert.fail('persisted hold survives the longer local deadline') });
+  await assert.rejects(restarted(url, init(), liveWait), /storage-or-provider-pause/);
+});
+
+test('the full selected live window must fit both before and after reservation at the grant boundary', async () => {
+  const expiresAt = new Date(now + OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS).toISOString();
+  const bounded = { ...policy, astraEnrichment: undefined, expiresAt };
+  const rejected = backgroundFixture(() => assert.fail('no generation at grant boundary'), bounded);
+  await assert.rejects(rejected.fetch(url, init(), liveWait), /background-period-ending/);
+  assert.equal(rejected.store.state.reservations.length, 0);
+  const ordinary = backgroundFixture(() => backgroundState('completed', backgroundResult), bounded);
+  assert.equal((await ordinary.fetch(url, init(), { background: true })).status, 200);
+  let time = now;
+  const saved = memory();
+  const slowStore = { read: () => saved.read(), async compareAndSwap(revision, state) {
+    const accepted = await saved.compareAndSwap(revision, state);
+    if (accepted) time += 2000;
+    return accepted;
+  } };
+  const late = createCreditBudget({ store: slowStore, policy: { ...bounded,
+    expiresAt: new Date(now + OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS + 1000).toISOString() },
+  clock: () => time, request: () => assert.fail('slow reservation cannot cross the full-window grant guard') });
+  await assert.rejects(late(url, init(), liveWait), /background-period-ending/);
+  assert.equal(saved.state.reservations.length, 1);
+  assert.equal(saved.state.reservations[0].status, 'reserved');
+});
+
+test('extended wait keeps missing usage charged and never continues an ambiguous transport failure', async () => {
+  for (const transportFailure of [false, true]) {
+    const f = backgroundFixture((target, _options, time) => {
+      if (target === responsesUrl) return backgroundState('queued');
+      if (time - now < 600_000) return backgroundState('in_progress');
+      if (transportFailure) throw Error('PRIVATE late transport');
+      return backgroundState('completed', { ...backgroundResult, usage: undefined });
+    });
+    await assert.rejects(f.fetch(url, init(), { ...liveWait, allowIncompleteBatchContinuation: true }), error => {
+      assert.equal(error.haltBatch, true);
+      assert.doesNotMatch(error.message, /PRIVATE/);
+      return true;
+    });
+    assert.equal(f.store.state.reservations[0].status, 'reserved');
+    assert.equal(f.store.state.reservations[0].usd, policy.requestLimitUsd);
+    await assert.rejects(f.fetch(url, init(), liveWait), /runner-paused/);
+    assert.equal(f.calls.filter(call => call.target === responsesUrl).length, 1);
+  }
+});
 
 test('one internally enabled Background reservation can complete beyond 110 seconds with bounded polls', async () => {
   const fixture = backgroundFixture((target, options, time) => {

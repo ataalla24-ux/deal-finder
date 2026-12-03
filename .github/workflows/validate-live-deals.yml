@@ -113,7 +113,7 @@ jobs:
     needs: maintain-live-deals
     if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     permissions:
       contents: write # Existing shared model-credit ledger; no feed publication here.
     outputs:
@@ -141,9 +141,10 @@ jobs:
 
       - name: LLM review live feed
         id: llm_review
-        # Six sequential calls retain the existing eight-minute PER-CALL limit.
+        # Six sequential calls use the live-review wait profile, with at most
+        # the same sixty status GETs per generation and no additional POSTs.
         # Computation is outside the shared deal-state-writer queue.
-        timeout-minutes: 55
+        timeout-minutes: 95
         continue-on-error: true
         env:
           ENABLE_LIVE_DEAL_LLM_REVIEW: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW }}
@@ -154,7 +155,7 @@ jobs:
           DEAL_REVIEW_MAX_DEALS: '160'
           DEAL_REVIEW_CHUNK_SIZE: '8'
           DEAL_REVIEW_MAX_BATCHES: '6'
-          DEAL_REVIEW_MAX_RUN_MS: '2940000'
+          DEAL_REVIEW_MAX_RUN_MS: '5460000'
           DEAL_REVIEW_BACKGROUND: '1'
           DEAL_REVIEW_REFRESH_CACHED: ${{ github.event_name == 'schedule' && '1' || '0' }}
           DEAL_REVIEW_MIN_REMOVE_CONFIDENCE: '0.86'
