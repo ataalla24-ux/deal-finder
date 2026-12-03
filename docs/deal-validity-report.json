@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-03T05:15:05.320Z",
+  "generatedAt": "2026-12-03T05:28:34.446Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 333,
+    "total": 334,
     "allowed": 0,
-    "blocked": 333,
+    "blocked": 334,
     "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 258,
@@ -23,7 +23,7 @@
       "älter als 7 Tage (2026-11-17)": 3,
       "älter als 7 Tage (2026-08-05)": 1,
       "abgelaufen (2026-07-01)": 1,
-      "nicht eindeutig in Wien": 16,
+      "nicht eindeutig in Wien": 17,
       "abgelaufen (2026-11-30)": 3,
       "älter als 7 Tage (2026-04-19)": 27,
       "älter als 7 Tage (2026-09-23)": 3,
@@ -48,6 +48,7 @@
       "Engagement-Aktion ohne garantierte Gegenleistung": 4,
       "älter als 7 Tage (2026-11-25)": 2,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 3,
+      "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
       "kein verlässliches Quell-/Post-Datum gefunden": 145,
       "ausgeschlossene Quelle (gastro.news)": 49,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1,
@@ -58,9 +59,9 @@
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 140,
       "ungültige URL": 21,
-      "abgelaufen": 10,
+      "abgelaufen": 11,
       "ausgeschlossene Quelle": 55,
-      "nicht Wien": 16,
+      "nicht Wien": 17,
       "Post-Datum in Zukunft": 3,
       "sonstiges": 9,
       "Gewinnspiel": 5,
@@ -220,12 +221,13 @@
         }
       },
       "power-official-food": {
-        "total": 1,
+        "total": 2,
         "allowed": 0,
-        "blocked": 1,
+        "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "nicht Wien": 1
+          "nicht Wien": 2,
+          "abgelaufen": 1
         }
       },
       "vienna-merchant-website": {
@@ -893,7 +895,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-03T05:13:16.449Z",
+      "sourceDate": "2026-12-03T05:27:01.231Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1334,15 +1336,13 @@
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 228,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "freikirche-10-20260419",
@@ -2480,15 +2480,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 284,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gemeinde-19-20260222",
@@ -3337,15 +3335,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 284,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gs-619335",
@@ -3850,6 +3846,24 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "power-food-2a627c093a54",
+      "title": "Wiener Melange gratis mit 15 Kaffeepunkten",
+      "brand": "DerMann",
+      "source": "power-official-food",
+      "url": "https://www.dermann.at/verwoehnpass/dezember-2026/",
+      "reasons": [
+        "nicht eindeutig in Wien",
+        "relative Kurz-Aktion abgelaufen (2026-11-30)"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-11-30T23:45:17.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 3,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "power-food-c06166132f38",
       "title": "1+1=1",
       "brand": "McDonald's",
@@ -3861,9 +3875,9 @@
       "warnings": [
         "URL nicht eindeutig prüfbar (www.mcdonalds.at)"
       ],
-      "sourceDate": "2026-12-02T00:06:14.862Z",
+      "sourceDate": "2026-12-03T05:24:28.185Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: www.mcdonalds.at"
@@ -3878,15 +3892,14 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-02T00:06:28.823Z",
+      "sourceDate": "2026-12-03T05:24:41.621Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: www.mediamarkt.at"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-dt9qpd",
@@ -6861,23 +6874,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47041031246",
-    "headSha": "cee9f1da0ca4c550db9d81b83197c6ad3f069c72",
-    "checkoutSha": "cee9f1da0ca4c550db9d81b83197c6ad3f069c72",
+    "runId": "47042413144",
+    "headSha": "1048b47c0ce42262052ba1ba53cab5192b73ac5b",
+    "checkoutSha": "1048b47c0ce42262052ba1ba53cab5192b73ac5b",
     "triggeringRun": {
-      "runId": "47040618664",
-      "headSha": "b65ccad0e1b2ffaf8bc8609e8c5cbfe4866500cc",
+      "runId": "47042207415",
+      "headSha": "7b25c7540ec5a93ae41b93ff204483eb40427545",
       "event": "schedule",
-      "name": "Firecrawl Daily Sync",
-      "startedAt": "2026-12-03T05:10:25.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47040618664"
+      "name": "Power Scraper",
+      "startedAt": "2026-12-03T05:23:19.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47042207415"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47041031246"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47042413144"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-03T05:15:05.346Z",
+    "checkedAt": "2026-12-03T05:28:34.475Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 7,
     "counts": {
@@ -6990,7 +7003,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-03T05:15:05.347Z",
+    "checkedAt": "2026-12-03T05:28:34.476Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
