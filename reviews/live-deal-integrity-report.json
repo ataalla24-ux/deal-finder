@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-03T17:41:38.588Z",
-  "inputFeedVersion": "ff1-0781535641b95ecc3ab5",
-  "assessedCount": 73,
-  "finalCount": 73,
+  "checkedAt": "2026-12-03T17:43:44.832Z",
+  "inputFeedVersion": "ff1-8613e20246f04d5b8979",
+  "assessedCount": 74,
+  "finalCount": 74,
   "assessedIds": [
+    "meta-ig-18116992763200443",
     "meta-ig-18144035935652051",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
@@ -80,6 +81,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "meta-ig-18116992763200443",
     "meta-ig-18144035935652051",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
@@ -154,8 +156,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "aa448fcd78b19a9bbe07b162e05d7f05cadc41016c4dfe4634703a07186021de",
+  "finalAssessedCoreHash": "35b0c212d7e3a3c55f9d8b46dd37ec19c7a1f848bc559658764c4b3675595825",
   "source": [
+    {
+      "id": "meta-ig-18116992763200443",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
     {
       "id": "meta-ig-18144035935652051",
       "status": "review",
@@ -1323,6 +1340,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "meta-ig-18116992763200443",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18144035935652051",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1750,12 +1772,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 73,
+      "assessedCount": 74,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 73,
+      "keptCount": 74,
       "assessments": [
+        {
+          "id": "meta-ig-18116992763200443",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
         {
           "id": "meta-ig-18144035935652051",
           "eligible": false,
@@ -2198,12 +2226,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 73,
+      "assessedCount": 74,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 73,
+      "keptCount": 74,
       "assessments": [
+        {
+          "id": "meta-ig-18116992763200443",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
         {
           "id": "meta-ig-18144035935652051",
           "eligible": false,
@@ -2649,6 +2683,7 @@
   "corrections": [],
   "quarantined": [],
   "reviewIds": [
+    "meta-ig-18116992763200443",
     "meta-ig-18144035935652051",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
