@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T19:30:19.352Z",
+  "generatedAt": "2026-12-03T19:51:13.906Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-03T19:28:11.480Z",
+      "feedbackUpdatedAt": "2026-12-03T19:48:10.006Z",
       "lastPublicCheck": "2026-12-03T19:14:14.216Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -69,6 +69,12 @@
     "distinctCandidates": 726,
     "duplicateClusters": 12,
     "topHealthySources": [
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "healthScore": 78,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -92,15 +98,15 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 99
-      },
-      {
-        "sourceKey": "instagram-discovery",
-        "sourceLabel": "Daily Sync Instagram Discovery",
-        "healthScore": 39,
-        "totalDeals": 3
       }
     ],
     "topMissionSources": [
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 85,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
@@ -118,12 +124,6 @@
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 63,
-        "totalDeals": 1
       },
       {
         "sourceKey": "instagram-ai",
@@ -177,6 +177,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "precisionScore": 72,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
@@ -193,15 +199,15 @@
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
         "totalDeals": 87
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 64,
-        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "sourceWeightScore": 66,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -224,12 +230,6 @@
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 52,
-        "totalDeals": 9
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 51,
         "totalDeals": 9
       }
     ],
@@ -308,6 +308,82 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "instagram-apify",
+      "file": "deals-pending-instagram-apify.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Apify Instagram",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 1,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Von der U2 direkt ins Sushi-Paradies! 🚇🍣 Unser neuer Zushi Market ist nur einen kurzen Spaziergang von der U"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-03T19:39:37.666Z",
+        "finishedAt": "2026-12-03T19:43:04.266Z",
+        "observedAt": "2026-12-03T19:43:04.266Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "apify-instagram-report.json",
+        "counts": {
+          "checkedPosts": 19,
+          "freshlyVerified": 1,
+          "retained": 0
+        },
+        "lastSuccessfulAt": "2026-12-03T19:43:04.266Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 78,
+      "missionFitScore": 85,
+      "coverageScore": 11,
+      "precisionScore": 72,
+      "sourceWeightScore": 66
+    },
     {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
@@ -747,12 +823,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
+        "confirmedSlack": 80,
         "confirmedApproved": 11,
         "observedPublic": 8
       },
@@ -2249,84 +2325,6 @@
       "coverageScore": 5,
       "precisionScore": 42,
       "sourceWeightScore": 21
-    },
-    {
-      "sourceKey": "instagram-apify",
-      "file": "deals-pending-instagram-apify.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Apify Instagram",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Wer zahlt? Bei uns nur eine Person! 🔥 Zur Neueröffnung unseres Zushi Markets in der Babenbergerstraße 5 gibt’"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-03T08:13:00.739Z",
-        "finishedAt": "2026-12-03T08:14:18.719Z",
-        "observedAt": "2026-12-03T08:14:18.719Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "apify-instagram-report.json",
-        "counts": {
-          "checkedPosts": 13,
-          "freshlyVerified": 0,
-          "retained": 1
-        },
-        "lastSuccessfulAt": "2026-12-03T08:14:18.719Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 91,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 63,
-      "coverageScore": 10,
-      "precisionScore": 60,
-      "sourceWeightScore": 41
     },
     {
       "sourceKey": "tiktok-browser",
