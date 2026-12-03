@@ -28,6 +28,7 @@ function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, 
       return Response.json({ value: enabled });
     }
     const job = jobs.find(name => url.includes('/workflows/' + name));
+    if (!job && url.includes('/actions/workflows/') && !url.includes('/dispatches')) return Response.json({ state: 'disabled_manually' });
     assert.ok(job, 'Only existing repository workflows may be requested');
     if (job === failure) return new Response('', { status: 503 });
     if (url.endsWith('/dispatches')) {

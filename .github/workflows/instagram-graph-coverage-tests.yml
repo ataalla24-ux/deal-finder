@@ -164,6 +164,8 @@ jobs:
       - name: Test pagination and both collector integrations without network credentials
         run: |
           node --test scripts/test-source-review-cache.mjs
+          node --test scripts/test-live-deal-llm-resume.mjs scripts/test-discovery-source-recovery.mjs
+          node --test scripts/test-live-review-checkpoint-publisher.mjs
           node --test scripts/test-pipeline-reliability-nov05.mjs
           node --test scripts/test-ai-credit-budget.mjs scripts/test-automatic-maintenance.mjs
           node --test scripts/test-joe-current-offers.mjs

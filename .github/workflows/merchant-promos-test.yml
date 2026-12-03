@@ -31,6 +31,7 @@ jobs:
       - run: npm ci --prefix ..
       - run: npm test
       - run: node --test ../referrals-worker/test/*.test.js
+      - run: node ../scripts/test-discovery-watchdog.mjs
       - run: node ../scripts/test-featured-selection-history.mjs
       - run: node ../scripts/test-featured-freshness-policy.mjs
       - run: node ../scripts/test-featured-freshness-integration.mjs

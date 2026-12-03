@@ -1,4 +1,5 @@
 import { runDealRemovalRecovery } from './deal-removal-recovery.js';
+import { recoverScheduledSources } from './scheduled-source-recovery.js';
 
 // Independent of GitHub's best-effort cron; never bypasses the collector's
 // shared quota, source validation, manual approval or an explicit pause.
@@ -96,6 +97,13 @@ export async function runDiscoveryWatchdog(env, { fetchImpl = fetch, now = new D
     results.push({ workflow: 'deal-moderation.yml', ...(await runDealRemovalRecovery(env, { fetchImpl, now })) });
   } catch (error) {
     results.push({ workflow: 'deal-moderation.yml', action: 'failed', error: String(error.message).slice(0, 200) });
+  }
+  try {
+    const removal = results.find(row => row.workflow === 'deal-moderation.yml');
+    results.push(...await recoverScheduledSources(env, { fetchImpl, now,
+      maxChecks: removal?.scanned > 0 ? 1 : 4 }));
+  } catch (error) {
+    results.push({ workflow: 'scheduled-sources', action: 'failed', error: String(error.message).slice(0, 200) });
   }
   // A paused discovery lane is explicit per workflow; independent intake and
   // approval recovery can still be healthy. Failures make the combined report degraded.
