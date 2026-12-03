@@ -33,6 +33,21 @@ export function isDirectOnlyTarget(source, url) {
   target.search = '';
   return source.directOnlyPages.some(value => value.replace(/\/$/, '') === target.href.replace(/\/$/, ''));
 }
+
+export function nonHtmlProviderTarget(source, value) {
+  let url;
+  try { url = new URL(value); } catch { return null; }
+  // NORDSEE's PDF downloads use the coupon path plus ?pdf=true, not a .pdf
+  // suffix. HTML rendering cannot validate those bytes. The existing Power
+  // coupon-media adapter owns this source; do not strip the query and assume
+  // that a different page proves the same coupon.
+  const pdf = /\.pdf$/i.test(url.pathname) || [...url.searchParams].some(([key, val]) =>
+    key.toLowerCase() === 'pdf' && /^(?:true|1)$/i.test(val)
+    || key.toLowerCase() === 'format' && val.toLowerCase() === 'pdf');
+  return pdf ? { reason: 'non-html-pdf-target',
+    route: source.couponMedia ? 'power-official-food-coupon-media' : 'unsupported-media',
+    ...(source.couponMedia ? { couponMedia: source.couponMedia, sourceUrl: source.url } : {}) } : null;
+}
 export const taskKey = task => `${task.source}|${task.url || POWER_FOOD_SOURCES.find(s => s.name === task.source)?.url}`;
 
 export function powerPageAvailable(source, powerReport, value, now) {
@@ -101,7 +116,7 @@ export function coveredPowerPages(source, report) {
     .flatMap(page => [page.url, page.finalUrl]).map(value => canonicalPage(value, source)).filter(Boolean));
 }
 
-export function scanTargets(state, powerReport, now) {
+export function scanTargets(state, powerReport, now, { exclusions = [] } = {}) {
   const targets = new Map();
   for (const source of POWER_FOOD_SOURCES.filter(s => SCAN_SOURCES.includes(s.name) && sourceAvailable(s, powerReport, state, now))) {
     const report = powerReport.sources.find(r => r.source === source.name);
@@ -110,7 +125,14 @@ export function scanTargets(state, powerReport, now) {
     const urls = [source.url, ...(source.seeds || []), ...(report.remainingOfferPages || []), ...saved.map(p => p.url)];
     for (const value of urls) {
       const url = canonicalPage(value, source);
-      if (!url || covered.has(url) || isDirectOnlyTarget(source, url) || !powerPageAvailable(source, powerReport, url, now)) continue;
+      if (!url) continue;
+      const nonHtml = nonHtmlProviderTarget(source, url);
+      if (nonHtml) {
+        if (!exclusions.some(row => row.source === source.name && row.url === url))
+          exclusions.push({ source: source.name, url, ...nonHtml });
+        continue;
+      }
+      if (covered.has(url) || isDirectOnlyTarget(source, url) || !powerPageAvailable(source, powerReport, url, now)) continue;
       if (url !== source.url && !(source.seeds || []).includes(url)
           && source.providerPagePattern && !source.providerPagePattern.test(url)) continue;
       const target = { source: source.name, url };

@@ -1611,7 +1611,11 @@ export async function fetchInstagramBusinessDiscoveryMedia(config, account, fetc
         instagramBusinessDiscoveryUrl(config, username, false, after), config, fetchImpl);
     usage = response.usage;
     const business = response.payload?.business_discovery || {};
-    if (!business.media || !Array.isArray(business.media.data)) throw new Error('Meta Business Discovery returned no media collection');
+    if (!business.media || !Array.isArray(business.media.data)) {
+      // An omitted/malformed collection is not evidence that the account has
+      // no posts. Keep it as a source failure, with a durable bounded retry.
+      throw Object.assign(new Error('Meta Business Discovery returned no media collection'), { code: 'media-collection-unavailable' });
+    }
     businessName = business.name || businessName;
     return { ...business.media, data: business.media.data.map((item) => ({ ...item, username: business.username || username, name: business.name || '' })) };
   };
@@ -1672,21 +1676,23 @@ function clearSourceFailure(failures, group, key) {
 
 function recordSourceFailure(failures, group, key, error, config, now) {
   const code = cleanText(error?.code, 80) || `http-${Number(error?.status || 0)}`;
-  if (!['24', '100', '110', 'hashtag-not-found'].includes(code)) return;
+  if (!['24', '100', '110', 'hashtag-not-found', 'media-collection-unavailable'].includes(code)) return;
   const previous = failures[group][key] || {};
   const count = Number(previous.count || 0) + 1;
-  const baseHours = code === '110'
+  const baseHours = code === 'media-collection-unavailable' ? 6 : code === '110'
     ? 720
     : code === 'hashtag-not-found'
       ? config.sourceFailureCooldownHours
     : Math.min(config.sourceFailureCooldownHours, 72);
-  const cooldownHours = Math.min(720, baseHours * (2 ** Math.min(3, count - 1)));
+  const cooldownHours = Math.min(code === 'media-collection-unavailable' ? 72 : 720,
+    baseHours * (2 ** Math.min(code === 'media-collection-unavailable' ? 4 : 3, count - 1)));
   failures[group][key] = {
     count,
     code,
     lastAt: now.toISOString(),
     cooldownHours,
-    cooldownUntil: new Date(now.getTime() + cooldownHours * 60 * 60 * 1000).toISOString(),
+    cooldownUntil: new Date(Math.max(now.getTime() + cooldownHours * 60 * 60 * 1000,
+      Date.parse(previous.cooldownUntil) || 0, Date.parse(error?.retryAt) || 0)).toISOString(),
   };
 }
 
@@ -1751,10 +1757,13 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       raw.push(...response.entries);
       coverage.push({ source: `@${account.username}`, ...response.scan });
       if (response.pageError) {
-        errors.push({ source: `@${account.username}`, message: safeErrorMessage(response.pageError, config) });
+        recordSourceFailure(sourceFailures, 'accounts', account.username, response.pageError, config, now);
+        errors.push({ source: `@${account.username}`, status: Number(response.pageError?.status || 0),
+          code: response.pageError?.code || '', message: safeErrorMessage(response.pageError, config),
+          ...(sourceFailures.accounts[account.username]?.cooldownUntil
+            ? { retryAt: sourceFailures.accounts[account.username].cooldownUntil } : {}) });
         if (isGlobalMetaGraphError(response.pageError)) globalError = errors.at(-1);
-      }
-      clearSourceFailure(sourceFailures, 'accounts', account.username);
+      } else clearSourceFailure(sourceFailures, 'accounts', account.username);
       successfulAccounts += 1;
     } catch (error) {
       if (error?.code === 'ACCOUNT_BUDGET' || error?.code === 'SCAN_BUDGET') {
@@ -1769,6 +1778,8 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         return false;
       }
       recordSourceFailure(sourceFailures, 'accounts', account.username, error, config, now);
+      if (sourceFailures.accounts[account.username]?.cooldownUntil)
+        errorRow.retryAt = sourceFailures.accounts[account.username].cooldownUntil;
     }
     return !globalError;
   };
@@ -2406,6 +2417,10 @@ export async function runMetaInstagramCollector(options = {}) {
       accounts: result.skippedAccounts,
       hashtags: result.skippedHashtags,
     };
+    report.sources.instagramGraph.sourceRetrySchedule = Object.entries(result.sourceFailures.accounts)
+      .filter(([, failure]) => sourceOnCooldown(failure, now))
+      .map(([username, failure]) => ({ source: `@${username}`, code: failure.code,
+        failures: failure.count, retryAt: failure.cooldownUntil }));
     report.sources.instagramGraph.fetched = result.raw.length;
     report.sources.instagramGraph.accountAttempts = result.selectedAccounts.length;
     report.sources.instagramGraph.successfulAccounts = result.successfulAccounts;

@@ -5,8 +5,9 @@ import robotsParser from 'robots-parser';
 import { resolve4 } from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 import { VIENNA_FOOD_QUERY, buildMerchantDirectory, discoveryAccounts, extractMerchantLinks, merchantWebsite } from '../scraper/vienna-merchant-discovery.js';
-import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantRevisitDays, selectDueMerchantPages, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
-import { sourceHttpError, sourceFailureFields } from '../scraper/source-http-policy.js';
+import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantPageDueAt, selectDueMerchantPages, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
+import { sourceHttpError } from '../scraper/source-http-policy.js';
+import { merchantFailureRecovery } from '../scraper/merchant-source-recovery.js';
 import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -91,7 +92,7 @@ export async function runDiscovery(options = {}) {
   const websiteDueAt = url => {
     const row = state[url];
     if (row?.policyVersion !== 2) return 0;
-    return (Date.parse(row.checkedAt) || 0) + merchantRevisitDays(row, true, now) * 86400000;
+    return merchantPageDueAt(row, true, now);
   };
   const dueSites = [...homepageMerchants.keys()].map(url => ({ url, dueAt: websiteDueAt(url) }))
     .filter(({ url, dueAt }) => dueAt <= +now && !(Date.parse(state[url]?.retryAt) > +now))
@@ -154,7 +155,8 @@ export async function runDiscovery(options = {}) {
           if (page.headers['last-modified']) targetState[url].lastModified = page.headers['last-modified'];
         }
       } catch (error) {
-        targetState[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'deferred', reason: error.message, ...sourceFailureFields(error) };
+        targetState[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'deferred', reason: error.message,
+          ...merchantFailureRecovery(error, targetState[url], now, !task.merchant) };
       }
       save(task.merchant ? 'reviews/vienna-merchant-offer-state.json' : 'reviews/vienna-merchant-website-state.json', targetState);
     }
@@ -165,9 +167,22 @@ export async function runDiscovery(options = {}) {
   const accounts = discoveryAccounts(directory, state, now);
   save('docs/vienna-discovery-accounts.json', { generatedAt: now.toISOString(), attribution: directory.attribution, licenseUrl: directory.licenseUrl, accounts });
   const successfulPages = tasks.filter(task => (task.merchant ? offerState : state)[task.url]?.status === 'ok').length;
+  const sourceFailures = tasks.flatMap(task => {
+    const row = (task.merchant ? offerState : state)[task.url];
+    return row?.status === 'deferred' ? [{ url: task.url, pageKind: task.merchant ? 'offer' : 'homepage',
+      reason: row.reason, failureKind: row.failureKind, httpStatus: row.httpStatus,
+      retryAt: row.retryAt, consecutiveFailures: row.consecutiveFailures }] : [];
+  });
+  const sourceRetrySchedule = [[state, 'homepage'], [offerState, 'offer']].flatMap(([rows, pageKind]) =>
+    Object.entries(rows).filter(([, row]) => row?.status === 'deferred').map(([url, row]) => ({
+      url, pageKind, failureKind: row.failureKind || 'legacy-source-error',
+      retryAt: new Date(merchantPageDueAt(row, pageKind === 'homepage', now)).toISOString(),
+    }))).sort((a, b) => a.retryAt.localeCompare(b.retryAt) || a.url.localeCompare(b.url));
   const report = { startedAt: now.toISOString(), finishedAt: new Date(+now + Date.now() - startTime).toISOString(),
     status: !tasks.length ? 'no-pages-due' : successfulPages === tasks.length ? 'completed' : 'completed-with-errors',
-    successfulPages, generatedAt: now.toISOString(), runProvenance: githubRunProvenance(), venues: directory.merchants.length, websites: new Set(directory.merchants.map(m => m.website).filter(Boolean)).size,
+    successfulPages, failedPages: sourceFailures.length, sourceFailures, sourceRetrySchedule,
+    nextSourceRetryAt: sourceRetrySchedule[0]?.retryAt || null,
+    generatedAt: now.toISOString(), runProvenance: githubRunProvenance(), venues: directory.merchants.length, websites: new Set(directory.merchants.map(m => m.website).filter(Boolean)).size,
     sitesAttemptedThisRun: sites.length, offerPagesAttemptedThisRun: offerTasks.length,
     totalPageSlotsUsed: tasks.length, pageSlotBudget: budget,
     offerCandidates: candidates.length, offerPagesDeferredThisRun: offerTasks.filter(t => offerState[t.url]?.status !== 'ok').length,

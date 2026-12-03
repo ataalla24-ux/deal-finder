@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { isAllowedFoodUrl } from './power-food-sources.js';
-import { isDirectOnlyTarget } from './food-provider-policy.js';
+import { isDirectOnlyTarget, nonHtmlProviderTarget } from './food-provider-policy.js';
 import { retryAfterAt } from './source-http-policy.js';
 import { setTimeout as delay } from 'node:timers/promises';
 const PROVIDERS = ['scraperapi', 'scrapingbee', 'zyte'];
@@ -84,6 +84,7 @@ export class FoodProviderClient {
   }
   async scrape(source, target = source.url) {
     if (!isAllowedFoodUrl(target, source)) throw new ProviderError('untrusted-target');
+    if (nonHtmlProviderTarget(source, target)) throw new ProviderError('non-html-pdf-target');
     if (isDirectOnlyTarget(source, target)) throw new ProviderError('direct-only-source');
     try {
     let result, html, finalUrl, cost, status = 200;

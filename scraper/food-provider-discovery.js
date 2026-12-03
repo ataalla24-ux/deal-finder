@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 import { FoodProviderClient, ProviderError } from './food-provider-client.js';
-import { DAY, SCAN_PROVIDERS, freeBudget, planRequests, scanTargets, validateLedger, sourceAvailable, powerPageAvailable, coveredPowerPages, canonicalPage, taskKey } from './food-provider-policy.js';
+import { DAY, SCAN_PROVIDERS, freeBudget, planRequests, scanTargets, validateLedger, sourceAvailable, powerPageAvailable, coveredPowerPages, canonicalPage, taskKey, nonHtmlProviderTarget } from './food-provider-policy.js';
 import { POWER_FOOD_SOURCES } from './power-food-sources.js';
 import { extractFoodOffers, discoverFoodLinks } from './power-food-extraction.js';
 import { fetchOfficialFoodPage, verifyOfficialFoodDeal } from './power-food-verification.js';
@@ -15,7 +15,10 @@ async function write(file, data) {
   await fs.writeFile(`${file}.tmp`, JSON.stringify(data, null, 2) + '\n');
   await fs.rename(`${file}.tmp`, file);
 }
-const reason = error => error instanceof ProviderError ? error.message : 'source-or-processing-error';
+const reason = error => error instanceof ProviderError ? error.message
+  : error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'source-request-timeout'
+    : error?.message === 'Not HTML' ? 'source-response-not-html'
+      : Number(error?.httpStatus) ? `source-http-${Number(error.httpStatus)}` : 'source-or-processing-error';
 export function applyYieldCooldown(state, results, now) {
   state.pages ||= {};
   for (const key of new Set(results.map(taskKey))) {
@@ -90,7 +93,8 @@ async function usages(providers) {
 
 export async function planFoodProviderRun(state, powerReport, mode, now, runId, readUsages = usages) {
   validateLedger(state);
-  const targets = mode === 'scan' ? scanTargets(state, powerReport, now) : undefined;
+  const deferredTargets = [];
+  const targets = mode === 'scan' ? scanTargets(state, powerReport, now, { exclusions: deferredTargets }) : undefined;
   const preflight = planRequests(state, powerReport, {}, mode, now, runId, targets);
   const skipUsage = (mode === 'scan' && !targets.length)
     || preflight.skipped.some(row => row.reason === 'already-reserved-no-replay')
@@ -103,7 +107,7 @@ export async function planFoodProviderRun(state, powerReport, mode, now, runId, 
     state.providerPauses[provider] = failureDeadline(account.httpStatus, account.retryAt, now);
   }
   const plan = skipUsage ? preflight : planRequests(state, powerReport, usage, mode, now, runId, targets);
-  return { runId, mode, createdAt: now.toISOString(), usage, ...plan };
+  return { runId, mode, createdAt: now.toISOString(), usage, ...plan, deferredTargets };
 }
 
 const hostOf = url => new URL(url).hostname.toLowerCase().replace(/^www\./, '');
@@ -192,6 +196,13 @@ export async function collectPlan(plan, state, powerReport, {
     const row = { provider: task.provider, source: source.name, url, reserved: task.cap };
     const unspent = () => { reservation.unspent ||= []; reservation.unspent.push(index); };
     let chargedAttempted = false;
+    const nonHtml = nonHtmlProviderTarget(source, url);
+    if (nonHtml) {
+      // Old reservations remain auditable, but known binary targets never
+      // cause a new direct/account/provider request from this HTML-only lane.
+      results.push({ ...row, status: 'unsupported-media-deferred', ...nonHtml });
+      unspent(); await save(); continue;
+    }
     if (clock() >= deadline || !sourceAvailable(source, powerReport, state, currentTime())
         || !powerPageAvailable(source, powerReport, url, currentTime())) {
       results.push({ ...row, status: clock() >= deadline ? 'runtime-stopped' : 'source-paused' });
@@ -340,7 +351,8 @@ export async function main(command = '--reserve') {
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   const deals = mergeProviderPending(previous, output.candidates, known, now);
   await write(FILES.pending, { updatedAt: now.toISOString(), deals, totalDeals: deals.length });
-  const report = { ...plan, finishedAt: new Date().toISOString(), status: output.results.some(r => r.status === 'failed') ? 'partial' : 'completed',
+  const report = { ...plan, finishedAt: new Date().toISOString(), status: output.results.some(r => r.status === 'failed' || r.status === 'unsupported-media-deferred')
+      || plan.deferredTargets?.length ? 'partial' : 'completed',
     results: output.results, funnel: summarizeProviderResults(output.results), uniqueVerifiedCandidates: output.candidates.length,
     alreadyKnown: output.candidates.filter(d => known.has(d.id)).length,
     newPendingCandidates: output.candidates.filter(d => !known.has(d.id) && !previous.some(old => old.id === d.id)).length,

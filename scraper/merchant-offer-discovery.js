@@ -4,6 +4,7 @@ import { merchantWebsite } from './vienna-merchant-discovery.js';
 import { FOOD_PRODUCT, extractFoodOffers } from './power-food-extraction.js';
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { merchantOfferHostPaused } from './source-http-policy.js';
+import { merchantFailureDueAt } from './merchant-source-recovery.js';
 export { merchantOfferHostPaused };
 
 const DAY = 86400000;
@@ -121,6 +122,12 @@ export function merchantRevisitDays(row, homepage, now) {
   return [7, 14, 21, 30][stable];
 }
 
+export function merchantPageDueAt(row, homepage, now) {
+  if (row?.status !== 'ok') return merchantFailureDueAt(row, homepage);
+  return Math.max((Date.parse(row.checkedAt) || 0) + merchantRevisitDays(row, homepage, now) * DAY,
+    Date.parse(row.retryAt) || 0);
+}
+
 // Reserve a fifth of due slots for pages that previously produced an offer.
 // Unused slots return to the ordinary oldest-due queue, including unread pages.
 export function selectDueMerchantPages(ranked, state, limit, onePerHost = false) {
@@ -171,9 +178,7 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
         || merchantOfferHostPaused(url, offerState, now) || merchantOfferHostPaused(url, websiteState, now)
         || blockedHosts.has(new URL(url).hostname.replace(/^www\./, ''))) continue;
       const previous = offerState[url];
-      const cooldown = merchantRevisitDays(previous, false, now);
-      if (Date.parse(previous?.retryAt) > +now) continue;
-      if (Date.parse(previous?.checkedAt) > +now - cooldown * DAY) continue;
+      if (merchantPageDueAt(previous, false, now) > +now) continue;
       byUrl.set(url, { url, merchant, checkedAt: previous?.checkedAt || '' });
     }
   }
@@ -184,10 +189,10 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
     if (coveredUrls.has(url) || merchantOfferHostPaused(url, offerState, now, powerReport)
       || merchantOfferHostPaused(url, websiteState, now)) continue;
     const previous = offerState[url];
-    if (Date.parse(previous?.retryAt) > +now || Date.parse(previous?.checkedAt) > +now - merchantRevisitDays(previous, false, now) * DAY) continue;
+    if (merchantPageDueAt(previous, false, now) > +now) continue;
     byUrl.set(url, { ...task, checkedAt: previous?.checkedAt || '' });
   }
-  const dueAt = row => (Date.parse(row.checkedAt) || 0) + merchantRevisitDays(offerState[row.url], false, now) * DAY;
+  const dueAt = row => merchantPageDueAt(offerState[row.url], false, now);
   const ranked = [...byUrl.values()].sort((a, b) => dueAt(a) - dueAt(b)
     || Number(Boolean(b.curated)) - Number(Boolean(a.curated)) || a.url.localeCompare(b.url));
   const limit = Math.max(0, Math.min(40, Math.floor(budget / 5)));
