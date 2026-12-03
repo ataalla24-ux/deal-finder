@@ -19,6 +19,8 @@ const guideDates = {
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-03',
   'restaurant-gutscheine-wien': '2026-12-03',
+  'neubau-1070-wien-gratis-guenstig': '2026-12-03',
+  'favoriten-1100-wien-angebote': '2026-12-03',
 };
 const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();
@@ -74,12 +76,22 @@ assert.equal(venues.has('a[href^="https://"]').length, venues.length);
 assert.equal(lunch('#bezirke').length, 1);
 assert.equal(lunch('[id="1220"]').length, 1);
 
+const neubau = load(fs.readFileSync(path.join(docs, 'blog/neubau-1070-wien-gratis-guenstig.html'), 'utf8'));
+assert.match(neubau('#essen').nextUntil('h2').text(), /4,50 €.*Neubaugasse 71.*6,40 €.*Neubaugasse 39/s);
+assert.match(neubau('#eins-plus-eins').next('p').text(), /kein aktuelles 1\+1-Essen/);
+const favoriten = load(fs.readFileSync(path.join(docs, 'blog/favoriten-1100-wien-angebote.html'), 'utf8'));
+assert.match(favoriten('#eins-plus-eins').nextUntil('h2').text(), /Hintschiggasse 1.*31\. Jänner 2027.*31\. Dezember 2026.*Hauptbahnhof/s);
+assert.match(favoriten('#gratis').nextUntil('h2').text(), /Kurpark Oberlaa.*Ada-Christen-Gasse 2b/s);
+
 const kino = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[2]}.html`), 'utf8'));
 assert.equal(kino('#wien').nextUntil('h2').find('li').length, 9);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
+for (const slug of ['neubau-1070-wien-gratis-guenstig', 'favoriten-1100-wien-angebote']) {
+  assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1, `${slug}: discoverable from the blog`);
+}
 const museums = load(fs.readFileSync(path.join(docs, 'blog', 'gratis-museen-wien-erster-sonntag.html'), 'utf8'));
 const museumHours = museums('#oeffnungszeiten').nextUntil('h2');
 assert.equal(museumHours.filter('h3').length, 4);
@@ -136,7 +148,9 @@ for (const slug of ['guenstig-essen-wien', 'geburtstag-gratis-wien', 'kinodonner
   assert.equal(index(`.topic-nav a[href="${slug}.html"]`).length, 1);
   for (const filename of ['index.html', 'angebote-wien-heute.html']) {
     const page = load(fs.readFileSync(path.join(docs, filename), 'utf8'));
-    assert.ok(page(`a[href$="blog/${slug}.html"]`).length > 0, `${filename}: links to ${slug}`);
+    const url = `/blog/${slug}.html`;
+    assert.ok(page('a[href]').toArray().some(link => new URL(page(link).attr('href'), 'https://freefinder.at/').pathname === url),
+      `${filename}: links to ${slug}`);
   }
 }
 for (const href of ['lugner-city-50-prozent-gastronomie-5-oktober-2026.html', 'interpolburger-2-euro-wien.html', 'duru-doener-350-wien-2026.html']) {

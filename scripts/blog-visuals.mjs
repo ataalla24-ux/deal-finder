@@ -7,6 +7,8 @@ import { photoVisual } from './blog-photo-catalog.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'neubau-1070-wien-gratis-guenstig': { lines: ['Neubau gratis und günstig'], topic: 'Grätzl-Guide für 1070 Wien', tone: 'green' },
+  'favoriten-1100-wien-angebote': { lines: ['Favoriten 1+1 und gratis'], topic: 'Grätzl-Guide für 1100 Wien', tone: 'yellow' },
   'dcip-bistro-pizza-1plus1-wien-favoriten': { lines: ['DCIP Bistro Pizza'], topic: 'Pizza 1+1 zur Abholung in Favoriten', tone: 'yellow' },
   'mokka-millennium-city-eroeffnung-wien': { lines: ['Mokka am Handelskai'], topic: 'Kaffee und Gebäck zur Eröffnung', tone: 'yellow' },
   'weihnachtspostamt-wien-stadthalle': { lines: ['Weihnachtspostamt Wien'], topic: 'Weihnachtspost in der Stadthalle', tone: 'rose' },

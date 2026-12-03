@@ -59,6 +59,11 @@ function generate(deals, now = '2026-10-05T10:00:00Z', locations = []) {
   assert.equal($('.deals-app-note a[href^="https://apps.apple.com/"]').length, 1);
   assert.equal($('.deals-app-note a[href^="https://play.google.com/"]').length, 1);
   assert.equal($('.deals-intro a[href="/blog/gratis-wien-wochenende.html"]').length, 1);
+  assert.equal($('.deals-intro a[href="#graetzl"]').length, 1);
+  assert.equal($('#angebote .deal-filters').length, 1);
+  assert.equal($('#graetzl a[href="/blog/neubau-1070-wien-gratis-guenstig.html"]').length, 1);
+  assert.equal($('#graetzl a[href="/blog/favoriten-1100-wien-angebote.html"]').length, 1);
+  assert.equal($('#graetzl a[href="/blog/geburtstag-gratis-wien.html#adressen"]').length, 1);
   assert.match($('#dealHubTitle').text(), /Web-Auswahl/);
   assert.equal(schema['@graph'][0].mainEntity.numberOfItems, ids.length, 'Schema and visible card counts must agree');
   return { html, ids, $: load(html) };
@@ -72,7 +77,7 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
     if (!node) return null;
     if (wrappers.has(node)) return wrappers.get(node);
     const element = {
-      node, value: ({ dealSort: sort, dealDistrict: district, dealSearch: search })[$(node).attr('id')] || '',
+      node, value: ({ dealSort: sort, dealDistrict: district, dealSearch: search })[$(node).attr('id')] ?? $(node).attr('value') ?? '',
       hidden: $(node).attr('hidden') !== undefined,
       dataset: Object.fromEntries(Object.entries(node.attribs || {}).filter(([key]) => key.startsWith('data-'))
         .map(([key, value]) => [key.slice(5).replace(/-([a-z])/g, (_, char) => char.toUpperCase()), value])),
@@ -243,6 +248,7 @@ try {
     deal('not-linked'),
     deal('low-confidence'),
     deal('specific', { address: 'Europaplatz 1, 1150 Wien' }),
+    deal('neubau', { address: 'Stiftgasse 8, 1070 Wien' }),
     deal('numbers', { distance: 'Wien, 1100 Bonuspunkte oder 1220 Rabattpunkte' }),
     deal('multiple', { distance: 'Wien · mehrere Standorte' }),
     published('meta-ig-18144035935652051', { url: 'https://www.instagram.com/p/DgcjRUoiKxl/' }),
@@ -263,7 +269,9 @@ try {
     assert.equal($district(`#deal-${id}`).attr('data-districts'), '');
   }
   assert.deepEqual($district('#dealDistrict option').map((_, option) => $district(option).val()).get(),
-    ['all', '1150', '1200', '1220', '1230']);
+    ['all', '1070', '1150', '1200', '1220', '1230']);
+  assert.equal($district('#dealDistrict option[value="1070"]').text(), '1070 Neubau');
+  assert.equal($district('#dealDistrict option[value="1200"]').text(), '1200 Brigittenau');
   const visibleIn = code => filterPage(districtPage.html, districtTime, 'recommended', code).visible.sort();
   assert.deepEqual(visibleIn('1150'), ['deal-mapped', 'deal-multiple', 'deal-specific']);
   assert.deepEqual(visibleIn('1200'), ['deal-meta-ig-18144035935652051']);
@@ -271,6 +279,9 @@ try {
   assert.deepEqual(visibleIn('1230'), ['deal-paying-conditions'], 'Delivery postcode belongs to its district');
   assert.ok(filterPage(districtPage.html, districtTime, 'recommended', 'all', '1220').visible.includes('deal-multiple'),
     'Free-text postcode search also finds cards with multi-branch labels');
+  assert.deepEqual(filterPage(districtPage.html, districtTime, 'recommended', 'all', 'Neubau').visible, ['deal-neubau']);
+  assert.deepEqual(filterPage(districtPage.html, districtTime, 'recommended', 'all', 'Brigittenau').visible,
+    ['deal-meta-ig-18144035935652051']);
   const conflictingMarker = load(staged.html);
   conflictingMarker('#deal-published-known').attr('data-expiry-unknown', 'true');
   assert.ok(!filterPage(conflictingMarker.html(), '2026-10-08T12:00:00Z').visible.includes('deal-published-known'),

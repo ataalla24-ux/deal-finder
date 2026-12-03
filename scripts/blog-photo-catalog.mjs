@@ -70,6 +70,8 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  'neubau-1070-wien-gratis-guenstig': 'city',
+  'favoriten-1100-wien-angebote': 'pizza',
   'dcip-bistro-pizza-1plus1-wien-favoriten': 'pizza',
   'mokka-millennium-city-eroeffnung-wien': 'cafe-breakfast',
   'weihnachtspostamt-wien-stadthalle': 'gift',

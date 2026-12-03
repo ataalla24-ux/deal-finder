@@ -14,6 +14,12 @@ const SITEMAP_PATH = path.join(ROOT, 'docs', 'sitemap.xml');
 const BLOG_DIR = path.join(ROOT, 'docs', 'blog');
 const EXCLUDED_CATEGORIES = new Set(['events', 'flights', 'gottesdienste', 'kirche']);
 const MAX_DEALS = 24;
+const DISTRICT_NAMES = [
+  'Innere Stadt', 'Leopoldstadt', 'Landstraße', 'Wieden', 'Margareten', 'Mariahilf',
+  'Neubau', 'Josefstadt', 'Alsergrund', 'Favoriten', 'Simmering', 'Meidling',
+  'Hietzing', 'Penzing', 'Rudolfsheim-Fünfhaus', 'Ottakring', 'Hernals', 'Währing',
+  'Döbling', 'Brigittenau', 'Floridsdorf', 'Donaustadt', 'Liesing',
+];
 
 // Exact offer bindings for confirmed locations not yet complete in the map.
 const VERIFIED_LOCATIONS = new Map([
@@ -392,11 +398,11 @@ function renderPage(feed, deals, now) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aktuelle Angebote Wien heute: Gratis, 1+1 &amp; Gutscheine | FreeFinder</title>
-  <meta name="description" content="Aktuelle Gratis-Angebote, Restaurant-Gutscheine, 1+1-Aktionen und Rabatte in Wien – mit Gültigkeitshinweisen und Links zu den Bedingungen.">
+  <meta name="description" content="Gratis-Angebote, 1+1-Essen und Restaurant-Gutscheine in Wien. Filtere nach Bezirk und finde Tipps für dein Grätzl, das Wochenende und den Geburtstag.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <link rel="canonical" href="https://freefinder.at/angebote-wien-heute.html">
   <meta property="og:title" content="Aktuelle Angebote Wien heute: Gratis, 1+1 &amp; Gutscheine">
-  <meta property="og:description" content="Aktuelle Gratis-Angebote, Restaurant-Gutscheine, 1+1-Aktionen und Rabatte mit klaren Enddaten.">
+  <meta property="og:description" content="Gratis-Angebote, 1+1-Essen und Restaurant-Gutscheine in Wien. Filtere nach Bezirk und finde Tipps für dein Grätzl, das Wochenende und den Geburtstag.">
   <meta property="og:image" content="https://freefinder.at/og-preview-stores.png">
   <meta property="og:url" content="https://freefinder.at/angebote-wien-heute.html">
   <meta property="og:type" content="website">
@@ -409,8 +415,8 @@ function renderPage(feed, deals, now) {
   <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/consent.css?v=5">
   <link rel="stylesheet" href="/blog/blog.css">
-  <link rel="stylesheet" href="/deals.css?v=5">
-  <script defer src="/deals.js?v=4"></script>
+  <link rel="stylesheet" href="/deals.css?v=6">
+  <script defer src="/deals.js?v=5"></script>
   <script defer src="/analytics-config.js"></script>
   <script defer src="/consent.js?v=7"></script>
   <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
@@ -419,12 +425,12 @@ function renderPage(feed, deals, now) {
   <!-- Generated from docs/deals.json and docs/deal-map-locations.json by scripts/generate-seo-deals-page.mjs. -->
   <header class="site-header"><nav class="nav" aria-label="Hauptnavigation"><a class="brand" href="/"><img class="brand-mark" src="/icon-192.svg" alt="" width="38" height="38">FreeFinder</a><div class="nav-links"><a href="/angebote-wien-heute.html" aria-current="page">Deals</a><a href="/blog/">Blog</a><a class="nav-download" href="/#download">App laden</a></div></nav></header>
   <main>
-    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Deals in Wien.</h1><p>Gratis-Angebote, 1+1 und Rabatte für deinen Alltag.</p><a class="deals-weekend" href="/blog/gratis-wien-wochenende.html">Gratis in Wien am Wochenende ${icon('chevron-right')}</a><div class="deals-app-note"><div><strong>Hier eine Auswahl. Alle Deals in der App.</strong><p>Auf der Website zeigen wir ausgewählte freigegebene Wien-Deals. Fehlende Angaben sind gekennzeichnet. Die vollständige Deal-Übersicht findest du in der kostenlosen FreeFinder App.</p></div><nav aria-label="Vollständige Deal-Übersicht in der App"><a href="https://apps.apple.com/app/id6758958213">App Store ${icon('arrow-up-right')}</a><a href="https://play.google.com/store/apps/details?id=com.stefanataalla.freefinderwien">Google Play ${icon('arrow-up-right')}</a></nav></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(modified)}">${escapeHtml(formatDate(updated))}</time></div></div></header>
-    <section class="deal-hub" aria-labelledby="dealHubTitle">
+    <header class="deals-intro"><div class="deals-width"><p class="eyebrow">FreeFinder · Wien</p><h1>Deals in Wien.</h1><p>Gratis-Angebote, 1+1 und Rabatte für deinen Alltag.</p><div class="deals-intro-links"><a class="deals-weekend" href="/blog/gratis-wien-wochenende.html">Gratis in Wien am Wochenende ${icon('chevron-right')}</a><a class="deals-weekend" href="#graetzl">Grätzl &amp; Anlässe ${icon('chevron-right')}</a></div><div class="deals-app-note"><div><strong>Hier eine Auswahl. Alle Deals in der App.</strong><p>Auf der Website zeigen wir ausgewählte freigegebene Wien-Deals. Fehlende Angaben sind gekennzeichnet. Die vollständige Deal-Übersicht findest du in der kostenlosen FreeFinder App.</p></div><nav aria-label="Vollständige Deal-Übersicht in der App"><a href="https://apps.apple.com/app/id6758958213">App Store ${icon('arrow-up-right')}</a><a href="https://play.google.com/store/apps/details?id=com.stefanataalla.freefinderwien">Google Play ${icon('arrow-up-right')}</a></nav></div><div class="deals-updated">Stand der App-Daten: <time datetime="${escapeHtml(modified)}">${escapeHtml(formatDate(updated))}</time></div></div></header>
+    <section class="deal-hub" id="angebote" aria-labelledby="dealHubTitle">
       <form class="deal-filters" role="search" aria-label="Angebote filtern" hidden>
         <div class="deal-filter-fields">
           <label class="deal-search-label" for="dealSearch"><span class="sr-only">Angebote suchen</span><span class="deal-search-field">${icon('search')}<input id="dealSearch" type="search" placeholder="Anbieter, Deal oder Bezirk" autocomplete="off" aria-controls="dealGrid"></span></label>
-          <label for="dealDistrict"><span>Bezirk</span><select id="dealDistrict" aria-controls="dealGrid"><option value="all">Ganz Wien</option>${districts.map(code => `<option value="${code}">${code} Wien</option>`).join('')}</select></label>
+          <label for="dealDistrict"><span>Bezirk</span><select id="dealDistrict" aria-controls="dealGrid"><option value="all">Ganz Wien</option>${districts.map(code => `<option value="${code}">${code} ${escapeHtml(DISTRICT_NAMES[Number(code.slice(1, 3)) - 1])}</option>`).join('')}</select></label>
           <label for="dealSort"><span>Sortierung</span><select id="dealSort" aria-controls="dealGrid"><option value="recommended">Empfohlen</option><option value="ending">Endet zuerst</option><option value="brand">Anbieter A–Z</option></select></label>
         </div>
         <div class="deal-filter-bottom"><div class="deal-type-filters" role="group" aria-label="Angebotsart">${filters}</div><button class="deal-reset" type="reset" title="Filter zurücksetzen" hidden>${icon('rotate-ccw')}<span>Zurücksetzen</span></button></div>
@@ -435,7 +441,22 @@ function renderPage(feed, deals, now) {
       <div class="deal-empty" id="dealEmpty" hidden><h3>Kein passender Deal dabei.</h3><p>In unserer Web-Auswahl gibt es dafür gerade keine Treffer. Weitere Deals findest du <a href="/#download">in der App</a>.</p><button type="button" data-reset-filters>Web-Auswahl anzeigen</button></div>
       <details class="deal-selection-note"><summary>Welche Angebote werden hier angezeigt?</summary><p>Eine Auswahl aus dem FreeFinder-App-Feed. Freigegebene Angebote können bereits erscheinen, während Details oder der Kartenstandort ergänzt werden. Unbekannte Enddaten und noch fehlende Angaben werden ausdrücklich gekennzeichnet. Verfügbarkeit, teilnehmende Filialen und weitere Bedingungen können sich ändern. Prüfe die Originalquelle vor der Einlösung. Die redaktionellen Symbolfotos stammen aus der App und sind keine Originalaufnahmen der Anbieter.</p></details>
     </section>
-    <section class="deals-guides" aria-labelledby="dealsGuidesTitle"><div class="deals-width"><div class="deals-guides-heading"><p class="eyebrow">Wien entdecken</p><h2 id="dealsGuidesTitle">Noch mehr für weniger.</h2></div><nav aria-label="Wiener Angebotsratgeber"><a href="/blog/guenstig-essen-wien.html"><span>Günstig essen<strong>Lieblingsplätze nach Bezirk</strong></span>${icon('chevron-right')}</a><a href="/blog/geburtstag-gratis-wien.html"><span>Geburtstag in Wien<strong>Vorteile &amp; Begleitkosten prüfen</strong></span>${icon('chevron-right')}</a><a href="/blog/kinodonnerstag-wien-drei.html"><span>KinoDonnerstag<strong>Zwei Tickets, ein Preis</strong></span>${icon('chevron-right')}</a></nav></div>
+    <section class="deals-guides" id="graetzl" aria-labelledby="dealsGuidesTitle">
+      <div class="deals-width">
+        <div class="deals-guides-heading"><p class="eyebrow">Wien entdecken</p><h2 id="dealsGuidesTitle">Angebote nach Grätzl und Anlass</h2></div>
+        <h3 id="dealsDistrictGuides">Nach Bezirk</h3>
+        <nav aria-labelledby="dealsDistrictGuides">
+          <a href="/blog/neubau-1070-wien-gratis-guenstig.html"><span>1070 Neubau<strong>Gratis-Kultur und günstig essen</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/favoriten-1100-wien-angebote.html"><span>1100 Favoriten<strong>1+1-Essen und Gratis-Tipps</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/guenstig-essen-wien.html"><span>Wiener Bezirke<strong>Mittagessen unter 10 €</strong></span>${icon('chevron-right')}</a>
+        </nav>
+        <h3 id="dealsOccasionGuides">Nach Anlass</h3>
+        <nav aria-labelledby="dealsOccasionGuides">
+          <a href="/blog/geburtstag-gratis-wien.html#adressen"><span>Geburtstag<strong>Gratis-Geburtstagsgeschenke in Wien</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/eins-plus-eins-wien.html"><span>Essen zu zweit<strong>1+1-Angebote in Wien</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/kinodonnerstag-wien-drei.html"><span>KinoDonnerstag<strong>Zwei Tickets, ein Preis</strong></span>${icon('chevron-right')}</a>
+        </nav>
+      </div>
     </section>
   </main>
   <section class="download-band" aria-labelledby="downloadTitle"><div class="download-inner"><div><h2 id="downloadTitle">Mehr Wien-Deals in der App öffnen.</h2><p>FreeFinder kostenlos für iPhone und Android laden.</p></div><div class="store-links"><a href="https://apps.apple.com/app/id6758958213">App Store</a><a href="https://play.google.com/store/apps/details?id=com.stefanataalla.freefinderwien">Google Play</a></div></div></section>

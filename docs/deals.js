@@ -15,7 +15,13 @@
   });
   const normalize = value => value.toLocaleLowerCase('de-AT').replace(/ß/g, 'ss')
     .replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-  const searchable = new Map(cards.map(card => [card, normalize(`${card.textContent} ${card.dataset.districts}`)]));
+  const districtLabels = new Map([...district.querySelectorAll('option')]
+    .filter(option => option.value !== 'all').map(option => [option.value, option.textContent]));
+  const searchable = new Map(cards.map(card => {
+    const districts = card.dataset.districts.split(' ');
+    const labels = districts.map(code => districtLabels.get(code) || code).join(' ');
+    return [card, normalize(`${card.textContent} ${labels}`)];
+  }));
   const expiryOrder = card => card.dataset.expiry === undefined ? Infinity : Number(card.dataset.expiry);
   let type = 'all';
 

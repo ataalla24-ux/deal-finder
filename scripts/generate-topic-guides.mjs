@@ -1235,6 +1235,68 @@ const PUBLISHED_LABEL = '17. August 2026';
 
 const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   {
+    slug: 'neubau-1070-wien-gratis-guenstig', topic: 'freizeit', refreshCard: true,
+    title: 'Neubau 1070 Wien: gratis Kultur & günstig essen',
+    meta: 'Vier Tipps für Wien-Neubau: gratis ins Bezirksmuseum und in die MQ-Höfe, Leberkäsweckerl um 4,50 € und Linsensuppe um 6,40 €. Mit Adressen und Zeiten.',
+    eyebrow: 'Grätzl-Guide · 1070 Wien · Neubau',
+    headline: '1070 Wien: Gratis-Kultur und günstig essen in Neubau',
+    intro: 'Spittelberg, MuseumsQuartier und Neubaugasse liegen nah beieinander. Hier findest du zwei kostenlose Stopps und zwei Essenstipps unter 10 €, für die du weder einen Coupon noch eine App brauchst.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    cardLinkLabel: 'Adressen und Preise in Neubau ansehen',
+    image: '/assets/blog/photos/city.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Stadtspaziergang zwischen historischen Gebäuden',
+    sections: [
+      ['gratis', 'Gratis in 1070 Wien: Spittelberg und MuseumsQuartier', `
+        <h3>Bezirksmuseum Neubau: gratis im Amerlinghaus</h3>
+        <p>In der <strong>Stiftgasse 8, 1070 Wien</strong>, erzählt das <a href="https://www.bezirksmuseum.at/museum/neubau/" rel="noopener">Bezirksmuseum Neubau</a> die Geschichte des Grätzls. Eintritt frei. Die <a href="https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/" rel="noopener">Bezirksmuseen</a> geben Mittwoch <strong>17 bis 19 Uhr</strong> und Samstag <strong>10 bis 13 Uhr</strong> an. In den Schulferien und an Feiertagen bleibt das Museum geschlossen; es ist nicht barrierefrei zugänglich.</p>
+        <h3>MuseumsQuartier: kostenlos in die Höfe</h3>
+        <p>Die Höfe am <strong>Museumsplatz 1, 1070 Wien</strong>, kannst du <a href="https://www.mqw.at/de/besuch/offnungszeiten/" rel="noopener">rund um die Uhr ohne Ticket</a> besuchen. Das gilt für die Außenbereiche, nicht automatisch für Ausstellungen oder Veranstaltungen. Die Aussichtsterrasse MQ Libelle hat laut Betreiber von November bis Februar Winterpause.</p>`],
+      ['essen', 'Günstig essen in Neubau: zwei Adressen unter 10 €', `
+        <ul><li><strong>4,50 € für ein Leberkäsweckerl:</strong> Bei Leitenbauer, Neubaugasse 71, steht Leberkäs im Bürliweckerl auf der <a href="https://leitenbauer.wien/speisekarte/" rel="noopener">Speisekarte</a>. Die Adresse eignet sich für einen Imbiss am Nachmittag; laut Anbieter ist sonntags geschlossen.</li>
+        <li><strong>6,40 € für eine rote Linsensuppe:</strong> Das caffè latte in der Neubaugasse 39 listet die vegane Suppe auf der <a href="https://caffelatte.at/speisekarte/" rel="noopener">Speisekarte</a> und bietet Speisen auch zum Mitnehmen an. Der Preis gilt für die Suppe, nicht für ein Menü mit Getränk.</li></ul>
+        <p>Das sind regulär gelistete Kartenpreise, keine 1+1-Angebote. Preise und Feiertagszeiten vor dem Besuch abgleichen.</p>`],
+      ['eins-plus-eins', 'Gibt es 1+1-Essen in 1070 Wien?', `
+        <p>Beim Quellencheck am <time datetime="2026-12-03">3. Dezember 2026</time> konnten wir für Neubau kein aktuelles 1+1-Essen mit bestätigter Adresse und Einlösebedingung finden. Ein Liefergutschein ab Mindestbestellwert ist etwas anderes als zwei Essen zum Preis von einem. Schau im <a href="/angebote-wien-heute.html#angebote">Bezirksfilter der aktuellen Wien-Angebote</a> nach neuen Treffern oder im <a href="favoriten-1100-wien-angebote.html#eins-plus-eins">1+1-Guide für Favoriten</a> nach bestätigten Alternativen.</p>`],
+      ['runde', 'Eine günstige Runde für Samstag', `
+        <p>Wenn das Bezirksmuseum offen ist, fang vormittags am Spittelberg an und geh danach in die Höfe des MuseumsQuartiers. Fürs Essen gehst du Richtung Neubaugasse. So bleiben die zwei Kulturstopps bei 0 €; Essen und Anfahrt rechnest du separat. Wenn das Museum wegen Ferien geschlossen ist, funktioniert der Hofbesuch unabhängig davon.</p>`],
+    ],
+    faqs: [
+      ['Was kann man in Wien-Neubau gratis machen?', 'Die Höfe des MuseumsQuartiers sind ohne Eintritt zugänglich. Das Bezirksmuseum Neubau hat freien Eintritt zu seinen Öffnungszeiten, außer in den Schulferien und an Feiertagen.'],
+      ['Wo kann ich in 1070 Wien für unter 10 € essen?', 'Leitenbauer listet Leberkäs im Bürliweckerl um 4,50 €. Im caffè latte kostet die gelistete rote Linsensuppe 6,40 €. Das sind die am 3. Dezember 2026 geprüften Kartenpreise.'],
+    ],
+    related: [['Aktuelle Angebote nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Grätzl-Guide für Favoriten', 'favoriten-1100-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html'], ['Gratis-Geburtstagsgeschenke in Wien', 'geburtstag-gratis-wien.html#adressen']],
+  },
+  {
+    slug: 'favoriten-1100-wien-angebote', topic: 'essen', refreshCard: true,
+    title: 'Favoriten 1100 Wien: 1+1-Essen & Gratis-Tipps',
+    meta: '1+1-Essen in Wien-Favoriten: Pizza zur Abholung und Crispy Chicken am Hauptbahnhof. Dazu kostenlose Ziele in Oberlaa und Alaudagasse.',
+    eyebrow: 'Grätzl-Guide · 1100 Wien · Favoriten',
+    headline: '1100 Wien: 1+1-Essen und Gratis-Tipps in Favoriten',
+    intro: 'Zwei Pizzen zur Abholung oder zwei Crispy Chicken am Hauptbahnhof: Hier siehst du, wie sich die beiden 1+1-Angebote in Favoriten unterscheiden. Wer ohne Konsum etwas unternehmen möchte, findet weiter südlich zwei kostenlose Ziele.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    cardLinkLabel: '1+1-Bedingungen und Gratis-Tipps ansehen',
+    image: '/assets/blog/photos/pizza.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Neapolitanische Pizza',
+    sections: [
+      ['eins-plus-eins', '1+1-Essen in 1100 Wien: zwei Angebote im Vergleich', `
+        <h3>DCIP Bistro: Pizza 1+1 in der Hintschiggasse</h3>
+        <p>Bei telefonischer Bestellung zur Abholung in der <strong>Hintschiggasse 1, 1100 Wien</strong>, bekommst du zur bezahlten neapolitanischen Pizza eine gleich teure oder günstigere zweite Pizza. Laut <a href="https://www.instagram.com/p/DgaaIoeiAls/" rel="noopener">Anbieterankündigung</a> läuft die Aktion bis <strong>31. Jänner 2027</strong>, nicht für Lieferung und nicht mit anderen Rabatten. Im <a href="dcip-bistro-pizza-1plus1-wien-favoriten.html">DCIP-Guide</a> stehen Telefonnummer und angekündigte Abholzeiten.</p>
+        <h3>Burger King: Crispy Chicken 1+1 am Hauptbahnhof</h3>
+        <p>Der <a href="https://www.gutschein.at/burger-king/1-plus-1-crispy-chicken-gratis" rel="noopener">Smartphone-Gutschein</a> gilt laut Gutscheinseite bis <strong>31. Dezember 2026</strong>, in Favoriten am Hauptbahnhof auf Ebene 0 beim Infopoint. Er umfasst zwei Crispy Chicken zum Preis von einem, kein Menü mit Getränk und Beilage. Den Gutschein an der Kassa ankündigen und erst mit dem Code des Personals einlösen.</p>
+        <p>Beide Aktionen haben Kaufpflicht. Couponbedingungen und Standort am <time datetime="2026-12-03">3. Dezember 2026</time> abgeglichen. Die Übersicht der <a href="/angebote-wien-heute.html#angebote">aktuellen Wiener Angebote</a> zeigt weitere 1+1-Treffer, wenn sie in der Web-Auswahl verfügbar sind.</p>`],
+      ['gratis', 'Gratis in Favoriten: Kurpark Oberlaa und Bezirksmuseum', `
+        <h3>Kurpark Oberlaa: Spaziergang ohne Eintritt</h3>
+        <p>Der öffentliche <a href="https://www.wien.gv.at/freizeit/oberlaa-kurpark" rel="noopener">Kurpark Oberlaa</a> hat Teiche, Spielplätze und verschiedene Gartenbereiche. Von November bis Jänner gibt die Stadt Wien <strong>6 bis 18 Uhr</strong> an; im übrigen Jahr gelten andere Schließzeiten. Der Parkbesuch ist nicht dasselbe wie ein Eintritt in die benachbarte Therme Wien.</p>
+        <h3>Bezirksmuseum Favoriten an der Alaudagasse</h3>
+        <p>Der <a href="https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/" rel="noopener">kostenlose Museumsbesuch</a> in der <strong>Ada-Christen-Gasse 2b, 1100 Wien</strong>, ist laut Bezirksmuseen donnerstags von <strong>16 bis 19 Uhr</strong> möglich, nicht in den Schulferien oder an Feiertagen. Das Museum ist barrierefrei zugänglich; die nächste U1-Station ist Alaudagasse.</p>`],
+      ['planen', 'Vom Hauptbahnhof nach Oberlaa: zwei Pläne für kleines Budget', `
+        <p>Für einen schnellen Stopp am Hauptbahnhof passt der Chicken-Gutschein besser als eine extra Fahrt zur Pizzaabholung. Für einen Ausflug ohne Konsum plane Kurpark und, falls geöffnet, das Bezirksmuseum. Prüfe im Winter zuerst die Schließzeit des Parks, bevor du den Museumsbesuch am späteren Nachmittag einplanst. Anfahrt und Essen sind separate Kosten.</p>`],
+    ],
+    faqs: [
+      ['Wo gibt es 1+1-Essen in 1100 Wien?', 'DCIP Bistro kündigt Pizza 1+1 zur Abholung bis 31. Jänner 2027 an. Für Crispy Chicken am Hauptbahnhof ist ein Smartphone-Gutschein bis 31. Dezember 2026 gelistet. Bedingungen und Standort vor dem Bestellen prüfen.'],
+      ['Was kann man in Favoriten kostenlos machen?', 'Der Kurpark Oberlaa ist kostenlos zugänglich. Das Bezirksmuseum Favoriten an der Ada-Christen-Gasse 2b hat freien Eintritt zu seinen Öffnungszeiten.'],
+    ],
+    related: [['Aktuelle Angebote nach Bezirk', '/angebote-wien-heute.html#angebote'], ['Günstig essen in Favoriten', 'guenstig-essen-wien.html#1100'], ['Grätzl-Guide für Neubau', 'neubau-1070-wien-gratis-guenstig.html'], ['Gratis-Geburtstagsgeschenke in Wien', 'geburtstag-gratis-wien.html#adressen']],
+  },
+  {
     slug: 'guenstig-essen-wien',
     title: 'Günstig essen in Wien: 6 Mittagessen unter 10 €',
     meta: 'Sechs Wiener Adressen fürs Mittagessen unter 10 €: Pasta um 7,90 €, Falafel-Dürüm um 7,50 € und mehr. Mit Preisen, Adressen und Deals nach Bezirk.',
