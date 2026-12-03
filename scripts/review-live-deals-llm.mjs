@@ -1,13 +1,16 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 import { canonicalDealUrl } from '../scraper/deal-evidence-utils.js';
 import { inspectDealUrlHealth } from '../scraper/expiry-utils.js';
 import { sanitizeLlmProposedPatch } from './live-deal-llm-patch-utils.mjs';
-import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
   reviewFingerprint, saveSourceReviewCache } from '../scraper/source-review-cache.js';
+import { canonicalReviewEvidence, reviewClockEvidence, resolveEvidenceAliases,
+  sanitizeEvidenceAliases } from '../scraper/live-review-evidence.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,8 +27,13 @@ const CHUNK_SIZE = Math.max(1, Math.min(24, numberEnv('DEAL_REVIEW_CHUNK_SIZE', 
 // Six POSTs is below the former seven nominal 24-deal batches for 160 deals.
 // No extra POST is made to retry an ambiguous response within this run.
 const MAX_BATCHES = Math.max(1, Math.min(6, numberEnv('DEAL_REVIEW_MAX_BATCHES', 6)));
-const MAX_RUN_MS = Math.max(0, Math.min(480000, numberEnv('DEAL_REVIEW_MAX_RUN_MS', 480000)));
+// Orchestration time is distinct from the existing per-generation API deadline.
+// Each of the at most six sequential generations retains its full eight minutes.
+const MAX_ORCHESTRATION_MS = 6 * OPENAI_BACKGROUND_TIMEOUT_MS + 60000;
+const MAX_RUN_MS = Math.max(0, Math.min(MAX_ORCHESTRATION_MS,
+  numberEnv('DEAL_REVIEW_MAX_RUN_MS', MAX_ORCHESTRATION_MS)));
 const BACKGROUND_REVIEW = process.env.DEAL_REVIEW_BACKGROUND === '1';
+const RECONCILE_ONLY = process.env.DEAL_REVIEW_RECONCILE_ONLY === '1';
 const RETRY_WINDOW_MS = 72 * 3600000;
 const MIN_REMOVE_CONFIDENCE = Math.max(0, Math.min(1, numberEnv('DEAL_REVIEW_MIN_REMOVE_CONFIDENCE', 0.86)));
 const APPLY_REQUESTED = process.env.DEAL_REVIEW_APPLY === '1';
@@ -697,13 +705,11 @@ export function liveReviewRequest(deals, referenceDate, duplicateCandidates, mod
 
 export async function requestLiveDealChunk(deals, referenceDate, duplicateCandidates, model = MODEL,
   { remainingRunMs = MAX_RUN_MS, background = BACKGROUND_REVIEW, fetchWithBudget = freeCreditOpenAiFetch } = {}) {
-  const remaining = Math.min(MAX_RUN_MS, remainingRunMs);
-  const cancellationReserveMs = background ? 5000 : 0;
-  if (!(remaining > cancellationReserveMs)) throw new AiCreditDeferred('live-review-runtime-exhausted');
-  // The existing background transport starts exactly one generation. Its status
-  // polls and best-effort cancellation must fit the remaining whole-run budget,
-  // rather than granting another eight minutes to a later batch.
-  const signal = AbortSignal.timeout(Math.ceil(remaining - cancellationReserveMs));
+  const requiredRunMs = background ? OPENAI_BACKGROUND_TIMEOUT_MS + 5000 : OPENAI_MODEL_TIMEOUT_MS;
+  if (!(remainingRunMs >= requiredRunMs)) throw new AiCreditDeferred('live-review-runtime-exhausted');
+  // The shared budget transport alone owns the unchanged per-response deadline,
+  // polling limits, cancellation and charging. Never truncate a later generation
+  // merely because an earlier independent generation consumed wall-clock time.
   const response = await fetchWithBudget(CHAT_COMPLETIONS_URL, {
     method: 'POST',
     headers: {
@@ -711,7 +717,6 @@ export async function requestLiveDealChunk(deals, referenceDate, duplicateCandid
       authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
     ...liveReviewRequest(deals, referenceDate, duplicateCandidates, model),
-    signal,
   }, { background });
 
   if (!response.ok) {
@@ -745,7 +750,8 @@ function reviewStats() {
     cachedDeals: 0, cachedGroups: 0, uncachedIncompleteGroups: 0, failures: [],
     deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [],
     retryDeferredDeals: 0, nextRetryAt: null, requestLimitReached: false, runtimeLimitReached: false,
-    startBudgetDeferred: false, largestCompletedBatchMs: 0, requiredBatchRunMs: null, remainingRunMs: null };
+    startBudgetDeferred: false, largestCompletedBatchMs: 0, requiredBatchRunMs: null, remainingRunMs: null,
+    incompleteRefreshGroups: 0 };
 }
 
 export function liveReviewRetryState(value, now = new Date()) {
@@ -756,7 +762,8 @@ export function liveReviewRetryState(value, now = new Date()) {
     && Number.isFinite(Date.parse(row.nextRetryAt))
     && Date.parse(row.nextRetryAt) >= Date.parse(row.firstFailedAt)
     && Date.parse(row.nextRetryAt) <= Date.parse(row.firstFailedAt) + RETRY_WINDOW_MS);
-  return { version: 1, retries: Object.fromEntries(entries.slice(-256)) };
+  return { version: 1, retries: Object.fromEntries(entries.slice(-256)),
+    ...(value?.aliases ? { aliases: sanitizeEvidenceAliases(value.aliases, 'retry') } : {}) };
 }
 
 function deferFailedReview(retryState, batch, now, error) {
@@ -777,7 +784,7 @@ function deferFailedReview(retryState, batch, now, error) {
 function finishReviewStats(stats, selectedDeals) {
   stats.freshnessMet = selectedDeals > 0 && stats.aiReviewedDeals + stats.cachedDeals === selectedDeals
     && !stats.deferredDuplicateDealIDs.length && !stats.uncachedIncompleteGroups;
-  stats.status = !selectedDeals ? 'empty' : stats.freshnessMet ? 'complete' : 'degraded';
+  stats.status = !selectedDeals ? 'empty' : stats.freshnessMet && !stats.failedDeals ? 'complete' : 'degraded';
   return stats;
 }
 
@@ -816,21 +823,11 @@ function duplicateIndex(deals) {
     .filter(other => other.id !== entry.id && related(entry, other)).map(other => other.summary)]));
 }
 
-// Poll timestamps are not new offer evidence. Keep actual source/publication,
-// expiry, human decision dates and all source text/status fields in the hash.
-function stableReviewEvidence(value) {
-  if (Array.isArray(value)) return value.map(stableReviewEvidence);
-  if (!value || typeof value !== 'object') return value;
-  const observationTimes = new Set(['checkedAt', 'lastCheckedAt', 'verifiedAt', 'metaGraphVerifiedAt',
-    'queueValidationCheckedAt', 'validatorPassedAt', 'fetchedAt', 'lastFetchedAt']);
-  return Object.fromEntries(Object.entries(value).filter(([key]) => !observationTimes.has(key))
-    .map(([key, item]) => [key, stableReviewEvidence(item)]));
-}
-
 export async function reviewLiveDealBatches(compactDeals, { cache, originals = compactDeals,
   now = new Date(), model = MODEL, chunkSize = CHUNK_SIZE, classify = requestLiveDealChunk,
   retryState: savedRetries, checkpoint = async () => {}, maxBatches = Infinity,
-  maxRunMs = Infinity, clock = Date.now } = {}) {
+  maxRunMs = Infinity, clock = Date.now, background = BACKGROUND_REVIEW,
+  refreshCached = false, excludedDealIds = [] } = {}) {
   const store = cache || { version: 1, entries: {} };
   const retryState = liveReviewRetryState(savedRetries, now);
   const startedAt = clock();
@@ -843,6 +840,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   const reviews = new Map();
   const errors = [];
   const pending = [];
+  const refresh = [];
+  const excluded = new Set(excludedDealIds);
   const referenceDate = now.toISOString();
   const { mode, requestLimitUsd } = loadAiCreditPolicy();
   const uncappedRequestCost = mode === 'provider-enforced' && requestLimitUsd === null;
@@ -866,19 +865,23 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     .filter(at => Number.isFinite(Date.parse(at)) && Date.parse(at) <= +now);
   const usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
   const stats = reviewStats();
+  stats.refreshedDeals = 0;
+  stats.deferredRefreshDeals = 0;
   for (const deal of compactDeals) {
+    if (excluded.has(deal.id)) { stats.deferredDeals++; continue; }
     const peers = comparisons.get(deal.id);
     const input = { ...deal, duplicateCandidateIDs: peers.map(other => other.id) };
-    const evidence = stableReviewEvidence({ input, original: originalById.get(deal.id), peers });
+    const evidence = canonicalReviewEvidence({ input, original: originalById.get(deal.id), peers });
     // A fresh source check with the same unavailable response or unknown end
     // adds no new evidence for the model. Explicit date/age boundaries and
     // relative wording still invalidate, and the 72-hour hard TTL remains.
-    const clock = reviewClockContext(evidence, now, { liveFeedReview: true });
+    const clock = reviewClockContext(reviewClockEvidence(evidence), now, { liveFeedReview: true });
     const key = reviewFingerprint({ policyKey, evidence, clock });
-    const retryKeys = new Set(retryState.retries[key] ? [key] : []);
+    const retryKeys = new Set([...(retryState.retries[key] ? [key] : []),
+      ...resolveEvidenceAliases(retryState.aliases, { kind: 'retry', evidence, policyKey, now, records: retryState.retries })]);
     for (const at of failedClocks) {
       const previousKey = reviewFingerprint({ policyKey, evidence,
-        clock: reviewClockContext(evidence, new Date(at), { liveFeedReview: true }) });
+        clock: reviewClockContext(reviewClockEvidence(evidence), new Date(at), { liveFeedReview: true }) });
       if (retryState.retries[previousKey]) retryKeys.add(previousKey);
     }
     const matchingRetries = [...retryKeys].map(previousKey => retryState.retries[previousKey]);
@@ -893,13 +896,24 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       nextRetryAt: new Date(Math.max(...matchingRetries.map(row => Date.parse(row.nextRetryAt)),
         attempts >= 3 ? firstFailedMs + RETRY_WINDOW_MS : 0)).toISOString(),
     } : undefined;
-    const cached = cachedSourceReview(store, key, { now, liveFeedReview: true, validate: row => completeReviews({ reviews: [row] }, [input]) });
+    const cacheKeys = [key, ...resolveEvidenceAliases(store.aliases, { kind: 'cache', evidence, policyKey, now, records: store.entries })];
+    const cached = cacheKeys.map(cacheKey => cachedSourceReview(store, cacheKey, { now, liveFeedReview: true,
+      validate: row => completeReviews({ reviews: [row] }, [input]) }))
+      .filter(Boolean).sort((a, b) => Date.parse(b.reviewedAt) - Date.parse(a.reviewedAt))[0];
     if (cached && (cached.result.decision !== 'remove' || cached.day === today)) {
-      delete retryState.retries[key];
-      for (const previousKey of retryKeys) delete retryState.retries[previousKey];
+      // An older still-valid result must not erase a later failed refresh hold.
+      const lastFailure = Math.max(0, ...matchingRetries.map(row => Date.parse(row.lastFailedAt || row.firstFailedAt)));
+      if (Date.parse(cached.reviewedAt) >= lastFailure) {
+        delete retryState.retries[key];
+        for (const previousKey of retryKeys) delete retryState.retries[previousKey];
+      }
       reviews.set(deal.id, cached.result);
       stats.cachedDeals++;
       stats.reusedReviews.push({ dealIDs: [deal.id], reviewedAt: cached.reviewedAt });
+      if (refreshCached && (!retry || Date.parse(retry.nextRetryAt) <= +now)) {
+        refresh.push({ input, peers, key, retryKeys: [...retryKeys], retry,
+          refresh: true, previousReviewedAt: cached.reviewedAt });
+      }
     } else {
       if (retry && Date.parse(retry.nextRetryAt) > +now) {
         stats.deferredDeals++;
@@ -911,18 +925,27 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   // An old failing first group must not starve untouched offers on every
   // daily run. Retry the previously failed evidence after unattempted work.
   pending.sort((a, b) => Number(Boolean(a.retry)) - Number(Boolean(b.retry)));
+  refresh.sort((a, b) => Date.parse(a.previousReviewedAt) - Date.parse(b.previousReviewedAt)
+    || a.input.id.localeCompare(b.input.id));
+  pending.push(...refresh);
   const snapshot = async () => checkpoint({ cache: store, retryState,
-    stats: { ...stats }, reviews: [...reviews.values()], errors: [...errors] });
+    stats: { ...stats }, reviews: [...reviews.values()], errors: [...errors], usage: { ...usage } });
+  const deferRows = rows => {
+    stats.deferredDeals += rows.filter(row => !row.refresh).length;
+    stats.deferredRefreshDeals += rows.filter(row => row.refresh).length;
+  };
+  await snapshot();
   // Fit unique peer summaries and new reviews under the existing provider
   // input ceiling. Preserve the review chunk cap and never drop peer evidence.
   for (let start = 0; start < pending.length;) {
     if (stats.aiCalls >= maxBatches || clock() - startedAt >= maxRunMs) {
       stats.requestLimitReached = stats.aiCalls >= maxBatches;
       stats.runtimeLimitReached = clock() - startedAt >= maxRunMs;
-      stats.deferredDeals += pending.length - start;
+      deferRows(pending.slice(start));
       break;
     }
     let end = Math.min(start + maxBatch, pending.length);
+    while (end > start + 1 && Boolean(pending[end - 1].refresh) !== Boolean(pending[start].refresh)) end--;
     let batch, inputs, peers, issue;
     do {
       batch = pending.slice(start, end);
@@ -942,37 +965,47 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       issue = sizeIssue(inputs, peers);
     }
     if (issue) {
-      stats.deferredDeals += inputs.length;
+      deferRows(batch);
       errors.push(`Review input deferred for ${inputs[0].id}: ${issue}`);
       continue;
     }
     const remainingRunMs = Math.max(0, maxRunMs - (clock() - startedAt));
-    const requiredBatchRunMs = Math.max(OPENAI_MODEL_TIMEOUT_MS, stats.largestCompletedBatchMs + 5000);
+    const requiredBatchRunMs = background ? OPENAI_BACKGROUND_TIMEOUT_MS + 5000 : OPENAI_MODEL_TIMEOUT_MS;
     if (remainingRunMs < requiredBatchRunMs) {
-      // Do not start a paid generation that has less time than a completed
-      // batch already needed. Preserve untouched work for the next ordinary run.
+      // Admit only if the complete existing provider deadline fits. A previous
+      // faster generation is not a reliable latency bound for another offer.
       stats.startBudgetDeferred = true;
       stats.requiredBatchRunMs = requiredBatchRunMs;
       stats.remainingRunMs = remainingRunMs;
-      stats.deferredDeals += inputs.length + pending.length - start;
+      deferRows([...batch, ...pending.slice(start)]);
       break;
     }
     const batchStartedAt = clock();
+    const attemptAt = new Date(+now + Math.max(0, batchStartedAt - startedAt));
+    const savedRetryRows = structuredClone(retryState.retries);
+    // Persist a conservative hold before a paid request can leave this process.
+    // A killed runner cannot turn an uncertain generation back into untouched work.
+    deferFailedReview(retryState, batch, attemptAt);
+    retryState.inFlight = { ordinal: stats.aiCalls + 1, startedAt: attemptAt.toISOString(),
+      keys: batch.map(row => row.key) };
+    await snapshot();
     let result;
     try {
       result = await classify(inputs, referenceDate, peers, model,
         { remainingRunMs });
     } catch (error) {
+      retryState.retries = savedRetryRows;
+      delete retryState.inFlight;
       const budget = error instanceof AiCreditDeferred;
       const phase = budget || error instanceof ReviewFailure ? error.phase : 'classification';
       const code = budget ? error.budgetReason : error instanceof ReviewFailure ? error.code : 'classification-failed';
       if (phase === 'admission') {
-        stats.deferredDeals += inputs.length;
+        deferRows(batch);
       } else {
         stats.aiCalls++;
         stats.attemptedDeals += inputs.length;
         stats.failedDeals += inputs.length;
-        deferFailedReview(retryState, batch, now, error);
+        deferFailedReview(retryState, batch, new Date(+now + Math.max(0, clock() - startedAt)), error);
       }
       const httpStatus = error instanceof ReviewFailure ? error.httpStatus : null;
       stats.failures.push({ phase, code, deals: inputs.length, ...(httpStatus ? { httpStatus } : {}),
@@ -982,24 +1015,27 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       // the next batch after an ambiguous transport failure in this process.
       const transportFailure = phase === 'provider-transport' || ['TimeoutError', 'AbortError'].includes(error?.name);
       if (error?.haltBatch === true || transportFailure) {
-        stats.deferredDeals += pending.length - start;
+        deferRows(pending.slice(start));
         await snapshot();
         break;
       }
       await snapshot();
       continue;
     }
+    retryState.retries = savedRetryRows;
+    delete retryState.inFlight;
     stats.largestCompletedBatchMs = Math.max(stats.largestCompletedBatchMs, clock() - batchStartedAt);
     let completed = 0;
     for (const field of Object.keys(usage)) usage[field] += Number(result?.usage?.[field] || 0);
     stats.aiCalls++;
     stats.attemptedDeals += inputs.length;
     if (!completeReviews(result?.parsed, inputs)) {
-      stats.uncachedIncompleteGroups++;
+      if (batch[0]?.refresh) stats.incompleteRefreshGroups++;
+      else stats.uncachedIncompleteGroups++;
       errors.push(`Incomplete or invalid AI review group: ${inputs.map(deal => deal.id).join(', ')}`);
       // Preserve individually valid suggestions in this run. A partial
       // response must never become a durable review or a duplicate decision.
-      const partial = Array.isArray(result?.parsed?.reviews) ? result.parsed.reviews : [];
+      const partial = batch[0]?.refresh ? [] : Array.isArray(result?.parsed?.reviews) ? result.parsed.reviews : [];
       for (const input of inputs) {
         const rows = partial.filter(row => row?.dealID === input.id);
         if (rows.length === 1 && rows[0].reason !== 'duplicate' && completeReviews({ reviews: rows }, [input])) {
@@ -1010,11 +1046,17 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       stats.aiReviewedDeals += completed;
       stats.failedDeals += inputs.length - completed;
       stats.failures.push({ phase: 'validation', code: 'invalid-review-group', deals: inputs.length - completed });
-      deferFailedReview(retryState, batch, now);
+      deferFailedReview(retryState, batch, new Date(+now + Math.max(0, clock() - startedAt)));
       await snapshot();
       continue;
     }
     stats.aiReviewedDeals += inputs.length;
+    if (batch[0]?.refresh) {
+      stats.cachedDeals -= inputs.length;
+      stats.refreshedDeals += inputs.length;
+      const refreshed = new Set(inputs.map(row => row.id));
+      stats.reusedReviews = stats.reusedReviews.filter(row => !refreshed.has(row.dealIDs[0]));
+    }
     const keyById = new Map(batch.map(({ input, key }) => [input.id, key]));
     const retryKeysById = new Map(batch.map(({ input, retryKeys }) => [input.id, retryKeys]));
     for (const row of result.parsed.reviews) {
@@ -1042,13 +1084,45 @@ async function writeJson(filePath, value) {
   await rename(temporary, filePath);
 }
 
+export function reconcileTargetEvidence(deals, baselineFeed, stagedReport, now = new Date()) {
+  const baseline = new Map((baselineFeed?.deals || []).map(deal => [deal.id, deal]));
+  const items = Array.isArray(stagedReport?.targetEvidence) ? stagedReport.targetEvidence : [];
+  if (new Set(items.map(item => item.dealID)).size !== items.length) throw Error('Duplicate staged source evidence');
+  const saved = new Map(items.map(item => [item.dealID, item]));
+  const materialKey = deal => reviewFingerprint(canonicalReviewEvidence({ input: compactDeal(deal, null), original: deal, peers: [] }));
+  const excludedDealIds = [], accepted = [];
+  for (const deal of deals) {
+    const original = baseline.get(deal.id), evidence = saved.get(deal.id);
+    const age = +now - Date.parse(evidence?.checkedAt || '');
+    if (!original || !evidence || materialKey(deal) !== materialKey(original)
+      || !Number.isFinite(age) || age < 0 || age >= RETRY_WINDOW_MS
+      || evidence.sourceUrl !== cleanText(original.url, 500)) {
+      excludedDealIds.push(deal.id);
+    } else accepted.push(evidence);
+  }
+  return { byDealId: new Map(accepted.map(item => [item.dealID, item])), items: accepted,
+    errors: excludedDealIds.map(id => `${id}: staged-source-evidence-unavailable-or-changed`),
+    summary: { ...summarizeTargetEvidence(accepted), fetchedNow: false }, excludedDealIds };
+}
+
 async function main() {
   const generatedAt = new Date().toISOString();
-  const payload = JSON.parse(await readFile(DEALS_PATH, 'utf8'));
+  const feedBytes = await readFile(DEALS_PATH, 'utf8');
+  const payload = JSON.parse(feedBytes);
   const deals = Array.isArray(payload.deals) ? payload.deals : [];
   const selectedDeals = deals.slice(0, MAX_DEALS);
   const dealById = new Map(selectedDeals.map((deal) => [cleanText(deal.id, 120), deal]));
-  const targetEvidence = await collectTargetEvidence(selectedDeals, generatedAt);
+  let stagedManifest, stagedReport;
+  let targetEvidence;
+  if (RECONCILE_ONLY) {
+    if (APPLY || !process.env.DEAL_REVIEW_STAGED_INPUT_DIR) throw Error('Invalid live-review reconciliation mode');
+    const stage = path.resolve(ROOT, process.env.DEAL_REVIEW_STAGED_INPUT_DIR);
+    stagedManifest = JSON.parse(await readFile(path.join(stage, 'manifest.json'), 'utf8'));
+    stagedReport = JSON.parse(await readFile(path.join(stage, 'result/live-deal-llm-review.json'), 'utf8'));
+    const baselineFeed = JSON.parse(await readFile(path.join(stage, 'baseline/feed.json'), 'utf8'));
+    if (!/^[a-f0-9]{64}$/.test(stagedManifest.stageId || '')) throw Error('Invalid staged review identity');
+    targetEvidence = reconcileTargetEvidence(selectedDeals, baselineFeed, stagedReport, new Date(generatedAt));
+  } else targetEvidence = await collectTargetEvidence(selectedDeals, generatedAt);
   const compactDeals = selectedDeals.map((deal) => {
     const dealID = cleanText(deal.id, 120);
     return compactDeal(deal, targetEvidence.byDealId.get(dealID));
@@ -1058,7 +1132,7 @@ async function main() {
   let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
   let reviewCache = reviewStats();
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.OPENAI_API_KEY && !RECONCILE_ONLY) {
     reviewCache.deferredDeals = compactDeals.length;
     errors.push('OPENAI_API_KEY fehlt, LLM-Review uebersprungen.');
   } else if (!compactDeals.length) {
@@ -1067,8 +1141,11 @@ async function main() {
     let retryState;
     try { retryState = JSON.parse(await readFile(CHECKPOINT_PATH, 'utf8')); } catch {}
     const result = await reviewLiveDealBatches(compactDeals, { cache: loadSourceReviewCache(CACHE_PATH),
-      originals: selectedDeals, now: new Date(generatedAt), retryState, maxBatches: MAX_BATCHES, maxRunMs: MAX_RUN_MS,
-      checkpoint: async ({ cache, retryState, stats }) => {
+      originals: selectedDeals, now: new Date(generatedAt), retryState,
+      maxBatches: RECONCILE_ONLY ? 0 : MAX_BATCHES, maxRunMs: MAX_RUN_MS,
+      refreshCached: !RECONCILE_ONLY && process.env.DEAL_REVIEW_REFRESH_CACHED === '1',
+      excludedDealIds: targetEvidence.excludedDealIds || [],
+      checkpoint: async ({ cache, retryState, stats, reviews, errors, usage }) => {
         // Only complete, validated groups enter the shared source-bound cache.
         // Save before the next provider POST and before independent later jobs.
         saveSourceReviewCache(CACHE_PATH, cache, new Date(generatedAt));
@@ -1076,6 +1153,16 @@ async function main() {
           selectedDeals: compactDeals.length, completedDeals: stats.aiReviewedDeals,
           cachedDeals: stats.cachedDeals, failedDeals: stats.failedDeals, deferredDeals: stats.deferredDeals,
           maxBatchDeals: CHUNK_SIZE, maxProviderCalls: MAX_BATCHES, maxRunMs: MAX_RUN_MS });
+        if (!RECONCILE_ONLY) await writeJson(REPORT_PATH, {
+          generatedAt, source: 'github-live-deal-llm-review', model: MODEL,
+          inProgress: true, ...(retryState.inFlight ? { inFlight: retryState.inFlight } : {}),
+          apply: false, removedCount: 0, mode: 'slack-review-only', status: 'degraded', freshnessMet: false,
+          selectedDeals: compactDeals.length, totalDealsBefore: deals.length,
+          attemptedDeals: stats.attemptedDeals, completedDeals: stats.aiReviewedDeals,
+          cachedDeals: stats.cachedDeals, failedDeals: stats.failedDeals, deferredDeals: stats.deferredDeals,
+          reviewCache: stats, reviews, errors, usage,
+          targetEvidence: targetEvidence.items, targetEvidenceSummary: targetEvidence.summary,
+        });
       } });
     reviews = normalizeReviews(result.reviews, dealById);
     usage = result.usage;
@@ -1090,11 +1177,15 @@ async function main() {
   }
 
   finishReviewStats(reviewCache, compactDeals.length);
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.OPENAI_API_KEY && !RECONCILE_ONLY) {
     if (process.env.ENABLE_LIVE_DEAL_LLM_REVIEW === '1') {
       reviewCache.status = 'degraded';
       reviewCache.failures.push({ phase: 'admission', code: 'missing-api-key', deals: compactDeals.length });
     } else reviewCache.status = 'skipped';
+  }
+  if (RECONCILE_ONLY && (stagedReport.inProgress || stagedReport.failedDeals > 0)) {
+    reviewCache.status = 'degraded';
+    errors.push(stagedReport.inProgress ? 'producer-generation-interrupted' : 'producer-review-failure');
   }
   const policyResult = applyPolicyOverrides(reviews, dealById, targetEvidence.byDealId);
   const rawPatchFieldCount = policyResult.reviews
@@ -1184,7 +1275,8 @@ async function main() {
     source: 'github-live-deal-llm-review',
     model: MODEL,
     aiEnabled: Boolean(process.env.OPENAI_API_KEY),
-    mode: APPLY ? 'apply-approved-llm-removals' : 'slack-review-only',
+    mode: RECONCILE_ONLY ? 'cache-reconcile' : APPLY ? 'apply-approved-llm-removals' : 'slack-review-only',
+    inProgress: false,
     apply: APPLY,
     applyRequested: APPLY_REQUESTED,
     removalsEnabled: LIVE_DEAL_REMOVALS_ENABLED,
@@ -1211,7 +1303,16 @@ async function main() {
     errors,
     usage,
     reviewCache,
-    freshTargetEvidenceChecks: targetEvidence.summary.checkedDeals,
+    freshTargetEvidenceChecks: RECONCILE_ONLY ? 0 : targetEvidence.summary.checkedDeals,
+    reusedTargetEvidenceChecks: RECONCILE_ONLY ? targetEvidence.summary.checkedDeals : 0,
+    ...(RECONCILE_ONLY ? { reconciliation: { stageId: stagedManifest.stageId,
+      currentFeedHash: createHash('sha256').update(feedBytes).digest('hex'), checkedAt: generatedAt,
+      modelRequests: 0, sourceRequests: 0, excludedDealIds: targetEvidence.excludedDealIds },
+      producerSummary: { generatedAt: stagedReport.generatedAt, status: stagedReport.status,
+        inProgress: Boolean(stagedReport.inProgress), reviewCache: stagedReport.reviewCache,
+        attemptedDeals: stagedReport.attemptedDeals, completedDeals: stagedReport.completedDeals,
+        failedDeals: stagedReport.failedDeals, deferredDeals: stagedReport.deferredDeals,
+        cachedDeals: stagedReport.cachedDeals, usage: stagedReport.usage, errors: stagedReport.errors } } : {}),
     patchSanitization: {
       rawFieldCount: rawPatchFieldCount,
       acceptedFieldCount: acceptedPatchFieldCount,

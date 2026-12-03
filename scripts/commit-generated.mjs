@@ -167,13 +167,25 @@ function parseArgs(argv) {
 
 const LIVE_REVIEW_CHECKPOINT_FILES = ['docs/source-review-cache.json',
   'docs/live-deal-llm-checkpoint.json', 'docs/live-deal-llm-review.json'];
-const LIVE_REVIEW_CHECKPOINT_INPUTS = ['docs/deals.json', 'scripts/review-live-deals-llm.mjs',
-  'scripts/live-deal-llm-patch-utils.mjs', 'scraper/source-review-cache.js',
-  'scraper/ai-credit-budget.js', 'reviews/ai-credit-policy.json'];
 
-function assertLiveReviewCheckpointInputs(baseRef, headRef) {
-  for (const file of LIVE_REVIEW_CHECKPOINT_INPUTS) {
-    if (contentHash(remoteFileContent(baseRef, file)) !== contentHash(remoteFileContent(headRef, file))) {
+async function captureLiveReviewCheckpointInputs(baseRef) {
+  // Use exactly the producer's transitive policy/dependency closure. A source
+  // push can race the short writer job, after its stage was already verified.
+  const { sourceHashes } = await import('./live-review-staging.mjs');
+  const sourceFiles = Object.keys(await sourceHashes(process.cwd()));
+  const inputs = mapInputHashes(baseRef, ['docs/deals.json', ...sourceFiles]);
+  for (const file of sourceFiles) {
+    if (localFileHash(file) !== inputs.get(file)) {
+      throw new Error(`Live review checkpoint source changed locally: ${file}; use committed source`);
+    }
+  }
+  return inputs;
+}
+
+function assertLiveReviewCheckpointInputs(inputs, headRef) {
+  const remoteInputs = mapInputHashes(headRef, [...inputs.keys()]);
+  for (const [file, expected] of inputs) {
+    if (remoteInputs.get(file) !== expected) {
       throw new Error(`Live review checkpoint source changed on remote: ${file}; rerun on latest source`);
     }
   }
@@ -955,6 +967,8 @@ async function main() {
   }
   assertPublicationSafe(states);
   assertNoPrivateCommunityOutput(states);
+  const liveReviewInputs = options.liveReviewCheckpointOnly
+    ? await captureLiveReviewCheckpointInputs(baseRef) : null;
   const mapConsistency = captureMapConsistency(states, baseRef, mapReadInputs);
   const blogConsistency = captureBlogConsistency(states, baseRef);
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-generated-'));
@@ -964,7 +978,7 @@ async function main() {
     for (let attempt = 1; attempt <= options.retries + 1; attempt += 1) {
       fetchRemote(options.remote, options.branch);
       const headRef = cleanText(gitOutput(['rev-parse', remoteRef(options.remote, options.branch)]));
-      if (options.liveReviewCheckpointOnly) assertLiveReviewCheckpointInputs(baseRef, headRef);
+      if (liveReviewInputs) assertLiveReviewCheckpointInputs(liveReviewInputs, headRef);
       // Always compare with the original checkout, including on push retries.
       const mapRemoteHashes = assertMapRemoteInputs(mapConsistency, headRef);
       assertBlogConsistency(blogConsistency, states, headRef);

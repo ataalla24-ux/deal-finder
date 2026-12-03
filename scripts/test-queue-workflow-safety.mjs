@@ -119,7 +119,6 @@ const sharedStateWriters = [
   'refresh-pending-food-photos.yml',
   'repair-slack-queued-deal.yml',
   'smart-summary.yml',
-  'validate-live-deals.yml',
 ];
 for (const file of sharedStateWriters) {
   assert.equal(concurrencyFor(file), 'deal-state-writer', `${file} must serialize shared deal state writes`);
@@ -129,6 +128,29 @@ for (const file of sharedStateWriters) {
     `${file} must checkout the latest main after waiting for the shared writer lock`,
   );
 }
+
+// Model computation can take six full provider deadlines. Only the two jobs
+// that publish state may hold the shared queue used by Slack actions.
+const liveReviewWorkflow = workflows.get('validate-live-deals.yml');
+assert.equal(concurrencyFor('validate-live-deals.yml'), 'live-deal-llm-review');
+assert.notEqual(concurrencyFor('validate-live-deals.yml'), concurrencyFor('live-deal-review.yml'),
+  'slow AI computation must not hold the Slack review overview lane');
+const liveReviewJobs = new Map([...liveReviewWorkflow.matchAll(/^  ([\w-]+):\s*\n([\s\S]*?)(?=^  [\w-]+:\s*\n|$(?![\s\S]))/gm)]
+  .filter(([, , body]) => /runs-on:/.test(body)).map(([, name, body]) => [name, body]));
+assert.deepEqual([...liveReviewJobs.keys()], ['maintain-live-deals', 'review-live-deals', 'publish-live-review']);
+for (const name of ['maintain-live-deals', 'publish-live-review']) {
+  const body = liveReviewJobs.get(name);
+  assert.match(body, /concurrency:\s+group: deal-state-writer\s+cancel-in-progress: false\s+queue: max/,
+    `${name} must retain the shared writer lock and pending actions`);
+  assert.match(body, /uses:\s*actions\/checkout@v4[\s\S]{0,180}\n\s+ref:\s*main(?:\s|$)/,
+    `${name} must read current main after acquiring its writer lock`);
+  assert.match(body, /node scripts\/commit-generated\.mjs/, `${name} is a guarded writer job`);
+}
+const reviewComputeJob = liveReviewJobs.get('review-live-deals');
+assert.doesNotMatch(reviewComputeJob, /group: deal-state-writer|node scripts\/commit-generated\.mjs/,
+  'slow model computation must neither block Slack writers nor publish its stale feed snapshot');
+assert.match(reviewComputeJob, /needs: maintain-live-deals/);
+assert.match(liveReviewJobs.get('publish-live-review'), /needs: \[maintain-live-deals, review-live-deals\]/);
 
 const pendingFoodPhotos = workflows.get('refresh-pending-food-photos.yml');
 assert.match(pendingFoodPhotos, /^  workflow_dispatch:/m, 'targeted photo replacements must be explicitly dispatched');

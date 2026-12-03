@@ -6,12 +6,16 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deal-state-writer
+  group: live-deal-llm-review
   cancel-in-progress: false
   queue: max
 
 jobs:
-  validate-live-deals:
+  maintain-live-deals:
+    concurrency:
+      group: deal-state-writer
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -65,50 +69,6 @@ jobs:
           path: docs/verified-expiry-review.json
           retention-days: 90
 
-      - name: Test live review checkpoints and cache boundaries
-        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-live-deal-llm-background.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs
-
-      - name: LLM review live feed
-        id: llm_review
-        timeout-minutes: 12
-        # Persist the report and finish independent expiry work before flagging the run.
-        continue-on-error: true
-        if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
-        env:
-          ENABLE_LIVE_DEAL_LLM_REVIEW: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GH_TOKEN: ${{ github.token }}
-          DEAL_REVIEW_APPLY: '0'
-          LIVE_DEAL_REMOVALS_ENABLED: '0'
-          DEAL_REVIEW_MAX_DEALS: '160'
-          DEAL_REVIEW_CHUNK_SIZE: '6'
-          DEAL_REVIEW_MAX_BATCHES: '6'
-          DEAL_REVIEW_MAX_RUN_MS: '480000'
-          DEAL_REVIEW_BACKGROUND: '1'
-          DEAL_REVIEW_MIN_REMOVE_CONFIDENCE: '0.86'
-          DEAL_REVIEW_TARGET_EVIDENCE: '1'
-          DEAL_REVIEW_TARGET_CONCURRENCY: '8'
-          DEAL_REVIEW_TARGET_TIMEOUT_MS: '7000'
-          DEAL_REVIEW_TARGET_TEXT_CHARS: '900'
-        run: node scripts/review-live-deals-llm.mjs
-
-      - name: Preserve bounded LLM review checkpoint
-        if: ${{ always() && steps.llm_review.outcome != 'skipped' && steps.llm_review.outcome != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: live-llm-checkpoint-${{ github.run_id }}
-          path: |
-            docs/live-deal-llm-checkpoint.json
-            docs/live-deal-llm-review.json
-            docs/source-review-cache.json
-          retention-days: 7
-          if-no-files-found: warn
-
-      - name: Persist completed LLM evidence before later maintenance
-        if: ${{ always() && !cancelled() && steps.llm_review.outcome != 'skipped' && steps.llm_review.outcome != '' }}
-        run: |
-          node scripts/commit-generated.mjs --live-review-checkpoint-only --message "Checkpoint source-bound live reviews" --files docs/source-review-cache.json docs/live-deal-llm-checkpoint.json docs/live-deal-llm-review.json
-
       - name: Write disabled LLM review report
         if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW != '1' }}
         run: node scripts/write-disabled-live-deal-llm-report.mjs
@@ -148,6 +108,136 @@ jobs:
         run: |
           node scripts/commit-generated.mjs --message "Validate live deals $(date +%Y-%m-%d)" --files docs/deals.json docs/live-deal-validation-report.json docs/live-deal-review-candidates.json docs/live-deal-llm-review.json docs/live-deal-edit-report.json docs/verified-expiry-review.json docs/source-review-cache.json reviews/verified-expiry-state.json reviews/verified-expiry-report.json reviews/verified-expiry-archive.json docs/automatic-deal-maintenance-report.json reviews/automatic-deal-maintenance-state.json docs/deal-map-locations.json reviews/map-location-catalog.json reviews/map-geocode-cache.json reviews/map-source-address-cache.json reviews/map-business-campaigns.json reviews/map-coverage.json
 
+
+  review-live-deals:
+    needs: maintain-live-deals
+    if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # Existing shared model-credit ledger; no feed publication here.
+    outputs:
+      stage_ready: ${{ steps.capture.outcome == 'success' && steps.upload.outcome == 'success' }}
+    steps:
+      - name: Checkout current review inputs
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Test live review checkpoints, evidence and publication boundaries
+        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-live-deal-llm-background.mjs scripts/test-live-review-evidence.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs scripts/test-live-review-staging.mjs scripts/test-live-review-orchestration.mjs
+
+      - name: Bind the review input snapshot
+        id: prepare
+        run: node scripts/live-review-staging.mjs prepare
+
+      - name: LLM review live feed
+        id: llm_review
+        # Six sequential calls retain the existing eight-minute PER-CALL limit.
+        # Computation is outside the shared deal-state-writer queue.
+        timeout-minutes: 55
+        continue-on-error: true
+        env:
+          ENABLE_LIVE_DEAL_LLM_REVIEW: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          DEAL_REVIEW_APPLY: '0'
+          LIVE_DEAL_REMOVALS_ENABLED: '0'
+          DEAL_REVIEW_MAX_DEALS: '160'
+          DEAL_REVIEW_CHUNK_SIZE: '7'
+          DEAL_REVIEW_MAX_BATCHES: '6'
+          DEAL_REVIEW_MAX_RUN_MS: '2940000'
+          DEAL_REVIEW_BACKGROUND: '1'
+          DEAL_REVIEW_REFRESH_CACHED: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          DEAL_REVIEW_MIN_REMOVE_CONFIDENCE: '0.86'
+          DEAL_REVIEW_TARGET_EVIDENCE: '1'
+          DEAL_REVIEW_TARGET_CONCURRENCY: '8'
+          DEAL_REVIEW_TARGET_TIMEOUT_MS: '7000'
+          DEAL_REVIEW_TARGET_TEXT_CHARS: '900'
+        run: node scripts/review-live-deals-llm.mjs
+
+      - name: Capture source-bound review results
+        id: capture
+        if: ${{ always() && !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/live-review-staging.mjs capture
+
+      - name: Preserve bounded LLM review checkpoint
+        id: upload
+        if: ${{ always() && steps.capture.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-llm-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/live-review-stage/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish-live-review:
+    needs: [maintain-live-deals, review-live-deals]
+    if: ${{ always() && !cancelled() && needs.maintain-live-deals.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deal-state-writer
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout latest publication state
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Download this run's authenticated review stage
+        if: ${{ needs.review-live-deals.outputs.stage_ready == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: live-llm-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/live-review-stage/
+
+      - name: Verify and merge review evidence into latest state
+        id: merge
+        if: ${{ needs.review-live-deals.outputs.stage_ready == 'true' }}
+        run: node scripts/live-review-staging.mjs merge
+
+      - name: Reconcile current feed coverage without provider requests
+        id: reconcile
+        if: ${{ steps.merge.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          DEAL_REVIEW_RECONCILE_ONLY: '1'
+          DEAL_REVIEW_STAGED_INPUT_DIR: output/live-review-stage
+          DEAL_REVIEW_APPLY: '0'
+          LIVE_DEAL_REMOVALS_ENABLED: '0'
+          DEAL_REVIEW_CHUNK_SIZE: '7'
+          DEAL_REVIEW_MAX_BATCHES: '6'
+          DEAL_REVIEW_BACKGROUND: '1'
+        run: node scripts/review-live-deals-llm.mjs
+
+      - name: Seal the current-feed review checkpoint
+        if: ${{ steps.merge.outcome == 'success' }}
+        run: node scripts/live-review-staging.mjs finalize
+
+      - name: Persist completed LLM evidence in the short writer job
+        if: ${{ steps.merge.outcome == 'success' }}
+        run: node scripts/commit-generated.mjs --live-review-checkpoint-only --message "Checkpoint source-bound live reviews" --files docs/source-review-cache.json docs/live-deal-llm-checkpoint.json docs/live-deal-llm-review.json
+
       - name: Read-only operations overview
         if: ${{ always() }}
         run: node scripts/check-launch-readiness.mjs
@@ -161,7 +251,15 @@ jobs:
           retention-days: 30
 
       - name: Require completed live LLM review
-        if: ${{ always() && steps.llm_review.outcome == 'failure' }}
+        if: ${{ always() && vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
+        env:
+          LIVE_REVIEW_STAGE_READY: ${{ needs.review-live-deals.outputs.stage_ready }}
         run: |
-          echo "::error::Live LLM review failed or has incomplete coverage. See the review report and step log."
-          exit 1
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('docs/live-deal-llm-review.json', 'utf8'));
+          if (process.env.LIVE_REVIEW_STAGE_READY !== 'true' || !report.reconciliation || report.freshnessMet !== true || report.status !== 'complete') {
+            console.error('Live LLM review is unavailable or has incomplete current-feed coverage; saved evidence remains available.');
+            process.exitCode = 1;
+          }
+          NODE

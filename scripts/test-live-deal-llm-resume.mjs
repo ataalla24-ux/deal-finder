@@ -3,9 +3,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { AiCreditDeferred } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, OPENAI_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { loadSourceReviewCache, saveSourceReviewCache } from '../scraper/source-review-cache.js';
-import { liveReviewRetryState, reviewLiveDealBatches } from './review-live-deals-llm.mjs';
+import { liveReviewRetryState, reviewLiveDealBatches as runLiveDealBatches } from './review-live-deals-llm.mjs';
+
+// Failure receipts now use the actual attempted/finished time. Keep this suite's
+// clock explicit so one millisecond of test-machine scheduling cannot move holds.
+const reviewLiveDealBatches = (rows, options) => runLiveDealBatches(rows, { clock: () => 0, ...options });
 
 const now = new Date('2026-12-03T19:00:00Z');
 const deals = count => Array.from({ length: count }, (_, n) => ({ id: `deal-${n}`,
@@ -58,7 +62,10 @@ test('checkpoint write failure prevents a later POST and earlier completed evide
   let calls = 0, persisted;
   await assert.rejects(reviewLiveDealBatches(deals(4), { now, chunkSize: 2,
     classify: async rows => { calls++; return success(rows); },
-    checkpoint: async ({ cache }) => { persisted = structuredClone(cache); throw Error('checkpoint storage failed'); },
+    checkpoint: async ({ cache }) => {
+      if (!Object.keys(cache.entries).length) return;
+      persisted = structuredClone(cache); throw Error('checkpoint storage failed');
+    },
   }), /checkpoint storage failed/);
   assert.equal(calls, 1);
   const resumed = await reviewLiveDealBatches(deals(4), { now, chunkSize: 2, cache: persisted,
@@ -66,6 +73,43 @@ test('checkpoint write failure prevents a later POST and earlier completed evide
   assert.equal(calls, 2);
   assert.equal(resumed.stats.cachedDeals, 2);
   assert.equal(resumed.stats.status, 'complete');
+});
+
+test('initial and pre-POST checkpoint failures dispatch no generation', async () => {
+  for (const phase of ['initial', 'in-flight']) {
+    let calls = 0, snapshots = 0;
+    await assert.rejects(reviewLiveDealBatches(deals(4), { now, chunkSize: 2,
+      classify: async rows => { calls++; return success(rows); },
+      checkpoint: async ({ retryState }) => {
+        snapshots++;
+        if (phase === 'initial' || retryState.inFlight) throw Error(`storage failure at ${phase}`);
+      },
+    }), /storage failure/);
+    assert.equal(calls, 0);
+    assert.equal(snapshots, phase === 'initial' ? 1 : 2);
+  }
+});
+
+test('an uncertain request has a durable source-bound in-flight hold before dispatch and survives restart', async () => {
+  let durable, calls = 0;
+  await reviewLiveDealBatches(deals(4), { now, chunkSize: 2,
+    checkpoint: async ({ retryState }) => { if (retryState.inFlight) durable = structuredClone(retryState); },
+    classify: async () => {
+      calls++;
+      assert.equal(durable.inFlight.ordinal, 1);
+      assert.equal(durable.inFlight.startedAt, now.toISOString());
+      assert.equal(durable.inFlight.keys.length, 2);
+      assert.equal(Object.keys(durable.retries).length, 2);
+      throw timeout();
+    },
+  });
+  assert.equal(calls, 1);
+  const resumedRows = [];
+  const resumed = await reviewLiveDealBatches(deals(4), { now: new Date(+now + 1000), chunkSize: 2,
+    retryState: durable, classify: async rows => { resumedRows.push(...rows.map(row => row.id)); return success(rows); } });
+  assert.equal(resumed.stats.retryDeferredDeals, 2);
+  assert.deepEqual(resumedRows, ['deal-2', 'deal-3'], 'restart can progress untouched rows without replaying an uncertain POST');
+  assert.deepEqual(resumed.retryState.retries, durable.retries);
 });
 
 test('request and elapsed-time bounds defer untouched work without inventing failed requests', async () => {
@@ -76,8 +120,8 @@ test('request and elapsed-time bounds defer untouched work without inventing fai
   assert.equal(result.stats.failedDeals, 0);
   assert.equal(result.stats.requestLimitReached, true);
   let time = 0;
-  const timed = await reviewLiveDealBatches(deals(4), { now, chunkSize: 2, maxRunMs: 110000, clock: () => time,
-    classify: async rows => { time = 110001; return success(rows); } });
+  const timed = await reviewLiveDealBatches(deals(4), { now, chunkSize: 2, background: true, maxRunMs: OPENAI_BACKGROUND_TIMEOUT_MS + 5000, clock: () => time,
+    classify: async rows => { time = OPENAI_BACKGROUND_TIMEOUT_MS + 5001; return success(rows); } });
   assert.equal(timed.stats.aiCalls, 1);
   assert.equal(timed.stats.deferredDeals, 2);
   assert.equal(timed.stats.runtimeLimitReached, true);
@@ -160,20 +204,24 @@ test('fresh poll timestamps reuse source-bound reviews but changed source conten
   }
 });
 
-test('workflow checkpoints only review files under the existing writer queue before independent later steps', () => {
+test('workflow publishes only review files in a short writer job after independent bounded computation', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/validate-live-deals.yml', import.meta.url), 'utf8');
-  const persistence = workflow.split('name: Persist completed LLM evidence before later maintenance')[1].split('\n      - name:')[0];
+  const compute = workflow.split('  review-live-deals:')[1].split('  publish-live-review:')[0];
+  const publisher = workflow.split('  publish-live-review:')[1];
+  const persistence = publisher.split('name: Persist completed LLM evidence in the short writer job')[1].split('\n      - name:')[0];
   assert.match(persistence, /scripts\/commit-generated\.mjs/);
   assert.match(persistence, /--live-review-checkpoint-only/);
   assert.match(persistence, /--files docs\/source-review-cache\.json docs\/live-deal-llm-checkpoint\.json docs\/live-deal-llm-review\.json/);
   assert.doesNotMatch(persistence, /--force|docs\/deals\.json|git push/);
-  assert.match(workflow, /group: deal-state-writer/);
-  assert.ok(workflow.indexOf('name: Preserve bounded LLM review checkpoint') < workflow.indexOf('name: Reapply persistent live edits'));
-  assert.match(workflow, /DEAL_REVIEW_CHUNK_SIZE: '6'/);
+  assert.match(publisher, /group: deal-state-writer/);
+  assert.doesNotMatch(compute, /group: deal-state-writer|commit-generated/);
+  assert.match(compute, /name: Preserve bounded LLM review checkpoint/);
+  assert.match(workflow, /DEAL_REVIEW_CHUNK_SIZE: '7'/);
   assert.match(workflow, /DEAL_REVIEW_MAX_BATCHES: '6'/);
+  assert.match(workflow, /DEAL_REVIEW_MAX_RUN_MS: '2940000'/);
 });
 
-test('clock-only retry bridge preserves actual lifecycle-age hold, attempt ceiling and success cleanup', async () => {
+test('semantic clock ignores internal lifecycle age while preserving actual retry holds and success cleanup', async () => {
   const firstAt = new Date('2026-12-03T19:17:25.217Z');
   const row = { ...deals(1)[0], pipelineLifecycle: { publishedAt: '2026-12-02T19:26:48.000Z' } };
   const first = await reviewLiveDealBatches([row], { now: firstAt, classify: async () => { throw timeout(); } });

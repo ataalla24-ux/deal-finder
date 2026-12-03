@@ -41,6 +41,8 @@ async function fixture(t, { cache = {}, retries = {} } = {}) {
   await fs.writeFile(path.join(repoRoot, 'scripts/live-review-staging.mjs'), '// Local fixture policy identity\n');
   await write(path.join(repoRoot, '.github/workflows/validate-live-deals.yml'), { name: 'fixture' });
   await write(path.join(repoRoot, 'reviews/ai-credit-policy.json'), { providerGuard: { monthlyLimitUsd: 100 } });
+  await write(path.join(repoRoot, 'package.json'), { type: 'module' });
+  await write(path.join(repoRoot, 'package-lock.json'), { lockfileVersion: 3 });
   await write(path.join(repoRoot, 'docs/source-review-cache.json'), { version: 1, entries: cache });
   await write(path.join(repoRoot, 'docs/live-deal-llm-checkpoint.json'), { version: 1, retries });
   await write(path.join(repoRoot, 'docs/deals.json'), { deals: [{ id: 'a', title: 'Source-bound offer' }] });

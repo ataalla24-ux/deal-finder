@@ -352,9 +352,17 @@ test('the normal CLI saves a degraded report before failing; an intentionally ke
       if (key) assert.deepEqual(report.reviewCache.failures,[{phase:'admission',code:'shared-github-storage-unavailable',deals:2}]);
     }
     const workflow = fs.readFileSync(path.join(root,'.github/workflows/validate-live-deals.yml'),'utf8');
-    const review = workflow.indexOf('id: llm_review'), publish = workflow.indexOf('name: Commit validated live deals');
-    const requireReview = workflow.indexOf("steps.llm_review.outcome == 'failure'");
-    assert.ok(review > 0 && publish > review && requireReview > publish);
-    assert.match(workflow.slice(review, publish), /ENABLE_LIVE_DEAL_LLM_REVIEW: \$\{\{ vars\.ENABLE_LIVE_DEAL_LLM_REVIEW \}\}/);
+    const maintenance = workflow.indexOf('name: Commit validated live deals');
+    const review = workflow.indexOf('id: llm_review');
+    const capture = workflow.indexOf('name: Capture source-bound review results');
+    const publish = workflow.indexOf('name: Persist completed LLM evidence in the short writer job');
+    const requireReview = workflow.indexOf('name: Require completed live LLM review');
+    assert.ok(maintenance > 0 && review > maintenance && capture > review && publish > capture && requireReview > publish);
+    assert.match(workflow.slice(review, capture), /continue-on-error: true/,
+      'partial model completion must still preserve completed evidence');
+    assert.match(workflow.slice(review, capture), /ENABLE_LIVE_DEAL_LLM_REVIEW: \$\{\{ vars\.ENABLE_LIVE_DEAL_LLM_REVIEW \}\}/);
+    assert.match(workflow.slice(publish, requireReview), /commit-generated\.mjs --live-review-checkpoint-only/);
+    assert.match(workflow.slice(requireReview), /report\.freshnessMet !== true \|\| report\.status !== 'complete'/,
+      'the final gate must verify current reconciled coverage after checkpoint publication');
   } finally { fs.rmSync(temp,{force:true,recursive:true}); }
 });
