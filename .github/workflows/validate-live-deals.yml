@@ -65,8 +65,12 @@ jobs:
           path: docs/verified-expiry-review.json
           retention-days: 90
 
+      - name: Test live review checkpoints and cache boundaries
+        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-source-review-cache.mjs
+
       - name: LLM review live feed
         id: llm_review
+        timeout-minutes: 12
         # Persist the report and finish independent expiry work before flagging the run.
         continue-on-error: true
         if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW == '1' }}
@@ -77,13 +81,32 @@ jobs:
           DEAL_REVIEW_APPLY: '0'
           LIVE_DEAL_REMOVALS_ENABLED: '0'
           DEAL_REVIEW_MAX_DEALS: '160'
-          DEAL_REVIEW_CHUNK_SIZE: '24'
+          DEAL_REVIEW_CHUNK_SIZE: '6'
+          DEAL_REVIEW_MAX_BATCHES: '6'
+          DEAL_REVIEW_MAX_RUN_MS: '480000'
           DEAL_REVIEW_MIN_REMOVE_CONFIDENCE: '0.86'
           DEAL_REVIEW_TARGET_EVIDENCE: '1'
           DEAL_REVIEW_TARGET_CONCURRENCY: '8'
           DEAL_REVIEW_TARGET_TIMEOUT_MS: '7000'
           DEAL_REVIEW_TARGET_TEXT_CHARS: '900'
         run: node scripts/review-live-deals-llm.mjs
+
+      - name: Preserve bounded LLM review checkpoint
+        if: ${{ always() && steps.llm_review.outcome != 'skipped' && steps.llm_review.outcome != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-llm-checkpoint-${{ github.run_id }}
+          path: |
+            docs/live-deal-llm-checkpoint.json
+            docs/live-deal-llm-review.json
+            docs/source-review-cache.json
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Persist completed LLM evidence before later maintenance
+        if: ${{ always() && !cancelled() && steps.llm_review.outcome != 'skipped' && steps.llm_review.outcome != '' }}
+        run: |
+          node scripts/commit-generated.mjs --message "Checkpoint source-bound live reviews" --files docs/source-review-cache.json docs/live-deal-llm-checkpoint.json docs/live-deal-llm-review.json
 
       - name: Write disabled LLM review report
         if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW != '1' }}

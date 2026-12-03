@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,10 +16,16 @@ const DOCS_DIR = path.join(ROOT, 'docs');
 const DEALS_PATH = path.join(DOCS_DIR, 'deals.json');
 const REPORT_PATH = path.join(DOCS_DIR, 'live-deal-llm-review.json');
 const CACHE_PATH = path.join(DOCS_DIR, 'source-review-cache.json');
+const CHECKPOINT_PATH = path.join(DOCS_DIR, 'live-deal-llm-checkpoint.json');
 
 const MODEL = modelForTask('review');
 const MAX_DEALS = numberEnv('DEAL_REVIEW_MAX_DEALS', 160);
-const CHUNK_SIZE = Math.max(1, Math.min(32, numberEnv('DEAL_REVIEW_CHUNK_SIZE', 24)));
+const CHUNK_SIZE = Math.max(1, Math.min(24, numberEnv('DEAL_REVIEW_CHUNK_SIZE', 6)));
+// Six POSTs is below the former seven nominal 24-deal batches for 160 deals.
+// No extra POST is made to retry an ambiguous response within this run.
+const MAX_BATCHES = Math.max(1, Math.min(6, numberEnv('DEAL_REVIEW_MAX_BATCHES', 6)));
+const MAX_RUN_MS = Math.max(0, Math.min(480000, numberEnv('DEAL_REVIEW_MAX_RUN_MS', 480000)));
+const RETRY_WINDOW_MS = 72 * 3600000;
 const MIN_REMOVE_CONFIDENCE = Math.max(0, Math.min(1, numberEnv('DEAL_REVIEW_MIN_REMOVE_CONFIDENCE', 0.86)));
 const APPLY_REQUESTED = process.env.DEAL_REVIEW_APPLY === '1';
 const LIVE_DEAL_REMOVALS_ENABLED = process.env.LIVE_DEAL_REMOVALS_ENABLED === '1';
@@ -314,7 +320,7 @@ function compactTargetEvidence(evidence = null) {
   };
 }
 
-function compactDeal(deal = {}, targetEvidence = null) {
+export function compactDeal(deal = {}, targetEvidence = null) {
   return {
     id: cleanText(deal.id, 120),
     brand: cleanText(deal.brand, 90),
@@ -727,7 +733,33 @@ class ReviewFailure extends Error {
 function reviewStats() {
   return { aiCalls: 0, attemptedDeals: 0, aiReviewedDeals: 0, failedDeals: 0, deferredDeals: 0,
     cachedDeals: 0, cachedGroups: 0, uncachedIncompleteGroups: 0, failures: [],
-    deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [] };
+    deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [],
+    retryDeferredDeals: 0, nextRetryAt: null, requestLimitReached: false, runtimeLimitReached: false };
+}
+
+export function liveReviewRetryState(value, now = new Date()) {
+  const entries = Object.entries(value?.version === 1 && value.retries || {}).filter(([key, row]) =>
+    /^[a-f0-9]{64}$/.test(key) && Number.isInteger(row?.attempts) && row.attempts >= 1 && row.attempts <= 3
+    && Number.isFinite(Date.parse(row.firstFailedAt)) && Date.parse(row.firstFailedAt) <= +now
+    && +now - Date.parse(row.firstFailedAt) < RETRY_WINDOW_MS
+    && Number.isFinite(Date.parse(row.nextRetryAt))
+    && Date.parse(row.nextRetryAt) >= Date.parse(row.firstFailedAt)
+    && Date.parse(row.nextRetryAt) <= Date.parse(row.firstFailedAt) + RETRY_WINDOW_MS);
+  return { version: 1, retries: Object.fromEntries(entries.slice(-256)) };
+}
+
+function deferFailedReview(retryState, batch, now, error) {
+  for (const { key } of batch) {
+    const previous = retryState.retries[key];
+    const attempts = Math.min(3, (previous?.attempts || 0) + 1);
+    const firstFailedAt = previous?.firstFailedAt || now.toISOString();
+    const backoffMs = attempts === 1 ? 3600000 : 6 * 3600000;
+    const until = attempts >= 3 ? Date.parse(firstFailedAt) + RETRY_WINDOW_MS
+      : Math.min(Date.parse(firstFailedAt) + RETRY_WINDOW_MS,
+        +now + Math.max(backoffMs, Number(error?.retryAfterMs) || 0));
+    retryState.retries[key] = { attempts, firstFailedAt, lastFailedAt: now.toISOString(),
+      nextRetryAt: new Date(until).toISOString() };
+  }
 }
 
 function finishReviewStats(stats, selectedDeals) {
@@ -772,14 +804,29 @@ function duplicateIndex(deals) {
     .filter(other => other.id !== entry.id && related(entry, other)).map(other => other.summary)]));
 }
 
+// Poll timestamps are not new offer evidence. Keep actual source/publication,
+// expiry, human decision dates and all source text/status fields in the hash.
+function stableReviewEvidence(value) {
+  if (Array.isArray(value)) return value.map(stableReviewEvidence);
+  if (!value || typeof value !== 'object') return value;
+  const observationTimes = new Set(['checkedAt', 'lastCheckedAt', 'verifiedAt', 'metaGraphVerifiedAt',
+    'queueValidationCheckedAt', 'validatorPassedAt', 'fetchedAt', 'lastFetchedAt']);
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !observationTimes.has(key))
+    .map(([key, item]) => [key, stableReviewEvidence(item)]));
+}
+
 export async function reviewLiveDealBatches(compactDeals, { cache, originals = compactDeals,
-  now = new Date(), model = MODEL, chunkSize = CHUNK_SIZE, classify = requestLiveDealChunk } = {}) {
+  now = new Date(), model = MODEL, chunkSize = CHUNK_SIZE, classify = requestLiveDealChunk,
+  retryState: savedRetries, checkpoint = async () => {}, maxBatches = Infinity,
+  maxRunMs = Infinity, clock = Date.now } = {}) {
   const store = cache || { version: 1, entries: {} };
+  const retryState = liveReviewRetryState(savedRetries, now);
+  const startedAt = clock();
   const originalById = new Map(originals.map(deal => [deal.id, deal]));
   const comparisons = duplicateIndex(compactDeals);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna',
     year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-  const policyKey = reviewFingerprint({ kind: 'live-review-per-deal-v1', model, prompt: liveReviewRequest.toString(),
+  const policyKey = reviewFingerprint({ kind: 'live-review-per-deal-v2', model, prompt: liveReviewRequest.toString(),
     minConfidence: MIN_REMOVE_CONFIDENCE, reasons: [...AUTO_REMOVE_REASONS] });
   const reviews = new Map();
   const errors = [];
@@ -803,7 +850,7 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   for (const deal of compactDeals) {
     const peers = comparisons.get(deal.id);
     const input = { ...deal, duplicateCandidateIDs: peers.map(other => other.id) };
-    const evidence = { input, original: originalById.get(deal.id), peers };
+    const evidence = stableReviewEvidence({ input, original: originalById.get(deal.id), peers });
     // A fresh source check with the same unavailable response or unknown end
     // adds no new evidence for the model. Explicit date/age boundaries and
     // relative wording still invalidate, and the 72-hour hard TTL remains.
@@ -811,14 +858,33 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     const key = reviewFingerprint({ policyKey, evidence, clock });
     const cached = cachedSourceReview(store, key, { now, liveFeedReview: true, validate: row => completeReviews({ reviews: [row] }, [input]) });
     if (cached && (cached.result.decision !== 'remove' || cached.day === today)) {
+      delete retryState.retries[key];
       reviews.set(deal.id, cached.result);
       stats.cachedDeals++;
       stats.reusedReviews.push({ dealIDs: [deal.id], reviewedAt: cached.reviewedAt });
-    } else pending.push({ input, peers, key });
+    } else {
+      const retry = retryState.retries[key];
+      if (retry && Date.parse(retry.nextRetryAt) > +now) {
+        stats.deferredDeals++;
+        stats.retryDeferredDeals++;
+        if (!stats.nextRetryAt || retry.nextRetryAt < stats.nextRetryAt) stats.nextRetryAt = retry.nextRetryAt;
+      } else pending.push({ input, peers, key });
+    }
   }
+  // An old failing first group must not starve untouched offers on every
+  // daily run. Retry the previously failed evidence after unattempted work.
+  pending.sort((a, b) => Number(Boolean(retryState.retries[a.key])) - Number(Boolean(retryState.retries[b.key])));
+  const snapshot = async () => checkpoint({ cache: store, retryState,
+    stats: { ...stats }, reviews: [...reviews.values()], errors: [...errors] });
   // Fit unique peer summaries and new reviews under the existing provider
   // input ceiling. Preserve the review chunk cap and never drop peer evidence.
   for (let start = 0; start < pending.length;) {
+    if (stats.aiCalls >= maxBatches || clock() - startedAt >= maxRunMs) {
+      stats.requestLimitReached = stats.aiCalls >= maxBatches;
+      stats.runtimeLimitReached = clock() - startedAt >= maxRunMs;
+      stats.deferredDeals += pending.length - start;
+      break;
+    }
     let end = Math.min(start + maxBatch, pending.length);
     let batch, inputs, peers, issue;
     do {
@@ -856,15 +922,21 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
         stats.aiCalls++;
         stats.attemptedDeals += inputs.length;
         stats.failedDeals += inputs.length;
+        deferFailedReview(retryState, batch, now, error);
       }
       const httpStatus = error instanceof ReviewFailure ? error.httpStatus : null;
       stats.failures.push({ phase, code, deals: inputs.length, ...(httpStatus ? { httpStatus } : {}),
         ...(budget && error.transportCode ? { transportCode: error.transportCode } : {}) });
       errors.push(`${phase}: ${code}${httpStatus ? ' (HTTP ' + httpStatus + ')' : ''}`);
-      if (error?.haltBatch === true) {
+      // Unknown errors can also follow a dispatched POST. Do not retry or send
+      // the next batch after an ambiguous transport failure in this process.
+      const transportFailure = phase === 'provider-transport' || ['TimeoutError', 'AbortError'].includes(error?.name);
+      if (error?.haltBatch === true || transportFailure) {
         stats.deferredDeals += pending.length - start;
+        await snapshot();
         break;
       }
+      await snapshot();
       continue;
     }
     let completed = 0;
@@ -887,6 +959,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       stats.aiReviewedDeals += completed;
       stats.failedDeals += inputs.length - completed;
       stats.failures.push({ phase: 'validation', code: 'invalid-review-group', deals: inputs.length - completed });
+      deferFailedReview(retryState, batch, now);
+      await snapshot();
       continue;
     }
     stats.aiReviewedDeals += inputs.length;
@@ -894,13 +968,23 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     for (const row of result.parsed.reviews) {
       reviews.set(row.dealID, row);
       if (!incompleteComparison) rememberSourceReview(store, keyById.get(row.dealID), row, now);
+      delete retryState.retries[keyById.get(row.dealID)];
     }
+    await snapshot();
   }
-  return { reviews: compactDeals.map(deal => reviews.get(deal.id)).filter(Boolean), usage, errors, stats: finishReviewStats(stats, compactDeals.length), cache: store };
+  for (const row of Object.values(retryState.retries)) {
+    if (!stats.nextRetryAt || row.nextRetryAt < stats.nextRetryAt) stats.nextRetryAt = row.nextRetryAt;
+  }
+  await snapshot();
+  return { reviews: compactDeals.map(deal => reviews.get(deal.id)).filter(Boolean), usage, errors,
+    stats: finishReviewStats(stats, compactDeals.length), cache: store, retryState };
 }
 
 async function writeJson(filePath, value) {
-  await writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`);
+  await mkdir(path.dirname(filePath), { recursive: true });
+  const temporary = `${filePath}.${process.pid}.tmp`;
+  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
+  await rename(temporary, filePath);
 }
 
 async function main() {
@@ -925,13 +1009,29 @@ async function main() {
   } else if (!compactDeals.length) {
     errors.push('Keine Deals im Live-Feed gefunden.');
   } else {
+    let retryState;
+    try { retryState = JSON.parse(await readFile(CHECKPOINT_PATH, 'utf8')); } catch {}
     const result = await reviewLiveDealBatches(compactDeals, { cache: loadSourceReviewCache(CACHE_PATH),
-      originals: selectedDeals, now: new Date(generatedAt) });
+      originals: selectedDeals, now: new Date(generatedAt), retryState, maxBatches: MAX_BATCHES, maxRunMs: MAX_RUN_MS,
+      checkpoint: async ({ cache, retryState, stats }) => {
+        // Only complete, validated groups enter the shared source-bound cache.
+        // Save before the next provider POST and before independent later jobs.
+        saveSourceReviewCache(CACHE_PATH, cache, new Date(generatedAt));
+        await writeJson(CHECKPOINT_PATH, { ...retryState, generatedAt, completed: false,
+          selectedDeals: compactDeals.length, completedDeals: stats.aiReviewedDeals,
+          cachedDeals: stats.cachedDeals, failedDeals: stats.failedDeals, deferredDeals: stats.deferredDeals,
+          maxBatchDeals: CHUNK_SIZE, maxProviderCalls: MAX_BATCHES, maxRunMs: MAX_RUN_MS });
+      } });
     reviews = normalizeReviews(result.reviews, dealById);
     usage = result.usage;
     errors.push(...result.errors);
     reviewCache = result.stats;
     saveSourceReviewCache(CACHE_PATH, result.cache, new Date(generatedAt));
+    await writeJson(CHECKPOINT_PATH, { ...result.retryState, generatedAt, completed: reviewCache.freshnessMet,
+      nextRetryAt: reviewCache.nextRetryAt, selectedDeals: compactDeals.length,
+      completedDeals: reviewCache.aiReviewedDeals, cachedDeals: reviewCache.cachedDeals,
+      failedDeals: reviewCache.failedDeals, deferredDeals: reviewCache.deferredDeals,
+      maxBatchDeals: CHUNK_SIZE, maxProviderCalls: MAX_BATCHES, maxRunMs: MAX_RUN_MS });
   }
 
   finishReviewStats(reviewCache, compactDeals.length);

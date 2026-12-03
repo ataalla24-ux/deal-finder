@@ -297,9 +297,9 @@ test('83 selected, one transport failure and a halted run cannot become 83 compl
   } });
   assert.equal(calls, 1);
   assert.equal(result.stats.aiReviewedDeals, 0);
-  assert.equal(result.stats.attemptedDeals, 24);
-  assert.equal(result.stats.failedDeals, 24);
-  assert.equal(result.stats.deferredDeals, 59);
+  assert.equal(result.stats.attemptedDeals, 6);
+  assert.equal(result.stats.failedDeals, 6);
+  assert.equal(result.stats.deferredDeals, 77);
   assert.equal(result.stats.status, 'degraded');
   assert.equal(result.stats.freshnessMet, false);
   assert.doesNotMatch(JSON.stringify(result), /PRIVATE/);
