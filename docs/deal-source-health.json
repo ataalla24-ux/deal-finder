@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T05:05:55.371Z",
+  "generatedAt": "2026-12-03T05:14:08.515Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 701,
-    "uniqueCandidates": 676,
-    "distinctCandidates": 688,
+    "totalCandidates": 730,
+    "uniqueCandidates": 705,
+    "distinctCandidates": 717,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -108,6 +108,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "missionFitScore": 70,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 70,
@@ -124,47 +130,41 @@
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 58,
-        "totalDeals": 7
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 93,
+        "coverageScore": 81,
         "totalDeals": 110,
         "fresh1dCount": 13
       },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
-        "coverageScore": 65,
-        "totalDeals": 117,
-        "fresh1dCount": 0
+        "coverageScore": 67,
+        "totalDeals": 146,
+        "fresh1dCount": 1
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 64,
+        "coverageScore": 56,
         "totalDeals": 74,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 60,
+        "coverageScore": 49,
         "totalDeals": 101,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "coverageScore": 33,
+        "coverageScore": 28,
         "totalDeals": 51,
         "fresh1dCount": 0
       }
@@ -211,13 +211,13 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 60,
+        "sourceWeightScore": 58,
         "totalDeals": 110
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
+        "sourceWeightScore": 57,
         "totalDeals": 74
       },
       {
@@ -227,10 +227,10 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 51,
-        "totalDeals": 101
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 53,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -493,7 +493,7 @@
       ],
       "healthScore": 55,
       "missionFitScore": 36,
-      "coverageScore": 9,
+      "coverageScore": 8,
       "precisionScore": 50,
       "sourceWeightScore": 39
     },
@@ -601,9 +601,9 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 60,
+      "coverageScore": 49,
       "precisionScore": 47,
-      "sourceWeightScore": 51
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "firecrawl5",
@@ -809,9 +809,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 64,
+      "coverageScore": 56,
       "precisionScore": 71,
-      "sourceWeightScore": 59
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "firecrawl4",
@@ -922,9 +922,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 51,
-      "coverageScore": 33,
+      "coverageScore": 28,
       "precisionScore": 50,
-      "sourceWeightScore": 47
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "joe",
@@ -935,7 +935,7 @@
       "uniqueDeals": 9,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 6,
       "fresh7dCount": 6,
       "viennaCount": 0,
       "foodDrinkCount": 9,
@@ -949,9 +949,9 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-02T00:00:14.401Z",
-        "finishedAt": "2026-12-02T00:00:36.284Z",
-        "observedAt": "2026-12-02T00:00:36.284Z",
+        "startedAt": "2026-12-03T05:13:12.551Z",
+        "finishedAt": "2026-12-03T05:13:30.439Z",
+        "observedAt": "2026-12-03T05:13:30.439Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-joe.json",
         "counts": {
@@ -962,7 +962,7 @@
           "acceptedDeals": 9,
           "rejectedDeals": 0
         },
-        "durationMs": 21883,
+        "durationMs": 17888,
         "rejectedByReason": {},
         "errorCount": 1,
         "lastSuccessfulAt": null
@@ -982,7 +982,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.7,
       "fresh7dRate": 0.7,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -1016,14 +1016,13 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
-        "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 55,
-      "coverageScore": 13,
-      "precisionScore": 53,
-      "sourceWeightScore": 45
+      "missionFitScore": 70,
+      "coverageScore": 23,
+      "precisionScore": 62,
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "instagram-ai",
@@ -1111,7 +1110,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 58,
-      "coverageScore": 15,
+      "coverageScore": 14,
       "precisionScore": 72,
       "sourceWeightScore": 50
     },
@@ -1139,16 +1138,16 @@
         "status": "collected",
         "outcome": "success",
         "startedAt": null,
-        "finishedAt": "2026-12-02T00:00:11.216Z",
-        "observedAt": "2026-12-02T00:00:11.216Z",
+        "finishedAt": "2026-12-03T05:13:08.790Z",
+        "observedAt": "2026-12-03T05:13:08.790Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-discovery-report.json",
         "counts": {
           "visitedPosts": 32,
           "acceptedDeals": 0,
-          "retained": 3
+          "retained": 2
         },
-        "lastSuccessfulAt": "2026-12-02T00:00:11.216Z"
+        "lastSuccessfulAt": "2026-12-03T05:13:08.790Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1200,29 +1199,29 @@
       ],
       "healthScore": 39,
       "missionFitScore": 19,
-      "coverageScore": 5,
+      "coverageScore": 4,
       "precisionScore": 28,
-      "sourceWeightScore": 24
+      "sourceWeightScore": 23
     },
     {
       "sourceKey": "vienna-promo-radar",
       "file": "deals-pending-vienna-promo-radar.json",
       "inventoryAvailable": true,
       "sourceLabel": "Vienna Promo Radar",
-      "totalDeals": 117,
-      "uniqueDeals": 115,
+      "totalDeals": 146,
+      "uniqueDeals": 144,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 4,
       "viennaCount": 0,
-      "foodDrinkCount": 37,
-      "promoCount": 28,
+      "foodDrinkCount": 70,
+      "promoCount": 26,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "GRATIS: Große Öffi-Aktion – Klimaticket um nur 33 € und 20.000 Gratis-Tageskarten",
         "GRATIS: Prada-Pop-up in Wien: Diese Gratis-Goodies gibt es für Besucher",
-        "FREEBIE: Fashion and Beauty – Erste 100 Kunden bekommen hier ihr RITUALS Goodie Bag",
-        "GRATIS: Salzburg lockt zur Neutorsperre mit 33-Euro-Klimaticket und Gratis-Tageskarten"
+        "FREEBIE: Fashion and Beauty – Erste 100 Kunden bekommen hier ihr RITUALS Goodie Bag"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -1243,63 +1242,61 @@
       "fresh1dRate": 0,
       "fresh7dRate": 0,
       "viennaRate": 0,
-      "foodDrinkRate": 0.3,
+      "foodDrinkRate": 0.5,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 42.4,
+      "averageQualityScore": 38.3,
       "topCategories": [
         {
-          "value": "reisen",
-          "count": 37
+          "value": "essen",
+          "count": 51
         },
         {
-          "value": "kaffee",
-          "count": 23
+          "value": "reisen",
+          "count": 35
         },
         {
           "value": "shopping",
           "count": 20
         },
         {
-          "value": "essen",
-          "count": 13
+          "value": "kaffee",
+          "count": 16
         },
         {
           "value": "fitness",
-          "count": 13
+          "count": 10
         },
         {
           "value": "beauty",
-          "count": 5
+          "count": 6
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 90
+          "count": 121
         },
         {
           "value": "gratis",
-          "count": 26
+          "count": 23
         },
         {
           "value": "freebie",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 16,
-      "coverageScore": 65,
-      "precisionScore": 26,
-      "sourceWeightScore": 30
+      "missionFitScore": 23,
+      "coverageScore": 67,
+      "precisionScore": 30,
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "member-benefits",
@@ -1399,9 +1396,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 63,
-      "coverageScore": 93,
+      "coverageScore": 81,
       "precisionScore": 72,
-      "sourceWeightScore": 60
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "events",
@@ -1471,9 +1468,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 24,
+      "coverageScore": 20,
       "precisionScore": 35,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 27
     },
     {
       "sourceKey": "gemeinde",
@@ -1539,9 +1536,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 23,
+      "coverageScore": 19,
       "precisionScore": 36,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 27
     },
     {
       "sourceKey": "freikirchen",
@@ -1607,9 +1604,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 22,
+      "coverageScore": 19,
       "precisionScore": 36,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 27
     },
     {
       "sourceKey": "gutscheine",
@@ -1695,7 +1692,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 6,
-      "coverageScore": 18,
+      "coverageScore": 14,
       "precisionScore": 19,
       "sourceWeightScore": 16
     },
@@ -1763,7 +1760,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 20,
+      "coverageScore": 17,
       "precisionScore": 36,
       "sourceWeightScore": 27
     },
@@ -1882,9 +1879,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 48,
-      "coverageScore": 24,
+      "coverageScore": 21,
       "precisionScore": 59,
-      "sourceWeightScore": 39
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "vienna-websites",
@@ -1977,9 +1974,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 54,
-      "coverageScore": 15,
+      "coverageScore": 14,
       "precisionScore": 57,
-      "sourceWeightScore": 39
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "flights",
@@ -2045,9 +2042,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 4,
+      "coverageScore": 3,
       "precisionScore": 14,
-      "sourceWeightScore": 11
+      "sourceWeightScore": 10
     },
     {
       "sourceKey": "instagram-verified",
@@ -2191,9 +2188,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 7,
+      "coverageScore": 6,
       "precisionScore": 42,
-      "sourceWeightScore": 22
+      "sourceWeightScore": 21
     },
     {
       "sourceKey": "wien-combined",
@@ -2345,7 +2342,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 15,
-      "coverageScore": 6,
+      "coverageScore": 5,
       "precisionScore": 42,
       "sourceWeightScore": 21
     },
@@ -2423,7 +2420,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 63,
-      "coverageScore": 11,
+      "coverageScore": 10,
       "precisionScore": 60,
       "sourceWeightScore": 41
     },
@@ -2488,7 +2485,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 43,
-      "coverageScore": 11,
+      "coverageScore": 10,
       "precisionScore": 64,
       "sourceWeightScore": 36
     },
@@ -2753,8 +2750,8 @@
         "status": "disabled",
         "outcome": "disabled",
         "startedAt": null,
-        "finishedAt": "2026-12-02T00:00:11.229Z",
-        "observedAt": "2026-12-02T00:00:11.229Z",
+        "finishedAt": "2026-12-03T05:13:08.798Z",
+        "observedAt": "2026-12-03T05:13:08.798Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-web-report.json",
         "counts": {
