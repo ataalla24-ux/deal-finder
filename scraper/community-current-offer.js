@@ -24,15 +24,25 @@ export function readCommunityCurrentOffer(html, requestedUrl, finalUrl) {
   return { method: 'reviewed-community-current-offer-v1', sourceUrl, contentHash };
 }
 
-export function currentCommunityOffer(deal, health, now) {
+export function communityCurrentOfferChecks(deal, health, now) {
+  if (deal.url !== sourceUrl) return null;
   const proof = health?.communityCurrentOffer;
   const noDate = value => /^(?:|k\.?\s*a\.?|unbekannt|siehe originalangebot)$/i.test(clean(value));
-  if (!isHumanReviewedCommunity(deal) || deal.id !== `community:${deal.submissionId}`
-    || deal.url !== sourceUrl || deal.brand !== 'Ströck' || deal.title !== title || deal.description !== description
-    || !['expires', 'expiresOriginal', 'expiryDisplayText', 'validFrom', 'validUntil', 'validOn', 'end_date'].every(field => noDate(deal[field]))
-    || health.status !== 200 || health.invalid || health.transientError || health.blockedByProtection
-    || health.finalUrl !== sourceUrl || health.checkedAt !== now.toISOString()
-    || proof?.method !== 'reviewed-community-current-offer-v1' || proof.sourceUrl !== sourceUrl
-    || proof.contentHash !== contentHash) return null;
+  return {
+    humanReview: isHumanReviewedCommunity(deal), identity: deal.id === `community:${deal.submissionId}`,
+    brand: deal.brand === 'Ströck', title: deal.title === title, description: deal.description === description,
+    ...Object.fromEntries(['expires', 'expiresOriginal', 'expiryDisplayText', 'validFrom', 'validUntil', 'validOn', 'end_date']
+      .map(field => [field, noDate(deal[field])])),
+    http: health?.status === 200 && !health.invalid && !health.transientError && !health.blockedByProtection,
+    destination: health?.finalUrl === sourceUrl, fresh: health?.checkedAt === now.toISOString(),
+    source: proof?.method === 'reviewed-community-current-offer-v1' && proof.sourceUrl === sourceUrl
+      && proof.contentHash === contentHash,
+  };
+}
+
+export function currentCommunityOffer(deal, health, now) {
+  const checks = communityCurrentOfferChecks(deal, health, now);
+  if (!checks || Object.values(checks).some(value => !value)) return null;
+  const proof = health.communityCurrentOffer;
   return { ...proof, checkedAt: health.checkedAt };
 }

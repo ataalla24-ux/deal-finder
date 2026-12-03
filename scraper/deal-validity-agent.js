@@ -6,7 +6,7 @@ import { verifyCarrierBenefit } from './carrier-benefits.js';
 import { hasFreshActiveAdEvidence } from './meta-ad-library-coverage.js';
 import { currentOriginalOffer } from './current-original-offer.js';
 import { currentPublicVoucherEvidence } from './current-public-voucher-evidence.js';
-import { currentCommunityOffer } from './community-current-offer.js';
+import { currentCommunityOffer, communityCurrentOfferChecks } from './community-current-offer.js';
 import { verifyReviewedSocialOfficialOffer } from './reviewed-social-official-source.js';
 import fs from 'fs';
 import path from 'path';
@@ -1218,6 +1218,10 @@ async function validateDeal(deal, context) {
   // A live, exact merchant block supplies its own dates. Page-level dates may
   // refer to a different offer or the original creation of an evergreen page.
   const communityCurrentOffer = reviewedCommunity && currentCommunityOffer(deal, health, now);
+  if (reviewedCommunity && !communityCurrentOffer) {
+    const checks = communityCurrentOfferChecks(deal, health, now);
+    if (checks) console.log('Community current-offer checks:', JSON.stringify(checks));
+  }
   const evidenceHealth = officialFood?.ok || merchantMatch || communityCurrentOffer ? { ...health, dateHints: {} } : health;
   const excludedSource = getExcludedSourceMatch(deal, health);
   const socialPostDeal = isSocialPostDeal(deal);
