@@ -76,8 +76,8 @@ test('request and elapsed-time bounds defer untouched work without inventing fai
   assert.equal(result.stats.failedDeals, 0);
   assert.equal(result.stats.requestLimitReached, true);
   let time = 0;
-  const timed = await reviewLiveDealBatches(deals(4), { now, chunkSize: 2, maxRunMs: 100, clock: () => time,
-    classify: async rows => { time = 101; return success(rows); } });
+  const timed = await reviewLiveDealBatches(deals(4), { now, chunkSize: 2, maxRunMs: 110000, clock: () => time,
+    classify: async rows => { time = 110001; return success(rows); } });
   assert.equal(timed.stats.aiCalls, 1);
   assert.equal(timed.stats.deferredDeals, 2);
   assert.equal(timed.stats.runtimeLimitReached, true);

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { canonicalDealUrl } from '../scraper/deal-evidence-utils.js';
 import { inspectDealUrlHealth } from '../scraper/expiry-utils.js';
 import { sanitizeLlmProposedPatch } from './live-deal-llm-patch-utils.mjs';
-import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall } from '../scraper/ai-credit-budget.js';
+import { AiCreditDeferred, safeProviderErrorCode, freeCreditOpenAiFetch, loadAiCreditPolicy, modelForTask, prepareFreeCreditCall, OPENAI_MODEL_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
   reviewFingerprint, saveSourceReviewCache } from '../scraper/source-review-cache.js';
 
@@ -744,7 +744,8 @@ function reviewStats() {
   return { aiCalls: 0, attemptedDeals: 0, aiReviewedDeals: 0, failedDeals: 0, deferredDeals: 0,
     cachedDeals: 0, cachedGroups: 0, uncachedIncompleteGroups: 0, failures: [],
     deferredDuplicateDealIDs: [], maxReviewAgeHours: 72, requiresMatchingInputEvidence: true, reusedReviews: [],
-    retryDeferredDeals: 0, nextRetryAt: null, requestLimitReached: false, runtimeLimitReached: false };
+    retryDeferredDeals: 0, nextRetryAt: null, requestLimitReached: false, runtimeLimitReached: false,
+    startBudgetDeferred: false, largestCompletedBatchMs: 0, requiredBatchRunMs: null, remainingRunMs: null };
 }
 
 export function liveReviewRetryState(value, now = new Date()) {
@@ -945,10 +946,22 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       errors.push(`Review input deferred for ${inputs[0].id}: ${issue}`);
       continue;
     }
+    const remainingRunMs = Math.max(0, maxRunMs - (clock() - startedAt));
+    const requiredBatchRunMs = Math.max(OPENAI_MODEL_TIMEOUT_MS, stats.largestCompletedBatchMs + 5000);
+    if (remainingRunMs < requiredBatchRunMs) {
+      // Do not start a paid generation that has less time than a completed
+      // batch already needed. Preserve untouched work for the next ordinary run.
+      stats.startBudgetDeferred = true;
+      stats.requiredBatchRunMs = requiredBatchRunMs;
+      stats.remainingRunMs = remainingRunMs;
+      stats.deferredDeals += inputs.length + pending.length - start;
+      break;
+    }
+    const batchStartedAt = clock();
     let result;
     try {
       result = await classify(inputs, referenceDate, peers, model,
-        { remainingRunMs: Math.max(0, maxRunMs - (clock() - startedAt)) });
+        { remainingRunMs });
     } catch (error) {
       const budget = error instanceof AiCreditDeferred;
       const phase = budget || error instanceof ReviewFailure ? error.phase : 'classification';
@@ -976,6 +989,7 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       await snapshot();
       continue;
     }
+    stats.largestCompletedBatchMs = Math.max(stats.largestCompletedBatchMs, clock() - batchStartedAt);
     let completed = 0;
     for (const field of Object.keys(usage)) usage[field] += Number(result?.usage?.[field] || 0);
     stats.aiCalls++;

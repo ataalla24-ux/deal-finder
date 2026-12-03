@@ -62,12 +62,11 @@ test('real live request and budget wrapper complete after 110s using one generat
   assert.equal(f.state().reservations[0].usd, meteredUsageUsd(model, 200, 100));
 });
 
-test('later batch receives only remaining run time and cancellation preserves earlier completed checkpoint', async () => {
-  const rows = deals(18); let posts = 0, persisted, budgets = [];
+test('direct transport deadline cancels once within the caller remaining time including cleanup', async () => {
+  let posts = 0;
   const f = fixture((url, init, f) => {
     if (url === endpoint) {
       posts++;
-      if (posts === 1) { f.advance(25); return result('resp_first', 'completed', rows.slice(0, 6)); }
       return result('resp_second', 'queued');
     }
     assert.equal(url, endpoint + '/resp_second/cancel');
@@ -79,21 +78,56 @@ test('later batch receives only remaining run time and cancellation preserves ea
     try { await sleep(1000, undefined, { signal }); }
     finally { f.advance(15); }
   });
-  const checked = await reviewLiveDealBatches(rows, { now, model, maxBatches: 6, maxRunMs: 5040, clock: f.clock,
-    classify: (...args) => { budgets.push(args[4].remainingRunMs); return f.classify(...args); },
-    checkpoint: async ({ cache }) => { persisted = structuredClone(cache); } });
-  assert.deepEqual(budgets, [5040, 5015]);
-  assert.equal(f.clock() - +now, 5040, 'cancellation stays inside the same provider-work budget');
-  assert.equal(posts, 2);
+  await assert.rejects(requestLiveDealChunk(deals(6), now.toISOString(), [], model,
+    { remainingRunMs: 5015, background: true, fetchWithBudget: f.fetchWithBudget }), /background-timeout/);
+  assert.equal(f.clock() - +now, 5015, 'cancellation stays inside the same provider-work budget');
+  assert.equal(posts, 1);
   assert.equal(f.calls.filter(call => call.url.endsWith('/cancel')).length, 1);
-  assert.equal(checked.stats.aiCalls, 2, 'cancellation is not another generation');
-  assert.equal(checked.stats.aiReviewedDeals, 6);
-  assert.equal(checked.stats.failedDeals, 6);
-  assert.equal(checked.stats.deferredDeals, 6);
+  assert.equal(f.state().reservations.length, 1);
+  assert.equal(f.state().reservations[0].status, 'reserved', 'unknown cancelled usage stays conservatively reserved');
+});
+
+test('actual slow-batch durations defer a late generation without a new failure, charge or retry receipt', async () => {
+  let time = +now, calls = 0, persisted;
+  const checked = await reviewLiveDealBatches(deals(75), { now, model, maxBatches: 6, maxRunMs: 480000,
+    clock: () => time, classify: async rows => { time += [195000, 217000][calls++]; return { parsed: reviews(rows) }; },
+    checkpoint: async ({ cache }) => { persisted = structuredClone(cache); } });
+  assert.equal(calls, 2);
+  assert.equal(checked.stats.aiCalls, 2);
+  assert.equal(checked.stats.aiReviewedDeals, 12);
+  assert.equal(checked.stats.failedDeals, 0);
+  assert.equal(checked.stats.deferredDeals, 63);
+  assert.equal(checked.stats.startBudgetDeferred, true);
+  assert.equal(checked.stats.requiredBatchRunMs, 222000);
+  assert.equal(checked.stats.remainingRunMs, 68000);
   assert.equal(checked.stats.status, 'degraded');
-  assert.equal(Object.keys(persisted.entries).length, 6);
-  assert.equal(Object.keys(checked.retryState.retries).length, 6);
-  assert.equal(f.state().reservations[1].status, 'reserved', 'unknown cancelled usage stays conservatively reserved');
+  assert.deepEqual(checked.retryState.retries, {});
+  assert.deepEqual(checked.stats.failures, []);
+  assert.equal(Object.keys(persisted.entries).length, 12);
+});
+
+test('110s minimum applies before any request; faster batches that fit still run under six-generation ceiling', async () => {
+  const short = await reviewLiveDealBatches(deals(12), { now, maxRunMs: 109999,
+    classify: () => assert.fail('an insufficient initial budget must not dispatch') });
+  assert.equal(short.stats.startBudgetDeferred, true);
+  assert.equal(short.stats.attemptedDeals, 0);
+  assert.equal(short.stats.deferredDeals, 12);
+  assert.deepEqual(short.retryState.retries, {});
+  let time = +now, calls = 0;
+  const fast = await reviewLiveDealBatches(deals(42), { now, maxRunMs: 480000, maxBatches: 6, clock: () => time,
+    classify: async rows => { calls++; time += 20000; return { parsed: reviews(rows) }; } });
+  assert.equal(calls, 6);
+  assert.equal(fast.stats.aiReviewedDeals, 36);
+  assert.equal(fast.stats.deferredDeals, 6);
+  assert.equal(fast.stats.requestLimitReached, true);
+  assert.equal(fast.stats.startBudgetDeferred, false);
+  assert.equal(time - +now, 120000);
+  time = +now;
+  const sizes = [];
+  const smaller = await reviewLiveDealBatches(deals(13), { now, maxRunMs: 480000, maxBatches: 6, clock: () => time,
+    classify: async rows => { sizes.push(rows.length); time += 20000; return { parsed: reviews(rows) }; } });
+  assert.deepEqual(sizes, [6, 6, 1]);
+  assert.equal(smaller.stats.status, 'complete');
 });
 
 test('ambiguous generation POST and exhausted remaining time never start a second request', async () => {
