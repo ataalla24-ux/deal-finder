@@ -188,13 +188,13 @@ test('scheduled refresh spends remaining calls on oldest cache after new work; m
   const scheduled = await reviewLiveDealBatches(offers(9), { now: finish, cache: manual.cache,
     maxBatches: 2, chunkSize: 2, refreshCached: true,
     classify: async group => { calls.push(group.map(row => row.id)); return success(group); } });
-  assert.deepEqual(calls, [['offer-8'], ['offer-5', 'offer-6']]);
+  assert.deepEqual(calls, [['offer-8', 'offer-5'], ['offer-6', 'offer-0']]);
   assert.equal(scheduled.stats.aiCalls, 2);
-  assert.equal(scheduled.stats.aiReviewedDeals, 3);
-  assert.equal(scheduled.stats.cachedDeals, 6);
-  assert.equal(scheduled.stats.refreshedDeals, 2);
+  assert.equal(scheduled.stats.aiReviewedDeals, 4);
+  assert.equal(scheduled.stats.cachedDeals, 5);
+  assert.equal(scheduled.stats.refreshedDeals, 3);
   assert.equal(scheduled.stats.deferredDeals, 0);
-  assert.equal(scheduled.stats.deferredRefreshDeals, 6);
+  assert.equal(scheduled.stats.deferredRefreshDeals, 5);
   assert.equal(scheduled.stats.freshnessMet, true);
   assert.equal(scheduled.reviews.length, 9);
 });

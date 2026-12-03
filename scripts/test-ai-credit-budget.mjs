@@ -199,6 +199,135 @@ test('Background terminal diagnostics distinguish output exhaustion using only w
   } finally { console.warn = originalWarn; }
 });
 
+const independentBatch = name => init('gpt-6.2-sol', { messages: [{ role: 'user', content: `Independent batch ${name}` }] });
+const continuationOptions = { background: true, allowIncompleteBatchContinuation: true };
+function continuationFixture({ terminal = {}, headers, firstRequestThrows = false,
+  beforeTerminal, settlementFailure = false, afterSettlement } = {}) {
+  const saved = memory();
+  let time = now, generations = 0;
+  const calls = [];
+  const store = { read: () => saved.read(), async compareAndSwap(revision, state) {
+    const settles = state.reservations.some(row => row.status === 'settled');
+    if (settles && settlementFailure) return false;
+    const accepted = await saved.compareAndSwap(revision, state);
+    if (accepted && settles && afterSettlement) await afterSettlement(saved);
+    return accepted;
+  } };
+  const fetch = createCreditBudget({ store, policy, clock: () => time,
+    sleep: async delay => { time += delay; }, request: async (target, options) => {
+      calls.push({ target, method: options.method });
+      if (target === responsesUrl) {
+        generations++;
+        if (firstRequestThrows) throw Error('PRIVATE TRANSPORT');
+        assert.equal(JSON.parse(options.body).max_output_tokens, 8192);
+        assert.deepEqual(JSON.parse(options.body).reasoning, { effort: 'max', mode: 'pro' });
+        return generations === 1 ? backgroundState('queued')
+          : backgroundState('completed', { ...backgroundResult, id: 'resp_independentbatch' });
+      }
+      if (beforeTerminal) await beforeTerminal(saved);
+      return Response.json({ id: backgroundId, model: 'gpt-6.2-sol', status: 'incomplete',
+        ...backgroundResult, output: [{ type: 'message', content: [{ type: 'output_text', text: 'PRIVATE PARTIAL' }] }],
+        incomplete_details: { reason: 'max_output_tokens' }, ...terminal }, { headers });
+    } });
+  return { fetch, saved, calls, generations: () => generations };
+}
+
+test('explicit continuation permits a different settled batch but blocks the failed prepared body before reservation', async () => {
+  const f = continuationFixture();
+  await assert.rejects(f.fetch(url, independentBatch('a'), continuationOptions), error => {
+    assert.equal(error.budgetReason, 'background-incomplete-max-output-tokens');
+    assert.equal(error.haltBatch, false);
+    assert.equal(error.retryAfterMs, 3600000);
+    assert.doesNotMatch(JSON.stringify(error), /PRIVATE|resp_/);
+    return true;
+  });
+  assert.equal(f.saved.state.reservations[0].status, 'settled');
+  assert.equal(f.saved.state.reservations[0].usd, meteredUsageUsd('gpt-6.2-sol', receipt.input_tokens, receipt.output_tokens));
+  for (const options of [continuationOptions, { background: true }]) {
+    await assert.rejects(f.fetch(url, independentBatch('a'), options), /background-output-limit-repeat/);
+  }
+  assert.equal(f.saved.state.reservations.length, 1);
+  assert.equal(f.generations(), 1);
+  const response = await f.fetch(url, independentBatch('b'), continuationOptions);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).choices[0].message.content, '{"deals":[]}');
+  assert.equal(f.generations(), 2);
+  assert.equal(f.saved.state.reservations.length, 2);
+  assert(f.saved.state.reservations.every(row => row.status === 'settled'));
+});
+
+test('continuation opt-in cannot bypass missing usage, unknown failures, provider errors or terminal Retry-After', async () => {
+  for (const changes of [
+    { terminal: { usage: undefined } },
+    { terminal: { usage: { ...receipt, total_tokens: 900 } } },
+    { terminal: { usage: { input_tokens: Number.MAX_SAFE_INTEGER + 2, output_tokens: 2, total_tokens: Number.MAX_SAFE_INTEGER + 4 } } },
+    { terminal: { incomplete_details: { reason: 'PRIVATE UNKNOWN' } } },
+    { terminal: { incomplete_details: { reason: 'content_filter' } } },
+    { terminal: { status: 'failed', error: { code: 'server_error' } } },
+    { terminal: { status: 'cancelled' } },
+    { terminal: { status: 'in_progress' } },
+    { terminal: { status: 'completed', output: [{ type: 'message', status: 'incomplete', content: [] }] } },
+    { terminal: { error: { message: 'PRIVATE PROVIDER ERROR' } } },
+    { terminal: { error: { code: 'insufficient_quota' } } },
+    { terminal: { error: { code: 'invalid_api_key' } } },
+    { terminal: { id: 'resp_wrongidentity' } },
+    { terminal: { model: 'gpt-6.2-astra' } },
+    { headers: { 'Retry-After': '60' } },
+    { firstRequestThrows: true },
+    { settlementFailure: true },
+    { beforeTerminal: async saved => {
+      const { state, revision } = await saved.read();
+      await saved.compareAndSwap(revision, { ...state, reservations: [] });
+    } },
+  ]) {
+    const f = continuationFixture(changes);
+    await assert.rejects(f.fetch(url, independentBatch('a'), continuationOptions), error => {
+      assert.equal(error.haltBatch, true);
+      assert.doesNotMatch(JSON.stringify(error) + error.message, /PRIVATE|resp_/);
+      return true;
+    });
+    await assert.rejects(f.fetch(url, independentBatch('b'), continuationOptions), /runner-paused/);
+    assert.equal(f.generations(), 1);
+  }
+});
+
+test('settled output-limit continuation retains active shared/model holds and local cost overrun', async () => {
+  for (const change of [
+    { pausedUntil: now + 3600000 },
+    { modelPausedUntil: { 'gpt-6.2-sol': now + 3600000 } },
+  ]) {
+    const f = continuationFixture({ beforeTerminal: async saved => {
+      const { state, revision } = await saved.read();
+      await saved.compareAndSwap(revision, { ...state, ...change });
+    } });
+    await assert.rejects(f.fetch(url, independentBatch('a'), continuationOptions), error => error.haltBatch === true);
+    await assert.rejects(f.fetch(url, independentBatch('b'), continuationOptions), /runner-paused/);
+    for (const [key, value] of Object.entries(change)) assert.deepEqual(f.saved.state[key], value);
+    assert.equal(f.saved.state.reservations[0].status, 'settled');
+    assert.equal(f.generations(), 1);
+  }
+  const f = continuationFixture({ terminal: { usage: { input_tokens: 20, output_tokens: 200000, total_tokens: 200020 } } });
+  await assert.rejects(f.fetch(url, independentBatch('a'), continuationOptions), error => error.haltBatch === true);
+  assert.equal(f.saved.state.reservations[0].status, 'settled');
+  assert(f.saved.state.costOverrun.actualUsd > policy.requestLimitUsd);
+  assert.equal(f.saved.state.pausedUntil, Date.parse(policy.expiresAt));
+  await assert.rejects(f.fetch(url, independentBatch('b'), continuationOptions), /runner-paused/);
+  assert.equal(f.generations(), 1);
+});
+
+test('a concurrent pause after settlement still prevents admission of the next independent generation', async () => {
+  const pause = now + 3600000;
+  const f = continuationFixture({ afterSettlement: async saved => {
+    const { state, revision } = await saved.read();
+    await saved.compareAndSwap(revision, { ...state, pausedUntil: pause });
+  } });
+  await assert.rejects(f.fetch(url, independentBatch('a'), continuationOptions), error => error.haltBatch === false);
+  await assert.rejects(f.fetch(url, independentBatch('b'), continuationOptions), /storage-or-provider-pause/);
+  assert.equal(f.saved.state.pausedUntil, pause);
+  assert.equal(f.saved.state.reservations.length, 1);
+  assert.equal(f.generations(), 1);
+});
+
 test('Background completed output needs a positive, safe and consistent metering receipt', async () => {
   for (const usage of [undefined, { input_tokens: 10, output_tokens: 10, total_tokens: 200 },
     { input_tokens: 0, output_tokens: 0, total_tokens: 0 },

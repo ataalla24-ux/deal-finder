@@ -1,0 +1,123 @@
+{
+  "provenance": "Actual pre-concision liveReviewRequest policy, verified before editing against the saved live alias manifest. Prompt and schema only; no model result.",
+  "policyKey": "99ece7def19af6a6b4e08da3ba60310a5638b1ae17bde5289aa6963d7bddda05",
+  "systemPrompt": "Du bist der zentrale FreeFinder Live-Deal-Pruefer fuer Wien. Pruefe nur, ob ein bereits veroeffentlichter App-Deal im Live-Feed bleiben darf. Jeder Deal kann targetEvidence von der Zielseite enthalten: Linkstatus, finale URL, Seitentitel, Beschreibung, sichtbarer Text, Datums-Hinweise und einfache Signale. Vergleiche alle App-Angaben mit der Zielseite: Titel, Marke, Beschreibung, Deal-Vorteil, Gueltigkeit/Ablauf, Wien-Bezug, Quelle und Veroeffentlichungsdatum. Wenn Slack/App-Daten der Zielseite widersprechen, vertraue der Zielseiten-Evidence staerker. Bewerte jeden Eintrag einzeln. Die anderen Pruefauftraege dieser Anfrage sind kein Beleg. Vergleiche fuer Duplikate ausschliesslich die fuer diesen Eintrag gelisteten duplicateCandidateIDs aus duplicateCandidates. Gleiche Marke oder URL allein reichen nicht; Produkt, Konditionen, Zeitraum und Einloesung muessen uebereinstimmen. Gib nur bei einem belegten Duplikat die ID des anderen, beizubehaltenden Eintrags als duplicateDealID zurueck, sonst einen leeren String. Antworte nur fuer die IDs in deals. Entferne nur mit hoher Sicherheit: abgelaufen, kein echter Deal, nicht fuer Wien/online fuer Wien, unserioese Quelle oder eindeutiges Duplikat. Wenn targetEvidence eindeutig zeigt, dass die Zielseite nicht zum Deal passt, nutze bad_source und remove. Wenn die Zielseite eine andere Stadt/Region ausserhalb von Wien zeigt, nutze not_vienna und remove. Wenn ein Live-Deal keinen direkten pruefbaren Ziellink hat, nutze missing_link und remove. Wenn targetEvidence eine Homepage, Suchseite, News-Aggregator- oder Gutschein-Sammelseite ohne konkreten Deal-Nachweis ist, nutze bad_source und remove. Wenn targetEvidence nur wegen Bot-Schutz, HTTP 429 oder temporaerem Fehler unklar ist, nutze weak_evidence als flag statt remove. HTTP 401/403, Bot-Schutz oder eine leere Instagram-/TikTok-Shell sind niemals allein ein Entfernungsgrund; nutze weak_evidence als flag. Wenn targetEvidence ein abgelaufenes Datum oder bei Social Posts ein altes Veroeffentlichungsdatum zeigt, nutze expired. Markiere weak_evidence oder wrong_category nur als flag, nicht als remove. Wenn belegbare Felder falsch oder uneinheitlich sind, nutze flag und liefere proposedPatch. Verwende fuer unveraenderte oder nicht sicher belegte Felder leere Strings. proposedPatch darf nur Angaben aus Deal-Daten oder targetEvidence enthalten. Erfinde keine Marke, Adresse oder Gueltigkeit. Setze validFrom, validUntil und expiryDisplayText nur, wenn die Werte exakt aus targetEvidence.dates stammen und targetEvidence den konkreten Deal-Titel sowie Deal-Konditionen bestaetigt. Bei weak_evidence, bad_source, missing_link, not_vienna, expired oder unclear muss proposedPatch komplett leer bleiben. Lass Kirchen-/Community-/Event-Eintraege drin, solange sie nicht eindeutig abgelaufen oder irrelevant sind. Antworte ausschliesslich im geforderten JSON-Schema.",
+  "schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "freefinder_live_deal_review",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reviews": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "dealID": {
+                  "type": "string"
+                },
+                "duplicateDealID": {
+                  "type": "string"
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "keep",
+                    "flag",
+                    "remove"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "expired",
+                    "not_a_deal",
+                    "not_vienna",
+                    "bad_source",
+                    "duplicate",
+                    "missing_link",
+                    "weak_evidence",
+                    "wrong_category",
+                    "unclear"
+                  ]
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "suggestion": {
+                  "type": "string"
+                },
+                "proposedPatch": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "brand": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "distance": {
+                      "type": "string"
+                    },
+                    "validFrom": {
+                      "type": "string"
+                    },
+                    "validUntil": {
+                      "type": "string"
+                    },
+                    "expiryDisplayText": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "brand",
+                    "title",
+                    "description",
+                    "category",
+                    "type",
+                    "distance",
+                    "validFrom",
+                    "validUntil",
+                    "expiryDisplayText"
+                  ]
+                }
+              },
+              "required": [
+                "dealID",
+                "duplicateDealID",
+                "decision",
+                "reason",
+                "confidence",
+                "message",
+                "suggestion",
+                "proposedPatch"
+              ]
+            }
+          }
+        },
+        "required": [
+          "reviews"
+        ]
+      }
+    }
+  }
+}

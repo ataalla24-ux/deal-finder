@@ -579,6 +579,11 @@ function shouldRemove(review) {
 }
 
 const CHAT_COMPLETIONS_URL = 'https://api.openai.com/v1/chat/completions';
+// Completed judgments never cross prompt policies. Known prior failed requests
+// retain their source-bound cooldown/attempt ceiling after this prompt update.
+const HISTORICAL_RETRY_POLICY_KEYS = Object.freeze([
+  '99ece7def19af6a6b4e08da3ba60310a5638b1ae17bde5289aa6963d7bddda05',
+]);
 
 export function liveReviewRequest(deals, referenceDate, duplicateCandidates, model) {
   return {
@@ -666,6 +671,8 @@ export function liveReviewRequest(deals, referenceDate, duplicateCandidates, mod
             'Vergleiche alle App-Angaben mit der Zielseite: Titel, Marke, Beschreibung, Deal-Vorteil, Gueltigkeit/Ablauf, Wien-Bezug, Quelle und Veroeffentlichungsdatum.',
             'Wenn Slack/App-Daten der Zielseite widersprechen, vertraue der Zielseiten-Evidence staerker.',
             'Bewerte jeden Eintrag einzeln. Die anderen Pruefauftraege dieser Anfrage sind kein Beleg.',
+            'Arbeite je Eintrag in dieser Reihenfolge: direkter Ziellink, Quellenstatus, eindeutige Ausschlussgruende, belegbare Korrekturen und Duplikate, sonst keep. Alle nachfolgenden Kriterien bleiben verbindlich.',
+            'Fehlt der direkte Ziellink, folge der missing_link-Regel. Ist die Zielquelle wegen Schutz, Fehler oder leerer Social-Shell nicht verfuegbar, entscheide unmittelbar flag mit weak_evidence und leeren Patch-Feldern. Beende dann die Detailpruefung dieses Eintrags; spekuliere nicht ueber nicht sichtbare Inhalte.',
             'Vergleiche fuer Duplikate ausschliesslich die fuer diesen Eintrag gelisteten duplicateCandidateIDs aus duplicateCandidates. Gleiche Marke oder URL allein reichen nicht; Produkt, Konditionen, Zeitraum und Einloesung muessen uebereinstimmen.',
             'Gib nur bei einem belegten Duplikat die ID des anderen, beizubehaltenden Eintrags als duplicateDealID zurueck, sonst einen leeren String. Antworte nur fuer die IDs in deals.',
             'Entferne nur mit hoher Sicherheit: abgelaufen, kein echter Deal, nicht fuer Wien/online fuer Wien, unserioese Quelle oder eindeutiges Duplikat.',
@@ -682,6 +689,8 @@ export function liveReviewRequest(deals, referenceDate, duplicateCandidates, mod
             'Setze validFrom, validUntil und expiryDisplayText nur, wenn die Werte exakt aus targetEvidence.dates stammen und targetEvidence den konkreten Deal-Titel sowie Deal-Konditionen bestaetigt.',
             'Bei weak_evidence, bad_source, missing_link, not_vienna, expired oder unclear muss proposedPatch komplett leer bleiben.',
             'Lass Kirchen-/Community-/Event-Eintraege drin, solange sie nicht eindeutig abgelaufen oder irrelevant sind.',
+            'message und suggestion enthalten jeweils hoechstens einen kurzen Satz mit maximal 160 Zeichen. Lasse suggestion leer, wenn kein sicher belegter Handlungsvorschlag noetig ist. Wiederhole keine kompletten Quellentexte.',
+            'Gib alle neun proposedPatch-Felder zurueck; unveraenderte oder unbelegte Felder sind leere Strings. Eine korrigierte description hat hoechstens 400 Zeichen und muss alle wesentlichen belegten Konditionen enthalten. Passen diese nicht vollstaendig hinein oder bleiben Fakten unklar, nutze flag mit unclear und leeren Patch-Feldern statt Bedingungen wegzulassen oder Fakten zu erfinden.',
             'Antworte ausschliesslich im geforderten JSON-Schema.',
           ].join(' '),
         },
@@ -717,7 +726,7 @@ export async function requestLiveDealChunk(deals, referenceDate, duplicateCandid
       authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
     ...liveReviewRequest(deals, referenceDate, duplicateCandidates, model),
-  }, { background });
+  }, { background, allowIncompleteBatchContinuation: true });
 
   if (!response.ok) {
     const code = safeProviderErrorCode(await response.json().catch(() => null));
@@ -858,8 +867,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   }
   const maxBatch = Math.max(1, Math.min(CHUNK_SIZE, Math.trunc(chunkSize) || CHUNK_SIZE));
   // Time passing can invalidate a cached decision, but it does not authorize an
-  // early retry of the identical ambiguous request. Match its bounded saved
-  // failure clocks while keeping every source/prompt/model byte in the key.
+  // early retry of the identical ambiguous request. Source evidence stays bound;
+  // only explicitly known prior policies can carry a failure hold forward.
   const failedClocks = [...new Set(Object.values(retryState.retries)
     .map(row => row.lastFailedAt || row.firstFailedAt))]
     .filter(at => Number.isFinite(Date.parse(at)) && Date.parse(at) <= +now);
@@ -867,6 +876,7 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   const stats = reviewStats();
   stats.refreshedDeals = 0;
   stats.deferredRefreshDeals = 0;
+  stats.calendarRefreshDeferredDeals = 0;
   for (const deal of compactDeals) {
     if (excluded.has(deal.id)) { stats.deferredDeals++; continue; }
     const peers = comparisons.get(deal.id);
@@ -877,12 +887,17 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     // relative wording still invalidate, and the 72-hour hard TTL remains.
     const clock = reviewClockContext(reviewClockEvidence(evidence), now, { liveFeedReview: true });
     const key = reviewFingerprint({ policyKey, evidence, clock });
-    const retryKeys = new Set([...(retryState.retries[key] ? [key] : []),
-      ...resolveEvidenceAliases(retryState.aliases, { kind: 'retry', evidence, policyKey, now, records: retryState.retries })]);
-    for (const at of failedClocks) {
-      const previousKey = reviewFingerprint({ policyKey, evidence,
-        clock: reviewClockContext(reviewClockEvidence(evidence), new Date(at), { liveFeedReview: true }) });
-      if (retryState.retries[previousKey]) retryKeys.add(previousKey);
+    const retryKeys = new Set();
+    for (const retryPolicyKey of new Set([policyKey, ...HISTORICAL_RETRY_POLICY_KEYS])) {
+      const currentRetryKey = reviewFingerprint({ policyKey: retryPolicyKey, evidence, clock });
+      if (retryState.retries[currentRetryKey]) retryKeys.add(currentRetryKey);
+      for (const aliasKey of resolveEvidenceAliases(retryState.aliases, { kind: 'retry', evidence,
+        policyKey: retryPolicyKey, now, records: retryState.retries })) retryKeys.add(aliasKey);
+      for (const at of failedClocks) {
+        const previousKey = reviewFingerprint({ policyKey: retryPolicyKey, evidence,
+          clock: reviewClockContext(reviewClockEvidence(evidence), new Date(at), { liveFeedReview: true }) });
+        if (retryState.retries[previousKey]) retryKeys.add(previousKey);
+      }
     }
     const matchingRetries = [...retryKeys].map(previousKey => retryState.retries[previousKey]);
     // Older versions could record the same evidence under several clocks.
@@ -911,8 +926,26 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       stats.cachedDeals++;
       stats.reusedReviews.push({ dealIDs: [deal.id], reviewedAt: cached.reviewedAt });
       if (refreshCached && (!retry || Date.parse(retry.nextRetryAt) <= +now)) {
-        refresh.push({ input, peers, key, retryKeys: [...retryKeys], retry,
-          refresh: true, previousReviewedAt: cached.reviewedAt });
+        const oldExpiryMs = Date.parse(cached.reviewedAt) + RETRY_WINDOW_MS;
+        // Inspect only existing daily assessments. At TTL equality a source
+        // clock change is still mandatory; TTL alone is not a source boundary.
+        const nextClockBoundaryMs = [1, 2, 3].map(days => +now + days * 86400000).find(at => {
+          const future = new Date(at);
+          const futureClock = reviewClockContext(reviewClockEvidence(evidence), future, { liveFeedReview: true });
+          const futureResultClock = reviewClockContext(cached.result, future, { liveFeedReview: true });
+          const futureDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna',
+            year: 'numeric', month: '2-digit', day: '2-digit' }).format(future);
+          return reviewFingerprint(clock) !== reviewFingerprint(futureClock)
+            || futureResultClock.day && futureResultClock.day !== cached.day
+            || cached.result.decision === 'remove' && futureDay !== cached.day;
+        }) || Infinity;
+        // An optional renewal cannot carry a known source/date/result boundary.
+        // Keep mandatory work first and favor older rows whose renewal lasts.
+        if (nextClockBoundaryMs <= oldExpiryMs) {
+          stats.calendarRefreshDeferredDeals++;
+          stats.deferredRefreshDeals++;
+        } else refresh.push({ input, peers, key, retryKeys: [...retryKeys], retry,
+          refresh: true, previousReviewedAt: cached.reviewedAt, nextClockBoundaryMs });
       }
     } else {
       if (retry && Date.parse(retry.nextRetryAt) > +now) {
@@ -926,6 +959,7 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   // daily run. Retry the previously failed evidence after unattempted work.
   pending.sort((a, b) => Number(Boolean(a.retry)) - Number(Boolean(b.retry)));
   refresh.sort((a, b) => Date.parse(a.previousReviewedAt) - Date.parse(b.previousReviewedAt)
+    || Number(Number.isFinite(a.nextClockBoundaryMs)) - Number(Number.isFinite(b.nextClockBoundaryMs))
     || a.input.id.localeCompare(b.input.id));
   pending.push(...refresh);
   const snapshot = async () => checkpoint({ cache: store, retryState,
@@ -945,7 +979,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       break;
     }
     let end = Math.min(start + maxBatch, pending.length);
-    while (end > start + 1 && Boolean(pending[end - 1].refresh) !== Boolean(pending[start].refresh)) end--;
+    // Fill the last new-work batch with the oldest valid refreshes. Keeping a
+    // separate partial batch here wastes scarce generations and creates TTL gaps.
     let batch, inputs, peers, issue;
     do {
       batch = pending.slice(start, end);
@@ -1009,7 +1044,8 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       }
       const httpStatus = error instanceof ReviewFailure ? error.httpStatus : null;
       stats.failures.push({ phase, code, deals: inputs.length, ...(httpStatus ? { httpStatus } : {}),
-        ...(budget && error.transportCode ? { transportCode: error.transportCode } : {}) });
+        ...(budget && error.transportCode ? { transportCode: error.transportCode } : {}),
+        ...(error.backgroundDiagnostics ? { backgroundDiagnostics: error.backgroundDiagnostics } : {}) });
       errors.push(`${phase}: ${code}${httpStatus ? ' (HTTP ' + httpStatus + ')' : ''}`);
       // Unknown errors can also follow a dispatched POST. Do not retry or send
       // the next batch after an ambiguous transport failure in this process.
@@ -1029,14 +1065,16 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     for (const field of Object.keys(usage)) usage[field] += Number(result?.usage?.[field] || 0);
     stats.aiCalls++;
     stats.attemptedDeals += inputs.length;
+    const refreshedIds = new Set(batch.filter(item => item.refresh).map(item => item.input.id));
     if (!completeReviews(result?.parsed, inputs)) {
-      if (batch[0]?.refresh) stats.incompleteRefreshGroups++;
-      else stats.uncachedIncompleteGroups++;
+      if (refreshedIds.size) stats.incompleteRefreshGroups++;
+      if (inputs.some(input => !refreshedIds.has(input.id))) stats.uncachedIncompleteGroups++;
       errors.push(`Incomplete or invalid AI review group: ${inputs.map(deal => deal.id).join(', ')}`);
-      // Preserve individually valid suggestions in this run. A partial
-      // response must never become a durable review or a duplicate decision.
-      const partial = batch[0]?.refresh ? [] : Array.isArray(result?.parsed?.reviews) ? result.parsed.reviews : [];
+      // Preserve valid new suggestions only in this run. A partial response
+      // cannot renew/replace a prior valid cache or create a durable new review.
+      const partial = Array.isArray(result?.parsed?.reviews) ? result.parsed.reviews : [];
       for (const input of inputs) {
+        if (refreshedIds.has(input.id)) continue;
         const rows = partial.filter(row => row?.dealID === input.id);
         if (rows.length === 1 && rows[0].reason !== 'duplicate' && completeReviews({ reviews: rows }, [input])) {
           reviews.set(input.id, rows[0]);
@@ -1051,11 +1089,10 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       continue;
     }
     stats.aiReviewedDeals += inputs.length;
-    if (batch[0]?.refresh) {
-      stats.cachedDeals -= inputs.length;
-      stats.refreshedDeals += inputs.length;
-      const refreshed = new Set(inputs.map(row => row.id));
-      stats.reusedReviews = stats.reusedReviews.filter(row => !refreshed.has(row.dealIDs[0]));
+    if (refreshedIds.size) {
+      stats.cachedDeals -= refreshedIds.size;
+      stats.refreshedDeals += refreshedIds.size;
+      stats.reusedReviews = stats.reusedReviews.filter(row => !refreshedIds.has(row.dealIDs[0]));
     }
     const keyById = new Map(batch.map(({ input, key }) => [input.id, key]));
     const retryKeysById = new Map(batch.map(({ input, retryKeys }) => [input.id, retryKeys]));

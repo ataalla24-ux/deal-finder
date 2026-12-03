@@ -163,7 +163,7 @@ test('workflow separates bounded orchestration from the unchanged per-call provi
   const source = fs.readFileSync(new URL('../.github/workflows/validate-live-deals.yml', import.meta.url), 'utf8');
   assert.match(source, /DEAL_REVIEW_BACKGROUND: '1'/);
   assert.match(source, /DEAL_REVIEW_MAX_BATCHES: '6'/);
-  assert.match(source, /DEAL_REVIEW_CHUNK_SIZE: '7'/);
+  assert.match(source, /DEAL_REVIEW_CHUNK_SIZE: '8'/);
   assert.match(source, /DEAL_REVIEW_MAX_RUN_MS: '2940000'/);
   assert.match(source, /timeout-minutes: 55/);
   assert.match(source, /^  maintain-live-deals:/m);

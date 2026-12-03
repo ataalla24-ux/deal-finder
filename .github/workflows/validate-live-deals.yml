@@ -133,7 +133,7 @@ jobs:
         run: npm ci
 
       - name: Test live review checkpoints, evidence and publication boundaries
-        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-live-deal-llm-background.mjs scripts/test-live-review-evidence.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs scripts/test-live-review-staging.mjs scripts/test-live-review-orchestration.mjs
+        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-live-deal-llm-background.mjs scripts/test-live-review-evidence.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs scripts/test-live-review-staging.mjs scripts/test-live-review-orchestration.mjs scripts/test-live-review-mixed-batches.mjs scripts/test-live-review-prompt-policy.mjs
 
       - name: Bind the review input snapshot
         id: prepare
@@ -152,7 +152,7 @@ jobs:
           DEAL_REVIEW_APPLY: '0'
           LIVE_DEAL_REMOVALS_ENABLED: '0'
           DEAL_REVIEW_MAX_DEALS: '160'
-          DEAL_REVIEW_CHUNK_SIZE: '7'
+          DEAL_REVIEW_CHUNK_SIZE: '8'
           DEAL_REVIEW_MAX_BATCHES: '6'
           DEAL_REVIEW_MAX_RUN_MS: '2940000'
           DEAL_REVIEW_BACKGROUND: '1'
@@ -225,7 +225,7 @@ jobs:
           DEAL_REVIEW_STAGED_INPUT_DIR: output/live-review-stage
           DEAL_REVIEW_APPLY: '0'
           LIVE_DEAL_REMOVALS_ENABLED: '0'
-          DEAL_REVIEW_CHUNK_SIZE: '7'
+          DEAL_REVIEW_CHUNK_SIZE: '8'
           DEAL_REVIEW_MAX_BATCHES: '6'
           DEAL_REVIEW_BACKGROUND: '1'
         run: node scripts/review-live-deals-llm.mjs

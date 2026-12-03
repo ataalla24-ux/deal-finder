@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { githubQuotaStore } from './instagram-shared-quota.js';
 import { retryAfterAt } from './source-http-policy.js';
 import {
@@ -292,6 +292,7 @@ function asChatResponse(response, result) {
 export function createCreditBudget({ store, policy, clock = Date.now, request = fetch, sleep,
   allowAstraEnrichment = false } = {}) {
   let stopped = false;
+  const failedOutputLimitRequests = new Set();
   const update = async (transform, { dispatched = false } = {}) => {
     for (let attempt = 0; attempt < 8; attempt++) {
       let snapshot;
@@ -322,7 +323,8 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     }
     throw paused('reservation-contention');
   };
-  return async (url, init, { preserveDealCorrectionCapacity = false, imageGenerationKey, background = false } = {}) => {
+  return async (url, init, { preserveDealCorrectionCapacity = false, imageGenerationKey, background = false,
+    allowIncompleteBatchContinuation = false } = {}) => {
     if (stopped) throw paused('runner-paused');
     validateCreditPolicy(policy, clock());
     background = background === true;
@@ -334,6 +336,11 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     const deadline = background ? clock() + OPENAI_BACKGROUND_TIMEOUT_MS : 0;
     if (background && deadline >= grantEndsAt) throw paused('background-period-ending');
     const prepared = prepareFreeCreditCall(url, init, { background });
+    const requestFingerprint = background
+      ? createHash('sha256').update(prepared.init.body).digest('hex') : null;
+    if (requestFingerprint && failedOutputLimitRequests.has(requestFingerprint)) {
+      throw paused('background-output-limit-repeat');
+    }
     if (prepared.modality === 'image' && clock() + OPENAI_IMAGE_TIMEOUT_MS >= grantEndsAt) {
       throw paused('image-generation-period-ending');
     }
@@ -391,6 +398,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     let response, payload;
     let backgroundReason = '';
     let backgroundDiagnostics;
+    let settledWithoutPauseOrOverrun = false;
     let phase = 'provider-transport';
     try {
       if (background) {
@@ -445,10 +453,14 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
           const overrun = localLimits && actual > policy.requestLimitUsd;
           if (overrun) stopped = true;
           phase = 'ledger-settlement';
+          let settlementHadPause = false;
           await update(state => {
             // Other workers may have paused new spending after this call was sent.
             // Always reconcile its own reservation and preserve any existing hold.
             if (!state.reservations.some(row => row.id === id && row.status === 'reserved')) throw paused('missing-reservation');
+            settlementHadPause = state.pausedUntil > clock()
+              || state.modelPausedUntil?.[prepared.model] > clock()
+              || astra && state.astraPausedUntil > clock();
             return {
               ...state,
               ...(overrun ? { pausedUntil: Math.max(state.pausedUntil, fundingPeriodEnd),
@@ -460,6 +472,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
                   ...(overrun ? { reservedUsd: policy.requestLimitUsd } : {}) } : row),
             };
           }, { dispatched: true });
+          settledWithoutPauseOrOverrun = !overrun && !settlementHadPause;
         }
       }
       phase = 'provider-response';
@@ -482,8 +495,19 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
       if (transportCode) failure.transportCode = transportCode;
       throw failure;
     }
-    stopped = true;
+    // This is a known terminal failure, never an inline retry. Only the opted-in
+    // live-review caller may advance to different rows after it saves their
+    // failed-evidence hold and counts this generation toward its existing cap.
+    const continueIndependentBatch = allowIncompleteBatchContinuation === true && background
+      && !stopped && response?.ok && !response.headers.has('retry-after')
+      && backgroundReason === 'background-incomplete-max-output-tokens'
+      && backgroundDiagnostics?.status === 'incomplete'
+      && backgroundDiagnostics.incompleteReason === 'max_output_tokens'
+      && payload.error == null && settledWithoutPauseOrOverrun;
+    if (continueIndependentBatch) failedOutputLimitRequests.add(requestFingerprint);
+    else stopped = true;
     const failure = paused(backgroundReason, 'provider-response');
+    if (continueIndependentBatch) failure.haltBatch = false;
     if (backgroundDiagnostics) {
       failure.backgroundDiagnostics = backgroundDiagnostics;
       console.warn(JSON.stringify({ model: prepared.model, code: backgroundReason,

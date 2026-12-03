@@ -216,7 +216,7 @@ test('workflow publishes only review files in a short writer job after independe
   assert.match(publisher, /group: deal-state-writer/);
   assert.doesNotMatch(compute, /group: deal-state-writer|commit-generated/);
   assert.match(compute, /name: Preserve bounded LLM review checkpoint/);
-  assert.match(workflow, /DEAL_REVIEW_CHUNK_SIZE: '7'/);
+  assert.match(workflow, /DEAL_REVIEW_CHUNK_SIZE: '8'/);
   assert.match(workflow, /DEAL_REVIEW_MAX_BATCHES: '6'/);
   assert.match(workflow, /DEAL_REVIEW_MAX_RUN_MS: '2940000'/);
 });
