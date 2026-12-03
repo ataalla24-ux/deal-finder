@@ -32,6 +32,12 @@ export function matchChainRule(deal,rules=[],today) {
         &&typeof deal.metaGraphCaption==='string'
         &&createHash('sha256').update(deal.metaGraphCaption).digest('hex')===rule.sourceCaptionSha256))
     &&(!rule.requireAllTitleTerms||rule.titleTerms.every(term=>fold(term)&&fold(deal.title).includes(fold(term))))
+    // Owner defaults may locate possible branches, but never erase the visible
+    // uncertainty about this exact voucher's participation conditions.
+    &&(rule.scopePolicy!=='owner-default-possible-locations'
+      || (rule.dealIds?.length===1 && rule.requireAllTitleTerms===true
+        && typeof rule.requiredDescription==='string' && rule.requiredDescription.trim()
+        && String(deal.description||'').includes(rule.requiredDescription)))
     &&(rule.scopePolicy!=='reviewed-campaign-locations'
       || (rule.dealIds?.length&&rule.requireAllTitleTerms===true&&typeof rule.participationEvidence==='string'
         &&rule.participationEvidence.trim()

@@ -74,6 +74,7 @@ jobs:
           SENTRY_DISABLED=1 node scripts/test-approval-map-readiness.mjs
           SENTRY_DISABLED=1 node scripts/test-deal-map-source-addresses.mjs
           SENTRY_DISABLED=1 node scripts/test-deal-map-chain-rules.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-pending-offer-locations.mjs
           SENTRY_DISABLED=1 node --test scripts/test-approved-copy.mjs
           SENTRY_DISABLED=1 node --test scripts/test-approval-source-copy.mjs
           SENTRY_DISABLED=1 node --test scripts/test-approval-current-source.mjs scripts/test-approval-iamstudent-source.mjs
