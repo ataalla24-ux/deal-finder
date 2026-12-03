@@ -25,6 +25,7 @@ import {
 import { alignNativeWeeklyDealRotation } from './native-weekly-utils.js';
 import { correctedBogoTitle, explicitBogoProduct } from './offer-title-utils.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
+import { normalizeApprovedDealImage, photoSubjectHash } from '../scripts/deal-photo-contract.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -422,6 +423,14 @@ function buildStructuredSocialTitle(deal = {}) {
     const oneForOne = /\b(?:1\s*\+\s*1|2\s*(?:for|für|fuer)\s*1|buy\s+one\s+get\s+one|zwei\s+zum\s+preis\s+von\s+einem)\b/i.test(signal);
     if (!oneForOne) return cleanedTitle;
     const original = deal.metaGraphCaption || deal.caption;
+    // Retain a directly stated product even in a multi-offer caption. Portion
+    // alternatives inside the parenthesis do not make it an alternative item.
+    const statedSalmonMaki = original && deal.metaGraphVerified === true && deal.metaGraphAccepted === true
+      && !deal.metaGraphRejection && !deal.metaGraphBlockingReason && !deal.metaGraphIsRepost
+      && [...original.matchAll(/\b1\s*\+\s*1\b/gu)].length === 1
+      && /(?:^|[:🍣\n])\s*(?:🍣\s*)?1\s*\+\s*1\s+Lachsmaki\s*\(\s*6\s+Stück\s+oder\s+12\s+Stück\s*\)/iu.test(original)
+      && !/\b(?:nicht|kein\w*|statt|vorbei|abgelaufen|ausgenommen)\b/iu.test(original);
+    if (statedSalmonMaki) return `1+1 Lachsmaki bei ${brand}`;
     if (original && /^1\s*\+\s*1[ -]/u.test(cleanedTitle)) {
       return correctedBogoTitle({ ...deal, title: cleanedTitle }, original) || cleanedTitle;
     }
@@ -625,6 +634,10 @@ function normalizeSocialDeal(deal) {
     next.category = COFFEE_SIGNAL_PATTERN.test(combinedText) ? 'kaffee' : 'essen';
   }
 
+  // This is an editorial rewrite, not a new photo approval. If it would
+  // detach the approved photo, retain the already reviewed version instead.
+  if (normalizeApprovedDealImage(deal.approvedDealImage,deal.id,deal.photoUrl)
+    && photoSubjectHash(next) !== photoSubjectHash(deal)) return deal;
   return next;
 }
 

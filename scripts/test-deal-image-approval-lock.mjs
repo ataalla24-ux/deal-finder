@@ -92,3 +92,35 @@ test('a required preview rejected by Slack is retained and never resent with a s
     else process.env.FREEFINDER_DEAL_IMAGE_PILOT = originalFlag;
   }
 });
+
+test('Hitomi publication polish keeps the source-backed product and exact Slack-approved photo', async t => {
+  const {normalizeSocialDeal} = await import('../scraper/normalize-live-deals.js');
+  const {normalizeDealRecord} = await import('../scraper/deal-normalization-utils.js');
+  const {stampDealsFeedBundle} = await import('./deals-feed-contract.mjs');
+  const {applyLiveDealEditsToBundle,loadLiveDealEditStore} = await import('./live-deal-edits-lib.mjs');
+  const {validateOriginalDealPhotos} = await import('./validate-original-deal-photos.mjs');
+  const {readFileSync,mkdtempSync,mkdirSync,symlinkSync,rmSync} = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const {prepareApprovedDealImage} = await import('../scraper/deal-image-pilot.js');
+  const root = mkdtempSync(path.join(os.tmpdir(),'ff-hitomi-polish-'));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  mkdirSync(path.join(root,'docs/assets'),{recursive:true});
+  for (const sub of ['deal-image-pilot','blog']) symlinkSync(path.resolve('docs/assets',sub),path.join(root,'docs/assets',sub));
+  const now = new Date('2026-12-03T17:39:30Z');
+  const row = JSON.parse(readFileSync('scripts/fixtures/pending-hitomi-source-repair.json'));
+  const slackTs = '1796244045.456019';
+  const approved = {...row,brand:'Hitomi Naschmarkt',type:'bogo',slackTs,approvedAt:now.toISOString(),
+    pendingDealImage:{...row.pendingDealImage,slackMessageTs:slackTs,
+      subjectHash:'36479607c0c29948fd417dbce99fbd63f96ca01b84fde3be3854ec834459a972'},
+    pipelineLifecycle:{...row.pipelineLifecycle,manualDecision:'approved'}};
+  const fixed = await prepareApprovedDealImage(approved,{root,now,enabled:true});
+  assert.equal(fixed.approvedDealImage?.sha256,approved.pendingDealImage.sha256);
+  const polished = normalizeDealRecord(normalizeSocialDeal(fixed));
+  assert.equal(polished.title,'1+1 Lachsmaki bei Hitomi Naschmarkt');
+  const edits = loadLiveDealEditStore(path.join(root,'docs/live-deal-edits.json'));
+  const replay = applyLiveDealEditsToBundle({deals:[polished]},edits,{now}).bundle.deals[0];
+  const stamped = stampDealsFeedBundle({deals:[replay]},{nowIso:now.toISOString(),redemptionManifest:null}).deals[0];
+  assert.equal(stamped.photoUrl,fixed.photoUrl);
+  assert.equal((await validateOriginalDealPhotos([stamped],{root})).errors,0);
+});
