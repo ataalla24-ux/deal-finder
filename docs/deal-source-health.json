@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T02:05:02.729Z",
+  "generatedAt": "2026-12-03T02:21:53.900Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -44,7 +44,7 @@
       {
         "name": "tiktok-web-search",
         "observedAt": "2026-12-02T22:17:09.881Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-unavailable",
         "retryAt": "2026-12-03T02:15:28.873Z",
         "attempted": 2,
@@ -157,9 +157,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 57,
+        "coverageScore": 56,
         "totalDeals": 75,
-        "fresh1dCount": 9
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gutscheine",
@@ -702,7 +702,7 @@
       "uniqueDeals": 70,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 1,
-      "fresh1dCount": 9,
+      "fresh1dCount": 8,
       "fresh7dCount": 69,
       "viennaCount": 75,
       "foodDrinkCount": 45,
@@ -716,15 +716,15 @@
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-03T00:55:16.790Z",
-        "finishedAt": "2026-12-03T01:00:17.940Z",
-        "observedAt": "2026-12-03T01:00:17.940Z",
+        "startedAt": "2026-12-03T02:09:47.159Z",
+        "finishedAt": "2026-12-03T02:21:09.551Z",
+        "observedAt": "2026-12-03T02:21:09.551Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 766,
-          "freshlyVerified": 11,
-          "retained": 64,
+          "freshPostsFetched": 528,
+          "freshlyVerified": 2,
+          "retained": 73,
           "newCollectorIds": 0
         },
         "lastSuccessfulAt": "2026-12-02T20:00:42.077Z"
@@ -809,7 +809,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 57,
+      "coverageScore": 56,
       "precisionScore": 71,
       "sourceWeightScore": 57
     },
