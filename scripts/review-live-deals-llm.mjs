@@ -777,6 +777,11 @@ export function liveReviewRetryState(value, now = new Date()) {
 
 function deferFailedReview(retryState, batch, now, error) {
   for (const { key, retryKeys = [key], retry } of batch) {
+    // Bind every removed key to its exact prior record. The short writer can
+    // replace an unchanged baseline hold without counting its attempts twice.
+    const superseded = [...new Set(retryKeys)].filter(previousKey => previousKey !== key
+      && Object.hasOwn(retryState.retries, previousKey))
+      .map(previousKey => ({ key: previousKey, recordHash: reviewFingerprint(retryState.retries[previousKey]) }));
     const previous = retry || retryState.retries[key];
     const attempts = Math.min(3, (previous?.attempts || 0) + 1);
     const firstFailedAt = previous?.firstFailedAt || now.toISOString();
@@ -785,7 +790,7 @@ function deferFailedReview(retryState, batch, now, error) {
       : Math.min(Date.parse(firstFailedAt) + RETRY_WINDOW_MS,
         +now + Math.max(backoffMs, Number(error?.retryAfterMs) || 0));
     retryState.retries[key] = { attempts, firstFailedAt, lastFailedAt: now.toISOString(),
-      nextRetryAt: new Date(until).toISOString() };
+      nextRetryAt: new Date(until).toISOString(), ...(superseded.length ? { superseded } : {}) };
     for (const previousKey of retryKeys) if (previousKey !== key) delete retryState.retries[previousKey];
   }
 }

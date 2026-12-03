@@ -100,6 +100,13 @@ function validateRetries(value, now) {
     assert(SHA.test(key) && Number.isInteger(row?.attempts) && row.attempts >= 1 && row.attempts <= 3
       && [first, last, next].every(Number.isFinite) && first <= +now && last >= first && last <= +now
       && next >= first && next <= first + RETRY_WINDOW_MS, 'Invalid source-bound retry record');
+    if (row.superseded !== undefined) {
+      assert(Array.isArray(row.superseded) && row.superseded.length >= 1 && row.superseded.length <= 256
+        && new Set(row.superseded.map(item => item?.key)).size === row.superseded.length
+        && row.superseded.every(item => plainObject(item) && Object.keys(item).length === 2
+          && SHA.test(item.key || '') && item.key !== key && SHA.test(item.recordHash || '')),
+      'Invalid source-bound retry replacement proof');
+    }
   }
   validateAliases(value.aliases, 'retry');
   if (value.inFlight !== undefined && value.inFlight !== null) {
@@ -233,6 +240,37 @@ export async function mergeStage(options) {
   const alreadyMerged = priorReceipts.some(row => row.stageId === manifest.stageId);
   const cacheConflicts = [];
   if (!alreadyMerged) {
+    const replacements = new Map();
+    // Validate all replacement proofs before modifying any file. Absence alone
+    // never authorizes removal, and a concurrent changed hold fails closed.
+    for (const [targetKey, row] of Object.entries(stagedRetry.retries)) {
+      const baselineTarget = baselineRetry.retries[targetKey], currentTarget = currentRetry.retries[targetKey];
+      if (same(row, baselineTarget)) continue; // Historical proof is not new removal authority.
+      let incorporatedAttempts = baselineTarget?.attempts || 0, migratedSources = 0;
+      for (const proof of row.superseded || []) {
+        assert(!Object.hasOwn(stagedRetry.retries, proof.key), 'Retry replacement retains its superseded source');
+        const old = baselineRetry.retries[proof.key], current = currentRetry.retries[proof.key];
+        if (!old) {
+          assert(!current && baselineTarget?.superseded?.some(item => same(item, proof)),
+            'Retry replacement lacks its exact baseline source');
+          continue; // An already-published proof retained by an unchanged row.
+        }
+        assert(reviewFingerprint(old) === proof.recordHash, 'Retry replacement baseline hash mismatch');
+        assert(!current || same(current, old), 'Concurrent superseded retry changed; preserving the existing hold');
+        assert(!currentTarget || same(currentTarget, baselineTarget) || same(currentTarget, row),
+          'Concurrent replacement retry changed; preserving the existing hold');
+        assert(row.attempts >= old.attempts && Date.parse(row.firstFailedAt) <= Date.parse(old.firstFailedAt)
+          && Date.parse(row.lastFailedAt || row.firstFailedAt) >= Date.parse(old.lastFailedAt || old.firstFailedAt)
+          && Date.parse(row.nextRetryAt) >= Date.parse(old.nextRetryAt), 'Retry replacement weakens its source hold');
+        assert(!replacements.has(proof.key) || replacements.get(proof.key) === targetKey,
+          'Conflicting retry replacement targets');
+        replacements.set(proof.key, targetKey);
+        incorporatedAttempts += old.attempts;
+        migratedSources++;
+      }
+      if (migratedSources) assert(row.attempts >= Math.min(3, incorporatedAttempts + 1),
+        'Retry replacement loses incorporated attempt counts');
+    }
     for (const [key, row] of Object.entries(stagedCache.entries)) {
       const old = baselineCache.entries[key], current = currentCache.entries[key];
       if (same(row, old)) continue;
@@ -253,6 +291,11 @@ export async function mergeStage(options) {
         lastFailedAt: new Date(Math.max(Date.parse(current.lastFailedAt || current.firstFailedAt), Date.parse(row.lastFailedAt || row.firstFailedAt))).toISOString(),
         nextRetryAt: new Date(Math.min(first + RETRY_WINDOW_MS, Math.max(Date.parse(current.nextRetryAt), Date.parse(row.nextRetryAt),
           attempts >= 3 ? first + RETRY_WINDOW_MS : 0))).toISOString() };
+    }
+    for (const [sourceKey, targetKey] of replacements) {
+      assert(same(currentRetry.retries[targetKey], stagedRetry.retries[targetKey]),
+        'Retry replacement target was not retained exactly');
+      delete currentRetry.retries[sourceKey];
     }
     // Missing staged rows are never authority to remove concurrent cache or
     // retry entries. The current-feed reconciliation may clear successful holds.
