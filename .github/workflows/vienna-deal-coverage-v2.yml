@@ -1,0 +1,67 @@
+name: Vienna Deal Coverage V2 (One-week Review Pilot)
+on:
+  schedule:
+    - cron: '40 5 4-10 12 *'
+  workflow_dispatch:
+    inputs:
+      live_scan:
+        description: Run a bounded manual test (off means fixture tests only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: vienna-deal-coverage-v2
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Limit the scheduled pilot to 4–10 December 2026
+        id: window
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          day="$(date -u +%F)"
+          case "$EVENT:$day" in
+            schedule:2026-12-0[4-9]|schedule:2026-12-10|workflow_dispatch:*) echo "run=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Pilot is outside its one-week window." ;;
+          esac
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.run == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.window.outputs.run == 'true'
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+        if: steps.window.outputs.run == 'true'
+      - name: Run both isolated V2 test suites
+        if: steps.window.outputs.run == 'true'
+        run: node --test experiments/vienna-deal-coverage-v2/test.mjs experiments/vienna-official-deals-v2/test.mjs
+      - uses: actions/cache/restore@v4
+        if: steps.window.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.live_scan)
+        with:
+          path: ${{ runner.temp }}/ff-coverage-state/state.json
+          key: ff-coverage-v2-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ff-coverage-v2-state-
+      - name: Check public offers and previously verified Instagram evidence
+        if: steps.window.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.live_scan)
+        env:
+          EVENT: ${{ github.event_name }}
+          FREEFINDER_V2_DAILY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ff-coverage-state"
+          pages=40
+          if [ "$EVENT" = schedule ]; then pages=300; fi
+          node experiments/vienna-deal-coverage-v2/run.mjs --pages "$pages" \
+            --state "$RUNNER_TEMP/ff-coverage-state/state.json" \
+            > "$RUNNER_TEMP/ff-coverage-result.json"
+          jq 'if .status then {localDay,status} else {localDay,mode,comparedKnownRows,web,instagram,candidates:(.candidates|length),held:(.held|length),duplicates:(.duplicates|length),skipped:(.skipped|length)} end' "$RUNNER_TEMP/ff-coverage-result.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        if: steps.window.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.live_scan)
+        with:
+          path: ${{ runner.temp }}/ff-coverage-state/state.json
+          key: ff-coverage-v2-state-${{ github.run_id }}-${{ github.run_attempt }}
