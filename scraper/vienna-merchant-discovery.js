@@ -15,6 +15,31 @@ export function merchantWebsite(value) {
   } catch { return ''; }
 }
 
+const coveragePrivatePath = /(?:^|[\/._\s-])(?:account|admin|auth|booking|callback|cart|checkout|login|logout|oauth2?|password|payment|private|register|reset|session|subscription|token|verify|warenkorb)(?=$|[\/._\s-])/i;
+const coverageTrackingKey = /^(?:utm_[a-z_]+|fbclid|gclid|ref)$/i;
+
+function coveragePublicUrl(value, query = '') {
+  if (typeof value !== 'string' || value.length > 2000 || !/^https:\/\//i.test(value) || /[#\\\s\p{Cc}]/u.test(value)) return '';
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname;
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || hostname.endsWith('.')
+      || !/^[a-z0-9.-]+\.[a-z][a-z0-9-]*$/i.test(hostname) || /\.(?:home|internal|lan|local|localhost|onion)$/i.test(hostname)) return '';
+    if (value.includes('?') && !(query === 'vienna-address-register' && url.origin === 'https://data.wien.gv.at' && url.pathname === '/daten/geo')
+      && !(query === 'tracking' && url.search && [...url.searchParams.keys()].every(name => coverageTrackingKey.test(name)))) return '';
+    const decoded = decodeURIComponent(url.pathname);
+    if (decoded.length > 250 || /[%?#;=\\\p{Cc}\p{Cf}]/u.test(decoded) || coveragePrivatePath.test(decoded)) return '';
+    url.search = '';
+    return url.href;
+  } catch { return ''; }
+}
+
+export function merchantCoverageWebsite(value, query = '') {
+  const safe = coveragePublicUrl(value, query);
+  if (!safe || /(^|\.)(?:tiktok\.com|linktr\.ee|foodora\.at|maps\.app\.goo\.gl)$/i.test(new URL(safe).hostname)) return '';
+  return merchantWebsite(safe);
+}
+
 export function instagramHandle(value) {
   let text = String(value || '').trim();
   if (/instagram\.com/i.test(text)) {
@@ -28,6 +53,39 @@ export function instagramHandle(value) {
   }
   text = text.replace(/^@/, '').toLowerCase();
   return /^[a-z0-9._]{1,30}$/.test(text) && !/^(thefork|neotaste)([._]|$)/.test(text) && !['p', 'reel', 'reels', 'stories', 'explore', 'accounts', 'instagram'].includes(text) ? text : '';
+}
+
+const facebookNonPages = new Set(['about', 'ads', 'business', 'events', 'gaming', 'groups', 'help', 'hashtag',
+  'home', 'l', 'login', 'marketplace', 'messages', 'pages', 'people', 'photo', 'privacy', 'profile.php', 'reel',
+  'reels', 'search', 'settings', 'share', 'share.php', 'sharer', 'sharer.php', 'stories', 'videos', 'watch']);
+
+export function merchantSocialProfile(value, platform) {
+  const raw = String(value || '').trim();
+  if (!raw || !['facebook', 'tiktok'].includes(platform)) return '';
+  const socialHost = `${platform}.com`;
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    if (!['http:', 'https:'].includes(url.protocol) || url.port || url.username || url.password) return '';
+    if (![socialHost, `www.${socialHost}`, ...(platform === 'facebook' ? ['m.facebook.com'] : [])].includes(url.hostname)) return '';
+    const segments = url.pathname.split('/').filter(Boolean);
+    if (platform === 'facebook') {
+      const handle = segments[0]?.toLowerCase();
+      if (segments.length === 1 && /^[a-z0-9][a-z0-9.]{2,79}$/.test(handle) && !facebookNonPages.has(handle)) {
+        return `https://www.facebook.com/${handle}/`;
+      }
+    } else if (segments.length === 1 && /^@[a-z0-9._]{2,24}$/i.test(segments[0])) {
+      return `https://www.tiktok.com/${segments[0].toLowerCase()}`;
+    }
+  } catch {}
+  return '';
+}
+
+export function merchantCoverageProfile(value, platform, query = '') {
+  const url = coveragePublicUrl(value, query);
+  if (!url) return '';
+  if (platform !== 'instagram') return merchantSocialProfile(url, platform);
+  const handle = instagramHandle(url);
+  return handle ? `https://www.instagram.com/${handle}/` : '';
 }
 
 export function buildMerchantDirectory(payload, now = new Date()) {
@@ -44,6 +102,10 @@ export function buildMerchantDirectory(payload, now = new Date()) {
       postcode: t['addr:postcode'] || '',
       website: merchantWebsite(t['contact:website'] || t.website || ''),
       instagram: instagramHandle(t['contact:instagram'] || t.instagram),
+      ...Object.fromEntries(['facebook', 'tiktok'].flatMap(platform => {
+        const profile = merchantCoverageProfile(t[`contact:${platform}`] || t[platform], platform, 'tracking');
+        return profile ? [[platform, profile]] : [];
+      })),
       sourceUrl: `https://www.openstreetmap.org/${id}`,
       observedAt: now.toISOString(),
     });
@@ -56,15 +118,31 @@ export function extractMerchantLinks(html, pageUrl) {
   const $ = load(html);
   const handles = new Set();
   const offers = new Set();
+  const social = { instagram: new Set(), facebook: new Set(), tiktok: new Set() };
   $('a[href]').each((i, element) => {
     try {
-      const url = new URL($(element).attr('href'), pageUrl);
+      const link = $(element);
+      const url = new URL(link.attr('href'), pageUrl);
       const handle = ['www.instagram.com', 'instagram.com'].includes(url.hostname) ? instagramHandle(url.href) : '';
       if (handle) handles.add(handle);
+      const isProfileLink = platform => /(?:^|\s)me(?:\s|$)/i.test(link.attr('rel') || '')
+        || link.closest('header, footer, [role="banner"], [role="contentinfo"]').length
+        || (link.attr('aria-label') || link.text()).trim().toLowerCase() === platform;
+      if (handle && social.instagram.size < 10 && isProfileLink('instagram')) {
+        const profile = merchantCoverageProfile(url.href, 'instagram', 'tracking');
+        if (profile) social.instagram.add(profile);
+      }
+      for (const [platform, links] of Object.entries(social)) {
+        if (platform === 'instagram') continue;
+        if (!url.hostname.endsWith(`.${platform}.com`) && url.hostname !== `${platform}.com`) continue;
+        const profile = merchantCoverageProfile(url.href, platform, 'tracking');
+        if (profile && links.size < 10 && isProfileLink(platform)) links.add(profile);
+      }
       if (url.origin === new URL(pageUrl).origin && /aktion|angebot|happy.hour|coupon|special|(?:^|\/)offers?(?:\/|$)/i.test(url.pathname) && merchantWebsite(url.href)) offers.add(url.href);
     } catch {}
   });
-  return { handles: [...handles], offerUrls: [...offers].slice(0, 10) };
+  const socialLinks = Object.fromEntries(Object.entries(social).filter(([, urls]) => urls.size).map(([platform, urls]) => [platform, [...urls].sort()]));
+  return { handles: [...handles], offerUrls: [...offers].slice(0, 10), ...(Object.keys(socialLinks).length ? { socialLinks } : {}) };
 }
 
 export function discoveryAccounts(directory, websiteState, now = new Date()) {

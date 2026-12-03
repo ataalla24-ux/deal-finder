@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/*vienna-coverage*'
+      - 'experiments/vienna-deal-coverage-v2/**'
+      - '.github/workflows/vienna-deal-coverage-v2.yml'
       - 'scraper/**'
       - 'scripts/review-live-deals-llm.mjs'
       - 'scripts/test-source-review-cache.mjs'
@@ -73,6 +76,9 @@ on:
       - '.github/workflows/daily-digest.yml'
   pull_request:
     paths:
+      - 'scripts/*vienna-coverage*'
+      - 'experiments/vienna-deal-coverage-v2/**'
+      - '.github/workflows/vienna-deal-coverage-v2.yml'
       - 'scripts/test-instagram-delivery-audit.mjs'
       - 'scripts/test-tiktok-browser-search.mjs'
       - 'scripts/test-instagram-profile-browser.mjs'
@@ -163,6 +169,7 @@ jobs:
       - run: npm ci
       - name: Test pagination and both collector integrations without network credentials
         run: |
+          node --test scripts/test-vienna-coverage-*.mjs experiments/vienna-deal-coverage-v2/test.mjs experiments/vienna-official-deals-v2/test.mjs
           node --test scripts/test-source-review-cache.mjs
           node --test scripts/test-live-deal-llm-resume.mjs scripts/test-discovery-source-recovery.mjs
           node --test scripts/test-live-review-checkpoint-publisher.mjs

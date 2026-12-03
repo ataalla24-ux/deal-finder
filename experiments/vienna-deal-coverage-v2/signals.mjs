@@ -1,6 +1,6 @@
 import {load} from 'cheerio';
 import {createHash} from 'node:crypto';
-import {merchantUrl,rotation} from './catalog.mjs';
+import {coverageCategory,coverageDistrict,merchantUrl,rotation} from './catalog.mjs';
 import {screen,sourceDates,viennaDay} from '../vienna-official-deals-v2/offers.mjs';
 
 const clean=s=>String(s??'').replace(/\s+/gu,' ').trim();
@@ -75,8 +75,10 @@ export function readWebMerchant(html,target,url,at){
      return;
    }
    if(!address){if(found.length<6)found.push({hold:'vienna-branch-not-confirmed',title:headline});return;}
-   if(found.length<6)found.push(row({source:'Händlerwebsite V2',url,brand:target.brand,address,merchantRef:target.merchantRef,
-    title:headline,conditions:local,dateText:local,b,at}));
+   if(target.ambiguousBusiness){if(found.length<6)found.push({hold:'merchant-attribution-ambiguous',title:headline});return;}
+   if(found.length<6)found.push({...row({source:'Händlerwebsite V2',url,brand:target.brand,address,merchantRef:target.merchantRef,
+    title:headline,conditions:local,dateText:local,b,at}),
+    coverage:{district:coverageDistrict(address.match(/\b(1\d{3})\s+Wien\b/i)?.[1]),category:coverageCategory(target.category||target.kind)}});
  });
  const next=[];
  $('body a[href]').slice(0,600).each((_,a)=>{

@@ -103,13 +103,13 @@ export function createReader({targets,limit=300,request=getPinned,resolve=resolv
       try{
         const r=await request(u,s.ip,'page');
         if([401,403,429,503].includes(r.status))retryLater(u,s,r);
-        if(r.status!==200)return {reason:'http-'+r.status};
+        if(r.status!==200)return {pageAttempted:true,reason:'http-'+r.status};
         if(/<title>[^<]*(?:just a moment|access denied|attention required|captcha)[^<]*<\/title>/i.test(r.body)){
-          retryLater(u,s,{status:403});return {reason:'challenge-page'};
+          retryLater(u,s,{status:403});return {pageAttempted:true,reason:'challenge-page'};
         }
         metrics.contentPagesFetched++;
-        return {text:r.body};
-      }catch(e){return {reason:e.message};}
+        return {pageAttempted:true,text:r.body};
+      }catch(e){return {pageAttempted:true,reason:e.message};}
     });
     s.chain=task.catch(()=>{});
     pages.set(url,task);

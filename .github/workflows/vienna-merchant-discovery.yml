@@ -48,13 +48,23 @@ jobs:
         env:
           VIENNA_WEBSITE_BUDGET: '200'
         run: node scripts/discover-vienna-merchants.mjs
+      - name: Describe verified source coverage without extra requests
+        id: coverage
+        continue-on-error: true
+        run: node scripts/build-vienna-coverage.mjs --write
       - name: Save discovery sources only
-        run: >-
-          node scripts/commit-generated.mjs
-          --message "Refresh Vienna merchant discovery"
-          --files reviews/vienna-merchant-directory.json
-          reviews/vienna-merchant-website-state.json
-          reviews/vienna-merchant-discovery-report.json
-          reviews/vienna-merchant-offer-state.json
-          docs/deals-pending-vienna-websites.json
-          docs/vienna-discovery-accounts.json
+        env:
+          COVERAGE_BUILD_OUTCOME: ${{ steps.coverage.outcome }}
+        run: |
+          coverage_files=()
+          if [ "$COVERAGE_BUILD_OUTCOME" = success ]; then
+            coverage_files=(reviews/vienna-coverage-registry.json docs/vienna-coverage-report.json)
+          fi
+          node scripts/commit-generated.mjs \
+            --message "Refresh Vienna merchant discovery" \
+            --files reviews/vienna-merchant-directory.json \
+            reviews/vienna-merchant-website-state.json \
+            reviews/vienna-merchant-discovery-report.json \
+            reviews/vienna-merchant-offer-state.json \
+            docs/deals-pending-vienna-websites.json \
+            docs/vienna-discovery-accounts.json "${coverage_files[@]}"
