@@ -133,7 +133,7 @@ jobs:
         run: npm ci
 
       - name: Test live review checkpoints, evidence and publication boundaries
-        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-live-deal-llm-background.mjs scripts/test-live-review-evidence.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs scripts/test-live-review-staging.mjs scripts/test-live-review-orchestration.mjs scripts/test-live-review-mixed-batches.mjs scripts/test-live-review-prompt-policy.mjs
+        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-live-deal-llm-background.mjs scripts/test-live-review-evidence.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs scripts/test-live-review-staging.mjs scripts/test-live-review-orchestration.mjs scripts/test-live-review-mixed-batches.mjs scripts/test-live-review-prompt-policy.mjs scripts/test-live-review-adaptive-retries.mjs
 
       - name: Bind the review input snapshot
         id: prepare

@@ -983,7 +983,13 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
       deferRows(pending.slice(start));
       break;
     }
-    let end = Math.min(start + maxBatch, pending.length);
+    const recovering = Boolean(pending[start].retry);
+    let end = Math.min(start + (recovering ? Math.min(3, maxBatch) : maxBatch), pending.length);
+    // Retry only after the existing hold, with a smaller group. A known failed
+    // row must not rejoin a full new-work batch or reset its per-row attempt count.
+    for (let next = start + 1; next < end; next++) {
+      if (Boolean(pending[next].retry) !== recovering) { end = next; break; }
+    }
     // Fill the last new-work batch with the oldest valid refreshes. Keeping a
     // separate partial batch here wastes scarce generations and creates TTL gaps.
     let batch, inputs, peers, issue;
