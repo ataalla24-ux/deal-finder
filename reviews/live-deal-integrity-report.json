@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-03T22:40:36.193Z",
-  "inputFeedVersion": "ff1-a3436b2a1c79bacf4864",
+  "checkedAt": "2026-12-03T22:44:26.627Z",
+  "inputFeedVersion": "ff1-fb17b1839b0cab43c796",
   "assessedCount": 75,
   "finalCount": 75,
   "assessedIds": [
@@ -837,7 +837,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -852,7 +852,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "g2-awsiz4",
@@ -933,7 +933,13 @@
       "id": "g2-15kbyb4",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Grundprüfung: Gutschein-/Coupon-Nutzung aus der Quelle fehlt im veröffentlichten Angebot."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -942,7 +948,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-03T22:44:14.302Z",
+        "currentRead": true
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "tiktok-hog7yq",
@@ -2036,7 +2049,7 @@
           "id": "benefit-drei-plus-bc992fd55c290e1f",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -2496,7 +2509,7 @@
           "id": "benefit-drei-plus-bc992fd55c290e1f",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1c1f9cab861670a1",
