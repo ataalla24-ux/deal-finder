@@ -7,6 +7,7 @@ import { photoVisual } from './blog-photo-catalog.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'dcip-bistro-pizza-1plus1-wien-favoriten': { lines: ['DCIP Bistro Pizza'], topic: 'Pizza 1+1 zur Abholung in Favoriten', tone: 'yellow' },
   'gratis-museen-wien-erster-sonntag': { lines: ['Gratis Museen in Wien'], topic: 'Erster Sonntag im Monat', tone: 'blue' },
   'silvester-wien-gratis': { lines: ['Silvester in Wien'], topic: 'Gratis zum Jahreswechsel', tone: 'rose' },
   'guenstig-doener-wien': { lines: ['Döner in Wien'], topic: 'Vier Preise nach Bezirk', tone: 'yellow' },

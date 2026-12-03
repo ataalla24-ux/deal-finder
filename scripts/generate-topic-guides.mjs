@@ -12,6 +12,83 @@ import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } fr
 
 const dailyGuides = [
   {
+  "ids": [
+    "instagram-ai-d0f02774b0df"
+  ],
+  "slug": "dcip-bistro-pizza-1plus1-wien-favoriten",
+  "topic": "essen",
+  "title": "DCIP Bistro Wien: Pizza 1+1 zur Abholung in Favoriten",
+  "meta": "Zwei Pizzen, die günstigere gratis: DCIP Bistro in 1100 Wien bietet 1+1 zur Abholung bis 31. Jänner 2027. Mit Telefon, Adresse, Zeiten und Bestellcheck.",
+  "eyebrow": "Pizza zur Abholung · 1100 Wien",
+  "headline": "DCIP Bistro: Pizza 1+1 zur Abholung in Wien-Favoriten",
+  "intro": "Zwei neapolitanische Pizzen abholen und nur die teurere bezahlen: DCIP Bistro kündigt bis 31. Jänner 2027 eine 1+1-Aktion in der Hintschiggasse an. So bestellst du telefonisch, prüfst den Gesamtpreis und planst die Abholung.",
+  "published": "2026-12-03",
+  "publishedLabel": "3. Dezember 2026",
+  "modified": "2026-12-03",
+  "modifiedLabel": "3. Dezember 2026",
+  "dealPage": true,
+  "expires": "2027-01-31T23:59:59+01:00",
+  "image": "/assets/blog/photos/pizza.jpg",
+  "imageWidth": 1200,
+  "imageHeight": 630,
+  "imageAlt": "Symbolfoto: Pizza Margherita",
+  "sections": [
+    [
+      "angebot",
+      "Welche Pizza ist bei DCIP gratis?",
+      "<p>Beim Kauf einer neapolitanischen Pizza bekommst du laut <a href=\"https://www.instagram.com/p/DgaaIoeiAls/\" rel=\"noopener\" data-track=\"deal_outbound\">Originalankündigung von DCIP Bistro</a> eine zweite <strong>mit gleichem oder niedrigerem Wert gratis</strong>. Die Aktion gilt ausschließlich für <strong>Abholung</strong>. Für das Essen im Restaurant oder eine Zustellung ist dieser Vorteil nicht angekündigt. Andere Angebote oder Rabatte sind nicht kombinierbar.</p><p>Die Auswahl ist im Beitrag als neapolitanische Pizza beschrieben. Eine einzelne Sortenliste und feste Europreise stehen dort nicht. Lass dir deshalb bei deiner Bestellung die beiden gewünschten Pizzen und den zu zahlenden Betrag bestätigen. Getränke oder Beilagen sind nicht als Teil der Aktion genannt.</p>"
+    ],
+    [
+      "preisvergleich",
+      "1+1 vergleichen: Wann entspricht das dem halben Preis?",
+      "<p>Bei <strong>zwei gleich teuren Pizzen</strong> entspricht die kostenlose zweite rechnerisch 50 Prozent des gemeinsamen regulären Pizzapreises. Teilt ihr euch die Rechnung zu zweit, zahlt jede Person die Hälfte des Preises einer Pizza. Das ist eine Rechnung zur beworbenen Regel, kein zusätzliches Menüangebot.</p><p>Wählst du zwei unterschiedlich teure Pizzen, entfällt der Preis der günstigeren. Die Ersparnis am regulären Gesamtbetrag liegt dann unter 50 Prozent. Vergleiche deshalb den Betrag für eure tatsächlich gewünschten Sorten. Nur eine größere Pizza zu bestellen oder zusätzliche Speisen zu kaufen ist eine andere Zusammenstellung; daraus folgt kein weiterer Gratisanspruch.</p><p>Ein fixer Preis pro Person lässt sich ohne aktuelle Karte nicht seriös nennen. Für den Vergleich mit einer Liefer-App zählen außerdem deren eigener Artikelpreis und sämtliche Gebühren. Übertrage die Abholaktion nicht automatisch auf einen Online-Warenkorb.</p>"
+    ],
+    [
+      "bestellen",
+      "Telefonisch bestellen: drei Schritte vor der Abholung",
+      "<ol><li><strong>Anrufen:</strong> Unter <a href=\"tel:+436765912424\">+43 676 5912424</a> die 1+1-Abholaktion nennen und nach der aktuellen Auswahl fragen.</li><li><strong>Bestellung abgleichen:</strong> Beide Pizzen, mögliche Aufpreise und den Gesamtbetrag bestätigen lassen. Falls du einen anderen Rabatt hast, vorab vergleichen: Kombinieren ist ausgeschlossen.</li><li><strong>Abholzeit vereinbaren:</strong> Erst mit bestätigter Bestellung zur Hintschiggasse fahren und vor dem Bezahlen kontrollieren, dass die zweite Pizza korrekt berücksichtigt wurde.</li></ol><p>Die telefonische Bestellmöglichkeit stammt aus der Ankündigung. Eine bestimmte Wartezeit oder freie Abholzeit ist damit nicht zugesagt. Wenn du für mehrere Personen bestellst, kläre direkt, wie viele Aktionspaare der Betrieb für deine Bestellung annimmt. Eine unbegrenzte Mehrfachnutzung ist nicht veröffentlicht.</p>"
+    ],
+    [
+      "adresse",
+      "Hintschiggasse 1: Standort und Abendzeiten",
+      "<p>Die Abholadresse lautet <strong>Hintschiggasse 1, 1100 Wien</strong>. Der Beitrag nennt <strong>Montag bis Sonntag von 18:00 bis 22:30 Uhr</strong> als Öffnungszeiten. Plane die Bestellung innerhalb dieses Abendfensters; die Annahme eines Auftrags kurz vor Schluss ist damit nicht garantiert.</p><p>Die Aktion ist an diese im Original genannte Adresse gebunden. Andere Lokale mit ähnlichem Namen sind dadurch nicht einbezogen. Für einen Besuch an Feiertagen oder zum Jahreswechsel bestätige die tatsächlichen Zeiten beim Bestellen. Weitere konkrete Adressen findest du im <a href=\"guenstig-essen-wien.html#1100\">Bezirksguide für günstiges Essen in Favoriten</a>.</p>"
+    ],
+    [
+      "quelle",
+      "Gültigkeit und offizielle Quelle",
+      "<p>Geprüft am <time datetime=\"2026-12-03\">3. Dezember 2026</time>: der <a href=\"https://www.instagram.com/p/DgaaIoeiAls/embed/captioned/\" rel=\"noopener\">öffentlich lesbare Originalbeitrag</a> des <a href=\"https://www.instagram.com/dcip.bistro/\" rel=\"noopener\">Händleraccounts @dcip.bistro</a>. Die angekündigte Aktion läuft <strong>bis einschließlich 31. Jänner 2027</strong>.</p><p>Es wurde keine Bestellung oder persönliche Einlösung durchgeführt. Das Pizza-Symbolfoto stammt aus dem vorhandenen FreeFinder-Bestand und zeigt kein dokumentiertes DCIP-Produkt.</p>"
+    ]
+  ],
+  "faqs": [
+    [
+      "Gilt die DCIP-Pizzaaktion auch für Lieferung?",
+      "Nein. Die Händlerankündigung beschränkt die 1+1-Aktion auf Abholung in der Hintschiggasse 1, 1100 Wien."
+    ],
+    [
+      "Welche der zwei Pizzen ist gratis?",
+      "Die zweite Pizza muss gleich viel oder weniger kosten. Bei unterschiedlichen Preisen ist die günstigere gratis. Andere Rabatte sind nicht kombinierbar."
+    ],
+    [
+      "Bis wann gilt Pizza 1+1 bei DCIP Bistro?",
+      "Laut dem am 3. Dezember 2026 geprüften Originalbeitrag bis einschließlich 31. Jänner 2027. Bestellt wird telefonisch unter +43 676 5912424; als Öffnungszeiten nennt der Beitrag täglich 18:00–22:30 Uhr."
+    ]
+  ],
+  "related": [
+    [
+      "Günstig essen in Favoriten",
+      "guenstig-essen-wien.html#1100"
+    ],
+    [
+      "1+1-Angebote in Wien vergleichen",
+      "eins-plus-eins-wien.html"
+    ],
+    [
+      "Weitere Restaurant-Gutscheine",
+      "restaurant-gutscheine-wien.html"
+    ]
+  ]
+},
+  {
     slug: 'gratis-museen-wien-erster-sonntag', topic: 'freizeit',
     title: 'Gratis Museen in Wien: erster Sonntag am 6. Dezember',
     meta: 'Vier Museen in Wien mit freiem Eintritt am Sonntag, 6. Dezember 2026: geprüfte Öffnungszeiten, Adressen, Reservierung und Winterpausen.',
@@ -1068,7 +1145,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         </ul>
         <p>Wenn du am Wochenende suchst, ist die Pasta bei Martini laut Speisekarte auch samstags und sonntags gelistet. Für einen günstigen Ausflug nach dem Essen gibt es die <a href="gratis-wien-wochenende.html">Gratis-Tipps fürs Wochenende in Wien</a>.</p>`],
       ['weitere-preistipps', 'Mehr Preisvergleiche für Döner und Frühstück', `<p>Vergleiche <a href="guenstig-doener-wien.html">vier günstige Döner-Adressen in Wien</a> nach Bezirk, Bestellart und veröffentlichtem Preis. Für den Morgen gibt es <a href="guenstig-fruehstuecken-wien.html">vier kleine Frühstücke bis 6,20 €</a> mit Zeiten und Hinweisen dazu, ob Kaffee dabei ist.</p><p>Zwei ältere Ankündigungen haben eigene Bedingungen und zählen nicht zur obigen Liste allgemein verfügbarer Mittagspreise:</p><ul><li><a href="smash-king-schueler-dueruem-wien-favoriten.html">Schüler-Dürüm am Viktor-Adler-Markt um 4 €</a>: beim Stand klären, wann der Tarif gilt und welcher Nachweis nötig ist.</li><li><a href="merkez-huehner-doener-getraenk-wien-favoriten.html">Hühner-Döner mit Getränk um 3,99 € bei Merkez</a>: Preis laut November-Ankündigung, ohne bestätigtes Ende. Vor dem Besuch nachfragen.</li></ul>`],
-      ['bezirke', 'Wiener Angebote nach Bezirk vergleichen', `<p>Dieser Guide ist keine vollständige Liste günstiger Restaurants in Wien. Die ursprünglichen drei Beispiele wurden am 7. Oktober auf Anbieter- oder Gutscheinseiten nachgelesen. Am <strong>30. Oktober 2026</strong> ergänzte lokale App-Ankündigungen sind jeweils als solche gekennzeichnet; sie sind kein neuer Einlösungstest.</p><nav class="topic-nav" aria-label="Bezirke in diesem Guide"><a href="#1010">1010 Innere Stadt</a><a href="#1020">1020 Leopoldstadt</a><a href="#1030">1030 Landstraße</a><a href="#1060">1060 Mariahilf</a><a href="#1080">1080 Josefstadt</a><a href="#1110">1110 Simmering</a><a href="#1150">1150 Westbahnhof</a><a href="#1170">1170 Hernals</a><a href="#1180">1180 Währing</a><a href="#1220">1220 Donaustadt</a></nav><p>Die <a href="/angebote-wien-heute.html">Angebote in Wien heute</a> zeigen eine Auswahl mit bekanntem Enddatum. Bei Ankündigungen ohne feste Frist bestätige die Fortführung vor deinem Besuch.</p><p>Für ein gemeinsames Essen in <strong>1050 Wien</strong> kündigt Dancing Noodles vom 1. bis 13. Dezember 2026 einen 20-€-Gutschein ab 100 € Konsum an. Der <a href="dancing-noodles-20-euro-gutschein-wien.html">Guide zum Dancing-Noodles-Gutschein in Margareten</a> erklärt die Ausgabe und die noch offene Einlösefrist.</p>`],
+      ['bezirke', 'Wiener Angebote nach Bezirk vergleichen', `<p>Dieser Guide ist keine vollständige Liste günstiger Restaurants in Wien. Die ursprünglichen drei Beispiele wurden am 7. Oktober auf Anbieter- oder Gutscheinseiten nachgelesen. Am <strong>30. Oktober 2026</strong> ergänzte lokale App-Ankündigungen sind jeweils als solche gekennzeichnet; sie sind kein neuer Einlösungstest.</p><nav class="topic-nav" aria-label="Bezirke in diesem Guide"><a href="#1010">1010 Innere Stadt</a><a href="#1020">1020 Leopoldstadt</a><a href="#1030">1030 Landstraße</a><a href="#1060">1060 Mariahilf</a><a href="#1080">1080 Josefstadt</a><a href="#1100">1100 Favoriten</a> · <a href="#1110">1110 Simmering</a><a href="#1150">1150 Westbahnhof</a><a href="#1170">1170 Hernals</a><a href="#1180">1180 Währing</a><a href="#1220">1220 Donaustadt</a></nav><p>Die <a href="/angebote-wien-heute.html">Angebote in Wien heute</a> zeigen eine Auswahl mit bekanntem Enddatum. Bei Ankündigungen ohne feste Frist bestätige die Fortführung vor deinem Besuch.</p><p>Für ein gemeinsames Essen in <strong>1050 Wien</strong> kündigt Dancing Noodles vom 1. bis 13. Dezember 2026 einen 20-€-Gutschein ab 100 € Konsum an. Der <a href="dancing-noodles-20-euro-gutschein-wien.html">Guide zum Dancing-Noodles-Gutschein in Margareten</a> erklärt die Ausgabe und die noch offene Einlösefrist.</p>`],
       ['1020', '1020 Wien: Kebab mit Getränk um 5 Euro bei Abra Kebapra', `<p>In der <strong>Vorgartenstraße 144</strong> direkt an der U1 kündigt Abra Kebapra <strong>Kebab plus Pepsi oder Ayran um 5 Euro</strong> an. Der <a href="abra-kebapra-kebab-getraenk-5-euro-wien.html">Abra-Kebapra-Guide für die Leopoldstadt</a> erklärt die Auswahl, die regulären Öffnungszeiten und den Preischeck vor der Bestellung. Händlerquelle am 1. Dezember 2026 gelesen; kein festes Enddatum veröffentlicht. Der Preis ist nicht für Lieferbestellungen bestätigt.</p>`],
       ['1170', '1170 Wien: drei Hamburger in der Burgermanufaktur', `<p>In der <strong>Hernalser Hauptstraße 149</strong> bietet die Burgermanufaktur ein Dreierpaket Hamburger um <strong>17,34 Euro bei Online-Zahlung</strong> an. Der <a href="burgermanufaktur-3-hamburger-wien-hernals.html">Burgermanufaktur-Guide für Hernals</a> erklärt den Stückpreis von 5,78 Euro, die Abholung und mögliche Lieferkosten. Kein festes Kalenderende veröffentlicht; Variante und Gesamtbetrag vor der Bestellung kontrollieren.</p>`],
       ['1180', '1180 Wien: Kaffee und Kuchen im Blumencafé', `<p>Für Währing ergänzt der am 31. Oktober 2026 recherchierte <a href="blumencafe-kaffee-kuchen-6-euro-wien.html">Blumencafé-Guide</a> eine Kaffee-und-Kuchen-Kombination für <strong>6 Euro</strong>: Gersthofer Straße 30, 1180 Wien. Werktags angekündigt, ohne festes Kalenderende. Auswahl, Uhrzeit und die Einordnung von Samstag oder Feiertagen vor dem Besuch bestätigen.</p>`],
@@ -1077,6 +1154,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
       ['1150', '1150 Wien: Bubble Tea als Zugabe am Westbahnhof', `<p>DimsumBabe kündigt am <strong>Wiener Westbahnhof</strong> einen Bubble Tea zum Kauf einer Portion Gyoza oder Xiao Long Bao an. Kostenlos ist die Getränkezulage, nicht die vollständige Mahlzeit. Eine feste Frist ist nicht angegeben.</p><p>Prüfe vor der Bestellung die laufende Aktion, teilnehmende Sorten und Größen. Der <a href="dimsumbabe-bubble-tea-gratis-westbahnhof-wien.html">DimsumBabe-Guide</a> dokumentiert die gesicherte TikTok-Ankündigung mit ihren offenen Punkten.</p>`],
       ['1010', '1010 Wien: 10 Euro Restaurant-Gutschein bei Ganesha', `<p>Für indisches Essen in der <strong>Inneren Stadt</strong> führt Gutschein.at einen Ganesha-Gutschein: <strong>10 Euro Rabatt ab 50 Euro Konsumation</strong>. Das Restaurant liegt in der <strong>Eschenbachgasse 4, 1010 Wien</strong>. Bei genau 50 Euro sind das 20 Prozent Ersparnis; bei einem höheren Rechnungsbetrag bleiben es 10 Euro, nicht pauschal 20 Prozent.</p><p>Die <a href="https://www.gutschein.at/ganesha-restaurant/10-euro-gutschein" rel="noopener" data-track="deal_outbound">Gutscheinseite mit Bedingungen</a> nennt den <strong>31. Dezember 2026</strong> als Enddatum, Konsumation im Restaurant und höchstens einen Gutschein pro Bestellung und Person. Keine Barablöse. Kündige den Gutschein vor der Bestellung an und lass dir den mobilen Einlösevorgang vom Personal erklären: Die allgemeine Anleitung der Plattform erwähnt auch Lieferung, während die konkrete Bedingung das Restaurant nennt.</p><p>Mehr zur Einlösung findest du im <a href="ganesha-10-euro-gutschein-50-euro-wien.html">Ganesha-Gutschein-Guide</a>.</p><p>Für süße Mitbringsel am <strong>Neuer Markt 8a</strong> gibt es den <a href="vienna-sweets-3plus1-wien-neuer-markt.html">Vienna-Sweets-Guide zu 3+1 auf ausgewählte Süßwaren</a>, mit Kostproben und getrenntem Beutelpreisvergleich. Das ist ein Einkaufsvorteil, kein Mittagessen.</p>`],
       ['1080', '1080 Wien: Kaffee um 2,50 Euro im Café Hummel', `<p>Für einen günstigen Kaffee in der <strong>Josefstadt</strong> nennt das Café Hummel seine Early-Hummel-Aktion: <strong>Montag bis Freitag von 08:00 bis 09:00 Uhr kostet jeder Kaffee 2,50 Euro</strong>. Die Adresse lautet <strong>Josefstädter Straße 66, 1080 Wien</strong>.</p><p>Die <a href="https://cafehummel.at/" rel="noopener" data-track="deal_outbound">offizielle Café-Hummel-Seite</a> nennt kein festes Ende. Der Preis ist an das enge Zeitfenster gebunden; er gilt nicht als ganztägiger Kaffeepreis und ist kein kostenloses Frühstück. Prüfe die Aktion vor der Anfahrt erneut, besonders an Feiertagen.</p><p>Andere Aktionen, bei denen das Getränk tatsächlich kostenlos sein kann, findest du unter <a href="gratis-kaffee-wien.html">Gratis Kaffee in Wien</a>.</p>`],
+      ['1100', '1100 Wien: zwei Pizzen zur Abholung bei DCIP Bistro', `<p>In der <strong>Hintschiggasse 1</strong> bietet DCIP Bistro bis einschließlich <strong>31. Jänner 2027</strong> Pizza 1+1 zur Abholung: Die zweite muss gleich teuer oder günstiger sein. Andere Rabatte sind ausgeschlossen. Telefonische Bestellung und täglich angekündigte Abendzeiten stehen im <a href="dcip-bistro-pizza-1plus1-wien-favoriten.html">DCIP-Guide mit Abholcheck</a>.</p>`],
       ['1110', '1110 Wien: Geburtstagsbuffet bei Watertuin', `<p>Wer am Geburtstag in <strong>Simmering</strong> essen gehen möchte, findet bei Watertuin einen bedingten Gratisvorteil. Das Lokal ist laut <a href="https://www.watertuin.at/kontakt" rel="noopener">offizieller Kontaktseite</a> in der <strong>Etrichstraße 23, 1110 Wien</strong>.</p><p>Die <a href="https://www.watertuin.at/aktionen" rel="noopener" data-track="deal_outbound">Geburtstagsaktion bei Watertuin</a> umfasst Essen und Trinken für das Geburtstagskind. Mindestens eine erwachsene Begleitperson muss den normalen Vollpreis zahlen; eine Reservierung ist verpflichtend. Fällt der Geburtstag auf einen Dienstag, nennt Watertuin als Ausnahme den folgenden Mittwoch oder Donnerstag. Die Aktion gilt bis auf Widerruf.</p><p>Für die Gruppe ist der Besuch deshalb nicht komplett kostenlos. Vergleiche den aktuellen Preis der Begleitung vor der Reservierung. Weitere Möglichkeiten für deinen Tag stehen unter <a href="geburtstag-gratis-wien.html">Geburtstag gratis in Wien: Essen und Eintritt</a>.</p>`],
       ['1220', '1220 Wien: Kindergerichte zum halben Preis in Kagran', `<p>Im Gasthaus Napoleon am <strong>Kagraner Platz 33</strong> gibt es laut Aktionsseite montags bis freitags von 15:30 bis 17:30 Uhr <strong>50 % auf Kindergerichte für Kinder bis 12 Jahre</strong>. Im <a href="napoleon-kinder-happy-hour-wien.html">Napoleon-Guide zur Kinder-Happy-Hour</a> findest du die Beispielpreise, die U1-Anfahrt und die abweichende Endzeit auf der Kinderkarte.</p><p>Ab 16 Uhr gibt es außerdem den <a href="xxxlutz-schnitzel-happy-hour-wien.html">XXXLutz-Happy-Hour-Guide mit zwei Schnitzeln um 8 € als Abholpreis</a>, inklusive Wagramer Straße 248, Küchenzeiten und Frist bis 8. Dezember 2026. Die dort verlinkten Wiener Restaurants sind sonntags regulär geschlossen.</p><p>Ab 1. Dezember kündigt das Restaurant Zum Schinakl am Laberlweg 19 außerdem <a href="schinakl-pizza-rabatt-wien-alte-donau.html">3,60 Euro weniger je Pizza an der Alten Donau</a> an, mindestens bis Ende 2026. Der Guide trennt den festen Euro-Nachlass von einem Prozentrabatt und erklärt Küchenzeiten sowie berechnete Preisbeispiele.</p>`],
       ['kosten', 'Gratis, Rabatt oder 1+1: Was lohnt sich für dich?', `<p>Ein günstiges Essen in Wien beginnt mit dem <strong>tatsächlichen Gesamtpreis</strong>. Ein Mindestumsatz-Gutschein spart nur, wenn du diesen Betrag ohnehin ausgeben möchtest. Für einen Kaffee reicht ein zeitlich begrenzter Fixpreis; ein Geburtstagsangebot setzt dagegen den richtigen Tag und oft Begleitung voraus.</p><ul><li><strong>Allein unterwegs:</strong> Prüfe, ob ein Vorteil eine zweite zahlende Person verlangt.</li><li><strong>Zu zweit essen:</strong> Vergleiche 1+1-Angebote mit dem regulären Einzelpreis und möglichen Menü-Ausnahmen.</li><li><strong>Mittagessen oder Frühstück:</strong> Achte auf die konkrete Uhrzeit; ein Morgenangebot gilt nicht automatisch mittags.</li><li><strong>Liefern lassen:</strong> Liefer- und Servicegebühren können einen Rabatt verkleinern. Prüfe den Endbetrag, nicht nur die Prozentangabe.</li></ul><p>Für weitere Food-Aktionen vergleiche <a href="gratis-essen-wien.html">Gratis Essen in Wien</a>, <a href="restaurant-gutscheine-wien.html">Restaurant-Gutscheine in Wien</a> und <a href="eins-plus-eins-wien.html">1+1-Angebote</a>. Veraltete Eröffnungspreise sind kein Beleg für einen heutigen Deal.</p>`],
