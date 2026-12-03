@@ -164,6 +164,7 @@ test('workflow checkpoints only review files under the existing writer queue bef
   const workflow = fs.readFileSync(new URL('../.github/workflows/validate-live-deals.yml', import.meta.url), 'utf8');
   const persistence = workflow.split('name: Persist completed LLM evidence before later maintenance')[1].split('\n      - name:')[0];
   assert.match(persistence, /scripts\/commit-generated\.mjs/);
+  assert.match(persistence, /--live-review-checkpoint-only/);
   assert.match(persistence, /--files docs\/source-review-cache\.json docs\/live-deal-llm-checkpoint\.json docs\/live-deal-llm-review\.json/);
   assert.doesNotMatch(persistence, /--force|docs\/deals\.json|git push/);
   assert.match(workflow, /group: deal-state-writer/);

@@ -118,6 +118,7 @@ function parseArgs(argv) {
     retries: Number.isFinite(DEFAULT_RETRIES) && DEFAULT_RETRIES >= 0 ? DEFAULT_RETRIES : 4,
     skipConflicts: false,
     replaceConflicts: false,
+    liveReviewCheckpointOnly: false,
     patterns: [],
   };
 
@@ -140,6 +141,8 @@ function parseArgs(argv) {
       parsed.skipConflicts = true;
     } else if (arg === '--replace-conflicts') {
       parsed.replaceConflicts = true;
+    } else if (arg === '--live-review-checkpoint-only') {
+      parsed.liveReviewCheckpointOnly = true;
     } else if (arg === '--files') {
       continue;
     } else {
@@ -153,7 +156,27 @@ function parseArgs(argv) {
   if (parsed.patterns.length === 0) {
     throw new Error('Missing --files <path> [path...]');
   }
+  if (parsed.liveReviewCheckpointOnly && (parsed.skipConflicts || parsed.replaceConflicts
+      || parsed.patterns.length !== LIVE_REVIEW_CHECKPOINT_FILES.length
+      || new Set(parsed.patterns).size !== LIVE_REVIEW_CHECKPOINT_FILES.length
+      || parsed.patterns.some(file => !LIVE_REVIEW_CHECKPOINT_FILES.includes(file)))) {
+    throw new Error('Live review checkpoint requires only the three exact review outputs and forbids conflict overrides');
+  }
   return parsed;
+}
+
+const LIVE_REVIEW_CHECKPOINT_FILES = ['docs/source-review-cache.json',
+  'docs/live-deal-llm-checkpoint.json', 'docs/live-deal-llm-review.json'];
+const LIVE_REVIEW_CHECKPOINT_INPUTS = ['docs/deals.json', 'scripts/review-live-deals-llm.mjs',
+  'scripts/live-deal-llm-patch-utils.mjs', 'scraper/source-review-cache.js',
+  'scraper/ai-credit-budget.js', 'reviews/ai-credit-policy.json'];
+
+function assertLiveReviewCheckpointInputs(baseRef, headRef) {
+  for (const file of LIVE_REVIEW_CHECKPOINT_INPUTS) {
+    if (contentHash(remoteFileContent(baseRef, file)) !== contentHash(remoteFileContent(headRef, file))) {
+      throw new Error(`Live review checkpoint source changed on remote: ${file}; rerun on latest source`);
+    }
+  }
 }
 
 function normalizeRepoPath(value) {
@@ -711,7 +734,10 @@ async function main() {
   let integrityConsistency;
   let integrity;
   const dealsPath = 'docs/deals.json';
-  await includeOverdueIntegrityFeed(options, dealsPath);
+  // This narrowly allowlisted durability write must never publish a feed that
+  // earlier maintenance steps have not finished. Ordinary publications retain
+  // the existing opportunistic integrity audit and every feed safety guard.
+  if (!options.liveReviewCheckpointOnly) await includeOverdueIntegrityFeed(options, dealsPath);
   const includesDealsFeed = options.patterns
     .map(normalizeRepoPath)
     .includes(dealsPath);
@@ -924,6 +950,9 @@ async function main() {
   }
 
   const states = minimizeCapturedPublicStates(captureFiles(changedFiles));
+  if (options.liveReviewCheckpointOnly && states.some(state => !LIVE_REVIEW_CHECKPOINT_FILES.includes(state.path))) {
+    throw new Error('Live review checkpoint cannot publish non-review files');
+  }
   assertPublicationSafe(states);
   assertNoPrivateCommunityOutput(states);
   const mapConsistency = captureMapConsistency(states, baseRef, mapReadInputs);
@@ -935,6 +964,7 @@ async function main() {
     for (let attempt = 1; attempt <= options.retries + 1; attempt += 1) {
       fetchRemote(options.remote, options.branch);
       const headRef = cleanText(gitOutput(['rev-parse', remoteRef(options.remote, options.branch)]));
+      if (options.liveReviewCheckpointOnly) assertLiveReviewCheckpointInputs(baseRef, headRef);
       // Always compare with the original checkout, including on push retries.
       const mapRemoteHashes = assertMapRemoteInputs(mapConsistency, headRef);
       assertBlogConsistency(blogConsistency, states, headRef);

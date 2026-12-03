@@ -66,7 +66,7 @@ jobs:
           retention-days: 90
 
       - name: Test live review checkpoints and cache boundaries
-        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-source-review-cache.mjs
+        run: node --test scripts/test-live-deal-llm-resume.mjs scripts/test-source-review-cache.mjs scripts/test-live-review-checkpoint-publisher.mjs
 
       - name: LLM review live feed
         id: llm_review
@@ -106,7 +106,7 @@ jobs:
       - name: Persist completed LLM evidence before later maintenance
         if: ${{ always() && !cancelled() && steps.llm_review.outcome != 'skipped' && steps.llm_review.outcome != '' }}
         run: |
-          node scripts/commit-generated.mjs --message "Checkpoint source-bound live reviews" --files docs/source-review-cache.json docs/live-deal-llm-checkpoint.json docs/live-deal-llm-review.json
+          node scripts/commit-generated.mjs --live-review-checkpoint-only --message "Checkpoint source-bound live reviews" --files docs/source-review-cache.json docs/live-deal-llm-checkpoint.json docs/live-deal-llm-review.json
 
       - name: Write disabled LLM review report
         if: ${{ vars.ENABLE_LIVE_DEAL_LLM_REVIEW != '1' }}
