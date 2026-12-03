@@ -55,7 +55,9 @@ test('existing URL health request reads fresh source proof without a second requ
 test('changed, expired, hidden or redirected source cannot confirm an ongoing offer', () => {
   for (const body of [html.replace('€ 1,–', '€ 2,–'), html.replace('</article>', '<p>Aktion abgelaufen.</p></article>'),
     html.replace('</article>', '<span>Nur bis 30.11.2026</span></article>'), html.replace('<main>', '<main hidden>'),
-    html.replace('<header>', '<header style="display: none">'), html.replace('https://stroeck.at/newsletter/', 'https://example.com/'),
+    html.replace('<header>', '<header style="display: none">'), html.replace('<main>', '<main style="DISPLAY : NONE">'),
+    html.replace('<main>', '<template><main>').replace('</main>', '</main></template>'),
+    html.replace('https://stroeck.at/newsletter/', 'https://example.com/'),
     html.replace('rel="canonical"', 'rel="other"')]) assert.equal(readCommunityCurrentOffer(body, url, url), null);
   assert.equal(readCommunityCurrentOffer(html, url, url + '?archive=1'), null);
   assert.equal(readCommunityCurrentOffer(html, 'https://example.com/', 'https://example.com/'), null);

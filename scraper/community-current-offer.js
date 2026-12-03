@@ -13,8 +13,8 @@ const clean = value => String(value || '').replace(/\s+/gu, ' ').trim();
 export function readCommunityCurrentOffer(html, requestedUrl, finalUrl) {
   if (requestedUrl !== sourceUrl || finalUrl !== sourceUrl) return null;
   const $ = load(html);
-  const hidden = '[hidden],[aria-hidden="true"],.hidden,.visually-hidden,[style*="display:none"],[style*="display: none"],[style*="visibility:hidden"],[style*="visibility: hidden"]';
-  $(hidden).remove();
+  $('script,style,noscript,template,[hidden],[aria-hidden="true"],.hidden,.visually-hidden,.d-none').remove();
+  $('[style]').filter((_, node) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(node).attr('style'))).remove();
   const article = $('main article.single-article');
   if (article.length !== 1 || $('link[rel="canonical"]').length !== 1
     || $('link[rel="canonical"]').attr('href') !== sourceUrl
