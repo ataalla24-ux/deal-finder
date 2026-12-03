@@ -1,4 +1,5 @@
 name: Apify 2 Vienna Food Discovery
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'audit' && 'Apify 2 credential audit' || github.workflow }}
 
 on:
   workflow_dispatch:
@@ -19,8 +20,33 @@ permissions:
   contents: write
 
 jobs:
-  discover:
+  source-admission:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.APIFY_2_DISCOVERY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      allowed: ${{ steps.claim.outputs.allowed || steps.audit.outputs.allowed }}
+    steps:
+      - id: audit
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'audit' }}
+        run: echo 'allowed=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'audit' }}
+      - uses: actions/setup-node@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'audit' }}
+        with:
+          node-version: '22'
+      - id: claim
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'audit' }}
+        env:
+          SOURCE_WORKFLOW: apify-discovery.yml
+          COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
+        run: node scripts/claim-scheduled-source.mjs
+  discover:
+    needs: source-admission
+    if: ${{ (github.event_name == 'workflow_dispatch' || vars.APIFY_2_DISCOVERY_ENABLED == 'true') && needs.source-admission.outputs.allowed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

@@ -2,6 +2,7 @@ import { isFoodOrDrinkDeal } from '../../scraper/native-weekly-utils.js';
 import { readPublicDealRecords, invalidatePublicDealRecords } from './public-deal-state-cache.js';
 import { DailyPushService } from './daily-push.js';
 import { enqueueDealRemoval, checkDealRemovalIntent, cancelDealRemovalRecovery } from './deal-removal-recovery.js';
+import { claimScheduledSourceRun } from './scheduled-source-recovery.js';
 import * as pendingDealEditor from './pending-deal-editor.js';
 import { acknowledgeCommunitySlackCleanup, activeCommunityRecord, communityExpiry, dueCommunitySlackReceipts,
   getCommunityReview, listCommunityKeys, purgeExpiredCommunitySubmissions, putCommunityReview,
@@ -4251,6 +4252,17 @@ export default {
     if (path === '/api/discovery/watchdog' && request.method === 'GET') {
       if (!requireCommunitySync(request, env) && !requireAdmin(request, env)) return invalid('Unauthorized', 401);
       return json({ ok: true, watchdog: await getJsonKV(env, 'watchdog:discovery:health') });
+    }
+
+    if (path === '/api/discovery/source-run-claim' && request.method === 'POST') {
+      if (!requireCommunitySync(request, env) && !requireAdmin(request, env)) return invalid('Unauthorized', 401);
+      if (Number(request.headers.get('content-length') || 0) > 1024) return invalid('Payload too large', 413);
+      const raw = await request.text();
+      if (raw.length > 1024) return invalid('Payload too large', 413);
+      let body;
+      try { body = JSON.parse(raw); } catch { return invalid('Invalid JSON'); }
+      try { return json({ ok: true, ...await claimScheduledSourceRun(env, body) }); }
+      catch { return invalid('Source admission unavailable', 503); }
     }
 
     if (request.method === 'GET' && path.startsWith('/d/')) {

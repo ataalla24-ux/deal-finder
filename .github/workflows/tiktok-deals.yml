@@ -37,8 +37,27 @@ permissions:
   actions: read
 
 jobs:
-  scan-deals:
+  source-admission:
     if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      allowed: ${{ steps.claim.outputs.allowed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: claim
+        env:
+          SOURCE_WORKFLOW: tiktok-deals.yml
+          COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
+        run: node scripts/claim-scheduled-source.mjs
+  scan-deals:
+    needs: source-admission
+    if: ${{ (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '')) && needs.source-admission.outputs.allowed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
