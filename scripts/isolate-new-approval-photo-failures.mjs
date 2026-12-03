@@ -54,6 +54,11 @@ export async function isolateApprovalPhotoFailures({previousFeed, root=process.c
     }
   }
   if (!rejected.length) return [];
+  // Workflow logs are public. Report only fixed reason codes, never a row,
+  // source URL or raw exception from the private queue.
+  const reasonCodes = [...new Set(rejected.map(row => /^[a-z][a-z-]{2,79}$/.test(row.reason)
+    ? row.reason : 'photo-verification-failed'))].sort();
+  console.log(`Approval isolation codes: ${reasonCodes.join(', ')}`);
   const queue = read(queuePath), feedback = read(reviewPath);
   const result = isolateNewPhotoFailures({previous, proposed:list(feed), beforeQueue:list(snapshot),
     queue:list(queue), feedback:feedback.events, rejected});

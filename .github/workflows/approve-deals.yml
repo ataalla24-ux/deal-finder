@@ -34,6 +34,9 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      published_commit: ${{ steps.push.outputs.published_commit }}
+      published_parent: ${{ steps.push.outputs.published_parent }}
     
     steps:
       - name: 📥 Checkout Repository
@@ -56,7 +59,7 @@ jobs:
       - name: Test immediate approval safeguards
         run: |
           node scripts/test-generated-state-merge.mjs
-          SENTRY_DISABLED=1 node --test scripts/test-isolate-new-approval-photo-failures.mjs scripts/test-community-single-approval.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-isolate-new-approval-photo-failures.mjs scripts/test-community-single-approval.mjs scripts/test-verify-slack-approval-public.mjs
           SENTRY_DISABLED=1 node --test scripts/test-reviewed-social-official-source.mjs
           SENTRY_DISABLED=1 node scripts/test-discovery-non-consumer-offers.mjs
           SENTRY_DISABLED=1 node scripts/test-map-location-classification.mjs
@@ -147,6 +150,7 @@ jobs:
         run: npm run logos:cache
 
       - name: 📤 Push Approved Deals
+        id: push
         env:
           # Replay newly verified locations from the approval cache, without another lookup.
           MAP_SOURCE_REQUESTS: '0'
@@ -161,3 +165,25 @@ jobs:
         env:
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
         run: node scripts/community-private-state.mjs save-queue
+
+  confirm-public-feed:
+    needs: approve-deals
+    if: needs.approve-deals.outputs.published_commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.approve-deals.outputs.published_commit }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm newly approved offers at the public API
+        env:
+          APPROVAL_PUBLISHED_COMMIT: ${{ needs.approve-deals.outputs.published_commit }}
+          APPROVAL_PUBLISHED_PARENT: ${{ needs.approve-deals.outputs.published_parent }}
+        run: node scripts/verify-slack-approval-public.mjs

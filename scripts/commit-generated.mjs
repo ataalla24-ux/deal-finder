@@ -717,11 +717,13 @@ async function main() {
     .includes(dealsPath);
   const needsFlightSelection = includesDealsFeed && (fs.existsSync(FLIGHT_ALTERNATIVES_PATH)
     || (fs.existsSync(dealsPath) && JSON.parse(fs.readFileSync(dealsPath, 'utf8')).deals?.some(isViennaFlight)));
-  if (needsFlightSelection) {
+  const reconcileFlightsForCommit = async () => {
+    if (!needsFlightSelection) return;
     const { reconcileCityFlightFeed } = await import('./cheapest-city-flights.mjs');
     const previous = JSON.parse(remoteFileContent(baseRef, dealsPath) || '{}');
     const visibleIds = new Set((previous.deals || []).map(deal => deal.id));
     const flights = reconcileCityFlightFeed({ visibleIds });
+    flightConsistency = undefined;
     if (flights && (statusChanged(dealsPath) || statusChanged(FLIGHT_ALTERNATIVES_PATH))) {
       const paths = [FLIGHT_ALTERNATIVES_PATH, 'docs/deal-moderation.json',
         'docs/live-deal-edits.json', 'scripts/cheapest-city-flights.mjs', 'scraper/vienna-flight-offer.js'];
@@ -731,7 +733,8 @@ async function main() {
       options.patterns.push(FLIGHT_ALTERNATIVES_PATH);
       if (statusChanged('docs/deal-review-feedback.json')) options.patterns.push('docs/deal-review-feedback.json');
     }
-  }
+  };
+  await reconcileFlightsForCommit();
   if (includesDealsFeed && fs.existsSync('reviews/live-deal-integrity-policy.json')) {
     const { runLiveDealIntegrity, INTEGRITY_OUTPUTS } = await import('./live-deal-integrity.mjs');
     integrity = await runLiveDealIntegrity();
@@ -772,6 +775,9 @@ async function main() {
         const blocked = await isolate();
         if (!blocked.length) break;
         console.log(`Held ${blocked.length} new approval candidate(s); existing live locks remain protected`);
+        // Isolation rolls back the held candidate's photo edit. Recompute
+        // flight selection on the final edit store, not on that discarded edit.
+        await reconcileFlightsForCommit();
         if (!integrity?.enabled) break;
         if (pass >= 2) throw Error('Approval feed did not stabilize after photo isolation');
         const {runLiveDealIntegrity} = await import('./live-deal-integrity.mjs');
@@ -965,6 +971,8 @@ async function main() {
       const pushed = pushCommit(commit, options.remote, options.branch);
       if (pushed.status === 0) {
         console.log(`Pushed generated commit ${commit.slice(0, 12)} to ${options.remote}/${options.branch}`);
+        if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT,
+          `published_commit=${commit}\npublished_parent=${headRef}\n`);
         return;
       }
 
