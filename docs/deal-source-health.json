@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:59:46.892Z",
+  "generatedAt": "2026-12-03T21:59:28.295Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-03T20:40:37.539Z",
-      "lastPublicCheck": "2026-12-03T19:14:14.216Z",
+      "feedbackUpdatedAt": "2026-12-03T21:40:17.605Z",
+      "lastPublicCheck": "2026-12-03T21:48:22.390Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
         "confirmedApproved": 0,
@@ -76,6 +76,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 76,
+        "totalDeals": 93
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 75,
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 55,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 54,
-        "totalDeals": 99
       }
     ],
     "topMissionSources": [
@@ -136,9 +136,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 69,
+        "coverageScore": 70,
         "totalDeals": 93,
-        "fresh1dCount": 25
+        "fresh1dCount": 26
       },
       {
         "sourceKey": "member-benefits",
@@ -203,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 71,
+        "totalDeals": 93
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "sourceWeightScore": 66,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
-        "totalDeals": 93
       },
       {
         "sourceKey": "food3",
@@ -300,7 +300,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "instagram-ai",
         "food-providers",
         "vienna-websites"
@@ -383,6 +382,123 @@
       "coverageScore": 11,
       "precisionScore": 72,
       "sourceWeightScore": 66
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 93,
+      "uniqueDeals": 84,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 26,
+      "fresh7dCount": 86,
+      "viennaCount": 93,
+      "foodDrinkCount": 62,
+      "promoCount": 57,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🎄 Überrasche deine Liebsten dieses Weihnachten mit einem Freiherz-Gutschein und verschenke gemeinsame Zeit bei richtig gutem Essen",
+        "To claim yours, simply stop by and let our team know you’d like to try the special drink!",
+        "HERRENANZÜGE JETZT NUR 39 €!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-03T21:55:47.739Z",
+        "finishedAt": "2026-12-03T21:58:41.057Z",
+        "observedAt": "2026-12-03T21:58:41.057Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 200,
+          "freshlyVerified": 15,
+          "retained": 78,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-03T21:58:41.057Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 82,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 53
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "beauty",
+          "count": 4
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 46
+        },
+        {
+          "value": "gratis",
+          "count": 34
+        },
+        {
+          "value": "bogo",
+          "count": 9
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 76,
+      "missionFitScore": 63,
+      "coverageScore": 70,
+      "precisionScore": 76,
+      "sourceWeightScore": 71
     },
     {
       "sourceKey": "food3",
@@ -782,125 +898,6 @@
       "coverageScore": 49,
       "precisionScore": 47,
       "sourceWeightScore": 49
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 93,
-      "uniqueDeals": 84,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 25,
-      "fresh7dCount": 86,
-      "viennaCount": 93,
-      "foodDrinkCount": 61,
-      "promoCount": 58,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "To claim yours, simply stop by and let our team know you’d like to try the special drink!",
-        "HERRENANZÜGE JETZT NUR 39 €!",
-        "Bei uns ist jeden Tag Happy Hour – und das den ganzen Tag!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-03T20:44:56.074Z",
-        "finishedAt": "2026-12-03T20:58:45.366Z",
-        "observedAt": "2026-12-03T20:58:45.366Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1368,
-          "freshlyVerified": 22,
-          "retained": 71,
-          "newCollectorIds": 6
-        },
-        "lastSuccessfulAt": "2026-12-02T20:00:42.077Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 5,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 52
-        },
-        {
-          "value": "shopping",
-          "count": 14
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 4
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 45
-        },
-        {
-          "value": "gratis",
-          "count": 35
-        },
-        {
-          "value": "bogo",
-          "count": 9
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 63,
-      "coverageScore": 69,
-      "precisionScore": 76,
-      "sourceWeightScore": 63
     },
     {
       "sourceKey": "joe",
