@@ -1,8 +1,8 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-03T13:23:48.489Z",
-  "beforeCount": 73,
-  "afterCount": 73,
+  "checkedAt": "2026-12-03T19:14:10.846Z",
+  "beforeCount": 75,
+  "afterCount": 75,
   "hidden": [],
   "corrected": [],
   "review": [
@@ -34,18 +34,37 @@
       "fields": [
         "description"
       ]
+    },
+    {
+      "id": "g2-1hlgnly",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
+      ]
     }
   ],
   "newHides": 0,
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 73,
+    "assessedCount": 75,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 73,
+    "keptCount": 75,
     "assessments": [
+      {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
+      },
+      {
+        "id": "meta-ig-18116992763200443",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "meta-ig-18144035935652051",
         "eligible": false,
@@ -290,7 +309,7 @@
         "id": "benefit-drei-plus-bc992fd55c290e1f",
         "eligible": false,
         "action": "retained",
-        "reason": "not-expired-or-safety-grace"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -487,13 +506,13 @@
     ]
   },
   "ai": {
-    "attempted": 1,
+    "attempted": 0,
     "corrected": 0,
     "deferred": 0,
     "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -532,9 +551,18 @@
       "fields": [
         "dates"
       ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-04T13:23:48.489Z",
-      "lastAttemptAt": "2026-12-03T13:23:48.489Z"
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
+    },
+    {
+      "id": "g2-1hlgnly",
+      "fields": [
+        "title"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ]
 }
