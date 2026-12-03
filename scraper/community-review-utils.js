@@ -25,6 +25,20 @@ export function prepareCommunityApproval(deal, now = new Date()) {
     ? 'Community-Aktionszeitraum unklar: kein Ablaufdatum angegeben. Aktuelles Angebot ohne Enddatum muss an der offiziellen Quelle bestätigt werden.'
     : 'Community-Aktionszeitraum unklar: Datum nicht eindeutig zuordenbar. Bitte den belegten Zeitraum unter Bearbeiten ergänzen.' });
   const structuredEnd = String(deal.validOn || deal.validUntil || deal.expires || '').slice(0, 10);
+  const namedMonthRange = raw.match(/^(?:vom?\s+)?(\d{1,2})\.\s*(?:bis|[-–])\s*(\d{1,2})\.\s*([\p{L}]+)\s+(20\d{2})$/iu);
+  if (namedMonthRange) {
+    const [, firstDay, lastDay, monthName, year] = namedMonthRange;
+    const months = {januar: 1, jänner: 1, februar: 2, märz: 3, maerz: 3, april: 4, mai: 5,
+      juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12};
+    const month = months[monthName.toLowerCase()];
+    const first = calendarDate(+year, month, +firstDay), last = calendarDate(+year, month, +lastDay);
+    if (!first || !last || first > last || structuredEnd && structuredEnd !== last) return fail();
+    const format = day => day.split('-').reverse().join('.');
+    const prepared = prepareCommunityApproval({...deal, expiresOriginal: `${format(first)} bis ${format(last)}`}, now);
+    if (prepared.communityApprovalIssue) return fail();
+    return {...prepared, expiresOriginal: raw, expiryDisplayText: raw,
+      communityDateReview: {...prepared.communityDateReview, literal: raw}};
+  }
   const nativePeriod = raw.match(/^(\d{2})\.(\d{2})\.(20\d{2})(?:, ([0-2]\d):([0-5]\d))?(?: bis (\d{2})\.(\d{2})\.(20\d{2})(?:, ([0-2]\d):([0-5]\d))?)?(?: Uhr)?$/);
   if (nativePeriod) {
     const [, day, month, year, hour, minute, endDay, endMonth, endYear, endHour, endMinute] = nativePeriod;

@@ -26,7 +26,23 @@ test('a human-reviewed Punsch price bundle is concrete without generic promotion
     const result = await validate({ ...input, title: input.title.replace('1,99 EUR', price) });
     assert.equal(result.allowedDeals.length, 1, JSON.stringify(result.results[0].decision));
     assert.equal(result.results[0].decision.expiryDate, '2026-12-13');
+    assert.equal(result.allowedDeals[0].validFrom, '2026-12-05');
   }
+});
+
+test('explicit month-name range preserves both days and never clamps or overrides a conflicting date', () => {
+  const prepared = prepareCommunityApproval(input, now);
+  assert.equal(prepared.validFrom, '2026-12-05');
+  assert.equal(prepared.validUntil, '2026-12-13');
+  assert.equal(prepared.expiryKind, 'range');
+  assert.equal(prepared.communityDateReview.literal, input.expiresOriginal);
+  assert.equal(prepared.communityDateReview.yearAnchoredToSubmission, false);
+  for (const patch of [
+    {expiresOriginal: '5. bis 33. Dezember 2026'}, {expiresOriginal: '13. bis 5. Dezember 2026'},
+    {expiresOriginal: '5. bis 13. Unbekannt 2026'}, {expires: '2026-12-14'},
+    {validFrom: '2026-12-06'}, {validOn: '2026-12-05'},
+  ]) assert.ok(prepareCommunityApproval({...input, ...patch}, now).communityApprovalIssue);
+  assert.deepEqual(prepareCommunityApproval({...input, pipelineLifecycle: {}}, now), {...input, pipelineLifecycle: {}});
 });
 
 test('the extension does not alter collector or unreviewed intake classification', async () => {
