@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T08:17:31.893Z",
+  "generatedAt": "2026-12-03T08:50:13.836Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 740,
-    "uniqueCandidates": 715,
-    "distinctCandidates": 727,
-    "duplicateClusters": 12,
+    "totalCandidates": 733,
+    "uniqueCandidates": 712,
+    "distinctCandidates": 722,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -88,16 +88,16 @@
         "totalDeals": 101
       },
       {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 54,
+        "totalDeals": 44
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 53,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "instagram-discovery",
-        "sourceLabel": "Daily Sync Instagram Discovery",
-        "healthScore": 39,
-        "totalDeals": 3
       }
     ],
     "topMissionSources": [
@@ -159,7 +159,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 48,
         "totalDeals": 75,
-        "fresh1dCount": 8
+        "fresh1dCount": 7
       },
       {
         "sourceKey": "gutscheine",
@@ -298,7 +298,6 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
-        "firecrawl4",
         "joe",
         "power",
         "wien-combined",
@@ -504,9 +503,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 101,
-      "uniqueDeals": 96,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 97,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 4,
@@ -607,6 +606,114 @@
       "sourceWeightScore": 49
     },
     {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 44,
+      "uniqueDeals": 37,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 7,
+      "fresh1dCount": 0,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 44,
+      "promoCount": 22,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "1+1 Schnitzel GRATIS: zwei Portionen Schnitzel zum Preis von einer Portion",
+        "1+1 Crispy Chicken GRATIS: zwei Crispy Chicken zum Preis von einem",
+        "10 € Rabatt ab 40 € Konsumation (entspricht 25 % Rabatt am Mindestumsatz)"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-03T08:44:24.557Z",
+        "finishedAt": "2026-12-03T08:49:34.118Z",
+        "observedAt": "2026-12-03T08:49:34.118Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 11,
+          "normalizedCandidates": 11,
+          "verifiedCandidates": 44,
+          "previousDeals": 51,
+          "acceptedDeals": 44,
+          "rejectedDeals": 8,
+          "retained": 42
+        },
+        "durationMs": 309561,
+        "rejectedByReason": {
+          "post-verification-rejected": 8
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-03T08:49:34.118Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 11,
+        "confirmedApproved": 2,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0.1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 43
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 26
+        },
+        {
+          "value": "bogo",
+          "count": 12
+        },
+        {
+          "value": "gratis",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 51,
+      "coverageScore": 26,
+      "precisionScore": 50,
+      "sourceWeightScore": 47
+    },
+    {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
       "inventoryAvailable": true,
@@ -703,7 +810,7 @@
       "uniqueDeals": 70,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 1,
-      "fresh1dCount": 8,
+      "fresh1dCount": 7,
       "fresh7dCount": 69,
       "viennaCount": 75,
       "foodDrinkCount": 45,
@@ -813,119 +920,6 @@
       "coverageScore": 48,
       "precisionScore": 71,
       "sourceWeightScore": 55
-    },
-    {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 51,
-      "uniqueDeals": 41,
-      "duplicateDeals": 10,
-      "duplicateAcrossSources": 8,
-      "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 50,
-      "promoCount": 25,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "dahabdoener: Let's go🔥 Die 1+1 Aktion hat begonnen✅ Zu jedem Döner ...",
-        "20-€-Gutschein für den nächsten Besuch für jedes Geburtstagskind im Dezember; einmalig pro Person, gegen Vorlage eines Ausweises und nach dem Folgen von @hiroaustria",
-        "1+1 Schnitzel gratis: zwei Portionen zum Preis von einer"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-02T04:02:57.250Z",
-        "finishedAt": "2026-12-02T04:09:12.381Z",
-        "observedAt": "2026-12-02T04:09:12.381Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 17,
-          "normalizedCandidates": 17,
-          "verifiedCandidates": 54,
-          "previousDeals": 50,
-          "acceptedDeals": 54,
-          "rejectedDeals": 9,
-          "retained": 47
-        },
-        "durationMs": 375131,
-        "rejectedByReason": {
-          "post-verification-rejected": 9
-        },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-11-30T20:04:25.508Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 11,
-        "confirmedApproved": 2,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 48
-        },
-        {
-          "value": "supermarkt",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 30
-        },
-        {
-          "value": "bogo",
-          "count": 14
-        },
-        {
-          "value": "gratis",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 28,
-      "precisionScore": 50,
-      "sourceWeightScore": 46
     },
     {
       "sourceKey": "joe",
