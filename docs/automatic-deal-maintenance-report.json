@@ -1,18 +1,25 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-04T18:34:28.626Z",
+  "checkedAt": "2026-12-04T19:43:26.878Z",
   "beforeCount": 75,
   "afterCount": 75,
   "hidden": [],
-  "corrected": [],
-  "review": [
+  "corrected": [
     {
       "id": "meta-ig-17917596060560167",
-      "reason": "copy-needs-grounded-review",
       "fields": [
         "description"
-      ]
-    },
+      ],
+      "models": {
+        "editor": "gpt-6.2-astra",
+        "review": "gpt-6.2-astra"
+      },
+      "reasoningEffort": "max",
+      "reasoningMode": "pro",
+      "method": "source-grounded-draft-and-verification"
+    }
+  ],
+  "review": [
     {
       "id": "g2-1v4lzp8",
       "reason": "copy-needs-grounded-review",
@@ -522,13 +529,13 @@
     ]
   },
   "ai": {
-    "attempted": 0,
-    "corrected": 0,
+    "attempted": 2,
+    "corrected": 1,
     "deferred": 0,
     "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -568,9 +575,9 @@
       "fields": [
         "description"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "completed",
       "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "lastAttemptAt": "2026-12-04T19:43:26.878Z"
     },
     {
       "id": "instagram-ai-d0f02774b0df",
@@ -587,9 +594,9 @@
       "fields": [
         "dates"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-04T19:16:52.464Z",
-      "lastAttemptAt": "2026-12-03T19:16:52.464Z"
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-05T19:43:26.878Z",
+      "lastAttemptAt": "2026-12-04T19:43:26.878Z"
     },
     {
       "id": "g2-1hlgnly",
