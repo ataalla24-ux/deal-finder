@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T09:03:07.274Z",
+  "generatedAt": "2026-12-04T09:17:27.892Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,15 +64,15 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 681,
-    "uniqueCandidates": 658,
-    "distinctCandidates": 669,
-    "duplicateClusters": 11,
+    "totalCandidates": 677,
+    "uniqueCandidates": 650,
+    "distinctCandidates": 663,
+    "duplicateClusters": 13,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "healthScore": 100,
+        "healthScore": 78,
         "totalDeals": 1
       },
       {
@@ -94,10 +94,10 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 56,
-        "totalDeals": 40
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 55,
+        "totalDeals": 2
       }
     ],
     "topMissionSources": [
@@ -150,7 +150,7 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 69,
+        "coverageScore": 68,
         "totalDeals": 112,
         "fresh1dCount": 0
       },
@@ -173,7 +173,7 @@
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "precisionScore": 100,
+        "precisionScore": 92,
         "totalDeals": 1
       },
       {
@@ -205,7 +205,7 @@
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "sourceWeightScore": 83,
+        "sourceWeightScore": 75,
         "totalDeals": 1
       },
       {
@@ -315,9 +315,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
       "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
+      "uniqueDeals": 0,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 1,
       "fresh7dCount": 1,
       "viennaCount": 1,
@@ -364,8 +364,8 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
+      "uniqueRate": 0,
+      "duplicateRate": 1,
       "fresh1dRate": 1,
       "fresh7dRate": 1,
       "viennaRate": 1,
@@ -385,12 +385,14 @@
           "count": 1
         }
       ],
-      "issues": [],
-      "healthScore": 100,
+      "issues": [
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 78,
       "missionFitScore": 100,
-      "coverageScore": 17,
-      "precisionScore": 100,
-      "sourceWeightScore": 83
+      "coverageScore": 16,
+      "precisionScore": 92,
+      "sourceWeightScore": 75
     },
     {
       "sourceKey": "meta-instagram",
@@ -684,110 +686,6 @@
       "sourceWeightScore": 59
     },
     {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 40,
-      "uniqueDeals": 36,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 3,
-      "foodDrinkCount": 40,
-      "promoCount": 19,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "1+1 Schnitzel GRATIS: zwei Portionen Schnitzel zum Preis von einer Portion",
-        "1+1 Crispy Chicken GRATIS: zwei Crispy Chicken zum Preis von einem",
-        "10 € Rabatt ab 40 € Konsumation (entspricht 25 % Rabatt am Mindestumsatz)"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-03T08:44:24.557Z",
-        "finishedAt": "2026-12-03T08:49:34.118Z",
-        "observedAt": "2026-12-03T08:49:34.118Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 11,
-          "normalizedCandidates": 11,
-          "verifiedCandidates": 44,
-          "previousDeals": 51,
-          "acceptedDeals": 44,
-          "rejectedDeals": 8,
-          "retained": 42
-        },
-        "durationMs": 309561,
-        "rejectedByReason": {
-          "post-verification-rejected": 8
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-03T08:49:34.118Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 6,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 39
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 25
-        },
-        {
-          "value": "bogo",
-          "count": 12
-        },
-        {
-          "value": "gratis",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 56,
-      "missionFitScore": 51,
-      "coverageScore": 29,
-      "precisionScore": 51,
-      "sourceWeightScore": 48
-    },
-    {
       "sourceKey": "firecrawl2",
       "file": "deals-pending-firecrawl2.json",
       "inventoryAvailable": true,
@@ -890,9 +788,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 112,
-      "uniqueDeals": 108,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
+      "uniqueDeals": 107,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 5,
@@ -1000,9 +898,121 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 69,
+      "coverageScore": 68,
       "precisionScore": 47,
       "sourceWeightScore": 53
+    },
+    {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 36,
+      "uniqueDeals": 30,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 1,
+      "fresh7dCount": 4,
+      "viennaCount": 5,
+      "foodDrinkCount": 35,
+      "promoCount": 17,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zushi Market: 1 BOWL UM NUR 1 EURO?! 👀🥢 Zur Eröffnung unseres ...",
+        "IKEA: HERE they are 😋⬇️ . I know finding lunch for an affordable ...",
+        "€10 IKEA-Gutschein ab €10 Konsumation im Restaurant; der Gutschein ist am selben Tag ab €50 Einkaufswert einlösbar."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-04T09:09:38.588Z",
+        "finishedAt": "2026-12-04T09:16:48.608Z",
+        "observedAt": "2026-12-04T09:16:48.608Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 14,
+          "normalizedCandidates": 14,
+          "verifiedCandidates": 36,
+          "previousDeals": 40,
+          "acceptedDeals": 36,
+          "rejectedDeals": 8,
+          "retained": 30
+        },
+        "durationMs": 430020,
+        "rejectedByReason": {
+          "post-verification-rejected": 8
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-04T09:16:48.608Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 6,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0.1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 33
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 23
+        },
+        {
+          "value": "bogo",
+          "count": 10
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 51,
+      "coverageScore": 28,
+      "precisionScore": 50,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "joe",
