@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-04T18:08:30.166Z",
+  "generatedAt": "2026-12-04T19:09:36.695Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 258,
-    "allowed": 1,
+    "total": 257,
+    "allowed": 0,
     "blocked": 257,
-    "warnings": 1,
+    "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 182,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -211,10 +211,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 4,
-        "allowed": 1,
+        "total": 3,
+        "allowed": 0,
         "blocked": 3,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 2,
           "sonstiges": 1
@@ -242,25 +242,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ig-17917596060560167",
-      "title": "20 % RABATT BEI VAMOS DÖNER",
-      "brand": "Franz-Josefs-Kai 27",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/reel/DgiRNpSR4SP/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
-      ],
-      "sourceDate": "2026-12-04T17:43:53.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2027-01-31",
-      "expirySource": "url.contentHints.title",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261130",
@@ -603,13 +585,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 285,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "events-15-20260222",
@@ -903,7 +887,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-04T18:06:30.560Z",
+      "sourceDate": "2026-12-04T19:07:16.774Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -4150,7 +4134,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4158,7 +4141,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1cub65r",
@@ -4934,7 +4917,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4942,7 +4924,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-95mok5",
@@ -5238,7 +5220,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5246,7 +5227,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-nm2fjj",
@@ -5309,23 +5290,16 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47394269575",
-    "headSha": "bd9adb8a87546b2c17775b178858d54e08a5d570",
-    "checkoutSha": "bd9adb8a87546b2c17775b178858d54e08a5d570",
-    "triggeringRun": {
-      "runId": "47392638227",
-      "headSha": "072db9175f2a814ec52520b321201170db638e83",
-      "event": "schedule",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-04T17:58:00.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47392638227"
-    },
-    "event": "workflow_run",
+    "runId": "47405082196",
+    "headSha": "cb0bef122661ffb423ec461b4781efc4329f0550",
+    "checkoutSha": "cb0bef122661ffb423ec461b4781efc4329f0550",
+    "triggeringRun": null,
+    "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47394269575"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47405082196"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-04T18:08:30.798Z",
+    "checkedAt": "2026-12-04T19:09:36.724Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -5468,7 +5442,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-04T18:08:30.800Z",
+    "checkedAt": "2026-12-04T19:09:36.726Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
