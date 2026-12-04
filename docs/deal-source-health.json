@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-04T08:40:51.404Z",
+  "generatedAt": "2026-12-04T09:03:07.274Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-04T08:33:00.926Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-04T08:59:46.044Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T08:35:01.612Z",
+      "feedbackUpdatedAt": "2026-12-04T08:55:17.308Z",
       "lastPublicCheck": "2026-12-03T23:47:21.487Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 8,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 680,
-    "uniqueCandidates": 657,
-    "distinctCandidates": 668,
+    "totalCandidates": 681,
+    "uniqueCandidates": 658,
+    "distinctCandidates": 669,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -88,16 +88,16 @@
         "totalDeals": 6
       },
       {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "healthScore": 71,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
         "totalDeals": 40
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 55,
-        "totalDeals": 2
       }
     ],
     "topMissionSources": [
@@ -114,6 +114,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 74,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 70,
@@ -124,12 +130,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "missionFitScore": 63,
-        "totalDeals": 110
       }
     ],
     "topCoverageSources": [
@@ -221,16 +221,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "sourceWeightScore": 59,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 59,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 58,
-        "totalDeals": 6
       }
     ],
     "topSourcesToFix": [
@@ -601,6 +601,87 @@
       "coverageScore": 17,
       "precisionScore": 71,
       "sourceWeightScore": 58
+    },
+    {
+      "sourceKey": "instagram-apify",
+      "file": "deals-pending-instagram-apify.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Apify Instagram",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 2,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Your sign to order pizza tonight. 👀🍕 Und wenn du direkt telefonisch bei uns bestellst, gibt’s eine Pepsi GRA",
+        "Von der U2 direkt ins Sushi-Paradies! 🚇🍣 Unser neuer Zushi Market ist nur einen kurzen Spaziergang von der U"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-04T08:54:45.893Z",
+        "finishedAt": "2026-12-04T09:02:23.640Z",
+        "observedAt": "2026-12-04T09:02:23.640Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "apify-instagram-report.json",
+        "counts": {
+          "checkedPosts": 15,
+          "freshlyVerified": 1,
+          "retained": 1
+        },
+        "lastSuccessfulAt": "2026-12-04T09:02:23.640Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.5,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 71,
+      "missionFitScore": 74,
+      "coverageScore": 12,
+      "precisionScore": 66,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "firecrawl4",
@@ -2426,84 +2507,6 @@
       "coverageScore": 6,
       "precisionScore": 42,
       "sourceWeightScore": 21
-    },
-    {
-      "sourceKey": "instagram-apify",
-      "file": "deals-pending-instagram-apify.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Apify Instagram",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Von der U2 direkt ins Sushi-Paradies! 🚇🍣 Unser neuer Zushi Market ist nur einen kurzen Spaziergang von der U"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-04T02:09:48.299Z",
-        "finishedAt": "2026-12-04T02:15:28.490Z",
-        "observedAt": "2026-12-04T02:15:28.490Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "apify-instagram-report.json",
-        "counts": {
-          "checkedPosts": 23,
-          "freshlyVerified": 0,
-          "retained": 1
-        },
-        "lastSuccessfulAt": "2026-12-04T02:15:28.490Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 95,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 63,
-      "coverageScore": 11,
-      "precisionScore": 60,
-      "sourceWeightScore": 41
     },
     {
       "sourceKey": "tiktok-browser",
