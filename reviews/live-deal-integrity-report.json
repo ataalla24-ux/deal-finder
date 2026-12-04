@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-04T15:47:19.505Z",
-  "inputFeedVersion": "ff1-90cf90eb228e1e581c1e",
+  "checkedAt": "2026-12-04T16:11:01.326Z",
+  "inputFeedVersion": "ff1-f8cebb03bde5590cdfd6",
   "assessedCount": 74,
   "finalCount": 74,
   "assessedIds": [
@@ -58,7 +58,6 @@
     "g2-a1l0vd",
     "g2-3cen4",
     "g2-1lfynn6",
-    "g2-15kbyb4",
     "g2-sfff19",
     "g2-171hxsm",
     "gs-17514",
@@ -68,6 +67,7 @@
     "g2-1gbztrr",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
+    "g2-15kbyb4",
     "benefit-drei-plus-aekytk",
     "benefit-drei-plus-1ivo36q",
     "g2-ezkkws",
@@ -134,7 +134,6 @@
     "g2-a1l0vd",
     "g2-3cen4",
     "g2-1lfynn6",
-    "g2-15kbyb4",
     "g2-sfff19",
     "g2-171hxsm",
     "gs-17514",
@@ -144,6 +143,7 @@
     "g2-1gbztrr",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
+    "g2-15kbyb4",
     "benefit-drei-plus-aekytk",
     "benefit-drei-plus-1ivo36q",
     "g2-ezkkws",
@@ -156,7 +156,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "7a145326f1a34733977c96b27d895dd8d7e45015a1e6ad17830c0c4d519fe3eb",
+  "finalAssessedCoreHash": "89e1c12cc9abef472871fac5443878d60cbc75422fdacef81d335e357fd3d8e4",
   "source": [
     {
       "id": "g2-1v4lzp8",
@@ -1001,34 +1001,6 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "g2-15kbyb4",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [
-        {
-          "code": "source-claim-review",
-          "severity": "review",
-          "message": "Grundprüfung: Gutschein-/Coupon-Nutzung aus der Quelle fehlt im veröffentlichten Angebot."
-        }
-      ],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-approved-source-page",
-        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
-        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
-        "verifiedAt": "2026-12-03T22:44:14.302Z",
-        "currentRead": true
-      },
-      "reason": "claims-or-conditions-need-review"
-    },
-    {
       "id": "g2-sfff19",
       "status": "review",
       "quarantineEligible": false,
@@ -1162,6 +1134,34 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "g2-15kbyb4",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Grundprüfung: Gutschein-/Coupon-Nutzung aus der Quelle fehlt im veröffentlichten Angebot."
+        }
+      ],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-03T22:44:14.302Z",
+        "currentRead": true
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "benefit-drei-plus-aekytk",
@@ -1598,11 +1598,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "g2-15kbyb4",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "g2-sfff19",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1644,6 +1639,11 @@
       },
       {
         "id": "benefit-drei-plus-1g2bha9",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "g2-15kbyb4",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2085,12 +2085,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "g2-15kbyb4",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
           "id": "g2-sfff19",
           "eligible": false,
           "action": "retained",
@@ -2140,6 +2134,12 @@
         },
         {
           "id": "benefit-drei-plus-1g2bha9",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-15kbyb4",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -2539,12 +2539,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "g2-15kbyb4",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
           "id": "g2-sfff19",
           "eligible": false,
           "action": "retained",
@@ -2594,6 +2588,12 @@
         },
         {
           "id": "benefit-drei-plus-1g2bha9",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-15kbyb4",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -2721,7 +2721,6 @@
     "g2-a1l0vd",
     "g2-3cen4",
     "g2-1lfynn6",
-    "g2-15kbyb4",
     "g2-sfff19",
     "g2-171hxsm",
     "gs-17514",
@@ -2731,6 +2730,7 @@
     "g2-1gbztrr",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
+    "g2-15kbyb4",
     "benefit-drei-plus-aekytk",
     "benefit-drei-plus-1ivo36q",
     "g2-ezkkws",
