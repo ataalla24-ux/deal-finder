@@ -1,11 +1,27 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-04T09:57:48.854Z",
-  "beforeCount": 75,
-  "afterCount": 75,
+  "checkedAt": "2026-12-04T17:20:33.538Z",
+  "beforeCount": 74,
+  "afterCount": 74,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "g2-1v4lzp8",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
+    {
+      "id": "g2-1b8r2o3",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
     {
       "id": "instagram-ai-d0f02774b0df",
       "reason": "copy-needs-grounded-review",
@@ -29,13 +45,6 @@
       ]
     },
     {
-      "id": "fc4g-19clfuj",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
-        "description"
-      ]
-    },
-    {
       "id": "g2-1hlgnly",
       "reason": "copy-needs-grounded-review",
       "fields": [
@@ -47,12 +56,24 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 75,
+    "assessedCount": 74,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 75,
+    "keptCount": 74,
     "assessments": [
+      {
+        "id": "g2-1v4lzp8",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "g2-1b8r2o3",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
       {
         "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
         "eligible": false,
@@ -87,7 +108,7 @@
         "id": "meta-ig-18125799325985907",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -129,16 +150,10 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "fc4g-19clfuj",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -151,12 +166,6 @@
       },
       {
         "id": "meta-ig-17951877888349508",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "meta-ig-18657113116042005",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -244,12 +253,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "fc4g-4p4aom",
-        "eligible": false,
-        "action": "retained",
-        "reason": "manual-period-cleared"
       },
       {
         "id": "meta-ig-18101671448672416",
@@ -348,12 +351,6 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
-        "id": "g2-15kbyb4",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
         "id": "tiktok-hog7yq",
         "eligible": false,
         "action": "retained",
@@ -382,12 +379,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "benefit-drei-plus-aekytk",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "g2-sfff19",
@@ -442,6 +433,18 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "g2-15kbyb4",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "benefit-drei-plus-aekytk",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
@@ -506,27 +509,18 @@
     ]
   },
   "ai": {
-    "attempted": 0,
+    "attempted": 1,
     "corrected": 0,
-    "deferred": 0,
-    "readyForModel": 0,
+    "deferred": 1,
+    "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
   },
   "enrichment": [
-    {
-      "id": "fc4g-19clfuj",
-      "fields": [
-        "description"
-      ],
-      "reason": "source-unavailable",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
-    },
     {
       "id": "g2-1iazcd",
       "fields": [
@@ -542,9 +536,29 @@
         "title",
         "description"
       ],
-      "reason": "not-due",
-      "nextAttemptAt": "2026-12-04T10:34:23.592Z",
-      "lastAttemptAt": "2026-12-03T10:34:23.592Z"
+      "reason": "model-deferred",
+      "nextAttemptAt": "2026-12-05T17:20:33.538Z",
+      "lastAttemptAt": "2026-12-04T17:20:33.538Z"
+    },
+    {
+      "id": "g2-1b8r2o3",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
+      "id": "g2-1v4lzp8",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     },
     {
       "id": "fc4g-lz0vhn",
@@ -552,8 +566,8 @@
         "dates"
       ],
       "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-04T13:23:48.489Z",
-      "lastAttemptAt": "2026-12-03T13:23:48.489Z"
+      "nextAttemptAt": "2026-12-04T19:16:52.464Z",
+      "lastAttemptAt": "2026-12-03T19:16:52.464Z"
     },
     {
       "id": "g2-1hlgnly",
