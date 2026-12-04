@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-04T21:32:51.210Z",
+  "generatedAt": "2026-12-04T21:43:51.036Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-04T14:57:29.299Z",
+        "observedAt": "2026-12-04T21:42:21.432Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-05T14:42:46.355Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-04T14:57:29.299Z",
+        "observedAt": "2026-12-04T21:42:21.432Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-04T14:57:29.299Z",
+        "observedAt": "2026-12-04T21:42:21.432Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 38,
+        "attempted": 46,
         "deliveredToSlack": null
       },
       {
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T21:11:06.142Z",
+      "feedbackUpdatedAt": "2026-12-04T21:42:02.523Z",
       "lastPublicCheck": "2026-12-04T19:47:30.336Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 676,
-    "uniqueCandidates": 643,
-    "distinctCandidates": 659,
-    "duplicateClusters": 16,
+    "totalCandidates": 672,
+    "uniqueCandidates": 645,
+    "distinctCandidates": 658,
+    "duplicateClusters": 13,
     "topHealthySources": [
       {
         "sourceKey": "tiktok",
@@ -82,6 +82,12 @@
         "totalDeals": 95
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 72,
+        "totalDeals": 5
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 64,
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 54,
-        "totalDeals": 36
       }
     ],
     "topMissionSources": [
@@ -143,7 +143,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 71,
+        "coverageScore": 72,
         "totalDeals": 95,
         "fresh1dCount": 13
       },
@@ -189,16 +189,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 73,
+        "totalDeals": 95
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 109
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 72,
-        "totalDeals": 95
       }
     ],
     "topWeightedSources": [
@@ -303,7 +303,6 @@
         "joe",
         "power",
         "wien-combined",
-        "instagram-ai",
         "vienna-websites"
       ]
     }
@@ -390,9 +389,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 95,
-      "uniqueDeals": 85,
-      "duplicateDeals": 10,
-      "duplicateAcrossSources": 7,
+      "uniqueDeals": 88,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 13,
       "fresh7dCount": 86,
       "viennaCount": 95,
@@ -434,7 +433,7 @@
         "observedPublic": 7
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "duplicateRate": 0,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -499,9 +498,90 @@
       ],
       "healthScore": 73,
       "missionFitScore": 59,
-      "coverageScore": 71,
-      "precisionScore": 72,
+      "coverageScore": 72,
+      "precisionScore": 73,
       "sourceWeightScore": 68
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 5,
+      "uniqueDeals": 4,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 1,
+      "fresh7dCount": 5,
+      "viennaCount": 5,
+      "foodDrinkCount": 5,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Sonntagsbrunch-Buffet um 15,90 € – Kinder bis 12 Jahre um 10,90 €",
+        "Tägliches Frühstücksbuffet um 13,90 € pro Person",
+        "Mittagsteller um 10,80 € von Montag bis Freitag"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": null,
+        "finishedAt": "2026-12-04T21:42:21.432Z",
+        "observedAt": "2026-12-04T21:42:21.432Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 52,
+          "acceptedDeals": 5
+        },
+        "lastSuccessfulAt": "2026-12-04T21:42:21.432Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 15,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.2,
+      "missingUrlRate": 0,
+      "averageQualityScore": 97.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale"
+      ],
+      "healthScore": 72,
+      "missionFitScore": 60,
+      "coverageScore": 14,
+      "precisionScore": 71,
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "firecrawl5",
@@ -820,97 +900,6 @@
       "coverageScore": 27,
       "precisionScore": 50,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 9,
-      "uniqueDeals": 5,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 2,
-      "fresh7dCount": 9,
-      "viennaCount": 9,
-      "foodDrinkCount": 8,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Sonntagsbrunch-Buffet um 15,90 € – Kinder bis 12 Jahre zahlen 10,90 €",
-        "Tägliches Frühstücksbuffet um 13,90 € pro Person",
-        "Mit einem Freiherz-Gutschein verschenkst du gemeinsame Zeit bei richtig gutem Essen"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-04T14:57:29.299Z",
-        "observedAt": "2026-12-04T14:57:29.299Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 50,
-          "acceptedDeals": 9
-        },
-        "lastSuccessfulAt": "2026-12-04T08:33:00.926Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 15,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.9,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 83.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 8
-        },
-        {
-          "value": "fitness",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 7
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 16,
-      "precisionScore": 69,
-      "sourceWeightScore": 50
     },
     {
       "sourceKey": "joe",
