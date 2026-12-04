@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T19:08:33.232Z",
+  "generatedAt": "2026-12-04T19:20:37.682Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T18:40:51.629Z",
+      "feedbackUpdatedAt": "2026-12-04T19:11:41.321Z",
       "lastPublicCheck": "2026-12-04T18:34:32.679Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -64,17 +64,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 672,
-    "uniqueCandidates": 641,
-    "distinctCandidates": 656,
+    "totalCandidates": 673,
+    "uniqueCandidates": 642,
+    "distinctCandidates": 657,
     "duplicateClusters": 15,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 73,
-        "totalDeals": 94
-      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -98,6 +92,12 @@
         "sourceLabel": "Daily Sync Instagram Discovery",
         "healthScore": 45,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 44,
+        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 71,
-        "totalDeals": 94,
-        "fresh1dCount": 13
+        "coverageScore": 72,
+        "totalDeals": 95,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
@@ -198,21 +198,21 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
-        "totalDeals": 94
+        "totalDeals": 95
       }
     ],
     "topWeightedSources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 68,
-        "totalDeals": 94
-      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 62,
+        "totalDeals": 95
       },
       {
         "sourceKey": "food3",
@@ -301,6 +301,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -308,125 +309,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 94,
-      "uniqueDeals": 85,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 13,
-      "fresh7dCount": 86,
-      "viennaCount": 94,
-      "foodDrinkCount": 63,
-      "promoCount": 57,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "20 % RABATT BEI VAMOS DÖNER",
-        "Mit einem Gutschein von Lolo & Lola machst du allen eine Freude, die gutes Essen und schöne Erinnerungen lieben",
-        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-04T17:59:09.388Z",
-        "finishedAt": "2026-12-04T18:06:43.839Z",
-        "observedAt": "2026-12-04T18:06:43.839Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1523,
-          "freshlyVerified": 12,
-          "retained": 82,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-04T18:06:43.839Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 82,
-        "confirmedApproved": 10,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 56
-        },
-        {
-          "value": "shopping",
-          "count": 13
-        },
-        {
-          "value": "kultur",
-          "count": 8
-        },
-        {
-          "value": "kaffee",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 50
-        },
-        {
-          "value": "gratis",
-          "count": 32
-        },
-        {
-          "value": "bogo",
-          "count": 8
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 73,
-      "missionFitScore": 59,
-      "coverageScore": 71,
-      "precisionScore": 72,
-      "sourceWeightScore": 68
-    },
     {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
@@ -744,6 +626,126 @@
       "coverageScore": 27,
       "precisionScore": 50,
       "sourceWeightScore": 47
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 95,
+      "uniqueDeals": 86,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 14,
+      "fresh7dCount": 86,
+      "viennaCount": 95,
+      "foodDrinkCount": 63,
+      "promoCount": 59,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "❤️ 50 € schenken, aber nur 40 € bezahlen!",
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee",
+        "20 % RABATT BEI VAMOS DÖNER"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-04T19:09:58.123Z",
+        "finishedAt": "2026-12-04T19:19:48.664Z",
+        "observedAt": "2026-12-04T19:19:48.664Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1578,
+          "freshlyVerified": 11,
+          "retained": 84,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-04T18:06:43.839Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 82,
+        "confirmedApproved": 10,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 56
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 8
+        },
+        {
+          "value": "kaffee",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 50
+        },
+        {
+          "value": "gratis",
+          "count": 32
+        },
+        {
+          "value": "bogo",
+          "count": 8
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 59,
+      "coverageScore": 72,
+      "precisionScore": 72,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "instagram-ai",
