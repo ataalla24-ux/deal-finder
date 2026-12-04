@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T04:08:35.594Z",
+  "generatedAt": "2026-12-04T04:13:47.254Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T03:40:44.107Z",
+      "feedbackUpdatedAt": "2026-12-04T04:11:43.873Z",
       "lastPublicCheck": "2026-12-03T23:47:21.487Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 756,
-    "uniqueCandidates": 732,
-    "distinctCandidates": 743,
+    "totalCandidates": 757,
+    "uniqueCandidates": 733,
+    "distinctCandidates": 744,
     "duplicateClusters": 11,
     "topHealthySources": [
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "healthScore": 100,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
@@ -92,15 +98,15 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
         "totalDeals": 41
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 55,
-        "totalDeals": 2
       }
     ],
     "topMissionSources": [
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "missionFitScore": 100,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
@@ -124,12 +130,6 @@
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 61,
-        "totalDeals": 92
       }
     ],
     "topCoverageSources": [
@@ -171,6 +171,12 @@
     ],
     "topPrecisionSources": [
       {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "precisionScore": 100,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 79,
@@ -193,15 +199,15 @@
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 72,
-        "totalDeals": 6
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "sourceWeightScore": 83,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
@@ -225,12 +231,6 @@
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 55,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 52,
-        "totalDeals": 113
       }
     ],
     "topSourcesToFix": [
@@ -240,15 +240,6 @@
         "healthScore": 0,
         "issues": [
           "kein datierter Collector-Lauf belegt",
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "healthScore": 0,
-        "issues": [
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -291,6 +282,16 @@
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
+      },
+      {
+        "sourceKey": "telegram",
+        "sourceLabel": "telegram",
+        "healthScore": 0,
+        "issues": [
+          "kein datierter Collector-Lauf belegt",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
       }
     ],
     "pipelineRuns": {
@@ -307,6 +308,89 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "firecrawl5",
+      "file": "deals-pending-firecrawl5.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zushi Market: 1 BOWL UM NUR 1 EURO?! 👀🥢 Zur Eröffnung unseres ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-04T04:09:39.504Z",
+        "finishedAt": "2026-12-04T04:10:24.519Z",
+        "observedAt": "2026-12-04T04:10:24.519Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
+        "counts": {
+          "rawCandidates": 10,
+          "normalizedCandidates": 10,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 9,
+          "retained": 0
+        },
+        "durationMs": 45015,
+        "rejectedByReason": {
+          "post-verification-rejected": 9
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-04T04:10:24.519Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 80,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 100,
+      "missionFitScore": 100,
+      "coverageScore": 16,
+      "precisionScore": 100,
+      "sourceWeightScore": 83
+    },
     {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
@@ -2441,79 +2525,6 @@
       "topTypes": [],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "firecrawl5",
-      "file": "deals-pending-firecrawl5.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-03T03:27:59.491Z",
-        "finishedAt": "2026-12-03T03:29:14.246Z",
-        "observedAt": "2026-12-03T03:29:14.246Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
-        "counts": {
-          "rawCandidates": 4,
-          "normalizedCandidates": 4,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 3,
-          "retained": 2
-        },
-        "durationMs": 74755,
-        "rejectedByReason": {
-          "post-verification-rejected": 3
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-03T03:29:14.246Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
