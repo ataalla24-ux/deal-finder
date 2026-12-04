@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T15:15:20.702Z",
+  "generatedAt": "2026-12-04T15:30:22.862Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,17 +64,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 687,
-    "uniqueCandidates": 656,
-    "distinctCandidates": 671,
+    "totalCandidates": 686,
+    "uniqueCandidates": 655,
+    "distinctCandidates": 670,
     "duplicateClusters": 15,
     "topHealthySources": [
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "healthScore": 64,
-        "totalDeals": 2
-      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -85,7 +79,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
-        "totalDeals": 111
+        "totalDeals": 110
       },
       {
         "sourceKey": "firecrawl4",
@@ -98,6 +92,12 @@
         "sourceLabel": "Daily Sync Instagram Discovery",
         "healthScore": 45,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 44,
+        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -145,26 +145,26 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 71,
         "totalDeals": 95,
-        "fresh1dCount": 14
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 68,
-        "totalDeals": 111,
+        "totalDeals": 110,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 44,
+        "coverageScore": 45,
         "totalDeals": 38,
         "fresh1dCount": 38
       },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
-        "coverageScore": 42,
+        "coverageScore": 43,
         "totalDeals": 70,
         "fresh1dCount": 0
       }
@@ -312,88 +312,6 @@
   },
   "sources": [
     {
-      "sourceKey": "instagram-apify",
-      "file": "deals-pending-instagram-apify.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Apify Instagram",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Your sign to order pizza tonight. 👀🍕 Und wenn du direkt telefonisch bei uns bestellst, gibt’s eine Pepsi GRA",
-        "Von der U2 direkt ins Sushi-Paradies! 🚇🍣 Unser neuer Zushi Market ist nur einen kurzen Spaziergang von der U"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-04T08:54:45.893Z",
-        "finishedAt": "2026-12-04T09:02:23.640Z",
-        "observedAt": "2026-12-04T09:02:23.640Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "apify-instagram-report.json",
-        "counts": {
-          "checkedPosts": 15,
-          "freshlyVerified": 1,
-          "retained": 1
-        },
-        "lastSuccessfulAt": "2026-12-04T09:02:23.640Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 95,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 63,
-      "coverageScore": 11,
-      "precisionScore": 60,
-      "sourceWeightScore": 52
-    },
-    {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
       "inventoryAvailable": true,
@@ -484,15 +402,15 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 111,
-      "uniqueDeals": 106,
+      "totalDeals": 110,
+      "uniqueDeals": 105,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 108,
-      "promoCount": 48,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 107,
+      "promoCount": 47,
       "missingUrlCount": 0,
       "sampleTitles": [
         "foodora: HUNGER? IT'S SATURDAY. GÖNN DIR. 🍕😮‍💨 Keine Pläne ...",
@@ -548,7 +466,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 106
+          "count": 105
         },
         {
           "value": "shopping",
@@ -574,7 +492,7 @@
         },
         {
           "value": "gratis",
-          "count": 19
+          "count": 18
         },
         {
           "value": "gutschein",
@@ -720,8 +638,8 @@
       "uniqueDeals": 86,
       "duplicateDeals": 9,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 14,
-      "fresh7dCount": 87,
+      "fresh1dCount": 13,
+      "fresh7dCount": 86,
       "viennaCount": 95,
       "foodDrinkCount": 62,
       "promoCount": 59,
@@ -1652,9 +1570,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 42,
+      "coverageScore": 43,
       "precisionScore": 30,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 29
     },
     {
       "sourceKey": "power",
@@ -1862,7 +1780,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 44,
+      "coverageScore": 45,
       "precisionScore": 31,
       "sourceWeightScore": 31
     },
@@ -2002,7 +1920,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 23,
+      "coverageScore": 24,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -2302,7 +2220,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 4,
+      "coverageScore": 5,
       "precisionScore": 14,
       "sourceWeightScore": 11
     },
@@ -2451,6 +2369,89 @@
       "coverageScore": 7,
       "precisionScore": 42,
       "sourceWeightScore": 22
+    },
+    {
+      "sourceKey": "instagram-apify",
+      "file": "deals-pending-instagram-apify.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Apify Instagram",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Your sign to order pizza tonight. 👀🍕 Und wenn du direkt telefonisch bei uns bestellst, gibt’s eine Pepsi GRA",
+        "Von der U2 direkt ins Sushi-Paradies! 🚇🍣 Unser neuer Zushi Market ist nur einen kurzen Spaziergang von der U"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-04T15:24:55.584Z",
+        "finishedAt": "2026-12-04T15:29:43.133Z",
+        "observedAt": "2026-12-04T15:29:43.133Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "apify-instagram-report.json",
+        "counts": {
+          "checkedPosts": 20,
+          "freshlyVerified": 0,
+          "retained": 2
+        },
+        "lastSuccessfulAt": "2026-12-04T15:29:43.133Z"
+      },
+      "latestRunYield": {
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 63,
+      "coverageScore": 11,
+      "precisionScore": 60,
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "church-events",
