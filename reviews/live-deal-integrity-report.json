@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-04T13:25:05.503Z",
-  "inputFeedVersion": "ff1-d73c1c813316bfbcceee",
-  "assessedCount": 76,
-  "finalCount": 76,
+  "checkedAt": "2026-12-04T13:28:03.440Z",
+  "inputFeedVersion": "ff1-f92033eaca67cd92af34",
+  "assessedCount": 77,
+  "finalCount": 77,
   "assessedIds": [
+    "g2-1v4lzp8",
     "g2-1b8r2o3",
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
@@ -83,6 +84,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "g2-1v4lzp8",
     "g2-1b8r2o3",
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
@@ -160,8 +162,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "eddde406e9a9f965e6483880924b6a9a24600959a6012c4a732cb8214a9727ef",
+  "finalAssessedCoreHash": "6ac629e6cdfe4c5c62bb49b289daa75d4025c239a3f8fae08c84f9f95fee5908",
   "source": [
+    {
+      "id": "g2-1v4lzp8",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "source-blocked-or-repost"
+    },
     {
       "id": "g2-1b8r2o3",
       "status": "review",
@@ -1367,6 +1384,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "g2-1v4lzp8",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "g2-1b8r2o3",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1809,12 +1831,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 76,
+      "assessedCount": 77,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 76,
+      "keptCount": 77,
       "assessments": [
+        {
+          "id": "g2-1v4lzp8",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "g2-1b8r2o3",
           "eligible": false,
@@ -2275,12 +2303,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 76,
+      "assessedCount": 77,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 76,
+      "keptCount": 77,
       "assessments": [
+        {
+          "id": "g2-1v4lzp8",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "g2-1b8r2o3",
           "eligible": false,
@@ -2744,6 +2778,7 @@
   "corrections": [],
   "quarantined": [],
   "reviewIds": [
+    "g2-1v4lzp8",
     "g2-1b8r2o3",
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
