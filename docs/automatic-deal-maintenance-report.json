@@ -1,11 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-04T17:20:33.538Z",
-  "beforeCount": 74,
-  "afterCount": 74,
+  "checkedAt": "2026-12-04T18:34:28.626Z",
+  "beforeCount": 75,
+  "afterCount": 75,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "meta-ig-17917596060560167",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
+    },
     {
       "id": "g2-1v4lzp8",
       "reason": "copy-needs-grounded-review",
@@ -56,12 +63,18 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 74,
+    "assessedCount": 75,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 74,
+    "keptCount": 75,
     "assessments": [
+      {
+        "id": "meta-ig-17917596060560167",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "g2-1v4lzp8",
         "eligible": false,
@@ -108,7 +121,7 @@
         "id": "meta-ig-18125799325985907",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -150,7 +163,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -162,7 +175,7 @@
         "id": "meta-ig-18112419914357572",
         "eligible": false,
         "action": "retained",
-        "reason": "not-expired-or-safety-grace"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-17951877888349508",
@@ -509,9 +522,9 @@
     ]
   },
   "ai": {
-    "attempted": 1,
+    "attempted": 0,
     "corrected": 0,
-    "deferred": 1,
+    "deferred": 0,
     "readyForModel": 1,
     "models": {
       "editor": "gpt-6.2-sol",
@@ -529,16 +542,6 @@
       "reason": "source-unavailable",
       "nextAttemptAt": null,
       "lastAttemptAt": null
-    },
-    {
-      "id": "instagram-ai-d0f02774b0df",
-      "fields": [
-        "title",
-        "description"
-      ],
-      "reason": "model-deferred",
-      "nextAttemptAt": "2026-12-05T17:20:33.538Z",
-      "lastAttemptAt": "2026-12-04T17:20:33.538Z"
     },
     {
       "id": "g2-1b8r2o3",
@@ -559,6 +562,25 @@
       "reason": "source-unavailable",
       "nextAttemptAt": null,
       "lastAttemptAt": null
+    },
+    {
+      "id": "meta-ig-17917596060560167",
+      "fields": [
+        "description"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
+      "id": "instagram-ai-d0f02774b0df",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "not-due",
+      "nextAttemptAt": "2026-12-05T17:20:33.538Z",
+      "lastAttemptAt": "2026-12-04T17:20:33.538Z"
     },
     {
       "id": "fc4g-lz0vhn",
