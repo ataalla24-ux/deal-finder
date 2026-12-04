@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T00:30:51.238Z",
+  "generatedAt": "2026-12-04T00:59:06.297Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T00:10:17.239Z",
+      "feedbackUpdatedAt": "2026-12-04T00:40:23.513Z",
       "lastPublicCheck": "2026-12-03T23:47:21.487Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 7,
@@ -76,12 +76,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 75,
-        "totalDeals": 3
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 74,
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
         "totalDeals": 41
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 55,
+        "totalDeals": 2
       }
     ],
     "topMissionSources": [
@@ -217,7 +217,7 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 62,
+        "sourceWeightScore": 55,
         "totalDeals": 3
       },
       {
@@ -297,6 +297,7 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
+        "food3",
         "joe",
         "power",
         "wien-combined",
@@ -384,97 +385,6 @@
       "sourceWeightScore": 66
     },
     {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 3,
-      "uniqueDeals": 2,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 3,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Franz-Josefs-Kai 27: Gratis Döner + Getränk in Wien - @vamoskebap ...",
-        "Döner: 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 ...",
-        "Ort unklar: Grün, Rosa und Violett für den perfekten Rundenabschluss ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-03T00:05:44.705Z",
-        "finishedAt": "2026-12-03T00:06:05.715Z",
-        "observedAt": "2026-12-03T00:06:05.715Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 7,
-          "normalizedCandidates": 7,
-          "verifiedCandidates": 3,
-          "previousDeals": 3,
-          "acceptedDeals": 3,
-          "rejectedDeals": 4,
-          "retained": 3
-        },
-        "durationMs": 21010,
-        "rejectedByReason": {
-          "post-verification-rejected": 4
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-03T00:06:05.715Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 71.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 2
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 75,
-      "missionFitScore": 70,
-      "coverageScore": 15,
-      "precisionScore": 79,
-      "sourceWeightScore": 62
-    },
-    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
@@ -484,7 +394,7 @@
       "duplicateDeals": 10,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 21,
-      "fresh7dCount": 85,
+      "fresh7dCount": 84,
       "viennaCount": 92,
       "foodDrinkCount": 61,
       "promoCount": 56,
@@ -514,8 +424,8 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -1101,6 +1011,99 @@
       "coverageScore": 13,
       "precisionScore": 66,
       "sourceWeightScore": 46
+    },
+    {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 3,
+      "uniqueDeals": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 3,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Franz-Josefs-Kai 27: Gratis Döner + Getränk in Wien - @vamoskebap ...",
+        "Döner: 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 ...",
+        "Ort unklar: Grün, Rosa und Violett für den perfekten Rundenabschluss ..."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-04T00:40:13.456Z",
+        "finishedAt": "2026-12-04T00:44:35.801Z",
+        "observedAt": "2026-12-04T00:44:35.801Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 3,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 3,
+          "previousDeals": 3,
+          "acceptedDeals": 3,
+          "rejectedDeals": 3,
+          "retained": 3
+        },
+        "durationMs": 262345,
+        "rejectedByReason": {
+          "missing-concrete-offer": 1,
+          "post-verification-rejected": 2
+        },
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-03T00:06:05.715Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 71.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 70,
+      "coverageScore": 15,
+      "precisionScore": 79,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "wien-combined",
