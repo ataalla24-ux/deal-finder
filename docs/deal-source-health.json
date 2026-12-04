@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T05:58:41.047Z",
+  "generatedAt": "2026-12-04T06:00:49.282Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -128,24 +128,24 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "missionFitScore": 61,
+        "missionFitScore": 63,
         "totalDeals": 110
       }
     ],
     "topCoverageSources": [
+      {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 82,
+        "totalDeals": 110,
+        "fresh1dCount": 13
+      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 78,
         "totalDeals": 93,
         "fresh1dCount": 22
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 72,
-        "totalDeals": 110,
-        "fresh1dCount": 0
       },
       {
         "sourceKey": "gastro2",
@@ -195,10 +195,10 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
         "precisionScore": 72,
-        "totalDeals": 6
+        "totalDeals": 110
       }
     ],
     "topWeightedSources": [
@@ -215,6 +215,12 @@
         "totalDeals": 93
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "sourceWeightScore": 58,
+        "totalDeals": 110
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 57,
@@ -225,12 +231,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 55,
         "totalDeals": 113
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 55,
-        "totalDeals": 3
       }
     ],
     "topSourcesToFix": [
@@ -1302,7 +1302,7 @@
       "uniqueDeals": 110,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 13,
       "fresh7dCount": 13,
       "viennaCount": 80,
       "foodDrinkCount": 86,
@@ -1310,8 +1310,8 @@
       "missingUrlCount": 0,
       "sampleTitles": [
         "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "20 % Rabatt bei Gösser Eck im Wurstelprater (Vorteilsclub)",
-        "20 % Rabatt bei Hard Rock Cafe (Vorteilsclub)"
+        "20 % Rabatt bei Hard Rock Cafe (Vorteilsclub)",
+        "20 % Rabatt bei Hari1090 Restaurant by Kumar's Kitchen (Vorteilsclub)"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -1329,7 +1329,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.8,
@@ -1390,10 +1390,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 61,
-      "coverageScore": 72,
-      "precisionScore": 70,
-      "sourceWeightScore": 55
+      "missionFitScore": 63,
+      "coverageScore": 82,
+      "precisionScore": 72,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "vienna-promo-radar",
