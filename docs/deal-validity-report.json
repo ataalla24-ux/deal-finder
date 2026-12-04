@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T05:33:58.927Z",
+  "generatedAt": "2026-12-04T05:57:46.309Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 330,
@@ -15,7 +15,7 @@
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2026-11-19)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 11,
+      "URL ungültig (HTTP 404)": 8,
       "relative Kurz-Aktion abgelaufen (2026-11-27)": 1,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 6,
       "älter als 7 Tage (2026-11-21)": 6,
@@ -55,7 +55,7 @@
       "kein konkreter Deal": 258,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 136,
-      "ungültige URL": 21,
+      "ungültige URL": 18,
       "abgelaufen": 9,
       "ausgeschlossene Quelle": 55,
       "nicht Wien": 17,
@@ -113,7 +113,7 @@
           "kein konkreter Deal": 34,
           "Gottesdienste außerhalb Wochenlauf": 35,
           "älter als 7 Tage": 32,
-          "ungültige URL": 2,
+          "ungültige URL": 1,
           "Post-Datum in Zukunft": 1,
           "sonstiges": 1
         }
@@ -171,7 +171,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 93,
-          "ungültige URL": 7,
+          "ungültige URL": 5,
           "Gottesdienste außerhalb Wochenlauf": 1,
           "sonstiges": 2,
           "Post-Datum in Zukunft": 2,
@@ -883,7 +883,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-04T05:31:40.490Z",
+      "sourceDate": "2026-12-04T05:55:57.713Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1242,18 +1242,19 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 229,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-7-20260419",
@@ -2218,17 +2219,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 285,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -3017,17 +3019,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 285,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -3815,9 +3818,9 @@
       "warnings": [
         "URL nicht eindeutig prüfbar (www.mcdonalds.at)"
       ],
-      "sourceDate": "2026-12-03T19:25:34.949Z",
+      "sourceDate": "2026-12-04T05:55:33.876Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: www.mcdonalds.at"
@@ -3834,9 +3837,9 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-03T19:25:47.027Z",
+      "sourceDate": "2026-12-04T05:55:42.823Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -6794,23 +6797,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47274591304",
-    "headSha": "078833b56862a4085e049a4128295c08c34c953f",
-    "checkoutSha": "078833b56862a4085e049a4128295c08c34c953f",
+    "runId": "47277476998",
+    "headSha": "785f5967694e423af0c0dc19bec3e3d53c37f1d0",
+    "checkoutSha": "785f5967694e423af0c0dc19bec3e3d53c37f1d0",
     "triggeringRun": {
-      "runId": "47273555551",
-      "headSha": "2fb78e40a742b51bc99cb1f0315c9051095afc0d",
+      "runId": "47277254033",
+      "headSha": "6fd80012114a434183721b6dee709e2b354fd48f",
       "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-04T05:23:54.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47273555551"
+      "name": "Power Scraper",
+      "startedAt": "2026-12-04T05:54:08.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47277254033"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47274591304"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47277476998"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-04T05:33:58.965Z",
+    "checkedAt": "2026-12-04T05:57:46.345Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -6910,7 +6913,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-04T05:33:58.967Z",
+    "checkedAt": "2026-12-04T05:57:46.347Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
