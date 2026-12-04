@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T16:06:00.604Z",
+  "generatedAt": "2026-12-04T17:15:37.113Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T15:40:57.904Z",
+      "feedbackUpdatedAt": "2026-12-04T17:10:47.521Z",
       "lastPublicCheck": "2026-12-04T09:59:07.304Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 9,
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 665,
-    "uniqueCandidates": 634,
-    "distinctCandidates": 649,
+    "totalCandidates": 671,
+    "uniqueCandidates": 640,
+    "distinctCandidates": 655,
     "duplicateClusters": 15,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 73,
+        "totalDeals": 93
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -92,12 +98,6 @@
         "sourceLabel": "Daily Sync Instagram Discovery",
         "healthScore": 45,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 44,
-        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -141,18 +141,18 @@
         "fresh1dCount": 13
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 70,
+        "totalDeals": 93,
+        "fresh1dCount": 13
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 68,
         "totalDeals": 110,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 67,
-        "totalDeals": 87,
-        "fresh1dCount": 14
       },
       {
         "sourceKey": "gutscheine",
@@ -197,22 +197,22 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 71,
-        "totalDeals": 87
+        "precisionScore": 72,
+        "totalDeals": 93
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 68,
+        "totalDeals": 93
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 87
       },
       {
         "sourceKey": "food3",
@@ -249,7 +249,6 @@
         "sourceLabel": "food-providers",
         "healthScore": 0,
         "issues": [
-          "Collector meldet teilweise Abdeckung",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -302,15 +301,132 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
-        "food-providers",
         "vienna-websites"
       ]
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 93,
+      "uniqueDeals": 84,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 13,
+      "fresh7dCount": 84,
+      "viennaCount": 93,
+      "foodDrinkCount": 62,
+      "promoCount": 57,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl",
+        "To claim yours, simply stop by and let our team know you’d like to try the special drink!",
+        "1+1 All You Can Eat & Drink Buffet"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-04T17:09:57.221Z",
+        "finishedAt": "2026-12-04T17:14:48.264Z",
+        "observedAt": "2026-12-04T17:14:48.264Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 25,
+          "freshlyVerified": 15,
+          "retained": 78,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-04T17:14:48.264Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 89,
+        "confirmedApproved": 10,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 54
+        },
+        {
+          "value": "shopping",
+          "count": 13
+        },
+        {
+          "value": "kultur",
+          "count": 8
+        },
+        {
+          "value": "kaffee",
+          "count": 7
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 49
+        },
+        {
+          "value": "gratis",
+          "count": 32
+        },
+        {
+          "value": "bogo",
+          "count": 8
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 73,
+      "missionFitScore": 59,
+      "coverageScore": 70,
+      "precisionScore": 72,
+      "sourceWeightScore": 68
+    },
     {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
@@ -628,125 +744,6 @@
       "coverageScore": 27,
       "precisionScore": 50,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 87,
-      "uniqueDeals": 78,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 14,
-      "fresh7dCount": 80,
-      "viennaCount": 87,
-      "foodDrinkCount": 54,
-      "promoCount": 54,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🍕 Single Pizza – ALLE SORTEN 🥤 Pepsi oder Ayran 💸 Zusammen nur 9,90 €!",
-        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl",
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-04T15:54:52.301Z",
-        "finishedAt": "2026-12-04T16:05:06.789Z",
-        "observedAt": "2026-12-04T16:05:06.789Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1770,
-          "freshlyVerified": 16,
-          "retained": 71,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-04T13:32:28.398Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 87,
-        "confirmedApproved": 10,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 47
-        },
-        {
-          "value": "shopping",
-          "count": 13
-        },
-        {
-          "value": "kultur",
-          "count": 8
-        },
-        {
-          "value": "kaffee",
-          "count": 6
-        },
-        {
-          "value": "beauty",
-          "count": 4
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 43
-        },
-        {
-          "value": "gratis",
-          "count": 33
-        },
-        {
-          "value": "bogo",
-          "count": 7
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 57,
-      "coverageScore": 67,
-      "precisionScore": 71,
-      "sourceWeightScore": 60
     },
     {
       "sourceKey": "instagram-ai",
@@ -1599,7 +1596,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 12,
+        "confirmedSlack": 9,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -2646,26 +2643,23 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": "2026-12-04T12:09:41.505Z",
-        "finishedAt": "2026-12-04T12:10:04.906Z",
-        "observedAt": "2026-12-04T12:10:04.906Z",
+        "status": "skipped",
+        "outcome": "deferred",
+        "startedAt": "2026-12-04T16:24:35.037Z",
+        "finishedAt": null,
+        "observedAt": "2026-12-04T16:24:35.037Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {
-          "verifiedCandidates": 0,
-          "newPendingCandidates": 0
-        },
+        "counts": {},
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
@@ -2684,7 +2678,6 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
