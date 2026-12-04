@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T19:48:16.954Z",
+  "generatedAt": "2026-12-04T20:30:10.867Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T19:40:52.907Z",
+      "feedbackUpdatedAt": "2026-12-04T20:10:48.488Z",
       "lastPublicCheck": "2026-12-04T19:47:30.336Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -76,6 +76,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 73,
+        "totalDeals": 95
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 64,
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 54,
         "totalDeals": 36
-      },
-      {
-        "sourceKey": "instagram-discovery",
-        "sourceLabel": "Daily Sync Instagram Discovery",
-        "healthScore": 45,
-        "totalDeals": 3
       }
     ],
     "topMissionSources": [
@@ -145,7 +145,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 72,
         "totalDeals": 95,
-        "fresh1dCount": 14
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "gastro2",
@@ -209,16 +209,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 68,
+        "totalDeals": 95
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 95
       },
       {
         "sourceKey": "food3",
@@ -303,7 +303,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "instagram-ai",
         "vienna-websites"
       ]
@@ -351,7 +350,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
+        "confirmedSlack": 3,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -384,6 +383,125 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 70
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 95,
+      "uniqueDeals": 86,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 13,
+      "fresh7dCount": 86,
+      "viennaCount": 95,
+      "foodDrinkCount": 63,
+      "promoCount": 59,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "❤️ 50 € schenken, aber nur 40 € bezahlen!",
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee",
+        "20 % RABATT BEI VAMOS DÖNER"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-04T20:24:57.237Z",
+        "finishedAt": "2026-12-04T20:29:19.487Z",
+        "observedAt": "2026-12-04T20:29:19.487Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 200,
+          "freshlyVerified": 7,
+          "retained": 88,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-04T20:29:19.487Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 89,
+        "confirmedApproved": 10,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 56
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 8
+        },
+        {
+          "value": "kaffee",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 50
+        },
+        {
+          "value": "gratis",
+          "count": 32
+        },
+        {
+          "value": "bogo",
+          "count": 8
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 73,
+      "missionFitScore": 59,
+      "coverageScore": 72,
+      "precisionScore": 72,
+      "sourceWeightScore": 68
     },
     {
       "sourceKey": "firecrawl5",
@@ -702,126 +820,6 @@
       "coverageScore": 27,
       "precisionScore": 50,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 95,
-      "uniqueDeals": 86,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 14,
-      "fresh7dCount": 86,
-      "viennaCount": 95,
-      "foodDrinkCount": 63,
-      "promoCount": 59,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "❤️ 50 € schenken, aber nur 40 € bezahlen!",
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee",
-        "20 % RABATT BEI VAMOS DÖNER"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-04T19:09:58.123Z",
-        "finishedAt": "2026-12-04T19:19:48.664Z",
-        "observedAt": "2026-12-04T19:19:48.664Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1578,
-          "freshlyVerified": 11,
-          "retained": 84,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-04T18:06:43.839Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 89,
-        "confirmedApproved": 10,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 56
-        },
-        {
-          "value": "shopping",
-          "count": 14
-        },
-        {
-          "value": "kultur",
-          "count": 8
-        },
-        {
-          "value": "kaffee",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 50
-        },
-        {
-          "value": "gratis",
-          "count": 32
-        },
-        {
-          "value": "bogo",
-          "count": 8
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 72,
-      "precisionScore": 72,
-      "sourceWeightScore": 62
     },
     {
       "sourceKey": "instagram-ai",
