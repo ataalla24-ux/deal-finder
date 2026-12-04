@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T08:08:56.989Z",
+  "generatedAt": "2026-12-04T08:10:33.384Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -1207,13 +1207,13 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-03T08:05:58.214Z",
-        "finishedAt": "2026-12-03T08:07:40.311Z",
-        "observedAt": "2026-12-03T08:07:40.311Z",
+        "startedAt": "2026-12-04T08:07:23.412Z",
+        "finishedAt": "2026-12-04T08:09:07.562Z",
+        "observedAt": "2026-12-04T08:09:07.562Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 28,
+          "rawCandidates": 31,
           "normalizedCandidates": 0,
           "verifiedCandidates": 0,
           "previousDeals": 0,
@@ -1221,14 +1221,17 @@
           "rejectedDeals": 28,
           "retained": 1
         },
-        "durationMs": 102097,
+        "durationMs": 104150,
         "rejectedByReason": {
-          "no-concrete-offer": 21,
-          "excluded-promotion-type": 4,
-          "non-offer-content": 1,
-          "general-recommendation": 2
+          "no-concrete-offer": 19,
+          "excluded-promotion-type": 1,
+          "regular-priced-activity": 1,
+          "weak-food-offer": 1,
+          "alcohol-offer": 3,
+          "general-recommendation": 2,
+          "non-offer-content": 1
         },
-        "errorCount": 3,
+        "errorCount": 2,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
