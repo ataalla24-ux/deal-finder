@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T19:20:37.682Z",
+  "generatedAt": "2026-12-04T19:48:16.954Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-04T07:11:38.076Z",
+        "observedAt": "2026-12-04T19:42:40.756Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,21 +43,21 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-04T07:11:38.076Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-unavailable",
-        "retryAt": "2026-12-04T11:10:02.834Z",
-        "attempted": 2,
+        "observedAt": "2026-12-04T19:42:40.756Z",
+        "status": "no-block-reported",
+        "reason": "",
+        "retryAt": "",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-04T19:11:41.321Z",
-      "lastPublicCheck": "2026-12-04T18:34:32.679Z",
+      "feedbackUpdatedAt": "2026-12-04T19:40:52.907Z",
+      "lastPublicCheck": "2026-12-04T19:47:30.336Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 9,
+        "confirmedSlack": 10,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -69,6 +69,12 @@
     "distinctCandidates": 657,
     "duplicateClusters": 15,
     "topHealthySources": [
+      {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "healthScore": 86,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -92,15 +98,15 @@
         "sourceLabel": "Daily Sync Instagram Discovery",
         "healthScore": 45,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 44,
-        "totalDeals": 1
       }
     ],
     "topMissionSources": [
+      {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "missionFitScore": 78,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -110,12 +116,6 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 78,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
       },
@@ -171,14 +171,14 @@
     ],
     "topPrecisionSources": [
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
         "precisionScore": 88,
         "totalDeals": 1
       },
       {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 88,
         "totalDeals": 1
       },
@@ -203,6 +203,12 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "sourceWeightScore": 70,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
@@ -217,12 +223,6 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 60,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
       },
@@ -268,6 +268,7 @@
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
@@ -298,17 +299,92 @@
       "failedSources": [],
       "completedWithErrors": [
         "food3",
+        "instagram-apify2",
         "joe",
         "power",
         "wien-combined",
         "meta-instagram",
-        "tiktok",
         "instagram-ai",
         "vienna-websites"
       ]
     }
   },
   "sources": [
+    {
+      "sourceKey": "tiktok",
+      "file": "deals-pending-tiktok.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "TikTok Scanner",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "@victoriawesthouse Angebot"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-04T19:40:10.787Z",
+        "finishedAt": "2026-12-04T19:42:40.756Z",
+        "observedAt": "2026-12-04T19:42:40.756Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "tiktok-scanner-report.json",
+        "counts": {
+          "checkedVideos": 19,
+          "acceptedDeals": 1
+        },
+        "lastSuccessfulAt": "2026-12-04T19:42:40.756Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 78,
+      "topCategories": [
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 86,
+      "missionFitScore": 78,
+      "coverageScore": 16,
+      "precisionScore": 88,
+      "sourceWeightScore": 70
+    },
     {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
@@ -667,12 +743,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 82,
+        "confirmedSlack": 89,
         "confirmedApproved": 10,
         "observedPublic": 7
       },
@@ -1010,82 +1086,6 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 78,
-      "coverageScore": 16,
-      "precisionScore": 88,
-      "sourceWeightScore": 60
-    },
-    {
-      "sourceKey": "tiktok",
-      "file": "deals-pending-tiktok.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "TikTok Scanner",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "BOWL UM 1 €: nur am 7.12.2026 ab 13 Uhr, für die ersten 500 Personen ab 16 Jahren"
-      ],
-      "lastRun": {
-        "status": "discovery-degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-04T07:10:00.945Z",
-        "finishedAt": "2026-12-04T07:11:38.076Z",
-        "observedAt": "2026-12-04T07:11:38.076Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "tiktok-scanner-report.json",
-        "counts": {
-          "checkedVideos": 13,
-          "acceptedDeals": 1
-        },
-        "lastSuccessfulAt": "2026-12-03T19:02:56.203Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 102,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "bogo",
           "count": 1
         }
       ],
@@ -2756,25 +2756,27 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-04T07:24:48.691Z",
-        "finishedAt": "2026-12-04T07:25:37.412Z",
-        "observedAt": "2026-12-04T07:25:37.412Z",
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-04T19:40:01.341Z",
+        "finishedAt": "2026-12-04T19:42:04.765Z",
+        "observedAt": "2026-12-04T19:42:04.765Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 7,
-          "normalizedCandidates": 3,
+          "rawCandidates": 26,
+          "normalizedCandidates": 21,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 3
+          "rejectedDeals": 21
         },
-        "durationMs": 48721,
+        "durationMs": 123424,
         "rejectedByReason": {
-          "no-consumer-food-benefit": 2,
-          "non-food-ad": 1
+          "giveaway": 3,
+          "no-consumer-food-benefit": 8,
+          "non-food-ad": 9,
+          "non-offer-content": 1
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-04T07:25:37.412Z"
@@ -2804,6 +2806,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
