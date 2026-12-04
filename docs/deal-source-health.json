@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-04T02:16:12.665Z",
+  "generatedAt": "2026-12-04T02:23:32.863Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-03T19:59:29.753Z",
+        "observedAt": "2026-12-04T02:22:54.960Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-04T08:59:46.044Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-03T19:59:29.753Z",
+        "observedAt": "2026-12-04T02:22:54.960Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-03T19:59:29.753Z",
+        "observedAt": "2026-12-04T02:22:54.960Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 49,
+        "attempted": 43,
         "deliveredToSlack": null
       },
       {
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 756,
-    "uniqueCandidates": 732,
-    "distinctCandidates": 743,
+    "totalCandidates": 757,
+    "uniqueCandidates": 733,
+    "distinctCandidates": 744,
     "duplicateClusters": 11,
     "topHealthySources": [
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 72,
+        "totalDeals": 6
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -191,8 +197,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 66,
-        "totalDeals": 5
+        "precisionScore": 72,
+        "totalDeals": 6
       }
     ],
     "topWeightedSources": [
@@ -201,6 +207,12 @@
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 62,
         "totalDeals": 93
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 57,
+        "totalDeals": 6
       },
       {
         "sourceKey": "food3",
@@ -219,12 +231,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 52,
         "totalDeals": 113
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 52,
-        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -296,13 +302,103 @@
         "power",
         "wien-combined",
         "meta-instagram",
-        "instagram-ai",
         "food-providers",
         "vienna-websites"
       ]
     }
   },
   "sources": [
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 6,
+      "uniqueDeals": 5,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 2,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 4,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zur Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
+        "Face-Yoga-Workshop: Zweiter Platz gratis",
+        "Eine Pepsi gratis zur telefonischen Pizzabestellung"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": null,
+        "finishedAt": "2026-12-04T02:22:54.960Z",
+        "observedAt": "2026-12-04T02:22:54.960Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 55,
+          "acceptedDeals": 6
+        },
+        "lastSuccessfulAt": "2026-12-04T02:22:54.960Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 14,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 95.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "gastronomie",
+          "count": 2
+        },
+        {
+          "value": "kurse & workshops",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 72,
+      "missionFitScore": 60,
+      "coverageScore": 15,
+      "precisionScore": 72,
+      "sourceWeightScore": 57
+    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -840,99 +936,6 @@
       "coverageScore": 17,
       "precisionScore": 62,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 5,
-      "uniqueDeals": 4,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 1,
-      "fresh7dCount": 5,
-      "viennaCount": 5,
-      "foodDrinkCount": 3,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zur Eröffnung: 1+1 gratis beim Buffet und Bowl um 1 €",
-        "Sonntagsbrunch um 15,90 € mit Kinderpreis von 10,90 €",
-        "Tafelspitz mit Suppe um 15,40 €"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-03T19:59:29.753Z",
-        "observedAt": "2026-12-03T19:59:29.753Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 58,
-          "acceptedDeals": 5
-        },
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 14,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 1
-        },
-        {
-          "value": "gastronomie",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 52,
-      "coverageScore": 13,
-      "precisionScore": 66,
-      "sourceWeightScore": 46
     },
     {
       "sourceKey": "food3",
