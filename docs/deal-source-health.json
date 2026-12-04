@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T15:43:37.262Z",
+  "generatedAt": "2026-12-04T16:06:00.604Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 686,
-    "uniqueCandidates": 655,
-    "distinctCandidates": 670,
+    "totalCandidates": 665,
+    "uniqueCandidates": 634,
+    "distinctCandidates": 649,
     "duplicateClusters": 15,
     "topHealthySources": [
       {
@@ -129,7 +129,7 @@
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
-        "totalDeals": 110
+        "totalDeals": 109
       }
     ],
     "topCoverageSources": [
@@ -137,14 +137,7 @@
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 81,
-        "totalDeals": 110,
-        "fresh1dCount": 13
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 71,
-        "totalDeals": 95,
+        "totalDeals": 109,
         "fresh1dCount": 13
       },
       {
@@ -155,17 +148,24 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 67,
+        "totalDeals": 87,
+        "fresh1dCount": 14
+      },
+      {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 45,
-        "totalDeals": 38,
-        "fresh1dCount": 38
+        "coverageScore": 43,
+        "totalDeals": 36,
+        "fresh1dCount": 36
       },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
-        "coverageScore": 43,
-        "totalDeals": 70,
+        "coverageScore": 42,
+        "totalDeals": 69,
         "fresh1dCount": 0
       }
     ],
@@ -192,13 +192,13 @@
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
-        "totalDeals": 110
+        "totalDeals": 109
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 72,
-        "totalDeals": 95
+        "precisionScore": 71,
+        "totalDeals": 87
       }
     ],
     "topWeightedSources": [
@@ -211,8 +211,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 95
+        "sourceWeightScore": 60,
+        "totalDeals": 87
       },
       {
         "sourceKey": "food3",
@@ -230,7 +230,7 @@
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 58,
-        "totalDeals": 110
+        "totalDeals": 109
       }
     ],
     "topSourcesToFix": [
@@ -634,33 +634,33 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 95,
-      "uniqueDeals": 86,
+      "totalDeals": 87,
+      "uniqueDeals": 78,
       "duplicateDeals": 9,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 13,
-      "fresh7dCount": 85,
-      "viennaCount": 95,
-      "foodDrinkCount": 62,
-      "promoCount": 59,
+      "fresh1dCount": 14,
+      "fresh7dCount": 80,
+      "viennaCount": 87,
+      "foodDrinkCount": 54,
+      "promoCount": 54,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Eine Zushi Bowl um nur 1 €?",
-        "Schüler & Studenten Menü 🍣 Nur €9,90 inkl",
-        "To claim yours, simply stop by and let our team know you’d like to try the special drink!"
+        "🍕 Single Pizza – ALLE SORTEN 🥤 Pepsi oder Ayran 💸 Zusammen nur 9,90 €!",
+        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl",
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-04T14:39:59.379Z",
-        "finishedAt": "2026-12-04T14:47:39.733Z",
-        "observedAt": "2026-12-04T14:47:39.733Z",
+        "startedAt": "2026-12-04T15:54:52.301Z",
+        "finishedAt": "2026-12-04T16:05:06.789Z",
+        "observedAt": "2026-12-04T16:05:06.789Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 566,
-          "freshlyVerified": 6,
-          "retained": 89,
+          "freshPostsFetched": 1770,
+          "freshlyVerified": 16,
+          "retained": 71,
           "newCollectorIds": 2
         },
         "lastSuccessfulAt": "2026-12-04T13:32:28.398Z"
@@ -669,8 +669,8 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -680,17 +680,17 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
-      "foodDrinkRate": 0.7,
+      "foodDrinkRate": 0.6,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.6,
+      "averageQualityScore": 86.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 54
+          "count": 47
         },
         {
           "value": "shopping",
@@ -702,7 +702,7 @@
         },
         {
           "value": "kaffee",
-          "count": 7
+          "count": 6
         },
         {
           "value": "beauty",
@@ -716,15 +716,15 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 47
+          "count": 43
         },
         {
           "value": "gratis",
-          "count": 36
+          "count": 33
         },
         {
           "value": "bogo",
-          "count": 8
+          "count": 7
         },
         {
           "value": "freebie",
@@ -740,14 +740,13 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 71,
-      "precisionScore": 72,
-      "sourceWeightScore": 61
+      "missionFitScore": 57,
+      "coverageScore": 67,
+      "precisionScore": 71,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "instagram-ai",
@@ -1380,14 +1379,14 @@
       "file": "deals-pending-member-benefits.json",
       "inventoryAvailable": true,
       "sourceLabel": "Member Benefits",
-      "totalDeals": 110,
-      "uniqueDeals": 110,
+      "totalDeals": 109,
+      "uniqueDeals": 109,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 13,
       "fresh7dCount": 13,
       "viennaCount": 80,
-      "foodDrinkCount": 86,
+      "foodDrinkCount": 85,
       "promoCount": 91,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -1460,10 +1459,6 @@
         {
           "value": "freebie",
           "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
         }
       ],
       "issues": [
@@ -1482,20 +1477,20 @@
       "file": "deals-pending-vienna-promo-radar.json",
       "inventoryAvailable": true,
       "sourceLabel": "Vienna Promo Radar",
-      "totalDeals": 70,
-      "uniqueDeals": 68,
+      "totalDeals": 69,
+      "uniqueDeals": 67,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 0,
       "foodDrinkCount": 31,
-      "promoCount": 20,
+      "promoCount": 19,
       "missingUrlCount": 0,
       "sampleTitles": [
         "GRATIS: Prada-Pop-up in Wien: Diese Gratis-Goodies gibt es für Besucher",
         "GRATIS: Prada-Pop-up in Wien: Diese Gratis-Goodies gibt es für Besucher",
-        "FREEBIE: GigaFit eröffnet – gratis Probetraining sichern"
+        "GRATIS: Tag des Kaffees: Holen Sie sich am 1. Oktober HIER einen Gratis-Kaffee"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -1519,7 +1514,7 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.3,
       "missingUrlRate": 0,
-      "averageQualityScore": 43.3,
+      "averageQualityScore": 42.9,
       "topCategories": [
         {
           "value": "kaffee",
@@ -1530,16 +1525,16 @@
           "count": 13
         },
         {
-          "value": "fitness",
-          "count": 10
-        },
-        {
           "value": "reisen",
           "count": 10
         },
         {
           "value": "shopping",
           "count": 10
+        },
+        {
+          "value": "fitness",
+          "count": 9
         },
         {
           "value": "technik",
@@ -1557,7 +1552,7 @@
         },
         {
           "value": "freebie",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
@@ -1570,140 +1565,21 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 43,
+      "coverageScore": 42,
       "precisionScore": 30,
-      "sourceWeightScore": 29
-    },
-    {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 40,
-      "uniqueDeals": 40,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 16,
-      "foodDrinkCount": 29,
-      "promoCount": 16,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "BILLA auf WhatsApp Nie wieder Angebote verpassen! Der BILLA WhatsApp Chat bringt",
-        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-04T14:25:18.855Z",
-        "finishedAt": "2026-12-04T14:25:42.863Z",
-        "observedAt": "2026-12-04T14:25:42.863Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 40,
-          "normalizedCandidates": 40,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 40,
-          "rejectedDeals": 0
-        },
-        "durationMs": 24008,
-        "rejectedByReason": {},
-        "errorCount": 11,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.4,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 61.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 20
-        },
-        {
-          "value": "trinken",
-          "count": 7
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "technik",
-          "count": 5
-        },
-        {
-          "value": "sport",
-          "count": 2
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 30
-        },
-        {
-          "value": "gratis",
-          "count": 7
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 42,
-      "coverageScore": 30,
-      "precisionScore": 51,
-      "sourceWeightScore": 37
+      "sourceWeightScore": 28
     },
     {
       "sourceKey": "gutscheine",
       "file": "deals-pending-gutscheine.json",
       "inventoryAvailable": true,
       "sourceLabel": "Gutscheine.at",
-      "totalDeals": 38,
-      "uniqueDeals": 34,
+      "totalDeals": 36,
+      "uniqueDeals": 32,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 38,
-      "fresh7dCount": 38,
+      "fresh1dCount": 36,
+      "fresh7dCount": 36,
       "viennaCount": 0,
       "foodDrinkCount": 2,
       "promoCount": 5,
@@ -1735,11 +1611,11 @@
       "foodDrinkRate": 0.1,
       "promoRate": 0.1,
       "missingUrlRate": 0,
-      "averageQualityScore": 50,
+      "averageQualityScore": 49.8,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 30
+          "count": 28
         },
         {
           "value": "beauty",
@@ -1761,11 +1637,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 29
+          "count": 28
         },
         {
           "value": "gutschein",
-          "count": 8
+          "count": 7
         },
         {
           "value": "gratis",
@@ -1780,7 +1656,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 45,
+      "coverageScore": 43,
       "precisionScore": 31,
       "sourceWeightScore": 31
     },
@@ -1991,6 +1867,125 @@
       "coverageScore": 23,
       "precisionScore": 36,
       "sourceWeightScore": 28
+    },
+    {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 31,
+      "uniqueDeals": 31,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 16,
+      "foodDrinkCount": 21,
+      "promoCount": 15,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
+        "BILLA auf WhatsApp Nie wieder Angebote verpassen! Der BILLA WhatsApp Chat bringt",
+        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-04T14:25:18.855Z",
+        "finishedAt": "2026-12-04T14:25:42.863Z",
+        "observedAt": "2026-12-04T14:25:42.863Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 40,
+          "normalizedCandidates": 40,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 40,
+          "rejectedDeals": 0
+        },
+        "durationMs": 24008,
+        "rejectedByReason": {},
+        "errorCount": 11,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 65.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 14
+        },
+        {
+          "value": "trinken",
+          "count": 6
+        },
+        {
+          "value": "technik",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "sport",
+          "count": 2
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 22
+        },
+        {
+          "value": "gratis",
+          "count": 6
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 46,
+      "coverageScore": 26,
+      "precisionScore": 56,
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "gottesdienste",
