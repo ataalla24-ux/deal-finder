@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-04T15:11:09.923Z",
-  "inputFeedVersion": "ff1-0c056f0f1647a1ff31d9",
+  "checkedAt": "2026-12-04T15:41:07.431Z",
+  "inputFeedVersion": "ff1-ccbefd7a6f2682600ddc",
   "assessedCount": 77,
   "finalCount": 77,
   "assessedIds": [
@@ -56,13 +56,12 @@
     "g2-1ys8kis",
     "g2-mpwntm",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "tiktok-hog7yq",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
     "g2-1lfynn6",
-    "benefit-drei-plus-aekytk",
+    "g2-15kbyb4",
     "g2-sfff19",
     "g2-171hxsm",
     "gs-17514",
@@ -72,6 +71,7 @@
     "g2-1gbztrr",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
+    "benefit-drei-plus-aekytk",
     "benefit-drei-plus-1ivo36q",
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
@@ -135,13 +135,12 @@
     "g2-1ys8kis",
     "g2-mpwntm",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "tiktok-hog7yq",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
     "g2-1lfynn6",
-    "benefit-drei-plus-aekytk",
+    "g2-15kbyb4",
     "g2-sfff19",
     "g2-171hxsm",
     "gs-17514",
@@ -151,6 +150,7 @@
     "g2-1gbztrr",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
+    "benefit-drei-plus-aekytk",
     "benefit-drei-plus-1ivo36q",
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
@@ -162,7 +162,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "665a3236eadd4c718188986554c67d1fe36a3443919f4d960d4b4d089e4e1ecf",
+  "finalAssessedCoreHash": "a61ec255de45435d90c007c84b9b39347dbe6822858ebbbb065fdba628727c4f",
   "source": [
     {
       "id": "g2-1v4lzp8",
@@ -964,34 +964,6 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "g2-15kbyb4",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [
-        {
-          "code": "source-claim-review",
-          "severity": "review",
-          "message": "Grundprüfung: Gutschein-/Coupon-Nutzung aus der Quelle fehlt im veröffentlichten Angebot."
-        }
-      ],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-approved-source-page",
-        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
-        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
-        "verifiedAt": "2026-12-03T22:44:14.302Z",
-        "currentRead": true
-      },
-      "reason": "claims-or-conditions-need-review"
-    },
-    {
       "id": "tiktok-hog7yq",
       "status": "review",
       "quarantineEligible": false,
@@ -1080,10 +1052,16 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
-      "id": "benefit-drei-plus-aekytk",
+      "id": "g2-15kbyb4",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Grundprüfung: Gutschein-/Coupon-Nutzung aus der Quelle fehlt im veröffentlichten Angebot."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -1092,7 +1070,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-03T22:44:14.302Z",
+        "currentRead": true
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "g2-sfff19",
@@ -1228,6 +1213,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "benefit-drei-plus-aekytk",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-1ivo36q",
@@ -1639,11 +1639,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "g2-15kbyb4",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "tiktok-hog7yq",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1669,7 +1664,7 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "benefit-drei-plus-aekytk",
+        "id": "g2-15kbyb4",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -1715,6 +1710,11 @@
       },
       {
         "id": "benefit-drei-plus-1g2bha9",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "benefit-drei-plus-aekytk",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2144,12 +2144,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "g2-15kbyb4",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
           "id": "tiktok-hog7yq",
           "eligible": false,
           "action": "retained",
@@ -2180,10 +2174,10 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "benefit-drei-plus-aekytk",
+          "id": "g2-15kbyb4",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "missing-or-conflicting-explicit-end"
         },
         {
           "id": "g2-sfff19",
@@ -2238,6 +2232,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "benefit-drei-plus-aekytk",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -2616,12 +2616,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "g2-15kbyb4",
-          "eligible": false,
-          "action": "retained",
-          "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
           "id": "tiktok-hog7yq",
           "eligible": false,
           "action": "retained",
@@ -2652,10 +2646,10 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "benefit-drei-plus-aekytk",
+          "id": "g2-15kbyb4",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "missing-or-conflicting-explicit-end"
         },
         {
           "id": "g2-sfff19",
@@ -2710,6 +2704,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "benefit-drei-plus-aekytk",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -2826,13 +2826,12 @@
     "g2-1ys8kis",
     "g2-mpwntm",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "tiktok-hog7yq",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
     "g2-1lfynn6",
-    "benefit-drei-plus-aekytk",
+    "g2-15kbyb4",
     "g2-sfff19",
     "g2-171hxsm",
     "gs-17514",
@@ -2842,6 +2841,7 @@
     "g2-1gbztrr",
     "benefit-drei-plus-1m300u0",
     "benefit-drei-plus-1g2bha9",
+    "benefit-drei-plus-aekytk",
     "benefit-drei-plus-1ivo36q",
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
