@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T11:21:15.126Z",
+  "generatedAt": "2026-12-05T11:38:18.998Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-05T10:55:53.189Z",
+      "feedbackUpdatedAt": "2026-12-05T11:25:57.674Z",
       "lastPublicCheck": "2026-12-05T08:16:15.786Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -64,16 +64,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 762,
-    "uniqueCandidates": 728,
+    "totalCandidates": 761,
+    "uniqueCandidates": 729,
     "distinctCandidates": 744,
-    "duplicateClusters": 16,
+    "duplicateClusters": 15,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 86,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 73,
+        "totalDeals": 89
       },
       {
         "sourceKey": "instagram-ai",
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
         "totalDeals": 117
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 56,
-        "totalDeals": 33
       }
     ],
     "topMissionSources": [
@@ -157,9 +157,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 52,
+        "coverageScore": 53,
         "totalDeals": 89,
-        "fresh1dCount": 8
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
@@ -179,7 +179,7 @@
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
-        "precisionScore": 84,
+        "precisionScore": 88,
         "totalDeals": 2
       },
       {
@@ -209,6 +209,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 64,
+        "totalDeals": 89
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
@@ -217,14 +223,8 @@
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
-        "sourceWeightScore": 59,
+        "sourceWeightScore": 60,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
-        "totalDeals": 89
       },
       {
         "sourceKey": "instagram-ai",
@@ -302,7 +302,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "vienna-websites"
       ]
@@ -394,6 +393,125 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 70
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 89,
+      "uniqueDeals": 80,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 9,
+      "fresh7dCount": 78,
+      "viennaCount": 89,
+      "foodDrinkCount": 59,
+      "promoCount": 53,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Mit einem Kinka Ramen Bar-Gutschein verschenkst du nicht einfach nur einen Gutschein, sondern ein kulinarisches Erlebnis voller köstlicher G",
+        "That means losing six weeks of free, family-friendly culture, paid opportunities for artists, and one hell of a good excuse to discover corn",
+        "Das Verschenken ist jetzt noch unkomplizierter: Deinen Gutschein kannst du ab sofort direkt online kaufen und als PDF herunterladen – perfek"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-05T11:24:46.347Z",
+        "finishedAt": "2026-12-05T11:37:34.584Z",
+        "observedAt": "2026-12-05T11:37:34.584Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3326,
+          "freshlyVerified": 14,
+          "retained": 75,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-05T11:37:34.584Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 89,
+        "confirmedApproved": 10,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 53
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 49
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "bogo",
+          "count": 8
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 73,
+      "missionFitScore": 59,
+      "coverageScore": 53,
+      "precisionScore": 72,
+      "sourceWeightScore": 64
     },
     {
       "sourceKey": "instagram-ai",
@@ -692,15 +810,15 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 33,
+      "totalDeals": 32,
       "uniqueDeals": 27,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 6,
-      "foodDrinkCount": 32,
-      "promoCount": 18,
+      "fresh7dCount": 4,
+      "viennaCount": 5,
+      "foodDrinkCount": 31,
+      "promoCount": 17,
       "missingUrlCount": 0,
       "sampleTitles": [
         "1+1 gratis All You Can Eat & Drink Buffet inklusive alkoholfreier Getränke; nur für Follower",
@@ -747,16 +865,16 @@
       "uniqueRate": 0.8,
       "duplicateRate": 0.2,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.2,
+      "fresh7dRate": 0.1,
       "viennaRate": 0.2,
       "foodDrinkRate": 1,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.7,
+      "averageQualityScore": 64.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 31
+          "count": 30
         },
         {
           "value": "kaffee",
@@ -774,7 +892,7 @@
         },
         {
           "value": "bogo",
-          "count": 11
+          "count": 10
         },
         {
           "value": "gratis",
@@ -794,126 +912,6 @@
       "coverageScore": 21,
       "precisionScore": 53,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 89,
-      "uniqueDeals": 80,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 8,
-      "fresh7dCount": 80,
-      "viennaCount": 89,
-      "foodDrinkCount": 60,
-      "promoCount": 53,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Das Verschenken ist jetzt noch unkomplizierter: Deinen Gutschein kannst du ab sofort direkt online kaufen und als PDF herunterladen – perfek",
-        "20 % auf die Buchung der Bahnen und profitierst darüber hinaus von mehr als 900 weiteren",
-        "Mittagsteller um 10,80 € von Montag bis Freitag"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-05T10:09:50.884Z",
-        "finishedAt": "2026-12-05T10:15:53.507Z",
-        "observedAt": "2026-12-05T10:15:53.507Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 195,
-          "freshlyVerified": 10,
-          "retained": 79,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-05T07:14:32.145Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 89,
-        "confirmedApproved": 10,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 54
-        },
-        {
-          "value": "shopping",
-          "count": 13
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 49
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "bogo",
-          "count": 8
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 52,
-      "precisionScore": 72,
-      "sourceWeightScore": 58
     },
     {
       "sourceKey": "joe",
@@ -1116,11 +1114,11 @@
       "inventoryAvailable": true,
       "sourceLabel": "TikTok Scanner",
       "totalDeals": 2,
-      "uniqueDeals": 1,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 2,
+      "fresh7dCount": 1,
       "viennaCount": 2,
       "foodDrinkCount": 2,
       "promoCount": 2,
@@ -1156,10 +1154,10 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0.5,
       "viennaRate": 1,
       "foodDrinkRate": 1,
       "promoRate": 1,
@@ -1183,14 +1181,13 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
+        "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
       "missionFitScore": 78,
       "coverageScore": 16,
-      "precisionScore": 84,
-      "sourceWeightScore": 59
+      "precisionScore": 88,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "instagram-discovery",
