@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T11:49:38.131Z",
+  "generatedAt": "2026-12-05T12:49:41.763Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 330,
-    "allowed": 0,
+    "total": 331,
+    "allowed": 1,
     "blocked": 330,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 257,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -202,10 +202,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 3,
-        "allowed": 0,
+        "total": 4,
+        "allowed": 1,
         "blocked": 3,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3
         }
@@ -250,7 +250,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18117605237596438",
+      "title": "Kostenloses Lebkuchen-Verzieren & LIVE-Eisschnitzen am Schönbrunner Weihnachtsmarkt in Wien!",
+      "brand": "Schönbrunn",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DgkGupijf43/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-05T10:50:45.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-12T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261130",
@@ -460,13 +478,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 286,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "events-8-20260222",
@@ -478,13 +498,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 286,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "events-9-20260222",
@@ -893,7 +915,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-05T11:48:05.614Z",
+      "sourceDate": "2026-12-05T12:48:18.615Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -6795,23 +6817,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47516328718",
-    "headSha": "72afcb285e79bfe7b316a7e6a47e1a18c2b743e0",
-    "checkoutSha": "72afcb285e79bfe7b316a7e6a47e1a18c2b743e0",
+    "runId": "47521561523",
+    "headSha": "a331024511867620ab2cab53ebf03be75bdd4c2f",
+    "checkoutSha": "a331024511867620ab2cab53ebf03be75bdd4c2f",
     "triggeringRun": {
-      "runId": "47516295583",
-      "headSha": "72afcb285e79bfe7b316a7e6a47e1a18c2b743e0",
-      "event": "schedule",
-      "name": "Vienna Merchant Discovery",
-      "startedAt": "2026-12-05T11:47:58.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47516295583"
+      "runId": "47520772728",
+      "headSha": "4f024098ae83d8feae085f8f23d33952d02db7c9",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-05T12:38:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47520772728"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47516328718"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47521561523"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-05T11:49:38.154Z",
+    "checkedAt": "2026-12-05T12:49:42.347Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -6896,7 +6918,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-05T11:49:38.155Z",
+    "checkedAt": "2026-12-05T12:49:42.349Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

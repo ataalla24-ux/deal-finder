@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T11:48:38.026Z",
+  "generatedAt": "2026-12-05T12:48:25.230Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -44,7 +44,7 @@
       {
         "name": "tiktok-web-search",
         "observedAt": "2026-12-05T08:12:18.758Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-unavailable",
         "retryAt": "2026-12-05T12:09:59.631Z",
         "attempted": 2,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-05T11:39:21.320Z",
+      "feedbackUpdatedAt": "2026-12-05T12:25:50.465Z",
       "lastPublicCheck": "2026-12-05T08:16:15.786Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 761,
-    "uniqueCandidates": 729,
-    "distinctCandidates": 744,
-    "duplicateClusters": 15,
+    "totalCandidates": 762,
+    "uniqueCandidates": 734,
+    "distinctCandidates": 747,
+    "duplicateClusters": 13,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -79,7 +79,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 73,
-        "totalDeals": 89
+        "totalDeals": 90
       },
       {
         "sourceKey": "instagram-ai",
@@ -126,10 +126,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 65,
-        "totalDeals": 4
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 63,
+        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
@@ -157,9 +157,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 53,
-        "totalDeals": 89,
-        "fresh1dCount": 9
+        "coverageScore": 54,
+        "totalDeals": 90,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
@@ -191,8 +191,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 72,
-        "totalDeals": 89
+        "precisionScore": 73,
+        "totalDeals": 90
       },
       {
         "sourceKey": "member-benefits",
@@ -211,8 +211,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 64,
-        "totalDeals": 89
+        "sourceWeightScore": 65,
+        "totalDeals": 90
       },
       {
         "sourceKey": "firecrawl5",
@@ -399,52 +399,52 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 89,
-      "uniqueDeals": 80,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 9,
-      "fresh7dCount": 77,
-      "viennaCount": 89,
-      "foodDrinkCount": 59,
-      "promoCount": 53,
+      "totalDeals": 90,
+      "uniqueDeals": 83,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 10,
+      "fresh7dCount": 80,
+      "viennaCount": 90,
+      "foodDrinkCount": 62,
+      "promoCount": 54,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Mit einem Kinka Ramen Bar-Gutschein verschenkst du nicht einfach nur einen Gutschein, sondern ein kulinarisches Erlebnis voller köstlicher G",
-        "That means losing six weeks of free, family-friendly culture, paid opportunities for artists, and one hell of a good excuse to discover corn",
-        "Das Verschenken ist jetzt noch unkomplizierter: Deinen Gutschein kannst du ab sofort direkt online kaufen und als PDF herunterladen – perfek"
+        "Kostenloses Lebkuchen-Verzieren & LIVE-Eisschnitzen am Schönbrunner Weihnachtsmarkt in Wien!",
+        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet",
+        "Das feiern wir mit einer exklusiven Kennenlernaktion für unsere Community: 🍣 1+1 GRATIS BUFFET (inklusive alkoholfreie Getränke!) nur gülti"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-05T11:24:46.347Z",
-        "finishedAt": "2026-12-05T11:37:34.584Z",
-        "observedAt": "2026-12-05T11:37:34.584Z",
+        "startedAt": "2026-12-05T12:40:00.067Z",
+        "finishedAt": "2026-12-05T12:47:41.636Z",
+        "observedAt": "2026-12-05T12:47:41.636Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3326,
-          "freshlyVerified": 14,
-          "retained": 75,
-          "newCollectorIds": 2
+          "freshPostsFetched": 788,
+          "freshlyVerified": 19,
+          "retained": 71,
+          "newCollectorIds": 4
         },
-        "lastSuccessfulAt": "2026-12-05T11:37:34.584Z"
+        "lastSuccessfulAt": "2026-12-05T12:47:41.636Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
+        "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 90,
+        "confirmedSlack": 89,
         "confirmedApproved": 10,
         "observedPublic": 7
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "duplicateRate": 0,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -455,11 +455,11 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 53
+          "count": 55
         },
         {
           "value": "shopping",
-          "count": 14
+          "count": 11
         },
         {
           "value": "kultur",
@@ -467,29 +467,29 @@
         },
         {
           "value": "kaffee",
-          "count": 5
+          "count": 6
         },
         {
           "value": "fitness",
           "count": 4
         },
         {
-          "value": "beauty",
-          "count": 2
+          "value": "technik",
+          "count": 3
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 49
+          "count": 50
         },
         {
           "value": "gratis",
-          "count": 28
+          "count": 26
         },
         {
           "value": "bogo",
-          "count": 8
+          "count": 10
         },
         {
           "value": "freebie",
@@ -509,9 +509,9 @@
       ],
       "healthScore": 73,
       "missionFitScore": 59,
-      "coverageScore": 53,
-      "precisionScore": 72,
-      "sourceWeightScore": 64
+      "coverageScore": 54,
+      "precisionScore": 73,
+      "sourceWeightScore": 65
     },
     {
       "sourceKey": "instagram-ai",
@@ -1017,10 +1017,10 @@
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
       "totalDeals": 4,
-      "uniqueDeals": 0,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 4,
+      "uniqueDeals": 2,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 3,
       "fresh7dCount": 4,
       "viennaCount": 4,
       "foodDrinkCount": 3,
@@ -1072,9 +1072,9 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0,
-      "duplicateRate": 1,
-      "fresh1dRate": 1,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0.8,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
@@ -1103,10 +1103,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 65,
-      "coverageScore": 13,
-      "precisionScore": 65,
-      "sourceWeightScore": 50
+      "missionFitScore": 61,
+      "coverageScore": 12,
+      "precisionScore": 67,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "tiktok",
