@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T17:49:55.337Z",
+  "generatedAt": "2026-12-05T18:03:20.078Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-05T17:37:08.708Z",
+      "feedbackUpdatedAt": "2026-12-05T17:55:07.056Z",
       "lastPublicCheck": "2026-12-05T08:16:15.786Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -76,12 +76,6 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 73,
-        "totalDeals": 96
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 64,
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
         "totalDeals": 32
+      },
+      {
+        "sourceKey": "instagram-discovery",
+        "sourceLabel": "Daily Sync Instagram Discovery",
+        "healthScore": 39,
+        "totalDeals": 3
       }
     ],
     "topMissionSources": [
@@ -209,12 +209,6 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 65,
-        "totalDeals": 96
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
@@ -231,6 +225,12 @@
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 55,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 53,
+        "totalDeals": 117
       }
     ],
     "topSourcesToFix": [
@@ -394,125 +394,6 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 70
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 96,
-      "uniqueDeals": 87,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 11,
-      "fresh7dCount": 87,
-      "viennaCount": 96,
-      "foodDrinkCount": 66,
-      "promoCount": 56,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Nur HEUTE: 1 + 1 Döner GRATIS Aktion🔥 Wo?: Schönbrunner Straße 149, 1050 Wien",
-        "Say hola to our Lunch Deal",
-        "Frühstücken für 9,90 € danach Burek und Mantije 🤤❤️ korn.baeckerei"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-05T17:40:00.500Z",
-        "finishedAt": "2026-12-05T17:49:08.797Z",
-        "observedAt": "2026-12-05T17:49:08.797Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 829,
-          "freshlyVerified": 10,
-          "retained": 86,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-05T17:49:08.797Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 91,
-        "confirmedApproved": 11,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 60
-        },
-        {
-          "value": "shopping",
-          "count": 14
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 53
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "bogo",
-          "count": 11
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 73,
-      "missionFitScore": 59,
-      "coverageScore": 58,
-      "precisionScore": 72,
-      "sourceWeightScore": 65
     },
     {
       "sourceKey": "firecrawl5",
@@ -1479,6 +1360,126 @@
       "coverageScore": 66,
       "precisionScore": 72,
       "sourceWeightScore": 55
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 96,
+      "uniqueDeals": 87,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 11,
+      "fresh7dCount": 87,
+      "viennaCount": 96,
+      "foodDrinkCount": 66,
+      "promoCount": 56,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Nur HEUTE: 1 + 1 Döner GRATIS Aktion🔥 Wo?: Schönbrunner Straße 149, 1050 Wien",
+        "Say hola to our Lunch Deal",
+        "Frühstücken für 9,90 € danach Burek und Mantije 🤤❤️ korn.baeckerei"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-05T17:59:50.350Z",
+        "finishedAt": "2026-12-05T18:02:27.156Z",
+        "observedAt": "2026-12-05T18:02:27.156Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 125,
+          "freshlyVerified": 0,
+          "retained": 96,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-05T18:02:27.156Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 91,
+        "confirmedApproved": 11,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 60
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 53
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "bogo",
+          "count": 11
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 59,
+      "coverageScore": 58,
+      "precisionScore": 72,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "power",
