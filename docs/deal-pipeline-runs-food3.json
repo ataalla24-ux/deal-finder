@@ -2,9 +2,142 @@
   "schemaVersion": 1,
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "updatedAt": "2026-12-04T00:44:35.801Z",
+  "updatedAt": "2026-12-05T00:55:02.299Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "47457685556",
+        "headSha": "7fe9020fcba8798c956d2d170e496331e646a666",
+        "checkoutSha": "7fe9020fcba8798c956d2d170e496331e646a666",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47457685556"
+      },
+      "runId": "food3-2026-12-05T00:55:02.299Z",
+      "sourceKey": "food3",
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "status": "completed",
+      "startedAt": "2026-12-05T00:54:41.067Z",
+      "finishedAt": "2026-12-05T00:55:02.299Z",
+      "durationMs": 21232,
+      "outputFile": "docs/deals-pending-food3.json",
+      "counts": {
+        "rawCandidates": 5,
+        "normalizedCandidates": 5,
+        "verifiedCandidates": 2,
+        "previousDeals": 1,
+        "acceptedDeals": 2,
+        "rejectedDeals": 4
+      },
+      "rejectedByReason": {
+        "post-verification-rejected": 4
+      },
+      "rejectedSamples": [
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-1erq1jh",
+            "title": "Instagram: #lunchvienna #downtown #elissarvienna #lebanesefood",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/p/DgXC0gzxxTy/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-1lqyhvm",
+            "title": "Instagram: Which one u choose?🤪 Let us know in the comments.",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/p/Dgcu9oxgIU1/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-14xfsf7",
+            "title": "Instagram: Knusprig, saftig und voller Geschmack! 🤤🔥 Zartes Fleisch ...",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/p/DgXCIJKnLnz/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-1y9ibyl",
+            "title": "Instagram: Vegetarian cravings? Say no more! 🫛💥 Our Mapo Doufo is ...",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/p/DgXWsi2nKjX/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        }
+      ],
+      "diagnostics": {
+        "agentStatus": "completed",
+        "creditsUsed": 0,
+        "configuredSources": 6,
+        "attemptedSources": 3,
+        "completedSources": 3,
+        "targetsPerRun": 3,
+        "agentTimeoutSeconds": 120,
+        "maxCreditsPerTarget": 300,
+        "sourceStats": [
+          {
+            "url": "https://www.instagram.com/explore/tags/wienessen/",
+            "status": "completed-search",
+            "rawCandidates": 4,
+            "searchCandidates": 4,
+            "creditsUsed": 0
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/viennafood/",
+            "status": "completed-search",
+            "rawCandidates": 1,
+            "searchCandidates": 1,
+            "creditsUsed": 0
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
+            "status": "completed-search-empty",
+            "rawCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0
+          }
+        ],
+        "retainedPreviousDeals": 1,
+        "prunedPreviousDeals": 0,
+        "duplicateCandidatesMerged": 0,
+        "verifier": {
+          "statusCounts": {
+            "verified-meta-graph": 2
+          },
+          "verifiedOriginalPosts": 0,
+          "timestampOnlyPosts": 0,
+          "unavailableOriginalPosts": 0,
+          "registryViennaEvidence": 0
+        }
+      },
+      "constraints": {},
+      "errors": []
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -14937,94 +15070,6 @@
       },
       "constraints": {},
       "errors": []
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "food3-2026-09-01T07:35:29.377Z",
-      "sourceKey": "food3",
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "status": "completed-with-errors",
-      "startedAt": "2026-09-01T07:31:58.629Z",
-      "finishedAt": "2026-09-01T07:35:29.377Z",
-      "durationMs": 210748,
-      "outputFile": "docs/deals-pending-food3.json",
-      "counts": {
-        "rawCandidates": 1,
-        "normalizedCandidates": 1,
-        "verifiedCandidates": 5,
-        "previousDeals": 5,
-        "acceptedDeals": 5,
-        "rejectedDeals": 1
-      },
-      "rejectedByReason": {
-        "post-verification-rejected": 1
-      },
-      "rejectedSamples": [
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-1k991xm",
-            "title": "Mergellina (Pizzeria Mergellina): Birra Moretti vom Fass, 0,5 l",
-            "brand": "Mergellina (Pizzeria Mergellina)",
-            "url": "https://www.instagram.com/p/DTa361ajK3O/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "27.08.2026",
-            "expires": "Montag bis Freitag, 15:00–17:00 Uhr",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "agentStatus": "completed-with-errors",
-        "creditsUsed": 0,
-        "configuredSources": 6,
-        "attemptedSources": 3,
-        "completedSources": 2,
-        "targetsPerRun": 3,
-        "agentTimeoutSeconds": 120,
-        "maxCreditsPerTarget": 300,
-        "sourceStats": [
-          {
-            "url": "https://www.instagram.com/explore/tags/happyhourwien/",
-            "status": "completed",
-            "rawCandidates": 1,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
-            "status": "completed",
-            "rawCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0,
-            "searchError": "Rate limit exceeded. Consumed (req/min): 16, Remaining (req/min): 0. Upgrade your plan at https://firecrawl.dev/pricing for increased rate limits or please retry after 24s, resets at Tue Sep 01 2026 07:34:00 GMT+0000 (Coordinated Universal Time)"
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
-            "status": "failed",
-            "rawCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0,
-            "error": "Refusal: Die angegebene Instagram-Hashtag-Seite konnte in diesem Durchlauf nicht abgerufen werden (Firecrawl unterstützt Instagram nicht; der interaktive Browser war ebenfalls nicht verfügbar). Dadurch lassen sich weder die Hashtag-Paginierung vollständig prüfen noch Veröffentlichungsdatum, Account-Handle und Angebotsdetails der Originalposts verlässlich verifizieren. Ich kann deshalb keine belastbaren Angebote gemäß den strengen Kriterien ausgeben."
-          }
-        ],
-        "retainedPreviousDeals": 5,
-        "prunedPreviousDeals": 0,
-        "duplicateCandidatesMerged": 0,
-        "verifier": {
-          "statusCounts": {
-            "verified-meta-graph": 5
-          },
-          "verifiedOriginalPosts": 0,
-          "timestampOnlyPosts": 0,
-          "unavailableOriginalPosts": 0,
-          "registryViennaEvidence": 0
-        }
-      },
-      "constraints": {},
-      "errors": [
-        "https://www.instagram.com/explore/tags/neueröffnungwien/: Refusal: Die angegebene Instagram-Hashtag-Seite konnte in diesem Durchlauf nicht abgerufen werden (Firecrawl unterstützt Instagram nicht; der interaktive Browser war ebenfalls nicht verfügbar). Dadurch lassen sich weder die Hashtag-Paginierung vollständig prüfen noch Veröffentlichungsdatum, Account-Handle und Angebotsdetails der Originalposts verlässlich verifizieren. Ich kann deshalb keine belastbaren Angebote gemäß den strengen Kriterien ausgeben."
-      ]
     }
   ]
 }
