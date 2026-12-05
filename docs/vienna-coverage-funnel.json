@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-05T16:50:11.879Z",
+  "checkedAt": "2026-12-05T17:37:14.670Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-05T16:48:54.931Z",
-    "inventoryCandidates": 762,
+    "observedAt": "2026-12-05T17:35:50.584Z",
+    "inventoryCandidates": 763,
     "inventoryDistinct": 748,
     "sources": [
       {
@@ -53,27 +53,6 @@
           "confirmedSlack": 0,
           "confirmedApproved": 0,
           "observedPublic": 0
-        }
-      },
-      {
-        "source": "instagram-ai",
-        "label": "Instagram AI Agent",
-        "observedAt": "2026-12-05T11:03:27.479Z",
-        "startedAt": null,
-        "finishedAt": "2026-12-05T11:03:27.479Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "discoveredCandidates": 43,
-          "acceptedDeals": 5
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
         }
       },
       {
@@ -169,6 +148,27 @@
           "previousDeals": 0,
           "acceptedDeals": 9,
           "rejectedDeals": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
+        "source": "instagram-ai",
+        "label": "Instagram AI Agent",
+        "observedAt": "2026-12-05T17:35:06.311Z",
+        "startedAt": null,
+        "finishedAt": "2026-12-05T17:35:06.311Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "discoveredCandidates": 51,
+          "acceptedDeals": 6
         },
         "matched": {
           "scope": null,
@@ -700,19 +700,20 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-05T16:50:06.867Z",
-    "runId": "47544140064",
-    "checked": 332,
+    "observedAt": "2026-12-05T17:37:07.951Z",
+    "runId": "47548711881",
+    "checked": 333,
     "sourceValid": 0,
-    "blocked": 332,
+    "blocked": 333,
     "reasonOccurrences": {
       "offer-not-proven": 261,
       "weekly-directory": 36,
       "outside-source-age": 131,
-      "source-url-invalid": 20,
+      "source-url-invalid": 23,
       "excluded-source": 53,
-      "other": 10,
-      "expired": 9,
+      "future-source-date": 3,
+      "other": 11,
+      "expired": 10,
       "vienna-unproven": 19,
       "source-conflict": 4,
       "contest": 6,
@@ -721,7 +722,7 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "validator-blocked": 5
+      "validator-blocked": 6
     },
     "tiktokDispositions": {
       "already-seen-post": 2,
@@ -730,14 +731,14 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-05T16:25:31.275Z",
-    "feedbackSnapshotAt": "2026-12-05T16:25:31.275Z",
+    "asOf": "2026-12-05T17:37:08.708Z",
+    "feedbackSnapshotAt": "2026-12-05T17:37:08.708Z",
     "lastPublicCheck": "2026-12-05T08:16:15.786Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-11-28T16:25:31.275Z",
-        "to": "2026-12-05T16:25:31.275Z",
+        "from": "2026-11-28T17:37:08.708Z",
+        "to": "2026-12-05T17:37:08.708Z",
         "confirmedSlack": 178,
         "confirmedApproved": 21,
         "observedPublic": 14,
@@ -774,12 +775,18 @@
           },
           {
             "source": "Gutscheine.at",
-            "confirmedSlack": 9,
+            "confirmedSlack": 8,
             "confirmedApproved": 0,
             "observedPublic": 0
           },
           {
             "source": "Firecrawl Gastro #4",
+            "confirmedSlack": 7,
+            "confirmedApproved": 0,
+            "observedPublic": 0
+          },
+          {
+            "source": "Instagram AI Agent",
             "confirmedSlack": 7,
             "confirmedApproved": 0,
             "observedPublic": 0
@@ -795,12 +802,6 @@
             "confirmedSlack": 6,
             "confirmedApproved": 4,
             "observedPublic": 4
-          },
-          {
-            "source": "Instagram AI Agent",
-            "confirmedSlack": 6,
-            "confirmedApproved": 0,
-            "observedPublic": 0
           },
           {
             "source": "tiktok-deals-scanner",
@@ -848,9 +849,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-05T16:25:31.275Z",
-        "to": "2026-12-05T16:25:31.275Z",
-        "confirmedSlack": 731,
+        "from": "2026-11-05T17:37:08.708Z",
+        "to": "2026-12-05T17:37:08.708Z",
+        "confirmedSlack": 732,
         "confirmedApproved": 107,
         "observedPublic": 94,
         "sources": [
@@ -921,6 +922,12 @@
             "observedPublic": 15
           },
           {
+            "source": "Instagram AI Agent",
+            "confirmedSlack": 10,
+            "confirmedApproved": 0,
+            "observedPublic": 0
+          },
+          {
             "source": "Firecrawl Gastro #2 Search",
             "confirmedSlack": 9,
             "confirmedApproved": 1,
@@ -931,12 +938,6 @@
             "confirmedSlack": 9,
             "confirmedApproved": 1,
             "observedPublic": 1
-          },
-          {
-            "source": "Instagram AI Agent",
-            "confirmedSlack": 9,
-            "confirmedApproved": 0,
-            "observedPublic": 0
           },
           {
             "source": "Firecrawl Instagram Gastro #5",
@@ -1021,14 +1022,21 @@
     ],
     "basis": "First confirmed Slack receipt per deal ID, through the saved feedback snapshot. Approval and public observation require the matching card. Unobserved transitions cannot be counted as lost deals."
   },
-  "activeAccessPauses": [],
+  "activeAccessPauses": [
+    {
+      "lane": "instagram-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-05T17:35:06.311Z",
+      "retryAt": "2026-12-06T17:27:28.743Z"
+    }
+  ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-05T16:49:39.056Z",
-      "knownKeys": 1951
+      "observedAt": "2026-12-05T17:37:08.734Z",
+      "knownKeys": 1952
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-05T16:25:44.068Z",
+      "observedAt": "2026-12-05T17:29:40.415Z",
       "listedOffers": 77
     },
     "currentlyHeldApproved": null,
