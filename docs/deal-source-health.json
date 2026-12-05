@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T03:33:40.787Z",
+  "generatedAt": "2026-12-05T04:04:32.348Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-04T21:42:21.432Z",
+        "observedAt": "2026-12-05T04:04:03.719Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-05T14:42:46.355Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-04T21:42:21.432Z",
+        "observedAt": "2026-12-05T04:04:03.719Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-04T21:42:21.432Z",
+        "observedAt": "2026-12-05T04:04:03.719Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 46,
+        "attempted": 38,
         "deliveredToSlack": null
       },
       {
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-05T03:29:18.067Z",
+      "feedbackUpdatedAt": "2026-12-05T03:40:21.110Z",
       "lastPublicCheck": "2026-12-04T19:47:30.336Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -65,9 +65,9 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 678,
-    "uniqueCandidates": 652,
-    "distinctCandidates": 664,
-    "duplicateClusters": 12,
+    "uniqueCandidates": 654,
+    "distinctCandidates": 665,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -84,7 +84,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "healthScore": 72,
+        "healthScore": 73,
         "totalDeals": 5
       },
       {
@@ -189,16 +189,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 73,
+        "totalDeals": 92
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 109
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 72,
-        "totalDeals": 92
       }
     ],
     "topWeightedSources": [
@@ -475,33 +475,33 @@
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
       "totalDeals": 5,
-      "uniqueDeals": 4,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 1,
+      "uniqueDeals": 5,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 5,
       "foodDrinkCount": 5,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Sonntagsbrunch-Buffet um 15,90 € – Kinder bis 12 Jahre um 10,90 €",
-        "Tägliches Frühstücksbuffet um 13,90 € pro Person",
-        "Mittagsteller um 10,80 € von Montag bis Freitag"
+        "Sonntagsbrunch-Buffet um 15,90 €, für Kinder bis 12 um 10,90 €",
+        "Eine Pepsi gratis zur telefonischen Pizzabestellung",
+        "Tägliches Frühstücksbuffet um 13,90 € pro Person"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
         "startedAt": null,
-        "finishedAt": "2026-12-04T21:42:21.432Z",
-        "observedAt": "2026-12-04T21:42:21.432Z",
+        "finishedAt": "2026-12-05T04:04:03.719Z",
+        "observedAt": "2026-12-05T04:04:03.719Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 52,
+          "discoveredCandidates": 45,
           "acceptedDeals": 5
         },
-        "lastSuccessfulAt": "2026-12-04T21:42:21.432Z"
+        "lastSuccessfulAt": "2026-12-05T04:04:03.719Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -516,15 +516,15 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 1,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.4,
+      "averageQualityScore": 97.2,
       "topCategories": [
         {
           "value": "essen",
@@ -542,13 +542,14 @@
         }
       ],
       "issues": [
+        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale"
       ],
-      "healthScore": 72,
-      "missionFitScore": 60,
+      "healthScore": 73,
+      "missionFitScore": 56,
       "coverageScore": 14,
-      "precisionScore": 71,
-      "sourceWeightScore": 56
+      "precisionScore": 70,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "firecrawl5",
@@ -874,9 +875,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 92,
-      "uniqueDeals": 84,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 85,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 12,
       "fresh7dCount": 83,
       "viennaCount": 92,
@@ -918,7 +919,7 @@
         "observedPublic": 7
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "duplicateRate": 0,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -985,7 +986,7 @@
       "healthScore": 50,
       "missionFitScore": 59,
       "coverageScore": 67,
-      "precisionScore": 72,
+      "precisionScore": 73,
       "sourceWeightScore": 61
     },
     {

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T03:33:38.117Z",
+  "generatedAt": "2026-12-05T04:04:25.956Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "failed-preserved",
+  "status": "degraded",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -193,39 +193,39 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 0,
-  "exactMatches": 0,
+  "fetchedPosts": 18,
+  "exactMatches": 1,
   "retainedEvidencePosts": 2000,
   "errors": [
     {
-      "username": "auradoener.wien",
-      "message": "Instagram shared quota paused: shared cooldown"
+      "username": "freefinder.at",
+      "message": "Instagram shared quota paused: Meta usage headroom"
     }
   ],
   "accountFailures": {},
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
+    "requests": 1,
+    "reserved": 5,
     "stopped": true,
-    "reason": "Instagram shared quota paused: shared cooldown",
-    "highestUsagePercent": 0,
+    "reason": "Instagram shared quota paused: Meta usage headroom",
+    "highestUsagePercent": 96,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "2026-12-05T03:40:10.820Z",
+    "retryAt": "2026-12-05T04:14:28.065Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "cooldown"
+    "stopKind": "headroom"
   },
   "globalError": {
-    "username": "auradoener.wien",
+    "username": "freefinder.at",
     "status": 0,
     "code": "SCAN_BUDGET",
-    "message": "Instagram shared quota paused: shared cooldown"
+    "message": "Instagram shared quota paused: Meta usage headroom"
   },
   "blockedEvidencePosts": 138,
-  "unmatchedCandidatePosts": 4,
-  "message": "0/4 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 3,
+  "message": "1/4 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
