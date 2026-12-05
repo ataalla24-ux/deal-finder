@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T16:17:26.437Z",
+  "generatedAt": "2026-12-05T16:29:08.979Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-05T15:56:48.759Z",
+      "feedbackUpdatedAt": "2026-12-05T16:25:31.275Z",
       "lastPublicCheck": "2026-12-05T08:16:15.786Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 764,
-    "uniqueCandidates": 738,
-    "distinctCandidates": 750,
+    "totalCandidates": 762,
+    "uniqueCandidates": 736,
+    "distinctCandidates": 748,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -74,6 +74,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 86,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 73,
+        "totalDeals": 93
       },
       {
         "sourceKey": "instagram-ai",
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
         "totalDeals": 117
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 56,
-        "totalDeals": 32
       }
     ],
     "topMissionSources": [
@@ -150,8 +150,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
-        "totalDeals": 95,
+        "coverageScore": 57,
+        "totalDeals": 93,
         "fresh1dCount": 12
       },
       {
@@ -198,7 +198,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
-        "totalDeals": 95
+        "totalDeals": 93
       }
     ],
     "topWeightedSources": [
@@ -207,6 +207,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 70,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 65,
+        "totalDeals": 93
       },
       {
         "sourceKey": "firecrawl5",
@@ -219,12 +225,6 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 95
       },
       {
         "sourceKey": "instagram-ai",
@@ -302,7 +302,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "vienna-websites"
       ]
@@ -394,6 +393,125 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 70
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 93,
+      "uniqueDeals": 85,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 12,
+      "fresh7dCount": 84,
+      "viennaCount": 93,
+      "foodDrinkCount": 63,
+      "promoCount": 54,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Die 1+1 Schnitzelsemmel gibt's nur noch diese Woche",
+        "Nur bis 31. Jänner 2027. 👉 aunerquartett.at/kammermusikzyklus/gutschein Auner Quartett: danielauner cristianruscior m1_r493 konstantinzelen",
+        "🥥 Cremig, echt Thai, und nur € 1,49!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-05T16:25:03.186Z",
+        "finishedAt": "2026-12-05T16:28:23.662Z",
+        "observedAt": "2026-12-05T16:28:23.662Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 253,
+          "freshlyVerified": 18,
+          "retained": 75,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-05T16:28:23.662Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 91,
+        "confirmedApproved": 11,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 57
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 27
+        },
+        {
+          "value": "bogo",
+          "count": 11
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 73,
+      "missionFitScore": 59,
+      "coverageScore": 57,
+      "precisionScore": 72,
+      "sourceWeightScore": 65
     },
     {
       "sourceKey": "instagram-ai",
@@ -794,126 +912,6 @@
       "coverageScore": 21,
       "precisionScore": 53,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 95,
-      "uniqueDeals": 87,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 12,
-      "fresh7dCount": 85,
-      "viennaCount": 95,
-      "foodDrinkCount": 65,
-      "promoCount": 55,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Die 1+1 Schnitzelsemmel gibt's nur noch diese Woche",
-        "Nur bis 31. Jänner 2027. 👉 aunerquartett.at/kammermusikzyklus/gutschein Auner Quartett: danielauner cristianruscior m1_r493 konstantinzelen",
-        "🥥 Cremig, echt Thai, und nur € 1,49!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-05T15:09:52.349Z",
-        "finishedAt": "2026-12-05T15:20:51.911Z",
-        "observedAt": "2026-12-05T15:20:51.911Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 945,
-          "freshlyVerified": 20,
-          "retained": 75,
-          "newCollectorIds": 6
-        },
-        "lastSuccessfulAt": "2026-12-05T12:47:41.636Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 6,
-        "currentVienna": null,
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 91,
-        "confirmedApproved": 11,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 58
-        },
-        {
-          "value": "shopping",
-          "count": 14
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "kaffee",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 53
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "bogo",
-          "count": 11
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 58,
-      "precisionScore": 72,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "joe",
