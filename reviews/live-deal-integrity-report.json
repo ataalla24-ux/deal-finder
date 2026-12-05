@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-05T14:41:46.725Z",
-  "inputFeedVersion": "ff1-a5f4e29f1ecea75ff946",
-  "assessedCount": 76,
-  "finalCount": 76,
+  "checkedAt": "2026-12-05T15:26:26.845Z",
+  "inputFeedVersion": "ff1-e35ab18aa63d3c93d532",
+  "assessedCount": 77,
+  "finalCount": 77,
   "assessedIds": [
+    "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "g2-1v4lzp8",
@@ -83,6 +84,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "g2-1v4lzp8",
@@ -160,8 +162,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "93c0b803f451099ed881b4269a401283e321be2a6321b43b3e3d75f1a730892e",
+  "finalAssessedCoreHash": "245200fc8385856a0895b095d0d9ceb9e6b9ba8f4c8f605b1a18c54642039a7b",
   "source": [
+    {
+      "id": "meta-ig-18117605237596438",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
     {
       "id": "merchant-web-49c8059038b53973f768",
       "status": "review",
@@ -1361,6 +1378,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "meta-ig-18117605237596438",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "merchant-web-49c8059038b53973f768",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1798,12 +1820,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 76,
+      "assessedCount": 77,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 76,
+      "keptCount": 77,
       "assessments": [
+        {
+          "id": "meta-ig-18117605237596438",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
         {
           "id": "merchant-web-49c8059038b53973f768",
           "eligible": false,
@@ -2264,12 +2292,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 76,
+      "assessedCount": 77,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 76,
+      "keptCount": 77,
       "assessments": [
+        {
+          "id": "meta-ig-18117605237596438",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
         {
           "id": "merchant-web-49c8059038b53973f768",
           "eligible": false,
@@ -2733,6 +2767,7 @@
   "corrections": [],
   "quarantined": [],
   "reviewIds": [
+    "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "g2-1v4lzp8",
