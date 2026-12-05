@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T08:12:55.543Z",
+  "generatedAt": "2026-12-05T08:21:42.020Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-05T07:55:46.505Z",
-      "lastPublicCheck": "2026-12-04T19:47:30.336Z",
+      "feedbackUpdatedAt": "2026-12-05T08:14:14.360Z",
+      "lastPublicCheck": "2026-12-05T08:16:15.786Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
         "confirmedApproved": 0,
@@ -65,9 +65,9 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 768,
-    "uniqueCandidates": 738,
-    "distinctCandidates": 752,
-    "duplicateClusters": 14,
+    "uniqueCandidates": 736,
+    "distinctCandidates": 751,
+    "duplicateClusters": 15,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -126,10 +126,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 63,
-        "totalDeals": 2
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 65,
+        "totalDeals": 4
       }
     ],
     "topCoverageSources": [
@@ -157,7 +157,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
+        "coverageScore": 55,
         "totalDeals": 92,
         "fresh1dCount": 11
       },
@@ -400,9 +400,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 92,
-      "uniqueDeals": 84,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 83,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 11,
       "fresh7dCount": 83,
       "viennaCount": 92,
@@ -436,7 +436,7 @@
         "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 89,
@@ -509,7 +509,7 @@
       ],
       "healthScore": 73,
       "missionFitScore": 59,
-      "coverageScore": 56,
+      "coverageScore": 55,
       "precisionScore": 72,
       "sourceWeightScore": 65
     },
@@ -1017,44 +1017,44 @@
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
       "totalDeals": 4,
-      "uniqueDeals": 1,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 3,
+      "uniqueDeals": 0,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 4,
       "fresh7dCount": 4,
       "viennaCount": 4,
-      "foodDrinkCount": 2,
-      "promoCount": 1,
+      "foodDrinkCount": 3,
+      "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Mittagsteller um 10,80 € von Montag bis Freitag",
+        "20 % RABATT BEI VAMOS DÖNER",
         "Schüler & Studenten Menü 🍣 Nur €9,90 inkl",
-        "📍 Christmas market, Vienna 9. Käsespätzle for €11.50, Bauernspätzle for €12.50 — the hardest choice at the Christmas market"
+        "Mittagsteller um 10,80 € von Montag bis Freitag"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-04T21:07:47.763Z",
-        "finishedAt": "2026-12-04T21:09:43.104Z",
-        "observedAt": "2026-12-04T21:09:43.104Z",
+        "startedAt": "2026-12-05T08:19:25.667Z",
+        "finishedAt": "2026-12-05T08:21:08.066Z",
+        "observedAt": "2026-12-05T08:21:08.066Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 37,
-          "normalizedCandidates": 3,
-          "verifiedCandidates": 3,
+          "rawCandidates": 51,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 2,
           "previousDeals": 0,
-          "acceptedDeals": 3,
-          "rejectedDeals": 31,
-          "retained": 1
+          "acceptedDeals": 2,
+          "rejectedDeals": 46,
+          "retained": 2
         },
-        "durationMs": 115341,
+        "durationMs": 102399,
         "rejectedByReason": {
-          "alcohol-offer": 1,
-          "no-concrete-offer": 25,
+          "alcohol-offer": 3,
+          "no-concrete-offer": 35,
           "excluded-promotion-type": 3,
-          "non-offer-content": 1,
-          "general-recommendation": 1
+          "non-offer-content": 3,
+          "general-recommendation": 2
         },
         "errorCount": 3,
         "lastSuccessfulAt": null
@@ -1072,26 +1072,22 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.8,
-      "fresh1dRate": 0.8,
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 1,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.3,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0,
       "missingUrlRate": 0,
       "averageQualityScore": 85.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 2
+          "count": 3
         },
         {
           "value": "kultur",
-          "count": 1
-        },
-        {
-          "value": "shopping",
           "count": 1
         }
       ],
@@ -1107,10 +1103,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 12,
-      "precisionScore": 64,
-      "sourceWeightScore": 48
+      "missionFitScore": 65,
+      "coverageScore": 13,
+      "precisionScore": 65,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "tiktok",
@@ -1154,7 +1150,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
+        "confirmedSlack": 4,
         "confirmedApproved": 0,
         "observedPublic": 0
       },

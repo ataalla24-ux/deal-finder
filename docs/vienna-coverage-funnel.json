@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-05T08:14:16.729Z",
+  "checkedAt": "2026-12-05T08:22:55.044Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-05T08:12:55.543Z",
+    "observedAt": "2026-12-05T08:21:42.020Z",
     "inventoryCandidates": 768,
-    "inventoryDistinct": 752,
+    "inventoryDistinct": 751,
     "sources": [
       {
         "source": "food3",
@@ -52,7 +52,7 @@
           "currentVienna": null,
           "confirmedSlack": 0,
           "confirmedApproved": 0,
-          "observedPublic": null
+          "observedPublic": 0
         }
       },
       {
@@ -182,19 +182,19 @@
       {
         "source": "wien-combined",
         "label": "Wien Deals Combined Graph",
-        "observedAt": "2026-12-04T21:09:43.104Z",
-        "startedAt": "2026-12-04T21:07:47.763Z",
-        "finishedAt": "2026-12-04T21:09:43.104Z",
+        "observedAt": "2026-12-05T08:21:08.066Z",
+        "startedAt": "2026-12-05T08:19:25.667Z",
+        "finishedAt": "2026-12-05T08:21:08.066Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "rawCandidates": 37,
-          "normalizedCandidates": 3,
-          "verifiedCandidates": 3,
+          "rawCandidates": 51,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 2,
           "previousDeals": 0,
-          "acceptedDeals": 3,
-          "rejectedDeals": 31,
-          "retained": 1
+          "acceptedDeals": 2,
+          "rejectedDeals": 46,
+          "retained": 2
         },
         "matched": {
           "scope": null,
@@ -700,10 +700,10 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-05T08:14:13.577Z",
-    "runId": "47497895307",
-    "checked": 331,
-    "sourceValid": 1,
+    "observedAt": "2026-12-05T08:22:53.648Z",
+    "runId": "47498655996",
+    "checked": 330,
+    "sourceValid": 0,
     "blocked": 330,
     "reasonOccurrences": {
       "offer-not-proven": 261,
@@ -724,16 +724,15 @@
       "validator-blocked": 5
     },
     "tiktokDispositions": {
-      "already-seen-post": 1,
-      "validator-blocked": 1,
-      "slack-confirmed": 1
+      "already-seen-post": 2,
+      "validator-blocked": 1
     },
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
     "asOf": "2026-12-05T08:14:14.360Z",
     "feedbackSnapshotAt": "2026-12-05T08:14:14.360Z",
-    "lastPublicCheck": "2026-12-04T19:47:30.336Z",
+    "lastPublicCheck": null,
     "windows": [
       {
         "days": 7,
@@ -741,109 +740,109 @@
         "to": "2026-12-05T08:14:14.360Z",
         "confirmedSlack": 178,
         "confirmedApproved": 19,
-        "observedPublic": 14,
+        "observedPublic": 4,
         "sources": [
-          {
-            "source": "Meta Instagram Hashtag API",
-            "confirmedSlack": 52,
-            "confirmedApproved": 6,
-            "observedPublic": 4
-          },
           {
             "source": "Meta Instagram Business Discovery",
             "confirmedSlack": 37,
             "confirmedApproved": 4,
-            "observedPublic": 3
+            "observedPublic": 1
+          },
+          {
+            "source": "Meta Instagram Hashtag API",
+            "confirmedSlack": 52,
+            "confirmedApproved": 6,
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Gastro #2",
             "confirmedSlack": 28,
             "confirmedApproved": 3,
-            "observedPublic": 2
+            "observedPublic": null
           },
           {
             "source": "instagram-ai-agent",
             "confirmedSlack": 11,
             "confirmedApproved": 1,
-            "observedPublic": 1
+            "observedPublic": null
           },
           {
             "source": "Gutscheine.at",
             "confirmedSlack": 9,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Gastro #4",
             "confirmedSlack": 7,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Meta Instagram Graph",
             "confirmedSlack": 7,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Flights Vienna",
             "confirmedSlack": 6,
             "confirmedApproved": 4,
-            "observedPublic": 4
+            "observedPublic": 3
           },
           {
             "source": "Instagram AI Agent",
             "confirmedSlack": 6,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "tiktok-deals-scanner",
             "confirmedSlack": 4,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "vienna-merchant-website",
             "confirmedSlack": 3,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Gastro #2 Search",
             "confirmedSlack": 2,
             "confirmedApproved": 1,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "power-official-food",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Food #2",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Gastro #4 Search",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "TikTok Deal Scanner",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "vienna-food-benefits",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           }
         ]
       },
@@ -853,31 +852,25 @@
         "to": "2026-12-05T08:14:14.360Z",
         "confirmedSlack": 734,
         "confirmedApproved": 105,
-        "observedPublic": 94,
+        "observedPublic": 62,
         "sources": [
-          {
-            "source": "Meta Instagram Business Discovery",
-            "confirmedSlack": 139,
-            "confirmedApproved": 22,
-            "observedPublic": 21
-          },
           {
             "source": "Firecrawl Gastro #2",
             "confirmedSlack": 103,
             "confirmedApproved": 22,
-            "observedPublic": 16
+            "observedPublic": 11
+          },
+          {
+            "source": "Meta Instagram Business Discovery",
+            "confirmedSlack": 139,
+            "confirmedApproved": 22,
+            "observedPublic": 13
           },
           {
             "source": "Firecrawl Gastro #4",
             "confirmedSlack": 37,
             "confirmedApproved": 12,
-            "observedPublic": 11
-          },
-          {
-            "source": "Meta Instagram Hashtag API",
-            "confirmedSlack": 142,
-            "confirmedApproved": 13,
-            "observedPublic": 11
+            "observedPublic": 8
           },
           {
             "source": "power-official-food",
@@ -886,20 +879,14 @@
             "observedPublic": 5
           },
           {
+            "source": "Meta Instagram Hashtag API",
+            "confirmedSlack": 142,
+            "confirmedApproved": 13,
+            "observedPublic": 6
+          },
+          {
             "source": "Meta Instagram Graph",
             "confirmedSlack": 49,
-            "confirmedApproved": 1,
-            "observedPublic": 1
-          },
-          {
-            "source": "vienna-merchant-website",
-            "confirmedSlack": 27,
-            "confirmedApproved": 1,
-            "observedPublic": 1
-          },
-          {
-            "source": "instagram-ai-agent",
-            "confirmedSlack": 25,
             "confirmedApproved": 1,
             "observedPublic": 1
           },
@@ -908,6 +895,18 @@
             "confirmedSlack": 9,
             "confirmedApproved": 1,
             "observedPublic": 1
+          },
+          {
+            "source": "vienna-merchant-website",
+            "confirmedSlack": 27,
+            "confirmedApproved": 1,
+            "observedPublic": null
+          },
+          {
+            "source": "instagram-ai-agent",
+            "confirmedSlack": 25,
+            "confirmedApproved": 1,
+            "observedPublic": null
           },
           {
             "source": "Gutscheine.at",
@@ -919,97 +918,97 @@
             "source": "Flights Vienna",
             "confirmedSlack": 26,
             "confirmedApproved": 15,
-            "observedPublic": 15
+            "observedPublic": 7
           },
           {
             "source": "Firecrawl Gastro #4 Search",
             "confirmedSlack": 10,
             "confirmedApproved": 1,
-            "observedPublic": 1
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Gastro #2 Search",
             "confirmedSlack": 9,
             "confirmedApproved": 1,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Instagram AI Agent",
             "confirmedSlack": 9,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Instagram Gastro #5",
             "confirmedSlack": 8,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Wien Deals Combined Graph",
             "confirmedSlack": 8,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Apify Instagram Vienna Food Offers",
             "confirmedSlack": 4,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Food #2",
             "confirmedSlack": 3,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Firecrawl Key 3 - Consumables",
             "confirmedSlack": 3,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "MediaMarkt",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Museumsquartier",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Sportscheck",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "vienna-food-benefits",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Intersport",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "member-benefits-scraper",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "TikTok Deal Scanner",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
-            "observedPublic": 0
+            "observedPublic": null
           },
           {
             "source": "Unbekannt",
@@ -1042,7 +1041,7 @@
       "knownKeys": 1944
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-05T07:55:56.801Z",
+      "observedAt": "2026-12-05T08:16:20.229Z",
       "listedOffers": 75
     },
     "currentlyHeldApproved": null,
