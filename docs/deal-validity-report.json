@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T14:38:49.768Z",
+  "generatedAt": "2026-12-05T15:22:55.974Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 329,
-    "allowed": 0,
-    "blocked": 329,
-    "warnings": 0,
+    "total": 335,
+    "allowed": 3,
+    "blocked": 332,
+    "warnings": 3,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 257,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -40,7 +40,8 @@
       "kein konkretes Angebot: Buffet-Normalpreis ohne belegte Aktion oder besonders niedrigen Preis": 2,
       "Meta-Graph-Widerspruch (excluded-promotion-type)": 4,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
-      "Engagement-Aktion ohne garantierte Gegenleistung": 2,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 4,
+      "abgelaufen (2026-02-17)": 1,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 2,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-28)": 1,
@@ -55,8 +56,8 @@
       "älter als 7 Tage": 131,
       "ungültige URL": 20,
       "ausgeschlossene Quelle": 53,
-      "sonstiges": 8,
-      "abgelaufen": 10,
+      "sonstiges": 10,
+      "abgelaufen": 11,
       "nicht Wien": 19,
       "Meta-Graph-Widerspruch": 4,
       "Gewinnspiel": 6,
@@ -163,7 +164,7 @@
         "blocked": 97,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 95,
+          "kein konkreter Deal": 94,
           "älter als 7 Tage": 93,
           "ungültige URL": 5,
           "Gottesdienste außerhalb Wochenlauf": 1,
@@ -193,12 +194,14 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 3,
-        "allowed": 0,
-        "blocked": 3,
-        "warnings": 0,
+        "total": 9,
+        "allowed": 3,
+        "blocked": 6,
+        "warnings": 3,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 3
+          "sonstiges": 2,
+          "abgelaufen": 1,
+          "kein konkreter Deal": 4
         }
       },
       "power-official-food": {
@@ -241,7 +244,61 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18661255957027226",
+      "title": "Die 1+1 Schnitzelsemmel gibt's nur noch diese Woche",
+      "brand": "Krampus",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DgkLOZPoa6u/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-05T11:30:03.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-17921378046546272",
+      "title": "🥥 Cremig, echt Thai, und nur € 1,49!",
+      "brand": "Josco Asian Supermarket",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DgkFNojiomu/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-05T10:37:31.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18140757886635043",
+      "title": "Parov Stelar 2026 Wien all for free.😎 Thank you Gasteiner for the Tickets and for the best seats ever",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/Dgki040IxH-/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
+      "sourceDate": "2026-12-05T14:56:17.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-08T15:09:52.349Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261130",
@@ -351,18 +408,15 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.donauinselfest.at",
       "reasons": [
-        "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 286,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "events-3-20260222",
@@ -887,7 +941,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-05T14:36:28.088Z",
+      "sourceDate": "2026-12-05T15:21:10.257Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -3533,6 +3587,64 @@
       "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
+      "id": "meta-ig-17887644069628889",
+      "title": "Nur bis 31. Jänner 2027. 👉 aunerquartett.at/kammermusikzyklus/gutschein Auner Quartett: danielauner cristianruscior m1_r493 konstantinzelen",
+      "brand": "Auner Quartett",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DgkjRgUD2jU/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung",
+        "abgelaufen (2026-02-17)"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-05T15:00:11.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-02-17",
+      "expirySource": "url.dateHints",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-17929539798200304",
+      "title": "Le Burger bringt mit dem Germknödelburger um 13,50 € eine skurrile, abgefahrene und ziemlich gewagte Food-Kreation auf den Markt",
+      "brand": "Germknödelburger",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DgkjxjKI90D/",
+      "reasons": [
+        "kein konkretes Angebot erkennbar"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-05T15:04:33.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-08T15:09:52.349Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18072534092618581",
+      "title": "Rating: ⭐️⭐️ /5 Restaurant: Café Sacher & Sacher Shop Location: Vienna, Austria Cuisine: Austrian Café & Desserts Vibe: Beautiful, elegant,",
+      "brand": "Cafe Sacher",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/DgkC5MpiLdE/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-05T10:17:15.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-08T15:09:52.349Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18102665324555708",
       "title": "Mit einem Kinka Ramen Bar-Gutschein verschenkst du nicht einfach nur einen Gutschein, sondern ein kulinarisches Erlebnis voller köstlicher G",
       "brand": "Kinka Ramen Bar",
@@ -3586,7 +3698,7 @@
       "sourceDate": "2026-12-04T17:16:05.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2026-12-08T10:09:50.884Z",
+      "expiryDate": "2026-12-08T15:09:52.349Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -6773,23 +6885,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47531555684",
-    "headSha": "3f16e37fd6a2869515828dc66ca6c78a4b4d20ec",
-    "checkoutSha": "3f16e37fd6a2869515828dc66ca6c78a4b4d20ec",
+    "runId": "47535704142",
+    "headSha": "ab7dcac3ba359fd49d5cd996d653958200333d0d",
+    "checkoutSha": "ab7dcac3ba359fd49d5cd996d653958200333d0d",
     "triggeringRun": {
-      "runId": "47531376038",
-      "headSha": "5ceeee2f7f56169656b93ef974f7522ac510d660",
-      "event": "schedule",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-05T14:35:18.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47531376038"
+      "runId": "47534496378",
+      "headSha": "a5321b5e4e7c90f7e7063196b89af77d04586279",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-05T15:08:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47534496378"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47531555684"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47535704142"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-05T14:38:49.799Z",
+    "checkedAt": "2026-12-05T15:22:58.314Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -6874,7 +6986,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-05T14:38:49.801Z",
+    "checkedAt": "2026-12-05T15:22:58.317Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
