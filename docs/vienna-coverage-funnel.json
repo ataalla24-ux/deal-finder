@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-05T22:45:37.792Z",
+  "checkedAt": "2026-12-05T23:07:20.190Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-05T22:44:17.105Z",
-    "inventoryCandidates": 768,
-    "inventoryDistinct": 753,
+    "observedAt": "2026-12-05T23:05:54.298Z",
+    "inventoryCandidates": 766,
+    "inventoryDistinct": 751,
     "sources": [
       {
         "source": "food3",
@@ -30,29 +30,6 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
-        }
-      },
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-05T19:18:43.571Z",
-        "startedAt": "2026-12-05T19:09:48.275Z",
-        "finishedAt": "2026-12-05T19:18:43.571Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 2054,
-          "freshlyVerified": 19,
-          "retained": 79,
-          "newCollectorIds": 3
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 2,
-          "currentVienna": null,
-          "confirmedSlack": 2,
-          "confirmedApproved": 0,
-          "observedPublic": 0
         }
       },
       {
@@ -153,6 +130,29 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-05T23:05:03.686Z",
+        "startedAt": "2026-12-05T22:55:23.918Z",
+        "finishedAt": "2026-12-05T23:05:03.686Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 784,
+          "freshlyVerified": 31,
+          "retained": 65,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -700,21 +700,21 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-05T22:45:36.130Z",
-    "runId": "47578514051",
+    "observedAt": "2026-12-05T23:07:17.066Z",
+    "runId": "47580490481",
     "checked": 349,
     "sourceValid": 0,
     "blocked": 349,
     "reasonOccurrences": {
-      "offer-not-proven": 262,
+      "offer-not-proven": 265,
       "weekly-directory": 36,
       "outside-source-age": 131,
-      "source-url-invalid": 29,
+      "source-url-invalid": 32,
       "excluded-source": 53,
       "future-source-date": 3,
-      "other": 11,
-      "expired": 11,
+      "expired": 15,
       "vienna-unproven": 26,
+      "other": 8,
       "source-conflict": 4,
       "contest": 6,
       "original-date-unproven": 149
@@ -730,15 +730,15 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-05T21:17:26.835Z",
-    "feedbackSnapshotAt": "2026-12-05T21:17:26.835Z",
+    "asOf": "2026-12-05T23:07:17.453Z",
+    "feedbackSnapshotAt": "2026-12-05T23:07:17.453Z",
     "lastPublicCheck": "2026-12-05T19:17:36.849Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-11-28T21:17:26.835Z",
-        "to": "2026-12-05T21:17:26.835Z",
-        "confirmedSlack": 202,
+        "from": "2026-11-28T23:07:17.453Z",
+        "to": "2026-12-05T23:07:17.453Z",
+        "confirmedSlack": 200,
         "confirmedApproved": 21,
         "observedPublic": 16,
         "sources": [
@@ -762,7 +762,7 @@
           },
           {
             "source": "instagram-ai-agent",
-            "confirmedSlack": 11,
+            "confirmedSlack": 8,
             "confirmedApproved": 1,
             "observedPublic": 1
           },
@@ -785,13 +785,13 @@
             "observedPublic": 0
           },
           {
-            "source": "Instagram AI Agent",
-            "confirmedSlack": 7,
+            "source": "Meta Instagram Graph",
+            "confirmedSlack": 8,
             "confirmedApproved": 0,
             "observedPublic": 0
           },
           {
-            "source": "Meta Instagram Graph",
+            "source": "Instagram AI Agent",
             "confirmedSlack": 7,
             "confirmedApproved": 0,
             "observedPublic": 0
@@ -860,9 +860,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-05T21:17:26.835Z",
-        "to": "2026-12-05T21:17:26.835Z",
-        "confirmedSlack": 754,
+        "from": "2026-11-05T23:07:17.453Z",
+        "to": "2026-12-05T23:07:17.453Z",
+        "confirmedSlack": 755,
         "confirmedApproved": 107,
         "observedPublic": 96,
         "sources": [
@@ -904,7 +904,7 @@
           },
           {
             "source": "Meta Instagram Graph",
-            "confirmedSlack": 46,
+            "confirmedSlack": 47,
             "confirmedApproved": 1,
             "observedPublic": 1
           },
@@ -1055,8 +1055,8 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-05T22:45:03.417Z",
-      "knownKeys": 874
+      "observedAt": "2026-12-05T23:07:17.479Z",
+      "knownKeys": 875
     },
     "repositoryFeed": {
       "observedAt": "2026-12-05T19:17:41.637Z",

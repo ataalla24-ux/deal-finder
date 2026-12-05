@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T22:44:17.105Z",
+  "generatedAt": "2026-12-05T23:05:54.298Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 768,
-    "uniqueCandidates": 740,
-    "distinctCandidates": 753,
+    "totalCandidates": 766,
+    "uniqueCandidates": 738,
+    "distinctCandidates": 751,
     "duplicateClusters": 13,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 86,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 73,
-        "totalDeals": 98
       },
       {
         "sourceKey": "instagram-apify",
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
         "totalDeals": 116
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 56,
+        "totalDeals": 32
       }
     ],
     "topMissionSources": [
@@ -151,7 +151,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 60,
-        "totalDeals": 98,
+        "totalDeals": 96,
         "fresh1dCount": 14
       },
       {
@@ -192,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
-        "totalDeals": 98
+        "totalDeals": 96
       },
       {
         "sourceKey": "instagram-ai",
@@ -209,16 +209,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 66,
-        "totalDeals": 98
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 59,
+        "totalDeals": 96
       },
       {
         "sourceKey": "instagram-apify",
@@ -302,6 +302,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "instagram-ai",
         "vienna-websites"
       ]
@@ -393,125 +394,6 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 70
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 98,
-      "uniqueDeals": 89,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 14,
-      "fresh7dCount": 87,
-      "viennaCount": 98,
-      "foodDrinkCount": 68,
-      "promoCount": 56,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet",
-        "bei Mali 🌼�Jede Hauptspeise aus unserer Speisekarte nur 12 €, inklusive Tagessuppe!",
-        "😍 🍕 Pizzaschnitte – nur 1,50 € 🥙 Hühnerdöner – 5,50 € 🥙 Kalbdöner – 6,50 € 🥣 Frische Suppen – ab 4,90 € ☕ Coffee to Go – ab 1,00 € 👉 S"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-05T19:09:48.275Z",
-        "finishedAt": "2026-12-05T19:18:43.571Z",
-        "observedAt": "2026-12-05T19:18:43.571Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2054,
-          "freshlyVerified": 19,
-          "retained": 79,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-05T19:18:43.571Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 93,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 60
-        },
-        {
-          "value": "shopping",
-          "count": 14
-        },
-        {
-          "value": "kaffee",
-          "count": 7
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 55
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "bogo",
-          "count": 12
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 73,
-      "missionFitScore": 59,
-      "coverageScore": 60,
-      "precisionScore": 72,
-      "sourceWeightScore": 66
     },
     {
       "sourceKey": "instagram-apify",
@@ -914,6 +796,126 @@
       "sourceWeightScore": 47
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 96,
+      "uniqueDeals": 87,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 14,
+      "fresh7dCount": 87,
+      "viennaCount": 96,
+      "foodDrinkCount": 66,
+      "promoCount": 55,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet",
+        "bei Mali 🌼�Jede Hauptspeise aus unserer Speisekarte nur 12 €, inklusive Tagessuppe!",
+        "😍 🍕 Pizzaschnitte – nur 1,50 € 🥙 Hühnerdöner – 5,50 € 🥙 Kalbdöner – 6,50 € 🥣 Frische Suppen – ab 4,90 € ☕ Coffee to Go – ab 1,00 € 👉 S"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-05T22:55:23.918Z",
+        "finishedAt": "2026-12-05T23:05:03.686Z",
+        "observedAt": "2026-12-05T23:05:03.686Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 784,
+          "freshlyVerified": 31,
+          "retained": 65,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-05T19:18:43.571Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 93,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 60
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 53
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "bogo",
+          "count": 12
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 59,
+      "coverageScore": 60,
+      "precisionScore": 72,
+      "sourceWeightScore": 59
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1054,7 +1056,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 17,
+        "confirmedSlack": 15,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
