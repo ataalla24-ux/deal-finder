@@ -1,6 +1,6 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-05T17:26:33.851Z",
+  "checkedAt": "2026-12-05T19:15:21.877Z",
   "beforeCount": 77,
   "afterCount": 77,
   "hidden": [],
@@ -141,7 +141,7 @@
         "id": "meta-ig-18125799325985907",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -183,7 +183,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -542,13 +542,13 @@
     ]
   },
   "ai": {
-    "attempted": 4,
+    "attempted": 1,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 3,
+    "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -589,9 +589,18 @@
         "title",
         "description"
       ],
-      "reason": "no-safe-patch",
+      "reason": "model-cooldown",
       "nextAttemptAt": "2026-12-06T17:26:33.851Z",
       "lastAttemptAt": "2026-12-05T17:26:33.851Z"
+    },
+    {
+      "id": "merchant-web-49c8059038b53973f768",
+      "fields": [
+        "title"
+      ],
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-06T19:15:21.877Z",
+      "lastAttemptAt": "2026-12-05T19:15:21.877Z"
     },
     {
       "id": "instagram-ai-d0f02774b0df",
@@ -604,22 +613,13 @@
       "lastAttemptAt": "2026-12-05T17:26:33.851Z"
     },
     {
-      "id": "merchant-web-49c8059038b53973f768",
-      "fields": [
-        "title"
-      ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-06T17:26:33.851Z",
-      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
-    },
-    {
       "id": "fc4g-lz0vhn",
       "fields": [
         "dates"
       ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-06T17:26:33.851Z",
-      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2026-12-05T19:43:26.878Z",
+      "lastAttemptAt": "2026-12-04T19:43:26.878Z"
     },
     {
       "id": "g2-1hlgnly",
