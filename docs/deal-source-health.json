@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T19:54:23.864Z",
+  "generatedAt": "2026-12-05T20:52:27.405Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 768,
-    "uniqueCandidates": 744,
+    "totalCandidates": 770,
+    "uniqueCandidates": 742,
     "distinctCandidates": 755,
-    "duplicateClusters": 11,
+    "duplicateClusters": 13,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -150,7 +150,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 61,
+        "coverageScore": 60,
         "totalDeals": 98,
         "fresh1dCount": 14
       },
@@ -189,16 +189,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 73,
-        "totalDeals": 98
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 72,
+        "totalDeals": 98
       }
     ],
     "topWeightedSources": [
@@ -401,11 +401,11 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 98,
-      "uniqueDeals": 91,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 4,
+      "uniqueDeals": 89,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 14,
-      "fresh7dCount": 88,
+      "fresh7dCount": 87,
       "viennaCount": 98,
       "foodDrinkCount": 68,
       "promoCount": 56,
@@ -440,12 +440,12 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 93,
+        "confirmedSlack": 92,
         "confirmedApproved": 11,
         "observedPublic": 8
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -510,8 +510,8 @@
       ],
       "healthScore": 73,
       "missionFitScore": 59,
-      "coverageScore": 61,
-      "precisionScore": 73,
+      "coverageScore": 60,
+      "precisionScore": 72,
       "sourceWeightScore": 66
     },
     {
@@ -1107,45 +1107,43 @@
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 4,
+      "totalDeals": 6,
       "uniqueDeals": 2,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 3,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 2,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 5,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "20 % RABATT BEI VAMOS DÖNER",
-        "Schüler & Studenten Menü 🍣 Nur €9,90 inkl",
-        "Mittagsteller um 10,80 € von Montag bis Freitag"
+        "🥥 Cremig, echt Thai, und nur € 1,49!",
+        "Le Burger bringt mit dem Germknödelburger um 13,50 € eine skurrile, abgefahrene und ziemlich gewagte Food-Kreation auf den Markt",
+        "20 % RABATT BEI VAMOS DÖNER"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-05T08:19:25.667Z",
-        "finishedAt": "2026-12-05T08:21:08.066Z",
-        "observedAt": "2026-12-05T08:21:08.066Z",
+        "startedAt": "2026-12-05T20:49:57.114Z",
+        "finishedAt": "2026-12-05T20:51:40.317Z",
+        "observedAt": "2026-12-05T20:51:40.317Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 51,
+          "rawCandidates": 20,
           "normalizedCandidates": 2,
           "verifiedCandidates": 2,
           "previousDeals": 0,
           "acceptedDeals": 2,
-          "rejectedDeals": 46,
-          "retained": 2
+          "rejectedDeals": 17,
+          "retained": 4
         },
-        "durationMs": 102399,
+        "durationMs": 103203,
         "rejectedByReason": {
+          "no-concrete-offer": 13,
           "alcohol-offer": 3,
-          "no-concrete-offer": 35,
-          "excluded-promotion-type": 3,
-          "non-offer-content": 3,
-          "general-recommendation": 2
+          "excluded-promotion-type": 1
         },
         "errorCount": 3,
         "lastSuccessfulAt": null
@@ -1163,19 +1161,19 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.3,
+      "duplicateRate": 0.7,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 85.5,
+      "averageQualityScore": 84.7,
       "topCategories": [
         {
           "value": "essen",
-          "count": 3
+          "count": 5
         },
         {
           "value": "kultur",
@@ -1185,20 +1183,19 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 4
+          "count": 6
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 43,
-      "coverageScore": 10,
-      "precisionScore": 57,
-      "sourceWeightScore": 41
+      "missionFitScore": 50,
+      "coverageScore": 12,
+      "precisionScore": 59,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "tiktok",
