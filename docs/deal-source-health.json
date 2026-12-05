@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T06:59:57.699Z",
+  "generatedAt": "2026-12-05T07:15:16.712Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-05T06:40:05.669Z",
+      "feedbackUpdatedAt": "2026-12-05T07:02:28.109Z",
       "lastPublicCheck": "2026-12-04T19:47:30.336Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 10,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 766,
-    "uniqueCandidates": 738,
-    "distinctCandidates": 751,
+    "totalCandidates": 767,
+    "uniqueCandidates": 739,
+    "distinctCandidates": 752,
     "duplicateClusters": 13,
     "topHealthySources": [
       {
@@ -85,7 +85,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 73,
-        "totalDeals": 91
+        "totalDeals": 92
       },
       {
         "sourceKey": "instagram-ai",
@@ -148,18 +148,18 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 57,
+        "totalDeals": 92,
+        "fresh1dCount": 13
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 56,
         "totalDeals": 117,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
-        "totalDeals": 91,
-        "fresh1dCount": 12
       },
       {
         "sourceKey": "gutscheine",
@@ -192,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
-        "totalDeals": 91
+        "totalDeals": 92
       },
       {
         "sourceKey": "member-benefits",
@@ -218,7 +218,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 65,
-        "totalDeals": 91
+        "totalDeals": 92
       },
       {
         "sourceKey": "firecrawl5",
@@ -473,44 +473,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 91,
-      "uniqueDeals": 83,
+      "totalDeals": 92,
+      "uniqueDeals": 84,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 12,
-      "fresh7dCount": 82,
-      "viennaCount": 91,
-      "foodDrinkCount": 61,
+      "fresh1dCount": 13,
+      "fresh7dCount": 83,
+      "viennaCount": 92,
+      "foodDrinkCount": 62,
       "promoCount": 54,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Das Verschenken ist jetzt noch unkomplizierter: Deinen Gutschein kannst du ab sofort direkt online kaufen und als PDF herunterladen – perfek",
         "20 % auf die Buchung der Bahnen und profitierst darüber hinaus von mehr als 900 weiteren",
-        "Mittagsteller um 10,80 € von Montag bis Freitag",
-        "20 % RABATT BEI VAMOS DÖNER"
+        "Mittagsteller um 10,80 € von Montag bis Freitag"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-05T05:54:47.819Z",
-        "finishedAt": "2026-12-05T06:02:52.231Z",
-        "observedAt": "2026-12-05T06:02:52.231Z",
+        "startedAt": "2026-12-05T07:02:19.112Z",
+        "finishedAt": "2026-12-05T07:14:32.145Z",
+        "observedAt": "2026-12-05T07:14:32.145Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 843,
-          "freshlyVerified": 16,
-          "retained": 75,
-          "newCollectorIds": 0
+          "freshPostsFetched": 3532,
+          "freshlyVerified": 15,
+          "retained": 77,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-05T06:02:52.231Z"
+        "lastSuccessfulAt": "2026-12-05T07:14:32.145Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 1,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 90,
@@ -525,11 +525,11 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
+      "averageQualityScore": 86,
       "topCategories": [
         {
           "value": "essen",
-          "count": 55
+          "count": 56
         },
         {
           "value": "shopping",
@@ -555,7 +555,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 50
+          "count": 51
         },
         {
           "value": "gratis",
@@ -583,7 +583,7 @@
       ],
       "healthScore": 73,
       "missionFitScore": 59,
-      "coverageScore": 56,
+      "coverageScore": 57,
       "precisionScore": 72,
       "sourceWeightScore": 65
     },
