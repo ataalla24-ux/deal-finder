@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T05:02:52.308Z",
+  "generatedAt": "2026-12-06T05:12:04.485Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 764,
-    "uniqueCandidates": 738,
-    "distinctCandidates": 750,
+    "totalCandidates": 765,
+    "uniqueCandidates": 739,
+    "distinctCandidates": 751,
     "duplicateClusters": 12,
     "topHealthySources": [
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "healthScore": 75,
+        "totalDeals": 2
+      },
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
@@ -78,12 +84,6 @@
       {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 64,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 64,
         "totalDeals": 1
       },
@@ -105,7 +105,7 @@
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "missionFitScore": 78,
-        "totalDeals": 1
+        "totalDeals": 2
       },
       {
         "sourceKey": "food3",
@@ -179,8 +179,8 @@
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "precisionScore": 80,
-        "totalDeals": 1
+        "precisionScore": 84,
+        "totalDeals": 2
       },
       {
         "sourceKey": "member-benefits",
@@ -205,8 +205,8 @@
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "sourceWeightScore": 62,
-        "totalDeals": 1
+        "sourceWeightScore": 66,
+        "totalDeals": 2
       },
       {
         "sourceKey": "food3",
@@ -309,6 +309,97 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "firecrawl5",
+      "file": "deals-pending-firecrawl5.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+      "totalDeals": 2,
+      "uniqueDeals": 1,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zushi Market: WIEN, ES IST SO WEIT! 🥢🎉 Am Sonntag eröffnen wir unser ...",
+        "Zushi Market: 1 BOWL UM NUR 1 EURO?! 👀🥢 Zur Eröffnung unseres ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-06T05:09:39.516Z",
+        "finishedAt": "2026-12-06T05:11:28.208Z",
+        "observedAt": "2026-12-06T05:11:28.208Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
+        "counts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 6,
+          "verifiedCandidates": 2,
+          "previousDeals": 1,
+          "acceptedDeals": 2,
+          "rejectedDeals": 4,
+          "retained": 1
+        },
+        "durationMs": 108692,
+        "rejectedByReason": {
+          "post-verification-rejected": 4
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-06T05:11:28.208Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 80,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 75,
+      "missionFitScore": 78,
+      "coverageScore": 16,
+      "precisionScore": 84,
+      "sourceWeightScore": 66
+    },
     {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
@@ -484,92 +575,6 @@
       "coverageScore": 10,
       "precisionScore": 60,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "firecrawl5",
-      "file": "deals-pending-firecrawl5.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-      "totalDeals": 1,
-      "uniqueDeals": 0,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zushi Market: 1 BOWL UM NUR 1 EURO?! 👀🥢 Zur Eröffnung unseres ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-05T04:24:36.044Z",
-        "finishedAt": "2026-12-05T04:28:14.599Z",
-        "observedAt": "2026-12-05T04:28:14.599Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
-        "counts": {
-          "rawCandidates": 2,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 2,
-          "retained": 1
-        },
-        "durationMs": 218555,
-        "rejectedByReason": {
-          "post-verification-rejected": 2
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-05T04:28:14.599Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 80,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 78,
-      "coverageScore": 15,
-      "precisionScore": 80,
-      "sourceWeightScore": 62
     },
     {
       "sourceKey": "firecrawl4",
