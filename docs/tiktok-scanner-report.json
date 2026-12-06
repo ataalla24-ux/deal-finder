@@ -1,19 +1,19 @@
 {
-  "startedAt": "2026-12-05T21:10:05.654Z",
-  "finishedAt": "2026-12-05T21:12:38.941Z",
-  "lastUpdated": "2026-12-05T21:12:38.941Z",
+  "startedAt": "2026-12-06T09:40:01.108Z",
+  "finishedAt": "2026-12-06T09:42:43.926Z",
+  "lastUpdated": "2026-12-06T09:42:43.926Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47569500580",
-    "headSha": "007f824b51857c4723119fedec3ebc00f4d9733d",
-    "checkoutSha": "007f824b51857c4723119fedec3ebc00f4d9733d",
+    "runId": "47634231740",
+    "headSha": "1d2c526b903b35fe83a76f5c317db0ca25aa310f",
+    "checkoutSha": "1d2c526b903b35fe83a76f5c317db0ca25aa310f",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47569500580"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47634231740"
   },
-  "status": "completed",
-  "outputPreserved": false,
+  "status": "discovery-degraded",
+  "outputPreserved": true,
   "cloudSession": {
     "status": "no-saved-session",
     "authenticated": false,
@@ -58,8 +58,8 @@
     "site:tiktok.com wien gratis goodie bag"
   ],
   "apiKeywords": [
-    "wien gratis 5 dezember 2026",
-    "wien deal 5 dezember 2026",
+    "wien gratis 6 dezember 2026",
+    "wien deal 6 dezember 2026",
     "wien gratis dezember 2026",
     "wien aktion dezember 2026",
     "wien rabatt dezember 2026",
@@ -136,7 +136,7 @@
     "rawItems": 0,
     "nextRetryAt": "",
     "stoppedReason": "public-only",
-    "publicAccessCheckedAt": "2026-12-05T21:10:07.007Z",
+    "publicAccessCheckedAt": "2026-12-06T09:40:01.382Z",
     "searchLoginOnlyPause": true,
     "nextKeywordIndex": 2,
     "boundedRetry": {
@@ -165,12 +165,25 @@
     "publicVideoLinks": 0
   },
   "searchDiscovery": {
-    "errors": [],
-    "attemptedQueries": 1,
-    "stoppedReason": "",
-    "nextRetryAt": "",
-    "lastAttemptAt": "2026-12-05T21:10:07.008Z",
-    "nextQueryIndex": 9,
+    "errors": [
+      {
+        "query": "site:tiktok.com wien gratis eintritt",
+        "error": "Search challenge; no bypass attempted",
+        "httpStatus": 403,
+        "retryAt": "",
+        "retryAfterProvided": false
+      }
+    ],
+    "attemptedQueries": 2,
+    "stoppedReason": "search-unavailable",
+    "nextRetryAt": "2026-12-06T13:40:03.061Z",
+    "lastAttemptAt": "2026-12-06T09:40:03.026Z",
+    "nextQueryIndex": 11,
+    "boundedRetry": {
+      "reason": "challenge-without-retry-after",
+      "failures": 1,
+      "failedAt": "2026-12-06T09:40:03.061Z"
+    },
     "parsedResultLinks": 10,
     "linkStateUnavailable": false,
     "deferredPostVisits": 0,
@@ -212,6 +225,13 @@
         "duckduckgo"
       ],
       "firstSeenAt": "2026-12-05T21:11:06.590Z"
+    },
+    {
+      "url": "https://www.tiktok.com/@viennas_joy/video/7658680848669052182",
+      "sources": [
+        "duckduckgo"
+      ],
+      "firstSeenAt": "2026-12-06T09:40:59.254Z"
     }
   ],
   "originalInspections": {
@@ -219,18 +239,281 @@
     "maxAgeDays": 7,
     "entries": [
       {
-        "url": "https://www.tiktok.com/@marcelondree/video/7572512366898711830",
-        "attemptedAt": "2026-12-05T21:12:38.326Z",
-        "outcome": "transient-read",
-        "reason": "original-not-read",
-        "retryAt": "2026-12-05T22:12:38.326Z"
+        "url": "https://www.tiktok.com/@foodiewien/video/7710924437767458070",
+        "attemptedAt": "2026-12-06T09:42:43.265Z",
+        "verifiedAt": "2026-12-06T09:42:43.265Z",
+        "publishedAt": "2026-11-22T09:25:11.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-11-22)",
+        "retryAt": "2027-01-06T09:42:43.265Z"
       },
       {
-        "url": "https://www.tiktok.com/@rachelle.tsk/video/7546917396594871574",
-        "attemptedAt": "2026-12-05T21:12:33.667Z",
+        "url": "https://www.tiktok.com/@effectenergy/video/7564760018566876439",
+        "attemptedAt": "2026-12-06T09:42:40.244Z",
+        "verifiedAt": "2026-12-06T09:42:40.244Z",
+        "publishedAt": "2025-10-24T12:12:28.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2025-10-24)",
+        "retryAt": "2027-01-06T09:42:40.244Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@lebensmittelrettung/video/7606011603707825410",
+        "attemptedAt": "2026-12-06T09:42:36.397Z",
+        "verifiedAt": "2026-12-06T09:42:36.397Z",
+        "publishedAt": "2026-02-12T16:09:42.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-02-12)",
+        "retryAt": "2027-01-06T09:42:36.397Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@lebensmittelrettung/video/7611547519062936854",
+        "attemptedAt": "2026-12-06T09:42:33.435Z",
+        "verifiedAt": "2026-12-06T09:42:33.435Z",
+        "publishedAt": "2026-02-27T14:11:55.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-02-27)",
+        "retryAt": "2027-01-06T09:42:33.435Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@tastyfoodvienna/video/7413696488959675680",
+        "attemptedAt": "2026-12-06T09:42:30.314Z",
         "outcome": "transient-read",
         "reason": "original-not-read",
-        "retryAt": "2026-12-05T22:12:33.667Z"
+        "retryAt": "2026-12-06T10:42:30.314Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@shodaimatcha_vienna/video/7622013383105137952",
+        "attemptedAt": "2026-12-06T09:42:27.391Z",
+        "verifiedAt": "2026-12-06T09:42:27.391Z",
+        "publishedAt": "2026-03-27T19:04:29.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2026-03-27)",
+        "retryAt": "2027-01-06T09:42:27.391Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@eatinvienna/video/7528354140335000854",
+        "attemptedAt": "2026-12-06T09:42:24.319Z",
+        "verifiedAt": "2026-12-06T09:42:24.319Z",
+        "publishedAt": "2025-07-18T09:39:10.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2025-07-18)",
+        "retryAt": "2027-01-06T09:42:24.319Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@eatinvienna/video/7532441441390546198",
+        "attemptedAt": "2026-12-06T09:42:20.900Z",
+        "verifiedAt": "2026-12-06T09:42:20.900Z",
+        "publishedAt": "2025-07-29T09:59:54.000Z",
+        "outcome": "old-original",
+        "reason": "TikTok-Post älter als 7 Tage (2025-07-29)",
+        "retryAt": "2027-01-06T09:42:20.900Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@thusanthinii/video/7714101886206397735",
+        "attemptedAt": "2026-12-06T09:42:17.590Z",
+        "verifiedAt": "2026-12-06T09:42:17.590Z",
+        "publishedAt": "2026-11-30T22:55:15.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:42:17.590Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@rtlplus/video/7715373934937427239",
+        "attemptedAt": "2026-12-06T09:42:14.520Z",
+        "verifiedAt": "2026-12-06T09:42:14.520Z",
+        "publishedAt": "2026-12-04T09:11:03.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:42:14.520Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@markomaksim/video/7715158615652388118",
+        "attemptedAt": "2026-12-06T09:42:11.461Z",
+        "verifiedAt": "2026-12-06T09:42:11.461Z",
+        "publishedAt": "2026-12-03T19:15:54.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+        "retryAt": "2026-12-06T15:42:11.461Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@vienna_honest_testing/video/7714982893268765974",
+        "attemptedAt": "2026-12-06T09:42:07.870Z",
+        "verifiedAt": "2026-12-06T09:42:07.870Z",
+        "publishedAt": "2026-12-03T07:53:59.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
+        "retryAt": "2026-12-06T15:42:07.870Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@mcdonaldsde/video/7715031036203207975",
+        "attemptedAt": "2026-12-06T09:42:04.574Z",
+        "verifiedAt": "2026-12-06T09:42:04.574Z",
+        "publishedAt": "2026-12-03T11:00:22.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:42:04.574Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@butterbodega/video/7715335826175003911",
+        "attemptedAt": "2026-12-06T09:42:01.281Z",
+        "verifiedAt": "2026-12-06T09:42:01.281Z",
+        "publishedAt": "2026-12-04T06:43:34.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:42:01.281Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dealslens/video/7715573808161180941",
+        "attemptedAt": "2026-12-06T09:41:57.314Z",
+        "verifiedAt": "2026-12-06T09:41:57.314Z",
+        "publishedAt": "2026-12-04T22:07:02.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:57.314Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@food.mit.tim/video/7715750894536641814",
+        "attemptedAt": "2026-12-06T09:41:54.322Z",
+        "verifiedAt": "2026-12-06T09:41:54.322Z",
+        "publishedAt": "2026-12-05T09:34:21.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein starkes Gratis-/Deal-Signal",
+        "retryAt": "2026-12-06T15:41:54.322Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dahabdoener/video/7715810579008605462",
+        "attemptedAt": "2026-12-06T09:41:51.003Z",
+        "verifiedAt": "2026-12-06T09:41:51.003Z",
+        "publishedAt": "2026-12-05T13:25:53.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+        "retryAt": "2026-12-06T15:41:51.003Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@user5277087834857/video/7714574756829269287",
+        "attemptedAt": "2026-12-06T09:41:48.032Z",
+        "verifiedAt": "2026-12-06T09:41:48.032Z",
+        "publishedAt": "2026-12-02T05:30:36.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:48.032Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@umuditestet/video/7715859032233315617",
+        "attemptedAt": "2026-12-06T09:41:44.329Z",
+        "verifiedAt": "2026-12-06T09:41:44.329Z",
+        "publishedAt": "2026-12-05T16:33:50.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:44.329Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@szzlebite.uk/video/7714447060677938471",
+        "attemptedAt": "2026-12-06T09:41:41.256Z",
+        "verifiedAt": "2026-12-06T09:41:41.256Z",
+        "publishedAt": "2026-12-01T21:14:38.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:41.256Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@lovebravissimo/video/7715003950709214486",
+        "attemptedAt": "2026-12-06T09:41:37.614Z",
+        "verifiedAt": "2026-12-06T09:41:37.614Z",
+        "publishedAt": "2026-12-03T09:15:44.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:37.614Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@edacim.do/video/7715789976956357921",
+        "attemptedAt": "2026-12-06T09:41:33.805Z",
+        "verifiedAt": "2026-12-06T09:41:33.805Z",
+        "publishedAt": "2026-12-05T12:05:51.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:33.805Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@lisa.maria.b/video/7715488097760300310",
+        "attemptedAt": "2026-12-06T09:41:30.504Z",
+        "verifiedAt": "2026-12-06T09:41:30.504Z",
+        "publishedAt": "2026-12-04T16:34:25.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:30.504Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@jen.hauss/video/7714146086125899021",
+        "attemptedAt": "2026-12-06T09:41:27.399Z",
+        "verifiedAt": "2026-12-06T09:41:27.399Z",
+        "publishedAt": "2026-12-01T01:46:46.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein starkes Gratis-/Deal-Signal",
+        "retryAt": "2026-12-06T15:41:27.399Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@tessabydlinski/video/7715891416085482755",
+        "attemptedAt": "2026-12-06T09:41:22.257Z",
+        "verifiedAt": "2026-12-06T09:41:22.257Z",
+        "publishedAt": "2026-12-05T18:39:29.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein starkes Gratis-/Deal-Signal",
+        "retryAt": "2026-12-06T15:41:22.257Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@hungryoc/video/7715358689703578894",
+        "attemptedAt": "2026-12-06T09:41:18.354Z",
+        "verifiedAt": "2026-12-06T09:41:18.354Z",
+        "publishedAt": "2026-12-04T08:12:14.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-06T15:41:18.354Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@vienna_honest_testing/video/7715349309356576022",
+        "attemptedAt": "2026-12-06T09:41:15.241Z",
+        "verifiedAt": "2026-12-06T09:41:15.241Z",
+        "publishedAt": "2026-12-04T07:35:55.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
+        "retryAt": "2026-12-06T15:41:15.241Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@derputtler/video/7714052914129472790",
+        "attemptedAt": "2026-12-06T09:41:12.148Z",
+        "verifiedAt": "2026-12-06T09:41:12.148Z",
+        "publishedAt": "2026-11-30T19:45:12.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein starkes Gratis-/Deal-Signal",
+        "retryAt": "2026-12-06T15:41:12.148Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@vienna_honest_testing/video/7714231397854072086",
+        "attemptedAt": "2026-12-06T09:41:08.667Z",
+        "verifiedAt": "2026-12-06T09:41:08.667Z",
+        "publishedAt": "2026-12-01T07:17:57.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
+        "retryAt": "2026-12-06T15:41:08.667Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@lisapestschansky/video/7715110658072710422",
+        "attemptedAt": "2026-12-06T09:41:05.206Z",
+        "verifiedAt": "2026-12-06T09:41:05.206Z",
+        "publishedAt": "2026-12-03T16:09:45.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "alcohol-offer",
+        "retryAt": "2026-12-06T15:41:05.206Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@tastytrails.vienna/video/7715125699304246550",
+        "attemptedAt": "2026-12-06T09:41:02.171Z",
+        "verifiedAt": "2026-12-06T09:41:02.171Z",
+        "publishedAt": "2026-12-03T17:08:08.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
+        "retryAt": "2026-12-06T15:41:02.171Z"
       },
       {
         "url": "https://www.tiktok.com/@krone.at/video/7691596645296803094",
@@ -267,105 +550,6 @@
         "outcome": "old-original",
         "reason": "TikTok-Post älter als 7 Tage (2025-08-31)",
         "retryAt": "2027-01-05T21:12:13.866Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@zeljogrillburek/video/7713517891945073942",
-        "attemptedAt": "2026-12-05T21:12:08.676Z",
-        "verifiedAt": "2026-12-05T21:12:08.676Z",
-        "publishedAt": "2026-11-29T09:09:06.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein starkes Gratis-/Deal-Signal",
-        "retryAt": "2026-12-06T03:12:08.676Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@lisapestschansky/video/7715110658072710422",
-        "attemptedAt": "2026-12-05T21:12:01.489Z",
-        "verifiedAt": "2026-12-05T21:12:01.489Z",
-        "publishedAt": "2026-12-03T16:09:45.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "alcohol-offer",
-        "retryAt": "2026-12-06T03:12:01.489Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@natalieinvienna/video/7714977952672402710",
-        "attemptedAt": "2026-12-05T21:11:56.542Z",
-        "verifiedAt": "2026-12-05T21:11:56.542Z",
-        "publishedAt": "2026-12-03T07:34:51.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein starkes Gratis-/Deal-Signal",
-        "retryAt": "2026-12-06T03:11:56.542Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@planyourvacay/video/7715391767935192359",
-        "attemptedAt": "2026-12-05T21:11:51.384Z",
-        "verifiedAt": "2026-12-05T21:11:51.384Z",
-        "publishedAt": "2026-12-04T10:20:36.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "alcohol-offer",
-        "retryAt": "2026-12-06T03:11:51.384Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@millennial.slimer/video/7713866042119818518",
-        "attemptedAt": "2026-12-05T21:11:46.022Z",
-        "verifiedAt": "2026-12-05T21:11:46.022Z",
-        "publishedAt": "2026-11-30T07:40:04.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein eindeutiges Wien-Signal",
-        "retryAt": "2026-12-06T03:11:46.022Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@hajdeeeevents/video/7715894985375239457",
-        "attemptedAt": "2026-12-05T21:11:39.963Z",
-        "verifiedAt": "2026-12-05T21:11:39.963Z",
-        "publishedAt": "2026-12-05T18:53:19.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein eindeutiges Wien-Signal",
-        "retryAt": "2026-12-06T03:11:39.963Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@hajdeeeevents/video/7715895960043359521",
-        "attemptedAt": "2026-12-05T21:11:34.324Z",
-        "verifiedAt": "2026-12-05T21:11:34.324Z",
-        "publishedAt": "2026-12-05T18:57:08.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein eindeutiges Wien-Signal",
-        "retryAt": "2026-12-06T03:11:34.324Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@theogalexshow/video/7713344148652297485",
-        "attemptedAt": "2026-12-05T21:11:30.034Z",
-        "verifiedAt": "2026-12-05T21:11:30.034Z",
-        "publishedAt": "2026-11-28T21:54:55.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein eindeutiges Wien-Signal",
-        "retryAt": "2026-12-06T03:11:30.034Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@gaststaettelueddecke/video/7714630084161850663",
-        "attemptedAt": "2026-12-05T21:11:22.829Z",
-        "verifiedAt": "2026-12-05T21:11:22.829Z",
-        "publishedAt": "2026-12-02T09:05:01.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
-        "retryAt": "2026-12-06T03:11:22.829Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@htllife/video/7714394211214265622",
-        "attemptedAt": "2026-12-05T21:11:15.918Z",
-        "verifiedAt": "2026-12-05T21:11:15.918Z",
-        "publishedAt": "2026-12-01T17:49:36.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein eindeutiges Wien-Signal",
-        "retryAt": "2026-12-06T03:11:15.918Z"
-      },
-      {
-        "url": "https://www.tiktok.com/@pascal.koenig/video/7713596022164819233",
-        "attemptedAt": "2026-12-05T21:11:11.579Z",
-        "verifiedAt": "2026-12-05T21:11:11.579Z",
-        "publishedAt": "2026-11-29T14:12:11.000Z",
-        "outcome": "mutable-rejection",
-        "reason": "kein eindeutiges Wien-Signal",
-        "retryAt": "2026-12-06T03:11:11.579Z"
       },
       {
         "url": "https://www.tiktok.com/@dahabdoener/video/7553713122012450070",
@@ -658,43 +842,36 @@
     ]
   },
   "inspectionReuse": {
-    "deferredOriginals": 4,
-    "oldOriginals": 4,
+    "deferredOriginals": 5,
+    "oldOriginals": 5,
     "mutableOrUnavailable": 0
   },
   "tavilyDiscovery": {
     "status": "completed",
     "nextRetryAt": "",
-    "nextQueryIndex": 123,
+    "nextQueryIndex": 8,
     "attemptedQueries": 17,
-    "indexRows": 18,
+    "indexRows": 43,
     "nextFocusIndex": 0,
     "accessMode": "keyed",
-    "queryIndex": 110,
+    "queryIndex": 123,
     "usageChecks": 1,
     "usageHttpStatus": 200,
     "completedQueries": 17,
     "queriesWithCreditUsage": 17,
     "reportedSearchCredits": 17,
     "budget": {
-      "remainingCredits": 881,
-      "remainingRunSlots": 53,
+      "remainingCredits": 864,
+      "remainingRunSlots": 52,
       "plannedQueries": 17
     },
-    "creatorFocus": {
-      "eligibleHandles": 1,
-      "attemptedQueries": 1,
-      "completedQueries": 1,
-      "handle": "dahabdoener",
-      "originalUrl": "https://www.tiktok.com/@dahabdoener/video/7713986611523947798"
-    },
     "completedQueriesByFamily": {
+      "meal": 2,
+      "tasting": 1,
+      "opening": 6,
+      "loyalty": 2,
       "price": 3,
-      "meal": 5,
-      "opening": 4,
-      "two-for-one": 1,
-      "tasting": 2,
-      "loyalty": 1
+      "two-for-one": 2
     },
     "httpStatus": 200,
     "tikTokStatus": "completed",
@@ -904,47 +1081,95 @@
           "3984e113a623de815abcefd3a3dcd02bcca9b2fd22bc05ef739547e61eed2af5"
         ],
         "campaignHashes": []
+      },
+      {
+        "at": "2026-12-06T09:40:01.108Z",
+        "families": {
+          "opening": {
+            "completedQueries": 6,
+            "originalReads": 7,
+            "newCurrentViennaOriginals": 3
+          },
+          "two-for-one": {
+            "completedQueries": 2,
+            "originalReads": 2,
+            "newCurrentViennaOriginals": 1
+          },
+          "loyalty": {
+            "completedQueries": 2,
+            "originalReads": 3
+          },
+          "tasting": {
+            "completedQueries": 1,
+            "originalReads": 1,
+            "newCurrentViennaOriginals": 1
+          },
+          "meal": {
+            "completedQueries": 2,
+            "originalReads": 1,
+            "newCurrentViennaOriginals": 1
+          },
+          "price": {
+            "completedQueries": 3,
+            "originalReads": 6,
+            "newCurrentViennaOriginals": 1
+          }
+        },
+        "videoHashes": [
+          "b59fe360ec5d44aa142f5a356d62bdaa1de7b44b3c4bd5a6808f26fb8bac1d36",
+          "1d205c219fe6a922eee970ad179c59da1872350b73a8696ab4539fb86a87cf35",
+          "6604083d196baaaab332fae4160bbf29e4194534bd16484bf105e62b091c1d4f",
+          "151eb1e8429d215254c7675cfe3bb85508913b42338a4dcb624ac2a059121684",
+          "e74e08d86cba9fc24a97d99cfad46157a517acb0c6425af73facd2dbcb4c0682",
+          "3eee62c66f31faa93dfd1d7b5970668524617292708e9c23c399f631b250faad",
+          "6e72df901ecbfb73285b2a4726c7a69192fa7463a13b00353db385e94215cce3"
+        ],
+        "campaignHashes": []
       }
     ],
-    "canonicalVideoLinks": 11,
-    "publicPageAttempts": 11,
+    "canonicalVideoLinks": 23,
+    "publicPageAttempts": 23,
     "instagramSearch": {
       "status": "completed",
       "attemptedQueries": 1,
-      "indexRows": 0,
-      "canonicalLinks": 0,
-      "productionQueryId": "vienna-bogo-restaurant-coffee",
+      "indexRows": 6,
+      "canonicalLinks": 6,
+      "productionQueryId": "vienna-opening-benefits",
       "productionQueryPlanVersion": 1,
       "nextProductionQueryCursor": {
         "version": 1,
-        "nextTopicId": "vienna-opening-benefits"
+        "nextTopicId": "vienna-bogo-restaurant-coffee"
       }
     },
-    "publicPagesWithDatedOriginal": 11,
+    "publicPagesWithDatedOriginal": 23,
     "acceptedDeals": 0
   },
   "coverage": {
     "directRowsChecked": 0,
     "uniqueDirectVideosChecked": 0,
-    "publicPageAttempts": 17,
-    "publicPagesWithOriginal": 15,
-    "publicPagesWithDatedOriginal": 15,
-    "uniquePublicVideosChecked": 15,
-    "uniqueVideosChecked": 15
+    "publicPageAttempts": 31,
+    "publicPagesWithOriginal": 30,
+    "publicPagesWithDatedOriginal": 30,
+    "uniquePublicVideosChecked": 30,
+    "uniqueVideosChecked": 30
   },
   "accepted": 0,
-  "initialRejected": 17,
-  "finalRejected": 17,
+  "initialRejected": 31,
+  "finalRejected": 31,
   "rejectionReasons": {
-    "kein eindeutiges Wien-Signal": 6,
-    "alcohol-offer": 2,
-    "kein starkes Gratis-/Deal-Signal": 2,
-    "kein echtes TikTok-Post-Datum gefunden": 2,
-    "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 1,
-    "TikTok-Post älter als 7 Tage (2025-08-31)": 1,
-    "TikTok-Post älter als 7 Tage (2026-09-28)": 1,
-    "TikTok-Post älter als 7 Tage (2025-03-30)": 1,
-    "TikTok-Post älter als 7 Tage (2026-10-01)": 1
+    "kein eindeutiges Wien-Signal": 12,
+    "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 4,
+    "kein starkes Gratis-/Deal-Signal": 4,
+    "explizites/relatives Aktionsdatum ist abgelaufen": 2,
+    "alcohol-offer": 1,
+    "TikTok-Post älter als 7 Tage (2025-07-29)": 1,
+    "TikTok-Post älter als 7 Tage (2025-07-18)": 1,
+    "TikTok-Post älter als 7 Tage (2026-03-27)": 1,
+    "kein echtes TikTok-Post-Datum gefunden": 1,
+    "TikTok-Post älter als 7 Tage (2026-02-27)": 1,
+    "TikTok-Post älter als 7 Tage (2026-02-12)": 1,
+    "TikTok-Post älter als 7 Tage (2025-10-24)": 1,
+    "TikTok-Post älter als 7 Tage (2026-11-22)": 1
   },
   "mediaConfig": {
     "maxAgeHours": 72,
@@ -962,7 +1187,7 @@
   },
   "mediaEvidence": {
     "status": "disabled",
-    "rescueCandidates": 6,
+    "rescueCandidates": 8,
     "eligible": 0,
     "deduplicatedEligible": 0,
     "duplicateCandidatesSkipped": 0,
@@ -984,110 +1209,30 @@
     "errors": []
   },
   "timings": {
-    "apiDiscoveryMs": 37,
-    "searchDiscoveryMs": 151818,
+    "apiDiscoveryMs": 38,
+    "searchDiscoveryMs": 162383,
     "mediaRescueMs": 1,
-    "totalScannerMs": 153287
+    "totalScannerMs": 162818
   },
-  "discoveryErrors": [],
+  "discoveryErrors": [
+    {
+      "query": "site:tiktok.com wien gratis eintritt",
+      "error": "Search challenge; no bypass attempted",
+      "httpStatus": 403,
+      "retryAt": "",
+      "retryAfterProvided": false
+    }
+  ],
   "apiErrors": [],
   "rejected": [
     {
-      "url": "https://www.tiktok.com/@pascal.koenig/video/7713596022164819233",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Ich spare immer 50 % bei Backwaren 🤫 #sparen #bäcker #supermarkt",
-      "description": "Ich spare immer 50 % bei Backwaren 🤫 #sparen #bäcker #supermarkt",
-      "ownerUsername": "pascal.koenig",
-      "pubDate": "2026-11-29T14:12:11.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@htllife/video/7714394211214265622",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Alles für euch. Ab beute gibts exclusive bei Attika das Htllife-Menu. Für nur 5,90€ bekommt ihr einen saftigen Schnitzelburger mit eine gratis Dose Pepsi. #htllife #schule #htlmödling #mödling #essen",
-      "description": "Alles für euch. Ab beute gibts exclusive bei Attika das Htllife-Menu. Für nur 5,90€ bekommt ihr einen saftigen Schnitzelburger mit eine gratis Dose Pepsi. #htllife #schule #htlmödling #mödling #essen",
-      "ownerUsername": "htllife",
-      "pubDate": "2026-12-01T17:49:36.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@gaststaettelueddecke/video/7714630084161850663",
+      "url": "https://www.tiktok.com/@tastytrails.vienna/video/7715125699304246550",
       "keyword": "",
       "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
-      "title": "GEWINNSPIEL NUR AUF INSTAGRAM! TÜRCHEN 2 – 12x SCHNITZEL-MITTWOCH GEWINNEN! 🍽️🎄 Wir verlosen 2x einen Schnitzel-Mittwoch für ein ganzes Jahr! Das bedeutet: Für jeweils eine Person gibt es 12x gratis Schnitzel-Mittwoch im Jahr 2027 – also einmal im Monat Schnitzel auf uns! Wir reden hier von über 200 € Ersparnis pro Person! 🤯 So einfach seid ihr dabei: 🍽️ Schreibt uns in die Kommentare, welches Schnitzel ihr bei uns am liebsten esst oder unbedingt mal probieren möchtet. ❤️ Folgt unserem Accou",
-      "description": "GEWINNSPIEL NUR AUF INSTAGRAM! TÜRCHEN 2 – 12x SCHNITZEL-MITTWOCH GEWINNEN! 🍽️🎄 Wir verlosen 2x einen Schnitzel-Mittwoch für ein ganzes Jahr! Das bedeutet: Für jeweils eine Person gibt es 12x gratis Schnitzel-Mittwoch im Jahr 2027 – also einmal im Monat Schnitzel auf uns! Wir reden hier von über 200 € Ersparnis pro Person! 🤯 So einfach seid ihr dabei: 🍽️ Schreibt uns in die Kommentare, welches Schnitzel ihr bei uns am liebsten esst oder unbedingt mal probieren möchtet. ❤️ Folgt unserem Account. Bis morgen, den 03.12.2026, um 18 Uhr habt ihr Zeit. Dann losen wir zwei glückliche Gewinner aus! Also Freunde, haut eure Schnitzel-Favoriten in die Kommentare und gebt ordentlich Gas! 🔥 #lüddecke #adventskalender #gewinnspiel #schnitzel #braunschweig Teilnahmebedingungen: Veranstalter ist die Gaststätte Lüddecke, Bäckerstraße 2, 38162 Cremlingen. Teilnahme ab 18 Jahren mit Wohnsitz in Deutschland. Die Teilnahme ist kostenlos und einmal pro Person möglich. Die beiden Gewinner werden nach Teilnahmeschluss per Zufallsprinzip ermittelt und per Direktnachricht benachrichtigt. Eine Barauszahlung ist ausgeschlossen. Mitarbeiter des Veranstalters sind von der Teilnahme ausgeschlossen. Das Gewi",
-      "ownerUsername": "gaststaettelueddecke",
-      "pubDate": "2026-12-02T09:05:01.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@theogalexshow/video/7713344148652297485",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Still scrolling past? The best deals of the year are happening in my livestream right now. What are you waiting for?#tea #healthylifestyle #healthydrink #tealovers☕ #goodtea #live #blackFriday",
-      "description": "Still scrolling past? The best deals of the year are happening in my livestream right now. What are you waiting for?#tea #healthylifestyle #healthydrink #tealovers☕ #goodtea #live #blackFriday",
-      "ownerUsername": "theogalexshow",
-      "pubDate": "2026-11-28T21:54:55.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@hajdeeeevents/video/7715895960043359521",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Samstag 05.12.26 23 Uhr Einlass Abendkasse nur Vorort Einfach vorbeikommen Teatro Club Essen I. Dellbrügge 5 45127 Essen #essen #dortmund #wuppertal #düsseldorf #gelsenkirchen",
-      "description": "Samstag 05.12.26 23 Uhr Einlass Abendkasse nur Vorort Einfach vorbeikommen Teatro Club Essen I. Dellbrügge 5 45127 Essen #essen #dortmund #wuppertal #düsseldorf #gelsenkirchen",
-      "ownerUsername": "hajdeeeevents",
-      "pubDate": "2026-12-05T18:57:08.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@hajdeeeevents/video/7715894985375239457",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Samstag 05.12.26 23 Uhr Einlass Abendkasse nur Vorort Einfach vorbeikommen Teatro Club Essen I. Dellbrügge 5 45127 Essen #essen #gelsenkirchen #bochum #duisburg #düsseldorf",
-      "description": "Samstag 05.12.26 23 Uhr Einlass Abendkasse nur Vorort Einfach vorbeikommen Teatro Club Essen I. Dellbrügge 5 45127 Essen #essen #gelsenkirchen #bochum #duisburg #düsseldorf",
-      "ownerUsername": "hajdeeeevents",
-      "pubDate": "2026-12-05T18:53:19.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@millennial.slimer/video/7713866042119818518",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "The Slime Bar is live, and available for your next event!! 🎊 #christmasmarket #athlone #slimebar #slime #fyp",
-      "description": "The Slime Bar is live, and available for your next event!! 🎊 #christmasmarket #athlone #slimebar #slime #fyp",
-      "ownerUsername": "millennial.slimer",
-      "pubDate": "2026-11-30T07:40:04.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@planyourvacay/video/7715391767935192359",
-      "keyword": "",
-      "reason": "alcohol-offer",
-      "title": "Everything we ate at Vienna's Christmas markets 🤤 Schnitzel bigger than the plate, gingerbread Lebkuchen, cheese straight from the stalls, Lindt hot chocolate at Schönbrunn, and Glühwein every single night. Which would you try first? Where to find it all 👉 https://planyourvacay.com/viennachristmasmarkets #ViennaFood #ChristmasMarketFood #FoodTok #Vienna #ChristmasMarkets",
-      "description": "Everything we ate at Vienna's Christmas markets 🤤 Schnitzel bigger than the plate, gingerbread Lebkuchen, cheese straight from the stalls, Lindt hot chocolate at Schönbrunn, and Glühwein every single night. Which would you try first? Where to find it all 👉 https://planyourvacay.com/viennachristmasmarkets #ViennaFood #ChristmasMarketFood #FoodTok #Vienna #ChristmasMarkets",
-      "ownerUsername": "planyourvacay",
-      "pubDate": "2026-12-04T10:20:36.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@natalieinvienna/video/7714977952672402710",
-      "keyword": "",
-      "reason": "kein starkes Gratis-/Deal-Signal",
-      "title": "Looking for a traditional Austrian restaurant away from the tourist crowds? 🇦🇹 A place where locals go to enjoy authentic Austrian food, traditional dishes and a cozy Heuriger atmosphere? Then welcome to Zum Martin Sepp! 🍷✨ My recommendation: try the traditional Austrian Tafelspitz! A must-try for anyone who wants to experience authentic Austrian cuisine❤️ Zum Martin Sepp @zummartinsepp 📍 Cobenzlgasse 34, 1019 Vienna, Austria #vienna #viennaaustria #heuriger #austrianfood #tafelspitz",
-      "description": "Looking for a traditional Austrian restaurant away from the tourist crowds? 🇦🇹 A place where locals go to enjoy authentic Austrian food, traditional dishes and a cozy Heuriger atmosphere? Then welcome to Zum Martin Sepp! 🍷✨ My recommendation: try the traditional Austrian Tafelspitz! A must-try for anyone who wants to experience authentic Austrian cuisine❤️ Zum Martin Sepp @zummartinsepp 📍 Cobenzlgasse 34, 1019 Vienna, Austria #vienna #viennaaustria #heuriger #austrianfood #tafelspitz",
-      "ownerUsername": "natalieinvienna",
-      "pubDate": "2026-12-03T07:34:51.000Z",
+      "title": "🎄 WEIHNACHTSGEWINNSPIEL 🎁 Gewinne ein 5-Gänge-Weihnachtsmenü für 2 Personen bei Merk & Würdig (Early Bird)! 👉 Jetzt auf Instagram mitmachen: @tastytrails.vienna 🎄 5-Gänge-Weihnachtsmenü, 2 Hauben – für nur 49 Euro! Merk & Würdig serviert im Dezember ein außergewöhnliches Wintermärchen in fünf Gängen. Im Mittelpunkt steht das Beef Wellington, das es auch in einer vegetarischen Variante gibt. Doch auch die anderen Gänge überraschen mit ziemlich merkwürdigen Geschmackskombinationen! Das Menü: ",
+      "description": "🎄 WEIHNACHTSGEWINNSPIEL 🎁 Gewinne ein 5-Gänge-Weihnachtsmenü für 2 Personen bei Merk & Würdig (Early Bird)! 👉 Jetzt auf Instagram mitmachen: @tastytrails.vienna 🎄 5-Gänge-Weihnachtsmenü, 2 Hauben – für nur 49 Euro! Merk & Würdig serviert im Dezember ein außergewöhnliches Wintermärchen in fünf Gängen. Im Mittelpunkt steht das Beef Wellington, das es auch in einer vegetarischen Variante gibt. Doch auch die anderen Gänge überraschen mit ziemlich merkwürdigen Geschmackskombinationen! Das Menü: 🍴 Maroni-Macaron mit Hirschschinken (veggie: mit Radicchio) 🍴 Sauerteigbrot mit aufgeschlagener Rohmilchbutter und selbst eingelegtem Gemüse 🍴 Enten-Croquettes mit Rotkraut-Kimchi und Orangenmayo (veggie: Miso-Melanzani-Croquettes) 🍴 Beef Wellington mit Café-de-Paris-Sauce (veggie: Pilz-Wellington mit Kräuterseitlingen) 🍴 Crème brûlée mit süßen Zwiebeln und Mandarine Zum süßen Abschluss: 🍪 Vanillekipferl und Eggnog 🌱 Alle Gänge gibt’s auch vegetarisch und sind frei kombinierbar. 💰 Preise pro Person: • Early Bird (17–18:30 Uhr): 49 € • Ab 19 Uhr ohne Zeitlimit: 79 € • Wer das Pilz-Wellington wählt, zahlt 5 € weniger. 📍 Merk & Würdig, Ausstellungsstraße 53, 1020 Wien ➕ Folgt uns für au",
+      "ownerUsername": "tastytrails.vienna",
+      "pubDate": "2026-12-03T17:08:08.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
@@ -1103,81 +1248,323 @@
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@zeljogrillburek/video/7713517891945073942",
+      "url": "https://www.tiktok.com/@vienna_honest_testing/video/7714231397854072086",
+      "keyword": "",
+      "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
+      "title": "#wien #food #viral #gewinnen #döner @ciosgrill",
+      "description": "#wien #food #viral #gewinnen #döner @ciosgrill",
+      "ownerUsername": "vienna_honest_testing",
+      "pubDate": "2026-12-01T07:17:57.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@derputtler/video/7714052914129472790",
       "keyword": "",
       "reason": "kein starkes Gratis-/Deal-Signal",
-      "title": "Brunchen für 13,90€😍💙 heute 29.11 bis 13:30 und der nächste Brunch ist am 20.12💙 #brunch #zeljo #wien #fyp #balkan",
-      "description": "Brunchen für 13,90€😍💙 heute 29.11 bis 13:30 und der nächste Brunch ist am 20.12💙 #brunch #zeljo #wien #fyp #balkan",
-      "ownerUsername": "zeljogrillburek",
-      "pubDate": "2026-11-29T09:09:06.000Z",
+      "title": "20€ am BIO Weihnachtsmarkt: Geht sich das aus 🎄? Adresse: Art Advent, Karlsplatz, 1040 Wien Preise: Punsch alkoholfrei 5€ Kiachl mit Kraut 9€ Crêpe Zimt und Zucker 5,90€ Zu welchem Weihnachtsmarkt soll ich als Nächstes gehen? #viennafood #viennafoodguide #wheretoeatinvienna #wienfoodspots #weihnachtsmarktwien",
+      "description": "20€ am BIO Weihnachtsmarkt: Geht sich das aus 🎄? Adresse: Art Advent, Karlsplatz, 1040 Wien Preise: Punsch alkoholfrei 5€ Kiachl mit Kraut 9€ Crêpe Zimt und Zucker 5,90€ Zu welchem Weihnachtsmarkt soll ich als Nächstes gehen? #viennafood #viennafoodguide #wheretoeatinvienna #wienfoodspots #weihnachtsmarktwien",
+      "ownerUsername": "derputtler",
+      "pubDate": "2026-11-30T19:45:12.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@foodiewien/video/7544706566600002838",
+      "url": "https://www.tiktok.com/@vienna_honest_testing/video/7715349309356576022",
       "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2025-08-31)",
-      "title": "Gratis Eis Kaffee mit der Jö App bei der OMV Tankstelle Kann man auf jeden Fall probieren☕️ #vienna #icecoffee #gratis #aktion",
-      "description": "Gratis Eis Kaffee mit der Jö App bei der OMV Tankstelle Kann man auf jeden Fall probieren☕️ #vienna #icecoffee #gratis #aktion",
+      "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
+      "title": "@OTTA_Bowls&Wraps&Teigtaschen #wien #gewinnspiel #food",
+      "description": "@OTTA_Bowls&Wraps&Teigtaschen #wien #gewinnspiel #food",
+      "ownerUsername": "vienna_honest_testing",
+      "pubDate": "2026-12-04T07:35:55.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@hungryoc/video/7715358689703578894",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "$1 vs $99 Dessert (Part 2)",
+      "description": "$1 vs $99 Dessert (Part 2)",
+      "ownerUsername": "hungryoc",
+      "pubDate": "2026-12-04T08:12:14.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@tessabydlinski/video/7715891416085482755",
+      "keyword": "",
+      "reason": "kein starkes Gratis-/Deal-Signal",
+      "title": "Was sind eure liebsten Cafés in Wien? ⭐️ #vienna",
+      "description": "Was sind eure liebsten Cafés in Wien? ⭐️ #vienna",
+      "ownerUsername": "tessabydlinski",
+      "pubDate": "2026-12-05T18:39:29.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@jen.hauss/video/7714146086125899021",
+      "keyword": "",
+      "reason": "kein starkes Gratis-/Deal-Signal",
+      "title": "Coffee and cake in a MAGICAL cafe in Vienna! ✨ #travel #travelcontent #travellifestyle #traveltok #austria",
+      "description": "Coffee and cake in a MAGICAL cafe in Vienna! ✨ #travel #travelcontent #travellifestyle #traveltok #austria",
+      "ownerUsername": "jen.hauss",
+      "pubDate": "2026-12-01T01:46:46.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@lisa.maria.b/video/7715488097760300310",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "anzeige 10% Rabattcode LISA bei @No Way Out Escape 🎁 GEWINNSPIEL: Gewinne ein iPhone! 📱 Und so einfach bist du dabei: ✨ Buche online einen Escape Room bei No Way Out. ✨ Schließe die Bezahlung direkt online ab. ✨ Schon bist du automatisch beim Gewinnspiel dabei! ⏰ Teilnahmeschluss: 27. Dezember 2026 🔥 MEIN RABATTCODE: LISA Mit dem Code LISA bekommt ihr 10 % Rabatt bei allen No Way Out Standorten in Österreich! Die Teilnahme am Gewinnspiel erfolgt automatisch bei einer Online-Buchung mit vollst",
+      "description": "anzeige 10% Rabattcode LISA bei @No Way Out Escape 🎁 GEWINNSPIEL: Gewinne ein iPhone! 📱 Und so einfach bist du dabei: ✨ Buche online einen Escape Room bei No Way Out. ✨ Schließe die Bezahlung direkt online ab. ✨ Schon bist du automatisch beim Gewinnspiel dabei! ⏰ Teilnahmeschluss: 27. Dezember 2026 🔥 MEIN RABATTCODE: LISA Mit dem Code LISA bekommt ihr 10 % Rabatt bei allen No Way Out Standorten in Österreich! Die Teilnahme am Gewinnspiel erfolgt automatisch bei einer Online-Buchung mit vollständig abgeschlossener Online-Zahlung. Gültig bis einschließlich 27.12.2026.",
+      "ownerUsername": "lisa.maria.b",
+      "pubDate": "2026-12-04T16:34:25.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@edacim.do/video/7715789976956357921",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "Essen & Trinken soviel ihr wollt für nur 18,90 €?! 😍 Das Highlight: Jeden Sonntag gibt es sogar Live-Musik! 🎶❤️ 📍 olivesbrunchbuffet Wilhelmstraße 28C, 13593 Berlin-Spandau 💰 Preise: • Erwachsene: 18,90 € • Kinder (4–11 Jahre): 10 € • Kinder unter 4 Jahren: kostenlos ☕ Kaffee, Tee, Säfte & Wasser inklusive 🥩 Halal-Fleisch & viele vegetarische Optionen 🎶 Sonntags Live-Musik von 10–12 Uhr 🚗 Kostenlose Parkplätze vorhanden 🕒 Öffnungszeiten: Mo–Fr: 06–12 Uhr Sa–So: 07–14 Uhr ℹ️ Tischreservie",
+      "description": "Essen & Trinken soviel ihr wollt für nur 18,90 €?! 😍 Das Highlight: Jeden Sonntag gibt es sogar Live-Musik! 🎶❤️ 📍 olivesbrunchbuffet Wilhelmstraße 28C, 13593 Berlin-Spandau 💰 Preise: • Erwachsene: 18,90 € • Kinder (4–11 Jahre): 10 € • Kinder unter 4 Jahren: kostenlos ☕ Kaffee, Tee, Säfte & Wasser inklusive 🥩 Halal-Fleisch & viele vegetarische Optionen 🎶 Sonntags Live-Musik von 10–12 Uhr 🚗 Kostenlose Parkplätze vorhanden 🕒 Öffnungszeiten: Mo–Fr: 06–12 Uhr Sa–So: 07–14 Uhr ℹ️ Tischreservierung online möglich – besonders sonntags dringend empfohlen! 💬 Mit wem würdet ihr hier am liebsten brunchen gehen? #brunch #allyoucaneat #frühstück #berlin #berlinfood",
+      "ownerUsername": "edacim.do",
+      "pubDate": "2026-12-05T12:05:51.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@lovebravissimo/video/7715003950709214486",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "POV: Your weekend just got better👀🚚 Treat yourself to your favourites with free delivery this weekend!",
+      "description": "POV: Your weekend just got better👀🚚 Treat yourself to your favourites with free delivery this weekend!",
+      "ownerUsername": "lovebravissimo",
+      "pubDate": "2026-12-03T09:15:44.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@szzlebite.uk/video/7714447060677938471",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "🔥 GERMAN CHICKEN DONER BOX – ONLY £4.40! 🔥 Loaded with flavour, packed with chicken doner and all your favourites 🤤 £4.40 until Saturday 5th December! ⏳ And this is just the beginning… 👀 More doner items are coming to the menu very soon! 📍 SZZLEBITE Blackburn #SZZLEBITE #BlackburnFood #ChickenDoner #DonerBox #FoodDeals",
+      "description": "🔥 GERMAN CHICKEN DONER BOX – ONLY £4.40! 🔥 Loaded with flavour, packed with chicken doner and all your favourites 🤤 £4.40 until Saturday 5th December! ⏳ And this is just the beginning… 👀 More doner items are coming to the menu very soon! 📍 SZZLEBITE Blackburn #SZZLEBITE #BlackburnFood #ChickenDoner #DonerBox #FoodDeals",
+      "ownerUsername": "szzlebite.uk",
+      "pubDate": "2026-12-01T21:14:38.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@umuditestet/video/7715859032233315617",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "📍Grill House Alex, selfmade Gyros, Holzkohlegrill und Döner für 7,50€ Adresse: Ravensberger Str. 4, 33790 Halle (Westf.) #fyp #foodspot #deutsch #gyros",
+      "description": "📍Grill House Alex, selfmade Gyros, Holzkohlegrill und Döner für 7,50€ Adresse: Ravensberger Str. 4, 33790 Halle (Westf.) #fyp #foodspot #deutsch #gyros",
+      "ownerUsername": "umuditestet",
+      "pubDate": "2026-12-05T16:33:50.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@user5277087834857/video/7714574756829269287",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "Ich weiß, was du brauchst ❤️ am Freitag erscheint endlich das neue Duett von Kerstin Ott und Maite Kelly 🥰 genau das, was wir brauchen 🫶 @kerstin.ott @officialmaitekelly #schlager #kerstinott #maitekelly #duett #schlager",
+      "description": "Ich weiß, was du brauchst ❤️ am Freitag erscheint endlich das neue Duett von Kerstin Ott und Maite Kelly 🥰 genau das, was wir brauchen 🫶 @kerstin.ott @officialmaitekelly #schlager #kerstinott #maitekelly #duett #schlager",
+      "ownerUsername": "user5277087834857",
+      "pubDate": "2026-12-02T05:30:36.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@dahabdoener/video/7715810579008605462",
+      "keyword": "",
+      "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+      "title": "Nur HEUTE: 1 + 1 Döner GRATIS Aktion🔥 Wo?: Schönbrunner Straße 149, 1050 Wien #wien #angebot #döner #kebap #fyp",
+      "description": "Nur HEUTE: 1 + 1 Döner GRATIS Aktion🔥 Wo?: Schönbrunner Straße 149, 1050 Wien #wien #angebot #döner #kebap #fyp",
+      "ownerUsername": "dahabdoener",
+      "pubDate": "2026-12-05T13:25:53.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@food.mit.tim/video/7715750894536641814",
+      "keyword": "",
+      "reason": "kein starkes Gratis-/Deal-Signal",
+      "title": "Döner über 8 Punkte = 20€ 🤑 #döner #kebap #wien (unbezahlte Werbung)",
+      "description": "Döner über 8 Punkte = 20€ 🤑 #döner #kebap #wien (unbezahlte Werbung)",
+      "ownerUsername": "food.mit.tim",
+      "pubDate": "2026-12-05T09:34:21.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@dealslens/video/7715573808161180941",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "McDonald's Deal as of December 4, 2026 FREE LARGE FRIES WITH $1 MINIMUM PURCHASE WHEN YOU DOWNLOAD THE MCDONALD'S APP! Restrictions may apply. Check the retailer's website for full terms. Follow DealsLens for more promo codes, coupon codes, deals, discounts, sales, and special offers! #DealsLens #McDonalds #McDonaldsDeals #FreeFries #PromoCodes #Coupons #Deals #Discounts",
+      "description": "McDonald's Deal as of December 4, 2026 FREE LARGE FRIES WITH $1 MINIMUM PURCHASE WHEN YOU DOWNLOAD THE MCDONALD'S APP! Restrictions may apply. Check the retailer's website for full terms. Follow DealsLens for more promo codes, coupon codes, deals, discounts, sales, and special offers! #DealsLens #McDonalds #McDonaldsDeals #FreeFries #PromoCodes #Coupons #Deals #Discounts",
+      "ownerUsername": "dealslens",
+      "pubDate": "2026-12-04T22:07:02.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@butterbodega/video/7715335826175003911",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "Guess the date and Mon will shout you a free sandwich and coffee 🤣🐣 #butterbodega #openwithme #thirdtrimester #pregnant #9months",
+      "description": "Guess the date and Mon will shout you a free sandwich and coffee 🤣🐣 #butterbodega #openwithme #thirdtrimester #pregnant #9months",
+      "ownerUsername": "butterbodega",
+      "pubDate": "2026-12-04T06:43:34.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@mcdonaldsde/video/7715031036203207975",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "licht am ende des xmas shopping-tunnels",
+      "description": "licht am ende des xmas shopping-tunnels",
+      "ownerUsername": "mcdonaldsde",
+      "pubDate": "2026-12-03T11:00:22.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@vienna_honest_testing/video/7714982893268765974",
+      "keyword": "",
+      "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
+      "title": "#wien #gewinnen #pizza #food #eat@pizzarando",
+      "description": "#wien #gewinnen #pizza #food #eat@pizzarando",
+      "ownerUsername": "vienna_honest_testing",
+      "pubDate": "2026-12-03T07:53:59.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@markomaksim/video/7715158615652388118",
+      "keyword": "",
+      "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+      "title": "Burger um 1 € 🍔 Morgen ist Grand Opening von shredded.! 14–15 Uhr: holy slaw. um 1 € & alle anderen Signatures -50 %. So eine Aktion gibt's nie wieder 🔥 📍 Rochus Passage, 1030 Wien | ab 11 Uhr offen | 14 Uhr Grand Opening Mit wem kommst du? 👇 #shredded #grandopening #wien #burger #highprotein",
+      "description": "Burger um 1 € 🍔 Morgen ist Grand Opening von shredded.! 14–15 Uhr: holy slaw. um 1 € & alle anderen Signatures -50 %. So eine Aktion gibt's nie wieder 🔥 📍 Rochus Passage, 1030 Wien | ab 11 Uhr offen | 14 Uhr Grand Opening Mit wem kommst du? 👇 #shredded #grandopening #wien #burger #highprotein",
+      "ownerUsername": "markomaksim",
+      "pubDate": "2026-12-03T19:15:54.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@rtlplus/video/7715373934937427239",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "Paddington ist in Peru angekommen, aber von Tante Lucy fehlt jede Spur. 🐻🔎 👉 \"Paddington in Peru\", sowie \"Paddington\" und \"Paddington 2\" könnt ihr auf RTL+ streamen! #PaddingtonInPeru #Paddington 🐻 PaddingtonInPeru; Fiction; Snippet;",
+      "description": "Paddington ist in Peru angekommen, aber von Tante Lucy fehlt jede Spur. 🐻🔎 👉 \"Paddington in Peru\", sowie \"Paddington\" und \"Paddington 2\" könnt ihr auf RTL+ streamen! #PaddingtonInPeru #Paddington 🐻 PaddingtonInPeru; Fiction; Snippet;",
+      "ownerUsername": "rtlplus",
+      "pubDate": "2026-12-04T09:11:03.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@thusanthinii/video/7714101886206397735",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "Anzeige - die besten Crossaints 🥐🥰 @santasweihnachtsmarkt #weihnachten #fyp #weihnachtsmarkt #christmas #foodspot",
+      "description": "Anzeige - die besten Crossaints 🥐🥰 @santasweihnachtsmarkt #weihnachten #fyp #weihnachtsmarkt #christmas #foodspot",
+      "ownerUsername": "thusanthinii",
+      "pubDate": "2026-11-30T22:55:15.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@eatinvienna/video/7532441441390546198",
+      "keyword": "",
+      "reason": "TikTok-Post älter als 7 Tage (2025-07-29)",
+      "title": "NEUE Gehypte Sommergetränke - ihr könnt sie GRATIS probieren 🍵🎁 CHACHA洽茶 | 📍Kirchengasse 7, 1070 Wien Wir verlosen 10× 2 Drinks für euch und eure Begleitung - dafür uns folgen und eure Begleitperson kommentieren 😎🔥 Hier erwarten euch frisch gebrühte Milk Teas, aromatische Cheese Foam Teas und cremige Cha Lattes aus China. 🍵☕️ - ohne künstliche Zusätze - low calorie - Preise zwischen 5-7€ 💸 #chachawien #milkteawien #bubbleteawien #cheesefoam #chaaddict #eatinvienna #wiengehttrinken #wienfo",
+      "description": "NEUE Gehypte Sommergetränke - ihr könnt sie GRATIS probieren 🍵🎁 CHACHA洽茶 | 📍Kirchengasse 7, 1070 Wien Wir verlosen 10× 2 Drinks für euch und eure Begleitung - dafür uns folgen und eure Begleitperson kommentieren 😎🔥 Hier erwarten euch frisch gebrühte Milk Teas, aromatische Cheese Foam Teas und cremige Cha Lattes aus China. 🍵☕️ - ohne künstliche Zusätze - low calorie - Preise zwischen 5-7€ 💸 #chachawien #milkteawien #bubbleteawien #cheesefoam #chaaddict #eatinvienna #wiengehttrinken #wienfoodie #viennafoodguide #eatinvienna #foodblogger #food #foodphotography #vienna #wien",
+      "ownerUsername": "eatinvienna",
+      "pubDate": "2025-07-29T09:59:54.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@eatinvienna/video/7528354140335000854",
+      "keyword": "",
+      "reason": "TikTok-Post älter als 7 Tage (2025-07-18)",
+      "title": "1+1 Gratis + Drinks Aktion bei Elysium Holzkohlengrill | 📍 Rotenhofgasse 11, 1100 Wien @Elysium Holzkohlengrill - Balkan Restaurant mit Grillplatten: Cevape, Pljeskavica und Hühnerbrust 🍗😎 Ab heute um 11 Uhr bis 25.07 isst deine Begleitung komplett kostenlos 😌 Wenn du im Lokal Story machst -> Getränke aufs Haus 🤩 #food #foodblogger #eatinvienna #foodphotography #food #vienna #wien #foodaustria #cevape #huhn #brust",
+      "description": "1+1 Gratis + Drinks Aktion bei Elysium Holzkohlengrill | 📍 Rotenhofgasse 11, 1100 Wien @Elysium Holzkohlengrill - Balkan Restaurant mit Grillplatten: Cevape, Pljeskavica und Hühnerbrust 🍗😎 Ab heute um 11 Uhr bis 25.07 isst deine Begleitung komplett kostenlos 😌 Wenn du im Lokal Story machst -> Getränke aufs Haus 🤩 #food #foodblogger #eatinvienna #foodphotography #food #vienna #wien #foodaustria #cevape #huhn #brust",
+      "ownerUsername": "eatinvienna",
+      "pubDate": "2025-07-18T09:39:10.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@shodaimatcha_vienna/video/7622013383105137952",
+      "keyword": "",
+      "reason": "TikTok-Post älter als 7 Tage (2026-03-27)",
+      "title": "GRAND OPENING 🍵✨ 1 Stunde gratis Matcha-Drinks 🍵🎉 Gewinnspielrad 🎡 Neuer Store 💚 Good Vibes ✨ Das erwartet euch am Sa. 28.03. bei unserem Grand Opening auf der Mariahilfer Straße 124, 1070 Wien 📍 Kommt vorbei und feiert mit uns die Eröffnung von SHODAI Matcha Patisserie 🥳🫶 Von 12:00 bis 13:00 Uhr gibt es 1 gratis Getränk für euch 🍵💚 Von 13:00 bis 17:00 Uhr dreht ihr am Gewinnspielrad und räumt Preise ab 🎡🎁 Seid unbedingt pünktlich da, wir freuen uns auf euch 💜🤍 Don't miss out ✨🍃 ",
+      "description": "GRAND OPENING 🍵✨ 1 Stunde gratis Matcha-Drinks 🍵🎉 Gewinnspielrad 🎡 Neuer Store 💚 Good Vibes ✨ Das erwartet euch am Sa. 28.03. bei unserem Grand Opening auf der Mariahilfer Straße 124, 1070 Wien 📍 Kommt vorbei und feiert mit uns die Eröffnung von SHODAI Matcha Patisserie 🥳🫶 Von 12:00 bis 13:00 Uhr gibt es 1 gratis Getränk für euch 🍵💚 Von 13:00 bis 17:00 Uhr dreht ihr am Gewinnspielrad und räumt Preise ab 🎡🎁 Seid unbedingt pünktlich da, wir freuen uns auf euch 💜🤍 Don't miss out ✨🍃 📍 Mariahilfer Straße 124, 1070 Wien 🕐 Sa. 28. März 2026 | 12:00–17:00 Uhr",
+      "ownerUsername": "shodaimatcha_vienna",
+      "pubDate": "2026-03-27T19:04:29.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@tastyfoodvienna/video/7413696488959675680",
+      "keyword": "",
+      "reason": "kein echtes TikTok-Post-Datum gefunden",
+      "title": "",
+      "description": "",
+      "ownerUsername": "",
+      "pubDate": "",
+      "pubDateSource": "",
+      "mediaType": ""
+    },
+    {
+      "url": "https://www.tiktok.com/@lebensmittelrettung/video/7611547519062936854",
+      "keyword": "",
+      "reason": "TikTok-Post älter als 7 Tage (2026-02-27)",
+      "title": "🚨 KOSTENLOSE Gebäck- & Getränkeaktion in Wien! 📍 Pragerstraße 142, 1210 Wien 🕔 Heute bis 17:00 🕙 Morgen 10–15 Uhr ➡️ Zu Fuß nach hinten in den Hof ➡️ Transportwagen vorhanden ➡️ Nur solange der Vorrat reicht ➡️ Jede Person darf sich etwas holen 💛 Freiwillige Spende willkommen (für unsere Unkosten) 🥤 Pfand bei Getränken bitte begleichen Folge uns für mehr Lebensmittelrettung! Was ist die Lebensmittelrettung? Die Lebensmittelrettung steht für einen bewussten und verantwortungsvollen Umgang m",
+      "description": "🚨 KOSTENLOSE Gebäck- & Getränkeaktion in Wien! 📍 Pragerstraße 142, 1210 Wien 🕔 Heute bis 17:00 🕙 Morgen 10–15 Uhr ➡️ Zu Fuß nach hinten in den Hof ➡️ Transportwagen vorhanden ➡️ Nur solange der Vorrat reicht ➡️ Jede Person darf sich etwas holen 💛 Freiwillige Spende willkommen (für unsere Unkosten) 🥤 Pfand bei Getränken bitte begleichen Folge uns für mehr Lebensmittelrettung! Was ist die Lebensmittelrettung? Die Lebensmittelrettung steht für einen bewussten und verantwortungsvollen Umgang mit unseren Ressourcen. Wir setzen uns dafür ein, genusstaugliche Lebensmittel vor der Entsorgung zu bewahren und sie dorthin zu bringen, wo sie noch sinnvoll verwendet werden können. Dabei verbinden wir ökologische Verantwortung mit sozialem Engagement – denn jedes gerettete Lebensmittel spart wertvolle Ressourcen und ist ein aktiver Beitrag gegen Verschwendung. Gemeinsam zeigen wir: Nachhaltigkeit beginnt im Alltag – und jede gerettete Portion zählt. 💚 📞 +43 664 993 27 111 📧 office@lebensmittelrettung.at 🌐 www.lebensmittelrettung.at #lebensmittelrettung #kostenlos #wien #fürdich #gemeinsamstark",
+      "ownerUsername": "lebensmittelrettung",
+      "pubDate": "2026-02-27T14:11:55.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@lebensmittelrettung/video/7606011603707825410",
+      "keyword": "",
+      "reason": "TikTok-Post älter als 7 Tage (2026-02-12)",
+      "title": "Kostenlose Lebensmittel- und Getränkeverteilung im FOODPOINT Meidling, Am Schöpfwerk 29, 1120 Wien heute 12.2 und morgen FREITAG DER 13.2#lebensmittelrettung #lebensmittelretter #wirrettenlebensmittel #getränke #lebensmittel",
+      "description": "Kostenlose Lebensmittel- und Getränkeverteilung im FOODPOINT Meidling, Am Schöpfwerk 29, 1120 Wien heute 12.2 und morgen FREITAG DER 13.2#lebensmittelrettung #lebensmittelretter #wirrettenlebensmittel #getränke #lebensmittel",
+      "ownerUsername": "lebensmittelrettung",
+      "pubDate": "2026-02-12T16:09:42.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@effectenergy/video/7564760018566876439",
+      "keyword": "",
+      "reason": "TikTok-Post älter als 7 Tage (2025-10-24)",
+      "title": "effect® goes Vienna! 🚀 Kostenlose Drinks, 100% Geschmack & Energy-Boost! Next stop? Drop deine City in die Comments… 🤜🤛 #effect #effectenergy #effectyourenergizer #sampling #forfree",
+      "description": "effect® goes Vienna! 🚀 Kostenlose Drinks, 100% Geschmack & Energy-Boost! Next stop? Drop deine City in die Comments… 🤜🤛 #effect #effectenergy #effectyourenergizer #sampling #forfree",
+      "ownerUsername": "effectenergy",
+      "pubDate": "2025-10-24T12:12:28.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@foodiewien/video/7710924437767458070",
+      "keyword": "",
+      "reason": "TikTok-Post älter als 7 Tage (2026-11-22)",
+      "title": "All you Can Eat & Drink Weihnachtsmarkt in Wien *Empfehlung 📍Der Garten, Prater Hauptallee Erwachsene Ticket alkoholfrei 29,93€ & ca 2 Stunden Zeit✨ #allyoucaneat #vienna #weihnachtsmarkt #langos",
+      "description": "All you Can Eat & Drink Weihnachtsmarkt in Wien *Empfehlung 📍Der Garten, Prater Hauptallee Erwachsene Ticket alkoholfrei 29,93€ & ca 2 Stunden Zeit✨ #allyoucaneat #vienna #weihnachtsmarkt #langos",
       "ownerUsername": "foodiewien",
-      "pubDate": "2025-08-31T11:14:50.000Z",
+      "pubDate": "2026-11-22T09:25:11.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@raiffeisennoewien/video/7690585145409146134",
-      "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-09-28)",
-      "title": "Kommt uns besuchen 🤩 #wu #uni #gratis #unileben #kaffee",
-      "description": "Kommt uns besuchen 🤩 #wu #uni #gratis #unileben #kaffee",
-      "ownerUsername": "raiffeisennoewien",
-      "pubDate": "2026-09-28T13:58:20.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@adelmedia_/video/7487579006263463190",
-      "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2025-03-30)",
-      "title": "🎉 GEWINNSPIEL: Gratis Kaffee & Croissant für 2 + VIP Membership! ☕🥐🔥 Lust auf den besten Specialty Coffee in Wien? 👀 Dann hast du jetzt die Chance, gratis bei @Coffeelabvienna zu genießen! 💛 🎁 Gewinne: ✅ 2x Kaffee ☕ ✅ 2x Croissant 🥐 ✅ VIP Membership Card mit exklusiven Vorteilen! 📍 Coffee Lab – Bäckerstraße 3, 1010 Wien So kannst du teilnehmen: ✔ Like diesen Beitrag ✔ Folge @coffeelabvienna & @_restaurant_guide ✔ Markiere eine Person, mit der du diesen Kaffee-Moment teilen möchtest ☕ 💥 ",
-      "description": "🎉 GEWINNSPIEL: Gratis Kaffee & Croissant für 2 + VIP Membership! ☕🥐🔥 Lust auf den besten Specialty Coffee in Wien? 👀 Dann hast du jetzt die Chance, gratis bei @Coffeelabvienna zu genießen! 💛 🎁 Gewinne: ✅ 2x Kaffee ☕ ✅ 2x Croissant 🥐 ✅ VIP Membership Card mit exklusiven Vorteilen! 📍 Coffee Lab – Bäckerstraße 3, 1010 Wien So kannst du teilnehmen: ✔ Like diesen Beitrag ✔ Folge @coffeelabvienna & @_restaurant_guide ✔ Markiere eine Person, mit der du diesen Kaffee-Moment teilen möchtest ☕ 💥 Extra Gewinnchance: Teile das Gewinnspiel in deiner Story & markiere uns! ⏳ Teilnahmeschluss: 10.04.2025 – Die Gewinner werden per DM benachrichtigt! 🔥 Free WiFi & Ladestationen! Perfekt zum Arbeiten oder Entspannen. Genieße Premium-Kaffee in gemütlicher Atmosphäre! ⚠ Achtung vor Fake-Accounts! Wir kontaktieren nur von diesem Account ❗ 📢 Kaffee-Liebhaber? Dann speichere diesen Post & komm vorbei!❤️ --- #adelrestaurantguide #coffeelabvienna #kaffee #specialtycoffee #brunchwien #gewinnspiel #viennafood #wienessen #coffeetime #wienliebe #viennablogger #cafevienna #breakfastwien #foodblogvienna #freekaffee #vipmembership",
-      "ownerUsername": "adelmedia_",
-      "pubDate": "2025-03-30T12:30:44.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@krone.at/video/7691596645296803094",
-      "keyword": "",
-      "reason": "TikTok-Post älter als 7 Tage (2026-10-01)",
-      "title": "➡️ Gratis Kaffee, Matcha & Ube zum Uni-Start! ☕️ Die „Krone“ ist heute mit dem Espresso-Mobil vor der TU Wien. 📍 Resselgasse 4 ⏰ 8–14 Uhr Und das Beste: Vor Ort könnt ihr die „Krone“-Digitalausgabe vier Wochen gratis testen und euch dabei gemütlich durch die aktuellsten Nachrichten schmökern. ☕️📰 Kommt vorbei und genießt!",
-      "description": "➡️ Gratis Kaffee, Matcha & Ube zum Uni-Start! ☕️ Die „Krone“ ist heute mit dem Espresso-Mobil vor der TU Wien. 📍 Resselgasse 4 ⏰ 8–14 Uhr Und das Beste: Vor Ort könnt ihr die „Krone“-Digitalausgabe vier Wochen gratis testen und euch dabei gemütlich durch die aktuellsten Nachrichten schmökern. ☕️📰 Kommt vorbei und genießt!",
-      "ownerUsername": "krone.at",
-      "pubDate": "2026-10-01T07:23:31.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@rachelle.tsk/video/7546917396594871574",
-      "keyword": "",
-      "reason": "kein echtes TikTok-Post-Datum gefunden",
-      "title": "",
-      "description": "",
-      "ownerUsername": "",
-      "pubDate": "",
-      "pubDateSource": "",
-      "mediaType": ""
-    },
-    {
-      "url": "https://www.tiktok.com/@marcelondree/video/7572512366898711830",
-      "keyword": "",
-      "reason": "kein echtes TikTok-Post-Datum gefunden",
-      "title": "",
-      "description": "",
-      "ownerUsername": "",
-      "pubDate": "",
-      "pubDateSource": "",
-      "mediaType": ""
     }
   ]
 }
