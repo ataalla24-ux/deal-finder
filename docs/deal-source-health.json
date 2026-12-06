@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T08:49:04.420Z",
+  "generatedAt": "2026-12-06T09:43:26.314Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-05T21:12:38.941Z",
+        "observedAt": "2026-12-06T09:42:43.926Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,11 +43,11 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-05T21:12:38.941Z",
-        "status": "no-block-reported",
-        "reason": "",
-        "retryAt": "",
-        "attempted": 1,
+        "observedAt": "2026-12-06T09:42:43.926Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-06T13:40:03.061Z",
+        "attempted": 2,
         "deliveredToSlack": null
       }
     ]
@@ -152,7 +152,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 56,
         "totalDeals": 93,
-        "fresh1dCount": 12
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gastro2",
@@ -304,6 +304,7 @@
         "power",
         "wien-combined",
         "meta-instagram",
+        "tiktok",
         "instagram-ai",
         "vienna-websites"
       ]
@@ -725,8 +726,8 @@
       "uniqueDeals": 80,
       "duplicateDeals": 13,
       "duplicateAcrossSources": 10,
-      "fresh1dCount": 12,
-      "fresh7dCount": 83,
+      "fresh1dCount": 11,
+      "fresh7dCount": 82,
       "viennaCount": 93,
       "foodDrinkCount": 62,
       "promoCount": 51,
@@ -2674,25 +2675,25 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-05T08:09:44.769Z",
-        "finishedAt": "2026-12-05T08:11:41.321Z",
-        "observedAt": "2026-12-05T08:11:41.321Z",
+        "startedAt": "2026-12-06T08:54:43.291Z",
+        "finishedAt": "2026-12-06T08:56:40.791Z",
+        "observedAt": "2026-12-06T08:56:40.791Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
           "rawCandidates": 26,
-          "normalizedCandidates": 17,
+          "normalizedCandidates": 15,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 17
+          "rejectedDeals": 15
         },
-        "durationMs": 116552,
+        "durationMs": 117500,
         "rejectedByReason": {
-          "no-consumer-food-benefit": 7,
-          "giveaway": 4,
-          "non-food-ad": 5,
-          "non-offer-content": 1
+          "no-consumer-food-benefit": 3,
+          "non-food-ad": 6,
+          "giveaway": 5,
+          "post-older-than-seven-days": 1
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-04T07:25:37.412Z"
@@ -2862,26 +2863,26 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-05T21:10:05.654Z",
-        "finishedAt": "2026-12-05T21:12:38.941Z",
-        "observedAt": "2026-12-05T21:12:38.941Z",
+        "status": "discovery-degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-06T09:40:01.108Z",
+        "finishedAt": "2026-12-06T09:42:43.926Z",
+        "observedAt": "2026-12-06T09:42:43.926Z",
         "evidenceFreshness": "fresh",
         "reportFile": "tiktok-scanner-report.json",
         "counts": {
-          "checkedVideos": 15,
+          "checkedVideos": 30,
           "acceptedDeals": 0
         },
         "lastSuccessfulAt": "2026-12-05T21:12:38.941Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 4,
@@ -2900,6 +2901,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,

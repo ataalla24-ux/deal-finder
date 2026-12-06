@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-06T08:50:07.672Z",
+  "checkedAt": "2026-12-06T09:46:00.282Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-06T08:49:04.420Z",
+    "observedAt": "2026-12-06T09:43:26.314Z",
     "inventoryCandidates": 765,
     "inventoryDistinct": 746,
     "sources": [
@@ -597,18 +597,18 @@
       {
         "source": "instagram-apify2",
         "label": "Apify 2 Vienna Food Discovery",
-        "observedAt": "2026-12-05T08:11:41.321Z",
-        "startedAt": "2026-12-05T08:09:44.769Z",
-        "finishedAt": "2026-12-05T08:11:41.321Z",
+        "observedAt": "2026-12-06T08:56:40.791Z",
+        "startedAt": "2026-12-06T08:54:43.291Z",
+        "finishedAt": "2026-12-06T08:56:40.791Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
           "rawCandidates": 26,
-          "normalizedCandidates": 17,
+          "normalizedCandidates": 15,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 17
+          "rejectedDeals": 15
         },
         "matched": {
           "scope": "collector-output",
@@ -660,22 +660,22 @@
       {
         "source": "tiktok",
         "label": "TikTok Scanner",
-        "observedAt": "2026-12-05T21:12:38.941Z",
-        "startedAt": "2026-12-05T21:10:05.654Z",
-        "finishedAt": "2026-12-05T21:12:38.941Z",
-        "outcome": "success",
+        "observedAt": "2026-12-06T09:42:43.926Z",
+        "startedAt": "2026-12-06T09:40:01.108Z",
+        "finishedAt": "2026-12-06T09:42:43.926Z",
+        "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "checkedVideos": 15,
+          "checkedVideos": 30,
           "acceptedDeals": 0
         },
         "matched": {
-          "scope": "collector-output",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
         }
       },
       {
@@ -700,8 +700,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-06T08:50:06.111Z",
-    "runId": "47629771135",
+    "observedAt": "2026-12-06T09:45:58.560Z",
+    "runId": "47634582283",
     "checked": 351,
     "sourceValid": 0,
     "blocked": 351,
@@ -709,7 +709,7 @@
       "offer-not-proven": 258,
       "weekly-directory": 36,
       "outside-source-age": 131,
-      "source-url-invalid": 29,
+      "source-url-invalid": 32,
       "expired": 16,
       "excluded-source": 51,
       "other": 15,
@@ -1052,12 +1052,18 @@
       "reason": "search-cooldown",
       "observedAt": "2026-12-06T06:39:26.421Z",
       "retryAt": "2026-12-06T17:27:28.743Z"
+    },
+    {
+      "lane": "tiktok-web-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-06T09:42:43.926Z",
+      "retryAt": "2026-12-06T13:40:03.061Z"
     }
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-06T08:49:38.922Z",
-      "knownKeys": 862
+      "observedAt": "2026-12-06T09:45:25.425Z",
+      "knownKeys": 861
     },
     "repositoryFeed": {
       "observedAt": "2026-12-06T01:47:33.856Z",
