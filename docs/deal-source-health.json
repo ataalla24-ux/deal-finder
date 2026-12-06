@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-06T06:11:36.889Z",
+  "generatedAt": "2026-12-06T06:41:43.266Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-06T00:06:36.134Z",
+        "observedAt": "2026-12-06T06:39:26.421Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-06T17:27:28.743Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-06T00:06:36.134Z",
+        "observedAt": "2026-12-06T06:39:26.421Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-06T00:06:36.134Z",
+        "observedAt": "2026-12-06T06:39:26.421Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 41,
+        "attempted": 34,
         "deliveredToSlack": null
       },
       {
@@ -64,22 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 765,
-    "uniqueCandidates": 739,
+    "totalCandidates": 769,
+    "uniqueCandidates": 735,
     "distinctCandidates": 751,
-    "duplicateClusters": 12,
+    "duplicateClusters": 16,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 75,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "healthScore": 71,
-        "totalDeals": 6
       },
       {
         "sourceKey": "firecrawl2",
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 115
+      },
+      {
+        "sourceKey": "instagram-discovery",
+        "sourceLabel": "Daily Sync Instagram Discovery",
+        "healthScore": 39,
+        "totalDeals": 3
       }
     ],
     "topMissionSources": [
@@ -114,12 +114,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "missionFitScore": 70,
-        "totalDeals": 9
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
@@ -130,6 +124,12 @@
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "missionFitScore": 63,
+        "totalDeals": 1
       }
     ],
     "topCoverageSources": [
@@ -150,7 +150,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
+        "coverageScore": 57,
         "totalDeals": 95,
         "fresh1dCount": 12
       },
@@ -198,7 +198,7 @@
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 70,
-        "totalDeals": 6
+        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
@@ -221,16 +221,16 @@
         "totalDeals": 95
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 55,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 55,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceWeightScore": 52,
+        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -304,6 +304,7 @@
         "power",
         "wien-combined",
         "meta-instagram",
+        "instagram-ai",
         "vienna-websites"
       ]
     }
@@ -399,95 +400,6 @@
       "coverageScore": 16,
       "precisionScore": 84,
       "sourceWeightScore": 66
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 5,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 2,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 5,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Sonntagsbrunch um 15,90 € – Kinder bis 12 Jahre um 10,90 €",
-        "4+1 auf Topfen- und Nougatbällchen bei DerMann",
-        "Eine Pepsi gratis zur telefonischen Pizzabestellung"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": null,
-        "finishedAt": "2026-12-06T00:06:36.134Z",
-        "observedAt": "2026-12-06T00:06:36.134Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 52,
-          "acceptedDeals": 6
-        },
-        "lastSuccessfulAt": "2026-12-06T00:06:36.134Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 16,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 97.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        },
-        {
-          "value": "gratis",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 71,
-      "missionFitScore": 58,
-      "coverageScore": 14,
-      "precisionScore": 70,
-      "sourceWeightScore": 55
     },
     {
       "sourceKey": "firecrawl2",
@@ -810,11 +722,11 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 95,
-      "uniqueDeals": 87,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 83,
+      "duplicateDeals": 12,
+      "duplicateAcrossSources": 9,
       "fresh1dCount": 12,
-      "fresh7dCount": 85,
+      "fresh7dCount": 84,
       "viennaCount": 95,
       "foodDrinkCount": 63,
       "promoCount": 53,
@@ -920,9 +832,103 @@
       ],
       "healthScore": 50,
       "missionFitScore": 59,
-      "coverageScore": 58,
+      "coverageScore": 57,
       "precisionScore": 72,
       "sourceWeightScore": 59
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 10,
+      "uniqueDeals": 5,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 3,
+      "fresh7dCount": 10,
+      "viennaCount": 10,
+      "foodDrinkCount": 8,
+      "promoCount": 4,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "cafehummel1080: Instagram-Deal in Wien",
+        "Sonntagsbrunch um 15,90 €",
+        "Eylül Bäckerei/Restaurant: Instagram-Deal in Wien"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-06T06:39:26.421Z",
+        "observedAt": "2026-12-06T06:39:26.421Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 46,
+          "acceptedDeals": 10
+        },
+        "lastSuccessfulAt": "2026-12-06T00:06:36.134Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 16,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 83.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        },
+        {
+          "value": "technik",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 9
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 61,
+      "coverageScore": 16,
+      "precisionScore": 70,
+      "sourceWeightScore": 51
     },
     {
       "sourceKey": "joe",
@@ -933,7 +939,7 @@
       "uniqueDeals": 9,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 6,
+      "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 0,
       "foodDrinkCount": 9,
@@ -980,7 +986,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.7,
+      "fresh1dRate": 0,
       "fresh7dRate": 0.7,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -1014,13 +1020,14 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
+        "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 70,
-      "coverageScore": 16,
-      "precisionScore": 62,
-      "sourceWeightScore": 52
+      "missionFitScore": 55,
+      "coverageScore": 12,
+      "precisionScore": 53,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "wien-combined",
