@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T00:41:46.218Z",
+  "generatedAt": "2026-12-06T01:25:42.370Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,16 +64,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 765,
-    "uniqueCandidates": 737,
-    "distinctCandidates": 750,
+    "totalCandidates": 760,
+    "uniqueCandidates": 732,
+    "distinctCandidates": 745,
     "duplicateClusters": 13,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 86,
-        "totalDeals": 2
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 71,
+        "totalDeals": 93
       },
       {
         "sourceKey": "instagram-ai",
@@ -88,12 +94,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 57,
-        "totalDeals": 116
-      },
-      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
@@ -105,7 +105,7 @@
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 78,
-        "totalDeals": 2
+        "totalDeals": 1
       },
       {
         "sourceKey": "firecrawl5",
@@ -150,15 +150,15 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
-        "totalDeals": 96,
+        "coverageScore": 56,
+        "totalDeals": 93,
         "fresh1dCount": 11
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 55,
-        "totalDeals": 116,
+        "coverageScore": 54,
+        "totalDeals": 115,
         "fresh1dCount": 0
       },
       {
@@ -174,7 +174,7 @@
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 88,
-        "totalDeals": 2
+        "totalDeals": 1
       },
       {
         "sourceKey": "firecrawl5",
@@ -189,16 +189,16 @@
         "totalDeals": 110
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 72,
-        "totalDeals": 96
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 70,
         "totalDeals": 6
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 70,
+        "totalDeals": 93
       }
     ],
     "topWeightedSources": [
@@ -206,19 +206,19 @@
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 70,
-        "totalDeals": 2
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 63,
+        "totalDeals": 93
       },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 96
       },
       {
         "sourceKey": "instagram-ai",
@@ -302,7 +302,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "vienna-websites"
       ]
     }
@@ -313,19 +312,18 @@
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
+      "totalDeals": 1,
+      "uniqueDeals": 1,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Zum MRBistro: 🍕 Pizza um 13 € im Zum M&R Bistro! Zu jeder ...",
-        "Döner: 1 + 1 Döner GRATIS🔥 auf alle Dönersorten✅ 📍 ..."
+        "Zum MRBistro: 🍕 Pizza um 13 € im Zum M&R Bistro! Zu jeder ..."
       ],
       "lastRun": {
         "status": "completed",
@@ -372,17 +370,17 @@
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 64,
+      "averageQualityScore": 58,
       "topCategories": [
         {
           "value": "essen",
-          "count": 2
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
@@ -390,9 +388,128 @@
       ],
       "healthScore": 86,
       "missionFitScore": 78,
-      "coverageScore": 16,
+      "coverageScore": 15,
       "precisionScore": 88,
       "sourceWeightScore": 70
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 93,
+      "uniqueDeals": 84,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 11,
+      "fresh7dCount": 83,
+      "viennaCount": 93,
+      "foodDrinkCount": 62,
+      "promoCount": 51,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Ob für Familie, Freunde oder liebe Kollegen – mit einem Gutschein der Gastwirtschaft Schmid verschenkt ihr traditionelle Wiener Küche, gemüt",
+        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet",
+        "bei Mali 🌼�Jede Hauptspeise aus unserer Speisekarte nur 12 €, inklusive Tagessuppe!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-06T01:09:54.622Z",
+        "finishedAt": "2026-12-06T01:24:30.746Z",
+        "observedAt": "2026-12-06T01:24:30.746Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2463,
+          "freshlyVerified": 19,
+          "retained": 74,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-06T01:24:30.746Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 93,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 56
+        },
+        {
+          "value": "shopping",
+          "count": 15
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 54
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "bogo",
+          "count": 12
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 71,
+      "missionFitScore": 56,
+      "coverageScore": 56,
+      "precisionScore": 70,
+      "sourceWeightScore": 63
     },
     {
       "sourceKey": "instagram-ai",
@@ -570,126 +687,6 @@
       "sourceWeightScore": 62
     },
     {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 116,
-      "uniqueDeals": 112,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 7,
-      "viennaCount": 6,
-      "foodDrinkCount": 112,
-      "promoCount": 51,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "celebrate the opening of DCIP Bistro with our 1+1 take ...",
-        "Döner: 1 + 1 AKTION🔥 beim Kauf von einem Döner ist der 2. ...",
-        "Lila Latte einmal gratis testen"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-04T23:09:47.345Z",
-        "finishedAt": "2026-12-04T23:18:41.731Z",
-        "observedAt": "2026-12-04T23:18:41.731Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 33,
-          "normalizedCandidates": 33,
-          "verifiedCandidates": 117,
-          "previousDeals": 110,
-          "acceptedDeals": 117,
-          "rejectedDeals": 10,
-          "retained": 96
-        },
-        "durationMs": 534386,
-        "rejectedByReason": {
-          "post-verification-rejected": 10
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-04T23:18:41.731Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 37,
-        "confirmedApproved": 4,
-        "observedPublic": 2
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 108
-        },
-        {
-          "value": "shopping",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 66
-        },
-        {
-          "value": "bogo",
-          "count": 25
-        },
-        {
-          "value": "gratis",
-          "count": 20
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 57,
-      "missionFitScore": 48,
-      "coverageScore": 55,
-      "precisionScore": 50,
-      "sourceWeightScore": 52
-    },
-    {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
@@ -798,124 +795,124 @@
       "sourceWeightScore": 47
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 96,
-      "uniqueDeals": 87,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 11,
-      "fresh7dCount": 86,
-      "viennaCount": 96,
-      "foodDrinkCount": 66,
-      "promoCount": 55,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 115,
+      "uniqueDeals": 111,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 0,
+      "fresh7dCount": 6,
+      "viennaCount": 5,
+      "foodDrinkCount": 111,
+      "promoCount": 50,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet",
-        "bei Mali 🌼�Jede Hauptspeise aus unserer Speisekarte nur 12 €, inklusive Tagessuppe!",
-        "😍 🍕 Pizzaschnitte – nur 1,50 € 🥙 Hühnerdöner – 5,50 € 🥙 Kalbdöner – 6,50 € 🥣 Frische Suppen – ab 4,90 € ☕ Coffee to Go – ab 1,00 € 👉 S"
+        "celebrate the opening of DCIP Bistro with our 1+1 take ...",
+        "Lila Latte einmal gratis testen",
+        "1+1 gratis: zwei Portionen Schnitzel zum Preis von einer Portion"
       ],
       "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-05T22:55:23.918Z",
-        "finishedAt": "2026-12-05T23:05:03.686Z",
-        "observedAt": "2026-12-05T23:05:03.686Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-04T23:09:47.345Z",
+        "finishedAt": "2026-12-04T23:18:41.731Z",
+        "observedAt": "2026-12-04T23:18:41.731Z",
         "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
         "counts": {
-          "freshPostsFetched": 784,
-          "freshlyVerified": 31,
-          "retained": 65,
-          "newCollectorIds": 0
+          "rawCandidates": 33,
+          "normalizedCandidates": 33,
+          "verifiedCandidates": 117,
+          "previousDeals": 110,
+          "acceptedDeals": 117,
+          "rejectedDeals": 10,
+          "retained": 96
         },
-        "lastSuccessfulAt": "2026-12-05T19:18:43.571Z"
+        "durationMs": 534386,
+        "rejectedByReason": {
+          "post-verification-rejected": 10
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-04T23:18:41.731Z"
       },
       "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 93,
-        "confirmedApproved": 11,
-        "observedPublic": 8
+        "confirmedSlack": 37,
+        "confirmedApproved": 4,
+        "observedPublic": 2
       },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
+      "averageQualityScore": 64.9,
       "topCategories": [
         {
           "value": "essen",
-          "count": 60
+          "count": 107
         },
         {
           "value": "shopping",
-          "count": 14
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "fitness",
           "count": 4
         },
         {
-          "value": "technik",
+          "value": "kaffee",
           "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 53
-        },
-        {
-          "value": "gratis",
-          "count": 28
+          "count": 66
         },
         {
           "value": "bogo",
-          "count": 12
+          "count": 25
+        },
+        {
+          "value": "gratis",
+          "count": 19
         },
         {
           "value": "freebie",
-          "count": 1
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 2
         },
         {
           "value": "gewinnspiel",
           "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 58,
-      "precisionScore": 72,
-      "sourceWeightScore": 59
+      "healthScore": 54,
+      "missionFitScore": 46,
+      "coverageScore": 54,
+      "precisionScore": 47,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "joe",
