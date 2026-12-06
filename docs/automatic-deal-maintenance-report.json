@@ -1,11 +1,15 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-05T19:15:21.877Z",
+  "checkedAt": "2026-12-06T19:17:12.783Z",
   "beforeCount": 77,
   "afterCount": 77,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "meta-ig-18125799325985907",
+      "reason": "source-year-or-end-not-confirmed"
+    },
     {
       "id": "meta-ig-18117605237596438",
       "reason": "copy-needs-grounded-review",
@@ -544,8 +548,8 @@
   "ai": {
     "attempted": 1,
     "corrected": 0,
-    "deferred": 0,
-    "readyForModel": 1,
+    "deferred": 1,
+    "readyForModel": 2,
     "models": {
       "editor": "gpt-6.2-astra",
       "review": "gpt-6.2-astra"
@@ -589,18 +593,9 @@
         "title",
         "description"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-06T17:26:33.851Z",
-      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
-    },
-    {
-      "id": "merchant-web-49c8059038b53973f768",
-      "fields": [
-        "title"
-      ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-06T19:15:21.877Z",
-      "lastAttemptAt": "2026-12-05T19:15:21.877Z"
+      "reason": "model-deferred",
+      "nextAttemptAt": "2026-12-07T19:17:12.783Z",
+      "lastAttemptAt": "2026-12-06T19:17:12.783Z"
     },
     {
       "id": "instagram-ai-d0f02774b0df",
@@ -613,12 +608,21 @@
       "lastAttemptAt": "2026-12-05T17:26:33.851Z"
     },
     {
+      "id": "merchant-web-49c8059038b53973f768",
+      "fields": [
+        "title"
+      ],
+      "reason": "run-stopped-after-model-error",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-05T19:15:21.877Z"
+    },
+    {
       "id": "fc4g-lz0vhn",
       "fields": [
         "dates"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-05T19:43:26.878Z",
+      "reason": "run-stopped-after-model-error",
+      "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-04T19:43:26.878Z"
     },
     {
