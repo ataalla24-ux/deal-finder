@@ -2,9 +2,484 @@
   "schemaVersion": 1,
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
-  "updatedAt": "2026-12-06T08:56:40.791Z",
-  "runCount": 77,
+  "updatedAt": "2026-12-06T21:56:41.079Z",
+  "runCount": 78,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "47706727135",
+        "headSha": "87ea653fcd659208dd787b0982722889732fee99",
+        "checkoutSha": "d580f50f8fe1bd08d21b06f8c99a4d8cd78bf3f5",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47706727135"
+      },
+      "runId": "instagram-apify2-2026-12-06T21:56:41.079Z",
+      "sourceKey": "instagram-apify2",
+      "sourceLabel": "Apify 2 Vienna Food Discovery",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-06T21:54:58.655Z",
+      "finishedAt": "2026-12-06T21:56:41.079Z",
+      "durationMs": 102424,
+      "outputFile": "docs/deals-pending-instagram-apify2.json",
+      "counts": {
+        "rawCandidates": 26,
+        "normalizedCandidates": 14,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 14
+      },
+      "rejectedByReason": {
+        "expired-offer": 1,
+        "giveaway": 3,
+        "no-consumer-food-benefit": 3,
+        "non-food-ad": 5,
+        "post-older-than-seven-days": 1,
+        "alcohol-offer": 1
+      },
+      "rejectedSamples": [
+        {
+          "reason": "expired-offer",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgkYxO4tSZb/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "giveaway",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgnyQCLOMqv/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "giveaway",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgmYhhCilIV/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "giveaway",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgmRL7HDYs6/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-consumer-food-benefit",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/Dgne2teiuUa/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-consumer-food-benefit",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgiozdijVaX/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "non-food-ad",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgcdZMeo-NH/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "non-food-ad",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgkA9WWs5QW/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "non-food-ad",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/Dgmzym8tD7A/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "non-food-ad",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgmRH2LjPWe/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-consumer-food-benefit",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgX2vnpRelh/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "post-older-than-seven-days",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgQW916jRMu/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "non-food-ad",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/DgZ2Vl1CkPX/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "alcohol-offer",
+          "deal": {
+            "id": "",
+            "title": "",
+            "brand": "",
+            "url": "https://www.instagram.com/p/Dge0GJtqnfe/",
+            "source": "",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        }
+      ],
+      "diagnostics": {
+        "pendingDeals": 0,
+        "unchangedPosts": 3,
+        "providerErrors": 0,
+        "emptySourceRecords": 8,
+        "batchErrors": [],
+        "ocrCalls": 8,
+        "sources": [
+          {
+            "key": "profile:vienna.coffee",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveEmpty": 4,
+            "retryAt": "2026-12-13T21:54:58.655Z",
+            "consecutiveFailures": 1
+          },
+          {
+            "key": "profile:viennaeats",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveEmpty": 4,
+            "retryAt": "2026-12-13T21:54:58.655Z",
+            "consecutiveFailures": 1
+          },
+          {
+            "key": "profile:viennafoodstories",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveEmpty": 4,
+            "retryAt": "2026-12-13T21:54:58.655Z",
+            "consecutiveFailures": 1
+          },
+          {
+            "key": "profile:viennarestaurants",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveEmpty": 4,
+            "retryAt": "2026-12-13T21:54:58.655Z",
+            "consecutiveFailures": 1
+          },
+          {
+            "key": "profile:akakiko_official",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveEmpty": 0,
+            "retryAt": "",
+            "consecutiveFailures": 0
+          },
+          {
+            "key": "profile:honu.tikibowls",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveEmpty": 0,
+            "retryAt": "",
+            "consecutiveFailures": 0
+          },
+          {
+            "key": "profile:rinkhy_delikatessenbar",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveEmpty": 4,
+            "retryAt": "2026-12-13T21:54:58.655Z",
+            "consecutiveFailures": 1
+          },
+          {
+            "key": "profile:theosvienna",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveEmpty": 0,
+            "retryAt": "",
+            "consecutiveFailures": 0
+          },
+          {
+            "key": "profile:german.doener.house",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveFailures": 1,
+            "retryAt": "2026-12-10T21:54:58.655Z",
+            "consecutiveEmpty": 2
+          },
+          {
+            "key": "profile:seelokaya",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveFailures": 1,
+            "retryAt": "2026-12-10T21:54:58.655Z",
+            "consecutiveEmpty": 2
+          },
+          {
+            "key": "profile:ghettosmash_",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 0,
+            "status": "no-items",
+            "consecutiveFailures": 1,
+            "retryAt": "2026-12-10T21:54:58.655Z",
+            "consecutiveEmpty": 2
+          },
+          {
+            "key": "profile:pizzeriapummaro",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "retryAt": "",
+            "consecutiveEmpty": 0
+          },
+          {
+            "key": "profile:naanbrueder",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "retryAt": "",
+            "consecutiveEmpty": 0
+          },
+          {
+            "key": "profile:cafe_wirr",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "retryAt": "",
+            "consecutiveEmpty": 0
+          },
+          {
+            "key": "profile:lebaron.wien",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "retryAt": "",
+            "consecutiveEmpty": 0
+          },
+          {
+            "key": "profile:dein.anker",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:radatzwien",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:santos.mex.vienna",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:stroeckbrot",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:vapiano_austria",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:dahabdoener",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "profile:freiherz.wien",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 0,
+            "retryAt": ""
+          },
+          {
+            "key": "hashtag:esseninwien",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "status": "stale-results",
+            "postsReturned": 1,
+            "consecutiveFailures": 0,
+            "consecutiveEmpty": 1,
+            "retryAt": "2026-12-08T21:54:58.655Z"
+          },
+          {
+            "key": "hashtag:wienfood",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveFailures": 0,
+            "retryAt": "",
+            "consecutiveEmpty": 0
+          },
+          {
+            "key": "hashtag:wienkaffee",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveEmpty": 0,
+            "retryAt": "",
+            "consecutiveFailures": 0
+          },
+          {
+            "key": "hashtag:wienpizza",
+            "lastAttemptAt": "2026-12-06T21:54:58.655Z",
+            "postsReturned": 1,
+            "status": "posts-returned",
+            "consecutiveEmpty": 0,
+            "retryAt": "",
+            "consecutiveFailures": 0
+          }
+        ]
+      },
+      "constraints": {
+        "profiles": 22,
+        "hashtags": 4,
+        "perSource": 1,
+        "posts": 26,
+        "ocrPosts": 8,
+        "dailyUsd": 0.15,
+        "cycleUsd": 4.65
+      },
+      "errors": []
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
