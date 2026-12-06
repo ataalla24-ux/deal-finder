@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T11:11:55.760Z",
+  "generatedAt": "2026-12-06T11:15:40.016Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -76,6 +76,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 71,
+        "totalDeals": 90
+      },
+      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 64,
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 114
-      },
-      {
-        "sourceKey": "instagram-discovery",
-        "sourceLabel": "Daily Sync Instagram Discovery",
-        "healthScore": 39,
-        "totalDeals": 3
       }
     ],
     "topMissionSources": [
@@ -209,16 +209,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 62,
+        "totalDeals": 90
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 90
       },
       {
         "sourceKey": "member-benefits",
@@ -303,7 +303,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -401,6 +400,125 @@
       "coverageScore": 16,
       "precisionScore": 84,
       "sourceWeightScore": 66
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 90,
+      "uniqueDeals": 77,
+      "duplicateDeals": 13,
+      "duplicateAcrossSources": 10,
+      "fresh1dCount": 8,
+      "fresh7dCount": 80,
+      "viennaCount": 90,
+      "foodDrinkCount": 59,
+      "promoCount": 49,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Wir beraten dich kostenlos und gestalten deinen persönlichen Traum-PC!",
+        "Ob für Familie, Freunde oder liebe Kollegen – mit einem Gutschein der Gastwirtschaft Schmid verschenkt ihr traditionelle Wiener Küche, gemüt",
+        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-06T11:10:00.642Z",
+        "finishedAt": "2026-12-06T11:14:47.281Z",
+        "observedAt": "2026-12-06T11:14:47.281Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 259,
+          "freshlyVerified": 7,
+          "retained": 83,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-06T11:14:47.281Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 94,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 53
+        },
+        {
+          "value": "shopping",
+          "count": 15
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 53
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "bogo",
+          "count": 10
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 71,
+      "missionFitScore": 56,
+      "coverageScore": 52,
+      "precisionScore": 70,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "firecrawl2",
@@ -716,126 +834,6 @@
       "coverageScore": 54,
       "precisionScore": 47,
       "sourceWeightScore": 50
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 90,
-      "uniqueDeals": 77,
-      "duplicateDeals": 13,
-      "duplicateAcrossSources": 10,
-      "fresh1dCount": 8,
-      "fresh7dCount": 80,
-      "viennaCount": 90,
-      "foodDrinkCount": 59,
-      "promoCount": 49,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Wir beraten dich kostenlos und gestalten deinen persönlichen Traum-PC!",
-        "Ob für Familie, Freunde oder liebe Kollegen – mit einem Gutschein der Gastwirtschaft Schmid verschenkt ihr traditionelle Wiener Küche, gemüt",
-        "Zur Eröffnung haben wir einen exklusiven 1+1 Deal für unsere Follower vorbereitet"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-06T09:55:02.551Z",
-        "finishedAt": "2026-12-06T10:01:33.033Z",
-        "observedAt": "2026-12-06T10:01:33.033Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 26,
-          "freshlyVerified": 6,
-          "retained": 84,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-06T07:41:18.228Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 94,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 53
-        },
-        {
-          "value": "shopping",
-          "count": 15
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 53
-        },
-        {
-          "value": "gratis",
-          "count": 24
-        },
-        {
-          "value": "bogo",
-          "count": 10
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 56,
-      "coverageScore": 52,
-      "precisionScore": 70,
-      "sourceWeightScore": 56
     },
     {
       "sourceKey": "instagram-ai",
