@@ -487,11 +487,11 @@ const dailyGuides = [
   {
     slug: 'weihnachtsmaerkte-wien', topic: 'freizeit',
     title: 'Weihnachtsmärkte Wien 2026: Öffnungszeiten & Punschpreise',
-    meta: 'Weihnachtsmärkte in Wien 2026: Öffnungszeiten, Punschpreise mit Pfand und vier Gratis-Tipps für den Feiertag am 8. Dezember.',
+    meta: 'Weihnachtsmärkte in Wien 2026: Öffnungszeiten, Punschpreise mit Pfand und fünf Gratis-Tipps für den Feiertag am 8. Dezember, darunter Punsch und Gebäck in Ottakring.',
     eyebrow: 'Advent in Wien · Saison 2026/27',
     headline: 'Weihnachtsmärkte Wien 2026',
     intro: 'Sechs Weihnachtsmärkte in Wien im Vergleich: Welche Märkte haben heute offen? Was kostet ein Punsch mit Häferlpfand? Dazu Gratis-Tipps mit Kindern, geprüfte Rabatte und die Öffnungszeiten an Heiligabend und nach Weihnachten.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-06', modifiedLabel: '6. Dezember 2026',
     expires: '2027-01-06T22:00:00+01:00', cardLinkLabel: 'Adventmärkte vergleichen',
     image: '/assets/blog/photos/christkindlmarkt-rathausplatz.jpg', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'Beleuchteter Christkindlmarkt am Wiener Rathausplatz im Dezember 2023',
@@ -520,8 +520,10 @@ const dailyGuides = [
         </ul>
         <p><strong>Feiertag am 8. Dezember:</strong> Der Spittelberg öffnet von 11:00 bis 21:30 Uhr, der Riesenradplatz von 11:00 bis 22:00 Uhr. Die Blumengärten Hirschstetten sind trotz Dienstag von 10:00 bis 20:00 Uhr offen. Ab 21. Dezember fällt Hirschstetten aus der Auswahl; danach entscheiden die <a href="#heiligabend">Heiligabend-Zeiten</a> und die <a href="#nach-weihnachten">Öffnungszeiten nach Weihnachten</a>.</p>
         <p>Die Übersicht basiert auf den Betreiberzeiten und ist keine Live-Anzeige. Bei kurzfristigen Änderungen gilt der jeweils <a href="#maerkte">verlinkte Veranstalter</a>. Für den Weg hin und zurück hilft der <a href="https://www.wienmobil.at/" rel="noopener">WienMobil-Routenplaner</a>.</p>`],
-      ['8-dezember', 'Gratis am 8. Dezember 2026 in Wien: vier Tipps für den Feiertag', `
-        <p>Am <strong>Dienstag, 8. Dezember 2026 (Mariä Empfängnis)</strong>, kannst du auf drei Adventmärkten bummeln oder am Abend ein Konzert besuchen. Bei allen vier Tipps kostet der beschriebene Zugang <strong>0 €</strong>. Essen, Getränke, Einkäufe und kostenpflichtige Zusatzangebote sind nicht enthalten. Die Termine und Eintrittsangaben wurden am <time datetime="2026-12-02">2. Dezember 2026</time> geprüft.</p>
+      ['8-dezember', 'Gratis am 8. Dezember 2026 in Wien: fünf Tipps für den Feiertag', `
+        <p>Am <strong>Dienstag, 8. Dezember 2026 (Mariä Empfängnis)</strong>, gibt es in Ottakring gratis Punsch und Gebäck. Bei den anderen vier Tipps ist der Eintritt frei; Essen, Getränke und Zusatzangebote sind nicht enthalten.</p>
+        <h3 id="punschabend-ottakring">Ottakring: gratis Winterpunsch und Gebäck</h3>
+        <p><strong>18:00–22:00 Uhr · Grätzloase, Kirchstetterngasse, 1160 Wien (laut Flyer auf Höhe 45–48).</strong> Es gibt Winterpunsch mit und ohne Alkohol und Gebäck, ohne Kauf oder Anmeldung. <a href="https://la21.wien/termin/punschabend-im-graetzl/" rel="noopener">Einladung und Flyer</a>.</p>
         <h3>Weihnachtsausstellung und Lichterpfad in Hirschstetten</h3>
         <p><strong>10:00 bis 20:00 Uhr, Lichterpfad ab 16:00 Uhr · Quadenstraße 15, 1220 Wien (Südeingang).</strong> Die Blumengärten sind an diesem Dienstag extra geöffnet. Für einen Ausflug mit Kindern kannst du zuerst die Ausstellung besuchen und später den beleuchteten Weg gehen. Auf dem Gelände gilt Hundeverbot mit Ausnahme von Assistenzhunden. <a href="https://www.wien.gv.at/veranstaltungen/blumengaerten-weihnachten" rel="noopener">Feiertagsprogramm</a> · <a href="https://www.wien.gv.at/freizeit/blumengaerten-hirschstetten-besucherinformationen" rel="noopener">Freier Eintritt und Anfahrt</a>.</p>
         <h3>Art Advent: Kunsthandwerk am Karlsplatz</h3>
@@ -576,7 +578,7 @@ const dailyGuides = [
       ['Welche Adventmärkte haben nach Weihnachten geöffnet?', 'In der Auswahl bleibt der Christkindlmarkt am Rathausplatz bis 26. Dezember offen. Schönbrunn und der Wintermarkt am Riesenradplatz bleiben bis 6. Jänner 2027 geöffnet.'],
       ['Was kostet Punsch am Weihnachtsmarkt inklusive Häferlpfand?', 'In einer Erhebung vom November 2026 lag der erste Zahlbetrag bei 7,00 € in der Favoritenstraße und ab 7,80 € am Spittelberg. Das darin enthaltene Pfand sind 2,00 € beziehungsweise 3,00 €. Einzelne Stände können andere Preise verlangen.'],
       ['Welcher Weihnachtsmarkt in Wien eignet sich mit Kindern?', 'Schönbrunn bietet vor 14 Uhr kostenlosen Eisflächen-Zugang für Kinder bis 14 Jahre; Leihschlittschuhe kosten extra. Für einen Ausflug ohne Eintritt sind der Hirschstettner Lichterpfad und die angekündigten Puppentheater-Termine am Spittelberg Alternativen.'],
-      ['Was ist am 8. Dezember 2026 in Wien gratis?', 'Am Feiertag ist der Eintritt zur Weihnachtsausstellung in Hirschstetten, zum Art Advent am Karlsplatz und zum Weihnachtsmarkt am Spittelberg frei. Die Stadt Wien listet außerdem das Adventkonzert in Hietzing ab 19:30 Uhr als gratis.'],
+      ['Was ist am 8. Dezember 2026 in Wien gratis?', 'Beim Punschabend in Ottakring gibt es von 18 bis 22 Uhr kostenlosen Punsch und Gebäck. Der Eintritt zur Weihnachtsausstellung in Hirschstetten, zum Art Advent am Karlsplatz und zum Spittelbergmarkt ist frei. Auch das Adventkonzert in Hietzing ab 19:30 Uhr ist gratis.'],
     ],
     related: [['Gratis in Wien dieses Wochenende', 'gratis-wien-wochenende.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
