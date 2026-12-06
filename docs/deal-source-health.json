@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-05T23:14:47.951Z",
+  "generatedAt": "2026-12-06T00:07:15.498Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-05T17:35:06.311Z",
+        "observedAt": "2026-12-06T00:06:36.134Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-06T17:27:28.743Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-05T17:35:06.311Z",
+        "observedAt": "2026-12-06T00:06:36.134Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-05T17:35:06.311Z",
+        "observedAt": "2026-12-06T00:06:36.134Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 40,
+        "attempted": 41,
         "deliveredToSlack": null
       },
       {
@@ -76,6 +76,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "healthScore": 71,
+        "totalDeals": 6
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "healthScore": 68,
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
         "totalDeals": 116
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 56,
-        "totalDeals": 32
       }
     ],
     "topMissionSources": [
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 60,
+        "coverageScore": 58,
         "totalDeals": 96,
-        "fresh1dCount": 14
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gastro2",
@@ -197,7 +197,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 66,
+        "precisionScore": 70,
         "totalDeals": 6
       }
     ],
@@ -227,10 +227,10 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 55,
-        "totalDeals": 110
+        "totalDeals": 6
       }
     ],
     "topSourcesToFix": [
@@ -303,7 +303,6 @@
         "power",
         "wien-combined",
         "meta-instagram",
-        "instagram-ai",
         "vienna-websites"
       ]
     }
@@ -394,6 +393,95 @@
       "coverageScore": 16,
       "precisionScore": 88,
       "sourceWeightScore": 70
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 6,
+      "uniqueDeals": 5,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 2,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
+      "foodDrinkCount": 5,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Sonntagsbrunch um 15,90 € – Kinder bis 12 Jahre um 10,90 €",
+        "4+1 auf Topfen- und Nougatbällchen bei DerMann",
+        "Eine Pepsi gratis zur telefonischen Pizzabestellung"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": null,
+        "finishedAt": "2026-12-06T00:06:36.134Z",
+        "observedAt": "2026-12-06T00:06:36.134Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 52,
+          "acceptedDeals": 6
+        },
+        "lastSuccessfulAt": "2026-12-06T00:06:36.134Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 15,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 97.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        },
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale"
+      ],
+      "healthScore": 71,
+      "missionFitScore": 58,
+      "coverageScore": 14,
+      "precisionScore": 70,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "instagram-apify",
@@ -804,8 +892,8 @@
       "uniqueDeals": 87,
       "duplicateDeals": 9,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 14,
-      "fresh7dCount": 87,
+      "fresh1dCount": 11,
+      "fresh7dCount": 86,
       "viennaCount": 96,
       "foodDrinkCount": 66,
       "promoCount": 55,
@@ -911,7 +999,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 59,
-      "coverageScore": 60,
+      "coverageScore": 58,
       "precisionScore": 72,
       "sourceWeightScore": 59
     },
@@ -1012,96 +1100,6 @@
       "coverageScore": 16,
       "precisionScore": 62,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 5,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 1,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 5,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Konzertgutschein für den Wiener Musikverein: 40 € pro Person",
-        "Wochenendgericht: Schweinssteak mit Schupfnudeln um 23,50 €",
-        "Sonntagsbrunch um 15,90 € – Kinder bis 12 Jahre um 10,90 €"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-05T17:35:06.311Z",
-        "observedAt": "2026-12-05T17:35:06.311Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 51,
-          "acceptedDeals": 6
-        },
-        "lastSuccessfulAt": "2026-12-05T11:03:27.479Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 15,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.2,
-      "missingUrlRate": 0,
-      "averageQualityScore": 98.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 13,
-      "precisionScore": 66,
-      "sourceWeightScore": 47
     },
     {
       "sourceKey": "wien-combined",
@@ -1704,7 +1702,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 17,
+        "confirmedSlack": 16,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -2544,9 +2542,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-05T18:54:41.748Z",
+        "startedAt": "2026-12-05T23:39:40.294Z",
         "finishedAt": null,
-        "observedAt": "2026-12-05T18:54:41.748Z",
+        "observedAt": "2026-12-05T23:39:40.294Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
