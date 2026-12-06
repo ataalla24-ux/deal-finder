@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-06T19:42:12.703Z",
+  "generatedAt": "2026-12-06T19:49:53.357Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -136,7 +136,7 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 92,
+      "deals": 88,
       "candidates": 0
     },
     "deals-pending-power.json": {
@@ -189,28 +189,39 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 54,
-  "exactMatches": 3,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "zum_m.r_bistro",
+      "message": "Meta API 403: (#4) Application request limit reached for https://graph.facebook.com/v26.0/17841438552673858?fields=business_discovery.username%28zum_m.r_bistro%29%7Busername%2Cname%2Cmedia.limit%2825%29%7Bid%2Ccaption%2Cmedia_type%2Cpermalink%2Ctimestamp%2Clike_count%2Ccomments_count%2Cmedia_product_type%2Cmedia_url%2Cthumbnail_url%2Cchildren%7Bmedia_type%2Cmedia_url%2Cthumbnail_url%7D%7D%7D&access_token=[redacted]"
+    }
+  ],
   "accountFailures": {},
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 3,
+    "requests": 1,
     "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 32,
+    "stopped": true,
+    "reason": "Meta rate limit",
+    "highestUsagePercent": 102,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-06T20:49:55.995Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "rate-limit"
   },
-  "blockedEvidencePosts": 147,
-  "unmatchedCandidatePosts": 0,
-  "message": "3/3 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "globalError": {
+    "username": "zum_m.r_bistro",
+    "status": 403,
+    "code": "4",
+    "message": "Meta API 403: (#4) Application request limit reached for https://graph.facebook.com/v26.0/17841438552673858?fields=business_discovery.username%28zum_m.r_bistro%29%7Busername%2Cname%2Cmedia.limit%2825%29%7Bid%2Ccaption%2Cmedia_type%2Cpermalink%2Ctimestamp%2Clike_count%2Ccomments_count%2Cmedia_product_type%2Cmedia_url%2Cthumbnail_url%2Cchildren%7Bmedia_type%2Cmedia_url%2Cthumbnail_url%7D%7D%7D&access_token=[redacted]"
+  },
+  "blockedEvidencePosts": 148,
+  "unmatchedCandidatePosts": 3,
+  "message": "0/3 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
