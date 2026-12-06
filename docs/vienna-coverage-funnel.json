@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-06T01:45:41.236Z",
+  "checkedAt": "2026-12-06T02:28:11.169Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-06T01:44:28.772Z",
-    "inventoryCandidates": 760,
-    "inventoryDistinct": 745,
+    "observedAt": "2026-12-06T02:26:45.357Z",
+    "inventoryCandidates": 761,
+    "inventoryDistinct": 746,
     "sources": [
       {
         "source": "meta-instagram",
@@ -40,6 +40,32 @@
         "collectorCounts": {
           "discoveredCandidates": 52,
           "acceptedDeals": 6
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
+        "source": "firecrawl2",
+        "label": "Firecrawl Key 3 - Consumables",
+        "observedAt": "2026-12-06T02:26:03.801Z",
+        "startedAt": "2026-12-06T02:24:37.298Z",
+        "finishedAt": "2026-12-06T02:26:03.801Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 4,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 5,
+          "retained": 0
         },
         "matched": {
           "scope": null,
@@ -533,32 +559,6 @@
         }
       },
       {
-        "source": "firecrawl2",
-        "label": "Firecrawl Key 3 - Consumables",
-        "observedAt": "2026-12-05T01:56:03.624Z",
-        "startedAt": "2026-12-05T01:54:42.158Z",
-        "finishedAt": "2026-12-05T01:56:03.624Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 6,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 6,
-          "retained": 0
-        },
-        "matched": {
-          "scope": "collector-output",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
-        }
-      },
-      {
         "source": "food-providers",
         "label": "food-providers",
         "observedAt": "2026-12-05T23:39:40.294Z",
@@ -700,21 +700,21 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-06T01:45:39.486Z",
-    "runId": "47594585656",
-    "checked": 349,
+    "observedAt": "2026-12-06T02:28:09.216Z",
+    "runId": "47598206561",
+    "checked": 350,
     "sourceValid": 0,
-    "blocked": 349,
+    "blocked": 350,
     "reasonOccurrences": {
-      "offer-not-proven": 261,
+      "offer-not-proven": 264,
       "weekly-directory": 36,
       "outside-source-age": 131,
-      "source-url-invalid": 29,
+      "source-url-invalid": 32,
+      "expired": 16,
       "excluded-source": 53,
       "future-source-date": 3,
-      "other": 12,
-      "expired": 15,
       "vienna-unproven": 26,
+      "other": 9,
       "source-conflict": 4,
       "contest": 6,
       "original-date-unproven": 149
@@ -1056,11 +1056,11 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-06T01:45:12.061Z",
-      "knownKeys": 873
+      "observedAt": "2026-12-06T02:27:30.114Z",
+      "knownKeys": 872
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-05T19:17:41.637Z",
+      "observedAt": "2026-12-06T01:47:33.856Z",
       "listedOffers": 77
     },
     "currentlyHeldApproved": null,
