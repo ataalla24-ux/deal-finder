@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T14:38:46.702Z",
+  "generatedAt": "2026-12-06T15:05:02.590Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 758,
-    "uniqueCandidates": 726,
-    "distinctCandidates": 741,
+    "totalCandidates": 760,
+    "uniqueCandidates": 728,
+    "distinctCandidates": 743,
     "duplicateClusters": 15,
     "topHealthySources": [
       {
@@ -78,8 +78,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 71,
-        "totalDeals": 93
+        "healthScore": 73,
+        "totalDeals": 95
       },
       {
         "sourceKey": "firecrawl2",
@@ -90,7 +90,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "healthScore": 63,
+        "healthScore": 60,
         "totalDeals": 5
       },
       {
@@ -150,8 +150,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 55,
-        "totalDeals": 93,
+        "coverageScore": 56,
+        "totalDeals": 95,
         "fresh1dCount": 9
       },
       {
@@ -191,14 +191,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 70,
-        "totalDeals": 93
+        "precisionScore": 72,
+        "totalDeals": 95
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 65,
-        "totalDeals": 5
+        "sourceKey": "tiktok-browser",
+        "sourceLabel": "TikTok Browser",
+        "precisionScore": 64,
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -211,8 +211,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
-        "totalDeals": 93
+        "sourceWeightScore": 65,
+        "totalDeals": 95
       },
       {
         "sourceKey": "food3",
@@ -405,43 +405,43 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 93,
-      "uniqueDeals": 83,
+      "totalDeals": 95,
+      "uniqueDeals": 85,
       "duplicateDeals": 10,
       "duplicateAcrossSources": 7,
       "fresh1dCount": 9,
-      "fresh7dCount": 83,
-      "viennaCount": 93,
-      "foodDrinkCount": 62,
-      "promoCount": 51,
+      "fresh7dCount": 85,
+      "viennaCount": 95,
+      "foodDrinkCount": 63,
+      "promoCount": 53,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "🎁 Deine Pizza für nur 13 € – dazu gibt’s Milchreis und Pepsi oder Ayran GRATIS!",
-        "Unsere neuen Wochenangebote sind da!",
-        "Say hola to our Lunch Deal"
+        "Kostenlos für Kunden",
+        "POV: Du holst dir deine gratis 6er Hot Wings in Wien 1150 🍗🔥eat.hendl So einfach geht’s bei Hendl: 1️⃣ Reservly App runterladen 2️⃣ Hendl",
+        "🎁 Deine Pizza für nur 13 € – dazu gibt’s Milchreis und Pepsi oder Ayran GRATIS!"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-06T13:39:50.340Z",
-        "finishedAt": "2026-12-06T13:45:26.589Z",
-        "observedAt": "2026-12-06T13:45:26.589Z",
+        "startedAt": "2026-12-06T14:54:55.359Z",
+        "finishedAt": "2026-12-06T15:04:18.901Z",
+        "observedAt": "2026-12-06T15:04:18.901Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1204,
-          "freshlyVerified": 14,
-          "retained": 79,
-          "newCollectorIds": 1
+          "freshPostsFetched": 110,
+          "freshlyVerified": 11,
+          "retained": 84,
+          "newCollectorIds": 2
         },
-        "lastSuccessfulAt": "2026-12-06T13:45:26.589Z"
+        "lastSuccessfulAt": "2026-12-06T15:04:18.901Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
+        "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -455,17 +455,17 @@
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 85.7,
+      "averageQualityScore": 85.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 55
+          "count": 56
         },
         {
           "value": "shopping",
-          "count": 15
+          "count": 16
         },
         {
           "value": "kultur",
@@ -491,7 +491,7 @@
         },
         {
           "value": "gratis",
-          "count": 25
+          "count": 27
         },
         {
           "value": "bogo",
@@ -513,11 +513,11 @@
       "issues": [
         "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 71,
-      "missionFitScore": 56,
-      "coverageScore": 55,
-      "precisionScore": 70,
-      "sourceWeightScore": 63
+      "healthScore": 73,
+      "missionFitScore": 59,
+      "coverageScore": 56,
+      "precisionScore": 72,
+      "sourceWeightScore": 65
     },
     {
       "sourceKey": "firecrawl2",
@@ -615,7 +615,7 @@
       "uniqueDeals": 3,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 5,
       "foodDrinkCount": 4,
@@ -655,7 +655,7 @@
       },
       "uniqueRate": 0.6,
       "duplicateRate": 0.4,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
@@ -687,14 +687,15 @@
         }
       ],
       "issues": [
+        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 63,
-      "missionFitScore": 53,
+      "healthScore": 60,
+      "missionFitScore": 49,
       "coverageScore": 12,
-      "precisionScore": 65,
-      "sourceWeightScore": 50
+      "precisionScore": 62,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "firecrawl4",
