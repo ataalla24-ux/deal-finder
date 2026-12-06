@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T03:58:01.752Z",
+  "generatedAt": "2026-12-06T05:02:52.308Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-06T02:32:39.412Z",
+      "feedbackUpdatedAt": "2026-12-06T03:59:16.381Z",
       "lastPublicCheck": "2026-12-05T19:17:36.849Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 12,
@@ -69,12 +69,6 @@
     "distinctCandidates": 750,
     "duplicateClusters": 12,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 73,
-        "totalDeals": 95
-      },
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
         "totalDeals": 32
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 54,
+        "totalDeals": 115
       }
     ],
     "topMissionSources": [
@@ -203,12 +203,6 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 65,
-        "totalDeals": 95
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
@@ -219,6 +213,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 60,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 59,
+        "totalDeals": 95
       },
       {
         "sourceKey": "instagram-ai",
@@ -303,130 +303,12 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "vienna-websites"
       ]
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 95,
-      "uniqueDeals": 87,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 12,
-      "fresh7dCount": 85,
-      "viennaCount": 95,
-      "foodDrinkCount": 63,
-      "promoCount": 53,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Say hola to our Lunch Deal",
-        "Wir beraten dich kostenlos und gestalten deinen persönlichen Traum-PC!",
-        "Ob für Familie, Freunde oder liebe Kollegen – mit einem Gutschein der Gastwirtschaft Schmid verschenkt ihr traditionelle Wiener Küche, gemüt"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-06T03:39:54.570Z",
-        "finishedAt": "2026-12-06T03:47:59.245Z",
-        "observedAt": "2026-12-06T03:47:59.245Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 355,
-          "freshlyVerified": 15,
-          "retained": 80,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-06T03:47:59.245Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 94,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 57
-        },
-        {
-          "value": "shopping",
-          "count": 16
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 55
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "bogo",
-          "count": 12
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 73,
-      "missionFitScore": 59,
-      "coverageScore": 58,
-      "precisionScore": 72,
-      "sourceWeightScore": 65
-    },
     {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
@@ -916,6 +798,126 @@
       "coverageScore": 54,
       "precisionScore": 47,
       "sourceWeightScore": 50
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 95,
+      "uniqueDeals": 87,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 12,
+      "fresh7dCount": 85,
+      "viennaCount": 95,
+      "foodDrinkCount": 63,
+      "promoCount": 53,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Say hola to our Lunch Deal",
+        "Wir beraten dich kostenlos und gestalten deinen persönlichen Traum-PC!",
+        "Ob für Familie, Freunde oder liebe Kollegen – mit einem Gutschein der Gastwirtschaft Schmid verschenkt ihr traditionelle Wiener Küche, gemüt"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-06T04:55:00.309Z",
+        "finishedAt": "2026-12-06T05:01:59.032Z",
+        "observedAt": "2026-12-06T05:01:59.032Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1672,
+          "freshlyVerified": 5,
+          "retained": 90,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-06T03:47:59.245Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 94,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 57
+        },
+        {
+          "value": "shopping",
+          "count": 16
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 55
+        },
+        {
+          "value": "gratis",
+          "count": 25
+        },
+        {
+          "value": "bogo",
+          "count": 12
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 59,
+      "coverageScore": 58,
+      "precisionScore": 72,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "joe",
@@ -2003,7 +2005,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
+        "confirmedSlack": 4,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
