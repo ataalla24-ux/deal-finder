@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-06T00:08:27.290Z",
+  "generatedAt": "2026-12-06T00:28:57.414Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 349,
-    "allowed": 1,
+    "total": 348,
+    "allowed": 0,
     "blocked": 348,
-    "warnings": 1,
+    "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 257,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -152,10 +152,10 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 6,
-        "allowed": 1,
+        "total": 5,
+        "allowed": 0,
         "blocked": 5,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3,
           "abgelaufen": 2,
@@ -240,25 +240,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "instagram-ai-611b93513908",
-      "title": "4+1 auf Topfen- und Nougatbällchen bei DerMann",
-      "brand": "Bäckerei DerMann",
-      "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/reel/Dgkzm5FifCv/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
-      ],
-      "sourceDate": "2026-12-05T17:22:55.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
-      "expiryDate": "2026-12-18",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261130",
@@ -901,7 +883,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-06T00:06:56.548Z",
+      "sourceDate": "2026-12-06T00:28:05.677Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -7158,28 +7140,21 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47585995184",
-    "headSha": "6243738b314623ebcca1e77b2e0932dfdd4c6b6d",
-    "checkoutSha": "6243738b314623ebcca1e77b2e0932dfdd4c6b6d",
-    "triggeringRun": {
-      "runId": "47584871106",
-      "headSha": "175b81ff0fd1a9c6d36adfffe44f49e94e446aa6",
-      "event": "workflow_dispatch",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-05T23:54:09.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47584871106"
-    },
-    "event": "workflow_run",
+    "runId": "47587834079",
+    "headSha": "08a6f7ce0840a7e4030328a7850aefa46ce9c8cb",
+    "checkoutSha": "08a6f7ce0840a7e4030328a7850aefa46ce9c8cb",
+    "triggeringRun": null,
+    "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47585995184"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47587834079"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-06T00:08:27.569Z",
+    "checkedAt": "2026-12-06T00:28:57.447Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
       "validator-blocked": 5,
-      "slack-confirmed": 1
+      "already-seen-post": 1
     },
     "rows": [
       {
@@ -7202,13 +7177,13 @@
         "url": "https://www.instagram.com/reel/Dgkzm5FifCv/",
         "title": "4+1 auf Topfen- und Nougatbällchen bei DerMann",
         "brand": "Bäckerei DerMann",
-        "status": "slack-confirmed",
+        "status": "already-seen-post",
         "reasons": [],
-        "sourceDate": "2026-12-05T17:22:55.000Z",
-        "sourceDateSource": "url.instagramShortcode",
+        "sourceDate": "",
+        "sourceDateSource": "",
         "declaredSourceDate": "2026-12-05T17:25:10.000Z",
-        "slackTs": "1796515707.464979",
-        "slackThreadTs": "1796515707.387669"
+        "slackTs": "",
+        "slackThreadTs": ""
       },
       {
         "id": "instagram-ai-0269a27c6ecc",
@@ -7274,7 +7249,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-06T00:08:27.571Z",
+    "checkedAt": "2026-12-06T00:28:57.449Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
