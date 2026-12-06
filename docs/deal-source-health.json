@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T22:15:38.637Z",
+  "generatedAt": "2026-12-06T22:42:45.710Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-06T09:42:43.926Z",
+        "observedAt": "2026-12-06T22:42:12.368Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,11 +43,11 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-06T09:42:43.926Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-unavailable",
-        "retryAt": "2026-12-06T13:40:03.061Z",
-        "attempted": 2,
+        "observedAt": "2026-12-06T22:42:12.368Z",
+        "status": "no-block-reported",
+        "reason": "",
+        "retryAt": "",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 764,
-    "uniqueCandidates": 728,
-    "distinctCandidates": 745,
+    "totalCandidates": 767,
+    "uniqueCandidates": 731,
+    "distinctCandidates": 748,
     "duplicateClusters": 17,
     "topHealthySources": [
+      {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "healthScore": 76,
+        "totalDeals": 3
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -177,6 +183,12 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "precisionScore": 75,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 73,
@@ -187,12 +199,6 @@
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 69,
-        "totalDeals": 10
       }
     ],
     "topWeightedSources": [
@@ -209,6 +215,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "sourceWeightScore": 58,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 55,
@@ -219,12 +231,6 @@
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 55,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "sourceWeightScore": 52,
-        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -298,13 +304,101 @@
         "power",
         "wien-combined",
         "meta-instagram",
-        "tiktok",
         "instagram-ai",
         "vienna-websites"
       ]
     }
   },
   "sources": [
+    {
+      "sourceKey": "tiktok",
+      "file": "deals-pending-tiktok.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "TikTok Scanner",
+      "totalDeals": 3,
+      "uniqueDeals": 3,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 1,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Persisches Restaurant von einer Zuschauerin gerettet",
+        "Eintritt: KOSTENLOS",
+        "Eintritt: KOSTENLOS Eintritt: KOSTENLOS"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-06T22:39:57.426Z",
+        "finishedAt": "2026-12-06T22:42:12.368Z",
+        "observedAt": "2026-12-06T22:42:12.368Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "tiktok-scanner-report.json",
+        "counts": {
+          "checkedVideos": 19,
+          "acceptedDeals": 3
+        },
+        "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 4,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.3,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "kirche",
+          "count": 1
+        },
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "geringe Food-/Drink-Relevanz"
+      ],
+      "healthScore": 76,
+      "missionFitScore": 60,
+      "coverageScore": 13,
+      "precisionScore": 75,
+      "sourceWeightScore": 58
+    },
     {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
@@ -2838,70 +2932,6 @@
       "topTypes": [],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "tiktok",
-      "file": "deals-pending-tiktok.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "TikTok Scanner",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "discovery-degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-06T09:40:01.108Z",
-        "finishedAt": "2026-12-06T09:42:43.926Z",
-        "observedAt": "2026-12-06T09:42:43.926Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "tiktok-scanner-report.json",
-        "counts": {
-          "checkedVideos": 30,
-          "acceptedDeals": 0
-        },
-        "lastSuccessfulAt": "2026-12-05T21:12:38.941Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 4,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
