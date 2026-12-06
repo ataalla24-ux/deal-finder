@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T06:11:56.501Z",
+  "generatedAt": "2026-12-06T06:42:11.206Z",
   "status": "degraded",
   "authenticatedCoverage": {
     "status": "provider-rate-limited",
@@ -15,7 +15,7 @@
       "firstOwnHttpError": null,
       "firstOwnScriptError": null
     },
-    "retryAt": "2026-12-06T06:11:56.500Z"
+    "retryAt": "2026-12-07T06:42:11.205Z"
   },
   "publicDiscovery": {
     "pages": [
@@ -51,10 +51,9 @@
       },
       {
         "url": "https://www.omv.at/de/viva/viva-kaffee/winterdrinks",
-        "status": "error",
-        "error": "fetch failed",
-        "httpStatus": 0,
-        "retryAt": ""
+        "finalUrl": "https://www.omv.at/de/viva/viva-kaffee/winterdrinks",
+        "status": "ok",
+        "candidates": 0
       }
     ],
     "rejected": [
@@ -73,6 +72,10 @@
       {
         "url": "https://www.omv.at/de/viva/viva-kaffee/viva-single-origin",
         "reason": "not-omv-joe-coffee-offer"
+      },
+      {
+        "url": "https://www.omv.at/de/viva/viva-kaffee/winterdrinks",
+        "reason": "no-explicit-dated-free-offer"
       }
     ],
     "requests": 6,
@@ -103,8 +106,8 @@
   ],
   "privateAccessPause": {
     "reason": "provider-rate-limited",
-    "observedAt": "2026-12-05T06:11:56.500Z",
-    "retryAt": "2026-12-06T06:11:56.500Z",
+    "observedAt": "2026-12-06T06:42:11.205Z",
+    "retryAt": "2026-12-07T06:42:11.205Z",
     "providerWaitRecorded": false
   },
   "expired": [],
@@ -112,7 +115,6 @@
   "publicOmvCandidates": 3,
   "retainedPublicCampaigns": 0,
   "errors": [
-    "https://www.omv.at/de/viva/viva-kaffee/winterdrinks: fetch failed",
     "jö account coverage: provider-rate-limited; readable offers: 0"
   ]
 }
