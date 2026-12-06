@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T01:25:42.370Z",
+  "generatedAt": "2026-12-06T01:44:28.772Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -70,12 +70,6 @@
     "duplicateClusters": 13,
     "topHealthySources": [
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 86,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 71,
@@ -98,18 +92,24 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
         "totalDeals": 32
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 54,
+        "totalDeals": 115
       }
     ],
     "topMissionSources": [
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "missionFitScore": 78,
         "totalDeals": 1
       },
       {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 78,
         "totalDeals": 1
       },
@@ -203,12 +203,6 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 70,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 63,
@@ -218,6 +212,12 @@
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 62,
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 60,
         "totalDeals": 1
       },
       {
@@ -298,6 +298,7 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
+        "food3",
         "instagram-apify2",
         "joe",
         "power",
@@ -307,91 +308,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zum MRBistro: 🍕 Pizza um 13 € im Zum M&R Bistro! Zu jeder ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-05T00:54:41.067Z",
-        "finishedAt": "2026-12-05T00:55:02.299Z",
-        "observedAt": "2026-12-05T00:55:02.299Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 5,
-          "normalizedCandidates": 5,
-          "verifiedCandidates": 2,
-          "previousDeals": 1,
-          "acceptedDeals": 2,
-          "rejectedDeals": 4,
-          "retained": 1
-        },
-        "durationMs": 21232,
-        "rejectedByReason": {
-          "post-verification-rejected": 4
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-05T00:55:02.299Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 58,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 86,
-      "missionFitScore": 78,
-      "coverageScore": 15,
-      "precisionScore": 88,
-      "sourceWeightScore": 70
-    },
     {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
@@ -1106,6 +1022,90 @@
       "coverageScore": 12,
       "precisionScore": 59,
       "sourceWeightScore": 44
+    },
+    {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zum MRBistro: 🍕 Pizza um 13 € im Zum M&R Bistro! Zu jeder ..."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-06T01:39:39.568Z",
+        "finishedAt": "2026-12-06T01:43:50.689Z",
+        "observedAt": "2026-12-06T01:43:50.689Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 0,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 1,
+          "previousDeals": 1,
+          "acceptedDeals": 1,
+          "rejectedDeals": 0,
+          "retained": 1
+        },
+        "durationMs": 251121,
+        "rejectedByReason": {},
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-05T00:55:02.299Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 58,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 78,
+      "coverageScore": 15,
+      "precisionScore": 88,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "instagram-discovery",
