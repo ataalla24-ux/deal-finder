@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T19:58:54.774Z",
+  "generatedAt": "2026-12-06T20:53:55.561Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 755,
-    "uniqueCandidates": 725,
-    "distinctCandidates": 739,
+    "totalCandidates": 759,
+    "uniqueCandidates": 729,
+    "distinctCandidates": 743,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -114,16 +114,16 @@
         "totalDeals": 9
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 64,
+        "totalDeals": 10
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "missionFitScore": 64,
         "totalDeals": 8
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "missionFitScore": 63,
-        "totalDeals": 110
       }
     ],
     "topCoverageSources": [
@@ -183,16 +183,16 @@
         "totalDeals": 8
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 72,
+        "totalDeals": 10
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 68,
-        "totalDeals": 88
       }
     ],
     "topWeightedSources": [
@@ -700,6 +700,112 @@
       "sourceWeightScore": 54
     },
     {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 10,
+      "uniqueDeals": 6,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 4,
+      "fresh7dCount": 10,
+      "viennaCount": 10,
+      "foodDrinkCount": 9,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Neben einer 1+1-Aktion wartet am 7. Dezember ein ganz besonderes Angebot auf euch: Die ersten 500 Besucher bekommen ab 13 Uhr eine Bowl für",
+        "🍲1 €-Bowl: Die ersten 500 Personen, die am 07.12. zum Zushi Market kommen und Zushimarket auf Instagram folgen, bekommen eine Bowl um nur 1",
+        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-06T20:51:25.973Z",
+        "finishedAt": "2026-12-06T20:53:14.234Z",
+        "observedAt": "2026-12-06T20:53:14.234Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 46,
+          "normalizedCandidates": 4,
+          "verifiedCandidates": 4,
+          "previousDeals": 0,
+          "acceptedDeals": 4,
+          "rejectedDeals": 42,
+          "retained": 6
+        },
+        "durationMs": 108261,
+        "rejectedByReason": {
+          "no-concrete-offer": 31,
+          "excluded-promotion-type": 1,
+          "general-recommendation": 6,
+          "alcohol-offer": 2,
+          "non-offer-content": 1,
+          "missing-vienna-evidence": 1
+        },
+        "errorCount": 3,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.4,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 9
+        },
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 7
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 64,
+      "coverageScore": 17,
+      "precisionScore": 72,
+      "sourceWeightScore": 52
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -890,102 +996,6 @@
       "coverageScore": 16,
       "precisionScore": 73,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 6,
-      "uniqueDeals": 2,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 5,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🥥 Cremig, echt Thai, und nur € 1,49!",
-        "Le Burger bringt mit dem Germknödelburger um 13,50 € eine skurrile, abgefahrene und ziemlich gewagte Food-Kreation auf den Markt",
-        "20 % RABATT BEI VAMOS DÖNER"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-06T08:02:27.520Z",
-        "finishedAt": "2026-12-06T08:04:13.476Z",
-        "observedAt": "2026-12-06T08:04:13.476Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 24,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 2,
-          "previousDeals": 0,
-          "acceptedDeals": 2,
-          "rejectedDeals": 21,
-          "retained": 4
-        },
-        "durationMs": 105956,
-        "rejectedByReason": {
-          "alcohol-offer": 4,
-          "no-concrete-offer": 16,
-          "excluded-promotion-type": 1
-        },
-        "errorCount": 3,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.7,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 6
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 43,
-      "coverageScore": 11,
-      "precisionScore": 56,
-      "sourceWeightScore": 41
     },
     {
       "sourceKey": "food3",
