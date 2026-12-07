@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T15:47:41.529Z",
+  "checkedAt": "2026-12-07T16:58:38.282Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-07T15:46:22.790Z",
+    "observedAt": "2026-12-07T16:57:37.510Z",
     "inventoryCandidates": 747,
     "inventoryDistinct": 722,
     "sources": [
@@ -582,19 +582,22 @@
       {
         "source": "food-providers",
         "label": "food-providers",
-        "observedAt": "2026-12-07T12:09:42.627Z",
-        "startedAt": "2026-12-07T12:09:42.627Z",
-        "finishedAt": null,
-        "outcome": "deferred",
+        "observedAt": "2026-12-07T16:55:16.893Z",
+        "startedAt": "2026-12-07T16:54:54.651Z",
+        "finishedAt": "2026-12-07T16:55:16.893Z",
+        "outcome": "partial",
         "freshness": "fresh",
-        "collectorCounts": {},
+        "collectorCounts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
         "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
+          "scope": "collector-output",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -700,15 +703,15 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-07T15:47:35.820Z",
-    "runId": "47858051926",
+    "observedAt": "2026-12-07T16:58:36.795Z",
+    "runId": "47872758685",
     "checked": 335,
     "sourceValid": 0,
     "blocked": 335,
     "reasonOccurrences": {
       "offer-not-proven": 250,
       "outside-source-age": 129,
-      "source-url-invalid": 20,
+      "source-url-invalid": 23,
       "excluded-source": 47,
       "other": 20,
       "expired": 9,
@@ -728,15 +731,15 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-07T15:40:57.649Z",
-    "feedbackSnapshotAt": "2026-12-07T15:40:57.649Z",
+    "asOf": "2026-12-07T16:40:23.665Z",
+    "feedbackSnapshotAt": "2026-12-07T16:40:23.665Z",
     "lastPublicCheck": "2026-12-06T19:20:19.057Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-11-30T15:40:57.649Z",
-        "to": "2026-12-07T15:40:57.649Z",
-        "confirmedSlack": 230,
+        "from": "2026-11-30T16:40:23.665Z",
+        "to": "2026-12-07T16:40:23.665Z",
+        "confirmedSlack": 228,
         "confirmedApproved": 23,
         "observedPublic": 15,
         "sources": [
@@ -754,7 +757,7 @@
           },
           {
             "source": "Firecrawl Gastro #2",
-            "confirmedSlack": 38,
+            "confirmedSlack": 36,
             "confirmedApproved": 4,
             "observedPublic": 2
           },
@@ -858,9 +861,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-07T15:40:57.649Z",
-        "to": "2026-12-07T15:40:57.649Z",
-        "confirmedSlack": 734,
+        "from": "2026-11-07T16:40:23.665Z",
+        "to": "2026-12-07T16:40:23.665Z",
+        "confirmedSlack": 733,
         "confirmedApproved": 103,
         "observedPublic": 89,
         "sources": [
@@ -878,7 +881,7 @@
           },
           {
             "source": "Meta Instagram Hashtag API",
-            "confirmedSlack": 151,
+            "confirmedSlack": 150,
             "confirmedApproved": 14,
             "observedPublic": 12
           },
@@ -1053,11 +1056,11 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-07T15:47:06.340Z",
-      "knownKeys": 855
+      "observedAt": "2026-12-07T16:58:09.290Z",
+      "knownKeys": 854
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-07T15:41:13.748Z",
+      "observedAt": "2026-12-07T16:40:34.284Z",
       "listedOffers": 77
     },
     "currentlyHeldApproved": null,

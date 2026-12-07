@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T15:46:22.790Z",
+  "generatedAt": "2026-12-07T16:57:37.510Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-07T15:40:57.649Z",
+      "feedbackUpdatedAt": "2026-12-07T16:40:23.665Z",
       "lastPublicCheck": "2026-12-06T19:20:19.057Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -134,18 +134,18 @@
     ],
     "topCoverageSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 75,
+        "totalDeals": 94,
+        "fresh1dCount": 18
+      },
+      {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 65,
         "totalDeals": 135,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 64,
-        "totalDeals": 94,
-        "fresh1dCount": 18
       },
       {
         "sourceKey": "member-benefits",
@@ -162,11 +162,11 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "gutscheine",
-        "sourceLabel": "Gutscheine.at",
-        "coverageScore": 39,
-        "totalDeals": 34,
-        "fresh1dCount": 34
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 25,
+        "totalDeals": 36,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -203,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 63,
+        "totalDeals": 94
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "sourceWeightScore": 62,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 94
       },
       {
         "sourceKey": "food3",
@@ -258,6 +258,7 @@
         "sourceLabel": "food-providers",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -301,6 +302,7 @@
         "meta-instagram",
         "tiktok",
         "instagram-ai",
+        "food-providers",
         "vienna-websites"
       ]
     }
@@ -470,7 +472,7 @@
       ],
       "healthScore": 74,
       "missionFitScore": 78,
-      "coverageScore": 13,
+      "coverageScore": 14,
       "precisionScore": 68,
       "sourceWeightScore": 62
     },
@@ -809,7 +811,7 @@
       "duplicateDeals": 18,
       "duplicateAcrossSources": 15,
       "fresh1dCount": 18,
-      "fresh7dCount": 83,
+      "fresh7dCount": 82,
       "viennaCount": 94,
       "foodDrinkCount": 63,
       "promoCount": 57,
@@ -906,9 +908,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 61,
-      "coverageScore": 64,
+      "coverageScore": 75,
       "precisionScore": 73,
-      "sourceWeightScore": 61
+      "sourceWeightScore": 63
     },
     {
       "sourceKey": "instagram-ai",
@@ -993,9 +995,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 58,
-      "coverageScore": 17,
+      "coverageScore": 18,
       "precisionScore": 67,
-      "sourceWeightScore": 49
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "joe",
@@ -1091,9 +1093,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 70,
-      "coverageScore": 17,
+      "coverageScore": 20,
       "precisionScore": 62,
-      "sourceWeightScore": 52
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "instagram-discovery",
@@ -1657,7 +1659,7 @@
       "uniqueDeals": 34,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 34,
+      "fresh1dCount": 0,
       "fresh7dCount": 34,
       "viennaCount": 0,
       "foodDrinkCount": 1,
@@ -1684,7 +1686,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 0,
@@ -1725,15 +1727,16 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 22,
-      "coverageScore": 39,
-      "precisionScore": 26,
-      "sourceWeightScore": 27
+      "missionFitScore": 0,
+      "coverageScore": 16,
+      "precisionScore": 14,
+      "sourceWeightScore": 13
     },
     {
       "sourceKey": "gemeinde",
@@ -2128,7 +2131,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 62,
-      "coverageScore": 16,
+      "coverageScore": 18,
       "precisionScore": 68,
       "sourceWeightScore": 44
     },
@@ -2617,23 +2620,26 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "skipped",
-        "outcome": "deferred",
-        "startedAt": "2026-12-07T12:09:42.627Z",
-        "finishedAt": null,
-        "observedAt": "2026-12-07T12:09:42.627Z",
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": "2026-12-07T16:54:54.651Z",
+        "finishedAt": "2026-12-07T16:55:16.893Z",
+        "observedAt": "2026-12-07T16:55:16.893Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {},
+        "counts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
@@ -2652,6 +2658,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
