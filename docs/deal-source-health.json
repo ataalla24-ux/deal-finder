@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T09:32:49.643Z",
+  "generatedAt": "2026-12-07T09:34:31.576Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 749,
-    "uniqueCandidates": 703,
-    "distinctCandidates": 725,
+    "totalCandidates": 750,
+    "uniqueCandidates": 704,
+    "distinctCandidates": 726,
     "duplicateClusters": 22,
     "topHealthySources": [
       {
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 59,
-        "totalDeals": 92,
-        "fresh1dCount": 12
+        "coverageScore": 61,
+        "totalDeals": 93,
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gastro2",
@@ -189,16 +189,16 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 73,
+        "totalDeals": 93
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 72,
-        "totalDeals": 92
       }
     ],
     "topWeightedSources": [
@@ -211,8 +211,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 92
+        "sourceWeightScore": 60,
+        "totalDeals": 93
       },
       {
         "sourceKey": "tiktok",
@@ -985,44 +985,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 92,
-      "uniqueDeals": 73,
+      "totalDeals": 93,
+      "uniqueDeals": 74,
       "duplicateDeals": 19,
       "duplicateAcrossSources": 16,
-      "fresh1dCount": 12,
+      "fresh1dCount": 15,
       "fresh7dCount": 80,
-      "viennaCount": 92,
-      "foodDrinkCount": 62,
-      "promoCount": 54,
+      "viennaCount": 93,
+      "foodDrinkCount": 63,
+      "promoCount": 55,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "☝️ AKTION!",
-        "Gutschein online kaufen und sofort verschenken",
-        "🎄✨ Mit einem Som Kitchen Gutschein verschenkst du ein bisschen Thailand und jede Menge Thai-Genuss – perfekt für alle Curry-, Noodle- und W"
+        "🚨Sushi-Bowls für nur 1 EURO!",
+        "Nur 1 € pro Bowl für die ersten 500 Personen, die am 07.12. ab 13:00 zum Zushi Market kommen und zushimarket auf Instagram folgen Ausserdem",
+        "Suppe, Tagessalat und Hauptgericht um € 10,90 – Montag bis Freitag von 12 bis 14 Uhr, täglich frisch gekocht"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-07T08:11:39.677Z",
-        "finishedAt": "2026-12-07T08:17:05.063Z",
-        "observedAt": "2026-12-07T08:17:05.063Z",
+        "startedAt": "2026-12-07T09:24:48.819Z",
+        "finishedAt": "2026-12-07T09:32:48.499Z",
+        "observedAt": "2026-12-07T09:32:48.499Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1457,
-          "freshlyVerified": 10,
-          "retained": 82,
-          "newCollectorIds": 0
+          "freshPostsFetched": 2363,
+          "freshlyVerified": 18,
+          "retained": 75,
+          "newCollectorIds": 3
         },
         "lastSuccessfulAt": "2026-12-07T06:49:10.229Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 3,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 104,
@@ -1031,17 +1031,17 @@
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.2,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
+      "averageQualityScore": 86.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 57
+          "count": 58
         },
         {
           "value": "shopping",
@@ -1067,7 +1067,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 53
+          "count": 52
         },
         {
           "value": "gratis",
@@ -1075,7 +1075,7 @@
         },
         {
           "value": "bogo",
-          "count": 12
+          "count": 14
         },
         {
           "value": "gewinnspiel",
@@ -1083,14 +1083,13 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 59,
-      "precisionScore": 72,
-      "sourceWeightScore": 59
+      "missionFitScore": 61,
+      "coverageScore": 61,
+      "precisionScore": 73,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "instagram-ai",
@@ -1102,7 +1101,7 @@
       "duplicateDeals": 7,
       "duplicateAcrossSources": 7,
       "fresh1dCount": 4,
-      "fresh7dCount": 15,
+      "fresh7dCount": 14,
       "viennaCount": 15,
       "foodDrinkCount": 13,
       "promoCount": 5,
@@ -1142,7 +1141,7 @@
       "uniqueRate": 0.5,
       "duplicateRate": 0.5,
       "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.9,
       "promoRate": 0.3,
