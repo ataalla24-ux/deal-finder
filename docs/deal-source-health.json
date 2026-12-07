@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T05:56:21.749Z",
+  "generatedAt": "2026-12-07T06:50:03.206Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -82,6 +82,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 71,
+        "totalDeals": 94
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 65,
@@ -92,21 +98,9 @@
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 64,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 58,
-        "totalDeals": 102
       }
     ],
     "topMissionSources": [
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "missionFitScore": 70,
-        "totalDeals": 9
-      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -130,6 +124,12 @@
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 63,
+        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
@@ -203,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 65,
+        "totalDeals": 94
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 60,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 94
       },
       {
         "sourceKey": "tiktok",
@@ -302,7 +302,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "instagram-ai",
         "vienna-websites"
       ]
@@ -487,6 +486,117 @@
       "coverageScore": 13,
       "precisionScore": 75,
       "sourceWeightScore": 58
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 94,
+      "uniqueDeals": 77,
+      "duplicateDeals": 17,
+      "duplicateAcrossSources": 14,
+      "fresh1dCount": 13,
+      "fresh7dCount": 84,
+      "viennaCount": 94,
+      "foodDrinkCount": 64,
+      "promoCount": 55,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "☝️ AKTION!",
+        "Gutschein online kaufen und sofort verschenken",
+        "🎄✨ Mit einem Som Kitchen Gutschein verschenkst du ein bisschen Thailand und jede Menge Thai-Genuss – perfekt für alle Curry-, Noodle- und W"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-07T06:39:53.987Z",
+        "finishedAt": "2026-12-07T06:49:10.229Z",
+        "observedAt": "2026-12-07T06:49:10.229Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 126,
+          "freshlyVerified": 7,
+          "retained": 87,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-07T06:49:10.229Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 104,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 59
+        },
+        {
+          "value": "shopping",
+          "count": 17
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 54
+        },
+        {
+          "value": "gratis",
+          "count": 27
+        },
+        {
+          "value": "bogo",
+          "count": 12
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 71,
+      "missionFitScore": 59,
+      "coverageScore": 57,
+      "precisionScore": 72,
+      "sourceWeightScore": 65
     },
     {
       "sourceKey": "firecrawl5",
@@ -895,118 +1005,6 @@
       "sourceWeightScore": 46
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 94,
-      "uniqueDeals": 77,
-      "duplicateDeals": 17,
-      "duplicateAcrossSources": 14,
-      "fresh1dCount": 13,
-      "fresh7dCount": 84,
-      "viennaCount": 94,
-      "foodDrinkCount": 64,
-      "promoCount": 55,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "☝️ AKTION!",
-        "Gutschein online kaufen und sofort verschenken",
-        "🎄✨ Mit einem Som Kitchen Gutschein verschenkst du ein bisschen Thailand und jede Menge Thai-Genuss – perfekt für alle Curry-, Noodle- und W"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-07T05:25:05.130Z",
-        "finishedAt": "2026-12-07T05:29:44.672Z",
-        "observedAt": "2026-12-07T05:29:44.672Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 318,
-          "freshlyVerified": 17,
-          "retained": 77,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-06T15:04:18.901Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 104,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 59
-        },
-        {
-          "value": "shopping",
-          "count": 17
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 54
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "bogo",
-          "count": 12
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 57,
-      "precisionScore": 72,
-      "sourceWeightScore": 59
-    },
-    {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
@@ -1212,7 +1210,7 @@
       "uniqueDeals": 9,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 6,
+      "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 0,
       "foodDrinkCount": 9,
@@ -1259,7 +1257,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.7,
+      "fresh1dRate": 0,
       "fresh7dRate": 0.7,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -1293,13 +1291,14 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
+        "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 70,
-      "coverageScore": 16,
-      "precisionScore": 62,
-      "sourceWeightScore": 52
+      "missionFitScore": 55,
+      "coverageScore": 12,
+      "precisionScore": 53,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "instagram-discovery",
