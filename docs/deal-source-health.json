@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T06:50:03.206Z",
+  "generatedAt": "2026-12-07T07:12:37.552Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 759,
-    "uniqueCandidates": 717,
-    "distinctCandidates": 737,
+    "totalCandidates": 746,
+    "uniqueCandidates": 704,
+    "distinctCandidates": 724,
     "duplicateClusters": 20,
     "topHealthySources": [
       {
@@ -102,6 +102,12 @@
     ],
     "topMissionSources": [
       {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "missionFitScore": 70,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "missionFitScore": 68,
@@ -124,19 +130,13 @@
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 63,
-        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 67,
+        "coverageScore": 71,
         "totalDeals": 110,
         "fresh1dCount": 13
       },
@@ -144,27 +144,27 @@
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 65,
-        "totalDeals": 148,
+        "totalDeals": 135,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 57,
+        "coverageScore": 61,
         "totalDeals": 94,
         "fresh1dCount": 13
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 51,
+        "coverageScore": 55,
         "totalDeals": 102,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 37,
+        "coverageScore": 39,
         "totalDeals": 34,
         "fresh1dCount": 34
       }
@@ -229,7 +229,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 55,
+        "sourceWeightScore": 56,
         "totalDeals": 110
       }
     ],
@@ -483,7 +483,7 @@
       ],
       "healthScore": 76,
       "missionFitScore": 60,
-      "coverageScore": 13,
+      "coverageScore": 14,
       "precisionScore": 75,
       "sourceWeightScore": 58
     },
@@ -594,7 +594,7 @@
       ],
       "healthScore": 71,
       "missionFitScore": 59,
-      "coverageScore": 57,
+      "coverageScore": 61,
       "precisionScore": 72,
       "sourceWeightScore": 65
     },
@@ -690,7 +690,7 @@
       ],
       "healthScore": 65,
       "missionFitScore": 68,
-      "coverageScore": 14,
+      "coverageScore": 15,
       "precisionScore": 75,
       "sourceWeightScore": 58
     },
@@ -896,9 +896,9 @@
       ],
       "healthScore": 58,
       "missionFitScore": 51,
-      "coverageScore": 51,
+      "coverageScore": 55,
       "precisionScore": 52,
-      "sourceWeightScore": 53
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "firecrawl4",
@@ -1000,9 +1000,96 @@
       ],
       "healthScore": 56,
       "missionFitScore": 51,
-      "coverageScore": 20,
+      "coverageScore": 21,
       "precisionScore": 51,
       "sourceWeightScore": 46
+    },
+    {
+      "sourceKey": "instagram-discovery",
+      "file": "deals-pending-instagram-discovery.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Daily Sync Instagram Discovery",
+      "totalDeals": 3,
+      "uniqueDeals": 3,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 3,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Döner-Deal bei Mahnoor",
+        "Gratis bei Mahnoor",
+        "Gratis bei Mahnoor"
+      ],
+      "lastRun": {
+        "status": "collected",
+        "outcome": "success",
+        "startedAt": null,
+        "finishedAt": "2026-12-07T07:11:30.821Z",
+        "observedAt": "2026-12-07T07:11:30.821Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-discovery-report.json",
+        "counts": {
+          "visitedPosts": 32,
+          "acceptedDeals": 3,
+          "retained": 2
+        },
+        "lastSuccessfulAt": "2026-12-07T07:11:30.821Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.3,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 91.3,
+      "topCategories": [
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 2
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 45,
+      "coverageScore": 9,
+      "precisionScore": 47,
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "instagram-ai",
@@ -1091,7 +1178,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 55,
-      "coverageScore": 15,
+      "coverageScore": 16,
       "precisionScore": 65,
       "sourceWeightScore": 48
     },
@@ -1210,7 +1297,7 @@
       "uniqueDeals": 9,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 6,
       "fresh7dCount": 6,
       "viennaCount": 0,
       "foodDrinkCount": 9,
@@ -1224,9 +1311,9 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-06T06:41:49.230Z",
-        "finishedAt": "2026-12-06T06:42:11.206Z",
-        "observedAt": "2026-12-06T06:42:11.206Z",
+        "startedAt": "2026-12-07T07:11:33.838Z",
+        "finishedAt": "2026-12-07T07:11:55.932Z",
+        "observedAt": "2026-12-07T07:11:55.932Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-joe.json",
         "counts": {
@@ -1237,7 +1324,7 @@
           "acceptedDeals": 9,
           "rejectedDeals": 0
         },
-        "durationMs": 21976,
+        "durationMs": 22094,
         "rejectedByReason": {},
         "errorCount": 1,
         "lastSuccessfulAt": null
@@ -1257,7 +1344,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.7,
       "fresh7dRate": 0.7,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -1291,117 +1378,28 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
-        "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 55,
-      "coverageScore": 12,
-      "precisionScore": 53,
-      "sourceWeightScore": 45
-    },
-    {
-      "sourceKey": "instagram-discovery",
-      "file": "deals-pending-instagram-discovery.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Daily Sync Instagram Discovery",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gratis bei Mahnoor",
-        "Gratis bei Mahnoor",
-        "Mahnoor: Rabatt"
-      ],
-      "lastRun": {
-        "status": "collected",
-        "outcome": "success",
-        "startedAt": null,
-        "finishedAt": "2026-12-06T06:41:46.128Z",
-        "observedAt": "2026-12-06T06:41:46.128Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-discovery-report.json",
-        "counts": {
-          "visitedPosts": 32,
-          "acceptedDeals": 0,
-          "retained": 3
-        },
-        "lastSuccessfulAt": "2026-12-06T06:41:46.128Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.7,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 87,
-      "topCategories": [
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 2
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 39,
-      "missionFitScore": 20,
-      "coverageScore": 5,
-      "precisionScore": 29,
-      "sourceWeightScore": 24
+      "missionFitScore": 70,
+      "coverageScore": 17,
+      "precisionScore": 62,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "vienna-promo-radar",
       "file": "deals-pending-vienna-promo-radar.json",
       "inventoryAvailable": true,
       "sourceLabel": "Vienna Promo Radar",
-      "totalDeals": 148,
-      "uniqueDeals": 144,
+      "totalDeals": 135,
+      "uniqueDeals": 131,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 0,
-      "foodDrinkCount": 65,
-      "promoCount": 28,
+      "foodDrinkCount": 54,
+      "promoCount": 25,
       "missingUrlCount": 0,
       "sampleTitles": [
         "GRATIS: Große Öffi-Aktion – Klimaticket um nur 33 € und 20.000 Gratis-Tageskarten",
@@ -1430,7 +1428,7 @@
       "foodDrinkRate": 0.4,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 38.3,
+      "averageQualityScore": 37.9,
       "topCategories": [
         {
           "value": "essen",
@@ -1442,29 +1440,29 @@
         },
         {
           "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 15
+          "count": 18
         },
         {
           "value": "fitness",
-          "count": 13
+          "count": 12
         },
         {
           "value": "beauty",
           "count": 8
+        },
+        {
+          "value": "kaffee",
+          "count": 6
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 122
+          "count": 111
         },
         {
           "value": "gratis",
-          "count": 23
+          "count": 21
         },
         {
           "value": "freebie",
@@ -1582,9 +1580,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 63,
-      "coverageScore": 67,
+      "coverageScore": 71,
       "precisionScore": 72,
-      "sourceWeightScore": 55
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "power",
@@ -1701,7 +1699,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 45,
-      "coverageScore": 23,
+      "coverageScore": 25,
       "precisionScore": 53,
       "sourceWeightScore": 37
     },
@@ -1773,7 +1771,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 20,
+      "coverageScore": 21,
       "precisionScore": 35,
       "sourceWeightScore": 27
     },
@@ -1860,7 +1858,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 22,
-      "coverageScore": 37,
+      "coverageScore": 39,
       "precisionScore": 26,
       "sourceWeightScore": 27
     },
@@ -1928,7 +1926,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 19,
+      "coverageScore": 20,
       "precisionScore": 36,
       "sourceWeightScore": 27
     },
@@ -1996,7 +1994,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 19,
+      "coverageScore": 20,
       "precisionScore": 36,
       "sourceWeightScore": 27
     },
@@ -2064,7 +2062,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 17,
+      "coverageScore": 18,
       "precisionScore": 36,
       "sourceWeightScore": 27
     },
@@ -2159,7 +2157,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 51,
-      "coverageScore": 14,
+      "coverageScore": 15,
       "precisionScore": 54,
       "sourceWeightScore": 37
     },
@@ -2227,9 +2225,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 0,
-      "coverageScore": 3,
+      "coverageScore": 4,
       "precisionScore": 14,
-      "sourceWeightScore": 10
+      "sourceWeightScore": 11
     },
     {
       "sourceKey": "instagram-verified",
@@ -2851,8 +2849,8 @@
         "status": "disabled",
         "outcome": "disabled",
         "startedAt": null,
-        "finishedAt": "2026-12-06T06:41:46.135Z",
-        "observedAt": "2026-12-06T06:41:46.135Z",
+        "finishedAt": "2026-12-07T07:11:30.829Z",
+        "observedAt": "2026-12-07T07:11:30.829Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-web-report.json",
         "counts": {
