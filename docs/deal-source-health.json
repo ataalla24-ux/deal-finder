@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T20:25:00.708Z",
+  "generatedAt": "2026-12-07T20:26:45.119Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 752,
-    "uniqueCandidates": 708,
-    "distinctCandidates": 728,
+    "totalCandidates": 751,
+    "uniqueCandidates": 707,
+    "distinctCandidates": 727,
     "duplicateClusters": 20,
     "topHealthySources": [
       {
@@ -2141,20 +2141,20 @@
       "file": "deals-pending-flights.json",
       "inventoryAvailable": true,
       "sourceLabel": "Flights Vienna",
-      "totalDeals": 8,
-      "uniqueDeals": 8,
+      "totalDeals": 7,
+      "uniqueDeals": 7,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
+      "fresh1dCount": 7,
+      "fresh7dCount": 7,
       "viennaCount": 0,
       "foodDrinkCount": 0,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Hin & zurück nach Krakow ab €30.31",
-        "Hin & zurück nach Bari ab €37.18",
-        "Hin & zurück nach Cologne ab €43.20"
+        "Hin & zurück nach Krakow ab €31.98",
+        "Hin & zurück nach Milan ab €33.98",
+        "Hin & zurück nach Larnaca ab €38.98"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -2172,38 +2172,36 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 0,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 76.5,
+      "averageQualityScore": 78.9,
       "topCategories": [
         {
           "value": "reisen",
-          "count": 8
+          "count": 7
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 8
+          "count": 7
         }
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 0,
-      "coverageScore": 4,
-      "precisionScore": 14,
-      "sourceWeightScore": 11
+      "missionFitScore": 22,
+      "coverageScore": 8,
+      "precisionScore": 26,
+      "sourceWeightScore": 21
     },
     {
       "sourceKey": "instagram-verified",
