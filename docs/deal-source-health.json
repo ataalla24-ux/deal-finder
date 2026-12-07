@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:12:29.625Z",
+  "generatedAt": "2026-12-07T11:14:25.089Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-06T22:42:12.368Z",
+        "observedAt": "2026-12-07T11:12:48.088Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,11 +43,11 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-06T22:42:12.368Z",
-        "status": "no-block-reported",
-        "reason": "",
-        "retryAt": "",
-        "attempted": 1,
+        "observedAt": "2026-12-07T11:12:48.088Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-07T15:10:12.099Z",
+        "attempted": 2,
         "deliveredToSlack": null
       }
     ]
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 748,
-    "uniqueCandidates": 702,
-    "distinctCandidates": 723,
+    "totalCandidates": 746,
+    "uniqueCandidates": 700,
+    "distinctCandidates": 721,
     "duplicateClusters": 21,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 78,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "healthScore": 76,
-        "totalDeals": 3
       },
       {
         "sourceKey": "meta-instagram",
@@ -98,9 +92,21 @@
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 64,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 58,
+        "totalDeals": 102
       }
     ],
     "topMissionSources": [
+      {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "missionFitScore": 78,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
@@ -124,12 +130,6 @@
         "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
         "totalDeals": 110
-      },
-      {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 63,
-        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
@@ -171,6 +171,12 @@
     ],
     "topPrecisionSources": [
       {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "precisionScore": 88,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 77,
@@ -179,12 +185,6 @@
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "precisionScore": 75,
-        "totalDeals": 3
-      },
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
         "precisionScore": 75,
         "totalDeals": 3
       },
@@ -217,8 +217,8 @@
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
-        "sourceWeightScore": 58,
-        "totalDeals": 3
+        "sourceWeightScore": 60,
+        "totalDeals": 1
       },
       {
         "sourceKey": "firecrawl5",
@@ -299,6 +299,7 @@
       "completedWithErrors": [
         "joe",
         "power",
+        "tiktok",
         "instagram-ai",
         "vienna-websites"
       ]
@@ -394,95 +395,6 @@
       "coverageScore": 13,
       "precisionScore": 77,
       "sourceWeightScore": 60
-    },
-    {
-      "sourceKey": "tiktok",
-      "file": "deals-pending-tiktok.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "TikTok Scanner",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 1,
-      "fresh7dCount": 2,
-      "viennaCount": 3,
-      "foodDrinkCount": 1,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Persisches Restaurant von einer Zuschauerin gerettet",
-        "Eintritt: KOSTENLOS",
-        "Eintritt: KOSTENLOS Eintritt: KOSTENLOS"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-06T22:39:57.426Z",
-        "finishedAt": "2026-12-06T22:42:12.368Z",
-        "observedAt": "2026-12-06T22:42:12.368Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "tiktok-scanner-report.json",
-        "counts": {
-          "checkedVideos": 19,
-          "acceptedDeals": 3
-        },
-        "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 6,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 0.7,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.3,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "kirche",
-          "count": 1
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 2
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "geringe Food-/Drink-Relevanz"
-      ],
-      "healthScore": 76,
-      "missionFitScore": 60,
-      "coverageScore": 14,
-      "precisionScore": 75,
-      "sourceWeightScore": 58
     },
     {
       "sourceKey": "meta-instagram",
@@ -1279,6 +1191,82 @@
       "coverageScore": 17,
       "precisionScore": 62,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "tiktok",
+      "file": "deals-pending-tiktok.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "TikTok Scanner",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "1 + 1 AKTION🔥 beim Kauf von einem Döner ist der 2"
+      ],
+      "lastRun": {
+        "status": "discovery-degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-07T11:10:09.981Z",
+        "finishedAt": "2026-12-07T11:12:48.088Z",
+        "observedAt": "2026-12-07T11:12:48.088Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "tiktok-scanner-report.json",
+        "counts": {
+          "checkedVideos": 25,
+          "acceptedDeals": 1
+        },
+        "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 6,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 80,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 78,
+      "coverageScore": 15,
+      "precisionScore": 88,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "vienna-promo-radar",

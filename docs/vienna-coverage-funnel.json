@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T11:13:51.721Z",
+  "checkedAt": "2026-12-07T11:15:37.196Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-07T11:12:29.625Z",
-    "inventoryCandidates": 748,
-    "inventoryDistinct": 723,
+    "observedAt": "2026-12-07T11:14:25.089Z",
+    "inventoryCandidates": 746,
+    "inventoryDistinct": 721,
     "sources": [
       {
         "source": "food3",
@@ -22,27 +22,6 @@
           "acceptedDeals": 2,
           "rejectedDeals": 1,
           "retained": 1
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "tiktok",
-        "label": "TikTok Scanner",
-        "observedAt": "2026-12-06T22:42:12.368Z",
-        "startedAt": "2026-12-06T22:39:57.426Z",
-        "finishedAt": "2026-12-06T22:42:12.368Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "checkedVideos": 19,
-          "acceptedDeals": 3
         },
         "matched": {
           "scope": null,
@@ -238,6 +217,27 @@
           "previousDeals": 0,
           "acceptedDeals": 9,
           "rejectedDeals": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
+        "source": "tiktok",
+        "label": "TikTok Scanner",
+        "observedAt": "2026-12-07T11:12:48.088Z",
+        "startedAt": "2026-12-07T11:10:09.981Z",
+        "finishedAt": "2026-12-07T11:12:48.088Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "checkedVideos": 25,
+          "acceptedDeals": 1
         },
         "matched": {
           "scope": null,
@@ -700,20 +700,20 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-07T11:13:47.129Z",
-    "runId": "47807643339",
+    "observedAt": "2026-12-07T11:15:34.311Z",
+    "runId": "47807829456",
     "checked": 336,
-    "sourceValid": 0,
-    "blocked": 336,
+    "sourceValid": 1,
+    "blocked": 335,
     "reasonOccurrences": {
-      "offer-not-proven": 253,
+      "offer-not-proven": 249,
       "outside-source-age": 131,
-      "source-url-invalid": 20,
+      "source-url-invalid": 23,
       "expired": 10,
       "excluded-source": 47,
       "future-source-date": 3,
+      "other": 20,
       "vienna-unproven": 25,
-      "other": 17,
       "source-conflict": 6,
       "contest": 8,
       "original-date-unproven": 134
@@ -726,21 +726,21 @@
       "already-queued": 1
     },
     "tiktokDispositions": {
-      "already-seen-post": 3,
-      "validator-blocked": 1
+      "already-seen-post": 1,
+      "slack-confirmed": 1
     },
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-07T11:11:14.144Z",
-    "feedbackSnapshotAt": "2026-12-07T11:11:14.144Z",
+    "asOf": "2026-12-07T11:15:34.953Z",
+    "feedbackSnapshotAt": "2026-12-07T11:15:34.953Z",
     "lastPublicCheck": "2026-12-06T19:20:19.057Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-11-30T11:11:14.144Z",
-        "to": "2026-12-07T11:11:14.144Z",
-        "confirmedSlack": 230,
+        "from": "2026-11-30T11:15:34.953Z",
+        "to": "2026-12-07T11:15:34.953Z",
+        "confirmedSlack": 231,
         "confirmedApproved": 23,
         "observedPublic": 16,
         "sources": [
@@ -799,16 +799,16 @@
             "observedPublic": 0
           },
           {
+            "source": "tiktok-deals-scanner",
+            "confirmedSlack": 7,
+            "confirmedApproved": 0,
+            "observedPublic": 0
+          },
+          {
             "source": "Flights Vienna",
             "confirmedSlack": 6,
             "confirmedApproved": 4,
             "observedPublic": 4
-          },
-          {
-            "source": "tiktok-deals-scanner",
-            "confirmedSlack": 6,
-            "confirmedApproved": 0,
-            "observedPublic": 0
           },
           {
             "source": "Firecrawl Gastro #2 Search",
@@ -862,9 +862,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-07T11:11:14.144Z",
-        "to": "2026-12-07T11:11:14.144Z",
-        "confirmedSlack": 741,
+        "from": "2026-11-07T11:15:34.953Z",
+        "to": "2026-12-07T11:15:34.953Z",
+        "confirmedSlack": 742,
         "confirmedApproved": 106,
         "observedPublic": 93,
         "sources": [
@@ -918,7 +918,7 @@
           },
           {
             "source": "tiktok-deals-scanner",
-            "confirmedSlack": 11,
+            "confirmedSlack": 12,
             "confirmedApproved": 1,
             "observedPublic": 1
           },
@@ -1053,12 +1053,18 @@
       "reason": "search-cooldown",
       "observedAt": "2026-12-07T09:10:19.730Z",
       "retryAt": "2026-12-07T19:42:35.507Z"
+    },
+    {
+      "lane": "tiktok-web-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-07T11:12:48.088Z",
+      "retryAt": "2026-12-07T15:10:12.099Z"
     }
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-07T11:04:48.038Z",
-      "knownKeys": 862
+      "observedAt": "2026-12-07T11:15:34.978Z",
+      "knownKeys": 863
     },
     "repositoryFeed": {
       "observedAt": "2026-12-07T11:11:27.290Z",
