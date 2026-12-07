@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-07T19:39:20.201Z",
+  "generatedAt": "2026-12-07T20:05:18.785Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-07T15:29:38.055Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-07T19:42:35.507Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-07T18:57:10.704Z",
+      "feedbackUpdatedAt": "2026-12-07T19:43:28.439Z",
       "lastPublicCheck": "2026-12-06T19:20:19.057Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 745,
-    "uniqueCandidates": 701,
-    "distinctCandidates": 721,
+    "totalCandidates": 744,
+    "uniqueCandidates": 700,
+    "distinctCandidates": 720,
     "duplicateClusters": 20,
     "topHealthySources": [
       {
@@ -136,16 +136,9 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 79,
+        "coverageScore": 72,
         "totalDeals": 110,
         "fresh1dCount": 13
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 74,
-        "totalDeals": 92,
-        "fresh1dCount": 18
       },
       {
         "sourceKey": "vienna-promo-radar",
@@ -155,6 +148,13 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 62,
+        "totalDeals": 92,
+        "fresh1dCount": 16
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 55,
@@ -162,11 +162,11 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 25,
-        "totalDeals": 36,
-        "fresh1dCount": 0
+        "sourceKey": "gutscheine",
+        "sourceLabel": "Gutscheine.at",
+        "coverageScore": 38,
+        "totalDeals": 33,
+        "fresh1dCount": 33
       }
     ],
     "topPrecisionSources": [
@@ -205,7 +205,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 69,
+        "sourceWeightScore": 67,
         "totalDeals": 92
       },
       {
@@ -471,7 +471,7 @@
       ],
       "healthScore": 74,
       "missionFitScore": 78,
-      "coverageScore": 14,
+      "coverageScore": 13,
       "precisionScore": 68,
       "sourceWeightScore": 62
     },
@@ -484,7 +484,7 @@
       "uniqueDeals": 75,
       "duplicateDeals": 17,
       "duplicateAcrossSources": 14,
-      "fresh1dCount": 18,
+      "fresh1dCount": 16,
       "fresh7dCount": 82,
       "viennaCount": 92,
       "foodDrinkCount": 63,
@@ -580,9 +580,9 @@
       "issues": [],
       "healthScore": 72,
       "missionFitScore": 61,
-      "coverageScore": 74,
+      "coverageScore": 62,
       "precisionScore": 73,
-      "sourceWeightScore": 69
+      "sourceWeightScore": 67
     },
     {
       "sourceKey": "firecrawl5",
@@ -992,9 +992,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 56,
-      "coverageScore": 17,
+      "coverageScore": 16,
       "precisionScore": 66,
-      "sourceWeightScore": 49
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "joe",
@@ -1090,9 +1090,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 70,
-      "coverageScore": 20,
+      "coverageScore": 17,
       "precisionScore": 62,
-      "sourceWeightScore": 53
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "instagram-discovery",
@@ -1452,9 +1452,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 63,
-      "coverageScore": 79,
+      "coverageScore": 72,
       "precisionScore": 72,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "power",
@@ -1648,94 +1648,6 @@
       "sourceWeightScore": 27
     },
     {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 34,
-      "uniqueDeals": 34,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 34,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "100 € weloveholidays Gutschein für alle Buchungen",
-        "Advents-Deals: Bis zu 50% Rabatt auf alles bei Witt Weiden",
-        "Bis zu 50% Rabatt auf Weihnachtsangebote bei Jalousiescout"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 17,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 46.6,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 29
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "technik",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 28
-        },
-        {
-          "value": "gutschein",
-          "count": 5
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 0,
-      "coverageScore": 16,
-      "precisionScore": 14,
-      "sourceWeightScore": 13
-    },
-    {
       "sourceKey": "gemeinde",
       "file": "deals-pending-gemeinde.json",
       "inventoryAvailable": true,
@@ -1801,6 +1713,97 @@
       "missionFitScore": 28,
       "coverageScore": 20,
       "precisionScore": 36,
+      "sourceWeightScore": 27
+    },
+    {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 33,
+      "uniqueDeals": 33,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 33,
+      "fresh7dCount": 33,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Bis zu 40 € Rabatt auf Pauschalreisen",
+        "Bis zu 30 € Rabatt auf Hotelbuchungen",
+        "Winter Special: 150 € Rabattcode für viele Notebooks mit Windows 11 Home"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 17,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 48.9,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 25
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        },
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "kirche",
+          "count": 1
+        },
+        {
+          "value": "technik",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 31
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 22,
+      "coverageScore": 38,
+      "precisionScore": 26,
       "sourceWeightScore": 27
     },
     {
@@ -2043,7 +2046,7 @@
       "uniqueDeals": 3,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 7,
-      "fresh1dCount": 2,
+      "fresh1dCount": 0,
       "fresh7dCount": 10,
       "viennaCount": 10,
       "foodDrinkCount": 9,
@@ -2091,7 +2094,7 @@
       },
       "uniqueRate": 0.3,
       "duplicateRate": 0.7,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.9,
@@ -2123,14 +2126,15 @@
         }
       ],
       "issues": [
+        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 25,
-      "missionFitScore": 59,
-      "coverageScore": 17,
-      "precisionScore": 67,
-      "sourceWeightScore": 43
+      "missionFitScore": 55,
+      "coverageScore": 14,
+      "precisionScore": 65,
+      "sourceWeightScore": 40
     },
     {
       "sourceKey": "flights",
@@ -2142,7 +2146,7 @@
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 8,
+      "fresh7dCount": 0,
       "viennaCount": 0,
       "foodDrinkCount": 0,
       "promoCount": 0,
@@ -2169,7 +2173,7 @@
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0,
       "viennaRate": 0,
       "foodDrinkRate": 0,
       "promoRate": 0,
@@ -2189,6 +2193,7 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
@@ -2289,7 +2294,7 @@
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 3,
+      "fresh7dCount": 0,
       "viennaCount": 3,
       "foodDrinkCount": 0,
       "promoCount": 0,
@@ -2316,7 +2321,7 @@
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0,
       "viennaRate": 1,
       "foodDrinkRate": 0,
       "promoRate": 0,
@@ -2336,6 +2341,7 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
@@ -2356,7 +2362,7 @@
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 1,
+      "fresh7dCount": 0,
       "viennaCount": 1,
       "foodDrinkCount": 0,
       "promoCount": 0,
@@ -2381,7 +2387,7 @@
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0,
       "viennaRate": 1,
       "foodDrinkRate": 0,
       "promoRate": 0,
@@ -2401,6 +2407,7 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
