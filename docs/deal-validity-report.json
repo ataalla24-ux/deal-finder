@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T02:15:23.498Z",
+  "generatedAt": "2026-12-07T02:22:20.629Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 345,
@@ -14,7 +14,7 @@
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2026-11-19)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 11,
+      "URL ungültig (HTTP 404)": 8,
       "abgelaufen (2026-12-01)": 1,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 4,
       "abgelaufen (2026-10-30)": 2,
@@ -53,7 +53,7 @@
     "reasonCategoryCounts": {
       "kein konkreter Deal": 257,
       "älter als 7 Tage": 133,
-      "ungültige URL": 23,
+      "ungültige URL": 20,
       "abgelaufen": 12,
       "ausgeschlossene Quelle": 51,
       "Post-Datum in Zukunft": 3,
@@ -114,7 +114,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 34,
           "älter als 7 Tage": 32,
-          "ungültige URL": 2,
+          "ungültige URL": 1,
           "Post-Datum in Zukunft": 1,
           "sonstiges": 1
         }
@@ -174,7 +174,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 93,
-          "ungültige URL": 7,
+          "ungültige URL": 5,
           "sonstiges": 2,
           "Post-Datum in Zukunft": 2,
           "nicht Wien": 1
@@ -590,15 +590,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "events-15-20260222",
@@ -891,7 +889,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-07T02:13:12.744Z",
+      "sourceDate": "2026-12-07T02:20:48.608Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1204,17 +1202,18 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 232,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-7-20260419",
@@ -2209,17 +2208,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -3008,17 +3008,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -7063,23 +7064,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47734186763",
-    "headSha": "9d24f14bdfa7ff99b184af9e8e7ff0d07df3e9f4",
-    "checkoutSha": "9d24f14bdfa7ff99b184af9e8e7ff0d07df3e9f4",
+    "runId": "47734962010",
+    "headSha": "e197c90ed50e7d0bc082cf0fb3eb52b4a2335e6c",
+    "checkoutSha": "e197c90ed50e7d0bc082cf0fb3eb52b4a2335e6c",
     "triggeringRun": {
-      "runId": "47733616542",
-      "headSha": "bca2ae388753e75f4aba67daf1b7a4eb9e9cfc49",
-      "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-07T02:09:01.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47733616542"
+      "runId": "47734896965",
+      "headSha": "e197c90ed50e7d0bc082cf0fb3eb52b4a2335e6c",
+      "event": "schedule",
+      "name": "Community Deal Intake",
+      "startedAt": "2026-12-07T02:20:11.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47734896965"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47734186763"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47734962010"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-07T02:15:23.524Z",
+    "checkedAt": "2026-12-07T02:22:20.659Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 8,
     "counts": {
@@ -7209,7 +7210,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-07T02:15:23.525Z",
+    "checkedAt": "2026-12-07T02:22:20.661Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 4,
     "counts": {
