@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-07T22:12:46.784Z",
+  "generatedAt": "2026-12-07T22:29:21.772Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-07T15:29:38.055Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-07T19:42:35.507Z",
-        "attempted": 0,
+        "observedAt": "2026-12-07T22:28:35.256Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-08T22:27:18.594Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-07T15:29:38.055Z",
+        "observedAt": "2026-12-07T22:28:35.256Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
@@ -24,11 +24,11 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-07T15:29:38.055Z",
+        "observedAt": "2026-12-07T22:28:35.256Z",
         "status": "no-block-reported",
         "reason": "",
         "retryAt": "",
-        "attempted": 17,
+        "attempted": 12,
         "deliveredToSlack": null
       },
       {
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 711,
-    "uniqueCandidates": 667,
-    "distinctCandidates": 687,
+    "totalCandidates": 709,
+    "uniqueCandidates": 665,
+    "distinctCandidates": 685,
     "duplicateClusters": 20,
     "topHealthySources": [
       {
@@ -919,32 +919,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 11,
-      "uniqueDeals": 6,
+      "totalDeals": 9,
+      "uniqueDeals": 4,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 1,
-      "fresh7dCount": 11,
-      "viennaCount": 11,
-      "foodDrinkCount": 9,
-      "promoCount": 3,
+      "fresh7dCount": 9,
+      "viennaCount": 9,
+      "foodDrinkCount": 7,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
         "Minusgrade draußen, Peri-Peri drinnen. 🥶🔥 Unser Mittagsmenü um 11,90 €: 1/2 Chicken, Butterfly, 8 Wings, 4 S",
+        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
         "Le Burger bringt mit dem Germknödelburger um 13,50 € eine skurrile, abgefahrene und ziemlich gewagte Food-Krea"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-07T15:29:38.055Z",
-        "observedAt": "2026-12-07T15:29:38.055Z",
+        "finishedAt": "2026-12-07T22:28:35.256Z",
+        "observedAt": "2026-12-07T22:28:35.256Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 33,
-          "acceptedDeals": 11
+          "discoveredCandidates": 28,
+          "acceptedDeals": 9
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -961,19 +961,19 @@
         "confirmedApproved": 2,
         "observedPublic": 1
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
       "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
-      "promoRate": 0.3,
+      "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 81.1,
+      "averageQualityScore": 80.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 9
+          "count": 7
         },
         {
           "value": "shopping",
@@ -983,11 +983,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 10
-        },
-        {
-          "value": "gratis",
-          "count": 1
+          "count": 9
         }
       ],
       "issues": [
@@ -997,10 +993,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 54,
-      "coverageScore": 16,
-      "precisionScore": 65,
-      "sourceWeightScore": 47
+      "missionFitScore": 51,
+      "coverageScore": 14,
+      "precisionScore": 62,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "joe",
