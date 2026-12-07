@@ -1,12 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T20:44:41.600Z",
-  "inputFeedVersion": "ff1-3040cc648f6101371014",
-  "assessedCount": 78,
-  "finalCount": 78,
+  "checkedAt": "2026-12-07T20:47:09.731Z",
+  "inputFeedVersion": "ff1-44c9d8a8de30425c3164",
+  "assessedCount": 79,
+  "finalCount": 79,
   "assessedIds": [
     "flight-1khuw79",
     "flight-1kh7xkq",
+    "flight-186lmc9",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
@@ -87,6 +88,7 @@
   "finalIds": [
     "flight-1khuw79",
     "flight-1kh7xkq",
+    "flight-186lmc9",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
@@ -164,7 +166,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "b300f5ae3d2dd9720cd8a38137e43b4e66f8302b001069c0adf6653ab2a5df4c",
+  "finalAssessedCoreHash": "28915658ab4fc546f97983c3415f99481135f43ee6dd60f5149577d456837ea0",
   "source": [
     {
       "id": "flight-1khuw79",
@@ -183,6 +185,21 @@
     },
     {
       "id": "flight-1kh7xkq",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-186lmc9",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1398,6 +1415,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-186lmc9",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18117605237596438",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1835,11 +1857,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 78,
+      "assessedCount": 79,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 78,
+      "keptCount": 79,
       "assessments": [
         {
           "id": "flight-1khuw79",
@@ -1849,6 +1871,12 @@
         },
         {
           "id": "flight-1kh7xkq",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-186lmc9",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2313,11 +2341,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 78,
+      "assessedCount": 79,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 78,
+      "keptCount": 79,
       "assessments": [
         {
           "id": "flight-1khuw79",
@@ -2327,6 +2355,12 @@
         },
         {
           "id": "flight-1kh7xkq",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-186lmc9",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2796,6 +2830,7 @@
   "reviewIds": [
     "flight-1khuw79",
     "flight-1kh7xkq",
+    "flight-186lmc9",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
