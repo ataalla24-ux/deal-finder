@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T23:32:47.872Z",
+  "generatedAt": "2026-12-07T00:29:10.819Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 766,
-    "uniqueCandidates": 730,
-    "distinctCandidates": 747,
+    "totalCandidates": 763,
+    "uniqueCandidates": 727,
+    "distinctCandidates": 744,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
@@ -148,18 +148,18 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 55,
-        "totalDeals": 92,
-        "fresh1dCount": 11
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 54,
         "totalDeals": 114,
         "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 54,
+        "totalDeals": 89,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
@@ -221,16 +221,16 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 92
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 55,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceWeightScore": 52,
+        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -680,118 +680,6 @@
       "coverageScore": 20,
       "precisionScore": 50,
       "sourceWeightScore": 45
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 92,
-      "uniqueDeals": 80,
-      "duplicateDeals": 12,
-      "duplicateAcrossSources": 9,
-      "fresh1dCount": 11,
-      "fresh7dCount": 83,
-      "viennaCount": 92,
-      "foodDrinkCount": 59,
-      "promoCount": 51,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Neben einer 1+1-Aktion wartet am 7. Dezember ein ganz besonderes Angebot auf euch: Die ersten 500 Besucher bekommen ab 13 Uhr eine Bowl für",
-        "🍲1 €-Bowl: Die ersten 500 Personen, die am 07.12. zum Zushi Market kommen und Zushimarket auf Instagram folgen, bekommen eine Bowl um nur 1",
-        "20 % Weihnachtsrabatt vom 7"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-06T23:23:08.728Z",
-        "finishedAt": "2026-12-06T23:32:03.308Z",
-        "observedAt": "2026-12-06T23:32:03.308Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 308,
-          "freshlyVerified": 16,
-          "retained": 76,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-06T15:04:18.901Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 97,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 54
-        },
-        {
-          "value": "shopping",
-          "count": 17
-        },
-        {
-          "value": "kultur",
-          "count": 7
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 52
-        },
-        {
-          "value": "gratis",
-          "count": 29
-        },
-        {
-          "value": "bogo",
-          "count": 10
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 55,
-      "coverageScore": 55,
-      "precisionScore": 70,
-      "sourceWeightScore": 57
     },
     {
       "sourceKey": "wien-combined",
@@ -1581,6 +1469,119 @@
       "coverageScore": 67,
       "precisionScore": 72,
       "sourceWeightScore": 55
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 89,
+      "uniqueDeals": 77,
+      "duplicateDeals": 12,
+      "duplicateAcrossSources": 9,
+      "fresh1dCount": 10,
+      "fresh7dCount": 80,
+      "viennaCount": 89,
+      "foodDrinkCount": 59,
+      "promoCount": 49,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Neben einer 1+1-Aktion wartet am 7. Dezember ein ganz besonderes Angebot auf euch: Die ersten 500 Besucher bekommen ab 13 Uhr eine Bowl für",
+        "🍲1 €-Bowl: Die ersten 500 Personen, die am 07.12. zum Zushi Market kommen und Zushimarket auf Instagram folgen, bekommen eine Bowl um nur 1",
+        "20 % Weihnachtsrabatt vom 7"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-07T00:24:55.805Z",
+        "finishedAt": "2026-12-07T00:28:00.644Z",
+        "observedAt": "2026-12-07T00:28:00.644Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 0,
+          "freshlyVerified": 0,
+          "retained": 89,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-06T15:04:18.901Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 97,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 54
+        },
+        {
+          "value": "shopping",
+          "count": 16
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 27
+        },
+        {
+          "value": "bogo",
+          "count": 10
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 59,
+      "coverageScore": 54,
+      "precisionScore": 72,
+      "sourceWeightScore": 51
     },
     {
       "sourceKey": "power",
