@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T14:29:08.959Z",
+  "checkedAt": "2026-12-07T14:32:27.415Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-07T14:27:45.582Z",
+    "observedAt": "2026-12-07T14:31:13.599Z",
     "inventoryCandidates": 750,
     "inventoryDistinct": 725,
     "sources": [
@@ -30,6 +30,29 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-07T14:30:22.091Z",
+        "startedAt": "2026-12-07T14:26:44.765Z",
+        "finishedAt": "2026-12-07T14:30:22.091Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 597,
+          "freshlyVerified": 4,
+          "retained": 90,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -107,29 +130,6 @@
           "currentVienna": null,
           "confirmedSlack": null,
           "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-07T13:15:07.199Z",
-        "startedAt": "2026-12-07T13:10:06.203Z",
-        "finishedAt": "2026-12-07T13:15:07.199Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 681,
-          "freshlyVerified": 26,
-          "retained": 68,
-          "newCollectorIds": 6
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 6,
-          "currentVienna": null,
-          "confirmedSlack": 4,
-          "confirmedApproved": 0,
           "observedPublic": null
         }
       },
@@ -700,15 +700,15 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-07T14:29:06.070Z",
-    "runId": "47842037794",
-    "checked": 338,
-    "sourceValid": 1,
+    "observedAt": "2026-12-07T14:32:25.085Z",
+    "runId": "47842764877",
+    "checked": 337,
+    "sourceValid": 0,
     "blocked": 337,
     "reasonOccurrences": {
       "offer-not-proven": 251,
       "outside-source-age": 130,
-      "source-url-invalid": 20,
+      "source-url-invalid": 23,
       "excluded-source": 47,
       "other": 20,
       "expired": 10,
