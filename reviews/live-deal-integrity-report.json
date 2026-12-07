@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T20:40:32.282Z",
-  "inputFeedVersion": "ff1-ecaac72923623c37ec48",
+  "checkedAt": "2026-12-07T20:42:30.578Z",
+  "inputFeedVersion": "ff1-5eedfb7e0aa5e1ce1ac7",
   "assessedCount": 77,
   "finalCount": 77,
   "assessedIds": [
+    "flight-1khuw79",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
@@ -31,7 +32,6 @@
     "fc4g-1f2mc3",
     "g2-13q9t1x",
     "flight-138vxgk",
-    "flight-12vxnfq",
     "flight-132eet5",
     "flight-wyj1bp",
     "flight-iuo7cg",
@@ -84,6 +84,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "flight-1khuw79",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
@@ -110,7 +111,6 @@
     "fc4g-1f2mc3",
     "g2-13q9t1x",
     "flight-138vxgk",
-    "flight-12vxnfq",
     "flight-132eet5",
     "flight-wyj1bp",
     "flight-iuo7cg",
@@ -162,8 +162,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "2af0863d1bf373e9342a6d04eaa482d0b81814e82044ba01769b2f578f2e928d",
+  "finalAssessedCoreHash": "0bc58cb457d77fa45f5617059adb81c4911c407e5f0a0042c473cc7ec29e77f6",
   "source": [
+    {
+      "id": "flight-1khuw79",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "meta-ig-18117605237596438",
       "status": "review",
@@ -548,21 +563,6 @@
     },
     {
       "id": "flight-138vxgk",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-12vxnfq",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1371,6 +1371,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-1khuw79",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18117605237596438",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1497,11 +1502,6 @@
       },
       {
         "id": "flight-138vxgk",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "flight-12vxnfq",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -1820,6 +1820,12 @@
       "keptCount": 77,
       "assessments": [
         {
+          "id": "flight-1khuw79",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18117605237596438",
           "eligible": false,
           "action": "retained",
@@ -1971,12 +1977,6 @@
         },
         {
           "id": "flight-138vxgk",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-12vxnfq",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2292,6 +2292,12 @@
       "keptCount": 77,
       "assessments": [
         {
+          "id": "flight-1khuw79",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18117605237596438",
           "eligible": false,
           "action": "retained",
@@ -2443,12 +2449,6 @@
         },
         {
           "id": "flight-138vxgk",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-12vxnfq",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2760,6 +2760,7 @@
   "corrections": [],
   "quarantined": [],
   "reviewIds": [
+    "flight-1khuw79",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
@@ -2785,7 +2786,6 @@
     "fc4g-1f2mc3",
     "g2-13q9t1x",
     "flight-138vxgk",
-    "flight-12vxnfq",
     "flight-132eet5",
     "flight-wyj1bp",
     "flight-iuo7cg",
