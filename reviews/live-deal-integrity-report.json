@@ -1,21 +1,21 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T21:01:26.731Z",
-  "inputFeedVersion": "ff1-2325e8befb31def3c7ac",
-  "assessedCount": 73,
-  "finalCount": 73,
+  "checkedAt": "2026-12-07T21:11:03.318Z",
+  "inputFeedVersion": "ff1-feadc0f4743ddceeb74a",
+  "assessedCount": 74,
+  "finalCount": 74,
   "assessedIds": [
     "flight-1f0nx10",
     "flight-1khuw79",
     "flight-1kh7xkq",
     "flight-186lmc9",
+    "flight-137zini",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "g2-1v4lzp8",
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
-    "meta-ig-18170121955486731",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -49,6 +49,7 @@
     "benefit-drei-plus-b23e1ae26ce0bac1",
     "benefit-drei-plus-bc992fd55c290e1f",
     "benefit-drei-plus-1c1f9cab861670a1",
+    "meta-ig-18170121955486731",
     "g2-awsiz4",
     "igap-jppeps",
     "g2-mpwntm",
@@ -84,13 +85,13 @@
     "flight-1khuw79",
     "flight-1kh7xkq",
     "flight-186lmc9",
+    "flight-137zini",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "g2-1v4lzp8",
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
-    "meta-ig-18170121955486731",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
@@ -124,6 +125,7 @@
     "benefit-drei-plus-b23e1ae26ce0bac1",
     "benefit-drei-plus-bc992fd55c290e1f",
     "benefit-drei-plus-1c1f9cab861670a1",
+    "meta-ig-18170121955486731",
     "g2-awsiz4",
     "igap-jppeps",
     "g2-mpwntm",
@@ -154,7 +156,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "087647a2d9d3f704e35d511a6c7835439d3655e874b76620c95d23f41ab00051",
+  "finalAssessedCoreHash": "c04bc6c90b0becc3d624685166c81b0cc534175188bcd5f08af914fd87cb701f",
   "source": [
     {
       "id": "flight-1f0nx10",
@@ -203,6 +205,21 @@
     },
     {
       "id": "flight-186lmc9",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-137zini",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -305,28 +322,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "current-source-not-bound-or-not-fresh"
-    },
-    {
-      "id": "meta-ig-18170121955486731",
-      "status": "consistent",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-merchant-graph-caption",
-        "sourceUrl": "https://www.instagram.com/reel/DgUjCgJIPFE/",
-        "sourceHash": "6c253c46eaec678fd6bf77e08bc58912070f26957fe039b719b60bd976fe002a",
-        "verifiedAt": "2026-12-07T18:10:14.602Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "instagram-ai-d0f02774b0df",
@@ -851,6 +846,28 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "meta-ig-18170121955486731",
+      "status": "consistent",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "provenance": {
+        "kind": "current-merchant-graph-caption",
+        "sourceUrl": "https://www.instagram.com/reel/DgUjCgJIPFE/",
+        "sourceHash": "6c253c46eaec678fd6bf77e08bc58912070f26957fe039b719b60bd976fe002a",
+        "verifiedAt": "2026-12-07T18:10:14.602Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
+    },
+    {
       "id": "g2-awsiz4",
       "status": "review",
       "quarantineEligible": false,
@@ -1323,6 +1340,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-137zini",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18117605237596438",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1349,11 +1371,6 @@
       },
       {
         "id": "meta-ig-18116992763200443",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-18170121955486731",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -1519,6 +1536,11 @@
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-18170121955486731",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -1725,11 +1747,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 73,
+      "assessedCount": 74,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 73,
+      "keptCount": 74,
       "assessments": [
         {
           "id": "flight-1f0nx10",
@@ -1751,6 +1773,12 @@
         },
         {
           "id": "flight-186lmc9",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-137zini",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -1790,12 +1818,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
-        },
-        {
-          "id": "meta-ig-18170121955486731",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "instagram-ai-d0f02774b0df",
@@ -1994,6 +2016,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-18170121955486731",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "g2-awsiz4",
@@ -2173,11 +2201,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 73,
+      "assessedCount": 74,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 73,
+      "keptCount": 74,
       "assessments": [
         {
           "id": "flight-1f0nx10",
@@ -2199,6 +2227,12 @@
         },
         {
           "id": "flight-186lmc9",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-137zini",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2238,12 +2272,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
-        },
-        {
-          "id": "meta-ig-18170121955486731",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "instagram-ai-d0f02774b0df",
@@ -2442,6 +2470,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-18170121955486731",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "g2-awsiz4",
@@ -2628,6 +2662,7 @@
     "flight-1khuw79",
     "flight-1kh7xkq",
     "flight-186lmc9",
+    "flight-137zini",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
