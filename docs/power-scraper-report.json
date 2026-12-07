@@ -1,17 +1,17 @@
 {
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47661678489",
-    "headSha": "e20723f2ec7918cb990602a2e658b7aae3139294",
-    "checkoutSha": "e20723f2ec7918cb990602a2e658b7aae3139294",
+    "runId": "47759678624",
+    "headSha": "d2a642fd6e584483c95ef66f210c85b8178bf5d4",
+    "checkoutSha": "d2a642fd6e584483c95ef66f210c85b8178bf5d4",
     "triggeringRun": null,
-    "event": "schedule",
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47661678489"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47759678624"
   },
-  "startedAt": "2026-12-06T14:36:11.957Z",
-  "finishedAt": "2026-12-06T14:36:43.842Z",
-  "durationMs": 31885,
+  "startedAt": "2026-12-07T05:55:20.879Z",
+  "finishedAt": "2026-12-07T05:55:50.781Z",
+  "durationMs": 29902,
   "config": {
     "includeBaseDeals": false,
     "sourceCount": 57,
@@ -24,11 +24,11 @@
     "healthySources": 45,
     "failedSources": 0,
     "deferredSources": 12,
-    "rawDeals": 37,
-    "acceptedDeals": 37,
+    "rawDeals": 36,
+    "acceptedDeals": 36,
     "officialFoodSources": 26,
     "officialSeedsNeedingMaintenance": 0,
-    "productiveFoodSources": 15,
+    "productiveFoodSources": 14,
     "degradedSources": 0,
     "note": "Collector candidates only; publication still requires central validation and manual approval."
   },
@@ -56,7 +56,7 @@
       "deals": 0,
       "bytes": 20950,
       "browserFallback": false,
-      "durationMs": 869,
+      "durationMs": 669,
       "cooldown": null
     },
     {
@@ -65,33 +65,38 @@
       "status": "ok",
       "operationalStatus": "candidates-found",
       "deals": 2,
-      "cashbackDetailsVerified": 1,
-      "cashbackDetailsRetained": 1,
+      "cashbackDetailsVerified": 0,
+      "cashbackDetailsRetained": 2,
       "pages": [
         {
           "url": "https://www.marktguru.at/cashback",
           "finalUrl": "https://www.marktguru.at/cashback",
           "status": "ok",
           "candidates": 0,
-          "bytes": 81594
+          "bytes": 83816
         },
         {
-          "url": "https://www.marktguru.at/mb/inzersdorfer-knoedel-mit-herzhafter-fuellung-cashback-6593",
-          "finalUrl": "https://www.marktguru.at/mb/inzersdorfer-knoedel-mit-herzhafter-fuellung-cashback-6593",
+          "url": "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584",
+          "finalUrl": "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584",
           "status": "ok",
-          "candidates": 1,
-          "bytes": 69030
+          "candidates": 0,
+          "bytes": 68988
         }
       ],
       "remainingOfferPages": [
-        "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584",
         "https://www.marktguru.at/mb/nescafe-espresso-concentrate-1-1-gratis-cashback-6566",
-        "https://www.marktguru.at/mb/inzersdorfer-aufstriche-95g-cashback-6563"
+        "https://www.marktguru.at/mb/inzersdorfer-aufstriche-95g-cashback-6563",
+        "https://www.marktguru.at/mb/fentimans-premium-limonaden-mixers-0-75l-cashback-6557"
       ],
-      "rejected": [],
-      "rejectedCount": 0,
+      "rejected": [
+        {
+          "reason": "unconfirmed-cashback",
+          "url": "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584"
+        }
+      ],
+      "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 821,
+      "durationMs": 772,
       "cooldown": null
     },
     {
@@ -140,7 +145,7 @@
       ],
       "rejectedCount": 2,
       "sourceKind": "official-food",
-      "durationMs": 961,
+      "durationMs": 742,
       "cooldown": null
     },
     {
@@ -162,7 +167,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 5288,
+      "durationMs": 6375,
       "cooldown": null
     },
     {
@@ -184,35 +189,29 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 970,
+      "durationMs": 1331,
       "cooldown": null
     },
     {
       "source": "Salieri",
       "url": "https://www.salieri.at/",
       "status": "ok",
-      "operationalStatus": "candidates-found",
-      "deals": 1,
+      "operationalStatus": "no-offers",
+      "deals": 0,
       "pages": [
         {
           "url": "https://www.salieri.at/",
           "finalUrl": "https://www.salieri.at/",
           "status": "ok",
-          "candidates": 1,
-          "bytes": 147874
+          "candidates": 0,
+          "bytes": 23365
         }
       ],
       "remainingOfferPages": [],
-      "rejected": [
-        {
-          "reason": "no-concrete-benefit",
-          "title": "",
-          "text": "MITTAGSMENÜ 1 11,90 € Suppe – Hauptspeise – Dessert MITTAGSMENÜ 2 14,90 € Suppe – Hauptspeise – Dessert"
-        }
-      ],
-      "rejectedCount": 1,
+      "rejected": [],
+      "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 2418,
+      "durationMs": 758,
       "cooldown": null
     },
     {
@@ -234,7 +233,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 2493,
+      "durationMs": 1377,
       "cooldown": null
     },
     {
@@ -249,7 +248,7 @@
           "finalUrl": "https://cafehummel.at/",
           "status": "ok",
           "candidates": 1,
-          "bytes": 216925
+          "bytes": 216923
         }
       ],
       "remainingOfferPages": [],
@@ -302,7 +301,7 @@
       ],
       "rejectedCount": 9,
       "sourceKind": "official-food",
-      "durationMs": 1933,
+      "durationMs": 1404,
       "cooldown": null
     },
     {
@@ -317,7 +316,7 @@
           "finalUrl": "https://www.marriott.com/de/hotels/viehw-renaissance-vienna-schonbrunn-hotel/dining/wunderkammer-restaurant/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 148131
+          "bytes": 148138
         }
       ],
       "remainingOfferPages": [],
@@ -340,7 +339,7 @@
       ],
       "rejectedCount": 3,
       "sourceKind": "official-food",
-      "durationMs": 908,
+      "durationMs": 1480,
       "cooldown": null
     },
     {
@@ -355,35 +354,35 @@
           "finalUrl": "https://www.ikea.com/at/de/food/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1004447
+          "bytes": 1004454
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/restaurant/",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/restaurant/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1313432
+          "bytes": 1313439
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/restaurant/?categories=SC017",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/restaurant/?categories=SC017",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1313432
+          "bytes": 1313439
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/swedish-food-market/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1480280
+          "bytes": 1480287
         },
         {
           "url": "https://www.ikea.com/at/de/food/salesareas/bistro/",
           "finalUrl": "https://www.ikea.com/at/de/food/salesareas/bistro/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 1169532
+          "bytes": 1169539
         }
       ],
       "remainingOfferPages": [
@@ -408,7 +407,7 @@
       ],
       "rejectedCount": 2,
       "sourceKind": "official-food",
-      "durationMs": 4569,
+      "durationMs": 3569,
       "cooldown": null
     },
     {
@@ -423,7 +422,7 @@
           "finalUrl": "https://stroeck.at/",
           "status": "ok",
           "candidates": 6,
-          "bytes": 579314
+          "bytes": 576475
         }
       ],
       "remainingOfferPages": [],
@@ -436,7 +435,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 1866,
+      "durationMs": 2156,
       "cooldown": null
     },
     {
@@ -472,7 +471,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 3405,
+      "durationMs": 2307,
       "pageCooldowns": {
         "https://l.dermann.at/rabattmarkerl/": {
           "consecutiveFailures": 3,
@@ -503,7 +502,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 1311,
+      "durationMs": 1046,
       "cooldown": null
     },
     {
@@ -532,7 +531,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 1524,
+      "durationMs": 1465,
       "cooldown": null
     },
     {
@@ -570,7 +569,7 @@
       ],
       "rejectedCount": 3,
       "sourceKind": "official-food",
-      "durationMs": 829,
+      "durationMs": 576,
       "cooldown": null
     },
     {
@@ -593,7 +592,7 @@
               "status": "ok",
               "bytes": 5347902,
               "cards": 11,
-              "sha256": "8e17c6f1643c7b92f70be6c15fd1bce6923bfb2eaf7aab5386aa14d010569439"
+              "sha256": "4c5b529f8594a2536653b430c14dc5c0c0cf7cc19b211106044ce5e086175d73"
             }
           ]
         }
@@ -658,7 +657,7 @@
       ],
       "rejectedCount": 11,
       "sourceKind": "official-food",
-      "durationMs": 24699,
+      "durationMs": 23711,
       "cooldown": null
     },
     {
@@ -673,7 +672,7 @@
           "finalUrl": "https://www.mcdonalds.at/",
           "status": "ok",
           "candidates": 1,
-          "bytes": 1573973
+          "bytes": 1575900
         }
       ],
       "remainingOfferPages": [],
@@ -736,7 +735,7 @@
       ],
       "rejectedCount": 11,
       "sourceKind": "official-food",
-      "durationMs": 1308,
+      "durationMs": 1391,
       "cooldown": null
     },
     {
@@ -751,14 +750,14 @@
           "finalUrl": "https://www.burgerking.at/de/bkapp",
           "status": "ok",
           "candidates": 0,
-          "bytes": 229813
+          "bytes": 65085
         }
       ],
       "remainingOfferPages": [],
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 5868,
+      "durationMs": 3394,
       "cooldown": null
     },
     {
@@ -780,7 +779,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 2085,
+      "durationMs": 1399,
       "cooldown": null
     },
     {
@@ -795,14 +794,14 @@
           "finalUrl": "https://back-werk.at/de/aktuell",
           "status": "ok",
           "candidates": 0,
-          "bytes": 71863
+          "bytes": 71864
         },
         {
           "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
           "finalUrl": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
           "status": "ok",
           "candidates": 0,
-          "bytes": 53615
+          "bytes": 52339
         }
       ],
       "remainingOfferPages": [],
@@ -815,7 +814,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 1585,
+      "durationMs": 1278,
       "cooldown": null
     },
     {
@@ -843,7 +842,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 264,
+      "durationMs": 192,
       "cooldown": null
     },
     {
@@ -871,7 +870,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 1152,
+      "durationMs": 945,
       "cooldown": null
     },
     {
@@ -886,7 +885,7 @@
           "finalUrl": "https://buivien-restaurant.at/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 148112
+          "bytes": 154758
         }
       ],
       "remainingOfferPages": [],
@@ -899,7 +898,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 1154,
+      "durationMs": 806,
       "cooldown": null
     },
     {
@@ -914,14 +913,14 @@
           "finalUrl": "https://evaundadam.bar/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 232852
+          "bytes": 232848
         },
         {
           "url": "https://evaundadam.bar/happy-hour-cocktailbar-wien/",
           "finalUrl": "https://evaundadam.bar/happy-hour-cocktailbar-wien/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 169080
+          "bytes": 169079
         }
       ],
       "remainingOfferPages": [],
@@ -959,7 +958,7 @@
       ],
       "rejectedCount": 6,
       "sourceKind": "official-food",
-      "durationMs": 2979,
+      "durationMs": 3322,
       "cooldown": null
     },
     {
@@ -988,7 +987,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 2183,
+      "durationMs": 1667,
       "cooldown": null
     },
     {
@@ -1003,7 +1002,7 @@
           "finalUrl": "https://mabels.at/",
           "status": "ok",
           "candidates": 2,
-          "bytes": 118864
+          "bytes": 109785
         },
         {
           "url": "https://mabels.at/cocktails.html",
@@ -1035,7 +1034,7 @@
         {
           "reason": "alcohol-offer",
           "title": "Pyjama an und los geht die Party! Wer im Pyjama kommt, bekommt einen Strawberry Shot gratis.",
-          "text": "4. & 5. Dezember Krampus is coming Mit coolen Drinks und heißer Stimmung im MABEL’S. Reservieren 18. & 19. Dezember Christmas Celebration Wir feiern Weihnachten mit coolen Drinks und heißer Musik. Reservieren 15. & 16. J"
+          "text": "18. & 19. Dezember Christmas Celebration Wir feiern Weihnachten mit coolen Drinks und heißer Musik. Reservieren 15. & 16. Jänner 2027 Pyjama Party Pyjama an und los geht die Party! Wer im Pyjama kommt, bekommt einen Stra"
         },
         {
           "reason": "alcohol-offer",
@@ -1075,7 +1074,7 @@
       ],
       "rejectedCount": 10,
       "sourceKind": "official-food",
-      "durationMs": 1526,
+      "durationMs": 1162,
       "cooldown": null
     },
     {
@@ -1086,7 +1085,7 @@
       "deals": 0,
       "bytes": 95127,
       "browserFallback": false,
-      "durationMs": 2388,
+      "durationMs": 1335,
       "cooldown": null
     },
     {
@@ -1095,9 +1094,9 @@
       "finalUrl": "https://www.mqw.at/de/programm/events/",
       "status": "ok",
       "deals": 0,
-      "bytes": 180443,
+      "bytes": 181335,
       "browserFallback": false,
-      "durationMs": 2859,
+      "durationMs": 2943,
       "cooldown": null
     },
     {
@@ -1106,9 +1105,9 @@
       "finalUrl": "https://www.hofer.at/angebote",
       "status": "ok",
       "deals": 0,
-      "bytes": 674243,
+      "bytes": 674884,
       "browserFallback": false,
-      "durationMs": 1031,
+      "durationMs": 1032,
       "cooldown": null
     },
     {
@@ -1117,9 +1116,9 @@
       "finalUrl": "https://www.billa.at/unsere-aktionen/aktionen",
       "status": "ok",
       "deals": 1,
-      "bytes": 1146466,
+      "bytes": 1122160,
       "browserFallback": false,
-      "durationMs": 1950,
+      "durationMs": 1715,
       "cooldown": null
     },
     {
@@ -1128,9 +1127,9 @@
       "finalUrl": "https://fitinn.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 37790,
-      "browserFallback": true,
-      "durationMs": 12387,
+      "bytes": 36707,
+      "browserFallback": false,
+      "durationMs": 5151,
       "cooldown": null
     },
     {
@@ -1141,7 +1140,7 @@
       "deals": 0,
       "bytes": 627132,
       "browserFallback": false,
-      "durationMs": 1921,
+      "durationMs": 1149,
       "cooldown": null
     },
     {
@@ -1182,7 +1181,7 @@
       "deals": 0,
       "bytes": 11186,
       "browserFallback": false,
-      "durationMs": 963,
+      "durationMs": 527,
       "cooldown": null
     },
     {
@@ -1208,7 +1207,7 @@
       "deals": 0,
       "bytes": 13740,
       "browserFallback": false,
-      "durationMs": 1231,
+      "durationMs": 833,
       "cooldown": null
     },
     {
@@ -1219,7 +1218,7 @@
       "deals": 0,
       "bytes": 22044,
       "browserFallback": false,
-      "durationMs": 760,
+      "durationMs": 529,
       "cooldown": null
     },
     {
@@ -1243,9 +1242,9 @@
       "finalUrl": "https://www.apple.com/at-edu/store",
       "status": "ok",
       "deals": 3,
-      "bytes": 608551,
+      "bytes": 608550,
       "browserFallback": false,
-      "durationMs": 592,
+      "durationMs": 898,
       "cooldown": null
     },
     {
@@ -1269,9 +1268,9 @@
       "finalUrl": "https://www.hervis.com/",
       "status": "ok",
       "deals": 1,
-      "bytes": 362238,
+      "bytes": 362122,
       "browserFallback": false,
-      "durationMs": 1180,
+      "durationMs": 1006,
       "cooldown": null
     },
     {
@@ -1280,9 +1279,9 @@
       "finalUrl": "https://www.sportscheck.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 498274,
+      "bytes": 499923,
       "browserFallback": false,
-      "durationMs": 2548,
+      "durationMs": 1937,
       "cooldown": null
     },
     {
@@ -1291,9 +1290,9 @@
       "finalUrl": "https://www.intersport.at/",
       "status": "ok",
       "deals": 1,
-      "bytes": 456980,
+      "bytes": 454552,
       "browserFallback": false,
-      "durationMs": 1305,
+      "durationMs": 1064,
       "cooldown": null
     },
     {
@@ -1379,7 +1378,7 @@
       "deals": 0,
       "bytes": 107653,
       "browserFallback": false,
-      "durationMs": 1402,
+      "durationMs": 658,
       "cooldown": null
     },
     {
@@ -1388,9 +1387,9 @@
       "finalUrl": "https://www.wienmobil.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 59232,
+      "bytes": 59233,
       "browserFallback": false,
-      "durationMs": 1070,
+      "durationMs": 811,
       "cooldown": null
     },
     {
@@ -1401,7 +1400,7 @@
       "deals": 0,
       "bytes": 137462,
       "browserFallback": false,
-      "durationMs": 2153,
+      "durationMs": 1963,
       "cooldown": null
     },
     {
@@ -1410,9 +1409,9 @@
       "finalUrl": "https://www.erlebniswelt.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 410275,
+      "bytes": 410271,
       "browserFallback": false,
-      "durationMs": 1100,
+      "durationMs": 591,
       "cooldown": null
     },
     {
@@ -1421,9 +1420,9 @@
       "finalUrl": "https://www.zoovienna.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 102815,
+      "bytes": 102814,
       "browserFallback": false,
-      "durationMs": 1888,
+      "durationMs": 1339,
       "cooldown": null
     },
     {
@@ -1432,9 +1431,9 @@
       "finalUrl": "https://www.schoenbrunn.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 664413,
+      "bytes": 662809,
       "browserFallback": false,
-      "durationMs": 2253,
+      "durationMs": 1250,
       "cooldown": null
     }
   ]
