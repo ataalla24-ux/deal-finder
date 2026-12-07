@@ -1,21 +1,22 @@
 {
-  "generatedAt": "2026-12-07T17:04:58.730Z",
+  "generatedAt": "2026-12-07T17:13:21.331Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 335,
-    "allowed": 1,
+    "total": 334,
+    "allowed": 0,
     "blocked": 334,
-    "warnings": 1,
+    "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 249,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 81,
+      "älter als 7 Tage (2026-02-22)": 79,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 8,
+      "URL ungültig (HTTP 404)": 11,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 2,
-      "älter als 7 Tage (2026-04-19)": 28,
+      "älter als 7 Tage (2026-04-19)": 27,
+      "älter als 7 Tage (2026-09-23)": 3,
       "älter als 7 Tage (2016-10-30)": 3,
       "älter als 7 Tage (2023-09-21)": 3,
       "kostenlose Infrastruktur statt Deal": 3,
@@ -48,7 +49,7 @@
     "reasonCategoryCounts": {
       "kein konkreter Deal": 250,
       "älter als 7 Tage": 129,
-      "ungültige URL": 20,
+      "ungültige URL": 23,
       "ausgeschlossene Quelle": 47,
       "sonstiges": 19,
       "abgelaufen": 9,
@@ -88,7 +89,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 34,
           "älter als 7 Tage": 32,
-          "ungültige URL": 1,
+          "ungültige URL": 2,
           "sonstiges": 1
         }
       },
@@ -147,7 +148,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 92,
-          "ungültige URL": 5,
+          "ungültige URL": 7,
           "sonstiges": 2,
           "nicht Wien": 1
         }
@@ -192,13 +193,6 @@
           "abgelaufen": 1
         }
       },
-      "vienna-food-benefits": {
-        "total": 1,
-        "allowed": 1,
-        "blocked": 0,
-        "warnings": 1,
-        "reasonCategoryCounts": {}
-      },
       "vienna-merchant-website": {
         "total": 1,
         "allowed": 0,
@@ -220,27 +214,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "benefit-vienna-food-45e5137f1b00884a",
-      "title": "20 % Rabatt bei Gösser Eck im Wurstelprater (Vorteilsclub)",
-      "brand": "Gösser Eck im Wurstelprater",
-      "source": "vienna-food-benefits",
-      "url": "https://vorteilsclub.wien.at/meine-vorteile/goesser-eck-im-wurstelprater",
-      "reasons": [],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum",
-        "kein Quell-/Post-Datum gefunden",
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261130",
@@ -878,7 +852,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-07T17:03:24.127Z",
+      "sourceDate": "2026-12-07T17:11:35.613Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -917,6 +891,7 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -924,7 +899,7 @@
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "extra-32-20260222",
@@ -1056,17 +1031,15 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-04-19)"
+        "älter als 7 Tage (2026-09-23)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
-      "sourceDate": "2026-04-19T08:59:47.145Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 232,
+      "warnings": [],
+      "sourceDate": "2026-09-23T00:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 75,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "freikirche-4-20260419",
@@ -1113,18 +1086,17 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 232,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-7-20260419",
@@ -2096,18 +2068,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -2117,17 +2088,15 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-02-22)"
+        "älter als 7 Tage (2026-09-23)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
-      "sourceDate": "2026-02-22T21:12:35.964Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 288,
+      "warnings": [],
+      "sourceDate": "2026-09-23T00:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 75,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gemeinde-10-20260222",
@@ -2897,18 +2866,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -2918,17 +2886,15 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-02-22)"
+        "älter als 7 Tage (2026-09-23)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
-      "sourceDate": "2026-02-22T21:12:35.964Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 288,
+      "warnings": [],
+      "sourceDate": "2026-09-23T00:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 75,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gottesdienste-18-20260222",
@@ -4763,6 +4729,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4770,7 +4737,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1u8bb8u",
@@ -5086,6 +5053,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5093,7 +5061,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1d86q9s",
@@ -5432,6 +5400,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5439,7 +5408,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1szfd12",
@@ -5558,6 +5527,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5565,7 +5535,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-19eb759",
@@ -5847,6 +5817,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5854,7 +5825,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1q9wrtn",
@@ -5907,6 +5878,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5914,7 +5886,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-y652b9",
@@ -6379,6 +6351,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6386,7 +6359,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-k063hp",
@@ -6842,23 +6815,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47874066520",
-    "headSha": "08fbc682744d0a933ae3e07e0b289bb0d8f54de3",
-    "checkoutSha": "08fbc682744d0a933ae3e07e0b289bb0d8f54de3",
+    "runId": "47875684922",
+    "headSha": "ca8b47a82b0000676c7948fdaac3073e2a852419",
+    "checkoutSha": "ca8b47a82b0000676c7948fdaac3073e2a852419",
     "triggeringRun": {
-      "runId": "47873601935",
-      "headSha": "dfa71ea240a480d90fb69a172673e9c2b5dc73bf",
+      "runId": "47875600993",
+      "headSha": "e18225cc7f5f53e25d5a8d8ae7b2ef4341f0fe1b",
       "event": "schedule",
-      "name": "Member Benefits Scraper",
-      "startedAt": "2026-12-07T17:01:21.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47873601935"
+      "name": "Firecrawl Daily Sync",
+      "startedAt": "2026-12-07T17:10:55.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47875600993"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47874066520"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47875684922"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-07T17:04:59.085Z",
+    "checkedAt": "2026-12-07T17:13:21.363Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 11,
     "counts": {
@@ -7035,7 +7008,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-07T17:04:59.086Z",
+    "checkedAt": "2026-12-07T17:13:21.365Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
