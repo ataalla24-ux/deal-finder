@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T22:00:00.821Z",
+  "generatedAt": "2026-12-07T22:12:46.784Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,19 +54,19 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-07T21:42:15.180Z",
+      "feedbackUpdatedAt": "2026-12-07T22:11:45.771Z",
       "lastPublicCheck": "2026-12-06T19:20:19.057Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 15,
+        "confirmedSlack": 16,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 710,
-    "uniqueCandidates": 666,
-    "distinctCandidates": 686,
+    "totalCandidates": 711,
+    "uniqueCandidates": 667,
+    "distinctCandidates": 687,
     "duplicateClusters": 20,
     "topHealthySources": [
       {
@@ -78,8 +78,8 @@
       {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
-        "healthScore": 74,
-        "totalDeals": 3
+        "healthScore": 71,
+        "totalDeals": 4
       },
       {
         "sourceKey": "firecrawl5",
@@ -102,16 +102,16 @@
     ],
     "topMissionSources": [
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 78,
-        "totalDeals": 3
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "missionFitScore": 74,
+        "totalDeals": 4
       },
       {
         "sourceKey": "joe",
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 57,
+        "coverageScore": 56,
         "totalDeals": 79,
-        "fresh1dCount": 15
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
@@ -203,12 +203,6 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "sourceWeightScore": 62,
-        "totalDeals": 3
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 60,
@@ -221,6 +215,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "sourceWeightScore": 59,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 58,
@@ -229,7 +229,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
+        "sourceWeightScore": 57,
         "totalDeals": 79
       }
     ],
@@ -401,35 +401,35 @@
       "file": "deals-pending-instagram-apify.json",
       "inventoryAvailable": true,
       "sourceLabel": "Apify Instagram",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
+      "totalDeals": 4,
+      "uniqueDeals": 4,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 2,
-      "fresh7dCount": 3,
+      "fresh7dCount": 4,
       "viennaCount": 0,
-      "foodDrinkCount": 3,
-      "promoCount": 3,
+      "foodDrinkCount": 4,
+      "promoCount": 4,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Nur 1 € pro Bowl für die ersten 500 Personen, die am 07.12. ab 13:00 zum Zushi Market kommen und auf Instagram",
         "🚨Sushi-Bowls für nur 1 EURO! Ja, richtig gehört! Nur heute! 🍣 Der neue Zushi Market eröffnet in der Babenber",
-        "Von der U2 direkt ins Sushi-Paradies! 🚇🍣 Unser neuer Zushi Market ist nur einen kurzen Spaziergang von der U"
+        "Your sign to order pizza tonight. 👀🍕 Und wenn du direkt telefonisch bei uns bestellst, gibt’s eine Pepsi GRA"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-07T15:24:39.989Z",
-        "finishedAt": "2026-12-07T15:29:23.797Z",
-        "observedAt": "2026-12-07T15:29:23.797Z",
+        "startedAt": "2026-12-07T22:09:42.559Z",
+        "finishedAt": "2026-12-07T22:10:24.338Z",
+        "observedAt": "2026-12-07T22:10:24.338Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 21,
-          "freshlyVerified": 2,
-          "retained": 1
+          "checkedPosts": 4,
+          "freshlyVerified": 1,
+          "retained": 3
         },
-        "lastSuccessfulAt": "2026-12-07T15:29:23.797Z"
+        "lastSuccessfulAt": "2026-12-07T22:10:24.338Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -446,33 +446,37 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.7,
+      "fresh1dRate": 0.5,
       "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.7,
+      "averageQualityScore": 97,
       "topCategories": [
         {
           "value": "essen",
-          "count": 3
+          "count": 4
         }
       ],
       "topTypes": [
         {
           "value": "bogo",
           "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 1
         }
       ],
       "issues": [
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 74,
-      "missionFitScore": 78,
+      "healthScore": 71,
+      "missionFitScore": 74,
       "coverageScore": 13,
-      "precisionScore": 68,
-      "sourceWeightScore": 62
+      "precisionScore": 66,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "firecrawl5",
@@ -808,7 +812,7 @@
       "uniqueDeals": 62,
       "duplicateDeals": 17,
       "duplicateAcrossSources": 14,
-      "fresh1dCount": 15,
+      "fresh1dCount": 14,
       "fresh7dCount": 73,
       "viennaCount": 79,
       "foodDrinkCount": 49,
@@ -906,9 +910,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 57,
-      "coverageScore": 57,
+      "coverageScore": 56,
       "precisionScore": 70,
-      "sourceWeightScore": 58
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "instagram-ai",
