@@ -2,60 +2,75 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47594155599",
-    "headSha": "189c25d55e3ac743c90604afffa78bb9ad738086",
-    "checkoutSha": "189c25d55e3ac743c90604afffa78bb9ad738086",
+    "runId": "47735340621",
+    "headSha": "ea5c24de7c4bb73036d0c72632a41f9c18a76db2",
+    "checkoutSha": "ea5c24de7c4bb73036d0c72632a41f9c18a76db2",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47594155599"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47735340621"
   },
-  "runId": "food3-2026-12-06T01:43:50.689Z",
+  "runId": "food3-2026-12-07T02:25:04.462Z",
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "status": "completed-with-errors",
-  "startedAt": "2026-12-06T01:39:39.568Z",
-  "finishedAt": "2026-12-06T01:43:50.689Z",
-  "durationMs": 251121,
+  "status": "completed",
+  "startedAt": "2026-12-07T02:24:41.892Z",
+  "finishedAt": "2026-12-07T02:25:04.462Z",
+  "durationMs": 22570,
   "outputFile": "docs/deals-pending-food3.json",
   "counts": {
-    "rawCandidates": 0,
-    "normalizedCandidates": 0,
-    "verifiedCandidates": 1,
+    "rawCandidates": 2,
+    "normalizedCandidates": 2,
+    "verifiedCandidates": 2,
     "previousDeals": 1,
-    "acceptedDeals": 1,
-    "rejectedDeals": 0
+    "acceptedDeals": 2,
+    "rejectedDeals": 1
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "post-verification-rejected": 1
+  },
+  "rejectedSamples": [
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "food3-1lqyhvm",
+        "title": "Instagram: Which one u choose?🤪 Let us know in the comments.",
+        "brand": "Instagram",
+        "url": "https://www.instagram.com/p/Dgcu9oxgIU1/",
+        "source": "Firecrawl Food #2",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
-    "agentStatus": "completed-with-errors",
+    "agentStatus": "completed",
     "creditsUsed": 0,
     "configuredSources": 6,
     "attemptedSources": 3,
-    "completedSources": 2,
+    "completedSources": 3,
     "targetsPerRun": 3,
     "agentTimeoutSeconds": 120,
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/explore/tags/happyhourwien/",
-        "status": "failed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0,
-        "error": "Firecrawl Agent nach 120s abgebrochen"
-      },
-      {
-        "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
-        "status": "completed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
+        "url": "https://www.instagram.com/explore/tags/wienessen/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "searchCandidates": 1,
         "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
-        "status": "completed",
+        "url": "https://www.instagram.com/explore/tags/viennafood/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "creditsUsed": 0
+      },
+      {
+        "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
+        "status": "completed-search-empty",
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
@@ -66,16 +81,14 @@
     "duplicateCandidatesMerged": 0,
     "verifier": {
       "statusCounts": {
-        "verified-meta-graph": 1
+        "verified-meta-graph": 2
       },
       "verifiedOriginalPosts": 0,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
-      "registryViennaEvidence": 0
+      "registryViennaEvidence": 1
     }
   },
   "constraints": {},
-  "errors": [
-    "https://www.instagram.com/explore/tags/happyhourwien/: Firecrawl Agent nach 120s abgebrochen"
-  ]
+  "errors": []
 }
