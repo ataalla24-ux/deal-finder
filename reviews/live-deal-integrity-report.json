@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T20:42:30.578Z",
-  "inputFeedVersion": "ff1-5eedfb7e0aa5e1ce1ac7",
-  "assessedCount": 77,
-  "finalCount": 77,
+  "checkedAt": "2026-12-07T20:44:41.600Z",
+  "inputFeedVersion": "ff1-3040cc648f6101371014",
+  "assessedCount": 78,
+  "finalCount": 78,
   "assessedIds": [
     "flight-1khuw79",
+    "flight-1kh7xkq",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
@@ -85,6 +86,7 @@
   ],
   "finalIds": [
     "flight-1khuw79",
+    "flight-1kh7xkq",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
@@ -162,10 +164,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "0bc58cb457d77fa45f5617059adb81c4911c407e5f0a0042c473cc7ec29e77f6",
+  "finalAssessedCoreHash": "b300f5ae3d2dd9720cd8a38137e43b4e66f8302b001069c0adf6653ab2a5df4c",
   "source": [
     {
       "id": "flight-1khuw79",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-1kh7xkq",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1376,6 +1393,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-1kh7xkq",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18117605237596438",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1813,14 +1835,20 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 77,
+      "assessedCount": 78,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 77,
+      "keptCount": 78,
       "assessments": [
         {
           "id": "flight-1khuw79",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-1kh7xkq",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2285,14 +2313,20 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 77,
+      "assessedCount": 78,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 77,
+      "keptCount": 78,
       "assessments": [
         {
           "id": "flight-1khuw79",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-1kh7xkq",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2761,6 +2795,7 @@
   "quarantined": [],
   "reviewIds": [
     "flight-1khuw79",
+    "flight-1kh7xkq",
     "meta-ig-18117605237596438",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
