@@ -877,7 +877,13 @@ function mergeSupplementalSocialDeal(deal, supplementalDeal) {
   assignIfBetter('expiryKind', supplementalDeal.expiryKind, !cleanText(next.expiryKind || ''));
   assignIfBetter('validUntil', supplementalDeal.validUntil, !cleanText(next.validUntil || ''));
 
-  return changed ? next : deal;
+  if (!changed) return deal;
+  const normalized = normalizeDealRecord(next);
+  // Supplemental collector rows are not photo approvals. Don't let their
+  // identity or product changes detach a locked photo during edit replay.
+  if (normalizeApprovedDealImage(deal.approvedDealImage, deal.id, deal.photoUrl)
+    && photoSubjectHash(normalized) !== photoSubjectHash(deal)) return deal;
+  return normalized;
 }
 
 function cleanText(value) {
@@ -1261,12 +1267,7 @@ async function main() {
       deal = normalizeChurchDealForLiveFeed(deal);
     }
     const supplementalSocial = supplementalSocialByUrl.get(normalizeSocialPostKey(deal.url || ''));
-    if (supplementalSocial) {
-      const mergedSocial = mergeSupplementalSocialDeal(deal, supplementalSocial);
-      if (mergedSocial !== deal) {
-        deal = normalizeDealRecord(mergedSocial);
-      }
-    }
+    if (supplementalSocial) deal = mergeSupplementalSocialDeal(deal, supplementalSocial);
     const beforePolish = JSON.stringify({
       brand: deal.brand,
       title: deal.title,
@@ -1670,6 +1671,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
 
 export {
   normalizeSocialDeal,
+  mergeSupplementalSocialDeal,
   maybeEnrichDealCopy,
   buildStructuredSocialTitle,
   getSocialPostFreshnessRemovalReason,

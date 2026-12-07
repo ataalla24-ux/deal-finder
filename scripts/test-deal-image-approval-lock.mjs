@@ -124,3 +124,27 @@ test('Hitomi publication polish keeps the source-backed product and exact Slack-
   assert.equal(stamped.photoUrl,fixed.photoUrl);
   assert.equal((await validateOriginalDealPhotos([stamped],{root})).errors,0);
 });
+
+test('supplemental social evidence cannot detach an existing photo approval', async () => {
+  const {mergeSupplementalSocialDeal} = await import('../scraper/normalize-live-deals.js');
+  const {normalizeDealRecord} = await import('../scraper/deal-normalization-utils.js');
+  const existing = {...base,id:'supplemental-lock-fixture',brand:'Franz-Josefs-Kai 27',category:'essen',
+    url:'https://www.instagram.com/reel/FixtureLock/',
+    title:'20 % Rabatt bei einem Dönerlokal',description:'20 % Rabatt auf den Besuch im Dönerlokal.'};
+  const url = `https://freefinder.at/assets/approved-deal-photos/${photoDigest(existing.id).slice(0,16)}-${sha256}.jpg`;
+  const lock = {...approvedDealImage,photoUrl:url,assetKey:'kebab',catalogVersion:2,selectionVersion:4};
+  const locked = {...existing,photoUrl:url,approvedDealImage:lock};
+  const supplemental = {...existing,brand:'Fixture Kebap'};
+  const run = (input, evidence) => normalizeDealRecord(mergeSupplementalSocialDeal(input,evidence));
+  assert.equal(run(existing,supplemental).brand,'Fixture Kebap','ordinary source enrichment still happens');
+  const merged = run(locked,supplemental);
+  assert.equal(merged.brand,locked.brand,'do not replace the identity bound to a reviewed photo');
+  const replay = applyLiveDealEditsToBundle({deals:[merged]},{edits:[{
+    dealId:locked.id,photoUrl:url,approvedDealImage:lock,photoSubjectHash:photoSubjectHash(locked),
+  }]}).bundle.deals[0];
+  assert.equal(replay.photoUrl,url);
+  assert.deepEqual(replay.approvedDealImage,lock);
+  const sameSubject = run({...locked,distance:'Wien'},{...existing,distance:'Franz-Josefs-Kai 27, 1010 Wien'});
+  assert.equal(sameSubject.distance,'Franz-Josefs-Kai 27, 1010 Wien','safe location enrichment is still allowed');
+  assert.equal(photoSubjectHash(sameSubject),photoSubjectHash(locked));
+});
