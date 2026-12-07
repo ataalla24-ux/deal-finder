@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-07T22:30:25.615Z",
+  "generatedAt": "2026-12-07T23:03:12.708Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 334,
-    "allowed": 0,
-    "blocked": 334,
-    "warnings": 0,
+    "allowed": 1,
+    "blocked": 333,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 250,
       "älter als 7 Tage (2020-04-25)": 1,
       "älter als 7 Tage (2026-02-22)": 80,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
-      "URL ungültig (HTTP 404)": 7,
+      "URL ungültig (HTTP 404)": 13,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 2,
       "älter als 7 Tage (2026-11-21)": 2,
       "älter als 7 Tage (2026-04-19)": 27,
@@ -35,8 +35,6 @@
       "älter als 7 Tage (2025-12-30)": 1,
       "Engagement-Aktion ohne garantierte Gegenleistung": 13,
       "abgelaufen (2026-02-17)": 2,
-      "älter als 7 Tage (2026-11-29)": 1,
-      "relative Kurz-Aktion abgelaufen (2026-11-29)": 1,
       "Meta-Graph-Widerspruch (excluded-promotion-type)": 4,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 8,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 1,
@@ -44,12 +42,13 @@
       "kein verlässliches Quell-/Post-Datum gefunden": 134,
       "ausgeschlossene Quelle (gastro.news)": 45,
       "Ortswiderspruch: Originalangebot nennt einen Standort ausserhalb Wiens": 1,
-      "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
+      "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1,
+      "abgelaufen (2026-12-07T21:07:47.764Z)": 1
     },
     "reasonCategoryCounts": {
       "kein konkreter Deal": 251,
-      "älter als 7 Tage": 131,
-      "ungültige URL": 19,
+      "älter als 7 Tage": 130,
+      "ungültige URL": 25,
       "ausgeschlossene Quelle": 47,
       "Post-Datum in Zukunft": 3,
       "sonstiges": 18,
@@ -60,16 +59,6 @@
       "kein echtes Post-Datum": 134
     },
     "sourceCounts": {
-      "Apify Instagram Vienna Food Offers": {
-        "total": 1,
-        "allowed": 0,
-        "blocked": 1,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "älter als 7 Tage": 1,
-          "abgelaufen": 1
-        }
-      },
       "Firecrawl Gastro #2": {
         "total": 17,
         "allowed": 0,
@@ -101,6 +90,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 34,
           "älter als 7 Tage": 32,
+          "ungültige URL": 2,
           "Post-Datum in Zukunft": 1,
           "sonstiges": 1
         }
@@ -158,7 +148,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 92,
-          "ungültige URL": 3,
+          "ungültige URL": 7,
           "sonstiges": 2,
           "Post-Datum in Zukunft": 2,
           "nicht Wien": 1
@@ -175,10 +165,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 4,
-        "allowed": 0,
+        "total": 5,
+        "allowed": 1,
         "blocked": 4,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "sonstiges": 4
         }
@@ -220,12 +210,32 @@
         "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 3
+          "kein konkreter Deal": 3,
+          "abgelaufen": 1
         }
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17950969344368679",
+      "title": "Zur Eröffnung gibt’s Kaiser’schmarrn für nur 1 € von 12:00 bis 13:00 Uhr😍 Markiert die Person, die ihr zur Eröffnung mitbringt",
+      "brand": "Kaiser's – Kaiser'schmarrn",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DgqKOVBAKC9/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "startet am 2026-12-09T00:00:00.000Z"
+      ],
+      "sourceDate": "2026-12-07T19:16:44.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-09T23:59:59.999Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -864,7 +874,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-07T22:27:52.388Z",
+      "sourceDate": "2026-12-07T23:01:22.347Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -903,6 +913,7 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -910,7 +921,7 @@
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "extra-32-20260222",
@@ -923,7 +934,6 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -931,7 +941,7 @@
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "extra-33-20260222",
@@ -1098,6 +1108,7 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-04-19)"
       ],
@@ -1107,7 +1118,7 @@
       "sourceAgeDays": 232,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-7-20260419",
@@ -1116,18 +1127,17 @@
       "source": "Freikirchen Wien",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 232,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-8-20260419",
@@ -1159,15 +1169,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 232,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "freikirche-10-20260419",
@@ -2084,6 +2092,7 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
@@ -2093,7 +2102,7 @@
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -2120,18 +2129,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gemeinde-11-20260222",
@@ -2279,15 +2287,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gemeinde-19-20260222",
@@ -2885,6 +2891,7 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
@@ -2894,7 +2901,7 @@
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -2921,18 +2928,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gottesdienste-19-20260222",
@@ -3136,15 +3142,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 288,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gs-626046",
@@ -3405,24 +3409,6 @@
       "sourceAgeDays": 2,
       "expiryDate": "2026-02-17",
       "expirySource": "url.dateHints",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "igap-1io0p4s",
-      "title": "Your sign to order pizza tonight. 👀🍕 Und wenn du direkt telefonisch bei uns bestellst, gibt’s eine Pepsi GRA",
-      "brand": "🍕 ONLY PIZZA | Premium Quality on Instagram",
-      "source": "Apify Instagram Vienna Food Offers",
-      "url": "https://www.instagram.com/p/DgTgdu7IgCb/",
-      "reasons": [
-        "älter als 7 Tage (2026-11-29)",
-        "relative Kurz-Aktion abgelaufen (2026-11-29)"
-      ],
-      "warnings": [],
-      "sourceDate": "2026-11-29T00:08:33.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 8,
-      "expiryDate": "2026-12-10T22:10:28.338Z",
-      "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
     {
@@ -3885,7 +3871,7 @@
       "sourceDate": "2026-12-05T16:05:19.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2026-12-10T18:10:14.602Z",
+      "expiryDate": "2026-12-10T22:54:58.018Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -6798,7 +6784,8 @@
       "source": "Wien Deals Combined Graph",
       "url": "https://www.instagram.com/p/DgiOCCRD78o/",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "kein konkretes Angebot erkennbar",
+        "abgelaufen (2026-12-07T21:07:47.764Z)"
       ],
       "warnings": [
         "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
@@ -6813,23 +6800,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47934478437",
-    "headSha": "89d2bf0677f661d74c52e173ea63ef5d9ddb0fe4",
-    "checkoutSha": "89d2bf0677f661d74c52e173ea63ef5d9ddb0fe4",
+    "runId": "47940223390",
+    "headSha": "9a79eb1eff3b1005c0846ec9df3878de35f52348",
+    "checkoutSha": "9a79eb1eff3b1005c0846ec9df3878de35f52348",
     "triggeringRun": {
-      "runId": "47933652377",
-      "headSha": "58cd356d64198180e2ad1c380f7cf24d6be1159a",
+      "runId": "47938881195",
+      "headSha": "56a5ad53499e20a68b21d8ee65e7144f927a43f4",
       "event": "workflow_dispatch",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-07T22:24:08.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47933652377"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-07T22:53:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47938881195"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47934478437"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47940223390"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-07T22:30:25.789Z",
+    "checkedAt": "2026-12-07T23:03:13.345Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -6975,7 +6962,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-07T22:30:25.791Z",
+    "checkedAt": "2026-12-07T23:03:13.347Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T22:29:21.772Z",
+  "generatedAt": "2026-12-07T23:02:10.629Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,19 +54,19 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-07T22:11:45.771Z",
+      "feedbackUpdatedAt": "2026-12-07T22:40:24.488Z",
       "lastPublicCheck": "2026-12-06T19:20:19.057Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 16,
+        "confirmedSlack": 17,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 709,
-    "uniqueCandidates": 665,
-    "distinctCandidates": 685,
+    "totalCandidates": 711,
+    "uniqueCandidates": 667,
+    "distinctCandidates": 687,
     "duplicateClusters": 20,
     "topHealthySources": [
       {
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
-        "totalDeals": 79,
-        "fresh1dCount": 14
+        "coverageScore": 58,
+        "totalDeals": 81,
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gastro2",
@@ -198,7 +198,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 70,
-        "totalDeals": 79
+        "totalDeals": 81
       }
     ],
     "topWeightedSources": [
@@ -229,8 +229,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 79
+        "sourceWeightScore": 58,
+        "totalDeals": 81
       }
     ],
     "topSourcesToFix": [
@@ -277,6 +277,7 @@
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
@@ -296,6 +297,7 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
+        "instagram-apify2",
         "joe",
         "power",
         "meta-instagram",
@@ -808,47 +810,47 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 79,
-      "uniqueDeals": 62,
+      "totalDeals": 81,
+      "uniqueDeals": 64,
       "duplicateDeals": 17,
       "duplicateAcrossSources": 14,
-      "fresh1dCount": 14,
-      "fresh7dCount": 73,
-      "viennaCount": 79,
-      "foodDrinkCount": 49,
-      "promoCount": 46,
+      "fresh1dCount": 15,
+      "fresh7dCount": 75,
+      "viennaCount": 81,
+      "foodDrinkCount": 50,
+      "promoCount": 47,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "225 g für 39 € reichen 15 Tage: 2,60 € pro Tag",
-        "Jetzt für nur 7,99 €!",
-        "joandjoe.vienna 🎟️ Eintritt komplett kostenlos 🍹 Erstes Getränk gratis, spendiert von JO&JOE Vienna 🤝 Neue Menschen und interessante Kont"
+        "Zur Eröffnung gibt’s Kaiser’schmarrn für nur 1 € von 12:00 bis 13:00 Uhr😍 Markiert die Person, die ihr zur Eröffnung mitbringt",
+        "1+1 All You Can Eat & Drink Buffet",
+        "225 g für 39 € reichen 15 Tage: 2,60 € pro Tag"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-07T21:54:51.383Z",
-        "finishedAt": "2026-12-07T21:59:13.186Z",
-        "observedAt": "2026-12-07T21:59:13.186Z",
+        "startedAt": "2026-12-07T22:54:58.018Z",
+        "finishedAt": "2026-12-07T23:01:30.923Z",
+        "observedAt": "2026-12-07T23:01:30.923Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1109,
-          "freshlyVerified": 9,
-          "retained": 70,
-          "newCollectorIds": 0
+          "freshPostsFetched": 2243,
+          "freshlyVerified": 12,
+          "retained": 69,
+          "newCollectorIds": 1
         },
         "lastSuccessfulAt": "2026-12-07T20:48:55.655Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
+        "newDistinct": 1,
         "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 101,
+        "confirmedSlack": 99,
         "confirmedApproved": 9,
         "observedPublic": 6
       },
@@ -860,15 +862,15 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.9,
+      "averageQualityScore": 87,
       "topCategories": [
         {
           "value": "essen",
-          "count": 46
+          "count": 47
         },
         {
           "value": "shopping",
-          "count": 19
+          "count": 20
         },
         {
           "value": "kultur",
@@ -890,7 +892,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 41
+          "count": 42
         },
         {
           "value": "gratis",
@@ -898,7 +900,7 @@
         },
         {
           "value": "bogo",
-          "count": 13
+          "count": 14
         },
         {
           "value": "gewinnspiel",
@@ -910,9 +912,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 57,
-      "coverageScore": 56,
+      "coverageScore": 58,
       "precisionScore": 70,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "instagram-ai",
@@ -957,7 +959,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 20,
+        "confirmedSlack": 21,
         "confirmedApproved": 2,
         "observedPublic": 1
       },
@@ -2723,28 +2725,27 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-07T10:24:53.484Z",
-        "finishedAt": "2026-12-07T10:27:08.530Z",
-        "observedAt": "2026-12-07T10:27:08.530Z",
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-07T22:54:51.963Z",
+        "finishedAt": "2026-12-07T22:56:37.593Z",
+        "observedAt": "2026-12-07T22:56:37.593Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 26,
-          "normalizedCandidates": 18,
+          "rawCandidates": 25,
+          "normalizedCandidates": 15,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 18
+          "rejectedDeals": 15
         },
-        "durationMs": 135046,
+        "durationMs": 105630,
         "rejectedByReason": {
-          "non-food-ad": 10,
-          "giveaway": 2,
+          "giveaway": 5,
+          "non-food-ad": 6,
           "no-consumer-food-benefit": 3,
-          "alcohol-offer": 2,
-          "non-offer-content": 1
+          "post-older-than-seven-days": 1
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-07T10:27:08.530Z"
@@ -2774,6 +2775,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
