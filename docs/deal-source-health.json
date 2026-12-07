@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T21:39:20.413Z",
+  "generatedAt": "2026-12-07T22:00:00.821Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-07T21:10:53.458Z",
+      "feedbackUpdatedAt": "2026-12-07T21:42:15.180Z",
       "lastPublicCheck": "2026-12-06T19:20:19.057Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -82,12 +82,6 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 70,
-        "totalDeals": 79
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 65,
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
         "totalDeals": 99
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 54,
+        "totalDeals": 31
       }
     ],
     "topMissionSources": [
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
+        "coverageScore": 57,
         "totalDeals": 79,
-        "fresh1dCount": 16
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gastro2",
@@ -203,12 +203,6 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
-        "totalDeals": 79
-      },
-      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "sourceWeightScore": 62,
@@ -231,6 +225,12 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 58,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 58,
+        "totalDeals": 79
       }
     ],
     "topSourcesToFix": [
@@ -298,6 +298,7 @@
       "completedWithErrors": [
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -472,115 +473,6 @@
       "coverageScore": 13,
       "precisionScore": 68,
       "sourceWeightScore": 62
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 79,
-      "uniqueDeals": 62,
-      "duplicateDeals": 17,
-      "duplicateAcrossSources": 14,
-      "fresh1dCount": 16,
-      "fresh7dCount": 73,
-      "viennaCount": 79,
-      "foodDrinkCount": 49,
-      "promoCount": 46,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "225 g für 39 € reichen 15 Tage: 2,60 € pro Tag",
-        "Jetzt für nur 7,99 €!",
-        "joandjoe.vienna 🎟️ Eintritt komplett kostenlos 🍹 Erstes Getränk gratis, spendiert von JO&JOE Vienna 🤝 Neue Menschen und interessante Kont"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-07T20:40:33.014Z",
-        "finishedAt": "2026-12-07T20:48:55.655Z",
-        "observedAt": "2026-12-07T20:48:55.655Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2035,
-          "freshlyVerified": 19,
-          "retained": 74,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-07T20:48:55.655Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 101,
-        "confirmedApproved": 9,
-        "observedPublic": 6
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 46
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 41
-        },
-        {
-          "value": "gratis",
-          "count": 24
-        },
-        {
-          "value": "bogo",
-          "count": 13
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [],
-      "healthScore": 70,
-      "missionFitScore": 57,
-      "coverageScore": 58,
-      "precisionScore": 70,
-      "sourceWeightScore": 63
     },
     {
       "sourceKey": "firecrawl5",
@@ -908,6 +800,117 @@
       "sourceWeightScore": 45
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 79,
+      "uniqueDeals": 62,
+      "duplicateDeals": 17,
+      "duplicateAcrossSources": 14,
+      "fresh1dCount": 15,
+      "fresh7dCount": 73,
+      "viennaCount": 79,
+      "foodDrinkCount": 49,
+      "promoCount": 46,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "225 g für 39 € reichen 15 Tage: 2,60 € pro Tag",
+        "Jetzt für nur 7,99 €!",
+        "joandjoe.vienna 🎟️ Eintritt komplett kostenlos 🍹 Erstes Getränk gratis, spendiert von JO&JOE Vienna 🤝 Neue Menschen und interessante Kont"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-07T21:54:51.383Z",
+        "finishedAt": "2026-12-07T21:59:13.186Z",
+        "observedAt": "2026-12-07T21:59:13.186Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1109,
+          "freshlyVerified": 9,
+          "retained": 70,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-07T20:48:55.655Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 101,
+        "confirmedApproved": 9,
+        "observedPublic": 6
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 46
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 41
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "bogo",
+          "count": 13
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 57,
+      "coverageScore": 57,
+      "precisionScore": 70,
+      "sourceWeightScore": 58
+    },
+    {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
@@ -916,7 +919,7 @@
       "uniqueDeals": 6,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 2,
+      "fresh1dCount": 1,
       "fresh7dCount": 11,
       "viennaCount": 11,
       "foodDrinkCount": 9,
@@ -956,7 +959,7 @@
       },
       "uniqueRate": 0.5,
       "duplicateRate": 0.5,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
@@ -985,14 +988,15 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 56,
+      "missionFitScore": 54,
       "coverageScore": 16,
-      "precisionScore": 66,
-      "sourceWeightScore": 48
+      "precisionScore": 65,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "joe",

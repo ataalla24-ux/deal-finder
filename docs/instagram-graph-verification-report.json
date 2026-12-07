@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T21:39:13.761Z",
+  "generatedAt": "2026-12-07T21:59:58.303Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -117,7 +117,7 @@
     },
     "deals-pending-instagram-discovery.json": {
       "deals": 3,
-      "candidates": 0
+      "candidates": 1
     },
     "deals-pending-instagram-web.json": {
       "deals": 0,
@@ -125,7 +125,7 @@
     },
     "deals-pending-instagram.json": {
       "deals": 3,
-      "candidates": 0
+      "candidates": 1
     },
     "deals-pending-joe.json": {
       "deals": 9,
@@ -172,37 +172,52 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 1,
-  "candidateAccounts": 1,
+  "candidatePosts": 2,
+  "candidateAccounts": 2,
   "skippedAccountCooldowns": 0,
   "selectedAccounts": [
+    {
+      "username": "foodiewien",
+      "candidates": 1
+    },
     {
       "username": "zum_m.r_bistro",
       "candidates": 1
     }
   ],
-  "fetchedPosts": 22,
-  "exactMatches": 1,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "foodiewien",
+      "message": "Instagram shared quota paused: shared cooldown"
+    }
+  ],
   "accountFailures": {},
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 1,
-    "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 41,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: shared cooldown",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-07T22:08:14.560Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "cooldown"
+  },
+  "globalError": {
+    "username": "foodiewien",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: shared cooldown"
   },
   "blockedEvidencePosts": 168,
-  "unmatchedCandidatePosts": 0,
-  "message": "1/1 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 2,
+  "message": "0/2 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
