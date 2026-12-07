@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T16:57:37.510Z",
+  "generatedAt": "2026-12-07T17:01:15.091Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 747,
-    "uniqueCandidates": 701,
-    "distinctCandidates": 722,
-    "duplicateClusters": 21,
+    "totalCandidates": 744,
+    "uniqueCandidates": 700,
+    "distinctCandidates": 720,
+    "duplicateClusters": 20,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -82,6 +82,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 72,
+        "totalDeals": 91
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 65,
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 58,
         "totalDeals": 102
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 54,
-        "totalDeals": 32
       }
     ],
     "topMissionSources": [
@@ -136,9 +136,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 75,
-        "totalDeals": 94,
-        "fresh1dCount": 18
+        "coverageScore": 74,
+        "totalDeals": 91,
+        "fresh1dCount": 19
       },
       {
         "sourceKey": "vienna-promo-radar",
@@ -192,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 73,
-        "totalDeals": 94
+        "totalDeals": 91
       },
       {
         "sourceKey": "member-benefits",
@@ -205,8 +205,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 63,
-        "totalDeals": 94
+        "sourceWeightScore": 69,
+        "totalDeals": 91
       },
       {
         "sourceKey": "instagram-apify",
@@ -299,7 +299,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "food-providers",
@@ -475,6 +474,115 @@
       "coverageScore": 14,
       "precisionScore": 68,
       "sourceWeightScore": 62
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 91,
+      "uniqueDeals": 74,
+      "duplicateDeals": 17,
+      "duplicateAcrossSources": 14,
+      "fresh1dCount": 19,
+      "fresh7dCount": 81,
+      "viennaCount": 91,
+      "foodDrinkCount": 62,
+      "promoCount": 54,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Jetzt für nur 7,99 €!",
+        "joandjoe.vienna 🎟️ Eintritt komplett kostenlos 🍹 Erstes Getränk gratis, spendiert von JO&JOE Vienna 🤝 Neue Menschen und interessante Kont",
+        "1 € Bowl am 07.12. und 1+1 gratis All You Can Eat Buffet bis zum 08.12.?!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-07T16:54:51.747Z",
+        "finishedAt": "2026-12-07T17:00:05.286Z",
+        "observedAt": "2026-12-07T17:00:05.286Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 983,
+          "freshlyVerified": 8,
+          "retained": 83,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-07T17:00:05.286Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 102,
+        "confirmedApproved": 10,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 57
+        },
+        {
+          "value": "shopping",
+          "count": 18
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 4
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "bogo",
+          "count": 15
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 72,
+      "missionFitScore": 61,
+      "coverageScore": 74,
+      "precisionScore": 73,
+      "sourceWeightScore": 69
     },
     {
       "sourceKey": "firecrawl5",
@@ -802,125 +910,14 @@
       "sourceWeightScore": 45
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 94,
-      "uniqueDeals": 76,
-      "duplicateDeals": 18,
-      "duplicateAcrossSources": 15,
-      "fresh1dCount": 18,
-      "fresh7dCount": 82,
-      "viennaCount": 94,
-      "foodDrinkCount": 63,
-      "promoCount": 57,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "joandjoe.vienna 🎟️ Eintritt komplett kostenlos 🍹 Erstes Getränk gratis, spendiert von JO&JOE Vienna 🤝 Neue Menschen und interessante Kont",
-        "1 € Bowl am 07.12. und 1+1 gratis All You Can Eat Buffet bis zum 08.12.?!",
-        "20 % 🌶️ Chili Chicken −20 % Aber Achtung: Die Angebote gelten nur im Dezember"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-07T15:39:59.887Z",
-        "finishedAt": "2026-12-07T15:45:29.807Z",
-        "observedAt": "2026-12-07T15:45:29.807Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1166,
-          "freshlyVerified": 8,
-          "retained": 86,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-07T14:30:22.091Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 102,
-        "confirmedApproved": 10,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 58
-        },
-        {
-          "value": "shopping",
-          "count": 18
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 51
-        },
-        {
-          "value": "gratis",
-          "count": 26
-        },
-        {
-          "value": "bogo",
-          "count": 16
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 61,
-      "coverageScore": 75,
-      "precisionScore": 73,
-      "sourceWeightScore": 63
-    },
-    {
       "sourceKey": "instagram-ai",
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
       "totalDeals": 11,
-      "uniqueDeals": 5,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
+      "uniqueDeals": 6,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 3,
       "fresh7dCount": 11,
       "viennaCount": 11,
