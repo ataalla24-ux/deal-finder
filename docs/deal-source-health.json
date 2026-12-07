@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T17:01:15.091Z",
+  "generatedAt": "2026-12-07T17:03:59.671Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-07T16:40:23.665Z",
+      "feedbackUpdatedAt": "2026-12-07T17:02:17.700Z",
       "lastPublicCheck": "2026-12-06T19:20:19.057Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -134,6 +134,13 @@
     ],
     "topCoverageSources": [
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 78,
+        "totalDeals": 110,
+        "fresh1dCount": 13
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 74,
@@ -145,13 +152,6 @@
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 65,
         "totalDeals": 135,
-        "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 63,
-        "totalDeals": 110,
         "fresh1dCount": 0
       },
       {
@@ -197,7 +197,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "precisionScore": 70,
+        "precisionScore": 72,
         "totalDeals": 110
       }
     ],
@@ -515,12 +515,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 102,
+        "confirmedSlack": 103,
         "confirmedApproved": 10,
         "observedPublic": 7
       },
@@ -1363,7 +1363,7 @@
       "uniqueDeals": 110,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 13,
       "fresh7dCount": 13,
       "viennaCount": 80,
       "foodDrinkCount": 86,
@@ -1371,8 +1371,8 @@
       "missingUrlCount": 0,
       "sampleTitles": [
         "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "20 % Rabatt bei Heindl’s Schmarren & Palatschinkenkuchl (Vorteilsclub)",
-        "20 % Rabatt bei HIRO Restaurant (Vorteilsclub)"
+        "20 % Rabatt bei HIRO Restaurant (Vorteilsclub)",
+        "20 % Rabatt bei Holzdorfer's Meierei (Vorteilsclub)"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -1390,7 +1390,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.8,
@@ -1451,10 +1451,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 61,
-      "coverageScore": 63,
-      "precisionScore": 70,
-      "sourceWeightScore": 53
+      "missionFitScore": 63,
+      "coverageScore": 78,
+      "precisionScore": 72,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "power",
