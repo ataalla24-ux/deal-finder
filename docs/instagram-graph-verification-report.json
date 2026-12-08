@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T19:29:04.590Z",
+  "generatedAt": "2026-12-08T20:09:28.492Z",
   "source": "instagram-graph-cross-source-verification",
   "status": "ok",
   "configured": true,
@@ -191,16 +191,22 @@
     "usageThreshold": 95,
     "requests": 1,
     "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 26,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: cannot persist Meta usage",
+    "highestUsagePercent": 7,
     "waitedMs": 0,
     "pacingMs": 0,
     "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
-    "storageFailure": null,
-    "stopKind": ""
+    "storageFailure": {
+      "provider": "github",
+      "operation": "persist-telemetry",
+      "httpStatus": null,
+      "rateLimited": false,
+      "retryAt": ""
+    },
+    "stopKind": "unavailable"
   },
   "blockedEvidencePosts": 177,
   "unmatchedCandidatePosts": 0,
