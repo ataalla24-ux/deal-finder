@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-08T11:38:03.807Z",
+  "checkedAt": "2026-12-08T11:41:40.128Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-08T11:36:47.654Z",
-    "inventoryCandidates": 744,
+    "observedAt": "2026-12-08T11:40:33.720Z",
+    "inventoryCandidates": 745,
     "inventoryDistinct": 724,
     "sources": [
       {
@@ -110,14 +110,14 @@
       {
         "source": "instagram-ai",
         "label": "Instagram AI Agent",
-        "observedAt": "2026-12-08T04:58:34.477Z",
+        "observedAt": "2026-12-08T11:40:07.429Z",
         "startedAt": null,
-        "finishedAt": "2026-12-08T04:58:34.477Z",
+        "finishedAt": "2026-12-08T11:40:07.429Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
           "discoveredCandidates": 28,
-          "acceptedDeals": 9
+          "acceptedDeals": 10
         },
         "matched": {
           "scope": null,
@@ -700,13 +700,13 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-08T11:38:01.707Z",
-    "runId": "48051383999",
-    "checked": 345,
+    "observedAt": "2026-12-08T11:41:38.418Z",
+    "runId": "48051991792",
+    "checked": 346,
     "sourceValid": 0,
-    "blocked": 345,
+    "blocked": 346,
     "reasonOccurrences": {
-      "offer-not-proven": 261,
+      "offer-not-proven": 262,
       "weekly-directory": 36,
       "outside-source-age": 129,
       "source-url-invalid": 24,
@@ -722,8 +722,8 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "validator-blocked": 8,
-      "already-seen-post": 1
+      "already-queued": 1,
+      "validator-blocked": 9
     },
     "tiktokDispositions": {
       "already-seen-post": 2
@@ -1044,8 +1044,20 @@
     {
       "lane": "instagram-search",
       "reason": "search-cooldown",
-      "observedAt": "2026-12-08T04:58:34.477Z",
+      "observedAt": "2026-12-08T11:40:07.429Z",
       "retryAt": "2026-12-08T22:27:18.594Z"
+    },
+    {
+      "lane": "instagram-profiles",
+      "reason": "login-wall",
+      "observedAt": "2026-12-08T11:40:07.429Z",
+      "retryAt": "2026-12-08T17:40:06.371Z"
+    },
+    {
+      "lane": "instagram-previews",
+      "reason": "web-access-cooldown",
+      "observedAt": "2026-12-08T11:40:07.429Z",
+      "retryAt": "2026-12-08T17:40:06.371Z"
     },
     {
       "lane": "tiktok-web-search",
