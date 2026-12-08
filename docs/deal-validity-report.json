@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T19:04:05.293Z",
+  "generatedAt": "2026-12-08T19:06:25.135Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 348,
@@ -7,14 +7,14 @@
     "blocked": 348,
     "warnings": 0,
     "reasonCounts": {
-      "kein konkretes Angebot erkennbar": 261,
+      "kein konkretes Angebot erkennbar": 260,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
       "älter als 7 Tage (2026-02-22)": 79,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 13,
+      "URL ungültig (HTTP 404)": 10,
       "älter als 7 Tage (2026-04-19)": 27,
       "älter als 7 Tage (2026-09-23)": 3,
       "älter als 7 Tage (2016-10-30)": 3,
@@ -37,6 +37,7 @@
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 8,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
+      "Quell-/Post-Datum liegt in der Zukunft (2026-12-08)": 1,
       "kein verlässliches Quell-/Post-Datum gefunden": 151,
       "ausgeschlossene Quelle (gastro.news)": 48,
       "Ortswiderspruch: Originalangebot nennt einen Standort ausserhalb Wiens": 1,
@@ -45,15 +46,16 @@
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
-      "kein konkreter Deal": 262,
+      "kein konkreter Deal": 261,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 129,
-      "ungültige URL": 25,
+      "ungültige URL": 22,
       "sonstiges": 17,
       "abgelaufen": 7,
       "nicht Wien": 26,
       "Meta-Graph-Widerspruch": 2,
       "Gewinnspiel": 8,
+      "Post-Datum in Zukunft": 1,
       "kein echtes Post-Datum": 151,
       "ausgeschlossene Quelle": 48
     },
@@ -79,7 +81,7 @@
           "kein konkreter Deal": 34,
           "Gottesdienste außerhalb Wochenlauf": 35,
           "älter als 7 Tage": 32,
-          "ungültige URL": 2,
+          "ungültige URL": 1,
           "sonstiges": 1
         }
       },
@@ -136,7 +138,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 92,
-          "ungültige URL": 7,
+          "ungültige URL": 5,
           "Gottesdienste außerhalb Wochenlauf": 1,
           "sonstiges": 2,
           "nicht Wien": 1
@@ -148,7 +150,8 @@
         "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 2
+          "Post-Datum in Zukunft": 1,
+          "kein konkreter Deal": 1
         }
       },
       "member-benefits-scraper": {
@@ -857,7 +860,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-08T19:01:39.209Z",
+      "sourceDate": "2026-12-08T19:02:49.158Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -916,6 +919,7 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -923,7 +927,7 @@
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "extra-33-20260222",
@@ -1095,18 +1099,19 @@
       "source": "Freikirchen Wien",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 233,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-8-20260419",
@@ -2061,17 +2066,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-11-20260222",
@@ -2859,17 +2865,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-19-20260222",
@@ -3941,18 +3948,17 @@
       "source": "MediaMarkt",
       "url": "https://www.mediamarkt.at/de/campaign/8-prozent-samsung",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "Quell-/Post-Datum liegt in der Zukunft (2026-12-08)"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-08T14:40:47.104Z",
-      "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 0,
+      "sourceDate": "2026-12-08T23:59:59.999Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: www.mediamarkt.at"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "power-c251638a3a3a",
@@ -3964,7 +3970,6 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-08T14:40:47.249Z",
@@ -3972,7 +3977,7 @@
       "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: www.mediamarkt.at"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-dt9qpd",
@@ -4081,6 +4086,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4088,7 +4094,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-nk8e67",
@@ -4272,6 +4278,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4279,7 +4286,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-91g7jk",
@@ -4367,6 +4374,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4374,7 +4382,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-wvdbfj",
@@ -4660,6 +4668,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4667,7 +4676,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-wozdjf",
@@ -4859,6 +4868,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4866,7 +4876,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-y5a5f4",
@@ -5242,6 +5252,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5249,7 +5260,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-5rpebk",
@@ -5282,6 +5293,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5289,7 +5301,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-173tp7n",
@@ -5839,6 +5851,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5846,7 +5859,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-10stvby",
@@ -5944,6 +5957,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5951,7 +5965,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1jg8g4m",
@@ -6086,6 +6100,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6093,7 +6108,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1q9wrtn",
@@ -6659,6 +6674,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6666,7 +6682,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-bm4puc",
@@ -7098,23 +7114,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48136610872",
-    "headSha": "95b65254b06c47fc685ad53755e723e478da066e",
-    "checkoutSha": "5b44b0e4bceccbdc71cafb0bfecaba90d7f21d4e",
+    "runId": "48136899645",
+    "headSha": "44ac5571bc915f2533fce8cfb0f9b9b5f13f8399",
+    "checkoutSha": "1a755cd125d1e244d0c87e272924ece05872747a",
     "triggeringRun": {
-      "runId": "48135661948",
-      "headSha": "206bb3c90957d9660c68f10a0d07f669017aab63",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-08T18:53:54.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48135661948"
+      "runId": "48136404506",
+      "headSha": "4871d8738ae94a89e3f6804d30cf8e9e3ba4473e",
+      "event": "schedule",
+      "name": "Wien Deals Combined",
+      "startedAt": "2026-12-08T18:57:47.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48136404506"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48136610872"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48136899645"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-08T19:04:05.319Z",
+    "checkedAt": "2026-12-08T19:06:25.160Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 10,
     "counts": {
@@ -7275,7 +7291,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-08T19:04:05.320Z",
+    "checkedAt": "2026-12-08T19:06:25.162Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
