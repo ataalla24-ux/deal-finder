@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T19:00:33.780Z",
+  "generatedAt": "2026-12-08T19:03:07.446Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T18:25:19.758Z",
+      "feedbackUpdatedAt": "2026-12-08T19:01:52.902Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -197,7 +197,7 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 68,
+        "precisionScore": 69,
         "totalDeals": 8
       }
     ],
@@ -436,12 +436,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
+        "confirmedSlack": 81,
         "confirmedApproved": 10,
         "observedPublic": 5
       },
@@ -929,52 +929,52 @@
       "uniqueDeals": 3,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 0,
+      "fresh1dCount": 1,
       "fresh7dCount": 8,
       "viennaCount": 8,
-      "foodDrinkCount": 8,
-      "promoCount": 2,
+      "foodDrinkCount": 7,
+      "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
         "🍲1 €-Bowl: Die ersten 500 Personen, die am 07.12. zum Zushi Market kommen und Zushimarket auf Instagram folgen, bekommen eine Bowl um nur 1",
-        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A",
-        "**HANDGEZOGENE NUDELN, 100 % HALAL UND GRATIS REFILL IN WIEN?!"
+        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-08T02:30:22.845Z",
-        "finishedAt": "2026-12-08T02:32:08.214Z",
-        "observedAt": "2026-12-08T02:32:08.214Z",
+        "startedAt": "2026-12-08T18:58:20.881Z",
+        "finishedAt": "2026-12-08T19:00:07.625Z",
+        "observedAt": "2026-12-08T19:00:07.625Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 25,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
+          "rawCandidates": 22,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 1,
           "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 25,
-          "retained": 8
+          "acceptedDeals": 1,
+          "rejectedDeals": 21,
+          "retained": 7
         },
-        "durationMs": 105369,
+        "durationMs": 106744,
         "rejectedByReason": {
-          "non-offer-content": 3,
-          "no-concrete-offer": 15,
+          "alcohol-offer": 2,
+          "no-concrete-offer": 14,
+          "missing-vienna-evidence": 2,
           "general-recommendation": 1,
-          "alcohol-offer": 3,
-          "excluded-promotion-type": 3
+          "excluded-promotion-type": 2
         },
-        "errorCount": 3,
+        "errorCount": 5,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -983,17 +983,21 @@
       },
       "uniqueRate": 0.4,
       "duplicateRate": 0.6,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.3,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 87.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 8
+          "count": 7
+        },
+        {
+          "value": "shopping",
+          "count": 1
         }
       ],
       "topTypes": [
@@ -1012,16 +1016,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 58,
-      "coverageScore": 14,
-      "precisionScore": 68,
-      "sourceWeightScore": 49
+      "missionFitScore": 60,
+      "coverageScore": 15,
+      "precisionScore": 69,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "instagram-discovery",
@@ -1833,7 +1835,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 26,
+        "confirmedSlack": 32,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
