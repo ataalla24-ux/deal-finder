@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T23:44:10.569Z",
+  "generatedAt": "2026-12-08T00:18:21.490Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,20 +54,20 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-07T23:42:06.477Z",
+      "feedbackUpdatedAt": "2026-12-08T00:10:27.940Z",
       "lastPublicCheck": "2026-12-06T19:20:19.057Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 16,
+        "confirmedSlack": 15,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 711,
+    "totalCandidates": 709,
     "uniqueCandidates": 667,
-    "distinctCandidates": 687,
-    "duplicateClusters": 20,
+    "distinctCandidates": 686,
+    "duplicateClusters": 19,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -82,6 +82,12 @@
         "totalDeals": 4
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 70,
+        "totalDeals": 79
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 65,
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
         "totalDeals": 99
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 54,
-        "totalDeals": 31
       }
     ],
     "topMissionSources": [
@@ -150,8 +150,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
-        "totalDeals": 81,
+        "coverageScore": 57,
+        "totalDeals": 79,
         "fresh1dCount": 15
       },
       {
@@ -198,10 +198,16 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 70,
-        "totalDeals": 81
+        "totalDeals": 79
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 63,
+        "totalDeals": 79
+      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -225,12 +231,6 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 58,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
-        "totalDeals": 81
       }
     ],
     "topSourcesToFix": [
@@ -300,7 +300,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -479,6 +478,115 @@
       "coverageScore": 13,
       "precisionScore": 66,
       "sourceWeightScore": 59
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 79,
+      "uniqueDeals": 63,
+      "duplicateDeals": 16,
+      "duplicateAcrossSources": 13,
+      "fresh1dCount": 15,
+      "fresh7dCount": 73,
+      "viennaCount": 79,
+      "foodDrinkCount": 48,
+      "promoCount": 44,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🧇✨ 🗓️ Ab Freitag 11.12. ⏰ 12-22Uhr 📍 Rotenturmstraße 21, 1010 Wien 💸 Zum Opening bekommt ihr jede Waffel um nur 3 €, inkl",
+        "Zur Eröffnung gibt’s Kaiser’schmarrn für nur 1 € von 12:00 bis 13:00 Uhr😍 Markiert die Person, die ihr zur Eröffnung mitbringt",
+        "1+1 All You Can Eat & Drink Buffet"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-08T00:10:55.073Z",
+        "finishedAt": "2026-12-08T00:17:38.179Z",
+        "observedAt": "2026-12-08T00:17:38.179Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1664,
+          "freshlyVerified": 7,
+          "retained": 72,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-08T00:17:38.179Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 88,
+        "confirmedApproved": 7,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 45
+        },
+        {
+          "value": "shopping",
+          "count": 20
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 41
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "bogo",
+          "count": 13
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 70,
+      "missionFitScore": 57,
+      "coverageScore": 57,
+      "precisionScore": 70,
+      "sourceWeightScore": 63
     },
     {
       "sourceKey": "firecrawl5",
@@ -804,117 +912,6 @@
       "coverageScore": 22,
       "precisionScore": 51,
       "sourceWeightScore": 45
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 81,
-      "uniqueDeals": 64,
-      "duplicateDeals": 17,
-      "duplicateAcrossSources": 14,
-      "fresh1dCount": 15,
-      "fresh7dCount": 75,
-      "viennaCount": 81,
-      "foodDrinkCount": 50,
-      "promoCount": 47,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zur Eröffnung gibt’s Kaiser’schmarrn für nur 1 € von 12:00 bis 13:00 Uhr😍 Markiert die Person, die ihr zur Eröffnung mitbringt",
-        "1+1 All You Can Eat & Drink Buffet",
-        "225 g für 39 € reichen 15 Tage: 2,60 € pro Tag"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-07T22:54:58.018Z",
-        "finishedAt": "2026-12-07T23:01:30.923Z",
-        "observedAt": "2026-12-07T23:01:30.923Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2243,
-          "freshlyVerified": 12,
-          "retained": 69,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-07T20:48:55.655Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": 0,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 88,
-        "confirmedApproved": 7,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 87,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 47
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 42
-        },
-        {
-          "value": "gratis",
-          "count": 24
-        },
-        {
-          "value": "bogo",
-          "count": 14
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 57,
-      "coverageScore": 58,
-      "precisionScore": 70,
-      "sourceWeightScore": 58
     },
     {
       "sourceKey": "instagram-ai",
@@ -2039,9 +2036,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
       "totalDeals": 10,
-      "uniqueDeals": 3,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 0,
       "fresh7dCount": 10,
       "viennaCount": 10,
@@ -2088,8 +2085,8 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.7,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
@@ -2128,9 +2125,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 55,
-      "coverageScore": 14,
+      "coverageScore": 15,
       "precisionScore": 65,
-      "sourceWeightScore": 40
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "flights",
