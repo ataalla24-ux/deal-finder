@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T15:13:08.829Z",
+  "generatedAt": "2026-12-08T15:17:42.897Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 747,
-    "uniqueCandidates": 708,
-    "distinctCandidates": 726,
+    "totalCandidates": 745,
+    "uniqueCandidates": 706,
+    "distinctCandidates": 724,
     "duplicateClusters": 18,
     "topHealthySources": [
       {
@@ -79,7 +79,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 69,
-        "totalDeals": 89
+        "totalDeals": 87
       },
       {
         "sourceKey": "gastro2",
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 49,
-        "totalDeals": 89,
-        "fresh1dCount": 5
+        "coverageScore": 51,
+        "totalDeals": 87,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
@@ -192,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 70,
-        "totalDeals": 89
+        "totalDeals": 87
       },
       {
         "sourceKey": "wien-combined",
@@ -206,7 +206,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 61,
-        "totalDeals": 89
+        "totalDeals": 87
       },
       {
         "sourceKey": "tiktok",
@@ -399,44 +399,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 89,
-      "uniqueDeals": 73,
+      "totalDeals": 87,
+      "uniqueDeals": 71,
       "duplicateDeals": 16,
       "duplicateAcrossSources": 13,
-      "fresh1dCount": 5,
+      "fresh1dCount": 8,
       "fresh7dCount": 78,
-      "viennaCount": 89,
+      "viennaCount": 87,
       "foodDrinkCount": 58,
-      "promoCount": 48,
+      "promoCount": 47,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
-        "Preis-Tipp: Burger um 3 € bei NORDSEE",
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
+        "Noch schnell vor den Feiertagen was erleben?",
+        "Um 17:00 für 49 €, um 19:00 für 79 €",
+        "Und die Idee, mit Klimmzügen Rabatt zu bekommen, find ich sowieso grenzgenial"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-08T13:55:00.354Z",
-        "finishedAt": "2026-12-08T13:57:19.168Z",
-        "observedAt": "2026-12-08T13:57:19.168Z",
+        "startedAt": "2026-12-08T15:09:59.790Z",
+        "finishedAt": "2026-12-08T15:16:42.107Z",
+        "observedAt": "2026-12-08T15:16:42.107Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 110,
-          "freshlyVerified": 12,
-          "retained": 77,
-          "newCollectorIds": 0
+          "freshPostsFetched": 1311,
+          "freshlyVerified": 6,
+          "retained": 81,
+          "newCollectorIds": 3
         },
-        "lastSuccessfulAt": "2026-12-08T13:57:19.168Z"
+        "lastSuccessfulAt": "2026-12-08T15:16:42.107Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 3,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 78,
@@ -451,15 +451,15 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
+      "averageQualityScore": 86.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 55
+          "count": 54
         },
         {
           "value": "shopping",
-          "count": 21
+          "count": 19
         },
         {
           "value": "kultur",
@@ -471,7 +471,7 @@
         },
         {
           "value": "kaffee",
-          "count": 2
+          "count": 3
         },
         {
           "value": "technik",
@@ -481,7 +481,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 51
+          "count": 50
         },
         {
           "value": "gratis",
@@ -490,10 +490,6 @@
         {
           "value": "bogo",
           "count": 14
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
         }
       ],
       "issues": [
@@ -501,7 +497,7 @@
       ],
       "healthScore": 69,
       "missionFitScore": 56,
-      "coverageScore": 49,
+      "coverageScore": 51,
       "precisionScore": 70,
       "sourceWeightScore": 61
     },
