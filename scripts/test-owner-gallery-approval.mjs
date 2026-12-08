@@ -57,7 +57,9 @@ test('four gallery photos survive enrichment projection, live edit replay and fi
     for(const f of [`docs/assets/blog/photos/${key}.jpg`,`docs/assets/deal-image-pilot/${asset.file}`])fs.copyFileSync(f,path.join(root,f));
     const hold=await prepareOwnerGalleryImage(deal,{root,now,checkPreview:async()=>false});
     assert.equal(hold,deal);
-    const prepared=await prepareOwnerGalleryImage(deal,{root,now,checkPreview:async(a)=>a.sha256===asset.sha256});
+    const newAsset=['nascheck-bubble-waffle','topfen-nougat-baellchen'].includes(key);
+    const prepared=await prepareOwnerGalleryImage(deal,{root,now,checkPreview:async(a)=>a.sha256===asset.sha256
+      && (!newAsset || new URL(a.previewURL).hostname==='raw.githubusercontent.com')});
     assert.equal(prepared.approvedDealImage.assetKey,key);
     assert.deepEqual(prepared.pipelineLifecycle,deal.pipelineLifecycle);
     assert.equal(prepared.description,deal.description);
