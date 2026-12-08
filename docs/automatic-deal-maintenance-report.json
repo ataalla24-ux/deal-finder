@@ -1,14 +1,30 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-08T00:31:28.111Z",
-  "beforeCount": 74,
-  "afterCount": 74,
+  "checkedAt": "2026-12-08T20:46:19.954Z",
+  "beforeCount": 77,
+  "afterCount": 77,
   "hidden": [],
   "corrected": [],
   "review": [
     {
       "id": "meta-ig-18112419914357572",
       "reason": "source-year-or-end-not-confirmed"
+    },
+    {
+      "id": "meta-ig-18151900213560543",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
+    {
+      "id": "meta-ig-18102211919690934",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
     },
     {
       "id": "meta-ig-18117605237596438",
@@ -60,12 +76,24 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 74,
+    "assessedCount": 77,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 74,
+    "keptCount": 77,
     "assessments": [
+      {
+        "id": "meta-ig-18151900213560543",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "meta-ig-18102211919690934",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "flight-1f0nx10",
         "eligible": false,
@@ -95,6 +123,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "instagram-ai-611b93513908",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18117605237596438",
@@ -166,7 +200,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -295,6 +329,12 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
+        "id": "meta-ig-18170121955486731",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
         "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
         "eligible": false,
         "action": "retained",
@@ -329,12 +369,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "meta-ig-18170121955486731",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "g2-awsiz4",
@@ -516,10 +550,10 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 1,
-    "readyForModel": 2,
+    "readyForModel": 4,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -541,7 +575,7 @@
         "title",
         "description"
       ],
-      "reason": "retry-limit-needs-review",
+      "reason": "source-unavailable",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-05T17:26:33.851Z"
     },
@@ -552,8 +586,28 @@
         "description"
       ],
       "reason": "model-admission-deferred",
-      "nextAttemptAt": "2026-12-08T01:31:28.111Z",
-      "lastAttemptAt": "2026-12-06T19:17:12.783Z"
+      "nextAttemptAt": "2026-12-08T21:46:19.954Z",
+      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
+    },
+    {
+      "id": "meta-ig-18102211919690934",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "run-stopped-after-model-error",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
+      "id": "meta-ig-18151900213560543",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "run-stopped-after-model-error",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     },
     {
       "id": "merchant-web-49c8059038b53973f768",
@@ -562,7 +616,7 @@
       ],
       "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-05T19:15:21.877Z"
+      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
     },
     {
       "id": "fc4g-lz0vhn",
@@ -571,7 +625,7 @@
       ],
       "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-04T19:43:26.878Z"
+      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
     },
     {
       "id": "g2-1hlgnly",
