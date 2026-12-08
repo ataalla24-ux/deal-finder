@@ -2,9 +2,62 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-07T14:26:56.632Z",
+  "updatedAt": "2026-12-08T06:11:34.780Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "47999837336",
+        "headSha": "a999404a8192422df7edcbee97d64e4e88a8de44",
+        "checkoutSha": "a999404a8192422df7edcbee97d64e4e88a8de44",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47999837336"
+      },
+      "runId": "power-2026-12-08T06:11:34.780Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-08T06:11:10.632Z",
+      "finishedAt": "2026-12-08T06:11:34.780Z",
+      "durationMs": 24148,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 37,
+        "normalizedCandidates": 37,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 37,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 45,
+        "failedSources": 12,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: deferred until 2026-12-10T19:25:28.309Z",
+        "Mömax Restaurant: deferred until 2026-12-12T14:36:44.725Z",
+        "MediaMarkt: deferred until 2026-12-08T14:36:57.485Z",
+        "Spar: deferred until 2026-12-12T06:10:31.852Z",
+        "Müller: deferred until 2026-12-12T06:10:32.176Z",
+        "Conrad: deferred until 2026-12-10T19:25:45.862Z",
+        "Decathlon: deferred until 2026-12-10T19:25:46.545Z",
+        "XXXLutz: deferred until 2026-12-10T19:25:47.842Z",
+        "Möbelix: deferred until 2026-12-10T19:25:48.012Z",
+        "Lego Store: deferred until 2026-12-10T19:25:48.169Z",
+        "Thalia: deferred until 2026-12-10T19:25:48.255Z",
+        "Libro: deferred until 2026-12-09T00:06:29.115Z"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4249,47 +4302,6 @@
         "Too Good To Go: HTTP 429",
         "MediaMarkt: HTTP 404",
         "Conrad: Browser HTTP 403",
-        "Decathlon: Browser HTTP 403",
-        "XXXLutz: Browser HTTP 403",
-        "Möbelix: Browser HTTP 403",
-        "Lego Store: Browser HTTP 403",
-        "Thalia: Browser HTTP 403",
-        "Libro: Browser HTTP 403",
-        "NORDSEE: Not HTML",
-        "KFC: Untrusted official-food URL"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-10-15T10:09:30.948Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-15T10:09:04.996Z",
-      "finishedAt": "2026-10-15T10:09:30.948Z",
-      "durationMs": 25952,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 43,
-        "normalizedCandidates": 43,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 43,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 44,
-        "failedSources": 10,
-        "sourceCount": 53,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: HTTP 429",
-        "MediaMarkt: HTTP 404",
         "Decathlon: Browser HTTP 403",
         "XXXLutz: Browser HTTP 403",
         "Möbelix: Browser HTTP 403",
