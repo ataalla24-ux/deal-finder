@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T18:11:53.243Z",
+  "generatedAt": "2026-12-08T18:54:25.028Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T17:55:17.930Z",
+      "feedbackUpdatedAt": "2026-12-08T18:25:19.758Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -295,7 +295,9 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [],
+      "failedSources": [
+        "instagram-apify"
+      ],
       "completedWithErrors": [
         "firecrawl5",
         "joe",
@@ -2280,27 +2282,25 @@
         "Von der U2 direkt ins Sushi-Paradies! 🚇🍣 Unser neuer Zushi Market ist nur einen kurzen Spaziergang von der U"
       ],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-08T11:39:35.188Z",
-        "finishedAt": "2026-12-08T11:41:02.023Z",
-        "observedAt": "2026-12-08T11:41:02.023Z",
+        "status": "failed",
+        "outcome": "failed",
+        "startedAt": null,
+        "finishedAt": null,
+        "observedAt": "2026-12-08T18:15:31.811Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 3,
-          "freshlyVerified": 0,
-          "retained": 3
+          "checkedPosts": 0
         },
         "lastSuccessfulAt": "2026-12-08T11:41:02.023Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2333,7 +2333,7 @@
         }
       ],
       "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
+        "letzter Pipeline-Lauf ist fehlgeschlagen",
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
