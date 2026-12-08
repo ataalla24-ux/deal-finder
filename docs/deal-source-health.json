@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T04:42:18.538Z",
+  "generatedAt": "2026-12-08T04:57:21.034Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 713,
-    "uniqueCandidates": 675,
-    "distinctCandidates": 692,
+    "totalCandidates": 715,
+    "uniqueCandidates": 677,
+    "distinctCandidates": 694,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
@@ -1963,15 +1963,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 14,
-      "uniqueDeals": 14,
+      "totalDeals": 16,
+      "uniqueDeals": 16,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 3,
-      "foodDrinkCount": 12,
-      "promoCount": 9,
+      "foodDrinkCount": 14,
+      "promoCount": 11,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Jeden Sonntag gibt es unser Kindermenü für nur 5,90 statt 10,90 – für gemeinsame Genussmomente mit der ganzen Familie!",
@@ -1981,17 +1981,17 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-07T04:39:46.055Z",
-        "finishedAt": "2026-12-07T04:41:49.663Z",
-        "observedAt": "2026-12-07T04:41:49.663Z",
+        "startedAt": "2026-12-08T04:54:46.298Z",
+        "finishedAt": "2026-12-08T04:56:44.400Z",
+        "observedAt": "2026-12-08T04:56:44.400Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
           "attemptedPages": 200,
-          "successfulPages": 163,
-          "homepageCandidates": 0,
-          "offerPageCandidates": 2,
-          "retained": 12
+          "successfulPages": 183,
+          "homepageCandidates": 5,
+          "offerPageCandidates": 0,
+          "retained": 11
         },
         "lastSuccessfulAt": null
       },
@@ -2014,9 +2014,9 @@
       "fresh7dRate": 0,
       "viennaRate": 0.2,
       "foodDrinkRate": 0.9,
-      "promoRate": 0.6,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 54.4,
+      "averageQualityScore": 53.6,
       "topCategories": [
         {
           "value": "essen",
@@ -2024,13 +2024,17 @@
         },
         {
           "value": "trinken",
-          "count": 2
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 8
+          "count": 9
         },
         {
           "value": "rabatt",
@@ -2038,7 +2042,7 @@
         },
         {
           "value": "freebie",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
@@ -2048,10 +2052,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 51,
-      "coverageScore": 15,
-      "precisionScore": 54,
-      "sourceWeightScore": 37
+      "missionFitScore": 54,
+      "coverageScore": 16,
+      "precisionScore": 57,
+      "sourceWeightScore": 39
     },
     {
       "sourceKey": "flights",
