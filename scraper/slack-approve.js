@@ -32,7 +32,8 @@ import { canonicalSocialPostKey, mergeDealEvidence, officialOmvVariantKey } from
 import { advanceDealLifecycle } from './deal-lifecycle.js';
 import { isCommunitySubmission, prepareCommunityApproval } from './community-review-utils.js';
 import { preparePublicationTitle } from './pre-publication-title.js';
-import {prepareApprovedDealImage,dealImagePreviewBlock} from './deal-image-pilot.js';
+import {prepareApprovedDealImage,dealImagePreviewBlock,createDealImagePreviewCheck} from './deal-image-pilot.js';
+import {prepareOwnerGalleryImage} from './owner-gallery-approval.js';
 import {requiresUnlabelledPhotoReview} from './deal-image-review-policy.js';
 import { normalizeApprovedDealImage } from '../scripts/deal-photo-contract.mjs';
 import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from '../scripts/approved-expiry-evidence.mjs';
@@ -1939,9 +1940,13 @@ function bindHumanApprovedImageContext(deal,now) {
 
 export async function preparePublishedApprovedDeals(deals,{root=ROOT,now=new Date(),enabled,existingDeals=[],blockedDeals=[]}={}) {
   const published = [];
+  const checkPreview = createDealImagePreviewCheck();
   for (const deal of deals) {
     const alreadyLive = existingDeals.some(existing => canMergeApprovedDealRecords(existing, deal, { now }));
     let prepared = { ...await prepareApprovedDealImage(deal,{root,now,enabled:alreadyLive ? false : enabled}) };
+    if (!alreadyLive && !prepared.photoUrl && !deal.pendingDealImage) {
+      prepared = {...await prepareOwnerGalleryImage(prepared,{root,now,checkPreview})};
+    }
     if (!alreadyLive && deal.imageApprovalRequired
       && !normalizeApprovedDealImage(prepared.approvedDealImage,prepared.id,prepared.photoUrl)) {
       blockedDeals.push(deal);
