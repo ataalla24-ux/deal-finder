@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T05:58:11.788Z",
+  "generatedAt": "2026-12-08T06:12:25.789Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T05:40:35.931Z",
+      "feedbackUpdatedAt": "2026-12-08T06:10:21.012Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 711,
-    "uniqueCandidates": 676,
-    "distinctCandidates": 692,
+    "totalCandidates": 722,
+    "uniqueCandidates": 687,
+    "distinctCandidates": 703,
     "duplicateClusters": 16,
     "topHealthySources": [
       {
@@ -1473,6 +1473,125 @@
       "sourceWeightScore": 49
     },
     {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 37,
+      "uniqueDeals": 37,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 15,
+      "foodDrinkCount": 28,
+      "promoCount": 14,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
+        "BILLA auf WhatsApp Nie wieder Angebote verpassen! Der BILLA WhatsApp Chat bringt",
+        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-08T06:11:10.632Z",
+        "finishedAt": "2026-12-08T06:11:34.780Z",
+        "observedAt": "2026-12-08T06:11:34.780Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 37,
+          "normalizedCandidates": 37,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 37,
+          "rejectedDeals": 0
+        },
+        "durationMs": 24148,
+        "rejectedByReason": {},
+        "errorCount": 12,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 62.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 19
+        },
+        {
+          "value": "trinken",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "sport",
+          "count": 2
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 28
+        },
+        {
+          "value": "gratis",
+          "count": 6
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 45,
+      "coverageScore": 25,
+      "precisionScore": 53,
+      "sourceWeightScore": 37
+    },
+    {
       "sourceKey": "events",
       "file": "deals-pending-events.json",
       "inventoryAvailable": true,
@@ -1834,125 +1953,6 @@
       "coverageScore": 37,
       "precisionScore": 26,
       "sourceWeightScore": 27
-    },
-    {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 26,
-      "uniqueDeals": 26,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 14,
-      "foodDrinkCount": 18,
-      "promoCount": 11,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "BILLA auf WhatsApp Nie wieder Angebote verpassen! Der BILLA WhatsApp Chat bringt",
-        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-07T14:26:30.119Z",
-        "finishedAt": "2026-12-07T14:26:56.632Z",
-        "observedAt": "2026-12-07T14:26:56.632Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 36,
-          "normalizedCandidates": 36,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 36,
-          "rejectedDeals": 0
-        },
-        "durationMs": 26513,
-        "rejectedByReason": {},
-        "errorCount": 13,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 67.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 11
-        },
-        {
-          "value": "trinken",
-          "count": 6
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "sport",
-          "count": 2
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 20
-        },
-        {
-          "value": "gratis",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 43,
-      "coverageScore": 20,
-      "precisionScore": 54,
-      "sourceWeightScore": 36
     },
     {
       "sourceKey": "vienna-websites",
