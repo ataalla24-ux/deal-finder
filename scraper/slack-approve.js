@@ -34,7 +34,7 @@ import { isCommunitySubmission, prepareCommunityApproval } from './community-rev
 import { preparePublicationTitle } from './pre-publication-title.js';
 import {prepareApprovedDealImage,dealImagePreviewBlock,createDealImagePreviewCheck} from './deal-image-pilot.js';
 import {prepareOwnerGalleryImage} from './owner-gallery-approval.js';
-import {reviewedBakeryCalendarDay} from './owner-gallery-offers.js';
+import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay} from './owner-gallery-offers.js';
 import {requiresUnlabelledPhotoReview} from './deal-image-review-policy.js';
 import { normalizeApprovedDealImage } from '../scripts/deal-photo-contract.mjs';
 import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from '../scripts/approved-expiry-evidence.mjs';
@@ -1636,10 +1636,15 @@ async function main() {
     console.log(`🛡️ Moderation filter: ${queuedModeration.removed.length} queued Deals entfernt`);
   }
   const queuedDeals = queuedModeration.deals;
+  const scanTime = new Date();
+  const galleryRetryKeys = new Set(queuedDeals.filter(deal => needsOwnerGalleryRetry(deal, scanTime))
+    .sort((left, right) => String(left.approvalBlock.checkedAt).localeCompare(String(right.approvalBlock.checkedAt)))
+    .slice(0, 2).map(pendingApprovalKey));
   const approvalRetries = queuedDeals.filter(deal => cleanText(deal.slackTs) && cleanText(deal.slackThreadTs)
     && (ensureArray(deal.approvalBlock?.reasons).some(isApprovalRetryReason)
       || isRestoredIamstudentApprovalRetry(deal) || isReviewedCampaignRetry(deal)))
-    .sort((left, right) => String(left.approvalBlock.checkedAt || '').localeCompare(String(right.approvalBlock.checkedAt || '')))
+    .sort((left, right) => Number(galleryRetryKeys.has(pendingApprovalKey(right))) - Number(galleryRetryKeys.has(pendingApprovalKey(left)))
+      || String(right.approvalBlock?.checkedAt || '').localeCompare(String(left.approvalBlock?.checkedAt || '')))
     .slice(0, Math.min(4, APPROVE_FULL_SCAN_MAX_THREADS || 4, APPROVE_FULL_SCAN_MAX_DEALS || 4));
   const retryThreads = [...new Set(approvalRetries.map(deal => cleanText(deal.slackThreadTs)))];
   const retryKeys = new Set(approvalRetries.map(pendingApprovalKey));

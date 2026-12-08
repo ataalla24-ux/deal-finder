@@ -22,6 +22,20 @@ export function ownerGalleryOffer(deal) {
   return grant;
 }
 
+// Reserve retry capacity for an unchanged card with a newly available gallery
+// choice. This only affects scan order; it cannot represent a Slack approval.
+export function needsOwnerGalleryRetry(deal, now) {
+  const grant = ownerGalleryOffer(deal);
+  const checkedAt = Date.parse(deal?.approvalBlock?.checkedAt || '');
+  return Boolean(grant && deal.slackTs === grant.card && deal.slackThreadTs === grant.thread
+    && Number(deal.slackFormEditTs || 0) <= Number(grant.card)
+    && deal.imageApprovalRequired === true && !deal.pendingDealImage && !deal.approvedDealImage && !deal.photoUrl
+    && (deal.validUntil || deal.validOn) === grant.day
+    && deal.approvalBlock?.reasons?.some(reason => /^Bildfreigabe ausstehend:/i.test(reason))
+    && checkedAt < Date.parse('2026-12-08T19:14:00Z')
+    && +now >= Date.parse('2026-12-08T19:14:00Z') && +now < Date.parse(grant.day+'T23:00:00Z'));
+}
+
 export function exactOwnerGalleryCard(deal) {
   const grant = ownerGalleryOffer(deal);
   if (!grant || deal.slackTs !== grant.card || deal.slackThreadTs !== grant.thread

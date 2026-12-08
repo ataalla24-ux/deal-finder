@@ -10,7 +10,7 @@ import {applyLiveDealEditsToBundle,loadLiveDealEditStore} from './live-deal-edit
 import {projectEnrichmentDeal} from '../scraper/deal-enrichment-state.js';
 import {stampDealsFeedBundle} from './deals-feed-contract.mjs';
 import {validateOriginalDealPhotos} from './validate-original-deal-photos.mjs';
-import {reviewedBakeryCalendarDay} from '../scraper/owner-gallery-offers.js';
+import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay} from '../scraper/owner-gallery-offers.js';
 
 const now = new Date('2026-12-08T19:00:00Z');
 const prototype = {
@@ -32,6 +32,21 @@ test('exact unchanged owner-approved text card only, no replacement of staged/lo
     {title:'10 % auf Speisen bei Abholung'},
   ]) assert.equal(ownerGalleryGrant({...prototype,...modification},now),null);
   assert.equal(ownerGalleryGrant(prototype,new Date('2026-12-31T23:00:00Z')),null);
+});
+
+test('exact unmodified gallery card with a stale image hold gets a retry slot, not an approval',()=>{
+  const ready={...prototype, pipelineLifecycle:undefined,
+    approvalBlock:{checkedAt:'2026-12-08T16:55:50Z',reasons:['Bildfreigabe ausstehend: Ein passendes Produktfoto fehlt.']}};
+  const scanTime=new Date('2026-12-08T19:40:00Z');
+  assert.equal(needsOwnerGalleryRetry(ready,scanTime),true);
+  for(const modification of [
+    {id:'other'},{validUntil:'2026-12-30'},{slackTs:'1796505349.082190'},{slackFormEditTs:'1796505350.000000'},
+    {title:'10 % auf Speisen bei Abholung'},{photoUrl:'https://example.test/other.jpg'},
+    {approvalBlock:{...ready.approvalBlock,checkedAt:'2026-12-08T19:38:00Z'}},
+    {approvalBlock:{...ready.approvalBlock,reasons:['Angebotsbeleg ausstehend: Bedingungen unklar']}},
+  ]) assert.equal(needsOwnerGalleryRetry({...ready,...modification},scanTime),false);
+  assert.equal(needsOwnerGalleryRetry(ready,new Date('2026-12-31T23:00:00Z')),false);
+  assert.equal(ownerGalleryGrant(ready,scanTime),null,'prioritization never substitutes for the Slack reaction');
 });
 
 test('four gallery photos survive enrichment projection, live edit replay and final push verification without overlays',async(t)=>{
