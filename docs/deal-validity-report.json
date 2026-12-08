@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T04:58:23.428Z",
+  "generatedAt": "2026-12-08T05:00:25.673Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 332,
+    "total": 331,
     "allowed": 0,
-    "blocked": 332,
+    "blocked": 331,
     "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 249,
@@ -14,7 +14,7 @@
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 6,
+      "URL ungültig (HTTP 404)": 12,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 1,
       "älter als 7 Tage (2026-11-21)": 1,
       "älter als 7 Tage (2026-04-19)": 27,
@@ -31,7 +31,7 @@
       "älter als 7 Tage (2026-10-29)": 1,
       "URL ungültig (Aktion beendet)": 1,
       "älter als 7 Tage (2023-07-18)": 1,
-      "nicht eindeutig in Wien": 27,
+      "nicht eindeutig in Wien": 26,
       "älter als 7 Tage (2009-05-01)": 1,
       "älter als 7 Tage (2025-12-30)": 1,
       "Engagement-Aktion ohne garantierte Gegenleistung": 13,
@@ -51,12 +51,12 @@
       "kein konkreter Deal": 250,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 130,
-      "ungültige URL": 18,
+      "ungültige URL": 24,
       "ausgeschlossene Quelle": 46,
       "Post-Datum in Zukunft": 3,
       "sonstiges": 18,
       "abgelaufen": 7,
-      "nicht Wien": 27,
+      "nicht Wien": 26,
       "Meta-Graph-Widerspruch": 4,
       "Gewinnspiel": 8,
       "kein echtes Post-Datum": 134
@@ -93,6 +93,7 @@
           "kein konkreter Deal": 34,
           "Gottesdienste außerhalb Wochenlauf": 35,
           "älter als 7 Tage": 32,
+          "ungültige URL": 2,
           "Post-Datum in Zukunft": 1,
           "sonstiges": 1
         }
@@ -150,7 +151,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 92,
-          "ungültige URL": 3,
+          "ungültige URL": 7,
           "Gottesdienste außerhalb Wochenlauf": 1,
           "sonstiges": 2,
           "Post-Datum in Zukunft": 2,
@@ -199,12 +200,12 @@
         }
       },
       "vienna-merchant-website": {
-        "total": 4,
+        "total": 3,
         "allowed": 0,
-        "blocked": 4,
+        "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "nicht Wien": 4,
+          "nicht Wien": 3,
           "abgelaufen": 2,
           "sonstiges": 1
         }
@@ -430,13 +431,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "events-8-20260222",
@@ -862,7 +865,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-08T04:56:34.325Z",
+      "sourceDate": "2026-12-08T04:57:32.346Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -901,6 +904,7 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -908,7 +912,7 @@
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "extra-32-20260222",
@@ -921,6 +925,7 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -928,7 +933,7 @@
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "extra-33-20260222",
@@ -1100,19 +1105,18 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 233,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-7-20260419",
@@ -1121,19 +1125,18 @@
       "source": "Freikirchen Wien",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 233,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-8-20260419",
@@ -2053,18 +2056,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -2091,18 +2093,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gemeinde-11-20260222",
@@ -2854,18 +2855,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -2892,18 +2892,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gottesdienste-19-20260222",
@@ -3259,8 +3258,8 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "instagram-ai-66e5d925471e",
-      "title": "Bei merkundwuerdig beim Praterstern gibt es den ganzen De",
+      "id": "instagram-ai-5e061e7b0046",
+      "title": "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef",
       "brand": "@merkundwuerdig",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DgmfBoCFTXx/",
@@ -3318,8 +3317,8 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "instagram-ai-0256caf20a80",
-      "title": "🍫 Du suchst noch nach einer Geschenkidee für deine Liebsten",
+      "id": "instagram-ai-d729962c6247",
+      "title": "🍫 Du suchst noch nach einer Geschenkidee für deine Liebsten 🎁 Zu Weihnachten gemeinsame Zeit schen",
       "brand": "Weihnachten",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/Dgn3MBrO2ii/",
@@ -3337,8 +3336,8 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "instagram-ai-e414dacfd285",
-      "title": "Gastwirtschaft Schmid - Altwiener Traditionen: Gutschein-Aktion in Wien",
+      "id": "instagram-ai-d4b26966846f",
+      "title": "Gastwirtschaft Schmid - Altwiener Traditionen: Gutschein-Aktion in Wien 🎄 Zu Weihnachten Genuss ver",
       "brand": "Gastwirtschaft Schmid - Altwiener Traditionen",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/Dgkquhlja7f/",
@@ -3523,7 +3522,7 @@
       ],
       "warnings": [
         "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
-        "URL nicht eindeutig prüfbar (www.oeticket.com)",
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Quell-/Post-Datum gefunden"
       ],
       "sourceDate": "",
@@ -3531,7 +3530,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: www.oeticket.com"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "benefit-oeamtc-vorteilspartner-zfumbg",
@@ -4706,6 +4705,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4713,7 +4713,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-y5a5f4",
@@ -6574,6 +6574,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6581,7 +6582,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-14a4343",
@@ -6688,25 +6689,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "merchant-web-67409a249e486ec3cc72",
-      "title": "Neue Kaffees und exklusive Angebote für Abonnenten Jetzt anmelden und 10% Rabatt auf Kaffee sichern bei deinem nächsten Einkauf",
-      "brand": "Kaffee Süssmund",
-      "source": "vienna-merchant-website",
-      "url": "https://suessmund-kaffee.com/",
-      "reasons": [
-        "nicht eindeutig in Wien"
-      ],
-      "warnings": [
-        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten"
-      ],
-      "sourceDate": "2026-12-08T04:54:46.298Z",
-      "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 0,
-      "expiryDate": "",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "merchant-web-2df07f4706852e6fe79a",
       "title": "Bei einem Kauf von 2 x 1 Liter Eis in Styropor-Boxen bekommen Sie EIN GRATIS-EIS dazu.",
       "brand": "Eissalon am Schwedenplatz",
@@ -6801,23 +6783,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "47990406761",
-    "headSha": "6593f82d0e80affe3b8cb53fc00bf958e9efc5f5",
-    "checkoutSha": "6593f82d0e80affe3b8cb53fc00bf958e9efc5f5",
+    "runId": "47990624498",
+    "headSha": "25c738753e7a411f897c41c747742197bd43c2bb",
+    "checkoutSha": "25c738753e7a411f897c41c747742197bd43c2bb",
     "triggeringRun": {
-      "runId": "47990058160",
+      "runId": "47990049039",
       "headSha": "523a1db7a0c0770974544c61fe3359358864154b",
       "event": "workflow_dispatch",
-      "name": "Vienna Merchant Discovery",
-      "startedAt": "2026-12-08T04:54:07.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47990058160"
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-08T04:54:03.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47990049039"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47990406761"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/47990624498"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-08T04:58:23.579Z",
+    "checkedAt": "2026-12-08T05:00:25.703Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -6870,9 +6852,9 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-66e5d925471e",
+        "id": "instagram-ai-5e061e7b0046",
         "url": "https://www.instagram.com/p/DgmfBoCFTXx/",
-        "title": "Bei merkundwuerdig beim Praterstern gibt es den ganzen De",
+        "title": "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef",
         "brand": "@merkundwuerdig",
         "status": "validator-blocked",
         "reasons": [
@@ -6915,9 +6897,9 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-0256caf20a80",
+        "id": "instagram-ai-d729962c6247",
         "url": "https://www.instagram.com/p/Dgn3MBrO2ii/",
-        "title": "🍫 Du suchst noch nach einer Geschenkidee für deine Liebsten",
+        "title": "🍫 Du suchst noch nach einer Geschenkidee für deine Liebsten 🎁 Zu Weihnachten gemeinsame Zeit schen",
         "brand": "Weihnachten",
         "status": "validator-blocked",
         "reasons": [
@@ -6930,9 +6912,9 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-e414dacfd285",
+        "id": "instagram-ai-d4b26966846f",
         "url": "https://www.instagram.com/p/Dgkquhlja7f/",
-        "title": "Gastwirtschaft Schmid - Altwiener Traditionen: Gutschein-Aktion in Wien",
+        "title": "Gastwirtschaft Schmid - Altwiener Traditionen: Gutschein-Aktion in Wien 🎄 Zu Weihnachten Genuss ver",
         "brand": "Gastwirtschaft Schmid - Altwiener Traditionen",
         "status": "validator-blocked",
         "reasons": [
@@ -6963,7 +6945,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-08T04:58:23.581Z",
+    "checkedAt": "2026-12-08T05:00:25.705Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
