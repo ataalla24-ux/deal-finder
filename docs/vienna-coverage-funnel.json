@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-08T03:27:59.095Z",
+  "checkedAt": "2026-12-08T04:07:54.536Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-08T03:26:47.236Z",
-    "inventoryCandidates": 708,
-    "inventoryDistinct": 687,
+    "observedAt": "2026-12-08T04:06:41.098Z",
+    "inventoryCandidates": 714,
+    "inventoryDistinct": 693,
     "sources": [
       {
         "source": "food3",
@@ -33,6 +33,29 @@
         }
       },
       {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-08T04:05:49.117Z",
+        "startedAt": "2026-12-08T03:54:56.213Z",
+        "finishedAt": "2026-12-08T04:05:49.117Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 3172,
+          "freshlyVerified": 24,
+          "retained": 65,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
+        }
+      },
+      {
         "source": "instagram-apify",
         "label": "Apify Instagram",
         "observedAt": "2026-12-07T22:10:24.338Z",
@@ -52,29 +75,6 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
-        }
-      },
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-08T02:43:17.799Z",
-        "startedAt": "2026-12-08T02:39:57.500Z",
-        "finishedAt": "2026-12-08T02:43:17.799Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 616,
-          "freshlyVerified": 3,
-          "retained": 79,
-          "newCollectorIds": 0
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
         }
       },
       {
@@ -700,8 +700,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-08T03:27:56.953Z",
-    "runId": "47978796900",
+    "observedAt": "2026-12-08T04:07:49.381Z",
+    "runId": "47983919345",
     "checked": 329,
     "sourceValid": 0,
     "blocked": 329,
@@ -730,14 +730,14 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-08T03:11:18.928Z",
-    "feedbackSnapshotAt": "2026-12-08T03:11:18.928Z",
+    "asOf": "2026-12-08T03:40:29.051Z",
+    "feedbackSnapshotAt": "2026-12-08T03:40:29.051Z",
     "lastPublicCheck": "2026-12-08T00:31:32.768Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-01T03:11:18.928Z",
-        "to": "2026-12-08T03:11:18.928Z",
+        "from": "2026-12-01T03:40:29.051Z",
+        "to": "2026-12-08T03:40:29.051Z",
         "confirmedSlack": 217,
         "confirmedApproved": 20,
         "observedPublic": 14,
@@ -854,8 +854,8 @@
       },
       {
         "days": 30,
-        "from": "2026-11-08T03:11:18.928Z",
-        "to": "2026-12-08T03:11:18.928Z",
+        "from": "2026-11-08T03:40:29.051Z",
+        "to": "2026-12-08T03:40:29.051Z",
         "confirmedSlack": 763,
         "confirmedApproved": 108,
         "observedPublic": 94,
@@ -1055,11 +1055,11 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-08T03:27:23.968Z",
+      "observedAt": "2026-12-08T04:07:19.273Z",
       "knownKeys": 886
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-08T03:11:31.199Z",
+      "observedAt": "2026-12-08T03:40:41.756Z",
       "listedOffers": 74
     },
     "currentlyHeldApproved": null,

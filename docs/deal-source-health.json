@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T03:26:47.236Z",
+  "generatedAt": "2026-12-08T04:06:41.098Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T03:11:18.928Z",
+      "feedbackUpdatedAt": "2026-12-08T03:40:29.051Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 708,
-    "uniqueCandidates": 670,
-    "distinctCandidates": 687,
+    "totalCandidates": 714,
+    "uniqueCandidates": 676,
+    "distinctCandidates": 693,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
@@ -76,16 +76,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 72,
+        "totalDeals": 89
+      },
+      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "healthScore": 71,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 70,
-        "totalDeals": 82
       },
       {
         "sourceKey": "firecrawl5",
@@ -97,7 +97,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
-        "totalDeals": 97
+        "totalDeals": 96
       }
     ],
     "topMissionSources": [
@@ -150,15 +150,15 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
-        "totalDeals": 82,
+        "coverageScore": 62,
+        "totalDeals": 89,
         "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 53,
-        "totalDeals": 97,
+        "totalDeals": 96,
         "fresh1dCount": 1
       },
       {
@@ -189,24 +189,24 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 74,
+        "totalDeals": 89
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
         "totalDeals": 109
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 71,
-        "totalDeals": 82
       }
     ],
     "topWeightedSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 64,
-        "totalDeals": 82
+        "sourceWeightScore": 67,
+        "totalDeals": 89
       },
       {
         "sourceKey": "food3",
@@ -400,6 +400,115 @@
       "sourceWeightScore": 60
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 89,
+      "uniqueDeals": 74,
+      "duplicateDeals": 15,
+      "duplicateAcrossSources": 12,
+      "fresh1dCount": 14,
+      "fresh7dCount": 81,
+      "viennaCount": 89,
+      "foodDrinkCount": 58,
+      "promoCount": 49,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
+        "Gutschein online kaufen und sofort verschenken",
+        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-08T03:54:56.213Z",
+        "finishedAt": "2026-12-08T04:05:49.117Z",
+        "observedAt": "2026-12-08T04:05:49.117Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3172,
+          "freshlyVerified": 24,
+          "retained": 65,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-08T04:05:49.117Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 85,
+        "confirmedApproved": 7,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 55
+        },
+        {
+          "value": "shopping",
+          "count": 20
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 49
+        },
+        {
+          "value": "gratis",
+          "count": 25
+        },
+        {
+          "value": "bogo",
+          "count": 14
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 72,
+      "missionFitScore": 61,
+      "coverageScore": 62,
+      "precisionScore": 74,
+      "sourceWeightScore": 67
+    },
+    {
       "sourceKey": "instagram-apify",
       "file": "deals-pending-instagram-apify.json",
       "inventoryAvailable": true,
@@ -480,115 +589,6 @@
       "coverageScore": 13,
       "precisionScore": 66,
       "sourceWeightScore": 59
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 82,
-      "uniqueDeals": 67,
-      "duplicateDeals": 15,
-      "duplicateAcrossSources": 12,
-      "fresh1dCount": 14,
-      "fresh7dCount": 76,
-      "viennaCount": 82,
-      "foodDrinkCount": 51,
-      "promoCount": 46,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Im Advent sind eure Kids bei uns Ehrengäste – und Ehrengäste essen gratis!",
-        "Das feiern wir mit einer exklusiven Kennenlernaktion für unsere Community: 🍣 1+1 GRATIS BUFFET (inklusive alkoholfreie Getränke!) nur gülti",
-        "20 % RABATT BEI VAMOS DÖNER"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-08T02:39:57.500Z",
-        "finishedAt": "2026-12-08T02:43:17.799Z",
-        "observedAt": "2026-12-08T02:43:17.799Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 616,
-          "freshlyVerified": 3,
-          "retained": 79,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-08T02:43:17.799Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 85,
-        "confirmedApproved": 7,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 87.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 48
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 42
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "bogo",
-          "count": 14
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [],
-      "healthScore": 70,
-      "missionFitScore": 57,
-      "coverageScore": 58,
-      "precisionScore": 71,
-      "sourceWeightScore": 64
     },
     {
       "sourceKey": "firecrawl5",
@@ -691,15 +691,15 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 97,
-      "uniqueDeals": 94,
+      "totalDeals": 96,
+      "uniqueDeals": 93,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 1,
-      "fresh7dCount": 9,
-      "viennaCount": 9,
-      "foodDrinkCount": 93,
-      "promoCount": 43,
+      "fresh7dCount": 8,
+      "viennaCount": 8,
+      "foodDrinkCount": 92,
+      "promoCount": 42,
       "missingUrlCount": 0,
       "sampleTitles": [
         "1+1 gratis auf das All You Can Eat & Drink Buffet inklusive alkoholfreier Getränke; eine Person zahlt, die zweite isst gratis (nur für Follower)",
@@ -755,7 +755,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 89
+          "count": 88
         },
         {
           "value": "shopping",
@@ -773,7 +773,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 54
+          "count": 53
         },
         {
           "value": "bogo",
@@ -958,7 +958,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 19,
+        "confirmedSlack": 18,
         "confirmedApproved": 2,
         "observedPublic": 1
       },
