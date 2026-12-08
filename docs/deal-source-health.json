@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T11:16:19.486Z",
+  "generatedAt": "2026-12-08T11:36:47.654Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T10:57:10.900Z",
+      "feedbackUpdatedAt": "2026-12-08T11:26:09.370Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 743,
-    "uniqueCandidates": 706,
-    "distinctCandidates": 723,
+    "totalCandidates": 744,
+    "uniqueCandidates": 707,
+    "distinctCandidates": 724,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
@@ -74,6 +74,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 70,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 69,
+        "totalDeals": 89
       },
       {
         "sourceKey": "gastro2",
@@ -144,16 +150,16 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 52,
-        "totalDeals": 88,
-        "fresh1dCount": 9
+        "coverageScore": 51,
+        "totalDeals": 89,
+        "fresh1dCount": 7
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 47,
+        "coverageScore": 46,
         "totalDeals": 95,
-        "fresh1dCount": 1
+        "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
@@ -186,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 70,
-        "totalDeals": 88
+        "totalDeals": 89
       },
       {
         "sourceKey": "wien-combined",
@@ -197,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 89
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 88
       },
       {
         "sourceKey": "member-benefits",
@@ -272,7 +278,6 @@
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
-          "Collector meldet teilweise Abdeckung",
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
@@ -293,11 +298,9 @@
       "failedSources": [],
       "completedWithErrors": [
         "firecrawl5",
-        "instagram-apify2",
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -392,6 +395,117 @@
       "sourceWeightScore": 51
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 89,
+      "uniqueDeals": 74,
+      "duplicateDeals": 15,
+      "duplicateAcrossSources": 12,
+      "fresh1dCount": 7,
+      "fresh7dCount": 80,
+      "viennaCount": 89,
+      "foodDrinkCount": 58,
+      "promoCount": 48,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
+        "Preis-Tipp: Burger um 3 € bei NORDSEE",
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-08T11:25:22.487Z",
+        "finishedAt": "2026-12-08T11:36:00.179Z",
+        "observedAt": "2026-12-08T11:36:00.179Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3487,
+          "freshlyVerified": 9,
+          "retained": 80,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-08T11:36:00.179Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 81,
+        "confirmedApproved": 9,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 55
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 23
+        },
+        {
+          "value": "bogo",
+          "count": 14
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 69,
+      "missionFitScore": 56,
+      "coverageScore": 51,
+      "precisionScore": 70,
+      "sourceWeightScore": 61
+    },
+    {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
@@ -400,7 +514,7 @@
       "uniqueDeals": 92,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 7,
       "viennaCount": 7,
       "foodDrinkCount": 91,
@@ -507,7 +621,7 @@
       ],
       "healthScore": 57,
       "missionFitScore": 48,
-      "coverageScore": 47,
+      "coverageScore": 46,
       "precisionScore": 50,
       "sourceWeightScore": 51
     },
@@ -520,7 +634,7 @@
       "uniqueDeals": 30,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 6,
       "foodDrinkCount": 32,
@@ -615,121 +729,9 @@
       ],
       "healthScore": 56,
       "missionFitScore": 49,
-      "coverageScore": 22,
+      "coverageScore": 21,
       "precisionScore": 51,
       "sourceWeightScore": 46
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 73,
-      "duplicateDeals": 15,
-      "duplicateAcrossSources": 12,
-      "fresh1dCount": 9,
-      "fresh7dCount": 79,
-      "viennaCount": 88,
-      "foodDrinkCount": 58,
-      "promoCount": 47,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Preis-Tipp: Burger um 3 € bei NORDSEE",
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee",
-        "Whether it’s trying a new technique, making something with a friend or simply taking time for themselves, a Malma voucher is a lovely way to"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-08T10:10:13.929Z",
-        "finishedAt": "2026-12-08T10:15:57.702Z",
-        "observedAt": "2026-12-08T10:15:57.702Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1406,
-          "freshlyVerified": 18,
-          "retained": 70,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-08T09:04:04.391Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 81,
-        "confirmedApproved": 9,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 55
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 50
-        },
-        {
-          "value": "gratis",
-          "count": 23
-        },
-        {
-          "value": "bogo",
-          "count": 14
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 56,
-      "coverageScore": 52,
-      "precisionScore": 70,
-      "sourceWeightScore": 56
     },
     {
       "sourceKey": "instagram-ai",
@@ -2725,30 +2727,30 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-07T22:54:51.963Z",
-        "finishedAt": "2026-12-07T22:56:37.593Z",
-        "observedAt": "2026-12-07T22:56:37.593Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-08T11:25:10.732Z",
+        "finishedAt": "2026-12-08T11:27:21.911Z",
+        "observedAt": "2026-12-08T11:27:21.911Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 25,
-          "normalizedCandidates": 15,
+          "rawCandidates": 26,
+          "normalizedCandidates": 16,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 15
+          "rejectedDeals": 16
         },
-        "durationMs": 105630,
+        "durationMs": 131179,
         "rejectedByReason": {
-          "giveaway": 5,
-          "non-food-ad": 6,
+          "non-food-ad": 8,
+          "giveaway": 2,
           "no-consumer-food-benefit": 3,
-          "post-older-than-seven-days": 1
+          "alcohol-offer": 3
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-07T10:27:08.530Z"
+        "lastSuccessfulAt": "2026-12-08T11:27:21.911Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
@@ -2775,7 +2777,6 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
