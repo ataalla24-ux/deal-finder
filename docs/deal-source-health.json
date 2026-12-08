@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-08T22:24:52.601Z",
+  "generatedAt": "2026-12-08T23:01:57.142Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-08T18:11:13.463Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-08T22:27:18.594Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T21:25:33.610Z",
+      "feedbackUpdatedAt": "2026-12-08T22:55:34.033Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 747,
-    "uniqueCandidates": 708,
-    "distinctCandidates": 726,
+    "totalCandidates": 749,
+    "uniqueCandidates": 710,
+    "distinctCandidates": 728,
     "duplicateClusters": 18,
     "topHealthySources": [
       {
@@ -79,7 +79,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 69,
-        "totalDeals": 87
+        "totalDeals": 89
       },
       {
         "sourceKey": "gastro2",
@@ -144,9 +144,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 51,
-        "totalDeals": 87,
-        "fresh1dCount": 9
+        "coverageScore": 53,
+        "totalDeals": 89,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gastro2",
@@ -186,7 +186,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 70,
-        "totalDeals": 87
+        "totalDeals": 89
       },
       {
         "sourceKey": "wien-combined",
@@ -199,8 +199,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 87
+        "sourceWeightScore": 62,
+        "totalDeals": 89
       },
       {
         "sourceKey": "tiktok",
@@ -396,44 +396,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 87,
-      "uniqueDeals": 71,
+      "totalDeals": 89,
+      "uniqueDeals": 73,
       "duplicateDeals": 16,
       "duplicateAcrossSources": 13,
-      "fresh1dCount": 9,
-      "fresh7dCount": 77,
-      "viennaCount": 87,
-      "foodDrinkCount": 62,
-      "promoCount": 47,
+      "fresh1dCount": 10,
+      "fresh7dCount": 79,
+      "viennaCount": 89,
+      "foodDrinkCount": 63,
+      "promoCount": 48,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "👋 Frischer Teig, italienische Zutaten und ein Lächeln gratis dazu",
-        "😍🎄 🍽️ 5 Gerichte zur Auswahl – inklusive Suppe für nur € 14,90!",
-        "1+1 GRATIS aufs All You Can Eat & Drink Buffet: von 6.12. bis 8.12.2026, täglich von 11 bis 22 Uhr"
+        "Anmeldung und Gutschein: office@miravegas.at Geschenkidee",
+        "Mit dabei: Kinderpunsch, auf Wunsch mit Schuss, Waldbeerpunsch, Zimtschnecken, Topfen- und Nougatbällchen mit 4+1 Aktion, Bueno- und Pistazi",
+        "👋 Frischer Teig, italienische Zutaten und ein Lächeln gratis dazu"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-08T21:39:57.560Z",
-        "finishedAt": "2026-12-08T21:43:30.220Z",
-        "observedAt": "2026-12-08T21:43:30.220Z",
+        "startedAt": "2026-12-08T22:55:07.320Z",
+        "finishedAt": "2026-12-08T23:01:01.952Z",
+        "observedAt": "2026-12-08T23:01:01.952Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 461,
-          "freshlyVerified": 6,
-          "retained": 81,
-          "newCollectorIds": 0
+          "freshPostsFetched": 1278,
+          "freshlyVerified": 20,
+          "retained": 69,
+          "newCollectorIds": 2
         },
-        "lastSuccessfulAt": "2026-12-08T21:43:30.220Z"
+        "lastSuccessfulAt": "2026-12-08T23:01:01.952Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
+        "newDistinct": 2,
         "currentVienna": 0,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 79,
@@ -452,11 +452,11 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 57
+          "count": 58
         },
         {
           "value": "shopping",
-          "count": 17
+          "count": 18
         },
         {
           "value": "kaffee",
@@ -478,7 +478,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 50
+          "count": 52
         },
         {
           "value": "gratis",
@@ -502,9 +502,9 @@
       ],
       "healthScore": 69,
       "missionFitScore": 56,
-      "coverageScore": 51,
+      "coverageScore": 53,
       "precisionScore": 70,
-      "sourceWeightScore": 61
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "gastro2",
