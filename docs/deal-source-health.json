@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T02:56:44.825Z",
+  "generatedAt": "2026-12-08T03:26:47.236Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T02:46:40.843Z",
+      "feedbackUpdatedAt": "2026-12-08T03:11:18.928Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -249,6 +249,7 @@
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 0,
         "issues": [
+          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -2545,34 +2546,35 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-07T03:09:41.068Z",
-        "finishedAt": "2026-12-07T03:12:30.679Z",
-        "observedAt": "2026-12-07T03:12:30.679Z",
+        "startedAt": "2026-12-08T03:24:55.580Z",
+        "finishedAt": "2026-12-08T03:26:07.057Z",
+        "observedAt": "2026-12-08T03:26:07.057Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl2.json",
         "counts": {
-          "rawCandidates": 3,
-          "normalizedCandidates": 3,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 3,
-          "retained": 1
+          "rawCandidates": 7,
+          "normalizedCandidates": 6,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 7,
+          "retained": 0
         },
-        "durationMs": 169611,
+        "durationMs": 71477,
         "rejectedByReason": {
-          "post-verification-rejected": 3
+          "missing-concrete-offer": 1,
+          "post-verification-rejected": 6
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-07T03:12:30.679Z"
+        "lastSuccessfulAt": "2026-12-08T03:26:07.057Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2591,6 +2593,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
