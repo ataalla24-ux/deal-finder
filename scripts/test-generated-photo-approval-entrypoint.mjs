@@ -12,8 +12,11 @@ import {dealImageAssetKey} from '../scraper/deal-image-subject.js';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
-for (const mode of ['targeted','regular']) for (const productEdited of [false,true]) {
-  test(`actual ${mode} approval binds a generated photo ${productEdited ? 'only after a fresh product review' : 'before copy enrichment'}`,async()=>{
+for (const mode of ['targeted','regular']) for (const scenario of ['original','edited','missing']) {
+  const productEdited = scenario === 'edited', photoMissing = scenario === 'missing';
+  const expectation = photoMissing ? 'keeps one accurate notice for an offer without a photo'
+    : productEdited ? 'requires a fresh product review' : 'binds before copy enrichment';
+  test(`actual ${mode} approval ${expectation}`,async()=>{
     const root = fs.mkdtempSync(path.join(os.tmpdir(),'generated-photo-entry-'));
     const previousEnv = {...process.env},previousFetch = globalThis.fetch;
     const read = file => JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
@@ -68,6 +71,10 @@ for (const mode of ['targeted','regular']) for (const productEdited of [false,tr
           draftContextHash:draft.inputHash,visualSubject:draft.visualSubject,key:draft.assetKey,sha256:draft.sha256,
           previewURL:draft.photoUrl,offerId:original.id,sourceURL:original.url,preparedAt:now.toISOString(),
           generatedDealImage:draft,slackMessageTs:ts,sentAt:now.toISOString()}};
+      if (photoMissing) {
+        delete queued.pendingDealImage;
+        queued.imagePreparationState = 'product-image-missing';
+      }
       if (productEdited) {
         queued.imageApprovalContextHash = draft.inputHash;
         queued.pipelineLifecycle = {manualDecision:'approved',manualDecisionAt:now.toISOString(),manualDecisionUser:'U_PREVIOUS_CHECK'};
@@ -76,13 +83,13 @@ for (const mode of ['targeted','regular']) for (const productEdited of [false,tr
       const {main} = await import(pathToFileURL(path.join(root,'scraper/slack-approve.js')));
       const {buildSlackMessage} = await import(pathToFileURL(path.join(root,'scraper/slack-notify.js')));
       const message = {ts,thread_ts:thread,user:'BOT',text:buildSlackMessage(queued,1),
-        blocks:[{type:'image',image_url:draft.photoUrl,alt_text:'Symbolbild'}]};
+        blocks:photoMissing ? [] : [{type:'image',image_url:draft.photoUrl,alt_text:'Symbolbild'}]};
       const changedTitle = 'GRATIS Schoko-Donut mit Gutschein';
       const changedDescription = 'Ein Schoko-Donut gratis gegen Vorlage des Gutscheins. Nur einmal pro Person in Wien.';
       assert.equal(dealImageAssetKey({...original,title:changedTitle,description:changedDescription}),draft.assetKey,
         'the product change shares the former broad selector, so the exact generated input guard is essential');
       const editCommand = {ts:(timestamp+1)+'.123456',text:`edit 1 titel: ${changedTitle} | beschreibung: ${changedDescription}`};
-      const requests = [];
+      const requests = [], notices = [];
       globalThis.fetch = async (url,init={}) => {
         const target = new URL(url);
         requests.push(target.hostname+target.pathname);
@@ -95,13 +102,40 @@ for (const mode of ['targeted','regular']) for (const productEdited of [false,tr
         if (target.pathname.endsWith('/conversations.history')) return Response.json({ok:true,messages:[]});
         if (target.pathname.endsWith('/conversations.replies')) return Response.json({ok:true,messages:[message,...productEdited ? [editCommand] : []]});
         if (target.pathname.endsWith('/reactions.get')) return Response.json({ok:true,message:{...message,reactions:[{name:'white_check_mark',users:['U_CURRENT_HUMAN']}]}});
-        if (/\/chat\.(?:postMessage|update)$/.test(target.pathname)) return Response.json({ok:true,ts:(timestamp+2)+'.123456'});
+        if (/\/chat\.(?:postMessage|update)$/.test(target.pathname)) {
+          notices.push({ method:target.pathname, payload:JSON.parse(init.body) });
+          return Response.json({ok:true,ts:(timestamp+2)+'.123456'});
+        }
         assert.fail('Unexpected fixture request '+target.pathname);
       };
       write('docs/deals.json',{deals:[],totalDeals:0});
       write('docs/deals-pending-all.json',{deals:[queued]});
       await main();
-      if (productEdited) {
+      if (photoMissing) {
+        const firstPending = read('docs/deals-pending-all.json').deals[0];
+        assert.equal(firstPending.pipelineLifecycle.manualDecision,'approved');
+        assert.equal(read('docs/deals.json').deals.length,0,'a text check cannot publish an offer without its product photo');
+        assert.equal(notices.length,1);
+        assert.equal(notices[0].method,'/api/chat.postMessage');
+        assert.match(notices[0].payload.text,/Ein passendes Produktfoto fehlt/);
+        assert.equal(notices[0].payload.thread_ts,thread);
+        await main();
+        assert.equal(notices.length,1,'an unchanged hold does not send or edit any Slack message');
+        const pending = read('docs/deals-pending-all.json');
+        assert.equal(pending.deals[0].approvalBlock.noticeTs,firstPending.approvalBlock.noticeTs);
+        // Model a previously notified reason on this exact card, then retry.
+        pending.deals[0].approvalBlock.notifiedSignature = JSON.stringify([2,'Angebotsbeleg ausstehend: Vorheriger Grund']);
+        write('docs/deals-pending-all.json',pending);
+        await main();
+        assert.equal(notices.length,2);
+        assert.equal(notices[1].method,'/api/chat.update');
+        assert.equal(notices[1].payload.ts,firstPending.approvalBlock.noticeTs);
+        assert.match(notices[1].payload.text,/Ein passendes Produktfoto fehlt/);
+        await main();
+        assert.equal(notices.length,2,'only one in-place edit for the changed reason');
+        assert.equal(read('docs/deals.json').deals.length,0);
+        assert.equal(read('docs/deals-pending-all.json').deals[0].pipelineLifecycle.manualDecision,'approved');
+      } else if (productEdited) {
         assert.equal(read('docs/deals.json').deals.length,0,'a previous product marker cannot approve this changed product');
         const pending = read('docs/deals-pending-all.json').deals;
         assert.equal(pending.length,1);
@@ -117,6 +151,7 @@ for (const mode of ['targeted','regular']) for (const productEdited of [false,tr
         assert.equal(published.approvedDealImage.version,2);
         assert.equal(published.approvedDealImage.draftContextHash,draft.inputHash);
         assert.equal(published.pendingDealImage,undefined);
+        assert.equal(published.approvalBlock,undefined,'private Slack notice state is not published');
         assert.equal(published.imageApprovalContextHash,undefined,'internal approval markers never reach the public feed');
         assert.equal(read('docs/deals-pending-all.json').deals.length,0);
         assert.deepEqual((await inspectBoundOriginalPhoto(published,{root})).bytes,prepared.bytes);

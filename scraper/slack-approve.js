@@ -1099,6 +1099,16 @@ async function retainBlockedApproval(deal, reasons) {
   return blocked;
 }
 
+async function retainImageBlockedApproval(deal, previous) {
+  // The publishable candidate deliberately omits private Slack reminder state.
+  // Restore it only on a hold for the same offer and exact Slack card.
+  const sameCard = previous?.id === deal.id && previous?.slackTs && previous.slackTs === deal.slackTs;
+  const reason = deal.imagePreparationState === 'product-image-missing' && !deal.pendingDealImage
+    ? 'Bildfreigabe ausstehend: Ein passendes Produktfoto fehlt.'
+    : 'Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.';
+  return retainBlockedApproval({ ...deal, approvalBlock: sameCard ? previous.approvalBlock : undefined }, [reason]);
+}
+
 function isApprovalRetryReason(reason) {
   return isApprovalMapReason(reason) || /^(?:Grundprüfung|Angebotsbeleg ausstehend|Bildfreigabe ausstehend|Inhaltsprüfung ausstehend|Beschreibung fehlt|nicht eindeutig in Wien|noch nicht gestartet|Aktionszeitraum auf Lokal-Website unklar|Community-Aktionszeitraum unklar|Aktionszeitraum widersprüchlich|Aktionszeitraum ungültig|Ablaufdatum passt nicht zur aktuellen Couponrunde|Offizielle Aktion nicht erneut bestätigt)\b/i.test(reason);
 }
@@ -1576,8 +1586,8 @@ async function runTargetedApproval({ moderation, botUserId }) {
   const imageBlockedDeals = [];
   const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals});
   for (const deal of imageBlockedDeals) {
-    const reasons = ['Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.'];
-    const blocked = await retainBlockedApproval(deal,reasons);
+    const blocked = await retainImageBlockedApproval(deal, manuallyApprovedDeal);
+    const reasons = blocked.approvalBlock.reasons;
     remainingPending.push(blocked);
     reviewFeedback = persistReviewDecision(reviewFeedback,deal,'approved',{
       user:deal.pipelineLifecycle?.manualDecisionUser,source:'reaction-scan',
@@ -1883,8 +1893,8 @@ async function main() {
   const imageBlockedDeals = [];
   const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals});
   for (const deal of imageBlockedDeals) {
-    const reasons = ['Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.'];
-    const blocked = await retainBlockedApproval(deal,reasons);
+    const blocked = await retainImageBlockedApproval(deal, approvedByKey.get(pendingApprovalKey(deal)));
+    const reasons = blocked.approvalBlock.reasons;
     unapproved.push(blocked);
     reviewFeedback = persistReviewDecision(reviewFeedback,deal,'approved',{
       user:deal.pipelineLifecycle?.manualDecisionUser,source:'reaction-scan',
