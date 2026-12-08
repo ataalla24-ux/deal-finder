@@ -6,7 +6,11 @@ import path from 'node:path';
 import {ownerGalleryGrant,prepareOwnerGalleryImage} from '../scraper/owner-gallery-approval.js';
 import {readUnlabelledCatalogPhoto} from '../scraper/owned-catalog-photos.js';
 import {inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
-import {loadLiveDealEditStore} from './live-deal-edits-lib.mjs';
+import {applyLiveDealEditsToBundle,loadLiveDealEditStore} from './live-deal-edits-lib.mjs';
+import {projectEnrichmentDeal} from '../scraper/deal-enrichment-state.js';
+import {stampDealsFeedBundle} from './deals-feed-contract.mjs';
+import {validateOriginalDealPhotos} from './validate-original-deal-photos.mjs';
+import {reviewedBakeryCalendarDay} from '../scraper/owner-gallery-offers.js';
 
 const now = new Date('2026-12-08T19:00:00Z');
 const prototype = {
@@ -30,7 +34,7 @@ test('exact unchanged owner-approved text card only, no replacement of staged/lo
   assert.equal(ownerGalleryGrant(prototype,new Date('2026-12-31T23:00:00Z')),null);
 });
 
-test('both gallery files remain byte-identical with no overlay and their receipts validate',async(t)=>{
+test('four gallery photos survive enrichment projection, live edit replay and final push verification without overlays',async(t)=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'owner-gallery-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   for(const dir of ['docs/assets/blog/photos','docs/assets/deal-image-pilot']){
@@ -40,7 +44,15 @@ test('both gallery files remain byte-identical with no overlay and their receipt
   const freiherz = {...prototype, id:'meta-ig-17985483531004896',brand:'Freiherz',url:'https://www.instagram.com/p/DgfikGWMXMf/',
     slackTs:'1796319007.657359',slackThreadTs:'1796319007.495139',
     title:'Kinder essen gratis',description:'Sonntags für Kinder bis zwölf Jahre, wenn die Begleitung selbst Essen bestellt.'};
-  for(const [key,deal] of [['indian-meal',prototype],['family-lunch',freiherz]]) {
+  const nascheck={...prototype,id:'meta-ig-18102211919690934',brand:'Nascheck',url:'https://www.instagram.com/reel/DgqUWy8uXL2/',
+    slackTs:'1796689175.564789',slackThreadTs:'1796689175.450799',title:'Waffel um 3 €',description:'Waffel mit einem Topping.',validUntil:'2026-12-11'};
+  const bakery=reviewedBakeryCalendarDay({...prototype,id:'instagram-ai-611b93513908',brand:'Bäckerei DerMann',
+    url:'https://www.instagram.com/reel/Dgkzm5FifCv/',slackTs:'1796515707.464979',slackThreadTs:'1796515707.387669',
+    title:'4+1 Topfen- und Nougatbällchen',description:'Ab 16:00 Uhr in der Perfektastraße 100.',validFrom:'2026-12-18',validUntil:''});
+  assert.equal(bakery.validOn,'2026-12-18');
+  assert.equal(bakery.expires,'2026-12-18T22:59:59.999Z');
+  for(const [key,row] of [['indian-meal',prototype],['family-lunch',freiherz],['nascheck-bubble-waffle',nascheck],['topfen-nougat-baellchen',bakery]]) {
+    const deal={...row,approvalPublicationMode:'two-stage-v1',enrichmentFields:['description']};
     const asset=readUnlabelledCatalogPhoto(process.cwd(),key);
     for(const f of [`docs/assets/blog/photos/${key}.jpg`,`docs/assets/deal-image-pilot/${asset.file}`])fs.copyFileSync(f,path.join(root,f));
     const hold=await prepareOwnerGalleryImage(deal,{root,now,checkPreview:async()=>false});
@@ -55,5 +67,15 @@ test('both gallery files remain byte-identical with no overlay and their receipt
     assert.equal(inspected.review.renderedDisclosure,undefined);
     const edit=loadLiveDealEditStore(path.join(root,'docs/live-deal-edits.json')).edits.find(x=>x.dealId===deal.id);
     assert.equal(edit.photoUrl,prepared.photoUrl);
+    const projected=projectEnrichmentDeal(prepared);
+    assert.ok(projected.description.startsWith('Details werden ergänzt.'));
+    const replay=applyLiveDealEditsToBundle({deals:[projected]},{edits:[edit]},{checkedAt:now.toISOString()});
+    const stamped=stampDealsFeedBundle(replay.bundle,{nowIso:now.toISOString(),redemptionManifest:null});
+    assert.equal(stamped.deals[0].photoUrl,prepared.photoUrl);
+    const verification=await validateOriginalDealPhotos(stamped.deals,{root});
+    assert.equal(verification.errors,0,JSON.stringify(verification));
+    const replacedProduct={...stamped.deals[0],title:'Neuer anderer Deal',description:'Drei Getränke gratis'};
+    assert.equal((await validateOriginalDealPhotos([replacedProduct],{root})).errors,1);
+
   }
 });

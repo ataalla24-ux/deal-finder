@@ -1,0 +1,43 @@
+// Reviewed, explicitly owner-delegated substitutions. Source and product are
+// part of the durable lock; editorial copy and its enrichment notice are not.
+const grants = new Map([
+  ['g2-105k1g7', { brand:'Haveli Express', url:'https://www.haveli-express.at/', card:'1796505349.082189',
+    thread:'1796505346.048339', key:'indian-meal', hash:'63665721b622245ad180762fb68855d9ab82043d2eb0a02ae0a22f79b3cc1cf2',
+    day:'2026-12-31', terms:[/20\s*%/,/abhol/i] }],
+  ['meta-ig-17985483531004896', { brand:'Freiherz', url:'https://www.instagram.com/p/DgfikGWMXMf/', card:'1796319007.657359',
+    thread:'1796319007.495139', key:'family-lunch', hash:'04a6c4ef8dd866ed815f2cadf6cb5f85b8cb34b1b37716eeb3fd371b51373d1b',
+    day:'2026-12-31', terms:[/kind/i,/sonntag/i,/(?:12|zwölf)/i] }],
+  ['meta-ig-18102211919690934', { brand:'Nascheck', url:'https://www.instagram.com/reel/DgqUWy8uXL2/', card:'1796689175.564789',
+    thread:'1796689175.450799', key:'nascheck-bubble-waffle', hash:'9f3f206079b57f0ad54ebe3f6cce4eb7a68297dcff468e2970a1a7dfcbb4196b',
+    day:'2026-12-11', terms:[/waffel/i,/3\s*(?:€|euro)/i] }],
+  ['instagram-ai-611b93513908', { brand:'Bäckerei DerMann', url:'https://www.instagram.com/reel/Dgkzm5FifCv/', card:'1796515707.464979',
+    thread:'1796515707.387669', key:'topfen-nougat-baellchen', hash:'defa15f8c97ee5a50af1aa69f87a0855a2b061925fab4607598e8ed8c64994aa',
+    day:'2026-12-18', terms:[/topfen/i,/nougat/i,/4\s*\+\s*1|vier\s+bällchen/i] }],
+]);
+
+export function ownerGalleryOffer(deal) {
+  const grant = grants.get(deal?.id);
+  if (!grant || grant.url !== deal.url || grant.brand !== deal.brand || deal.category !== 'essen'
+    || !grant.terms.every(term=>term.test(`${deal.title} ${deal.description}`))) return null;
+  return grant;
+}
+
+export function exactOwnerGalleryCard(deal) {
+  const grant = ownerGalleryOffer(deal);
+  if (!grant || deal.slackTs !== grant.card || deal.slackThreadTs !== grant.thread
+    || Number(deal.slackFormEditTs || 0) > Number(grant.card)
+    || deal.pipelineLifecycle?.stage !== 'manually-approved' || deal.pipelineLifecycle.manualDecision !== 'approved'
+    || deal.pipelineLifecycle.manualDecisionUser !== 'U0AF1SYRBQD') return null;
+  return grant;
+}
+
+// The bakery's original reel and its first-party event page establish the
+// exact day. Retain the advertised 16:00 start in the existing description;
+// the day boundary is not a promise that the bakery serves until midnight.
+export function reviewedBakeryCalendarDay(deal) {
+  if (deal?.id !== 'instagram-ai-611b93513908' || !exactOwnerGalleryCard(deal)
+    || deal.validFrom !== '2026-12-18' || deal.validUntil && deal.validUntil !== '2026-12-18') return deal;
+  return {...deal,validOn:'2026-12-18',validUntil:'2026-12-18',expiryKind:'single',
+    expires:'2026-12-18T22:59:59.999Z',expiryDisplayText:'18.12.2026',expiresOriginal:'18.12.2026',
+    address:'Perfektastraße 100, 1230 Wien'};
+}

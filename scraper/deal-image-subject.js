@@ -1,3 +1,4 @@
+import {ownerGalleryOffer} from './owner-gallery-offers.js';
 import {createHash} from 'node:crypto';
 
 const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
@@ -239,7 +240,11 @@ export const PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS = [
   {key:'mcflurry-tree-ornament',subject:'McFlurry-Baumschmuck mit roter Schleife'},
   {key:'fruit-punch',subject:'Heißer alkoholfreier Punsch im Becher'},
 ];
-export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS];
+const OWNER_GALLERY_ASSETS = [
+  {key:'nascheck-bubble-waffle',subject:'Bubble Waffel mit Eis, Erdbeeren und Schokoladensauce'},
+  {key:'topfen-nougat-baellchen',subject:'Kleine Topfen- und Nougatbällchen'},
+];
+export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS,...OWNER_GALLERY_ASSETS];
 const assetKeys = new Set(ALL_DEAL_IMAGE_ASSETS.map(asset => asset.key));
 
 export function dealImageAssetKey(deal) {
@@ -389,7 +394,8 @@ export function productFocusedDealImageAssetKey(deal) {
 export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion}={}) {
   if (selectionVersion !== undefined) {
     if (catalogVersion !== 2) return '';
-    return selectionVersion === 4 ? productFocusedDealImageAssetKey(deal)
+    return selectionVersion === 5 ? (ownerGalleryOffer(deal)?.key || '')
+      : selectionVersion === 4 ? productFocusedDealImageAssetKey(deal)
       : selectionVersion === 3 ? foodFocusedDealImageAssetKey(deal) : '';
   }
   return catalogVersion === 2 ? unlabelledDealImageAssetKey(deal)
