@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T20:10:50.580Z",
+  "generatedAt": "2026-12-08T20:13:59.734Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 348,
@@ -7,20 +7,18 @@
     "blocked": 348,
     "warnings": 0,
     "reasonCounts": {
-      "kein konkretes Angebot erkennbar": 261,
+      "kein konkretes Angebot erkennbar": 263,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 79,
+      "älter als 7 Tage (2026-02-22)": 81,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 7,
-      "älter als 7 Tage (2026-04-19)": 27,
+      "URL ungültig (HTTP 404)": 13,
+      "älter als 7 Tage (2026-04-19)": 28,
       "älter als 7 Tage (2026-09-23)": 3,
       "älter als 7 Tage (2016-10-30)": 3,
       "älter als 7 Tage (2023-09-21)": 3,
-      "kostenlose Infrastruktur statt Deal": 3,
-      "älter als 7 Tage (2024-03-18)": 3,
       "älter als 7 Tage (2026-10-07)": 1,
       "älter als 7 Tage (2026-11-02)": 2,
       "abgelaufen (2026-11-02)": 2,
@@ -37,6 +35,7 @@
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 8,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
+      "Quell-/Post-Datum liegt in der Zukunft (2026-12-08)": 1,
       "kein verlässliches Quell-/Post-Datum gefunden": 151,
       "ausgeschlossene Quelle (gastro.news)": 48,
       "Ortswiderspruch: Originalangebot nennt einen Standort ausserhalb Wiens": 1,
@@ -45,15 +44,16 @@
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
-      "kein konkreter Deal": 262,
+      "kein konkreter Deal": 264,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 129,
-      "ungültige URL": 19,
-      "sonstiges": 17,
+      "ungültige URL": 25,
       "abgelaufen": 7,
       "nicht Wien": 26,
+      "sonstiges": 14,
       "Meta-Graph-Widerspruch": 2,
       "Gewinnspiel": 8,
+      "Post-Datum in Zukunft": 1,
       "kein echtes Post-Datum": 151,
       "ausgeschlossene Quelle": 48
     },
@@ -76,10 +76,10 @@
         "blocked": 35,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 34,
+          "kein konkreter Deal": 35,
           "Gottesdienste außerhalb Wochenlauf": 35,
           "älter als 7 Tage": 32,
-          "sonstiges": 1
+          "ungültige URL": 2
         }
       },
       "Google News RSS": {
@@ -133,11 +133,10 @@
         "blocked": 97,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 94,
+          "kein konkreter Deal": 96,
           "älter als 7 Tage": 92,
-          "ungültige URL": 3,
+          "ungültige URL": 7,
           "Gottesdienste außerhalb Wochenlauf": 1,
-          "sonstiges": 2,
           "nicht Wien": 1
         }
       },
@@ -147,7 +146,8 @@
         "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 2
+          "Post-Datum in Zukunft": 1,
+          "kein konkreter Deal": 1
         }
       },
       "member-benefits-scraper": {
@@ -856,7 +856,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-08T20:08:05.638Z",
+      "sourceDate": "2026-12-08T20:11:38.476Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -895,7 +895,6 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -903,7 +902,7 @@
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "extra-32-20260222",
@@ -1075,6 +1074,7 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
@@ -1085,7 +1085,7 @@
       "sourceAgeDays": 233,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-7-20260419",
@@ -1094,19 +1094,18 @@
       "source": "Freikirchen Wien",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 233,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-8-20260419",
@@ -1398,17 +1397,19 @@
       "source": "Freikirchen Wien",
       "url": "https://www.gasometer.at",
       "reasons": [
-        "kostenlose Infrastruktur statt Deal",
+        "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
-        "älter als 7 Tage (2024-03-18)"
+        "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
-      "sourceDate": "2024-03-18T10:02:56.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 995,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-04-19T08:59:47.145Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 233,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-23-20260419",
@@ -1893,16 +1894,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.gasometer.at",
       "reasons": [
-        "kostenlose Infrastruktur statt Deal",
-        "älter als 7 Tage (2024-03-18)"
+        "kein konkretes Angebot erkennbar",
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2024-03-18T10:02:56.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 995,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-2-20260222",
@@ -2024,6 +2027,7 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
@@ -2033,7 +2037,7 @@
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -2060,18 +2064,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gemeinde-11-20260222",
@@ -2542,16 +2545,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.gasometer.at",
       "reasons": [
-        "kostenlose Infrastruktur statt Deal",
-        "älter als 7 Tage (2024-03-18)"
+        "kein konkretes Angebot erkennbar",
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2024-03-18T10:02:56.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 995,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-2-20260222",
@@ -2822,6 +2827,7 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
@@ -2831,7 +2837,7 @@
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -2858,18 +2864,17 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "gottesdienste-19-20260222",
@@ -3941,18 +3946,17 @@
       "source": "MediaMarkt",
       "url": "https://www.mediamarkt.at/de/campaign/8-prozent-samsung",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "Quell-/Post-Datum liegt in der Zukunft (2026-12-08)"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-08T14:40:47.104Z",
-      "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 0,
+      "sourceDate": "2026-12-08T23:59:59.999Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: www.mediamarkt.at"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "power-c251638a3a3a",
@@ -3964,7 +3968,6 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (www.mediamarkt.at)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-08T14:40:47.249Z",
@@ -3972,7 +3975,7 @@
       "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: www.mediamarkt.at"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-dt9qpd",
@@ -7098,16 +7101,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48150370179",
-    "headSha": "0e0f6a129d81e51cc17125dc39df4f865ef5dfb3",
-    "checkoutSha": "0e0f6a129d81e51cc17125dc39df4f865ef5dfb3",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "48151081920",
+    "headSha": "357432965c7b38d98a4a32146c4e151718dd8511",
+    "checkoutSha": "357432965c7b38d98a4a32146c4e151718dd8511",
+    "triggeringRun": {
+      "runId": "48150361468",
+      "headSha": "0e0f6a129d81e51cc17125dc39df4f865ef5dfb3",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-08T20:08:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48150361468"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48150370179"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48151081920"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-08T20:10:50.606Z",
+    "checkedAt": "2026-12-08T20:13:59.758Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 10,
     "counts": {
@@ -7268,7 +7278,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-08T20:10:50.608Z",
+    "checkedAt": "2026-12-08T20:13:59.759Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
