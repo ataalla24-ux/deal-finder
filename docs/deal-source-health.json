@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T07:49:04.560Z",
+  "generatedAt": "2026-12-08T07:52:56.990Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 78,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 88
       },
       {
         "sourceKey": "gastro2",
@@ -209,12 +203,6 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 88
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
@@ -231,6 +219,12 @@
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 52,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 51,
+        "totalDeals": 95
       }
     ],
     "topSourcesToFix": [
@@ -303,6 +297,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -398,117 +393,6 @@
       "missionFitScore": 64,
       "coverageScore": 13,
       "precisionScore": 77,
-      "sourceWeightScore": 60
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 73,
-      "duplicateDeals": 15,
-      "duplicateAcrossSources": 12,
-      "fresh1dCount": 12,
-      "fresh7dCount": 80,
-      "viennaCount": 88,
-      "foodDrinkCount": 57,
-      "promoCount": 47,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Whether it’s trying a new technique, making something with a friend or simply taking time for themselves, a Malma voucher is a lovely way to",
-        "Heute in Wien für 0 € unterwegs?",
-        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-08T07:40:03.234Z",
-        "finishedAt": "2026-12-08T07:48:19.435Z",
-        "observedAt": "2026-12-08T07:48:19.435Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2260,
-          "freshlyVerified": 10,
-          "retained": 78,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-08T07:48:19.435Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 83,
-        "confirmedApproved": 7,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 54
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 49
-        },
-        {
-          "value": "gratis",
-          "count": 24
-        },
-        {
-          "value": "bogo",
-          "count": 14
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 67,
-      "missionFitScore": 52,
-      "coverageScore": 54,
-      "precisionScore": 68,
       "sourceWeightScore": 60
     },
     {
@@ -1473,6 +1357,119 @@
       "coverageScore": 67,
       "precisionScore": 72,
       "sourceWeightScore": 55
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 88,
+      "uniqueDeals": 73,
+      "duplicateDeals": 15,
+      "duplicateAcrossSources": 12,
+      "fresh1dCount": 12,
+      "fresh7dCount": 80,
+      "viennaCount": 88,
+      "foodDrinkCount": 57,
+      "promoCount": 47,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Whether it’s trying a new technique, making something with a friend or simply taking time for themselves, a Malma voucher is a lovely way to",
+        "Heute in Wien für 0 € unterwegs?",
+        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-08T07:49:41.633Z",
+        "finishedAt": "2026-12-08T07:52:12.858Z",
+        "observedAt": "2026-12-08T07:52:12.858Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 0,
+          "freshlyVerified": 0,
+          "retained": 88,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-08T07:48:19.435Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 83,
+        "confirmedApproved": 7,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 54
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 49
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "bogo",
+          "count": 14
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 52,
+      "coverageScore": 54,
+      "precisionScore": 68,
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "power",
