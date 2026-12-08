@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T18:54:25.028Z",
+  "generatedAt": "2026-12-08T19:00:33.780Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 742,
-    "uniqueCandidates": 703,
-    "distinctCandidates": 721,
+    "totalCandidates": 747,
+    "uniqueCandidates": 708,
+    "distinctCandidates": 726,
     "duplicateClusters": 18,
     "topHealthySources": [
       {
@@ -79,7 +79,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 69,
-        "totalDeals": 84
+        "totalDeals": 87
       },
       {
         "sourceKey": "gastro2",
@@ -134,13 +134,6 @@
     ],
     "topCoverageSources": [
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 67,
-        "totalDeals": 110,
-        "fresh1dCount": 13
-      },
-      {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
@@ -148,11 +141,18 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 66,
+        "totalDeals": 110,
+        "fresh1dCount": 13
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 51,
-        "totalDeals": 84,
-        "fresh1dCount": 10
+        "coverageScore": 53,
+        "totalDeals": 87,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gastro2",
@@ -164,9 +164,9 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 35,
-        "totalDeals": 29,
-        "fresh1dCount": 29
+        "coverageScore": 36,
+        "totalDeals": 31,
+        "fresh1dCount": 31
       }
     ],
     "topPrecisionSources": [
@@ -191,8 +191,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 69,
-        "totalDeals": 84
+        "precisionScore": 70,
+        "totalDeals": 87
       },
       {
         "sourceKey": "wien-combined",
@@ -205,8 +205,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 84
+        "sourceWeightScore": 62,
+        "totalDeals": 87
       },
       {
         "sourceKey": "tiktok",
@@ -361,7 +361,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -401,44 +401,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 84,
-      "uniqueDeals": 68,
+      "totalDeals": 87,
+      "uniqueDeals": 71,
       "duplicateDeals": 16,
       "duplicateAcrossSources": 13,
-      "fresh1dCount": 10,
-      "fresh7dCount": 75,
-      "viennaCount": 84,
-      "foodDrinkCount": 59,
-      "promoCount": 45,
+      "fresh1dCount": 12,
+      "fresh7dCount": 77,
+      "viennaCount": 87,
+      "foodDrinkCount": 62,
+      "promoCount": 47,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Achtung❗️ 1+1 Aktion: Zu jedem Döner 1 Döner GRATIS🔥 📍Rußbergstraße 9, 1210 Wien ⏰ 12.12 und 13.12",
-        "10 % Rabatt auf alle unsere Tee-Geschenkpackungen",
-        "Noch schnell vor den Feiertagen was erleben?"
+        "👋 Frischer Teig, italienische Zutaten und ein Lächeln gratis dazu",
+        "😍🎄 🍽️ 5 Gerichte zur Auswahl – inklusive Suppe für nur € 14,90!",
+        "1+1 GRATIS aufs All You Can Eat & Drink Buffet: von 6.12. bis 8.12.2026, täglich von 11 bis 22 Uhr"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-08T17:41:48.193Z",
-        "finishedAt": "2026-12-08T17:44:40.380Z",
-        "observedAt": "2026-12-08T17:44:40.380Z",
+        "startedAt": "2026-12-08T18:55:36.355Z",
+        "finishedAt": "2026-12-08T18:58:34.456Z",
+        "observedAt": "2026-12-08T18:58:34.456Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 340,
-          "freshlyVerified": 1,
-          "retained": 83,
-          "newCollectorIds": 0
+          "freshPostsFetched": 299,
+          "freshlyVerified": 12,
+          "retained": 75,
+          "newCollectorIds": 2
         },
-        "lastSuccessfulAt": "2026-12-08T17:44:40.380Z"
+        "lastSuccessfulAt": "2026-12-08T18:58:34.456Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 79,
@@ -446,18 +446,18 @@
         "observedPublic": 5
       },
       "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 54
+          "count": 57
         },
         {
           "value": "shopping",
@@ -483,7 +483,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 49
+          "count": 50
         },
         {
           "value": "gratis",
@@ -492,6 +492,14 @@
         {
           "value": "bogo",
           "count": 14
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
         }
       ],
       "issues": [
@@ -499,9 +507,9 @@
       ],
       "healthScore": 69,
       "missionFitScore": 56,
-      "coverageScore": 51,
-      "precisionScore": 69,
-      "sourceWeightScore": 61
+      "coverageScore": 53,
+      "precisionScore": 70,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "gastro2",
@@ -1464,7 +1472,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 63,
-      "coverageScore": 67,
+      "coverageScore": 66,
       "precisionScore": 72,
       "sourceWeightScore": 55
     },
@@ -1796,6 +1804,85 @@
       "sourceWeightScore": 27
     },
     {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 31,
+      "uniqueDeals": 31,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 31,
+      "fresh7dCount": 31,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Winter Sale: Bis zu 60% Rabatt bei Reebok",
+        "60 € Gutschein für Shark PowerLite Akku-Staubsauger",
+        "Mega Outlet: Bis zu 70% Rabatt bei Proshop"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 26,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 51.4,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 29
+        },
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "reisen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 28
+        },
+        {
+          "value": "gutschein",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 22,
+      "coverageScore": 36,
+      "precisionScore": 26,
+      "sourceWeightScore": 26
+    },
+    {
       "sourceKey": "gottesdienste",
       "file": "deals-pending-gottesdienste.json",
       "inventoryAvailable": true,
@@ -1862,93 +1949,6 @@
       "coverageScore": 17,
       "precisionScore": 36,
       "sourceWeightScore": 27
-    },
-    {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 29,
-      "uniqueDeals": 29,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 29,
-      "fresh7dCount": 29,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Winter Special: 150 € Rabattcode für viele Notebooks mit Windows 11 Home",
-        "Bis zu 76% Rabatt auf Marc O'Polo",
-        "Winter Sale: Bis zu 50% Rabatt bei BSTN"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 26,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 46,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 23
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "kirche",
-          "count": 1
-        },
-        {
-          "value": "technik",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 28
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 22,
-      "coverageScore": 35,
-      "precisionScore": 26,
-      "sourceWeightScore": 26
     },
     {
       "sourceKey": "vienna-websites",
@@ -2257,7 +2257,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 9,
+      "coverageScore": 8,
       "precisionScore": 54,
       "sourceWeightScore": 31
     },
