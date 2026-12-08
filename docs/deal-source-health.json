@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T06:12:25.789Z",
+  "generatedAt": "2026-12-08T06:28:12.409Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T06:10:21.012Z",
+      "feedbackUpdatedAt": "2026-12-08T06:21:35.061Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -74,6 +74,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 78,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 88
       },
       {
         "sourceKey": "gastro2",
@@ -197,6 +203,12 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 88
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 60,
@@ -219,12 +231,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 52,
         "totalDeals": 95
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 52,
-        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -297,7 +303,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -394,6 +399,117 @@
       "coverageScore": 13,
       "precisionScore": 77,
       "sourceWeightScore": 60
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 88,
+      "uniqueDeals": 73,
+      "duplicateDeals": 15,
+      "duplicateAcrossSources": 12,
+      "fresh1dCount": 13,
+      "fresh7dCount": 80,
+      "viennaCount": 88,
+      "foodDrinkCount": 57,
+      "promoCount": 48,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Heute in Wien für 0 € unterwegs?",
+        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
+        "Gutschein online kaufen und sofort verschenken"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-08T06:24:56.676Z",
+        "finishedAt": "2026-12-08T06:27:26.721Z",
+        "observedAt": "2026-12-08T06:27:26.721Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 254,
+          "freshlyVerified": 5,
+          "retained": 83,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-08T06:27:26.721Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 85,
+        "confirmedApproved": 7,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 54
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 48
+        },
+        {
+          "value": "gratis",
+          "count": 25
+        },
+        {
+          "value": "bogo",
+          "count": 14
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 52,
+      "coverageScore": 59,
+      "precisionScore": 68,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "gastro2",
@@ -1358,119 +1474,6 @@
       "coverageScore": 73,
       "precisionScore": 72,
       "sourceWeightScore": 56
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 73,
-      "duplicateDeals": 15,
-      "duplicateAcrossSources": 12,
-      "fresh1dCount": 13,
-      "fresh7dCount": 80,
-      "viennaCount": 88,
-      "foodDrinkCount": 57,
-      "promoCount": 48,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
-        "Gutschein online kaufen und sofort verschenken",
-        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-08T05:10:00.749Z",
-        "finishedAt": "2026-12-08T05:14:28.723Z",
-        "observedAt": "2026-12-08T05:14:28.723Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1041,
-          "freshlyVerified": 0,
-          "retained": 88,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-08T04:05:49.117Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 85,
-        "confirmedApproved": 7,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 54
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 48
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "bogo",
-          "count": 14
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 52,
-      "coverageScore": 59,
-      "precisionScore": 68,
-      "sourceWeightScore": 49
     },
     {
       "sourceKey": "power",
