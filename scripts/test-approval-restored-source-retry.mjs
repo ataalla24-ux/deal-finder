@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { isRestoredIamstudentApprovalRetry } from '../scraper/approval-restored-source-retry.js';
+import { needsOwnerGalleryRetry } from '../scraper/owner-gallery-offers.js';
 import { filterModeratedDeals } from '../scraper/deal-moderation-utils.js';
 
 // Exact retained candidate and original failure; no output-directory dependency.
@@ -70,17 +71,20 @@ test('existing moderation removes the exact candidate before retry selection', (
 });
 
 test('the production retry filter includes the old approved hold in existing slots', () => {
-  // Exercise the actual pure selector expression without importing the runner,
-  // loading credentials, invoking Slack, or duplicating its scheduling logic.
+  // Exercise the complete selector setup used in production without starting
+  // the credentialed runner. Keep ordinary/restored retries in the same slots.
   const source = readFileSync(new URL('../scraper/slack-approve.js', import.meta.url), 'utf8');
-  const expression = source.match(/const approvalRetries = ([\s\S]*?);\n  const retryThreads/)[1];
+  const selector = source.match(/const scanTime = new Date\(\);([\s\S]*?)\n  const retryThreads/)[1];
+  const scanTime = new Date('2026-12-08T20:24:00Z');
   const select = new Function('queuedDeals', 'cleanText', 'ensureArray', 'isApprovalRetryReason',
-    'isRestoredIamstudentApprovalRetry', 'APPROVE_FULL_SCAN_MAX_THREADS', 'APPROVE_FULL_SCAN_MAX_DEALS',
-    `return ${expression};`);
+    'isRestoredIamstudentApprovalRetry', 'isReviewedCampaignRetry', 'needsOwnerGalleryRetry',
+    'pendingApprovalKey', 'scanTime', 'APPROVE_FULL_SCAN_MAX_THREADS', 'APPROVE_FULL_SCAN_MAX_DEALS',
+    selector + '\nreturn approvalRetries;');
   const run = (rows, maxThreads = 24, maxDeals = 500) => select(rows,
     value => String(value || '').trim(), value => Array.isArray(value) ? value : [],
-    reason => reason === 'Angebotsbeleg ausstehend',
-    deal => isRestoredIamstudentApprovalRetry(deal, now), maxThreads, maxDeals);
+    reason => /^(?:Angebotsbeleg|Bildfreigabe) ausstehend/.test(reason),
+    deal => isRestoredIamstudentApprovalRetry(deal, now), () => false, needsOwnerGalleryRetry,
+    deal => deal.slackTs || deal.id, scanTime, maxThreads, maxDeals);
   const ordinary = Array.from({ length: 5 }, (_, index) => ({ ...candidate, id: `normal-${index}`,
     url: 'https://example.invalid/', slackTs: `179400000${index}.1`, slackThreadTs: `179400000${index}.0`,
     approvalBlock: { reasons: ['Angebotsbeleg ausstehend'], checkedAt: `2026-11-0${index + 1}T00:00:00Z` } }));
@@ -89,4 +93,23 @@ test('the production retry filter includes the old approved hold in existing slo
   assert.equal(run(rows).length, 4, 'restored source consumes one of the existing four slots');
   assert.equal(run(rows, 1).length, 1);
   assert.equal(run(rows, 24, 2).length, 2);
+  const haveli = {
+    id: 'g2-105k1g7', brand: 'Haveli Express', url: 'https://www.haveli-express.at/',
+    slackTs: '1796505349.082189', slackThreadTs: '1796505346.048339', category: 'essen',
+    title: '20 % auf Speisen bei Abholung', description: 'Keine Mittagsaktionen.',
+    imageApprovalRequired: true, validUntil: '2026-12-31',
+    approvalBlock: { reasons: ['Bildfreigabe ausstehend: Ein passendes Produktfoto fehlt.'],
+      checkedAt: '2026-12-08T16:55:50.525Z' },
+  };
+  const freiherz = { ...haveli, id: 'meta-ig-17985483531004896', brand: 'Freiherz',
+    url: 'https://www.instagram.com/p/DgfikGWMXMf/', slackTs: '1796319007.657359',
+    slackThreadTs: '1796319007.495139', title: 'Kinder essen gratis',
+    description: 'Sonntags für Kinder bis zwölf Jahre, wenn die Begleitung selbst Essen bestellt.',
+    approvalBlock: { ...haveli.approvalBlock, checkedAt: '2026-12-08T17:25:20.701Z' },
+  };
+  assert.deepEqual(run([...rows, freiherz, haveli]).map(x => x.id),
+    [haveli.id, freiherz.id, candidate.id, 'normal-0']);
+  assert.deepEqual(run([...rows, freiherz, haveli], 1).map(x => x.id), [haveli.id]);
+  assert.deepEqual(run([...rows, { ...freiherz, brand:'Unbekannt' }, haveli]).map(x => x.id),
+    [haveli.id, candidate.id, 'normal-0', 'normal-1']);
 });

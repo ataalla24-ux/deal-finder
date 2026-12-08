@@ -1644,7 +1644,7 @@ async function main() {
     && (ensureArray(deal.approvalBlock?.reasons).some(isApprovalRetryReason)
       || isRestoredIamstudentApprovalRetry(deal) || isReviewedCampaignRetry(deal)))
     .sort((left, right) => Number(galleryRetryKeys.has(pendingApprovalKey(right))) - Number(galleryRetryKeys.has(pendingApprovalKey(left)))
-      || String(right.approvalBlock?.checkedAt || '').localeCompare(String(left.approvalBlock?.checkedAt || '')))
+      || String(left.approvalBlock?.checkedAt || '').localeCompare(String(right.approvalBlock?.checkedAt || '')))
     .slice(0, Math.min(4, APPROVE_FULL_SCAN_MAX_THREADS || 4, APPROVE_FULL_SCAN_MAX_DEALS || 4));
   const retryThreads = [...new Set(approvalRetries.map(deal => cleanText(deal.slackThreadTs)))];
   const retryKeys = new Set(approvalRetries.map(pendingApprovalKey));
