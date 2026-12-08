@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T13:49:16.429Z",
+  "generatedAt": "2026-12-08T13:58:11.781Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T13:25:18.160Z",
+      "feedbackUpdatedAt": "2026-12-08T13:55:13.935Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -74,6 +74,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 70,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 69,
+        "totalDeals": 89
       },
       {
         "sourceKey": "gastro2",
@@ -144,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 50,
+        "coverageScore": 49,
         "totalDeals": 89,
-        "fresh1dCount": 6
+        "fresh1dCount": 5
       },
       {
         "sourceKey": "gastro2",
@@ -197,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 89
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 89
       },
       {
         "sourceKey": "member-benefits",
@@ -295,7 +301,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -388,6 +393,117 @@
       "coverageScore": 10,
       "precisionScore": 66,
       "sourceWeightScore": 51
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 89,
+      "uniqueDeals": 73,
+      "duplicateDeals": 16,
+      "duplicateAcrossSources": 13,
+      "fresh1dCount": 5,
+      "fresh7dCount": 80,
+      "viennaCount": 89,
+      "foodDrinkCount": 58,
+      "promoCount": 48,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
+        "Preis-Tipp: Burger um 3 € bei NORDSEE",
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-08T13:55:00.354Z",
+        "finishedAt": "2026-12-08T13:57:19.168Z",
+        "observedAt": "2026-12-08T13:57:19.168Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 110,
+          "freshlyVerified": 12,
+          "retained": 77,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-08T13:57:19.168Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 81,
+        "confirmedApproved": 9,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 55
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 23
+        },
+        {
+          "value": "bogo",
+          "count": 14
+        },
+        {
+          "value": "gewinnspiel",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 69,
+      "missionFitScore": 56,
+      "coverageScore": 49,
+      "precisionScore": 70,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "gastro2",
@@ -616,118 +732,6 @@
       "coverageScore": 21,
       "precisionScore": 51,
       "sourceWeightScore": 46
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 89,
-      "uniqueDeals": 73,
-      "duplicateDeals": 16,
-      "duplicateAcrossSources": 13,
-      "fresh1dCount": 6,
-      "fresh7dCount": 80,
-      "viennaCount": 89,
-      "foodDrinkCount": 58,
-      "promoCount": 48,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
-        "Preis-Tipp: Burger um 3 € bei NORDSEE",
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-08T12:39:59.121Z",
-        "finishedAt": "2026-12-08T12:42:52.954Z",
-        "observedAt": "2026-12-08T12:42:52.954Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 262,
-          "freshlyVerified": 2,
-          "retained": 87,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-08T11:36:00.179Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 81,
-        "confirmedApproved": 9,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 55
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 51
-        },
-        {
-          "value": "gratis",
-          "count": 23
-        },
-        {
-          "value": "bogo",
-          "count": 14
-        },
-        {
-          "value": "gewinnspiel",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 56,
-      "coverageScore": 50,
-      "precisionScore": 70,
-      "sourceWeightScore": 56
     },
     {
       "sourceKey": "instagram-ai",
