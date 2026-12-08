@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T17:45:37.272Z",
+  "generatedAt": "2026-12-08T18:11:53.243Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-08T11:40:07.429Z",
+        "observedAt": "2026-12-08T18:11:13.463Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-08T22:27:18.594Z",
@@ -15,19 +15,19 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-08T11:40:07.429Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "login-wall",
-        "retryAt": "2026-12-08T17:40:06.371Z",
+        "observedAt": "2026-12-08T18:11:13.463Z",
+        "status": "paused",
+        "reason": "instagram-http-429",
+        "retryAt": "2026-12-09T06:11:12.167Z",
         "attempted": 2,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-08T11:40:07.429Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-08T18:11:13.463Z",
+        "status": "paused",
         "reason": "web-access-cooldown",
-        "retryAt": "2026-12-08T17:40:06.371Z",
+        "retryAt": "2026-12-09T06:11:12.167Z",
         "attempted": 0,
         "deliveredToSlack": null
       },
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-08T17:39:28.812Z",
+      "feedbackUpdatedAt": "2026-12-08T17:55:17.930Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -65,9 +65,9 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 742,
-    "uniqueCandidates": 705,
-    "distinctCandidates": 722,
-    "duplicateClusters": 17,
+    "uniqueCandidates": 703,
+    "distinctCandidates": 721,
+    "duplicateClusters": 18,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -191,7 +191,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 70,
+        "precisionScore": 69,
         "totalDeals": 84
       },
       {
@@ -400,9 +400,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 84,
-      "uniqueDeals": 69,
-      "duplicateDeals": 15,
-      "duplicateAcrossSources": 12,
+      "uniqueDeals": 68,
+      "duplicateDeals": 16,
+      "duplicateAcrossSources": 13,
       "fresh1dCount": 10,
       "fresh7dCount": 75,
       "viennaCount": 84,
@@ -444,7 +444,7 @@
         "observedPublic": 5
       },
       "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
+      "duplicateRate": 0.2,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -498,7 +498,7 @@
       "healthScore": 69,
       "missionFitScore": 56,
       "coverageScore": 51,
-      "precisionScore": 70,
+      "precisionScore": 69,
       "sourceWeightScore": 61
     },
     {
@@ -731,30 +731,30 @@
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
       "totalDeals": 10,
-      "uniqueDeals": 5,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 1,
+      "uniqueDeals": 4,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 2,
       "fresh7dCount": 10,
       "viennaCount": 10,
-      "foodDrinkCount": 6,
+      "foodDrinkCount": 8,
       "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "AKTION: Böbrek-Yürek Dürüm nur €3.90",
+        "Um 17:00 für 49 €, um 19:00 für 79 €",
         "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
-        "Le Burger bringt mit dem Germknödelburger um 13,50 € eine skurrile, abgefahrene und ziemlich gewagte Food-Krea"
+        "Minusgrade draußen, Peri-Peri drinnen. 🥶🔥 Unser Mittagsmenü um 11,90 €: 1/2 Chicken, Butterfly, 8 Wings, 4 S"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-08T11:40:07.429Z",
-        "observedAt": "2026-12-08T11:40:07.429Z",
+        "finishedAt": "2026-12-08T18:11:13.463Z",
+        "observedAt": "2026-12-08T18:11:13.463Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 28,
+          "discoveredCandidates": 36,
           "acceptedDeals": 10
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -772,23 +772,27 @@
         "confirmedApproved": 2,
         "observedPublic": 1
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0.1,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.6,
+      "foodDrinkRate": 0.8,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 79.8,
+      "averageQualityScore": 80.2,
       "topCategories": [
         {
           "value": "essen",
           "count": 6
         },
         {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
           "value": "shopping",
-          "count": 4
+          "count": 2
         }
       ],
       "topTypes": [
@@ -799,15 +803,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 44,
-      "coverageScore": 13,
-      "precisionScore": 58,
-      "sourceWeightScore": 42
+      "missionFitScore": 53,
+      "coverageScore": 15,
+      "precisionScore": 63,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "joe",
