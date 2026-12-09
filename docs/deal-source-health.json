@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T05:50:47.223Z",
+  "generatedAt": "2026-12-09T06:11:30.910Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -16,7 +16,7 @@
       {
         "name": "instagram-profiles",
         "observedAt": "2026-12-09T00:40:34.335Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-09T06:11:12.167Z",
         "attempted": 0,
@@ -25,7 +25,7 @@
       {
         "name": "instagram-previews",
         "observedAt": "2026-12-09T00:40:34.335Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-09T06:11:12.167Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T05:44:06.764Z",
+      "feedbackUpdatedAt": "2026-12-09T05:55:14.043Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 724,
-    "uniqueCandidates": 691,
-    "distinctCandidates": 706,
+    "totalCandidates": 723,
+    "uniqueCandidates": 690,
+    "distinctCandidates": 705,
     "duplicateClusters": 15,
     "topHealthySources": [
       {
@@ -1490,8 +1490,8 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 40,
-      "uniqueDeals": 40,
+      "totalDeals": 39,
+      "uniqueDeals": 39,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
@@ -1508,20 +1508,20 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-08T14:40:31.706Z",
-        "finishedAt": "2026-12-08T14:40:56.600Z",
-        "observedAt": "2026-12-08T14:40:56.600Z",
+        "startedAt": "2026-12-09T06:10:18.530Z",
+        "finishedAt": "2026-12-09T06:10:43.272Z",
+        "observedAt": "2026-12-09T06:10:43.272Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 40,
-          "normalizedCandidates": 40,
+          "rawCandidates": 39,
+          "normalizedCandidates": 39,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 40,
+          "acceptedDeals": 39,
           "rejectedDeals": 0
         },
-        "durationMs": 24894,
+        "durationMs": 24742,
         "rejectedByReason": {},
         "errorCount": 11,
         "lastSuccessfulAt": null
@@ -1547,7 +1547,7 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 61.2,
+      "averageQualityScore": 61.7,
       "topCategories": [
         {
           "value": "essen",
@@ -1558,11 +1558,11 @@
           "count": 7
         },
         {
-          "value": "technik",
-          "count": 6
+          "value": "kaffee",
+          "count": 5
         },
         {
-          "value": "kaffee",
+          "value": "technik",
           "count": 5
         },
         {
@@ -1577,7 +1577,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 30
+          "count": 29
         },
         {
           "value": "gratis",
