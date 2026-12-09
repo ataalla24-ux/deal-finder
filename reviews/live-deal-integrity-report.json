@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-09T22:40:46.026Z",
-  "inputFeedVersion": "ff1-f308ba0307f9b0a0667f",
+  "checkedAt": "2026-12-09T23:10:36.484Z",
+  "inputFeedVersion": "ff1-30b5bb49bee02f0dd88c",
   "assessedCount": 80,
   "finalCount": 80,
   "assessedIds": [
@@ -31,6 +31,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-18112419914357572",
     "meta-ig-17951877888349508",
+    "g2-105k1g7",
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -45,7 +46,6 @@
     "fc4g-vqsqje",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
-    "g2-105k1g7",
     "g2-1gkjf0g",
     "meta-ig-18109413841942940",
     "power-food-18b3d86d8172",
@@ -113,6 +113,7 @@
     "meta-ig-18059054681584811",
     "meta-ig-18112419914357572",
     "meta-ig-17951877888349508",
+    "g2-105k1g7",
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -127,7 +128,6 @@
     "fc4g-vqsqje",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
-    "g2-105k1g7",
     "g2-1gkjf0g",
     "meta-ig-18109413841942940",
     "power-food-18b3d86d8172",
@@ -168,7 +168,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "f696166668d7403c37220d6ce851916aac0ee81a5847d321ea3eed68bab9a94c",
+  "finalAssessedCoreHash": "4bad9a675478a3e91ee090f431b3d5c3e4a924355d5f5cebdc1c4074ad392d3c",
   "source": [
     {
       "id": "meta-ig-18151900213560543",
@@ -528,7 +528,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "meta-ig-18112419914357572",
@@ -554,6 +554,21 @@
     },
     {
       "id": "meta-ig-17951877888349508",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "g2-105k1g7",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -796,21 +811,6 @@
         "currentRead": false
       },
       "reason": "no-conflict-in-bounded-checks"
-    },
-    {
-      "id": "g2-105k1g7",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "g2-1gkjf0g",
@@ -1552,6 +1552,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "g2-105k1g7",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "merchant-web-ffa1ce705e966323ca5d",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1618,11 +1623,6 @@
       },
       {
         "id": "meta-ig-18101671448672416",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "g2-105k1g7",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2042,6 +2042,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "g2-105k1g7",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
           "id": "merchant-web-ffa1ce705e966323ca5d",
           "eligible": false,
           "action": "retained",
@@ -2124,12 +2130,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "g2-105k1g7",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "g2-1gkjf0g",
@@ -2532,6 +2532,12 @@
           "reason": "missing-or-conflicting-explicit-end"
         },
         {
+          "id": "g2-105k1g7",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
           "id": "merchant-web-ffa1ce705e966323ca5d",
           "eligible": false,
           "action": "retained",
@@ -2614,12 +2620,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "g2-105k1g7",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "g2-1gkjf0g",
@@ -2887,6 +2887,7 @@
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
+    "g2-105k1g7",
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -2900,7 +2901,6 @@
     "meta-ig-17985475356121180",
     "fc4g-vqsqje",
     "g2-1hlgnly",
-    "g2-105k1g7",
     "g2-1gkjf0g",
     "meta-ig-18109413841942940",
     "meta-ig-18190492012418024",
