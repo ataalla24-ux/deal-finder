@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T16:45:21.875Z",
+  "generatedAt": "2026-12-09T17:24:26.710Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T16:27:27.470Z",
+      "feedbackUpdatedAt": "2026-12-09T16:55:30.673Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 722,
-    "uniqueCandidates": 685,
-    "distinctCandidates": 702,
+    "totalCandidates": 721,
+    "uniqueCandidates": 684,
+    "distinctCandidates": 701,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 74,
-        "totalDeals": 4
+        "healthScore": 73,
+        "totalDeals": 3
       },
       {
         "sourceKey": "meta-instagram",
@@ -108,16 +108,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 74,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 70,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 69,
-        "totalDeals": 4
       },
       {
         "sourceKey": "firecrawl5",
@@ -126,20 +126,13 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
-        "totalDeals": 110
+        "totalDeals": 1
       }
     ],
     "topCoverageSources": [
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 67,
-        "totalDeals": 110,
-        "fresh1dCount": 13
-      },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
@@ -148,11 +141,18 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 57,
+        "totalDeals": 110,
+        "fresh1dCount": 0
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 47,
+        "coverageScore": 46,
         "totalDeals": 76,
-        "fresh1dCount": 10
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "gastro2",
@@ -179,8 +179,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 76,
-        "totalDeals": 4
+        "precisionScore": 77,
+        "totalDeals": 3
       },
       {
         "sourceKey": "firecrawl5",
@@ -191,7 +191,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "precisionScore": 72,
+        "precisionScore": 70,
         "totalDeals": 110
       },
       {
@@ -205,8 +205,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 61,
-        "totalDeals": 4
+        "sourceWeightScore": 63,
+        "totalDeals": 3
       },
       {
         "sourceKey": "tiktok",
@@ -227,10 +227,10 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 55,
-        "totalDeals": 110
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 52,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -317,14 +317,14 @@
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 4,
-      "uniqueDeals": 3,
+      "totalDeals": 3,
+      "uniqueDeals": 2,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 3,
-      "foodDrinkCount": 4,
+      "fresh7dCount": 3,
+      "viennaCount": 2,
+      "foodDrinkCount": 3,
       "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -369,26 +369,22 @@
         "confirmedApproved": 0,
         "observedPublic": null
       },
-      "uniqueRate": 0.8,
+      "uniqueRate": 0.7,
       "duplicateRate": 0.3,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
-      "viennaRate": 0.8,
+      "viennaRate": 0.7,
       "foodDrinkRate": 1,
-      "promoRate": 0.8,
+      "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 68,
+      "averageQualityScore": 71.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         }
       ],
       "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 2
-        },
         {
           "value": "freebie",
           "count": 1
@@ -396,16 +392,21 @@
         {
           "value": "gratis",
           "count": 1
+        },
+        {
+          "value": "rabatt",
+          "count": 1
         }
       ],
       "issues": [
-        "wenige Deals sind frischer als 1 Tag"
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 74,
-      "missionFitScore": 69,
-      "coverageScore": 14,
-      "precisionScore": 76,
-      "sourceWeightScore": 61
+      "healthScore": 73,
+      "missionFitScore": 74,
+      "coverageScore": 15,
+      "precisionScore": 77,
+      "sourceWeightScore": 63
     },
     {
       "sourceKey": "meta-instagram",
@@ -416,7 +417,7 @@
       "uniqueDeals": 62,
       "duplicateDeals": 14,
       "duplicateAcrossSources": 11,
-      "fresh1dCount": 10,
+      "fresh1dCount": 9,
       "fresh7dCount": 68,
       "viennaCount": 76,
       "foodDrinkCount": 51,
@@ -514,7 +515,7 @@
       ],
       "healthScore": 67,
       "missionFitScore": 53,
-      "coverageScore": 47,
+      "coverageScore": 46,
       "precisionScore": 68,
       "sourceWeightScore": 59
     },
@@ -1396,7 +1397,7 @@
       "uniqueDeals": 110,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 13,
+      "fresh1dCount": 0,
       "fresh7dCount": 13,
       "viennaCount": 80,
       "foodDrinkCount": 86,
@@ -1423,7 +1424,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0,
       "fresh7dRate": 0.1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.8,
@@ -1484,10 +1485,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 63,
-      "coverageScore": 67,
-      "precisionScore": 72,
-      "sourceWeightScore": 55
+      "missionFitScore": 61,
+      "coverageScore": 57,
+      "precisionScore": 70,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "power",
