@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-09T00:28:04.493Z",
+  "generatedAt": "2026-12-09T00:41:05.311Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-08T18:11:13.463Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-08T22:27:18.594Z",
-        "attempted": 0,
+        "observedAt": "2026-12-09T00:40:34.335Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-10T00:40:33.076Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-08T18:11:13.463Z",
+        "observedAt": "2026-12-09T00:40:34.335Z",
         "status": "paused",
-        "reason": "instagram-http-429",
+        "reason": "web-access-cooldown",
         "retryAt": "2026-12-09T06:11:12.167Z",
-        "attempted": 2,
+        "attempted": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-08T18:11:13.463Z",
+        "observedAt": "2026-12-09T00:40:34.335Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-09T06:11:12.167Z",
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 734,
+    "totalCandidates": 732,
     "uniqueCandidates": 701,
-    "distinctCandidates": 716,
-    "duplicateClusters": 15,
+    "distinctCandidates": 715,
+    "duplicateClusters": 14,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -616,9 +616,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 78,
-      "uniqueDeals": 64,
-      "duplicateDeals": 14,
-      "duplicateAcrossSources": 11,
+      "uniqueDeals": 65,
+      "duplicateDeals": 13,
+      "duplicateAcrossSources": 10,
       "fresh1dCount": 10,
       "fresh7dCount": 69,
       "viennaCount": 78,
@@ -723,93 +723,6 @@
       "sourceWeightScore": 56
     },
     {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 10,
-      "uniqueDeals": 5,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 2,
-      "fresh7dCount": 10,
-      "viennaCount": 10,
-      "foodDrinkCount": 8,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Um 17:00 für 49 €, um 19:00 für 79 €",
-        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
-        "Minusgrade draußen, Peri-Peri drinnen. 🥶🔥 Unser Mittagsmenü um 11,90 €: 1/2 Chicken, Butterfly, 8 Wings, 4 S"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-08T18:11:13.463Z",
-        "observedAt": "2026-12-08T18:11:13.463Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 36,
-          "acceptedDeals": 10
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 19,
-        "confirmedApproved": 2,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.2,
-      "missingUrlRate": 0,
-      "averageQualityScore": 80.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 6
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 10
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 15,
-      "precisionScore": 64,
-      "sourceWeightScore": 47
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -906,6 +819,94 @@
       "coverageScore": 17,
       "precisionScore": 62,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 8,
+      "uniqueDeals": 4,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 1,
+      "fresh7dCount": 8,
+      "viennaCount": 8,
+      "foodDrinkCount": 7,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
+        "Minusgrade draußen, Peri-Peri drinnen. 🥶🔥 Unser Mittagsmenü um 11,90 €: 1/2 Chicken, Butterfly, 8 Wings, 4 S",
+        "Bei merkundwuerdig beim Praterstern gibt es den ganzen De"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-09T00:40:34.335Z",
+        "observedAt": "2026-12-09T00:40:34.335Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 35,
+          "acceptedDeals": 8
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 19,
+        "confirmedApproved": 2,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 79.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 6
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 8
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 52,
+      "coverageScore": 13,
+      "precisionScore": 63,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "wien-combined",

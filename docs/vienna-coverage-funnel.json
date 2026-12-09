@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-09T00:29:37.853Z",
+  "checkedAt": "2026-12-09T00:42:14.348Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-09T00:28:04.493Z",
-    "inventoryCandidates": 734,
-    "inventoryDistinct": 716,
+    "observedAt": "2026-12-09T00:41:05.311Z",
+    "inventoryCandidates": 732,
+    "inventoryDistinct": 715,
     "sources": [
       {
         "source": "food3",
@@ -108,27 +108,6 @@
         }
       },
       {
-        "source": "instagram-ai",
-        "label": "Instagram AI Agent",
-        "observedAt": "2026-12-08T18:11:13.463Z",
-        "startedAt": null,
-        "finishedAt": "2026-12-08T18:11:13.463Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "discoveredCandidates": 36,
-          "acceptedDeals": 10
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "joe",
         "label": "jö Bonus Club",
         "observedAt": "2026-12-08T07:25:37.791Z",
@@ -143,6 +122,27 @@
           "previousDeals": 0,
           "acceptedDeals": 9,
           "rejectedDeals": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
+        "source": "instagram-ai",
+        "label": "Instagram AI Agent",
+        "observedAt": "2026-12-09T00:40:34.335Z",
+        "startedAt": null,
+        "finishedAt": "2026-12-09T00:40:34.335Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "discoveredCandidates": 35,
+          "acceptedDeals": 8
         },
         "matched": {
           "scope": null,
@@ -698,19 +698,19 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-09T00:29:31.497Z",
-    "runId": "48196179187",
-    "checked": 346,
+    "observedAt": "2026-12-09T00:42:12.475Z",
+    "runId": "48198153008",
+    "checked": 344,
     "sourceValid": 0,
-    "blocked": 346,
+    "blocked": 344,
     "reasonOccurrences": {
-      "offer-not-proven": 264,
+      "offer-not-proven": 260,
       "weekly-directory": 36,
       "outside-source-age": 129,
       "source-url-invalid": 25,
+      "other": 15,
       "expired": 8,
       "vienna-unproven": 26,
-      "other": 13,
       "source-conflict": 6,
       "contest": 8,
       "original-date-unproven": 151,
@@ -719,7 +719,7 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "validator-blocked": 10
+      "validator-blocked": 8
     },
     "tiktokDispositions": {
       "already-seen-post": 2
@@ -1038,15 +1038,21 @@
   },
   "activeAccessPauses": [
     {
+      "lane": "instagram-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-09T00:40:34.335Z",
+      "retryAt": "2026-12-10T00:40:33.076Z"
+    },
+    {
       "lane": "instagram-profiles",
-      "reason": "instagram-http-429",
-      "observedAt": "2026-12-08T18:11:13.463Z",
+      "reason": "web-access-cooldown",
+      "observedAt": "2026-12-09T00:40:34.335Z",
       "retryAt": "2026-12-09T06:11:12.167Z"
     },
     {
       "lane": "instagram-previews",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-08T18:11:13.463Z",
+      "observedAt": "2026-12-09T00:40:34.335Z",
       "retryAt": "2026-12-09T06:11:12.167Z"
     },
     {
@@ -1058,7 +1064,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-09T00:28:49.600Z",
+      "observedAt": "2026-12-09T00:41:43.669Z",
       "knownKeys": 892
     },
     "repositoryFeed": {
