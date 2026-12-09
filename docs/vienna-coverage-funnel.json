@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-09T09:56:05.289Z",
+  "checkedAt": "2026-12-09T10:31:48.139Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-09T09:54:33.491Z",
+    "observedAt": "2026-12-09T10:30:35.930Z",
     "inventoryCandidates": 724,
     "inventoryDistinct": 704,
     "sources": [
@@ -61,24 +61,24 @@
       {
         "source": "meta-instagram",
         "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-09T09:13:06.412Z",
-        "startedAt": "2026-12-09T09:10:03.139Z",
-        "finishedAt": "2026-12-09T09:13:06.412Z",
+        "observedAt": "2026-12-09T10:29:39.066Z",
+        "startedAt": "2026-12-09T10:25:17.192Z",
+        "finishedAt": "2026-12-09T10:29:39.066Z",
         "outcome": "success",
         "freshness": "fresh",
         "collectorCounts": {
-          "freshPostsFetched": 207,
-          "freshlyVerified": 9,
-          "retained": 67,
-          "newCollectorIds": 1
+          "freshPostsFetched": 658,
+          "freshlyVerified": 6,
+          "retained": 70,
+          "newCollectorIds": 0
         },
         "matched": {
           "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 1,
-          "currentVienna": null,
-          "confirmedSlack": 1,
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
           "confirmedApproved": 0,
-          "observedPublic": null
+          "observedPublic": 0
         }
       },
       {
@@ -700,20 +700,20 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-09T09:56:00.119Z",
-    "runId": "48275497775",
+    "observedAt": "2026-12-09T10:31:46.481Z",
+    "runId": "48281730957",
     "checked": 343,
     "sourceValid": 0,
     "blocked": 343,
     "reasonOccurrences": {
-      "offer-not-proven": 263,
+      "offer-not-proven": 260,
       "weekly-directory": 36,
       "outside-source-age": 129,
       "source-url-invalid": 20,
       "expired": 9,
+      "other": 15,
       "excluded-source": 51,
       "vienna-unproven": 26,
-      "other": 12,
       "source-conflict": 2,
       "contest": 8,
       "original-date-unproven": 151
@@ -729,14 +729,14 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-09T09:25:23.728Z",
-    "feedbackSnapshotAt": "2026-12-09T09:25:23.728Z",
+    "asOf": "2026-12-09T10:25:33.430Z",
+    "feedbackSnapshotAt": "2026-12-09T10:25:33.430Z",
     "lastPublicCheck": "2026-12-08T00:31:32.768Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-02T09:25:23.728Z",
-        "to": "2026-12-09T09:25:23.728Z",
+        "from": "2026-12-02T10:25:33.430Z",
+        "to": "2026-12-09T10:25:33.430Z",
         "confirmedSlack": 210,
         "confirmedApproved": 26,
         "observedPublic": 14,
@@ -859,8 +859,8 @@
       },
       {
         "days": 30,
-        "from": "2026-11-09T09:25:23.728Z",
-        "to": "2026-12-09T09:25:23.728Z",
+        "from": "2026-11-09T10:25:33.430Z",
+        "to": "2026-12-09T10:25:33.430Z",
         "confirmedSlack": 775,
         "confirmedApproved": 111,
         "observedPublic": 92,
@@ -1072,12 +1072,12 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-09T09:55:21.070Z",
+      "observedAt": "2026-12-09T10:31:17.474Z",
       "knownKeys": 898
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-09T09:25:32.734Z",
-      "listedOffers": 79
+      "observedAt": "2026-12-09T10:25:44.160Z",
+      "listedOffers": 80
     },
     "currentlyHeldApproved": null,
     "basis": "Seen keys prevent repeats; they are not delivery receipts. Repository feed is not a public HTTP readback. Private approval queue is excluded."
