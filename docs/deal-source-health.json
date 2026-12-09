@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T04:02:23.974Z",
+  "generatedAt": "2026-12-09T04:12:44.886Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 722,
-    "uniqueCandidates": 689,
-    "distinctCandidates": 704,
+    "totalCandidates": 724,
+    "uniqueCandidates": 691,
+    "distinctCandidates": 706,
     "duplicateClusters": 15,
     "topHealthySources": [
       {
@@ -86,6 +86,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 57,
         "totalDeals": 82
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 56,
+        "totalDeals": 2
       },
       {
         "sourceKey": "firecrawl4",
@@ -239,16 +245,6 @@
         "sampleTitles": []
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 0,
-        "issues": [
-          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
         "sourceKey": "food-providers",
         "sourceLabel": "food-providers",
         "healthScore": 0,
@@ -283,6 +279,16 @@
         "healthScore": 0,
         "issues": [
           "Collector-Bericht älter als 36 Stunden",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
+      {
+        "sourceKey": "telegram",
+        "sourceLabel": "telegram",
+        "healthScore": 0,
+        "issues": [
+          "kein datierter Collector-Lauf belegt",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -624,6 +630,102 @@
       "sourceWeightScore": 50
     },
     {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 0,
+      "foodDrinkCount": 2,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "lidloesterreich: Aktionspreis: 1,99 € pro Getränk (Fahrt inklusive); 100 % der Einnahmen gehen an das Ö3-Weihnachtswunder",
+        "lidloesterreich: Aktionspreis: 1,99 € pro Getränk (Fahrt inklusive); 100 % der Getränkeeinnahmen gehen an das Ö3-Weihnachtswunder"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-09T04:09:32.636Z",
+        "finishedAt": "2026-12-09T04:12:02.684Z",
+        "observedAt": "2026-12-09T04:12:02.684Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 8,
+          "normalizedCandidates": 7,
+          "verifiedCandidates": 2,
+          "previousDeals": 0,
+          "acceptedDeals": 2,
+          "rejectedDeals": 6,
+          "retained": 0
+        },
+        "durationMs": 150048,
+        "rejectedByReason": {
+          "missing-concrete-offer": 1,
+          "post-verification-rejected": 5
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-09T04:12:02.684Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 62,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 1
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 56,
+      "missionFitScore": 49,
+      "coverageScore": 8,
+      "precisionScore": 49,
+      "sourceWeightScore": 43
+    },
+    {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
@@ -676,7 +778,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 11,
+        "confirmedSlack": 10,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -2510,81 +2612,6 @@
       "topTypes": [],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-08T03:24:55.580Z",
-        "finishedAt": "2026-12-08T03:26:07.057Z",
-        "observedAt": "2026-12-08T03:26:07.057Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 7,
-          "normalizedCandidates": 6,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 7,
-          "retained": 0
-        },
-        "durationMs": 71477,
-        "rejectedByReason": {
-          "missing-concrete-offer": 1,
-          "post-verification-rejected": 6
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-08T03:26:07.057Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
