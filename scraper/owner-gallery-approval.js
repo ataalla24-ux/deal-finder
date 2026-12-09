@@ -9,8 +9,9 @@ import { exactOwnerGalleryCard } from './owner-gallery-offers.js';
 // never simulate a photo receipt or make it a fallback for other deals.
 export function ownerGalleryGrant(deal, now) {
   const grant = exactOwnerGalleryCard(deal);
-  if (!grant || !Number.isFinite(+now) || +now < Date.parse('2026-12-08T18:30:15Z')
-    || +now >= Date.parse(grant.day+'T23:00:00Z')
+  if (!grant || !Number.isFinite(+now) || +now < Date.parse(grant.earliest || '2026-12-08T18:30:15Z')
+    || +now >= Date.parse(grant.latest || grant.day+'T23:00:00Z')
+    || (grant.start && deal.validFrom !== grant.start)
     || (deal.validUntil || deal.validOn) !== grant.day || !['ok','warning'].includes(deal.validity?.status)
     || deal.imageApprovalRequired !== true || deal.pendingDealImage || deal.photoUrl || deal.approvedDealImage
     || !Number.isFinite(Date.parse(deal.pipelineLifecycle.manualDecisionAt))

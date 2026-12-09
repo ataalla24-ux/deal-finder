@@ -10,8 +10,11 @@ import {applyLiveDealEditsToBundle,loadLiveDealEditStore} from './live-deal-edit
 import {projectEnrichmentDeal} from '../scraper/deal-enrichment-state.js';
 import {stampDealsFeedBundle} from './deals-feed-contract.mjs';
 import {validateOriginalDealPhotos} from './validate-original-deal-photos.mjs';
-import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay} from '../scraper/owner-gallery-offers.js';
+import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar} from '../scraper/owner-gallery-offers.js';
 
+import {prepareCommunityApproval} from '../scraper/community-review-utils.js';
+import {enrichMap} from './deal-map-enrichment.mjs';
+import {validateDealsForSlack} from '../scraper/deal-validity-agent.js';
 const now = new Date('2026-12-08T19:00:00Z');
 const prototype = {
   id:'g2-105k1g7', brand:'Haveli Express', url:'https://www.haveli-express.at/',
@@ -20,6 +23,40 @@ const prototype = {
   imageApprovalRequired:true,validUntil:'2026-12-31',validity:{status:'warning'},
   pipelineLifecycle:{stage:'manually-approved',manualDecision:'approved',manualDecisionAt:'2026-12-08T16:55:07Z',manualDecisionUser:'U0AF1SYRBQD'},
 };
+
+const genusszeitTime=new Date('2026-12-09T08:05:00Z');
+const oldGenusszeit = {...prototype, id:'community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3',
+  submissionId:'0bc825e3-86b3-462b-ac42-3fe02fd74ef3', originSource:'community-submission',
+  brand:'INTERSPAR-Restaurant huma eleven',url:'https://www.interspar.at/gastronomie/genusszeit',
+  slackTs:'1796486889.717309',slackThreadTs:'1796486889.591779',
+  title:'INTERSPAR Simmering: Genusszeit ab 16 Uhr',description:'INTERSPAR-Restaurant im huma eleven, Landwehrstraße 6, 1110 Wien.',
+  distance:'Landwehrstraße 6, 1110 Wien', validUntil:'', expires:'k.A.',type:'rabatt',
+  approvalBlock:{checkedAt:'2026-12-05T16:57:04Z',reasons:['Community-Aktionszeitraum unklar: kein Ablaufdatum angegeben.']}};
+test('dated Genusszeit review preserves the original one-time approval, expires, and maps the restaurant rather than another tenant',async()=>{
+  const ready = reviewedGenusszeitCalendar(oldGenusszeit,genusszeitTime);
+  assert.equal(ready.validFrom,'2026-12-09');assert.equal(ready.validUntil,'2026-12-12');
+  assert.match(ready.description,/Sa bis 17:30 Uhr.*Laut INTERSPAR-Wochenplan/);
+  assert.equal(ownerGalleryGrant(ready,genusszeitTime).key,'restaurant-buffet');
+  assert.equal(ownerGalleryGrant(oldGenusszeit,genusszeitTime),null);
+  assert.equal(needsOwnerGalleryRetry(oldGenusszeit,genusszeitTime),true);
+  assert.equal(needsOwnerGalleryRetry(oldGenusszeit,new Date('2026-12-12T16:30:00Z')),false);
+  for (const patch of [
+    {validUntil:'2026-12-13'}, {slackFormEditTs:'1796486890.010201'}, {slackThreadTs:'1.0'},
+    {pipelineLifecycle:{...prototype.pipelineLifecycle,manualDecisionUser:'UOTHER'}},
+  ]) {
+    const different={...oldGenusszeit,...patch};
+    assert.equal(reviewedGenusszeitCalendar(different,genusszeitTime),different);
+  }
+  const communityReady=prepareCommunityApproval(ready,genusszeitTime);
+  assert.equal(communityReady.communityApprovalIssue,'');
+  const v=await validateDealsForSlack([communityReady],{now:genusszeitTime,communityApproval:true,
+    inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url,dateHints:{},contentHints:{}})});
+  assert.equal(v.allowedDeals.length,1,JSON.stringify(v.results[0].decision));
+  const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+  const r=await enrichMap({deals:v.allowedDeals,map:{locations:[]},catalog:read('reviews/map-location-catalog.json'),
+    reviewed:read('reviews/map-addresses.json'),now:genusszeitTime,maxRequests:0});
+  assert.deepEqual(r.map.locations.filter(loc=>loc.dealIds?.includes(ready.id)).map(loc=>loc.id),['interspar-restaurant-huma-eleven']);
+});
 
 test('exact unchanged owner-approved text card only, no replacement of staged/locked images',()=>{
   assert.equal(ownerGalleryGrant(prototype,now).key,'indian-meal');
@@ -49,7 +86,7 @@ test('exact unmodified gallery card with a stale image hold gets a retry slot, n
   assert.equal(ownerGalleryGrant(ready,scanTime),null,'prioritization never substitutes for the Slack reaction');
 });
 
-test('four gallery photos survive enrichment projection, live edit replay and final push verification without overlays',async(t)=>{
+test('gallery photos survive enrichment projection, live edit replay and final push verification without overlays',async(t)=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'owner-gallery-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   for(const dir of ['docs/assets/blog/photos','docs/assets/deal-image-pilot']){
@@ -66,14 +103,15 @@ test('four gallery photos survive enrichment projection, live edit replay and fi
     title:'4+1 Topfen- und Nougatbällchen',description:'Ab 16:00 Uhr in der Perfektastraße 100.',validFrom:'2026-12-18',validUntil:''});
   assert.equal(bakery.validOn,'2026-12-18');
   assert.equal(bakery.expires,'2026-12-18T22:59:59.999Z');
-  for(const [key,row] of [['indian-meal',prototype],['family-lunch',freiherz],['nascheck-bubble-waffle',nascheck],['topfen-nougat-baellchen',bakery]]) {
+  for(const [key,row,instant] of [['indian-meal',prototype],['family-lunch',freiherz],['nascheck-bubble-waffle',nascheck],['topfen-nougat-baellchen',bakery],['restaurant-buffet',reviewedGenusszeitCalendar(oldGenusszeit,genusszeitTime),genusszeitTime]]) {
+    const at = instant || now;
     const deal={...row,approvalPublicationMode:'two-stage-v1',enrichmentFields:['description']};
     const asset=readUnlabelledCatalogPhoto(process.cwd(),key);
     for(const f of [`docs/assets/blog/photos/${key}.jpg`,`docs/assets/deal-image-pilot/${asset.file}`])fs.copyFileSync(f,path.join(root,f));
-    const hold=await prepareOwnerGalleryImage(deal,{root,now,checkPreview:async()=>false});
+    const hold=await prepareOwnerGalleryImage(deal,{root,now:at,checkPreview:async()=>false});
     assert.equal(hold,deal);
     const newAsset=['nascheck-bubble-waffle','topfen-nougat-baellchen'].includes(key);
-    const prepared=await prepareOwnerGalleryImage(deal,{root,now,checkPreview:async(a)=>a.sha256===asset.sha256
+    const prepared=await prepareOwnerGalleryImage(deal,{root,now:at,checkPreview:async(a)=>a.sha256===asset.sha256
       && (!newAsset || new URL(a.previewURL).hostname==='raw.githubusercontent.com')});
     assert.equal(prepared.approvedDealImage.assetKey,key);
     assert.deepEqual(prepared.pipelineLifecycle,deal.pipelineLifecycle);
@@ -86,8 +124,8 @@ test('four gallery photos survive enrichment projection, live edit replay and fi
     assert.equal(edit.photoUrl,prepared.photoUrl);
     const projected=projectEnrichmentDeal(prepared);
     assert.ok(projected.description.startsWith('Details werden ergänzt.'));
-    const replay=applyLiveDealEditsToBundle({deals:[projected]},{edits:[edit]},{checkedAt:now.toISOString()});
-    const stamped=stampDealsFeedBundle(replay.bundle,{nowIso:now.toISOString(),redemptionManifest:null});
+    const replay=applyLiveDealEditsToBundle({deals:[projected]},{edits:[edit]},{checkedAt:at.toISOString()});
+    const stamped=stampDealsFeedBundle(replay.bundle,{nowIso:at.toISOString(),redemptionManifest:null});
     assert.equal(stamped.deals[0].photoUrl,prepared.photoUrl);
     const verification=await validateOriginalDealPhotos(stamped.deals,{root});
     assert.equal(verification.errors,0,JSON.stringify(verification));
