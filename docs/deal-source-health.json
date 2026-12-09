@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T06:41:12.582Z",
+  "generatedAt": "2026-12-09T06:57:35.129Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T06:25:25.614Z",
+      "feedbackUpdatedAt": "2026-12-09T06:55:22.581Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -82,12 +82,6 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 69,
-        "totalDeals": 77
-      },
-      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 56,
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 81
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 54,
+        "totalDeals": 31
       }
     ],
     "topMissionSources": [
@@ -215,12 +215,6 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 77
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
@@ -231,6 +225,12 @@
         "sourceLabel": "Member Benefits",
         "sourceWeightScore": 55,
         "totalDeals": 110
+      },
+      {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 52,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -490,117 +490,6 @@
       "missionFitScore": 68,
       "coverageScore": 15,
       "precisionScore": 78,
-      "sourceWeightScore": 61
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 77,
-      "uniqueDeals": 63,
-      "duplicateDeals": 14,
-      "duplicateAcrossSources": 11,
-      "fresh1dCount": 11,
-      "fresh7dCount": 68,
-      "viennaCount": 77,
-      "foodDrinkCount": 52,
-      "promoCount": 37,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🗓 Sunday / Sonntag 13.12 🕐 From 1pm / ab 13:00 📍 Villa Vida, Linke Wienzeile 102, 1060 Wien 🚪 Main entrance: Spörlingasse 1 / Haupteinga",
-        "57%, Italy 15%, Germany 12%",
-        "Anmeldung und Gutschein: office@miravegas.at Geschenkidee"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-09T05:45:45.866Z",
-        "finishedAt": "2026-12-09T05:49:53.349Z",
-        "observedAt": "2026-12-09T05:49:53.349Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 224,
-          "freshlyVerified": 5,
-          "retained": 72,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-09T05:49:53.349Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
-        "confirmedApproved": 10,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 47
-        },
-        {
-          "value": "shopping",
-          "count": 17
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 4
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 51
-        },
-        {
-          "value": "gratis",
-          "count": 20
-        },
-        {
-          "value": "bogo",
-          "count": 5
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 69,
-      "missionFitScore": 56,
-      "coverageScore": 49,
-      "precisionScore": 70,
       "sourceWeightScore": 61
     },
     {
@@ -1486,6 +1375,118 @@
       "coverageScore": 66,
       "precisionScore": 72,
       "sourceWeightScore": 55
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 77,
+      "uniqueDeals": 63,
+      "duplicateDeals": 14,
+      "duplicateAcrossSources": 11,
+      "fresh1dCount": 11,
+      "fresh7dCount": 68,
+      "viennaCount": 77,
+      "foodDrinkCount": 52,
+      "promoCount": 37,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🗓 Sunday / Sonntag 13.12 🕐 From 1pm / ab 13:00 📍 Villa Vida, Linke Wienzeile 102, 1060 Wien 🚪 Main entrance: Spörlingasse 1 / Haupteinga",
+        "57%, Italy 15%, Germany 12%",
+        "Anmeldung und Gutschein: office@miravegas.at Geschenkidee"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-09T06:55:01.964Z",
+        "finishedAt": "2026-12-09T06:56:19.177Z",
+        "observedAt": "2026-12-09T06:56:19.177Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 92,
+          "freshlyVerified": 0,
+          "retained": 77,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-09T06:56:19.177Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 79,
+        "confirmedApproved": 10,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 47
+        },
+        {
+          "value": "shopping",
+          "count": 17
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 4
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 20
+        },
+        {
+          "value": "bogo",
+          "count": 5
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 56,
+      "coverageScore": 49,
+      "precisionScore": 70,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "power",
