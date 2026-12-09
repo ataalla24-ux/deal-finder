@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-09T12:42:11.476Z",
+  "checkedAt": "2026-12-09T13:00:46.458Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-09T12:41:01.928Z",
+    "observedAt": "2026-12-09T12:59:26.622Z",
     "inventoryCandidates": 727,
     "inventoryDistinct": 706,
     "sources": [
@@ -234,9 +234,9 @@
       {
         "source": "tiktok",
         "label": "TikTok Scanner",
-        "observedAt": "2026-12-09T00:27:19.205Z",
-        "startedAt": "2026-12-09T00:25:00.505Z",
-        "finishedAt": "2026-12-09T00:27:19.205Z",
+        "observedAt": "2026-12-09T12:57:21.293Z",
+        "startedAt": "2026-12-09T12:55:13.435Z",
+        "finishedAt": "2026-12-09T12:57:21.293Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
@@ -582,8 +582,8 @@
       {
         "source": "food-providers",
         "label": "food-providers",
-        "observedAt": "2026-12-09T08:09:52.709Z",
-        "startedAt": "2026-12-09T08:09:52.709Z",
+        "observedAt": "2026-12-09T12:54:58.442Z",
+        "startedAt": "2026-12-09T12:54:58.442Z",
         "finishedAt": null,
         "outcome": "deferred",
         "freshness": "fresh",
@@ -700,8 +700,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-09T12:42:09.896Z",
-    "runId": "48304026207",
+    "observedAt": "2026-12-09T13:00:40.159Z",
+    "runId": "48307057102",
     "checked": 343,
     "sourceValid": 0,
     "blocked": 343,
@@ -709,7 +709,7 @@
       "offer-not-proven": 260,
       "weekly-directory": 36,
       "outside-source-age": 129,
-      "source-url-invalid": 20,
+      "source-url-invalid": 17,
       "expired": 9,
       "other": 15,
       "excluded-source": 51,
@@ -729,16 +729,16 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-09T12:25:32.396Z",
-    "feedbackSnapshotAt": "2026-12-09T12:25:32.396Z",
+    "asOf": "2026-12-09T13:00:40.836Z",
+    "feedbackSnapshotAt": "2026-12-09T13:00:40.836Z",
     "lastPublicCheck": "2026-12-08T00:31:32.768Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-02T12:25:32.396Z",
-        "to": "2026-12-09T12:25:32.396Z",
-        "confirmedSlack": 212,
-        "confirmedApproved": 26,
+        "from": "2026-12-02T13:00:40.836Z",
+        "to": "2026-12-09T13:00:40.836Z",
+        "confirmedSlack": 213,
+        "confirmedApproved": 27,
         "observedPublic": 14,
         "sources": [
           {
@@ -774,7 +774,7 @@
           {
             "source": "Firecrawl Gastro #4",
             "confirmedSlack": 12,
-            "confirmedApproved": 1,
+            "confirmedApproved": 2,
             "observedPublic": 0
           },
           {
@@ -854,20 +854,26 @@
             "confirmedSlack": 1,
             "confirmedApproved": 0,
             "observedPublic": 0
+          },
+          {
+            "source": "TikTok Deal Scanner",
+            "confirmedSlack": 1,
+            "confirmedApproved": 0,
+            "observedPublic": 0
           }
         ]
       },
       {
         "days": 30,
-        "from": "2026-11-09T12:25:32.396Z",
-        "to": "2026-12-09T12:25:32.396Z",
+        "from": "2026-11-09T13:00:40.836Z",
+        "to": "2026-12-09T13:00:40.836Z",
         "confirmedSlack": 778,
-        "confirmedApproved": 111,
+        "confirmedApproved": 112,
         "observedPublic": 92,
         "sources": [
           {
             "source": "Meta Instagram Business Discovery",
-            "confirmedSlack": 129,
+            "confirmedSlack": 128,
             "confirmedApproved": 23,
             "observedPublic": 20
           },
@@ -886,7 +892,7 @@
           {
             "source": "Firecrawl Gastro #4",
             "confirmedSlack": 43,
-            "confirmedApproved": 11,
+            "confirmedApproved": 12,
             "observedPublic": 9
           },
           {
@@ -998,6 +1004,12 @@
             "observedPublic": 0
           },
           {
+            "source": "TikTok Deal Scanner",
+            "confirmedSlack": 2,
+            "confirmedApproved": 0,
+            "observedPublic": 0
+          },
+          {
             "source": "vienna-food-benefits",
             "confirmedSlack": 2,
             "confirmedApproved": 0,
@@ -1023,12 +1035,6 @@
           },
           {
             "source": "member-benefits-scraper",
-            "confirmedSlack": 1,
-            "confirmedApproved": 0,
-            "observedPublic": 0
-          },
-          {
-            "source": "TikTok Deal Scanner",
             "confirmedSlack": 1,
             "confirmedApproved": 0,
             "observedPublic": 0
@@ -1065,18 +1071,18 @@
     },
     {
       "lane": "tiktok-web-search",
-      "reason": "search-unavailable",
-      "observedAt": "2026-12-09T00:27:19.205Z",
+      "reason": "search-cooldown",
+      "observedAt": "2026-12-09T12:57:21.293Z",
       "retryAt": "2026-12-10T00:25:00.931Z"
     }
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-09T12:41:38.592Z",
+      "observedAt": "2026-12-09T13:00:40.863Z",
       "knownKeys": 901
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-09T12:25:45.351Z",
+      "observedAt": "2026-12-09T12:55:51.805Z",
       "listedOffers": 80
     },
     "currentlyHeldApproved": null,
