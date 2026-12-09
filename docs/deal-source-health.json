@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T18:56:33.911Z",
+  "generatedAt": "2026-12-09T19:01:40.165Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -126,13 +126,20 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
         "missionFitScore": 63,
-        "totalDeals": 1
+        "totalDeals": 110
       }
     ],
     "topCoverageSources": [
+      {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 80,
+        "totalDeals": 110,
+        "fresh1dCount": 13
+      },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
@@ -141,16 +148,9 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 57,
-        "totalDeals": 110,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 48,
+        "coverageScore": 59,
         "totalDeals": 76,
         "fresh1dCount": 11
       },
@@ -162,11 +162,11 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "gutscheine",
-        "sourceLabel": "Gutscheine.at",
-        "coverageScore": 36,
-        "totalDeals": 31,
-        "fresh1dCount": 31
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 23,
+        "totalDeals": 38,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -191,7 +191,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "precisionScore": 70,
+        "precisionScore": 72,
         "totalDeals": 110
       },
       {
@@ -209,16 +209,16 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 76
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 76
       },
       {
         "sourceKey": "firecrawl5",
@@ -227,10 +227,10 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 52,
-        "totalDeals": 9
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "sourceWeightScore": 58,
+        "totalDeals": 110
       }
     ],
     "topSourcesToFix": [
@@ -515,9 +515,9 @@
       ],
       "healthScore": 67,
       "missionFitScore": 53,
-      "coverageScore": 48,
+      "coverageScore": 59,
       "precisionScore": 68,
-      "sourceWeightScore": 59
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "firecrawl5",
@@ -1021,9 +1021,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 70,
-      "coverageScore": 17,
+      "coverageScore": 23,
       "precisionScore": 62,
-      "sourceWeightScore": 52
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "instagram-ai",
@@ -1397,7 +1397,7 @@
       "uniqueDeals": 110,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 13,
       "fresh7dCount": 13,
       "viennaCount": 80,
       "foodDrinkCount": 86,
@@ -1405,8 +1405,8 @@
       "missingUrlCount": 0,
       "sampleTitles": [
         "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "20 % Rabatt bei Holzdorfer's Meierei (Vorteilsclub)",
-        "20 % Rabatt bei Ignaz & Rosalia Marktcafé (Vorteilsclub)"
+        "20 % Rabatt bei Ignaz & Rosalia Marktcafé (Vorteilsclub)",
+        "20 % Rabatt bei Jarita's Indian Kitchen (Vorteilsclub)"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -1424,7 +1424,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.1,
       "viennaRate": 0.7,
       "foodDrinkRate": 0.8,
@@ -1485,10 +1485,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 61,
-      "coverageScore": 57,
-      "precisionScore": 70,
-      "sourceWeightScore": 52
+      "missionFitScore": 63,
+      "coverageScore": 80,
+      "precisionScore": 72,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "power",
@@ -1826,7 +1826,7 @@
       "uniqueDeals": 31,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 31,
+      "fresh1dCount": 0,
       "fresh7dCount": 31,
       "viennaCount": 0,
       "foodDrinkCount": 1,
@@ -1853,7 +1853,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 0,
@@ -1886,15 +1886,16 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 22,
-      "coverageScore": 36,
-      "precisionScore": 26,
-      "sourceWeightScore": 26
+      "missionFitScore": 0,
+      "coverageScore": 13,
+      "precisionScore": 14,
+      "sourceWeightScore": 12
     },
     {
       "sourceKey": "gottesdienste",
