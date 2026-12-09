@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T14:31:20.598Z",
+  "generatedAt": "2026-12-09T14:42:01.985Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T14:25:30.043Z",
+      "feedbackUpdatedAt": "2026-12-09T14:32:28.253Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 728,
-    "uniqueCandidates": 691,
-    "distinctCandidates": 708,
+    "totalCandidates": 727,
+    "uniqueCandidates": 690,
+    "distinctCandidates": 707,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
@@ -78,7 +78,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 70,
+        "healthScore": 69,
         "totalDeals": 79
       },
       {
@@ -152,7 +152,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 50,
         "totalDeals": 79,
-        "fresh1dCount": 12
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gastro2",
@@ -197,7 +197,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 71,
+        "precisionScore": 70,
         "totalDeals": 79
       }
     ],
@@ -211,7 +211,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
+        "sourceWeightScore": 61,
         "totalDeals": 79
       },
       {
@@ -414,7 +414,7 @@
       "uniqueDeals": 65,
       "duplicateDeals": 14,
       "duplicateAcrossSources": 11,
-      "fresh1dCount": 12,
+      "fresh1dCount": 11,
       "fresh7dCount": 70,
       "viennaCount": 79,
       "foodDrinkCount": 53,
@@ -456,7 +456,7 @@
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
@@ -507,12 +507,14 @@
           "count": 1
         }
       ],
-      "issues": [],
-      "healthScore": 70,
-      "missionFitScore": 58,
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 69,
+      "missionFitScore": 56,
       "coverageScore": 50,
-      "precisionScore": 71,
-      "sourceWeightScore": 62
+      "precisionScore": 70,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "firecrawl5",
@@ -1029,7 +1031,7 @@
       "uniqueDeals": 4,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 8,
       "viennaCount": 8,
       "foodDrinkCount": 7,
@@ -1069,7 +1071,7 @@
       },
       "uniqueRate": 0.5,
       "duplicateRate": 0.5,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.9,
@@ -1103,10 +1105,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 52,
+      "missionFitScore": 49,
       "coverageScore": 13,
-      "precisionScore": 63,
-      "sourceWeightScore": 46
+      "precisionScore": 62,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "wien-combined",
@@ -1490,8 +1492,8 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 39,
-      "uniqueDeals": 39,
+      "totalDeals": 38,
+      "uniqueDeals": 38,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
@@ -1508,20 +1510,20 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-09T06:10:18.530Z",
-        "finishedAt": "2026-12-09T06:10:43.272Z",
-        "observedAt": "2026-12-09T06:10:43.272Z",
+        "startedAt": "2026-12-09T14:40:54.315Z",
+        "finishedAt": "2026-12-09T14:41:19.066Z",
+        "observedAt": "2026-12-09T14:41:19.066Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 39,
-          "normalizedCandidates": 39,
+          "rawCandidates": 38,
+          "normalizedCandidates": 38,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 39,
+          "acceptedDeals": 38,
           "rejectedDeals": 0
         },
-        "durationMs": 24742,
+        "durationMs": 24751,
         "rejectedByReason": {},
         "errorCount": 11,
         "lastSuccessfulAt": null
@@ -1547,7 +1549,7 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 61.7,
+      "averageQualityScore": 62.5,
       "topCategories": [
         {
           "value": "essen",
@@ -1563,7 +1565,7 @@
         },
         {
           "value": "technik",
-          "count": 5
+          "count": 4
         },
         {
           "value": "sport",
@@ -1577,7 +1579,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 29
+          "count": 28
         },
         {
           "value": "gratis",
@@ -1600,7 +1602,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 42,
-      "coverageScore": 24,
+      "coverageScore": 23,
       "precisionScore": 51,
       "sourceWeightScore": 35
     },
@@ -2005,7 +2007,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 7,
+        "confirmedSlack": 9,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
