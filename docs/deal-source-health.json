@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T19:17:14.391Z",
+  "generatedAt": "2026-12-09T19:41:40.990Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-09T13:09:57.060Z",
+        "observedAt": "2026-12-09T19:40:13.695Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-10T00:40:33.076Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-09T13:09:57.060Z",
+        "observedAt": "2026-12-09T19:40:13.695Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-10T07:02:24.648Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-09T13:09:57.060Z",
+        "observedAt": "2026-12-09T19:40:13.695Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-10T07:02:24.648Z",
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T19:16:35.734Z",
+      "feedbackUpdatedAt": "2026-12-09T19:40:28.063Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 721,
-    "uniqueCandidates": 684,
+    "totalCandidates": 722,
+    "uniqueCandidates": 683,
     "distinctCandidates": 701,
-    "duplicateClusters": 17,
+    "duplicateClusters": 18,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -197,7 +197,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 68,
+        "precisionScore": 67,
         "totalDeals": 76
       }
     ],
@@ -297,9 +297,7 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [
-        "instagram-apify"
-      ],
+      "failedSources": [],
       "completedWithErrors": [
         "instagram-apify2",
         "joe",
@@ -414,9 +412,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 76,
-      "uniqueDeals": 62,
-      "duplicateDeals": 14,
-      "duplicateAcrossSources": 11,
+      "uniqueDeals": 61,
+      "duplicateDeals": 15,
+      "duplicateAcrossSources": 12,
       "fresh1dCount": 11,
       "fresh7dCount": 68,
       "viennaCount": 76,
@@ -458,7 +456,7 @@
         "observedPublic": 3
       },
       "uniqueRate": 0.8,
-      "duplicateRate": 0.1,
+      "duplicateRate": 0.2,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
@@ -516,7 +514,7 @@
       "healthScore": 67,
       "missionFitScore": 53,
       "coverageScore": 59,
-      "precisionScore": 68,
+      "precisionScore": 67,
       "sourceWeightScore": 61
     },
     {
@@ -928,6 +926,93 @@
       "sourceWeightScore": 45
     },
     {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 9,
+      "uniqueDeals": 4,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 2,
+      "fresh7dCount": 9,
+      "viennaCount": 9,
+      "foodDrinkCount": 8,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Minusgrade draußen, Peri-Peri drinnen. 🥶🔥 Unser Mittagsmenü um 11,90 €: 1/2 Chicken, Butterfly, 8 Wings, 4 S",
+        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
+        "🎄✨ Mit einem Som Kitchen Gutschein verschenkst du ein bisschen Thailand und jede Menge Thai-Genuss"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-09T19:40:13.695Z",
+        "observedAt": "2026-12-09T19:40:13.695Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 38,
+          "acceptedDeals": 9
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 16,
+        "confirmedApproved": 1,
+        "observedPublic": null
+      },
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.2,
+      "missingUrlRate": 0,
+      "averageQualityScore": 77.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 7
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 9
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 57,
+      "coverageScore": 17,
+      "precisionScore": 66,
+      "sourceWeightScore": 49
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1024,94 +1109,6 @@
       "coverageScore": 23,
       "precisionScore": 62,
       "sourceWeightScore": 53
-    },
-    {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 8,
-      "uniqueDeals": 4,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 8,
-      "viennaCount": 8,
-      "foodDrinkCount": 7,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
-        "Minusgrade draußen, Peri-Peri drinnen. 🥶🔥 Unser Mittagsmenü um 11,90 €: 1/2 Chicken, Butterfly, 8 Wings, 4 S",
-        "Le Burger bringt mit dem Germknödelburger um 13,50 € eine skurrile, abgefahrene und ziemlich gewagte Food-Krea"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-09T13:09:57.060Z",
-        "observedAt": "2026-12-09T13:09:57.060Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 36,
-          "acceptedDeals": 8
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 16,
-        "confirmedApproved": 1,
-        "observedPublic": null
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.9,
-      "promoRate": 0.1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 78.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 6
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 8
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 49,
-      "coverageScore": 13,
-      "precisionScore": 62,
-      "sourceWeightScore": 45
     },
     {
       "sourceKey": "wien-combined",
@@ -2451,25 +2448,27 @@
         "Your sign to order pizza tonight. 👀🍕 Und wenn du direkt telefonisch bei uns bestellst, gibt’s eine Pepsi GRA"
       ],
       "lastRun": {
-        "status": "failed",
-        "outcome": "failed",
-        "startedAt": null,
-        "finishedAt": null,
-        "observedAt": "2026-12-09T13:15:01.896Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-09T19:39:49.484Z",
+        "finishedAt": "2026-12-09T19:40:51.949Z",
+        "observedAt": "2026-12-09T19:40:51.949Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 0
+          "checkedPosts": 4,
+          "freshlyVerified": 0,
+          "retained": 1
         },
-        "lastSuccessfulAt": "2026-12-09T07:02:25.247Z"
+        "lastSuccessfulAt": "2026-12-09T19:40:51.949Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2498,7 +2497,7 @@
         }
       ],
       "issues": [
-        "letzter Pipeline-Lauf ist fehlgeschlagen",
+        "letzter Lauf enthält nur übernommene Kandidaten",
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
