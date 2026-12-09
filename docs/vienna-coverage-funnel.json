@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-09T06:58:51.622Z",
+  "checkedAt": "2026-12-09T07:04:17.420Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-09T06:57:35.129Z",
-    "inventoryCandidates": 725,
+    "observedAt": "2026-12-09T07:03:13.606Z",
+    "inventoryCandidates": 726,
     "inventoryDistinct": 707,
     "sources": [
       {
@@ -137,6 +137,27 @@
         }
       },
       {
+        "source": "instagram-ai",
+        "label": "Instagram AI Agent",
+        "observedAt": "2026-12-09T07:02:26.235Z",
+        "startedAt": null,
+        "finishedAt": "2026-12-09T07:02:26.235Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "discoveredCandidates": 36,
+          "acceptedDeals": 9
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
         "source": "joe",
         "label": "jö Bonus Club",
         "observedAt": "2026-12-08T07:25:37.791Z",
@@ -151,27 +172,6 @@
           "previousDeals": 0,
           "acceptedDeals": 9,
           "rejectedDeals": 0
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "instagram-ai",
-        "label": "Instagram AI Agent",
-        "observedAt": "2026-12-09T00:40:34.335Z",
-        "startedAt": null,
-        "finishedAt": "2026-12-09T00:40:34.335Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "discoveredCandidates": 35,
-          "acceptedDeals": 8
         },
         "matched": {
           "scope": null,
@@ -524,9 +524,9 @@
       {
         "source": "instagram-apify",
         "label": "Apify Instagram",
-        "observedAt": "2026-12-09T00:41:25.055Z",
-        "startedAt": "2026-12-09T00:39:56.453Z",
-        "finishedAt": "2026-12-09T00:41:25.055Z",
+        "observedAt": "2026-12-09T07:02:25.247Z",
+        "startedAt": "2026-12-09T07:01:43.612Z",
+        "finishedAt": "2026-12-09T07:02:25.247Z",
         "outcome": "success",
         "freshness": "fresh",
         "collectorCounts": {
@@ -700,16 +700,16 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-09T06:58:49.544Z",
-    "runId": "48247788942",
-    "checked": 342,
+    "observedAt": "2026-12-09T07:04:15.678Z",
+    "runId": "48248622815",
+    "checked": 343,
     "sourceValid": 0,
-    "blocked": 342,
+    "blocked": 343,
     "reasonOccurrences": {
-      "offer-not-proven": 259,
+      "offer-not-proven": 260,
       "weekly-directory": 36,
       "outside-source-age": 131,
-      "source-url-invalid": 20,
+      "source-url-invalid": 17,
       "expired": 11,
       "other": 15,
       "excluded-source": 50,
@@ -721,7 +721,7 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "validator-blocked": 8
+      "validator-blocked": 9
     },
     "tiktokDispositions": {
       "already-seen-post": 2
@@ -1047,9 +1047,21 @@
   "activeAccessPauses": [
     {
       "lane": "instagram-search",
-      "reason": "search-unavailable",
-      "observedAt": "2026-12-09T00:40:34.335Z",
+      "reason": "search-cooldown",
+      "observedAt": "2026-12-09T07:02:26.235Z",
       "retryAt": "2026-12-10T00:40:33.076Z"
+    },
+    {
+      "lane": "instagram-profiles",
+      "reason": "instagram-http-429",
+      "observedAt": "2026-12-09T07:02:26.235Z",
+      "retryAt": "2026-12-10T07:02:24.648Z"
+    },
+    {
+      "lane": "instagram-previews",
+      "reason": "web-access-cooldown",
+      "observedAt": "2026-12-09T07:02:26.235Z",
+      "retryAt": "2026-12-10T07:02:24.648Z"
     },
     {
       "lane": "tiktok-web-search",
