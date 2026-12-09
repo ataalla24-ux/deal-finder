@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T02:45:03.030Z",
+  "generatedAt": "2026-12-09T03:10:54.203Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T02:25:25.920Z",
+      "feedbackUpdatedAt": "2026-12-09T02:55:27.857Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 719,
-    "uniqueCandidates": 688,
-    "distinctCandidates": 702,
-    "duplicateClusters": 14,
+    "totalCandidates": 722,
+    "uniqueCandidates": 689,
+    "distinctCandidates": 704,
+    "duplicateClusters": 15,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 70,
-        "totalDeals": 1
+        "healthScore": 78,
+        "totalDeals": 4
       },
       {
         "sourceKey": "meta-instagram",
@@ -102,6 +102,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 76,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 70,
@@ -118,12 +124,6 @@
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 60,
-        "totalDeals": 8
       }
     ],
     "topCoverageSources": [
@@ -171,6 +171,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 79,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "precisionScore": 72,
@@ -187,15 +193,15 @@
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 70,
         "totalDeals": 77
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 66,
-        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 65,
+        "totalDeals": 4
+      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
@@ -219,12 +225,6 @@
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 52,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 51,
-        "totalDeals": 1
       }
     ],
     "topSourcesToFix": [
@@ -308,42 +308,44 @@
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 0,
+      "totalDeals": 4,
+      "uniqueDeals": 3,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 1,
+      "fresh7dCount": 4,
+      "viennaCount": 3,
+      "foodDrinkCount": 4,
+      "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Gustolab: Statt 2 Döner doch nur eins 😋"
+        "Ort unklar: Das sind die Gesichter hinter deiner Pizza. 👋 Frischer Teig ...",
+        "Robert Goodmann: Für ein Gratis-Frühstück stehen wir sogar früh auf. Oder ...",
+        "Zushi Market: 1 BOWL UM NUR 1 EURO?! 👀🥢 Zur Eröffnung unseres ..."
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-08T02:39:37.866Z",
-        "finishedAt": "2026-12-08T02:43:07.426Z",
-        "observedAt": "2026-12-08T02:43:07.426Z",
+        "startedAt": "2026-12-09T03:09:47.427Z",
+        "finishedAt": "2026-12-09T03:10:10.579Z",
+        "observedAt": "2026-12-09T03:10:10.579Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-food3.json",
         "counts": {
-          "rawCandidates": 4,
-          "normalizedCandidates": 4,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 4,
-          "retained": 2
+          "rawCandidates": 6,
+          "normalizedCandidates": 6,
+          "verifiedCandidates": 4,
+          "previousDeals": 1,
+          "acceptedDeals": 4,
+          "rejectedDeals": 3,
+          "retained": 1
         },
-        "durationMs": 209560,
+        "durationMs": 23152,
         "rejectedByReason": {
-          "post-verification-rejected": 4
+          "post-verification-rejected": 3
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-08T02:43:07.426Z"
+        "lastSuccessfulAt": "2026-12-09T03:10:10.579Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -358,36 +360,41 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 1,
-      "viennaRate": 1,
+      "viennaRate": 0.8,
       "foodDrinkRate": 1,
-      "promoRate": 0,
+      "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 58,
+      "averageQualityScore": 68,
       "topCategories": [
         {
           "value": "essen",
-          "count": 1
+          "count": 4
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
+          "count": 2
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gratis",
           "count": 1
         }
       ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 70,
-      "missionFitScore": 50,
-      "coverageScore": 10,
-      "precisionScore": 66,
-      "sourceWeightScore": 51
+      "issues": [],
+      "healthScore": 78,
+      "missionFitScore": 76,
+      "coverageScore": 15,
+      "precisionScore": 79,
+      "sourceWeightScore": 65
     },
     {
       "sourceKey": "meta-instagram",
@@ -395,9 +402,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 77,
-      "uniqueDeals": 64,
-      "duplicateDeals": 13,
-      "duplicateAcrossSources": 10,
+      "uniqueDeals": 63,
+      "duplicateDeals": 14,
+      "duplicateAcrossSources": 11,
       "fresh1dCount": 11,
       "fresh7dCount": 68,
       "viennaCount": 77,
@@ -429,12 +436,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 80,
+        "confirmedSlack": 81,
         "confirmedApproved": 10,
         "observedPublic": 5
       },

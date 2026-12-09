@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T02:46:13.760Z",
+  "generatedAt": "2026-12-09T03:13:30.898Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 342,
-    "allowed": 1,
-    "blocked": 341,
-    "warnings": 1,
+    "allowed": 0,
+    "blocked": 342,
+    "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 258,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -15,6 +15,7 @@
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
       "URL ungültig (HTTP 404)": 13,
+      "abgelaufen (2026-11-30)": 1,
       "älter als 7 Tage (2026-04-19)": 27,
       "älter als 7 Tage (2026-09-23)": 3,
       "älter als 7 Tage (2016-10-30)": 3,
@@ -51,8 +52,8 @@
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 131,
       "ungültige URL": 20,
+      "abgelaufen": 11,
       "sonstiges": 15,
-      "abgelaufen": 10,
       "ausgeschlossene Quelle": 50,
       "nicht Wien": 26,
       "Meta-Graph-Widerspruch": 2,
@@ -60,6 +61,15 @@
       "kein echtes Post-Datum": 151
     },
     "sourceCounts": {
+      "Firecrawl Food #2": {
+        "total": 1,
+        "allowed": 0,
+        "blocked": 1,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "abgelaufen": 1
+        }
+      },
       "Firecrawl Gastro #2": {
         "total": 11,
         "allowed": 0,
@@ -175,10 +185,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 9,
-        "allowed": 1,
+        "total": 8,
+        "allowed": 0,
         "blocked": 8,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 6,
           "sonstiges": 2,
@@ -218,25 +228,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ig-17947784292396765",
-      "title": "57%, Italy 15%, Germany 12%",
-      "brand": "Import",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/reel/DgtgEtxoq0r/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
-      ],
-      "sourceDate": "2026-12-09T02:25:23.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-12T02:39:56.974Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -878,7 +870,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-09T02:44:30.595Z",
+      "sourceDate": "2026-12-09T03:11:35.624Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -988,6 +980,25 @@
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "ungültig: HTTP 404"
+    },
+    {
+      "id": "food3-ng4un9",
+      "title": "goodmann.vienna: Für ein Gratis-Frühstück stehen wir sogar früh auf. Oder ...",
+      "brand": "goodmann.vienna",
+      "source": "Firecrawl Food #2",
+      "url": "https://www.instagram.com/p/DghgxF0IoH3/",
+      "reasons": [
+        "abgelaufen (2026-11-30)"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-04T10:40:34.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 5,
+      "expiryDate": "2026-11-30",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "freikirche-1-20260419",
@@ -3887,7 +3898,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -3895,7 +3905,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1tjs3if",
@@ -3907,7 +3917,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -3915,7 +3924,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-xv7so",
@@ -3986,7 +3995,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -3994,7 +4002,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1b0kyxb",
@@ -4254,7 +4262,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4262,7 +4269,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-wvdbfj",
@@ -4409,7 +4416,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4417,7 +4423,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1f66qc7",
@@ -4829,7 +4835,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4837,7 +4842,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1geduh1",
@@ -5255,7 +5260,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5263,7 +5267,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1k7t1h6",
@@ -5563,7 +5567,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5571,7 +5574,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-wm5vn2",
@@ -5606,7 +5609,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5614,7 +5616,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-19eb759",
@@ -5959,7 +5961,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5967,7 +5968,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-wb8er0",
@@ -6992,23 +6993,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48215494067",
-    "headSha": "3a823ed0534556ed5ec88e0ab1a5032928ffad7e",
-    "checkoutSha": "3a823ed0534556ed5ec88e0ab1a5032928ffad7e",
+    "runId": "48218827771",
+    "headSha": "44f55cf89e2b332c132c500d223cac857db5b47d",
+    "checkoutSha": "44f55cf89e2b332c132c500d223cac857db5b47d",
     "triggeringRun": {
-      "runId": "48214756762",
-      "headSha": "fa17c83aa5a358ecb1709f9250e8bc68ae99a228",
+      "runId": "48218656351",
+      "headSha": "45f7ccac704bc0ac782b5bf3f461a5f5819aaaa0",
       "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-09T02:38:54.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48214756762"
+      "name": "Firecrawl Key 2 - Food",
+      "startedAt": "2026-12-09T03:09:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48218656351"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48215494067"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48218827771"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-09T02:46:14.953Z",
+    "checkedAt": "2026-12-09T03:13:30.930Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 8,
     "counts": {
@@ -7139,7 +7140,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-09T02:46:14.955Z",
+    "checkedAt": "2026-12-09T03:13:30.932Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
