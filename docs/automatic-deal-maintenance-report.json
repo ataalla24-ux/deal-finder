@@ -1,13 +1,17 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-08T20:46:19.954Z",
-  "beforeCount": 77,
-  "afterCount": 77,
+  "checkedAt": "2026-12-09T23:41:28.186Z",
+  "beforeCount": 80,
+  "afterCount": 80,
   "hidden": [],
   "corrected": [],
   "review": [
     {
       "id": "meta-ig-18112419914357572",
+      "reason": "source-year-or-end-not-confirmed"
+    },
+    {
+      "id": "g2-13q9t1x",
       "reason": "source-year-or-end-not-confirmed"
     },
     {
@@ -50,6 +54,21 @@
       ]
     },
     {
+      "id": "community:c359a875-171a-4284-935b-232e4071fa9b",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
+      ]
+    },
+    {
+      "id": "meta-ig-17985483531004896",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
+    {
       "id": "instagram-ai-d0f02774b0df",
       "reason": "copy-needs-grounded-review",
       "fields": [
@@ -65,6 +84,14 @@
       ]
     },
     {
+      "id": "g2-105k1g7",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
+    {
       "id": "g2-1hlgnly",
       "reason": "copy-needs-grounded-review",
       "fields": [
@@ -76,11 +103,11 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 77,
+    "assessedCount": 80,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 77,
+    "keptCount": 80,
     "assessments": [
       {
         "id": "meta-ig-18151900213560543",
@@ -131,6 +158,12 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
+        "id": "community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
         "id": "meta-ig-18117605237596438",
         "eligible": false,
         "action": "retained",
@@ -153,6 +186,18 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "community:c359a875-171a-4284-935b-232e4071fa9b",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "meta-ig-17985483531004896",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
@@ -219,6 +264,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "g2-105k1g7",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
@@ -324,12 +375,6 @@
       },
       {
         "id": "meta-ig-18190492012418024",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
-        "id": "meta-ig-18170121955486731",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
@@ -550,7 +595,7 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 1,
-    "readyForModel": 4,
+    "readyForModel": 5,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -559,6 +604,16 @@
     "reasoningMode": "pro"
   },
   "enrichment": [
+    {
+      "id": "meta-ig-17985483531004896",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "model-admission-deferred",
+      "nextAttemptAt": "2026-12-10T00:41:28.186Z",
+      "lastAttemptAt": null
+    },
     {
       "id": "g2-1v4lzp8",
       "fields": [
@@ -580,14 +635,14 @@
       "lastAttemptAt": "2026-12-05T17:26:33.851Z"
     },
     {
-      "id": "meta-ig-18117605237596438",
+      "id": "g2-105k1g7",
       "fields": [
         "title",
         "description"
       ],
-      "reason": "model-admission-deferred",
-      "nextAttemptAt": "2026-12-08T21:46:19.954Z",
-      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     },
     {
       "id": "meta-ig-18102211919690934",
@@ -610,13 +665,32 @@
       "lastAttemptAt": null
     },
     {
+      "id": "meta-ig-18117605237596438",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "run-stopped-after-model-error",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
+    },
+    {
       "id": "merchant-web-49c8059038b53973f768",
       "fields": [
         "title"
       ],
       "reason": "run-stopped-after-model-error",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-05T17:26:33.851Z"
+      "lastAttemptAt": "2026-12-05T19:15:21.877Z"
+    },
+    {
+      "id": "community:c359a875-171a-4284-935b-232e4071fa9b",
+      "fields": [
+        "title"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     },
     {
       "id": "fc4g-lz0vhn",
