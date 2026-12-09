@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T16:28:46.491Z",
+  "generatedAt": "2026-12-09T16:45:21.875Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,22 +64,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 724,
-    "uniqueCandidates": 687,
-    "distinctCandidates": 704,
+    "totalCandidates": 722,
+    "uniqueCandidates": 685,
+    "distinctCandidates": 702,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 78,
+        "healthScore": 74,
         "totalDeals": 4
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 69,
-        "totalDeals": 78
+        "healthScore": 67,
+        "totalDeals": 76
       },
       {
         "sourceKey": "firecrawl5",
@@ -108,16 +108,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 76,
-        "totalDeals": 4
-      },
-      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 70,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 69,
+        "totalDeals": 4
       },
       {
         "sourceKey": "firecrawl5",
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 49,
-        "totalDeals": 78,
-        "fresh1dCount": 11
+        "coverageScore": 47,
+        "totalDeals": 76,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gastro2",
@@ -179,7 +179,7 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 79,
+        "precisionScore": 76,
         "totalDeals": 4
       },
       {
@@ -197,28 +197,28 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 70,
-        "totalDeals": 78
+        "precisionScore": 68,
+        "totalDeals": 76
       }
     ],
     "topWeightedSources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 65,
-        "totalDeals": 4
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 61,
-        "totalDeals": 78
+        "totalDeals": 4
       },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 59,
+        "totalDeals": 76
       },
       {
         "sourceKey": "firecrawl5",
@@ -321,7 +321,7 @@
       "uniqueDeals": 3,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 4,
       "viennaCount": 3,
       "foodDrinkCount": 4,
@@ -371,7 +371,7 @@
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.3,
-      "fresh1dRate": 0.3,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0.8,
       "foodDrinkRate": 1,
@@ -398,27 +398,29 @@
           "count": 1
         }
       ],
-      "issues": [],
-      "healthScore": 78,
-      "missionFitScore": 76,
-      "coverageScore": 15,
-      "precisionScore": 79,
-      "sourceWeightScore": 65
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 74,
+      "missionFitScore": 69,
+      "coverageScore": 14,
+      "precisionScore": 76,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 78,
-      "uniqueDeals": 64,
+      "totalDeals": 76,
+      "uniqueDeals": 62,
       "duplicateDeals": 14,
       "duplicateAcrossSources": 11,
-      "fresh1dCount": 11,
+      "fresh1dCount": 10,
       "fresh7dCount": 68,
-      "viennaCount": 78,
-      "foodDrinkCount": 53,
-      "promoCount": 36,
+      "viennaCount": 76,
+      "foodDrinkCount": 51,
+      "promoCount": 34,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Bei uns ist jeden Tag Happy Hour – und das den ganzen Tag!",
@@ -428,18 +430,18 @@
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-09T15:25:03.222Z",
-        "finishedAt": "2026-12-09T15:27:23.056Z",
-        "observedAt": "2026-12-09T15:27:23.056Z",
+        "startedAt": "2026-12-09T16:40:04.370Z",
+        "finishedAt": "2026-12-09T16:44:27.811Z",
+        "observedAt": "2026-12-09T16:44:27.811Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 82,
-          "freshlyVerified": 7,
-          "retained": 71,
-          "newCollectorIds": 1
+          "freshPostsFetched": 648,
+          "freshlyVerified": 2,
+          "retained": 74,
+          "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-09T15:27:23.056Z"
+        "lastSuccessfulAt": "2026-12-09T16:44:27.811Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -460,13 +462,13 @@
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
+      "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.4,
       "topCategories": [
         {
           "value": "essen",
-          "count": 48
+          "count": 46
         },
         {
           "value": "shopping",
@@ -492,7 +494,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 54
+          "count": 53
         },
         {
           "value": "gratis",
@@ -500,7 +502,7 @@
         },
         {
           "value": "bogo",
-          "count": 5
+          "count": 4
         },
         {
           "value": "freebie",
@@ -510,11 +512,11 @@
       "issues": [
         "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 69,
-      "missionFitScore": 56,
-      "coverageScore": 49,
-      "precisionScore": 70,
-      "sourceWeightScore": 61
+      "healthScore": 67,
+      "missionFitScore": 53,
+      "coverageScore": 47,
+      "precisionScore": 68,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "firecrawl5",
