@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T05:18:40.924Z",
+  "generatedAt": "2026-12-09T05:42:48.045Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T04:57:23.257Z",
+      "feedbackUpdatedAt": "2026-12-09T05:25:23.575Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 722,
-    "uniqueCandidates": 689,
-    "distinctCandidates": 704,
+    "totalCandidates": 724,
+    "uniqueCandidates": 691,
+    "distinctCandidates": 706,
     "duplicateClusters": 15,
     "topHealthySources": [
       {
@@ -442,8 +442,8 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": 0,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
@@ -1962,15 +1962,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 16,
-      "uniqueDeals": 16,
+      "totalDeals": 18,
+      "uniqueDeals": 18,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 3,
-      "foodDrinkCount": 14,
-      "promoCount": 11,
+      "foodDrinkCount": 16,
+      "promoCount": 13,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Jeden Sonntag gibt es unser Kindermenü für nur 5,90 statt 10,90 – für gemeinsame Genussmomente mit der ganzen Familie!",
@@ -1980,17 +1980,17 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-08T04:54:46.298Z",
-        "finishedAt": "2026-12-08T04:56:44.400Z",
-        "observedAt": "2026-12-08T04:56:44.400Z",
+        "startedAt": "2026-12-09T05:39:37.341Z",
+        "finishedAt": "2026-12-09T05:41:48.633Z",
+        "observedAt": "2026-12-09T05:41:48.633Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
           "attemptedPages": 200,
-          "successfulPages": 183,
-          "homepageCandidates": 5,
+          "successfulPages": 169,
+          "homepageCandidates": 2,
           "offerPageCandidates": 0,
-          "retained": 11
+          "retained": 16
         },
         "lastSuccessfulAt": null
       },
@@ -2015,11 +2015,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 53.6,
+      "averageQualityScore": 53,
       "topCategories": [
         {
           "value": "essen",
-          "count": 12
+          "count": 14
         },
         {
           "value": "trinken",
@@ -2033,7 +2033,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 9
+          "count": 11
         },
         {
           "value": "rabatt",
