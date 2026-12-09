@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T12:01:52.647Z",
+  "generatedAt": "2026-12-09T12:26:48.976Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T11:55:30.566Z",
+      "feedbackUpdatedAt": "2026-12-09T12:25:32.396Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -268,6 +268,7 @@
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
@@ -298,6 +299,7 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
+        "instagram-apify2",
         "joe",
         "power",
         "wien-combined",
@@ -657,7 +659,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 10,
+        "confirmedSlack": 13,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -2746,27 +2748,28 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-08T11:25:10.732Z",
-        "finishedAt": "2026-12-08T11:27:21.911Z",
-        "observedAt": "2026-12-08T11:27:21.911Z",
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-09T12:10:01.040Z",
+        "finishedAt": "2026-12-09T12:17:34.609Z",
+        "observedAt": "2026-12-09T12:17:34.609Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
           "rawCandidates": 26,
-          "normalizedCandidates": 16,
+          "normalizedCandidates": 19,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 16
+          "rejectedDeals": 19
         },
-        "durationMs": 131179,
+        "durationMs": 453569,
         "rejectedByReason": {
-          "non-food-ad": 8,
-          "giveaway": 2,
-          "no-consumer-food-benefit": 3,
-          "alcohol-offer": 3
+          "no-consumer-food-benefit": 5,
+          "giveaway": 5,
+          "non-food-ad": 6,
+          "post-older-than-seven-days": 1,
+          "alcohol-offer": 2
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-08T11:27:21.911Z"
@@ -2796,6 +2799,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
