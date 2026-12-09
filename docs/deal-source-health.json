@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T11:45:30.623Z",
+  "generatedAt": "2026-12-09T11:57:30.582Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T11:25:29.469Z",
+      "feedbackUpdatedAt": "2026-12-09T11:55:30.566Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 724,
-    "uniqueCandidates": 687,
-    "distinctCandidates": 704,
+    "totalCandidates": 723,
+    "uniqueCandidates": 686,
+    "distinctCandidates": 703,
     "duplicateClusters": 17,
     "topHealthySources": [
       {
@@ -1110,75 +1110,76 @@
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 8,
-      "uniqueDeals": 4,
+      "totalDeals": 7,
+      "uniqueDeals": 3,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
-      "fresh7dCount": 8,
-      "viennaCount": 8,
-      "foodDrinkCount": 7,
-      "promoCount": 3,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 6,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
         "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
-        "🍲1 €-Bowl: Die ersten 500 Personen, die am 07.12. zum Zushi Market kommen und Zushimarket auf Instagram folgen, bekommen eine Bowl um nur 1",
-        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A"
+        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A",
+        "**HANDGEZOGENE NUDELN, 100 % HALAL UND GRATIS REFILL IN WIEN?!"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-08T18:58:20.881Z",
-        "finishedAt": "2026-12-08T19:00:07.625Z",
-        "observedAt": "2026-12-08T19:00:07.625Z",
+        "startedAt": "2026-12-09T11:54:56.104Z",
+        "finishedAt": "2026-12-09T11:56:40.740Z",
+        "observedAt": "2026-12-09T11:56:40.740Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 22,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
+          "rawCandidates": 74,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 21,
+          "acceptedDeals": 0,
+          "rejectedDeals": 68,
           "retained": 7
         },
-        "durationMs": 106744,
+        "durationMs": 104636,
         "rejectedByReason": {
-          "alcohol-offer": 2,
-          "no-concrete-offer": 14,
-          "missing-vienna-evidence": 2,
-          "general-recommendation": 1,
-          "excluded-promotion-type": 2
+          "alcohol-offer": 1,
+          "non-offer-content": 3,
+          "no-concrete-offer": 52,
+          "missing-vienna-evidence": 1,
+          "excluded-promotion-type": 5,
+          "general-recommendation": 6
         },
-        "errorCount": 5,
+        "errorCount": 4,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.9,
-      "promoRate": 0.4,
+      "promoRate": 0.3,
       "missingUrlRate": 0,
-      "averageQualityScore": 87.5,
+      "averageQualityScore": 87,
       "topCategories": [
         {
           "value": "essen",
-          "count": 7
+          "count": 6
         },
         {
           "value": "shopping",
@@ -1191,24 +1192,22 @@
           "count": 6
         },
         {
-          "value": "bogo",
-          "count": 1
-        },
-        {
           "value": "gratis",
           "count": 1
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 58,
-      "coverageScore": 14,
-      "precisionScore": 68,
-      "sourceWeightScore": 49
+      "missionFitScore": 55,
+      "coverageScore": 13,
+      "precisionScore": 65,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "tiktok",
