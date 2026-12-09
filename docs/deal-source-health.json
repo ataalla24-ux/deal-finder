@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T04:54:30.624Z",
+  "generatedAt": "2026-12-09T05:18:40.924Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T04:25:28.293Z",
+      "feedbackUpdatedAt": "2026-12-09T04:57:23.257Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 724,
-    "uniqueCandidates": 691,
-    "distinctCandidates": 706,
+    "totalCandidates": 722,
+    "uniqueCandidates": 689,
+    "distinctCandidates": 704,
     "duplicateClusters": 15,
     "topHealthySources": [
       {
@@ -78,14 +78,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 69,
+        "healthScore": 70,
         "totalDeals": 77
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 57,
-        "totalDeals": 82
       },
       {
         "sourceKey": "firecrawl2",
@@ -94,10 +88,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 54,
+        "totalDeals": 81
+      },
+      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 54,
-        "totalDeals": 32
+        "totalDeals": 31
       }
     ],
     "topMissionSources": [
@@ -152,13 +152,13 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 49,
         "totalDeals": 77,
-        "fresh1dCount": 11
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 41,
-        "totalDeals": 82,
+        "coverageScore": 40,
+        "totalDeals": 81,
         "fresh1dCount": 0
       },
       {
@@ -189,16 +189,16 @@
         "totalDeals": 110
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 71,
+        "totalDeals": 77
+      },
+      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "precisionScore": 70,
         "totalDeals": 8
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 70,
-        "totalDeals": 77
       }
     ],
     "topWeightedSources": [
@@ -211,7 +211,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
+        "sourceWeightScore": 62,
         "totalDeals": 77
       },
       {
@@ -411,40 +411,40 @@
       "uniqueDeals": 63,
       "duplicateDeals": 14,
       "duplicateAcrossSources": 11,
-      "fresh1dCount": 11,
+      "fresh1dCount": 12,
       "fresh7dCount": 68,
       "viennaCount": 77,
-      "foodDrinkCount": 53,
+      "foodDrinkCount": 52,
       "promoCount": 37,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "🗓 Sunday / Sonntag 13.12 🕐 From 1pm / ab 13:00 📍 Villa Vida, Linke Wienzeile 102, 1060 Wien 🚪 Main entrance: Spörlingasse 1 / Haupteinga",
         "57%, Italy 15%, Germany 12%",
-        "Anmeldung und Gutschein: office@miravegas.at Geschenkidee",
-        "Mit dabei: Kinderpunsch, auf Wunsch mit Schuss, Waldbeerpunsch, Zimtschnecken, Topfen- und Nougatbällchen mit 4+1 Aktion, Bueno- und Pistazi"
+        "Anmeldung und Gutschein: office@miravegas.at Geschenkidee"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-09T03:55:06.309Z",
-        "finishedAt": "2026-12-09T03:59:17.800Z",
-        "observedAt": "2026-12-09T03:59:17.800Z",
+        "startedAt": "2026-12-09T05:09:58.978Z",
+        "finishedAt": "2026-12-09T05:17:51.800Z",
+        "observedAt": "2026-12-09T05:17:51.800Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 925,
-          "freshlyVerified": 1,
-          "retained": 76,
-          "newCollectorIds": 0
+          "freshPostsFetched": 2362,
+          "freshlyVerified": 16,
+          "retained": 61,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-09T03:59:17.800Z"
+        "lastSuccessfulAt": "2026-12-09T05:17:51.800Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
+        "newDistinct": 1,
         "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 79,
@@ -453,7 +453,7 @@
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
@@ -463,19 +463,19 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 48
+          "count": 47
         },
         {
           "value": "shopping",
           "count": 17
         },
         {
-          "value": "kaffee",
+          "value": "fitness",
           "count": 4
         },
         {
-          "value": "fitness",
-          "count": 3
+          "value": "kaffee",
+          "count": 4
         },
         {
           "value": "kultur",
@@ -489,11 +489,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 52
+          "count": 51
         },
         {
           "value": "gratis",
-          "count": 19
+          "count": 20
         },
         {
           "value": "bogo",
@@ -504,130 +504,12 @@
           "count": 1
         }
       ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 69,
-      "missionFitScore": 56,
+      "issues": [],
+      "healthScore": 70,
+      "missionFitScore": 58,
       "coverageScore": 49,
-      "precisionScore": 70,
-      "sourceWeightScore": 61
-    },
-    {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 82,
-      "uniqueDeals": 80,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 5,
-      "foodDrinkCount": 78,
-      "promoCount": 35,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Döner: 1 + 1 AKTION🔥 beim Kauf von einem Döner ist der 2. ...",
-        "1+1 Schnitzel: zwei Portionen zum Preis von einer",
-        "10-Euro-Gutschein bei Konsumation im Restaurant"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-09T01:24:41.449Z",
-        "finishedAt": "2026-12-09T01:35:40.880Z",
-        "observedAt": "2026-12-09T01:35:40.880Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 37,
-          "normalizedCandidates": 37,
-          "verifiedCandidates": 83,
-          "previousDeals": 92,
-          "acceptedDeals": 83,
-          "rejectedDeals": 19,
-          "retained": 67
-        },
-        "durationMs": 659431,
-        "rejectedByReason": {
-          "post-verification-rejected": 19
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-09T01:35:40.880Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 34,
-        "confirmedApproved": 5,
-        "observedPublic": 2
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 74
-        },
-        {
-          "value": "shopping",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 45
-        },
-        {
-          "value": "bogo",
-          "count": 20
-        },
-        {
-          "value": "gratis",
-          "count": 12
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 57,
-      "missionFitScore": 48,
-      "coverageScore": 41,
-      "precisionScore": 50,
-      "sourceWeightScore": 50
+      "precisionScore": 71,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "firecrawl2",
@@ -726,19 +608,135 @@
       "sourceWeightScore": 43
     },
     {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 81,
+      "uniqueDeals": 79,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 0,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 77,
+      "promoCount": 34,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Döner: 1 + 1 AKTION🔥 beim Kauf von einem Döner ist der 2. ...",
+        "1+1 Schnitzel: zwei Portionen zum Preis von einer",
+        "10-Euro-Gutschein bei Konsumation im Restaurant"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-09T01:24:41.449Z",
+        "finishedAt": "2026-12-09T01:35:40.880Z",
+        "observedAt": "2026-12-09T01:35:40.880Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 37,
+          "normalizedCandidates": 37,
+          "verifiedCandidates": 83,
+          "previousDeals": 92,
+          "acceptedDeals": 83,
+          "rejectedDeals": 19,
+          "retained": 67
+        },
+        "durationMs": 659431,
+        "rejectedByReason": {
+          "post-verification-rejected": 19
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-09T01:35:40.880Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 34,
+        "confirmedApproved": 5,
+        "observedPublic": 2
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 73
+        },
+        {
+          "value": "shopping",
+          "count": 4
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 45
+        },
+        {
+          "value": "bogo",
+          "count": 19
+        },
+        {
+          "value": "gratis",
+          "count": 12
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 46,
+      "coverageScore": 40,
+      "precisionScore": 47,
+      "sourceWeightScore": 47
+    },
+    {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 32,
-      "uniqueDeals": 29,
+      "totalDeals": 31,
+      "uniqueDeals": 28,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 30,
-      "promoCount": 16,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 29,
+      "promoCount": 15,
       "missingUrlCount": 0,
       "sampleTitles": [
         "2 Crispy Chicken zum Preis von einem (1+1 gratis)",
@@ -794,7 +792,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 29
+          "count": 28
         },
         {
           "value": "shopping",
@@ -812,7 +810,7 @@
         },
         {
           "value": "bogo",
-          "count": 10
+          "count": 9
         },
         {
           "value": "gratis",
