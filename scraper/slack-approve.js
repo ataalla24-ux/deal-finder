@@ -34,7 +34,7 @@ import { isCommunitySubmission, prepareCommunityApproval } from './community-rev
 import { preparePublicationTitle } from './pre-publication-title.js';
 import {prepareApprovedDealImage,dealImagePreviewBlock,createDealImagePreviewCheck} from './deal-image-pilot.js';
 import {prepareOwnerGalleryImage} from './owner-gallery-approval.js';
-import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar} from './owner-gallery-offers.js';
+import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar,reviewedFleischmarktOpening} from './owner-gallery-offers.js';
 import {requiresUnlabelledPhotoReview} from './deal-image-review-policy.js';
 import { normalizeApprovedDealImage } from '../scripts/deal-photo-contract.mjs';
 import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from '../scripts/approved-expiry-evidence.mjs';
@@ -792,7 +792,7 @@ async function validateApprovalCandidates(deals, options = {}) {
     maxSourceRequests: options.preflight ? 0 : process.env.APPROVAL_MAP_SOURCE_REQUESTS ?? 0,
   } : null;
   const inputs = ensureArray(deals).map(deal => {
-    const input = { ...reviewedGenusszeitCalendar(reviewedBakeryCalendarDay(deal),now) };
+    const input = { ...reviewedFleischmarktOpening(reviewedGenusszeitCalendar(reviewedBakeryCalendarDay(deal),now),now) };
     repairObservationExpiry(input, { now });
     repairStartOnlyExpiry(input, { now });
     return input;

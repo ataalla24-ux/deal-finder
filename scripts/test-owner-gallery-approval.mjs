@@ -10,7 +10,7 @@ import {applyLiveDealEditsToBundle,loadLiveDealEditStore} from './live-deal-edit
 import {projectEnrichmentDeal} from '../scraper/deal-enrichment-state.js';
 import {stampDealsFeedBundle} from './deals-feed-contract.mjs';
 import {validateOriginalDealPhotos} from './validate-original-deal-photos.mjs';
-import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar} from '../scraper/owner-gallery-offers.js';
+import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar,reviewedFleischmarktOpening} from '../scraper/owner-gallery-offers.js';
 
 import {prepareCommunityApproval} from '../scraper/community-review-utils.js';
 import {enrichMap} from './deal-map-enrichment.mjs';
@@ -58,6 +58,44 @@ test('dated Genusszeit review preserves the original one-time approval, expires,
   assert.deepEqual(r.map.locations.filter(loc=>loc.dealIds?.includes(ready.id)).map(loc=>loc.id),['interspar-restaurant-huma-eleven']);
 });
 
+const opening = new Date('2026-12-09T10:10:00Z');
+const oldTopf = {...prototype, id:'community:c359a875-171a-4284-935b-232e4071fa9b',
+  submissionId:'c359a875-171a-4284-935b-232e4071fa9b', originSource:'community-submission',
+  brand:'Topf & Deckel', url:'https://topfdeckel.at/standorte/fleischmarkt',
+  slackTs:'1796331439.490999', slackThreadTs:'1796331439.370779',
+  title:'Suppe oder Getränk gratis zur Hauptspeise bei Topf & Deckel Fleischmarkt',
+  description:'Eröffnungsaktion nur in der Filiale Fleischmarkt: Vom 7. bis 18. Dezember.',
+  address:'Fleischmarkt 28, 1010 Wien', validFrom:'2026-12-07', validUntil:'2026-12-18'};
+test('Fleischmarkt date correction applies to one approved card, with the exact branch map',async()=>{
+  const ready=reviewedFleischmarktOpening(oldTopf,opening);
+  assert.equal(ready.validFrom,'2026-12-09');
+  assert.equal(ready.validUntil,'2026-12-18');
+  assert.equal(ready.expiresOriginal,'09.12.2026 bis 18.12.2026');
+  assert.match(ready.description,/11 bis 15 Uhr.*Kauf einer Hauptspeise/);
+  assert.equal(ownerGalleryGrant(ready,opening).key,'bowl');
+  assert.equal(ownerGalleryGrant(oldTopf,opening),null);
+  assert.equal(reviewedFleischmarktOpening(oldTopf,new Date('2026-12-09T09:59:59Z')),oldTopf);
+  for (const patch of [
+    {address:'Schottengasse 3, 1010 Wien'}, {slackTs:'1796331439.491000'},
+    {slackFormEditTs:'1796331440.001000'}, {validFrom:'2026-12-08'}, {validUntil:'2026-12-19'},
+    {pipelineLifecycle:{...prototype.pipelineLifecycle,manualDecisionUser:'UOTHER'}},
+  ]) {
+    const different={...oldTopf,...patch};
+    assert.equal(reviewedFleischmarktOpening(different,opening),different);
+  }
+  assert.equal(needsOwnerGalleryRetry({...oldTopf,approvalBlock:{checkedAt:'2026-12-09T09:59:00Z',
+    reasons:['Bildfreigabe ausstehend: Foto fehlt.']}},opening),true);
+  const communityReady=prepareCommunityApproval(ready,opening);
+  assert.equal(communityReady.communityApprovalIssue,'');
+  const v=await validateDealsForSlack([communityReady],{now:opening,communityApproval:true,
+    inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url,dateHints:{},contentHints:{}})});
+  assert.equal(v.allowedDeals.length,1,JSON.stringify(v.results[0].decision));
+  const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+  const r=await enrichMap({deals:v.allowedDeals,map:{locations:[]},catalog:read('reviews/map-location-catalog.json'),
+    reviewed:read('reviews/map-addresses.json'),now:opening,maxRequests:0});
+  assert.deepEqual(r.map.locations.filter(loc=>loc.dealIds?.includes(ready.id)).map(loc=>loc.id),['topf-deckel-fleischmarkt-28']);
+});
+
 test('exact unchanged owner-approved text card only, no replacement of staged/locked images',()=>{
   assert.equal(ownerGalleryGrant(prototype,now).key,'indian-meal');
   for(const modification of [
@@ -103,7 +141,7 @@ test('gallery photos survive enrichment projection, live edit replay and final p
     title:'4+1 Topfen- und Nougatbällchen',description:'Ab 16:00 Uhr in der Perfektastraße 100.',validFrom:'2026-12-18',validUntil:''});
   assert.equal(bakery.validOn,'2026-12-18');
   assert.equal(bakery.expires,'2026-12-18T22:59:59.999Z');
-  for(const [key,row,instant] of [['indian-meal',prototype],['family-lunch',freiherz],['nascheck-bubble-waffle',nascheck],['topfen-nougat-baellchen',bakery],['restaurant-buffet',reviewedGenusszeitCalendar(oldGenusszeit,genusszeitTime),genusszeitTime]]) {
+  for(const [key,row,instant] of [['indian-meal',prototype],['family-lunch',freiherz],['nascheck-bubble-waffle',nascheck],['topfen-nougat-baellchen',bakery],['restaurant-buffet',reviewedGenusszeitCalendar(oldGenusszeit,genusszeitTime),genusszeitTime],['bowl',reviewedFleischmarktOpening(oldTopf,opening),opening]]) {
     const at = instant || now;
     const deal={...row,approvalPublicationMode:'two-stage-v1',enrichmentFields:['description']};
     const asset=readUnlabelledCatalogPhoto(process.cwd(),key);

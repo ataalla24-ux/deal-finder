@@ -19,6 +19,11 @@ const grants = new Map([
     start:'2026-12-09', day:'2026-12-12', earliest:'2026-12-09T00:00:00Z', latest:'2026-12-12T16:30:00Z',
     retryAt:'2026-12-09T07:45:00Z',
     terms:[/genusszeit/i,/ab\s+16\s*uhr/i,/huma eleven/i] }],
+  ['community:c359a875-171a-4284-935b-232e4071fa9b', { brand:'Topf & Deckel', url:'https://topfdeckel.at/standorte/fleischmarkt',
+    card:'1796331439.490999', thread:'1796331439.370779', key:'bowl',
+    hash:'1fb15c24bbc2565d03ad383efd04761e83f44ca5e28e3685bff57089071f7f78',
+    start:'2026-12-09', day:'2026-12-18', retryAt:'2026-12-09T10:00:00Z', earliest:'2026-12-09T10:00:00Z',
+    terms:[/suppe\s+oder\s+(?:ein\s+)?getränk/i,/hauptspeise/i,/fleischmarkt/i] }],
 ]);
 
 export function ownerGalleryOffer(deal) {
@@ -83,4 +88,21 @@ export function reviewedGenusszeitCalendar(deal,now) {
   return {...deal, validFrom:grant.start, validUntil:grant.day, validOn:'', expires:grant.day,
     expiryKind:'range', expiresOriginal:literal, expiryDisplayText:literal,
     description:'Genusszeit: ausgewählte Gerichte zum Sonderpreis im INTERSPAR-Restaurant huma eleven, Landwehrstraße 6, 1110 Wien: Vom 9. bis 12. Dezember ab 16 Uhr, Mi–Fr bis 18:30 Uhr, Sa bis 17:30 Uhr. Laut INTERSPAR-Wochenplan gibt es die vegetarische Tagesempfehlung für 5,40 € und die klassische für 6,40 €. Vor Ort oder zum Mitnehmen, solange der Vorrat reicht.'};
+}
+
+// Apply the first-party launch date correction only to the same approved
+// branch and exact original promotion. Existing approval checks still run.
+export function reviewedFleischmarktOpening(deal,now) {
+  if (deal?.id !== 'community:c359a875-171a-4284-935b-232e4071fa9b') return deal;
+  const grant = exactOwnerGalleryCard(deal);
+  if (!grant || !Number.isFinite(+now) || +now < Date.parse(grant.earliest)
+    || +now >= Date.parse(grant.day+'T23:00:00Z')
+    || deal.originSource !== 'community-submission' || deal.id !== 'community:'+deal.submissionId
+    || deal.validFrom && deal.validFrom !== '2026-12-07'
+    || (deal.validUntil || String(deal.expires || '').slice(0,10)) !== grant.day
+    || !/fleischmarkt\s+28\b/i.test([deal.address,deal.distance,deal.location].filter(a=>typeof a === 'string').join(' '))) return deal;
+  const literal='09.12.2026 bis 18.12.2026';
+  return {...deal, validFrom:grant.start, validUntil:grant.day, validOn:'', expires:grant.day,
+    expiryKind:'range', expiresOriginal:literal, expiryDisplayText:literal,
+    description:'Nur am Fleischmarkt 28, 1010 Wien: Vom 9. bis einschließlich 18. Dezember 2026 gibt es montags bis freitags von 11 bis 15 Uhr beim Kauf einer Hauptspeise wahlweise eine Suppe oder ein Getränk dazu. Die Einlösung bei Onlinebestellung ist nicht bestätigt.'};
 }
