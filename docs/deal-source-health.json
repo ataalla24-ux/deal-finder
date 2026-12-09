@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T13:10:34.423Z",
+  "generatedAt": "2026-12-09T13:26:32.152Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T13:03:05.404Z",
+      "feedbackUpdatedAt": "2026-12-09T13:25:17.747Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -297,7 +297,9 @@
     ],
     "pipelineRuns": {
       "reportedSources": 17,
-      "failedSources": [],
+      "failedSources": [
+        "instagram-apify"
+      ],
       "completedWithErrors": [
         "instagram-apify2",
         "joe",
@@ -2447,27 +2449,25 @@
         "Your sign to order pizza tonight. 👀🍕 Und wenn du direkt telefonisch bei uns bestellst, gibt’s eine Pepsi GRA"
       ],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-09T07:01:43.612Z",
-        "finishedAt": "2026-12-09T07:02:25.247Z",
-        "observedAt": "2026-12-09T07:02:25.247Z",
+        "status": "failed",
+        "outcome": "failed",
+        "startedAt": null,
+        "finishedAt": null,
+        "observedAt": "2026-12-09T13:15:01.896Z",
         "evidenceFreshness": "fresh",
         "reportFile": "apify-instagram-report.json",
         "counts": {
-          "checkedPosts": 3,
-          "freshlyVerified": 0,
-          "retained": 1
+          "checkedPosts": 0
         },
         "lastSuccessfulAt": "2026-12-09T07:02:25.247Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2496,7 +2496,7 @@
         }
       ],
       "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
+        "letzter Pipeline-Lauf ist fehlgeschlagen",
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
