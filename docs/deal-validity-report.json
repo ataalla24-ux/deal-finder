@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T22:55:39.457Z",
+  "generatedAt": "2026-12-09T23:20:53.482Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 344,
@@ -26,6 +26,8 @@
       "älter als 7 Tage (2026-11-02)": 2,
       "abgelaufen (2026-11-02)": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 2,
+      "älter als 7 Tage (2026-11-21)": 2,
+      "abgelaufen (2026-12-09)": 4,
       "älter als 7 Tage (2026-10-07)": 1,
       "URL ungültig (Inhalt nicht mehr verfügbar)": 5,
       "älter als 7 Tage (2026-10-29)": 1,
@@ -48,9 +50,9 @@
     "reasonCategoryCounts": {
       "kein konkreter Deal": 258,
       "Gottesdienste außerhalb Wochenlauf": 36,
-      "älter als 7 Tage": 129,
+      "älter als 7 Tage": 131,
       "ungültige URL": 25,
-      "abgelaufen": 6,
+      "abgelaufen": 10,
       "Post-Datum in Zukunft": 3,
       "sonstiges": 15,
       "ausgeschlossene Quelle": 51,
@@ -75,8 +77,8 @@
         "blocked": 11,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "älter als 7 Tage": 4,
-          "abgelaufen": 2,
+          "älter als 7 Tage": 6,
+          "abgelaufen": 4,
           "ausgeschlossene Quelle": 2,
           "ungültige URL": 5
         }
@@ -115,7 +117,8 @@
         "blocked": 11,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "ungültige URL": 11
+          "ungültige URL": 11,
+          "abgelaufen": 2
         }
       },
       "Instagram Daily Sync v2": {
@@ -860,7 +863,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-09T22:52:19.301Z",
+      "sourceDate": "2026-12-09T23:19:14.039Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -899,6 +902,7 @@
         "älter als 7 Tage (2026-02-22)"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
@@ -906,7 +910,7 @@
       "sourceAgeDays": 290,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "extra-32-20260222",
@@ -1664,11 +1668,11 @@
       "source": "Firecrawl Gastro #2",
       "url": "https://www.sparhamster.at/gutschein-shop-pink-week/",
       "reasons": [
-        "ausgeschlossene Quelle (DieRestaurantWoche)"
+        "ausgeschlossene Quelle (DieRestaurantWoche)",
+        "älter als 7 Tage (2026-11-21)",
+        "abgelaufen (2026-12-09)"
       ],
-      "warnings": [
-        "Post ist 18 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
-      ],
+      "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 18,
@@ -1683,11 +1687,11 @@
       "source": "Firecrawl Gastro #2",
       "url": "https://www.sparhamster.at/gutschein-shop-pink-week/",
       "reasons": [
-        "ausgeschlossene Quelle (DieRestaurantWoche)"
+        "ausgeschlossene Quelle (DieRestaurantWoche)",
+        "älter als 7 Tage (2026-11-21)",
+        "abgelaufen (2026-12-09)"
       ],
-      "warnings": [
-        "Post ist 18 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
-      ],
+      "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 18,
@@ -3138,7 +3142,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/sharkninja",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-09)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-09T21:32:21.942Z",
@@ -3189,7 +3194,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/baby-walz",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-09)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-09T21:32:21.942Z",
@@ -7015,16 +7021,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48425026927",
-    "headSha": "97564f26bcfc2e10d1caecc303d139e5fe7d447e",
-    "checkoutSha": "97564f26bcfc2e10d1caecc303d139e5fe7d447e",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "48429318419",
+    "headSha": "2200b9dd2fdae48000626e86a9634437a3b01a9b",
+    "checkoutSha": "2200b9dd2fdae48000626e86a9634437a3b01a9b",
+    "triggeringRun": {
+      "runId": "48429220159",
+      "headSha": "2200b9dd2fdae48000626e86a9634437a3b01a9b",
+      "event": "schedule",
+      "name": "Community Deal Intake",
+      "startedAt": "2026-12-09T23:18:45.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48429220159"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48425026927"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48429318419"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-09T22:55:39.487Z",
+    "checkedAt": "2026-12-09T23:20:53.507Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -7169,7 +7182,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-09T22:55:39.489Z",
+    "checkedAt": "2026-12-09T23:20:53.508Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
