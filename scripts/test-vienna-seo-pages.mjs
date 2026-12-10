@@ -15,7 +15,7 @@ const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
   'guenstig-essen-wien': '2026-12-03',
-  'geburtstag-gratis-wien': '2026-11-13',
+  'geburtstag-gratis-wien': '2026-12-10',
   'kinodonnerstag-wien-drei': '2026-11-28',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
   'silvester-wien-gratis': '2026-12-02',
@@ -25,7 +25,7 @@ const guideDates = {
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-10',
   'restaurant-gutscheine-wien': '2026-12-03',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
-  ...Object.fromEntries(newDistrictGuides.map(({ slug }) => [slug, districtReviewDay])),
+  ...Object.fromEntries(newDistrictGuides.map(({ slug, reviewedOn = districtReviewDay }) => [slug, reviewedOn])),
 };
 const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();
@@ -112,11 +112,11 @@ for (const slug of districtGuides) {
   assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1, `${slug}: discoverable from the blog`);
 }
 const dealPage = load(fs.readFileSync(path.join(docs, 'angebote-wien-heute.html'), 'utf8'));
-for (const { slug, code, deals, free } of newDistrictGuides) {
+for (const { slug, code, deals, free, reviewedOn = districtReviewDay } of newDistrictGuides) {
   const $ = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
   assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1, slug);
   assert.equal(dealPage(`#graetzl .district-guide-grid a[href="/blog/${slug}.html"]`).length, 1, slug);
-  assert.equal($('time').attr('datetime'), districtReviewDay, slug);
+  assert.equal($('time').attr('datetime'), reviewedOn, slug);
   assert.match($('.article-image').attr('alt'), /^Symbolfoto: /, slug);
   for (const [kind, entries] of [['deal', deals], ['free', free]]) {
     assert.ok(entries.length >= 2, `${slug}: at least two verified ${kind} entries`);

@@ -22,18 +22,19 @@ export const newDistrictGuides = [
     faq: ['Muss ich für den Stadtpark etwas kaufen?', 'Nein. Der Spaziergang im öffentlichen Park ist kostenlos, unabhängig von den beiden Angeboten in der Innenstadt.'],
   },
   {
-    code: 1030, name: 'Landstraße', key: 'landstrasse', photo: 'double-smashburger', short: 'Burger und Belvederegarten',
-    intro: 'Günstig essen rund um den Rochusmarkt und einen Gratis-Abstecher ins Belvedere einplanen: mit Preisen, Fristen und den passenden Adressen im 3. Bezirk.',
+    code: 1030, name: 'Landstraße', key: 'landstrasse', photo: 'double-smashburger', short: 'Burger und Schweizergarten',
+    reviewedOn: '2026-12-10',
+    intro: 'Günstig essen rund um den Rochusmarkt, mit Ermäßigung ins Belvedere 21 oder gratis in den Schweizergarten: Preise, Fristen und Adressen im 3. Bezirk.',
     deals: [
       ['ABBY: Doppel-Smashburger um 9,90 €', 'Landstraßer Hauptstraße 50', 'Der Betreiber nennt den 31. Dezember 2026 als Ende. Bestätigt ist der Burger mit zwei Fleischportionen; Pommes und Getränk sind nicht als Teil des Angebots ausgewiesen.', instagram('DfS8EP4oW02'), ['/blog/abby-smashburger-990-wien-rochusmarkt.html', 'ABBY-Guide']],
-      ['XXXLutz Wien 3: zwei Schweinsschnitzel um 8 €', 'Kelsenstraße 9', 'Die beworbene Happy Hour zur Mitnahme läuft bis 8. Dezember 2026 ab 16 Uhr, solange verfügbar. Die Grillvariante für zwei kostet laut Prospekt 12 €. Restaurantbetrieb und Abholung vor dem Weg prüfen.', lutz, ['/blog/xxxlutz-schnitzel-happy-hour-wien.html', 'Happy-Hour-Guide']],
+      ['Belvedere 21: 8 € statt 12 € für Berechtigte', 'Arsenalstraße 1', 'Beim Quellencheck nennt das Museum 8 € für Studierende unter 26 und Senior:innen ab 65 statt 12 € regulär. Unter 19 Jahren ist der Museumseintritt frei. Nachweis mitnehmen und den tagesaktuellen Preis prüfen. Das gilt für Belvedere 21, nicht für das Obere Belvedere.', 'https://www.belvedere.at/besuch/belvedere-21'],
     ],
     free: [
-      ['Garten am Belvedere 21', 'Zugang vom Schweizergarten, Arsenalstraße 1', 'Der Skulpturengarten ist vom Schweizergarten zu den Museumsöffnungszeiten kostenlos zugänglich. Für die Innenausstellungen gelten eigene Eintrittspreise.', 'https://www.belvedere.at/das-belvedere/gaerten'],
+      ['Schweizergarten', 'Bei der Arsenalstraße', 'Der öffentliche Park ist ein Gratis-Tipp in der Landstraße. Er ist nicht der Skulpturengarten des Belvedere 21: Für diesen nennt das Museum eine Wintersperre bis 15. April 2027.', parks(1030), ['https://www.belvedere.at/das-belvedere/gaerten/skulpturengarten', 'Wintersperre beim Belvedere']],
       districtMuseum('Landstraße', 'Sechskrügelgasse 11', 'Die Bezirksgeschichte kannst du hier ohne Eintritt kennenlernen. Den Besuch nach den veröffentlichten Öffnungszeiten planen; an Feiertagen und in den Ferien können die Türen geschlossen sein.'),
     ],
-    route: 'Am Rochusmarkt passen Burger und Bezirksmuseum gut zusammen, wenn das Museum geöffnet ist. Den Garten am Belvedere 21 kombinierst du besser mit einer Runde durch den Schweizergarten. Für Schnitzel zum Mitnehmen ist der Abendtermin in der Kelsenstraße entscheidend.',
-    faq: ['Brauche ich ein Belvedere-Ticket für den Skulpturengarten?', 'Nein. Der Zugang vom Schweizergarten ist während der Museumsöffnungszeiten kostenlos. Der kostenlose Zugang gilt nicht für die Innenausstellungen.'],
+    route: 'Am Rochusmarkt passen Burger und Bezirksmuseum gut zusammen, wenn das Museum geöffnet ist. Für einen zweiten Stopp kannst du im Schweizergarten spazieren gehen und die Innenausstellung des Belvedere 21 separat besuchen.',
+    faq: ['Ist der Skulpturengarten des Belvedere 21 im Winter offen?', 'Nein. Das Belvedere nennt eine Wintersperre bis 15. April 2027. Der benachbarte öffentliche Schweizergarten ist ein eigenes Ziel ohne Museumsticket.'],
   },
   {
     code: 1040, name: 'Wieden', key: 'wieden', photo: 'museum', short: 'Karlsplatz und Gratis-Museen',

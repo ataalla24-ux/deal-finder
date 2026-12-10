@@ -83,8 +83,8 @@ const holiday = advent('[id="8-dezember"]').nextUntil('h2');
 assert.equal(holiday.filter('h3').length, 5);
 assert.match(holiday.text(), /Dienstag, 8\. Dezember 2026.*gratis Punsch und Gebäck.*Eintritt frei/s);
 const adventArticle = JSON.parse(advent('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
-assert.equal(adventArticle.dateModified, '2026-12-06');
-assert.match(advent('.article-meta').text(), /6\. Dezember 2026/);
+assert.equal(adventArticle.dateModified, '2026-12-10');
+assert.match(advent('.article-meta').text(), /10\. Dezember 2026/);
 for (const [hours, place] of [['18:00–22:00', '1160 Wien'], ['10:00 bis 20:00', '1220 Wien'], ['12:00 bis 20:00', '1040 Wien'], ['11:00 bis 21:30', '1070 Wien'], ['19:30 Uhr', '1130 Wien']]) {
   assert.ok(holiday.filter('p').toArray().some(element => {
     const tip = advent(element);
@@ -109,6 +109,16 @@ for (const id of ['heute', 'punschpreise', 'mit-kindern', 'nach-weihnachten']) {
 }
 assert.match(advent('#deals').nextUntil('h2').text(), /Leihschlittschuhe.*4 €.*Erwachsene zahlen/s);
 assert.doesNotMatch(adventHtml, /vorteils[ -]?club|Montagsrabatt im Prater/i);
+const christmasDays = advent('#weihnachten-gratis').nextUntil('h2');
+assert.equal(christmasDays.find('time').attr('datetime'), '2026-12-10');
+assert.match(christmasDays.text(), /0 €/);
+assert.deepEqual(christmasDays.find('tbody tr').toArray().map(row => advent(row).find('td').map((_, cell) => advent(cell).text()).get()), [
+  ['09:00–12:00', 'Geschlossen', 'Geschlossen'],
+  ['10:00–14:00', 'Geschlossen', '10:00–18:00'],
+  ['06:30–17:30', '06:30–17:30', '06:30–17:30'],
+  ['10:00–18:30', '10:00–22:00', '10:00–22:00'],
+]);
+assert.equal(advent('a[href="#weihnachten-gratis"]').length, 2);
 assert.ok(advent('a[rel="license"][href="https://creativecommons.org/licenses/by-sa/4.0/"]').length);
 assert.equal(index('h2 a[href="weihnachtsmaerkte-wien.html"]').length, 1);
 assert.equal(sitemap('loc').filter((_, loc) => sitemap(loc).text() === `https://freefinder.at/${adventFile}`).length, 1);
@@ -123,4 +133,15 @@ assert.doesNotMatch(solo.text(), /Watertuin|Starbucks/);
 assert.match(birthday('#geburtstag-mit-bedingungen').nextUntil('h2').text(), /Vollpreis.*20 € Rabatt ab 40 €.*Gold-Reward.*13\. November 2026/s);
 assert.equal(birthday('[data-birthday-window]').length, 6);
 assert.match(birthday('#zu-zweit').next('p').text(), /28\. Oktober 2026/);
+const birthdayGift = birthday('#geburtstagsgeschenke-kinder').nextUntil('h2');
+assert.match(birthdayGift.text(), /Müller.*1200 Wien.*LENNI Kids Club Karte.*31\. Dezember 2026.*Für 2027 ist keine Verlängerung bestätigt/s);
+assert.equal(birthdayGift.find('a[href^="https://millennium-city.at/"]').length, 3);
+assert.match(birthdayGift.text(), /Dauerausstellung.*für alle 0 €.*Gruppen ab zehn/s);
+const bogo = load(read('blog/eins-plus-eins-wien.html'));
+const foodOffers = bogo('#essen-zu-zweit').nextUntil('h2');
+assert.equal(foodOffers.filter('h3').length, 4);
+assert.equal(foodOffers.find('time').attr('datetime'), '2026-12-10');
+assert.match(foodOffers.text(), /1100 Wien.*31\. Jänner 2027.*1060 Wien.*Ende 2026.*1220 Wien.*31\. Dezember 2026.*1150 Wien.*3\. Jänner 2027/s);
+assert.equal(foodOffers.find('a[href^="https://"]').length, 5);
+assert.equal(index('h2 a[href="eins-plus-eins-wien.html"]').closest('article').attr('data-topic'), 'essen');
 console.log('Weekend, Advent and birthday guides: dated tips, source links, deals, archive, sitemap and preserved date planner.');
