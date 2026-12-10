@@ -19,10 +19,19 @@ const intake = 'community-submissions.yml';
 const approval = 'approve-deals.yml';
 const jobs = [meta, central, intake, approval];
 
-function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, lostResponse = false } = {}) {
-  const dispatched = [];
+function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, lostResponse = false,
+  metadata, queuedJobs = {}, intercept, requestTimeoutMs, elapsedClock = () => 0 } = {}) {
+  const dispatched = [], requests = [];
   const env = { META_DISCOVERY_WATCHDOG_ENABLED: '1', GITHUB_WORKFLOW_TOKEN: 'test', REFERRAL_KV: new MemoryKV() };
-  const fetchImpl = async (url, init) => {
+  const fetchImpl = async (url, init = {}) => {
+    const request = { url, method: init.method || 'GET', agent: init.headers?.['user-agent'] };
+    requests.push(request);
+    if (intercept) { const result = await intercept(url, init, requests); if (result !== undefined) return result; }
+    if (url.endsWith('/actions/workflows?per_page=100')) return Response.json(metadata || {
+      total_count: jobs.length, workflows: jobs.map(name => ({ path: `.github/workflows/${name}`, state })),
+    });
+    const jobProbe = url.match(/\/actions\/runs\/(\d+)\/jobs\?/);
+    if (jobProbe) return Response.json(queuedJobs[jobProbe[1]] || { total_count: 0, jobs: [] });
     if (url.includes('/variables/')) {
       if (failure === 'variable') return new Response('', { status: 503 });
       return Response.json({ value: enabled });
@@ -39,7 +48,7 @@ function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, 
     if (url.includes('/runs?')) return Response.json({ workflow_runs: runs[job] || [] });
     return Response.json({ state });
   };
-  return { dispatched, run: (time = now) => runDiscoveryWatchdog(env, { fetchImpl, now: time }) };
+  return { dispatched, requests, env, run: (time = now) => runDiscoveryWatchdog(env, { fetchImpl, now: time, requestTimeoutMs, elapsedClock }) };
 }
 const regularResults = report => {
   const recovery = report.results.find(row => row.workflow === 'deal-moderation.yml');
@@ -48,7 +57,7 @@ const regularResults = report => {
 };
 const actions = report => Object.fromEntries(regularResults(report).map(({ workflow, action }) => [workflow, action]));
 const approvalRun = (properties = {}) => ({ event: 'schedule', status: 'completed', conclusion: 'success',
-  created_at: '2026-10-07T16:30:00Z', updated_at: '2026-10-07T17:55:00Z', ...properties });
+  created_at: '2026-10-07T16:30:00Z', run_started_at: '2026-10-07T17:55:00Z', updated_at: '2026-10-07T17:56:00Z', ...properties });
 
 assert.equal((await runDiscoveryWatchdog({}, { fetchImpl: () => assert.fail('disabled') })).status, 'disabled');
 const paused = watchdogFixture({ enabled: '0' });
@@ -78,10 +87,10 @@ const recent = watchdogFixture({ runs: {
 assert(regularResults(await recent.run()).every(row => row.action === 'recent'));
 assert.equal(recent.dispatched.length, 0);
 
-for (const status of ['completed', 'queued']) {
+for (const title of ['Central community intake catch-up', 'Central community intake']) for (const status of ['completed', 'queued']) {
   const followup = watchdogFixture({ runs: {
     [central]: [
-      { status, display_title: 'Central community intake catch-up', created_at: '2026-10-07T17:55:00Z' },
+      { status, display_title: title, created_at: '2026-10-07T17:55:00Z' },
       { status: 'completed', display_title: 'Central Deal Dispatch', created_at: '2026-10-07T16:55:00Z' },
     ],
   } });
@@ -94,12 +103,11 @@ const overdue = watchdogFixture({ runs: {
     approvalRun({ event: 'workflow_dispatch', display_title: 'Slack approval targeted' }),
     approvalRun({ event: 'workflow_dispatch', display_title: 'Legacy dispatch' }),
     approvalRun({ conclusion: 'cancelled' }),
-    approvalRun({ updated_at: '2026-10-07T18:01:00Z' }),
-    approvalRun({ updated_at: '2026-10-07T17:44:59Z' }),
+    approvalRun({ run_started_at: '2026-10-07T17:44:59Z', updated_at: '2026-10-07T17:59:59Z' }),
   ],
 } });
 assert(regularResults(await overdue.run()).every(row => row.action === 'requested'));
-assert.deepEqual(overdue.dispatched.slice(0, 2), [[meta, { ref: 'main' }], [central, { ref: 'main' }]]);
+assert.deepEqual(overdue.dispatched.filter(([job]) => [meta, central].includes(job)), [[meta, { ref: 'main' }], [central, { ref: 'main' }]]);
 assert(regularResults(await overdue.run(new Date(+now + 60_000))).every(row => row.action === 'cooldown'));
 assert.equal(overdue.dispatched.length, 4);
 const mixed = await overdue.run(new Date(+now + 35 * 60_000));
@@ -118,6 +126,181 @@ const lost = watchdogFixture({ lostResponse: true });
 assert(regularResults(await lost.run()).every(row => row.action === 'failed'));
 assert(regularResults(await lost.run(new Date(+now + 60_000))).every(row => row.action === 'cooldown'));
 assert.equal(lost.dispatched.length, 4, 'No immediate retry after an ambiguous dispatch');
+
+// These are transport/admission simulations, not evidence that a production
+// run has recovered. Every primary request stays inside the old 9 GET / 4 POST cap.
+const primaryReads = fixture => fixture.requests.filter(row => row.agent === 'freefinder-discovery-watchdog' && row.method === 'GET');
+assert(primaryReads(overdue).length <= 9 * 3);
+const baseline = watchdogFixture();
+await baseline.run();
+assert.equal(primaryReads(baseline).length, 6, 'one complete metadata list replaces four individual metadata reads');
+assert.equal(baseline.dispatched.length, 4);
+assert(baseline.requests.every(row => new URL(row.url).origin === 'https://api.github.com'), 'the watchdog never calls a paid provider');
+
+// A successful scan at 17:45 is due at 18:00 even if it completed at 17:49.
+// A real 17:45:01 start is not yet due: no tolerance or extra scan is invented.
+for (const [start, action] of [['17:45:00', 'requested'], ['17:45:01', 'recent']]) {
+  const f = watchdogFixture({ runs: { [intake]: [approvalRun({ run_started_at: `2026-10-07T${start}Z`, updated_at: '2026-10-07T17:49:00Z' })],
+    [approval]: [approvalRun({ run_started_at: `2026-10-07T${start}Z`, updated_at: '2026-10-07T17:49:00Z' })] } });
+  const result = actions(await f.run());
+  assert.equal(result[intake], action); assert.equal(result[approval], action);
+}
+for (const patch of [
+  { updated_at: '2026-10-07T18:01:00Z' }, { run_started_at: '2026-10-07T18:01:00Z' },
+  { created_at: 'bad' }, { run_started_at: 'bad' }, { updated_at: 'bad' },
+  { run_started_at: '2026-10-07T16:29:00Z' }, { updated_at: '2026-10-07T17:54:00Z' },
+  { run_attempt: 2, run_started_at: null },
+]) {
+  const f = watchdogFixture({ runs: { [intake]: [approvalRun(patch)], [approval]: [approvalRun(patch)] } });
+  const result = actions(await f.run());
+  assert.equal(result[intake], 'failed'); assert.equal(result[approval], 'failed');
+  assert(!f.dispatched.some(([job]) => [intake, approval].includes(job)), 'invalid successful proof must fail closed');
+}
+const oldAttemptFallback = watchdogFixture({ runs: { [approval]: [approvalRun({ run_started_at: undefined, run_attempt: 1 })] } });
+assert.equal(actions(await oldAttemptFallback.run())[approval], 'requested', 'initial missing start falls back to actual creation, not completion');
+const targetedBusy = watchdogFixture({ runs: { [approval]: [approvalRun({ status: 'in_progress', conclusion: null,
+  event: 'workflow_dispatch', display_title: 'Slack approval targeted' })] } });
+assert.equal(actions(await targetedBusy.run())[approval], 'already-running', 'targeted work still holds the shared writer');
+
+const ghost = { id: 1001, status: 'queued', conclusion: null, run_attempt: 1,
+  created_at: '2026-10-04T18:00:00Z', run_started_at: '2026-10-04T18:00:00Z', updated_at: '2026-10-04T18:00:00Z' };
+const newerSuccess = approvalRun({ id: 1002, run_attempt: 1, run_started_at: '2026-10-07T17:40:00Z', updated_at: '2026-10-07T17:42:00Z' });
+for (const job of [intake, approval]) {
+  const f = watchdogFixture({ runs: { [job]: [newerSuccess, ghost] } });
+  const report = await f.run();
+  const result = regularResults(report).find(row => row.workflow === job);
+  assert.equal(result.action, 'requested');
+  assert.deepEqual(result.ignoredQueuedRunIds, ['1001']);
+  assert.equal(primaryReads(f).filter(row => row.url.includes('/actions/runs/1001/jobs?')).length, 1);
+  assert(primaryReads(f).length <= 9); assert(f.dispatched.length <= 4);
+  assert(!f.requests.some(row => /cancel|rerun/.test(row.url)), 'old no-job records are never cancelled or rerun');
+  assert.equal(actions(await f.run(new Date(+now + 60000)))[job], 'cooldown');
+}
+for (const patch of [
+  { status: 'in_progress' }, { status: 'waiting' }, { status: 'pending' }, { conclusion: 'success' },
+  { run_attempt: 2 }, { id: 'invalid' }, { created_at: 'invalid' },
+  { updated_at: '2026-10-07T18:01:00Z' }, { updated_at: '2026-10-07T17:30:00Z' },
+  { run_started_at: '2026-10-04T18:01:00Z' },
+]) {
+  const f = watchdogFixture({ runs: { [intake]: [newerSuccess, { ...ghost, ...patch }] } });
+  assert.equal(actions(await f.run())[intake], 'already-running');
+  assert(!f.requests.some(row => row.url.includes('/actions/runs/')), 'unproven stale labels do not consume a job probe');
+}
+for (const companion of [[], [approvalRun({ ...newerSuccess, conclusion: 'failure' })],
+  [approvalRun({ ...newerSuccess, id: 999 })],
+  [newerSuccess, { status: 'queued', id: 1003 }]]) {
+  const f = watchdogFixture({ runs: { [intake]: [ghost, ...companion] } });
+  assert.equal(actions(await f.run())[intake], 'already-running', 'newer failed or genuinely active shared-queue work cannot authorize ignoring a ghost');
+}
+for (const proof of [{ total_count: 1, jobs: [{ status: 'queued' }] }, { total_count: 0, jobs: [{}] },
+  { total_count: 1, jobs: [] }]) {
+  const f = watchdogFixture({ runs: { [intake]: [ghost, newerSuccess] }, queuedJobs: { 1001: proof } });
+  assert.equal(actions(await f.run())[intake], 'already-running', 'any actual allocated job preserves the queue');
+}
+for (const proof of [{ jobs: [] }, { total_count: 0 }, { total_count: '0', jobs: [] }]) {
+  const f = watchdogFixture({ runs: { [intake]: [ghost, newerSuccess] }, queuedJobs: { 1001: proof } });
+  assert.equal(actions(await f.run())[intake], 'failed', 'ambiguous job response cannot release the queue');
+}
+const probeBudget = watchdogFixture({ runs: { [intake]: [newerSuccess, ...[1001, 1000, 999, 998, 997, 996].map(id => ({ ...ghost, id }))] } });
+const probeBudgetActions = actions(await probeBudget.run());
+assert.equal(probeBudgetActions[intake], 'failed');
+assert.equal(probeBudgetActions[approval], 'requested', 'multiple old Community ghosts reserve a history read for approvals');
+assert.equal(primaryReads(probeBudget).length, 9, 'excess stale candidates are deferred rather than raising the request ceiling');
+assert(!probeBudget.dispatched.some(([job]) => job === intake));
+
+for (const metadata of [
+  { total_count: 5, workflows: jobs.map(name => ({ path: `.github/workflows/${name}`, state: 'active' })) },
+  { total_count: 101, workflows: [] }, { workflows: [] },
+  { total_count: 4, workflows: jobs.map(name => ({ path: `.github/workflows/${name}` })) },
+]) {
+  const f = watchdogFixture({ metadata });
+  assert(regularResults(await f.run()).every(row => row.action === 'failed'));
+  assert.equal(f.dispatched.length, 0, 'partial metadata cannot bypass disabled workflow checks');
+}
+for (const requestedAt of ['bad', '2026-10-07T18:01:00.000Z']) {
+  const f = watchdogFixture();
+  await f.env.REFERRAL_KV.put(`watchdog:discovery:${intake}`, JSON.stringify({ requestedAt, status: 'requesting' }));
+  assert.equal(actions(await f.run())[intake], 'failed');
+  assert(!f.dispatched.some(([job]) => job === intake));
+}
+let timeouts = 0;
+const transient = watchdogFixture({ intercept: url => {
+  if (url.includes('/variables/ENABLE_META_') && timeouts++ === 0) throw new DOMException('timed out', 'TimeoutError');
+} });
+assert(regularResults(await transient.run()).every(row => row.action === 'requested'));
+assert.equal(primaryReads(transient).length, 7);
+const exhaustedTimeouts = watchdogFixture({ intercept: (url, init) => {
+  if (init.headers?.['user-agent'] === 'freefinder-discovery-watchdog' && !init.method) throw new DOMException('aborted', 'AbortError');
+} });
+assert(regularResults(await exhaustedTimeouts.run()).every(row => row.action === 'failed'));
+assert.equal(primaryReads(exhaustedTimeouts).length, 4, 'each failed GET gets at most one retry');
+assert.equal(exhaustedTimeouts.dispatched.length, 0);
+const unrelatedTimeouts = watchdogFixture({ intercept: (url, init) => {
+  if ([meta, central].some(job => url.includes(`/workflows/${job}/runs?`))) throw new DOMException('timeout', 'TimeoutError');
+} });
+const isolatedActions = actions(await unrelatedTimeouts.run());
+assert.equal(isolatedActions[intake], 'requested'); assert.equal(isolatedActions[approval], 'requested');
+assert.equal(primaryReads(unrelatedTimeouts).length, 8);
+assert.deepEqual(unrelatedTimeouts.dispatched.map(([job]) => job), [intake, approval], 'Community and approval receive priority within the same request cap');
+let realTimeouts = 0;
+const actualAbort = watchdogFixture({ requestTimeoutMs: 2, intercept: (url, init) => {
+  if (!url.includes('/variables/ENABLE_META_')) return;
+  realTimeouts++;
+  return new Promise((resolve, reject) => {
+    const keepAlive = setTimeout(() => reject(Error('test abort did not arrive')), 100);
+    init.signal.addEventListener('abort', () => { clearTimeout(keepAlive); reject(init.signal.reason); }, { once: true });
+  });
+} });
+assert.equal(actions(await actualAbort.run())[meta], 'failed');
+assert.equal(realTimeouts, 2, 'the real AbortSignal bounds a hanging GET and its single retry');
+
+for (const [status, headers, expected] of [
+  [429, { 'retry-after': '3600' }, '2026-10-07T19:00:00.000Z'],
+  [503, { 'retry-after': 'Wed, 07 Oct 2026 19:00:00 GMT' }, '2026-10-07T19:00:00.000Z'],
+  [403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String((+now + 3600000) / 1000) }, '2026-10-07T19:00:00.000Z'],
+  [429, {}, '2026-10-07T18:15:00.000Z'],
+  [429, { 'retry-after': '9'.repeat(400) }, null],
+  [429, { 'retry-after': 'not a time' }, null],
+  [403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '9'.repeat(400) }, null],
+]) {
+  const f = watchdogFixture({ intercept: () => new Response(null, { status, headers }) });
+  await f.run();
+  assert.equal(f.requests.length, 1, 'provider pause applies to all later GitHub recovery requests in the tick');
+  assert.equal((await f.env.REFERRAL_KV.get('watchdog:discovery:github-pause', 'json')).retryAt, expected);
+  await f.run(new Date(+now + 60000));
+  assert.equal(f.requests.length, 1, 'saved pause also applies to the next tick');
+}
+let elapsed = 0;
+const slowProvider = watchdogFixture({ elapsedClock: () => elapsed, intercept: () => {
+  elapsed += 60000; return new Response(null, { status: 429, headers: { 'retry-after': '3600' } });
+} });
+await slowProvider.run();
+assert.equal((await slowProvider.env.REFERRAL_KV.get('watchdog:discovery:github-pause', 'json')).retryAt,
+  '2026-10-07T19:01:00.000Z', 'relative provider wait begins at response receipt, including elapsed request time');
+const postTimeout = watchdogFixture({ intercept: (url, init) => {
+  if (init.method === 'POST') throw new DOMException('dispatch timeout', 'TimeoutError');
+} });
+await postTimeout.run();
+assert.equal(postTimeout.requests.filter(row => row.method === 'POST').length, 4);
+assert(regularResults(await postTimeout.run(new Date(+now + 60000))).every(row => row.action === 'cooldown'));
+assert.equal(postTimeout.requests.filter(row => row.method === 'POST').length, 4, 'ambiguous timed-out POSTs retain their original admission');
+const lostReadback = watchdogFixture();
+const originalGet = lostReadback.env.REFERRAL_KV.get.bind(lostReadback.env.REFERRAL_KV);
+lostReadback.env.REFERRAL_KV.get = async (key, type) => {
+  const value = await originalGet(key, type);
+  return value?.status === 'requesting' ? null : value;
+};
+assert(regularResults(await lostReadback.run()).every(row => row.action === 'failed'));
+assert.equal(lostReadback.dispatched.length, 0, 'unconfirmed durable intent prevents dispatch');
+for (const savedPause of [{ retryAt: null }, { retryAt: 'garbled' }, false, { retryAt: '2026-10-07 17:00:00' }]) {
+  const f = watchdogFixture();
+  await f.env.REFERRAL_KV.put('watchdog:discovery:github-pause', JSON.stringify(savedPause));
+  await f.run(); assert.equal(f.requests.length, 0, 'malformed saved pause must not silently reopen GitHub requests');
+}
+const expiredPause = watchdogFixture();
+await expiredPause.env.REFERRAL_KV.put('watchdog:discovery:github-pause', JSON.stringify({ retryAt: now.toISOString() }));
+assert(regularResults(await expiredPause.run()).every(row => row.action === 'requested'));
+console.log('Watchdog primary-lane recovery: cadence, stale no-job proof, live writer protection, metadata completeness, bounded transport and provider pauses passed');
 
 const kv = new MemoryKV();
 const workerEnv = { REFERRAL_KV: kv, COMMUNITY_SYNC_TOKEN: 'test-sync' };

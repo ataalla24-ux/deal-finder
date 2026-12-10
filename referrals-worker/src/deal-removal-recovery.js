@@ -262,8 +262,30 @@ async function recoverPublication(kv, client, commit, now) {
   if (previous?.requestedAt && (!Number.isFinite(stamp(previous.requestedAt)) || stamp(previous.requestedAt) > +now)) throw new Error('Invalid Pages retry clock');
   if (Number.isFinite(stamp(previous?.requestedAt)) && stamp(previous.requestedAt) > +now - INTERVAL) return { action: 'publication-cooldown' };
   const pages = await client.read('/pages');
-  if (pages?.build_type !== 'legacy' || pages?.source?.branch !== client.ref || pages?.source?.path !== '/docs') {
-    return { action: 'publication-config-unsupported', error: 'Existing Pages source is not legacy main/docs' };
+  if (!['legacy', 'workflow'].includes(pages?.build_type) || pages?.source?.branch !== client.ref || pages?.source?.path !== '/docs') {
+    return { action: 'publication-config-unsupported', error: 'Existing Pages source is not supported main/docs' };
+  }
+  // The custom publisher has the same source, content checks and public-absence
+  // confirmation. Replace the legacy build-status read/POST with one bounded
+  // workflow-history read/dispatch; do not add requests or a new retry schedule.
+  if (pages.build_type === 'workflow') {
+    const workflow = 'pages-publication.yml';
+    const payload = await client.read(`/actions/workflows/${workflow}/runs?branch=${encodeURIComponent(client.ref)}&per_page=20`);
+    if (!Array.isArray(payload?.workflow_runs) || payload.workflow_runs.length > 20
+      || payload.workflow_runs.some(run => !run || typeof run.status !== 'string')) {
+      throw new Error('Removal Pages workflow history invalid');
+    }
+    if (payload.workflow_runs.some(run => run.status !== 'completed')) return { action: 'publication-building' };
+    // A successful no-change/verify-only workflow is not proof of deployment.
+    // Source-clean plus persistently stale/unavailable public data authorizes
+    // this existing cooldown-limited recovery, never completion of the intent.
+    await kv.put(PAGES_COOLDOWN, JSON.stringify({ requestedAt: now.toISOString(), commit, status: 'requesting' }));
+    const response = await client.request(`/actions/workflows/${workflow}/dispatches`, {
+      ref: client.ref, inputs: { verify_only: 'false' },
+    });
+    if (response.status !== 204) throw new Error(`Removal Pages dispatch failed (${response.status})`);
+    await kv.put(PAGES_COOLDOWN, JSON.stringify({ requestedAt: now.toISOString(), commit, status: 'requested' }));
+    return { action: 'publication-requested' };
   }
   const build = await client.read('/pages/builds/latest');
   if (['building', 'queued'].includes(build?.status)) return { action: 'publication-building' };

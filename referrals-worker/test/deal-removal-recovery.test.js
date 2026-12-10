@@ -18,7 +18,7 @@ function fixture(options = {}) {
   const values = new Map(), writes = [], requests = [];
   const state = { source: emptyDocs(), public: emptyDocs(), workflow: { state: 'active' }, runs: [],
     pages: { build_type: 'legacy', source: { branch: 'main', path: '/docs' } },
-    build: { status: 'built', commit: OLD_SHA }, dispatchStatus: 204, pageStatus: 201,
+    build: { status: 'built', commit: OLD_SHA }, pagesRuns: [], dispatchStatus: 204, pageStatus: 201,
     failPath: '', failPut: '', beforeFetch: null, pageSize: options.pageSize || 100, ...options };
   const kv = {
     async get(key) { return JSON.parse(values.get(key) || 'null'); },
@@ -48,6 +48,7 @@ function fixture(options = {}) {
     }
     if (path.endsWith('/actions/workflows/deal-moderation.yml')) return json(state.workflow);
     if (path.endsWith('/actions/workflows/deal-moderation.yml/runs')) return json({ workflow_runs: state.runs });
+    if (path.endsWith('/actions/workflows/pages-publication.yml/runs')) return json({ workflow_runs: state.pagesRuns });
     if (path.endsWith('/commits/main')) return json({ sha: SHA });
     if (path.includes('/contents/docs/')) {
       assert.equal(url.searchParams.get('ref'), SHA, 'source files must use one immutable commit');
@@ -336,7 +337,7 @@ test('failed or obsolete legacy Pages publication is retried once on current sou
 
 test('Pages recovery respects source configuration, build activity and current publication', async () => {
   for (const options of [
-    { pages: { build_type: 'workflow', source: { branch: 'main', path: '/docs' } }, action: 'publication-config-unsupported' },
+    { pages: { build_type: 'unknown', source: { branch: 'main', path: '/docs' } }, action: 'publication-config-unsupported' },
     { pages: { build_type: 'legacy', source: { branch: 'other', path: '/docs' } }, action: 'publication-config-unsupported' },
     { pages: { build_type: 'legacy', source: { branch: 'main', path: '/' } }, action: 'publication-config-unsupported' },
     { build: { status: 'building' }, action: 'publication-building' },
@@ -359,6 +360,65 @@ test('Pages failures keep pending intent and pre-POST cooldown, then confirm aft
   f.state.public = emptyDocs();
   const final = await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(26) });
   assert.equal(final.results[0].action, 'confirmed'); assert.equal((await checkDealRemovalIntent(f.env, f.row.requestId)).reason, 'completed');
+});
+
+const workflowPages = { build_type: 'workflow', source: { branch: 'main', path: '/docs' } };
+test('Actions Pages recovery retains the existing two-read/one-dispatch bound and never claims deployment', async () => {
+  for (const pagesRuns of [[], [{ status: 'completed', conclusion: 'failure', head_sha: SHA }],
+    [{ status: 'completed', conclusion: 'success', head_sha: SHA }]]) {
+    const f = await publicationFixture({ pages: workflowPages, pagesRuns });
+    const result = await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(20) });
+    assert.equal(result.results[0].action, 'publication-requested');
+    assert.deepEqual(f.posts().map(row => ({ path: row.path, body: row.body })), [{
+      path: '/repos/ataalla24-ux/deal-finder/actions/workflows/pages-publication.yml/dispatches',
+      body: { ref: 'main', inputs: { verify_only: 'false' } },
+    }]);
+    assert.equal(f.requests.filter(row => row.path.endsWith('/pages') || row.path.includes('pages-publication.yml/runs')).length, 2);
+    assert.ok(!f.requests.some(row => row.path.includes('/pages/builds')));
+    assert.equal((await checkDealRemovalIntent(f.env, f.row.requestId)).active, true);
+    const second = await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(25) });
+    assert.equal(second.results[0].action, 'publication-cooldown');
+    assert.equal(f.posts().length, 1);
+  }
+});
+
+test('Actions Pages active, invalid and unavailable histories fail closed', async () => {
+  for (const pagesRuns of [[{ status: 'queued' }], [{ status: 'in_progress' }], [{ status: 'waiting' }],
+    [{ status: 'future-unknown' }], null, [null], [{}], Array.from({ length: 21 }, () => ({ status: 'completed' }))]) {
+    const f = await publicationFixture({ pages: workflowPages, pagesRuns });
+    const result = await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(20) });
+    assert.equal(result.action, 'failed');
+    assert.equal(f.posts().length, 0);
+    assert.equal((await checkDealRemovalIntent(f.env, f.row.requestId)).active, true);
+  }
+  const f = await publicationFixture({ pages: workflowPages, failPath: 'pages-publication.yml/runs' });
+  assert.equal((await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(20) })).action, 'failed');
+  assert.equal(f.posts().length, 0);
+});
+
+test('Actions Pages ambiguous dispatch keeps cooldown and awaits actual public removal', async () => {
+  for (const options of [{ dispatchStatus: 403 }, { dispatchThrows: true }]) {
+    const f = await publicationFixture({ pages: workflowPages, ...options });
+    const first = await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(20) });
+    assert.equal(first.action, 'failed');
+    assert.equal(f.posts().length, 1);
+    const second = await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(25) });
+    assert.equal(second.results[0].action, 'publication-cooldown');
+    assert.equal(f.posts().length, 1);
+    f.state.public = emptyDocs();
+    assert.equal((await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(26) })).results[0].action, 'confirmed');
+  }
+});
+
+test('Actions Pages needs original source and durable cooldown storage', async () => {
+  for (const source of [null, { branch: 'other', path: '/docs' }, { branch: 'main', path: '/' }]) {
+    const f = await publicationFixture({ pages: { build_type: 'workflow', source } });
+    assert.equal((await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(20) })).results[0].action, 'publication-config-unsupported');
+    assert.equal(f.posts().length, 0);
+  }
+  const f = await publicationFixture({ pages: workflowPages, failPut: 'deal:removal:pages-build' });
+  assert.equal((await runDealRemovalRecovery(f.env, { fetchImpl: f.fetchImpl, now: later(20) })).action, 'failed');
+  assert.equal(f.posts().length, 0);
 });
 
 test('persistent first failures cannot starve the rest of a single twenty-row page', async () => {
