@@ -216,6 +216,7 @@ jobs:
     timeout-minutes: 1
     permissions:
       actions: write
+      contents: none
     steps:
       - name: Start one fresh approval run after a confirmed conflict
         env:
