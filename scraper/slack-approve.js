@@ -1070,6 +1070,10 @@ function recoverTargetedCommunityDeal(message, event, sourceDeals, botUserId) {
   });
 }
 
+// After a rejected local batch, an immediate rerun must not duplicate a Slack
+// write whose receipt was staged locally or whose response may have been lost.
+let approvalSlackWriteAttempted = false;
+
 async function retainBlockedApproval(deal, reasons) {
   const blocked = { ...deal, approvedAt: '', approvalBlock: {
     ...deal.approvalBlock, reasons, checkedAt: new Date().toISOString(),
@@ -1084,6 +1088,7 @@ async function retainBlockedApproval(deal, reasons) {
       ? '\nDein Freigabe-Häkchen kann gesetzt bleiben. FreeFinder prüft den Deal automatisch erneut und veröffentlicht nach erfolgreicher Prüfung. Fehlende Belege kannst du unter Bearbeiten ergänzen.'
       : '\nDer Deal bleibt gespeichert. Bitte beim Deal auf Bearbeiten klicken, fehlende Angaben ergänzen und danach das Freigabe-Häkchen entfernen und erneut setzen.');
   const noticeTs = blocked.approvalBlock.noticeTs;
+  approvalSlackWriteAttempted = true;
   try {
     const response = await fetch(`https://slack.com/api/${noticeTs ? 'chat.update' : 'chat.postMessage'}`, {
       method: 'POST', headers: { Authorization: `Bearer ${SLACK_BOT_TOKEN}`, 'Content-Type': 'application/json' },
@@ -1118,6 +1123,7 @@ function isApprovalRetryReason(reason) {
 
 async function clearBlockedApprovalNotice(deal) {
   if (!deal?.approvalBlock?.noticeTs) return;
+  approvalSlackWriteAttempted = true;
   try {
     const response = await fetch('https://slack.com/api/chat.update', {
       method: 'POST', headers: { Authorization: `Bearer ${SLACK_BOT_TOKEN}`, 'Content-Type': 'application/json' },
@@ -1933,6 +1939,7 @@ async function refreshChangedApprovalImage(deal,now) {
   if (!deal.imageApprovalRequired
     || !requiresUnlabelledPhotoReview(deal)
       && dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now})) return {deal,status:'unchanged'};
+  approvalSlackWriteAttempted = true;
   const {refreshPendingDealPhoto} = await import('../scripts/refresh-pending-deal-photo.mjs');
   return refreshPendingDealPhoto({...deal,imageApprovalContextHash:undefined},{root:ROOT,now});
 }
@@ -1980,7 +1987,11 @@ export async function preparePublishedApprovedDeals(deals,{root=ROOT,now=new Dat
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  main().catch((error) => {
+  main().then(() => {
+    if (process.env.APPROVAL_REPORT_RECOVERY === '1' && process.env.GITHUB_OUTPUT) {
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, `no_slack_writes=${!approvalSlackWriteAttempted}\n`);
+    }
+  }).catch((error) => {
     console.error('❌ slack-approve failed:', error.message);
     process.exit(1);
   });

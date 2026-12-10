@@ -10,6 +10,10 @@ on:
         description: 'Reuse existing copy reviews only; never start a new model request'
         type: boolean
         default: false
+      conflict_retry:
+        description: 'One catch-up after an approval conflict before publication'
+        type: boolean
+        default: false
       slack_channel:
         description: 'Slack channel that received the approval reaction'
         required: false
@@ -96,6 +100,8 @@ jobs:
       published_commit: ${{ steps.push.outputs.published_commit }}
       published_parent: ${{ steps.push.outputs.published_parent }}
       feed_changed: ${{ steps.approval.outputs.feed_changed }}
+      source_conflict: ${{ steps.writer-source.outputs.retryable_conflict }}
+      push_conflict: ${{ steps.push.outputs.retryable_conflict }}
 
     steps:
       - name: 📥 Checkout Repository
@@ -111,6 +117,7 @@ jobs:
           cache: npm
 
       - name: Verify successful tests against fresh writer sources
+        id: writer-source
         env:
           PREFLIGHT_SOURCE_HASH: ${{ needs.preflight.outputs.source_hash }}
         run: node scripts/workflow-preflight-source.mjs verify
@@ -129,16 +136,17 @@ jobs:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
           GH_TOKEN: ${{ github.token }}
-          OPENAI_API_KEY: ${{ github.event.inputs.cached_review_only != 'true' && secrets.OPENAI_API_KEY || '' }}
+          OPENAI_API_KEY: ${{ inputs.conflict_retry != true && github.event.inputs.cached_review_only != 'true' && secrets.OPENAI_API_KEY || '' }}
           FREEFINDER_ASTRA_ENRICHMENT: '1'
           FREEFINDER_DEAL_IMAGE_PILOT: '1'
           FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
           APPROVAL_SOURCE_COPY_REVIEW: '1'
-          APPROVAL_COPY_CACHE_ONLY: ${{ github.event.inputs.cached_review_only == 'true' && '1' || '0' }}
+          APPROVAL_COPY_CACHE_ONLY: ${{ (inputs.conflict_retry == true || github.event.inputs.cached_review_only == 'true') && '1' || '0' }}
+          APPROVAL_REPORT_RECOVERY: '1'
           APPROVE_SLACK_CHANNEL_ID: ${{ github.event.inputs.slack_channel }}
           APPROVE_SLACK_MESSAGE_TS: ${{ github.event.inputs.message_ts }}
-          APPROVE_SLACK_REACTION: ${{ github.event.inputs.reaction }}
-          APPROVE_SLACK_REACTION_USER: ${{ github.event.inputs.reaction_user }}
+          APPROVE_SLACK_REACTION: ${{ inputs.conflict_retry != true && github.event.inputs.reaction || '' }}
+          APPROVE_SLACK_REACTION_USER: ${{ inputs.conflict_retry != true && github.event.inputs.reaction_user || '' }}
           APPROVE_FULL_SCAN_MAX_THREADS: '24'
           APPROVE_FULL_SCAN_MAX_DEALS: '500'
           PENDING_QUEUE_TTL_DAYS: '14'
@@ -190,6 +198,7 @@ jobs:
           MAP_SOURCE_REQUESTS: '0'
           MAP_GEOCODE_REQUESTS: '0'
           APPROVAL_ISOLATE_NEW_INVALID_PHOTOS: '1'
+          APPROVAL_REPORT_MAP_CONFLICT: ${{ steps.approval.outputs.no_slack_writes == 'true' && '1' || '0' }}
         run: |
           DEAL_COUNT=$(cat docs/deals.json | python3 -c "import sys, json; print(json.load(sys.stdin)['totalDeals'])" 2>/dev/null || echo "?")
           TIMESTAMP=$(date -u +"%H:%M")
@@ -199,6 +208,26 @@ jobs:
         env:
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
         run: node scripts/community-private-state.mjs save-queue
+
+  catch-up-conflict:
+    needs: approve-deals
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.conflict_retry != true && needs.approve-deals.result == 'failure' && needs.approve-deals.outputs.published_commit == '' && (needs.approve-deals.outputs.source_conflict == 'source-changed' || needs.approve-deals.outputs.push_conflict == 'map-input-changed') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions:
+      actions: write
+    steps:
+      - name: Start one fresh approval run after a confirmed conflict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORIGINAL_MESSAGE_TS: ${{ inputs.message_ts }}
+          ORIGINAL_SLACK_CHANNEL: ${{ inputs.slack_channel }}
+        run: |
+          args=(-f conflict_retry=true -f cached_review_only=true)
+          if [[ -n "$ORIGINAL_MESSAGE_TS" ]]; then
+            args+=(-f "message_ts=$ORIGINAL_MESSAGE_TS" -f "slack_channel=$ORIGINAL_SLACK_CHANNEL")
+          fi
+          timeout --kill-after=5s 20s gh workflow run approve-deals.yml --repo "$GITHUB_REPOSITORY" --ref main "${args[@]}"
 
   confirm-public-feed:
     needs: approve-deals

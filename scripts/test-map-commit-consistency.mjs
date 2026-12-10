@@ -570,6 +570,22 @@ for (const flags of [[], ['--skip-conflicts'], ['--replace-conflicts']]) {
   });
 }
 
+test('approval recovery signals only a confirmed map conflict before the first push', t => {
+  const before = fixture(t), after = fixture(t);
+  for (const f of [before, after]) {
+    changeMap(f);
+    const output = path.join(f.root, 'step-output');
+    fs.writeFileSync(output, '');
+    f.env = { ...f.env, GITHUB_OUTPUT: output, APPROVAL_REPORT_MAP_CONFLICT: '1' };
+    const beforePush = f === before;
+    if (beforePush) publishRemote(f, FEED, { deals: [{ id: 'remote' }] });
+    const head = beforePush ? remoteHead(f) : arrangePushRace(f, FEED);
+    const result = generate(f, [MAP, COVERAGE], ['--retries', '1']);
+    expectRejected(f, result, head, FEED);
+    assert.equal(fs.readFileSync(output, 'utf8'), beforePush ? 'retryable_conflict=map-input-changed\n' : '');
+  }
+});
+
 test('push retry permits unrelated main movement and retains the map batch', t => {
   const f = fixture(t);
   changeMap(f);

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {workflowPreflightSourceHash, verifyWorkflowPreflightSource} from './workflow-preflight-source.mjs';
 
 function fixture(t) {
@@ -71,4 +72,19 @@ test('source symlinks are rejected rather than reading a moving external depende
   fs.unlinkSync(path.join(cwd, 'scripts/approve.mjs'));
   fs.symlinkSync('../scraper/source.js', path.join(cwd, 'scripts/approve.mjs'));
   assert.throws(() => workflowPreflightSourceHash(cwd), /not a regular file/);
+});
+
+test('only an exact preflight mismatch signals that a fresh writer run is needed', t => {
+  const {cwd, write} = fixture(t);
+  const cli = fileURLToPath(new URL('./workflow-preflight-source.mjs', import.meta.url));
+  const output = path.join(cwd, 'step-output');
+  const testedHash = workflowPreflightSourceHash(cwd);
+  write('scripts/approve.mjs', '{"newCode":true}');
+  for (const [hash, marker] of [[testedHash, 'retryable_conflict=source-changed\n'], ['bad-proof', '']]) {
+    fs.writeFileSync(output, '');
+    const result = spawnSync(process.execPath, [cli, 'verify'], {cwd,
+      env: {...process.env, GITHUB_OUTPUT: output, PREFLIGHT_SOURCE_HASH: hash}});
+    assert.equal(result.status, 1);
+    assert.equal(fs.readFileSync(output, 'utf8'), marker);
+  }
 });

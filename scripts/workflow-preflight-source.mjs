@@ -57,7 +57,11 @@ export function workflowPreflightSourceHash(cwd = process.cwd()) {
 export function verifyWorkflowPreflightSource(expected, cwd = process.cwd()) {
   if (!/^[a-f0-9]{64}$/.test(expected || '')) throw Error('Missing or invalid successful preflight source hash');
   const actual = workflowPreflightSourceHash(cwd);
-  if (actual !== expected) throw Error('Source changed after preflight; leave pending actions for a fresh tested run');
+  if (actual !== expected) {
+    const error = Error('Source changed after preflight; leave pending actions for a fresh tested run');
+    error.code = 'PREFLIGHT_SOURCE_CHANGED';
+    throw error;
+  }
   return actual;
 }
 
@@ -69,7 +73,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `source_hash=${hash}\n`);
     console.log('Captured exact workflow source, dependencies, fixtures and policy digest');
   } else if (mode === 'verify') {
-    verifyWorkflowPreflightSource(process.env.PREFLIGHT_SOURCE_HASH);
+    try {
+      verifyWorkflowPreflightSource(process.env.PREFLIGHT_SOURCE_HASH);
+    } catch (error) {
+      if (error.code === 'PREFLIGHT_SOURCE_CHANGED' && process.env.GITHUB_OUTPUT) {
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, 'retryable_conflict=source-changed\n');
+      }
+      throw error;
+    }
     console.log('Successful offline checks match the current writer sources');
   } else throw Error('Expected capture or verify');
 }

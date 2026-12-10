@@ -363,11 +363,14 @@ function captureMapConsistency(states, baseRef, readInputs) {
   };
 }
 
-function assertMapRemoteInputs(guard, headRef) {
+function assertMapRemoteInputs(guard, headRef, reportApprovalConflict = false) {
   if (!guard) return;
   const hashes = mapInputHashes(headRef);
   const changed = guard.inputs.filter(input => hashes.get(input.path) !== input.baseHash);
   if (changed.length > 0) {
+    if (reportApprovalConflict && process.env.GITHUB_OUTPUT) {
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, 'retryable_conflict=map-input-changed\n');
+    }
     throw new Error('Map input consistency check failed: remote changed ' +
       `${changed.map(input => input.path).join(', ')}. ` +
       'Rerun this workflow so it regenerates the feed, map and coverage on the latest main. ' +
@@ -988,7 +991,8 @@ async function main() {
       const headRef = cleanText(gitOutput(['rev-parse', remoteRef(options.remote, options.branch)]));
       if (liveReviewInputs) assertLiveReviewCheckpointInputs(liveReviewInputs, headRef);
       // Always compare with the original checkout, including on push retries.
-      const mapRemoteHashes = assertMapRemoteInputs(mapConsistency, headRef);
+      const mapRemoteHashes = assertMapRemoteInputs(mapConsistency, headRef,
+        attempt === 1 && process.env.APPROVAL_REPORT_MAP_CONFLICT === '1');
       assertBlogConsistency(blogConsistency, states, headRef);
       const safeStates = minimizeCapturedPublicStates(resolveSameFileRemoteChanges(states, baseRef, headRef, {
         skipConflicts: options.skipConflicts,
