@@ -28,6 +28,7 @@ import { assessEmbeddedClockRangeEnd, assessOriginalEventClockEnd, assessReviewe
   assessReviewedOriginalMediaEventEnd,
   hasConflictingOfferClock, hasContinuingOfferTiming } from './expiry-embedded-clock-range.mjs';
 import { assessOriginalTodayEnd } from './expiry-original-today.mjs';
+import { repairApprovedSocialStart } from './repair-approved-social-start.mjs';
 import { selectLiveDealSourceProof } from './live-deal-source-consistency.mjs';
 import { cachedSourceReview, loadSourceReviewCache } from '../scraper/source-review-cache.js';
 export { automaticMaintenanceReviewCandidates } from './automatic-maintenance-review.mjs';
@@ -691,6 +692,15 @@ export function maintainDeals(deals, { policy = {}, state = {}, edits = [], now 
     let deal = original;
     const fields = protectedFields(deal, edits);
     const latestEvidence = sourceEvidence.get(deal.id);
+    if (!protectedDeal(deal, edits, policy)) {
+      const repaired = repairApprovedSocialStart(deal, { now, edits, latestEvidence });
+      if (repaired !== deal) {
+        const repairedFields = [...new Set([...Object.keys(deal), ...Object.keys(repaired)])]
+          .filter(field => repaired[field] !== deal[field]);
+        deal = repaired;
+        corrected.push({ id: deal.id, fields: repairedFields, method: 'approved-original-start-without-end' });
+      }
+    }
     if (!scheduledExpiryOnly && !protectedDeal(deal, edits, policy) && !latestEvidence
       && !fields.has('validity') && !offerPeriodFields.some(field => fields.has(field))
       && !matchingEdits(deal, edits).some(edit => edit.restoreDeal)) {

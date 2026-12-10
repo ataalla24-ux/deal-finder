@@ -185,6 +185,28 @@ assert.equal(
   '2027-01-01',
   'a fresh December post must roll a yearless January end date into the next year',
 );
+const openingClock = { pubDate: '2026-12-07T20:45:17.000Z', now: new Date('2026-12-12T10:00:00Z') };
+for (const signal of ['Ab Freitag 11.12. jede Waffel um 3 €, solange der Vorrat reicht.',
+  'Ab 11.12.', 'Ab Freitag, den 11. Dezember 2026 gibt es Rabatt.', 'Starting on Friday 2026-12-11']) {
+  const window = extractActiveOfferWindow(signal, openingClock);
+  assert.equal(window.kind, 'start', signal);
+  assert.equal(window.startDate.toISOString().slice(0, 10), '2026-12-11');
+  assert.equal(window.endDate, null);
+  const timing = evaluateInstagramOfferTiming({ ...openingClock, signal });
+  assert.equal(timing.explicitExpired, false);
+  assert.equal(timing.activeExplicitWindow, false, 'a start alone does not establish continuing availability');
+}
+assert.equal(extractActiveOfferWindow('Ab Freitag 11.12. bis Sonntag 13.12.', openingClock)
+  ?.endDate?.toISOString().slice(0, 10), '2026-12-13', 'an explicit end remains an end');
+assert.equal(extractActiveOfferWindow('Ab Freitag 11.12., aber nur am 12.12. gültig.', openingClock)
+  ?.endDate?.toISOString().slice(0, 10), '2026-12-12', 'an explicitly limited day is not an open-ended start');
+assert.equal(extractActiveOfferWindow('Ab Freitag 11.12., aber nur am Samstag 12.12. gültig.', openingClock)
+  ?.endDate?.toISOString().slice(0, 10), '2026-12-12', 'a weekday in a separate explicit limit remains a valid end');
+assert.equal(extractActiveOfferWindow('Ab Freitag 12. Dezember 2026 gibt es Rabatt.', openingClock), null,
+  'an invalid weekday/date combination must not fall through to a single-day offer');
+assert.equal(extractActiveOfferWindow('Nicht ab Freitag 11.12.', openingClock), null,
+  'a negated start must not fall through to a single-day offer');
+assert.equal(extractActiveOfferWindow('Pizza ab 12.12 Euro', openingClock), null, 'a starting price is not a date');
 assert.equal(
   extractActiveOfferWindow('Freitag, 11/09 ab 23 Uhr in der Babenberger Passage, 1010 Wien.', {
     pubDate: '2026-08-27T16:55:38.000Z',

@@ -72,6 +72,7 @@ function assertCoverage(rows, deals, label) {
 const lieferandoQuarantine = kind => ['lieferando-current-offer-unverified', 'lieferando-current-offer-ended'].includes(kind);
 const editFingerprint = (deal, edits) => hash(matchingEdits(deal, edits));
 const deliveryPatchFields = new Set(['title', 'description', 'promotionEvidence']);
+const deliveryIdentityFields = new Set(['brand', 'logo', 'logoUrl']);
 const offerReadAt = assessment => Date.parse(assessment?.provenance?.checkedAt || assessment?.provenance?.verifiedAt);
 
 // Current delivery discounts require a positive, recent provider observation.
@@ -117,7 +118,16 @@ export function reconcileLieferandoFreshness(deals, { state, cache = {}, edits =
       decision = { status: 'unverified', reason: 'current-offer-proof-predates-hold', provenance: decision.provenance };
     }
     const keys = Object.keys(decision.patch || {});
-    if (decision.status === 'changed' && (!keys.length || keys.some(key => !deliveryPatchFields.has(key))
+    const identity = decision.merchantIdentity;
+    const boundIdentity = identity?.from === original.brand && typeof identity?.to === 'string'
+      && identity.to === decision.patch?.brand && decision.provenance?.kind === 'lieferando-discovery-offer-v1'
+      && decision.provenance.sourceUrl === original.url;
+    if (boundIdentity && blocked({ ...original, brand: identity.to })) {
+      if (!recoveryRows.has(original.id)) result.deals.push(original);
+      continue;
+    }
+    if (decision.status === 'changed' && (!keys.length
+      || keys.some(key => !deliveryPatchFields.has(key) && !(boundIdentity && deliveryIdentityFields.has(key)))
       || !decision.provenance || policy.sourceBackedCorrections !== true)) {
       decision = { status: 'unverified', reason: 'current-offer-change-needs-safe-patch', provenance: decision.provenance };
     }

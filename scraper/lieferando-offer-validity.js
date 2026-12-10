@@ -16,9 +16,14 @@ export const lieferandoClaimHash = deal => digest(claimFields.map(key => [key,
 export const lieferandoEditHash = (deal, edits = []) => digest(edits.filter(row => row.dealId
   ? row.dealId === deal.id : Boolean(row.url && row.url === deal.url)));
 export function isLieferandoOfferDeal(deal) {
-  return Boolean(deal?.id && Number.isFinite(Date.parse(deal.approvedAt))
-    && (menuUrl.test(deal.url) || deal.id === 'meta-ig-17957451630296459' && deal.url === 'https://www.instagram.com/reel/Df6-pVox_B_/' && deal.brand === 'Cios Grill' || /lieferando/i.test(`${deal.title} ${deal.description}`) && campaign.test(`${deal.title} ${deal.description}`))
-    && !/^lieferando(?:\+| plus)?$/i.test(clean(deal.brand)));
+  if (!deal?.id || !Number.isFinite(Date.parse(deal.approvedAt))) return false;
+  // A direct restaurant menu still needs current evidence if an older writer
+  // mislabeled its merchant as the ordering platform. The label alone is not
+  // proof of merchant identity, which still has to pass the source checks.
+  if (menuUrl.test(deal.url)) return true;
+  if (/^lieferando(?:\+| plus)?$/i.test(clean(deal.brand))) return false;
+  return (deal.id === 'meta-ig-17957451630296459' && deal.url === 'https://www.instagram.com/reel/Df6-pVox_B_/' && deal.brand === 'Cios Grill')
+    || (/lieferando/i.test(`${deal.title} ${deal.description}`) && campaign.test(`${deal.title} ${deal.description}`));
 }
 export function lieferandoMenuUrlFor(deal) {
   if (!isLieferandoOfferDeal(deal)) return null;
@@ -109,7 +114,32 @@ export function createLieferandoDiscoveryObservation(deal, page, now = new Date(
     contentHash: digest(parsed.observation) });
 }
 
-export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = {}, edits = [], policy = {} } = {}) {
+function verifiedMerchantCandidate(deal, row, edits) {
+  if (!/^lieferando(?:\+| plus)?$/i.test(clean(deal.brand)) || !menuUrl.test(deal.url)
+    || row.status !== 'verified' || row.sourceKind !== 'lieferando-discovery-offer-v1'
+    || typeof row.brand !== 'string' || row.brand !== clean(row.brand) || !row.brand || row.brand.length > 100
+    || /[<>]|https?:\/\/|^lieferando(?:\+| plus)?$/i.test(row.brand)) return null;
+
+  const manual = new Set([...(deal.liveEditedFields || []), ...(deal.slackEditedFields || [])]);
+  for (const edit of edits.filter(item => item.dealId ? item.dealId === deal.id : item.url === deal.url)) {
+    for (const key of [...Object.keys(edit), ...(edit.clearFields || [])]) manual.add(key);
+  }
+  if (manual.has('brand') || deal.photoUrl || deal.approvedDealImage
+    || deal.liveEditedAt && !deal.liveEditedFields?.length
+    || (deal.editedInSlack || deal.slackEditedAt || deal.slackFormEditTs) && !deal.slackEditedFields?.length) return null;
+
+  const patch = { brand: row.brand };
+  // Only clear the known platform logo installed by the previous normalizer.
+  // A custom logo, image, address or any other field retains its owner.
+  if (!manual.has('logoUrl') && deal.logoUrl === 'https://freefinder.at/assets/brand-logos/lieferando-lieferando-at.png') {
+    patch.logoUrl = '';
+    if (!manual.has('logo') && deal.logo === '🛵' && deal.category === 'essen') patch.logo = '🍴';
+  }
+  return patch;
+}
+
+export function assessLieferandoOfferValidity(original, { now = new Date(), cache = {}, edits = [], policy = {} } = {}) {
+  let deal = original;
   if (!isLieferandoOfferDeal(deal)) return null;
   const unverified = reason => ({ status: 'unverified', reason });
   const row = cache.lieferandoOffers?.[deal.id];
@@ -118,14 +148,19 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
   const discovery = row.sourceKind === 'lieferando-discovery-offer-v1';
   const at = Date.parse(row.checkedAt), maxAge = Math.min(24, policy.lieferandoFreshness?.maxAgeHours || 24) * 3600000;
   if (row.version !== 1 || !['lieferando-current-promotion-v1','lieferando-discovery-offer-v1'].includes(row.sourceKind) || receiptHash !== digest(unsigned)
-    || row.dealId !== deal.id || row.sourceUrl !== lieferandoMenuUrlFor(deal) || row.brand !== deal.brand
+    || row.dealId !== deal.id || row.sourceUrl !== lieferandoMenuUrlFor(deal)
     || row.approvedAt !== deal.approvedAt || row.editHash !== lieferandoEditHash(deal, edits)
     || !Number.isFinite(at) || at > +now || +now - at >= maxAge) return unverified('current-offer-proof-stale-or-unbound');
-  if (discovery && row.status === 'verified' && (row.apiSource?.apiUrl !== lieferandoDiscoveryUrlFor(deal, lieferandoMenuUrlFor(deal))
+  if (row.status !== 'verified' || row.contentHash !== digest(row.observation)) return unverified(row.reason || 'current-offer-unconfirmed');
+  const identityPatch = row.brand === deal.brand ? null : verifiedMerchantCandidate(deal, row, edits);
+  if (row.brand !== deal.brand && !identityPatch) return unverified('current-offer-proof-stale-or-unbound');
+  // Merely naming the merchant in a receipt cannot authorize a repair. The
+  // full claim below must match that observation or the exact saved replay.
+  if (identityPatch) deal = { ...deal, ...identityPatch };
+  if (discovery && (row.apiSource?.apiUrl !== lieferandoDiscoveryUrlFor(deal, lieferandoMenuUrlFor(deal))
     || row.apiSource?.readAt !== row.checkedAt || !/^[a-f0-9]{64}$/.test(row.apiSource?.bodyHash || '')
     || !Number.isFinite(Date.parse(row.apiSource?.sourceAt)) || Date.parse(row.apiSource.sourceAt) > +now
     || +now - Date.parse(row.apiSource.sourceAt) >= maxAge)) return unverified('current-api-proof-stale-or-unbound');
-  if (row.status !== 'verified' || row.contentHash !== digest(row.observation)) return unverified(row.reason || 'current-offer-unconfirmed');
   const o = row.observation;
   const provenance = { kind: row.sourceKind, sourceUrl: row.sourceUrl, verifiedAt: row.checkedAt, checkedAt: row.checkedAt,
     sourceHash: row.contentHash, contentHash: row.contentHash, currentRead: true };
@@ -189,7 +224,7 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
     observationClaimHash: row.claimHash, sourceHash: row.contentHash,
     sourceKind: row.sourceKind, sourceUrl: row.sourceUrl, approvedAt: row.approvedAt,
     editHash: row.editHash, checkedAt: row.checkedAt };
-  if (resultHash === currentClaimHash) return { status: 'confirmed', reason: 'current-super-deals-confirmed', provenance, correctionLineage };
+  if (!identityPatch && resultHash === currentClaimHash) return { status: 'confirmed', reason: 'current-super-deals-confirmed', provenance, correctionLineage };
   // A rate-only correction can preserve an existing product-bound review. A
   // changed selected subject or malformed lock still needs a new photo review;
   // the normal publisher separately validates the actual image and receipt.
@@ -197,6 +232,7 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
     && (!normalizeApprovedDealImage(deal.approvedDealImage, deal.id, deal.photoUrl)
       || !photoSubjectHash(deal) || photoSubjectHash(deal) !== photoSubjectHash({ ...deal, ...patch })))
     return unverified('changed-offer-needs-bound-photo-review');
-  return { status: 'changed', reason: 'current-super-deals-copy-reconciled', patch, provenance,
+  return { status: 'changed', reason: 'current-super-deals-copy-reconciled', patch: { ...identityPatch, ...patch }, provenance,
+    ...(identityPatch ? { merchantIdentity: { from: original.brand, to: identityPatch.brand } } : {}),
     inputHash: currentClaimHash, observationClaimHash: row.claimHash, resultHash, correctionLineage };
 }

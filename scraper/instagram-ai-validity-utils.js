@@ -115,7 +115,8 @@ function parseYear(value, month, referenceDate) {
 }
 
 function buildWindow(kind, startDate, endDate, evidence) {
-  if ((!endDate && kind !== 'ongoing') || (kind.includes('range') && !startDate)) return null;
+  if ((!endDate && kind !== 'ongoing' && kind !== 'start')
+      || ((kind === 'start' || kind.includes('range')) && !startDate)) return null;
   return {
     kind,
     startDate: startDate || null,
@@ -252,22 +253,9 @@ function parseMonthRange(text, referenceDate) {
 }
 
 function parseExplicitSingleDate(text, referenceDate) {
-  const numericRegex = /\b(?:nur\s+am|aktion\s+am|angebot\s+am|deal\s+am|g(?:ü|u)ltig\s+am|only\s+on)\s+([0-3]?\d)[./]([01]?\d)(?:[./](20\d{2}))?\.?\b/i;
-  let match = text.match(numericRegex);
-  if (match) {
-    const month = Number(match[2]) - 1;
-    const year = parseYear(match[3], month, referenceDate);
-    const endDate = utcDayEnd(year, month, Number(match[1]));
-    return endDate ? buildWindow('single', endDate, endDate, match[0]) : null;
-  }
-
-  const namedRegex = new RegExp(`\\b(?:nur\\s+am|aktion\\s+am|angebot\\s+am|deal\\s+am|g(?:u|ü)ltig\\s+am|only\\s+on)\\s+([0-3]?\\d)\\.?\\s+(${MONTH_PATTERN})(?:\\s+(20\\d{2}))?\\b`, 'i');
-  match = text.match(namedRegex);
-  if (!match) return null;
-  const month = MONTHS[match[2]];
-  const year = parseYear(match[3], month, referenceDate);
-  const endDate = utcDayEnd(year, month, Number(match[1]));
-  return endDate ? buildWindow('single', endDate, endDate, match[0]) : null;
+  const { date, evidence } = parseMarkedCalendarDay(text, referenceDate,
+    'nur\\s+am|aktion\\s+am|angebot\\s+am|deal\\s+am|gultig\\s+am|gueltig\\s+am|only\\s+on');
+  return date ? buildWindow('single', date, date, evidence) : null;
 }
 
 function parseEventSingleDate(text, referenceDate) {
@@ -351,6 +339,32 @@ function parseDatedWeekday(text, referenceDate) {
   return buildWindow('single', endDate, endDate, match[0]);
 }
 
+function parseMarkedCalendarDay(text, referenceDate, marker) {
+  const prefix = `\\b(?:${marker})\\s+(?:dem\\s+)?`
+    + `(?:(${WEEKDAY_PATTERN})\\.?\\s*,?\\s*(?:den\\s+)?)?`;
+  const formats = [
+    [/(20\d{2})-(\d{2})-(\d{2})\b/.source, ([, , year, month, day]) => utcDayEnd(+year, +month - 1, +day)],
+    [/([0-3]?\d)[./]([01]?\d)(?:[./](20\d{2}))?\b(?![./]\d)\.?/.source,
+      ([, , day, month, year]) => utcDayEnd(parseYear(year, +month - 1, referenceDate), +month - 1, +day)],
+    [`([0-3]?\\d)\\.?\\s+(${MONTH_PATTERN})(?:\\s+(20\\d{2}))?\\b`,
+      ([, , day, month, year]) => utcDayEnd(parseYear(year, MONTHS[month], referenceDate), MONTHS[month], +day)],
+  ];
+  let matched = false;
+  const days = new Map();
+  for (const [pattern, dateFor] of formats) {
+    for (const match of text.matchAll(new RegExp(prefix + pattern, 'gi'))) {
+      const before = text.slice(0, match.index);
+      const after = text.slice(match.index + match[0].length);
+      if (/^\.?\s*(?:€|eur\b|euro\b|%)/i.test(after)) continue;
+      matched = true;
+      if (/\b(?:nicht|not)\s*$/i.test(before)) continue;
+      const date = dateFor(match);
+      if (date && (!match[1] || date.getUTCDay() === weekdayIndex(match[1]))) days.set(+date, { date, evidence: match[0] });
+    }
+  }
+  return { matched, ...(days.size === 1 ? days.values().next().value : {}) };
+}
+
 function parseExplicitEnd(text, referenceDate) {
   const optionalWeekday = `(?:${WEEKDAY_PATTERN}\\s*,?\\s*(?:den\\s+)?)?`;
   const namedDayRegex = new RegExp(`\\b(?:bis|gueltig bis|valid until|until|through)(?:\\s+zum|\\s+ende)?\\s+${optionalWeekday}([0-3]?\\d)\\.?\\s+(${MONTH_PATTERN})(?:\\s+(20\\d{2}))?\\b`, 'i');
@@ -409,7 +423,7 @@ export function extractActiveOfferWindow(signal, options = {}) {
   const text = normalizeSignal(signal);
   if (!text) return null;
   const referenceDate = finiteDate(options.pubDate) || finiteDate(options.now) || new Date();
-  return (
+  const bounded = (
     parseIsoRange(text)
     || parseOpenEndedStart(text, referenceDate)
     || parseNumericRange(text, referenceDate)
@@ -417,7 +431,13 @@ export function extractActiveOfferWindow(signal, options = {}) {
     || parseNamedDayRange(text, referenceDate)
     || parseMonthRange(text, referenceDate)
     || parseExplicitEnd(text, referenceDate)
-    || parseDatedWeekday(text, referenceDate)
+  );
+  if (bounded) return bounded;
+  const start = parseMarkedCalendarDay(text, referenceDate, 'ab|from|starting(?:\\s+(?:from|on))?');
+  if (start.matched) return parseExplicitSingleDate(text, referenceDate)
+    || (start.date ? buildWindow('start', start.date, null, start.evidence) : null);
+  return (
+    parseDatedWeekday(text, referenceDate)
     || parseEventSingleDate(text, referenceDate)
     || parseStandaloneDatedEvent(text, referenceDate)
     || parseExplicitSingleDate(text, referenceDate)
@@ -505,7 +525,7 @@ export function evaluateInstagramOfferTiming(options = {}) {
   const todayEnd = utcDayEnd(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()).getTime();
   const explicitExpired = Boolean(offerWindow?.endDate && offerWindow.endDate.getTime() < todayStart);
   const notStarted = Boolean(offerWindow?.startDate && offerWindow.startDate.getTime() > todayEnd);
-  const activeExplicitWindow = Boolean(offerWindow && !explicitExpired && !notStarted);
+  const activeExplicitWindow = Boolean(offerWindow && offerWindow.kind !== 'start' && !explicitExpired && !notStarted);
   const futurePublication = Boolean(pubDate && pubDate.getTime() > now.getTime() + futureSkewMinutes * 60 * 1000);
   const ageDays = pubDate ? Math.max(0, (now.getTime() - pubDate.getTime()) / DAY_MS) : null;
   const withinFreshWindow = ageDays !== null && !futurePublication && ageDays <= maxAgeDays;

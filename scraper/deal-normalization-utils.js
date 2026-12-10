@@ -710,9 +710,15 @@ function inferPreferredBrand(deal = {}, graphOriginal = null) {
     return knownMerchant.name;
   }
 
+  // On a bound restaurant menu, "bei Lieferando" describes where to order.
+  // Keep the existing merchant; a menu slug alone cannot supply its name.
+  const titleNamesDeliveryChannel = knownInTitle?.key === 'lieferando'
+    && /^https:\/\/www\.lieferando\.at\/(?:speisekarte|en\/menu)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(deal.url)
+    && !explicitLooksLikePublisher && !isSourceLikeBrand(explicitBrand) && !isLikelyGenericLocation(explicitBrand);
   if (
     knownInTitle &&
     !knownInTitle.source &&
+    !titleNamesDeliveryChannel &&
     !(knownInTitle.benefitIssuer && explicitBrand && !isSourceLikeBrand(explicitBrand) && !isLikelyGenericLocation(explicitBrand)) &&
     titleHasDominantBrandRule(titleSignal, knownInTitle) &&
     !brandRuleMatchesBrand(knownInTitle, explicitBrand)

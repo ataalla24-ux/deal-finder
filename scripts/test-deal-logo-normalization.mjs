@@ -26,6 +26,20 @@ const fitnessWithFoodAddOns = {
 assert.equal(normalizeDealRecord(fitnessWithFoodAddOns).logo, '💪');
 assert.equal(normalizeDealRecord({ ...fitnessWithFoodAddOns, logo: '🏋️', liveEditedFields: ['logo'] }).logo, '🏋️');
 assert.equal(normalizeDealRecord({ brand: 'Cafe Beispiel', category: 'essen', title: '1+1 Waffel gratis' }).logo, '🥞');
+
+const mardenDelivery = {
+  id: 'g2-mpwntm', brand: 'Marden', category: 'essen',
+  title: 'Marden: 30 % auf ausgewählte Produkte bei Lieferando',
+  url: 'https://www.lieferando.at/speisekarte/marden-1120-wien',
+};
+const normalizedMardenDelivery = normalizeDealRecord(mardenDelivery);
+assert.equal(normalizedMardenDelivery.brand, 'Marden', 'the ordering channel does not replace the restaurant');
+assert.equal(normalizeDealRecord(normalizedMardenDelivery).brand, 'Marden', 'a second writer must retain the merchant');
+assert.equal(normalizeDealRecord({ ...mardenDelivery, brand: 'Lieferando', title: '30 % bei Lieferando' }).brand,
+  'Lieferando', 'the slug does not authorize an identity repair');
+assert.equal(normalizeDealRecord({ ...mardenDelivery, brand: 'Lieferando', title: '12 € ab 20 € in der Lieferando-App',
+  url: 'https://www.lieferando.at/en/deals/voucher/' }).brand, 'Lieferando', 'a platform coupon keeps its issuer');
+
 const protectedCacheInput = {
   ...fitnessWithFoodAddOns, title: '  Original | title  ', type: 'owner-type',
   description: 'Original | description', expires: 'Original expiry',

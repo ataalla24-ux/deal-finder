@@ -202,6 +202,17 @@ function apiObserved(deal, page, at = apiNow, edits = []) {
   return createLieferandoDiscoveryObservation(deal, page, at, edits);
 }
 const apiAssess = (deal, row, options = {}) => assessLieferandoOfferValidity(deal, { now: apiNow, policy, cache: proofCache(row), ...options });
+
+test('a restaurant mislabelled as the platform still requires a bound merchant receipt', () => {
+  const { deal, page } = actualApi();
+  const mislabelled = { ...deal, brand: 'Lieferando' };
+  assert.equal(isLieferandoOfferDeal(mislabelled), true);
+  assert.equal(lieferandoMenuUrlFor(mislabelled), deal.url);
+  assert.equal(assessLieferandoOfferValidity(mislabelled, { now: apiNow, policy }).reason, 'current-offer-proof-missing');
+  assert.equal(apiObserved(mislabelled, page).status, 'unverified', 'a matching URL alone cannot establish the merchant');
+  assert.equal(apiObserved(deal, page).status, 'verified');
+});
+
 // Synthetic transport envelopes exercise budgets/rotation. They reuse the
 // observed schema but never stand in for proof of current production offers.
 function discoveryBody(deals, url) {
@@ -454,8 +465,15 @@ for (const index of [0,2]) for (const updateBeforeReplay of [false,true]) test(
       const replayed = replay(current, at);
       assert.equal(lieferandoClaimHash(replayed), cache.lieferandoCorrections[editorial.id].replayClaimHash, 'actual full edit replay is bound even when promotionEvidence remains newly corrected');
       if (index === 2) assert.notEqual(lieferandoClaimHash(replayed), inputHash, 'Cios title/description replay retains the newer promotionEvidence');
-      result = reconcile(replayed, at); assert.equal(result.quarantined.length, 0); assert.equal(result.deals.length, 1);
+      const approvalInput = index === 0 && repeat === 0 ? { ...replayed, brand: 'Lieferando', logo: '🛵',
+        logoUrl: 'https://freefinder.at/assets/brand-logos/lieferando-lieferando-at.png' } : replayed;
+      result = reconcile(approvalInput, at); assert.equal(result.quarantined.length, 0); assert.equal(result.deals.length, 1);
       current = result.deals[0]; assert.match(current.title, new RegExp(`${percent} %`));
+      assert.equal(current.brand, editorial.brand);
+      if (approvalInput !== replayed) {
+        assert.equal(current.logoUrl, '');
+        assert.equal(current.logo, '🍴');
+      }
       const bridge = cache.lieferandoCorrections[editorial.id];
       assert.equal(bridge.inputHash, inputHash); assert.equal(bridge.resultHash, lieferandoClaimHash(current));
       assert.equal(bridge.observationClaimHash, lieferandoClaimHash(observedCopy));
@@ -469,4 +487,37 @@ for (const index of [0,2]) for (const updateBeforeReplay of [false,true]) test(
   const ownerRead = apiObserved(ownerDeal, laterApiPage(page, ownerDeal, ownerAt, 25), ownerAt, newEdits);
   assert.equal(apiAssess(ownerDeal, ownerRead, { now: ownerAt, cache: { ...cache, lieferandoOffers: { [ownerDeal.id]: ownerRead } },
     edits: newEdits, policy: allowed }).reason, 'new-owner-copy-awaits-current-authorization');
+});
+
+test('only an exact unedited restaurant claim and a current discovery receipt can restore merchant identity', () => {
+  const { page } = actualApi();
+  const { deal, edits } = structuredClone(originalClaims[0]);
+  const original = applyLiveDealEditsToBundle({ deals: [deal] }, { edits }, { checkedAt: apiNow.toISOString() }).bundle.deals[0];
+  const row = apiObserved(original, page, apiNow, edits);
+  const legacy = { ...original, brand: 'Lieferando' };
+  const allowed = { ...policy, lieferandoFreshness: { ...policy.lieferandoFreshness, manualOverrides: [{ id: original.id,
+    url: original.url, brand: original.brand, approvedAt: original.approvedAt, editHash: lieferandoEditHash(original, edits) }] } };
+  const run = (input, proof = row, extra = {}) => apiAssess(input, proof, { policy: allowed, edits, ...extra });
+  assert.equal(row.status, 'verified');
+  assert.deepEqual(run(legacy).merchantIdentity, { from: 'Lieferando', to: 'Marden' });
+  for (const [input, proof, extra] of [
+    [{ ...legacy, distance: 'Other branch, 1120 Wien' }, row],
+    [{ ...legacy, liveEditedFields: ['brand'] }, row],
+    [{ ...legacy, photoUrl: 'https://example.test/retained.jpg' }, row],
+    [legacy, { ...row, brand: 'Other Restaurant' }],
+    [legacy, row, { now: new Date(Date.parse(row.checkedAt) + 24 * hour) }],
+    [legacy, row, { edits: [{ ...edits[0], updatedAt: apiNow.toISOString() }] }],
+  ]) {
+    const result = run(input, proof, extra);
+    assert.equal(result.status, 'unverified');
+    assert.equal(result.patch, undefined);
+  }
+  const state = { version: 1, quarantined: [], corrections: [] };
+  const publishingPolicy = { ...allowed, sourceBackedCorrections: true };
+  const held = reconcileLieferandoFreshness([legacy], { state, edits, policy: publishingPolicy, now });
+  assert.equal(held.deals.length, 0);
+  const stillHeld = reconcileLieferandoFreshness([], { state, edits, policy: publishingPolicy,
+    cache: proofCache(row), now: apiNow, maintenancePolicy: { protectedMerchants: ['Marden'] } });
+  assert.equal(stillHeld.deals.length, 0, 'merchant repair cannot reopen a hold for a protected seller');
+  assert.equal(stillHeld.recovered.length, 0);
 });

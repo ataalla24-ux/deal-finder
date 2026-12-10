@@ -857,28 +857,28 @@ function collectExpiryCandidates(deal, health, now) {
   const contentHints = reliableContentHints(health);
   const manualPeriod = deal.communityDateReview || [deal.slackEditedFields, deal.liveEditedFields].flatMap(fields => Array.isArray(fields) ? fields : [])
     .some(field => /date|datum|valid|expir|ablauf|zeitraum/i.test(field));
+  const addSocialWindow = (source, window, confidence, rank) => {
+    if (!window) return;
+    const validFrom = toIsoDate(window.startDate);
+    const validUntil = toIsoDate(window.endDate);
+    // A start is useful for display, but does not disprove a separately
+    // established end. It may replace an internal review deadline only.
+    if (!validUntil && (window.kind !== 'start' || !validFrom
+      || candidates.some(candidate => candidate.kind !== 'review-ttl' && (candidate.validOn || candidate.validUntil)))) return;
+    const raw = window.kind === 'start' ? `Ab ${validFrom}` : window.evidence;
+    add(source, raw, { kind: window.kind, raw, validFrom, validUntil, confidence }, rank);
+  };
   if (isSocialPostDeal(deal) && !manualPeriod) {
     const captionWindow = extractActiveOfferWindow([deal.title, deal.description, deal.metaGraphCaption,
       deal.evidence?.textSample].filter(Boolean).join(' '), { now, pubDate: deal.sourcePublishedAt || deal.pubDate });
-    if (captionWindow?.endDate) add('deal.caption.offer-window', captionWindow.evidence, {
-      kind: captionWindow.kind, raw: captionWindow.evidence,
-      validFrom: toIsoDate(captionWindow.startDate), validUntil: toIsoDate(captionWindow.endDate), confidence: 'high',
-    }, 94);
+    addSocialWindow('deal.caption.offer-window', captionWindow, 'high', 94);
   }
   if (isSocialPostDeal(deal) && !manualPeriod && cleanText(contentHints.title)) {
     const contentWindow = extractActiveOfferWindow(contentHints.title, {
       now,
       pubDate: deal.sourcePublishedAt || deal.pubDate || deal.postTimestamp,
     });
-    if (contentWindow?.endDate) {
-      add('url.contentHints.title', contentWindow.evidence || contentHints.title, {
-        kind: contentWindow.kind || 'end',
-        raw: contentWindow.evidence || '',
-        validFrom: toIsoDate(contentWindow.startDate),
-        validUntil: toIsoDate(contentWindow.endDate),
-        confidence: 'url',
-      }, 98);
-    }
+    addSocialWindow('url.contentHints.title', contentWindow, 'url', 98);
   }
   const hintEvidence = cleanText(hints.targetDateEvidence);
   const hintRaw = cleanText(hints.targetDateRaw);
@@ -1462,7 +1462,10 @@ async function validateDeal(deal, context) {
       && /\d{2}:\d{2}/.test(deal.expiresOriginal || deal.expiryDisplayText || '')
       && selectedExpiry.source.startsWith('url.') && selectedExpiry.validUntil
       && explicitPeriod.validUntil !== selectedExpiry.validUntil;
-    if (!hasReviewedOfferPeriod(deal) && (replacedTimedPeriod || (hasReviewExpiry(deal) && selectedExpiry.kind !== 'review-ttl'))) {
+    const sourceStart = selectedExpiry.kind === 'start'
+      && ['deal.caption.offer-window', 'url.contentHints.title'].includes(selectedExpiry.source);
+    if (!hasReviewedOfferPeriod(deal) && (sourceStart || replacedTimedPeriod
+      || (hasReviewExpiry(deal) && selectedExpiry.kind !== 'review-ttl'))) {
       // Keep the selected source date on subsequent normalization, including
       // when a newer source has replaced a timed offer or a review deadline.
       nextDeal.expiresOriginal = selectedExpiry.raw;

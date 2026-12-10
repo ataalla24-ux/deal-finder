@@ -26,6 +26,8 @@ on:
       - "scripts/test-live-deal-integrity.mjs"
       - "scripts/test-live-deal-duplicates.mjs"
       - "scripts/test-live-deal-source-consistency.mjs"
+      - "scripts/repair-approved-social-start.mjs"
+      - "scripts/test-repair-approved-social-start.mjs"
       - "scripts/test-confirmed-expiry-sweep.mjs"
       - "reviews/live-deal-integrity-policy.json"
       - "scripts/*public-state*.mjs"
@@ -196,7 +198,7 @@ jobs:
           node scripts/test-firecrawl-post-verifier.mjs
 
       - name: Verify complete API evidence audit and publication safeguards
-        run: node --test scripts/test-live-deal-integrity.mjs scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-confirmed-expiry-sweep.mjs
+        run: node --test scripts/test-live-deal-integrity.mjs scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-confirmed-expiry-sweep.mjs scripts/test-repair-approved-social-start.mjs
 
       - name: Validate production feed and derived data
         run: npm run test:production-feed
