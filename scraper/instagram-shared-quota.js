@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const HOUR = 3600000;
@@ -8,6 +8,7 @@ const WIEN_COMBINED = 'wien-combined';
 const WIEN_COMBINED_RESERVED_SLOTS = 8;
 const BRANCH = 'automation/instagram-quota';
 const FILE = 'instagram-quota.json';
+const MAX_QUOTA_BLOB_BYTES = 8 * 1024 * 1024;
 const DEFERRED_GRAPH_TIMEOUT = Symbol('deferredGraphRequestTimeout');
 
 const callerSignal = (input, init) => init && Object.hasOwn(init, 'signal')
@@ -86,6 +87,32 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
   };
   let initialized = false;
   let cached = null;
+  const contentText = async (data) => {
+    if (data?.encoding === 'none') {
+      // GitHub omits inline content above 1 MiB. Pin the fallback to that exact
+      // immutable blob; a moving branch or a supplied download URL is unsafe
+      // for the revision used by the existing compare-and-swap writer.
+      if (data.type !== 'file' || data.content !== '' || !/^[a-f0-9]{40}$/.test(data.sha || '')
+        || !Number.isSafeInteger(data.size) || data.size <= 1024 * 1024 || data.size > MAX_QUOTA_BLOB_BYTES) {
+        throw pause('invalid quota blob metadata');
+      }
+      const blob = await request(`/git/blobs/${data.sha}`);
+      if (blob.status !== 200) throw storageFailure(blob, 'read-state-blob');
+      if (blob.data?.sha !== data.sha || blob.data?.size !== data.size
+        || blob.data?.encoding !== 'base64' || typeof blob.data?.content !== 'string'
+        || blob.data.content.length > Math.ceil(MAX_QUOTA_BLOB_BYTES / 3) * 4 * 2
+        || !/^[A-Za-z0-9+/=\r\n\t ]+$/.test(blob.data.content)) throw pause('invalid quota blob');
+      const bytes = Buffer.from(blob.data.content, 'base64');
+      const hash = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+      if (bytes.length !== data.size || hash !== data.sha) throw pause('quota blob integrity mismatch');
+      const text = bytes.toString('utf8');
+      if (!Buffer.from(text, 'utf8').equals(bytes)) throw pause('invalid quota blob encoding');
+      return text;
+    }
+    if ((data?.encoding !== undefined && data.encoding !== 'base64')
+      || typeof data?.content !== 'string' || !data.content) throw pause('invalid quota content');
+    return Buffer.from(data.content, 'base64').toString('utf8');
+  };
   const initialize = async () => {
     if (initialized) return;
     const ref = await request(`/git/ref/heads/${branch}`);
@@ -110,12 +137,12 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
         await this.compareAndSwap(null, { version: 1, reservations: [], pausedUntil: clock() + initialPauseMs });
         const initialized = await request(`/contents/${file}?ref=${encodeURIComponent(branch)}`);
         if (initialized.status !== 200) throw storageFailure(initialized, 'read-initial-state');
-        const state = JSON.parse(Buffer.from(initialized.data.content, 'base64').toString('utf8'));
+        const state = JSON.parse(await contentText(initialized.data));
         if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)) throw pause('invalid initialized quota');
         return { state, revision: initialized.data.sha };
       }
       if (result.status !== 200) throw storageFailure(result, 'read-state');
-      const state = JSON.parse(Buffer.from(result.data.content, 'base64').toString('utf8'));
+      const state = JSON.parse(await contentText(result.data));
       if (state.version !== 1 || !Array.isArray(state.reservations) || !Number.isFinite(state.pausedUntil)
         || state.reservations.some((r) => !Number.isFinite(r.expiresAt) || !Number.isInteger(r.count) || r.count < 1)) throw pause('invalid quota state');
       cached = { etag: result.etag, entry: { state, revision: result.data.sha } };
@@ -149,7 +176,7 @@ export function githubQuotaStore(env, fetchImpl = globalThis.fetch, {
         const current = await request(`/contents/${file}?ref=${encodeURIComponent(branch)}`);
         if (current.status === 200) {
           if (typeof current.data.sha !== 'string' || typeof current.data.content !== 'string') throw pause('invalid quota reconciliation');
-          if (Buffer.from(current.data.content, 'base64').toString('utf8') === serialized) return true;
+          if (await contentText(current.data) === serialized) return true;
           if (current.data.sha !== revision) return false;
         } else if (current.status === 404) {
           if (revision) return false;
