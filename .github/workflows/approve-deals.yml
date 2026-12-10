@@ -23,41 +23,30 @@ on:
         description: 'Slack user who added the approval reaction'
         required: false
 
-concurrency:
-  group: deal-state-writer
-  cancel-in-progress: false
-  queue: max
-
 jobs:
-  approve-deals:
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
     outputs:
-      published_commit: ${{ steps.push.outputs.published_commit }}
-      published_parent: ${{ steps.push.outputs.published_parent }}
-    
+      source_hash: ${{ steps.source.outputs.source_hash }}
     steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: main
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-
-      - name: 📦 Install Dependencies
-        run: npm ci
-
-      - uses: ./.github/actions/coupon-tools
-
+      - run: npm ci
+      - name: Capture tested source version
+        id: source
+        run: node scripts/workflow-preflight-source.mjs capture
       - name: Test immediate approval safeguards
         run: |
+          node --test scripts/test-workflow-preflight-source.mjs scripts/test-slack-approval-pages-dispatch.mjs
           node scripts/test-generated-state-merge.mjs
           SENTRY_DISABLED=1 node --test scripts/test-isolate-new-approval-photo-failures.mjs scripts/test-community-single-approval.mjs scripts/test-verify-slack-approval-public.mjs
           SENTRY_DISABLED=1 node --test scripts/test-reviewed-social-official-source.mjs
@@ -87,6 +76,49 @@ jobs:
 
       - name: Verify fixed photo publication
         run: SENTRY_DISABLED=1 node --test scripts/test-deal-image-approval-lock.mjs scripts/test-locked-photo-publication.mjs
+
+      - name: Verify the tested sources stayed unchanged
+        env:
+          PREFLIGHT_SOURCE_HASH: ${{ steps.source.outputs.source_hash }}
+        run: node scripts/workflow-preflight-source.mjs verify
+
+  approve-deals:
+    needs: preflight
+    concurrency:
+      group: deal-state-writer
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      published_commit: ${{ steps.push.outputs.published_commit }}
+      published_parent: ${{ steps.push.outputs.published_parent }}
+      feed_changed: ${{ steps.approval.outputs.feed_changed }}
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Verify successful tests against fresh writer sources
+        env:
+          PREFLIGHT_SOURCE_HASH: ${{ needs.preflight.outputs.source_hash }}
+        run: node scripts/workflow-preflight-source.mjs verify
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - uses: ./.github/actions/coupon-tools
 
       - name: ✅ Read Slack ✅ Reactions & Approve
         id: approval
@@ -170,11 +202,12 @@ jobs:
 
   confirm-public-feed:
     needs: approve-deals
-    if: needs.approve-deals.outputs.published_commit != ''
+    if: needs.approve-deals.outputs.published_commit != '' && needs.approve-deals.outputs.feed_changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     permissions:
       contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -184,6 +217,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Start public deployment before checking the approved feed
+        # A GITHUB_TOKEN push does not trigger a push workflow. Start Pages
+        # after releasing the writer; its completed-writer trigger is recovery.
+        # A lost response must not cause another POST. Still try exact readback.
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: timeout --kill-after=5s 20s gh workflow run pages-publication.yml --repo "$GITHUB_REPOSITORY" --ref main -f verify_only=false
       - name: Confirm newly approved offers at the public API
         env:
           APPROVAL_PUBLISHED_COMMIT: ${{ needs.approve-deals.outputs.published_commit }}

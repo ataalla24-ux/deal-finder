@@ -1,0 +1,177 @@
+# Preserve the existing workflow_run subscription name for public verification
+# and Slack live-list synchronization. Internal review-state commits never match.
+name: pages-build-deployment
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/**'
+      - 'scripts/prepare-pages-publication.mjs'
+      - 'scripts/test-pages-publication.mjs'
+      - 'scripts/repository-secret-guard.mjs'
+      - 'scripts/test-pages-public-boundary.rb'
+  workflow_run:
+    workflows:
+      - 'Apify 2 Vienna Food Discovery'
+      - 'Apify Instagram Fresh Scan'
+      - '✅ Approve Deals from Slack'
+      - '⛪ Churches Wien Scraper'
+      - 'Featured Deal Picks'
+      - 'Central Deal Dispatch'
+      - 'Reviewed Deal Guides'
+      - 'Deal Map Reconciliation'
+      - 'Deal Moderation'
+      - 'Firecrawl Key 3 - Consumables'
+      - 'Firecrawl Daily Sync'
+      - 'Firecrawl Key 2 - Food'
+      - 'Firecrawl Key 1 - Gastro'
+      - 'Firecrawl Key 4 - Gastro Discovery'
+      - 'Firecrawl Key 5 - Instagram Gastro'
+      - 'Flights Vienna Scraper'
+      - 'Free Food Provider Discovery'
+      - 'Freikirchen Wien'
+      - 'Generated Deal Image Audit'
+      - 'Gutscheine.at Scraper'
+      - 'Instagram AI Access Check'
+      - 'Instagram AI Agent'
+      - 'Instagram Filter Audit Evidence'
+      - 'Instagram Filter Original Video'
+      - 'Instagram Query Improvement'
+      - 'Instagram Tavily Search Investigation'
+      - 'Live Deal Edit'
+      - 'Live Review Featured Selection'
+      - 'Member Benefits Scraper'
+      - 'Meta Instagram Deal Discovery'
+      - 'Pending Deal Edit'
+      - 'Power Scraper'
+      - 'Refresh Pending Food Photos'
+      - 'Repair Queued Slack Deal'
+      - 'Server Blog'
+      - 'Server Deal Quality'
+      - 'Smart Summary'
+      - 'Social Discovery Read-only Diagnostics'
+      - 'TikTok Deal Scanner'
+      - 'Validate Live Deals'
+      - 'Vienna Merchant Discovery'
+      - 'Wien Deals Combined'
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: 'Build and verify the existing public site without deploying'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+      deployments: read
+    outputs:
+      publish: ${{ steps.scope.outputs.publish }}
+      deploy: ${{ steps.config.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Test publication scope and public/private boundaries offline
+        run: |
+          node --test scripts/test-pages-publication.mjs
+          ruby scripts/test-pages-public-boundary.rb
+          node scripts/repository-secret-guard.mjs
+      - name: Read the last successful public deployment, not an internal receipt commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-pages-publication.mjs --deployed-baseline --proof "$RUNNER_TEMP/pages-baseline.json"
+      - name: Select only changes that affect the published site
+        id: scope
+        run: node scripts/prepare-pages-publication.mjs --plan --baseline "$RUNNER_TEMP/pages-baseline.json"
+      - name: Read existing Pages configuration without changing it
+        if: steps.scope.outputs.publish == 'true'
+        id: config
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pages" > "$RUNNER_TEMP/pages-config.json"
+          node scripts/prepare-pages-publication.mjs --site-config "$RUNNER_TEMP/pages-config.json"
+      - name: Configure existing Pages metadata
+        if: steps.scope.outputs.publish == 'true'
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        with:
+          enablement: false
+      - name: Build with the existing Jekyll exclusions and app associations
+        if: steps.scope.outputs.publish == 'true'
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1
+        with:
+          source: ./docs
+          destination: ./_site
+          build_revision: ${{ github.sha }}
+      - name: Verify every static public file and reject private artifact contents
+        if: steps.scope.outputs.publish == 'true'
+        run: node scripts/prepare-pages-publication.mjs --verify _site --proof output/pages-publication-proof.json
+      - name: Upload verified Pages artifact including app associations
+        if: steps.scope.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: ./_site
+          include-hidden-files: true
+      - name: Keep byte-preservation evidence
+        if: always() && steps.scope.outputs.publish == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pages-publication-proof-${{ github.run_id }}
+          path: output/pages-publication-proof.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  deploy:
+    if: >-
+      needs.build.outputs.publish == 'true' && needs.build.outputs.deploy == 'true' &&
+      github.ref == 'refs/heads/main' && inputs.verify_only != true
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Refuse an obsolete public snapshot while allowing internal-only advancement
+        id: fresh
+        run: node scripts/prepare-pages-publication.mjs --current-main-guard
+      - name: Deploy verified public artifact
+        if: steps.fresh.outputs.current == 'true'
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

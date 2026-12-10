@@ -8,36 +8,43 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/daily-digest.yml'), 'utf8');
-const step = name => workflow.split(`      - name: ${name}\n`)[1]?.split('\n      - name: ')[0];
+const step = name => workflow.split(`      - name: ${name}\n`)[1]?.split('\n      - ')[0];
 const delivery = step('Deliver validated new deals to Slack');
 const run = delivery?.split('        run: |\n')[1]?.split('\n').map(line => line.replace(/^          /, '')).join('\n');
 
-test('Community-only dispatch is opt-in and skips exactly the five upstream source jobs', () => {
+test('Community completion and explicit recovery use the private fast path without unrelated collectors', () => {
   assert.match(workflow, /workflow_dispatch:\s+inputs:\s+community_intake_only:\s+description:[^\n]+\s+type: boolean\s+default: false/);
-  for (const name of ['Refresh Instagram merchant registry', 'Verify fresh Instagram candidates via Graph API',
-    'Reverify Firecrawl outputs', 'Build Deal Source Health', 'Build Social Food loss funnel and review candidates']) {
-    assert.match(step(name), /if:.*steps\.wien-combined\.outputs\.deferred != 'true'.*github\.event_name == 'workflow_dispatch'.*inputs\.community_intake_only == true/);
-  }
-  for (const name of ['Install Dependencies', 'Send validated new deals to Slack', 'Deliver validated new deals to Slack',
-    'Mark posted community submissions as queued', 'Commit dispatch state']) {
-    assert.doesNotMatch(step(name), /if:.*community_intake_only/);
-  }
-  assert.match(delivery, /COMMUNITY_INTAKE_ONLY:.*github\.event_name == 'workflow_dispatch'.*inputs\.community_intake_only == true/);
-  assert.match(workflow, /WATCHDOG_COMMUNITY_RECOVERY:.*github\.event_name == 'workflow_dispatch'.*inputs\.watchdog_community_recovery == true/);
-  assert.match(workflow, /run-name:.*inputs\.watchdog_community_recovery.*'Central community intake catch-up'/);
-  assert.match(workflow, /!\(github\.event\.workflow_run\.path == '\.github\/workflows\/community-submissions\.yml' && github\.event\.workflow_run\.display_title == 'Community intake catch-up'\)/);
-  assert.match(delivery, /COMMUNITY_INTAKE_ONLY:.*env\.WATCHDOG_COMMUNITY_RECOVERY == 'true'/);
+  const expression = workflow.match(/COMMUNITY_ONLY_DISPATCH: \$\{\{ (.+) \}\}/)?.[1];
+  assert.ok(expression, 'the workflow must select its actual Community-only mode');
+  const communityOnly = (eventName, inputs = {}, run = {}) => Boolean(Function('github', 'inputs', `return (${expression});`)({event_name: eventName, event: {workflow_run: run}}, inputs));
+  const completed = {path: '.github/workflows/community-submissions.yml', name: 'Community Deal Intake', conclusion: 'success'};
+  assert.equal(communityOnly('workflow_run', {}, completed), true, 'normal intake completion is fast without manual inputs');
+  assert.equal(communityOnly('workflow_dispatch', {community_intake_only: true}), true);
+  assert.equal(communityOnly('workflow_dispatch', {watchdog_community_recovery: true}), true);
+  for (const [event, inputs, run] of [
+    ['schedule', {}, completed], ['workflow_dispatch', {}, {}],
+    ['workflow_run', {}, {...completed, path: '.github/workflows/power-scraper.yml'}],
+    ['workflow_run', {}, {...completed, name: 'Unrelated collector'}],
+    ['workflow_run', {}, {...completed, conclusion: 'failure'}],
+  ]) assert.equal(communityOnly(event, inputs, run), false, JSON.stringify({event, inputs, run}));
   for (const name of ['Refresh Instagram merchant registry', 'Verify fresh Instagram candidates via Graph API',
     'Reverify Firecrawl outputs', 'Build Deal Source Health', 'Build Social Food loss funnel and review candidates',
-    'Commit dispatch state']) {
-    assert.match(step(name), /if:.*env\.WATCHDOG_COMMUNITY_RECOVERY != 'true'/);
+    'Measure source-to-public coverage without extra requests', 'Commit dispatch state']) {
+    assert.match(step(name), /if:.*steps\.wien-combined\.outputs\.deferred != 'true'/);
+    assert.match(step(name), /if:.*env\.COMMUNITY_ONLY_DISPATCH != 'true'/);
   }
+  for (const name of ['Install Dependencies', 'Send validated new deals to Slack', 'Deliver validated new deals to Slack',
+    'Mark posted community submissions as queued']) {
+    assert.doesNotMatch(step(name), /if:.*COMMUNITY_ONLY_DISPATCH/);
+  }
+  assert.match(delivery, /COMMUNITY_INTAKE_ONLY:.*env\.COMMUNITY_ONLY_DISPATCH/);
+  assert.match(workflow, /run-name:.*'Central community intake catch-up'.*'Central community intake'/);
+  assert.match(workflow, /!\(github\.event\.workflow_run\.path == '\.github\/workflows\/community-submissions\.yml' && github\.event\.workflow_run\.display_title == 'Community intake catch-up'\)/);
   const intake = fs.readFileSync(path.join(root, '.github/workflows/community-submissions.yml'), 'utf8');
   assert.match(intake, /run-name:.*inputs\.watchdog_recovery.*'Community intake catch-up'/);
   assert.match(intake, /watchdog_recovery:\s+description:[^\n]+\s+type: boolean\s+default: false/);
   assert.match(intake, /dispatch-watchdog-delivery:\s+needs: intake\s+if:.*inputs\.watchdog_recovery == true/);
   assert.match(intake, /actions: write[\s\S]*gh workflow run daily-digest\.yml --repo "\$GITHUB_REPOSITORY" --ref main -f watchdog_community_recovery=true/);
-
   assert.match(intake, /load-intake\s+node scraper\/fetch-community-submissions\.js\s+node scripts\/community-private-state\.mjs save-intake/);
   const approval = fs.readFileSync(path.join(root, '.github/workflows/approve-deals.yml'), 'utf8');
   assert.match(approval, /run-name:.*inputs\.message_ts.*'Slack approval targeted'.*'Slack approval full scan'/);

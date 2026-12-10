@@ -3,6 +3,14 @@ on:
   workflow_dispatch: {}
   pull_request:
     paths:
+      - 'scripts/workflow-preflight-source.mjs'
+      - 'scripts/test-workflow-preflight-source.mjs'
+      - 'scripts/test-slack-approval-pages-dispatch.mjs'
+      - 'scripts/test-queue-workflow-safety.mjs'
+      - 'scripts/test-community-intake-dispatch.mjs'
+      - '.github/workflows/approve-deals.yml'
+      - '.github/workflows/community-submissions.yml'
+      - '.github/workflows/daily-digest.yml'
       - 'scripts/generated-image-audit.mjs'
       - '.github/workflows/generated-deal-image-audit.yml'
       - 'scraper/generated-deal-images.js'
@@ -118,6 +126,14 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/workflow-preflight-source.mjs'
+      - 'scripts/test-workflow-preflight-source.mjs'
+      - 'scripts/test-slack-approval-pages-dispatch.mjs'
+      - 'scripts/test-queue-workflow-safety.mjs'
+      - 'scripts/test-community-intake-dispatch.mjs'
+      - '.github/workflows/approve-deals.yml'
+      - '.github/workflows/community-submissions.yml'
+      - '.github/workflows/daily-digest.yml'
       - 'scripts/generated-image-audit.mjs'
       - '.github/workflows/generated-deal-image-audit.yml'
       - 'scraper/generated-deal-images.js'
@@ -244,6 +260,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
+      - name: Verify tested writer sources and queue boundaries
+        run: |
+          node --test scripts/test-workflow-preflight-source.mjs scripts/test-community-intake-dispatch.mjs scripts/test-slack-approval-pages-dispatch.mjs
+          node scripts/test-queue-workflow-safety.mjs
       - run: >-
           node --test scripts/test-approval-source-copy.mjs scripts/test-approved-copy.mjs
           scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-source-bogo-campaign.mjs

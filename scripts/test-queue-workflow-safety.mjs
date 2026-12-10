@@ -33,10 +33,15 @@ assert.ok(removalWorkflow.indexOf('node scripts/sync-featured-deal-references.mj
 assert.ok(removalWorkflow.indexOf('node scripts/sync-featured-deal-references.mjs')
   < removalWorkflow.indexOf('npm run test:production-feed'), 'Featured references must be repaired before validation');
 
-function concurrencyFor(file) {
-  const text = workflows.get(file) || '';
-  const match = text.match(/(?:^|\n)concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*([^\n]+)/);
-  assert.ok(match, `${file} must define top-level concurrency`);
+function workflowJob(file, name) {
+  return (workflows.get(file) || '').match(new RegExp(`^  ${name}:\\s*\\n([\\s\\S]*?)(?=^  [\\w-]+:\\s*\\n|$(?![\\s\\S]))`, 'm'))?.[1] || '';
+}
+function concurrencyFor(file, job) {
+  const text = job ? workflowJob(file, job) : workflows.get(file) || '';
+  const match = text.match(job
+    ? /(?:^|\n)    concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*([^\n]+)/
+    : /(?:^|\n)concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*([^\n]+)/);
+  assert.ok(match, `${file}${job ? `/${job}` : ''} must define its writer concurrency`);
   assert.equal(match[2].trim(), 'false', `${file} must never cancel its active run`);
   return match[1].trim();
 }
@@ -92,7 +97,7 @@ const collectors = new Map([
 ]);
 for (const [file, expectedGroup] of collectors) {
   const text = workflows.get(file) || '';
-  assert.equal(concurrencyFor(file), expectedGroup, `${file} must run independently`);
+  assert.equal(concurrencyFor(file, file === 'community-submissions.yml' ? 'intake' : undefined), expectedGroup, `${file} must run independently`);
   assert.doesNotMatch(text, /scraper\/slack-notify\.js/, `${file} must not publish deals directly`);
   assert.doesNotMatch(text, /docs\/deals-pending-all\.json/, `${file} must not write the shared queue`);
 }
@@ -121,13 +126,39 @@ const sharedStateWriters = [
   'smart-summary.yml',
 ];
 for (const file of sharedStateWriters) {
-  assert.equal(concurrencyFor(file), 'deal-state-writer', `${file} must serialize shared deal state writes`);
+  assert.equal(concurrencyFor(file, file === 'approve-deals.yml' ? 'approve-deals' : undefined), 'deal-state-writer', `${file} must serialize shared deal state writes`);
   assert.match(
     workflows.get(file) || '',
     /uses:\s*actions\/checkout@v4[\s\S]{0,180}\n\s+ref:\s*main(?:\s|$)/,
     `${file} must checkout the latest main after waiting for the shared writer lock`,
   );
 }
+
+for (const file of ['approve-deals.yml', 'community-submissions.yml']) {
+  assert.doesNotMatch(workflows.get(file), /^concurrency:/m, `${file} must not lock read-only follow-up jobs`);
+}
+const approvalPreflight = workflowJob('approve-deals.yml', 'preflight');
+const approvalWriter = workflowJob('approve-deals.yml', 'approve-deals');
+const approvalConfirmation = workflowJob('approve-deals.yml', 'confirm-public-feed');
+assert.match(approvalPreflight, /contents: read/);
+assert.match(approvalPreflight, /ref: \$\{\{ github\.sha \}\}/, 'test commands and checked-out code must share the immutable workflow revision');
+assert.doesNotMatch(approvalPreflight, /ref: main/, 'a newer main must not be certified by an older workflow definition');
+assert.doesNotMatch(approvalPreflight, /group: deal-state-writer|secrets\.|commit-generated\.mjs/);
+assert.match(approvalPreflight, /workflow-preflight-source\.mjs capture[\s\S]*Test immediate approval safeguards[\s\S]*Verify fixed photo publication[\s\S]*workflow-preflight-source\.mjs verify/);
+assert.match(approvalWriter, /needs: preflight/);
+assert.match(approvalWriter, /ref: main[\s\S]*needs\.preflight\.outputs\.source_hash[\s\S]*workflow-preflight-source\.mjs verify[\s\S]*community-private-state\.mjs hydrate/);
+assert.doesNotMatch(approvalConfirmation, /group: deal-state-writer|commit-generated\.mjs/);
+assert.match(approvalConfirmation, /needs: approve-deals[\s\S]*verify-slack-approval-public\.mjs/);
+assert.doesNotMatch(workflowJob('community-submissions.yml', 'dispatch-watchdog-delivery'), /group: deal-state-writer/);
+const intakePreflight = workflowJob('community-submissions.yml', 'preflight');
+const intakeWriter = workflowJob('community-submissions.yml', 'intake');
+assert.match(intakePreflight, /contents: read/);
+assert.match(intakePreflight, /ref: \$\{\{ github\.sha \}\}/, 'Community preflight must test its immutable workflow revision');
+assert.doesNotMatch(intakePreflight, /ref: main/);
+assert.doesNotMatch(intakePreflight, /group: deal-state-writer|secrets\.|community-private-state\.mjs/);
+assert.match(intakePreflight, /workflow-preflight-source\.mjs capture[\s\S]*Test community extraction and manual review[\s\S]*workflow-preflight-source\.mjs verify/);
+assert.match(intakeWriter, /needs: preflight/);
+assert.match(intakeWriter, /ref: main[\s\S]*needs\.preflight\.outputs\.source_hash[\s\S]*workflow-preflight-source\.mjs verify[\s\S]*community-private-state\.mjs load-intake/);
 
 // Model computation can take six full provider deadlines. Only the two jobs
 // that publish state may hold the shared queue used by Slack actions.
