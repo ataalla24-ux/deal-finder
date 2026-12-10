@@ -1,8 +1,10 @@
-import { canonicalSocialPostKey } from './deal-evidence-utils.js';
+import { canonicalInstagramPostKey, canonicalSocialPostKey } from './deal-evidence-utils.js';
 import { concreteFoodOfferTitle, socialOfferDisplayText } from './offer-title-utils.js';
 import { advanceDealLifecycle, lifecycleState } from './deal-lifecycle.js';
 import { extractActiveOfferWindow } from './instagram-ai-validity-utils.js';
 import { discoveryRejection } from './deal-discovery-policy.js';
+import { locationConflictReason } from './deal-factual-guards.js';
+import { hasOriginalViennaExclusion, originalViennaHashtag } from './vienna-hashtag-evidence.js';
 import {
   inferInstagramAccountRole,
   instagramUsernameDisplayName,
@@ -247,6 +249,42 @@ function mediaAudit(input = {}) {
   };
 }
 
+function matchingGraphReviewPost(post, reference, now) {
+  const postKey = canonicalInstagramPostKey(reference.url);
+  const publishedAt = isoDate(reference.sourcePublishedAt || reference.pubDate);
+  const verifiedAt = Date.parse(post?.verifiedAt || '');
+  const owner = normalizeUsername(reference.ownerUsername);
+  const mediaId = cleanText(reference.metaGraphMediaId || reference.mediaId, 160);
+  return Boolean(postKey && post?.postKey === postKey && canonicalInstagramPostKey(post.url) === postKey
+    && publishedAt && isoDate(post.sourcePublishedAt) === publishedAt
+    && post.sourcePublishedAtSource === 'instagram-graph-timestamp'
+    && verifiedAt >= Date.parse(publishedAt) && verifiedAt <= now.getTime()
+    && owner && normalizeUsername(post.ownerUsername) === owner
+    && cleanText(post.mediaId, 160) && (!mediaId || cleanText(post.mediaId, 160) === mediaId)
+    && (reference.caption === undefined || cleanText(reference.caption) === cleanText(post.caption)));
+}
+
+export function socialFoodReviewGraphViennaExcluded(post, reference = {}, now = new Date()) {
+  return matchingGraphReviewPost(post, reference, now)
+    && Boolean(originalViennaHashtag(post.caption))
+    && hasOriginalViennaExclusion(post.caption);
+}
+
+export function socialFoodReviewGraphViennaHashtag(post, reference = {}, now = new Date()) {
+  if (!matchingGraphReviewPost(post, reference, now)
+    || post.sourceAccountType !== 'merchant' || post.isRepost !== false
+    || post.graphAccepted !== false || post.graphRejection !== 'missing-vienna-evidence'
+    || cleanText(post.blockingReason, 120)) return '';
+  const tag = originalViennaHashtag(post.caption);
+  if (!tag) return '';
+  const prose = textWithoutHashtags(post.caption);
+  return foodDrinkScore(prose) > 0 && hasDealSignal(prose)
+    && !isUnsafeSocialFoodReviewContent(prose)
+    && !hasOriginalViennaExclusion(post.caption)
+    && !/\b(?:repost|regram|throwback|rückblick|rueckblick)\b/i.test(prose)
+    && !locationConflictReason({ description: prose }) ? tag : '';
+}
+
 export function normalizeSocialAuditCandidate(input = {}, defaults = {}, now = new Date()) {
   const source = cleanText(input.auditSource || input.source || defaults.source || 'unknown', 120);
   const sourceLabel = cleanText(input.sourceLabel || defaults.sourceLabel || source, 160);
@@ -260,9 +298,8 @@ export function normalizeSocialAuditCandidate(input = {}, defaults = {}, now = n
   const rejectionReason = cleanText(input.rejectionReason || input.reason, 240);
   const pubDate = isoDate(input.pubDate || input.sourcePublishedAt || input.timestamp);
   const pubDateMs = Date.parse(pubDate || '');
-  const ageDays = Number.isFinite(pubDateMs)
-    ? Number(((now.getTime() - pubDateMs) / DAY_MS).toFixed(2))
-    : null;
+  const age = Number.isFinite(pubDateMs) ? (now.getTime() - pubDateMs) / DAY_MS : null;
+  const ageDays = age === null ? null : Number(age.toFixed(2));
   const ownerUsername = normalizeUsername(
     input.ownerUsername || input.accountHandle || input.username || input.sourceAccount,
   );
@@ -278,13 +315,20 @@ export function normalizeSocialAuditCandidate(input = {}, defaults = {}, now = n
     input.mediaEvidence?.ai?.locationText,
   ].filter(Boolean).join(' '));
   const verifiedViennaSignal = input.viennaVerified === true;
-  const viennaSignal = verifiedViennaSignal || contentViennaSignal || explicitViennaSignal;
+  const regularViennaSignal = verifiedViennaSignal || contentViennaSignal || explicitViennaSignal;
+  const graphReference = {
+    url, pubDate, ownerUsername, mediaId: input.id, caption: input.caption,
+  };
+  const graphViennaHashtag = regularViennaSignal ? '' : socialFoodReviewGraphViennaHashtag(defaults.graphOriginal, graphReference, now);
+  const locationEvidenceKind = graphViennaHashtag ? 'original-vienna-hashtag-city-only' : '';
+  const viennaSignal = regularViennaSignal || Boolean(graphViennaHashtag);
   const dealSignal = hasDealSignal(prose);
   const media = mediaAudit(input);
   const directPostUrl = /^https:\/\/(?:www\.|m\.)?(?:instagram\.com\/(?:p|reel|tv)\/|tiktok\.com\/@[^/]+\/video\/)/i.test(url);
-  const fresh = typeof ageDays === 'number' && ageDays >= -0.05 && ageDays <= 7;
+  const fresh = age !== null && age >= -0.05 && age <= 7;
   const ownAccount = isFreeFinderSocialAccount(ownerUsername);
-  const unsafeContent = isUnsafeSocialFoodReviewContent(evidenceText);
+  const unsafeContent = isUnsafeSocialFoodReviewContent(evidenceText)
+    || socialFoodReviewGraphViennaExcluded(defaults.graphOriginal, graphReference, now);
   const expiredOfferWindow = isExpiredSocialFoodReviewContent(evidenceText, pubDate, now);
   const reviewEligible = status === 'rejected'
     && directPostUrl
@@ -326,6 +370,7 @@ export function normalizeSocialAuditCandidate(input = {}, defaults = {}, now = n
     contentViennaSignal,
     explicitViennaSignal,
     verifiedViennaSignal,
+    ...(graphViennaHashtag ? { originalViennaHashtag: graphViennaHashtag, locationEvidenceKind } : {}),
     ownAccount,
     unsafeContent,
     expiredOfferWindow,
@@ -464,6 +509,11 @@ function inferredReviewIdentity(row) {
 function inferredReviewTitle(row, brand) {
   const concrete = concreteFoodOfferTitle(row.displayText || row.textSample);
   if (concrete) return concrete;
+  if (row.locationEvidenceKind === 'original-vienna-hashtag-city-only') {
+    const firstSentence = textWithoutHashtags(row.displayText).split(/[!?;]/, 1)[0].trim();
+    if (firstSentence.length <= 110 && foodDrinkScore(firstSentence) > 0
+      && /\b1\s*\+\s*1\b/i.test(firstSentence)) return firstSentence;
+  }
   const percent = row.textSample.match(/\b(\d{1,2}\s*%\s*Rabatt\s+auf\s+[^.!?📍#⏰]{2,80})/i)?.[1];
   if (percent) {
     const offer = cleanText(percent, 100)
@@ -509,6 +559,8 @@ export function buildSocialFoodReviewDeal(row, now = new Date()) {
       pubDate.getTime() + 7 * DAY_MS,
     ));
   const hasExplicitEnd = Boolean(offerWindow?.endDate);
+  const cityOnly = row.locationEvidenceKind === 'original-vienna-hashtag-city-only';
+  const publicationSource = cityOnly ? 'instagram-graph-timestamp' : `${row.platform}.collector-evidence`;
   const validFrom = offerWindow?.startDate?.toISOString().slice(0, 10) || '';
   const validUntil = hasExplicitEnd
     ? offerWindow.endDate.toISOString()
@@ -527,8 +579,8 @@ export function buildSocialFoodReviewDeal(row, now = new Date()) {
     url: row.url,
     pubDate: row.pubDate,
     sourcePublishedAt: row.pubDate,
-    pubDateSource: `${row.platform}.collector-evidence`,
-    sourcePublishedAtSource: `${row.platform}.collector-evidence`,
+    pubDateSource: publicationSource,
+    sourcePublishedAtSource: publicationSource,
     discoveredAt: now.toISOString(),
     expires: validUntil,
     validFrom,
@@ -541,6 +593,9 @@ export function buildSocialFoodReviewDeal(row, now = new Date()) {
     location: 'Wien',
     city: 'Wien',
     viennaVerified: false,
+    ...(cityOnly ? {
+      viennaEvidence: { verified: true, source: 'instagram-caption-hashtag', detail: row.originalViennaHashtag, scope: 'city' },
+    } : {}),
     qualityScore: Math.max(35, Math.min(69, Number(row.collectorScore || 50))),
     reviewTier: 'manual-food-review',
     socialFoodReview: true,
@@ -561,6 +616,10 @@ export function buildSocialFoodReviewDeal(row, now = new Date()) {
         contentViennaSignal: row.contentViennaSignal,
         explicitViennaSignal: row.explicitViennaSignal,
         verifiedViennaSignal: row.verifiedViennaSignal,
+        ...(cityOnly ? {
+          locationEvidenceKind: row.locationEvidenceKind,
+          originalViennaHashtag: row.originalViennaHashtag,
+        } : {}),
         ownAccount: row.ownAccount,
         unsafeContent: row.unsafeContent,
         expiredOfferWindow: row.expiredOfferWindow,

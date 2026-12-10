@@ -18,6 +18,7 @@ import {
 import { runCheck as runMetaInstagramGraphHealthCheck } from './check-meta-instagram-graph.mjs';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 import { validateApprovalCandidates } from '../scraper/slack-approve.js';
+import { hasOriginalViennaExclusion, originalViennaHashtag } from '../scraper/vienna-hashtag-evidence.js';
 
 const now = new Date('2026-07-17T10:00:00.000Z');
 const config = buildConfig({
@@ -254,6 +255,64 @@ const graphFresh = normalizeGraphMediaItem({
 assert.ok(graphFresh.deal);
 assert.equal(graphFresh.deal.pubDateSource, 'instagram-graph-timestamp');
 assert.equal(graphFresh.deal.viennaEvidence.source, 'verified-merchant-registry');
+
+{
+  const checkedAt = new Date('2026-12-07T20:40:33.014Z');
+  const item = {
+    id: '18121169375059253', username: 'dimsumbabe_at', permalink: 'https://www.instagram.com/reel/DgnilDXNuCW/',
+    timestamp: '2026-12-06T18:53:11.000Z', media_type: 'VIDEO', media_product_type: 'REELS',
+    caption: '1+1 Fruchttee Bubbletea Aktion bei Dimsumbabe! Beim Kauf, ein Weiteres gratis dazu!♥️♨️ Nur für kurze Zeit!\n-\n#boba #bubbletea #aktion #wien #wienstagram',
+  };
+  const account = { username: item.username, accountType: 'merchant', verifiedVienna: false };
+  const context = { sourceType: 'account', sourceName: '@dimsumbabe_at', account };
+  const scan = (raw = item, observed = context, at = checkedAt) => normalizeGraphMediaItem(raw, observed, config, at);
+  const accepted = scan().deal;
+  assert.equal(accepted?.type, 'bogo', 'the original saved offer needs an exact city hashtag but no invented address');
+  assert.deepEqual(accepted.viennaEvidence, { verified: true, source: 'instagram-caption-hashtag', detail: '#wien', scope: 'city' });
+  assert.equal(accepted.viennaVerified, false);
+  assert.equal(accepted.city, 'Wien');
+  assert.equal(accepted.location, 'Wien');
+  assert.equal(accepted.postalCode, '');
+  assert.equal(accepted.address, undefined);
+  assert.equal(accepted.expirySource, 'short-review-ttl');
+  assert.equal(accepted.sourcePublishedAt, item.timestamp);
+  assert.equal(scan(item, context, new Date('2026-12-10T08:06:06.946Z')).rejection, 'post-too-old',
+    'a city hashtag never widens the original post age allowance');
+
+  const positive = ['#WIEN', '(#Wien).', '#vienna', '✨#Vienna!', 'https://merchant.at/#Wien #vienna'];
+  for (const [index, raw] of positive.entries()) {
+    const tag = index < 2 ? '#wien' : '#vienna';
+    assert.equal(originalViennaHashtag(raw), tag);
+    assert.equal(scan({ ...item, caption: item.caption.replace('#wien #wienstagram', raw) }).deal?.viennaEvidence.detail, tag);
+  }
+  const noExactTag = ['#wienstagram', '#wiener', '#vienna2026', '#wien_cafe', '#vienna.cafe', '#wien-cafe',
+    '#wienä', '#vienna\u0301', 'promo#wien', 'https://merchant.at/#wien', 'https://merchant.at/menu?tag=#wien'];
+  const query = { sourceType: 'hashtag', sourceName: '#wien', account: { username: 'viennaeats', verifiedVienna: false } };
+  for (const raw of noExactTag) {
+    assert.equal(originalViennaHashtag(raw), '', raw);
+    const seen = scan({ ...item, caption: item.caption.replace('#wien #wienstagram', raw),
+      _mediaEvidence: { ocrText: '#wien' } }, query);
+    assert.equal(seen.rejection, 'missing-vienna-evidence', raw);
+  }
+  const explicit = scan({ ...item, caption: `${item.caption} In 1150 Wien, Europaplatz 2.` }).deal;
+  assert.equal(explicit?.viennaEvidence.source, 'content');
+  assert.equal(explicit.viennaVerified, true);
+  assert.equal(explicit.postalCode, '1150');
+  for (const text of ['Nur in Graz.', 'Standort: Berlin.', 'Nicht in Wien erhältlich.', 'Wien ist ausgenommen.']) {
+    assert.equal(scan({ ...item, caption: `${item.caption} ${text}` }).deal, null, text);
+  }
+  for (const text of ['Nicht in #Wien erhältlich.', '#Wien ist ausgenommen.', 'Ausgenommen #VIENNA.']) {
+    assert.equal(hasOriginalViennaExclusion(text), true, text);
+    const onlyExcluded = item.caption.replace('#wien #wienstagram', text);
+    assert.equal(scan({ ...item, caption: onlyExcluded }).deal, null, text);
+  }
+  assert.equal(hasOriginalViennaExclusion('Nicht in #Wienerwald.'), false);
+  assert.equal(hasOriginalViennaExclusion('Nicht in #Wien-cafe.'), false);
+  assert.equal(scan({ ...item, is_repost: true }).rejection, 'missing-vienna-evidence');
+  assert.equal(scan({ ...item, caption: `Repost @anderequelle ${item.caption}` }).rejection, 'missing-vienna-evidence');
+  assert.equal(scan({ ...item, caption: `${item.caption} Nur bis 06.12.2026.` }).rejection, 'offer-expired');
+  assert.equal(scan({ ...item, caption: 'Gewinnspiel: Gewinne Bubble Tea. Kommentiere und folge uns. #Wien' }).deal, null);
+}
 
 const graphCreatorMerchant = normalizeGraphMediaItem({
   id: 'graph-creator-merchant',
@@ -531,7 +590,7 @@ const hashtagOnlySignals = normalizeGraphMediaItem({
   permalink: 'https://www.instagram.com/reel/HASHTAGONLY/',
   timestamp: '2026-07-17T08:30:00.000Z',
 }, { sourceType: 'hashtag', sourceName: '#wienevents' }, config, now);
-assert.equal(hashtagOnlySignals.rejection, 'no-concrete-offer', 'hashtags discover posts but never prove an offer or Vienna location');
+assert.equal(hashtagOnlySignals.rejection, 'no-concrete-offer', 'a city hashtag never supplies the promotion itself');
 
 const recommendationOnly = normalizeGraphMediaItem({
   id: 'recommendation-only',

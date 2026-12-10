@@ -20,10 +20,13 @@ import { inspectDealUrlHealth, isVagueExpiry, matchingTimedOfferPeriod, parseExp
 import { hasReviewedOfferPeriod, hasReviewExpiry, isReviewExpirySource } from './offer-period-fields.js';
 import { isHumanReviewedCommunity, resolveCommunityYearlessDate } from './community-review-utils.js';
 import {
+  canonicalInstagramPostKey,
   decodeInstagramShortcodeDate,
   getPublicationEvidence,
   getViennaEvidence as getStructuredViennaEvidence,
+  usesInstagramCaptionHashtag,
 } from './deal-evidence-utils.js';
+import { hasOriginalViennaExclusion, originalViennaHashtag } from './vienna-hashtag-evidence.js';
 import {
   extractActiveOfferWindow,
   hasRecurringOfferSchedule,
@@ -644,6 +647,23 @@ function getRelativeOfferDecision(deal, selectedPublication, now, options = {}) 
   };
 }
 
+function hasExactGraphViennaHashtag(deal, graphEvidence, now) {
+  const postKey = canonicalInstagramPostKey(deal.url);
+  const post = postKey && graphEvidence instanceof Map ? graphEvidence.get(postKey) : null;
+  if (!post || post.postKey !== postKey || canonicalInstagramPostKey(post.url) !== postKey
+      || post.sourcePublishedAtSource !== 'instagram-graph-timestamp' || !cleanText(post.mediaId)
+      || post.isRepost === true || post.blockingReason) return false;
+  const publishedAt = Date.parse(post.sourcePublishedAt);
+  const verifiedAt = Date.parse(post.verifiedAt);
+  if (!(publishedAt <= verifiedAt && verifiedAt <= +now)) return false;
+  const caption = cleanText(post.caption);
+  return Boolean(originalViennaHashtag(caption))
+    && !/\b(?:repost|regram|throwback|rückblick|rueckblick)\b/i.test(caption)
+    && !hasOriginalViennaExclusion(caption)
+    && !hasNonViennaPostalCode(caption)
+    && !locationConflictReason({ ...deal, metaGraphCaption: caption });
+}
+
 function hasSocialViennaEvidence(deal, context = {}) {
   const structured = getStructuredViennaEvidence(deal, {
     registryUsernames: context.registryUsernames,
@@ -653,14 +673,18 @@ function hasSocialViennaEvidence(deal, context = {}) {
   // For social posts a display/default value such as `distance: "Wien"` is
   // not evidence. If no structured evidence exists, require the post content
   // itself to name Vienna or a Vienna postcode.
-  const postText = [
+  let postText = [
     deal.description,
     deal.evidence?.textSample,
   ].map(cleanText).filter(Boolean).join(' ');
+  if (usesInstagramCaptionHashtag(deal)) {
+    postText = postText.replace(/\b(?:https?:\/\/|www\.)\S+/gi, ' ').replace(/#[\p{L}\p{M}\p{N}_.-]+/gu, ' ');
+    if (hasOriginalViennaExclusion(postText)) return false;
+  }
   if (VIENNA_NEGATION_PATTERN.test(postText)
       || hasNonViennaPostalCode(postText)
       || NON_VIENNA_PLACE_PATTERN.test(postText)) return false;
-  return hasViennaSignalInText(postText);
+  return hasViennaSignalInText(postText) || hasExactGraphViennaHashtag(deal, context.graphEvidence, context.now);
 }
 
 function isChurchServiceDeal(deal) {
@@ -1563,6 +1587,7 @@ async function validateDealsForSlack(deals, options = {}) {
     requireVienna,
     allowChurchThisRun: options.allowChurchThisRun ?? shouldAllowChurchThisRun(now, options),
     registryUsernames: options.registryUsernames instanceof Set ? options.registryUsernames : new Set(),
+    graphEvidence: options.graphEvidence,
     urlCache,
     officialFoodCache: new Map(),
     fetchOfficialFoodPage: options.fetchOfficialFoodPage,

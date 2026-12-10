@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { advanceDealLifecycle } from '../scraper/deal-lifecycle.js';
+import { getIndependentViennaEvidence } from '../scraper/build-instagram-merchant-registry.js';
+import { normalizeDeal, prepareSocialFoodReviewDeals } from '../scraper/slack-notify.js';
 import {
   buildSocialFoodArtifacts,
   collectSocialFoodObservations,
@@ -14,9 +16,153 @@ import {
   dedupeAuditRows,
   normalizeLossReason,
   normalizeSocialAuditCandidate,
+  socialFoodReviewGraphViennaExcluded,
+  socialFoodReviewGraphViennaHashtag,
 } from '../scraper/social-food-audit-utils.js';
 
 const now = new Date('2026-08-31T12:00:00.000Z');
+
+const cityPost = {
+  postKey: 'instagram:DgnilDXNuCW',
+  url: 'https://www.instagram.com/reel/DgnilDXNuCW/',
+  mediaId: '18121169375059253',
+  ownerUsername: 'dimsumbabe_at',
+  sourceAccountType: 'merchant',
+  isRepost: false,
+  sourcePublishedAt: '2026-12-06T18:53:11.000Z',
+  sourcePublishedAtSource: 'instagram-graph-timestamp',
+  verifiedAt: '2026-12-07T20:40:33.014Z',
+  graphAccepted: false,
+  graphRejection: 'missing-vienna-evidence',
+  blockingReason: '',
+  caption: '1+1 Fruchttee Bubbletea Aktion bei Dimsumbabe! Beim Kauf, ein Weiteres gratis dazu!♥️♨️ Nur für kurze Zeit! - #boba #bubbletea #aktion #wien #wienstagram',
+};
+const cityPostNow = new Date('2026-12-10T12:00:00.000Z');
+const cityInput = {
+  id: cityPost.mediaId,
+  url: cityPost.url,
+  ownerUsername: cityPost.ownerUsername,
+  caption: cityPost.caption,
+  pubDate: cityPost.sourcePublishedAt,
+  status: 'rejected',
+  reason: cityPost.graphRejection,
+  mediaEvidence: { ocrText: '#vienna' },
+};
+const cityDefaults = { source: 'meta-instagram', sourceLabel: 'Meta Instagram Graph', graphOriginal: cityPost };
+const cityRow = normalizeSocialAuditCandidate(cityInput, cityDefaults, cityPostNow);
+assert.equal(cityRow.reviewEligible, true, 'the stored original merchant caption supplies a city-only review hint');
+assert.equal(cityRow.contentViennaSignal, false);
+assert.equal(cityRow.verifiedViennaSignal, false);
+assert.equal(cityRow.originalViennaHashtag, '#wien');
+assert.equal(cityRow.locationEvidenceKind, 'original-vienna-hashtag-city-only');
+const cityDeal = buildSocialFoodReviewDeal(cityRow, cityPostNow);
+assert.equal(cityDeal.sourcePublishedAt, cityPost.sourcePublishedAt);
+assert.equal(cityDeal.sourcePublishedAtSource, 'instagram-graph-timestamp');
+assert.equal(cityDeal.type, 'bogo');
+assert.match(cityDeal.title, /1\+1 Fruchttee Bubbletea/i);
+assert.match(cityDeal.description, /Beim Kauf, ein Weiteres gratis dazu/i);
+assert.equal(cityDeal.evidence.socialFoodAudit.originalViennaHashtag, '#wien');
+assert.equal(cityDeal.evidence.socialFoodAudit.locationEvidenceKind, 'original-vienna-hashtag-city-only');
+assert.equal(cityDeal.viennaVerified, false);
+assert.equal(cityDeal.address, undefined);
+assert.deepEqual(cityDeal.viennaEvidence, {
+  verified: true, source: 'instagram-caption-hashtag', detail: '#wien', scope: 'city',
+});
+assert.equal(getIndependentViennaEvidence(cityDeal).hasViennaEvidence, false);
+assert.equal(normalizeDeal(cityDeal, 'social-food-review').viennaVerified, false);
+assert.equal(cityDeal.expiryKind, 'review-ttl');
+assert.equal(cityDeal.expirySource, 'short-review-ttl');
+assert.equal(cityDeal.dateConfidence, 'low');
+assert.equal(cityDeal.validUntil, '2026-12-13T12:00:00.000Z');
+assert.equal(cityDeal.pipelineLifecycle.stage, 'extracted');
+assert.equal(socialFoodReviewGraphViennaHashtag(cityPost, cityDeal, cityPostNow), '#wien');
+const cityGraphMap = new Map([[cityPost.postKey, cityPost]]);
+assert.equal(prepareSocialFoodReviewDeals([cityDeal], {
+  now: cityPostNow, graphEvidence: cityGraphMap,
+}).eligible, 1);
+assert.deepEqual(prepareSocialFoodReviewDeals([cityDeal], { now: cityPostNow }).rejectionCounts, {
+  'untrusted-vienna-signal': 1,
+});
+for (const verifiedAt of ['2026-12-06T18:53:10.000Z', '2026-12-30T12:00:00.000Z']) {
+  const graphOriginal = { ...cityPost, verifiedAt };
+  assert.equal(normalizeSocialAuditCandidate(
+    cityInput, { ...cityDefaults, graphOriginal }, cityPostNow,
+  ).reviewEligible, false);
+  assert.deepEqual(prepareSocialFoodReviewDeals([cityDeal], {
+    now: cityPostNow, graphEvidence: new Map([[cityPost.postKey, graphOriginal]]),
+  }).rejectionCounts, { 'untrusted-vienna-signal': 1 });
+}
+assert.deepEqual(prepareSocialFoodReviewDeals([{
+  ...cityDeal,
+  evidence: {
+    socialFoodAudit: { ...cityDeal.evidence.socialFoodAudit, originalViennaHashtag: '#vienna' },
+  },
+}], {
+  now: cityPostNow, graphEvidence: cityGraphMap,
+}).rejectionCounts, { 'untrusted-vienna-signal': 1 });
+
+for (const graphOriginal of [
+  undefined,
+  { ...cityPost, caption: cityPost.caption.replace(' #wien ', ' #wiencity ') },
+  { ...cityPost, caption: cityPost.caption.replace(' #wien ', ' https://example.com/#wien ') },
+  { ...cityPost, caption: cityPost.caption.replace(' #wien ', ' '), sourceNames: ['#wien'] },
+  { ...cityPost, caption: cityPost.caption.replace(' #wien ', ' '), ocrText: '#wien' },
+  { ...cityPost, ownerUsername: 'other_merchant' },
+  { ...cityPost, mediaId: '18121169375059254' },
+  { ...cityPost, postKey: 'instagram:AnotherReel' },
+  { ...cityPost, sourcePublishedAtSource: 'url.instagramShortcode' },
+  { ...cityPost, sourceAccountType: 'creator' },
+  { ...cityPost, isRepost: true },
+  { ...cityPost, blockingReason: 'non-vienna-location' },
+  { ...cityPost, graphRejection: 'non-vienna-location' },
+]) {
+  const row = normalizeSocialAuditCandidate({
+    ...cityInput, keyword: '#wien', originalViennaHashtag: '#wien',
+  }, { ...cityDefaults, graphOriginal }, cityPostNow);
+  assert.equal(row.reviewEligible, false);
+}
+const contradictedCaption = 'Nur in Graz: 1+1 Bubbletea gratis beim Kauf! #wien';
+assert.equal(normalizeSocialAuditCandidate({
+  ...cityInput, caption: contradictedCaption,
+}, { ...cityDefaults, graphOriginal: { ...cityPost, caption: contradictedCaption } }, cityPostNow).reviewEligible, false);
+const throwbackCaption = `Throwback: ${cityPost.caption}`;
+assert.equal(normalizeSocialAuditCandidate({
+  ...cityInput, caption: throwbackCaption,
+}, { ...cityDefaults, graphOriginal: { ...cityPost, caption: throwbackCaption } }, cityPostNow).reviewEligible, false);
+const excludedPost = { ...cityPost, caption: `${cityPost.caption}\nWien ist ausgenommen.` };
+const excludedCity = normalizeSocialAuditCandidate({
+  ...cityInput, caption: excludedPost.caption,
+}, { ...cityDefaults, graphOriginal: excludedPost }, cityPostNow);
+assert.equal(excludedCity.contentViennaSignal, true);
+assert.equal(excludedCity.reviewEligible, false, 'explicit exclusion wins over positive-looking prose and hashtag');
+assert.equal(socialFoodReviewGraphViennaExcluded(excludedPost, cityDeal, cityPostNow), true);
+const legacyAudit = { ...cityDeal.evidence.socialFoodAudit, contentViennaSignal: true };
+delete legacyAudit.locationEvidenceKind;
+delete legacyAudit.originalViennaHashtag;
+assert.deepEqual(prepareSocialFoodReviewDeals([{
+  ...cityDeal, evidence: { socialFoodAudit: legacyAudit },
+}], {
+  now: cityPostNow, graphEvidence: new Map([[cityPost.postKey, excludedPost]]),
+}).rejectionCounts, { 'outside-vienna': 1 });
+assert.equal(normalizeSocialAuditCandidate(
+  cityInput, cityDefaults, new Date('2026-12-13T18:53:12.000Z'),
+).reviewEligible, false, 'city-only evidence never widens the exact seven-day age guard');
+
+const cityEvidenceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'social-graph-city-audit-'));
+try {
+  fs.writeFileSync(path.join(cityEvidenceDir, 'instagram-graph-post-evidence.json'), JSON.stringify({ posts: [cityPost] }));
+  fs.writeFileSync(path.join(cityEvidenceDir, 'instagram-ai-report.json'), JSON.stringify({
+    candidateAudit: [{ ...cityInput, graphOriginal: cityPost }],
+  }));
+  const collected = collectSocialFoodObservations({ docsDir: cityEvidenceDir, now: cityPostNow });
+  assert.equal(collected.observations.find(row => row.source === 'instagram-ai')?.reviewEligible, false);
+  assert.equal(collected.observations.find(row => row.source === 'meta-instagram')?.reviewEligible, true);
+  const review = buildSocialFoodArtifacts({ ...collected, now: cityPostNow }).review;
+  assert.equal(review.totalDeals, 1);
+  assert.equal(review.deals[0].url, cityPost.url);
+} finally {
+  fs.rmSync(cityEvidenceDir, { recursive: true, force: true });
+}
 
 const reviewable = normalizeSocialAuditCandidate({
   url: 'https://www.instagram.com/reel/FOOD123/',

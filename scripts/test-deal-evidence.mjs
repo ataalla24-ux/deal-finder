@@ -11,6 +11,7 @@ import {
   extractStructuredOwnerUsername,
   getPublicationEvidence,
   getViennaEvidence,
+  mergeDealEvidence,
   mergeDuplicateDealRecords,
   semanticCrossPlatformOfferKey,
   semanticSocialOfferKey,
@@ -211,6 +212,17 @@ try {
   }));
   const excludedFixture = path.join(registryFixture, 'empty.json');
   fs.writeFileSync(excludedFixture, '{}');
+  const captionHashtagDeals = ['WIENHASHTAGONE', 'WIENHASHTAGTWO'].map(shortcode => ({
+    id: shortcode, ownerUsername: 'hashtag.cafe', sourceAccountType: 'merchant',
+    brand: 'Hashtag Café', title: '1+1 Kaffee', category: 'kaffee',
+    url: `https://www.instagram.com/p/${shortcode}/`,
+    description: '1+1 Kaffee heute. #wien',
+    city: 'Wien', distance: 'Wien', location: 'Wien', viennaVerified: false,
+    viennaEvidence: { verified: true, source: 'instagram-caption-hashtag', detail: '#wien', scope: 'city' },
+    sourcePublishedAt: '2026-07-23T08:00:00.000Z', sourcePublishedAtSource: 'instagram-graph-timestamp',
+  }));
+  fs.writeFileSync(path.join(registryFixture, 'deals-pending-meta-instagram.json'), JSON.stringify({ deals: captionHashtagDeals }));
+  fs.writeFileSync(path.join(registryFixture, 'deals-pending-all.json'), JSON.stringify({ deals: captionHashtagDeals }));
   const merchantRegistry = buildInstagramMerchantRegistry({
     now: new Date('2026-07-23T12:00:00.000Z'), write: false, docsDir: registryFixture,
     watchlistPath, historicalSentPath, graphEvidencePath: excludedFixture, moderationPath: excludedFixture,
@@ -221,6 +233,16 @@ try {
   const discoveryAccount = merchantRegistry.accounts.find((entry) => entry.username === 'viennaeats');
   assert.equal(discoveryAccount.accountType, 'discovery');
   assert.equal(discoveryAccount.viennaVerified, false, 'discovery publishers never become trusted merchant locations');
+  const captionHashtagMerchant = merchantRegistry.accounts.find((entry) => entry.username === 'hashtag.cafe');
+  assert.equal(captionHashtagMerchant.structuredOwnerOccurrences, 2);
+  assert.equal(captionHashtagMerchant.viennaHits, 0, 'synthetic cities of two reviewed post leads cannot certify a merchant');
+  assert.equal(captionHashtagMerchant.viennaVerified, false);
+  const mergedCityTag = mergeDealEvidence(captionHashtagDeals[0], captionHashtagDeals[0]);
+  assert.equal(mergedCityTag.viennaEvidence.source, 'instagram-caption-hashtag', 'merging exact mirrors preserves city-tag provenance');
+  assert.equal(mergedCityTag.viennaVerified, false);
+  assert.equal(getIndependentViennaEvidence({
+    ...captionHashtagDeals[0], address: 'Neubaugasse 12, 1070 Wien',
+  }).hasViennaEvidence, true, 'an independently present address still qualifies');
 } finally {
   fs.rmSync(registryFixture, { recursive: true, force: true });
 }

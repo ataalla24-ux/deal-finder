@@ -201,7 +201,7 @@ export function collectSocialFoodObservations(options = {}) {
             ocrText: post.ocrText,
             analyzedAt: post.verifiedAt,
           },
-        }, defaults, now));
+        }, { ...defaults, graphOriginal: post }, now));
       }
     }
     runMetrics.push(sourceRunMetrics(spec, report));

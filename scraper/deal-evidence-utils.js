@@ -515,8 +515,16 @@ function coordinatesFromDeal(deal = {}) {
   return Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : null;
 }
 
+export function usesInstagramCaptionHashtag(deal = {}) {
+  return [deal.viennaEvidence, deal.evidence?.viennaEvidence].some(evidence =>
+    cleanText(evidence?.source || evidence?.type) === 'instagram-caption-hashtag');
+}
+
 export function getViennaEvidence(deal = {}, options = {}) {
   if (locationConflictReason(deal)) return { hasViennaEvidence: false, type: 'conflict', value: '' };
+  // A caption hashtag can route a post for review, but its derived city
+  // label does not verify a merchant or a redemption location.
+  const captionTagOnly = usesInstagramCaptionHashtag(deal);
   const declaredViennaEvidence = deal.viennaEvidence || deal.evidence?.viennaEvidence;
   if (declaredViennaEvidence && typeof declaredViennaEvidence === 'object' && !Array.isArray(declaredViennaEvidence)
       && declaredViennaEvidence.verified === true
@@ -535,7 +543,7 @@ export function getViennaEvidence(deal = {}, options = {}) {
     };
   }
 
-  if ((deal.viennaVerified === true || deal.locationVerified === true)
+  if (!captionTagOnly && (deal.viennaVerified === true || deal.locationVerified === true)
       && VIENNA_CITY_PATTERN.test(cleanText(deal.city || deal.location?.city))) {
     return { hasViennaEvidence: true, type: 'verified-flag', value: 'verified Vienna location' };
   }
@@ -561,7 +569,7 @@ export function getViennaEvidence(deal = {}, options = {}) {
   }
 
   const structuredCity = cleanText(deal.city || deal.location?.city || deal.venue?.city);
-  if (VIENNA_CITY_PATTERN.test(structuredCity)) {
+  if (!captionTagOnly && VIENNA_CITY_PATTERN.test(structuredCity)) {
     return { hasViennaEvidence: true, type: 'structured-city', value: structuredCity };
   }
 

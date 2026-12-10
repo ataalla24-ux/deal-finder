@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
 import { extractTargetPageDateHints } from '../scraper/expiry-utils.js';
+import { enrichDealWithInstagramGraphEvidence } from '../scraper/instagram-graph-evidence.js';
 
 const couponNow = new Date('2026-11-07T12:00:00Z');
 for (const [slug, brand, endLabel, validUntil, updatedAt] of [
@@ -86,6 +87,64 @@ const discoveryOnly = await validate({
 assert.equal(discoveryOnly.decision.allowed, false);
 assert.match(discoveryOnly.decision.reasons.join(' '), /kein echtes Social-Post-Datum/);
 assert.match(discoveryOnly.decision.reasons.join(' '), /nicht eindeutig in Wien/);
+
+const graphTagKey = 'instagram:VALIDITY_EVIDENCE';
+const graphTagPost = {
+  postKey: graphTagKey,
+  url: 'https://www.instagram.com/reel/VALIDITY_EVIDENCE/',
+  caption: 'Der zweite Kaffee ist gratis. #Wien',
+  mediaId: '17900000000000001',
+  sourcePublishedAt: '2026-07-16T08:00:00.000Z',
+  sourcePublishedAtSource: 'instagram-graph-timestamp',
+  verifiedAt: '2026-07-17T11:00:00.000Z',
+};
+const originalTagIndex = new Map([[graphTagKey, graphTagPost]]);
+const originalTagDeal = enrichDealWithInstagramGraphEvidence(baseSocialDeal, originalTagIndex, { now }).deal;
+const exactGraphTag = await validate(originalTagDeal, { graphEvidence: originalTagIndex });
+assert.equal(exactGraphTag.decision.allowed, true, exactGraphTag.decision.reasons.join(' '));
+assert.equal(exactGraphTag.deal.address || '', '');
+const graphTagCollectorDeal = enrichDealWithInstagramGraphEvidence({
+  ...baseSocialDeal,
+  city: 'Wien',
+  location: 'Wien',
+  caption: graphTagPost.caption,
+  description: graphTagPost.caption,
+  viennaVerified: false,
+  viennaEvidence: { verified: true, source: 'instagram-caption-hashtag', detail: '#wien', scope: 'city' },
+}, originalTagIndex, { now }).deal;
+assert.equal(graphTagCollectorDeal.viennaEvidence.source, 'instagram-caption-hashtag');
+assert.equal(graphTagCollectorDeal.viennaVerified, false);
+assert.equal((await validate(graphTagCollectorDeal, { graphEvidence: originalTagIndex })).decision.allowed, true);
+for (const description of [
+  graphTagPost.caption,
+  'Zweiter Kaffee gratis. #wien.food',
+  'Zweiter Kaffee gratis. Siehe https://example.com/aktionen/wien',
+]) {
+  const result = await validate({ ...graphTagCollectorDeal, description });
+  assert.match(result.decision.reasons.join(' '), /nicht eindeutig in Wien/,
+    'a caption-tag record needs a matched Graph original when its only signal is a tag or link');
+}
+assert.equal((await validate({ ...graphTagCollectorDeal, description: 'Zweiter Kaffee gratis in Wien. #wien' })).decision.allowed, true);
+assert.equal((await validate({ ...graphTagCollectorDeal, address: 'Neubaugasse 12, 1070 Wien' })).decision.allowed, true);
+assert.match((await validate(originalTagDeal)).decision.reasons.join(' '), /nicht eindeutig in Wien/,
+  'serialized Graph flags and text alone do not prove a current exact lookup');
+for (const original of [
+  { ...graphTagPost, url: 'https://www.instagram.com/p/OTHERPOST/' },
+  { ...graphTagPost, verifiedAt: '2026-07-15T08:00:00.000Z' },
+  { ...graphTagPost, verifiedAt: '2026-07-18T08:00:00.000Z' },
+  { ...graphTagPost, caption: 'Zweiter Kaffee gratis. https://example.com/?q=#wien' },
+  { ...graphTagPost, caption: 'Zweiter Kaffee gratis. #wienfood' },
+  { ...graphTagPost, caption: 'Nur in Graz: zweiter Kaffee gratis. #wien' },
+  { ...graphTagPost, caption: 'Nicht in Wien verfügbar. Zweiter Kaffee gratis. #wien' },
+  { ...graphTagPost, caption: 'Wien ist ausgenommen. Zweiter Kaffee gratis. #wien' },
+  ...['Repost', 'Regram', 'Throwback', 'Rückblick', 'Rueckblick'].map(label => ({
+    ...graphTagPost, isRepost: false, caption: `${label}: zweiter Kaffee gratis. #wien`,
+  })),
+  { ...graphTagPost, isRepost: true },
+]) {
+  const result = await validate(originalTagDeal, { graphEvidence: new Map([[graphTagKey, original]]) });
+  assert.match(result.decision.reasons.join(' '), /nicht eindeutig in Wien/);
+}
 
 const urlInspectionDateOnly = await validate({
   ...baseSocialDeal,

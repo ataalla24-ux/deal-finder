@@ -36,6 +36,7 @@ import {
 } from './deal-moderation-utils.js';
 import { extractDealsFromThreadMessages } from './slack-digest-utils.js';
 import {
+  canonicalInstagramPostKey,
   canonicalSocialPostKey,
   extractStructuredOwnerUsername,
   getPublicationEvidence,
@@ -60,6 +61,8 @@ import {
   isHardSocialRejection,
   hasTrustedSocialFoodViennaSignal,
   isUnsafeSocialFoodReviewContent,
+  socialFoodReviewGraphViennaExcluded,
+  socialFoodReviewGraphViennaHashtag,
 } from './social-food-audit-utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -692,6 +695,10 @@ function prepareSocialFoodReviewDeals(deals, options = {}) {
   for (const deal of ensureArray(deals)) {
     const audit = ensureObject(deal?.evidence?.socialFoodAudit);
     const postKey = dealPostKey(deal);
+    const graphOriginal = options.graphEvidence instanceof Map
+      ? options.graphEvidence.get(canonicalInstagramPostKey(deal.url)) : null;
+    const cityTagOnly = audit.locationEvidenceKind === 'original-vienna-hashtag-city-only';
+    const checkedCityTag = cityTagOnly ? socialFoodReviewGraphViennaHashtag(graphOriginal, deal, now) : '';
     const publishedAt = new Date(cleanText(deal?.sourcePublishedAt || deal?.pubDate));
     const ageDays = Number.isNaN(publishedAt.getTime())
       ? null
@@ -703,7 +710,7 @@ function prepareSocialFoodReviewDeals(deals, options = {}) {
     ].filter(Boolean).join(' '), 8000);
     let reason = '';
     if (deal?.socialFoodReview !== true) reason = 'not-social-food-review';
-    else if (locationConflictReason(deal)) reason = 'outside-vienna';
+    else if (locationConflictReason(deal) || socialFoodReviewGraphViennaExcluded(graphOriginal, deal, now)) reason = 'outside-vienna';
     else if (!isSocialPostKey(postKey)) reason = 'not-direct-social-post';
     else if (ageDays === null) reason = 'missing-post-date';
     else if (ageDays < -0.05) reason = 'future-post-date';
@@ -711,11 +718,13 @@ function prepareSocialFoodReviewDeals(deals, options = {}) {
     else if (Number(audit.foodDrinkScore || 0) <= 0) reason = 'missing-food-signal';
     else if (audit.dealSignal !== true) reason = 'missing-deal-signal';
     else if (audit.viennaSignal !== true) reason = 'missing-vienna-signal';
+    else if (cityTagOnly && (!checkedCityTag || checkedCityTag !== audit.originalViennaHashtag)) reason = 'untrusted-vienna-signal';
     else if (audit.ownAccount === true || isFreeFinderSocialAccount(deal?.ownerUsername)) reason = 'freefinder-self-post';
     else if (audit.unsafeContent === true || isUnsafeSocialFoodReviewContent(reviewText)) reason = 'unsafe-review-content';
     else if (audit.contentViennaSignal !== true
       && audit.explicitViennaSignal !== true
       && audit.verifiedViennaSignal !== true
+      && !checkedCityTag
       && !hasTrustedSocialFoodViennaSignal(reviewText)) reason = 'untrusted-vienna-signal';
     else if (audit.expiredOfferWindow === true || isExpiredSocialFoodReviewContent(
       reviewText,
@@ -764,6 +773,7 @@ function loadSocialFoodReviewArtifact(options = {}) {
     return {
       ...prepareSocialFoodReviewDeals(normalized, {
         now,
+        graphEvidence: options.graphEvidence,
         maxAgeDays: Math.min(7, Number(payload?.policy?.maxPostAgeDays || 7)),
       }),
       status: 'loaded',
@@ -2106,7 +2116,7 @@ async function main() {
   }
   existingQueue = deduplicatedQueue;
   const validityUrlCache = new Map();
-  const recentQueueValidation = await revalidateRecentPostedQueue(existingQueue, { urlCache: validityUrlCache });
+  const recentQueueValidation = await revalidateRecentPostedQueue(existingQueue, { urlCache: validityUrlCache, graphEvidence });
   existingQueue = recentQueueValidation.deals;
   if (recentQueueValidation.blocked > 0) {
     console.log(
@@ -2161,7 +2171,7 @@ async function main() {
   const regularPendingDeals = preSlackQueueFilter.deals.filter((deal) => !isCommunitySubmission(deal) && !(
     deal.firecrawlReview === true && isKey4ReviewDeal(deal)
   ) && deal.socialFoodReview !== true);
-  const validatedRun = await validateAndDedupeDealsForSlack(regularPendingDeals, { urlCache: validityUrlCache });
+  const validatedRun = await validateAndDedupeDealsForSlack(regularPendingDeals, { urlCache: validityUrlCache, graphEvidence });
   const validation = validatedRun.validation;
   const freshDeals = validatedRun.allowedDeals.map((deal) => (
     advanceDealLifecycle(deal, 'validator-passed', { at: runNow })

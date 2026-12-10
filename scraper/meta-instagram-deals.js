@@ -18,6 +18,7 @@ import { extractLowFoodPrice, getAdFoodBenefitRejection, getMetaNonOfferRejectio
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 import { locationConflictReason } from './deal-factual-guards.js';
+import { hasOriginalViennaExclusion, originalViennaHashtag } from './vienna-hashtag-evidence.js';
 import { explicitBogoProduct, polishOfferTitle } from './offer-title-utils.js';
 import { inferPreferredBrand } from './deal-normalization-utils.js';
 import {
@@ -164,6 +165,7 @@ const EXPLICIT_PROMOTION_BEYOND_GENERIC_FREE_PATTERN = /(?:\b\d{1,2}\s*%|\b1\s*[
 
 const OUTSIDE_VIENNA_LOCATION_PATTERN = /\b(?:in|bei|am|im|standort(?:e)?\s*:?|location\s*:?)\s+(?:st\.?\s*p(?:ö|oe)lten|graz|linz|salzburg|innsbruck|klagenfurt|eisenstadt|bregenz|wiener\s+neustadt|wr\.?\s+neustadt|krems|bratislava)\b/i;
 const WIDE_AVAILABILITY_PATTERN = /\b(?:österreichweit|oesterreichweit|austria[- ]?wide|online|alle[nr]?\s+(?:filialen|standorten))\b/i;
+const VIENNA_HASHTAG_SOURCE = 'instagram-caption-hashtag';
 
 const VIENNA_PATTERNS = [
   /\bwien\b/i,
@@ -376,6 +378,20 @@ function textWithoutHashtags(value) {
 function graphLocationText(caption, ocrText, aiLocation = '') {
   return [textWithoutHashtags(caption), aiLocation,
     ocrText.match(/\b1(?:0[1-9]|1\d|2[0-3])0\s+(?:Wien|Vienna)\b/i)?.[0]].filter(Boolean).join(' ');
+}
+
+function graphViennaEvidence(item, caption, ocrText, aiLocation, account, config) {
+  const tag = item?.is_repost === true || /\b(?:repost|regram|throwback|rückblick|rueckblick)\b/i.test(caption)
+    ? '' : originalViennaHashtag(caption);
+  if (tag && hasOriginalViennaExclusion(caption)) {
+    return { verified: false, source: 'location-conflict', detail: 'Vienna excluded in original caption' };
+  }
+  const evidence = findViennaEvidence({
+    caption: graphLocationText(caption, ocrText, aiLocation),
+    username: item?.username || account?.username,
+  }, account, config);
+  if (evidence.verified || evidence.source || !tag || hasConflictingOutsideViennaLocation(caption)) return evidence;
+  return { verified: true, source: VIENNA_HASHTAG_SOURCE, detail: tag, scope: 'city' };
 }
 
 function hasConflictingOutsideViennaLocation(value) {
@@ -989,6 +1005,7 @@ function isOrganicFresh(sourcePublishedAt, expiry, now, config) {
 }
 
 function buildDealBase({ id, brand, title, description, type, category, url, pubDate, pubDateSource, expiry, viennaEvidence, now, source, originSource, evidence }) {
+  const captionHashtagOnly = viennaEvidence.source === VIENNA_HASHTAG_SOURCE;
   const qualityScore = Math.min(100,
     62 +
     (viennaEvidence.source === 'meta-target-location' ? 12 : 8) +
@@ -1014,10 +1031,10 @@ function buildDealBase({ id, brand, title, description, type, category, url, pub
     expiryKind: expiry.expiryKind,
     dateConfidence: expiry.dateConfidence,
     distance: 'Wien',
-    location: viennaEvidence.detail || 'Wien',
+    location: captionHashtagOnly ? 'Wien' : viennaEvidence.detail || 'Wien',
     city: 'Wien',
     postalCode: cleanText(viennaEvidence.detail, 200).match(/\b(1(?:0[1-9]|1\d|2[0-3])0)\b/)?.[1] || '',
-    viennaVerified: true,
+    viennaVerified: !captionHashtagOnly,
     viennaEvidence,
     sourcePublishedAt: pubDate,
     sourcePublishedAtSource: pubDateSource,
@@ -1186,12 +1203,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   if (!sourcePublishedAt) return { deal: null, rejection: 'missing-source-published-at' };
 
   const account = context?.account || null;
-  const viennaEvidence = findViennaEvidence({
-    caption: graphLocationText(caption, ocrText, trustedAiLocation),
-    // A hashtag is a discovery hint, not proof that the actual offer is in Vienna.
-    sourceName: context?.sourceType === 'account' ? context?.sourceName : '',
-    username: raw?.username || account?.username,
-  }, account, config);
+  const viennaEvidence = graphViennaEvidence(raw, caption, ocrText, trustedAiLocation, account, config);
   if (!viennaEvidence.verified) return { deal: null, rejection: 'missing-vienna-evidence' };
   const expiry = expiryFromText(contentText, now, '', config.unknownExpiryTtlHours, sourcePublishedAt);
   const expiryRejection = explicitExpiryRejection(expiry, now);
@@ -2129,10 +2141,9 @@ function graphCandidateAuditRow(entry, outcome, config) {
     account: context.account,
     roleIndex: config.accountRoleIndex,
   });
-  const vienna = findViennaEvidence({
-    caption: graphLocationText(item.caption, cleanText(mediaEvidence.ocrText, 4000)),
-    username: ownerUsername,
-  }, context.account, config);
+  const vienna = outcome?.deal?.viennaEvidence
+    || graphViennaEvidence(item, cleanText(item.caption, 4000), cleanText(mediaEvidence.ocrText, 4000), '', context.account, config);
+  const hasCityHashtag = vienna.source === VIENNA_HASHTAG_SOURCE;
   return {
     id: cleanText(item.id, 160),
     status: outcome?.deal ? 'collector-accepted' : 'rejected',
@@ -2147,7 +2158,9 @@ function graphCandidateAuditRow(entry, outcome, config) {
     rejectionReason: outcome?.rejection || '',
     qualityScore: Number(outcome?.deal?.qualityScore || 0),
     viennaVerified: outcome?.deal?.viennaVerified === true
-      || (outcome?.rejection !== 'non-vienna-location' && vienna.verified),
+      || (outcome?.rejection !== 'non-vienna-location' && vienna.verified && !hasCityHashtag),
+    viennaEvidenceSource: vienna.source,
+    viennaCaptionHashtag: hasCityHashtag ? vienna.detail : '',
     mediaEvidence: {
       analyzedAt: cleanText(mediaEvidence.analyzedAt, 80),
       ocrText: cleanText(mediaEvidence.ocrText, 1600),
