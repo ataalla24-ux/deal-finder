@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-10T15:50:30.470Z",
+  "generatedAt": "2026-12-10T16:01:54.130Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-10T09:31:46.092Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-10T16:01:11.618Z",
+        "status": "paused",
         "reason": "search-unavailable",
-        "retryAt": "2026-12-10T13:25:16.443Z",
+        "retryAt": "2026-12-11T03:55:17.270Z",
         "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-10T09:31:46.092Z",
+        "observedAt": "2026-12-10T16:01:11.618Z",
         "status": "paused",
-        "reason": "instagram-http-429",
+        "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
-        "attempted": 2,
+        "attempted": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-10T09:31:46.092Z",
+        "observedAt": "2026-12-10T16:01:11.618Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-10T15:42:03.842Z",
+      "feedbackUpdatedAt": "2026-12-10T15:51:30.668Z",
       "lastPublicCheck": "2026-12-10T10:45:19.976Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -755,12 +755,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
+        "confirmedSlack": 80,
         "confirmedApproved": 6,
         "observedPublic": 5
       },
@@ -839,24 +839,24 @@
       "fresh1dCount": 0,
       "fresh7dCount": 9,
       "viennaCount": 9,
-      "foodDrinkCount": 5,
+      "foodDrinkCount": 7,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Peri-Peri-Mittagsmenü mit Beilage um 11,90 €",
-        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
-        "10 % Rabatt auf alle Tee-Geschenkpackungen"
+        "Mittagsmenü mit Suppe, Tagessalat und Hauptgericht für 10,90 €",
+        "5-Gänge-Menü mit Beef Wellington ab 49 €",
+        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-10T09:31:46.092Z",
-        "observedAt": "2026-12-10T09:31:46.092Z",
+        "finishedAt": "2026-12-10T16:01:11.618Z",
+        "observedAt": "2026-12-10T16:01:11.618Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 37,
+          "discoveredCandidates": 33,
           "acceptedDeals": 9
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -879,29 +879,17 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.6,
+      "foodDrinkRate": 0.8,
       "promoRate": 0,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.8,
+      "averageQualityScore": 98.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "gastronomie",
-          "count": 2
-        },
-        {
-          "value": "gutscheine",
-          "count": 1
+          "count": 7
         },
         {
           "value": "konzerte",
-          "count": 1
-        },
-        {
-          "value": "supermarkt",
           "count": 1
         },
         {
@@ -926,10 +914,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 36,
-      "coverageScore": 11,
-      "precisionScore": 53,
-      "sourceWeightScore": 38
+      "missionFitScore": 43,
+      "coverageScore": 12,
+      "precisionScore": 58,
+      "sourceWeightScore": 42
     },
     {
       "sourceKey": "joe",

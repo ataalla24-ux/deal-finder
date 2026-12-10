@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-10T15:51:36.462Z",
+  "checkedAt": "2026-12-10T16:03:06.361Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-10T15:50:30.470Z",
+    "observedAt": "2026-12-10T16:01:54.130Z",
     "inventoryCandidates": 635,
     "inventoryDistinct": 617,
     "sources": [
@@ -128,7 +128,7 @@
           "scope": "instagram-graph-against-collector-history",
           "uniqueCollectorCandidates": 1,
           "currentVienna": null,
-          "confirmedSlack": 0,
+          "confirmedSlack": 1,
           "confirmedApproved": 0,
           "observedPublic": null
         }
@@ -136,13 +136,13 @@
       {
         "source": "instagram-ai",
         "label": "Instagram AI Agent",
-        "observedAt": "2026-12-10T09:31:46.092Z",
+        "observedAt": "2026-12-10T16:01:11.618Z",
         "startedAt": null,
-        "finishedAt": "2026-12-10T09:31:46.092Z",
+        "finishedAt": "2026-12-10T16:01:11.618Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "discoveredCandidates": 37,
+          "discoveredCandidates": 33,
           "acceptedDeals": 9
         },
         "matched": {
@@ -700,10 +700,10 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-10T15:51:30.444Z",
-    "runId": "48584867764",
-    "checked": 351,
-    "sourceValid": 1,
+    "observedAt": "2026-12-10T16:03:04.675Z",
+    "runId": "48587428086",
+    "checked": 350,
+    "sourceValid": 0,
     "blocked": 350,
     "reasonOccurrences": {
       "offer-not-proven": 262,
@@ -1053,15 +1053,21 @@
   },
   "activeAccessPauses": [
     {
+      "lane": "instagram-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-10T16:01:11.618Z",
+      "retryAt": "2026-12-11T03:55:17.270Z"
+    },
+    {
       "lane": "instagram-profiles",
-      "reason": "instagram-http-429",
-      "observedAt": "2026-12-10T09:31:46.092Z",
+      "reason": "web-access-cooldown",
+      "observedAt": "2026-12-10T16:01:11.618Z",
       "retryAt": "2026-12-12T09:25:16.272Z"
     },
     {
       "lane": "instagram-previews",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-10T09:31:46.092Z",
+      "observedAt": "2026-12-10T16:01:11.618Z",
       "retryAt": "2026-12-12T09:25:16.272Z"
     },
     {
@@ -1073,7 +1079,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-10T15:51:30.689Z",
+      "observedAt": "2026-12-10T16:02:36.890Z",
       "knownKeys": 903
     },
     "repositoryFeed": {
