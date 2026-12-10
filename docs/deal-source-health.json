@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T23:26:18.532Z",
+  "generatedAt": "2026-12-10T23:38:37.573Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 634,
-    "uniqueCandidates": 609,
-    "distinctCandidates": 621,
+    "totalCandidates": 638,
+    "uniqueCandidates": 613,
+    "distinctCandidates": 625,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 70,
-        "totalDeals": 68
+        "totalDeals": 72
       },
       {
         "sourceKey": "firecrawl5",
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 42,
-        "totalDeals": 68,
-        "fresh1dCount": 6
+        "coverageScore": 45,
+        "totalDeals": 72,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
@@ -192,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 68,
-        "totalDeals": 68
+        "totalDeals": 72
       },
       {
         "sourceKey": "tiktok-browser",
@@ -212,7 +212,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 59,
-        "totalDeals": 68
+        "totalDeals": 72
       },
       {
         "sourceKey": "firecrawl5",
@@ -313,44 +313,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 68,
-      "uniqueDeals": 60,
+      "totalDeals": 72,
+      "uniqueDeals": 64,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 8,
-      "fresh1dCount": 6,
-      "fresh7dCount": 60,
-      "viennaCount": 65,
-      "foodDrinkCount": 45,
-      "promoCount": 29,
+      "fresh1dCount": 8,
+      "fresh7dCount": 63,
+      "viennaCount": 69,
+      "foodDrinkCount": 49,
+      "promoCount": 32,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
-        "Gutschein online kaufen und sofort verschenken",
-        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl"
+        "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
+        "Jedes Stück Sushi kostet nur €1.60!",
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-10T22:10:11.005Z",
-        "finishedAt": "2026-12-10T22:14:11.361Z",
-        "observedAt": "2026-12-10T22:14:11.361Z",
+        "startedAt": "2026-12-10T23:25:11.517Z",
+        "finishedAt": "2026-12-10T23:37:43.018Z",
+        "observedAt": "2026-12-10T23:37:43.018Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 425,
-          "freshlyVerified": 6,
-          "retained": 62,
-          "newCollectorIds": 0
+          "freshPostsFetched": 1601,
+          "freshlyVerified": 14,
+          "retained": 58,
+          "newCollectorIds": 2
         },
-        "lastSuccessfulAt": "2026-12-10T22:14:11.361Z"
+        "lastSuccessfulAt": "2026-12-10T23:37:43.018Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 72,
@@ -365,23 +365,23 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
+      "averageQualityScore": 86.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 41
+          "count": 44
         },
         {
           "value": "shopping",
           "count": 13
         },
         {
-          "value": "kultur",
+          "value": "kaffee",
           "count": 5
         },
         {
-          "value": "kaffee",
-          "count": 4
+          "value": "kultur",
+          "count": 5
         },
         {
           "value": "technik",
@@ -395,11 +395,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 48
+          "count": 50
         },
         {
           "value": "gratis",
-          "count": 16
+          "count": 18
         },
         {
           "value": "bogo",
@@ -415,7 +415,7 @@
       ],
       "healthScore": 70,
       "missionFitScore": 53,
-      "coverageScore": 42,
+      "coverageScore": 45,
       "precisionScore": 68,
       "sourceWeightScore": 59
     },
