@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-10T15:39:32.088Z",
+  "generatedAt": "2026-12-10T17:09:30.574Z",
   "source": "meta-instagram-auth-health",
   "graphVersion": "v26.0",
-  "status": "ok",
+  "status": "quota-storage-unavailable",
   "configured": {
     "instagramGraph": true,
     "instagramUserId": true,
@@ -10,82 +10,38 @@
   },
   "checks": [
     {
-      "name": "token-basic",
-      "status": "ok",
-      "detail": "Token resolved /me."
-    },
-    {
-      "name": "token-inspection",
-      "status": "ok",
-      "detail": "Meta confirmed a valid USER token for app 4332170530445850."
-    },
-    {
       "name": "token-expiry",
       "status": "ok",
-      "detail": "Provider-verified access expires at 2027-02-08T10:58:28.000Z (59.8 days remaining)."
+      "detail": "Configured token expiry is 2027-02-08T10:58:28.000Z (59.7 days remaining)."
     },
     {
-      "name": "token-permissions",
-      "status": "ok",
-      "detail": "5 granted permission(s): pages_show_list, instagram_basic, instagram_manage_insights, pages_read_engagement, public_profile."
-    },
-    {
-      "name": "instagram-user-id",
-      "status": "configured",
-      "detail": "Using INSTAGRAM_USER_ID=17841438552673858."
-    },
-    {
-      "name": "own-media",
-      "status": "ok",
-      "detail": "Read 3 recent media row(s); timestamp/permalink fields are available."
-    },
-    {
-      "name": "tagged-media",
-      "status": "skipped",
-      "detail": "Set META_INSTAGRAM_TAGGED_MEDIA_ENABLED=1 after the endpoint healthcheck succeeds."
-    },
-    {
-      "name": "business-discovery",
-      "status": "ok",
-      "detail": "Business Discovery works for @ciosgrill; 1 media row(s) returned."
-    },
-    {
-      "name": "hashtag-search",
-      "status": "skipped",
-      "detail": "Set META_INSTAGRAM_HEALTHCHECK_HASHTAG to test hashtag access; this counts toward Meta hashtag limits."
+      "name": "token-basic",
+      "status": "quota-storage-unavailable",
+      "detail": "Instagram shared quota paused: GitHub quota storage write-state: HTTP 500",
+      "code": "SCAN_BUDGET"
     }
   ],
-  "nextAction": "Meta Instagram Graph is ready for the deal collector.",
+  "nextAction": "Check shared GitHub quota storage availability before retrying; retain the existing reservations.",
   "tokenExpiry": {
-    "source": "meta-debug-token",
     "expiresAt": "2027-02-08T10:58:28.000Z",
-    "accessTokenExpiresAt": "2027-02-08T10:58:28.000Z",
-    "dataAccessExpiresAt": "2027-03-10T10:58:28.000Z",
-    "daysRemaining": 59.8,
-    "status": "ok",
-    "configuredExpiresAt": "2027-02-08T10:58:28.000Z"
+    "source": "configured-metadata",
+    "daysRemaining": 59.7,
+    "status": "ok"
   },
-  "tokenInspection": {
-    "source": "meta-debug-token",
-    "valid": true,
-    "appId": "4332170530445850",
-    "type": "USER"
-  },
-  "grantedPermissions": [
-    "pages_show_list",
-    "instagram_basic",
-    "instagram_manage_insights",
-    "pages_read_engagement",
-    "public_profile"
-  ],
   "sharedQuota": {
-    "requests": 5,
-    "reserved": 5,
-    "stopped": false,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
     "waitedMs": 0,
     "pacingMs": 0,
-    "reason": "",
+    "reason": "Instagram shared quota paused: GitHub quota storage write-state: HTTP 500",
     "retryAt": "",
-    "storageFailure": null
+    "storageFailure": {
+      "provider": "github",
+      "operation": "write-state",
+      "httpStatus": 500,
+      "rateLimited": false,
+      "retryAt": ""
+    }
   }
 }
