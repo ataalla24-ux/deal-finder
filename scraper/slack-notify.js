@@ -5,7 +5,7 @@ import { bogoTitleMismatch, correctedBogoTitle, explicitBogoProduct, polishOffer
 import { carrierBenefitPostKey } from './carrier-benefits.js';
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
 import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
-import { filterDiscoveryDeals, foodDiscoveryPriority } from './deal-discovery-policy.js';
+import { filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason, materialOfferConditions } from './deal-factual-guards.js';
 import { isCommunitySubmission } from './community-review-utils.js';
 import { communityHasHumanDecision, enrichCommunityCard, refreshQueuedCommunityCards, untouchedCommunityThread } from './community-card-enrichment.js';
@@ -599,7 +599,7 @@ function prepareKey4ReviewDeals(deals, options = {}) {
   let discarded = 0;
 
   for (const deal of ensureArray(deals)) {
-    if (!isKey4ReviewDeal(deal)) {
+    if (!isKey4ReviewDeal(deal) || isVorteilsclubDeal(deal)) {
       discarded += 1;
       continue;
     }
@@ -710,6 +710,7 @@ function prepareSocialFoodReviewDeals(deals, options = {}) {
     ].filter(Boolean).join(' '), 8000);
     let reason = '';
     if (deal?.socialFoodReview !== true) reason = 'not-social-food-review';
+    else if (isVorteilsclubDeal(deal)) reason = VORTEILSCLUB_REJECTION;
     else if (locationConflictReason(deal) || socialFoodReviewGraphViennaExcluded(graphOriginal, deal, now)) reason = 'outside-vienna';
     else if (!isSocialPostKey(postKey)) reason = 'not-direct-social-post';
     else if (ageDays === null) reason = 'missing-post-date';
@@ -1636,7 +1637,7 @@ function selectFirecrawlReviewDeals(results, options = {}) {
 
   for (const result of ensureArray(results)) {
     const websiteReview = isMerchantWebsiteReview(result?.deal, options.now || new Date());
-    if (result?.decision?.allowed || !isFirecrawlReviewSource(result?.deal) && !websiteReview) continue;
+    if (result?.decision?.allowed || isVorteilsclubDeal(result?.deal) || !isFirecrawlReviewSource(result?.deal) && !websiteReview) continue;
     const reasons = ensureArray(result?.decision?.reasons).map(cleanText).filter(Boolean);
     if (reasons.length === 0) continue;
     if (websiteReview) {
@@ -2049,7 +2050,7 @@ async function main() {
   let socialFoodReviewState = loadSocialFoodReviewState(runNow);
   const graphEvidence = loadInstagramGraphEvidence(GRAPH_EVIDENCE_PATH).byKey;
   const loadedPendingDeals = loadPendingDeals(pendingFiles, graphEvidence);
-  const communityIntakeDeals = loadedPendingDeals.filter(isCommunitySubmission);
+  const communityIntakeDeals = loadedPendingDeals.filter(deal => isCommunitySubmission(deal) && !isVorteilsclubDeal(deal));
   const rawQueue = await deliverInitialCommunitySubmissions(communityIntakeDeals, loadPendingQueue(graphEvidence), runNow);
   const graphMatchedDeals = loadedPendingDeals.filter((deal) => deal.metaGraphVerified === true);
   const graphBlockedDeals = graphMatchedDeals.filter((deal) => cleanText(deal.metaGraphBlockingReason));

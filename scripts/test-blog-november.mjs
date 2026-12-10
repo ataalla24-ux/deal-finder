@@ -13,9 +13,20 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const index = load(read('docs/blog/index.html'));
 const sitemap = load(read('docs/sitemap.xml'), { xml: true });
 const review = JSON.parse(read('reviews/blog-coverage-2026-10-30.json'));
+const retiredSlug = 'noodle-king-wien-20-prozent-vorteilsclub';
+const retiredFile = `blog/${retiredSlug}.html`;
+const activeNovemberGuides = novemberGuides.filter(guide => !guide.retired);
 assert.equal(novemberGuides.length, 11);
 assert.equal(new Set(novemberGuides.flatMap(g => g.ids)).size, 11);
-for (const guide of novemberGuides) {
+assert.equal(activeNovemberGuides.length, 10);
+assert.ok(review.entries.some(entry => entry.slug === retiredSlug), 'keep the historical audit');
+const withdrawn = load(read(`docs/${retiredFile}`));
+assert.match(withdrawn('meta[name="robots"]').attr('content'), /\bnoindex\b/);
+assert.match(withdrawn('h1').text(), /Angebot wurde entfernt/);
+assert.equal(withdrawn('[data-deal-page],script[type="application/ld+json"],a[href^="https://vorteilsclub.wien.at"]').length, 0);
+assert.equal(index(`a[href="${retiredSlug}.html"]`).length, 0);
+assert.ok(!sitemap('loc').toArray().some(node => sitemap(node).text() === `https://freefinder.at/${retiredFile}`));
+for (const guide of activeNovemberGuides) {
   const file = `blog/${guide.slug}.html`;
   const html = read(`docs/${file}`);
   const q = load(html);
@@ -46,8 +57,6 @@ for (const guide of novemberGuides) {
   }
 }
 const body = slug => load(read(`docs/blog/${slug}.html`))('.article-body').text();
-assert.match(body('noodle-king-wien-20-prozent-vorteilsclub'), /vor der ersten Bestellung/i);
-assert.equal(novemberGuides.find(g => g.slug.startsWith('noodle-king')).expires, undefined);
 assert.match(body('ikea-westbahnhof-10-euro-gutschein-restaurant-wien'), /mindestens 50 Euro/);
 assert.match(body('der-mann-snacks-26-prozent-wien-november'), /Feiertage/);
 assert.match(body('flixbus-drei-10-prozent-rabatt-wien'), /Wertkarte/);
@@ -117,19 +126,22 @@ for (const [id, slug, conditions] of november30) {
 
 const fixture = fs.mkdtempSync(path.join(root, 'tmp', 'blog-november-'));
 try {
-  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml']) {
+  for (const file of ['scripts/original-deal-photo.mjs', 'scripts/deal-photo-contract.mjs', 'scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/owned-catalog-photos.js', 'scripts/server-blog-content.mjs', 'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs', 'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs', 'scripts/blog-backfill-20261018.mjs', 'scripts/blog-backfill-20261030.mjs', 'scripts/blog-backfill-20261105.mjs', 'scripts/blog-backfill-20261120.mjs', 'scripts/blog-district-guides.mjs', 'reviews/deal-guides.json', 'docs/blog/index.html', 'docs/sitemap.xml', `docs/${retiredFile}`]) {
     fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(fixture, file));
   }
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
   fs.writeFileSync(path.join(fixture, 'docs/deals.json'), 'unchanged-feed-sentinel');
-  const slugs = [...novemberGuides.map(g => g.slug), ...updated, ...november30.map(([, slug]) => slug)];
+  const slugs = [...activeNovemberGuides.map(g => g.slug), ...updated, ...november30.map(([, slug]) => slug)];
   const comparisonTime = Math.max(...slugs.map(slug => {
     const expiry = load(read(`docs/blog/${slug}.html`))('main').attr('data-deal-expires');
     return expiry ? Date.parse(expiry) : Date.parse('2026-11-05T22:00:00+01:00');
   })) + 1000;
   assert.ok(Number.isFinite(comparisonTime), 'Curated guide dates must be valid');
   const env = { ...process.env, SEO_NOW: new Date(comparisonTime).toISOString() };
+  assert.throws(() => execFileSync(
+    process.execPath, [path.join(fixture, 'scripts/generate-topic-guides.mjs'), retiredSlug], { env, stdio: 'pipe' },
+  ), /Unknown guides:/);
   for (let pass = 0; pass < 2; pass++) {
     execFileSync(process.execPath, [path.join(fixture, 'scripts/generate-topic-guides.mjs'), ...slugs], { env });
     for (const slug of slugs) {
@@ -138,6 +150,7 @@ try {
         polishHtml(read(`docs/${file}`), file, comparisonTime), file);
     }
     assert.equal(fs.readFileSync(path.join(fixture, 'docs/deals.json'), 'utf8'), 'unchanged-feed-sentinel');
+    assert.equal(fs.readFileSync(path.join(fixture, 'docs', retiredFile), 'utf8'), read(`docs/${retiredFile}`));
     assert.equal(fs.readFileSync(path.join(fixture, 'reviews/deal-guides.json'), 'utf8'), read('reviews/deal-guides.json'));
   }
   // A later archive publication is a real modification, not a new source check.
@@ -164,4 +177,4 @@ try {
   runMaintenance();
   assert.equal(fs.readFileSync(sitemapFile, 'utf8'), maintained, 'Lastmod replay is idempotent');
 } finally { fs.rmSync(fixture, { recursive: true, force: true }); }
-console.log('November blog checks passed: 11 new guides, 4 updates, dates, evidence, expiry, photos and repeatable isolated regeneration.');
+console.log('November blog checks passed: 10 active guides, 1 withdrawal, 4 updates and repeatable isolated regeneration.');

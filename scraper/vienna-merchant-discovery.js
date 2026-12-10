@@ -1,13 +1,14 @@
 import { load } from 'cheerio';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 // OSM relation 109166 is Vienna, verified through ISO3166-2=AT-9.
 export const VIENNA_FOOD_QUERY = '[out:json][timeout:90];(nwr[amenity~"^(restaurant|cafe|fast_food|bar|pub|ice_cream|food_court)$"](area:3600109166);nwr[shop~"^(bakery|confectionery|deli)$"](area:3600109166););out tags;';
-const excludedHosts = /(^|\.)(instagram\.com|facebook\.com|thefork\.[a-z.]+|neotaste\.[a-z.]+|lieferando\.at|wolt\.com|google\.[a-z.]+|tripadvisor\.[a-z.]+)$/i;
+const excludedHosts = /(^|\.)(vorteilsclub\.wien\.at|instagram\.com|facebook\.com|thefork\.[a-z.]+|neotaste\.[a-z.]+|lieferando\.at|wolt\.com|google\.[a-z.]+|tripadvisor\.[a-z.]+)$/i;
 
 export function merchantWebsite(value) {
   try {
     const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port || excludedHosts.test(url.hostname)) return '';
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port || excludedHosts.test(url.hostname.replace(/\.$/, ''))) return '';
     if (!url.hostname.includes('.') || /[\[\]:]/.test(url.hostname) || /^\d+\.\d+\.\d+\.\d+$/.test(url.hostname)) return '';
     url.protocol = 'https:';
     url.hash = '';
@@ -52,6 +53,7 @@ export function instagramHandle(value) {
     } catch { return ''; }
   }
   text = text.replace(/^@/, '').toLowerCase();
+  if (isVorteilsclubDeal({ username: text })) return '';
   return /^[a-z0-9._]{1,30}$/.test(text) && !/^(thefork|neotaste)([._]|$)/.test(text) && !['p', 'reel', 'reels', 'stories', 'explore', 'accounts', 'instagram'].includes(text) ? text : '';
 }
 
@@ -66,7 +68,8 @@ export function merchantSocialProfile(value, platform) {
   try {
     const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
     if (!['http:', 'https:'].includes(url.protocol) || url.port || url.username || url.password) return '';
-    if (![socialHost, `www.${socialHost}`, ...(platform === 'facebook' ? ['m.facebook.com'] : [])].includes(url.hostname)) return '';
+    if (![socialHost, `www.${socialHost}`, ...(platform === 'facebook' ? ['m.facebook.com'] : [])].includes(url.hostname)
+      || isVorteilsclubDeal({ url: url.href })) return '';
     const segments = url.pathname.split('/').filter(Boolean);
     if (platform === 'facebook') {
       const handle = segments[0]?.toLowerCase();

@@ -1,4 +1,5 @@
 import { getAdFoodBenefitRejection, isFoodDrinkSource } from './food-discovery-utils.js';
+import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 
 export const FOOD_GRAPH_HASHTAGS = Object.freeze([
   'viennafood', 'wienessen', 'viennaeats', 'viennarestaurants',
@@ -19,7 +20,7 @@ const SCOUTS = new Set([
   'viennawurstelstand', 'kseniainvienna', 'vienna.coffee', 'viennaafterclass',
 ]);
 const FOOD_PLATFORMS = new Set([
-  'wolt.oesterreich', 'foodora.at', 'lieferando.at', 'vorteilsclub.wien',
+  'wolt.oesterreich', 'foodora.at', 'lieferando.at',
   'lidloesterreich', 'hoferat', 'billa_at', 'billa_oesterreich', 'bintat.at',
   'spar_oesterreich', 'alfies.at', 'megasupermarkt.at',
 ]);
@@ -60,6 +61,7 @@ export function hasConsumerFoodOffer(value) {
 
 export function instagramFoodSourceDecision(account = {}) {
   const username = String(account.username || '').replace(/^@/, '').toLowerCase();
+  if (isVorteilsclubDeal({ username })) return { allowed: false, reason: VORTEILSCLUB_REJECTION };
   if (EXCLUDED.has(username)) return { allowed: false, reason: EXCLUDED.get(username) };
   if (account.blockedByModeration) return { allowed: false, reason: 'human-moderation' };
   if (FOOD_PLATFORMS.has(username)) return { allowed: true, reason: 'food-platform-or-grocer' };

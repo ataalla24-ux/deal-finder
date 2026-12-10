@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeCategoryForScraper } from './category-utils.js';
-import { discoveryRejection } from './deal-discovery-policy.js';
+import { discoveryRejection, isVorteilsclubDeal } from './deal-discovery-policy.js';
 import { locationConflictReason } from './deal-factual-guards.js';
 import { instagramDocumentSnapshot, instagramPageHasAccessWall, normalizeInstagramPublicPostUrl, readInstagramProfileTimeline, readInstagramPostLinkedDate } from './instagram-page-access.js';
 import { createInstagramWebAccess } from './instagram-web-access-policy.js';
@@ -501,7 +501,7 @@ function loadMerchantRegistryAccounts() {
         missionHits: Number(account?.missionHits || 0),
         fresh1dHits: Number(account?.fresh1dHits || 0),
       }))
-      .filter((account) => account.username)
+      .filter((account) => account.username && !isVorteilsclubDeal(account))
       .filter((account) => account.confidence >= 45 && (account.missionHits > 0 || account.fresh1dHits > 0))
       .sort((a, b) => (
         b.priorityScore - a.priorityScore
@@ -530,7 +530,7 @@ function loadWatchlistAccounts() {
           label: cleanText(account?.label || ''),
         };
       })
-      .filter((account) => account.username)
+      .filter((account) => account.username && !isVorteilsclubDeal(account))
       .sort((a, b) => b.priority - a.priority || a.username.localeCompare(b.username));
   } catch {
     return [];
@@ -556,7 +556,7 @@ function buildSourceQueue(sourceStats) {
 
   for (const username of SEED_ACCOUNTS) {
     const normalized = normalizeUsername(username);
-    if (!normalized || seen.has(normalized)) continue;
+    if (!normalized || seen.has(normalized) || isVorteilsclubDeal({ username: normalized })) continue;
     seen.add(normalized);
     queue.push({ username: normalized, key: `acct:${normalized}`, sourceType: 'seed-account', priority: 100 });
   }

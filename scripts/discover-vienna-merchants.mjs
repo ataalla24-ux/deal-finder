@@ -132,7 +132,7 @@ export async function runDiscovery(options = {}) {
   const powerReport = read('docs/power-scraper-report.json', {});
   const homepageMerchants = new Map();
   for (const merchant of directory.merchants || []) {
-    if (!merchant.website || !(Date.parse(merchant.observedAt) >= +now - 45 * 86400000)
+    if (!merchantWebsite(merchant.website || '') || !(Date.parse(merchant.observedAt) >= +now - 45 * 86400000)
       || Date.parse(merchant.observedAt) > +now) continue;
     const previous = homepageMerchants.get(merchant.website);
     // Shared mall/hotel websites can represent different businesses. Without

@@ -16,6 +16,7 @@ import { featuredSelectionHistory, recentFeaturedDealIds, weeklyFeaturedSelectio
 import { FEATURED_SELECTION_POLICY_VERSION, rotationCandidatePool } from './featured-rotation-policy.js';
 import { selectFeaturedDealWithOpenAI } from './featured-api-selection.js';
 import { dailyAvailabilityReason, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from './daily-featured-policy.js';
+import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { isApprovedChristmasConcert, isManualChristmasWeeklyPick } from './manual-weekly-event.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
     reviewFingerprint, saveSourceReviewCache } from './source-review-cache.js';
@@ -606,6 +607,7 @@ async function reviewWeeklyDealActiveWithLLM(deal, options = {}) {
 }
 
 async function getFeaturedDealEligibility(deal, kind = 'daily', options = {}) {
+    if (isVorteilsclubDeal(deal)) return { eligible: false, reason: VORTEILSCLUB_REJECTION, llmActiveCheck: null };
     const now = options.now instanceof Date ? options.now : new Date();
     const normalized = normalizeDealRecord(deal || {});
 

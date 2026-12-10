@@ -107,7 +107,8 @@ for (const id of ['heute', 'punschpreise', 'mit-kindern', 'nach-weihnachten']) {
   assert.equal(advent(`#${id}`).length, 1);
   assert.ok(advent(`a[href="#${id}"]`).length);
 }
-assert.match(advent('#deals').nextUntil('h2').text(), /25 %.*Mitgliedskarte.*Leihschlittschuhe.*4 €.*Erwachsene zahlen/s);
+assert.match(advent('#deals').nextUntil('h2').text(), /Leihschlittschuhe.*4 €.*Erwachsene zahlen/s);
+assert.doesNotMatch(adventHtml, /vorteils[ -]?club|Montagsrabatt im Prater/i);
 assert.ok(advent('a[rel="license"][href="https://creativecommons.org/licenses/by-sa/4.0/"]').length);
 assert.equal(index('h2 a[href="weihnachtsmaerkte-wien.html"]').length, 1);
 assert.equal(sitemap('loc').filter((_, loc) => sitemap(loc).text() === `https://freefinder.at/${adventFile}`).length, 1);

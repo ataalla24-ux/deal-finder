@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { RUN_CAP_USD } from './apify-discovery-client.js';
 import { normalizeApifyItem, realPostTimestamp } from './import-apify-instagram-deals.js';
-import { discoveryRejection } from './deal-discovery-policy.js';
+import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { getAdFoodBenefitRejection, isFoodDrinkSource } from './food-discovery-utils.js';
 import { canonicalInstagramPostKey } from './deal-evidence-utils.js';
 import { evaluateInstagramOfferTiming } from './instagram-ai-validity-utils.js';
@@ -23,7 +23,7 @@ export function discoverySources(watchlist = {}, registry = {}, graph = {}, now 
   for (const row of watchlist.accounts || []) {
     const username = handle(row.username);
     const known = registered.get(username);
-    if (!/^[a-z0-9_.]{1,30}$/.test(username) || known?.blockedByModeration || row.category === 'drinks') continue;
+    if (!/^[a-z0-9_.]{1,30}$/.test(username) || isVorteilsclubDeal({ username }) || known?.blockedByModeration || row.category === 'drinks') continue;
     if (!isFoodDrinkSource({ ...row, description: row.note })) continue;
     profiles.set(username, {
       key: `profile:${username}`, kind: 'profile', username,
@@ -37,7 +37,7 @@ export function discoverySources(watchlist = {}, registry = {}, graph = {}, now 
   const watchHandles = new Set((watchlist.accounts || []).map(row => handle(row.username)));
   for (const post of graph.posts || []) {
     const username = handle(post.ownerUsername), known = registered.get(username);
-    if (!known || !/^[a-z0-9_.]{1,30}$/.test(username) || known.blockedByModeration || known.accountType !== 'merchant'
+    if (!known || !/^[a-z0-9_.]{1,30}$/.test(username) || isVorteilsclubDeal({ username }) || known.blockedByModeration || known.accountType !== 'merchant'
         || !known.viennaVerified || !(known.manualApprovedDeals > 0) || !(known.foodDrinkHits > 0)
         || !known.topCategories?.some(c => ['essen', 'kaffee', 'food'].includes(c.value))
         || post.sourceAccountType !== 'merchant' || post.isRepost !== false || post.blockingReason
@@ -106,6 +106,7 @@ function nonViennaRejection(signal, location) {
 }
 
 export function earlyPostRejection(raw, now = new Date(), registry = {}) {
+  if (isVorteilsclubDeal(raw) || isVorteilsclubDeal(raw?.postUrl)) return VORTEILSCLUB_REJECTION;
   if (!postIdentity(raw)) return 'missing-post-url';
   if (handle(raw.ownerUsername) === 'freefinder.at') return 'own-promotional-repost';
   const date = Date.parse(realPostTimestamp(raw).iso);
@@ -195,7 +196,7 @@ export function mergeDiscoveryPending(previous, fresh, rejectedKeys = [], now = 
   const rejected = new Set(rejectedKeys);
   for (const deal of [...previous, ...fresh]) {
     const key = postIdentity(deal);
-    if (!key || rejected.has(key) || Date.parse(deal.expires) <= +now || !Number.isFinite(Date.parse(deal.expires))) continue;
+    if (!key || isVorteilsclubDeal(deal) || rejected.has(key) || Date.parse(deal.expires) <= +now || !Number.isFinite(Date.parse(deal.expires))) continue;
     const old = byPost.get(key);
     // Keep first observation; re-fetching never extends an unconfirmed offer's TTL.
     byPost.set(key, { ...deal, discoveredAt: old?.discoveredAt || deal.discoveredAt,

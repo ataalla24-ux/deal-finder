@@ -14,6 +14,40 @@ function offerText(value) {
   return normalize([value.title, value.description, value.promotionEvidence].filter(v => typeof v === 'string').join('\n'));
 }
 
+export const VORTEILSCLUB_REJECTION = 'vienna-vorteilsclub';
+const viennaClubSource = /^(?:vienna-food-benefits|vorteilsclub[- ](?:wien|der stadt wien))$/i;
+const viennaClubAccount = /^@?vorteilsclub\.wien$/i;
+const viennaClubDomain = /(?:^|[\s<([{:])(?:https?:\/\/)?(?:www\.)?vorteilsclub\.wien\.at(?=$|[/?#\s)\]>,!;]|\.(?=\s|$))/i;
+const viennaClubProfile = /^https?:\/\/(?:www\.|m\.)?(?:instagram\.com\/@?vorteilsclub\.wien(?:\/(?:p|reels?|tv)\/[a-z\d_-]{5,32})?|facebook\.com\/vorteilsclub\.wien|tiktok\.com\/@vorteilsclub\.wien(?:\/video\/\d{12,24})?)\/?(?:[?#].*)?$/i;
+const viennaClubName = /\b(?:vorteilsclubs?\s+(?:der|von der)\s+stadt\s+wien|stadt\s+wien[- ](?:vorteilsclub|vorteilskarte)|vorteilsclubs?[- ]wien(?![ -]?mobil))\b/i;
+const viennaClubTag = /(?:^|[^\p{L}\p{M}\p{N}_.@#\/=-])#vorteilsclubwien(?![\p{L}\p{M}\p{N}_])/iu;
+const clubMembership = /\b(?:vorteilsclub[-\s]+mitglied\w*|mitglied(?:schaft|skarte|ern?|sausweis)\w*|vorteilsclub[-\s]*(?:karte|app))\b/i;
+
+function viennaClubText(value) {
+  const text = value.replace(/\s+/gu, ' ').trim();
+  return viennaClubDomain.test(text) || viennaClubProfile.test(text) || viennaClubAccount.test(text) || viennaClubName.test(text)
+    || (viennaClubTag.test(text) && clubMembership.test(text));
+}
+
+export function isVorteilsclubDeal(value) {
+  if (typeof value === 'string') return viennaClubText(value);
+  if (!value || typeof value !== 'object') return false;
+  const sources = [value.source, value.originSource, value.sourceKey, value.auditSource, value.sourceLabel, value.evidence?.source];
+  if (sources.some(source => typeof source === 'string' && viennaClubSource.test(source.trim()))
+      || /^(?:benefit-vienna-food-|vorteilsclub-wien(?:$|[-:]))/i.test(value.id || '')) return true;
+  const accounts = [value.ownerUsername, value.username, value.instagramHandle, value.instagramUsername,
+    value.sourceAccount, value.profileAccount, value.accountUsername, value.owner?.username, value.evidence?.username];
+  if (accounts.some(account => typeof account === 'string' && viennaClubAccount.test(account.trim()))) return true;
+  const links = [value.url, value.sourceUrl, value.profileUrl, value.evidence?.sourceUrl];
+  if (links.some(link => typeof link === 'string' && viennaClubText(link))) return true;
+  return viennaClubText([
+    value.brand, value.provider, value.title, value.description, value.text, value.caption, value.metaGraphCaption,
+    value.originalCaption, value.promotionEvidence, value.redemptionConditions,
+    value.membershipRequired, value.membership, value.terms,
+    value.evidence?.caption, value.evidence?.textSample, value.evidence?.membershipRequired,
+  ].filter(part => typeof part === 'string').join('\n'));
+}
+
 const ALCOHOL = '(?:biere?n?|beers?|spritzer|spritz(?:getraenke?)?|aperol|campari|wein(?:e|verkostung)?|rotwein|weisswein|wines?|cuvees?|prosecco|rosecco|sekt|champagner|champagne|cocktails?|martinis?|shots?|longdrinks?|vodka|wodka|gin|rum|havana club (?:especial )?[0-9]{1,2}y|whisk[ey]+|tequila|likoer|schnaps|spirituosen|radler|gluehwein)';
 const ALCOHOL_PATTERN = new RegExp(`\\b${ALCOHOL}\\b`, 'i');
 const NON_ALCOHOLIC = '(?:alkoholfrei(?:e[rmns]?)?|alcohol[- ]free|non[- ]alcoholic|0[.,]0\\s*%)';
@@ -106,6 +140,7 @@ export function consumerFoodExclusion(value) {
 }
 
 export function discoveryRejection(value) {
+  if (isVorteilsclubDeal(value)) return VORTEILSCLUB_REJECTION;
   const text = offerText(value);
   if ((/^meta-ig-/.test(value?.id || '') || /^Meta Instagram\b/i.test(value?.originSource || ''))
       && locationConflictReason(value)) return 'non-vienna-location';

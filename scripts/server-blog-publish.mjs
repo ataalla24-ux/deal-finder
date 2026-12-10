@@ -83,7 +83,7 @@ export function publishServerBlog({ root = process.cwd(), now = new Date(), repo
     'scripts/server-blog-draft.mjs', 'scripts/server-blog-publish.mjs', 'scripts/server-blog-content.mjs',
     'scripts/generate-topic-guides.mjs', 'scripts/polish-website.mjs',
     'scripts/blog-visuals.mjs', 'scripts/blog-photo-catalog.mjs', 'scripts/deal-photos.mjs',
-    'scripts/refresh-maintenance-evidence.mjs', 'scraper/ai-credit-budget.js',
+    'scripts/refresh-maintenance-evidence.mjs', 'scraper/ai-credit-budget.js', 'scraper/deal-discovery-policy.js',
     ...fs.readdirSync(path.join(root, 'scripts')).filter(file => file.startsWith('blog-backfill-') && file.endsWith('.mjs')).map(file => `scripts/${file}`)])];
   const state = read(root, 'reviews/server-blog-state.json', { version: 1, attempts: [] });
   const attempt = state.attempts.find(row => row.day === day && row.fingerprint === candidate.fingerprint);

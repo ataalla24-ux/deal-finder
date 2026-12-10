@@ -22,6 +22,20 @@ test('blog accepts same-day verified existing guide, rejects stale, held and sho
   assert.equal(blogCandidates([deal],coverage,new Map([[deal.id,{...source,verifiedAt:'2026-11-05T20:00:00Z'}]]),now).length,0);
 });
 
+test('historical coverage and verified source cannot republish a withdrawn municipal club offer', () => {
+  const clubUrl = 'https://vorteilsclub.wien.at/meine-vorteile/noodle-king';
+  const candidate = { ...deal, id: 'club', brand: 'Noodle King', title: '20 % auf Nudelboxen' };
+  const history = { entries: [...coverage.entries, { id: candidate.id, status: 'covered', slug: 'noodle-king-wien-20-prozent-vorteilsclub' }] };
+  for (const [clubDeal, proof] of [
+    [{ ...candidate, url: clubUrl }, source],
+    [candidate, { ...source, sourceUrl: clubUrl }],
+  ]) {
+    assert.deepEqual(blogCandidates([clubDeal, deal], history, new Map([
+      [candidate.id, proof], [deal.id, source],
+    ]), now).map(row => row.id), [deal.id]);
+  }
+});
+
 test('blog holds malformed source timestamps individually and keeps other verified candidates',()=>{
   const invalid = {...deal,id:'invalid'};
   const allCoverage = {entries:[{...coverage.entries[0],id:invalid.id},...coverage.entries]};

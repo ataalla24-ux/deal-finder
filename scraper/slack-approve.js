@@ -28,6 +28,7 @@ import { isSupportedIamstudentApprovalUrl, isReviewedIamstudentApprovalEvidence,
 import { isRestoredIamstudentApprovalRetry } from './approval-restored-source-retry.js';
 import { isDealNewByDate } from './deal-freshness-utils.js';
 import { buildReport, buildSummary, validateDealsForSlack } from './deal-validity-agent.js';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 import { canonicalSocialPostKey, mergeDealEvidence, officialOmvVariantKey } from './deal-evidence-utils.js';
 import { advanceDealLifecycle } from './deal-lifecycle.js';
 import { isCommunitySubmission, prepareCommunityApproval } from './community-review-utils.js';
@@ -798,7 +799,7 @@ async function validateApprovalCandidates(deals, options = {}) {
     return input;
   });
   let candidates = inputs.map(deal => prepareCommunityApproval(deal, now));
-  const humanApproved = deal => deal.pipelineLifecycle?.manualDecision === 'approved';
+  const humanApproved = deal => deal.pipelineLifecycle?.manualDecision === 'approved' && !isVorteilsclubDeal(deal);
   // Reuse exactly the URL check validation already performs. No second source
   // request, crawler, OCR or model call is needed to read this thread's text.
   const healthCache = new Map();

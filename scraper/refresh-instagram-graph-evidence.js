@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { canonicalInstagramPostKey } from './deal-evidence-utils.js';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 import {
   buildInstagramGraphEvidencePayload,
   candidateIsFreshForGraph,
@@ -100,14 +101,16 @@ export function collectInstagramGraphVerificationCandidates(options = {}) {
     const deals = Array.isArray(payload) ? payload : (Array.isArray(payload?.deals) ? payload.deals : []);
     let acceptedFromFile = 0;
     for (const deal of deals) {
-      const postKey = canonicalInstagramPostKey(deal?.url || deal?.post_url || deal?.postUrl);
+      const url = deal?.url || deal?.post_url || deal?.postUrl;
+      if (isVorteilsclubDeal(deal) || isVorteilsclubDeal(url)) continue;
+      const postKey = canonicalInstagramPostKey(url);
       if (!postKey || evidenceIndex.has(postKey) || !candidateIsFreshForGraph(deal, now, maxAgeDays)) continue;
       const ownerUsername = inferInstagramPostingUsername(deal);
-      if (!ownerUsername) continue;
+      if (!ownerUsername || isVorteilsclubDeal({ ownerUsername })) continue;
       const current = candidatesByKey.get(postKey);
       const candidate = {
         postKey,
-        url: cleanText(deal.url || deal.post_url || deal.postUrl, 1000),
+        url: cleanText(url, 1000),
         ownerUsername,
         sourceFile: file,
         deal,

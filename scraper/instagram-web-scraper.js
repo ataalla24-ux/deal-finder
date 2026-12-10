@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeCategoryForScraper } from './category-utils.js';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -732,7 +733,7 @@ function buildSources() {
     }
   }
 
-  return [...accountSources, ...hashtagSources]
+  return [...accountSources.filter(source => !isVorteilsclubDeal(source)), ...hashtagSources]
     .sort((a, b) => (b.priority || 0) - (a.priority || 0) || a.key.localeCompare(b.key));
 }
 
@@ -1120,6 +1121,7 @@ async function scrapeInstagram() {
             pubDateSource: pubDateMeta.source || '',
           };
 
+          if (isVorteilsclubDeal(deal)) continue;
           deals.push(deal);
           if (report.samples.acceptedUrls.length < 20) report.samples.acceptedUrls.push(post.url);
         } catch {

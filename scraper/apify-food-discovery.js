@@ -10,6 +10,7 @@ import {
 import { analyzeInstagramMediaItem, detectMediaTools, entryMediaPriority } from './instagram-media-evidence.js';
 import { buildPipelineRunReport, writePipelineRunReport, githubRunProvenance } from './pipeline-run-report-utils.js';
 import { realPostTimestamp } from './import-apify-instagram-deals.js';
+import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 
 const TERMINAL = new Set(['SUCCEEDED', 'FAILED', 'TIMED-OUT', 'ABORTED']);
 const FILES = {
@@ -33,6 +34,7 @@ export function actorBounds(sources, purpose = 'scan') {
   if (!sources.length || !['profile', 'hashtag'].includes(sources[0].kind)
       || sources.some(s => s.kind !== sources[0].kind)) throw new Error('invalid-mixed-source-batch');
   const hashtag = sources[0].kind === 'hashtag';
+  if (!hashtag && sources.some(source => isVorteilsclubDeal(source))) throw new Error(VORTEILSCLUB_REJECTION);
   if (purpose === 'hashtag-test') {
     if (!hashtag || sources.length !== 1 || sources[0].key !== 'hashtag:wienfood') throw new Error('invalid-validation-sources');
     return { cap: .01, maxItems: 2, perSource: 2 };

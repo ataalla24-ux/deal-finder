@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeCategoryForScraper } from './category-utils.js';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -230,6 +231,7 @@ function containsKeyword(text, keywords) {
 }
 
 function looksLikeDiscoveryAccount({ username = '', fullName = '', biography = '', hitCount = 1 } = {}) {
+  if (isVorteilsclubDeal({ username })) return false;
   const accountText = cleanText([username, fullName, biography].join(' '));
   if (!accountText) return false;
 
@@ -771,7 +773,7 @@ function getSeedAccounts() {
       ordered.push(account.username);
     }
   }
-  return ordered;
+  return ordered.filter(username => !isVorteilsclubDeal({ username }));
 }
 
 function merchantRegistryPriorityMap() {
@@ -874,7 +876,7 @@ async function fetchInstagramJsonInBrowser(page, url, referer) {
 }
 
 async function fetchInstagramProfile(username, cookieHeader) {
-  if (!username || !cookieHeader) return null;
+  if (!username || !cookieHeader || isVorteilsclubDeal({ username })) return null;
   try {
     const url = `https://www.instagram.com/api/v1/users/web_profile_info/?username=${encodeURIComponent(username)}`;
     const response = await fetch(url, { headers: buildInstagramApiHeaders(cookieHeader, `https://www.instagram.com/${encodeURIComponent(username)}/`) });
@@ -887,7 +889,7 @@ async function fetchInstagramProfile(username, cookieHeader) {
 }
 
 async function fetchInstagramProfileInBrowser(page, username) {
-  if (!page || !username) return null;
+  if (!page || !username || isVorteilsclubDeal({ username })) return null;
   try {
     const url = `https://www.instagram.com/api/v1/users/web_profile_info/?username=${encodeURIComponent(username)}`;
     const parsed = await fetchInstagramJsonInBrowser(page, url, `https://www.instagram.com/${encodeURIComponent(username)}/`);
@@ -1288,7 +1290,7 @@ function saveSourceStats(sourceStats, runSummary) {
 }
 
 function mergeDeals(newDeals, oldDeals) {
-  const sorted = [...newDeals, ...oldDeals]
+  const sorted = [...newDeals, ...oldDeals].filter(deal => !isVorteilsclubDeal(deal))
       .sort((a, b) => {
       const aText = `${a.title || ''} ${a.description || ''}`;
       const bText = `${b.title || ''} ${b.description || ''}`;

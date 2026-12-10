@@ -218,11 +218,13 @@ test('A1 and Magenta go through real Slack normalization without probing another
   assert.ok(corrected.allowedDeals[0].missingFields.some(value=>value.includes('Gesamtpreis')));assert.equal(corrected.allowedDeals[0].needsReview,true);
 });
 
-test('targeted A1/Magenta refresh preserves all other carrier and noncarrier candidates exactly',()=>{
-  const other=[parse(detail()).deal,{id:'hot-existing',source:'HoT Vorteile',carrierProvider:'hot-vorteile'},{id:'other',source:'Vorteilsclub der Stadt Wien'}];
+test('targeted A1/Magenta refresh preserves unrelated benefits and drops the former city club',()=>{
+  const other=[parse(detail()).deal,{id:'hot-existing',source:'HoT Vorteile',carrierProvider:'hot-vorteile'},
+    {id:'wienmobil',source:'WienMobil Vorteilswelt'},{id:'oeamtc',source:'ÖAMTC Vorteilspartner'}];
+  const cityClub={id:'benefit-vienna-food-old',source:'Vorteilsclub der Stadt Wien'};
   const stale={id:'a1-old',source:'A1 Vorteilswelt',carrierProvider:'a1-smile'};
   const replacements=parseCarrierTeasers(a1Fixture,CARRIER_SOURCES[2],{now}).deals;
-  assert.deepEqual(mergeCarrierPending({deals:[...other,stale]},replacements,CARRIER_SOURCES.filter(s=>['a1-smile','magenta-moments'].includes(s.key))),[...other,...replacements]);
+  assert.deepEqual(mergeCarrierPending({deals:[...other,stale,cityClub]},replacements,CARRIER_SOURCES.filter(s=>['a1-smile','magenta-moments'].includes(s.key))),[...other,...replacements]);
 });
 
 test('public Magenta partner details are independently collected after a denied overview',async()=>{

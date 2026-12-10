@@ -3,11 +3,11 @@ import '../sentry/instrument.mjs';
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'node:url';
-import { collectViennaFoodBenefits } from './vienna-food-benefits.js';
+import { disabledViennaFoodReport } from './vienna-food-benefits.js';
 import { CARRIER_SOURCES, collectCarrierBenefits, readCarrierPauses, recordCarrierPauses } from './carrier-benefits.js';
+import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 const ROOT = process.cwd();
-const OUTPUT_PATH = path.join(ROOT, 'docs', 'deals-pending-member-benefits.json');
 const MAX_DEALS_PER_SOURCE = Number(process.env.MEMBER_BENEFITS_MAX_PER_SOURCE || 80);
 const MIN_QUALITY_SCORE = Number(process.env.MEMBER_BENEFITS_MIN_SCORE || 18);
 
@@ -18,13 +18,6 @@ const SOURCES = [
     source: 'WienMobil Vorteilswelt',
     membership: 'Wiener Linien Stammkund:innen',
     url: 'https://www.wienerlinien.at/wienmobil-vorteilswelt',
-    distance: 'Wien',
-  },
-  {
-    key: 'vorteilsclub-wien',
-    source: 'Vorteilsclub der Stadt Wien',
-    membership: 'Vorteilsclub-Mitglieder',
-    url: 'https://vorteilsclub.wien.at/meine-vorteile',
     distance: 'Wien',
   },
   {
@@ -388,15 +381,9 @@ function dedupeDeals(deals) {
   return [...byKey.values()].sort((left, right) => right.qualityScore - left.qualityScore || left.source.localeCompare(right.source));
 }
 
-async function scrapeSource(source) {
+async function scrapeSource(source, fetchPage) {
   console.log(`🔎 ${source.source}: ${source.url}`);
-  if (source.key === 'vorteilsclub-wien') {
-    const result = await collectViennaFoodBenefits({ maxDeals: MAX_DEALS_PER_SOURCE });
-    source.foodReport = result.report;
-    if (result.report.errors.length && !result.deals.length) throw new Error(result.report.errors[0].error);
-    return result.deals;
-  }
-  const html = await fetchHtml(source.url);
+  const html = await fetchPage(source.url);
   const headingCandidates = extractHeadingCandidates(html, source);
   const compactCandidates = source.allowCompactCandidates || headingCandidates.length === 0
     ? extractCompactTextCandidates(html, source)
@@ -417,43 +404,47 @@ export function mergeCarrierPending(previous, carrierDeals, sources = CARRIER_SO
   const keys = new Set(sources.map(source => source.key));
   const names = new Set(sources.map(source => source.source));
   if (keys.has('a1-smile')) names.add('A1 Smile');
-  return [...(previous.deals || []).filter(deal => !names.has(deal.source) && !keys.has(deal.carrierProvider)), ...carrierDeals];
+  return [...(previous.deals || []).filter(deal => !names.has(deal.source) && !keys.has(deal.carrierProvider)
+    && !isVorteilsclubDeal(deal)), ...carrierDeals];
 }
 
-async function main() {
+export async function runMemberBenefitsScraper({ root = ROOT, scope = process.env.MEMBER_BENEFITS_SCOPE,
+  fetchPage = fetchHtml, fetchCarrierPage, carrierPausePath } = {}) {
   console.log('🎟️ MEMBER BENEFITS SCRAPER');
   console.log('========================================');
 
-  const previous = readJson(OUTPUT_PATH, { deals: [] });
-  const live = readJson(path.join(ROOT, 'docs', 'deals.json'), { deals: [] });
-  const carrierSources = process.env.MEMBER_BENEFITS_SCOPE === 'a1-magenta'
+  const outputPath = path.join(root, 'docs', 'deals-pending-member-benefits.json');
+  const previous = readJson(outputPath, { deals: [] });
+  const live = readJson(path.join(root, 'docs', 'deals.json'), { deals: [] });
+  const carrierSources = scope === 'a1-magenta'
     ? CARRIER_SOURCES.filter(source => ['a1-smile', 'magenta-moments'].includes(source.key)) : CARRIER_SOURCES;
   const carriers = await collectCarrierBenefits({
     previous: previous.deals || [], live: Array.isArray(live) ? live : live.deals || [],
-    state: readCarrierPauses(), maxDeals: MAX_DEALS_PER_SOURCE, sources: carrierSources,
+    state: readCarrierPauses(carrierPausePath), maxDeals: MAX_DEALS_PER_SOURCE, sources: carrierSources, fetchPage: fetchCarrierPage,
   });
-  recordCarrierPauses(carriers.state);
+  recordCarrierPauses(carriers.state, carrierPausePath);
   const carrierReport = carrierSources.length === CARRIER_SOURCES.length ? carriers.report : {
     ...carriers.report, refreshedProviders: carrierSources.map(source => source.key),
     providers: CARRIER_SOURCES.map(source => carriers.report.providers.find(row => row.provider === source.key)
       || previous.carrierReport?.providers?.find(row => row.provider === source.key)).filter(Boolean),
   };
-  fs.writeFileSync(path.join(ROOT, 'docs', 'carrier-benefit-coverage.json'), JSON.stringify(carrierReport, null, 2) + '\n');
-  const carrierOnly = ['carriers', 'a1-magenta'].includes(process.env.MEMBER_BENEFITS_SCOPE);
+  fs.writeFileSync(path.join(root, 'docs', 'carrier-benefit-coverage.json'), JSON.stringify(carrierReport, null, 2) + '\n');
+  const carrierOnly = ['carriers', 'a1-magenta'].includes(scope);
   const allDeals = carrierOnly ? mergeCarrierPending(previous, carriers.deals, carrierSources) : [...carriers.deals];
   const errors = carriers.report.providers.flatMap(provider => provider.errors.map(error => ({ source:provider.source,...error })));
-  if (carrierOnly) errors.push(...(previous.errors || []).filter(error => !carrierSources.some(source => source.url === error.url)));
+  if (carrierOnly) errors.push(...(previous.errors || []).filter(error => !carrierSources.some(source => source.url === error.url)
+    && !isVorteilsclubDeal(error)));
   for (const source of SOURCES.filter(source => !CARRIER_SOURCES.some(carrier => carrier.key === source.key))) {
     if (carrierOnly) continue;
     try {
-      allDeals.push(...await scrapeSource(source));
+      allDeals.push(...await scrapeSource(source, fetchPage));
     } catch (error) {
       errors.push({ source: source.source, url: source.url, error: error.message });
       console.log(`   ⚠️ ${error.message}`);
     }
   }
 
-  const deals = dedupeDeals(allDeals);
+  const deals = dedupeDeals(allDeals.filter(deal => !isVorteilsclubDeal(deal)));
   const payload = {
     lastUpdated: new Date().toISOString(),
     source: 'member-benefits-scraper',
@@ -462,14 +453,15 @@ async function main() {
     sources: SOURCES.map(({ key, source, url, membership }) => ({ key, source, url, membership })),
     deals,
     carrierReport,
-    viennaFoodReport: carrierOnly ? previous.viennaFoodReport : SOURCES.find(source => source.key === 'vorteilsclub-wien').foodReport,
+    viennaFoodReport: disabledViennaFoodReport(),
   };
 
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(payload, null, 2));
-  console.log(`💾 ${deals.length} Deals → ${OUTPUT_PATH}`);
+  fs.writeFileSync(outputPath, JSON.stringify(payload, null, 2));
+  console.log(`💾 ${deals.length} Deals → ${outputPath}`);
+  return payload;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main().catch((error) => {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) runMemberBenefitsScraper().catch((error) => {
   console.error('❌ member benefits scraper failed:', error);
   process.exit(1);
 });

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 
 import { normalizeCategoryForScraper } from './category-utils.js';
 import { extractLowFoodPrice, getAdFoodBenefitRejection, getMetaNonOfferRejection, isFoodDrinkSource, metaPromotionEvidenceText, weakFoodPromotionReason } from './food-discovery-utils.js';
-import { discoveryRejection } from './deal-discovery-policy.js';
+import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 import { locationConflictReason } from './deal-factual-guards.js';
 import { hasOriginalViennaExclusion, originalViennaHashtag } from './vienna-hashtag-evidence.js';
@@ -450,7 +450,7 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
 
   function add(raw, origin) {
     const username = normalizedUsername(raw?.username || raw?.handle || raw);
-    if (!username || blockedUsernames.has(username) || !/^[a-z0-9._]{1,30}$/i.test(username)) return;
+    if (!username || blockedUsernames.has(username) || isVorteilsclubDeal({ username }) || !/^[a-z0-9._]{1,30}$/i.test(username)) return;
     const existing = byUsername.get(username) || {
       username,
       priority: 0,
@@ -1060,6 +1060,9 @@ export function normalizeAdLibraryItem(raw, config, now = new Date()) {
     ...(Array.isArray(raw?.ad_creative_link_descriptions) ? raw.ad_creative_link_descriptions : []),
     ...(Array.isArray(raw?.ad_creative_link_captions) ? raw.ad_creative_link_captions : []),
   ].map((part) => cleanText(part, 1800)).filter(Boolean).join('\n');
+  if (isVorteilsclubDeal({ title: raw?.page_name, description: text })) {
+    return { deal: null, rejection: VORTEILSCLUB_REJECTION };
+  }
   if (!Array.isArray(raw?.publisher_platforms) || !raw.publisher_platforms.some((platform) => ['instagram', 'facebook'].includes(String(platform).toLowerCase()))) return { deal: null, rejection: 'unsupported-ad-platform' };
   if (config.adLibraryFoodOnly) {
     const foodRejection = getAdFoodBenefitRejection(text);
@@ -1133,6 +1136,9 @@ export function normalizeAdLibraryItem(raw, config, now = new Date()) {
 
 export function normalizeGraphMediaItem(raw, context, config, now = new Date()) {
   const caption = cleanText(raw?.caption, 4000);
+  if (isVorteilsclubDeal({ caption, username: raw?.username, sourceAccount: context?.account?.username, url: raw?.permalink })) {
+    return { deal: null, rejection: VORTEILSCLUB_REJECTION };
+  }
   const captionProse = textWithoutHashtags(caption);
   if (isFreeFinderSyndication(caption)) {
     return { deal: null, rejection: 'self-syndicated-deal' };
@@ -2005,7 +2011,7 @@ function pruneDiscoveredAccounts(discoveredAccounts, now, ttlDays = 90) {
   const entries = Object.entries(discoveredAccounts || {})
     .filter(([username, account]) => {
       const timestamp = Date.parse(account?.lastCandidateAt || account?.lastSeenAt || '');
-      return /^[a-z0-9._]{1,30}$/i.test(username) && !isWebsiteOnlyDiscovery(username, account)
+      return /^[a-z0-9._]{1,30}$/i.test(username) && !isVorteilsclubDeal({ username }) && !isWebsiteOnlyDiscovery(username, account)
         && Number.isFinite(timestamp) && timestamp >= cutoff;
     })
     .sort(([, left], [, right]) => (
@@ -2029,7 +2035,7 @@ function learnGraphAccounts(discoveredAccounts, entry, outcome, now, observedThi
 
   const remember = (rawUsername, priority, kind) => {
     const username = normalizedUsername(rawUsername);
-    if (!username || !/^[a-z0-9._]{1,30}$/i.test(username)) return;
+    if (!username || !/^[a-z0-9._]{1,30}$/i.test(username) || isVorteilsclubDeal({ username })) return;
     if (['instagram', 'freefinder', 'freefinderwien', 'wien', 'vienna'].includes(username)) return;
     const prior = discoveredAccounts[username] || {};
     const origin = `${kind}:${cleanText(context.sourceName || context.sourceType, 80)}`;

@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { discoveryRejection, filterDiscoveryDeals, getNonConsumerOfferRejection } from '../scraper/deal-discovery-policy.js';
+import { discoveryRejection, filterDiscoveryDeals, getNonConsumerOfferRejection, isVorteilsclubDeal } from '../scraper/deal-discovery-policy.js';
 import { getAdFoodBenefitRejection } from '../scraper/food-discovery-utils.js';
 import { classifyPromotion, retainMetaOutbox } from '../scraper/meta-instagram-deals.js';
 import { getRejectionReason } from '../scraper/instagram-ai-agent.js';
 import { normalizeSocialAuditCandidate, buildSocialFoodReviewDeal } from '../scraper/social-food-audit-utils.js';
-import { prepareSocialFoodReviewDeals } from '../scraper/slack-notify.js';
+import { prepareKey4ReviewDeals, prepareSocialFoodReviewDeals, selectFirecrawlReviewDeals } from '../scraper/slack-notify.js';
 import { earlyPostRejection } from '../scraper/apify-food-discovery-policy.js';
 import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
+import { validateApprovalCandidates } from '../scraper/slack-approve.js';
+import { dailyFeaturedValue, weeklyRedeemableDays } from '../scraper/daily-featured-policy.js';
+import { getFeaturedDealEligibility } from '../scraper/set-daily-deal.js';
 
 const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/discovery-non-consumer-offers.json', import.meta.url), 'utf8'));
 fixtures.rejected.push(
@@ -29,6 +32,85 @@ const review = input => ({
   distance: '1070 Wien', viennaVerified: true,
   evidence: { socialFoodAudit: { foodDrinkScore: 2, dealSignal: true, viennaSignal: true, verifiedViennaSignal: true, unsafeContent: false } },
   ...input,
+});
+
+test('only the municipal Vorteilsclub and its source-bound membership offers are excluded', () => {
+  const clubCaption = 'Als Vorteilsclub-Mitglied sparst du bei den Wiener Filialen 20 % auf Nudelboxen und ein Getränk. #VorteilsclubWien #NoodleKing';
+  const clubOffers = [
+    { source: 'Vorteilsclub der Stadt Wien' },
+    { originSource: 'vienna-food-benefits' },
+    { sourceKey: 'vorteilsclub-wien' },
+    { id: 'benefit-vienna-food-1234' },
+    { url: 'https://vorteilsclub.wien.at/meine-vorteile/noodle-king' },
+    { url: 'https://www.instagram.com/vorteilsclub.wien/', title: 'Gratis Kaffee' },
+    { url: 'https://www.instagram.com/vorteilsclub.wien/reel/DfUzyr4h9dC/', title: 'Gratis Kaffee' },
+    { url: 'https://www.tiktok.com/@vorteilsclub.wien/video/7123456789012345678', title: 'Gratis Kaffee' },
+    { ownerUsername: '@VORTEILSCLUB.WIEN' },
+    { profileAccount: 'vorteilsclub.wien' },
+    { instagramUsername: 'vorteilsclub.wien' },
+    { brand: 'Vorteilsclub der Stadt Wien' },
+    { membershipRequired: 'Mitgliedschaft im Vorteilsclub der Stadt Wien' },
+    { brand: 'Noodle King', title: '20 % auf Nudelboxen + Getränk', metaGraphCaption: clubCaption },
+    clubCaption,
+  ];
+  for (const offer of clubOffers) {
+    assert.equal(isVorteilsclubDeal(offer), true, JSON.stringify(offer));
+    assert.equal(discoveryRejection(offer), 'vienna-vorteilsclub');
+  }
+  const ordinaryOffers = [
+    { brand: 'Noodle King', title: '20 % auf Nudelboxen für alle Gäste', ownerUsername: 'noodleking.at' },
+    { source: 'WienMobil Vorteilswelt', membershipRequired: 'Wiener Linien Stammkund:innen' },
+    { title: 'Angebot im Vorteilsclub Wien Mobil', membershipRequired: 'WienMobil Vorteilsclub-Mitglieder' },
+    { source: 'ÖAMTC Vorteilsclub', membership: 'ÖAMTC Mitglieder' },
+    { source: 'Drei Plus', membershipRequired: 'Drei Kund:innen' },
+    { source: 'jö', membership: 'Mitglieder des Vorteilsclubs' },
+    { description: 'Mit der eigenen Noodle King Treuekarte gibt es 20 % Rabatt.' },
+    { description: 'Gratis Kaffee #VorteilsclubWien' },
+    { url: 'https://vorteilsclub.wien.at.example.com/aktionen' },
+    { url: 'https://vorteilsclub.wien.at@example.com/aktionen' },
+  ];
+  for (const offer of ordinaryOffers) assert.equal(isVorteilsclubDeal(offer), false, JSON.stringify(offer));
+});
+
+test('Vorteilsclub cannot enter any Slack review or featured route and stops before source checks', async () => {
+  const membership = 'Vorteilsclub der Stadt Wien';
+  const crossPost = review({
+    id: 'club-membership', url: 'https://www.instagram.com/reel/DfUzyr4h9dC/',
+    brand: 'Noodle King', title: '20 % auf Nudelboxen', membershipRequired: membership,
+    category: 'essen', pipelineLifecycle: { manualDecision: 'approved' },
+    validFrom: '2026-11-05', validUntil: '2026-11-13', expiryKind: 'range', dateConfidence: 'high',
+  });
+  const official = { ...crossPost, id: 'benefit-vienna-food-test', url: 'https://vorteilsclub.wien.at/meine-vorteile/noodle-king' };
+  const independentOffer = { ...crossPost, id: 'independent-noodle-king', membershipRequired: '', description: '20 % Rabatt auf Nudelboxen für alle Gäste.' };
+  let ioAttempts = 0;
+  const rejectIO = () => {
+    ioAttempts += 1;
+    assert.fail('excluded source must not start URL, geocode, or provider I/O');
+  };
+  const io = { inspectDealUrlHealth: rejectIO, fetchViennaBenefitPage: rejectIO, approvalFetchPage: rejectIO, approvalGeocode: rejectIO };
+  const candidates = [official, crossPost];
+  const validation = await validateDealsForSlack(candidates, { now, ...io });
+  const crossPostWithReviewedSource = { ...crossPost, url: 'https://www.preisjaeger.at/deals/gratis-kaffee-373434' };
+  const approval = await validateApprovalCandidates([official, crossPostWithReviewedSource], {
+    now, existingDeals: [], requireMap: true, preflight: true, ...io,
+  });
+  assert.equal(ioAttempts, 0);
+  for (const result of [validation, approval]) {
+    assert.equal(result.allowedDeals.length, 0);
+    assert.deepEqual(result.results.map(row => row.decision.reasons), candidates.map(() => ['Entdeckungsfilter (vienna-vorteilsclub)']));
+    assert(result.results.every(row => row.decision.urlStatus === 'not-checked'));
+  }
+  assert.deepEqual(filterDiscoveryDeals([...candidates, independentOffer]).deals, [independentOffer]);
+  assert.equal(prepareSocialFoodReviewDeals([crossPost, independentOffer], { now }).deals[0].id, independentOffer.id);
+  const asKey4 = deal => ({ ...deal, originSource: 'firecrawl4', key4Decision: { status: 'review', reasons: ['not-verified-vienna'] } });
+  assert.deepEqual(prepareKey4ReviewDeals([asKey4(crossPost), asKey4(independentOffer)]).deals.map(deal => deal.id), [independentOffer.id]);
+  assert.equal(selectFirecrawlReviewDeals([{ deal: asKey4(crossPost), decision: { allowed: false, reasons: ['nicht eindeutig in Wien'], sourceAgeDays: 1 } }], { now }).deals.length, 0);
+  assert.equal(dailyFeaturedValue(crossPost), 0);
+  assert(weeklyRedeemableDays(independentOffer, now).length > 0);
+  for (const kind of ['daily', 'weekly']) {
+    const result = await getFeaturedDealEligibility(crossPost, kind, { now, manualEventPick: true });
+    assert.deepEqual(result, { eligible: false, reason: 'vienna-vorteilsclub', llmActiveCheck: null });
+  }
 });
 
 for (const fixture of fixtures.rejected) {

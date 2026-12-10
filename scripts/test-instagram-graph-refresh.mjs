@@ -22,6 +22,20 @@ fs.writeFileSync(path.join(tempDir, 'deals-pending-firecrawl4.json'), JSON.strin
       sourcePublishedAtSource: 'url.instagramShortcode',
     },
     {
+      id: 'city-club-listed-owner',
+      url: 'https://www.instagram.com/reel/DClubListed/',
+      ownerUsername: '@VORTEILSCLUB.WIEN',
+      sourcePublishedAt: '2026-08-21T08:00:00.000Z',
+      sourcePublishedAtSource: 'instagram-rendered-time-datetime',
+    },
+    {
+      id: 'city-club-byline',
+      url: 'https://www.instagram.com/reel/DClubByline/',
+      description: 'vorteilsclub.wien auf Instagram: 20 % Rabatt auf Pizza.',
+      sourcePublishedAt: '2026-08-21T08:00:00.000Z',
+      sourcePublishedAtSource: 'instagram-rendered-time-datetime',
+    },
+    {
       id: 'old-candidate',
       url: 'https://www.instagram.com/reel/DOldCandidate/',
       ownerUsername: 'old.cafe',
@@ -59,6 +73,7 @@ const automaticInventory = collectInstagramGraphVerificationCandidates({ now, do
 assert.deepEqual(automaticInventory.files, ['deals-pending-firecrawl4.json']);
 assert.equal(automaticInventory.candidates.length, 1);
 
+const requests = [];
 const refreshed = await refreshInstagramGraphEvidence({
   now,
   docsDir: tempDir,
@@ -71,26 +86,30 @@ const refreshed = await refreshInstagramGraphEvidence({
     META_GRAPH_VERSION: 'v26.0',
   },
   write: false,
-  fetchAccount: async (_config, account) => ({
-    username: account.username,
-    entries: [{
-      item: {
-        id: 'graph-media-1',
-        username: 'vienna.cafe',
-        caption: 'Bis 31. August 2026: 50% Rabatt in 1070 Wien.',
-        permalink: candidateUrl,
-        timestamp: '2026-08-21T08:00:00.000Z',
-        media_type: 'VIDEO',
-      },
-      context: {
-        sourceType: 'account',
-        sourceName: '@vienna.cafe',
-        account: { username: 'vienna.cafe', verifiedVienna: true },
-      },
-    }],
-  }),
+  fetchAccount: async (_config, account) => {
+    requests.push(account.username);
+    return {
+      username: account.username,
+      entries: [{
+        item: {
+          id: 'graph-media-1',
+          username: 'vienna.cafe',
+          caption: 'Bis 31. August 2026: 50% Rabatt in 1070 Wien.',
+          permalink: candidateUrl,
+          timestamp: '2026-08-21T08:00:00.000Z',
+          media_type: 'VIDEO',
+        },
+        context: {
+          sourceType: 'account',
+          sourceName: '@vienna.cafe',
+          account: { username: 'vienna.cafe', verifiedVienna: true },
+        },
+      }],
+    };
+  },
 });
 
+assert.deepEqual(requests, ['vienna.cafe']);
 assert.equal(refreshed.report.status, 'ok');
 assert.equal(refreshed.report.exactMatches, 1);
 assert.equal(refreshed.evidence.totalPosts, 1);

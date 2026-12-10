@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeCategoryForScraper } from './category-utils.js';
+import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import {
   getEditorialRoundupPromotionReason,
   getInboundForeignTravelPromotionReason,
@@ -139,6 +140,7 @@ export function collectDirectPostSeedUrls({ output = {}, report = {}, limit = 32
   }).sort((a, b) => Number(/gratis|1\s*\+\s*1|rabatt|aktion|\d\s*%/i.test(`${b.title} ${b.description}`))
     - Number(/gratis|1\s*\+\s*1|rabatt|aktion|\d\s*%/i.test(`${a.title} ${a.description}`))) : rows;
   for (const row of candidates) {
+    if (isVorteilsclubDeal(row) || isVorteilsclubDeal(row?.postUrl)) continue;
     const url = normalizePostUrl(row?.url || row?.postUrl || row);
     if (!url || seen.has(url) || targeted && excluded.has(url)) continue;
     seen.add(url);
@@ -183,7 +185,7 @@ function sleep(ms) {
 
 function addAccount(accountMap, rawUsername, rawPriority, source, verifiedVienna = false) {
   const username = normalizeInstagramHandle(rawUsername);
-  if (!username) return;
+  if (!username || isVorteilsclubDeal({ username })) return;
   const priority = Number.isFinite(Number(rawPriority)) ? Number(rawPriority) : 0;
   const existing = accountMap.get(username);
   if (!existing || priority > existing.priority) {
@@ -283,6 +285,7 @@ export function buildShardedActorInput(baseInput, options = {}) {
   return {
     input: {
       ...baseInput,
+      ...(Array.isArray(baseInput.seedPostUrls) ? { seedPostUrls: baseInput.seedPostUrls.filter(url => !isVorteilsclubDeal(url)) } : {}),
       seedAccounts: options.directOnly ? [] : selection.accounts,
       verifiedViennaAccounts: selection.verifiedAccounts,
       seedHashtags: options.directOnly ? [] : selectedHashtags,
@@ -484,6 +487,7 @@ function apifyItemRejectReason(item, timestamp, now, maxPostAgeDays, maxAgeWitho
 
 export function normalizeApifyItem(raw, options = {}) {
   const item = raw && typeof raw === 'object' ? raw : {};
+  if (isVorteilsclubDeal(item) || isVorteilsclubDeal(item.postUrl)) return { deal: null, rejectReason: VORTEILSCLUB_REJECTION };
   const now = options.now instanceof Date ? options.now : new Date();
   const maxPostAgeDays = Math.max(1, Number(options.maxPostAgeDays || MAX_POST_AGE_DAYS));
   const maxAgeWithoutExplicitValidityDays = Math.max(
@@ -728,7 +732,7 @@ function countRejections(results) {
 
 export function mergeTargetedApifyOutbox(freshDeals, previousDeals, now = new Date()) {
   const retained = ensureArray(previousDeals).filter((deal) => {
-    if (!deal || typeof deal !== 'object') return false;
+    if (!deal || typeof deal !== 'object' || isVorteilsclubDeal(deal)) return false;
     const published = Date.parse(deal.pubDate || '');
     const expires = Date.parse(deal.validUntil || deal.expires || '');
     return normalizePostUrl(deal.url) && Number.isFinite(published) && published <= now.getTime()

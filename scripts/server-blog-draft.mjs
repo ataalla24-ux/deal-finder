@@ -6,6 +6,7 @@ import { load } from 'cheerio';
 import { maintainFeedFile } from './automatic-deal-maintenance.mjs';
 import { maintenanceEvidenceFor } from './refresh-maintenance-evidence.mjs';
 import { freeCreditOpenAiFetch, modelForTask, OPENAI_MODEL_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
+import { isVorteilsclubDeal } from '../scraper/deal-discovery-policy.js';
 import { validateBlogDraft, blogDigest, inspectBlogArticle, inspectBlogRevision, blogIndexCardFingerprint } from './server-blog-content.mjs';
 export { validateBlogDraft } from './server-blog-content.mjs';
 
@@ -36,6 +37,7 @@ export function blogCandidates(deals, coverage, evidence, now, { heldSources = [
   return deals.flatMap(deal=>{
     const entry=reviewed.get(deal.id), source=evidence.get(deal.id);
     if(!source)return [];
+    if(isVorteilsclubDeal(deal) || isVorteilsclubDeal({ url:source.sourceUrl,description:source.officialText }))return [];
     const reason = sourceFreshnessReason(source, now, day);
     if(reason){
       heldSources.push({id:deal.id,...(entry?.slug?{slug:entry.slug}:{}),reason,

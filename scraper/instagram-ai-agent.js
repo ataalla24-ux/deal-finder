@@ -13,7 +13,7 @@ import {
   moderationCounts,
 } from './deal-moderation-utils.js';
 import { normalizeCategoryForScraper } from './category-utils.js';
-import { discoveryRejection } from './deal-discovery-policy.js';
+import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { requestOpenAi } from './instagram-media-evidence.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } from './ai-credit-budget.js';
 import { partitionInstagramAiDeals } from '../scripts/validate-instagram-ai-output.mjs';
@@ -569,7 +569,7 @@ function extractInstagramPostPaths(value) {
 
 function makeCandidate({ url, title = '', snippet = '', source = '', query = '', sourceDeal = null }) {
   const normalizedUrl = normalizeInstagramPostUrl(url);
-  if (!normalizedUrl) return null;
+  if (!normalizedUrl || isVorteilsclubDeal(sourceDeal) || isVorteilsclubDeal({ url, title, description: snippet })) return null;
   return {
     url: normalizedUrl,
     key: canonicalPostKey(normalizedUrl),
@@ -1018,11 +1018,12 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
     stoppedReason: '',
     errors: [],
   };
-  if (!(options.enabled ?? CONFIG.profileDiscoveryEnabled) || accounts.length === 0) return stats;
+  const allowedAccounts = accounts.filter(account => !isVorteilsclubDeal({ username: account?.username }));
+  if (!(options.enabled ?? CONFIG.profileDiscoveryEnabled) || allowedAccounts.length === 0) return stats;
   const pause = access.pause('profiles');
   if (pause) return { ...stats, stoppedEarly: true, stoppedReason: 'web-access-cooldown', nextRetryAt: pause.nextRetryAt };
 
-  const selected = selectRotatingAccounts(accounts, CONFIG.maxProfileAccounts);
+  const selected = selectRotatingAccounts(allowedAccounts, CONFIG.maxProfileAccounts);
 
   const browser = await (options.browserType || chromium).launch({ headless: true });
   const context = await browser.newContext({
@@ -1877,6 +1878,7 @@ function buildQualityScore(candidate, signal) {
 
 function getRejectionReason(candidate, signal, score) {
   const primarySignal = postSignal(candidate) || signal;
+  if (candidateAccountUsernames(candidate).some(username => isVorteilsclubDeal({ username }))) return VORTEILSCLUB_REJECTION;
   if (candidate.preview?.captionEvidence === CAPTION_METADATA_ONLY && !postSignal(candidate)) {
     return 'Originalbeschreibung des Instagram-Posts nicht lesbar';
   }

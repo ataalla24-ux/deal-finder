@@ -51,6 +51,7 @@ export const novemberGuides = [
   }),
   guide({
     ids: ['meta-ig-18109413841942940'], slug: 'noodle-king-wien-20-prozent-vorteilsclub', photo: 'biang-noodles',
+    retired: true,
     title: 'Noodle King Wien: 20 % mit dem Vorteilsclub',
     meta: 'Noodle King Wien: 20 % auf Nudelboxen und ein Getränk mit dem Vorteilsclub der Stadt Wien. Karte vor der ersten Bestellung zeigen, persönliche Konsumation.',
     eyebrow: 'Mitgliedervorteil · Noodle King Wien',

@@ -1,4 +1,4 @@
-import { discoveryRejection, foodDiscoveryPriority } from './deal-discovery-policy.js';
+import { discoveryRejection, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 
 const text = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').toLowerCase();
 const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit',
@@ -64,6 +64,7 @@ function viennaTime(now) {
 }
 
 export function dailyAvailabilityReason(deal, now, { verified = false } = {}) {
+  if (isVorteilsclubDeal(deal)) return VORTEILSCLUB_REJECTION;
   if (deal.hidden || ['expired', 'invalid', 'removed'].includes(deal.status) || ['expired', 'invalid'].includes(deal.validity?.status)) return 'removed_or_expired';
   const { day, weekday, minute } = viennaTime(now);
   const starts = [deal.validFrom, deal.validOn, deal.validity?.startDate].filter(Boolean);

@@ -12,7 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { extractLowFoodPrice, getAdFoodBenefitRejection, getMetaNonOfferRejection, weakFoodPromotionReason } from './food-discovery-utils.js';
-import { discoveryRejection } from './deal-discovery-policy.js';
+import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason } from './deal-factual-guards.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
@@ -1194,9 +1194,17 @@ function buildPublicValidationMeta(decision) {
 async function validateDeal(deal, context) {
   const now = context.now;
   deal = normalizeDealFacts(deal);
-  repairObservationExpiry(deal, { now });
   const checkedAt = new Date().toISOString();
   const url = normalizeUrl(deal.url);
+  if (isVorteilsclubDeal(deal)) {
+    const decision = {
+      allowed: false, checkedAt, reasons: [`Entdeckungsfilter (${VORTEILSCLUB_REJECTION})`], warnings: [],
+      sourceDate: '', sourceDateSource: '', sourceAgeDays: null, expiryDate: '', expirySource: '',
+      urlStatus: 'not-checked', finalUrl: url,
+    };
+    return { deal: { ...deal, validity: buildPublicValidationMeta(decision) }, decision };
+  }
+  repairObservationExpiry(deal, { now });
   const reviewedCommunity = context.communityApproval === true && isHumanReviewedCommunity(deal);
   // Only explicitly reviewed community offers may omit a link. A supplied
   // malformed/dead link still runs through the regular validation gates.

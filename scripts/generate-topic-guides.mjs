@@ -490,7 +490,7 @@ const dailyGuides = [
     meta: 'Weihnachtsmärkte in Wien 2026: Öffnungszeiten, Punschpreise mit Pfand und fünf Gratis-Tipps für den Feiertag am 8. Dezember, darunter Punsch und Gebäck in Ottakring.',
     eyebrow: 'Advent in Wien · Saison 2026/27',
     headline: 'Weihnachtsmärkte Wien 2026',
-    intro: 'Sechs Weihnachtsmärkte in Wien im Vergleich: Welche Märkte haben heute offen? Was kostet ein Punsch mit Häferlpfand? Dazu Gratis-Tipps mit Kindern, geprüfte Rabatte und die Öffnungszeiten an Heiligabend und nach Weihnachten.',
+    intro: 'Sechs Weihnachtsmärkte in Wien im Vergleich: Welche Märkte haben heute offen? Was kostet ein Punsch mit Häferlpfand? Dazu Gratis-Tipps mit Kindern und die Öffnungszeiten an Heiligabend und nach Weihnachten.',
     published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-06', modifiedLabel: '6. Dezember 2026',
     expires: '2027-01-06T22:00:00+01:00', cardLinkLabel: 'Adventmärkte vergleichen',
     image: '/assets/blog/photos/christkindlmarkt-rathausplatz.jpg', imageWidth: 1200, imageHeight: 630,
@@ -543,15 +543,13 @@ const dailyGuides = [
           <li><strong>Riesenradplatz:</strong> ab 5,80 € für Punsch plus 5,00 € Pfand. Zusammen ab <strong>10,80 € an der Kassa</strong> (17. November).</li>
         </ul>
         <p>Das sind Stichproben aus November 2026, keine Einheitspreise oder heutigen Preiszusagen. Für Hirschstetten liegt in dieser Erhebung kein Preis vor. Frag vor dem Bestellen, wie viel Pfand anfällt und wo du das Häferl zurückgeben kannst. Wenn du es behältst, zählt der Pfandbetrag zu deinen Ausgaben. Am Spittelberg gilt laut <a href="https://www.spittelberg.at/presse/" rel="noopener">Veranstalter</a> auch bei Speisen ein Pfandsystem.</p>
-        <p><strong>Rechenbeispiel für zwei:</strong> Mit den erhobenen Spittelberg-Einstiegspreisen zahlt ihr zuerst 15,60 € für zwei Punsch. Nach der Rückgabe beider Häferl bleiben 9,60 € Getränkekosten. Der <a href="#deals">Montagsrabatt im Prater</a> gilt nur am teilnehmenden Stand; zieh ihn nicht pauschal von den erhobenen Preisen ab.</p>`],
+        <p><strong>Rechenbeispiel für zwei:</strong> Mit den erhobenen Spittelberg-Einstiegspreisen zahlt ihr zuerst 15,60 € für zwei Punsch. Nach der Rückgabe beider Häferl bleiben 9,60 € Getränkekosten.</p>`],
       ['gratis', 'Gratis im Advent: Musik, Theater und Lichter', `
         <h3 id="adventsingen">Adventsingen im Rathaus</h3><p><strong>0 € Eintritt, 27. November bis 20. Dezember, Fr–So 15:30–19:00 Uhr.</strong> Eingang Lichtenfelsgasse 2 zum Festsaal. Freie Sitzplatzwahl; die vorgeschriebene Garderobe ist kostenlos. <a href="https://www.christkindlmarkt.at/adventsingen/" rel="noopener">Offizielles Chorprogramm</a>.</p>
         <h3>Puppentheater am Spittelberg</h3><p>Am <strong>2. und 9. Dezember um 16:30 Uhr</strong> gibt es im Amerlinghaus, Stiftgasse 8, eine kostenlose Vorstellung ohne Anmeldung. Das ist ein anderes Angebot als das Adventkino. <a href="https://www.spittelberg.at/programm/" rel="noopener">Kinderprogramm beim Veranstalter</a>.</p>
         <h3>Lichterpfad und Weihnachtsausstellung in Hirschstetten</h3><p>Die Blumengärten bieten im Advent beleuchtete Wege und eine Weihnachtsausstellung. Für den Zugang musst du nichts konsumieren; an Marktständen zahlst du separat. <a href="https://www.wien.gv.at/veranstaltungen/blumengaerten-weihnachten" rel="noopener">Ausstellung und Programm der Stadt Wien</a>.</p>
         <h3>Live-Musik am Riesenradplatz</h3><p>Die Live-Konzerte sind laut Wintermarkt regulär <strong>Mi–So, 19:00–20:30 Uhr</strong>. Am <strong>24. Dezember</strong> ist ein Konzert von 13:00 bis 15:00 Uhr angekündigt. Kein Markteintritt, aber Speisen, Getränke und Fahrten kosten extra. <a href="https://www.wintermarkt.at/veranstaltungen/" rel="noopener">Aktueller Konzertkalender</a>.</p>`],
       ['deals', 'Echte Weihnachtsmarkt-Deals und Preisvorteile', `
-        <h3>Montags im Prater: 25 % auf eine Speise oder ein Getränk</h3>
-        <p><strong>Montags bis einschließlich 4. Jänner 2027, 12:00–22:00 Uhr.</strong> Beim Stand <a href="https://vorteilsclub.wien.at/meine-vorteile/winterzauber-wintermarkt-am-riesenradplatz-prater" rel="noopener" data-track="deal_outbound">Winterzauber (Hütte 36)</a> gelten 25 % auf eine Speise, bei <a href="https://vorteilsclub.wien.at/meine-vorteile/alles-schokolade-wintermarkt-am-riesenradplatz-prater" rel="noopener" data-track="deal_outbound">Alles Schokolade (Hütte 31)</a> auf ein Getränk. Jeweils ist der Vorteil einmal pro Mitglied und Montag einlösbar. Mitgliedskarte der Stadt Wien am Stand vorzeigen. Kein pauschaler Rabatt über den ganzen Markt. <a href="https://vorteilsclub.wien.at/aktionstage/wintermarkt-am-riesenradplatz-prater-montag_1" rel="noopener">Weitere teilnehmende Stände und Produktgruppen</a>.</p>
         <h3>Schönbrunn: Kinder-Eislaufen vor 14 Uhr gratis</h3>
         <p><strong>Bis 14 Uhr kostet der Zugang zur Eisfläche für Kinder bis 14 Jahre 0 €.</strong> Leihschlittschuhe für diese Altersgruppe kosten 4 € pro Paar. Ab 14 Uhr kostet der Eintritt für Kinder 3 €, ab 15 Jahren 6 €. Für Gruppen bittet der Veranstalter um eine Anmeldung; verfügbare Plätze und die Zeiten der Eisfläche vor dem Besuch separat prüfen. <a href="https://www.weihnachtsmarkt-schoenbrunn.at/highlights" rel="noopener" data-track="deal_outbound">Eislaufpreise beim Veranstalter</a>.</p>
         <h3>Adventkino am Spittelberg: gratis für Kinder und Jugendliche</h3>
@@ -574,7 +572,6 @@ const dailyGuides = [
     ],
     faqs: [
       ['Welche Weihnachtsmärkte in Wien öffnen am 24. Dezember 2026?', 'Unter den sechs verglichenen Märkten öffnen Favoriten von 09:00 bis 17:00 Uhr, Schönbrunn von 10:00 bis 16:00 Uhr, der Rathausplatz von 10:00 bis 18:30 Uhr und der Wintermarkt im Prater von 11:00 bis 17:00 Uhr.'],
-      ['Wo gibt es am Weihnachtsmarkt in Wien einen Rabatt auf Speisen oder Getränke?', 'Am Wintermarkt im Prater gibt es montags bis 4. Jänner 2027 mit der Vorteilsclub-Karte bei ausgewählten Ständen 25 % auf eine Speise oder ein Getränk. Das Sortiment und die Teilnahme hängen vom Stand ab.'],
       ['Welche Adventmärkte haben nach Weihnachten geöffnet?', 'In der Auswahl bleibt der Christkindlmarkt am Rathausplatz bis 26. Dezember offen. Schönbrunn und der Wintermarkt am Riesenradplatz bleiben bis 6. Jänner 2027 geöffnet.'],
       ['Was kostet Punsch am Weihnachtsmarkt inklusive Häferlpfand?', 'In einer Erhebung vom November 2026 lag der erste Zahlbetrag bei 7,00 € in der Favoritenstraße und ab 7,80 € am Spittelberg. Das darin enthaltene Pfand sind 2,00 € beziehungsweise 3,00 €. Einzelne Stände können andere Preise verlangen.'],
       ['Welcher Weihnachtsmarkt in Wien eignet sich mit Kindern?', 'Schönbrunn bietet vor 14 Uhr kostenlosen Eisflächen-Zugang für Kinder bis 14 Jahre; Leihschlittschuhe kosten extra. Für einen Ausflug ohne Eintritt sind der Hirschstettner Lichterpfad und die angekündigten Puppentheater-Termine am Spittelberg Alternativen.'],
@@ -1097,7 +1094,8 @@ function districtGuide(district) {
   };
 }
 
-const editorialGuides = [...backfillGuides, ...catchupGuides, ...dailyGuides, ...novemberGuides, ...heldRecheckGuides, ...november20Guides, ...newDistrictGuides.map(districtGuide)];
+const editorialGuides = [...backfillGuides, ...catchupGuides, ...dailyGuides, ...novemberGuides, ...heldRecheckGuides, ...november20Guides, ...newDistrictGuides.map(districtGuide)]
+  .filter(guide => !guide.retired);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BLOG_DIR = path.join(ROOT, 'docs', 'blog');
