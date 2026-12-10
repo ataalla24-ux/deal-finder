@@ -45,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import base64,json,os,pathlib,re,subprocess
+          import base64,hashlib,json,os,pathlib,re,subprocess
           repo=os.environ['GITHUB_REPOSITORY']
           def get(endpoint):
               return json.loads(subprocess.check_output(['gh','api',endpoint]))
@@ -55,8 +55,12 @@ jobs:
           target.mkdir(mode=0o700,parents=True,exist_ok=True)
           for name in ['instagram-ai-report.json','instagram-discovery-report.json','instagram-auth-health.json']:
               item=get(f'repos/{repo}/contents/docs/{name}?ref={revision}')
-              assert item['encoding']=='base64' and item['size']<=5_000_000
-              body=base64.b64decode(item['content'])
+              assert 0<item['size']<=5_000_000 and re.fullmatch('[a-f0-9]{40}',item['sha'])
+              encoded=item if item['encoding']=='base64' else get(f"repos/{repo}/git/blobs/{item['sha']}")
+              assert encoded['encoding']=='base64'
+              body=base64.b64decode(encoded['content'])
+              assert len(body)==item['size']
+              assert hashlib.sha1(f'blob {len(body)}\0'.encode()+body).hexdigest()==item['sha']
               assert isinstance(json.loads(body),dict)
               (target/name).write_bytes(body)
           with open(os.environ['GITHUB_OUTPUT'],'a') as output:
