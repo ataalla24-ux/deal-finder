@@ -137,6 +137,28 @@ const birthdayGift = birthday('#geburtstagsgeschenke-kinder').nextUntil('h2');
 assert.match(birthdayGift.text(), /Müller.*1200 Wien.*LENNI Kids Club Karte.*31\. Dezember 2026.*Für 2027 ist keine Verlängerung bestätigt/s);
 assert.equal(birthdayGift.find('a[href^="https://millennium-city.at/"]').length, 3);
 assert.match(birthdayGift.text(), /Dauerausstellung.*für alle 0 €.*Gruppen ab zehn/s);
+const birthdayFood = birthday('#kaffee-essen-geburtstag').nextUntil('h2');
+const birthdayShops = birthday('#geburtstagsgutscheine-shops').nextUntil('h2');
+const birthdayFamily = birthday('#familie-freizeit-gutscheine').nextUntil('h2');
+assert.equal(birthdayFood.find('li').length, 4);
+assert.equal(birthdayShops.find('tbody tr').length, 6);
+assert.equal(birthdayShops.find('li').length, 8);
+assert.equal(birthdayFamily.find('li').length, 4);
+for (const section of [birthdayFood, birthdayShops, birthdayFamily]) {
+  assert.equal(section.find('time').attr('datetime'), '2026-12-10');
+  for (const offer of section.find('tbody tr, li').toArray()) {
+    assert.ok(birthday(offer).find('a[href^="https://"]').length, 'Each birthday offer needs an original source');
+  }
+}
+assert.match(birthdayFood.text(), /Gold-Status.*30 Tage.*Neuanmeldung reicht nicht/s);
+assert.match(birthdayFood.text(), /Nicht als aktuell bestätigt:.*Tchibo.*IKEA Family Österreich/s);
+assert.match(birthday('#starbucks').nextUntil('h2').text(), /1.500 Sterne.*zwölf Monaten.*Flughafen Wien/s);
+assert.match(birthdayShops.find('tr').filter((_, row) => birthday(row).text().includes('Marionnaud')).text(), /15 €, 20 € oder 25 € Rabatt ab 50 €/);
+assert.match(birthdayShops.find('li').filter((_, row) => birthday(row).text().startsWith('Rituals')).text(), /Kauf von mindestens einem Produkt.*30 Tagen/s);
+assert.match(birthdayFamily.text(), /sieben Tage davor.*14 Tage.*kein allgemeiner Gratisbesuch.*kein freier Eintritt/s);
+for (const id of ['kaffee-essen-geburtstag', 'geburtstagsgutscheine-shops', 'familie-freizeit-gutscheine']) {
+  assert.equal(birthday(`.article-contents a[href="#${id}"]`).length, 1);
+}
 const bogo = load(read('blog/eins-plus-eins-wien.html'));
 const foodOffers = bogo('#essen-zu-zweit').nextUntil('h2');
 assert.equal(foodOffers.filter('h3').length, 4);
