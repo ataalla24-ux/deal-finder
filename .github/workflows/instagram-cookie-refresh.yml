@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   refresh-instagram-cookies:
-    if: github.ref == 'refs/heads/codex/instagram-login-repair-20261210' && github.run_attempt == 1 && inputs.refresh_reason == 'manual'
+    if: github.ref == 'refs/heads/codex/instagram-login-repair-20261210' && github.run_attempt == 1 && (inputs.refresh_reason == 'manual' || inputs.refresh_reason == 'hold-proof')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -39,21 +39,47 @@ jobs:
       - name: Test login guards offline
         run: SENTRY_DISABLED=1 node --test scripts/test-instagram-login-policy.mjs scripts/test-instagram-login-browser.mjs
 
+      - name: Pin current shared web-access reports
+        id: web_access_reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,os,pathlib,re,subprocess
+          repo=os.environ['GITHUB_REPOSITORY']
+          def get(endpoint):
+              return json.loads(subprocess.check_output(['gh','api',endpoint]))
+          revision=get(f'repos/{repo}/git/ref/heads/main')['object']['sha']
+          assert re.fullmatch('[a-f0-9]{40}',revision)
+          target=pathlib.Path(os.environ['RUNNER_TEMP'])/'instagram-shared-web-reports'
+          target.mkdir(mode=0o700,parents=True,exist_ok=True)
+          for name in ['instagram-ai-report.json','instagram-discovery-report.json','instagram-auth-health.json']:
+              item=get(f'repos/{repo}/contents/docs/{name}?ref={revision}')
+              assert item['encoding']=='base64' and item['size']<=5_000_000
+              body=base64.b64decode(item['content'])
+              assert isinstance(json.loads(body),dict)
+              (target/name).write_bytes(body)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              output.write(f'source_revision={revision}\n')
+          print('Shared web state pinned to '+revision)
+          PY
+
       - name: Refresh Instagram Cookies
         id: refresh
         env:
           INSTAGRAM_EXPECTED_USERNAME: 'dermarollerdesign'
-          INSTAGRAM_USERNAME: ${{ secrets.INSTAGRAM_USERNAME }}
-          INSTAGRAM_PASSWORD: ${{ secrets.INSTAGRAM_PASSWORD }}
-          INSTAGRAM_TOTP_SECRET: ${{ secrets.INSTAGRAM_TOTP_SECRET }}
-          INSTAGRAM_EMAIL_CODE: ${{ secrets.INSTAGRAM_EMAIL_CODE }}
+          INSTAGRAM_USERNAME: ${{ inputs.refresh_reason == 'manual' && secrets.INSTAGRAM_USERNAME || '' }}
+          INSTAGRAM_PASSWORD: ${{ inputs.refresh_reason == 'manual' && secrets.INSTAGRAM_PASSWORD || '' }}
+          INSTAGRAM_TOTP_SECRET: ${{ inputs.refresh_reason == 'manual' && secrets.INSTAGRAM_TOTP_SECRET || '' }}
+          INSTAGRAM_EMAIL_CODE: ${{ inputs.refresh_reason == 'manual' && secrets.INSTAGRAM_EMAIL_CODE || '' }}
+          INSTAGRAM_WEB_ACCESS_REPORT_DIR: ${{ runner.temp }}/instagram-shared-web-reports
           INSTAGRAM_COOKIE_REFRESH_REPORT_PATH: ${{ runner.temp }}/instagram-check/raw-report.json
           INSTAGRAM_COOKIE_REFRESH_REASON: ${{ inputs.refresh_reason }}
-          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
-          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
-          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
-          GMAIL_USER_ID: ${{ secrets.GMAIL_USER_ID || 'me' }}
-          GMAIL_INSTAGRAM_CODE_QUERY: ${{ secrets.GMAIL_INSTAGRAM_CODE_QUERY }}
+          GMAIL_CLIENT_ID: ${{ inputs.refresh_reason == 'manual' && secrets.GMAIL_CLIENT_ID || '' }}
+          GMAIL_CLIENT_SECRET: ${{ inputs.refresh_reason == 'manual' && secrets.GMAIL_CLIENT_SECRET || '' }}
+          GMAIL_REFRESH_TOKEN: ${{ inputs.refresh_reason == 'manual' && secrets.GMAIL_REFRESH_TOKEN || '' }}
+          GMAIL_USER_ID: ${{ inputs.refresh_reason == 'manual' && secrets.GMAIL_USER_ID || 'me' }}
+          GMAIL_INSTAGRAM_CODE_QUERY: ${{ inputs.refresh_reason == 'manual' && secrets.GMAIL_INSTAGRAM_CODE_QUERY || '' }}
           GMAIL_INSTAGRAM_CODE_POLL_TIMEOUT_MS: 90000
           GMAIL_INSTAGRAM_CODE_POLL_INTERVAL_MS: 5000
         run: |
@@ -63,7 +89,7 @@ jobs:
 
       - name: Update GitHub Secrets
         id: rotate
-        if: steps.refresh.outputs.ok == 'true'
+        if: inputs.refresh_reason == 'manual' && steps.refresh.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
           COOKIE_PATH: ${{ steps.refresh.outputs.cookies_path }}
@@ -81,6 +107,7 @@ jobs:
         if: always()
         env:
           COOKIE_ROTATION_OUTCOME: ${{ steps.rotate.outcome }}
+          SHARED_WEB_SOURCE_REVISION: ${{ steps.web_access_reports.outputs.source_revision }}
         run: |
           node --input-type=module - <<'NODE'
           import fs from 'node:fs';
@@ -89,20 +116,31 @@ jobs:
           fs.mkdirSync(dir,{recursive:true});
           let raw={};
           try { raw=JSON.parse(fs.readFileSync(path.join(dir,'raw-report.json'),'utf8')); } catch {}
-          const allowed=new Set(['ok','manual-only','rate-limited','blocked','login-rejected','login-unconfirmed','invalid-session','form-mismatch','wrong-account','validation-failed','cookie-choice-unconfirmed','failed','form-unavailable','login-refused','credentials-unconfigured','session-unconfirmed','verified-diagnostic','login-page-unavailable']);
+          const allowed=new Set(['ok','manual-only','rate-limited','blocked','login-rejected','login-unconfirmed','invalid-session','form-mismatch','wrong-account','validation-failed','cookie-choice-unconfirmed','failed','form-unavailable','login-refused','credentials-unconfigured','session-unconfirmed','verified-diagnostic','login-page-unavailable','web-access-cooldown','web-access-state-unavailable']);
           const oneOf=(value,values)=>values.includes(value)?value:'unknown';
           const count=value=>Number.isSafeInteger(value)&&value>=0&&value<=100?value:0;
+          const postCount=value=>Number.isSafeInteger(value)&&value>=0&&value<=1000?value:0;
           const date=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)?value:null;
           const d=raw.loginDiagnostics||{};
           const routes=['foreign-origin','home','own-profile','other-profile','login','challenge','account-restricted','save-login','consent','edit-profile','normal-section','other',''];
+          const field=value=>value&&typeof value==='object'?Object.fromEntries(['willValidate','valid','missing','typeMismatch','patternMismatch','badInput','customError'].map(key=>[key,typeof value[key]==='boolean'?value[key]:null])):null;
+          const families=['login-form-post','web-login','legacy-web-login','bloks-login','other-bloks','graphql','other'];
+          const postFamilies=Object.fromEntries(families.filter(key=>d.postFamilies?.[key]&&typeof d.postFamilies[key]==='object').map(key=>{
+            const row=d.postFamilies[key];
+            return [key,{requests:postCount(row.requests),responses:postCount(row.responses),failed:postCount(row.failed),statusCounts:Object.fromEntries(Object.entries(row.statusCounts||{}).filter(([status])=>/^[1-5]\d{2}$/.test(status)).slice(0,100).map(([status,value])=>[status,postCount(value)]))}];
+          }));
           const diagnostic={
             stage:oneOf(d.stage,['configuration','browser-launch','form','submit','login-result','challenge-and-session','own-profile-validation','verified']),
             formFilled:d.formFilled===true,submitActionCount:count(d.submitActionCount),observedRequests:count(d.observedRequests),
             beforeRoute:oneOf(d.beforeRoute,routes),afterRoute:oneOf(d.afterRoute,routes),
             pageState:oneOf(d.pageState,['unknown','login-rejected','email-code','two-factor','challenge','rate-limited','']),
             sessionCookiePresent:d.sessionCookiePresent===true,ownerCookiePresent:d.ownerCookiePresent===true,
+            actionKind:oneOf(d.actionKind,['named-login-button','native-submit-button','enter-fallback','']),
+            chosenButtonDisabled:typeof d.chosenButtonDisabled==='boolean'?d.chosenButtonDisabled:null,
+            submissionFields:{username:field(d.submissionFields?.username),password:field(d.submissionFields?.password)},
+            sameOriginPosts:postCount(d.sameOriginPosts),postFamilies,
             responses:(Array.isArray(d.responses)?d.responses:[]).filter(r=>r&&typeof r==='object').slice(0,8).map(r=>({
-              endpoint:oneOf(r.endpoint,['web-login','legacy-web-login','bloks-login']),
+              endpoint:oneOf(r.endpoint,['web-login','legacy-web-login','bloks-login','login-form-post']),
               status:Number.isInteger(r.status)&&r.status>=100&&r.status<=599?r.status:null,
               retryAt:date(r.retryAt),result:oneOf(r.result,['unknown','rate-limited','challenge','two-factor','credentials-rejected','authenticated','not-authenticated','user-not-found']),
               userDetected:typeof r.userDetected==='boolean'?r.userDetected:null
@@ -112,9 +150,34 @@ jobs:
             loginAttemptDeclared:raw.loginAttempted===true,shouldRetryLogin:false,
             ownProfileVerified:raw.ok===true&&raw.validation?.ok===true&&raw.validation?.accountMatched===true,hasSessionCookie:d.sessionCookiePresent===true,
             cookieRotationOutcome:oneOf(process.env.COOKIE_ROTATION_OUTCOME,['success','failure','cancelled','skipped']),
+            sharedWebSourceRevision:/^[a-f0-9]{40}$/.test(process.env.SHARED_WEB_SOURCE_REVISION||'')?process.env.SHARED_WEB_SOURCE_REVISION:null,
+            webAccessReason:oneOf(raw.webAccessReason,['http-401','http-403','http-429','challenge','blocked','login-wall','auth-health-cooldown','transport-failures','profile-unavailable','unknown','']),
             httpStatus:Number.isInteger(raw.httpStatus)&&raw.httpStatus>=100&&raw.httpStatus<=599?raw.httpStatus:null,retryAt:date(raw.retryAt),loginDiagnostics:diagnostic};
           fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify(result,null,2)+'\n');
           console.log(JSON.stringify(result));
+          NODE
+
+      - name: Verify existing hold without credentials
+        if: inputs.refresh_reason == 'hold-proof'
+        run: |
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          const result=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'instagram-check/result.json'),'utf8'));
+          assert.equal(result.status,'web-access-cooldown');
+          assert.equal(result.webAccessReason,'http-429');
+          assert.equal(result.retryAt,'2026-12-12T09:25:16.272Z');
+          assert.equal(result.loginDiagnostics.stage,'configuration');
+          assert.equal(result.loginDiagnostics.submitActionCount,0);
+          assert.equal(result.loginDiagnostics.observedRequests,0);
+          assert.equal(result.loginDiagnostics.sameOriginPosts,0);
+          assert.equal(result.ok,false);
+          assert.equal(result.loginAttemptDeclared,false);
+          assert.equal(result.cookieRotationOutcome,'skipped');
+          assert.equal(fs.existsSync(path.join(process.env.RUNNER_TEMP,'instagram-cookies.txt')),false);
+          assert.equal(fs.existsSync(path.join(process.env.RUNNER_TEMP,'instagram-sessionid.txt')),false);
+          console.log('Existing shared hold stopped before browser launch and credential use.');
           NODE
 
       - name: Upload sanitized result only
@@ -130,9 +193,11 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/instagram-check/private-login.log" "$RUNNER_TEMP/instagram-check/raw-report.json"
           rm -f "$RUNNER_TEMP/instagram-cookies.txt" "$RUNNER_TEMP/instagram-sessionid.txt"
+          rm -f "$RUNNER_TEMP/instagram-shared-web-reports/instagram-ai-report.json" "$RUNNER_TEMP/instagram-shared-web-reports/instagram-discovery-report.json" "$RUNNER_TEMP/instagram-shared-web-reports/instagram-auth-health.json"
 
   inspect-public-login-page:
-    if: github.ref == 'refs/heads/codex/instagram-login-repair-20261210' && github.run_attempt == 1 && inputs.refresh_reason == 'passive'
+    # The single passive investigation is complete; preserve it as evidence only.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
