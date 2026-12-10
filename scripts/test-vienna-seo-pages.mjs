@@ -22,7 +22,7 @@ const guideDates = {
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
-  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-03',
+  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-10',
   'restaurant-gutscheine-wien': '2026-12-03',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
   ...Object.fromEntries(newDistrictGuides.map(({ slug }) => [slug, districtReviewDay])),

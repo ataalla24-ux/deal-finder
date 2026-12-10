@@ -55,7 +55,7 @@ assert.match(body('padelzone-wien-rabatt-drei'), /Montag bis Freitag bis 16 Uhr,
 assert.match(body('abby-smashburger-990-wien-rochusmarkt'), /nicht zwei/);
 const updated = ['dahab-doener-1plus1-wien', 'gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
 const published = ['2026-09-23', '2026-09-01', '2026-10-18', '2026-09-28'];
-const modified = ['2026-11-10', '2026-11-05', '2026-11-30', '2026-12-03'];
+const modified = ['2026-11-10', '2026-11-05', '2026-11-30', '2026-12-10'];
 for (const [i, slug] of updated.entries()) {
   const q = load(read(`docs/blog/${slug}.html`));
   const article = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
@@ -68,12 +68,16 @@ assert.match(body(updated[0]), /Wagramer Straße 126/);
 assert.match(body(updated[1]), /Westbahnhof.*ausgenommen/);
 assert.match(body(updated[2]), /15 zugängliche institutionelle beziehungsweise geschäftliche Wiener Fairteiler/);
 const foodora = load(read(`docs/blog/${updated[3]}.html`));
-assert.match(foodora('title').text(), /foodora Gutscheincode Wien: GENUSS und Bedingungen/);
+assert.equal(foodora('title').text(), 'foodora Gutscheincode GENUSS: Gilt er noch in Wien? | FreeFinder');
 assert.match(foodora('h1').text(), /GENUSS: Gilt er in Wien noch\?/);
 assert.match(foodora('.hero-copy').text(), /keinen festen Rabatt/);
-assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), '2026-12-03');
+assert.equal(foodora('#rabatt + .article-note time').attr('datetime'), '2026-12-10');
+assert.match(foodora('#rabatt + .article-note').text(), /Beim Speichern erschien die Anmeldung.*Rabatt, Obergrenze, Mindestbestellwert und Ablaufdatum.*öffentlich nicht angegeben/s);
 assert.match(foodora('#rabatt + .article-note + p').text(), /60 Prozent.*historischer Wert/);
 assert.ok(foodora('#bedingungen + p a[href="https://www.foodora.at/contents/gutscheinbedingungen.htm"]').length);
+assert.match(foodora('meta[name="description"]').attr('content'), /GENUSS für Wien.*60 % sind nicht bestätigt/);
+assert.match(foodora('#alternative + p').text(), /21\. Dezember 2026.*7 €.*20 € Mindestbestellwert.*unabhängig von GENUSS/s);
+assert.ok(foodora('#alternative + p a[href^="https://www.foodora.com/newsroom/"]').length);
 assert.ok(foodora('a[href="wolt-7-euro-neukunden-wien-aida-honu.html"]').length);
 assert.ok(foodora('a[href="lieferando-neu12-12-euro-gutschein-wien.html"]').length);
 const dahabCard = index('.post-card').filter((_, e) => index(e).find('h2 a').attr('href') === `${updated[0]}.html`);

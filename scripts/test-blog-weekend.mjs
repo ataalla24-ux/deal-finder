@@ -80,15 +80,19 @@ const openToday = advent('#heute').nextUntil('h2').text();
 assert.match(openToday, /20\. November bis 20\. Dezember 2026.*außer am 7\. und 8\. Dezember/s);
 assert.match(openToday, /keine Live-Anzeige/);
 const holiday = advent('[id="8-dezember"]').nextUntil('h2');
-assert.equal(holiday.filter('h3').length, 4);
-assert.match(holiday.text(), /Dienstag, 8\. Dezember 2026.*0 €/s);
-assert.equal(holiday.find('time').attr('datetime'), '2026-12-02');
-for (const [hours, place] of [['10:00 bis 20:00', '1220 Wien'], ['12:00 bis 20:00', '1040 Wien'], ['11:00 bis 21:30', '1070 Wien'], ['19:30 Uhr', '1130 Wien']]) {
+assert.equal(holiday.filter('h3').length, 5);
+assert.match(holiday.text(), /Dienstag, 8\. Dezember 2026.*gratis Punsch und Gebäck.*Eintritt frei/s);
+const adventArticle = JSON.parse(advent('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
+assert.equal(adventArticle.dateModified, '2026-12-06');
+assert.match(advent('.article-meta').text(), /6\. Dezember 2026/);
+for (const [hours, place] of [['18:00–22:00', '1160 Wien'], ['10:00 bis 20:00', '1220 Wien'], ['12:00 bis 20:00', '1040 Wien'], ['11:00 bis 21:30', '1070 Wien'], ['19:30 Uhr', '1130 Wien']]) {
   assert.ok(holiday.filter('p').toArray().some(element => {
     const tip = advent(element);
     return tip.text().includes(hours) && tip.text().includes(place) && tip.find('a[href^="https://"]').length > 0;
   }));
 }
+assert.equal(holiday.find('a[href="https://la21.wien/termin/punschabend-im-graetzl/"]').length, 1);
+assert.match(holiday.text(), /Winterpunsch mit und ohne Alkohol und Gebäck, ohne Kauf oder Anmeldung/);
 assert.match(holiday.text(), /Lichterpfad ab 16:00 Uhr/);
 assert.doesNotMatch(holiday.text(), /Tag im ORF/);
 const punsch = advent('#punschpreise').nextUntil('h2');

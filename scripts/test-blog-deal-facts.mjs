@@ -57,16 +57,19 @@ assert.match(read('blog/blog.css'), /\.deal-is-expired \.deal-facts\s*\{\s*displ
 
 const zushi = load(read('blog/zushi-market-babenbergerstrasse-eroeffnung-wien.html'));
 const offers = [
-  ['bowl', 'meta-ig-18112419914357572', '2026-12-07T23:59:59.999+01:00', /ab 13:00 Uhr.*1 €.*500 Gäste/is],
-  ['buffet', 'meta-ig-18170121955486731', '2026-12-08T22:00:00+01:00', /6\. bis einschließlich 8\. Dezember.*11:00 bis 22:00 Uhr/s],
+  ['bowl', 'meta-ig-18112419914357572', '2026-12-07T23:59:59.999+01:00', /ab 13:00 Uhr.*1 €.*500 Gäste/is,
+    ['https://www.instagram.com/reel/DgaHhnzItII/', 'https://www.instagram.com/p/DgfOcVPIsAl/']],
+  ['buffet', 'meta-ig-18170121955486731', '2026-12-08T22:00:00+01:00', /6\. bis einschließlich 8\. Dezember.*11:00 bis 22:00 Uhr/s,
+    ['https://www.instagram.com/reel/DgPilcRIgTc/', 'https://www.instagram.com/p/DgfOkcCotBZ/']],
 ];
-const appLinks = offers.map(([section, id, expiry, details]) => {
+const appLinks = offers.map(([section, id, expiry, details, sources]) => {
   const content = zushi(`#${section}`).nextUntil('h2');
   const row = content.filter('[data-app-deal-link]');
   assert.equal(row.length, 1, section);
   assert.equal(row.attr('data-deal-expires'), expiry);
   assert.match(content.not('[data-app-deal-link]').text(), details, 'Offer details are readable without the app');
-  assert.equal(content.not('[data-app-deal-link]').find('a[href^="https://www.instagram.com/"]').length, 1);
+  assert.deepEqual(content.not('[data-app-deal-link]').find('a[href^="https://www.instagram.com/"]')
+    .map((_, link) => zushi(link).attr('href')).get(), sources, `${section}: exact original and supplemental sources`);
   const link = row.find('a');
   assert.equal(link.attr('href'), `freefinder://deal?deal=${id}`);
   assert.equal(link.attr('data-track'), 'deal_outbound');

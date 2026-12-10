@@ -207,7 +207,7 @@ export const newDistrictGuides = [
     code: 1200, name: 'Brigittenau', key: 'brigittenau', photo: 'cafe-breakfast', short: 'Kaffee am Handelskai und Minigolf',
     intro: 'Ein kurzer Eröffnungsdeal am Handelskai, ein Vorteil für Familien mit Kids Club Karte und zwei kostenlose Grünflächen in der Brigittenau.',
     deals: [
-      ['Mokka-Eröffnung: Kaffee und Gebäck ab 2,50 €', 'Millennium City, Handelskai 94–96, Kinoebene', 'Nur 3. und 4. Dezember 2026: Kaffee plus Buttercroissant um 2,50 €. Am 5. und 6. Dezember: Kaffee plus Mini-Törtchen um 4,90 €. Das sind die angekündigten Eröffnungspreise, keine dauerhafte Preisliste.', instagram('DgcjRUoiKxl'), ['/blog/mokka-millennium-city-eroeffnung-wien.html', 'Mokka-Guide']],
+      ['Mokka Millennium City: Kaffee und Mini-Törtchen um 4,90 €', 'Millennium City, Handelskai 94–96, Kinoebene', 'Am 5. und 6. Dezember angekündigt: Kaffee plus Mini-Törtchen um 4,90 €. Samstag 9–18 Uhr laut Center; Sonntagsöffnung nicht bestätigt. Das Croissant-Angebot um 2,50 € endete am 4. Dezember.', instagram('DgcjRUoiKxl'), ['/blog/mokka-millennium-city-eroeffnung-wien.html', 'Mokka-Guide']],
       ['CUBE: eine Gratisrunde Indoor-Minigolf für Clubkinder', 'Millennium City, Handelskai 94–96', 'Für Kinder mit LENNI Kids Club Karte. Unter zehn Jahren nur in Begleitung eines Erwachsenen. Der Flyer verspricht das Spiel für das Kind, nicht für die Begleitung; Bedingungen und freie Bahnen vor Ort prüfen.', 'https://millennium-city.at/wp-content/uploads/2025/12/MC25_Lenni-Kids-Club_Flyer-A4_RZ-Web.pdf#page=2'],
     ],
     free: [
