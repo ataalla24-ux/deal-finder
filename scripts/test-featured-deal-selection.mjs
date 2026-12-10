@@ -10,6 +10,7 @@ import {
   getViennaWeekKey,
 } from '../scraper/set-daily-deal.js';
 import { weeklyRedeemableDays } from '../scraper/daily-featured-policy.js';
+import { CHRISTMAS_CONCERT_ID } from '../scraper/manual-weekly-event.js';
 
 const now = new Date('2026-06-29T12:00:00.000Z');
 
@@ -186,6 +187,23 @@ assert.equal(await resolveWeeklyFeaturedSelection([strongest], null, daily, week
 assert.equal((await resolveWeeklyFeaturedSelection([weaker, strongest], { ...weekly, manualPick: true }, null, weekNow)).deal.id, weaker.id);
 assert.equal((await resolveWeeklyFeaturedSelection([{ ...weaker, validUntil: '2026-11-10' }, strongest],
   { ...weekly, manualPick: true }, null, weekNow)).deal.id, strongest.id);
+const concertNow = new Date('2026-12-10T12:00:00Z');
+const concert = { id: CHRISTMAS_CONCERT_ID, brand: 'Jesus Zentrum', title: 'Kostenloses Weihnachtskonzert',
+  description: 'Gültigkeit: am 12.12 um 17:00', category: 'events', type: 'event',
+  url: 'https://jesuszentrum.at/event/weihnachtskonzert-vcc-jesus-zentrum',
+  validOn: '2026-12-12', expires: '2026-12-12', expiryKind: 'single', dateConfidence: 'high',
+  pipelineLifecycle: { manualDecision: 'approved', stage: 'published' } };
+const foodInConcertWeek = offer('holiday-food', 'Gratis Pizza', { type: 'gratis', description: 'Gratis Pizza in Wien.', validUntil: '2026-12-14' });
+const concertPick = { week: '2026-12-07', dealId: concert.id, manualPick: true, manualEventPick: true };
+const preservedConcert = await resolveWeeklyFeaturedSelection([concert, foodInConcertWeek], concertPick, null, concertNow);
+assert.equal(preservedConcert.deal.id, concert.id);
+assert.equal(preservedConcert.preserve, true);
+assert.equal((await resolveWeeklyFeaturedSelection([concert, foodInConcertWeek],
+  { ...concertPick, manualEventPick: false }, null, concertNow)).deal.id, foodInConcertWeek.id);
+assert.equal((await resolveWeeklyFeaturedSelection([concert, foodInConcertWeek], concertPick, null,
+  new Date('2026-12-12T23:00:00Z'))).deal.id, foodInConcertWeek.id);
+assert.equal((await selectAutomaticFeaturedDeal([concert, foodInConcertWeek],
+  { kind: 'weekly', now: concertNow, llmEnabled: false })).deal.id, foodInConcertWeek.id);
 assert.deepEqual(weeklyRedeemableDays(offer('breakfast', '1+1 Pizza', { description: 'Aktion bis 10:30 Uhr.' }), weekNow,
   { verified: true }), ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15']);
 assert.deepEqual(weeklyRedeemableDays(offer('friday', '1+1 Pizza freitags'), weekNow, { verified: true }), ['2026-11-13']);

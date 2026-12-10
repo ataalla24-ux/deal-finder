@@ -16,6 +16,7 @@ import { featuredSelectionHistory, recentFeaturedDealIds, weeklyFeaturedSelectio
 import { FEATURED_SELECTION_POLICY_VERSION, rotationCandidatePool } from './featured-rotation-policy.js';
 import { selectFeaturedDealWithOpenAI } from './featured-api-selection.js';
 import { dailyAvailabilityReason, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from './daily-featured-policy.js';
+import { isApprovedChristmasConcert, isManualChristmasWeeklyPick } from './manual-weekly-event.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
     reviewFingerprint, saveSourceReviewCache } from './source-review-cache.js';
 
@@ -613,6 +614,10 @@ async function getFeaturedDealEligibility(deal, kind = 'daily', options = {}) {
         return { eligible: !reason, reason: reason || 'daily_live', llmActiveCheck: null };
     }
 
+    if (options.manualEventPick === true && isApprovedChristmasConcert(deal, now)) {
+        return { eligible: true, reason: 'weekly_approved_manual_event', llmActiveCheck: null };
+    }
+
     if (!cleanText(normalized.id || normalized.url) || !weeklyRedeemableDays(deal || {}, now).length) {
         return { eligible: false, reason: 'weekly_no_remaining_redemption_day', llmActiveCheck: null };
     }
@@ -708,7 +713,9 @@ async function isExistingFeaturedDealCurrent(kind, approvedDeals) {
     if (!approvedDeal) return false;
 
     if (kind === 'weekly' && existing.manualPick) {
-        const manualEligibility = await getFeaturedDealEligibility(approvedDeal || existing, kind, { llmEnabled: false });
+        const manualEligibility = await getFeaturedDealEligibility(approvedDeal, kind, {
+            llmEnabled: false, manualEventPick: isManualChristmasWeeklyPick(existing, approvedDeal),
+        });
         if (!manualEligibility.eligible) {
             console.log(`Existing manual weekly featured deal is not eligible anymore: ${manualEligibility.reason}`);
         } else {
@@ -832,6 +839,7 @@ function buildWeeklyFeaturedSnapshot(deal, options = {}) {
     const week = getViennaWeekKey(now);
     const normalized = normalizeFeaturedDeal(deal);
     const manualPick = options.manualPick !== false;
+    const manualEventPick = manualPick && options.manualEventPick === true && isApprovedChristmasConcert(deal, now);
 
     const output = {
         week,
@@ -846,6 +854,7 @@ function buildWeeklyFeaturedSnapshot(deal, options = {}) {
         category: normalized.category || 'wien',
         distance: normalized.distance || 'Wien',
         manualPick,
+        ...(manualEventPick ? { manualEventPick: true } : {}),
         selectionReason: manualPick ? 'slack-pick' : options.selectionReason || 'automatic-strongest-verified',
         eligibility: options.eligibility || null,
         pickedAt: now.toISOString(),
@@ -954,7 +963,8 @@ async function main() {
       return false;
     }
     const dealToPersist = mergePickedDealWithApproved(approvedDeal, deal);
-    const eligibility = await getFeaturedDealEligibility(dealToPersist, kind);
+    const manualEventPick = kind === 'weekly' && isApprovedChristmasConcert(dealToPersist);
+    const eligibility = await getFeaturedDealEligibility(dealToPersist, kind, { manualEventPick });
     if (!eligibility.eligible) {
       console.log(`${kind} pick is not eligible, skipping: ${eligibility.reason}`);
       return false;
@@ -962,7 +972,7 @@ async function main() {
     if (kind === 'daily') {
       saveDealOfTheDay(dealToPersist);
     } else if (kind === 'weekly') {
-      saveDealOfTheWeek(dealToPersist, { eligibility });
+      saveDealOfTheWeek(dealToPersist, { eligibility, manualEventPick });
     }
     return true;
   }
@@ -1032,7 +1042,8 @@ async function resolveWeeklyFeaturedSelection(approvedDeals, existing, daily, no
     const currentId = existing?.week === getViennaWeekKey(now) ? existing.dealId : '';
     const current = currentId && approvedDeals.find(deal => deal.id === currentId);
     if (existing?.manualPick && current) {
-        const eligibility = await getFeaturedDealEligibility(current, 'weekly', { now, llmEnabled: false });
+        const eligibility = await getFeaturedDealEligibility(current, 'weekly', { now, llmEnabled: false,
+            manualEventPick: isManualChristmasWeeklyPick(existing, current, now) });
         if (eligibility.eligible) return { deal: current, preserve: true, eligibility };
     }
     const excludedIds = new Set(daily?.date === getViennaDayKey(now) && daily.dealId ? [daily.dealId] : []);

@@ -1,4 +1,5 @@
 import { dailyAvailabilityReason, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from './daily-featured-policy.js';
+import { isManualChristmasWeeklyPick } from './manual-weekly-event.js';
 import { featuredSelectionHistory, recentFeaturedDealIds, weeklyFeaturedSelectionHistory, recentWeeklyFeaturedDealIds } from './featured-selection-history.js';
 
 import { FEATURED_SELECTION_POLICY_VERSION, rotationCandidatePool } from './featured-rotation-policy.js';
@@ -223,7 +224,8 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
   // replacement when a moderator removes the current featured deal.
   deals = deals.filter((deal) => {
     if (kind === 'daily') return !dailyAvailabilityReason(deal, now);
-    return isFoodOrDrinkDeal(deal) && weeklyRedeemableDays(deal, now).length > 0
+    return ((isFoodOrDrinkDeal(deal) && weeklyRedeemableDays(deal, now).length > 0)
+      || (kind === 'weekly' && isManualChristmasWeeklyPick(pick, deal, now)))
       && ((pick?.manualPick && !elapsedPeriod) || deal.id !== options.dailyDeal?.id);
   });
   const targetId = cleanText(pick?.dealId || pick?.id);
@@ -272,6 +274,7 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
   }
   if (reason === 'automatic_fallback') {
     payload.manualPick = false;
+    delete payload.manualEventPick;
     payload.selectionReason = 'automatic-rotation-fallback';
     payload.selectionPolicyVersion = FEATURED_SELECTION_POLICY_VERSION;
     if (kind === 'daily') {
@@ -339,6 +342,10 @@ function alignNativeWeeklyDealRotation(bundle, weeklyPick = {}, options = {}) {
 
   const target = deals.find((deal) => cleanText(deal.id) === targetId);
   if (!target) return { changed: false, bundle, report: { reason: 'target_not_live', targetId } };
+  const manualEvent = isManualChristmasWeeklyPick(weeklyPick, target, now);
+  // The new clients read the explicit featured ID. Preserve the food order used
+  // by older clients instead of inserting an event into their weekly rotation.
+  if (manualEvent) return { changed: false, bundle, report: { reason: 'manual_event_explicit_reference', targetId } };
   if (!isFoodOrDrinkDeal(target)) return { changed: false, bundle, report: { reason: 'target_not_food_or_drink', targetId } };
 
   const daily = selectNativeDailyDeal(deals, now);

@@ -1,4 +1,5 @@
 import { isFoodOrDrinkDeal } from '../../scraper/native-weekly-utils.js';
+import { isApprovedChristmasConcert } from '../../scraper/manual-weekly-event.js';
 import { readPublicDealRecords, invalidatePublicDealRecords } from './public-deal-state-cache.js';
 import { DailyPushService } from './daily-push.js';
 import { enqueueDealRemoval, checkDealRemovalIntent, cancelDealRemovalRecovery } from './deal-removal-recovery.js';
@@ -2419,7 +2420,7 @@ async function handleSignedFeaturedLink(request, env) {
   if (end && end.slice(0,10) < today || deal.validFrom && /^\d{4}-\d{2}-\d{2}$/.test(deal.validFrom) && deal.validFrom > today) {
     return dealRemovalHtml('Nicht aktuell gueltig', 'Bitte einen aktuell gueltigen Deal auswaehlen.', 409);
   }
-  if (kind === 'weekly' && !isFoodOrDrinkDeal(deal)) return dealRemovalHtml('Nicht als Wochendeal geeignet', 'Der Wochendeal ist fuer Essen und Getraenke vorgesehen.', 400);
+  if (kind === 'weekly' && !isFoodOrDrinkDeal(deal) && !isApprovedChristmasConcert(deal)) return dealRemovalHtml('Nicht als Wochendeal geeignet', 'Der Wochendeal ist fuer Essen und Getraenke vorgesehen.', 400);
   if (request.method === 'GET') {
     return new Response(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${label} festlegen</title><body style="font-family:system-ui;max-width:640px;margin:32px auto;padding:16px"><h1>Als ${label} festlegen?</h1><p>${escapeHtml(deal.title)}</p><p>${kind === 'daily' ? 'Fuer heute' : 'Fuer diese Woche'} (Wiener Zeit).</p><form method="post"><input type="hidden" name="payload" value="${escapeHtml(signed.payload)}"><input type="hidden" name="sig" value="${escapeHtml(signed.sig)}"><button type="submit" style="padding:12px">${label} bestaetigen</button></form></body></html>`, { headers: { 'content-type':'text/html; charset=utf-8', 'cache-control':'no-store' } });
   }

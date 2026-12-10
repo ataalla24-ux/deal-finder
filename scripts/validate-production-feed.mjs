@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { computeDealsFeedVersion } from './deals-feed-contract.mjs';
+import { isApprovedChristmasConcert, isManualChristmasWeeklyPick } from '../scraper/manual-weekly-event.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
@@ -135,7 +136,9 @@ for (const [index, deal] of deals.entries()) {
   }
 
   const expiry = expiryTime(deal);
-  if (expiry && expiry < now) errors.push(`${id} is expired but still live`);
+  if (expiry && expiry < now && !isApprovedChristmasConcert(deal, new Date(now))) {
+    errors.push(`${id} is expired but still live`);
+  }
   if (deal.validity?.status === 'invalid') errors.push(`${id} has validity.status=invalid`);
   if (deal.validity?.status === 'ok') validOk += 1;
   else if (deal.validity?.status === 'warning') validWarning += 1;
@@ -210,8 +213,9 @@ function validateFeatured(payload, kind) {
     errors.push(`${kind} deal references missing live deal: ${id || '(empty)'}`);
     return;
   }
-  if (expiryTime(deal) && expiryTime(deal) < now) errors.push(`${kind} deal is expired: ${id}`);
-  if (kind === 'weekly' && !isFoodDrink(deal)) errors.push(`weekly deal is not food/drink: ${id}`);
+  const approvedManualEvent = kind === 'weekly' && isManualChristmasWeeklyPick(payload, deal, new Date(now));
+  if (expiryTime(deal) && expiryTime(deal) < now && !approvedManualEvent) errors.push(`${kind} deal is expired: ${id}`);
+  if (kind === 'weekly' && !isFoodDrink(deal) && !approvedManualEvent) errors.push(`weekly deal is not food/drink: ${id}`);
   const expected = {
     brand: deal.brand,
     title: deal.title,

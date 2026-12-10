@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { syncFeaturedDealSnapshots } from '../scraper/native-weekly-utils.js';
+import { alignNativeWeeklyDealRotation, syncFeaturedDealSnapshots } from '../scraper/native-weekly-utils.js';
+import { CHRISTMAS_CONCERT_ID } from '../scraper/manual-weekly-event.js';
 
 const now = new Date('2026-08-26T12:00:00.000Z');
 const deals = [
@@ -96,5 +97,34 @@ assert.equal(changedIdentity.daily.payload.dealId, coffee.id);
 assert.equal(changedIdentity.daily.payload.selectionReason, 'automatic-rotation-fallback', 'an API selection binds to one exact ID');
 const existingApiChoice = syncFeaturedDealSnapshots({ deals: [coffee] }, { ...apiChoice, dealId: coffee.id }, {}, { now });
 assert.equal(existingApiChoice.daily.payload.selectionReason, 'automatic-openai-selection');
+
+const concertNow = new Date('2026-12-10T12:00:00Z');
+const concert = { id: CHRISTMAS_CONCERT_ID, brand: 'Jesus Zentrum', title: 'Kostenloses Weihnachtskonzert',
+  description: 'Gültigkeit: am 12.12 um 17:00', category: 'events', type: 'event',
+  url: 'https://jesuszentrum.at/event/weihnachtskonzert-vcc-jesus-zentrum',
+  validOn: '2026-12-12', expires: '2026-12-12', expiryKind: 'single', dateConfidence: 'high',
+  pipelineLifecycle: { manualDecision: 'approved', stage: 'published' } };
+const holidayFood = { ...coffee, validUntil: '2026-12-31', dateConfidence: 'high', expiryKind: 'end' };
+const manualConcert = { week: '2026-12-07', dealId: concert.id, manualPick: true, manualEventPick: true,
+  selectionReason: 'slack-live-review', selectionHistory: [{ week: '2026-11-30', dealId: 'earlier' }] };
+const concertSync = syncFeaturedDealSnapshots({ deals: [concert, holidayFood] }, {}, manualConcert, { now: concertNow });
+assert.equal(concertSync.weekly.payload.dealId, concert.id);
+assert.equal(concertSync.weekly.payload.manualEventPick, true);
+assert.equal(concertSync.weekly.payload.category, 'events');
+assert.deepEqual(concertSync.weekly.payload.selectionHistory, manualConcert.selectionHistory);
+const concertRotation = alignNativeWeeklyDealRotation({ deals: [concert, holidayFood] }, manualConcert, { now: concertNow });
+assert.equal(concertRotation.changed, false);
+assert.equal(concertRotation.report.reason, 'manual_event_explicit_reference');
+assert.deepEqual(concertRotation.bundle.deals, [concert, holidayFood], 'legacy food rotation order stays unchanged');
+assert.equal(alignNativeWeeklyDealRotation({ deals: [concert, holidayFood] }, manualConcert,
+  { now: new Date('2026-12-12T23:00:00Z') }).report.reason, 'target_not_food_or_drink');
+const unmarkedConcert = syncFeaturedDealSnapshots({ deals: [concert, holidayFood] }, {},
+  { ...manualConcert, manualEventPick: false }, { now: concertNow });
+assert.notEqual(unmarkedConcert.weekly.payload.dealId, concert.id, 'only a marked exact manual event may survive sync');
+const afterConcert = syncFeaturedDealSnapshots({ deals: [concert, holidayFood] }, {}, manualConcert,
+  { now: new Date('2026-12-12T23:00:00Z') });
+assert.notEqual(afterConcert.weekly.payload.dealId, concert.id);
+assert.equal(afterConcert.weekly.payload.manualEventPick, undefined);
+assert.deepEqual(afterConcert.weekly.payload.selectionHistory.at(0), manualConcert.selectionHistory[0]);
 
 console.log('featured deal reference sync tests passed');

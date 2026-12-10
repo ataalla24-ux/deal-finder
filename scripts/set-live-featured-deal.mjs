@@ -3,12 +3,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getFeaturedDealEligibility, getViennaDayKey, getViennaWeekKey, normalizeFeaturedDeal } from '../scraper/set-daily-deal.js';
 import { featuredSelectionHistory, weeklyFeaturedSelectionHistory } from '../scraper/featured-selection-history.js';
+import { isApprovedChristmasConcert } from '../scraper/manual-weekly-event.js';
 
 export async function buildLiveFeaturedPick(deals, dealId, kind, now = new Date()) {
   if (!['daily', 'weekly'].includes(kind)) throw new Error('Invalid featured kind');
   const deal = deals.find((row) => row.id === dealId);
   if (!deal) throw new Error('Deal is no longer live');
-  const eligibility = await getFeaturedDealEligibility(deal, kind, { llmEnabled: false, now });
+  const manualEventPick = kind === 'weekly' && isApprovedChristmasConcert(deal, now);
+  const eligibility = await getFeaturedDealEligibility(deal, kind, { llmEnabled: false, now, manualEventPick });
   if (!eligibility.eligible) throw new Error(`Deal cannot be featured: ${eligibility.reason}`);
   const normalized = normalizeFeaturedDeal(deal);
   return {
@@ -17,6 +19,7 @@ export async function buildLiveFeaturedPick(deals, dealId, kind, now = new Date(
     ...Object.fromEntries(['brand', 'title', 'description', 'url', 'category', 'type', 'distance', 'logo', 'logoUrl']
       .map((key) => [key, normalized[key] || (key === 'distance' ? 'Wien' : '')])),
     manualPick: true,
+    ...(manualEventPick ? { manualEventPick: true } : {}),
     selectionReason: 'slack-live-review',
     pickedAt: now.toISOString(),
     eligibility,
