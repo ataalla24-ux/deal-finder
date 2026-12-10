@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T09:11:01.145Z",
+  "generatedAt": "2026-12-10T09:16:36.535Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 706,
-    "uniqueCandidates": 667,
-    "distinctCandidates": 685,
+    "totalCandidates": 625,
+    "uniqueCandidates": 586,
+    "distinctCandidates": 604,
     "duplicateClusters": 18,
     "topHealthySources": [
       {
@@ -114,16 +114,16 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "missionFitScore": 63,
-        "totalDeals": 109
-      },
-      {
         "sourceKey": "instagram-apify",
         "sourceLabel": "Apify Instagram",
         "missionFitScore": 63,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "missionFitScore": 61,
+        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
@@ -135,17 +135,10 @@
         "fresh1dCount": 2
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 67,
-        "totalDeals": 109,
-        "fresh1dCount": 13
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 46,
-        "totalDeals": 68,
+        "coverageScore": 45,
+        "totalDeals": 67,
         "fresh1dCount": 12
       },
       {
@@ -161,6 +154,13 @@
         "coverageScore": 35,
         "totalDeals": 28,
         "fresh1dCount": 28
+      },
+      {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 27,
+        "totalDeals": 29,
+        "fresh1dCount": 13
       }
     ],
     "topPrecisionSources": [
@@ -177,12 +177,6 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "precisionScore": 72,
-        "totalDeals": 109
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "precisionScore": 72,
@@ -192,7 +186,13 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 68,
-        "totalDeals": 68
+        "totalDeals": 67
+      },
+      {
+        "sourceKey": "tiktok-browser",
+        "sourceLabel": "TikTok Browser",
+        "precisionScore": 64,
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -215,16 +215,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "sourceWeightScore": 55,
-        "totalDeals": 109
-      },
-      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 52,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 47,
+        "totalDeals": 67
       }
     ],
     "topSourcesToFix": [
@@ -1268,115 +1268,17 @@
       "sourceWeightScore": 32
     },
     {
-      "sourceKey": "member-benefits",
-      "file": "deals-pending-member-benefits.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Member Benefits",
-      "totalDeals": 109,
-      "uniqueDeals": 109,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 13,
-      "fresh7dCount": 13,
-      "viennaCount": 80,
-      "foodDrinkCount": 85,
-      "promoCount": 91,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "20 % Rabatt bei Ignaz & Rosalia Marktcafé (Vorteilsclub)",
-        "20 % Rabatt bei Jarita's Indian Kitchen (Vorteilsclub)"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0.7,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 83
-        },
-        {
-          "value": "kultur",
-          "count": 9
-        },
-        {
-          "value": "shopping",
-          "count": 7
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "reisen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 95
-        },
-        {
-          "value": "gratis",
-          "count": 8
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 63,
-      "coverageScore": 67,
-      "precisionScore": 72,
-      "sourceWeightScore": 55
-    },
-    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 68,
-      "uniqueDeals": 52,
+      "totalDeals": 67,
+      "uniqueDeals": 51,
       "duplicateDeals": 16,
       "duplicateAcrossSources": 13,
       "fresh1dCount": 12,
-      "fresh7dCount": 62,
-      "viennaCount": 68,
+      "fresh7dCount": 61,
+      "viennaCount": 67,
       "foodDrinkCount": 39,
       "promoCount": 32,
       "missingUrlCount": 0,
@@ -1430,7 +1332,7 @@
         },
         {
           "value": "shopping",
-          "count": 17
+          "count": 16
         },
         {
           "value": "fitness",
@@ -1452,7 +1354,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 43
+          "count": 42
         },
         {
           "value": "gratis",
@@ -1472,7 +1374,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 54,
-      "coverageScore": 46,
+      "coverageScore": 45,
       "precisionScore": 68,
       "sourceWeightScore": 47
     },
@@ -1751,6 +1653,104 @@
       "coverageScore": 17,
       "precisionScore": 36,
       "sourceWeightScore": 27
+    },
+    {
+      "sourceKey": "member-benefits",
+      "file": "deals-pending-member-benefits.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Member Benefits",
+      "totalDeals": 29,
+      "uniqueDeals": 29,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 13,
+      "fresh7dCount": 13,
+      "viennaCount": 0,
+      "foodDrinkCount": 5,
+      "promoCount": 19,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
+        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
+        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.4,
+      "fresh7dRate": 0.4,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.2,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 49.4,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 9
+        },
+        {
+          "value": "shopping",
+          "count": 7
+        },
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 15
+        },
+        {
+          "value": "gratis",
+          "count": 8
+        },
+        {
+          "value": "bogo",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 35,
+      "coverageScore": 27,
+      "precisionScore": 39,
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gutscheine",
