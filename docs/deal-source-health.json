@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-10T00:09:27.419Z",
+  "generatedAt": "2026-12-10T00:45:46.919Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-09T19:40:13.695Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-10T00:40:33.076Z",
         "attempted": 0,
@@ -44,7 +44,7 @@
       {
         "name": "tiktok-web-search",
         "observedAt": "2026-12-09T12:57:21.293Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-10T00:25:00.931Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-09T23:40:24.581Z",
+      "feedbackUpdatedAt": "2026-12-10T00:40:29.568Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 728,
-    "uniqueCandidates": 689,
-    "distinctCandidates": 707,
+    "totalCandidates": 727,
+    "uniqueCandidates": 688,
+    "distinctCandidates": 706,
     "duplicateClusters": 18,
     "topHealthySources": [
       {
@@ -79,7 +79,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 69,
-        "totalDeals": 79
+        "totalDeals": 78
       },
       {
         "sourceKey": "firecrawl5",
@@ -150,9 +150,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 50,
-        "totalDeals": 79,
-        "fresh1dCount": 13
+        "coverageScore": 48,
+        "totalDeals": 78,
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gastro2",
@@ -197,8 +197,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 68,
-        "totalDeals": 79
+        "precisionScore": 69,
+        "totalDeals": 78
       }
     ],
     "topWeightedSources": [
@@ -212,7 +212,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 61,
-        "totalDeals": 79
+        "totalDeals": 78
       },
       {
         "sourceKey": "tiktok",
@@ -411,44 +411,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 79,
-      "uniqueDeals": 64,
+      "totalDeals": 78,
+      "uniqueDeals": 63,
       "duplicateDeals": 15,
       "duplicateAcrossSources": 12,
-      "fresh1dCount": 13,
-      "fresh7dCount": 68,
-      "viennaCount": 79,
+      "fresh1dCount": 11,
+      "fresh7dCount": 67,
+      "viennaCount": 78,
       "foodDrinkCount": 52,
-      "promoCount": 35,
+      "promoCount": 36,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Mit dabei: Kinderpunsch, auf Wunsch mit Schuss, Waldbeerpunsch, Zimtschnecken, Topfen- und Nougatbällchen mit 4+1 Aktion, Bueno- und Pistazi",
         "Strudel show at Schönbrunn Palace, Vienna 🍎 Gerstner, the old imperial court confectioner, runs a live apple strudel demo in the vaulted ba",
-        "😋 🎁 Unser Adventkalender-Angebot gilt nur heute!",
         "Saño, Amor Paredes-Cahapon, Robert Cahapon With additional archival photo and videos from: Nuclear-Free Bataan ­Movement, Dr"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-09T23:24:57.525Z",
-        "finishedAt": "2026-12-09T23:29:50.313Z",
-        "observedAt": "2026-12-09T23:29:50.313Z",
+        "startedAt": "2026-12-10T00:39:56.750Z",
+        "finishedAt": "2026-12-10T00:45:00.724Z",
+        "observedAt": "2026-12-10T00:45:00.724Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 558,
-          "freshlyVerified": 9,
-          "retained": 70,
-          "newCollectorIds": 2
+          "freshPostsFetched": 1205,
+          "freshlyVerified": 20,
+          "retained": 58,
+          "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-09T23:29:50.313Z"
+        "lastSuccessfulAt": "2026-12-10T00:45:00.724Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 1,
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 81,
@@ -457,11 +457,11 @@
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 1,
       "foodDrinkRate": 0.7,
-      "promoRate": 0.4,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
       "averageQualityScore": 86.2,
       "topCategories": [
@@ -471,7 +471,7 @@
         },
         {
           "value": "shopping",
-          "count": 16
+          "count": 15
         },
         {
           "value": "fitness",
@@ -493,7 +493,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 55
+          "count": 54
         },
         {
           "value": "gratis",
@@ -508,11 +508,13 @@
           "count": 1
         }
       ],
-      "issues": [],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
       "healthScore": 69,
-      "missionFitScore": 55,
-      "coverageScore": 50,
-      "precisionScore": 68,
+      "missionFitScore": 56,
+      "coverageScore": 48,
+      "precisionScore": 69,
       "sourceWeightScore": 61
     },
     {
