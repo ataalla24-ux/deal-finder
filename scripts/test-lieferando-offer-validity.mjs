@@ -11,6 +11,8 @@ import {
 import { refreshMaintenanceEvidence as rawRefreshMaintenanceEvidence } from './refresh-maintenance-evidence.mjs';
 import { lieferandoDiscoveryUrlFor } from '../scraper/lieferando-discovery-evidence.js';
 import { photoDigest, photoSubjectHash, normalizeApprovedDealImage } from './deal-photo-contract.mjs';
+import { applyLiveDealEditsToBundle } from './live-deal-edits-lib.mjs';
+import { reconcileLieferandoFreshness } from './live-deal-integrity.mjs';
 const refreshMaintenanceEvidence = options => rawRefreshMaintenanceEvidence({ ...options, clock: options.clock || (() => options.now || new Date()) });
 
 const now = new Date('2026-12-10T09:15:00Z');
@@ -383,4 +385,84 @@ test('valid same-subject locked photo permits a rate correction while changed su
     const invalid={...deal,approvedDealImage:image};
     assert.equal(apiAssess(invalid,apiObserved(invalid,page)).reason,'changed-offer-needs-bound-photo-review');
   }
+});
+
+
+// Synthetic later rates/clocks exercise the lifecycle using the actual saved
+// API schema. They are not claims of later real provider reads or prices.
+function laterApiPage(page, deal, at, percent, open = true) {
+  const data = JSON.parse(page.body), slug = lieferandoMenuUrlFor(deal).split('/').at(-1);
+  const restaurant = data.restaurants.find(row => row.uniqueName === slug);
+  restaurant.deals.find(offer => offer.offerType === 'ItemLevelDiscount').description = `${percent} % Rabatt auf ausgewählte Produkte`;
+  restaurant.isOpenNowForDelivery = open; restaurant.availability.delivery.isOpen = open;
+  return { ...page, checkedAt: at.toISOString(), date: at.toUTCString(), age: null, body: JSON.stringify(data) };
+}
+
+for (const index of [0,2]) for (const updateBeforeReplay of [false,true]) test(
+  `persistent ${index === 0 ? 'Marden' : 'Cios'} edits survive 30→20→25 and repeated replay; update-before-replay=${updateBeforeReplay}`, () => {
+  const { deal: original, page } = actualApi(index);
+  const edits = [{ dealId: original.id, url: original.url, title: original.title, description: original.description,
+    editedBy: 'owner', updatedAt: '2026-12-01T11:00:00Z' }];
+  const state = { version: 1, quarantined: [], corrections: [] }, cache = {};
+  const replay = (deal, at, rows = edits) => applyLiveDealEditsToBundle({ deals: [deal] }, { edits: rows },
+    { checkedAt: at.toISOString() }).bundle.deals[0];
+  const editorial = replay(original, apiNow), inputHash = lieferandoClaimHash(editorial);
+  const allowed = { ...policy, sourceBackedCorrections: true, lieferandoFreshness: {
+    ...policy.lieferandoFreshness, manualOverrides: [{ id: editorial.id, url: editorial.url, brand: editorial.brand,
+      approvedAt: editorial.approvedAt, editHash: lieferandoEditHash(editorial, edits) }] } };
+  const reconcile = (deal, at) => reconcileLieferandoFreshness([deal], { state, cache, edits, policy: allowed, now: at });
+  const firstObservation = apiObserved(editorial, page, apiNow, edits);
+  cache.lieferandoOffers = { [editorial.id]: firstObservation };
+  let result = reconcile(editorial, apiNow), current = result.deals[0];
+  assert.equal(result.quarantined.length, 0); assert.match(current.title, /30 %/);
+  const firstLineage = cache.lieferandoCorrections[editorial.id];
+  // Model the currently deployed old three-field receipt. It cannot grant
+  // reverse lineage to a new observation, but the original forward proof can
+  // upgrade it even when the current published copy needs no change.
+  cache.lieferandoCorrections[editorial.id] = { inputHash: firstLineage.inputHash,
+    resultHash: firstLineage.resultHash, sourceHash: firstLineage.sourceHash };
+  const nextAt = new Date(+apiNow + hour);
+  cache.lieferandoOffers[editorial.id] = apiObserved(current, laterApiPage(page, current, nextAt, 30), nextAt, edits);
+  assert.equal(apiAssess(replay(current, nextAt), cache.lieferandoOffers[editorial.id],
+    { now: nextAt, cache, edits, policy: allowed }).reason, 'published-claim-changed-since-read');
+  cache.lieferandoOffers[editorial.id] = firstObservation;
+  result = reconcile(current, apiNow);
+  assert.equal(result.assessments[0].status, 'confirmed'); assert.equal(result.corrections.length, 0);
+  assert.equal(cache.lieferandoCorrections[editorial.id].version, 1);
+  assert.equal(cache.lieferandoCorrections[editorial.id].inputHash, inputHash);
+  let previousSourceHash = firstObservation.contentHash;
+  for (const [step, percent] of [30,20,25].entries()) {
+    const at = new Date(+apiNow + (step + 1) * hour), observedCopy = current;
+    const row = apiObserved(observedCopy, laterApiPage(page, observedCopy, at, percent, step % 2 === 1), at, edits);
+    assert.equal(row.status, 'verified'); assert.notEqual(row.contentHash, previousSourceHash, 'fresh rate/opening state changes source hash');
+    previousSourceHash = row.contentHash; cache.lieferandoOffers[editorial.id] = row;
+    if (step === 0) for (const mismatch of [{ editHash: '0'.repeat(64) }, { sourceUrl: original.url + '/other' },
+      { sourceKind: 'another-provider' }, { approvedAt: '2026-12-02T10:00:00Z' },
+      { inputHash: '0'.repeat(64) }, { checkedAt: new Date(+at + 1).toISOString() }]) {
+      const mismatchedCache = { ...cache, lieferandoCorrections: { [editorial.id]: { ...cache.lieferandoCorrections[editorial.id], ...mismatch } } };
+      assert.equal(apiAssess(replay(current, at), row, { now: at, cache: mismatchedCache, edits, policy: allowed }).reason,
+        'published-claim-changed-since-read', 'lineage cannot borrow a different edit/source/approval/input/future proof');
+    }
+    if (updateBeforeReplay) {
+      result = reconcile(current, at); assert.equal(result.quarantined.length, 0); current = result.deals[0];
+      assert.equal(cache.lieferandoCorrections[editorial.id].inputHash, inputHash, 'ordinary update keeps authorised old-edit root');
+    }
+    for (let repeat = 0; repeat < 2; repeat++) {
+      const replayed = replay(current, at);
+      assert.equal(lieferandoClaimHash(replayed), inputHash, 'actual edit library replays the same historical copy');
+      result = reconcile(replayed, at); assert.equal(result.quarantined.length, 0); assert.equal(result.deals.length, 1);
+      current = result.deals[0]; assert.match(current.title, new RegExp(`${percent} %`));
+      const bridge = cache.lieferandoCorrections[editorial.id];
+      assert.equal(bridge.inputHash, inputHash); assert.equal(bridge.resultHash, lieferandoClaimHash(current));
+      assert.equal(bridge.observationClaimHash, lieferandoClaimHash(observedCopy));
+      assert.equal(bridge.editHash, lieferandoEditHash(editorial, edits));
+      assert.equal(apiAssess(current, row, { now: at, cache, edits, policy: allowed }).status, 'confirmed');
+    }
+  }
+  const ownerAt = new Date(+apiNow + 4 * hour);
+  const newEdits = [{ ...edits[0], title: '50 % auf Lieferando Super Deals', description: '50 % auf Lieferando Super Deals.', updatedAt: ownerAt.toISOString() }];
+  const ownerDeal = replay(current, ownerAt, newEdits);
+  const ownerRead = apiObserved(ownerDeal, laterApiPage(page, ownerDeal, ownerAt, 25), ownerAt, newEdits);
+  assert.equal(apiAssess(ownerDeal, ownerRead, { now: ownerAt, cache: { ...cache, lieferandoOffers: { [ownerDeal.id]: ownerRead } },
+    edits: newEdits, policy: allowed }).reason, 'new-owner-copy-awaits-current-authorization');
 });

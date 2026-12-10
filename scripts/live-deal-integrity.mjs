@@ -9,7 +9,7 @@ import { computeDealsFeedVersion } from './deals-feed-contract.mjs';
 import { redactPublishedCommunityDraft } from './community-public-boundary.mjs';
 import { stripEnrichmentNotice } from '../scraper/deal-enrichment-state.js';
 import { sanitizePublicDealText } from '../scraper/public-deal-text.js';
-import { assessLieferandoOfferValidity, lieferandoMenuUrlFor, lieferandoClaimHash } from '../scraper/lieferando-offer-validity.js';
+import { assessLieferandoOfferValidity, lieferandoMenuUrlFor, lieferandoClaimHash, lieferandoEditHash } from '../scraper/lieferando-offer-validity.js';
 import { moderationReasonForDeal } from '../scraper/deal-moderation-utils.js';
 
 export const INTEGRITY_POLICY = 'reviews/live-deal-integrity-policy.json';
@@ -142,9 +142,18 @@ export function reconcileLieferandoFreshness(deals, { state, cache = {}, edits =
       if (!state.corrections.some(row => row.inputHash === correction.inputHash && row.resultHash === correction.resultHash
         && row.method === correction.method)) state.corrections.push(correction);
       result.corrections.push(correction);
+    }
+    // Confirmed copies also advance the exact observation binding and safely
+    // upgrade a forward-proven legacy receipt before the next API read.
+    if (decision.correctionLineage || decision.status === 'changed') {
       cache.lieferandoCorrections ||= {};
-      cache.lieferandoCorrections[original.id] = { inputHash: decision.inputHash || lieferandoClaimHash(original),
-        resultHash: lieferandoClaimHash(deal), sourceHash: decision.provenance.sourceHash || decision.provenance.contentHash };
+      cache.lieferandoCorrections[original.id] = decision.correctionLineage || { version: 1, dealId: original.id,
+        inputHash: decision.inputHash || lieferandoClaimHash(original), resultHash: lieferandoClaimHash(deal),
+        observationClaimHash: decision.observationClaimHash || decision.inputHash || lieferandoClaimHash(original),
+        sourceHash: decision.provenance.sourceHash || decision.provenance.contentHash,
+        sourceKind: decision.provenance.kind, sourceUrl: decision.provenance.sourceUrl,
+        approvedAt: original.approvedAt, editHash: lieferandoEditHash(original, edits),
+        checkedAt: decision.provenance.checkedAt || decision.provenance.verifiedAt };
     }
     const prior = recoveryRows.get(original.id);
     if (prior) result.recovered.push({ id: original.id, previous: prior, provenance: decision.provenance });

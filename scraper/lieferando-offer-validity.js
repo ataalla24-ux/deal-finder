@@ -131,11 +131,26 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
     sourceHash: row.contentHash, contentHash: row.contentHash, currentRead: true };
   if (o?.serviceType !== 'delivery' || o.postalCode !== (clean(deal.postalCode) || clean(`${deal.address || ''} ${deal.distance || ''}`).match(/\b(1(?:0[1-9]|1\d|2[0-3])0)\b/)?.[1]) || !o.restaurantId || o.slug !== row.sourceUrl.split('/').at(-1)
     || !(campaign.test(`${deal.title} ${deal.description}`) || discovery && /ausgewählte Produkte/i.test(deal.title))) return unverified('campaign-binding-changed');
-  if (row.claimHash !== lieferandoClaimHash(deal)) {
-    // Replayed owner edits and already corrected copies are both exact-bound.
-    const prior = cache.lieferandoCorrections?.[deal.id];
-    if (!prior || prior.sourceHash !== row.contentHash || prior.resultHash !== lieferandoClaimHash(deal)
-      || prior.inputHash !== row.claimHash) return unverified('published-claim-changed-since-read');
+  const currentClaimHash = lieferandoClaimHash(deal);
+  const prior = cache.lieferandoCorrections?.[deal.id];
+  const boundPrior = prior?.version === 1 && prior.dealId === deal.id
+    && prior.sourceKind === row.sourceKind && prior.sourceUrl === row.sourceUrl
+    && prior.approvedAt === row.approvedAt && prior.editHash === row.editHash
+    && /^[a-f0-9]{64}$/.test(prior.inputHash || '') && /^[a-f0-9]{64}$/.test(prior.resultHash || '')
+    && Number.isFinite(Date.parse(prior.checkedAt)) && Date.parse(prior.checkedAt) <= at;
+  // Old receipts retain only their original one-way, same-observation use.
+  // They cannot authorize a fresh read bound to a different published copy.
+  const legacyPrior = prior && prior.version === undefined && prior.observationClaimHash === undefined;
+  const alreadyCorrected = (boundPrior || legacyPrior) && prior.sourceHash === row.contentHash
+    && prior.resultHash === currentClaimHash && (prior.observationClaimHash || prior.inputHash) === row.claimHash;
+  if (row.claimHash !== currentClaimHash) {
+    // The persistent owner edit may replay the exact old input after a new API
+    // read of our last published result. Keep both that input and the actual
+    // observed claim: they differ after a later rate change (30 -> 20 -> 25).
+    const unchangedEditReplay = boundPrior && prior.inputHash === currentClaimHash
+      && (prior.resultHash === row.claimHash && at > Date.parse(prior.checkedAt)
+        || prior.observationClaimHash === row.claimHash && prior.sourceHash === row.contentHash && prior.checkedAt === row.checkedAt);
+    if (!alreadyCorrected && !unchangedEditReplay) return unverified('published-claim-changed-since-read');
   }
   const approvedCopy = `${deal.title} ${clean(stripEnrichmentNotice(deal.description))}`;
   if (new Set([...approvedCopy.matchAll(/(?<!\d)([1-9]\d?)\s*%/g)].map(m => Number(m[1]))).size !== 1
@@ -164,7 +179,17 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
     && o.brand === deal.brand && o.approvedAt === deal.approvedAt && o.editHash === lieferandoEditHash(deal, edits)))
     return unverified('new-owner-copy-awaits-current-authorization');
   const resultHash = lieferandoClaimHash({ ...deal, ...patch });
-  if (resultHash === lieferandoClaimHash(deal)) return { status: 'confirmed', reason: 'current-super-deals-confirmed', provenance };
+  // Retain the authorised persistent edit as the lineage root even when this
+  // run updates our corrected live copy before the edit-replay writer runs.
+  // A legacy receipt can be upgraded only through its proven forward match.
+  const preserveInput = boundPrior && [prior.inputHash, prior.resultHash].includes(currentClaimHash)
+    || legacyPrior && alreadyCorrected;
+  const correctionLineage = { version: 1, dealId: deal.id,
+    inputHash: preserveInput ? prior.inputHash : currentClaimHash, resultHash,
+    observationClaimHash: row.claimHash, sourceHash: row.contentHash,
+    sourceKind: row.sourceKind, sourceUrl: row.sourceUrl, approvedAt: row.approvedAt,
+    editHash: row.editHash, checkedAt: row.checkedAt };
+  if (resultHash === currentClaimHash) return { status: 'confirmed', reason: 'current-super-deals-confirmed', provenance, correctionLineage };
   // A rate-only correction can preserve an existing product-bound review. A
   // changed selected subject or malformed lock still needs a new photo review;
   // the normal publisher separately validates the actual image and receipt.
@@ -172,5 +197,6 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
     && (!normalizeApprovedDealImage(deal.approvedDealImage, deal.id, deal.photoUrl)
       || !photoSubjectHash(deal) || photoSubjectHash(deal) !== photoSubjectHash({ ...deal, ...patch })))
     return unverified('changed-offer-needs-bound-photo-review');
-  return { status: 'changed', reason: 'current-super-deals-copy-reconciled', patch, provenance, inputHash: row.claimHash, resultHash };
+  return { status: 'changed', reason: 'current-super-deals-copy-reconciled', patch, provenance,
+    inputHash: currentClaimHash, observationClaimHash: row.claimHash, resultHash, correctionLineage };
 }
