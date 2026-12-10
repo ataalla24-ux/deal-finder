@@ -99,11 +99,14 @@ const existingApiChoice = syncFeaturedDealSnapshots({ deals: [coffee] }, { ...ap
 assert.equal(existingApiChoice.daily.payload.selectionReason, 'automatic-openai-selection');
 
 const concertNow = new Date('2026-12-10T12:00:00Z');
+const concertPhotoSha = '7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748';
+const concertPhotoUrl = `https://freefinder.at/assets/approved-deal-photos/5c151a080905acb5-${concertPhotoSha}.jpg`;
 const concert = { id: CHRISTMAS_CONCERT_ID, brand: 'Jesus Zentrum', title: 'Kostenloses Weihnachtskonzert',
   description: 'Gültigkeit: am 12.12 um 17:00', category: 'events', type: 'event',
   url: 'https://jesuszentrum.at/event/weihnachtskonzert-vcc-jesus-zentrum',
   validOn: '2026-12-12', expires: '2026-12-12', expiryKind: 'single', dateConfidence: 'high',
-  pipelineLifecycle: { manualDecision: 'approved', stage: 'published' } };
+  pipelineLifecycle: { manualDecision: 'approved', stage: 'published' },
+  photoUrl: concertPhotoUrl, approvedDealImage: { status: 'locked', photoUrl: concertPhotoUrl, sha256: concertPhotoSha } };
 const holidayFood = { ...coffee, validUntil: '2026-12-31', dateConfidence: 'high', expiryKind: 'end' };
 const manualConcert = { week: '2026-12-07', dealId: concert.id, manualPick: true, manualEventPick: true,
   selectionReason: 'slack-live-review', selectionHistory: [{ week: '2026-11-30', dealId: 'earlier' }] };
@@ -121,6 +124,9 @@ assert.equal(alignNativeWeeklyDealRotation({ deals: [concert, holidayFood] }, ma
 const unmarkedConcert = syncFeaturedDealSnapshots({ deals: [concert, holidayFood] }, {},
   { ...manualConcert, manualEventPick: false }, { now: concertNow });
 assert.notEqual(unmarkedConcert.weekly.payload.dealId, concert.id, 'only a marked exact manual event may survive sync');
+const unlockedConcert = syncFeaturedDealSnapshots({ deals: [{ ...concert, approvedDealImage: { ...concert.approvedDealImage, status: 'pending' } }, holidayFood] },
+  {}, manualConcert, { now: concertNow });
+assert.notEqual(unlockedConcert.weekly.payload.dealId, concert.id, 'lost image approval removes the manual event pick');
 const afterConcert = syncFeaturedDealSnapshots({ deals: [concert, holidayFood] }, {}, manualConcert,
   { now: new Date('2026-12-12T23:00:00Z') });
 assert.notEqual(afterConcert.weekly.payload.dealId, concert.id);

@@ -188,11 +188,14 @@ assert.equal((await resolveWeeklyFeaturedSelection([weaker, strongest], { ...wee
 assert.equal((await resolveWeeklyFeaturedSelection([{ ...weaker, validUntil: '2026-11-10' }, strongest],
   { ...weekly, manualPick: true }, null, weekNow)).deal.id, strongest.id);
 const concertNow = new Date('2026-12-10T12:00:00Z');
+const concertPhotoSha = '7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748';
+const concertPhotoUrl = `https://freefinder.at/assets/approved-deal-photos/5c151a080905acb5-${concertPhotoSha}.jpg`;
 const concert = { id: CHRISTMAS_CONCERT_ID, brand: 'Jesus Zentrum', title: 'Kostenloses Weihnachtskonzert',
   description: 'Gültigkeit: am 12.12 um 17:00', category: 'events', type: 'event',
   url: 'https://jesuszentrum.at/event/weihnachtskonzert-vcc-jesus-zentrum',
   validOn: '2026-12-12', expires: '2026-12-12', expiryKind: 'single', dateConfidence: 'high',
-  pipelineLifecycle: { manualDecision: 'approved', stage: 'published' } };
+  pipelineLifecycle: { manualDecision: 'approved', stage: 'published' },
+  photoUrl: concertPhotoUrl, approvedDealImage: { status: 'locked', photoUrl: concertPhotoUrl, sha256: concertPhotoSha } };
 const foodInConcertWeek = offer('holiday-food', 'Gratis Pizza', { type: 'gratis', description: 'Gratis Pizza in Wien.', validUntil: '2026-12-14' });
 const concertPick = { week: '2026-12-07', dealId: concert.id, manualPick: true, manualEventPick: true };
 const preservedConcert = await resolveWeeklyFeaturedSelection([concert, foodInConcertWeek], concertPick, null, concertNow);

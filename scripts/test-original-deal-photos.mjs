@@ -172,7 +172,7 @@ const gitEnv={...Object.fromEntries(Object.entries(process.env).filter(([key])=>
   GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:os.devNull,GIT_ALLOW_PROTOCOL:'file',GIT_TERMINAL_PROMPT:'0'};
 function git(cwd,...args){return execFileSync('git',args,{cwd,env:gitEnv,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();}
 function gitCommit(cwd){git(cwd,'add','.');git(cwd,'commit','-m','offline photo fixture');}
-const photoInputs=['scripts/original-deal-photo.mjs','scripts/deal-photo-contract.mjs','scraper/deal-image-subject.js','scraper/owned-catalog-photos.js','scripts/validate-original-deal-photos.mjs','scripts/owner-photo-replacements.mjs'];
+const photoInputs=['scripts/original-deal-photo.mjs','scripts/deal-photo-contract.mjs','scraper/deal-image-subject.js','scraper/owner-gallery-offers.js','scraper/owned-catalog-photos.js','scripts/validate-original-deal-photos.mjs','scripts/owner-photo-replacements.mjs'];
 async function photoGitFixture(root,{pilot=false}={}){
   const seed=path.join(root,'seed'),remote=path.join(root,'remote.git'),local=path.join(root,'local'),concurrent=path.join(root,'concurrent');
   fs.mkdirSync(seed);git(seed,'init','--initial-branch=main');

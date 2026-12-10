@@ -8,6 +8,16 @@ const CONCERT_URL = 'https://jesuszentrum.at/event/weihnachtskonzert-vcc-jesus-z
 const WEEK_START_UTC = Date.parse('2026-12-06T23:00:00Z');
 const CONCERT_DAY_END_UTC = Date.parse('2026-12-12T23:00:00Z');
 
+function hasLockedApprovedPhoto(deal) {
+  const approval = deal?.approvedDealImage;
+  const sha = approval?.sha256;
+  const url = deal?.photoUrl;
+  return approval?.status === 'locked' && typeof sha === 'string' && /^[a-f0-9]{64}$/.test(sha)
+    && typeof url === 'string' && approval.photoUrl === url
+    && url.startsWith('https://freefinder.at/assets/approved-deal-photos/')
+    && new RegExp(`-${sha}\\.(?:jpg|jpeg|png|webp)$`).test(url);
+}
+
 export function isApprovedChristmasConcert(deal, now = new Date()) {
   const instant = +(now instanceof Date ? now : new Date(now));
   return Number.isFinite(instant) && instant >= WEEK_START_UTC && instant < CONCERT_DAY_END_UTC
@@ -25,6 +35,7 @@ export function isApprovedChristmasConcert(deal, now = new Date()) {
     && deal?.dateConfidence === 'high'
     && deal?.pipelineLifecycle?.manualDecision === 'approved'
     && deal?.pipelineLifecycle?.stage === 'published'
+    && hasLockedApprovedPhoto(deal)
     && !deal?.hidden
     && !['expired', 'invalid', 'removed'].includes(deal?.status)
     && !['expired', 'invalid'].includes(deal?.validity?.status);

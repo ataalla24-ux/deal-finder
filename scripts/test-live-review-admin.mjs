@@ -18,12 +18,15 @@ await assert.rejects(buildLiveFeaturedPick([],deal.id,'daily',now));
 await assert.rejects(buildLiveFeaturedPick([{...deal,expires:'2020-01-01',validUntil:'2020-01-01'}],deal.id,'daily',now));
 await assert.rejects(buildLiveFeaturedPick([{...deal,title:'Museum',category:'kultur',brand:'Museum',description:'',type:'event'}],deal.id,'weekly',now));
 const concertNow = new Date('2026-12-10T12:00:00Z');
+const concertPhotoSha = '7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748';
+const concertPhotoUrl = `https://freefinder.at/assets/approved-deal-photos/5c151a080905acb5-${concertPhotoSha}.jpg`;
 const concert = {
   id: CHRISTMAS_CONCERT_ID, brand: 'Jesus Zentrum', title: 'Kostenloses Weihnachtskonzert',
   description: 'Gültigkeit: am 12.12 um 17:00', category: 'events', type: 'event',
   url: 'https://jesuszentrum.at/event/weihnachtskonzert-vcc-jesus-zentrum',
   validOn: '2026-12-12', expires: '2026-12-12', expiryKind: 'single', dateConfidence: 'high',
   pipelineLifecycle: { manualDecision: 'approved', stage: 'published' },
+  photoUrl: concertPhotoUrl, approvedDealImage: { status: 'locked', photoUrl: concertPhotoUrl, sha256: concertPhotoSha },
 };
 assert.equal(isApprovedChristmasConcert(concert, concertNow), true);
 const concertPick = await buildLiveFeaturedPick([concert], concert.id, 'weekly', concertNow);
@@ -37,7 +40,9 @@ assert.equal(isApprovedChristmasConcert(concert, new Date('2026-12-12T23:00:00Z'
 await assert.rejects(buildLiveFeaturedPick([concert], concert.id, 'weekly', new Date('2026-12-12T23:00:00Z')));
 for (const unsafe of [{ id: 'community:other' }, { url: 'https://example.org/fake' },
   { validOn: '2026-12-13' }, { validUntil: '2026-12-10' }, { category: 'essen' },
-  { pipelineLifecycle: { stage: 'published' } }]) {
+  { pipelineLifecycle: { stage: 'published' } }, { approvedDealImage: { status: 'pending', photoUrl: concertPhotoUrl, sha256: concertPhotoSha } },
+  { approvedDealImage: { status: 'locked', photoUrl: concertPhotoUrl, sha256: '0'.repeat(64) } },
+  { photoUrl: 'https://example.org/not-approved.jpg' }]) {
   await assert.rejects(buildLiveFeaturedPick([{ ...concert, ...unsafe }], unsafe.id || concert.id, 'weekly', concertNow));
 }
 const edited = normalizeLiveDealEdit({ dealId:deal.id, url:'https://example.com/new', clearFields:['expires','validUntil','description'] });

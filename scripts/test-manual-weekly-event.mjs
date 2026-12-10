@@ -20,12 +20,15 @@ try {
   const food = { id: 'coffee', brand: 'Cafe Test', title: 'Gratis Kaffee', description: '',
     url: 'https://example.com/coffee', category: 'kaffee', type: 'gratis', distance: 'Wien',
     logo: '☕', logoUrl: '', validUntil: '2099-12-31', expiryKind: 'end', dateConfidence: 'high' };
+  const photoSha = '7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748';
+  const photoUrl = `https://freefinder.at/assets/approved-deal-photos/5c151a080905acb5-${photoSha}.jpg`;
   const concert = { id: 'community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af', brand: 'Jesus Zentrum',
     title: 'Kostenloses Weihnachtskonzert', description: 'Gültigkeit: am 12.12 um 17:00',
     url: 'https://jesuszentrum.at/event/weihnachtskonzert-vcc-jesus-zentrum',
     category: 'events', type: 'event', distance: 'Guglgasse 11, 1110 Wien', logo: '🎫', logoUrl: '',
     validOn: '2026-12-12', expires: '2026-12-12', expiryKind: 'single', dateConfidence: 'high',
-    pipelineLifecycle: { stage: 'published', manualDecision: 'approved' } };
+    pipelineLifecycle: { stage: 'published', manualDecision: 'approved' }, photoUrl,
+    approvedDealImage: { status: 'locked', photoUrl, sha256: photoSha } };
   const write = (name, value) => fs.writeFileSync(path.join(temp, 'docs', name), JSON.stringify(value));
   const setFeed = (rows) => write('deals.json', { schemaVersion: 1, totalDeals: rows.length,
     lastUpdated: '2026-12-10T12:00:00Z', feedVersion: computeDealsFeedVersion(rows), deals: rows });
@@ -52,6 +55,8 @@ try {
   assert.match(runAt('2026-12-10T12:00:00Z').stderr, /weekly deal is not food\/drink/);
   write('deal-of-the-week.json', weekly);
   assert.match(runAt('2026-12-12T23:00:00Z').stderr, /expired but still live/);
+  setFeed([food, { ...concert, approvedDealImage: { ...concert.approvedDealImage, status: 'pending' } }]);
+  assert.match(runAt('2026-12-10T12:00:00Z').stderr, /weekly deal is not food\/drink/);
   setFeed([food, { ...concert, url: 'https://example.com/impostor' }]);
   assert.match(runAt('2026-12-10T12:00:00Z').stderr, /weekly deal is not food\/drink/);
   console.log('Manual weekly event production-validator boundary passed');
