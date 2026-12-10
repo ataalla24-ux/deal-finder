@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T12:09:46.747Z",
+  "generatedAt": "2026-12-10T12:12:35.919Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 625,
-    "uniqueCandidates": 588,
+    "totalCandidates": 623,
+    "uniqueCandidates": 589,
     "distinctCandidates": 605,
-    "duplicateClusters": 17,
+    "duplicateClusters": 16,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
@@ -144,9 +144,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 42,
-        "totalDeals": 66,
-        "fresh1dCount": 8
+        "coverageScore": 43,
+        "totalDeals": 64,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
@@ -185,8 +185,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 67,
-        "totalDeals": 66
+        "precisionScore": 66,
+        "totalDeals": 64
       },
       {
         "sourceKey": "tiktok-browser",
@@ -215,16 +215,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 52,
+        "totalDeals": 64
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 52,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 46,
-        "totalDeals": 86
       }
     ],
     "topSourcesToFix": [
@@ -298,6 +298,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -716,6 +717,117 @@
       "coverageScore": 43,
       "precisionScore": 44,
       "sourceWeightScore": 46
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 64,
+      "uniqueDeals": 52,
+      "duplicateDeals": 12,
+      "duplicateAcrossSources": 12,
+      "fresh1dCount": 10,
+      "fresh7dCount": 57,
+      "viennaCount": 64,
+      "foodDrinkCount": 39,
+      "promoCount": 28,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "💸 Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 13.12. gesammelt",
+        "Essen in Wien für rund 10 €?",
+        "👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Speichern für den nächsten grauen Tag"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-10T11:55:04.355Z",
+        "finishedAt": "2026-12-10T12:11:01.497Z",
+        "observedAt": "2026-12-10T12:11:01.497Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2398,
+          "freshlyVerified": 7,
+          "retained": 57,
+          "newCollectorIds": 3
+        },
+        "lastSuccessfulAt": "2026-12-10T09:40:26.043Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 80,
+        "confirmedApproved": 6,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 35
+        },
+        {
+          "value": "shopping",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 42
+        },
+        {
+          "value": "gratis",
+          "count": 17
+        },
+        {
+          "value": "bogo",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 52,
+      "coverageScore": 43,
+      "precisionScore": 66,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "instagram-ai",
@@ -1282,118 +1394,6 @@
       "coverageScore": 67,
       "precisionScore": 28,
       "sourceWeightScore": 32
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 66,
-      "uniqueDeals": 51,
-      "duplicateDeals": 15,
-      "duplicateAcrossSources": 12,
-      "fresh1dCount": 8,
-      "fresh7dCount": 55,
-      "viennaCount": 66,
-      "foodDrinkCount": 38,
-      "promoCount": 31,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Speichern für den nächsten grauen Tag",
-        "🗓️ Freitag, 11.12. 📍 Rotenturmstraße 21, 1010 Wien 🧇 Zum Opening bekommt ihr jede ✨Bubble Waffle um nur 3 €✨ und zwar mit: ✅ 1 Topping de",
-        "15%popusta ili tretman gratis"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-10T09:37:58.227Z",
-        "finishedAt": "2026-12-10T09:40:26.043Z",
-        "observedAt": "2026-12-10T09:40:26.043Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 100,
-          "freshlyVerified": 0,
-          "retained": 66,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-10T09:40:26.043Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 80,
-        "confirmedApproved": 6,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 87.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 34
-        },
-        {
-          "value": "shopping",
-          "count": 16
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 42
-        },
-        {
-          "value": "gratis",
-          "count": 19
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 52,
-      "coverageScore": 42,
-      "precisionScore": 67,
-      "sourceWeightScore": 45
     },
     {
       "sourceKey": "events",
