@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T15:41:01.248Z",
+  "generatedAt": "2026-12-10T15:44:01.496Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 350,
@@ -10,7 +10,7 @@
       "kein konkretes Angebot erkennbar": 261,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 79,
+      "älter als 7 Tage (2026-02-22)": 80,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
@@ -35,7 +35,6 @@
       "älter als 7 Tage (2023-07-18)": 1,
       "nicht eindeutig in Wien": 24,
       "älter als 7 Tage (2009-05-01)": 1,
-      "älter als 7 Tage (2025-12-30)": 1,
       "abgelaufen (2026-02-17)": 2,
       "Meta-Graph-Widerspruch (excluded-promotion-type)": 2,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 8,
@@ -883,7 +882,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-10T15:39:44.286Z",
+      "sourceDate": "2026-12-10T15:41:29.448Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -3043,15 +3042,17 @@
       "url": "https://www.orthodoxie.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2025-12-30)"
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2025-12-30T14:00:40.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 345,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 291,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-24-20260222",
@@ -4458,7 +4459,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4466,7 +4466,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1ibj02m",
@@ -4953,7 +4953,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4961,7 +4960,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-e8euc9",
@@ -5337,7 +5336,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5345,7 +5343,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1dyqr8c",
@@ -7157,16 +7155,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48582985281",
-    "headSha": "948ea8ac859d636768e3695888a076ca5d657375",
-    "checkoutSha": "948ea8ac859d636768e3695888a076ca5d657375",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "48583197523",
+    "headSha": "288a7e62385c3663de0c69f69a13bc7361641f3a",
+    "checkoutSha": "16285f106639eaafc67360799162838c6f4f217f",
+    "triggeringRun": {
+      "runId": "48583005996",
+      "headSha": "948ea8ac859d636768e3695888a076ca5d657375",
+      "event": "workflow_dispatch",
+      "name": "Apify Instagram Fresh Scan",
+      "startedAt": "2026-12-10T15:39:07.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48583005996"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48582985281"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48583197523"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-10T15:41:01.288Z",
+    "checkedAt": "2026-12-10T15:44:01.527Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -7312,7 +7317,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-10T15:41:01.290Z",
+    "checkedAt": "2026-12-10T15:44:01.529Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
