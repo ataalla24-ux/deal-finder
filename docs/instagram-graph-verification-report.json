@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-10T12:12:28.289Z",
+  "generatedAt": "2026-12-10T12:16:35.328Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "degraded",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -193,39 +193,39 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 25,
-  "exactMatches": 1,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
   "errors": [
     {
-      "username": "foodiewien",
-      "message": "Instagram shared quota paused: Meta usage headroom"
+      "username": "goodmann.vienna",
+      "message": "Instagram shared quota paused: shared cooldown"
     }
   ],
   "accountFailures": {},
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 1,
-    "reserved": 5,
+    "requests": 0,
+    "reserved": 0,
     "stopped": true,
-    "reason": "Instagram shared quota paused: Meta usage headroom",
-    "highestUsagePercent": 95,
+    "reason": "Instagram shared quota paused: shared cooldown",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
     "retryAt": "2026-12-10T12:22:31.192Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "headroom"
+    "stopKind": "cooldown"
   },
   "globalError": {
-    "username": "foodiewien",
+    "username": "goodmann.vienna",
     "status": 0,
     "code": "SCAN_BUDGET",
-    "message": "Instagram shared quota paused: Meta usage headroom"
+    "message": "Instagram shared quota paused: shared cooldown"
   },
   "blockedEvidencePosts": 176,
-  "unmatchedCandidatePosts": 3,
-  "message": "1/4 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 4,
+  "message": "0/4 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
