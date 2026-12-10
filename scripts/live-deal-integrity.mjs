@@ -11,6 +11,7 @@ import { stripEnrichmentNotice } from '../scraper/deal-enrichment-state.js';
 import { sanitizePublicDealText } from '../scraper/public-deal-text.js';
 import { assessLieferandoOfferValidity, lieferandoMenuUrlFor, lieferandoClaimHash, lieferandoEditHash } from '../scraper/lieferando-offer-validity.js';
 import { moderationReasonForDeal } from '../scraper/deal-moderation-utils.js';
+import { applyLiveDealEditsToBundle } from './live-deal-edits-lib.mjs';
 
 export const INTEGRITY_POLICY = 'reviews/live-deal-integrity-policy.json';
 export const INTEGRITY_STATE = 'reviews/live-deal-integrity-state.json';
@@ -147,13 +148,20 @@ export function reconcileLieferandoFreshness(deals, { state, cache = {}, edits =
     // upgrade a forward-proven legacy receipt before the next API read.
     if (decision.correctionLineage || decision.status === 'changed') {
       cache.lieferandoCorrections ||= {};
-      cache.lieferandoCorrections[original.id] = decision.correctionLineage || { version: 1, dealId: original.id,
+      const lineage = decision.correctionLineage || { version: 1, dealId: original.id,
         inputHash: decision.inputHash || lieferandoClaimHash(original), resultHash: lieferandoClaimHash(deal),
         observationClaimHash: decision.observationClaimHash || decision.inputHash || lieferandoClaimHash(original),
         sourceHash: decision.provenance.sourceHash || decision.provenance.contentHash,
         sourceKind: decision.provenance.kind, sourceUrl: decision.provenance.sourceUrl,
         approvedAt: original.approvedAt, editHash: lieferandoEditHash(original, edits),
         checkedAt: decision.provenance.checkedAt || decision.provenance.verifiedAt };
+      // Persistent edits may overwrite only title/description while retaining
+      // the newly corrected promotionEvidence. Bind that exact full replay,
+      // not a subset of claim fields or an assumed historical input copy.
+      const replayed = applyLiveDealEditsToBundle({ deals: [deal] }, { edits: matchingEdits(deal, edits) },
+        { checkedAt: now.toISOString() }).bundle.deals.find(row => row.id === deal.id);
+      cache.lieferandoCorrections[original.id] = { ...lineage,
+        replayClaimHash: replayed ? lieferandoClaimHash(replayed) : null };
     }
     const prior = recoveryRows.get(original.id);
     if (prior) result.recovered.push({ id: original.id, previous: prior, provenance: decision.provenance });

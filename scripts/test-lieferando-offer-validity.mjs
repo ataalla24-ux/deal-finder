@@ -185,6 +185,7 @@ async function fixture(fn) {
   finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
 const discoveryFixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/lieferando-discovery-at-20261210.json', import.meta.url), 'utf8')).fixtures;
+const originalClaims = JSON.parse(fs.readFileSync(new URL('./fixtures/lieferando-original-claims-20261210.json', import.meta.url), 'utf8')).entries;
 const apiNow = new Date('2026-12-10T10:15:00Z');
 const apiUrl = deal => lieferandoDiscoveryUrlFor(deal, lieferandoMenuUrlFor(deal));
 function actualApi(index = 0) {
@@ -400,9 +401,8 @@ function laterApiPage(page, deal, at, percent, open = true) {
 
 for (const index of [0,2]) for (const updateBeforeReplay of [false,true]) test(
   `persistent ${index === 0 ? 'Marden' : 'Cios'} edits survive 30→20→25 and repeated replay; update-before-replay=${updateBeforeReplay}`, () => {
-  const { deal: original, page } = actualApi(index);
-  const edits = [{ dealId: original.id, url: original.url, title: original.title, description: original.description,
-    editedBy: 'owner', updatedAt: '2026-12-01T11:00:00Z' }];
+  const { page } = actualApi(index);
+  const { deal: original, edits } = structuredClone(originalClaims[index === 0 ? 0 : 1]);
   const state = { version: 1, quarantined: [], corrections: [] }, cache = {};
   const replay = (deal, at, rows = edits) => applyLiveDealEditsToBundle({ deals: [deal] }, { edits: rows },
     { checkedAt: at.toISOString() }).bundle.deals[0];
@@ -438,18 +438,22 @@ for (const index of [0,2]) for (const updateBeforeReplay of [false,true]) test(
     previousSourceHash = row.contentHash; cache.lieferandoOffers[editorial.id] = row;
     if (step === 0) for (const mismatch of [{ editHash: '0'.repeat(64) }, { sourceUrl: original.url + '/other' },
       { sourceKind: 'another-provider' }, { approvedAt: '2026-12-02T10:00:00Z' },
-      { inputHash: '0'.repeat(64) }, { checkedAt: new Date(+at + 1).toISOString() }]) {
+      { inputHash: '0'.repeat(64), replayClaimHash: '0'.repeat(64) }, { checkedAt: new Date(+at + 1).toISOString() }]) {
       const mismatchedCache = { ...cache, lieferandoCorrections: { [editorial.id]: { ...cache.lieferandoCorrections[editorial.id], ...mismatch } } };
       assert.equal(apiAssess(replay(current, at), row, { now: at, cache: mismatchedCache, edits, policy: allowed }).reason,
         'published-claim-changed-since-read', 'lineage cannot borrow a different edit/source/approval/input/future proof');
     }
+    if (step === 0) assert.equal(apiAssess({ ...replay(current, at), promotionEvidence: '-99%' }, row,
+      { now: at, cache, edits, policy: allowed }).reason, 'published-claim-changed-since-read',
+      'an arbitrary residual field is not accepted as deterministic edit replay');
     if (updateBeforeReplay) {
       result = reconcile(current, at); assert.equal(result.quarantined.length, 0); current = result.deals[0];
       assert.equal(cache.lieferandoCorrections[editorial.id].inputHash, inputHash, 'ordinary update keeps authorised old-edit root');
     }
     for (let repeat = 0; repeat < 2; repeat++) {
       const replayed = replay(current, at);
-      assert.equal(lieferandoClaimHash(replayed), inputHash, 'actual edit library replays the same historical copy');
+      assert.equal(lieferandoClaimHash(replayed), cache.lieferandoCorrections[editorial.id].replayClaimHash, 'actual full edit replay is bound even when promotionEvidence remains newly corrected');
+      if (index === 2) assert.notEqual(lieferandoClaimHash(replayed), inputHash, 'Cios title/description replay retains the newer promotionEvidence');
       result = reconcile(replayed, at); assert.equal(result.quarantined.length, 0); assert.equal(result.deals.length, 1);
       current = result.deals[0]; assert.match(current.title, new RegExp(`${percent} %`));
       const bridge = cache.lieferandoCorrections[editorial.id];

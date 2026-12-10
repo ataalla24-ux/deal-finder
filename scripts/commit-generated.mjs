@@ -66,6 +66,7 @@ const MAP_INPUT_FILES = [
   'scraper/delivery-menu-evidence.js',
   'scraper/lieferando-offer-validity.js',
   'scraper/lieferando-discovery-evidence.js',
+  'scripts/live-deal-edits-lib.mjs',
   'scripts/deal-photo-contract.mjs',
   'scraper/deal-image-subject.js',
   'scraper/owner-gallery-offers.js',

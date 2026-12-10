@@ -147,7 +147,7 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
     // The persistent owner edit may replay the exact old input after a new API
     // read of our last published result. Keep both that input and the actual
     // observed claim: they differ after a later rate change (30 -> 20 -> 25).
-    const unchangedEditReplay = boundPrior && prior.inputHash === currentClaimHash
+    const unchangedEditReplay = boundPrior && [prior.inputHash, prior.replayClaimHash].includes(currentClaimHash)
       && (prior.resultHash === row.claimHash && at > Date.parse(prior.checkedAt)
         || prior.observationClaimHash === row.claimHash && prior.sourceHash === row.contentHash && prior.checkedAt === row.checkedAt);
     if (!alreadyCorrected && !unchangedEditReplay) return unverified('published-claim-changed-since-read');
@@ -182,7 +182,7 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
   // Retain the authorised persistent edit as the lineage root even when this
   // run updates our corrected live copy before the edit-replay writer runs.
   // A legacy receipt can be upgraded only through its proven forward match.
-  const preserveInput = boundPrior && [prior.inputHash, prior.resultHash].includes(currentClaimHash)
+  const preserveInput = boundPrior && [prior.inputHash, prior.resultHash, prior.replayClaimHash].includes(currentClaimHash)
     || legacyPrior && alreadyCorrected;
   const correctionLineage = { version: 1, dealId: deal.id,
     inputHash: preserveInput ? prior.inputHash : currentClaimHash, resultHash,
