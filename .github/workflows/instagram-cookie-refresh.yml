@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   refresh-instagram-cookies:
-    if: github.ref == 'refs/heads/codex/instagram-login-repair-20261210' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/codex/instagram-login-repair-20261210' && github.run_attempt == 1 && inputs.refresh_reason == 'manual'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -130,3 +130,38 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/instagram-check/private-login.log" "$RUNNER_TEMP/instagram-check/raw-report.json"
           rm -f "$RUNNER_TEMP/instagram-cookies.txt" "$RUNNER_TEMP/instagram-sessionid.txt"
+
+  inspect-public-login-page:
+    if: github.ref == 'refs/heads/codex/instagram-login-repair-20261210' && github.run_attempt == 1 && inputs.refresh_reason == 'passive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium chromium-headless-shell
+      - name: Test passive metadata locally
+        run: SENTRY_DISABLED=1 node --test scripts/test-instagram-login-page.mjs
+      - name: Inspect public page without credentials or submission
+        run: |
+          mkdir -p "$RUNNER_TEMP/instagram-passive"
+          chmod 700 "$RUNNER_TEMP/instagram-passive"
+          GITHUB_STEP_SUMMARY= node scripts/check-instagram-login-page.mjs "$RUNNER_TEMP/instagram-passive/result.json" > "$RUNNER_TEMP/instagram-passive/private.log" 2>&1
+      - name: Upload fixed passive metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram-login-page-metadata
+          path: ${{ runner.temp }}/instagram-passive/result.json
+          retention-days: 7
+      - name: Clear private probe log
+        if: always()
+        run: rm -f "$RUNNER_TEMP/instagram-passive/private.log"
