@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T14:44:11.060Z",
+  "generatedAt": "2026-12-10T14:56:56.510Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 625,
-    "uniqueCandidates": 591,
-    "distinctCandidates": 607,
+    "totalCandidates": 637,
+    "uniqueCandidates": 603,
+    "distinctCandidates": 619,
     "duplicateClusters": 16,
     "topHealthySources": [
       {
@@ -319,7 +319,7 @@
       "duplicateDeals": 12,
       "duplicateAcrossSources": 12,
       "fresh1dCount": 10,
-      "fresh7dCount": 61,
+      "fresh7dCount": 60,
       "viennaCount": 66,
       "foodDrinkCount": 44,
       "promoCount": 29,
@@ -1395,6 +1395,125 @@
       "sourceWeightScore": 32
     },
     {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 40,
+      "uniqueDeals": 40,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 15,
+      "foodDrinkCount": 28,
+      "promoCount": 15,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
+        "BILLA auf WhatsApp Nie wieder Angebote verpassen! Der BILLA WhatsApp Chat bringt",
+        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-10T14:55:55.632Z",
+        "finishedAt": "2026-12-10T14:56:16.769Z",
+        "observedAt": "2026-12-10T14:56:16.769Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 40,
+          "normalizedCandidates": 40,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 40,
+          "rejectedDeals": 0
+        },
+        "durationMs": 21137,
+        "rejectedByReason": {},
+        "errorCount": 12,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 61.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 19
+        },
+        {
+          "value": "trinken",
+          "count": 7
+        },
+        {
+          "value": "technik",
+          "count": 6
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "sport",
+          "count": 2
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 30
+        },
+        {
+          "value": "gratis",
+          "count": 7
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 42,
+      "coverageScore": 24,
+      "precisionScore": 51,
+      "sourceWeightScore": 35
+    },
+    {
       "sourceKey": "events",
       "file": "deals-pending-events.json",
       "inventoryAvailable": true,
@@ -1854,125 +1973,6 @@
       "coverageScore": 35,
       "precisionScore": 28,
       "sourceWeightScore": 28
-    },
-    {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 28,
-      "uniqueDeals": 28,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 15,
-      "foodDrinkCount": 19,
-      "promoCount": 13,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "BILLA auf WhatsApp Nie wieder Angebote verpassen! Der BILLA WhatsApp Chat bringt",
-        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-10T05:55:27.390Z",
-        "finishedAt": "2026-12-10T05:55:57.218Z",
-        "observedAt": "2026-12-10T05:55:57.218Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 38,
-          "normalizedCandidates": 38,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 38,
-          "rejectedDeals": 0
-        },
-        "durationMs": 29828,
-        "rejectedByReason": {},
-        "errorCount": 11,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 67.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 12
-        },
-        {
-          "value": "trinken",
-          "count": 6
-        },
-        {
-          "value": "technik",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "sport",
-          "count": 2
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 20
-        },
-        {
-          "value": "gratis",
-          "count": 6
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 46,
-      "coverageScore": 20,
-      "precisionScore": 56,
-      "sourceWeightScore": 37
     },
     {
       "sourceKey": "vienna-websites",

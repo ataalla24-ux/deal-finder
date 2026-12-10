@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-10T14:45:23.546Z",
+  "generatedAt": "2026-12-10T14:58:14.003Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 349,
-    "allowed": 0,
-    "blocked": 349,
-    "warnings": 0,
+    "total": 351,
+    "allowed": 1,
+    "blocked": 350,
+    "warnings": 1,
     "reasonCounts": {
-      "kein konkretes Angebot erkennbar": 260,
+      "kein konkretes Angebot erkennbar": 261,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 79,
+      "älter als 7 Tage (2026-02-22)": 80,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
@@ -24,6 +24,8 @@
       "kostenlose Infrastruktur statt Deal": 3,
       "älter als 7 Tage (2024-03-18)": 3,
       "Engagement-Aktion ohne garantierte Gegenleistung": 10,
+      "ausgeschlossene Quelle (DieRestaurantWoche)": 5,
+      "älter als 7 Tage (2026-11-21)": 5,
       "abgelaufen (2026-11-22)": 3,
       "älter als 7 Tage (2026-11-02)": 3,
       "abgelaufen (2026-11-02)": 3,
@@ -33,7 +35,6 @@
       "älter als 7 Tage (2023-07-18)": 1,
       "nicht eindeutig in Wien": 24,
       "älter als 7 Tage (2009-05-01)": 1,
-      "älter als 7 Tage (2025-12-30)": 1,
       "abgelaufen (2026-02-17)": 2,
       "Meta-Graph-Widerspruch (excluded-promotion-type)": 2,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 8,
@@ -46,18 +47,18 @@
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
-      "kein konkreter Deal": 261,
+      "kein konkreter Deal": 262,
       "Gottesdienste außerhalb Wochenlauf": 36,
-      "älter als 7 Tage": 129,
+      "älter als 7 Tage": 134,
       "ungültige URL": 25,
       "abgelaufen": 15,
       "Post-Datum in Zukunft": 3,
       "sonstiges": 15,
+      "ausgeschlossene Quelle": 53,
       "nicht Wien": 24,
       "Meta-Graph-Widerspruch": 2,
       "Gewinnspiel": 8,
-      "kein echtes Post-Datum": 151,
-      "ausgeschlossene Quelle": 48
+      "kein echtes Post-Datum": 151
     },
     "sourceCounts": {
       "Firecrawl Food #2": {
@@ -76,7 +77,8 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "abgelaufen": 9,
-          "älter als 7 Tage": 4,
+          "ausgeschlossene Quelle": 5,
+          "älter als 7 Tage": 9,
           "ungültige URL": 5
         }
       },
@@ -164,6 +166,15 @@
           "nicht Wien": 1
         }
       },
+      "MediaMarkt": {
+        "total": 2,
+        "allowed": 1,
+        "blocked": 1,
+        "warnings": 1,
+        "reasonCategoryCounts": {
+          "kein konkreter Deal": 1
+        }
+      },
       "member-benefits-scraper": {
         "total": 9,
         "allowed": 0,
@@ -227,7 +238,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "power-5cf424a7dca2",
+      "title": "15% auf alle lagernden Filme, Musik-CDs & Vinyl mit myMediaMarkt",
+      "brand": "MediaMarkt",
+      "source": "MediaMarkt",
+      "url": "https://www.mediamarkt.at/de/promo-list/mm_mymm_film__musik_vinyl_32161",
+      "reasons": [],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-10T14:56:12.626Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -871,7 +900,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-10T14:44:20.507Z",
+      "sourceDate": "2026-12-10T14:56:34.452Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1697,18 +1726,17 @@
       "source": "Firecrawl Gastro #2",
       "url": "https://www.sparhamster.at/gutschein-shop-pink-week/",
       "reasons": [
+        "ausgeschlossene Quelle (DieRestaurantWoche)",
+        "älter als 7 Tage (2026-11-21)",
         "abgelaufen (2026-11-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
-        "kein Quell-/Post-Datum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
+      "warnings": [],
+      "sourceDate": "2026-11-21T23:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 19,
       "expiryDate": "2026-11-22",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "g2-1qjrt4q",
@@ -1717,18 +1745,17 @@
       "source": "Firecrawl Gastro #2",
       "url": "https://www.sparhamster.at/gutschein-shop-pink-week/",
       "reasons": [
+        "ausgeschlossene Quelle (DieRestaurantWoche)",
+        "älter als 7 Tage (2026-11-21)",
         "abgelaufen (2026-11-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
-        "kein Quell-/Post-Datum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
+      "warnings": [],
+      "sourceDate": "2026-11-21T23:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 19,
       "expiryDate": "2026-11-22",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "g2-1x5hzs6",
@@ -1737,18 +1764,17 @@
       "source": "Firecrawl Gastro #2",
       "url": "https://www.sparhamster.at/gutschein-shop-pink-week/",
       "reasons": [
+        "ausgeschlossene Quelle (DieRestaurantWoche)",
+        "älter als 7 Tage (2026-11-21)",
         "abgelaufen (2026-11-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
-        "kein Quell-/Post-Datum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
+      "warnings": [],
+      "sourceDate": "2026-11-21T23:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 19,
       "expiryDate": "2026-11-22",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "g2-vblzfz",
@@ -1795,18 +1821,17 @@
       "source": "Firecrawl Gastro #2",
       "url": "https://www.sparhamster.at/gutschein-shop-pink-week/",
       "reasons": [
+        "ausgeschlossene Quelle (DieRestaurantWoche)",
+        "älter als 7 Tage (2026-11-21)",
         "abgelaufen (2026-12-09)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
-        "kein Quell-/Post-Datum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
+      "warnings": [],
+      "sourceDate": "2026-11-21T23:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 19,
       "expiryDate": "2026-12-09",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "g2-1lqw8x",
@@ -1815,18 +1840,17 @@
       "source": "Firecrawl Gastro #2",
       "url": "https://www.sparhamster.at/gutschein-shop-pink-week/",
       "reasons": [
+        "ausgeschlossene Quelle (DieRestaurantWoche)",
+        "älter als 7 Tage (2026-11-21)",
         "abgelaufen (2026-12-09)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)",
-        "kein Quell-/Post-Datum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
+      "warnings": [],
+      "sourceDate": "2026-11-21T23:00:00.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 19,
       "expiryDate": "2026-12-09",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "g2-k7rnhk",
@@ -3036,15 +3060,17 @@
       "url": "https://www.orthodoxie.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2025-12-30)"
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2025-12-30T14:00:40.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 345,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 291,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-24-20260222",
@@ -4039,6 +4065,25 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "power-c251638a3a3a",
+      "title": "10% in der App",
+      "brand": "MediaMarkt",
+      "source": "MediaMarkt",
+      "url": "https://www.mediamarkt.at/de/campaign/abverkauf-restposten",
+      "reasons": [
+        "kein konkretes Angebot erkennbar"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-10T14:56:12.278Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "vpr-dt9qpd",
       "title": "GRATIS: Große Öffi-Aktion – Klimaticket um nur 33 € und 20.000 Gratis-Tageskarten",
       "brand": "Heute",
@@ -4470,7 +4515,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4478,7 +4522,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1cub65r",
@@ -4607,6 +4651,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4614,7 +4659,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-43inlt",
@@ -4726,6 +4771,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4733,7 +4779,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-113v59r",
@@ -4927,6 +4973,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4934,7 +4981,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-e8euc9",
@@ -5046,6 +5093,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5053,7 +5101,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-zyse5a",
@@ -5147,7 +5195,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5155,7 +5202,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1tqb33s",
@@ -5230,6 +5277,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5237,7 +5285,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1e0503m",
@@ -5535,7 +5583,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5543,7 +5590,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1yvv9g9",
@@ -5576,6 +5623,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5583,7 +5631,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1lmeggc",
@@ -5886,6 +5934,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5893,7 +5942,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-efwhj1",
@@ -6096,7 +6145,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6104,7 +6152,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-95mok5",
@@ -6137,7 +6185,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6145,7 +6192,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-16cxjm",
@@ -6360,6 +6407,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6367,7 +6415,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1ogyv3e",
@@ -6501,7 +6549,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6509,7 +6556,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1gv4quv",
@@ -6754,6 +6801,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6761,7 +6809,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1xvake3",
@@ -6816,7 +6864,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6824,7 +6871,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-gqe7lm",
@@ -7136,23 +7183,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48571320984",
-    "headSha": "c0fee4edb4c676c6ae37ffcf7a2024f8414e85ba",
-    "checkoutSha": "c0fee4edb4c676c6ae37ffcf7a2024f8414e85ba",
+    "runId": "48573958752",
+    "headSha": "7f203e6e1c7714b77d7d5a1c482cb3f76e225ef7",
+    "checkoutSha": "7f203e6e1c7714b77d7d5a1c482cb3f76e225ef7",
     "triggeringRun": {
-      "runId": "48570377738",
-      "headSha": "fe55d0891b1398707ff7785f2526e7208247d874",
+      "runId": "48573475681",
+      "headSha": "8bfbc1bbbf15a725ef385dfde73772c7336478b8",
       "event": "workflow_dispatch",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2026-12-10T14:39:04.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48570377738"
+      "name": "Power Scraper",
+      "startedAt": "2026-12-10T14:54:06.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48573475681"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48571320984"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48573958752"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-10T14:45:23.581Z",
+    "checkedAt": "2026-12-10T14:58:15.156Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -7298,7 +7345,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-10T14:45:23.583Z",
+    "checkedAt": "2026-12-10T14:58:15.158Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
