@@ -3,8 +3,12 @@ import path from 'path';
 import crypto from 'crypto';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { createInstagramWebAccess } from '../scraper/instagram-web-access-policy.js';
 import { fetchInstagramCodeFromGmail, gmailInstagramCodeConfigured } from './lib/gmail-instagram-code.mjs';
-import { instagramLoginCredentials, instagramLoginPageState, instagramSessionRoute, workflowMaskValue } from './lib/instagram-login-policy.mjs';
+import {
+  instagramLoginCredentials, instagramLoginPageState, instagramLoginRequestEndpoint,
+  instagramLoginResponseResult, instagramLoginRetryAt, instagramSameOriginPostFamily, instagramSessionRoute, workflowMaskValue,
+} from './lib/instagram-login-policy.mjs';
 
 const ROOT = process.cwd();
 const ENV_PATH = path.join(ROOT, '.env');
@@ -153,12 +157,12 @@ async function dismissInstagramPrompts(page) {
   }
 }
 
-async function firstVisibleLocator(page, selectors, timeout = 15000) {
+async function firstVisibleLocator(page, selectors, timeout = 15000, scope = page) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
     for (const selector of selectors) {
       try {
-        const locator = page.locator(selector).first();
+        const locator = scope.locator(selector).first();
         if (await locator.isVisible({ timeout: 400 })) return locator;
       } catch {
         // Try next selector.
@@ -169,14 +173,49 @@ async function firstVisibleLocator(page, selectors, timeout = 15000) {
   return null;
 }
 
+function containingLoginForm(passwordInput) {
+  return passwordInput.locator('xpath=ancestor::*[self::form or @role="form"][1]');
+}
+
+async function verifyLoginControl(control) {
+  const valid = await control.evaluate(node => {
+    const form = node.closest('form, [role="form"]');
+    if (!form) return false;
+    if (form.tagName !== 'FORM') return !node.form;
+    const sameOrigin = value => new URL(value, document.baseURI).origin === 'https://www.instagram.com';
+    return node.form === form && sameOrigin(form.action)
+      && [...form.elements].every(el => !el.hasAttribute('formaction') || sameOrigin(el.getAttribute('formaction')));
+  }).catch(() => false);
+  if (!valid) throw new InstagramRefreshError('form-mismatch', 'Instagram-Anmeldeformular nicht eindeutig demselben Ursprung zugeordnet.');
+}
+
 async function pageLoginState(page) {
   const body = await page.locator('body').innerText({ timeout: 1500 }).catch(() => '');
-  return instagramLoginPageState(page.url(), body);
+  const url = page.url();
+  const route = instagramSessionRoute(url, '');
+  const loginFeedback = ['home', 'login'].includes(route) && typeof page.evaluate === 'function'
+    ? await page.evaluate(() => {
+      const selector = '[role="alert"], [aria-live="assertive"], #slfErrorAlert, [data-testid="login-error-message"]';
+      const visible = node => node.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+      const messages = [...document.querySelectorAll(selector)].filter(visible);
+      for (const password of document.querySelectorAll('input[type="password"]')) {
+        const form = password.closest('form, [role="form"]');
+        if (form && visible(password) && visible(form)) messages.push(form);
+      }
+      return messages.map(node => (node.innerText || '').slice(0, 1000)).slice(0, 12).join(' ');
+    }).catch(() => '') : '';
+  return instagramLoginPageState(url, body, { loginFeedback });
 }
 
 export async function diagnosePage(page) {
   // Do not persist page text: challenge pages can contain email addresses and codes.
   return `state=${await pageLoginState(page)}; loginForm=${await loginFormVisible(page)}`;
+}
+
+function assertLoginOrigin(page) {
+  if (new URL(page.url()).origin !== 'https://www.instagram.com') {
+    throw new InstagramRefreshError('login-page-unavailable', 'Instagram-Anmeldeseite hat einen unerwarteten Ursprung.');
+  }
 }
 
 async function openLoginPage(page) {
@@ -187,25 +226,43 @@ async function openLoginPage(page) {
   ];
 
   for (const url of urls) {
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    assertLoginOrigin(page);
+    const httpStatus = response?.status() || 0;
+    const retryAt = instagramLoginRetryAt(response?.headers()['retry-after']);
+    if (retryAt || httpStatus === 429) throw new InstagramRefreshError('rate-limited', 'Instagram hat den Login gedrosselt; kein weiterer Versuch.', { httpStatus, ...(retryAt ? { retryAt } : {}) });
+    if (httpStatus === 401 || httpStatus === 403) throw new InstagramRefreshError('login-refused', 'Instagram hat die Anmeldeseite abgewiesen.', { httpStatus });
+    if (httpStatus < 200 || httpStatus >= 400) throw new InstagramRefreshError('login-page-unavailable', 'Instagram-Anmeldeseite konnte nicht geladen werden.', { httpStatus });
     await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
     await page.waitForTimeout(2500);
+    assertLoginOrigin(page);
+    const blocked = await detectBlockingState(page);
+    if (blocked) throw blocked;
     await dismissInstagramPrompts(page);
-    if (await firstVisibleLocator(page, USERNAME_SELECTORS, 2500)) return;
+    if (await firstVisibleLocator(page, PASSWORD_SELECTORS, 2500)) return;
     await clickButtonByText(page, ['Log in', 'Einloggen', 'Anmelden'], 900);
-    if (await firstVisibleLocator(page, USERNAME_SELECTORS, 2500)) return;
+    if (await firstVisibleLocator(page, PASSWORD_SELECTORS, 2500)) return;
   }
+
 }
 
 export async function fillLoginForm(page, username, password, { openPage = true } = {}) {
   if (openPage) await openLoginPage(page);
+  assertLoginOrigin(page);
 
-  const usernameInput = await firstVisibleLocator(page, USERNAME_SELECTORS, 20000);
-  const passwordInput = await firstVisibleLocator(page, PASSWORD_SELECTORS, 10000);
-  if (!usernameInput || !passwordInput) {
-    throw new Error(`Instagram Login-Formular nicht gefunden: ${await diagnosePage(page)}`);
+  const passwordInput = await firstVisibleLocator(page, PASSWORD_SELECTORS, 20000);
+  if (!passwordInput) {
+    throw new InstagramRefreshError('form-unavailable', `Instagram Login-Formular nicht gefunden: ${await diagnosePage(page)}`);
+  }
+  const form = containingLoginForm(passwordInput);
+  const scopeCount = await form.count();
+  const usernameInput = scopeCount === 1 ? await firstVisibleLocator(page, USERNAME_SELECTORS, 2000, form) : null;
+  if (!usernameInput) {
+    throw new InstagramRefreshError('form-mismatch', 'Kein gemeinsames Instagram-Loginformular für beide Eingabefelder; kein Login gesendet.');
   }
 
+  await verifyLoginControl(usernameInput);
+  await verifyLoginControl(passwordInput);
   try {
     await usernameInput.fill(username, { timeout: 10000 });
     await passwordInput.fill(password, { timeout: 10000 });
@@ -219,47 +276,202 @@ export async function fillLoginForm(page, username, password, { openPage = true 
   return { usernameInput, passwordInput };
 }
 
-async function hasSessionCookie(context) {
-  const cookies = await collectInstagramCookies(context);
-  return cookies.some((cookie) => cookie.name === 'sessionid' && cookie.value);
-}
-
 async function loginFormVisible(page) {
   return Boolean(await firstVisibleLocator(page, PASSWORD_SELECTORS, 900));
 }
 
-export async function waitForLoginAttemptResult(page, context, timeout = 15000) {
-  const deadline = Date.now() + timeout;
+export function createLoginDiagnostics() {
+  return {
+    stage: 'configuration', formFilled: false, submitActionCount: 0, observedRequests: 0, responses: [],
+    actionKind: '', chosenButtonDisabled: null, submissionFields: { username: null, password: null },
+    sameOriginPosts: 0, postFamilies: {},
+    beforeRoute: '', afterRoute: '', pageState: '', sessionCookiePresent: false, ownerCookiePresent: false,
+  };
+}
 
-  while (Date.now() < deadline) {
-    if (await hasSessionCookie(context)) return 'session';
-    if (await emailCodeChallengeVisible(page)) return 'email-code';
-    if (await twoFactorInputVisible(page)) return 'two-factor';
+function isNativeLoginNavigation(page, request, exactAction) {
+  try {
+    return Boolean(exactAction) && request.url() === exactAction && request.isNavigationRequest()
+      && request.resourceType() === 'document' && request.frame() === page.mainFrame();
+  } catch { return false; }
+}
 
-    const blockingState = await detectBlockingState(page);
-    if (blockingState) throw blockingState;
+function observeLoginResponses(page, diagnostics, exactAction) {
+  if (typeof page.on !== 'function') return { stop() {}, async finish() {} };
+  const pending = [];
+  const requests = new WeakMap();
+  const onRequest = request => {
+    const url = request.url(), method = request.method();
+    const family = instagramSameOriginPostFamily(url, method);
+    const endpoint = instagramLoginRequestEndpoint(url, method)
+      || (family === 'login-form-post' && isNativeLoginNavigation(page, request, exactAction) ? family : '');
+    const observeEndpoint = endpoint && diagnostics.observedRequests < 100;
+    let aggregate;
+    if (family && diagnostics.sameOriginPosts < 1000) {
+      diagnostics.sameOriginPosts++;
+      aggregate = diagnostics.postFamilies[family] ||= { requests: 0, responses: 0, failed: 0, statusCounts: {} };
+      aggregate.requests++;
+    }
+    if (observeEndpoint) diagnostics.observedRequests++;
+    if (aggregate || observeEndpoint) requests.set(request, { endpoint: observeEndpoint ? endpoint : '', aggregate });
+  };
+  const onResponse = response => {
+    const recorded = requests.get(response.request());
+    if (!recorded) return;
+    const { endpoint, aggregate } = recorded;
+    const status = response.status();
+    if (aggregate) {
+      aggregate.responses++;
+      if (Number.isInteger(status) && status >= 100 && status <= 599) {
+        aggregate.statusCounts[status] = (aggregate.statusCounts[status] || 0) + 1;
+      }
+    }
+    if (!endpoint || diagnostics.responses.length >= 8) return;
+    const headers = response.headers();
+    const entry = { endpoint, status, retryAt: instagramLoginRetryAt(headers['retry-after']), result: 'unknown' };
+    diagnostics.responses.push(entry);
+    const length = Number(headers['content-length']);
+    if (/^application\/json(?:;|$)/i.test(headers['content-type'] || '') && length > 0 && length <= 32_768) {
+      // Inspect a response already received by the browser. Never keep its body.
+      pending.push(response.body().then(body => {
+        if (body.length <= 32_768) entry.result = instagramLoginResponseResult(JSON.parse(body.toString('utf8')));
+      }).catch(() => {}));
+    }
+  };
+  const onFailed = request => {
+    const aggregate = requests.get(request)?.aggregate;
+    if (aggregate) aggregate.failed++;
+  };
+  page.on('request', onRequest);
+  page.on('response', onResponse);
+  page.on('requestfailed', onFailed);
+  return {
+    stop() {
+      page.off('request', onRequest);
+      page.off('response', onResponse);
+      page.off('requestfailed', onFailed);
+    },
+    async finish() {
+      if (!pending.length) return;
+      let timer;
+      try {
+        await Promise.race([Promise.all(pending), new Promise(resolve => { timer = setTimeout(resolve, 350); })]);
+      } finally { clearTimeout(timer); }
+    },
+  };
+}
 
-    await page.waitForTimeout(700);
+async function submissionValidity(input) {
+  return input?.evaluate(node => {
+    const validity = node.validity;
+    if (!validity) return null;
+    return {
+      willValidate: node.willValidate === true, valid: validity.valid, missing: validity.valueMissing,
+      typeMismatch: validity.typeMismatch, patternMismatch: validity.patternMismatch, badInput: validity.badInput,
+      customError: validity.customError,
+    };
+  }).catch(() => null) ?? null;
+}
+
+async function nativeLoginAction(form, button) {
+  const buttonTarget = await button?.evaluate(node => {
+    if (!node.form || !['submit', 'image'].includes(node.type)) return null;
+    if (!node.hasAttribute('formaction') && !node.hasAttribute('formmethod')) return null;
+    const method = node.hasAttribute('formmethod') ? node.formMethod : node.form.method;
+    return method === 'post' ? (node.hasAttribute('formaction') ? node.formAction : node.form.action) : '';
+  }).catch(() => null);
+  const target = buttonTarget ?? await form.evaluate(node => node.tagName === 'FORM' && node.method === 'post' ? node.action : '').catch(() => '');
+  if (instagramSameOriginPostFamily(target, 'POST') !== 'login-form-post') return '';
+  const url = new URL(target);
+  url.hash = '';
+  return url.href;
+}
+
+function loginTransportStop(diagnostics) {
+  const rows = diagnostics?.responses || [];
+  const retryAt = rows.map(row => row.retryAt).filter(Boolean).sort().at(-1);
+  if (retryAt || rows.some(row => row.status === 429 || row.result === 'rate-limited')) {
+    return new InstagramRefreshError('rate-limited', 'Instagram hat den Login gedrosselt; kein weiterer Versuch.', retryAt ? { retryAt } : {});
   }
+  if (rows.some(row => row.status === 401 || row.status === 403)) {
+    return new InstagramRefreshError('login-refused', 'Instagram hat die Anmeldeanfrage abgewiesen; kein weiterer Versuch.');
+  }
+  if (rows.some(row => row.result === 'credentials-rejected')) {
+    return new InstagramRefreshError('login-rejected', 'Instagram meldet eine abgewiesene Anmeldung; kein weiterer Versuch.');
+  }
+  return null;
+}
 
+export async function waitForLoginAttemptResult(page, context, timeout = 15000, diagnostics) {
+  const deadline = Date.now() + timeout;
+  do {
+    const cookies = await collectInstagramCookies(context);
+    const session = cookies.some(cookie => cookie.name === 'sessionid');
+    if (diagnostics) {
+      diagnostics.sessionCookiePresent = session;
+      diagnostics.ownerCookiePresent = cookies.some(cookie => cookie.name === 'ds_user_id');
+      diagnostics.afterRoute = instagramSessionRoute(page.url(), '');
+    }
+    const transportStop = loginTransportStop(diagnostics);
+    if (transportStop) throw transportStop;
+    if (session) return 'session';
+
+    const state = await pageLoginState(page);
+    if (diagnostics) diagnostics.pageState = state;
+    if (state === 'email-code') return state;
+    if (state === 'two-factor' && await twoFactorInput(page).isVisible().catch(() => false)) return state;
+    const blocked = blockingErrorForState(state);
+    if (blocked) throw blocked;
+    if (Date.now() >= deadline) break;
+    await page.waitForTimeout(Math.min(700, deadline - Date.now()));
+  } while (Date.now() < deadline);
   throw new InstagramRefreshError('login-unconfirmed', `Instagram hat den einmaligen Login noch nicht bestätigt (${await diagnosePage(page)}). Kein automatischer Neuversuch.`);
 }
 
-export async function submitLoginForm(page, context, passwordInput, { resultTimeout = 15000 } = {}) {
-  const form = passwordInput.locator('xpath=ancestor::form[1]');
-  const scope = await form.count() ? form : page;
-  const loginButton = scope.getByRole('button', { name: /^(Log in|Einloggen|Anmelden)$/i }).first();
-  const submitButton = form.locator('button[type="submit"]').first();
-  // Choose before clicking. A timeout after a click may already have sent credentials.
-  try {
-    if (await loginButton.isVisible()) await loginButton.click({ timeout: 5000 });
-    else if (await submitButton.isVisible()) await submitButton.click({ timeout: 5000 });
-    else await passwordInput.press('Enter', { timeout: 5000 });
-  } catch {
-    throw new InstagramRefreshError('login-unconfirmed', 'Instagram-Login konnte nicht eindeutig bestätigt werden; kein weiterer Submit.');
+export async function submitLoginForm(page, context, passwordInput, {
+  resultTimeout = 15000, diagnostics = createLoginDiagnostics(), usernameInput,
+} = {}) {
+  if (typeof page.url === 'function') assertLoginOrigin(page);
+  const form = containingLoginForm(passwordInput);
+  if (await form.count() !== 1 || diagnostics.submitActionCount !== 0) {
+    throw new InstagramRefreshError('form-mismatch', 'Kein eindeutiges Anmeldeformular für den einmaligen Login.');
   }
-  console.log('Instagram login submit: one attempt');
-  return waitForLoginAttemptResult(page, context, resultTimeout);
+  const loginButton = form.getByRole('button', { name: /^(Log in|Einloggen|Anmelden)$/i }).first();
+  const submitButton = form.locator('button[type="submit"]').first();
+  const named = await loginButton.isVisible();
+  const button = named ? loginButton : await submitButton.isVisible() ? submitButton : null;
+  await verifyLoginControl(passwordInput);
+  diagnostics.actionKind = named ? 'named-login-button' : button ? 'native-submit-button' : 'enter-fallback';
+  diagnostics.chosenButtonDisabled = button ? await button.isDisabled().catch(() => null) : null;
+  diagnostics.submissionFields = {
+    username: await submissionValidity(usernameInput),
+    password: await submissionValidity(passwordInput),
+  };
+  const exactAction = await nativeLoginAction(form, button);
+  diagnostics.stage = 'submit';
+  if (typeof page.url === 'function') diagnostics.beforeRoute = instagramSessionRoute(page.url(), '');
+  const observer = observeLoginResponses(page, diagnostics, exactAction);
+  try {
+    diagnostics.submitActionCount = 1;
+    try {
+      if (button) await button.click({ timeout: 5000 });
+      else await passwordInput.press('Enter', { timeout: 5000 });
+    } catch {
+      const blocked = loginTransportStop(diagnostics);
+      if (blocked) throw blocked;
+      throw new InstagramRefreshError('login-unconfirmed', 'Instagram-Login konnte nicht eindeutig bestätigt werden; kein weiterer Submit.');
+    }
+    console.log('Instagram login submit: one attempt');
+    diagnostics.stage = 'login-result';
+    const result = await waitForLoginAttemptResult(page, context, resultTimeout, diagnostics);
+    await observer.finish();
+    const blocked = loginTransportStop(diagnostics);
+    if (blocked) throw blocked;
+    return result;
+  } catch (error) {
+    await observer.finish();
+    throw loginTransportStop(diagnostics) || error;
+  } finally { observer.stop(); }
 }
 
 async function handleTwoFactor(page) {
@@ -324,12 +536,15 @@ export async function emailCodeChallengeVisible(page) {
   return await pageLoginState(page) === 'email-code';
 }
 
-async function detectBlockingState(page) {
-  const state = await pageLoginState(page);
-  if (state === 'login-rejected') return new InstagramRefreshError(state, 'Instagram lehnt diesen Server-Login ab. Das beweist bei erfolgreicher manueller Anmeldung kein falsches Passwort.');
+function blockingErrorForState(state) {
+  if (state === 'login-rejected') return new InstagramRefreshError(state, 'Instagram meldet im Anmeldeformular eine abgewiesene Anmeldung.');
   if (state === 'rate-limited') return new InstagramRefreshError(state, 'Instagram hat den Login gedrosselt; kein weiterer Versuch.');
   if (['challenge', 'email-code', 'two-factor'].includes(state)) return new InstagramRefreshError('blocked', 'Instagram Challenge/Verifizierung noch nicht abgeschlossen.', { pageState: state });
   return null;
+}
+
+async function detectBlockingState(page) {
+  return blockingErrorForState(await pageLoginState(page));
 }
 
 async function collectInstagramCookies(context) {
@@ -573,18 +788,38 @@ export function classifyRefreshFailure(error) {
 
   const reason = cleanText(error?.message || error);
   if (/rate.?limit|http 429|please wait|try again later/i.test(reason)) {
-    return { status: 'rate-limited', reason, details: {} };
+    return { status: 'rate-limited', reason: 'Instagram hat den Zugriff gedrosselt.', details: {} };
   }
   if (/challenge|verifizierung|verification|checkpoint/i.test(reason)) {
-    return { status: 'blocked', reason, details: {} };
+    return { status: 'blocked', reason: 'Instagram-Verifizierung noch nicht abgeschlossen.', details: {} };
   }
   if (/login-daten|wrong password|passwort.*falsch|invalid-session/i.test(reason)) {
-    return { status: 'invalid-session', reason, details: {} };
+    return { status: 'invalid-session', reason: 'Instagram-Sitzung nicht bestätigt.', details: {} };
   }
-  return { status: 'failed', reason, details: {} };
+  return { status: 'failed', reason: 'Instagram-Anmeldung konnte technisch nicht abgeschlossen werden.', details: {} };
 }
 
-async function main() {
+export function instagramCookieRefreshWebPause({
+  reportDir = path.join(ROOT, 'docs'), now = () => new Date(), requireReports = false,
+} = {}) {
+  const read = filename => {
+    try {
+      const report = JSON.parse(fs.readFileSync(path.join(reportDir, filename), 'utf8'));
+      if (report && typeof report === 'object' && !Array.isArray(report)) return report;
+    } catch (error) {
+      if (error.code === 'ENOENT' && !requireReports) return {};
+    }
+    throw new InstagramRefreshError('web-access-state-unavailable', 'Gespeicherter Instagram-Webzugriffsstatus konnte nicht geprüft werden.');
+  };
+  return createInstagramWebAccess({
+    previousReport: read('instagram-ai-report.json'),
+    relatedReport: read('instagram-discovery-report.json'),
+    healthReport: read('instagram-auth-health.json'),
+    now,
+  }).pause('all');
+}
+
+async function main(loginDiagnostics) {
   const permission = refreshPermission();
   if (!permission.allowed) {
     const report = {
@@ -595,6 +830,7 @@ async function main() {
       eventName: permission.eventName,
       loginAttempted: false,
       shouldRetryLogin: false,
+      loginDiagnostics,
     };
     writeReport(report);
     writeGithubStatus(report);
@@ -604,7 +840,37 @@ async function main() {
     return;
   }
 
-  const { username, password } = instagramLoginCredentials(env);
+  const cloud = process.env.GITHUB_ACTIONS === 'true';
+  const reportDir = String(env.INSTAGRAM_WEB_ACCESS_REPORT_DIR || '').trim();
+  if (cloud && process.env.GITHUB_REF !== 'refs/heads/main' && !reportDir) {
+    throw new InstagramRefreshError('web-access-state-unavailable', 'Dieser Cloud-Branch benötigt die aktuellen Instagram-Webzugriffsberichte von main.');
+  }
+  const pause = instagramCookieRefreshWebPause({
+    reportDir: reportDir || undefined, requireReports: cloud || Boolean(reportDir),
+  });
+  if (pause) {
+    const report = {
+      updatedAt: new Date().toISOString(), ok: false, status: 'web-access-cooldown',
+      reason: 'Gespeicherte Instagram-Webzugriffspause aktiv; kein Login gesendet.',
+      eventName: permission.eventName, loginAttempted: false, shouldRetryLogin: false,
+      retryAt: pause.nextRetryAt, webAccessReason: pause.reason, loginDiagnostics,
+    };
+    writeReport(report);
+    writeGithubStatus(report);
+    console.log('Instagram cookie refresh: deferred by saved website cooldown');
+    return;
+  }
+
+  const diagnosticOnly = env.INSTAGRAM_COOKIE_REFRESH_DIAGNOSTIC_ONLY === '1';
+  const expectedUsername = cleanText(env.INSTAGRAM_EXPECTED_USERNAME);
+  let credentials;
+  try { credentials = instagramLoginCredentials(env); }
+  catch { throw new InstagramRefreshError('credentials-unconfigured', 'Instagram-Anmeldedaten fehlen; kein Login gesendet.'); }
+  const { username, password } = credentials;
+  if ((expectedUsername || diagnosticOnly)
+    && (!/^[a-z0-9._]{1,30}$/i.test(expectedUsername) || username.toLowerCase() !== expectedUsername.toLowerCase())) {
+    throw new InstagramRefreshError('wrong-account', 'Konfiguriertes Instagram-Konto entspricht nicht dem erwarteten Konto; kein Login gesendet.');
+  }
   mask(username);
   mask(password);
   const headless = cleanText(env.INSTAGRAM_COOKIE_REFRESH_HEADLESS || '1') !== '0';
@@ -612,6 +878,7 @@ async function main() {
   console.log('Instagram cookie refresh: starting login');
   console.log(`- headless: ${headless ? 'true' : 'false'}`);
 
+  loginDiagnostics.stage = 'browser-launch';
   const browser = await chromium.launch({
     headless,
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
@@ -624,8 +891,11 @@ async function main() {
       timezoneId: 'Europe/Vienna',
     });
     const page = await context.newPage();
-    const { passwordInput } = await fillLoginForm(page, username, password);
-    await submitLoginForm(page, context, passwordInput);
+    loginDiagnostics.stage = 'form';
+    const { usernameInput, passwordInput } = await fillLoginForm(page, username, password);
+    loginDiagnostics.formFilled = true;
+    await submitLoginForm(page, context, passwordInput, { diagnostics: loginDiagnostics, usernameInput });
+    loginDiagnostics.stage = 'challenge-and-session';
     await handleEmailCodeChallenge(page);
     await handleTwoFactor(page);
     await dismissInstagramPrompts(page);
@@ -635,57 +905,58 @@ async function main() {
 
     const sessionCookies = await waitForSessionCookie(context);
     if (!sessionCookies.some((cookie) => cookie.name === 'sessionid' && cookie.value)) {
-      const diagnostics = cookieDiagnostics(sessionCookies);
-      throw new Error(`Instagram hat keinen sessionid Cookie gesetzt: ${await diagnosePage(page)}; Cookies: ${diagnostics.cookieNames.join(', ') || 'keine'}`);
+      throw new InstagramRefreshError('session-unconfirmed', `Instagram hat keine Sitzung bestätigt (${await diagnosePage(page)}).`);
     }
 
-    const validation = await validateBrowserSession(page, { username });
-    const output = await extractCookieOutput(context);
-    const files = writeSecretFiles(output);
+    loginDiagnostics.sessionCookiePresent = true;
+    loginDiagnostics.ownerCookiePresent = sessionCookies.some(cookie => cookie.name === 'ds_user_id');
+    loginDiagnostics.stage = 'own-profile-validation';
+    const { ok, method, accountMatched, sessionUiAction } = await validateBrowserSession(page, { username });
+    loginDiagnostics.stage = 'verified';
+    const status = diagnosticOnly ? 'verified-diagnostic' : 'ok';
+    if (!diagnosticOnly) writeSecretFiles(await extractCookieOutput(context));
 
     writeReport({
       updatedAt: new Date().toISOString(),
       ok: true,
-      status: 'ok',
-      reason: permission.reason,
+      status,
+      reason: diagnosticOnly ? 'single-login-diagnostic' : 'own-profile-verified',
       eventName: permission.eventName,
-      loginAttempted: true,
+      loginAttempted: loginDiagnostics.submitActionCount === 1,
       shouldRetryLogin: false,
-      validation,
-      diagnostics: output.diagnostics,
+      validation: { ok, method, accountMatched, sessionUiAction },
+      loginDiagnostics,
     });
-
     writeGithubStatus({
-      ok: true,
-      status: 'ok',
-      loginAttempted: true,
+      ok: !diagnosticOnly,
+      status,
+      loginAttempted: loginDiagnostics.submitActionCount === 1,
       shouldRetryLogin: false,
     });
+    console.log(`Instagram cookie refresh: ${status}`);
 
-    console.log('Instagram cookie refresh: ok');
-    console.log(`- validation profile: ${validation.username}`);
-    console.log(`- cookies: ${output.diagnostics.cookieNames.join(', ')}`);
-    console.log(`- cookies path: ${files.cookiesPath}`);
-    console.log(`- session path: ${files.sessionPath}`);
   } finally {
     await browser.close();
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((error) => {
-  const failure = classifyRefreshFailure(error);
-  const shouldRetryLogin = false;
-  const report = {
-    updatedAt: new Date().toISOString(),
-    ok: false,
-    status: failure.status,
-    reason: failure.reason,
-    loginAttempted: true,
-    shouldRetryLogin,
-    ...failure.details,
-  };
-  writeReport(report);
-  writeGithubStatus(report);
-  console.error(`Instagram cookie refresh failed [${failure.status}]: ${failure.reason}`);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const loginDiagnostics = createLoginDiagnostics();
+  main(loginDiagnostics).catch((error) => {
+    const failure = classifyRefreshFailure(error);
+    const report = {
+      updatedAt: new Date().toISOString(),
+      ok: false,
+      status: failure.status,
+      reason: failure.reason,
+      loginAttempted: loginDiagnostics.submitActionCount === 1,
+      shouldRetryLogin: false,
+      ...failure.details,
+      loginDiagnostics,
+    };
+    writeReport(report);
+    writeGithubStatus(report);
+    console.error(`Instagram cookie refresh failed [${failure.status}]: ${failure.reason}`);
+    process.exit(1);
+  });
+}
