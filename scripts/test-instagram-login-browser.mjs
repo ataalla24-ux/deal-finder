@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { createLoginDiagnostics, fillLoginForm, submitLoginForm, waitForLoginAttemptResult, emailCodeChallengeVisible, twoFactorInputVisible, diagnosePage, validateBrowserSession, declineOptionalInstagramCookies } from './refresh-instagram-cookies.mjs';
+import { createLoginDiagnostics, instagramCookieRefreshWebPause, fillLoginForm, submitLoginForm, waitForLoginAttemptResult, emailCodeChallengeVisible, twoFactorInputVisible, diagnosePage, validateBrowserSession, declineOptionalInstagramCookies } from './refresh-instagram-cookies.mjs';
 import { publishScraperSession } from './refresh-instagram-local.mjs';
 
 let browser;
@@ -358,4 +363,74 @@ test('local secret transfer is restricted to the two scraper secrets using stdin
   assert.equal(calls.every(call => call.args.at(-1) === 'ataalla24-ux/deal-finder'), true);
   assert.throws(() => publishScraperSession({ cookieString: 'fixture' }, () => assert.fail('No partial update')), /unvollständig/);
   assert.throws(() => publishScraperSession({ cookieString: 'fixture', sessionId: 'fixture' }, () => ({ status: 1, stderr: 'sensitive-error' })), e => !e.message.includes('sensitive-error'));
+});
+
+function writeWebReports(t, { previous = {}, related = {}, health = {} } = {}) {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'instagram-web-hold-offline-'));
+  t.after(() => fs.rmSync(temp, { force: true, recursive: true }));
+  const docs = path.join(temp, 'docs');
+  fs.mkdirSync(docs);
+  for (const [filename, value] of [
+    ['instagram-ai-report.json', previous],
+    ['instagram-discovery-report.json', related],
+    ['instagram-auth-health.json', health],
+  ]) fs.writeFileSync(path.join(docs, filename), JSON.stringify(value));
+  return { temp, docs };
+}
+
+test('cookie refresh reuses the longest shared website hold and ignores a profiles-only pause', t => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  const retryAt = '2026-12-12T09:25:16.272Z';
+  const { docs } = writeWebReports(t, {
+    previous: { webAccess: { all: { nextRetryAt: retryAt, reason: 'http-429' } } },
+    related: { webAccess: { profiles: { nextRetryAt: '2026-12-15T00:00:00.000Z', reason: 'profile-unavailable' } } },
+    health: { status: 'rate-limited', nextRetryAt: '2026-12-11T00:00:00.000Z' },
+  });
+  assert.deepEqual(instagramCookieRefreshWebPause({ reportDir: docs, now, requireReports: true }), {
+    nextRetryAt: retryAt, reason: 'http-429', lastAttemptAt: '', consecutiveFailures: 1,
+  });
+  assert.equal(instagramCookieRefreshWebPause({ reportDir: docs, now: new Date(retryAt), requireReports: true }), null);
+  fs.rmSync(path.join(docs, 'instagram-auth-health.json'));
+  assert.throws(() => instagramCookieRefreshWebPause({ reportDir: docs, now, requireReports: true }),
+    { status: 'web-access-state-unavailable' });
+});
+
+test('cloud cookie refresh checks shared holds before credentials or browser use and refuses stale branch defaults', t => {
+  const retryAt = new Date(Date.now() + 86_400_000).toISOString();
+  const { temp, docs } = writeWebReports(t, {
+    previous: { webAccess: { all: { nextRetryAt: retryAt, reason: 'http-429' } } },
+  });
+  const resultPath = path.join(temp, 'report.json');
+  const githubOutput = path.join(temp, 'step-output.txt');
+  const entry = fileURLToPath(new URL('./refresh-instagram-cookies.mjs', import.meta.url));
+  const run = (ref, extra = {}) => {
+    fs.writeFileSync(githubOutput, '');
+    const result = spawnSync(process.execPath, [entry], {
+      cwd: temp, encoding: 'utf8',
+      env: {
+        GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: ref,
+        GITHUB_OUTPUT: githubOutput, INSTAGRAM_COOKIE_REFRESH_REPORT_PATH: resultPath,
+        PLAYWRIGHT_BROWSERS_PATH: path.join(temp, 'unavailable-browser'), ...extra,
+      },
+    });
+    const report = JSON.parse(fs.readFileSync(resultPath, 'utf8'));
+    assert.equal(report.ok, false);
+    assert.equal(report.loginAttempted, false);
+    assert.equal(report.loginDiagnostics.stage, 'configuration');
+    assert.equal(report.loginDiagnostics.submitActionCount, 0);
+    assert.equal(report.loginDiagnostics.observedRequests, 0);
+    assert.match(fs.readFileSync(githubOutput, 'utf8'), /^ok=false$/m);
+    assert.doesNotMatch(fs.readFileSync(githubOutput, 'utf8'), /cookies_path|sessionid_path/);
+    return { exit: result.status, report };
+  };
+  const branch = 'refs/heads/codex/fresh-reports-required';
+  const unpinned = run(branch);
+  assert.equal(unpinned.exit, 1);
+  assert.equal(unpinned.report.status, 'web-access-state-unavailable');
+  for (const attempt of [run('refs/heads/main'), run(branch, { INSTAGRAM_WEB_ACCESS_REPORT_DIR: docs })]) {
+    assert.equal(attempt.exit, 0);
+    assert.equal(attempt.report.status, 'web-access-cooldown');
+    assert.equal(attempt.report.retryAt, retryAt);
+    assert.equal(attempt.report.webAccessReason, 'http-429');
+  }
 });

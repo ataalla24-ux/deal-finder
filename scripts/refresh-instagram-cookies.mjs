@@ -3,6 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { createInstagramWebAccess } from '../scraper/instagram-web-access-policy.js';
 import { fetchInstagramCodeFromGmail, gmailInstagramCodeConfigured } from './lib/gmail-instagram-code.mjs';
 import {
   instagramLoginCredentials, instagramLoginPageState, instagramLoginRequestEndpoint,
@@ -798,6 +799,26 @@ export function classifyRefreshFailure(error) {
   return { status: 'failed', reason: 'Instagram-Anmeldung konnte technisch nicht abgeschlossen werden.', details: {} };
 }
 
+export function instagramCookieRefreshWebPause({
+  reportDir = path.join(ROOT, 'docs'), now = () => new Date(), requireReports = false,
+} = {}) {
+  const read = filename => {
+    try {
+      const report = JSON.parse(fs.readFileSync(path.join(reportDir, filename), 'utf8'));
+      if (report && typeof report === 'object' && !Array.isArray(report)) return report;
+    } catch (error) {
+      if (error.code === 'ENOENT' && !requireReports) return {};
+    }
+    throw new InstagramRefreshError('web-access-state-unavailable', 'Gespeicherter Instagram-Webzugriffsstatus konnte nicht geprüft werden.');
+  };
+  return createInstagramWebAccess({
+    previousReport: read('instagram-ai-report.json'),
+    relatedReport: read('instagram-discovery-report.json'),
+    healthReport: read('instagram-auth-health.json'),
+    now,
+  }).pause('all');
+}
+
 async function main(loginDiagnostics) {
   const permission = refreshPermission();
   if (!permission.allowed) {
@@ -816,6 +837,27 @@ async function main(loginDiagnostics) {
     console.log('Instagram cookie refresh: skipped');
     console.log(`- reason: ${report.reason}`);
     console.log('- no login request was sent to Instagram');
+    return;
+  }
+
+  const cloud = process.env.GITHUB_ACTIONS === 'true';
+  const reportDir = String(env.INSTAGRAM_WEB_ACCESS_REPORT_DIR || '').trim();
+  if (cloud && process.env.GITHUB_REF !== 'refs/heads/main' && !reportDir) {
+    throw new InstagramRefreshError('web-access-state-unavailable', 'Dieser Cloud-Branch benötigt die aktuellen Instagram-Webzugriffsberichte von main.');
+  }
+  const pause = instagramCookieRefreshWebPause({
+    reportDir: reportDir || undefined, requireReports: cloud || Boolean(reportDir),
+  });
+  if (pause) {
+    const report = {
+      updatedAt: new Date().toISOString(), ok: false, status: 'web-access-cooldown',
+      reason: 'Gespeicherte Instagram-Webzugriffspause aktiv; kein Login gesendet.',
+      eventName: permission.eventName, loginAttempted: false, shouldRetryLogin: false,
+      retryAt: pause.nextRetryAt, webAccessReason: pause.reason, loginDiagnostics,
+    };
+    writeReport(report);
+    writeGithubStatus(report);
+    console.log('Instagram cookie refresh: deferred by saved website cooldown');
     return;
   }
 
