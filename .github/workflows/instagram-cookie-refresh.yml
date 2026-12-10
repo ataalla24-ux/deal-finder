@@ -55,7 +55,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/instagram-check"
           chmod 700 "$RUNNER_TEMP/instagram-check"
-          node scripts/refresh-instagram-cookies.mjs > "$RUNNER_TEMP/instagram-check/private-login.log" 2>&1
+          GITHUB_STEP_SUMMARY= node scripts/refresh-instagram-cookies.mjs > "$RUNNER_TEMP/instagram-check/private-login.log" 2>&1
 
       - name: Update GitHub Secrets
         if: steps.refresh.outputs.ok == 'true'
