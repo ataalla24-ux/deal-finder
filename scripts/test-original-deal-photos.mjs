@@ -256,6 +256,7 @@ test('real offline importer records only reviewed fields and preserves foreign e
   }
   fs.mkdirSync(path.join(root,'scraper'),{recursive:true});
   fs.copyFileSync(path.join(repository,'scraper/deal-image-subject.js'),path.join(root,'scraper/deal-image-subject.js'));
+  fs.copyFileSync(path.join(repository,'scraper/owner-gallery-offers.js'),path.join(root,'scraper/owner-gallery-offers.js'));
   fs.copyFileSync(path.join(repository,'scraper/owned-catalog-photos.js'),path.join(root,'scraper/owned-catalog-photos.js'));
   fs.symlinkSync(path.join(repository,'node_modules'),path.join(root,'node_modules'));
   write(root,'docs/deals.json',{deals:[baseDeal]});
