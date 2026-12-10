@@ -1258,7 +1258,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   };
   if (targetDealId && !isAstraEnrichmentActive()) throw Error('Targeted verification requires the active Astra profile');
   const result = await maintainFeedFile({ apply: process.env.AUTOMATIC_MAINTENANCE_APPLY === '1',
-    allowAi: !scheduledExpiryOnly, targetDealId, scheduledExpiryOnly,
+    allowAi: !scheduledExpiryOnly && process.env.AUTOMATIC_MAINTENANCE_SKIP_AI !== '1', targetDealId, scheduledExpiryOnly,
     ...(targetDealId ? { editor: { model: 'gpt-6.2-sol', request: observed(createProductionCreditFetch()) },
       request: observed(freeCreditOpenAiFetch) } : {}) });
   if (targetDealId) {

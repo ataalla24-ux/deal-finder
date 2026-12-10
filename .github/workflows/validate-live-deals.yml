@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '30 8 * * *' # 09:30 Vienna winter / 10:30 Vienna summer
   workflow_dispatch:
+    inputs:
+      review_only:
+        description: 'Continue open live reviews without repeating AI copy maintenance'
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: live-deal-llm-review
@@ -48,12 +54,13 @@ jobs:
         run: node scraper/normalize-live-deals.js
 
       - name: Test conservative expiry review and authorized maintenance
-        run: node --test scripts/test-verified-expiry-review.mjs scripts/test-verified-expiry-apply.mjs scripts/test-automatic-maintenance.mjs scripts/test-ai-credit-budget.mjs
+        run: node --test scripts/test-verified-expiry-review.mjs scripts/test-verified-expiry-apply.mjs scripts/test-automatic-maintenance.mjs scripts/test-ai-credit-budget.mjs scripts/test-live-review-maintenance-mode.mjs
 
       - name: Maintain explicit expiry and source-backed copy
         env:
           SENTRY_DISABLED: '1'
           AUTOMATIC_MAINTENANCE_APPLY: '1'
+          AUTOMATIC_MAINTENANCE_SKIP_AI: ${{ github.event_name == 'workflow_dispatch' && inputs.review_only && '1' || '0' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/automatic-deal-maintenance.mjs
