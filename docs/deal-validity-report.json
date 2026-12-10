@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-10T14:10:42.840Z",
+  "generatedAt": "2026-12-10T14:38:40.355Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 349,
-    "allowed": 0,
+    "total": 350,
+    "allowed": 1,
     "blocked": 349,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 260,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -178,10 +178,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 5,
-        "allowed": 0,
+        "total": 6,
+        "allowed": 1,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 2,
           "sonstiges": 3
@@ -230,7 +230,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18172460461469862",
+      "title": "Kebap-Extras (Saucen) gratis zu Sandwich, Dürüm, Bowl und Tellergerichten.",
+      "brand": "@gustolab.vienna",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/Dgu-gotRBbD/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-09T16:10:35.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2026-12-13T14:25:02.470Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -575,13 +593,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 291,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "events-15-20260222",
@@ -874,7 +894,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-10T14:08:49.299Z",
+      "sourceDate": "2026-12-10T14:36:29.191Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -2752,13 +2772,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 291,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-9-20260222",
@@ -7126,16 +7148,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48564320995",
-    "headSha": "7ec3d25b397d7e18b3256dcca18d885c02bec23e",
-    "checkoutSha": "7ec3d25b397d7e18b3256dcca18d885c02bec23e",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "48569972800",
+    "headSha": "d33a215ed3e1618e6499c747c6ce3c6f7b83f091",
+    "checkoutSha": "d33a215ed3e1618e6499c747c6ce3c6f7b83f091",
+    "triggeringRun": {
+      "runId": "48567286924",
+      "headSha": "a49cb45fc882c187daa44d38e76e5086ce251698",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-10T14:23:58.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48567286924"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48564320995"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48569972800"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-10T14:10:42.870Z",
+    "checkedAt": "2026-12-10T14:38:41.571Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -7281,7 +7310,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-10T14:10:42.872Z",
+    "checkedAt": "2026-12-10T14:38:41.573Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {

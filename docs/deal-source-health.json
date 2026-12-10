@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T14:09:33.531Z",
+  "generatedAt": "2026-12-10T14:37:37.675Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-10T13:40:36.403Z",
+      "feedbackUpdatedAt": "2026-12-10T14:11:45.689Z",
       "lastPublicCheck": "2026-12-10T10:45:19.976Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 17,
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 621,
-    "uniqueCandidates": 587,
-    "distinctCandidates": 603,
+    "totalCandidates": 625,
+    "uniqueCandidates": 591,
+    "distinctCandidates": 607,
     "duplicateClusters": 16,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 67
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -135,18 +141,18 @@
         "fresh1dCount": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 45,
+        "totalDeals": 67,
+        "fresh1dCount": 10
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 43,
         "totalDeals": 86,
         "fresh1dCount": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 42,
-        "totalDeals": 63,
-        "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
@@ -185,8 +191,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 65,
-        "totalDeals": 63
+        "precisionScore": 67,
+        "totalDeals": 67
       },
       {
         "sourceKey": "tiktok-browser",
@@ -201,6 +207,12 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 58,
+        "totalDeals": 67
       },
       {
         "sourceKey": "firecrawl5",
@@ -219,12 +231,6 @@
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 52,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 51,
-        "totalDeals": 63
       }
     ],
     "topSourcesToFix": [
@@ -296,7 +302,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -304,6 +309,117 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 67,
+      "uniqueDeals": 55,
+      "duplicateDeals": 12,
+      "duplicateAcrossSources": 12,
+      "fresh1dCount": 10,
+      "fresh7dCount": 61,
+      "viennaCount": 66,
+      "foodDrinkCount": 44,
+      "promoCount": 29,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Kebap-Extras (Saucen) gratis zu Sandwich, Dürüm, Bowl und Tellergerichten.",
+        "Im Advent sind eure Kids bei uns Ehrengäste – und Ehrengäste essen gratis!",
+        "Bei uns ist jeden Tag Happy Hour – und das den ganzen Tag!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-10T14:25:02.470Z",
+        "finishedAt": "2026-12-10T14:36:42.893Z",
+        "observedAt": "2026-12-10T14:36:42.893Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 790,
+          "freshlyVerified": 7,
+          "retained": 60,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-10T14:36:42.893Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 78,
+        "confirmedApproved": 6,
+        "observedPublic": 5
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 39
+        },
+        {
+          "value": "shopping",
+          "count": 13
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 45
+        },
+        {
+          "value": "gratis",
+          "count": 18
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 53,
+      "coverageScore": 45,
+      "precisionScore": 67,
+      "sourceWeightScore": 58
+    },
     {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
@@ -715,118 +831,6 @@
       "coverageScore": 43,
       "precisionScore": 44,
       "sourceWeightScore": 46
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 63,
-      "uniqueDeals": 51,
-      "duplicateDeals": 12,
-      "duplicateAcrossSources": 12,
-      "fresh1dCount": 9,
-      "fresh7dCount": 57,
-      "viennaCount": 62,
-      "foodDrinkCount": 40,
-      "promoCount": 27,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "😍 🍕 Pizzaschnitte – nur 1,50 € 🥙 Hühnerdöner – 5,50 € 🥙 Kalbdöner – 6,50 € 🥣 Frische Suppen – ab 4,90 € ☕ Coffee to Go – ab 1,00 € 👉 S",
-        "Mit dabei: Kinderpunsch, auf Wunsch mit Schuss, Waldbeerpunsch, Zimtschnecken, Topfen- und Nougatbällchen mit 4+1 Aktion, Bueno- und Pistazi",
-        "💸 Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 13.12. gesammelt"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-10T13:10:24.796Z",
-        "finishedAt": "2026-12-10T13:23:57.944Z",
-        "observedAt": "2026-12-10T13:23:57.944Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 4270,
-          "freshlyVerified": 15,
-          "retained": 48,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-10T09:40:26.043Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 78,
-        "confirmedApproved": 6,
-        "observedPublic": 5
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 35
-        },
-        {
-          "value": "shopping",
-          "count": 13
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "kaffee",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 43
-        },
-        {
-          "value": "gratis",
-          "count": 16
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 49,
-      "coverageScore": 42,
-      "precisionScore": 65,
-      "sourceWeightScore": 51
     },
     {
       "sourceKey": "instagram-ai",
