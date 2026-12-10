@@ -1,11 +1,34 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-10T22:13:24.982Z",
+  "checkedAt": "2026-12-10T22:16:10.294Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-10T22:11:48.174Z",
-    "inventoryCandidates": 631,
-    "inventoryDistinct": 615,
+    "observedAt": "2026-12-10T22:14:59.596Z",
+    "inventoryCandidates": 635,
+    "inventoryDistinct": 619,
     "sources": [
+      {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-10T22:14:11.361Z",
+        "startedAt": "2026-12-10T22:10:11.005Z",
+        "finishedAt": "2026-12-10T22:14:11.361Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 425,
+          "freshlyVerified": 6,
+          "retained": 62,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
+        }
+      },
       {
         "source": "firecrawl5",
         "label": "Firecrawl Key 5 - Instagram Gastro",
@@ -245,29 +268,6 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
-        }
-      },
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-10T21:06:49.881Z",
-        "startedAt": "2026-12-10T20:55:03.882Z",
-        "finishedAt": "2026-12-10T21:06:49.881Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 1230,
-          "freshlyVerified": 0,
-          "retained": 64,
-          "newCollectorIds": 0
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
         }
       },
       {
@@ -700,8 +700,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-10T22:13:20.226Z",
-    "runId": "48659484718",
+    "observedAt": "2026-12-10T22:16:08.448Z",
+    "runId": "48660229486",
     "checked": 352,
     "sourceValid": 0,
     "blocked": 352,

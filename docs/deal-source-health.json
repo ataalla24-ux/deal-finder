@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T22:11:48.174Z",
+  "generatedAt": "2026-12-10T22:14:59.596Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 631,
-    "uniqueCandidates": 600,
-    "distinctCandidates": 615,
+    "totalCandidates": 635,
+    "uniqueCandidates": 604,
+    "distinctCandidates": 619,
     "duplicateClusters": 15,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 68
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -137,8 +143,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 45,
-        "totalDeals": 64,
+        "coverageScore": 47,
+        "totalDeals": 68,
         "fresh1dCount": 6
       },
       {
@@ -185,8 +191,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 65,
-        "totalDeals": 64
+        "precisionScore": 67,
+        "totalDeals": 68
       },
       {
         "sourceKey": "tiktok-browser",
@@ -201,6 +207,12 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 59,
+        "totalDeals": 68
       },
       {
         "sourceKey": "firecrawl5",
@@ -219,12 +231,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 53,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 45,
-        "totalDeals": 84
       }
     ],
     "topSourcesToFix": [
@@ -295,7 +301,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -303,6 +308,117 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 68,
+      "uniqueDeals": 57,
+      "duplicateDeals": 11,
+      "duplicateAcrossSources": 11,
+      "fresh1dCount": 6,
+      "fresh7dCount": 60,
+      "viennaCount": 65,
+      "foodDrinkCount": 45,
+      "promoCount": 29,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "40% Rabatt auf Speisen wenn ihr über die TheFork App reserviert‼️ Man profitiert von exklusiven",
+        "Gutschein online kaufen und sofort verschenken",
+        "❤️ Mit einem Asia Pavillon-Gutschein verschenkst du mehr als nur einen Restaurantbesuch, du verschenkst Genuss, besondere Momente und natürl"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-10T22:10:11.005Z",
+        "finishedAt": "2026-12-10T22:14:11.361Z",
+        "observedAt": "2026-12-10T22:14:11.361Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 425,
+          "freshlyVerified": 6,
+          "retained": 62,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-10T22:14:11.361Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 72,
+        "confirmedApproved": 5,
+        "observedPublic": 4
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 41
+        },
+        {
+          "value": "shopping",
+          "count": 13
+        },
+        {
+          "value": "kultur",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 48
+        },
+        {
+          "value": "gratis",
+          "count": 16
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 53,
+      "coverageScore": 47,
+      "precisionScore": 67,
+      "sourceWeightScore": 59
+    },
     {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
@@ -1264,119 +1380,6 @@
       "coverageScore": 67,
       "precisionScore": 28,
       "sourceWeightScore": 32
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 64,
-      "uniqueDeals": 53,
-      "duplicateDeals": 11,
-      "duplicateAcrossSources": 11,
-      "fresh1dCount": 6,
-      "fresh7dCount": 58,
-      "viennaCount": 61,
-      "foodDrinkCount": 41,
-      "promoCount": 28,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "20 % Weihnachtsrabatt auf deine Tickets sichern",
-        "3 € Mini Burger bei nordsee_official mit der Neotaste App 🍔 🗒️09.12 bis 22.12 Mit „foodiewien2m“ bekommt ihr die App zwei Monate lang kost",
-        "11 % mehr Freude schenken"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-10T20:55:03.882Z",
-        "finishedAt": "2026-12-10T21:06:49.881Z",
-        "observedAt": "2026-12-10T21:06:49.881Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1230,
-          "freshlyVerified": 0,
-          "retained": 64,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-10T14:36:42.893Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 72,
-        "confirmedApproved": 5,
-        "observedPublic": 4
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 87.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 37
-        },
-        {
-          "value": "shopping",
-          "count": 13
-        },
-        {
-          "value": "kultur",
-          "count": 5
-        },
-        {
-          "value": "kaffee",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 43
-        },
-        {
-          "value": "gratis",
-          "count": 17
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 49,
-      "coverageScore": 45,
-      "precisionScore": 65,
-      "sourceWeightScore": 45
     },
     {
       "sourceKey": "power",
