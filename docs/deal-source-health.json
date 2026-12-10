@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T01:24:31.042Z",
+  "generatedAt": "2026-12-10T01:58:51.252Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-09T12:57:21.293Z",
+        "observedAt": "2026-12-10T01:58:12.685Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,18 +43,18 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-09T12:57:21.293Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-10T00:25:00.931Z",
-        "attempted": 0,
+        "observedAt": "2026-12-10T01:58:12.685Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-11T01:55:07.642Z",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-10T01:10:09.936Z",
+      "feedbackUpdatedAt": "2026-12-10T01:40:23.743Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -1230,19 +1230,19 @@
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "1 + 1 AKTION🔥 beim Kauf von einem Döner ist der 2"
+        "Gratis Döner bei Döner"
       ],
       "lastRun": {
         "status": "discovery-degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-09T12:55:13.435Z",
-        "finishedAt": "2026-12-09T12:57:21.293Z",
-        "observedAt": "2026-12-09T12:57:21.293Z",
+        "startedAt": "2026-12-10T01:55:07.149Z",
+        "finishedAt": "2026-12-10T01:58:12.685Z",
+        "observedAt": "2026-12-10T01:58:12.685Z",
         "evidenceFreshness": "fresh",
         "reportFile": "tiktok-scanner-report.json",
         "counts": {
-          "checkedVideos": 11,
-          "acceptedDeals": 0
+          "checkedVideos": 21,
+          "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
       },
@@ -1267,7 +1267,7 @@
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 80,
+      "averageQualityScore": 66,
       "topCategories": [
         {
           "value": "essen",
