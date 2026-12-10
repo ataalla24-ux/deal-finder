@@ -5,7 +5,8 @@ import {
 } from './check-instagram-tavily-rendered-offers.mjs';
 
 const [first, second] = RENDER_TARGETS;
-const now = new Date();
+// The fixed targets carry their original November 2026 dates in their shortcodes.
+const now = new Date('2026-11-26T10:00:00.000Z');
 const date = new Date(+now - 40 * 60_000).toISOString();
 const end = new Intl.DateTimeFormat('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric',
   timeZone: 'Europe/Vienna' }).format(new Date(+now + 2 * 86_400_000));
@@ -92,7 +93,8 @@ test('render verification accepts only the exact two previously unverified saved
   assert.throws(() => renderedTargetsFromDirectReport({ ...receipt, rows: [...receipt.rows, receipt.rows[1]] }), /exact unresolved/);
 });
 
-test('same-document alias identity and linked clock verify the offer without HTML hint dates', async () => {
+test('same-document alias identity and linked clock verify the offer without HTML hint dates', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now });
   const mock = fixture({
     linkedDate: url => url === first ? date : '',
     documentFor: url => ({ og: url.replace('www.instagram.com/reel/', 'm.instagram.com/morgencafe/reels/'),

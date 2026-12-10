@@ -1489,7 +1489,7 @@ const genericFestivalAdmission = await validateOne({
 assert.equal(genericFestivalAdmission.decision.allowed, false);
 assert.match(reasonText(genericFestivalAdmission), /Gratis-Event/);
 
-for (const socialFallback of [
+for (const { expectedReason = /Social-Scanner-Titel/, ...socialFallback } of [
   {
     id: 'iamlicette-fallback',
     brand: '@iamlicette',
@@ -1506,7 +1506,14 @@ for (const socialFallback of [
     id: 'garbled-fallback',
     brand: 'Vorreservierung 20',
     title: '20 % auf deine Einzelrechnung und wenn du der Nase',
+    url: 'https://www.tiktok.com/@lokalbeispiel/video/7663512387806432546',
+  },
+  {
+    id: 'vorteilsclub-fallback',
+    brand: 'Vorreservierung 20',
+    title: '20 % auf deine Einzelrechnung und wenn du der Nase',
     url: 'https://www.tiktok.com/@vorteilsclub.wien/video/7663512387806432545',
+    expectedReason: /Entdeckungsfilter \(vienna-vorteilsclub\)/,
   },
 ]) {
   const result = await validateOne({
@@ -1519,7 +1526,7 @@ for (const socialFallback of [
     pubDateSource: 'time.datetime',
   });
   assert.equal(result.decision.allowed, false, `${socialFallback.id} must not pass on a generated title alone`);
-  assert.match(reasonText(result), /Social-Scanner-Titel/);
+  assert.match(reasonText(result), expectedReason);
 }
 
 const viennaFlight = await validateOne({
