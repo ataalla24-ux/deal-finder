@@ -196,6 +196,33 @@
       "status": "deferred",
       "reason": "source-http-403",
       "httpStatus": 403
+    },
+    "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1220": {
+      "url": "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1220",
+      "parserVersion": 2,
+      "checkedAt": "2026-12-10T10:11:56.556Z",
+      "nextAttemptAt": "2026-12-11T10:11:56.556Z",
+      "status": "deferred",
+      "httpStatus": 200,
+      "reason": "current-promotion-handled-by-integrity"
+    },
+    "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1120": {
+      "url": "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1120",
+      "parserVersion": 2,
+      "checkedAt": "2026-12-10T10:10:27.739Z",
+      "nextAttemptAt": "2026-12-11T10:10:27.739Z",
+      "status": "deferred",
+      "httpStatus": 200,
+      "reason": "current-promotion-handled-by-integrity"
+    },
+    "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1010": {
+      "url": "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1010",
+      "parserVersion": 2,
+      "checkedAt": "2026-12-10T10:11:57.219Z",
+      "nextAttemptAt": "2026-12-11T10:11:57.219Z",
+      "status": "deferred",
+      "httpStatus": 200,
+      "reason": "current-promotion-handled-by-integrity"
     }
   },
   "foodRedemptions": {
@@ -297,33 +324,123 @@
   "lieferandoOffers": {
     "g2-1v4lzp8": {
       "version": 1,
-      "sourceKind": "lieferando-current-promotion-v1",
+      "sourceKind": "lieferando-discovery-offer-v1",
       "dealId": "g2-1v4lzp8",
       "sourceUrl": "https://www.lieferando.at/speisekarte/pizza-vip-1220-wien",
       "brand": "Pizza V.I.P",
       "approvedAt": "2026-12-04T13:27:46.370Z",
       "claimHash": "81d54c8f28d88c93f788f693ec82c79053306eae1313d914a7442550ae061ead",
       "editHash": "101a881b8049c8b70baec506c15c350ef0cc0f48d9cf84063f849c5655bdee99",
-      "checkedAt": "2026-12-10T09:14:54.897Z",
-      "nextAttemptAt": "2026-12-11T09:14:54.897Z",
-      "status": "unverified",
-      "reason": "promotion-data-incomplete",
-      "receiptHash": "6bac4ec7df22e11b9e140243e1f323005ee4dc1ed526b2d6e5523f5c4f810317"
+      "checkedAt": "2026-12-10T10:11:56.556Z",
+      "nextAttemptAt": "2026-12-11T10:11:56.556Z",
+      "status": "verified",
+      "observation": {
+        "text": "30 % Rabatt auf ausgewählte Produkte",
+        "percent": 30,
+        "upTo": false,
+        "ended": false,
+        "serviceType": "delivery",
+        "scope": "selected-products",
+        "offerType": "ItemLevelDiscount",
+        "restaurantId": "10544633",
+        "slug": "pizza-vip-1220-wien",
+        "postalCode": "1220",
+        "streetAddress": "Erzherzog-Karl-Straße 60",
+        "deliveryArea": "1220",
+        "isOpenNowForDelivery": true
+      },
+      "apiSource": {
+        "apiUrl": "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1220",
+        "bodyHash": "1d34f48ea5fd29038d64139b111875165919978ee24d9370795b4a6bd2efa4a7",
+        "readAt": "2026-12-10T10:11:56.556Z",
+        "httpDate": "2026-12-10T10:11:56.000Z",
+        "sourceAt": "2026-12-10T10:11:56.000Z",
+        "ageSeconds": 0,
+        "deliveryArea": "1220",
+        "resultCount": 448
+      },
+      "contentHash": "21bbb1a250633d5058c8a636965c7a1862a925ca7640864b3ba5755750f0a6ab",
+      "receiptHash": "fee13eb0469dd9ef54e99a55bc6dee714f7da00330c53e1001874c3f7ea2a166"
     },
     "g2-mpwntm": {
       "version": 1,
-      "sourceKind": "lieferando-current-promotion-v1",
+      "sourceKind": "lieferando-discovery-offer-v1",
       "dealId": "g2-mpwntm",
       "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
       "brand": "Marden",
       "approvedAt": "2026-10-27T08:55:38.904Z",
       "claimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
       "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
-      "checkedAt": "2026-12-10T09:15:12.273Z",
-      "nextAttemptAt": "2026-12-11T09:15:12.273Z",
-      "status": "unverified",
-      "reason": "promotion-data-incomplete",
-      "receiptHash": "933ded8fe9afa7b17b1f7a791e6e35a5fa8c8fe7933958688c0afece17a04178"
+      "checkedAt": "2026-12-10T10:10:27.739Z",
+      "nextAttemptAt": "2026-12-11T10:10:27.739Z",
+      "status": "verified",
+      "observation": {
+        "text": "30 % Rabatt auf ausgewählte Produkte",
+        "percent": 30,
+        "upTo": false,
+        "ended": false,
+        "serviceType": "delivery",
+        "scope": "selected-products",
+        "offerType": "ItemLevelDiscount",
+        "restaurantId": "21502809",
+        "slug": "marden-1120-wien",
+        "postalCode": "1120",
+        "streetAddress": "Rosaliagasse 1",
+        "deliveryArea": "1120",
+        "isOpenNowForDelivery": true
+      },
+      "apiSource": {
+        "apiUrl": "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1120",
+        "bodyHash": "004a6e4c5f87242876db82a2f7bb02bad59b96019398670771655c6f19d9204d",
+        "readAt": "2026-12-10T10:10:27.739Z",
+        "httpDate": "2026-12-10T10:10:27.000Z",
+        "sourceAt": "2026-12-10T10:10:27.000Z",
+        "ageSeconds": 0,
+        "deliveryArea": "1120",
+        "resultCount": 985
+      },
+      "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+      "receiptHash": "a6409b40e00f2c75c25d4f33da82f4b5f256b95554bbe659cf5e26054aa95a72"
+    },
+    "meta-ig-17957451630296459": {
+      "version": 1,
+      "sourceKind": "lieferando-discovery-offer-v1",
+      "dealId": "meta-ig-17957451630296459",
+      "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+      "brand": "Cios Grill",
+      "approvedAt": "2026-11-19T14:49:43.789Z",
+      "claimHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+      "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+      "checkedAt": "2026-12-10T10:11:57.219Z",
+      "nextAttemptAt": "2026-12-11T10:11:57.219Z",
+      "status": "verified",
+      "observation": {
+        "text": "30 % Rabatt auf ausgewählte Produkte",
+        "percent": 30,
+        "upTo": false,
+        "ended": false,
+        "serviceType": "delivery",
+        "scope": "selected-products",
+        "offerType": "ItemLevelDiscount",
+        "restaurantId": "21503360",
+        "slug": "cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "postalCode": "1010",
+        "streetAddress": "Franz-Josefs-Kai 15",
+        "deliveryArea": "1010",
+        "isOpenNowForDelivery": true
+      },
+      "apiSource": {
+        "apiUrl": "https://rest.api.eu-central-1.production.jet-external.com/discovery/at/restaurants/enriched/bypostcode/1010",
+        "bodyHash": "10619a137399aa0e2db9041139b0f2ac62cd6ee971059abd296a3ef0860e7f71",
+        "readAt": "2026-12-10T10:11:57.219Z",
+        "httpDate": "2026-12-10T10:11:57.000Z",
+        "sourceAt": "2026-12-10T10:11:57.000Z",
+        "ageSeconds": 0,
+        "deliveryArea": "1010",
+        "resultCount": 1343
+      },
+      "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+      "receiptHash": "c99abab6a3dde06389fec24403bfde6d1b7c78ea03c6d4879ddf2d699146d925"
     }
   }
 }

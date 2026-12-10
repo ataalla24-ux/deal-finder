@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
+import { photoSubjectHash, normalizeApprovedDealImage } from '../scripts/deal-photo-contract.mjs';
 import { load } from 'cheerio';
 import { stripEnrichmentNotice } from './deal-enrichment-state.js';
+import { lieferandoDiscoveryUrlFor, parseLieferandoDiscoveryEvidence } from './lieferando-discovery-evidence.js';
 
 const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
 const fold = value => clean(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -15,7 +17,7 @@ export const lieferandoEditHash = (deal, edits = []) => digest(edits.filter(row 
   ? row.dealId === deal.id : Boolean(row.url && row.url === deal.url)));
 export function isLieferandoOfferDeal(deal) {
   return Boolean(deal?.id && Number.isFinite(Date.parse(deal.approvedAt))
-    && (menuUrl.test(deal.url) || /lieferando/i.test(`${deal.title} ${deal.description}`) && campaign.test(`${deal.title} ${deal.description}`))
+    && (menuUrl.test(deal.url) || deal.id === 'meta-ig-17957451630296459' && deal.url === 'https://www.instagram.com/reel/Df6-pVox_B_/' && deal.brand === 'Cios Grill' || /lieferando/i.test(`${deal.title} ${deal.description}`) && campaign.test(`${deal.title} ${deal.description}`))
     && !/^lieferando(?:\+| plus)?$/i.test(clean(deal.brand)));
 }
 export function lieferandoMenuUrlFor(deal) {
@@ -92,23 +94,43 @@ export function createLieferandoOfferObservation(deal, page, now = new Date(), e
   return sealed({ ...base, status: 'verified', observation, contentHash: digest(observation) });
 }
 
+
+// Capture the actual independent public JSON read, never the replay clock. The
+// website's initial HTML/403 is retained separately and is not retried here.
+export function createLieferandoDiscoveryObservation(deal, page, now = new Date(), edits = []) {
+  const url = lieferandoMenuUrlFor(deal);
+  const parsed = parseLieferandoDiscoveryEvidence(deal, page, { now, menuUrl: url });
+  const at = Number.isFinite(Date.parse(page?.checkedAt)) ? new Date(page.checkedAt) : now;
+  const base = { version: 1, sourceKind: 'lieferando-discovery-offer-v1', dealId: deal.id,
+    sourceUrl: url, brand: deal.brand, approvedAt: deal.approvedAt, claimHash: lieferandoClaimHash(deal),
+    editHash: lieferandoEditHash(deal, edits), checkedAt: at.toISOString(), nextAttemptAt: nextAt(at) };
+  if (parsed.status !== 'verified') return sealed({ ...base, status: 'unverified', reason: parsed.reason });
+  return sealed({ ...base, status: 'verified', observation: parsed.observation, apiSource: parsed.source,
+    contentHash: digest(parsed.observation) });
+}
+
 export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = {}, edits = [], policy = {} } = {}) {
   if (!isLieferandoOfferDeal(deal)) return null;
   const unverified = reason => ({ status: 'unverified', reason });
   const row = cache.lieferandoOffers?.[deal.id];
   if (!row) return unverified(lieferandoMenuUrlFor(deal) ? 'current-offer-proof-missing' : 'verified-menu-url-missing');
   const { receiptHash, ...unsigned } = row;
+  const discovery = row.sourceKind === 'lieferando-discovery-offer-v1';
   const at = Date.parse(row.checkedAt), maxAge = Math.min(24, policy.lieferandoFreshness?.maxAgeHours || 24) * 3600000;
-  if (row.version !== 1 || row.sourceKind !== 'lieferando-current-promotion-v1' || receiptHash !== digest(unsigned)
+  if (row.version !== 1 || !['lieferando-current-promotion-v1','lieferando-discovery-offer-v1'].includes(row.sourceKind) || receiptHash !== digest(unsigned)
     || row.dealId !== deal.id || row.sourceUrl !== lieferandoMenuUrlFor(deal) || row.brand !== deal.brand
     || row.approvedAt !== deal.approvedAt || row.editHash !== lieferandoEditHash(deal, edits)
     || !Number.isFinite(at) || at > +now || +now - at >= maxAge) return unverified('current-offer-proof-stale-or-unbound');
+  if (discovery && row.status === 'verified' && (row.apiSource?.apiUrl !== lieferandoDiscoveryUrlFor(deal, lieferandoMenuUrlFor(deal))
+    || row.apiSource?.readAt !== row.checkedAt || !/^[a-f0-9]{64}$/.test(row.apiSource?.bodyHash || '')
+    || !Number.isFinite(Date.parse(row.apiSource?.sourceAt)) || Date.parse(row.apiSource.sourceAt) > +now
+    || +now - Date.parse(row.apiSource.sourceAt) >= maxAge)) return unverified('current-api-proof-stale-or-unbound');
   if (row.status !== 'verified' || row.contentHash !== digest(row.observation)) return unverified(row.reason || 'current-offer-unconfirmed');
   const o = row.observation;
   const provenance = { kind: row.sourceKind, sourceUrl: row.sourceUrl, verifiedAt: row.checkedAt, checkedAt: row.checkedAt,
     sourceHash: row.contentHash, contentHash: row.contentHash, currentRead: true };
   if (o?.serviceType !== 'delivery' || o.postalCode !== (clean(deal.postalCode) || clean(`${deal.address || ''} ${deal.distance || ''}`).match(/\b(1(?:0[1-9]|1\d|2[0-3])0)\b/)?.[1]) || !o.restaurantId || o.slug !== row.sourceUrl.split('/').at(-1)
-    || !campaign.test(`${deal.title} ${deal.description}`)) return unverified('campaign-binding-changed');
+    || !(campaign.test(`${deal.title} ${deal.description}`) || discovery && /ausgewählte Produkte/i.test(deal.title))) return unverified('campaign-binding-changed');
   if (row.claimHash !== lieferandoClaimHash(deal)) {
     // Replayed owner edits and already corrected copies are both exact-bound.
     const prior = cache.lieferandoCorrections?.[deal.id];
@@ -119,12 +141,18 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
   if (new Set([...approvedCopy.matchAll(/(?<!\d)([1-9]\d?)\s*%/g)].map(m => Number(m[1]))).size !== 1
     || /abholung|collection|pickup|neukund|stammkund|bestandskund|student|premium|mitglied|personal|gutschein|\bcode\b|\bapp\b|mindestens|bestellwert|\bab\s+\d|\d\s*\+\s*\d|\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b|\b(?:uhr|abends|mittags|morgens|vormittags|nachmittags)\b/i.test(approvedCopy))
     return unverified('approved-ordering-or-eligibility-scope-ambiguous');
+  if (discovery && (o.offerType !== 'ItemLevelDiscount' || o.scope !== 'selected-products' || o.ended !== false))
+    return unverified('unsupported-current-api-offer');
   if (o.ended === true) return { status: 'ended', reason: 'explicit-current-super-deals-ended', provenance };
   if (!Number.isInteger(o.percent) || o.percent < 1 || o.percent > 99) return unverified('invalid-current-discount');
   // Broader claim fields require their own current product/condition proof.
   if (['price','originalPrice','discount','discountPercent','minimumSpend','conditions','couponCode'].some(k => deal[k] != null && deal[k] !== ''))
     return unverified('structured-price-or-conditions-need-review');
-  const patch = {
+  const patch = discovery ? {
+    title: `${deal.brand}: ${o.percent} % auf ausgewählte Produkte bei Lieferando`,
+    description: `Lieferando zeigt für ${deal.brand} ${o.percent} % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.`,
+    ...(deal.promotionEvidence ? { promotionEvidence: `${o.percent}% auf ausgewählte Produkte bei Lieferando` } : {})
+  } : {
     title: `${deal.brand}: ${o.upTo ? 'bis zu ' : ''}${o.percent} % auf Lieferando-Super-Deals`,
     description: `Bei ${deal.brand} gelten bei Lieferung über Lieferando ${o.upTo ? 'bis zu ' : ''}${o.percent} % Rabatt auf ausgewählte Super Deals. Maßgeblich sind die aktuell im Bestellmenü angezeigten Aktionsartikel. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.`,
     ...(deal.promotionEvidence ? { promotionEvidence: `${o.upTo ? 'bis zu ' : ''}${o.percent}% Lieferando Super Deals` } : {})
@@ -137,9 +165,12 @@ export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = 
     return unverified('new-owner-copy-awaits-current-authorization');
   const resultHash = lieferandoClaimHash({ ...deal, ...patch });
   if (resultHash === lieferandoClaimHash(deal)) return { status: 'confirmed', reason: 'current-super-deals-confirmed', provenance };
-  // Locked photo reviews bind the published copy as well as the image. Keep the
-  // existing approval boundary: a changed offer must not poison the whole feed
-  // writer with a stale image receipt or silently inherit an old photo check.
-  if (deal.approvedDealImage?.status === 'locked') return unverified('changed-offer-needs-bound-photo-review');
+  // A rate-only correction can preserve an existing product-bound review. A
+  // changed selected subject or malformed lock still needs a new photo review;
+  // the normal publisher separately validates the actual image and receipt.
+  if (deal.approvedDealImage?.status === 'locked'
+    && (!normalizeApprovedDealImage(deal.approvedDealImage, deal.id, deal.photoUrl)
+      || !photoSubjectHash(deal) || photoSubjectHash(deal) !== photoSubjectHash({ ...deal, ...patch })))
+    return unverified('changed-offer-needs-bound-photo-review');
   return { status: 'changed', reason: 'current-super-deals-copy-reconciled', patch, provenance, inputHash: row.claimHash, resultHash };
 }

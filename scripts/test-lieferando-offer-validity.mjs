@@ -5,10 +5,13 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import {
-  isLieferandoOfferDeal, lieferandoMenuUrlFor, createLieferandoOfferObservation,
+  isLieferandoOfferDeal, lieferandoMenuUrlFor, createLieferandoOfferObservation, createLieferandoDiscoveryObservation,
   assessLieferandoOfferValidity, lieferandoClaimHash, lieferandoEditHash,
 } from '../scraper/lieferando-offer-validity.js';
-import { refreshMaintenanceEvidence } from './refresh-maintenance-evidence.mjs';
+import { refreshMaintenanceEvidence as rawRefreshMaintenanceEvidence } from './refresh-maintenance-evidence.mjs';
+import { lieferandoDiscoveryUrlFor } from '../scraper/lieferando-discovery-evidence.js';
+import { photoDigest, photoSubjectHash, normalizeApprovedDealImage } from './deal-photo-contract.mjs';
+const refreshMaintenanceEvidence = options => rawRefreshMaintenanceEvidence({ ...options, clock: options.clock || (() => options.now || new Date()) });
 
 const now = new Date('2026-12-10T09:15:00Z');
 const hour = 3600000;
@@ -179,76 +182,177 @@ async function fixture(fn) {
   try { put('reviews/live-deal-integrity-policy.json', policy); put('docs/deals.json', { deals: [] }); await fn({ root, put }); }
   finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
-const response = html => new Response(html, { headers: { 'content-type': 'text/html' } });
-const mockFetch = (deals, calls, handler = d => response(page(d))) => async (url, init) => {
-  calls.push(url); assert.equal(init.redirect, 'manual');
-  if (url.endsWith('/robots.txt')) return new Response('User-agent: *\nAllow: /', { headers: { 'content-type': 'text/plain' } });
-  const deal = deals.find(d => d.url === url); assert.ok(deal, 'only a known menu is read'); return handler(deal);
+const discoveryFixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/lieferando-discovery-at-20261210.json', import.meta.url), 'utf8')).fixtures;
+const apiNow = new Date('2026-12-10T10:15:00Z');
+const apiUrl = deal => lieferandoDiscoveryUrlFor(deal, lieferandoMenuUrlFor(deal));
+function actualApi(index = 0) {
+  const fixture = structuredClone(discoveryFixtures[index]);
+  const target = fixture.data.restaurants.find(r => r.id === fixture.targetId);
+  const menu = 'https://www.lieferando.at/speisekarte/' + target.uniqueName;
+  const deal = { ...base, id: ['g2-mpwntm','g2-1v4lzp8','meta-ig-17957451630296459'][index],
+    brand: index === 2 ? 'Cios Grill' : target.name, postalCode: target.address.postalCode,
+    distance: `${target.address.postalCode} Wien`, url: index === 2 ? 'https://www.instagram.com/reel/Df6-pVox_B_/' : menu,
+    ...(index === 2 ? { address: 'Franz-Josefs-Kai 15, 1010 Wien', distance: 'Franz-Josefs-Kai 15, 1010 Wien' } : {}) };
+  return { deal, page: { ...fixture.originalResponse, finalUrl: fixture.originalResponse.url, body: JSON.stringify(fixture.data) } };
+}
+function apiObserved(deal, page, at = apiNow, edits = []) {
+  return createLieferandoDiscoveryObservation(deal, page, at, edits);
+}
+const apiAssess = (deal, row, options = {}) => assessLieferandoOfferValidity(deal, { now: apiNow, policy, cache: proofCache(row), ...options });
+// Synthetic transport envelopes exercise budgets/rotation. They reuse the
+// observed schema but never stand in for proof of current production offers.
+function discoveryBody(deals, url) {
+  const postalCode = url.split('/').at(-1);
+  return JSON.stringify({ metaData: { canonicalName: postalCode, district: postalCode, postalCode,
+    deliveryArea: postalCode, area: 'Wien', resultCount: deals.length },
+    restaurants: deals.map((deal, index) => ({ ...structuredClone(discoveryFixtures[0].data.restaurants.find(r => r.id === '21502809')),
+      id: String(80000000 + index), name: deal.brand, uniqueName: deal.url.split('/').at(-1),
+      address: { firstLine: 'Testgasse 1', postalCode, city: 'Wien' } })),
+    filters: { exclusive_offers: { restaurantIds: [] } } });
+}
+const apiResponse = (body, at = now) => new Response(body, { headers: { 'content-type': 'application/json', date: at.toUTCString() } });
+const mockFetch = (deals, calls, at = now, handler) => async (url, init) => {
+  calls.push(url); assert.equal(init.redirect, 'manual'); assert.equal(init.credentials, 'omit');
+  assert.equal(init.headers.accept, 'application/json');
+  const matching = deals.filter(d => apiUrl(d) === url); assert(matching.length, 'only a known approved postcode API route is read');
+  return handler ? handler(url, matching) : apiResponse(discoveryBody(matching, url), at);
 };
 
-test('normal maintenance refreshes complete descriptions within four offer/five HTTP slots and rotates held originals', () => fixture(async ({ root, put }) => {
-  const deals = Array.from({ length: 5 }, (_, i) => ({ ...base, id: `menu-${i}`, url: `https://www.lieferando.at/speisekarte/test-${i}` }));
+test('normal API maintenance retains four offer/five HTTP limits and rotates open held originals', () => fixture(async ({ root, put }) => {
+  const deals = Array.from({ length: 5 }, (_, i) => ({ ...base, id: `menu-${i}`, postalCode: `10${i+1}0`,
+    distance: `10${i+1}0 Wien`, url: `https://www.lieferando.at/speisekarte/test-${i}` }));
   put('docs/deals.json', { deals }); const calls = [];
   const first = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: mockFetch(deals, calls) });
-  assert.equal(first.report.sourceRequests, 5); assert.equal(first.report.offerPageAttempts, 4); assert.equal(calls.length, 5);
-  assert.equal(Object.keys(first.cache.lieferandoOffers).length, 4);
+  assert.equal(first.report.sourceRequests, 4); assert.equal(first.report.offerPageAttempts, 4); assert.equal(calls.length, 4);
+  assert(first.report.sourceRequests <= 5); assert.equal(Object.keys(first.cache.lieferandoOffers).length, 4);
+  assert(first.report.lieferando.slice(0,4).every(r => r.status === 'changed'));
   const bytes = JSON.stringify(first.cache.lieferandoOffers);
   put('docs/deals.json', { deals: [] });
   put('reviews/live-deal-integrity-state.json', { version: 1, corrections: [], quarantined: deals.map(originalDeal => ({
     id: originalDeal.id, kind: 'lieferando-current-offer-unverified', originalDeal, quarantinedAt: now.toISOString(),
   })) });
   calls.length = 0;
-  const second = await refreshMaintenanceEvidence({ root, now: new Date(+now + hour), renewRedemptions: true, fetchImpl: mockFetch(deals, calls) });
-  assert.deepEqual(calls, [deals[4].url]); assert.equal(second.report.sourceRequests, 1);
+  const later = new Date(+now + hour);
+  const second = await refreshMaintenanceEvidence({ root, now: later, renewRedemptions: true, fetchImpl: mockFetch(deals, calls, later) });
+  assert.deepEqual(calls, [apiUrl(deals[4])]); assert.equal(second.report.sourceRequests, 1);
   assert.equal(JSON.stringify(Object.fromEntries(Object.entries(second.cache.lieferandoOffers).filter(([id]) => id !== deals[4].id))), bytes);
   const third = await refreshMaintenanceEvidence({ root, now: new Date(+now + 2 * hour), renewRedemptions: true, fetchImpl: () => assert.fail('cooldown must prevent another request') });
   assert.equal(third.report.sourceRequests, 0); assert.equal(third.report.offerPageAttempts, 0);
-  calls.length = 0;
-  const fourth = await refreshMaintenanceEvidence({ root, now: new Date(+now + 24 * hour), renewRedemptions: true, fetchImpl: mockFetch(deals, calls) });
-  assert.equal(fourth.report.sourceRequests, 5); assert.equal(fourth.report.offerPageAttempts, 4);
-  assert(!calls.includes(deals[4].url), 'the most recently checked menu keeps its original later deadline');
+  calls.length = 0; const tomorrow = new Date(+now + 24 * hour);
+  const fourth = await refreshMaintenanceEvidence({ root, now: tomorrow, renewRedemptions: true, fetchImpl: mockFetch(deals, calls, tomorrow) });
+  assert.equal(fourth.report.sourceRequests, 4); assert.equal(fourth.report.offerPageAttempts, 4);
+  assert(!calls.includes(apiUrl(deals[4])), 'most recently checked menu keeps its later original deadline');
 }));
 
-test('real provider refusal blocks the origin and retained Retry-After wins over 24-hour freshness', () => fixture(async ({ root, put }) => {
-  const deals = [base, { ...base, id: 'other', url: 'https://www.lieferando.at/speisekarte/other' }];
+test('one postcode response checks every due approved restaurant without consuming extra HTTP or offer slots', () => fixture(async ({root,put}) => {
+  const deals = Array.from({length:6},(_,i)=>({...base,id:`same-area-${i}`,url:`https://www.lieferando.at/speisekarte/same-area-${i}`}));
+  put('docs/deals.json',{deals});const calls=[];
+  const result=await refreshMaintenanceEvidence({root,now,renewRedemptions:true,fetchImpl:mockFetch(deals,calls)});
+  assert.deepEqual(calls,[apiUrl(deals[0])]);assert.equal(result.report.sourceRequests,1);assert.equal(result.report.offerPageAttempts,1);
+  assert.equal(Object.keys(result.cache.lieferandoOffers).length,6);assert(result.report.lieferando.every(r=>r.status==='changed'));
+}));
+
+test('real API refusal stops its origin and retained Retry-After wins over 24-hour freshness', () => fixture(async ({ root, put }) => {
+  const deals = [base, { ...base, id: 'other', postalCode: '1120', distance:'1120 Wien', url: 'https://www.lieferando.at/speisekarte/other' }];
   put('docs/deals.json', { deals }); const calls = [];
   const first = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true,
-    fetchImpl: mockFetch(deals, calls, () => new Response('Forbidden', { status: 403, headers: { 'retry-after': '172800' } })) });
-  assert.deepEqual(calls, ['https://www.lieferando.at/robots.txt', base.url]);
-  assert.equal(first.cache.entries[base.url].nextAttemptAt, new Date(+now + 48 * hour).toISOString());
-  assert.equal(first.report.lieferando[0].status, 'unverified');
-  const later = await refreshMaintenanceEvidence({ root, now: new Date(+now + 25 * hour), renewRedemptions: true, fetchImpl: () => assert.fail('real origin pause is still active') });
+    fetchImpl: mockFetch(deals, calls, now, () => new Response('Forbidden', { status: 403, headers: { 'retry-after': '172800' } })) });
+  assert.deepEqual(calls, [apiUrl(base)]);
+  assert.equal(first.cache.entries[apiUrl(base)].nextAttemptAt, new Date(+now + 48 * hour).toISOString());
+  assert.equal(first.report.lieferando[0].status, 'unverified');assert.equal(first.report.lieferando[1].deferred.reason,'host-pause');
+  const later = await refreshMaintenanceEvidence({ root, now: new Date(+now + 25 * hour), renewRedemptions: true, fetchImpl: () => assert.fail('real API origin pause is still active') });
   assert.equal(later.report.sourceRequests, 0);
 }));
 
-test('reviewed Cios social source is read through the exact Lieferando menu alias without changing its original URL', () => fixture(async ({ root, put }) => {
-  const deal = { ...base, id: 'meta-ig-17957451630296459', brand: 'Cios Grill',
-    url: 'https://www.instagram.com/reel/Df6-pVox_B_/', postalCode: '1010',
-    address: 'Franz-Josefs-Kai 15, 1010 Wien', distance: 'Franz-Josefs-Kai 15, 1010 Wien' };
-  const url = 'https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai';
-  assert.equal(lieferandoMenuUrlFor(deal), url);
-  assert.equal(lieferandoMenuUrlFor({ ...deal, id: 'other' }), null);
-  assert.equal(lieferandoMenuUrlFor({ ...deal, address: 'Franz-Josefs-Kai 16, 1010 Wien' }), null);
-  const menuDeal = { ...deal, url, brand: "Cio's Grill am Schwedenplatz" };
-  const html = page(menuDeal, undefined, state => { state.common.menu.restaurantInfo.restaurant.location.streetAddress = 'Franz-Josefs-Kai 15'; });
-  const row = createLieferandoOfferObservation(deal, { html, finalUrl: url, status: 200 }, now);
-  assert.equal(row.status, 'verified'); assert.equal(assess(deal, row).status, 'changed');
-  const wrongStreet = html.replace('"streetAddress":"Franz-Josefs-Kai 15"', '"streetAddress":"Franz-Josefs-Kai 16"');
-  assert.equal(createLieferandoOfferObservation(deal, { html: wrongStreet, finalUrl: url, status: 200 }, now).status, 'unverified');
-  put('docs/deals.json', { deals: [deal] });
-  const calls = [];
-  const result = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: async (target, init) => {
-    calls.push(target); assert.equal(init.redirect, 'manual');
-    if (target === 'https://www.lieferando.at/robots.txt') return new Response('User-agent: *\nAllow: /', { headers: { 'content-type': 'text/plain' } });
-    assert.equal(target, url, 'never request the Instagram post as a current menu'); return response(html);
-  } });
-  assert.deepEqual(calls, ['https://www.lieferando.at/robots.txt', url]);
-  assert.equal(result.report.sourceRequests, 2);
-  assert.equal(result.cache.lieferandoOffers[deal.id].sourceUrl, url);
-  assert.equal(result.report.lieferando[0].status, 'changed');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'docs/deals.json'))).deals[0].url, deal.url);
-  await refreshMaintenanceEvidence({ root, now: new Date(+now + hour), renewRedemptions: true, fetchImpl: () => assert.fail('alias must share cooldown') });
+test('website challenge pause stays byte-identical while the independent public API uses its own admission', () => fixture(async ({root,put}) => {
+  const websitePause = {url:base.url,httpStatus:403,checkedAt:now.toISOString(),nextAttemptAt:new Date(+now+24*hour).toISOString(),reason:'source-http-403'};
+  const pauseFile = {'https://www.lieferando.at':{retryAt:new Date(+now+24*hour).toISOString(),reason:'website-challenge'}};
+  put('reviews/maintenance-source-evidence.json',{version:1,entries:{[base.url]:websitePause}});
+  put('docs/reviewed-social-source-pause.json',pauseFile);put('docs/deals.json',{deals:[base]});const calls=[];
+  const result=await refreshMaintenanceEvidence({root,now,renewRedemptions:true,fetchImpl:mockFetch([base],calls)});
+  assert.deepEqual(calls,[apiUrl(base)]);assert.deepEqual(result.cache.entries[base.url],websitePause);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'docs/reviewed-social-source-pause.json'))),pauseFile);
+  assert.equal(result.report.lieferando[0].status,'changed');
 }));
+
+test('reviewed Cios source uses its exact API branch and retains its original Instagram URL', () => fixture(async ({ root, put }) => {
+  const {deal,page:apiPage}=actualApi(2), url='https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai';
+  assert.equal(lieferandoMenuUrlFor(deal),url);assert.equal(lieferandoMenuUrlFor({...deal,id:'other'}),null);
+  assert.equal(lieferandoMenuUrlFor({...deal,address:'Franz-Josefs-Kai 16, 1010 Wien'}),null);
+  // Retain the former HTML parser's exact alias boundary as a compatibility check.
+  const menuDeal={...deal,url,brand:"Cio's Grill am Schwedenplatz"};
+  const html=page(menuDeal,undefined,state=>{state.common.menu.restaurantInfo.restaurant.location.streetAddress='Franz-Josefs-Kai 15';});
+  assert.equal(createLieferandoOfferObservation(deal,{html,finalUrl:url,status:200},now).status,'verified');
+  const wrongStreet=html.replace('"streetAddress":"Franz-Josefs-Kai 15"','"streetAddress":"Franz-Josefs-Kai 16"');
+  assert.equal(createLieferandoOfferObservation(deal,{html:wrongStreet,finalUrl:url,status:200},now).status,'unverified');
+  put('docs/deals.json',{deals:[deal]});const calls=[];
+  const result=await refreshMaintenanceEvidence({root,now:apiNow,renewRedemptions:true,
+    fetchImpl:mockFetch([deal],calls,apiNow,()=>apiResponse(apiPage.body,apiNow))});
+  assert.deepEqual(calls,[apiUrl(deal)]);assert.equal(result.report.sourceRequests,1);
+  assert.equal(result.cache.lieferandoOffers[deal.id].sourceUrl,url);assert.equal(result.report.lieferando[0].status,'changed');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root,'docs/deals.json'))).deals[0].url,deal.url);
+  await refreshMaintenanceEvidence({root,now:new Date(+apiNow+hour),renewRedemptions:true,fetchImpl:()=>assert.fail('alias shares cooldown')});
+}));
+
+test('API completion clock accepts a real Date later than run start and keeps that exact observation time', () => fixture(async ({root,put}) => {
+  const completed=new Date(+now+5000);put('docs/deals.json',{deals:[base]});const calls=[];
+  const result=await refreshMaintenanceEvidence({root,now,clock:()=>completed,renewRedemptions:true,fetchImpl:mockFetch([base],calls,completed)});
+  assert.equal(result.cache.lieferandoOffers[base.id].checkedAt,completed.toISOString());
+  assert.equal(result.cache.lieferandoOffers[base.id].apiSource.readAt,completed.toISOString());
+  assert.equal(result.report.lieferando[0].status,'changed');
+}));
+
+test('actual API wrapper corrects 40 to 30 while discarding stale prices and keeping the original source/photo', () => {
+  const {deal,page}=actualApi(),before=structuredClone(deal),row=apiObserved(deal,page),result=apiAssess(deal,row);
+  assert.equal(row.status,'verified');assert.equal(row.sourceKind,'lieferando-discovery-offer-v1');
+  assert.equal(result.status,'changed');assert.match(result.patch.title,/30 % auf ausgewählte Produkte bei Lieferando/);
+  assert.doesNotMatch(JSON.stringify(result.patch),/40|Super.Deals|6 €|10 €/);
+  assert.deepEqual(Object.keys(result.patch).sort(),['description','title']);assert.deepEqual(deal,before);
+  assert.equal(result.provenance.sourceUrl,deal.url);assert.equal(deal.photoUrl,base.photoUrl);
+  const corrected={...deal,...result.patch},cache=proofCache(row);
+  assert.equal(apiAssess(corrected,row).status,'unverified','changed copy requires its exact correction receipt');
+  cache.lieferandoCorrections={[deal.id]:{inputHash:result.inputHash,resultHash:result.resultHash,sourceHash:result.provenance.sourceHash}};
+  assert.equal(apiAssess(corrected,row,{cache}).status,'confirmed');
+});
+
+test('corrected Cios selected-product copy remains tracked and can be verified again without Super Deals wording', () => {
+  const {deal,page}=actualApi(2),row=apiObserved(deal,page),result=apiAssess(deal,row);
+  assert.equal(result.status,'changed');const corrected={...deal,...result.patch};
+  assert.doesNotMatch(corrected.title+' '+corrected.description,/Super.Deals/i);
+  assert.equal(isLieferandoOfferDeal(corrected),true);assert.equal(lieferandoMenuUrlFor(corrected),row.sourceUrl);
+  const fresh=apiObserved(corrected,page);assert.equal(fresh.status,'verified');
+  assert.equal(apiAssess(corrected,fresh).status,'confirmed');assert.equal(corrected.url,deal.url);
+});
+
+test('actual API receipt keeps read time and expires on HTTP Date/Age even when replay and receipt time are newer', () => {
+  const {deal,page}=actualApi(),row=apiObserved(deal,page,new Date(+apiNow+6*hour));
+  assert.equal(row.checkedAt,page.checkedAt);assert.equal(row.nextAttemptAt,new Date(Date.parse(page.checkedAt)+24*hour).toISOString());
+  for(const stalePart of [{date:new Date(+apiNow-23*hour).toUTCString()},{age:'82800'}]) {
+    const source={...page,checkedAt:apiNow.toISOString(),date:apiNow.toUTCString(),...stalePart};
+    const proof=apiObserved(deal,source);assert.equal(proof.status,'verified');assert.equal(apiAssess(deal,proof).status,'changed');
+    assert.equal(apiAssess(deal,proof,{now:new Date(+apiNow+hour-1)}).status,'changed');
+    assert.equal(apiAssess(deal,proof,{now:new Date(+apiNow+hour)}).status,'unverified');
+    assert.equal(apiAssess(deal,proof,{now:new Date(+apiNow+hour)}).reason,'current-api-proof-stale-or-unbound');
+  }
+  for(const changed of [{date:new Date(+apiNow+1000).toUTCString()},{age:'86400'},
+    {checkedAt:new Date(+apiNow+1).toISOString()}])assert.equal(apiObserved(deal,{...page,...changed}).status,'unverified');
+});
+
+test('fresh API proof cannot overwrite new manual edits or inherit a stale manual-copy authorization', () => {
+  const {deal:original,page}=actualApi(),deal={...original,liveEditedFields:['title','description']};
+  const edits=[{dealId:deal.id,title:deal.title,description:deal.description,updatedAt:'2026-12-01T11:00:00Z'}];
+  const row=apiObserved(deal,page,apiNow,edits);
+  assert.equal(apiAssess(deal,row,{edits}).reason,'new-owner-copy-awaits-current-authorization');
+  const allowed={...policy,lieferandoFreshness:{...policy.lieferandoFreshness,manualOverrides:[{
+    id:deal.id,url:deal.url,brand:deal.brand,approvedAt:deal.approvedAt,editHash:lieferandoEditHash(deal,edits)}]}};
+  assert.equal(apiAssess(deal,row,{edits,policy:allowed}).status,'changed');
+  const ownerChanged={...deal,title:'50 % auf Lieferando Super Deals',description:'50 % auf Lieferando Super Deals'};
+  const newerEdits=[{...edits[0],title:ownerChanged.title,description:ownerChanged.description,updatedAt:'2026-12-10T10:14:00Z'}];
+  assert.equal(apiAssess(ownerChanged,row,{edits:newerEdits,policy:allowed}).status,'unverified');
+  const fresh=apiObserved(ownerChanged,page,apiNow,newerEdits);
+  assert.equal(apiAssess(ownerChanged,fresh,{edits:newerEdits,policy:allowed}).reason,'new-owner-copy-awaits-current-authorization');
+});
+
 
 
 test('a content-bound locked photo never silently inherits approval for a changed campaign copy', () => {
@@ -259,4 +363,24 @@ test('a content-bound locked photo never silently inherits approval for a change
   assert.equal(result.reason, 'changed-offer-needs-bound-photo-review');
   assert.deepEqual(deal, before);
   assert.equal(result.patch, undefined);
+});
+
+
+test('valid same-subject locked photo permits a rate correction while changed subject or malformed lock remains held', () => {
+  const {deal:original,page}=actualApi();
+  const sha='a'.repeat(64),photoUrl=`https://freefinder.at/assets/approved-deal-photos/${photoDigest(original.id).slice(0,16)}-${sha}.jpg`;
+  const deal={...original,title:'Marden: 40 % auf Lieferando Super Deals',description:'40 % auf ausgewählte Lieferando Super Deals.',
+    photoUrl,approvedDealImage:{version:1,status:'locked',photoUrl,sha256:sha,assetKey:'restaurant',kind:'merchant-photo',approvedAt:'2026-12-01T10:00:00Z'}};
+  assert(normalizeApprovedDealImage(deal.approvedDealImage,deal.id,deal.photoUrl));
+  const before=structuredClone(deal),result=apiAssess(deal,apiObserved(deal,page));
+  assert.equal(result.status,'changed');assert.equal(photoSubjectHash(deal),photoSubjectHash({...deal,...result.patch}));
+  assert.deepEqual(deal,before);assert.equal(result.patch.photoUrl,undefined);assert.equal(result.patch.approvedDealImage,undefined);
+  const burger={...deal,title:'Marden: 40 % auf Burger bei Lieferando Super Deals',approvedDealImage:{...deal.approvedDealImage,assetKey:'burger'}};
+  const blocked=apiAssess(burger,apiObserved(burger,page));
+  assert.equal(blocked.status,'unverified');assert.equal(blocked.reason,'changed-offer-needs-bound-photo-review');
+  for(const image of [{...deal.approvedDealImage,sha256:'b'.repeat(64)},{...deal.approvedDealImage,approvedAt:'invalid'},
+    {...deal.approvedDealImage,photoUrl:'https://example.test/other.jpg'}]) {
+    const invalid={...deal,approvedDealImage:image};
+    assert.equal(apiAssess(invalid,apiObserved(invalid,page)).reason,'changed-offer-needs-bound-photo-review');
+  }
 });
