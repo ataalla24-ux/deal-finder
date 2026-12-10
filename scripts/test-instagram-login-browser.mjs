@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
-import { fillLoginForm, submitLoginForm, waitForLoginAttemptResult, emailCodeChallengeVisible, twoFactorInputVisible, diagnosePage, validateBrowserSession, declineOptionalInstagramCookies } from './refresh-instagram-cookies.mjs';
+import { createLoginDiagnostics, fillLoginForm, submitLoginForm, waitForLoginAttemptResult, emailCodeChallengeVisible, twoFactorInputVisible, diagnosePage, validateBrowserSession, declineOptionalInstagramCookies } from './refresh-instagram-cookies.mjs';
 import { publishScraperSession } from './refresh-instagram-local.mjs';
 
 let browser;
-before(async () => { browser = await chromium.launch({ headless: true }); });
+before(async () => {
+  const channel = process.env.PLAYWRIGHT_CHROMIUM_CHANNEL;
+  browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+});
 after(async () => { await browser?.close(); });
 
 async function fixture(t, html) {
@@ -20,7 +23,7 @@ async function fixture(t, html) {
 
 const login = `<button type="submit" onclick="window.unrelated=true">Newsletter</button>
 <form id="login"><input name="username" autocomplete="username"><input name="password" type="password"><button>Anmelden</button></form>
-<div id="result"></div><script>window.submits=0; document.querySelector('form').addEventListener('submit', event => {
+<div id="result" role="alert"></div><script>window.submits=0; document.querySelector('form').addEventListener('submit', event => {
 event.preventDefault(); window.submits++; RESPONSE
 });</script>`;
 
@@ -40,12 +43,83 @@ test('root login form without session is not a successful transition and never r
   assert.equal(await page.evaluate(() => window.submits), 1);
 });
 
+test('a title or browser alert unrelated to login does not certify rejection', async t => {
+  const { page, context } = await fixture(t, login.replace('RESPONSE', `document.querySelector('#result').textContent='The item is incorrect.';`)
+    + '<p>Support example: your password was incorrect.</p>');
+  const { passwordInput } = await fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false });
+  await assert.rejects(submitLoginForm(page, context, passwordInput, { resultTimeout: 200 }), e => e.status === 'login-unconfirmed');
+  assert.equal(await page.evaluate(() => window.submits), 1);
+});
+
+test('a username field in a different form cannot receive a credential', async t => {
+  const { page } = await fixture(t, '<form><input name="username"></form><form><input type="password"><button>Log in</button></form>');
+  await assert.rejects(fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false }), e => e.status === 'form-mismatch');
+  assert.equal(await page.locator('input[name="username"]').inputValue(), '');
+  assert.equal(await page.locator('input[type="password"]').inputValue(), '');
+});
+
+test('a foreign form action stops credentials before fill or after a rerender before submit', async t => {
+  const html = login.replace('RESPONSE', '');
+  const foreign = await fixture(t, html.replace('<form id="login">', '<form id="login" action="https://example.invalid/">'));
+  await assert.rejects(fillLoginForm(foreign.page, 'fixture-user', 'fixture-password', { openPage: false }), e => e.status === 'form-mismatch');
+  assert.equal(await foreign.page.locator('input[type="password"]').inputValue(), '');
+
+  const { page, context } = await fixture(t, html);
+  const { passwordInput } = await fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false });
+  await page.locator('#login button').evaluate(node => node.setAttribute('formaction', 'https://example.invalid/'));
+  const diagnostics = createLoginDiagnostics();
+  await assert.rejects(submitLoginForm(page, context, passwordInput, { diagnostics }), e => e.status === 'form-mismatch');
+  assert.equal(await page.evaluate(() => window.submits), 0);
+  assert.equal(diagnostics.submitActionCount, 0);
+});
+
+test('a provider refusal on the first login page stops before filling or choosing another URL', async t => {
+  const { page } = await fixture(t, login.replace('RESPONSE', ''));
+  let pageRequests = 0;
+  await page.route('**/accounts/login/**', route => {
+    pageRequests++;
+    return route.fulfill({ status: 403, body: 'private-provider-body' });
+  });
+  await assert.rejects(fillLoginForm(page, 'fixture-user', 'fixture-password'), e => {
+    assert.equal(e.status, 'login-refused');
+    assert.equal(e.details.httpStatus, 403);
+    assert.doesNotMatch(e.message, /private-provider-body/);
+    return true;
+  });
+  assert.equal(pageRequests, 1);
+});
+
+test('a single ordinary browser submit reports the exact observed HTTP hold without private material', async t => {
+  const { page, context } = await fixture(t, login.replace('RESPONSE', `
+    fetch('/api/v1/web/accounts/login/ajax/?private-query=redacted-value', {method:'POST', body:'private-request-body'});
+  `));
+  let requests = 0;
+  await page.route('**/api/v1/web/accounts/login/ajax/**', route => {
+    requests++;
+    return route.fulfill({ status: 429, headers: { 'Retry-After': '120' }, body: 'private-response-body' });
+  });
+  const { passwordInput } = await fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false });
+  const diagnostics = createLoginDiagnostics();
+  await assert.rejects(submitLoginForm(page, context, passwordInput, { diagnostics }), e => {
+    assert.equal(e.status, 'rate-limited');
+    assert.equal(e.details.retryAt, diagnostics.responses[0]?.retryAt);
+    return true;
+  });
+  assert.equal(requests, 1);
+  assert.equal(diagnostics.submitActionCount, 1);
+  assert.equal(diagnostics.observedRequests, 1);
+  assert.equal(diagnostics.responses[0].endpoint, 'web-login');
+  assert.equal(diagnostics.responses[0].status, 429);
+  assert.ok(Date.parse(diagnostics.responses[0].retryAt) > Date.now());
+  assert.doesNotMatch(JSON.stringify(diagnostics), /private|redacted-value|fixture-password|fixture-user/);
+});
+
 test('a click failure may already have submitted and must not trigger a fallback submit', async () => {
   let clicks = 0;
   let enters = 0;
   const button = { first() { return this; }, isVisible: async () => true, click: async () => { clicks++; throw new Error('ambiguous navigation timeout'); } };
   const form = { count: async () => 1, getByRole: () => button, locator: () => button };
-  const passwordInput = { locator: () => form, press: async () => { enters++; } };
+  const passwordInput = { locator: () => form, evaluate: async () => true, press: async () => { enters++; } };
   await assert.rejects(submitLoginForm({}, {}, passwordInput), e => e.status === 'login-unconfirmed');
   assert.equal(clicks, 1);
   assert.equal(enters, 0);
