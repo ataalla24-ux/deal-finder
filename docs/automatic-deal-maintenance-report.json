@@ -1,6 +1,6 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-10T08:16:25.146Z",
+  "checkedAt": "2026-12-10T08:48:20.989Z",
   "beforeCount": 78,
   "afterCount": 78,
   "hidden": [],
@@ -81,13 +81,6 @@
       "fields": [
         "title",
         "description"
-      ]
-    },
-    {
-      "id": "g2-1hlgnly",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
-        "title"
       ]
     }
   ],
@@ -237,7 +230,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -507,7 +500,7 @@
         "id": "benefit-drei-plus-aekytk",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
@@ -572,10 +565,10 @@
     ]
   },
   "ai": {
-    "attempted": 3,
+    "attempted": 0,
     "corrected": 0,
-    "deferred": 1,
-    "readyForModel": 5,
+    "deferred": 0,
+    "readyForModel": 2,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -615,14 +608,14 @@
       "lastAttemptAt": null
     },
     {
-      "id": "meta-ig-18102211919690934",
+      "id": "meta-ig-17985483531004896",
       "fields": [
         "title",
         "description"
       ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-11T08:16:25.146Z",
-      "lastAttemptAt": "2026-12-10T08:16:25.146Z"
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     },
     {
       "id": "meta-ig-18151900213560543",
@@ -630,7 +623,17 @@
         "title",
         "description"
       ],
-      "reason": "no-safe-patch",
+      "reason": "not-due",
+      "nextAttemptAt": "2026-12-11T08:16:25.146Z",
+      "lastAttemptAt": "2026-12-10T08:16:25.146Z"
+    },
+    {
+      "id": "meta-ig-18102211919690934",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "not-due",
       "nextAttemptAt": "2026-12-11T08:16:25.146Z",
       "lastAttemptAt": "2026-12-10T08:16:25.146Z"
     },
@@ -645,21 +648,11 @@
       "lastAttemptAt": "2026-12-10T08:16:25.146Z"
     },
     {
-      "id": "meta-ig-17985483531004896",
-      "fields": [
-        "title",
-        "description"
-      ],
-      "reason": "run-stopped-after-model-error",
-      "nextAttemptAt": null,
-      "lastAttemptAt": null
-    },
-    {
       "id": "merchant-web-49c8059038b53973f768",
       "fields": [
         "title"
       ],
-      "reason": "run-stopped-after-model-error",
+      "reason": "model-disabled-for-this-run",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-05T19:15:21.877Z"
     },
@@ -677,18 +670,9 @@
       "fields": [
         "dates"
       ],
-      "reason": "run-stopped-after-model-error",
+      "reason": "model-disabled-for-this-run",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-05T17:26:33.851Z"
-    },
-    {
-      "id": "g2-1hlgnly",
-      "fields": [
-        "title"
-      ],
-      "reason": "source-unavailable",
-      "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ]
 }
