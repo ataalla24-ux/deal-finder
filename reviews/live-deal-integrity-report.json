@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-10T08:48:29.995Z",
-  "inputFeedVersion": "ff1-7d69505da8c366f151c1",
+  "checkedAt": "2026-12-10T08:49:23.395Z",
+  "inputFeedVersion": "ff1-05f7a9bf8e83be0d5ee1",
   "assessedCount": 78,
   "finalCount": 78,
   "assessedIds": [
@@ -12,6 +12,7 @@
     "flight-1kh7xkq",
     "flight-186lmc9",
     "flight-137zini",
+    "g2-105k1g7",
     "instagram-ai-611b93513908",
     "community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3",
     "meta-ig-18117605237596438",
@@ -30,7 +31,6 @@
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
-    "g2-105k1g7",
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -92,6 +92,7 @@
     "flight-1kh7xkq",
     "flight-186lmc9",
     "flight-137zini",
+    "g2-105k1g7",
     "instagram-ai-611b93513908",
     "community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3",
     "meta-ig-18117605237596438",
@@ -110,7 +111,6 @@
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
-    "g2-105k1g7",
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
@@ -164,7 +164,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "3bfc010c8f50aec054b9e05397fbc1eae21a46cc63f1bfb9f73b189f99ec1875",
+  "finalAssessedCoreHash": "5fcc0d821a2d638c8e936a54c10403578003da24e416b0d4f7461c2b88be275e",
   "source": [
     {
       "id": "meta-ig-18151900213560543",
@@ -258,6 +258,21 @@
     },
     {
       "id": "flight-137zini",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "g2-105k1g7",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -528,21 +543,6 @@
     },
     {
       "id": "meta-ig-17951877888349508",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "g2-105k1g7",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1436,6 +1436,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "g2-105k1g7",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "instagram-ai-611b93513908",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1522,11 +1527,6 @@
       },
       {
         "id": "meta-ig-17951877888349508",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "g2-105k1g7",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -1897,6 +1897,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "g2-105k1g7",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
           "id": "instagram-ai-611b93513908",
           "eligible": false,
           "action": "retained",
@@ -2003,12 +2009,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "g2-105k1g7",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
@@ -2375,6 +2375,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "g2-105k1g7",
+          "eligible": false,
+          "action": "retained",
+          "reason": "source-year-or-end-not-confirmed"
+        },
+        {
           "id": "instagram-ai-611b93513908",
           "eligible": false,
           "action": "retained",
@@ -2481,12 +2487,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "g2-105k1g7",
-          "eligible": false,
-          "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
@@ -2814,6 +2814,7 @@
     "flight-1kh7xkq",
     "flight-186lmc9",
     "flight-137zini",
+    "g2-105k1g7",
     "instagram-ai-611b93513908",
     "community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3",
     "meta-ig-18117605237596438",
@@ -2832,7 +2833,6 @@
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
-    "g2-105k1g7",
     "merchant-web-ffa1ce705e966323ca5d",
     "meta-ig-17957451630296459",
     "fc4g-1f2mc3",
