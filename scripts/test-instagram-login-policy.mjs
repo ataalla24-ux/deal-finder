@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   instagramLoginCredentials, instagramLoginPageState, instagramLoginRequestEndpoint, instagramLoginResponseResult,
-  instagramLoginRetryAt, instagramSessionRoute, loginConfigurationAudit, workflowMaskValue,
+  instagramLoginRetryAt, instagramSameOriginPostFamily, instagramSessionRoute, loginConfigurationAudit, workflowMaskValue,
 } from './lib/instagram-login-policy.mjs';
 
 test('anonymous session route categories distinguish normal onboarding from challenges without exposing URLs', () => {
@@ -89,4 +89,17 @@ test('only allowlisted login POSTs and structured responses earn fixed diagnosti
   assert.equal(instagramLoginRetryAt('120', now), '2026-12-10T10:02:00.000Z');
   assert.equal(instagramLoginRetryAt('Thu, 10 Dec 2026 10:02:00 GMT', now), '2026-12-10T10:02:00.000Z');
   assert.equal(instagramLoginRetryAt('120 private-data', now), '');
+});
+
+test('same-origin POST families label observations without granting login authority', () => {
+  const origin = 'https://www.instagram.com';
+  for (const [path, family] of [
+    ['/accounts/login/?private=1', 'login-form-post'],
+    ['/api/v1/web/accounts/login/ajax/', 'web-login'],
+    ['/api/v1/bloks/apps/unrecognized-operation/', 'other-bloks'],
+    ['/api/graphql', 'graphql'], ['/graphql/query/', 'graphql'], ['/logging/', 'other'],
+  ]) assert.equal(instagramSameOriginPostFamily(origin + path, 'POST'), family);
+  assert.equal(instagramSameOriginPostFamily(origin + '/accounts/login/', 'GET'), '');
+  assert.equal(instagramSameOriginPostFamily('https://instagram.com/accounts/login/', 'POST'), '');
+  assert.equal(instagramSameOriginPostFamily('https://www.instagram.com.evil.test/accounts/login/', 'POST'), '');
 });

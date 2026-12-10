@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { fetchInstagramCodeFromGmail, gmailInstagramCodeConfigured } from './lib/gmail-instagram-code.mjs';
 import {
   instagramLoginCredentials, instagramLoginPageState, instagramLoginRequestEndpoint,
-  instagramLoginResponseResult, instagramLoginRetryAt, instagramSessionRoute, workflowMaskValue,
+  instagramLoginResponseResult, instagramLoginRetryAt, instagramSameOriginPostFamily, instagramSessionRoute, workflowMaskValue,
 } from './lib/instagram-login-policy.mjs';
 
 const ROOT = process.cwd();
@@ -282,25 +282,51 @@ async function loginFormVisible(page) {
 export function createLoginDiagnostics() {
   return {
     stage: 'configuration', formFilled: false, submitActionCount: 0, observedRequests: 0, responses: [],
+    actionKind: '', chosenButtonDisabled: null, submissionFields: { username: null, password: null },
+    sameOriginPosts: 0, postFamilies: {},
     beforeRoute: '', afterRoute: '', pageState: '', sessionCookiePresent: false, ownerCookiePresent: false,
   };
 }
 
-function observeLoginResponses(page, diagnostics) {
+function isNativeLoginNavigation(page, request, exactAction) {
+  try {
+    return Boolean(exactAction) && request.url() === exactAction && request.isNavigationRequest()
+      && request.resourceType() === 'document' && request.frame() === page.mainFrame();
+  } catch { return false; }
+}
+
+function observeLoginResponses(page, diagnostics, exactAction) {
   if (typeof page.on !== 'function') return { stop() {}, async finish() {} };
   const pending = [];
   const requests = new WeakMap();
   const onRequest = request => {
-    const endpoint = instagramLoginRequestEndpoint(request.url(), request.method());
-    if (!endpoint || diagnostics.observedRequests >= 100) return;
-    diagnostics.observedRequests++;
-    requests.set(request, endpoint);
+    const url = request.url(), method = request.method();
+    const family = instagramSameOriginPostFamily(url, method);
+    const endpoint = instagramLoginRequestEndpoint(url, method)
+      || (family === 'login-form-post' && isNativeLoginNavigation(page, request, exactAction) ? family : '');
+    const observeEndpoint = endpoint && diagnostics.observedRequests < 100;
+    let aggregate;
+    if (family && diagnostics.sameOriginPosts < 1000) {
+      diagnostics.sameOriginPosts++;
+      aggregate = diagnostics.postFamilies[family] ||= { requests: 0, responses: 0, failed: 0, statusCounts: {} };
+      aggregate.requests++;
+    }
+    if (observeEndpoint) diagnostics.observedRequests++;
+    if (aggregate || observeEndpoint) requests.set(request, { endpoint: observeEndpoint ? endpoint : '', aggregate });
   };
   const onResponse = response => {
-    const endpoint = requests.get(response.request());
+    const recorded = requests.get(response.request());
+    if (!recorded) return;
+    const { endpoint, aggregate } = recorded;
+    const status = response.status();
+    if (aggregate) {
+      aggregate.responses++;
+      if (Number.isInteger(status) && status >= 100 && status <= 599) {
+        aggregate.statusCounts[status] = (aggregate.statusCounts[status] || 0) + 1;
+      }
+    }
     if (!endpoint || diagnostics.responses.length >= 8) return;
     const headers = response.headers();
-    const status = response.status();
     const entry = { endpoint, status, retryAt: instagramLoginRetryAt(headers['retry-after']), result: 'unknown' };
     diagnostics.responses.push(entry);
     const length = Number(headers['content-length']);
@@ -311,12 +337,18 @@ function observeLoginResponses(page, diagnostics) {
       }).catch(() => {}));
     }
   };
+  const onFailed = request => {
+    const aggregate = requests.get(request)?.aggregate;
+    if (aggregate) aggregate.failed++;
+  };
   page.on('request', onRequest);
   page.on('response', onResponse);
+  page.on('requestfailed', onFailed);
   return {
     stop() {
       page.off('request', onRequest);
       page.off('response', onResponse);
+      page.off('requestfailed', onFailed);
     },
     async finish() {
       if (!pending.length) return;
@@ -326,6 +358,32 @@ function observeLoginResponses(page, diagnostics) {
       } finally { clearTimeout(timer); }
     },
   };
+}
+
+async function submissionValidity(input) {
+  return input?.evaluate(node => {
+    const validity = node.validity;
+    if (!validity) return null;
+    return {
+      willValidate: node.willValidate === true, valid: validity.valid, missing: validity.valueMissing,
+      typeMismatch: validity.typeMismatch, patternMismatch: validity.patternMismatch, badInput: validity.badInput,
+      customError: validity.customError,
+    };
+  }).catch(() => null) ?? null;
+}
+
+async function nativeLoginAction(form, button) {
+  const buttonTarget = await button?.evaluate(node => {
+    if (!node.form || !['submit', 'image'].includes(node.type)) return null;
+    if (!node.hasAttribute('formaction') && !node.hasAttribute('formmethod')) return null;
+    const method = node.hasAttribute('formmethod') ? node.formMethod : node.form.method;
+    return method === 'post' ? (node.hasAttribute('formaction') ? node.formAction : node.form.action) : '';
+  }).catch(() => null);
+  const target = buttonTarget ?? await form.evaluate(node => node.tagName === 'FORM' && node.method === 'post' ? node.action : '').catch(() => '');
+  if (instagramSameOriginPostFamily(target, 'POST') !== 'login-form-post') return '';
+  const url = new URL(target);
+  url.hash = '';
+  return url.href;
 }
 
 function loginTransportStop(diagnostics) {
@@ -369,7 +427,9 @@ export async function waitForLoginAttemptResult(page, context, timeout = 15000, 
   throw new InstagramRefreshError('login-unconfirmed', `Instagram hat den einmaligen Login noch nicht bestätigt (${await diagnosePage(page)}). Kein automatischer Neuversuch.`);
 }
 
-export async function submitLoginForm(page, context, passwordInput, { resultTimeout = 15000, diagnostics = createLoginDiagnostics() } = {}) {
+export async function submitLoginForm(page, context, passwordInput, {
+  resultTimeout = 15000, diagnostics = createLoginDiagnostics(), usernameInput,
+} = {}) {
   if (typeof page.url === 'function') assertLoginOrigin(page);
   const form = containingLoginForm(passwordInput);
   if (await form.count() !== 1 || diagnostics.submitActionCount !== 0) {
@@ -377,17 +437,24 @@ export async function submitLoginForm(page, context, passwordInput, { resultTime
   }
   const loginButton = form.getByRole('button', { name: /^(Log in|Einloggen|Anmelden)$/i }).first();
   const submitButton = form.locator('button[type="submit"]').first();
-  const action = await loginButton.isVisible() ? () => loginButton.click({ timeout: 5000 })
-    : await submitButton.isVisible() ? () => submitButton.click({ timeout: 5000 })
-      : () => passwordInput.press('Enter', { timeout: 5000 });
+  const named = await loginButton.isVisible();
+  const button = named ? loginButton : await submitButton.isVisible() ? submitButton : null;
   await verifyLoginControl(passwordInput);
+  diagnostics.actionKind = named ? 'named-login-button' : button ? 'native-submit-button' : 'enter-fallback';
+  diagnostics.chosenButtonDisabled = button ? await button.isDisabled().catch(() => null) : null;
+  diagnostics.submissionFields = {
+    username: await submissionValidity(usernameInput),
+    password: await submissionValidity(passwordInput),
+  };
+  const exactAction = await nativeLoginAction(form, button);
   diagnostics.stage = 'submit';
   if (typeof page.url === 'function') diagnostics.beforeRoute = instagramSessionRoute(page.url(), '');
-  const observer = observeLoginResponses(page, diagnostics);
+  const observer = observeLoginResponses(page, diagnostics, exactAction);
   try {
     diagnostics.submitActionCount = 1;
     try {
-      await action();
+      if (button) await button.click({ timeout: 5000 });
+      else await passwordInput.press('Enter', { timeout: 5000 });
     } catch {
       const blocked = loginTransportStop(diagnostics);
       if (blocked) throw blocked;
@@ -783,9 +850,9 @@ async function main(loginDiagnostics) {
     });
     const page = await context.newPage();
     loginDiagnostics.stage = 'form';
-    const { passwordInput } = await fillLoginForm(page, username, password);
+    const { usernameInput, passwordInput } = await fillLoginForm(page, username, password);
     loginDiagnostics.formFilled = true;
-    await submitLoginForm(page, context, passwordInput, { diagnostics: loginDiagnostics });
+    await submitLoginForm(page, context, passwordInput, { diagnostics: loginDiagnostics, usernameInput });
     loginDiagnostics.stage = 'challenge-and-session';
     await handleEmailCodeChallenge(page);
     await handleTwoFactor(page);

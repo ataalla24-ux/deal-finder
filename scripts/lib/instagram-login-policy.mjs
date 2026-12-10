@@ -70,6 +70,20 @@ export function instagramLoginRequestEndpoint(value, method) {
   return '';
 }
 
+export function instagramSameOriginPostFamily(value, method) {
+  if (method !== 'POST') return '';
+  try {
+    const url = new URL(value);
+    if (url.origin !== 'https://www.instagram.com' || url.username || url.password) return '';
+    const known = instagramLoginRequestEndpoint(value, method);
+    if (known) return known;
+    if (/^\/accounts\/login\/?$/.test(url.pathname)) return 'login-form-post';
+    if (/^\/(?:api\/v1\/)?bloks(?:\/|$)/.test(url.pathname)) return 'other-bloks';
+    if (/^\/(?:api\/graphql|graphql)(?:\/|$)/.test(url.pathname)) return 'graphql';
+    return 'other';
+  } catch { return ''; }
+}
+
 export function instagramLoginResponseResult(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return 'unknown';
   const code = String(value.error_type || value.errorType || value.message || '').toLowerCase();

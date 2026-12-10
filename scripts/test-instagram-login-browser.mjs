@@ -114,11 +114,93 @@ test('a single ordinary browser submit reports the exact observed HTTP hold with
   assert.doesNotMatch(JSON.stringify(diagnostics), /private|redacted-value|fixture-password|fixture-user/);
 });
 
+test('an exact native main-frame login document POST retains transport proof and a provider stop', async t => {
+  const { page, context } = await fixture(t, `
+    <form method="post" action="/accounts/login/?private-action=fixture-token">
+      <input name="username" required><input type="password" name="password" required>
+      <button type="submit">Log in</button>
+    </form>
+  `);
+  let posts = 0;
+  await page.route('**/accounts/login/**', route => {
+    assert.equal(route.request().method(), 'POST');
+    posts++;
+    return route.fulfill({ status: 403, body: 'private-response' });
+  });
+  const { passwordInput, usernameInput } = await fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false });
+  const diagnostics = createLoginDiagnostics();
+  await assert.rejects(submitLoginForm(page, context, passwordInput, { diagnostics, usernameInput }), { status: 'login-refused' });
+  assert.equal(posts, 1);
+  assert.equal(diagnostics.submitActionCount, 1);
+  assert.equal(diagnostics.actionKind, 'named-login-button');
+  assert.equal(diagnostics.chosenButtonDisabled, false);
+  assert.equal(diagnostics.submissionFields.username.valid, true);
+  assert.equal(diagnostics.submissionFields.password.valid, true);
+  assert.equal(diagnostics.observedRequests, 1);
+  assert.equal(diagnostics.sameOriginPosts, 1);
+  assert.deepEqual(diagnostics.responses, [{ endpoint: 'login-form-post', status: 403, retryAt: '', result: 'unknown' }]);
+  assert.deepEqual(diagnostics.postFamilies['login-form-post'].statusCounts, { 403: 1 });
+  assert.doesNotMatch(JSON.stringify(diagnostics), /private|fixture-token|fixture-password|fixture-user/);
+});
+
+test('scoped role login click records field validity and all same-origin POSTs without grading telemetry as login', async t => {
+  const { page, context } = await fixture(t, `
+    <form method="post" action="/accounts/login/?private-action=fixture-token" novalidate>
+      <input name="username" pattern="[a-z]+" required><input type="password" name="password" required>
+      <div role="button" tabindex="0" onclick="
+        window.clicks = (window.clicks || 0) + 1;
+        for (const url of ['/api/graphql?private-graphql=token','/api/v1/bloks/apps/fixture/','/accounts/login/?private-action=fixture-token','/logging/']) {
+          fetch(url,{method:'POST',body:'private-body'}).then(response => response.text()).catch(() => {});
+        }
+      ">Log in</div>
+    </form>
+  `);
+  let posts = 0;
+  await page.route(/\/(?:api\/graphql|api\/v1\/bloks|accounts\/login|logging)/, route => {
+    posts++;
+    return route.fulfill({ status: 403, headers: { 'Retry-After': '120' }, json: { error_type: 'bad_password', private: 'private-response' } });
+  });
+  const { passwordInput, usernameInput } = await fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false });
+  const diagnostics = createLoginDiagnostics();
+  await assert.rejects(submitLoginForm(page, context, passwordInput, { diagnostics, usernameInput, resultTimeout: 250 }), { status: 'login-unconfirmed' });
+  assert.equal(posts, 4);
+  assert.equal(await page.evaluate(() => window.clicks), 1);
+  assert.equal(diagnostics.actionKind, 'named-login-button');
+  assert.equal(diagnostics.chosenButtonDisabled, false);
+  assert.equal(diagnostics.submissionFields.username.patternMismatch, true);
+  assert.equal(diagnostics.observedRequests, 0);
+  assert.equal(diagnostics.sameOriginPosts, 4);
+  assert.deepEqual(diagnostics.responses, []);
+  for (const family of ['graphql', 'other-bloks', 'login-form-post', 'other']) {
+    assert.deepEqual(diagnostics.postFamilies[family], { requests: 1, responses: 1, failed: 0, statusCounts: { 403: 1 } });
+  }
+  assert.doesNotMatch(JSON.stringify(diagnostics), /private|fixture-token|fixture-password|fixture-user/);
+});
+
+test('a login route document POST in a subframe does not count as a login receipt', async t => {
+  const { page, context } = await fixture(t, `
+    <iframe name="secondary"></iframe>
+    <form method="post" action="/accounts/login/" target="secondary">
+      <input name="username"><input type="password" name="password"><button type="submit">Log in</button>
+    </form>
+  `);
+  await page.route('**/accounts/login/**', route => route.fulfill({ status: 403, body: 'private-subframe-body' }));
+  const { passwordInput, usernameInput } = await fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false });
+  const diagnostics = createLoginDiagnostics();
+  await assert.rejects(submitLoginForm(page, context, passwordInput, { diagnostics, usernameInput, resultTimeout: 250 }), { status: 'login-unconfirmed' });
+  assert.equal(diagnostics.sameOriginPosts, 1);
+  assert.equal(diagnostics.observedRequests, 0);
+  assert.deepEqual(diagnostics.postFamilies['login-form-post'].statusCounts, { 403: 1 });
+});
+
 test('a click failure may already have submitted and must not trigger a fallback submit', async () => {
   let clicks = 0;
   let enters = 0;
-  const button = { first() { return this; }, isVisible: async () => true, click: async () => { clicks++; throw new Error('ambiguous navigation timeout'); } };
-  const form = { count: async () => 1, getByRole: () => button, locator: () => button };
+  const button = {
+    first() { return this; }, isVisible: async () => true, isDisabled: async () => false, evaluate: async () => null,
+    click: async () => { clicks++; throw new Error('ambiguous navigation timeout'); },
+  };
+  const form = { count: async () => 1, getByRole: () => button, locator: () => button, evaluate: async () => '' };
   const passwordInput = { locator: () => form, evaluate: async () => true, press: async () => { enters++; } };
   await assert.rejects(submitLoginForm({}, {}, passwordInput), e => e.status === 'login-unconfirmed');
   assert.equal(clicks, 1);
