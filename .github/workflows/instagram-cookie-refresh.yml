@@ -1,4 +1,5 @@
 name: "Instagram Cookie Refresh (Manual)"
+run-name: "Instagram credentials check (manual)"
 
 on:
   workflow_dispatch:
@@ -15,13 +16,15 @@ concurrency:
 
 jobs:
   refresh-instagram-cookies:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/codex/instagram-credentials-check-20261210'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -40,6 +43,7 @@ jobs:
           INSTAGRAM_PASSWORD: ${{ secrets.INSTAGRAM_PASSWORD }}
           INSTAGRAM_TOTP_SECRET: ${{ secrets.INSTAGRAM_TOTP_SECRET }}
           INSTAGRAM_EMAIL_CODE: ${{ secrets.INSTAGRAM_EMAIL_CODE }}
+          INSTAGRAM_COOKIE_REFRESH_REPORT_PATH: ${{ runner.temp }}/instagram-check/raw-report.json
           INSTAGRAM_COOKIE_REFRESH_REASON: ${{ inputs.refresh_reason }}
           GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
           GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
@@ -48,7 +52,10 @@ jobs:
           GMAIL_INSTAGRAM_CODE_QUERY: ${{ secrets.GMAIL_INSTAGRAM_CODE_QUERY }}
           GMAIL_INSTAGRAM_CODE_POLL_TIMEOUT_MS: 90000
           GMAIL_INSTAGRAM_CODE_POLL_INTERVAL_MS: 5000
-        run: node scripts/refresh-instagram-cookies.mjs
+        run: |
+          mkdir -p "$RUNNER_TEMP/instagram-check"
+          chmod 700 "$RUNNER_TEMP/instagram-check"
+          node scripts/refresh-instagram-cookies.mjs > "$RUNNER_TEMP/instagram-check/private-login.log" 2>&1
 
       - name: Update GitHub Secrets
         if: steps.refresh.outputs.ok == 'true'
@@ -65,40 +72,34 @@ jobs:
           gh secret set INSTAGRAM_SESSIONID < "$SESSIONID_PATH"
           echo "Instagram cookie secrets updated."
 
-      - name: Notify Slack on refresh failure
-        if: failure()
-        env:
-          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
-          REFRESH_STATUS: ${{ steps.refresh.outputs.status }}
-          SHOULD_RETRY_LOGIN: ${{ steps.refresh.outputs.should_retry_login }}
+      - name: Write sanitized result
+        if: always()
         run: |
-          if [ -z "$SLACK_BOT_TOKEN" ] || [ -z "$SLACK_CHANNEL_ID" ]; then
-            echo "Slack secrets missing; skip notification."
-            exit 0
-          fi
-          node - <<'NODE'
-          const status = process.env.REFRESH_STATUS || 'failed';
-          const text = status === 'rate-limited'
-            ? '⏳ *Instagram Cookie Refresh rate-limited*\\nInstagram hat den Login vorübergehend gedrosselt. Keine Cookies rotieren; nach dem Cooldown manuell erneut versuchen.'
-            : status === 'login-rejected'
-              ? '⚠️ *Instagram lehnt den Server-Login ab*\\nEin falsches Passwort ist damit nicht bewiesen. Kein automatischer Neuversuch; vorhandene Cookies unverändert.'
-            : status === 'blocked'
-              ? '⚠️ *Instagram-Bestätigung erforderlich*\\nE-Mail-Code oder Sicherheitsprüfung noch offen. Kein automatischer Neuversuch; vorhandene Cookies unverändert.'
-            : process.env.SHOULD_RETRY_LOGIN === 'true'
-              ? '⚠️ *Instagram Cookie Refresh fehlgeschlagen*\\nDie Session ist ungültig oder Instagram verlangt eine Challenge. Bitte Login/2FA/Challenge prüfen.'
-              : `⚠️ *Instagram Cookie Refresh technisch fehlgeschlagen*\\nStatus: ${status}. Die vorhandenen Cookies wurden nicht ersetzt.`;
-          const response = await fetch('https://slack.com/api/chat.postMessage', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${process.env.SLACK_BOT_TOKEN}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ channel: process.env.SLACK_CHANNEL_ID, text }),
-          });
-          const data = await response.json();
-          if (!data.ok) {
-            console.error(`Slack notification failed: ${data.error || 'unknown_error'}`);
-            process.exit(1);
-          }
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const dir=path.join(process.env.RUNNER_TEMP,'instagram-check');
+          fs.mkdirSync(dir,{recursive:true});
+          let raw={};
+          try { raw=JSON.parse(fs.readFileSync(path.join(dir,'raw-report.json'),'utf8')); } catch {}
+          let log='';
+          try { log=fs.readFileSync(path.join(dir,'private-login.log'),'utf8'); } catch {}
+          const allowed=new Set(['ok','manual-only','rate-limited','blocked','login-rejected','login-unconfirmed','invalid-session','form-mismatch','wrong-account','validation-failed','cookie-choice-unconfirmed','failed']);
+          const result={checkedAt:new Date().toISOString(),status:allowed.has(raw.status)?raw.status:'unreported',ok:raw.ok===true,loginAttemptDeclared:raw.loginAttempted===true,successfulSubmitMarkers:log.split('Instagram login submit: one attempt').length-1,shouldRetryLogin:false,ownProfileVerified:raw.ok===true&&!!raw.validation,hasSessionCookie:raw.diagnostics?.hasSessionCookie===true,httpStatus:Number.isInteger(raw.httpStatus)?raw.httpStatus:null,needsTwoFactor:/2FA ab, aber INSTAGRAM_TOTP_SECRET fehlt/.test(log),needsEmailCode:/verlangt einen E-Mail-Bestätigungscode/.test(log),formUnavailable:/Login-Formular nicht gefunden/.test(log),configuredAccountMatchesExpected:Boolean(process.env.EXPECTED_ACCOUNT_MATCH==='true')};
+          delete result.configuredAccountMatchesExpected;
+          fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify(result,null,2)+'\n');
+          console.log(JSON.stringify(result));
           NODE
+
+      - name: Upload sanitized result only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram-login-result
+          path: ${{ runner.temp }}/instagram-check/result.json
+          retention-days: 7
+
+      - name: Clear private diagnostics
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/instagram-check/private-login.log" "$RUNNER_TEMP/instagram-check/raw-report.json"
