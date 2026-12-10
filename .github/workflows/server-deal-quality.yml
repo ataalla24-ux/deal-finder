@@ -45,6 +45,9 @@ on:
       - 'reviews/native-artwork-observation.json'
       - 'reviews/native-artwork/**'
       - 'scripts/refresh-maintenance-evidence.mjs'
+      - 'scraper/lieferando-offer-validity.js'
+      - 'scripts/test-lieferando-offer-validity.mjs'
+      - 'reviews/live-deal-integrity-policy.json'
       - 'scripts/refresh-food-redemptions.mjs'
       - 'scripts/food-redemption-sources.mjs'
       - 'scripts/test-food-redemption-refresh.mjs'
@@ -122,7 +125,7 @@ jobs:
         run: |
           node --test scripts/test-ai-credit-budget.mjs scripts/test-automatic-maintenance.mjs scripts/test-cheapest-city-flights.mjs scripts/test-live-deal-enrichment.mjs scripts/test-server-quality.mjs scripts/test-server-operations.mjs scripts/test-source-operations-monitor.mjs scripts/test-source-publication-yield.mjs scripts/test-server-blog.mjs scripts/test-lightweight-state-committer.mjs scripts/test-native-artwork-review.mjs scripts/test-server-quality-publication-workflow.mjs
           node scripts/test-pre-publication-title.mjs
-          node --test scripts/test-original-social-copy.mjs scripts/test-food-redemption-refresh.mjs scripts/test-food-redemption-sources.mjs
+          node --test scripts/test-original-social-copy.mjs scripts/test-food-redemption-refresh.mjs scripts/test-food-redemption-sources.mjs scripts/test-lieferando-offer-validity.mjs
           node scripts/test-deal-photo-contract.mjs
           node --test scripts/test-original-deal-photos.mjs
           node --test scripts/test-automatic-deal-photos.mjs

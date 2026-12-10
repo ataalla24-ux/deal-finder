@@ -1,0 +1,145 @@
+import { createHash } from 'node:crypto';
+import { load } from 'cheerio';
+import { stripEnrichmentNotice } from './deal-enrichment-state.js';
+
+const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
+const fold = value => clean(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const menuUrl = /^https:\/\/www\.lieferando\.at\/(?:speisekarte|en\/menu)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const campaign = /\bsuper[ -]?deals\b/i;
+const claimFields = ['id','brand','url','approvedAt','postalCode','address','distance','location','latitude','longitude','title','description','promotionEvidence','price','originalPrice',
+  'discount','discountPercent','minimumSpend','conditions','couponCode','validFrom','validOn','validUntil','expires'];
+export const lieferandoClaimHash = deal => digest(claimFields.map(key => [key,
+  key === 'description' ? clean(stripEnrichmentNotice(deal[key])) : deal[key] ?? null]));
+export const lieferandoEditHash = (deal, edits = []) => digest(edits.filter(row => row.dealId
+  ? row.dealId === deal.id : Boolean(row.url && row.url === deal.url)));
+export function isLieferandoOfferDeal(deal) {
+  return Boolean(deal?.id && Number.isFinite(Date.parse(deal.approvedAt))
+    && (menuUrl.test(deal.url) || /lieferando/i.test(`${deal.title} ${deal.description}`) && campaign.test(`${deal.title} ${deal.description}`))
+    && !/^lieferando(?:\+| plus)?$/i.test(clean(deal.brand)));
+}
+export function lieferandoMenuUrlFor(deal) {
+  if (!isLieferandoOfferDeal(deal)) return null;
+  if (menuUrl.test(deal.url)) return deal.url;
+  // Reviewed primary menu identity for this already approved creator post. This
+  // is a read destination only, never current discount evidence or a new pin.
+  if (deal.id === 'meta-ig-17957451630296459' && deal.url === 'https://www.instagram.com/reel/Df6-pVox_B_/'
+    && deal.brand === 'Cios Grill' && fold(deal.address || deal.distance) === 'franzjosefskai151010wien')
+    return 'https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai';
+  return null;
+}
+const nextAt = now => new Date(+now + 24 * 3600000).toISOString();
+const sealed = row => ({ ...row, receiptHash: digest(row) });
+
+// A fresh HTTP 200, a 'Super Deals' category and an empty uninitialized offer
+// array are NOT offer evidence. The actual 2026-12-10 SSR pages have both fetch
+// completion flags false. This parser deliberately fails closed on that shape.
+// Only a complete, exact restaurant page with one explicit, visible, unqualified
+// Super Deals campaign statement can support a current rate or explicit end.
+export function createLieferandoOfferObservation(deal, page, now = new Date(), edits = []) {
+  const url = lieferandoMenuUrlFor(deal);
+  const base = { version: 1, sourceKind: 'lieferando-current-promotion-v1', dealId: deal.id,
+    sourceUrl: url, brand: deal.brand, approvedAt: deal.approvedAt, claimHash: lieferandoClaimHash(deal),
+    editHash: lieferandoEditHash(deal, edits), checkedAt: now.toISOString(), nextAttemptAt: nextAt(now), status: 'unverified' };
+  const unknown = reason => sealed({ ...base, reason });
+  if (!url || page?.finalUrl !== url || page.status !== 200 || typeof page.html !== 'string'
+    || Buffer.byteLength(page.html) > 4000000) return unknown('current-menu-unavailable');
+  const $ = load(page.html);
+  const canonical = $('link[rel=canonical]');
+  if (canonical.length !== 1 || canonical.attr('href') !== url) return unknown('menu-identity-unconfirmed');
+  let state;
+  try { const scripts = $('script#__NEXT_DATA__'); if (scripts.length !== 1) return unknown('menu-state-unavailable');
+    state = JSON.parse(scripts.text()).props.appProps.preloadedState;
+  } catch { return unknown('menu-state-unavailable'); }
+  const restaurant = state?.common?.menu?.restaurantInfo?.restaurant;
+  const current = state?.menu?.restaurant;
+  const slug = url.split('/').at(-1);
+  const restaurantSlug = restaurant?.uniqueSlug;
+  const restaurantName = restaurant?.brand?.name;
+  const expectedName = url !== deal.url && deal.id === 'meta-ig-17957451630296459' ? "Cio's Grill am Schwedenplatz" : deal.brand;
+  const postal = clean(deal.postalCode) || clean(`${deal.address || ''} ${deal.distance || ''}`).match(/\b(1(?:0[1-9]|1\d|2[0-3])0)\b/)?.[1];
+  if (!restaurant?.id || restaurantSlug !== slug || fold(restaurantName) !== fold(expectedName)
+    || current?.cdn?.restaurant?.httpStatusCode !== 200
+    || String(current.cdn.restaurant.restaurantId) !== String(restaurant.id)
+    || !postal || restaurant.location?.postalCode !== postal
+    || url !== deal.url && fold(restaurant.location?.streetAddress) !== 'franzjosefskai15' || fold(restaurant.location?.city) !== 'wien') return unknown('menu-identity-unconfirmed');
+  if (current.menu?.isOfferFetchFinished !== true || current.restaurantPromotions?.isFetchFinished !== true)
+    return unknown('promotion-data-incomplete');
+  if (state.common?.shippingType?.isDetected !== true || state.common?.shippingType?.selectedShippingType !== 'delivery') return unknown('ordering-channel-unconfirmed');
+  $('script,style,noscript,template,svg,nav,footer,[hidden],[aria-hidden=true]').remove();
+  $('[style]').filter((_, el) => /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style'))).remove();
+  if ($('main h1').length !== 1 || fold($('main h1').text()) !== fold(expectedName)) return unknown('visible-merchant-unconfirmed');
+  const statements = new Set();
+  $('main').find('[data-qa*="promotion"],[data-qa*="offer"],[data-test-id*="promotion"],[data-test-id*="offer"],article,section').each((_, el) => {
+    const card = $(el);
+    if (card.find('article,section').length || card.find('h2,h3,h4').length > 1) return;
+    const copy = card.clone(); copy.find('br').replaceWith(' '); copy.find('p,li,div,h2,h3,h4,span').append(' ');
+    const text = clean(copy.text());
+    if (text.length <= 450 && campaign.test(text)) statements.add(text);
+  });
+  if (statements.size !== 1 || !campaign.test(`${deal.title} ${deal.description}`)) return unknown('campaign-not-unambiguously-confirmed');
+  const text = [...statements][0];
+  // Conditional/personalized rates, item prices, multiple percentages and other
+  // campaigns require review. Never carry old item prices into a new rate.
+  if (/abholung|collection|pickup|neukund|mitglied|personal|gutschein|code|\bapp\b|mindestens|bestellwert|\bab\s+\d|\b(?:€|EUR)\b|\d\s*€|\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|uhr|bis\s+\d)/i.test(text))
+    return unknown('campaign-conditions-ambiguous');
+  const ended = /^(?:Super[ -]?Deals[.:]?\s*)?(?:Keine Super[ -]?Deals (?:mehr )?verfügbar\.?|(?:Die )?Super[ -]?Deals(?:-Aktion)? (?:ist |sind )?(?:beendet|abgelaufen)\.?)$/i.test(text);
+  const rate = text.match(/^(?:Super[ -]?Deals[.:]?\s*)?(?:bis zu\s+)?(?<!\d)([1-9]\d?)\s*%\s*(?:Rabatt\s*)?auf\s+(?:ausgewählte\s+)?(?:Lieferando[ -])?Super[ -]?Deals[.!]?$/i);
+  const percents = [...text.matchAll(/(?<!\d)(\d{1,3})\s*%/g)].map(m => Number(m[1]));
+  if (!ended && (!rate || new Set(percents).size !== 1 || percents[0] !== Number(rate[1]))) return unknown('current-discount-not-confirmed');
+  const observation = { text, percent: ended ? null : Number(rate[1]), upTo: !ended && /bis zu/i.test(rate[0]),
+    ended, serviceType: 'delivery', restaurantId: String(restaurant.id), slug, postalCode: postal };
+  return sealed({ ...base, status: 'verified', observation, contentHash: digest(observation) });
+}
+
+export function assessLieferandoOfferValidity(deal, { now = new Date(), cache = {}, edits = [], policy = {} } = {}) {
+  if (!isLieferandoOfferDeal(deal)) return null;
+  const unverified = reason => ({ status: 'unverified', reason });
+  const row = cache.lieferandoOffers?.[deal.id];
+  if (!row) return unverified(lieferandoMenuUrlFor(deal) ? 'current-offer-proof-missing' : 'verified-menu-url-missing');
+  const { receiptHash, ...unsigned } = row;
+  const at = Date.parse(row.checkedAt), maxAge = Math.min(24, policy.lieferandoFreshness?.maxAgeHours || 24) * 3600000;
+  if (row.version !== 1 || row.sourceKind !== 'lieferando-current-promotion-v1' || receiptHash !== digest(unsigned)
+    || row.dealId !== deal.id || row.sourceUrl !== lieferandoMenuUrlFor(deal) || row.brand !== deal.brand
+    || row.approvedAt !== deal.approvedAt || row.editHash !== lieferandoEditHash(deal, edits)
+    || !Number.isFinite(at) || at > +now || +now - at >= maxAge) return unverified('current-offer-proof-stale-or-unbound');
+  if (row.status !== 'verified' || row.contentHash !== digest(row.observation)) return unverified(row.reason || 'current-offer-unconfirmed');
+  const o = row.observation;
+  const provenance = { kind: row.sourceKind, sourceUrl: row.sourceUrl, verifiedAt: row.checkedAt, checkedAt: row.checkedAt,
+    sourceHash: row.contentHash, contentHash: row.contentHash, currentRead: true };
+  if (o?.serviceType !== 'delivery' || o.postalCode !== (clean(deal.postalCode) || clean(`${deal.address || ''} ${deal.distance || ''}`).match(/\b(1(?:0[1-9]|1\d|2[0-3])0)\b/)?.[1]) || !o.restaurantId || o.slug !== row.sourceUrl.split('/').at(-1)
+    || !campaign.test(`${deal.title} ${deal.description}`)) return unverified('campaign-binding-changed');
+  if (row.claimHash !== lieferandoClaimHash(deal)) {
+    // Replayed owner edits and already corrected copies are both exact-bound.
+    const prior = cache.lieferandoCorrections?.[deal.id];
+    if (!prior || prior.sourceHash !== row.contentHash || prior.resultHash !== lieferandoClaimHash(deal)
+      || prior.inputHash !== row.claimHash) return unverified('published-claim-changed-since-read');
+  }
+  const approvedCopy = `${deal.title} ${clean(stripEnrichmentNotice(deal.description))}`;
+  if (new Set([...approvedCopy.matchAll(/(?<!\d)([1-9]\d?)\s*%/g)].map(m => Number(m[1]))).size !== 1
+    || /abholung|collection|pickup|neukund|stammkund|bestandskund|student|premium|mitglied|personal|gutschein|\bcode\b|\bapp\b|mindestens|bestellwert|\bab\s+\d|\d\s*\+\s*\d|\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b|\b(?:uhr|abends|mittags|morgens|vormittags|nachmittags)\b/i.test(approvedCopy))
+    return unverified('approved-ordering-or-eligibility-scope-ambiguous');
+  if (o.ended === true) return { status: 'ended', reason: 'explicit-current-super-deals-ended', provenance };
+  if (!Number.isInteger(o.percent) || o.percent < 1 || o.percent > 99) return unverified('invalid-current-discount');
+  // Broader claim fields require their own current product/condition proof.
+  if (['price','originalPrice','discount','discountPercent','minimumSpend','conditions','couponCode'].some(k => deal[k] != null && deal[k] !== ''))
+    return unverified('structured-price-or-conditions-need-review');
+  const patch = {
+    title: `${deal.brand}: ${o.upTo ? 'bis zu ' : ''}${o.percent} % auf Lieferando-Super-Deals`,
+    description: `Bei ${deal.brand} gelten bei Lieferung über Lieferando ${o.upTo ? 'bis zu ' : ''}${o.percent} % Rabatt auf ausgewählte Super Deals. Maßgeblich sind die aktuell im Bestellmenü angezeigten Aktionsartikel. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.`,
+    ...(deal.promotionEvidence ? { promotionEvidence: `${o.upTo ? 'bis zu ' : ''}${o.percent}% Lieferando Super Deals` } : {})
+  };
+  const manualCopy = Boolean(deal.liveEditedAt && !deal.liveEditedFields?.length
+    || (deal.editedInSlack || deal.slackEditedAt || deal.slackFormEditTs) && !deal.slackEditedFields?.length) || [...(deal.liveEditedFields || []), ...(deal.slackEditedFields || [])].some(k => ['title','description','promotionEvidence'].includes(k))
+    || edits.some(e => (e.dealId ? e.dealId === deal.id : e.url === deal.url) && ['title','description','promotionEvidence'].some(k => Object.hasOwn(e,k)));
+  if (manualCopy && !policy.lieferandoFreshness?.manualOverrides?.some(o => o.id === deal.id && o.url === deal.url
+    && o.brand === deal.brand && o.approvedAt === deal.approvedAt && o.editHash === lieferandoEditHash(deal, edits)))
+    return unverified('new-owner-copy-awaits-current-authorization');
+  const resultHash = lieferandoClaimHash({ ...deal, ...patch });
+  if (resultHash === lieferandoClaimHash(deal)) return { status: 'confirmed', reason: 'current-super-deals-confirmed', provenance };
+  // Locked photo reviews bind the published copy as well as the image. Keep the
+  // existing approval boundary: a changed offer must not poison the whole feed
+  // writer with a stale image receipt or silently inherit an old photo check.
+  if (deal.approvedDealImage?.status === 'locked') return unverified('changed-offer-needs-bound-photo-review');
+  return { status: 'changed', reason: 'current-super-deals-copy-reconciled', patch, provenance, inputHash: row.claimHash, resultHash };
+}

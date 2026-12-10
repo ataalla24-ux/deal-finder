@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { integrityFallbackDue } from './commit-generated.mjs';
 import { captureApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+import { createLieferandoOfferObservation, lieferandoClaimHash } from '../scraper/lieferando-offer-validity.js';
 
 const SCRIPT_PATH = fileURLToPath(new URL('./commit-generated.mjs', import.meta.url));
 const FEED = 'docs/deals.json';
@@ -24,6 +25,8 @@ const SOURCE_INPUTS = [
   'reviews/enrichment-inputs.json',
   'scraper/deal-enrichment-state.js',
   'scraper/delivery-menu-evidence.js',
+  'scraper/lieferando-offer-validity.js',
+  'scraper/deal-moderation-utils.js',
   'scraper/source-http-policy.js',
   'scraper/offer-period-fields.js',
   'scripts/deals-feed-contract.mjs',
@@ -311,6 +314,36 @@ test('a report-only integrity sweep publishes every assessed ID and preserves un
   const status = JSON.parse(remoteText(f, 'docs/deal-integrity-status.json'));
   assert.equal(status.assessedCount, 1); assert.equal(status.liveCount, 1);
   assert.equal(remoteText(f, 'README.md'), 'Concurrent documentation stays intact');
+});
+
+test('a delivery correction publishes its receipt cache with feed and map even when the caller selected only the feed', t => {
+  const now = new Date(), deal = { id: 'delivery-fixture', brand: 'Fixture Pizza', title: '40 % auf Super Deals',
+    description: '40 % auf ausgewählte Lieferando Super Deals.', address: 'Beispielgasse 1, 1010 Wien',
+    approvedAt: new Date(+now - 86400000).toISOString(), url: 'https://www.lieferando.at/speisekarte/fixture-pizza' };
+  const state = { common: { shippingType: { isDetected: true, selectedShippingType: 'delivery' },
+    menu: { restaurantInfo: { restaurant: { id: 'fixture-restaurant', uniqueSlug: 'fixture-pizza', brand: { name: deal.brand },
+      location: { postalCode: '1010', city: 'Wien' } } } } }, menu: { restaurant: {
+    cdn: { restaurant: { httpStatusCode: 200, restaurantId: 'fixture-restaurant' } },
+    menu: { isOfferFetchFinished: true }, restaurantPromotions: { isFetchFinished: true } } } };
+  const html = `<link rel="canonical" href="${deal.url}"><script id="__NEXT_DATA__">`
+    + JSON.stringify({ props: { appProps: { preloadedState: state } } })
+    + `</script><main><h1>${deal.brand}</h1><article><h2>Super Deals</h2><p>30 % Rabatt auf ausgewählte Super Deals.</p></article></main>`;
+  const observation = createLieferandoOfferObservation(deal, { status: 200, finalUrl: deal.url, html }, now);
+  assert.equal(observation.status, 'verified', observation.reason);
+  const f = fixture(t, { integrity: true, initialDeals: [deal] }); denyNetwork(f);
+  const policyFile = 'reviews/live-deal-integrity-policy.json', cacheFile = 'reviews/maintenance-source-evidence.json';
+  const policy = JSON.parse(fs.readFileSync(path.join(f.local, policyFile), 'utf8'));
+  write(f.local, policyFile, { ...policy, lieferandoFreshness: { enabled: true, maxAgeHours: 24, ownerAuthorizedAt: now.toISOString() } });
+  write(f.local, cacheFile, { lieferandoOffers: { [deal.id]: observation } });
+  commit(f.local, 'Seed synthetic complete delivery observation');
+  run('git', ['push', 'origin', 'main'], f.local);
+  const result = generate(f, [FEED]);
+  assert.equal(result.status, 0, result.output);
+  const feed = JSON.parse(remoteText(f, FEED)), cache = JSON.parse(remoteText(f, cacheFile));
+  assert.match(feed.deals[0].title, /30 %/);
+  assert.equal(cache.lieferandoCorrections[deal.id].inputHash, lieferandoClaimHash(deal));
+  assert.equal(cache.lieferandoCorrections[deal.id].resultHash, lieferandoClaimHash(feed.deals[0]));
+  assert.deepEqual(JSON.parse(remoteText(f, MAP)).dealIds, [deal.id]);
 });
 
 test('a report-only integrity sweep cannot publish a fresh status for a concurrently changed feed', t => {

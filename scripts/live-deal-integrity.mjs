@@ -2,13 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { maintainFeedFile, maintainDeals, protectedFields } from './automatic-deal-maintenance.mjs';
+import { maintainFeedFile, maintainDeals, protectedFields, assessAutomaticExpiry } from './automatic-deal-maintenance.mjs';
 import { assessLiveDealDuplicates } from './live-deal-duplicates.mjs';
 import { auditLiveDealSourceConsistency } from './live-deal-source-consistency.mjs';
 import { computeDealsFeedVersion } from './deals-feed-contract.mjs';
 import { redactPublishedCommunityDraft } from './community-public-boundary.mjs';
 import { stripEnrichmentNotice } from '../scraper/deal-enrichment-state.js';
 import { sanitizePublicDealText } from '../scraper/public-deal-text.js';
+import { assessLieferandoOfferValidity, lieferandoMenuUrlFor, lieferandoClaimHash } from '../scraper/lieferando-offer-validity.js';
+import { moderationReasonForDeal } from '../scraper/deal-moderation-utils.js';
 
 export const INTEGRITY_POLICY = 'reviews/live-deal-integrity-policy.json';
 export const INTEGRITY_STATE = 'reviews/live-deal-integrity-state.json';
@@ -51,7 +53,8 @@ const assessedCoreFields = ['id','url','sourceUrl','evidencePostUrl','brand','ti
   'validOn','validFrom','validUntil','expires','expiryKind','expiresSource','expirySource',
   'expiresOriginal','expiryDisplayText','flight','metaGraphCaption','metaGraphOcrText','postCaption',
   'sourcePublishedAt','sourcePublishedAtSource','approvedAt','approvedExpiryEvidence',
-  'forceKeep','liveForceKeep','campaignId','liveEditedFields','slackEditedFields'];
+  'forceKeep','liveForceKeep','campaignId','liveEditedFields','slackEditedFields',
+  'discount','discountPercent','price','originalPrice','minimumSpend','conditions','promotionEvidence'];
 function assessedCoreHash(deals) {
   return hash(deals.map(original => {
     const deal = sanitizePublicDealText({ ...original });
@@ -63,6 +66,97 @@ function rowsOf(result) { return Array.isArray(result) ? result : result?.entrie
 function assertCoverage(rows, deals, label) {
   if (!Array.isArray(rows) || rows.length !== deals.length || new Set(rows.map(row => row.id)).size !== deals.length
     || rows.some(row => !deals.some(deal => deal.id === row.id))) throw Error(`${label} must assess every deal exactly once`);
+}
+
+const lieferandoQuarantine = kind => ['lieferando-current-offer-unverified', 'lieferando-current-offer-ended'].includes(kind);
+const editFingerprint = (deal, edits) => hash(matchingEdits(deal, edits));
+const deliveryPatchFields = new Set(['title', 'description', 'promotionEvidence']);
+const offerReadAt = assessment => Date.parse(assessment?.provenance?.checkedAt || assessment?.provenance?.verifiedAt);
+
+// Current delivery discounts require a positive, recent provider observation.
+// A hold is deliberately distinct from an offer expiry. Keep the approved card
+// intact so a later exact source confirmation can restore it safely.
+export function reconcileLieferandoFreshness(deals, { state, cache = {}, edits = [], policy = {}, maintenancePolicy = {},
+  moderation = {}, now = new Date(), assess = assessLieferandoOfferValidity } = {}) {
+  const result = { deals: [...deals], quarantined: [], corrections: [], recovered: [], assessments: [] };
+  if (policy.lieferandoFreshness?.enabled !== true) return result;
+  const maxAge = policy.lieferandoFreshness.maxAgeHours;
+  if (!Number.isFinite(maxAge) || maxAge <= 0 || maxAge > 24) throw Error('Invalid Lieferando freshness limit');
+  const fresh = assessment => Number.isFinite(offerReadAt(assessment)) && offerReadAt(assessment) <= +now
+    && +now - offerReadAt(assessment) < maxAge * 3600000;
+  const positive = assessment => ['confirmed', 'changed'].includes(assessment?.status) && fresh(assessment);
+  const blocked = deal => protectedOffer(deal, edits, maintenancePolicy)
+    || moderationReasonForDeal(deal, moderation)
+    || (lieferandoMenuUrlFor(deal) && moderationReasonForDeal({ ...deal, url: lieferandoMenuUrlFor(deal) }, moderation));
+  const holds = state.quarantined.filter(row => lieferandoQuarantine(row.kind) && !row.recoveredAt);
+  const candidates = [...deals], recoveryRows = new Map(), existing = new Set(deals.map(row => row.id));
+  for (const previous of holds) {
+    const deal = previous.originalDeal;
+    if (!deal || existing.has(previous.id) || previous.id !== deal.id || blocked(deal)
+      || !Number.isFinite(Date.parse(deal.approvedAt)) || Date.parse(deal.approvedAt) > +now
+      || previous.fingerprint !== recoveryFingerprint(deal) || previous.editFingerprint !== editFingerprint(deal, edits)
+      || state.quarantined.some(row => row.id === deal.id && !lieferandoQuarantine(row.kind))
+      || assessAutomaticExpiry(deal, { now, edits, policy: maintenancePolicy }).eligible) continue;
+    const assessment = assess(deal, { now, cache, edits, policy });
+    if (!positive(assessment) || !(offerReadAt(assessment) > Date.parse(previous.quarantinedAt))) continue;
+    candidates.push(deal); existing.add(deal.id); recoveryRows.set(deal.id, previous);
+  }
+  result.deals = [];
+  for (const original of candidates) {
+    const assessment = assess(original, { now, cache, edits, policy });
+    if (!assessment || blocked(original)) { result.deals.push(original); continue; }
+    let decision = assessment;
+    // The parser owns source/claim/manual-override validation. This integration
+    // separately bounds the mutation and refuses malformed success receipts.
+    if (['confirmed', 'changed'].includes(decision.status) && !fresh(decision)) {
+      decision = { status: 'unverified', reason: 'current-offer-proof-not-fresh', provenance: decision.provenance };
+    }
+    if (['confirmed', 'changed'].includes(decision.status) && holds.some(row => row.id === original.id
+      && row.fingerprint === recoveryFingerprint(original) && !(offerReadAt(decision) > Date.parse(row.quarantinedAt)))) {
+      decision = { status: 'unverified', reason: 'current-offer-proof-predates-hold', provenance: decision.provenance };
+    }
+    const keys = Object.keys(decision.patch || {});
+    if (decision.status === 'changed' && (!keys.length || keys.some(key => !deliveryPatchFields.has(key))
+      || !decision.provenance || policy.sourceBackedCorrections !== true)) {
+      decision = { status: 'unverified', reason: 'current-offer-change-needs-safe-patch', provenance: decision.provenance };
+    }
+    result.assessments.push({ id: original.id, ...decision });
+    if (!['confirmed', 'changed'].includes(decision.status)) {
+      const kind = decision.status === 'ended' ? 'lieferando-current-offer-ended' : 'lieferando-current-offer-unverified';
+      const fingerprint = recoveryFingerprint(original);
+      let previous = state.quarantined.find(row => row.id === original.id && row.kind === kind
+        && row.fingerprint === fingerprint && !row.recoveredAt);
+      const replay = Boolean(previous);
+      if (!previous) {
+        previous = { id: original.id, fingerprint, kind, quarantinedAt: now.toISOString(), decision,
+          editFingerprint: editFingerprint(original, edits), originalDeal: redactPublishedCommunityDraft(structuredClone(original)) };
+        state.quarantined.push(previous);
+      }
+      result.quarantined.push({ id: original.id, kind, decision, ...(replay ? { replay: true } : {}) });
+      continue;
+    }
+    const deal = decision.status === 'changed' ? { ...original, ...decision.patch } : original;
+    if (decision.status === 'changed') {
+      const correction = { id: original.id, inputHash: recoveryFingerprint(original), resultHash: recoveryFingerprint(deal),
+        patch: decision.patch, provenance: decision.provenance, at: now.toISOString(), method: 'current-lieferando-offer' };
+      if (!state.corrections.some(row => row.inputHash === correction.inputHash && row.resultHash === correction.resultHash
+        && row.method === correction.method)) state.corrections.push(correction);
+      result.corrections.push(correction);
+      cache.lieferandoCorrections ||= {};
+      cache.lieferandoCorrections[original.id] = { inputHash: decision.inputHash || lieferandoClaimHash(original),
+        resultHash: lieferandoClaimHash(deal), sourceHash: decision.provenance.sourceHash || decision.provenance.contentHash };
+    }
+    const prior = recoveryRows.get(original.id);
+    if (prior) result.recovered.push({ id: original.id, previous: prior, provenance: decision.provenance });
+    // An approved old snapshot may re-enter through an existing collector. A
+    // fresh positive proof closes its old hold too, without creating new approval.
+    for (const row of holds) if (row.id === original.id && row.fingerprint === recoveryFingerprint(original)
+      && row.editFingerprint === editFingerprint(original, edits) && offerReadAt(decision) > Date.parse(row.quarantinedAt)) {
+      if (!result.recovered.some(recovery => recovery.previous === row)) result.recovered.push({ id: original.id, previous: row, provenance: decision.provenance });
+    }
+    result.deals.push(deal);
+  }
+  return result;
 }
 
 // This is a local check over evidence captured by the existing source APIs.
@@ -85,11 +179,14 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     confirmedExpirySweep: policy.confirmedExpirySweep === true, includeSourceEvidence: true });
   const sourceEvidence = maintenance.sourceEvidence;
   if (!(sourceEvidence instanceof Map)) throw Error('Missing complete maintenance source context');
-  const sourceRows = rowsOf(auditLiveDealSourceConsistency(maintenance.deals, { now, sourceEvidence, edits, policy: maintenancePolicy }));
-  assertCoverage(sourceRows, maintenance.deals, 'Source consistency');
   const state = read(root, INTEGRITY_STATE, { version: 1, quarantined: [], corrections: [] });
   if (state.version !== 1 || !Array.isArray(state.quarantined) || !Array.isArray(state.corrections)) throw Error('Invalid integrity recovery state');
-  const quarantined = [], corrections = [], review = new Set();
+  const maintenanceCache = read(root, 'reviews/maintenance-source-evidence.json', {}), beforeCache = JSON.stringify(maintenanceCache);
+  const delivery = reconcileLieferandoFreshness(maintenance.deals, { state, edits, policy, maintenancePolicy, now,
+    cache: maintenanceCache, moderation: read(root, 'docs/deal-moderation.json', {}) });
+  const sourceRows = rowsOf(auditLiveDealSourceConsistency(delivery.deals, { now, sourceEvidence, edits, policy: maintenancePolicy }));
+  assertCoverage(sourceRows, delivery.deals, 'Source consistency');
+  const quarantined = [...delivery.quarantined], corrections = [...delivery.corrections], review = new Set();
   const remember = (deal, decision, kind) => {
     const fingerprint = recoveryFingerprint(deal);
     if (!state.quarantined.some(row => row.id === deal.id && row.fingerprint === fingerprint && row.kind === kind)) {
@@ -99,13 +196,14 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     quarantined.push({ id: deal.id, kind, decision });
   };
   let deals = [];
-  for (const original of maintenance.deals) {
+  for (const original of delivery.deals) {
     let deal = original;
     let row = sourceRows.find(entry => entry.id === deal.id);
     const fields = protectedFields(deal, edits);
     const protectedByOwner = protectedOffer(deal, edits, maintenancePolicy);
     const copyOrPeriodProtected = [...fields].some(field => ['title','description','brand'].includes(field) || periodField(field));
     const previous = state.quarantined.find(entry => entry.id === deal.id
+      && !lieferandoQuarantine(entry.kind)
       && entry.fingerprint === recoveryFingerprint(deal)
       && entry.originalDeal && recoveryFingerprint(entry.originalDeal) === entry.fingerprint);
     // Losing access to the source must not silently resurrect the exact offer
@@ -120,6 +218,7 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
       continue;
     }
     const priorCorrection = state.corrections.find(entry => entry.id === deal.id
+      && entry.method !== 'current-lieferando-offer'
       && entry.inputHash === recoveryFingerprint(deal));
     if (priorCorrection && row.status === 'review' && !protectedByOwner && !copyOrPeriodProtected) {
       remember(deal, { ...row, priorVerifiedCorrection: priorCorrection,
@@ -175,15 +274,23 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
   }
   for (const row of maintenance.report.review || []) review.add(row.id);
   const liveIds = new Set(deals.map(deal => deal.id));
+  const restored = [];
+  for (const recovery of delivery.recovered) if (liveIds.has(recovery.id)) {
+    recovery.previous.recoveredAt = now.toISOString();
+    recovery.previous.recoveryProvenance = recovery.provenance;
+    restored.push({ id: recovery.id, kind: recovery.previous.kind, provenance: recovery.provenance });
+  }
   const report = { version: 1, checkedAt: now.toISOString(), inputFeedVersion: computeDealsFeedVersion(input),
     assessedCount: input.length, finalCount: deals.length, assessedIds: input.map(deal => deal.id),
     finalIds: deals.map(deal => deal.id), finalAssessedCoreHash: assessedCoreHash(deals), source: sourceRows, duplicates,
     expiry: { initial: maintenance.report.expiry, afterCorrections: afterCorrections.report.expiry }, expired: maintenance.report.hidden,
     corrections: [...maintenance.report.corrected, ...corrections], quarantined,
+    lieferando: { assessments: delivery.assessments, restored, maxAgeHours: policy.lieferandoFreshness?.maxAgeHours || null },
     reviewIds: [...review].filter(id => liveIds.has(id)),
     providerRequests: 0, modelRequests: 0, humanApprovalRequiredForNewDeals: true };
   const changed = JSON.stringify(deals) !== JSON.stringify(input);
   if (apply) {
+    if (JSON.stringify(maintenanceCache) !== beforeCache) write(root, 'reviews/maintenance-source-evidence.json', maintenanceCache);
     write(root, 'reviews/automatic-deal-maintenance-state.json', maintenance.state);
     write(root, INTEGRITY_STATE, state);
     write(root, INTEGRITY_REPORT, report);
@@ -209,11 +316,16 @@ export function finalizeIntegrityStatus({ root = process.cwd(), now = new Date()
     expiredRemoved: report.expired.length,
     duplicatesRemoved: report.quarantined.filter(row => row.kind === 'confirmed-duplicate').length,
     sourceConflictsQuarantined: report.quarantined.filter(row => row.kind === 'confirmed-source-conflict').length,
+    lieferandoUnverifiedQuarantined: report.quarantined.filter(row => row.kind === 'lieferando-current-offer-unverified').length,
+    lieferandoEndedQuarantined: report.quarantined.filter(row => row.kind === 'lieferando-current-offer-ended').length,
+    lieferandoRestored: report.lieferando?.restored?.length || 0,
     corrected: new Set(report.corrections.map(row => row.id)).size,
     reviewRequired: report.reviewIds.length,
     expectedCheckIntervalMinutes: policy.expectedCheckIntervalMinutes,
     staleAfter: new Date(Date.parse(report.checkedAt) + 2 * policy.expectedCheckIntervalMinutes * 60000).toISOString(),
-    sourceVerification: 'available source-bound evidence; unknown evidence remains review',
+    sourceVerification: policy.lieferandoFreshness?.enabled === true
+      ? 'available source-bound evidence; unverified dynamic Lieferando offers are held, other unknown evidence remains review'
+      : 'available source-bound evidence; unknown evidence remains review',
     providerRequests: 0, modelRequests: 0 };
   write(root, INTEGRITY_STATUS, status);
   return status;

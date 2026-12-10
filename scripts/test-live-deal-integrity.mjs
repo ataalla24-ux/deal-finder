@@ -5,7 +5,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { captureApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
-import { runLiveDealIntegrity, finalizeIntegrityStatus, INTEGRITY_STATUS, INTEGRITY_REPORT, INTEGRITY_STATE } from './live-deal-integrity.mjs';
+import { createLieferandoOfferObservation, lieferandoClaimHash } from '../scraper/lieferando-offer-validity.js';
+import { runLiveDealIntegrity, reconcileLieferandoFreshness, finalizeIntegrityStatus, INTEGRITY_STATUS, INTEGRITY_REPORT, INTEGRITY_STATE } from './live-deal-integrity.mjs';
 
 const now = new Date('2026-11-28T10:00:00Z');
 const read = (root, file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -141,4 +142,190 @@ test('malformed IDs and disabled prerequisite fail before publishing a misleadin
   write(root, 'reviews/automatic-maintenance-policy.json', { version: 1, enabled: false });
   await assert.rejects(runLiveDealIntegrity({ root, now }), /requires enabled source-backed maintenance/);
   assert.equal(fs.existsSync(path.join(root, INTEGRITY_STATUS)), false);
+});
+
+const deliveryNow = new Date('2026-12-10T12:00:00.000Z');
+const deliveryPolicy = { sourceBackedCorrections: true,
+  lieferandoFreshness: { enabled: true, maxAgeHours: 24, ownerAuthorizedAt: '2026-12-10' } };
+const deliveryDeal = { id: 'delivery-fixture', brand: 'Fixture Pizza', title: '40 % auf ausgewählte Super Deals',
+  description: '40 % Rabatt auf ausgewählte Pizzen bei Online-Bestellung über Lieferando.',
+  url: 'https://www.lieferando.at/speisekarte/fixture-pizza', approvedAt: '2026-12-01T10:00:00.000Z',
+  photoUrl: 'https://example.test/approved-pizza.jpg', approvedDealImage: { status: 'locked', sha256: 'approved-image' },
+  address: 'Beispielgasse 1, 1010 Wien', votes: 7 };
+const deliveryState = () => ({ version: 1, quarantined: [], corrections: [] });
+const deliveryProof = checkedAt => ({ sourceUrl: deliveryDeal.url, checkedAt,
+  contentHash: 'a'.repeat(64), kind: 'current-lieferando-menu-offer' });
+const runDelivery = (deals, state, assess, options = {}) => reconcileLieferandoFreshness(deals, {
+  state, assess, now: deliveryNow, policy: deliveryPolicy, ...options });
+
+test('unverified delivery offers are held separately from expiry and old manual text cannot reintroduce them', () => {
+  const state = deliveryState(), original = { ...deliveryDeal, liveEditedFields: ['title', 'description'] };
+  const edits = [{ dealId: original.id, title: original.title, description: original.description,
+    editedBy: 'owner-copy-review', updatedAt: '2026-12-01T10:05:00Z' }];
+  const unavailable = () => ({ status: 'unverified', reason: 'offer-response-incomplete' });
+  const result = runDelivery([original], state, unavailable, { edits });
+  assert.deepEqual(result.deals, []);
+  assert.equal(result.quarantined[0].kind, 'lieferando-current-offer-unverified');
+  assert.deepEqual(state.quarantined[0].originalDeal, original);
+  assert.equal(state.quarantined[0].editFingerprint.length, 64);
+  assert.deepEqual(state.corrections, []);
+  const replay = runDelivery([{ ...original, lastVerifiedAt: deliveryNow.toISOString() }], state, unavailable, { edits });
+  assert.equal(replay.deals.length, 0);
+  assert.equal(replay.quarantined[0].replay, true);
+  assert.equal(state.quarantined.length, 1);
+  assert.equal(runDelivery([], state, unavailable, { edits }).deals.length, 0);
+});
+
+test('fresh affirmative proof recovers only the same approved original with intact edits and image', () => {
+  const state = deliveryState(), edits = [{ dealId: deliveryDeal.id, photoUrl: deliveryDeal.photoUrl }];
+  runDelivery([deliveryDeal], state, () => ({ status: 'unverified', reason: 'source-http-403' }), { edits });
+  const later = new Date(+deliveryNow + 3600000);
+  const assess = () => ({ status: 'confirmed', reason: 'current-offer-confirmed', provenance: deliveryProof(later.toISOString()) });
+  const recovered = runDelivery([], state, assess, { now: later, edits });
+  assert.deepEqual(recovered.deals, [deliveryDeal]);
+  assert.equal(recovered.recovered.length, 1);
+  assert.deepEqual(recovered.deals[0].approvedDealImage, deliveryDeal.approvedDealImage);
+  assert.equal(state.quarantined[0].recoveredAt, undefined, 'full integrity must still run expiry and duplicate guards');
+  const ownerChanged = [...edits, { dealId: deliveryDeal.id, title: 'Ein neuer manuell geprüfter Titel' }];
+  assert.equal(runDelivery([], state, assess, { now: later, edits: ownerChanged }).deals.length, 0);
+  state.quarantined[0].recoveredAt = later.toISOString();
+  assert.equal(runDelivery([], state, assess, { now: later, edits }).deals.length, 0, 'closed holds cannot restore a later removed offer');
+});
+
+test('delivery recovery refuses moderation, another quarantine, unapproved records and tampered original claims', () => {
+  const later = new Date(+deliveryNow + 3600000);
+  const assess = () => ({ status: 'confirmed', reason: 'current-offer-confirmed', provenance: deliveryProof(later.toISOString()) });
+  const held = () => { const state = deliveryState(); runDelivery([deliveryDeal], state, () => ({ status: 'unverified', reason: 'unavailable' })); return state; };
+  for (const moderation of [{ hiddenDeals: [{ id: deliveryDeal.id }] }, { blockedUrls: [deliveryDeal.url] },
+    { blockedProviders: ['Fixture Pizza'] }]) {
+    assert.equal(runDelivery([], held(), assess, { now: later, moderation }).deals.length, 0);
+  }
+  const other = held(); other.quarantined.push({ id: deliveryDeal.id, kind: 'confirmed-duplicate' });
+  assert.equal(runDelivery([], other, assess, { now: later }).deals.length, 0);
+  const tampered = held(); tampered.quarantined[0].originalDeal.title = '90 % Rabatt';
+  assert.equal(runDelivery([], tampered, assess, { now: later }).deals.length, 0);
+  const unapproved = deliveryState(), raw = { ...deliveryDeal, approvedAt: undefined };
+  runDelivery([raw], unapproved, () => ({ status: 'unverified', reason: 'unavailable' }));
+  assert.equal(runDelivery([], unapproved, assess, { now: later }).deals.length, 0);
+});
+
+test('delivery success never accepts stale, future, or pre-quarantine observations', () => {
+  for (const at of [new Date(+deliveryNow - 24 * 3600000).toISOString(), new Date(+deliveryNow + 1).toISOString(), 'invalid']) {
+    const result = runDelivery([deliveryDeal], deliveryState(), () => ({ status: 'confirmed', provenance: deliveryProof(at) }));
+    assert.equal(result.deals.length, 0);
+    assert.equal(result.quarantined[0].kind, 'lieferando-current-offer-unverified');
+  }
+  const state = deliveryState(); runDelivery([deliveryDeal], state, () => ({ status: 'unverified', reason: 'unavailable' }));
+  const sameObservation = () => ({ status: 'confirmed', provenance: deliveryProof(deliveryNow.toISOString()) });
+  assert.equal(runDelivery([], state, sameObservation, { now: new Date(+deliveryNow + 3600000) }).deals.length, 0);
+});
+
+test('validated delivery changes stay confined to offer claims and preserve unrelated approved fields', () => {
+  const state = deliveryState(), patch = { title: '30 % auf ausgewählte Super Deals',
+    description: '30 % Rabatt auf ausgewählte Pizzen bei Online-Bestellung über Lieferando.' };
+  const assess = () => ({ status: 'changed', reason: 'current-discount-changed', patch, provenance: deliveryProof(deliveryNow.toISOString()) });
+  const result = runDelivery([deliveryDeal], state, assess);
+  assert.deepEqual(result.deals, [{ ...deliveryDeal, ...patch }]);
+  assert.equal(state.corrections[0].method, 'current-lieferando-offer');
+  assert.equal(state.corrections.length, 1);
+  runDelivery([deliveryDeal], state, assess);
+  assert.equal(state.corrections.length, 1);
+  for (const unsafe of [{ ...patch, id: 'replacement-id' }, { ...patch, photoUrl: 'https://example.test/new.jpg' },
+    { ...patch, discountPercent: 30 }, { ...patch, validUntil: '2027-01-01' }, {}]) {
+    const result = runDelivery([deliveryDeal], deliveryState(), () => ({ ...assess(), patch: unsafe }));
+    assert.equal(result.deals.length, 0);
+    assert.equal(result.quarantined[0].decision.reason, 'current-offer-change-needs-safe-patch');
+  }
+  const disabled = runDelivery([deliveryDeal], deliveryState(), assess, { policy: { ...deliveryPolicy, sourceBackedCorrections: false } });
+  assert.equal(disabled.deals.length, 0);
+});
+
+test('explicit owner keeps remain authoritative and true provider end uses a distinct hold', () => {
+  const assess = () => ({ status: 'ended', reason: 'complete-current-offer-response-confirms-end', provenance: deliveryProof(deliveryNow.toISOString()) });
+  const result = runDelivery([deliveryDeal], deliveryState(), assess);
+  assert.equal(result.quarantined[0].kind, 'lieferando-current-offer-ended');
+  for (const edit of [{ dealId: deliveryDeal.id, forceKeep: true }, { dealId: deliveryDeal.id, restoreDeal: deliveryDeal }]) {
+    assert.deepEqual(runDelivery([deliveryDeal], deliveryState(), assess, { edits: [edit] }).deals, [deliveryDeal]);
+  }
+  assert.deepEqual(runDelivery([deliveryDeal], deliveryState(), assess, { policy: {} }).deals, [deliveryDeal]);
+});
+
+// Synthetic complete provider response: actual December SSR observations did
+// not set these completion flags and are not represented as positive evidence.
+function completeDeliveryPage(deal, { percent = 30, completed = true, ended = false } = {}) {
+  const state = { common: { shippingType: { isDetected: true, selectedShippingType: 'delivery' },
+    menu: { restaurantInfo: { restaurant: { id: 'fixture-restaurant', uniqueSlug: deal.url.split('/').at(-1),
+      brand: { name: deal.brand }, location: { postalCode: '1010', city: 'Wien' } } } } },
+  menu: { restaurant: { cdn: { restaurant: { httpStatusCode: 200, restaurantId: 'fixture-restaurant' } },
+    menu: { isOfferFetchFinished: completed }, restaurantPromotions: { isFetchFinished: completed } } } };
+  return { finalUrl: deal.url, status: 200, html: `<html><head><link rel="canonical" href="${deal.url}"></head><body>`
+    + `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { appProps: { preloadedState: state } } })}</script>`
+    + `<main><h1>${deal.brand}</h1><article><h2>Super Deals</h2><p>${ended ? 'Keine Super Deals mehr verfügbar.' : `${percent} % Rabatt auf ausgewählte Super Deals.`}</p></article></main></body></html>` };
+}
+function enableDeliveryFixture(root) {
+  write(root, INTEGRITY_POLICY_FOR_TEST, { ...read(root, INTEGRITY_POLICY_FOR_TEST), ...deliveryPolicy });
+}
+const INTEGRITY_POLICY_FOR_TEST = 'reviews/live-deal-integrity-policy.json';
+function saveDeliveryObservation(root, deal, page, checkedAt) {
+  const cachePath = 'reviews/maintenance-source-evidence.json';
+  const cache = fs.existsSync(path.join(root, cachePath)) ? read(root, cachePath) : {};
+  const row = createLieferandoOfferObservation(deal, page, checkedAt, read(root, 'docs/live-deal-edits.json').edits);
+  cache.lieferandoOffers = { ...cache.lieferandoOffers, [deal.id]: row };
+  write(root, cachePath, cache);
+  return row;
+}
+
+test('real parser and integrity preserve an incomplete offer, then recover and persist a complete source-backed rate change', async t => {
+  const currentDeal = { ...deliveryDeal }; delete currentDeal.approvedDealImage;
+  const root = fixture(t, [currentDeal]); enableDeliveryFixture(root);
+  const incomplete = saveDeliveryObservation(root, currentDeal, completeDeliveryPage(currentDeal, { completed: false }), deliveryNow);
+  assert.equal(incomplete.status, 'unverified');
+  const first = await runLiveDealIntegrity({ root, now: deliveryNow });
+  assert.equal(first.deals.length, 0); assert.equal(first.report.expired.length, 0);
+  assert.equal(first.report.quarantined[0].kind, 'lieferando-current-offer-unverified');
+  const publicStatus = read(root, INTEGRITY_STATUS);
+  assert.equal(publicStatus.expiredRemoved, 0); assert.equal(publicStatus.lieferandoUnverifiedQuarantined, 1);
+  const later = new Date(+deliveryNow + 3600000);
+  const complete = saveDeliveryObservation(root, currentDeal, completeDeliveryPage(currentDeal), later);
+  assert.equal(complete.status, 'verified', complete.reason);
+  const restored = await runLiveDealIntegrity({ root, now: later });
+  assert.equal(restored.deals.length, 1); assert.equal(restored.report.lieferando.restored.length, 1);
+  assert.match(restored.deals[0].title, /30 %/); assert.doesNotMatch(restored.deals[0].description, /40 %/);
+  assert.deepEqual(restored.deals[0].approvedDealImage, currentDeal.approvedDealImage);
+  assert.equal(restored.deals[0].approvedAt, currentDeal.approvedAt);
+  assert.equal(read(root, INTEGRITY_STATE).quarantined[0].recoveredAt, later.toISOString());
+  const correction = read(root, 'reviews/maintenance-source-evidence.json').lieferandoCorrections[currentDeal.id];
+  assert.equal(correction.inputHash, lieferandoClaimHash(currentDeal));
+  assert.equal(correction.resultHash, lieferandoClaimHash(restored.deals[0]));
+  const repeated = await runLiveDealIntegrity({ root, now: new Date(+later + 1000) });
+  assert.equal(repeated.deals.length, 1); assert.equal(repeated.changed, false);
+  assert.equal(repeated.report.lieferando.assessments[0].status, 'confirmed');
+  write(root, 'docs/deals.json', { deals: [] });
+  const laterRemoval = await runLiveDealIntegrity({ root, now: new Date(+later + 2000) });
+  assert.equal(laterRemoval.deals.length, 0, 'a successful old recovery cannot undo a later removal');
+});
+
+test('real integrity rechecks expiry on recovered delivery records before marking their hold resolved', async t => {
+  const original = { ...deliveryDeal, validUntil: '2026-12-10', expiryKind: 'end', expires: '2026-12-10T23:00:00.000Z',
+    description: `${deliveryDeal.description} Angebot gültig bis 10.12.2026.` };
+  original.approvedExpiryEvidence = captureApprovedExpiryEvidence(original, { now: deliveryNow, verifiedAt: original.approvedAt,
+    sourceText: original.description });
+  assert.ok(original.approvedExpiryEvidence);
+  const root = fixture(t, [original]); enableDeliveryFixture(root);
+  await runLiveDealIntegrity({ root, now: deliveryNow });
+  const later = new Date('2026-12-11T12:00:00.000Z');
+  const proof = saveDeliveryObservation(root, original, completeDeliveryPage(original), later);
+  assert.equal(proof.status, 'verified', proof.reason);
+  const result = await runLiveDealIntegrity({ root, now: later });
+  assert.equal(result.deals.length, 0);
+  assert.equal(result.report.lieferando.restored.length, 0);
+  assert.equal(read(root, INTEGRITY_STATE).quarantined[0].recoveredAt, undefined);
+});
+
+test('final integrity status detects post-assessment changes to structured delivery claims', async t => {
+  const root = fixture(t, [deliveryDeal]);
+  await runLiveDealIntegrity({ root, now: deliveryNow });
+  const feed = read(root, 'docs/deals.json'); feed.deals[0].discountPercent = 99;
+  write(root, 'docs/deals.json', feed);
+  assert.throws(() => finalizeIntegrityStatus({ root, now: deliveryNow }), /no longer matches final offer content/);
 });

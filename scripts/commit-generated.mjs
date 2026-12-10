@@ -64,6 +64,8 @@ const MAP_INPUT_FILES = [
   'reviews/enrichment-inputs.json',
   'scraper/deal-enrichment-state.js',
   'scraper/delivery-menu-evidence.js',
+  'scraper/lieferando-offer-validity.js',
+  'scraper/deal-moderation-utils.js',
   'scraper/source-http-policy.js',
   'scraper/offer-period-fields.js',
   'scripts/deals-feed-contract.mjs',
@@ -778,6 +780,7 @@ async function main() {
     integrity = await runLiveDealIntegrity();
     if (integrity.enabled) {
       options.patterns.push(...INTEGRITY_OUTPUTS, 'reviews/automatic-deal-maintenance-state.json');
+      if (statusChanged('reviews/maintenance-source-evidence.json')) options.patterns.push('reviews/maintenance-source-evidence.json');
       console.log(`Live integrity: ${integrity.report.assessedCount} checked, ${integrity.report.expired.length} expired, ${integrity.report.quarantined.length} quarantined, ${integrity.report.reviewIds.length} need source review`);
     }
   }

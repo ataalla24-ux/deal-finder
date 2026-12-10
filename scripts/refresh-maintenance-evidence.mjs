@@ -7,6 +7,7 @@ import { extractIamstudentApprovalSourceEvidence, isSupportedIamstudentApprovalU
 import { extractMarktguruCashbackEvidence, isSupportedMarktguruUrl, reviewedMarktguruCopy } from '../scraper/marktguru-cashback-evidence.js';
 import { isReviewedDeliveryMenu, matchesDeliveryOffer, extractDeliveryOffer } from '../scraper/delivery-menu-evidence.js';
 import { needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
+import { isLieferandoOfferDeal, lieferandoMenuUrlFor, createLieferandoOfferObservation, assessLieferandoOfferValidity } from '../scraper/lieferando-offer-validity.js';
 import { canonicalInstagramPostKey } from '../scraper/deal-evidence-utils.js';
 
 const read = (root, file, fallback) => { try { return JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return fallback; throw e; } };
@@ -78,7 +79,17 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   if (requireSameDay && fs.existsSync(path.join(root, `reviews/${localDay(now)}-daily-blog.json`))) {
     return { report: { checkedAt: now.toISOString(), status: 'existing-daily-blog', sourceRequests: 0, offerPageAttempts: 0 } };
   }
-  const feed = read(root, 'docs/deals.json', {}), deals = feed.deals || [];
+  const feed = read(root, 'docs/deals.json', {}), live = feed.deals || [];
+  const integrityPolicy = read(root, 'reviews/live-deal-integrity-policy.json', {});
+  const freshnessEnabled = integrityPolicy.enabled === true && integrityPolicy.lieferandoFreshness?.enabled === true;
+  const edits = read(root, 'docs/live-deal-edits.json', {}).edits || [];
+  const recovery = freshnessEnabled ? read(root, 'reviews/live-deal-integrity-state.json', {}).quarantined || [] : [];
+  // Retain already-approved hidden offers in the same bounded refresh rotation.
+  // Reading is not recovery; the integrity gate independently checks moderation,
+  // edit hashes, current source proof and all normal publication rules.
+  const deals = [...new Map([...live, ...recovery.filter(r => r.kind?.startsWith('lieferando-') && !r.recoveredAt)
+    .map(r => r.originalDeal).filter(d => d && !live.some(x => x.id === d.id))].map(d => [d.id,d])).values()];
+  const dynamicDelivery = deal => freshnessEnabled && isLieferandoOfferDeal(deal) && Boolean(lieferandoMenuUrlFor(deal));
   const cache = read(root, 'reviews/maintenance-source-evidence.json', { version: 1, entries: {} });
   cache.entries ||= {};
   // Cached readers and lightweight Slack state commits do not install parsers.
@@ -152,7 +163,7 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
       return text;
     };
     cache.foodRedemptions ||= {};
-    const deliveryUrls = deals.filter(isReviewedDeliveryMenu).map(d => d.url);
+    const deliveryUrls = deals.filter(d => isReviewedDeliveryMenu(d) || dynamicDelivery(d)).map(d => dynamicDelivery(d) ? lieferandoMenuUrlFor(d) : d.url);
     allowDeliveryPage = url => !paused(url) && allowFoodOfferPage({ url, state: cache.foodRedemptions, now,
       getRobots, remaining: () => 5 - sourceRequests, deliveryUrls });
     const manifest = read(root, 'reviews/deal-redemptions.json', { reviews: [] });
@@ -162,10 +173,14 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   }
   const missing = deals.filter(d => hasOnlyPreviewDescription(d) || pendingDescription(d));
   const candidates = deals.filter(d => carrierSupported(d.url) || publicSupported(d.url) && reviewablePublicCopy(d, now)
+    || allowDeliveryPage && dynamicDelivery(d)
     || allowDeliveryPage && isReviewedDeliveryMenu(d) && dueDescription(d, now)
       && editableSource(d) && !editedCopyFields(d).includes('description'));
-  const selected = [...new Map(candidates.map(d => [d.url, d])).values()]
-    .sort((a, b) => Number(dueDescription(b, now)) - Number(dueDescription(a, now))
+  const selected = [...new Map(candidates.map(d => [dynamicDelivery(d) ? lieferandoMenuUrlFor(d) : d.url, d])).values()]
+    .sort((a, b) => (freshnessEnabled ?
+      (Date.parse((dynamicDelivery(a) ? cache.lieferandoOffers?.[a.id] : cache.entries[a.url])?.checkedAt) || 0)
+        - (Date.parse((dynamicDelivery(b) ? cache.lieferandoOffers?.[b.id] : cache.entries[b.url])?.checkedAt) || 0) : 0)
+      || Number(dueDescription(b, now)) - Number(dueDescription(a, now))
       || (requireSameDay ? Number(b.category === 'essen') - Number(a.category === 'essen') : 0)
       || (Date.parse(cache.entries[a.url]?.checkedAt) || 0) - (Date.parse(cache.entries[b.url]?.checkedAt) || 0));
   const deferred = new Map();
@@ -175,64 +190,71 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   };
   let requests = checkedRouteUrls.length;
   for (const deal of selected) {
-    const previous = cache.entries[deal.url];
+    const lieferando = dynamicDelivery(deal);
+    const sourceUrl = lieferando ? lieferandoMenuUrlFor(deal) : deal.url;
+    const previous = lieferando ? cache.lieferandoOffers?.[deal.id] : cache.entries[sourceUrl];
     const freshDayNeeded = requireSameDay && previous?.status === 'verified'
       && Number.isFinite(Date.parse(previous.checkedAt)) && localDay(new Date(previous.checkedAt)) !== localDay(now);
-    const delivery = isReviewedDeliveryMenu(deal);
-    const parserVersion = delivery ? 1 : publicSupported(deal.url) ? 4 : 3;
-    const hostPauses = publicSupported(deal.url) ? Object.values(cache.entries).filter(row => {
-      try { return new URL(row.url).origin === new URL(deal.url).origin && [401, 403, 429].includes(row.httpStatus)
+    const delivery = lieferando || isReviewedDeliveryMenu(deal);
+    const parserVersion = delivery ? 1 : publicSupported(sourceUrl) ? 4 : 3;
+    const hostPauses = publicSupported(sourceUrl) ? Object.values(cache.entries).filter(row => {
+      try { return new URL(row.url).origin === new URL(sourceUrl).origin && [401, 403, 429].includes(row.httpStatus)
         && (!Number.isFinite(Date.parse(row.nextAttemptAt)) || Date.parse(row.nextAttemptAt) > +now); } catch { return false; }
     }) : [];
-    const origin = new URL(deal.url).origin;
+    const origin = new URL(sourceUrl).origin;
     const routePause = cache.foodRedemptions?.pauses?.[origin];
     const routeRobots = cache.foodRedemptions?.robots?.[origin];
-    const knownRoute = Object.values(cache.foodRedemptions?.pages || {}).some(proof => proof.url === deal.url)
-      || readRouteUrls.has(deal.url);
+    const knownRoute = Object.values(cache.foodRedemptions?.pages || {}).some(proof => proof.url === sourceUrl)
+      || readRouteUrls.has(sourceUrl);
     const routeBlocked = Date.parse(routePause) > +now || knownRoute && Date.parse(routeRobots?.expiresAt) > +now
-      && !routeRobots.paths.includes(deal.url);
+      && !routeRobots.paths.includes(sourceUrl);
     const originPause = pauseState[origin]?.retryAt;
     if (offline) { note(deal, 'offline'); continue; }
     if (hostPauses.length || originPause && (!Number.isFinite(Date.parse(originPause)) || Date.parse(originPause) > +now)) {
       note(deal, 'host-pause', [...hostPauses.map(row => row.nextAttemptAt), originPause]); continue;
     }
     if (routeBlocked) { note(deal, 'source-access-pause', [routePause, routeRobots?.expiresAt]); continue; }
-    if (checkedRouteUrls.includes(deal.url)) { note(deal, 'checked-by-redemption-refresh'); continue; }
-    if (previous?.parserVersion === parserVersion && Date.parse(previous?.nextAttemptAt) > +now && !freshDayNeeded) {
+    if (checkedRouteUrls.includes(sourceUrl)) { note(deal, 'checked-by-redemption-refresh'); continue; }
+    if ((lieferando || previous?.parserVersion === parserVersion) && Date.parse(previous?.nextAttemptAt) > +now && !freshDayNeeded) {
       note(deal, 'source-cooldown', [previous.nextAttemptAt]); continue;
     }
     if (requests >= 4 || sourceRequests >= 5) { note(deal, 'run-request-budget'); continue; }
-    if (delivery && !await allowDeliveryPage(deal.url)) {
-      const external = hostPause(deal.url);
+    if (delivery && !await allowDeliveryPage(sourceUrl)) {
+      const external = hostPause(sourceUrl);
       const gate = cache.foodRedemptions?.robots?.[origin];
       const until = cache.foodRedemptions?.pauses?.[origin];
       if (external) note(deal, 'source-access-pause', [external.nextAttemptAt]);
-      else if (Date.parse(until) > +now || Date.parse(gate?.expiresAt) > +now && !gate.paths.includes(deal.url)) {
-        note(deal, 'source-access-pause', [until, !gate?.paths.includes(deal.url) && gate?.expiresAt]);
+      else if (Date.parse(until) > +now || Date.parse(gate?.expiresAt) > +now && !gate.paths.includes(sourceUrl)) {
+        note(deal, 'source-access-pause', [until, !gate?.paths.includes(sourceUrl) && gate?.expiresAt]);
       } else note(deal, 'run-request-budget');
       continue;
     }
     requests++;
-    let next = { url: deal.url, parserVersion, checkedAt: now.toISOString(), nextAttemptAt: new Date(+now + 86400000).toISOString(), status: 'deferred' };
+    let next = { url: sourceUrl, parserVersion, checkedAt: now.toISOString(), nextAttemptAt: new Date(+now + 86400000).toISOString(), status: 'deferred' };
     try {
-      const page = await get(deal.url);
-      if (page.finalUrl !== deal.url) throw Error('unexpected-source-redirect');
+      const page = await get(sourceUrl);
+      if (page.finalUrl !== sourceUrl) throw Error('unexpected-source-redirect');
       if (page.status && page.status !== 200) throw Object.assign(Error('source-http'), { httpStatus: page.status });
-      if (delivery) {
+      if (lieferando) {
+        cache.lieferandoOffers ||= {};
+        const observation = createLieferandoOfferObservation(deal, { ...page, status: page.status || 200 }, now, edits);
+        cache.lieferandoOffers[deal.id] = observation;
+        next = { ...next, reason: observation.reason || 'current-promotion-handled-by-integrity' };
+      } else if (delivery) {
         const text = extractDeliveryOffer(deal, page.html, page.finalUrl, now);
         next = text ? { ...next, status: 'verified', sourceKind: 'delivery-offer-card', dealId: deal.id, brand: deal.brand,
           text, hash: digest(text) } : { ...next, reason: 'promotion-not-confirmed-on-current-menu' };
-      } else if (publicSupported(deal.url)) {
-        const evidence = isSupportedIamstudentApprovalUrl(deal.url)
-          ? extractIamstudentApprovalSourceEvidence(page.html, deal.url, page.finalUrl)
-          : isSupportedMarktguruUrl(deal.url) ? extractMarktguruCashbackEvidence(page.html, deal.url, page.finalUrl)
-            : extractApprovalSourceEvidence(page.html, deal.url, page.finalUrl);
+      } else if (publicSupported(sourceUrl)) {
+        const evidence = isSupportedIamstudentApprovalUrl(sourceUrl)
+          ? extractIamstudentApprovalSourceEvidence(page.html, sourceUrl, page.finalUrl)
+          : isSupportedMarktguruUrl(sourceUrl) ? extractMarktguruCashbackEvidence(page.html, sourceUrl, page.finalUrl)
+            : extractApprovalSourceEvidence(page.html, sourceUrl, page.finalUrl);
         const entry = createMaintenanceSourceEntry(deal, evidence, now);
         next = entry || { ...next, reason: evidence?.blockingReason || 'source-not-confirmed' };
       } else {
-      const parsed = parseDreiDetail(page.html, deal.url, { previous: deals, now });
+      const parsed = parseDreiDetail(page.html, sourceUrl, { previous: deals, now });
       if (!parsed.deal) next.reason = parsed.reason || 'source-not-confirmed';
-      else if (!sameMerchant(parsed.deal.brand, deal.brand, deal.url)) next.reason = 'merchant-identity-changed';
+      else if (!sameMerchant(parsed.deal.brand, deal.brand, sourceUrl)) next.reason = 'merchant-identity-changed';
       else {
         const text = clean(parsed.deal.evidence?.textSample);
         if (!text || text.length > 16000) throw Error('invalid-source-text');
@@ -247,7 +269,13 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
         next.nextAttemptAt = new Date(Math.max(+now + 86400000, Number.isFinite(retry) ? retry : 0)).toISOString();
       }
     }
-    cache.entries[deal.url] = next;
+    if (lieferando && cache.lieferandoOffers?.[deal.id]?.checkedAt !== now.toISOString()) {
+      cache.lieferandoOffers ||= {};
+      cache.lieferandoOffers[deal.id] = createLieferandoOfferObservation(deal, null, now, edits);
+      // The failed observation remains distinct from an ended offer. Keep the
+      // real provider deadline in the shared host cache, even beyond 24 hours.
+    }
+    cache.entries[sourceUrl] = next;
   }
   const verified = maintenanceEvidenceFor(deals, cache, now);
   const unresolvedReason = deal => {
@@ -260,7 +288,10 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     return { reason: (supported(deal.url) || isReviewedDeliveryMenu(deal)) ? previous?.reason || 'refresh-deferred' : 'no-reviewed-source-adapter',
       nextAttemptAt: Number.isFinite(next) && next > +now ? new Date(next).toISOString() : null };
   };
-  const report = { checkedAt: now.toISOString(), missingDescriptions: missing.length, offerPageAttempts: requests,
+  const lieferandoReport = freshnessEnabled ? deals.filter(isLieferandoOfferDeal).map(deal => ({ id: deal.id,
+    ...assessLieferandoOfferValidity(deal, { now, cache, edits, policy: integrityPolicy }),
+    ...(deferred.has(deal.id) ? { deferred: deferred.get(deal.id) } : {}) })) : [];
+  const report = { ...(freshnessEnabled ? { lieferando: lieferandoReport } : {}), checkedAt: now.toISOString(), missingDescriptions: missing.length, offerPageAttempts: requests,
     sourceRequests,
     verified: missing.filter(d => verified.get(d.id)?.officialText).map(d => d.id),
     unresolved: missing.filter(d => !verified.get(d.id)?.officialText).map(d => {
