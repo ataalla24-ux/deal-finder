@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T03:17:39.257Z",
+  "generatedAt": "2026-12-10T03:33:45.341Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-10T03:10:24.243Z",
+      "feedbackUpdatedAt": "2026-12-10T03:20:47.088Z",
       "lastPublicCheck": "2026-12-08T00:31:32.768Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -446,12 +446,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 2,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 81,
+        "confirmedSlack": 83,
         "confirmedApproved": 7,
         "observedPublic": 2
       },
@@ -1118,53 +1118,51 @@
       "uniqueDeals": 3,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
+      "fresh1dCount": 1,
       "fresh7dCount": 7,
       "viennaCount": 7,
-      "foodDrinkCount": 6,
-      "promoCount": 2,
+      "foodDrinkCount": 5,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "🗓️ Freitag, 11.12. 📍 Rotenturmstraße 21, 1010 Wien 🧇 Zum Opening bekommt ihr jede ✨Bubble Waffle um nur 3 €✨ und zwar mit: ✅ 1 Topping de",
         "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
-        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A",
-        "**HANDGEZOGENE NUDELN, 100 % HALAL UND GRATIS REFILL IN WIEN?!"
+        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-09T11:54:56.104Z",
-        "finishedAt": "2026-12-09T11:56:40.740Z",
-        "observedAt": "2026-12-09T11:56:40.740Z",
+        "startedAt": "2026-12-10T03:31:24.901Z",
+        "finishedAt": "2026-12-10T03:33:07.780Z",
+        "observedAt": "2026-12-10T03:33:07.780Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 74,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
+          "rawCandidates": 36,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 1,
           "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 68,
-          "retained": 7
+          "acceptedDeals": 1,
+          "rejectedDeals": 35,
+          "retained": 6
         },
-        "durationMs": 104636,
+        "durationMs": 102879,
         "rejectedByReason": {
-          "alcohol-offer": 1,
-          "non-offer-content": 3,
-          "no-concrete-offer": 52,
-          "missing-vienna-evidence": 1,
-          "excluded-promotion-type": 5,
-          "general-recommendation": 6
+          "no-concrete-offer": 31,
+          "alcohol-offer": 2,
+          "non-offer-content": 1,
+          "excluded-promotion-type": 1
         },
-        "errorCount": 4,
+        "errorCount": 2,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -1173,45 +1171,40 @@
       },
       "uniqueRate": 0.4,
       "duplicateRate": 0.6,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.9,
-      "promoRate": 0.3,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.1,
       "missingUrlRate": 0,
-      "averageQualityScore": 87,
+      "averageQualityScore": 88,
       "topCategories": [
         {
           "value": "essen",
-          "count": 6
+          "count": 5
         },
         {
           "value": "shopping",
-          "count": 1
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 6
-        },
-        {
-          "value": "gratis",
-          "count": 1
+          "count": 7
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 55,
-      "coverageScore": 13,
-      "precisionScore": 65,
-      "sourceWeightScore": 47
+      "missionFitScore": 45,
+      "coverageScore": 12,
+      "precisionScore": 57,
+      "sourceWeightScore": 42
     },
     {
       "sourceKey": "tiktok",
