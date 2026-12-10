@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-10T22:11:01.606Z",
-  "inputFeedVersion": "ff1-eeab2e13efc746312c35",
+  "checkedAt": "2026-12-10T22:18:22.254Z",
+  "inputFeedVersion": "ff1-67f56da4b574ef775521",
   "assessedCount": 76,
   "finalCount": 76,
   "assessedIds": [
@@ -160,7 +160,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "0fe0223e9dd5815ed271936959588abafa9d61bef88de1dab9d1b0dfc0b57251",
+  "finalAssessedCoreHash": "525015a7b179e548b92da3eb4283a8ba3295e29b086aed920b145a261e4193d6",
   "source": [
     {
       "id": "meta-ig-18151900213560543",
@@ -1627,8 +1627,8 @@
       },
       {
         "id": "g2-mpwntm",
-        "action": "review",
-        "reason": "manual-protection"
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
       },
       {
         "id": "meta-ig-18144789436596678",
@@ -1657,8 +1657,8 @@
       },
       {
         "id": "g2-1lfynn6",
-        "action": "review",
-        "reason": "manual-protection"
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
       },
       {
         "id": "g2-sfff19",
@@ -1789,11 +1789,6 @@
         "reason": "manual-protection"
       },
       {
-        "leftId": "g2-1lfynn6",
-        "rightId": "g2-mpwntm",
-        "reason": "manual-protection"
-      },
-      {
         "leftId": "joe-omv-current-5044fa7c7e98-299871f8c80c",
         "rightId": "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
         "reason": "manual-protection"
@@ -1834,7 +1829,7 @@
           "id": "meta-ig-18102211919690934",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "missing-or-conflicting-explicit-end"
         },
         {
           "id": "flight-1f0nx10",
@@ -2300,7 +2295,7 @@
           "id": "meta-ig-18102211919690934",
           "eligible": false,
           "action": "retained",
-          "reason": "source-year-or-end-not-confirmed"
+          "reason": "missing-or-conflicting-explicit-end"
         },
         {
           "id": "flight-1f0nx10",
@@ -2750,7 +2745,48 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-18102211919690934",
+      "fields": [
+        "validity",
+        "approvedExpiryEvidence",
+        "expires",
+        "expiresOriginal",
+        "expiresSource",
+        "expirySource",
+        "expiryKind",
+        "expiryDisplayText",
+        "validOn",
+        "validUntil",
+        "expiresPrecision"
+      ],
+      "method": "approved-original-start-without-end"
+    },
+    {
+      "id": "g2-mpwntm",
+      "inputHash": "bcd4090dd22c2d47bbe7820c7bee5e1f4f299590baefd582bdd3ce2c77fe81ef",
+      "resultHash": "52882a093d0ab859e8a2a7977f2772b41cdf1d2741fcfa7e7ce9a56a4ead4e8b",
+      "patch": {
+        "brand": "Marden",
+        "logoUrl": "",
+        "logo": "🍴",
+        "title": "Marden: 30 % auf ausgewählte Produkte bei Lieferando",
+        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+        "verifiedAt": "2026-12-10T10:10:27.739Z",
+        "checkedAt": "2026-12-10T10:10:27.739Z",
+        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "currentRead": true
+      },
+      "at": "2026-12-10T22:18:22.254Z",
+      "method": "current-lieferando-offer"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [
@@ -2779,6 +2815,47 @@
           "approvedAt": "2026-11-19T14:49:43.789Z",
           "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
           "checkedAt": "2026-12-10T10:11:57.219Z"
+        }
+      },
+      {
+        "id": "g2-mpwntm",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "brand": "Marden",
+          "logoUrl": "",
+          "logo": "🍴",
+          "title": "Marden: 30 % auf ausgewählte Produkte bei Lieferando",
+          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+        },
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-10T10:10:27.739Z",
+          "checkedAt": "2026-12-10T10:10:27.739Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        },
+        "merchantIdentity": {
+          "from": "Lieferando",
+          "to": "Marden"
+        },
+        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+        "resultHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "g2-mpwntm",
+          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "resultHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
+          "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "approvedAt": "2026-10-27T08:55:38.904Z",
+          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
+          "checkedAt": "2026-12-10T10:10:27.739Z"
         }
       }
     ],
