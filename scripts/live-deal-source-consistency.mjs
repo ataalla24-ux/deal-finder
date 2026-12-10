@@ -65,7 +65,7 @@ function graphProof(deal, row, now, current) {
 
 // No description, arbitrary queue caption, model summary, or unbound OCR is
 // promoted to a source. A newer failed read also vetoes an older good receipt.
-function selectProof(deal, latest, now) {
+export function selectLiveDealSourceProof(deal, latest, now) {
   if (deal.metaGraphBlockingReason || deal.metaGraphIsRepost || blocked(latest)) return { reason: 'source-blocked-or-repost' };
   if (latest) {
     const graph = graphProof(deal, latest, now, true);
@@ -203,7 +203,7 @@ export function assessLiveDealSourceConsistency(deal, { now = new Date(), latest
   const result = { id: deal.id, status: 'review', quarantineEligible: false, issues: [], patch: null,
     checks: ['explicit-negation', 'same-product-price', 'offer-benefit-type', 'explicit-calendar-end'],
     currentAvailabilityVerified: false };
-  const selected = selectProof(deal, latestEvidence, now);
+  const selected = selectLiveDealSourceProof(deal, latestEvidence, now);
   if (!selected.proof) return { ...result, reason: selected.reason };
   const proof = selected.proof, text = proof.text, fields = protectedFields(deal, edits);
   result.provenance = { kind: proof.kind, sourceUrl: proof.sourceUrl, sourceHash: proof.sourceHash,

@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { assessAutomaticExpiry, maintainDeals, maintainFeedFile, groundedMaintenanceTitle, automaticMaintenanceReviewCandidates, latestMaintenanceEvidence, protectedFields } from './automatic-deal-maintenance.mjs';
+import { rememberSourceReview } from '../scraper/source-review-cache.js';
+import { photoSubjectHash } from './deal-photo-contract.mjs';
 
 const now = new Date('2026-11-06T12:00:00Z');
 const policy = { version: 1, enabled: true, automaticExpiry: true, automaticLocalCopy: true,
@@ -519,6 +522,110 @@ test('a grounded automatic AI title uses two roles and preserves all original co
     if (savedKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = savedKey;
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('live review title drafts go through existing maintenance and require independent approval', async t => {
+  const savedKey = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = 'offline-fixture';
+  t.after(() => {
+    if (savedKey === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = savedKey;
+  });
+
+  const proposedTitle = 'Kaffee für 2,50 € mit Gutschein';
+  const sourceText = `${proposedTitle}.`;
+  const sourceUrl = 'https://cafe.example/angebote/kaffee';
+  const input = {
+    id: 'cached-title', brand: 'Cafe Wien', url: sourceUrl,
+    title: 'Unsere fantastische neue Kaffeeaktion in Wien mit vielen Worten und einer besonders langen Überschrift',
+    description: 'Kaffee für 2,50 € mit Gutschein, solange der Vorrat reicht.',
+    evidence: { source: 'official-merchant-page', sourceUrl, merchantSourceKey: 'Cafe Wien',
+      extractionMethod: 'merchant-card', checkedAt: now.toISOString(), textSample: sourceText,
+      contentHash: createHash('sha256').update(sourceText).digest('hex') },
+    validUntil: '2026-11-30', expiryKind: 'end', approvedAt: '2026-11-01T10:00:00Z',
+    photoUrl: 'https://freefinder.at/assets/cafe.jpg', votes: 17,
+  };
+  const unrelated = { id: 'unrelated', title: 'Gratis Kuchen', description: 'Nur bei Abholung.', validUntil: '2026-11-30' };
+  const scenarios = [
+    { name: 'applies only the title after the independent reviewer approves', calls: ['review'], applies: true },
+    { name: 'keeps the original when the independent reviewer rejects', calls: ['review'], supported: false },
+    { name: 'does not forward a title with an unsupported free claim', calls: ['editor'], title: 'Gratis Kaffee mit Gutschein' },
+    { name: 'ignores stale cache entries', calls: ['editor'], ageHours: 73 },
+    { name: 'ignores cached results with a changed payload', calls: ['editor'], tamper: true },
+    { name: 'does not reuse a draft without current source binding', calls: ['editor'],
+      evidence: { sourceUrl: 'https://cafe.example/angebote/andere-aktion' } },
+    { name: 'does not trust an expired source observation', calls: ['editor'],
+      evidence: { checkedAt: '2026-10-25T12:00:00Z' } },
+    { name: 'does not trust an altered source excerpt', calls: ['editor'],
+      evidence: { contentHash: 'b'.repeat(64) } },
+    { name: 'honors a persistent owner title edit', calls: [], edit: { title: input.title } },
+    { name: 'preserves an approved photo whose subject would change with the title', calls: ['editor'],
+      edit: { photoUrl: input.photoUrl, photoSubjectHash: photoSubjectHash(input) } },
+    { name: 'honors the existing cap before requesting independent review', calls: [], cap: 0 },
+  ];
+  for (const scenario of scenarios) await t.test(scenario.name, async st => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'maintenance-cached-title-'));
+    st.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    function put(file, value) {
+      const location = path.join(cwd, file);
+      fs.mkdirSync(path.dirname(location), { recursive: true });
+      fs.writeFileSync(location, JSON.stringify(value));
+    }
+    const offer = scenario.evidence ? { ...input, evidence: { ...input.evidence, ...scenario.evidence } } : input;
+    const feed = { deals: [offer, unrelated], totalDeals: 2 };
+    put('docs/deals.json', feed);
+    put('reviews/automatic-maintenance-policy.json', { ...policy, maxAiCandidatesPerRun: scenario.cap ?? policy.maxAiCandidatesPerRun });
+    if (scenario.edit) put('docs/live-deal-edits.json', { edits: [{ dealId: offer.id, url: offer.url, ...scenario.edit }] });
+    const cache = { version: 1, entries: {} };
+    const key = 'a'.repeat(64);
+    rememberSourceReview(cache, key, {
+      dealID: offer.id, decision: 'flag', reason: 'ok', confidence: 0.98,
+      message: 'Der Angebotstitel soll den Preis nennen.', suggestion: 'Titel kürzen.', duplicateDealID: '',
+      proposedPatch: { title: scenario.title ?? proposedTitle, description: 'Eine ungeprüfte Beschreibung.' },
+    }, new Date(+now - (scenario.ageHours ?? 1) * 3600000));
+    cache.entries[key].execution = { executionProfile: 'live-deal-review', model: 'gpt-6.2-sol' };
+    if (scenario.tamper) cache.entries[key].result.proposedPatch.title = 'Kaffee zum Gutscheinpreis';
+    put('docs/source-review-cache.json', cache);
+
+    const calls = [];
+    const request = async (_url, init) => {
+      const body = JSON.parse(init.body);
+      assert.equal(body.reasoning_effort, 'max');
+      assert.equal(body.max_completion_tokens, 8192);
+      const review = body.response_format.json_schema.schema.required.includes('supported');
+      calls.push(review ? 'review' : 'editor');
+      if (review) {
+        const data = JSON.parse(body.messages.find(message => message.role === 'user').content);
+        assert.deepEqual(data.patch, { title: proposedTitle });
+        assert.ok(data.evidence.some(text => text.includes(data.quote) && data.quote.includes('mit Gutschein')));
+      }
+      const proposal = review ? { supported: scenario.supported !== false }
+        : { title: '', quote: '', description: '', conditionsQuote: '', dateQuote: '' };
+      return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(proposal) } }] });
+    };
+    const result = await maintainFeedFile({ cwd, now, apply: true, allowAi: true, request });
+    assert.deepEqual(calls, scenario.calls);
+    assert.deepEqual(result.report.corrected.map(row => row.fields), scenario.applies ? [['title']] : []);
+    const expected = scenario.applies ? { ...feed, deals: [{ ...offer, title: proposedTitle }, unrelated] } : feed;
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(cwd, 'docs/deals.json'), 'utf8')), expected);
+
+    if (scenario.applies) {
+      const noModel = () => assert.fail('state reconciliation must run offline');
+      put('docs/deals.json', feed);
+      assert.deepEqual((await maintainFeedFile({ cwd, now, request: noModel })).deals, expected.deals);
+
+      put('docs/deals.json', feed);
+      put('docs/live-deal-edits.json', { edits: [{ dealId: offer.id, url: offer.url, restoreDeal: offer }] });
+      assert.deepEqual((await maintainFeedFile({ cwd, now, request: noModel })).deals, feed.deals,
+        'a later explicit restoration wins over a saved title correction');
+
+      put('docs/deals.json', feed);
+      put('docs/live-deal-edits.json', { edits: [] });
+      const staleAt = new Date(+now + 7 * 86400000);
+      assert.deepEqual((await maintainFeedFile({ cwd, now: staleAt, request: noModel })).deals, feed.deals,
+        'saved title corrections still require current source proof on replay');
+    }
+  });
 });
 
 test('a captured coupon end binds to the exact card and allows a correction of obsolete start fields', async () => {
