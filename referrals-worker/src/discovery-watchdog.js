@@ -155,8 +155,20 @@ export async function runDiscoveryWatchdog(env, { fetchImpl = fetch, now = new D
       if (active.some(run => !successfulFull || !staleQueuedCandidate(run, allRuns, now))) {
         results.push({ workflow, action: 'already-running' }); continue;
       }
-      const freshnessRuns = workflow === 'daily-digest.yml'
-        ? runs.filter(run => !['Central community intake catch-up', 'Central community intake'].includes(run.display_title)) : runs;
+      const freshnessRuns = runs.filter(run => {
+        // This exact dispatch label is emitted only by health_only, whose
+        // workflow skips collection. Its completion cannot prove a deal scan.
+        if (workflow === 'meta-instagram-deals.yml' && run.event === 'workflow_dispatch'
+          && run.display_title === 'Meta Graph health audit') return false;
+        return workflow !== 'daily-digest.yml'
+          || !['Central community intake catch-up', 'Central community intake'].includes(run.display_title);
+      });
+      if (workflow === 'meta-instagram-deals.yml' && runs.length && !freshnessRuns.length
+        && (!Number.isInteger(payload.total_count) || payload.total_count !== allRuns.length)) {
+        // A page filled by diagnostics may hide a recent real scan. Do not
+        // infer overdue provider work or add pagination requests to the budget.
+        throw Error('Meta discovery history obscured by health audits');
+      }
       const newest = Math.max(0, ...freshnessRuns.map(run => successfulFull
         ? successfulRunStart(run, now) : verifiedRunTime(run.created_at, now)));
       if (+now - newest < intervalMinutes * 60000) {

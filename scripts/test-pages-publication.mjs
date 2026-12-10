@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parsePagesPolicy, isPublicChange, publicationPlan, pagesConfiguration, publicSourceManifest,
-  verifyPagesBuild, successfulPagesBaseline, currentMainGuard, PAGES_WRITERS,
+  verifyPagesBuild, successfulPagesBaseline, currentMainGuard, PAGES_WRITERS, PAGES_WRITER_IDENTITIES,
   REQUIRED_PRIVATE_FILES, REQUIRED_PUBLIC_FILES, PAGES_WORKFLOW_NAME } from './prepare-pages-publication.mjs';
 
 const repository = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -85,15 +85,31 @@ test('completed GITHUB_TOKEN writers publish from the last successful deployment
   git(root, ['init', '-q']); const deployed = commit(root);
   put('reviews/internal.json', '{}'); const writerHead = commit(root);
   put('docs/deals.json', 'approved public change'); const generated = commit(root);
-  const event = { action: 'completed', workflow_run: { name: '✅ Approve Deals from Slack', head_branch: 'main',
+  const event = { action: 'completed', workflow_run: { name: 'Slack approval full scan',
+    path: '.github/workflows/approve-deals.yml', workflow_id: 234643359, head_branch: 'main',
     head_sha: writerHead, conclusion: 'failure', head_repository: { full_name: 'owner/repo' } } };
   const options = { root, repository: 'owner/repo', eventName: 'workflow_run', sha: generated, baseline: { sha: deployed }, event };
   assert.equal(publicationPlan(options).publish, true, 'a later failed job does not suppress already committed approved data');
   assert.deepEqual(publicationPlan(options).publicChanges, ['docs/deals.json']);
   assert.equal(publicationPlan({ ...options, baseline: { sha: generated } }).publish, false, 'already published snapshot is deduplicated');
-  for (const mutation of [{ name: PAGES_WORKFLOW_NAME }, { name: 'Slack Live Deal List' }, { name: 'Server Blog Publication' },
+  for (const mutation of [{ path: '.github/workflows/pages-publication.yml' }, { workflow_id: 448315067 },
+    { path: '.github/workflows/slack-live-deal-list.yml' }, { path: '.github/workflows/server-blog-publication.yml' },
+    { path: undefined }, { workflow_id: undefined },
     { head_branch: 'other' }, { head_repository: { full_name: 'fork/repo' } }])
     assert.equal(publicationPlan({ ...options, event: { ...event, workflow_run: { ...event.workflow_run, ...mutation } } }).publish, false);
+}));
+
+test('real run-name overrides do not reject exact writer identities, while matching display names never authorize another workflow', () => fixture(({ root, put }) => {
+  git(root, ['init', '-q']); const deployed = commit(root);
+  put('docs/deals.json', 'approved public change'); const sha = commit(root);
+  const run = { name: 'Slack approval full scan', path: '.github/workflows/approve-deals.yml', workflow_id: 234643359,
+    head_branch: 'main', head_repository: { full_name: 'owner/repo' } };
+  const plan = patch => publicationPlan({ root, repository: 'owner/repo', eventName: 'workflow_run', sha,
+    baseline: { sha: deployed }, event: { action: 'completed', workflow_run: { ...run, ...patch } } });
+  assert.equal(plan({}).publish, true);
+  assert.equal(plan({ name: 'Slack approval targeted' }).publish, true);
+  assert.equal(plan({ name: '✅ Approve Deals from Slack', workflow_id: 1 }).publish, false);
+  assert.equal(plan({ name: '✅ Approve Deals from Slack', path: '.github/workflows/other.yml' }).publish, false);
 }));
 
 test('deployment baseline accepts only current successful main/site status, never an old inactive success', async () => {
@@ -213,10 +229,16 @@ test('workflow preserves publication consumers, domain setup, restricted permiss
 
 test('every existing public generated-state writer has a completion bridge, independent of GITHUB_TOKEN and skip-ci text', () => {
   const workflows = path.join(repository, '.github/workflows');
+  assert.equal(new Set(PAGES_WRITER_IDENTITIES.map(row => row.workflowId)).size, PAGES_WRITERS.length);
+  for (const row of PAGES_WRITER_IDENTITIES) {
+    assert.ok(Number.isSafeInteger(row.workflowId) && row.workflowId > 0);
+    assert.equal(fs.readFileSync(path.join(repository, row.path), 'utf8').match(/^name: ["']?(.+?)["']?$/m)?.[1], row.name);
+  }
   for (const file of fs.readdirSync(workflows).filter(file => file.endsWith('.yml'))) {
     const text = fs.readFileSync(path.join(workflows, file), 'utf8');
     if (!text.includes('node scripts/commit-generated.mjs') || !text.includes('docs/') || file === 'slack-live-deal-list.yml') continue;
     const name = text.match(/^name: ["']?(.+?)["']?$/m)?.[1];
-    assert.ok(PAGES_WRITERS.includes(name), `missing public writer subscription: ${file} (${name})`);
+    assert.ok(PAGES_WRITER_IDENTITIES.some(row => row.name === name && row.path === `.github/workflows/${file}`),
+      `missing public writer subscription and identity: ${file} (${name})`);
   }
 });

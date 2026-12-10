@@ -20,7 +20,7 @@ const approval = 'approve-deals.yml';
 const jobs = [meta, central, intake, approval];
 
 function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, lostResponse = false,
-  metadata, queuedJobs = {}, intercept, requestTimeoutMs, elapsedClock = () => 0 } = {}) {
+  metadata, queuedJobs = {}, totalRuns = {}, intercept, requestTimeoutMs, elapsedClock = () => 0 } = {}) {
   const dispatched = [], requests = [];
   const env = { META_DISCOVERY_WATCHDOG_ENABLED: '1', GITHUB_WORKFLOW_TOKEN: 'test', REFERRAL_KV: new MemoryKV() };
   const fetchImpl = async (url, init = {}) => {
@@ -45,7 +45,7 @@ function watchdogFixture({ enabled = '1', state = 'active', runs = {}, failure, 
       if (lostResponse) throw new Error('Response lost');
       return new Response(null, { status: 204 });
     }
-    if (url.includes('/runs?')) return Response.json({ workflow_runs: runs[job] || [] });
+    if (url.includes('/runs?')) return Response.json({ total_count: totalRuns[job] ?? (runs[job] || []).length, workflow_runs: runs[job] || [] });
     return Response.json({ state });
   };
   return { dispatched, requests, env, run: (time = now) => runDiscoveryWatchdog(env, { fetchImpl, now: time, requestTimeoutMs, elapsedClock }) };
@@ -96,6 +96,45 @@ for (const title of ['Central community intake catch-up', 'Central community int
   } });
   assert.equal(actions(await followup.run())[central], status === 'completed' ? 'requested' : 'already-running');
 }
+
+// The existing exact health_only dispatch is diagnostic work, not a scan.
+// Real attempts (including failures) retain the original sixty-minute guard.
+const healthAudit = { event: 'workflow_dispatch', display_title: 'Meta Graph health audit', status: 'completed',
+  conclusion: 'success', created_at: '2026-10-07T17:55:00Z' };
+const oldMetaScan = { event: 'schedule', display_title: 'Meta Instagram Deal Discovery', status: 'completed',
+  conclusion: 'success', created_at: '2026-10-07T16:30:00Z' };
+for (const conclusion of ['success', 'failure', 'cancelled']) {
+  const f = watchdogFixture({ runs: { [meta]: [{ ...healthAudit, conclusion }, oldMetaScan] } });
+  assert.equal(actions(await f.run())[meta], 'requested', 'a completed diagnostic never renews real discovery freshness');
+  assert.equal(f.dispatched.filter(([job]) => job === meta).length, 1);
+  assert.equal(actions(await f.run(new Date(+now + 59 * 60000)))[meta], 'cooldown', 'a real recovery intent still consumes the full hour');
+}
+for (const status of ['queued', 'in_progress', 'waiting', 'pending']) {
+  const f = watchdogFixture({ runs: { [meta]: [{ ...healthAudit, status, conclusion: null }, oldMetaScan] } });
+  assert.equal(actions(await f.run())[meta], 'already-running', 'active diagnostics still hold the real collector concurrency');
+  assert(!f.dispatched.some(([job]) => job === meta));
+}
+for (const patch of [
+  { event: 'schedule' }, { event: undefined }, { display_title: 'Meta Graph health audit extra' },
+  { display_title: 'Meta Graph Health Audit' }, { display_title: 'Meta Instagram Deal Discovery' },
+]) {
+  const f = watchdogFixture({ runs: { [meta]: [{ ...healthAudit, ...patch }, oldMetaScan] } });
+  assert.equal(actions(await f.run())[meta], 'recent', 'only the exact known dispatch mode may be excluded');
+}
+for (const conclusion of ['success', 'failure', 'cancelled']) {
+  const f = watchdogFixture({ runs: { [meta]: [healthAudit, { ...oldMetaScan, conclusion, created_at: '2026-10-07T17:30:00Z' }] } });
+  assert.equal(actions(await f.run())[meta], 'recent', 'a recent real attempt still consumes the existing interval even if it failed');
+}
+const onlyKnownHealth = watchdogFixture({ runs: { [meta]: [healthAudit] } });
+assert.equal(actions(await onlyKnownHealth.run())[meta], 'requested', 'a complete diagnostic-only history has no recent collection');
+for (const totalCount of [21, '21']) {
+  const f = watchdogFixture({ runs: { [meta]: Array.from({ length: 20 }, () => ({ ...healthAudit })) }, totalRuns: { [meta]: totalCount } });
+  assert.equal(actions(await f.run())[meta], 'failed', 'a diagnostic-filled page must not hide an unknown recent scan');
+  assert(!f.dispatched.some(([job]) => job === meta));
+}
+const pausedHealth = watchdogFixture({ enabled: '0', runs: { [meta]: [healthAudit, oldMetaScan] } });
+assert.equal(actions(await pausedHealth.run())[meta], 'paused');
+assert(!pausedHealth.dispatched.some(([job]) => job === meta));
 
 const overdue = watchdogFixture({ runs: {
   [intake]: [approvalRun({ conclusion: 'failure' })],

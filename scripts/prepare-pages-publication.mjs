@@ -10,20 +10,53 @@ export const PAGES_WORKFLOW_NAME = 'pages-build-deployment';
 // Completed writers cover GITHUB_TOKEN commits and [skip ci] reports, which do
 // not create ordinary push workflows. Never subscribe to this workflow or its
 // publication/Slack consumers: their receipts must not create another cycle.
-export const PAGES_WRITERS = [
-  'Apify 2 Vienna Food Discovery', 'Apify Instagram Fresh Scan', '✅ Approve Deals from Slack',
-  '⛪ Churches Wien Scraper', 'Featured Deal Picks', 'Central Deal Dispatch', 'Reviewed Deal Guides',
-  'Deal Map Reconciliation', 'Deal Moderation', 'Firecrawl Key 3 - Consumables', 'Firecrawl Daily Sync',
-  'Firecrawl Key 2 - Food', 'Firecrawl Key 1 - Gastro', 'Firecrawl Key 4 - Gastro Discovery',
-  'Firecrawl Key 5 - Instagram Gastro', 'Flights Vienna Scraper', 'Free Food Provider Discovery',
-  'Freikirchen Wien', 'Generated Deal Image Audit', 'Gutscheine.at Scraper', 'Instagram AI Access Check',
-  'Instagram AI Agent', 'Instagram Filter Audit Evidence', 'Instagram Filter Original Video',
-  'Instagram Query Improvement', 'Instagram Tavily Search Investigation', 'Live Deal Edit',
-  'Live Review Featured Selection', 'Member Benefits Scraper', 'Meta Instagram Deal Discovery',
-  'Pending Deal Edit', 'Power Scraper', 'Refresh Pending Food Photos', 'Repair Queued Slack Deal',
-  'Server Blog', 'Server Deal Quality', 'Smart Summary', 'Social Discovery Read-only Diagnostics',
-  'TikTok Deal Scanner', 'Validate Live Deals', 'Vienna Merchant Discovery', 'Wien Deals Combined',
+// GitHub run-name overrides workflow_run.name. Bind trusted completions to
+// exact repository workflow IDs and paths observed from its workflow inventory.
+export const PAGES_WRITER_IDENTITIES = [
+  {"name": "Apify 2 Vienna Food Discovery", "path": ".github/workflows/apify-discovery.yml", "workflowId": 393235120},
+  {"name": "Apify Instagram Fresh Scan", "path": ".github/workflows/apify-instagram-daily.yml", "workflowId": 262735015},
+  {"name": "✅ Approve Deals from Slack", "path": ".github/workflows/approve-deals.yml", "workflowId": 234643359},
+  {"name": "⛪ Churches Wien Scraper", "path": ".github/workflows/churches-wien.yml", "workflowId": 238979309},
+  {"name": "Featured Deal Picks", "path": ".github/workflows/daily-deal-pick.yml", "workflowId": 236566893},
+  {"name": "Central Deal Dispatch", "path": ".github/workflows/daily-digest.yml", "workflowId": 236552822},
+  {"name": "Reviewed Deal Guides", "path": ".github/workflows/deal-guides.yml", "workflowId": 371870799},
+  {"name": "Deal Map Reconciliation", "path": ".github/workflows/deal-map-sync.yml", "workflowId": 380476773},
+  {"name": "Deal Moderation", "path": ".github/workflows/deal-moderation.yml", "workflowId": 291446295},
+  {"name": "Firecrawl Key 3 - Consumables", "path": ".github/workflows/firecrawl-consumables-key3.yml", "workflowId": 236403355},
+  {"name": "Firecrawl Daily Sync", "path": ".github/workflows/firecrawl-daily-sync.yml", "workflowId": 239108171},
+  {"name": "Firecrawl Key 2 - Food", "path": ".github/workflows/firecrawl-food-key2.yml", "workflowId": 236403356},
+  {"name": "Firecrawl Key 1 - Gastro", "path": ".github/workflows/firecrawl-gastro-key1.yml", "workflowId": 236403357},
+  {"name": "Firecrawl Key 4 - Gastro Discovery", "path": ".github/workflows/firecrawl-instagram-key4.yml", "workflowId": 243185139},
+  {"name": "Firecrawl Key 5 - Instagram Gastro", "path": ".github/workflows/firecrawl-instagram-key5.yml", "workflowId": 243185140},
+  {"name": "Flights Vienna Scraper", "path": ".github/workflows/flights-vienna.yml", "workflowId": 245750401},
+  {"name": "Free Food Provider Discovery", "path": ".github/workflows/food-provider-discovery.yml", "workflowId": 393321914},
+  {"name": "Freikirchen Wien", "path": ".github/workflows/freikirchen-wien.yml", "workflowId": 238241410},
+  {"name": "Generated Deal Image Audit", "path": ".github/workflows/generated-deal-image-audit.yml", "workflowId": 433162281},
+  {"name": "Gutscheine.at Scraper", "path": ".github/workflows/gutscheine.yml", "workflowId": 234867204},
+  {"name": "Instagram AI Access Check", "path": ".github/workflows/instagram-ai-access-check.yml", "workflowId": 362794277},
+  {"name": "Instagram AI Agent", "path": ".github/workflows/instagram-ai-agent.yml", "workflowId": 283382393},
+  {"name": "Instagram Filter Audit Evidence", "path": ".github/workflows/instagram-filter-audit-evidence.yml", "workflowId": 433544291},
+  {"name": "Instagram Filter Original Video", "path": ".github/workflows/instagram-filter-original-video.yml", "workflowId": 433551053},
+  {"name": "Instagram Query Improvement", "path": ".github/workflows/instagram-query-improvement.yml", "workflowId": 433562473},
+  {"name": "Instagram Tavily Search Investigation", "path": ".github/workflows/instagram-tavily-investigation.yml", "workflowId": 433230181},
+  {"name": "Live Deal Edit", "path": ".github/workflows/live-deal-edit.yml", "workflowId": 302913175},
+  {"name": "Live Review Featured Selection", "path": ".github/workflows/live-featured-deal.yml", "workflowId": 368186365},
+  {"name": "Member Benefits Scraper", "path": ".github/workflows/member-benefits.yml", "workflowId": 271884310},
+  {"name": "Meta Instagram Deal Discovery", "path": ".github/workflows/meta-instagram-deals.yml", "workflowId": 317412650},
+  {"name": "Pending Deal Edit", "path": ".github/workflows/pending-deal-edit.yml", "workflowId": 371901461},
+  {"name": "Power Scraper", "path": ".github/workflows/power-scraper.yml", "workflowId": 262554955},
+  {"name": "Refresh Pending Food Photos", "path": ".github/workflows/refresh-pending-food-photos.yml", "workflowId": 437126660},
+  {"name": "Repair Queued Slack Deal", "path": ".github/workflows/repair-slack-queued-deal.yml", "workflowId": 344570623},
+  {"name": "Server Blog", "path": ".github/workflows/server-blog.yml", "workflowId": 409305300},
+  {"name": "Server Deal Quality", "path": ".github/workflows/server-deal-quality.yml", "workflowId": 409153225},
+  {"name": "Smart Summary", "path": ".github/workflows/smart-summary.yml", "workflowId": 227065614},
+  {"name": "Social Discovery Read-only Diagnostics", "path": ".github/workflows/social-discovery-diagnostics.yml", "workflowId": 413837463},
+  {"name": "TikTok Deal Scanner", "path": ".github/workflows/tiktok-deals.yml", "workflowId": 272297416},
+  {"name": "Validate Live Deals", "path": ".github/workflows/validate-live-deals.yml", "workflowId": 258132813},
+  {"name": "Vienna Merchant Discovery", "path": ".github/workflows/vienna-merchant-discovery.yml", "workflowId": 373063986},
+  {"name": "Wien Deals Combined", "path": ".github/workflows/wien-deals-combined.yml", "workflowId": 236405954},
 ];
+export const PAGES_WRITERS = PAGES_WRITER_IDENTITIES.map(writer => writer.name);
 export const REQUIRED_PRIVATE_FILES = ['deal-admin.html', 'deals-pending-all.json', 'deal-candidates-index.json',
   'deal-review-feedback.json', 'sent-deal-ids.json', 'meta-instagram-state.json', 'meta-instagram-scan-state.json',
   'reviewed-social-source-pause.json'];
@@ -70,7 +103,8 @@ export function publicationPlan({ root = process.cwd(), eventName, event = {}, s
   if (eventName === 'workflow_dispatch') return { publish: true, reason: 'manual-publication-validation', changedCount: null };
   if (eventName === 'workflow_run') {
     const run = event.workflow_run;
-    if (event.action !== 'completed' || !PAGES_WRITERS.includes(run?.name) || run.head_branch !== 'main'
+    const writer = PAGES_WRITER_IDENTITIES.find(row => row.path === run?.path && row.workflowId === run.workflow_id);
+    if (event.action !== 'completed' || !writer || run.head_branch !== 'main'
       || !repository || run.head_repository?.full_name !== repository)
       return { publish: false, reason: 'untrusted-or-unrelated-writer', changedCount: 0 };
     // A failed/cancelled writer may already have safely committed public data.
