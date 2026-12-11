@@ -53,7 +53,12 @@ for (const guide of heldRecheckGuides) {
 const text = slug => load(read(`docs/blog/${slug}.html`))('.article-body').text();
 assert.match(text('fat-monk-dc-tower-wien-lieferando-rabatt'), /8,94 statt 14,90/);
 assert.match(text('fat-monk-dc-tower-wien-lieferando-rabatt'), /Lieferando\+-Stufe/);
-assert.match(text('marden-wien-1120-lieferando-super-deals'), /7,77 statt 11,10/);
+const marden = text('marden-wien-1120-lieferando-super-deals');
+assert.doesNotMatch(marden, /7,77|11,10|8,68|12,40|13,93|19,90/);
+assert.match(marden, /10\. Dezember 2026/);
+assert.match(marden, /30 % auf ausgewählte Produkte für Lieferung/);
+assert.match(marden, /keine aktuellen Einzelpreise oder vollständige Produktauswahl/);
+assert.match(marden, /Keine neue Quellenabfrage vom 11\. Dezember/);
 assert.match(text('brille24-novlens-50-prozent-glaeser-oesterreich'), /bereits reduzierte Brillen/);
 assert.match(text('urfa-wien-huhn-steak-sandwich-350'), /bestätigt Aktionen allgemein, nicht erneut jeden Einzelpreis/);
 const wolt = text('wolt-7-euro-neukunden-wien-aida-honu');

@@ -8,6 +8,7 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'haveli-express-20-prozent-abholung-wien-floridsdorf': { lines: ['Haveli Express'], topic: 'Indisch zum Abholen in Floridsdorf', tone: 'yellow' },
   ...Object.fromEntries(newDistrictGuides.map(({code, slug, short}) => [
     slug, { lines: [short], topic: `Grätzl-Guide für ${code} Wien`, tone: 'green' },
   ])),
