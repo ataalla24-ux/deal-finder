@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T06:11:10.451Z",
+  "generatedAt": "2026-12-11T06:41:59.269Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-11T05:56:12.640Z",
+      "feedbackUpdatedAt": "2026-12-11T06:26:19.326Z",
       "lastPublicCheck": "2026-12-11T04:27:05.341Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 17,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 638,
-    "uniqueCandidates": 608,
-    "distinctCandidates": 622,
+    "totalCandidates": 636,
+    "uniqueCandidates": 606,
+    "distinctCandidates": 620,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -120,16 +120,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "missionFitScore": 57,
+        "totalDeals": 16
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 56,
         "totalDeals": 76
-      },
-      {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 54,
-        "totalDeals": 18
       }
     ],
     "topCoverageSources": [
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 46,
+        "coverageScore": 45,
         "totalDeals": 76,
-        "fresh1dCount": 7
+        "fresh1dCount": 6
       },
       {
         "sourceKey": "gastro2",
@@ -820,7 +820,7 @@
       "uniqueDeals": 67,
       "duplicateDeals": 9,
       "duplicateAcrossSources": 9,
-      "fresh1dCount": 7,
+      "fresh1dCount": 6,
       "fresh7dCount": 65,
       "viennaCount": 73,
       "foodDrinkCount": 52,
@@ -919,7 +919,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 56,
-      "coverageScore": 46,
+      "coverageScore": 45,
       "precisionScore": 70,
       "sourceWeightScore": 55
     },
@@ -1977,35 +1977,35 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 18,
-      "uniqueDeals": 18,
+      "totalDeals": 16,
+      "uniqueDeals": 16,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 3,
-      "foodDrinkCount": 16,
-      "promoCount": 13,
+      "foodDrinkCount": 14,
+      "promoCount": 12,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Jeden Sonntag gibt es unser Kindermenü für nur 5,90 statt 10,90 – für gemeinsame Genussmomente mit der ganzen Familie!",
-        "Ist deine Stempelkarte voll, schenken wir dir 18,80 € Rabatt auf deinen nächsten Einkauf in unserem Restaurant.",
-        "Bei jeder Bestellung eines Burgers oder einer Bowl zusammen mit einer Beilage gibt es ein 0,3l Omnom Lager oder eine 0,3l Kräuterlimonade gratis dazu."
+        "Aktionen: Montag- Samstag ab 16 Uhr 1/2 Backhuhn mit Salat nur € 9,90",
+        "Jetzt probieren: Minis XXL 5+1 gratis!"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-10T06:24:38.800Z",
-        "finishedAt": "2026-12-10T06:26:38.476Z",
-        "observedAt": "2026-12-10T06:26:38.476Z",
+        "startedAt": "2026-12-11T06:39:32.133Z",
+        "finishedAt": "2026-12-11T06:41:22.479Z",
+        "observedAt": "2026-12-11T06:41:22.479Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
           "attemptedPages": 200,
-          "successfulPages": 177,
-          "homepageCandidates": 3,
-          "offerPageCandidates": 2,
-          "retained": 13
+          "successfulPages": 181,
+          "homepageCandidates": 4,
+          "offerPageCandidates": 4,
+          "retained": 8
         },
         "lastSuccessfulAt": null
       },
@@ -2028,13 +2028,13 @@
       "fresh7dRate": 0,
       "viennaRate": 0.2,
       "foodDrinkRate": 0.9,
-      "promoRate": 0.7,
+      "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 53,
+      "averageQualityScore": 53.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 14
+          "count": 12
         },
         {
           "value": "trinken",
@@ -2052,11 +2052,11 @@
         },
         {
           "value": "rabatt",
-          "count": 5
+          "count": 4
         },
         {
           "value": "freebie",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
@@ -2066,10 +2066,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 54,
+      "missionFitScore": 57,
       "coverageScore": 16,
-      "precisionScore": 57,
-      "sourceWeightScore": 39
+      "precisionScore": 59,
+      "sourceWeightScore": 40
     },
     {
       "sourceKey": "flights",
