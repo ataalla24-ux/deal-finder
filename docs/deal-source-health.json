@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-11T11:24:28.548Z",
+  "generatedAt": "2026-12-11T11:47:55.487Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-11T05:01:22.236Z",
+        "observedAt": "2026-12-11T11:47:23.586Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-12T04:54:57.108Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-11T05:01:22.236Z",
+        "observedAt": "2026-12-11T11:47:23.586Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-11T05:01:22.236Z",
+        "observedAt": "2026-12-11T11:47:23.586Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-11T10:56:54.968Z",
+      "feedbackUpdatedAt": "2026-12-11T11:26:43.473Z",
       "lastPublicCheck": "2026-12-11T04:27:05.341Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 638,
-    "uniqueCandidates": 608,
-    "distinctCandidates": 622,
-    "duplicateClusters": 14,
+    "totalCandidates": 637,
+    "uniqueCandidates": 611,
+    "distinctCandidates": 623,
+    "duplicateClusters": 12,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
@@ -145,7 +145,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 43,
         "totalDeals": 74,
-        "fresh1dCount": 7
+        "fresh1dCount": 6
       },
       {
         "sourceKey": "gastro2",
@@ -815,10 +815,10 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 74,
-      "uniqueDeals": 65,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 9,
-      "fresh1dCount": 7,
+      "uniqueDeals": 67,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 7,
+      "fresh1dCount": 6,
       "fresh7dCount": 63,
       "viennaCount": 70,
       "foodDrinkCount": 50,
@@ -922,102 +922,6 @@
       "sourceWeightScore": 52
     },
     {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 9,
-      "uniqueDeals": 4,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 1,
-      "fresh7dCount": 9,
-      "viennaCount": 9,
-      "foodDrinkCount": 6,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Peri-Peri-Mittagsmenü mit Beilage um 11,90 €",
-        "10 % Rabatt auf alle Tee-Geschenkpackungen",
-        "20 % Rabatt auf Tickets fürs Wiener SchokoladeFest"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-11T05:01:22.236Z",
-        "observedAt": "2026-12-11T05:01:22.236Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 37,
-          "acceptedDeals": 9
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 14,
-        "confirmedApproved": 1,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.4,
-      "duplicateRate": 0.6,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 97.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 6
-        },
-        {
-          "value": "veranstaltungen",
-          "count": 2
-        },
-        {
-          "value": "gutscheine",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 7
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 45,
-      "coverageScore": 13,
-      "precisionScore": 57,
-      "sourceWeightScore": 42
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1114,6 +1018,106 @@
       "coverageScore": 16,
       "precisionScore": 62,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 8,
+      "uniqueDeals": 5,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 1,
+      "fresh7dCount": 8,
+      "viennaCount": 8,
+      "foodDrinkCount": 6,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
+        "Peri-Peri-Mittagsmenü mit Beilage um 11,90 €",
+        "20 % Rabatt auf Tickets fürs Wiener SchokoladeFest"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-11T11:47:23.586Z",
+        "observedAt": "2026-12-11T11:47:23.586Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 34,
+          "acceptedDeals": 8
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 14,
+        "confirmedApproved": 1,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 98.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 5
+        },
+        {
+          "value": "gastronomie",
+          "count": 1
+        },
+        {
+          "value": "kultur",
+          "count": 1
+        },
+        {
+          "value": "veranstaltungen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 48,
+      "coverageScore": 13,
+      "precisionScore": 61,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "wien-combined",

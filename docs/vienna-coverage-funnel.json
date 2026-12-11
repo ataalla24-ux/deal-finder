@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-11T11:26:02.688Z",
+  "checkedAt": "2026-12-11T11:49:08.489Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-11T11:24:28.548Z",
-    "inventoryCandidates": 638,
-    "inventoryDistinct": 622,
+    "observedAt": "2026-12-11T11:47:55.487Z",
+    "inventoryCandidates": 637,
+    "inventoryDistinct": 623,
     "sources": [
       {
         "source": "firecrawl5",
@@ -160,27 +160,6 @@
         }
       },
       {
-        "source": "instagram-ai",
-        "label": "Instagram AI Agent",
-        "observedAt": "2026-12-11T05:01:22.236Z",
-        "startedAt": null,
-        "finishedAt": "2026-12-11T05:01:22.236Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "discoveredCandidates": 37,
-          "acceptedDeals": 9
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "joe",
         "label": "jö Bonus Club",
         "observedAt": "2026-12-11T09:40:36.431Z",
@@ -195,6 +174,27 @@
           "previousDeals": 0,
           "acceptedDeals": 9,
           "rejectedDeals": 0
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
+        "source": "instagram-ai",
+        "label": "Instagram AI Agent",
+        "observedAt": "2026-12-11T11:47:23.586Z",
+        "startedAt": null,
+        "finishedAt": "2026-12-11T11:47:23.586Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "discoveredCandidates": 34,
+          "acceptedDeals": 8
         },
         "matched": {
           "scope": null,
@@ -700,13 +700,13 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-11T11:25:55.619Z",
-    "runId": "48772696244",
+    "observedAt": "2026-12-11T11:49:01.793Z",
+    "runId": "48776350631",
     "checked": 346,
-    "sourceValid": 0,
-    "blocked": 346,
+    "sourceValid": 1,
+    "blocked": 345,
     "reasonOccurrences": {
-      "offer-not-proven": 263,
+      "offer-not-proven": 262,
       "weekly-directory": 36,
       "outside-source-age": 140,
       "source-url-invalid": 16,
@@ -721,8 +721,9 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "validator-blocked": 7,
-      "already-seen-post": 2
+      "validator-blocked": 6,
+      "discovery-excluded": 1,
+      "slack-confirmed": 1
     },
     "tiktokDispositions": {
       "already-seen-post": 1,
@@ -731,21 +732,21 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-11T10:56:54.968Z",
-    "feedbackSnapshotAt": "2026-12-11T10:56:54.968Z",
+    "asOf": "2026-12-11T11:49:02.771Z",
+    "feedbackSnapshotAt": "2026-12-11T11:49:02.771Z",
     "lastPublicCheck": "2026-12-11T04:27:05.341Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-04T10:56:54.968Z",
-        "to": "2026-12-11T10:56:54.968Z",
+        "from": "2026-12-04T11:49:02.771Z",
+        "to": "2026-12-11T11:49:02.771Z",
         "confirmedSlack": 205,
         "confirmedApproved": 19,
         "observedPublic": 12,
         "sources": [
           {
             "source": "Meta Instagram Hashtag API",
-            "confirmedSlack": 44,
+            "confirmedSlack": 43,
             "confirmedApproved": 3,
             "observedPublic": 3
           },
@@ -763,7 +764,7 @@
           },
           {
             "source": "instagram-ai-agent",
-            "confirmedSlack": 10,
+            "confirmedSlack": 11,
             "confirmedApproved": 1,
             "observedPublic": 1
           },
@@ -861,9 +862,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-11T10:56:54.968Z",
-        "to": "2026-12-11T10:56:54.968Z",
-        "confirmedSlack": 774,
+        "from": "2026-11-11T11:49:02.771Z",
+        "to": "2026-12-11T11:49:02.771Z",
+        "confirmedSlack": 775,
         "confirmedApproved": 107,
         "observedPublic": 91,
         "sources": [
@@ -899,7 +900,7 @@
           },
           {
             "source": "instagram-ai-agent",
-            "confirmedSlack": 28,
+            "confirmedSlack": 29,
             "confirmedApproved": 2,
             "observedPublic": 2
           },
@@ -1049,20 +1050,20 @@
   "activeAccessPauses": [
     {
       "lane": "instagram-search",
-      "reason": "search-unavailable",
-      "observedAt": "2026-12-11T05:01:22.236Z",
+      "reason": "search-cooldown",
+      "observedAt": "2026-12-11T11:47:23.586Z",
       "retryAt": "2026-12-12T04:54:57.108Z"
     },
     {
       "lane": "instagram-profiles",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-11T05:01:22.236Z",
+      "observedAt": "2026-12-11T11:47:23.586Z",
       "retryAt": "2026-12-12T09:25:16.272Z"
     },
     {
       "lane": "instagram-previews",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-11T05:01:22.236Z",
+      "observedAt": "2026-12-11T11:47:23.586Z",
       "retryAt": "2026-12-12T09:25:16.272Z"
     },
     {
@@ -1074,12 +1075,12 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-11T11:25:26.530Z",
-      "knownKeys": 902
+      "observedAt": "2026-12-11T11:49:02.789Z",
+      "knownKeys": 903
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-11T11:18:32.243Z",
-      "listedOffers": 74
+      "observedAt": "2026-12-11T11:38:38.779Z",
+      "listedOffers": 75
     },
     "currentlyHeldApproved": null,
     "basis": "Seen keys prevent repeats; they are not delivery receipts. Repository feed is not a public HTTP readback. Private approval queue is excluded."
