@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T02:39:21.654Z",
+  "generatedAt": "2026-12-11T02:58:19.848Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-10T14:43:28.666Z",
+        "observedAt": "2026-12-11T02:57:43.164Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,18 +43,18 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-10T14:43:28.666Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-11T01:55:07.642Z",
-        "attempted": 0,
+        "observedAt": "2026-12-11T02:57:43.164Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-12T02:55:19.406Z",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-11T02:26:29.153Z",
+      "feedbackUpdatedAt": "2026-12-11T02:56:26.908Z",
       "lastPublicCheck": "2026-12-10T22:19:19.184Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 17,
@@ -102,12 +102,6 @@
     ],
     "topMissionSources": [
       {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "missionFitScore": 78,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 71,
@@ -130,6 +124,12 @@
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 56,
         "totalDeals": 74
+      },
+      {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "missionFitScore": 54,
+        "totalDeals": 18
       }
     ],
     "topCoverageSources": [
@@ -171,12 +171,6 @@
     ],
     "topPrecisionSources": [
       {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "precisionScore": 88,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "precisionScore": 72,
@@ -195,6 +189,12 @@
         "totalDeals": 74
       },
       {
+        "sourceKey": "tiktok",
+        "sourceLabel": "TikTok Scanner",
+        "precisionScore": 64,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
@@ -207,12 +207,6 @@
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 61,
         "totalDeals": 74
-      },
-      {
-        "sourceKey": "tiktok",
-        "sourceLabel": "TikTok Scanner",
-        "sourceWeightScore": 60,
-        "totalDeals": 1
       },
       {
         "sourceKey": "firecrawl5",
@@ -231,6 +225,12 @@
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 52,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 45,
+        "totalDeals": 84
       }
     ],
     "topSourcesToFix": [
@@ -1220,23 +1220,23 @@
       "fresh1dCount": 0,
       "fresh7dCount": 1,
       "viennaCount": 1,
-      "foodDrinkCount": 1,
+      "foodDrinkCount": 0,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Gratis Döner bei Döner"
+        "16 Tage gegen Gewalt an Frauen laufen noch bis zum 10"
       ],
       "lastRun": {
         "status": "discovery-degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-10T14:40:29.315Z",
-        "finishedAt": "2026-12-10T14:43:28.666Z",
-        "observedAt": "2026-12-10T14:43:28.666Z",
+        "startedAt": "2026-12-11T02:55:17.826Z",
+        "finishedAt": "2026-12-11T02:57:43.164Z",
+        "observedAt": "2026-12-11T02:57:43.164Z",
         "evidenceFreshness": "fresh",
         "reportFile": "tiktok-scanner-report.json",
         "counts": {
-          "checkedVideos": 24,
-          "acceptedDeals": 0
+          "checkedVideos": 20,
+          "acceptedDeals": 1
         },
         "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
       },
@@ -1258,13 +1258,13 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 1,
+      "foodDrinkRate": 0,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 66,
+      "averageQualityScore": 62,
       "topCategories": [
         {
-          "value": "essen",
+          "value": "kultur",
           "count": 1
         }
       ],
@@ -1276,13 +1276,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
-      "missionFitScore": 78,
-      "coverageScore": 15,
-      "precisionScore": 88,
-      "sourceWeightScore": 60
+      "missionFitScore": 43,
+      "coverageScore": 10,
+      "precisionScore": 64,
+      "sourceWeightScore": 43
     },
     {
       "sourceKey": "vienna-promo-radar",
