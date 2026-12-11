@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T03:16:30.803Z",
+  "generatedAt": "2026-12-11T03:20:04.061Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 640,
-    "uniqueCandidates": 615,
-    "distinctCandidates": 627,
-    "duplicateClusters": 12,
+    "totalCandidates": 636,
+    "uniqueCandidates": 608,
+    "distinctCandidates": 621,
+    "duplicateClusters": 13,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -82,16 +82,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 54,
+        "totalDeals": 80
+      },
+      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 53,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 52,
-        "totalDeals": 84
       },
       {
         "sourceKey": "firecrawl4",
@@ -150,8 +150,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 41,
-        "totalDeals": 84,
+        "coverageScore": 40,
+        "totalDeals": 80,
         "fresh1dCount": 0
       },
       {
@@ -229,8 +229,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 45,
-        "totalDeals": 84
+        "sourceWeightScore": 47,
+        "totalDeals": 80
       }
     ],
     "topSourcesToFix": [
@@ -513,6 +513,118 @@
       "sourceWeightScore": 55
     },
     {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 80,
+      "uniqueDeals": 77,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 0,
+      "fresh7dCount": 5,
+      "viennaCount": 2,
+      "foodDrinkCount": 78,
+      "promoCount": 35,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Für ein Gratis-Frühstück stehen wir sogar früh auf. Oder ...",
+        "heute zählt nur eine Frage: Traust du dich an Extra Hot? ...",
+        "20 % Rabatt auf alle URBAN's-Gutscheine mit dem Aktionscode „Weihnachtsgutschein“; Einlösung der Gutscheine ab 01.01.2027."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-11T03:09:36.483Z",
+        "finishedAt": "2026-12-11T03:19:25.528Z",
+        "observedAt": "2026-12-11T03:19:25.528Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 28,
+          "normalizedCandidates": 28,
+          "verifiedCandidates": 80,
+          "previousDeals": 84,
+          "acceptedDeals": 80,
+          "rejectedDeals": 9,
+          "retained": 63
+        },
+        "durationMs": 589045,
+        "rejectedByReason": {
+          "post-verification-rejected": 9
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-11T03:19:25.528Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 27,
+        "confirmedApproved": 3,
+        "observedPublic": 1
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 74
+        },
+        {
+          "value": "kaffee",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 43
+        },
+        {
+          "value": "bogo",
+          "count": 22
+        },
+        {
+          "value": "gratis",
+          "count": 10
+        },
+        {
+          "value": "gutschein",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 46,
+      "coverageScore": 40,
+      "precisionScore": 47,
+      "sourceWeightScore": 47
+    },
+    {
       "sourceKey": "firecrawl2",
       "file": "deals-pending-firecrawl2.json",
       "inventoryAvailable": true,
@@ -614,130 +726,14 @@
       "sourceWeightScore": 41
     },
     {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 84,
-      "uniqueDeals": 83,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 1,
-      "foodDrinkCount": 79,
-      "promoCount": 34,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Für ein Gratis-Frühstück stehen wir sogar früh auf. Oder ...",
-        "atelier.der.aromen: einen Gutschein für meine Kochkurse in Wien. Sofort als ...",
-        "10-€-Restaurantgutschein für 7 € (30 % Rabatt; 3 € Ersparnis)"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-10T02:54:39.416Z",
-        "finishedAt": "2026-12-10T03:06:17.224Z",
-        "observedAt": "2026-12-10T03:06:17.224Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 34,
-          "normalizedCandidates": 34,
-          "verifiedCandidates": 86,
-          "previousDeals": 79,
-          "acceptedDeals": 86,
-          "rejectedDeals": 16,
-          "retained": 70
-        },
-        "durationMs": 697808,
-        "rejectedByReason": {
-          "post-verification-rejected": 16
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-10T03:06:17.224Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 27,
-        "confirmedApproved": 3,
-        "observedPublic": 1
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.9,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 74
-        },
-        {
-          "value": "shopping",
-          "count": 5
-        },
-        {
-          "value": "kaffee",
-          "count": 4
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 47
-        },
-        {
-          "value": "bogo",
-          "count": 19
-        },
-        {
-          "value": "gratis",
-          "count": 12
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 52,
-      "missionFitScore": 43,
-      "coverageScore": 41,
-      "precisionScore": 44,
-      "sourceWeightScore": 45
-    },
-    {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
       "totalDeals": 31,
-      "uniqueDeals": 29,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 28,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
       "fresh7dCount": 1,
       "viennaCount": 1,
@@ -829,7 +825,7 @@
       ],
       "healthScore": 52,
       "missionFitScore": 46,
-      "coverageScore": 20,
+      "coverageScore": 19,
       "precisionScore": 46,
       "sourceWeightScore": 42
     },
