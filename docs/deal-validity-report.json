@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-11T20:58:01.499Z",
+  "generatedAt": "2026-12-11T21:40:40.028Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 337,
-    "allowed": 0,
+    "total": 338,
+    "allowed": 1,
     "blocked": 337,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 262,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -181,10 +181,10 @@
         }
       },
       "power-official-food": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
           "älter als 7 Tage": 1,
@@ -221,7 +221,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "power-food-259559b43794",
+      "title": "2 € Rabatt auf Mocktails (18–20 Uhr)",
+      "brand": "MABEL'S No90",
+      "source": "power-official-food",
+      "url": "https://mabels.at/",
+      "reasons": [],
+      "warnings": [
+        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
+      ],
+      "sourceDate": "2026-12-11T14:40:19.182Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -863,7 +881,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-11T20:56:39.206Z",
+      "sourceDate": "2026-12-11T21:38:34.789Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -6890,23 +6908,16 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48873987734",
-    "headSha": "966032984dffd1d47d5dd4edf87303ce40c789cc",
-    "checkoutSha": "966032984dffd1d47d5dd4edf87303ce40c789cc",
-    "triggeringRun": {
-      "runId": "48873392165",
-      "headSha": "ae2e3557647a39bf584375413b5ab603bfbaddf3",
-      "event": "schedule",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-11T20:52:47.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48873392165"
-    },
-    "event": "workflow_run",
+    "runId": "48881313926",
+    "headSha": "94e5e794a008e653aafa49dba2ecab55dc99be8c",
+    "checkoutSha": "94e5e794a008e653aafa49dba2ecab55dc99be8c",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48873987734"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48881313926"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-11T20:58:01.538Z",
+    "checkedAt": "2026-12-11T21:40:40.610Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 8,
     "counts": {
@@ -7028,7 +7039,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-11T20:58:01.540Z",
+    "checkedAt": "2026-12-11T21:40:40.612Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
