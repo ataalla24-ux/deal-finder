@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:57:55.178Z",
+  "generatedAt": "2026-12-11T22:00:12.172Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 645,
-    "uniqueCandidates": 619,
-    "distinctCandidates": 631,
+    "totalCandidates": 639,
+    "uniqueCandidates": 613,
+    "distinctCandidates": 625,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -1798,109 +1798,6 @@
       "sourceWeightScore": 26
     },
     {
-      "sourceKey": "member-benefits",
-      "file": "deals-pending-member-benefits.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Member Benefits",
-      "totalDeals": 30,
-      "uniqueDeals": 30,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 13,
-      "viennaCount": 0,
-      "foodDrinkCount": 6,
-      "promoCount": 19,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
-        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.4,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.2,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 50,
-      "topCategories": [
-        {
-          "value": "kultur",
-          "count": 9
-        },
-        {
-          "value": "shopping",
-          "count": 7
-        },
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "reisen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 15
-        },
-        {
-          "value": "gratis",
-          "count": 8
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 24,
-      "coverageScore": 16,
-      "precisionScore": 32,
-      "sourceWeightScore": 24
-    },
-    {
       "sourceKey": "gottesdienste",
       "file": "deals-pending-gottesdienste.json",
       "inventoryAvailable": true,
@@ -1967,6 +1864,108 @@
       "coverageScore": 17,
       "precisionScore": 36,
       "sourceWeightScore": 27
+    },
+    {
+      "sourceKey": "member-benefits",
+      "file": "deals-pending-member-benefits.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Member Benefits",
+      "totalDeals": 24,
+      "uniqueDeals": 24,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 7,
+      "fresh7dCount": 7,
+      "viennaCount": 0,
+      "foodDrinkCount": 5,
+      "promoCount": 17,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
+        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)",
+        "Drei: donnerstags 1+1 Kinotickets bei Cineplexx"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 0.3,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.2,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 53.2,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "shopping",
+          "count": 4
+        },
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 11
+        },
+        {
+          "value": "gratis",
+          "count": 7
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 33,
+      "coverageScore": 19,
+      "precisionScore": 38,
+      "sourceWeightScore": 29
     },
     {
       "sourceKey": "vienna-websites",
