@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-11T23:21:13.497Z",
+  "generatedAt": "2026-12-11T23:51:12.962Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "degraded",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -100,7 +100,7 @@
       "candidates": 0
     },
     "deals-pending-gutscheine.json": {
-      "deals": 32,
+      "deals": 33,
       "candidates": 0
     },
     "deals-pending-instagram-ai.json": {
@@ -185,11 +185,22 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 50,
-  "exactMatches": 2,
+  "fetchedPosts": 25,
+  "exactMatches": 1,
   "retainedEvidencePosts": 2000,
-  "errors": [],
-  "accountFailures": {},
+  "errors": [
+    {
+      "username": "lisa.invienna",
+      "message": "Meta API 400: Invalid user id for https://graph.facebook.com/v26.0/17841438552673858?fields=business_discovery.username%28lisa.invienna%29%7Busername%2Cname%2Cmedia.limit%2825%29%7Bid%2Ccaption%2Cmedia_type%2Cpermalink%2Ctimestamp%2Clike_count%2Ccomments_count%2Cmedia_product_type%2Cmedia_url%2Cthumbnail_url%2Cchildren%7Bmedia_type%2Cmedia_url%2Cthumbnail_url%7D%7D%7D&access_token=[redacted]"
+    }
+  ],
+  "accountFailures": {
+    "lisa.invienna": {
+      "count": 1,
+      "lastAt": "2026-12-11T23:51:12.962Z",
+      "cooldownUntil": "2026-12-12T23:51:12.962Z"
+    }
+  },
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
@@ -207,6 +218,6 @@
     "stopKind": ""
   },
   "blockedEvidencePosts": 139,
-  "unmatchedCandidatePosts": 0,
-  "message": "2/2 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 1,
+  "message": "1/2 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
