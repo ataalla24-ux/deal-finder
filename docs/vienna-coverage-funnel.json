@@ -1,11 +1,34 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-11T06:43:18.609Z",
+  "checkedAt": "2026-12-11T07:16:20.497Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-11T06:41:59.269Z",
+    "observedAt": "2026-12-11T07:15:07.500Z",
     "inventoryCandidates": 636,
     "inventoryDistinct": 620,
     "sources": [
+      {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-11T07:14:24.204Z",
+        "startedAt": "2026-12-11T07:02:12.945Z",
+        "finishedAt": "2026-12-11T07:14:24.204Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 878,
+          "freshlyVerified": 6,
+          "retained": 70,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
+        }
+      },
       {
         "source": "firecrawl5",
         "label": "Firecrawl Key 5 - Instagram Gastro",
@@ -134,29 +157,6 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
-        }
-      },
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-11T05:59:57.091Z",
-        "startedAt": "2026-12-11T05:54:56.724Z",
-        "finishedAt": "2026-12-11T05:59:57.091Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 940,
-          "freshlyVerified": 6,
-          "retained": 70,
-          "newCollectorIds": 0
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
         }
       },
       {
@@ -700,16 +700,16 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-11T06:43:13.343Z",
-    "runId": "48730287638",
+    "observedAt": "2026-12-11T07:16:18.836Z",
+    "runId": "48734721587",
     "checked": 345,
     "sourceValid": 0,
     "blocked": 345,
     "reasonOccurrences": {
       "offer-not-proven": 259,
       "weekly-directory": 36,
-      "outside-source-age": 140,
-      "source-url-invalid": 13,
+      "outside-source-age": 137,
+      "source-url-invalid": 16,
       "expired": 14,
       "future-source-date": 3,
       "other": 17,
@@ -731,15 +731,15 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-11T06:26:19.326Z",
-    "feedbackSnapshotAt": "2026-12-11T06:26:19.326Z",
+    "asOf": "2026-12-11T06:55:42.790Z",
+    "feedbackSnapshotAt": "2026-12-11T06:55:42.790Z",
     "lastPublicCheck": "2026-12-11T04:27:05.341Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-04T06:26:19.326Z",
-        "to": "2026-12-11T06:26:19.326Z",
-        "confirmedSlack": 213,
+        "from": "2026-12-04T06:55:42.790Z",
+        "to": "2026-12-11T06:55:42.790Z",
+        "confirmedSlack": 212,
         "confirmedApproved": 19,
         "observedPublic": 12,
         "sources": [
@@ -781,7 +781,7 @@
           },
           {
             "source": "Meta Instagram Graph",
-            "confirmedSlack": 12,
+            "confirmedSlack": 11,
             "confirmedApproved": 1,
             "observedPublic": 0
           },
@@ -867,11 +867,11 @@
       },
       {
         "days": 30,
-        "from": "2026-11-11T06:26:19.326Z",
-        "to": "2026-12-11T06:26:19.326Z",
-        "confirmedSlack": 783,
-        "confirmedApproved": 108,
-        "observedPublic": 92,
+        "from": "2026-11-11T06:55:42.790Z",
+        "to": "2026-12-11T06:55:42.790Z",
+        "confirmedSlack": 782,
+        "confirmedApproved": 107,
+        "observedPublic": 91,
         "sources": [
           {
             "source": "Meta Instagram Business Discovery",
@@ -887,9 +887,9 @@
           },
           {
             "source": "Meta Instagram Hashtag API",
-            "confirmedSlack": 163,
-            "confirmedApproved": 15,
-            "observedPublic": 14
+            "confirmedSlack": 162,
+            "confirmedApproved": 14,
+            "observedPublic": 13
           },
           {
             "source": "Firecrawl Gastro #4",
@@ -1080,11 +1080,11 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-11T06:42:42.937Z",
+      "observedAt": "2026-12-11T07:15:48.112Z",
       "knownKeys": 904
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-11T06:26:28.415Z",
+      "observedAt": "2026-12-11T06:55:53.005Z",
       "listedOffers": 76
     },
     "currentlyHeldApproved": null,
