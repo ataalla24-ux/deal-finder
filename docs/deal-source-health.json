@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T15:45:41.304Z",
+  "generatedAt": "2026-12-11T15:50:52.996Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 637,
-    "uniqueCandidates": 611,
-    "distinctCandidates": 623,
+    "totalCandidates": 639,
+    "uniqueCandidates": 613,
+    "distinctCandidates": 625,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 69,
-        "totalDeals": 75
+        "healthScore": 67,
+        "totalDeals": 77
       },
       {
         "sourceKey": "firecrawl5",
@@ -128,8 +128,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 54,
-        "totalDeals": 75
+        "missionFitScore": 51,
+        "totalDeals": 77
       }
     ],
     "topCoverageSources": [
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 44,
-        "totalDeals": 75,
-        "fresh1dCount": 6
+        "coverageScore": 46,
+        "totalDeals": 77,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
@@ -185,8 +185,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 67,
-        "totalDeals": 75
+        "precisionScore": 65,
+        "totalDeals": 77
       },
       {
         "sourceKey": "tiktok",
@@ -211,8 +211,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 75
+        "sourceWeightScore": 57,
+        "totalDeals": 77
       },
       {
         "sourceKey": "firecrawl5",
@@ -312,42 +312,42 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 75,
-      "uniqueDeals": 68,
+      "totalDeals": 77,
+      "uniqueDeals": 70,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 7,
-      "fresh1dCount": 6,
-      "fresh7dCount": 64,
+      "fresh1dCount": 8,
+      "fresh7dCount": 66,
       "viennaCount": 71,
       "foodDrinkCount": 50,
       "promoCount": 35,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "🍽️✨ BORCAM-DECKEL BEI BELLAHOME FÜR NUR 4,99 €!",
-        "Mit dabei: Kinderpunsch, auf Wunsch mit Schuss, Waldbeerpunsch, Zimtschnecken, Topfen- und Nougatbällchen mit 4+1 Aktion, Bueno- und Pistazi",
-        "Wir starten mit Free-Flow-Sprudel und Flying Tapas, bevor Küchenchef Philipp Jansich mit seinem Chef’s Choice Menü das volle Programm servie"
+        "Einzeln 190 €, zu fünft nur 600 €",
+        "Huhn mit Pommes oder Reis für nur 10 €",
+        "Crispy Angebot für nur 6 €"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-11T14:27:07.847Z",
-        "finishedAt": "2026-12-11T14:34:30.294Z",
-        "observedAt": "2026-12-11T14:34:30.294Z",
+        "startedAt": "2026-12-11T15:40:05.530Z",
+        "finishedAt": "2026-12-11T15:50:08.401Z",
+        "observedAt": "2026-12-11T15:50:08.401Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1464,
-          "freshlyVerified": 16,
-          "retained": 59,
-          "newCollectorIds": 1
+          "freshPostsFetched": 1513,
+          "freshlyVerified": 5,
+          "retained": 72,
+          "newCollectorIds": 3
         },
-        "lastSuccessfulAt": "2026-12-11T14:34:30.294Z"
+        "lastSuccessfulAt": "2026-12-11T15:50:08.401Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
+        "newDistinct": 3,
         "currentVienna": null,
-        "confirmedSlack": 1,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": null
       },
@@ -361,26 +361,26 @@
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
+      "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.6,
+      "averageQualityScore": 86.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 45
+          "count": 44
         },
         {
           "value": "shopping",
-          "count": 14
+          "count": 16
+        },
+        {
+          "value": "kaffee",
+          "count": 6
         },
         {
           "value": "kultur",
           "count": 6
-        },
-        {
-          "value": "kaffee",
-          "count": 5
         },
         {
           "value": "technik",
@@ -394,7 +394,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 51
+          "count": 53
         },
         {
           "value": "gratis",
@@ -412,11 +412,11 @@
       "issues": [
         "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 69,
-      "missionFitScore": 54,
-      "coverageScore": 44,
-      "precisionScore": 67,
-      "sourceWeightScore": 59
+      "healthScore": 67,
+      "missionFitScore": 51,
+      "coverageScore": 46,
+      "precisionScore": 65,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "firecrawl5",
