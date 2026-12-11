@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T08:54:32.461Z",
+  "generatedAt": "2026-12-11T09:34:05.350Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-11T08:26:20.292Z",
+      "feedbackUpdatedAt": "2026-12-11T09:26:38.974Z",
       "lastPublicCheck": "2026-12-11T04:27:05.341Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 16,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 635,
-    "uniqueCandidates": 605,
-    "distinctCandidates": 619,
+    "totalCandidates": 636,
+    "uniqueCandidates": 606,
+    "distinctCandidates": 620,
     "duplicateClusters": 14,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 73,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 71,
-        "totalDeals": 74
       },
       {
         "sourceKey": "food3",
@@ -98,6 +92,12 @@
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 53,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 52,
+        "totalDeals": 31
       }
     ],
     "topMissionSources": [
@@ -106,12 +106,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "missionFitScore": 71,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "missionFitScore": 70,
-        "totalDeals": 9
       },
       {
         "sourceKey": "firecrawl5",
@@ -126,10 +120,16 @@
         "totalDeals": 16
       },
       {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "missionFitScore": 55,
+        "totalDeals": 9
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 56,
-        "totalDeals": 74
+        "missionFitScore": 54,
+        "totalDeals": 75
       }
     ],
     "topCoverageSources": [
@@ -144,7 +144,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 45,
-        "totalDeals": 74,
+        "totalDeals": 75,
         "fresh1dCount": 7
       },
       {
@@ -185,8 +185,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 70,
-        "totalDeals": 74
+        "precisionScore": 67,
+        "totalDeals": 75
       },
       {
         "sourceKey": "tiktok",
@@ -209,28 +209,28 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 74
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 57,
         "totalDeals": 2
       },
       {
-        "sourceKey": "joe",
-        "sourceLabel": "jö Bonus Club",
-        "sourceWeightScore": 52,
-        "totalDeals": 9
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 54,
+        "totalDeals": 75
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 47,
         "totalDeals": 80
+      },
+      {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 45,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -302,6 +302,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -402,117 +403,6 @@
       "missionFitScore": 68,
       "coverageScore": 15,
       "precisionScore": 78,
-      "sourceWeightScore": 61
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 74,
-      "uniqueDeals": 65,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 9,
-      "fresh1dCount": 7,
-      "fresh7dCount": 63,
-      "viennaCount": 71,
-      "foodDrinkCount": 50,
-      "promoCount": 34,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Unter 5 Jahren kostenlos 👉 Am besten gleich online reservieren und gemeinsam mit euren Liebsten vorbeikommen!",
-        "📍 Tunnel Vienna Live, Wien 🗓 18.02.2027 ⏰ 19:30 Uhr 💸 Eintritt frei Wir sehen uns vor der Bühne!",
-        "20 % sparen🎄 Noch auf der Suche nach dem passenden Weihnachtsgeschenk"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-11T08:09:58.518Z",
-        "finishedAt": "2026-12-11T08:20:37.050Z",
-        "observedAt": "2026-12-11T08:20:37.050Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3103,
-          "freshlyVerified": 17,
-          "retained": 57,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-11T08:20:37.050Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": 0,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 71,
-        "confirmedApproved": 5,
-        "observedPublic": 4
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 45
-        },
-        {
-          "value": "shopping",
-          "count": 13
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 50
-        },
-        {
-          "value": "gratis",
-          "count": 19
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 71,
-      "missionFitScore": 56,
-      "coverageScore": 45,
-      "precisionScore": 70,
       "sourceWeightScore": 61
     },
     {
@@ -874,7 +764,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 13,
+        "confirmedSlack": 9,
         "confirmedApproved": 2,
         "observedPublic": 0
       },
@@ -924,6 +814,118 @@
       "coverageScore": 19,
       "precisionScore": 46,
       "sourceWeightScore": 42
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 75,
+      "uniqueDeals": 66,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 9,
+      "fresh1dCount": 7,
+      "fresh7dCount": 64,
+      "viennaCount": 71,
+      "foodDrinkCount": 51,
+      "promoCount": 34,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Suppe um € 12,90 Kommt vorbei und lasst es euch schmecken!",
+        "Unter 5 Jahren kostenlos 👉 Am besten gleich online reservieren und gemeinsam mit euren Liebsten vorbeikommen!",
+        "📍 Tunnel Vienna Live, Wien 🗓 18.02.2027 ⏰ 19:30 Uhr 💸 Eintritt frei Wir sehen uns vor der Bühne!"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-11T09:25:12.940Z",
+        "finishedAt": "2026-12-11T09:33:24.277Z",
+        "observedAt": "2026-12-11T09:33:24.277Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2074,
+          "freshlyVerified": 2,
+          "retained": 73,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-11T08:20:37.050Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 71,
+        "confirmedApproved": 5,
+        "observedPublic": 4
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 46
+        },
+        {
+          "value": "shopping",
+          "count": 13
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "kaffee",
+          "count": 5
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 19
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 54,
+      "coverageScore": 45,
+      "precisionScore": 67,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "instagram-ai",
@@ -1030,7 +1032,7 @@
       "uniqueDeals": 9,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 6,
+      "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 0,
       "foodDrinkCount": 9,
@@ -1077,7 +1079,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.7,
+      "fresh1dRate": 0,
       "fresh7dRate": 0.7,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -1111,13 +1113,14 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "jö-Zugriff oder OMV-Quelle nur teilweise geprüft; Details im Pipeline-Laufbericht",
+        "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 70,
-      "coverageScore": 17,
-      "precisionScore": 62,
-      "sourceWeightScore": 52
+      "missionFitScore": 55,
+      "coverageScore": 12,
+      "precisionScore": 53,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "wien-combined",

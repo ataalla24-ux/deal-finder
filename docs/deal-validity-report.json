@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-11T08:55:47.637Z",
+  "generatedAt": "2026-12-11T09:35:18.372Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 342,
+    "total": 343,
     "allowed": 0,
-    "blocked": 342,
+    "blocked": 343,
     "warnings": 0,
     "reasonCounts": {
-      "kein konkretes Angebot erkennbar": 258,
+      "kein konkretes Angebot erkennbar": 259,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
       "älter als 7 Tage (2026-02-22)": 79,
@@ -34,7 +34,7 @@
       "abgelaufen (2026-12-09)": 2,
       "älter als 7 Tage (2026-10-07)": 1,
       "älter als 7 Tage (2023-07-18)": 1,
-      "nicht eindeutig in Wien": 24,
+      "nicht eindeutig in Wien": 25,
       "älter als 7 Tage (2009-05-01)": 1,
       "älter als 7 Tage (2025-12-30)": 1,
       "älter als 7 Tage (2026-11-29)": 2,
@@ -51,7 +51,7 @@
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
-      "kein konkreter Deal": 259,
+      "kein konkreter Deal": 260,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 140,
       "ungültige URL": 16,
@@ -59,7 +59,7 @@
       "Post-Datum in Zukunft": 3,
       "sonstiges": 14,
       "ausgeschlossene Quelle": 54,
-      "nicht Wien": 24,
+      "nicht Wien": 25,
       "Gewinnspiel": 8,
       "kein echtes Post-Datum": 151
     },
@@ -188,14 +188,15 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 5,
+        "total": 6,
         "allowed": 0,
-        "blocked": 5,
+        "blocked": 6,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "nicht Wien": 1,
+          "kein konkreter Deal": 3,
           "älter als 7 Tage": 1,
-          "sonstiges": 2,
-          "kein konkreter Deal": 2
+          "sonstiges": 2
         }
       },
       "Meta Instagram Hashtag API": {
@@ -892,7 +893,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-11T08:54:32.154Z",
+      "sourceDate": "2026-12-11T09:33:52.224Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -3655,6 +3656,26 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "meta-ig-18000652589860708",
+      "title": "Suppe um € 12,90 Kommt vorbei und lasst es euch schmecken!",
+      "brand": "Bierteufl",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DgjFKq3qb4v/",
+      "reasons": [
+        "nicht eindeutig in Wien",
+        "kein konkretes Angebot erkennbar"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-05T01:17:52.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 6,
+      "expiryDate": "2026-12-11",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18186551203429951",
       "title": "Und psst: Bei direkter telefonischer Bestellung gibt’s eine Pepsi GRATIS dazu",
       "brand": "🍕 ONLY PIZZA | Premium Quality",
@@ -4012,7 +4033,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4020,7 +4040,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1nmm0kb",
@@ -4493,6 +4513,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4500,7 +4521,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-43inlt",
@@ -7015,16 +7036,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48749010917",
-    "headSha": "038725cbceaf31c953cf3ddd457b7e88b1b45ca8",
-    "checkoutSha": "038725cbceaf31c953cf3ddd457b7e88b1b45ca8",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "48755239302",
+    "headSha": "6b872b8e5783259fcf44c9c151f6e39b72b915c9",
+    "checkoutSha": "6b872b8e5783259fcf44c9c151f6e39b72b915c9",
+    "triggeringRun": {
+      "runId": "48753711484",
+      "headSha": "1f6467bcd1398a2d5e9f5056069dcd82da8e07f2",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-11T09:24:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48753711484"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48749010917"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48755239302"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-11T08:55:47.671Z",
+    "checkedAt": "2026-12-11T09:35:18.412Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 9,
     "counts": {
@@ -7167,7 +7195,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-11T08:55:47.673Z",
+    "checkedAt": "2026-12-11T09:35:18.414Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
