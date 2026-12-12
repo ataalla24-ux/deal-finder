@@ -7,9 +7,9 @@ on:
         type: boolean
         default: false
   push:
-    paths: ['merchant-worker/**', 'referrals-worker/**', 'scraper/native-weekly-utils.js', 'scraper/deal-discovery-policy.js', 'scraper/featured-selection-history.js', 'scraper/daily-featured-policy.js', 'scraper/featured-rotation-policy.js', 'scripts/test-featured-freshness-policy.mjs', 'scripts/test-featured-freshness-integration.mjs', 'scraper/set-daily-deal.js', 'scripts/set-live-featured-deal.mjs', 'scripts/test-featured-selection-history.mjs', '.github/workflows/merchant-promos-test.yml']
+    paths: ['merchant-worker/**', 'referrals-worker/**', 'scraper/native-weekly-utils.js', 'scraper/deal-discovery-policy.js', 'scraper/featured-selection-history.js', 'scraper/daily-featured-policy.js', 'scraper/explicit-offer-period.js', 'scraper/featured-rotation-policy.js', 'scripts/test-featured-freshness-policy.mjs', 'scripts/test-featured-freshness-integration.mjs', 'scraper/set-daily-deal.js', 'scripts/set-live-featured-deal.mjs', 'scripts/test-featured-selection-history.mjs', '.github/workflows/merchant-promos-test.yml']
   pull_request:
-    paths: ['merchant-worker/**', 'referrals-worker/**', 'scraper/native-weekly-utils.js', 'scraper/deal-discovery-policy.js', 'scraper/featured-selection-history.js', 'scraper/daily-featured-policy.js', 'scraper/featured-rotation-policy.js', 'scripts/test-featured-freshness-policy.mjs', 'scripts/test-featured-freshness-integration.mjs', 'scraper/set-daily-deal.js', 'scripts/set-live-featured-deal.mjs', 'scripts/test-featured-selection-history.mjs', '.github/workflows/merchant-promos-test.yml']
+    paths: ['merchant-worker/**', 'referrals-worker/**', 'scraper/native-weekly-utils.js', 'scraper/deal-discovery-policy.js', 'scraper/featured-selection-history.js', 'scraper/daily-featured-policy.js', 'scraper/explicit-offer-period.js', 'scraper/featured-rotation-policy.js', 'scripts/test-featured-freshness-policy.mjs', 'scripts/test-featured-freshness-integration.mjs', 'scraper/set-daily-deal.js', 'scripts/set-live-featured-deal.mjs', 'scripts/test-featured-selection-history.mjs', '.github/workflows/merchant-promos-test.yml']
 permissions:
   contents: read
 jobs:
