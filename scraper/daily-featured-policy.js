@@ -1,4 +1,5 @@
 import { discoveryRejection, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { matchingScheduledOffer } from './explicit-offer-period.js';
 
 const text = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').toLowerCase();
 const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit',
@@ -75,7 +76,10 @@ export function dailyAvailabilityReason(deal, now, { verified = false } = {}) {
   };
   if (starts.some(value => calendarDay(value) ? value > day : Date.parse(value) > +now)) return 'not_started';
   if (ends.some(value => calendarDay(value) ? value < day : Date.parse(value) <= +now)) return 'expired';
-  if (verified && (deal.dateConfidence !== 'high' || !boundedPeriods.has(deal.expiryKind) || ![deal.validUntil, deal.validOn].some(calendarDay)
+  const schedule = matchingScheduledOffer(deal);
+  if (deal.expirySource === 'approved-original-schedule' && !schedule) return 'unclear_schedule';
+  if (schedule && !schedule.days.includes(day)) return 'wrong_weekday';
+  if (verified && (deal.dateConfidence !== 'high' || (!schedule && !boundedPeriods.has(deal.expiryKind)) || ![deal.validUntil, deal.validOn].some(calendarDay)
     || [...starts, ...ends].some(value => !calendarDay(value) && (dayPattern.test(value) || !Number.isFinite(Date.parse(value)))))) return 'unverified_dates';
   if (verified && deal.validOn && [deal.validFrom, deal.validUntil].some(value => value && value !== deal.validOn)) return 'conflicting_dates';
   const terms = text([deal.title, deal.description, deal.expiryDisplayText].filter(Boolean).join(' '));
@@ -98,6 +102,11 @@ export function dailyAvailabilityReason(deal, now, { verified = false } = {}) {
     .map(([hour, min]) => hour * 60 + min);
   if (lastTimes.some(end => end <= minute)) return 'ended_today';
   if (verified && /\bhappy hour\b/.test(terms) && !lastTimes.length) return 'unclear_schedule';
+  if (schedule?.startTime) {
+    const minutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+    if (minute >= minutes(schedule.endTime)) return 'ended_today';
+    if (minute < minutes(schedule.startTime)) return 'later_today';
+  }
   return '';
 }
 
@@ -153,14 +162,15 @@ export function rankDailyFeaturedDeals(deals, now, { recentDealIds = new Set(), 
 export function weeklyRedeemableDays(deal, now, { verified = false } = {}) {
   const { day, weekday } = viennaTime(now);
   const todayReason = dailyAvailabilityReason(deal, now, { verified });
-  if (todayReason && !['wrong_weekday', 'ended_today'].includes(todayReason)) return [];
-  const days = todayReason ? [] : [day];
+  if (todayReason && !['wrong_weekday', 'ended_today', 'later_today'].includes(todayReason)) return [];
+  const days = todayReason && todayReason !== 'later_today' ? [] : [day];
   const remaining = (7 - weekday) % 7;
   for (let offset = 1; offset <= remaining; offset++) {
     const midnightUtc = Date.parse(day) + offset * 86400000;
     // The offset at UTC midnight is also the offset at local midnight in Vienna.
     const localStart = new Date(midnightUtc - viennaTime(new Date(midnightUtc)).minute * 60000);
-    if (!dailyAvailabilityReason(deal, localStart, { verified })) days.push(viennaTime(localStart).day);
+    const reason = dailyAvailabilityReason(deal, localStart, { verified });
+    if (!reason || reason === 'later_today') days.push(viennaTime(localStart).day);
   }
   return days;
 }

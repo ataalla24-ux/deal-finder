@@ -22,7 +22,8 @@ import {
   moderationCounts,
 } from './deal-moderation-utils.js';
 import { inspectDealUrlHealth, isVagueExpiry, matchingGraphOfferDays, normalizeDealExpiry, parseExpiryDetails, repairObservationExpiry, repairStartOnlyExpiry } from './expiry-utils.js';
-import { copyOfferPeriod, offerPeriodFields } from './offer-period-fields.js';
+import { copyOfferPeriod, hasReviewedOfferPeriod, offerPeriodFields } from './offer-period-fields.js';
+import { matchingScheduledOffer } from './explicit-offer-period.js';
 import { hasOnlyPreviewDescription, preisjaegerThreadId } from './approval-source-evidence.js';
 import { isSupportedIamstudentApprovalUrl, isReviewedIamstudentApprovalEvidence, iamstudentApprovalDateHold, prepareIamstudentApprovalCopy, prepareIamstudentApprovalPeriod } from './approval-iamstudent-source-evidence.js';
 import { isRestoredIamstudentApprovalRetry } from './approval-restored-source-retry.js';
@@ -777,10 +778,51 @@ function redactPublishedCommunityDraft(deal) {
   return published;
 }
 
+function approvedSocialReplay(input, existing, now) {
+  if (!existing || !['approved-original-start', 'approved-original-consecutive-days', 'approved-original-schedule']
+    .includes(input.expirySource) || hasReviewedOfferPeriod(input) || hasReviewedOfferPeriod(existing)
+    || input.validity?.expirySource !== input.expirySource || input.validity.expiryDate !== (input.validUntil || '')
+    || input.end_date || input.validity_date || input.validOn || input.expiryEstimated
+    || (input.expirySource === 'approved-original-schedule' && !matchingScheduledOffer(input))
+    || (input.expirySource === 'approved-original-consecutive-days' && !matchingGraphOfferDays(input))
+    || input.expiresDetectedFromUrl || input.metaGraphIsRepost || input.metaGraphBlockingReason) return false;
+  const receipt = readApprovedExpiryEvidence(input, { now });
+  return receipt?.manualDecision === 'approved' && receipt.sourceText === input.metaGraphCaption
+    && receipt.sourceText === existing.metaGraphCaption
+    && receipt.bindingHash === readApprovedExpiryEvidence(existing, { now })?.bindingHash;
+}
+
+function retainValidatedSocialPeriod(row, original, now, sourceTitle) {
+  const { deal } = row;
+  // Slack can reduce the verified clock to its date or a literal start to
+  // "Ab YYYY-MM-DD". Preserve the receipt only for the same calendar. A new
+  // source deadline, changed identity or changed approval must win.
+  if (!original || deal.metaGraphCaption !== original.metaGraphCaption
+    || !['deal.structured', 'deal.caption.offer-window', 'url.contentHints.title'].includes(deal.expirySource)) return;
+  const sameCalendar = ['expiryKind', 'validOn', 'validFrom', 'validUntil'].every(key => deal[key] === original[key])
+    && [original.expires, original.validUntil].includes(deal.expires);
+  // The generic parser reads only "bis Ende Dezember" in a bounded weekly
+  // caption. Restore the earlier last session only from that exact schedule.
+  const weekly = (deal.expirySource === 'deal.caption.offer-window'
+    || (deal.expirySource === 'url.contentHints.title' && sourceTitle === original.metaGraphCaption))
+    && deal.expiryKind === 'month-end'
+    && original.expirySource === 'approved-original-schedule' && original.expiryKind === 'recurring'
+    && deal.expires === deal.validUntil && deal.validUntil >= original.validUntil
+    && deal.validUntil.slice(0, 7) === original.validUntil.slice(0, 7);
+  if (!sameCalendar && !weekly) return;
+  const period = { expirySource: original.expirySource, expiryDate: original.validity.expiryDate };
+  const retained = { ...deal, validity: { ...deal.validity, ...period } };
+  copyOfferPeriod(retained, original);
+  if (readApprovedExpiryEvidence(retained, { now })?.bindingHash !== original.approvedExpiryEvidence.bindingHash) return;
+  row.deal = retained;
+  Object.assign(row.decision, period);
+}
+
 async function validateApprovalCandidates(deals, options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   const existingDeals = options.existingDeals ?? loadExistingApprovedDeals();
-  const existingIds = new Set(existingDeals.map(deal => deal.id));
+  const existingById = new Map(existingDeals.map(deal => [deal.id, deal]));
+  const existingIds = new Set(existingById.keys());
   const requireMap = options.requireMap ?? process.env.APPROVAL_REQUIRE_MAP === '1';
   const mapOptions = requireMap ? {
     existingDeals,
@@ -795,10 +837,12 @@ async function validateApprovalCandidates(deals, options = {}) {
     maxRequests: options.preflight ? 0 : process.env.APPROVAL_MAP_GEOCODE_REQUESTS ?? 8,
     maxSourceRequests: options.preflight ? 0 : process.env.APPROVAL_MAP_SOURCE_REQUESTS ?? 0,
   } : null;
-  const inputs = ensureArray(deals).map(deal => {
+  const approvedPeriods = [];
+  const inputs = ensureArray(deals).map((deal, index) => {
     const input = { ...reviewedFleischmarktOpening(reviewedGenusszeitCalendar(reviewedBakeryCalendarDay(deal),now),now) };
     repairObservationExpiry(input, { now });
-    repairStartOnlyExpiry(input, { now });
+    if (approvedSocialReplay(input, existingById.get(input.id), now)) approvedPeriods[index] = input;
+    else repairStartOnlyExpiry(input, { now });
     return input;
   });
   let candidates = inputs.map(deal => prepareCommunityApproval(deal, now));
@@ -879,8 +923,22 @@ async function validateApprovalCandidates(deals, options = {}) {
     ? { ...deal, ...officialSourceCopy.get(deal.id) } : deal), { ...options, now, communityApproval: true,
     inspectDealUrlHealth: inspect });
   const editorialCopy = new Map(candidates.map(deal => [deal.id, deal]));
-  for (const row of validation.results) {
-    if (!row.decision.allowed || !officialSourceCopy.has(row.deal.id)
+  let addedBlock = false;
+  for (const [index, row] of validation.results.entries()) {
+    if (!row.decision.allowed) continue;
+    if (approvedPeriods[index]) {
+      const sourceTitle = row.deal.expirySource === 'url.contentHints.title'
+        ? (await healthCache.get(row.deal.url))?.contentHints?.title : undefined;
+      retainValidatedSocialPeriod(row, approvedPeriods[index], now, sourceTitle);
+    }
+    if (row.deal.expirySource === 'approved-original-schedule' && approvedPeriods[index]
+      && Date.parse(row.deal.expires) <= +now) {
+      row.decision.allowed = false;
+      row.decision.reasons.push('Grundprüfung: Der belegte Aktionszeitraum ist beendet.');
+      addedBlock = true;
+      continue;
+    }
+    if (!officialSourceCopy.has(row.deal.id)
       || row.deal.officialFoodReverifiedAt !== now.toISOString()) continue;
     const edited = editorialCopy.get(row.deal.id);
     // Source-verified dates and participation always win over editorial output.
@@ -891,7 +949,6 @@ async function validateApprovalCandidates(deals, options = {}) {
   await normalizeApprovedDealExpiries(validation.allowedDeals, { now, allowUrlLookup: false });
   // The source lookup and the validity check must agree before the address can
   // outlive the ephemeral evidence used to discover it.
-  let addedBlock = false;
   for (const { deal, decision } of validation.results) {
     const sourceDateHold = iamstudentApprovalDateHold(deal, sourceEvidence.get(deal.id))
       || iamstudentApprovalDateHold(originals.get(deal.id), sourceEvidence.get(deal.id));

@@ -7,6 +7,7 @@ export function automaticMaintenanceReviewCandidates(report, now = new Date()) {
     'original-post-date-needs-manual-review': 'Originalpost oder Aktionsdatum nicht eindeutig; bleibt sichtbar',
     'ongoing-extended-or-uncertain': 'Dauerangebot oder mögliche Verlängerung; bleibt sichtbar',
     'newer-manual-period-correction': 'Neuere manuelle Datumsänderung bleibt maßgeblich',
+    'offer-schedule-needs-review': 'Aktionstage oder Uhrzeiten weichen vom geprüften Original ab. Bitte vor einer Änderung prüfen.',
   };
   return (report.review || []).filter(row => row.id).map(row => ({ id: row.id,
     reason: `Automatische Pflege: ${row.reason === 'copy-needs-grounded-review' && row.fields?.includes('description')

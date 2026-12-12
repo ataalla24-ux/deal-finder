@@ -4,6 +4,7 @@ import { polishHtml } from './polish-website.mjs';
 import { dealPhoto } from './deal-photos.mjs';
 import { websiteDealArticle } from './website-deal-articles.mjs';
 import { districtGuideLinks } from './blog-district-guides.mjs';
+import { matchingScheduledOffer, viennaInstant } from '../scraper/explicit-offer-period.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -120,6 +121,15 @@ function currentValidity(deal, now) {
   const publishedTwoStage = isPublishedTwoStage(deal, now);
   if (deal.approvalPublicationMode === 'two-stage-v1' && !publishedTwoStage) return null;
   const today = dateOnly(now);
+  if (deal.expirySource === 'approved-original-schedule') {
+    const schedule = matchingScheduledOffer(deal);
+    if (!schedule?.days.includes(today)) return null;
+    const end = schedule.endTime ? viennaInstant(today, schedule.endTime) : '';
+    if (schedule.startTime && (+now < Date.parse(viennaInstant(today, schedule.startTime))
+      || !end || +now >= Date.parse(end))) return null;
+    return { expiryDate: parseDate(end || today + 'T12:00:00Z'), expiryRaw: end || today,
+      expiryDay: end ? '' : today, expiryLabel: schedule.literal, schedule: true };
+  }
   const validOn = calendarDate(deal.validOn);
   const validFrom = calendarDate(deal.validFrom);
   const validUntil = calendarDate(deal.validUntil);
@@ -322,7 +332,7 @@ function renderDealCard(deal, index, now) {
     pendingFields.includes('map') && !viennaDistricts(location).length ? 'Standort folgt' : ''].filter(Boolean);
   const expiryAttribute = deal.expiryUnknown ? ' data-expiry-unknown="true"'
     : ` data-expiry="${deal.expiryDate.getTime()}"${deal.expiryDay ? ` data-expiry-day="${deal.expiryDay}"` : ''}`;
-  const validityText = deal.expiryUnknown ? escapeHtml(deal.expiryLabel)
+  const validityText = deal.expiryUnknown || deal.schedule ? escapeHtml(deal.expiryLabel)
     : `${escapeHtml(deal.expiryLabel)} <time datetime="${escapeHtml(calendarDate(deal.expiryRaw) || deal.expiryDate.toISOString())}">${escapeHtml(formatExpiryDate(deal.expiryRaw))}</time>`;
   return `
         <article class="live-deal-card" id="${escapeHtml(id)}" data-type="${type}" data-districts="${deal.districts.join(' ')}" data-order="${index}"${expiryAttribute}>

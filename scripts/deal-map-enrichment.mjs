@@ -27,6 +27,9 @@ export function verifiedLocation(location, today = '') {
 
 const addressKey = address => normalize(`${address.street} ${address.number}`).replace(/ /g, '');
 function matchesAddress(location, address) {
+  // Temporary event pins and planned opening sites are scoped to a verified
+  // campaign. They are never a general building or tenant registry.
+  if (location.campaignRuleId) return false;
   // Reviewed street names such as Tuchlauben have no conventional street suffix.
   const compact = value => normalize(value).replace(/ /g, '');
   if (/^1\d{3}$/.test(address.postalCode || '') && address.street && address.number
@@ -200,6 +203,7 @@ function namedVenueMatches(deal, locations) {
   const placeTokens = new Set(significant(place));
   const titleTokens = new Set(significant(title));
   const matches = locations.filter(location => {
+    if (location.campaignRuleId) return false;
     const name = normalize(location.name);
     if (name.length < 6) return false;
     const tokens = significant(name);
@@ -223,7 +227,8 @@ export function inspectDealLocation(deal, { map = {}, catalog = {}, reviewed = {
   if(chain&&!reviewed[deal.id]&&candidates.reason==='missing-exact-address'
     &&!namedVenueMatches(deal,catalogLocations(map,catalog)).length) {
     const locations=catalogLocations(map,catalog);
-    const selected=chain.locationIds.map(id=>locations.find(location=>location.id===id&&verifiedLocation(location,today)));
+    const selected=chain.locationIds.map(id=>locations.find(location=>location.id===id
+      &&(!location.campaignRuleId||location.campaignRuleId===chain.id)&&verifiedLocation(location,today)));
     if(!selected.every(Boolean)) return {...base,status:'needs-review',reason:'chain-branch-catalog-incomplete'};
     const addresses=chain.addresses||[];
     const addressLocations=addresses.map(address=>locations.find(location=>verifiedLocation(location,today)&&matchesReviewedBranch(location,address)));
@@ -237,11 +242,11 @@ export function inspectDealLocation(deal, { map = {}, catalog = {}, reviewed = {
   if (!reviewed[deal.id] && (!candidates.reason || candidates.reason === 'missing-exact-address')
     && (priorExclusion || datedIds.length)) {
     const ids = new Set(datedIds);
-    const reopened = catalogLocations(map, catalog).filter(location => ids.has(location.id) && verifiedLocation(location, today));
+    const reopened = catalogLocations(map, catalog).filter(location => !location.campaignRuleId && ids.has(location.id) && verifiedLocation(location, today));
     if (reopened.length) return { ...base, addresses: [], status: 'mapped', reason: 'reopened-reviewed-branch', locationIds: reopened.map(location => location.id) };
     return { ...base, addresses: [], status: 'needs-review', reason: 'inactive-registry-branch' };
   }
-  const approved = (map.locations || []).filter(location => verifiedLocation(location, today)
+  const approved = (map.locations || []).filter(location => !location.campaignRuleId && verifiedLocation(location, today)
     && location.dealIds?.includes(deal.id) && location.managedBy !== manager
     && !location.automaticDealIds?.includes(deal.id));
   if (candidates.reason === 'multiple-branches-need-review' && approved.length && !reviewed[deal.id]) {

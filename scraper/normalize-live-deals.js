@@ -26,6 +26,7 @@ import { alignNativeWeeklyDealRotation } from './native-weekly-utils.js';
 import { correctedBogoTitle, explicitBogoProduct } from './offer-title-utils.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 import { normalizeApprovedDealImage, photoSubjectHash } from '../scripts/deal-photo-contract.mjs';
+import { readApprovedExpiryEvidence } from '../scripts/approved-expiry-evidence.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -815,7 +816,7 @@ function buildSupplementalUrl(rawDeal = {}) {
   return normalizeTargetUrl(rawDeal.url || rawDeal.postUrl || rawDeal.post_url || rawDeal.link || '');
 }
 
-function mergeSupplementalSocialDeal(deal, supplementalDeal) {
+function mergeSupplementalSocialDeal(deal, supplementalDeal, { now = new Date() } = {}) {
   if (!supplementalDeal) return deal;
 
   const next = { ...deal };
@@ -870,12 +871,16 @@ function mergeSupplementalSocialDeal(deal, supplementalDeal) {
   assignIfBetter('type', supplementalDeal.type, !cleanText(next.type || ''));
   assignIfBetter('pubDate', supplementalDeal.pubDate, !cleanText(next.pubDate || ''));
   assignIfBetter('pubDateSource', supplementalDeal.pubDateSource, !cleanText(next.pubDateSource || ''));
-  assignIfBetter('expires', supplementalDeal.expires, !cleanText(next.expires || ''));
-  assignIfBetter('expiresOriginal', supplementalDeal.expiresOriginal, !cleanText(next.expiresOriginal || ''));
-  assignIfBetter('expiresPrecision', supplementalDeal.expiresPrecision, !cleanText(next.expiresPrecision || ''));
-  assignIfBetter('expiresSource', supplementalDeal.expiresSource, !cleanText(next.expiresSource || ''));
-  assignIfBetter('expiryKind', supplementalDeal.expiryKind, !cleanText(next.expiryKind || ''));
-  assignIfBetter('validUntil', supplementalDeal.validUntil, !cleanText(next.validUntil || ''));
+  // An absent end can be part of the approved period. A pending collector
+  // row is not a new verification and must not fill gaps in that receipt.
+  if (!readApprovedExpiryEvidence(deal, { now })) {
+    assignIfBetter('expires', supplementalDeal.expires, !cleanText(next.expires || ''));
+    assignIfBetter('expiresOriginal', supplementalDeal.expiresOriginal, !cleanText(next.expiresOriginal || ''));
+    assignIfBetter('expiresPrecision', supplementalDeal.expiresPrecision, !cleanText(next.expiresPrecision || ''));
+    assignIfBetter('expiresSource', supplementalDeal.expiresSource, !cleanText(next.expiresSource || ''));
+    assignIfBetter('expiryKind', supplementalDeal.expiryKind, !cleanText(next.expiryKind || ''));
+    assignIfBetter('validUntil', supplementalDeal.validUntil, !cleanText(next.validUntil || ''));
+  }
 
   if (!changed) return deal;
   const normalized = normalizeDealRecord(next);
@@ -1267,7 +1272,7 @@ async function main() {
       deal = normalizeChurchDealForLiveFeed(deal);
     }
     const supplementalSocial = supplementalSocialByUrl.get(normalizeSocialPostKey(deal.url || ''));
-    if (supplementalSocial) deal = mergeSupplementalSocialDeal(deal, supplementalSocial);
+    if (supplementalSocial) deal = mergeSupplementalSocialDeal(deal, supplementalSocial, { now });
     const beforePolish = JSON.stringify({
       brand: deal.brand,
       title: deal.title,

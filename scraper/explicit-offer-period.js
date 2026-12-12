@@ -158,3 +158,131 @@ export function consecutiveOfferPeriod(pair) {
   return { validFrom, validUntil, expiryKind: 'range', expiresOriginal: literal, expiryDisplayText: literal,
     expires: new Date(Date.parse(endMinute) + 59_999).toISOString(), expiresPrecision: 'day', dateConfidence: 'high' };
 }
+
+const offerWeekdays = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const separateDays = new RegExp('(?:\\bam\\s+)?' + consecutiveDays.source, 'iu');
+const monthEnd = '\\bbis\\s+Ende\\s+(?<month>' + Object.keys(pairMonths).join('|') + ')(?:\\s+(?<year>20\\d\\d))?\\b';
+const weekdayHours = '\\bjeden\\s+(?<weekday>' + offerWeekdays.join('|') + ')\\s+von\\s+'
+  + '(?<start>\\d{1,2}(?::[0-5]\\d)?)\\s*(?:Uhr\\s+)?bis\\s+(?<end>\\d{1,2}(?::[0-5]\\d)?)\\s*Uhr\\b';
+const weeklyOffer = new RegExp(monthEnd + '\\s+(?:gibt(?:[’\']s|\\s+es)\\s+)?' + weekdayHours, 'iu');
+const weeklyOfferReversed = new RegExp(weekdayHours + '\\s+' + monthEnd, 'iu');
+const displayDay = day => day.split('-').reverse().join('.');
+const namedDay = day => offerWeekdays[new Date(day).getUTCDay()] + ', ' + displayDay(day);
+
+// Require the stated days to describe this benefit, not a reservation period,
+// opening hours or another campaign. Additional timing must remain unresolved.
+function scheduleContext(text, match, weekday = '') {
+  const fold = value => value.normalize('NFKD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss').toLowerCase().trim();
+  const left = fold(text.slice(0, match.index)), right = fold(text.slice(match.index + match[0].length));
+  if (!left && !right) return true;
+  const other = (left + ' ' + right)
+    .replace(/\bbis\s+\d{1,2}\s+jahre\b/g, ' ') // An age limit is not a time.
+    .replace(/\bab ins\b/g, ' ');
+  if (/^(?:\?|(?:[,;&/–—-]|und|sowie|oder)\s*(?:am\s+)?\d|\d)/.test(right)
+    || /\d\s*[./:–—-]\s*\d|\b20\d\d\b|\b\d{1,2}\.|\b(?:am|den)\s+\d{1,2}\b|\b\d{1,2}\s*(?:jan|jaen|feb|mar|maer|apr|mai|jun|jul|aug|sep|okt|nov|dez)\w*\b/.test(other)
+    || /\b(?:uhr|uhrzeit|stunden?|vormittags?|mittags?|nachmittags?|abends?|nachts?|utc|mez|mesz|gmt|cet|cest|pm)\b|\d\s*(?:uhr|h|pm)\b/.test(other)
+    || /\b(?:nicht|kein\w*|not|nie|ausser|ausgenommen|ausnahme\w*|statt|vorbei|abgelaufen|abgesagt|ausverkauft|beendet|geschlossen|closed|cancelled|ab|bis|vom|seit|zwischen|erst|until|from|starting|ende|start)\b/.test(other)
+    || /\b(?:vor|nach|um)$/.test(left) || /\b(?:um|vor|nach)\s+\d/.test(other) || /^um\b/.test(right)
+    || /\b(?:januar|janner|jaenner|februar|marz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b/.test(other)
+    || /\b(?:lauft weiter|laeuft weiter|fortgesetzt|verlegt|verschoben|abgebrochen|auch im|fruhestens|spatestens|moglicherweise|unsicher|solange|restlichen tagen|extended|continues|postponed)\b/.test(other)
+    || /\b(?:taglich|taeglich|wochen\w*|monatlich|jahrlich|jedes?|jeden|every|daily|weekly|immer|dauerhaft|unbefristet|verlanger\w*|verlaenger\w*|weiterhin|geht weiter|danach|morgen|heute|gestern|letztes jahr|last year|auch am|nur am)\b/.test(other)
+    || /\b(?:ungefahr|voraussichtlich|eventuell|vorerst|vielleicht|geplant|unverbindlich|anderungen vorbehalten|coming soon|offnungszeiten|oeffnungszeiten|geoffnet|geoeffnet|offen|opening hours|gewinnspiel|giveaway|teilnahmeschluss|einsendeschluss)\b/.test(other)
+    || /\b(?:repost\w*|throwback|ruckblick|archiv|gepostet|veroffentlicht|veroeffentlicht|verlosung|auslosung|anmeldung|reservierung|liefertermin|schulung|umbau|angebote|aktionen|deals|weitere aktion|andere aktion|zweite aktion)\b/.test(other)
+    || /[€%$]$/.test(left) || /^(?:[€%$]|eur\b|euro\b|prozent\b)/.test(right)) return false;
+  const weekdays = other.match(/\b(?:mo|di|mi|do|fr|sa|so|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b/g) || [];
+  if (weekdays.some(day => day !== weekday.toLowerCase())) return false;
+  const prices = other.match(/\d\s*(?:€|euro\b|%|prozent\b)|\b\d+\s*\+\s*\d+\b/g) || [];
+  if (prices.length > 1 || prices.length && /\b(?:gratis|kostenlos\w*|geschenkt|free)\b/.test(other)) return false;
+  const clause = [left.split(/[!?;\n]|\.(?=\s|$)/).at(-1), right.split(/[!?;\n]|\.(?=\s)/)[0]].join(' ').replace(/#\w+/g, '');
+  return /\b(?:gratis|kostenlos\w*|rabatt|gutschein|coupon|geschenkt|free|aktion|aktionszeitraum|angebot|deal|gultig|gueltig)\b|\d\s*(?:€|euro\b|%)|\b\d+\s*\+\s*\d+\b/.test(clause);
+}
+
+function separateSchedule(text, match, published) {
+  if (!scheduleContext(text, match)) return null;
+  const { firstDay, firstMonth, firstYear, lastDay, lastMonth, lastYear } = match.groups;
+  const calendarDay = (day, month, year) => {
+    const number = pairMonths[month.toLowerCase()] ?? Number(month);
+    for (let offset = 0; offset <= 14; offset++) {
+      const date = new Date(published + offset * DAY_MS);
+      if (date.getUTCDate() === Number(day) && date.getUTCMonth() + 1 === number
+        && (!year || date.getUTCFullYear() === Number(year))) return date.toISOString().slice(0, 10);
+    }
+    return '';
+  };
+  const first = calendarDay(firstDay, firstMonth || lastMonth, firstYear);
+  const last = calendarDay(lastDay, lastMonth, lastYear);
+  if (!first || !last || Date.parse(last) - Date.parse(first) <= DAY_MS) return null;
+  const minute = viennaInstant(last, '23:59');
+  return minute ? { kind: 'separate', days: [first, last], startTime: '', endTime: '', quote: match[0],
+    literal: namedDay(first) + ' und ' + namedDay(last), expires: new Date(Date.parse(minute) + 59_999).toISOString() } : null;
+}
+
+function weeklySchedule(text, match, published) {
+  const { month, year, weekday, start, end } = match.groups;
+  const date = new Date(published), weekdayIndex = offerWeekdays.findIndex(day => day.toLowerCase() === weekday.toLowerCase());
+  if (pairMonths[month.toLowerCase()] !== date.getUTCMonth() + 1 || year && Number(year) !== date.getUTCFullYear()
+    || !scheduleContext(text, match, weekday)) return null;
+  const clock = time => (time.includes(':') ? time : time + ':00').padStart(5, '0');
+  const startTime = clock(start), endTime = clock(end);
+  if (startTime >= endTime || endTime >= '24:00') return null;
+  // Use civil days for weekday selection, then resolve each local clock in
+  // Vienna so a DST gap or duplicated hour rejects the whole interpretation.
+  const days = [];
+  let expires;
+  for (let offset = 0; offset < 31; offset++) {
+    const next = new Date(published + offset * DAY_MS);
+    if (next.getUTCMonth() !== date.getUTCMonth()) break;
+    if (next.getUTCDay() !== weekdayIndex) continue;
+    const day = next.toISOString().slice(0, 10);
+    expires = viennaInstant(day, endTime);
+    if (!expires || !viennaInstant(day, startTime)) return null;
+    days.push(day);
+  }
+  if (!days.length) return null;
+  const literal = offerWeekdays[weekdayIndex] + 's von ' + startTime + ' bis ' + endTime + ' Uhr, '
+    + displayDay(days[0]) + ' bis ' + displayDay(days.at(-1));
+  return { kind: 'weekly', days, startTime, endTime, quote: match[0], literal, expires };
+}
+
+/** Parse two distinct action days or bounded weekly hours. The gaps between
+ * dates are never valid. Only the original publication anchors missing years. */
+export function parseScheduledOfferDays(text, options) {
+  if (typeof text !== 'string' || text.length > 16_000) return null;
+  const weekly = weeklyOffer.exec(text) || weeklyOfferReversed.exec(text);
+  const separate = separateDays.exec(text);
+  if (Boolean(weekly) === Boolean(separate)) return null;
+  const referenceDate = options?.referenceDate;
+  if (!(referenceDate instanceof Date) && (typeof referenceDate !== 'string' || !isCalendarDay(referenceDate.slice(0, 10))
+    || !/^(?:T(?:[01]\d|2[0-3]):\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d))?$/.test(referenceDate.slice(10)))) return null;
+  const date = new Date(referenceDate);
+  if (!Number.isFinite(+date)) return null;
+  const day = viennaDay.format(date);
+  if (!isCalendarDay(day)) return null;
+  const schedule = weekly ? weeklySchedule(text, weekly, Date.parse(day)) : separateSchedule(text, separate, Date.parse(day));
+  return schedule && Date.parse(schedule.expires) >= +date ? schedule : null;
+}
+
+function projectSchedule(schedule) {
+  const weekly = schedule.kind === 'weekly';
+  return { expirySource: 'approved-original-schedule', expiresSource: 'text', expiryKind: weekly ? 'recurring' : 'date-list',
+    dateConfidence: 'high', expires: schedule.expires, validUntil: schedule.days.at(-1),
+    ...(weekly ? { validFrom: schedule.days[0] } : {}), expiresOriginal: schedule.literal,
+    expiryDisplayText: schedule.literal, expiresPrecision: weekly ? 'minute' : 'day' };
+}
+
+/** Reconstruct the exact stated dates before projecting a parsed schedule. */
+export function scheduledOfferPeriod(schedule) {
+  if (!Array.isArray(schedule?.days) || !isCalendarDay(schedule.days[0])) return null;
+  const parsed = parseScheduledOfferDays(schedule.quote, { referenceDate: schedule.days[0] });
+  if (!parsed || parsed.days.length !== schedule.days.length || parsed.days.some((day, i) => day !== schedule.days[i])
+    || ['kind', 'startTime', 'endTime', 'literal', 'expires'].some(key => parsed[key] !== schedule[key])) return null;
+  return projectSchedule(parsed);
+}
+
+/** For date consumers only. Approval and provenance are checked by the writer. */
+export function matchingScheduledOffer(deal) {
+  if (deal?.expirySource !== 'approved-original-schedule' || deal.validOn) return null;
+  const parsed = parseScheduledOfferDays(deal.metaGraphCaption, { referenceDate: deal.sourcePublishedAt });
+  if (!parsed || (parsed.kind === 'separate' && deal.validFrom)) return null;
+  return Object.entries(projectSchedule(parsed)).every(([key, value]) => deal[key] === value) ? parsed : null;
+}

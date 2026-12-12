@@ -42,6 +42,36 @@ function modelMock(calls, supported = true) {
   };
 }
 
+test('long text triggers a review but no unverified automatic shortening', () => fixture(async ({ root, put }) => {
+  const deal = { id: 'long', url: 'https://example.org/offer', brand: 'Fixture',
+    title: 'Gratis Kaffee mit Gutschein', description: 'x'.repeat(501), caption, validUntil: '2026-12-24' };
+  assert.ok(!copyReviewReasons({ ...deal, description: 'x'.repeat(500) }).includes('description'));
+  assert.ok(copyReviewReasons(deal).includes('description'));
+  assert.ok(!copyReviewReasons(deal, new Set(['description'])).includes('description'));
+  put('docs/deals.json', { deals: [deal] });
+  const calls = [];
+  const result = await maintainFeedFile({ cwd: root, now, allowAi: true, request: modelMock(calls) });
+  assert.deepEqual(calls, []);
+  assert.equal(result.deals[0].description, deal.description);
+}));
+
+test('oversize or hashtag drafts leave the full pending copy intact', () => fixture(async ({ root, put }) => {
+  for (const proposed of [description.repeat(7), description + ' #Wien']) {
+    const draft = pending('pending-' + proposed.length);
+    put('docs/deals.json', { deals: [draft] });
+    let attempts = 0;
+    const request = async () => {
+      attempts++;
+      const content = { title: '', quote: '', description: proposed, conditionsQuote: caption, dateQuote: '' };
+      return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) } }] });
+    };
+    const result = await maintainFeedFile({ cwd: root, now, allowAi: true, request });
+    assert.equal(attempts, 1);
+    assert.equal(result.deals[0].description, draft.description);
+    assert.equal(result.deals[0].enrichmentPending, true);
+  }
+}));
+
 test('a public placeholder stays pending and local title preparation cannot complete conditions', () => {
   const deal = pending();
   assert(copyReviewReasons(deal).includes('description'));

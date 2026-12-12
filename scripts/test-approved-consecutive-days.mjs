@@ -117,8 +117,18 @@ test('manual edits, changed proof, conflicting terms, clocks or nonconsecutive d
   }
   for (const edit of [{ validUntil: '2026-12-12' }, { clearFields: ['validOn'] }, { expiryEstimated: true }, { restoreDeal: true }, { hidden: true }])
     assert.deepEqual(run(old, { edits: [{ dealId: id, ...edit }] }).deals, [old]);
-  for (const text of ['12.12 und 14.12', '12.12 und 13.12 bis 18 Uhr', '12.12 und 13.12 und 14.12']) {
+  for (const text of ['12.12 und 14.12', '12.12 oder 14.12', '12.12 und 13.12 bis 18 Uhr', '12.12 und 13.12 und 14.12']) {
     const changed = legacy(caption.replace('12.12 und 13.12', text));
     assert.deepEqual(run(changed, {}, { ...latest, caption: changed.caption }).deals, [changed]);
   }
+});
+
+test('a gap between two stated dates is never treated as a continuous range', () => {
+  const old = legacy('Gratis Kaffee am 12.12 und 14.12 in Wien');
+  old.title = 'Gratis Kaffee';
+  const [fixed] = run(old, { edits: [] }, { ...latest, caption: old.caption }).deals;
+  assert.equal(fixed.expiryKind, 'date-list');
+  assert.equal(fixed.validFrom, undefined);
+  assert.equal(fixed.validUntil, '2026-12-14');
+  assert.equal(fixed.expiryDisplayText, 'Samstag, 12.12.2026 und Montag, 14.12.2026');
 });

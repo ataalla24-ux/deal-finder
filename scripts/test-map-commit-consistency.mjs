@@ -45,6 +45,7 @@ const SOURCE_INPUTS = [
   'scripts/live-deal-duplicates.mjs',
   'scripts/approved-expiry-evidence.mjs',
   'scripts/repair-approved-social-start.mjs',
+  'scripts/approved-offer-schedule.mjs',
   'scraper/deal-validity-agent.js',
   'scraper/instagram-ai-validity-utils.js',
   'scraper/deal-normalization-utils.js',

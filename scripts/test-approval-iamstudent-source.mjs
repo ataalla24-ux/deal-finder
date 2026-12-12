@@ -185,6 +185,7 @@ test('reviewed source template fills only missing copy with all restrictions and
   const prepared = prepareIamstudentApprovalCopy(original, extract());
   assert.notEqual(prepared, original);
   assert.ok(prepared.title.length <= 50);
+  assert.equal(prepared.title, '1+1 Pasta für Studierende bei App-Neuanmeldung');
   assert.ok(prepared.description.length <= 550);
   for (const condition of ['Neuanmeldung', 'Joining Code PASTALOVER', 'während der Registrierung',
     'Studierende', 'Zwei Pasta-Gerichte', 'eines gratis', 'Pomodoro, Carbonara, Bolognese oder Bolognese vegan',
@@ -343,7 +344,7 @@ test('targeted and ordinary approval runners prepare source copy before publishi
     mkdirSync(join(temp, 'scripts'));
     for (const file of ['deal-map-review.mjs', 'deal-map-enrichment.mjs', 'deal-map-chain-rules.mjs',
       'deal-map-source-addresses.mjs', 'approval-map-readiness.mjs', 'discover-vienna-merchants.mjs',
-      'automatic-deal-maintenance.mjs', 'live-deal-source-consistency.mjs', 'repair-approved-social-start.mjs', 'original-social-copy.mjs', 'automatic-maintenance-review.mjs', 'refresh-maintenance-evidence.mjs',
+      'automatic-deal-maintenance.mjs', 'live-deal-source-consistency.mjs', 'repair-approved-social-start.mjs', 'approved-offer-schedule.mjs', 'original-social-copy.mjs', 'automatic-maintenance-review.mjs', 'refresh-maintenance-evidence.mjs',
       'live-deal-duplicates.mjs', 'approved-expiry-evidence.mjs', 'expiry-embedded-clock-range.mjs', 'expiry-original-today.mjs',
       'expiry-fixed-flight.mjs', 'expiry-instagram-finite-range.mjs',
       'expiry-embedded-clock-range.mjs', 'expiry-original-today.mjs', 'approved-expiry-evidence.mjs', 'deal-photo-contract.mjs']) copyFileSync(join(root, 'scripts', file), join(temp, 'scripts', file));

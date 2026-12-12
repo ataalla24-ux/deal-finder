@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { load } from 'cheerio';
 import { photoKey, photoDefinitions } from './deal-photos.mjs';
 import { districtGuideLinks } from './blog-district-guides.mjs';
+import { parseScheduledOfferDays, scheduledOfferPeriod } from '../scraper/explicit-offer-period.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tempRoot = path.join(ROOT, 'tmp');
@@ -14,6 +15,7 @@ fs.mkdirSync(tempRoot, { recursive: true });
 const fixtureRoot = fs.mkdtempSync(path.join(tempRoot, 'seo-deals-page-'));
 fs.mkdirSync(path.join(fixtureRoot, 'scripts'));
 fs.mkdirSync(path.join(fixtureRoot, 'scraper'));
+fs.copyFileSync(path.join(ROOT, 'scraper/explicit-offer-period.js'), path.join(fixtureRoot, 'scraper/explicit-offer-period.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/deal-image-subject.js'), path.join(fixtureRoot, 'scraper/deal-image-subject.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/owner-gallery-offers.js'), path.join(fixtureRoot, 'scraper/owner-gallery-offers.js'));
 fs.copyFileSync(path.join(ROOT, 'scraper/owned-catalog-photos.js'), path.join(fixtureRoot, 'scraper/owned-catalog-photos.js'));
@@ -107,6 +109,24 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
 }
 
 try {
+  const scheduled = (name, text) => {
+    const sourcePublishedAt = '2026-12-05T10:00:00Z';
+    const period = scheduledOfferPeriod(parseScheduledOfferDays(text, { referenceDate: sourcePublishedAt }));
+    assert.ok(period);
+    return deal(name, { metaGraphCaption: text, sourcePublishedAt, ...period });
+  };
+  const market = scheduled('market', 'Gratis Lebkuchen am 8. & 12. Dezember in Wien.');
+  const sunday = scheduled('sunday', 'Bis Ende Dezember gibt’s jeden Sonntag von 12:00 bis 17:00 Uhr eine kostenlose Kinderspeise pro Kind bis 12 Jahre.');
+  assert.deepEqual(generate([market, sunday], '2026-12-10T12:00Z').ids, []);
+  const validDay = generate([market, sunday], '2026-12-12T12:00Z');
+  assert.deepEqual(validDay.ids, ['market']);
+  assert.ok(validDay.$('#deal-market').text().includes(market.expiryDisplayText));
+  assert.deepEqual(generate([sunday], '2026-12-13T10:59Z').ids, []);
+  const validHours = generate([sunday], '2026-12-13T11:00Z');
+  assert.deepEqual(validHours.ids, ['sunday']);
+  assert.ok(validHours.$('#deal-sunday').text().includes(sunday.expiryDisplayText));
+  assert.deepEqual(filterPage(validHours.html, '2026-12-13T16:00:01Z').visible, []);
+  assert.deepEqual(generate([sunday], '2026-12-13T16:00Z').ids, []);
   const reviewed = {
     id: 'meta-ig-18358319731269651', brand: 'Hong Kong Cafe', type: 'rabatt', category: 'kaffee',
     title: 'Mapo Doufu oder Char Siu für 1 € mit Follow + Like',

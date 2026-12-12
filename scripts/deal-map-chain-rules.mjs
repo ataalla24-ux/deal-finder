@@ -27,6 +27,9 @@ export function matchChainRule(deal,rules=[],today) {
     &&Array.isArray(rule.titleTerms)&&rule.titleTerms.length&&rule.titleTerms.some(term=>fold(term)&&fold(deal.title).includes(fold(term)))
     &&(!rule.dealIds||(Array.isArray(rule.dealIds)&&rule.dealIds.includes(deal.id)))
     &&(rule.expectedValidUntil===undefined||rule.expectedValidUntil===deal.validUntil)
+    &&(rule.expectedDistance===undefined||rule.expectedDistance===deal.distance)
+    &&(rule.expectedDescriptionSha256===undefined
+      || (typeof deal.description==='string'&&createHash('sha256').update(deal.description).digest('hex')===rule.expectedDescriptionSha256))
     &&(rule.sourceCaptionSha256===undefined
       || (deal.metaGraphAccepted===true&&deal.metaGraphVerified===true&&!deal.metaGraphBlockingReason
         &&typeof deal.metaGraphCaption==='string'

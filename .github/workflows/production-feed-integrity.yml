@@ -70,6 +70,10 @@ on:
       - "scripts/test-consecutive-offer-days.mjs"
       - "scripts/test-dahab-ingestion.mjs"
       - "scripts/test-approved-consecutive-days.mjs"
+      - "scripts/approved-offer-schedule.mjs"
+      - "scripts/test-approved-offer-schedule.mjs"
+      - "scripts/test-separated-weekly-offer-period.mjs"
+      - "scraper/daily-featured-policy.js"
       - "scripts/test-approved-expiry-evidence.mjs"
       - "scripts/test-expiry-publication-retention.mjs"
       - "scripts/test-expiry-embedded-clock-range.mjs"
@@ -180,6 +184,7 @@ jobs:
           node scripts/test-slack-date-pipeline.mjs
           node scripts/test-expiry-normalization.mjs
           node --test scripts/test-consecutive-offer-days.mjs scripts/test-dahab-ingestion.mjs scripts/test-approved-consecutive-days.mjs
+          node --test scripts/test-separated-weekly-offer-period.mjs scripts/test-approved-offer-schedule.mjs
           node --test scripts/test-expiry-observation-date.mjs
           node scripts/test-deal-validity-evidence.mjs
           node scripts/test-slack-delivery-state.mjs

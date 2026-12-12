@@ -48,6 +48,7 @@ const MAP_INPUT_FILES = [
   'scripts/live-deal-source-consistency.mjs',
   'scripts/approved-expiry-evidence.mjs',
   'scripts/repair-approved-social-start.mjs',
+  'scripts/approved-offer-schedule.mjs',
   'scripts/expiry-embedded-clock-range.mjs',
   'scripts/expiry-original-today.mjs',
   'scraper/explicit-offer-period.js',

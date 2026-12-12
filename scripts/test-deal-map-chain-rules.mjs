@@ -68,6 +68,53 @@ for(const change of [{id:'unrelated'}, {title:'Zwei Schnitzel um 8 €'}, {metaG
 }
 assert.equal(matchChainRule(xxx,productionRules,'2026-12-09'),null);
 const productionCatalog=JSON.parse(readFileSync(new URL('../reviews/map-location-catalog.json',import.meta.url)));
+// Scheduled venues must not be inherited by unrelated campaigns, including
+// after the location and a dated binding have already been published.
+const marketRule = productionRules.find(row => row.id === 'schoenbrunn-lebkuchen-2026-12-12');
+assert.equal(marketRule.sourceCaptionSha256, '8970ce5802e02434680c3ba455f809f678c525524c88da6d7863abafab0ab0a1');
+const market = {
+  id: 'meta-ig-18117605237596438', brand: 'Schönbrunn', url: 'https://www.instagram.com/p/DgkGupijf43/',
+  title: 'Gratis Lebkuchen verzieren & Live-Eisschnitzen', validUntil: '2026-12-12', distance: 'Wien',
+  metaGraphVerified: true, metaGraphAccepted: true,
+  metaGraphCaption: 'Lebkuchen verzieren und Live-Eisschnitzen am 8. & 12. Dezember im Ehrenhof von Schönbrunn.',
+};
+const testMarketRule = { ...marketRule, sourceCaptionSha256: createHash('sha256').update(market.metaGraphCaption).digest('hex') };
+const evo = {
+  id: 'fc4g-1f2mc3', brand: 'EVO Fitness', url: 'https://join.evofitness.at/eroffnungen/',
+  title: 'EVO Fitness: bis zu 2 Monate gratis zur Eröffnung', distance: 'Wien Seestadt und Wien Ruckergasse',
+  description: 'Für EVO Seestadt und Ruckergasse, Eröffnung angekündigt für Anfang 2027. Die Mitgliedschaft startet zur Eröffnung. Bei Eröffnung ab dem 14. des Monats sind der Eröffnungsmonat und zwei Folgemonate gratis. Danach 64,90 € pro Monat bei Fortsetzung. Bei Kündigung endet die Mitgliedschaft mit Ende des Folgemonats. Bedingungen für den gewählten Club prüfen.',
+};
+const campaignRules = productionRules.map(row => row === marketRule ? testMarketRule : row);
+const campaignInput = { deals: [market, evo], map, catalog: { ...productionCatalog, chainRules: campaignRules },
+  now: new Date('2026-12-12T22:59:59.999Z'), maxRequests: 0 };
+const mappedCampaigns = await enrichMap(campaignInput);
+const pins = mappedCampaigns.map.locations;
+assert.equal(mappedCampaigns.requests, 0);
+assert.equal(pins.length, 3);
+const marketPin = pins.find(pin => pin.dealIds.includes(market.id));
+assert.equal(marketPin.coordinatePrecision, 'market-area');
+assert.equal(marketPin.address, 'Ehrenhof, Schloss Schönbrunn, 1130 Wien');
+assert.ok(marketPin.source.endsWith('ADVENTMARKTOGD.79550'));
+const gyms = pins.filter(pin => pin.dealIds.includes(evo.id));
+assert.deepEqual(gyms.map(pin => pin.address).sort(), ['Ruckergasse 30, 1120 Wien', 'Sonnenallee 30, 1220 Wien']);
+assert.ok(gyms.every(pin => pin.name.includes('Eröffnung Anfang 2027 geplant')));
+const replayInput = { ...campaignInput, map: mappedCampaigns.map, catalog: { ...mappedCampaigns.catalog, chainRules: campaignRules } };
+assert.deepEqual((await enrichMap(replayInput)).map, mappedCampaigns.map);
+const pastMarket = await enrichMap({ ...replayInput, now: new Date('2026-12-12T23:00:00Z') });
+assert.deepEqual(pastMarket.map.locations, gyms);
+assert.equal(matchChainRule(market, campaignRules, '2026-12-11'), null);
+for (const changes of [{metaGraphAccepted: false}, {metaGraphCaption: 'Andere Aktion'}, {validUntil: '2026-12-13'},
+  {id: 'different-offer'}, {title: 'Gratis Lebkuchen'}]) {
+  const updated = { ...market, address: marketPin.address, location: marketPin.name, ...changes };
+  assert.deepEqual((await enrichMap({ ...replayInput, deals: [updated] })).map.locations, []);
+}
+for (const changes of [{id: 'other'}, {distance: 'Wien Ruckergasse'}, {distance: gyms[0].name},
+  {description: 'Angebot nur in der Seestadt'}, {title: 'Gratis Probetraining'}, {url: 'https://evofitness.at/'}]) {
+  assert.deepEqual((await enrichMap({ ...replayInput, deals: [{ ...evo, ...changes }] })).map.locations, []);
+}
+const alteredRules = campaignRules.map(row => row.id === 'evo-wien-eroeffnungen-2027' ? { ...row, id: 'other' } : row);
+assert.deepEqual(inspectDealLocation(evo, { catalog: { ...productionCatalog, chainRules: alteredRules },
+  today: '2026-12-12' }).locationIds, []);
 const aidaRule = productionRules.find(rule => rule.id === 'aida-pink-weeks-2026-vienna');
 assert.equal(aidaRule.sourceCaptionSha256, 'e81e5d2d77ce8700181b0dc3f9e1803f74943baed633121fcfadf0f790703a0d');
 const caption = 'Gutscheine gelten in den AÏDA-Filialen in Wien und Niederösterreich, ausgenommen Flughafen Wien.';
