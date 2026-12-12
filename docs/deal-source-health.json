@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T14:39:38.092Z",
+  "generatedAt": "2026-12-12T14:50:56.825Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-12T14:13:00.233Z",
+      "feedbackUpdatedAt": "2026-12-12T14:41:47.566Z",
       "lastPublicCheck": "2026-12-12T10:18:29.265Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -65,15 +65,21 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 647,
-    "uniqueCandidates": 621,
-    "distinctCandidates": 633,
-    "duplicateClusters": 12,
+    "uniqueCandidates": 623,
+    "distinctCandidates": 634,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 64,
+        "healthScore": 73,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 83
       },
       {
         "sourceKey": "firecrawl4",
@@ -137,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 54,
+        "coverageScore": 55,
         "totalDeals": 83,
-        "fresh1dCount": 16
+        "fresh1dCount": 17
       },
       {
         "sourceKey": "gastro2",
@@ -173,7 +179,7 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 74,
+        "precisionScore": 77,
         "totalDeals": 3
       },
       {
@@ -197,22 +203,22 @@
     ],
     "topWeightedSources": [
       {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "sourceWeightScore": 60,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 59,
+        "sourceWeightScore": 63,
         "totalDeals": 3
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
+        "sourceWeightScore": 60,
         "totalDeals": 83
+      },
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "sourceWeightScore": 60,
+        "totalDeals": 1
       },
       {
         "sourceKey": "joe",
@@ -295,7 +301,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -309,9 +314,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
       "totalDeals": 3,
-      "uniqueDeals": 1,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 2,
@@ -361,8 +366,8 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.7,
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0.7,
@@ -392,14 +397,122 @@
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach",
-        "hohe Überschneidung mit anderen Quellen"
+        "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 64,
+      "healthScore": 73,
       "missionFitScore": 74,
-      "coverageScore": 14,
-      "precisionScore": 74,
-      "sourceWeightScore": 59
+      "coverageScore": 15,
+      "precisionScore": 77,
+      "sourceWeightScore": 63
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 83,
+      "uniqueDeals": 78,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 17,
+      "fresh7dCount": 71,
+      "viennaCount": 77,
+      "foodDrinkCount": 52,
+      "promoCount": 38,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "12–20 Uhr ✨ Eintritt frei",
+        "Say hola to our Lunch Deal",
+        "Wir starten mit Free-Flow-Sprudel und Flying Tapas, bevor Küchenchef Philipp Jansich mit seinem Chef’s Choice Menü das volle Programm servie"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-12T14:40:19.958Z",
+        "finishedAt": "2026-12-12T14:50:15.622Z",
+        "observedAt": "2026-12-12T14:50:15.622Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 318,
+          "freshlyVerified": 11,
+          "retained": 72,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-12T14:50:15.622Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 74,
+        "confirmedApproved": 3,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 44
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "kultur",
+          "count": 7
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 53
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 55,
+      "precisionScore": 66,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "firecrawl4",
@@ -722,117 +835,6 @@
       "coverageScore": 41,
       "precisionScore": 46,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 83,
-      "uniqueDeals": 77,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 16,
-      "fresh7dCount": 71,
-      "viennaCount": 77,
-      "foodDrinkCount": 52,
-      "promoCount": 38,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Wir starten mit Free-Flow-Sprudel und Flying Tapas, bevor Küchenchef Philipp Jansich mit seinem Chef’s Choice Menü das volle Programm servie",
-        "Tuesday 15 December, 18:00, Vienna 1060: Levi's free evening for complete beginners",
-        "Comes with rice, soup and the salad of the day, all for €11.50. Tofu lovers, this one's for you 🥢 Reserve your table at Yamato"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-12T13:24:57.984Z",
-        "finishedAt": "2026-12-12T13:28:14.588Z",
-        "observedAt": "2026-12-12T13:28:14.588Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 175,
-          "freshlyVerified": 12,
-          "retained": 71,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-12T12:17:28.133Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 74,
-        "confirmedApproved": 3,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 44
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 53
-        },
-        {
-          "value": "gratis",
-          "count": 24
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 54,
-      "precisionScore": 66,
-      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
