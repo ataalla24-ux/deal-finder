@@ -1,23 +1,22 @@
 {
-  "generatedAt": "2026-12-12T12:56:08.152Z",
+  "generatedAt": "2026-12-12T13:15:12.004Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 353,
-    "allowed": 0,
+    "total": 354,
+    "allowed": 1,
     "blocked": 353,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
-      "kein konkretes Angebot erkennbar": 260,
+      "kein konkretes Angebot erkennbar": 259,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 79,
+      "älter als 7 Tage (2026-02-22)": 81,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
       "URL ungültig (HTTP 404)": 19,
       "relative Kurz-Aktion abgelaufen (2026-12-09)": 2,
-      "älter als 7 Tage (2026-04-19)": 27,
-      "älter als 7 Tage (2026-09-23)": 3,
+      "älter als 7 Tage (2026-04-19)": 28,
       "älter als 7 Tage (2016-10-30)": 3,
       "älter als 7 Tage (2023-09-21)": 3,
       "kostenlose Infrastruktur statt Deal": 3,
@@ -36,10 +35,10 @@
       "nicht eindeutig in Wien": 24,
       "älter als 7 Tage (2009-05-01)": 1,
       "älter als 7 Tage (2025-12-30)": 1,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 3,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 8,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
-      "Engagement-Aktion ohne garantierte Gegenleistung": 2,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 2,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
@@ -51,12 +50,12 @@
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
-      "kein konkreter Deal": 262,
+      "kein konkreter Deal": 261,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 147,
       "ungültige URL": 23,
       "abgelaufen": 13,
-      "sonstiges": 7,
+      "sonstiges": 8,
       "ausgeschlossene Quelle": 59,
       "nicht Wien": 24,
       "Gewinnspiel": 8,
@@ -141,13 +140,14 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 3,
-        "allowed": 0,
+        "total": 4,
+        "allowed": 1,
         "blocked": 3,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
-          "kein konkreter Deal": 2
+          "kein konkreter Deal": 1,
+          "sonstiges": 1
         }
       },
       "Kirchen Verzeichnis": {
@@ -245,7 +245,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "instagram-ai-294452040a8e",
+      "title": "Early Bird: 5-Gänge-Menü mit Beef Wellington um 49 €",
+      "brand": "MERK & WÜRDIG",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/DgmfBoCFTXx/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+      ],
+      "sourceDate": "2026-12-06T09:01:33.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 6,
+      "expiryDate": "2026-12-31",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -887,7 +905,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-12T12:54:14.206Z",
+      "sourceDate": "2026-12-12T13:13:04.276Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1069,15 +1087,17 @@
       "reasons": [
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
-        "älter als 7 Tage (2026-09-23)"
+        "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 80,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-04-19T08:59:47.145Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 237,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-4-20260419",
@@ -2192,15 +2212,17 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-09-23)"
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 80,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 293,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-10-20260222",
@@ -2990,15 +3012,17 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-09-23)"
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 80,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 293,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-18-20260222",
@@ -3436,8 +3460,8 @@
       "urlStatus": "ungültig: HTTP 404"
     },
     {
-      "id": "instagram-ai-10f06c3b6813",
-      "title": "Eine Pepsi gratis zur direkten Telefonbestellung",
+      "id": "instagram-ai-f26eb73b374d",
+      "title": "Eine Pepsi gratis bei direkter telefonischer Bestellung",
       "brand": "ONLY PIZZA",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DgVghhjROlL/",
@@ -3453,25 +3477,6 @@
       "sourceAgeDays": 13,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "instagram-ai-03118514fda3",
-      "title": "5-Gänge-Menü mit Beef Wellington: Early Bird um 49 €",
-      "brand": "MERK & WÜRDIG",
-      "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/p/DgmfBoCFTXx/",
-      "reasons": [
-        "kein konkretes Angebot erkennbar"
-      ],
-      "warnings": [
-        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
-      ],
-      "sourceDate": "2026-12-06T09:01:33.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 6,
-      "expiryDate": "2026-12-31",
-      "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
     },
     {
@@ -3492,6 +3497,23 @@
       "sourceAgeDays": 1,
       "expiryDate": "2026-12-18",
       "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "instagram-ai-08b67a84f4b6",
+      "title": "Kostenloser KI-Einstiegsabend mit Levi",
+      "brand": "No Crastination",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/reel/Dg2DweKzUXS/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-12-12T10:11:07.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-15",
+      "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
     },
     {
@@ -4099,7 +4121,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4107,7 +4128,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1tjs3if",
@@ -4119,7 +4140,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4127,7 +4147,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-xv7so",
@@ -4179,7 +4199,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4187,7 +4206,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1b0kyxb",
@@ -4313,7 +4332,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4321,7 +4339,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1l7nd7k",
@@ -4371,7 +4389,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4379,7 +4396,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-s2u4if",
@@ -4449,7 +4466,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4457,7 +4473,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-179rcbp",
@@ -4961,7 +4977,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4969,7 +4984,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-y5a5f4",
@@ -5103,6 +5118,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5110,7 +5126,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1geduh1",
@@ -5203,7 +5219,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5211,7 +5226,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-8kp6u6",
@@ -5224,7 +5239,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5232,7 +5246,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1tqb33s",
@@ -5449,6 +5463,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5456,7 +5471,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1moqigq",
@@ -5592,7 +5607,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5600,7 +5614,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-loasir",
@@ -5694,7 +5708,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5702,7 +5715,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-7rkahw",
@@ -5796,7 +5809,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5804,7 +5816,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1nhuzyp",
@@ -5818,7 +5830,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5826,7 +5837,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-2c99i4",
@@ -6091,6 +6102,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6098,7 +6110,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1jg8g4m",
@@ -6112,7 +6124,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6120,7 +6131,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1loblig",
@@ -6134,7 +6145,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6142,7 +6152,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1g61jmt",
@@ -6275,7 +6285,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6283,7 +6292,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-y652b9",
@@ -6317,6 +6326,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6324,7 +6334,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1w12amd",
@@ -6581,7 +6591,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6589,7 +6598,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1gv4quv",
@@ -6645,7 +6654,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6653,7 +6661,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1x50bru",
@@ -6813,7 +6821,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6821,7 +6828,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-1094b8n",
@@ -6877,7 +6884,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6885,7 +6891,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-gqe7lm",
@@ -6899,6 +6905,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6906,7 +6913,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-k48wsi",
@@ -7046,7 +7053,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -7054,7 +7060,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-xg7muf",
@@ -7236,52 +7242,43 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48976623040",
-    "headSha": "99979ee4bd94f37bffd9d9eac4ce5e4c113f50f7",
-    "checkoutSha": "99979ee4bd94f37bffd9d9eac4ce5e4c113f50f7",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "48978439456",
+    "headSha": "55c6d04f13ebd63018f9ca7a0c087820b06ef8dd",
+    "checkoutSha": "02aaa3b252a3fa171fcb331cecbc9f5277809167",
+    "triggeringRun": {
+      "runId": "48978033804",
+      "headSha": "afdef2122d473548f25e442fa2c0c615b7bc3704",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-12T13:09:06.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48978033804"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48976623040"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48978439456"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-12T12:56:08.188Z",
+    "checkedAt": "2026-12-12T13:15:13.141Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 4,
+    "extractedCandidates": 6,
     "counts": {
-      "validator-blocked": 3,
-      "discovery-excluded": 1
+      "slack-confirmed": 1,
+      "discovery-excluded": 2,
+      "validator-blocked": 3
     },
     "rows": [
       {
-        "id": "instagram-ai-10f06c3b6813",
-        "url": "https://www.instagram.com/p/DgVghhjROlL/",
-        "title": "Eine Pepsi gratis zur direkten Telefonbestellung",
-        "brand": "ONLY PIZZA",
-        "status": "validator-blocked",
-        "reasons": [
-          "älter als 7 Tage (2026-11-29)"
-        ],
-        "sourceDate": "2026-11-29T18:47:33.000Z",
-        "sourceDateSource": "url.instagramShortcode",
-        "declaredSourceDate": "2026-12-10T15:10:02.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
-      },
-      {
-        "id": "instagram-ai-03118514fda3",
+        "id": "instagram-ai-294452040a8e",
         "url": "https://www.instagram.com/p/DgmfBoCFTXx/",
-        "title": "5-Gänge-Menü mit Beef Wellington: Early Bird um 49 €",
+        "title": "Early Bird: 5-Gänge-Menü mit Beef Wellington um 49 €",
         "brand": "MERK & WÜRDIG",
-        "status": "validator-blocked",
-        "reasons": [
-          "kein konkretes Angebot erkennbar"
-        ],
+        "status": "slack-confirmed",
+        "reasons": [],
         "sourceDate": "2026-12-06T09:01:33.000Z",
         "sourceDateSource": "url.instagramShortcode",
         "declaredSourceDate": "2026-12-06T09:01:42.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
+        "slackTs": "1797081313.010809",
+        "slackThreadTs": "1797081312.610169"
       },
       {
         "id": "instagram-ai-c2ec84f99daf",
@@ -7293,6 +7290,21 @@
         "sourceDate": "",
         "sourceDateSource": "",
         "declaredSourceDate": "2026-12-07T09:45:04.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-f26eb73b374d",
+        "url": "https://www.instagram.com/p/DgVghhjROlL/",
+        "title": "Eine Pepsi gratis bei direkter telefonischer Bestellung",
+        "brand": "ONLY PIZZA",
+        "status": "validator-blocked",
+        "reasons": [
+          "älter als 7 Tage (2026-11-29)"
+        ],
+        "sourceDate": "2026-11-29T18:47:33.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-10T15:10:02.000Z",
         "slackTs": "",
         "slackThreadTs": ""
       },
@@ -7310,11 +7322,39 @@
         "declaredSourceDate": "2026-12-11T23:56:03.000Z",
         "slackTs": "",
         "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-04e96896bd0d",
+        "url": "https://www.instagram.com/p/DgzigHZiD31/",
+        "title": "Weihnachtsbuffet mit Weihnachtspunsch",
+        "brand": "Augenweide",
+        "status": "discovery-excluded",
+        "reasons": [],
+        "sourceDate": "",
+        "sourceDateSource": "",
+        "declaredSourceDate": "2026-12-11T10:42:03.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-08b67a84f4b6",
+        "url": "https://www.instagram.com/reel/Dg2DweKzUXS/",
+        "title": "Kostenloser KI-Einstiegsabend mit Levi",
+        "brand": "No Crastination",
+        "status": "validator-blocked",
+        "reasons": [
+          "Engagement-Aktion ohne garantierte Gegenleistung"
+        ],
+        "sourceDate": "2026-12-12T10:11:07.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-12T10:11:19.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
       }
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-12T12:56:08.190Z",
+    "checkedAt": "2026-12-12T13:15:13.143Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
