@@ -37,6 +37,13 @@ test('APNs uses the device environment, collapse key and real expiration', async
   assert.equal(invite.eventId, 'a'.repeat(64));
   assert.equal(invite.accountId, 'owner');
   assert.equal(calls[4].init.headers['apns-collapse-id'], 'a'.repeat(64));
+  const tip = { ...push, type: 'daily_tip', deal: { id: 'community:ba728cd3-51da-4a01-9a14-e5ab79190536' } };
+  await sender.sendApple(device, tip, { title: 'Deal der Woche', body: '1+1 Pizza' });
+  const weekly = JSON.parse(calls[5].init.body);
+  assert.equal(weekly.type, 'daily_tip');
+  assert.equal(weekly.dealId, tip.deal.id);
+  assert.equal(weekly.expiresAt, tip.expires);
+  assert.equal(calls[5].init.headers['apns-collapse-id'], 'daily-2026-10-08');
 });
 test('FCM sends data-only, scoped OAuth, bounded TTL and handles unregistered tokens', async t => {
   const key = await pem({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' });
@@ -69,6 +76,14 @@ test('FCM sends data-only, scoped OAuth, bounded TTL and handles unregistered to
   assert.equal(invitation.data.eventId, 'a'.repeat(64));
   assert.equal(invitation.data.accountId, 'owner');
   assert.equal(invitation.notification, undefined);
+  const tip = { ...campaign(), type: 'daily_tip', deal: { id: 'community:ba728cd3-51da-4a01-9a14-e5ab79190536' } };
+  await sendFcmPush(env, { token: 'test-fcm-token' }, tip, { title: 'Deal der Woche', body: '1+1 Pizza' });
+  const weekly = JSON.parse(calls[5].init.body).message;
+  assert.equal(weekly.data.type, 'daily_tip');
+  assert.equal(weekly.data.dealId, tip.deal.id);
+  assert.equal(weekly.data.expiresAt, String(tip.expires));
+  assert.equal(weekly.notification, undefined);
+  assert.equal(weekly.android.collapse_key, 'daily-2026-10-08');
 });
 
 test('invitation QA permits one owner sandbox send only; real campaigns keep production restriction', async () => {

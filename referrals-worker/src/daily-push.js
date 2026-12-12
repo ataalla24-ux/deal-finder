@@ -1,4 +1,5 @@
-import { campaignMessage, dailyMessage, dailyPushDecision, digestTypes, eligiblePushDeals, normalizePushRegistration, pickDailyPush, pickDigestDeals, pickMarketingPush, pushAudience, pushSlot, viennaClock } from './daily-push-policy.js';
+import { campaignMessage, dailyMessage, dailyPushDecision, digestTypes, eligiblePushDeals, normalizePushRegistration, pickDailyPush, pushAudience, pushSlot, viennaClock } from './daily-push-policy.js';
+import { editorialAudience, editorialSource, selectEditorial, refreshEditorial } from './editorial-push.js';
 import { sendFcmPush } from './fcm-push.js';
 
 const DAY = 86400000;
@@ -27,10 +28,14 @@ export class DailyPushService {
       if (!response.ok) throw new Error('Daily push source unavailable');
       return response.json();
     };
-    const feed = await get(`https://freefinder.at/deals.json?push=${Math.floor(this.now() / 60000)}`);
-    const state = await get('https://freefinder-referrals.freefinder-stefan.workers.dev/api/deals/state');
-    const featured = await get(`https://freefinder.at/deal-of-the-day.json?push=${Math.floor(this.now() / 60000)}`);
-    return { feed, state, featured };
+    const snapshot = Math.floor(this.now() / 60000);
+    const [feed, state, featured, weekly] = await Promise.all([
+      get(`https://freefinder.at/deals.json?push=${snapshot}`),
+      get('https://freefinder-referrals.freefinder-stefan.workers.dev/api/deals/state'),
+      get(`https://freefinder.at/deal-of-the-day.json?push=${snapshot}`),
+      get(`https://freefinder.at/deal-of-the-week.json?push=${snapshot}`).catch(() => null),
+    ]);
+    return { feed, state, featured, weekly };
   }
   async send(device, campaign) {
     const message = campaignMessage(campaign, device.language);
@@ -107,30 +112,36 @@ export class DailyPushService {
     if (path === '/status') {
       return json({ ok: true, enabled: this.env.DAILY_PUSH_ENABLED === '1', marketingEnabled: this.env.MARKETING_PUSH_ENABLED === '1',
         digestEnabled: this.env.DIGEST_PUSH_ENABLED === '1', digestDays: ['Wednesday', 'Sunday'], digestHour: 18,
+        dailyTips: { policyVersion: 4, consentVersion: 3, hour: 9, maxPerDay: 1 },
         marketingDays: ['Monday', 'Wednesday', 'Friday'], timeZone: 'Europe/Vienna', hour: 9,
         apnsReady: this.ready('apns'), fcmReady: this.ready('fcm'),
         devices: this.rows('SELECT provider, enabled, COUNT(*) AS count FROM devices GROUP BY provider, enabled'),
         audiences: this.rows(`SELECT provider, enabled,
           CASE WHEN json_extract(record, '$.plan') IN ('free', 'pro', 'plus') THEN json_extract(record, '$.plan') ELSE 'unknown' END AS plan,
           CASE WHEN json_extract(record, '$.environment') IN ('production', 'sandbox', 'development') THEN json_extract(record, '$.environment') ELSE 'unknown' END AS environment,
-          CASE WHEN json_extract(record, '$.policyVersion') IN (1, 2, 3) THEN json_extract(record, '$.policyVersion') ELSE 0 END AS policyVersion,
+          CASE WHEN json_extract(record, '$.policyVersion') IN (1, 2, 3, 4) THEN json_extract(record, '$.policyVersion') ELSE 0 END AS policyVersion,
           COUNT(*) AS count FROM devices GROUP BY provider, enabled, plan, environment, policyVersion`),
         deliveries: this.rows('SELECT day, state, status, COUNT(*) AS count FROM deliveries GROUP BY day, state, status ORDER BY day DESC LIMIT 40') });
     }
     if (path === '/preview') {
       const source = await this.loadSource();
-      const recentDaily = this.rows('SELECT record FROM campaigns WHERE created > ?', this.now() - 7 * DAY)
-        .map(x => JSON.parse(x.record)).filter(x => (x.type || 'daily_deal') === 'daily_deal').map(x => x.deal.id);
+      const history = this.recentCampaigns(this.now());
+      const recentDaily = history.filter(x => (x.audience || x.type || 'daily_deal') === 'daily_deal').map(x => x.deal.id);
       const deal = pickDailyPush(source.feed, source.state, [], this.now(), source.featured);
-      const marketing = pickMarketingPush(source.feed, source.state, [], this.now());
-      const digests = Object.fromEntries(digestTypes.map(type => {
-        const deals = pickDigestDeals(source.feed, source.state, [], this.now(), type);
-        return [type, { dealIds: deals.map(d => d.id), message: deals.length ? campaignMessage({ type, deals, deal: deals[0] }) : null }];
-      }));
+      const snapshot = editorialSource(source, this.now());
+      const preview = type => {
+        const campaign = selectEditorial(snapshot, type, history, this.now());
+        if (!campaign) return { dealIds: [], message: null };
+        return { kind: campaign.kind, dealIds: (campaign.deals || [campaign.deal]).map(d => d.id),
+          message: campaignMessage(campaign) };
+      };
+      const marketing = preview('marketing_deal');
+      const digests = Object.fromEntries(digestTypes.map(type => [type, preview(type)]));
       return json({ ok: true, eligible: eligiblePushDeals(source.feed, source.state, this.now()).length,
         dealId: deal?.id || null, message: deal ? dailyMessage(deal) : null,
         dailyDecision: dailyPushDecision(source.feed, source.state, recentDaily, this.now(), source.featured),
-        marketingDealId: marketing?.id || null, digests, sends: 0 });
+        marketingDealId: marketing.dealIds[0] || null, digests,
+        dailyTips: { free: preview('daily_tip'), pro: preview('daily_tip_pro') }, sends: 0 });
     }
     if (path === '/tick') {
       if (this.activeWindow()) await this.ctx.storage.setAlarm(this.now() + 1);
@@ -153,12 +164,17 @@ export class DailyPushService {
       console.warn('daily_push_batch_failed');
     }
   }
+  recentCampaigns(now) {
+    const { day } = viennaClock(now);
+    return this.rows('SELECT record FROM campaigns WHERE created > ?', now - 7 * DAY)
+      .map(x => JSON.parse(x.record)).filter(c => c.day !== day);
+  }
   async deliverBatch() {
     const now = this.now();
     const { day } = viennaClock(now);
     const slot = pushSlot(now);
     if (!slot) return;
-    // Keep existing morning claims; a separate evening slot cannot suppress the Pro daily deal.
+    // Keep legacy claim keys. A previous real attempt also blocks the evening slot.
     const deliveryKey = slot === 'daily' ? day : `${day}:digest`;
     this.sql.exec('DELETE FROM deliveries WHERE day < ?', viennaClock(now - 35 * DAY).day);
     this.sql.exec('DELETE FROM campaigns WHERE created < ?', now - 35 * DAY);
@@ -167,12 +183,19 @@ export class DailyPushService {
       AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.device = d.id AND x.day = ?)
       ORDER BY id LIMIT 20`, now - 30 * DAY, deliveryKey);
     if (!devices.length) return;
-    const { feed, state, featured } = await this.loadSource();
-    const eligible = eligiblePushDeals(feed, state, now);
+    const raw = await this.loadSource();
+    let snapshot = editorialSource(raw, this.now());
+    let minute = Math.floor(this.now() / 60000);
+    const history = this.recentCampaigns(now);
+    const proposals = new Map();
+    // Read the week's attempts once for this page, without exporting any device identifiers.
+    const attempts = slot === 'digest' ? this.rows(`SELECT day, device FROM deliveries
+      WHERE day >= ? AND day <= ? AND device IN (${devices.map(() => '?').join(',')})
+      AND state IN ('attempting','accepted','unknown')`, snapshot.week, day + ':~', ...devices.map(d => d.id)) : [];
     for (const row of devices) {
       if (pushSlot(this.now()) !== slot || viennaClock(this.now()).day !== day) break;
       const latest = this.rows('SELECT * FROM devices WHERE id = ?', row.id)[0];
-      if (!latest?.enabled) continue;
+      if (!latest?.enabled || latest.updated <= this.now() - 30 * DAY) continue;
       const device = JSON.parse(latest.record);
       const type = pushAudience(device, this.env, this.now());
       if (!type) {
@@ -185,37 +208,49 @@ export class DailyPushService {
           device.environment !== 'production' ? 'test_environment' : 'transport_not_ready', 0);
         continue;
       }
-      const campaignKey = `${day}:${type}`;
-      let campaign = this.rows('SELECT record FROM campaigns WHERE day = ?', campaignKey)[0];
-      campaign = campaign ? JSON.parse(campaign.record) : null;
-      if (!campaign) {
-        const digest = digestTypes.includes(type);
-        const recent = this.rows('SELECT record FROM campaigns WHERE created > ?', now - 7 * DAY)
-          .map(x => JSON.parse(x.record))
-          .filter(x => digest ? digestTypes.includes(x.type) || x.day === day : (x.type || 'daily_deal') === type)
-          .flatMap(x => (x.deals || [x.deal]).map(d => d.id));
-        const deals = digest ? pickDigestDeals(feed, state, recent, now, type) : [];
-        const deal = digest ? deals[0] : type === 'daily_deal' ? pickDailyPush(feed, state, recent, now, featured) : pickMarketingPush(feed, state, recent, now);
-        if (!deal) {
-          const reason = type === 'daily_deal' ? dailyPushDecision(feed, state, recent, now, featured).reason : 'no_current_deal';
-          this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, reason, 0);
+      if (slot === 'digest') {
+        // Count only actual or uncertain sends. A skipped morning is not a notification.
+        const previous = attempts.filter(r => r.device === row.id);
+        const sentToday = previous.some(r => r.day.slice(0, 10) === day);
+        const capped = previous.filter(r => r.day.endsWith(':digest') || r.day.endsWith(':one-time-concert')).length >= 2;
+        if (sentToday || capped) {
+          this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id,
+            sentToday ? 'daily_limit' : 'weekly_limit', 0);
           continue;
         }
-        const expires = now + (60 - new Date(now).getUTCMinutes()) * 60000 - new Date(now).getUTCSeconds() * 1000;
-        campaign = { day, type, deal, ...(digest ? { deals } : {}), expires };
-        this.sql.exec('INSERT OR IGNORE INTO campaigns VALUES (?, ?, ?)', campaignKey, now, JSON.stringify(campaign));
-        campaign = JSON.parse(this.rows('SELECT record FROM campaigns WHERE day = ?', campaignKey)[0].record);
       }
-      const current = eligible.find(d => d.id === campaign.deal.id);
-      const currentDeals = (campaign.deals || []).map(d => eligible.find(e => e.id === d.id));
-      if (!current || campaign.expires <= this.now() ||
-          currentDeals.some(d => !d) ||
-          (type === 'daily_deal' && (featured?.date !== day || featured?.dealId !== current.id))) {
+      const when = this.now();
+      if (minute !== Math.floor(when / 60000)) {
+        minute = Math.floor(when / 60000);
+        snapshot = editorialSource(raw, when);
+        proposals.clear();
+      }
+      const audience = editorialAudience(type, device, this.env);
+      const campaignKey = `${day}:${audience}`;
+      if (!proposals.has(audience)) {
+        const existing = this.rows('SELECT record FROM campaigns WHERE day = ?', campaignKey)[0];
+        let saved = existing ? JSON.parse(existing.record) : null;
+        if (!existing) {
+          const selection = selectEditorial(snapshot, audience, history, when);
+          if (selection) {
+            this.sql.exec('INSERT OR IGNORE INTO campaigns VALUES (?, ?, ?)', campaignKey, when, JSON.stringify(selection));
+            saved = JSON.parse(this.rows('SELECT record FROM campaigns WHERE day = ?', campaignKey)[0].record);
+          }
+        }
+        proposals.set(audience, saved);
+      }
+      const saved = proposals.get(audience);
+      if (!saved) {
+        const reason = type === 'daily_deal' ? dailyPushDecision(raw.feed, raw.state,
+          history.filter(c => (c.audience || c.type || 'daily_deal') === 'daily_deal').map(c => c.deal.id), when, raw.featured).reason : 'no_current_deal';
+        this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, reason, 0);
+        continue;
+      }
+      const campaign = refreshEditorial(saved, snapshot, when);
+      if (!campaign) {
         this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, 'stale_selection', 0);
         continue;
       }
-      campaign.deal = current;
-      if (campaign.deals) campaign.deals = currentDeals;
       // Claim before network I/O. Unknown outcomes are deliberately not retried: providers offer no exactly-once guarantee.
       const claim = this.rows('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?) RETURNING device', deliveryKey, row.id, 'attempting', 0);
       if (!claim.length) continue;

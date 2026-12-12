@@ -4491,7 +4491,7 @@ export default {
         if (provider === 'apns') await env.REFERRAL_KV.delete(apnsTokenKey(token));
         return json({ ok: true, registered: false });
       }
-      if ([1, 2, 3].includes(body.policyVersion) || action === 'unregister') {
+      if ([1, 2, 3, 4].includes(body.policyVersion) || action === 'unregister') {
         if (!env.DAILY_DEAL_PUSH) return invalid('Push registration temporarily unavailable', 503);
         const response = await dailyPushStub(env).fetch(`https://push.internal/${action}`, {
           method: 'POST', body: JSON.stringify({ provider, body }),

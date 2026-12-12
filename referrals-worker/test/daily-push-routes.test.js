@@ -38,7 +38,7 @@ test('v3 consent and both audiences survive registration even while digest deliv
   }
 });
 test('unknown explicit policy versions never downgrade to the legacy registry', async () => {
-  for (const provider of ['apns', 'fcm']) for (const policyVersion of [0, 4, '3', null]) {
+  for (const provider of ['apns', 'fcm']) for (const policyVersion of [0, 5, '4', '3', null]) {
     const env = environment();
     const body = { token: 'ab'.repeat(32), platform: 'ios', bundleId: 'com.stefanataalla.freefinderwien', policyVersion };
     const response = await worker.fetch(new Request(`https://test/api/push/${provider}/register`, {

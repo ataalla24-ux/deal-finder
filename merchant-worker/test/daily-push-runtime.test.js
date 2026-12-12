@@ -25,8 +25,8 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
       async send(device, campaign) {
         this.sql.exec('CREATE TABLE IF NOT EXISTS sent (id TEXT, day TEXT)');
         this.sql.exec('INSERT INTO sent VALUES (?, ?)', device.installation, campaign.day);
-        this.sql.exec('CREATE TABLE IF NOT EXISTS sent_campaigns (record TEXT)');
-        this.sql.exec('INSERT INTO sent_campaigns VALUES (?)', JSON.stringify(campaign));
+        this.sql.exec('CREATE TABLE IF NOT EXISTS sent_campaigns (installation TEXT, record TEXT)');
+        this.sql.exec('INSERT INTO sent_campaigns VALUES (?, ?)', device.installation, JSON.stringify(campaign));
         await new Promise(r => setTimeout(r, 10));
         if (this.fixture?.unknown) throw Error('simulated lost response');
         return this.fixture?.result || {ok: true, status: 200};
@@ -37,6 +37,14 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
         if (path === '/batch') { await this.deliverBatch(); return Response.json({ok:true}); }
         if (path === '/sent') return Response.json(this.rows('SELECT * FROM sent'));
         if (path === '/sentCampaigns') return Response.json(this.rows('SELECT * FROM sent_campaigns').map(x => JSON.parse(x.record)));
+        if (path === '/campaignLog') return Response.json(this.rows('SELECT * FROM sent_campaigns ORDER BY rowid')
+          .map(({ installation, record }) => ({ installation, ...JSON.parse(record) })));
+        if (path === '/priorMarketing') {
+          const { installation, day } = await request.json();
+          const [{ id }] = this.rows("SELECT id FROM devices WHERE json_extract(record, '$.installation') = ?", installation);
+          this.sql.exec("INSERT INTO deliveries VALUES (?, ?, 'accepted', 200)", day, id);
+          return Response.json({ok:true});
+        }
         if (path === '/resetMemory') { this.fixture = undefined; return Response.json({ok:true}); }
         return super.fetch(request);
       }
@@ -55,6 +63,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     'referrals-worker/src/scheduled-source-recovery.js',
     'referrals-worker/src/pending-deal-editor.js', 'referrals-worker/src/community-review-state.js',
     'referrals-worker/src/daily-push.js', 'referrals-worker/src/daily-push-policy.js', 'referrals-worker/src/fcm-push.js',
+    'referrals-worker/src/editorial-push.js',
     'scraper/deal-discovery-policy.js', 'scraper/deal-factual-guards.js', 'scraper/category-utils.js',
     'scraper/promotion-quality-utils.js', 'scraper/native-weekly-utils.js', 'scraper/manual-weekly-event.js',
     'scraper/explicit-offer-period.js', 'scraper/daily-featured-policy.js',
@@ -204,10 +213,14 @@ test('Free marketing requires consent and a delivery day; upgrading cannot doubl
   await call('/batch');
   assert.equal((await call('/status')).deliveries[0].state, 'not_scheduled');
   const friday = now + 86400000;
+  const freeOffer = { ...deal, id: 'friday-burger', title: '1+1 Burger gratis', brand: 'Burger Wien',
+    url: 'https://burger.example/aktion', pipelineLifecycle: { manualDecision: 'approved', stage: 'published',
+      publishedAt: '2026-10-08T16:00:00Z' } };
   await call('/fixture', { now: friday, source: { ...source, featured: { ...source.featured, date: '2026-10-09' },
-    feed: { ...source.feed, lastUpdated: new Date(friday).toISOString() } } });
+    feed: { ...source.feed, lastUpdated: new Date(friday).toISOString(), deals: [deal, freeOffer] } } });
   await Promise.all([call('/batch'), call('/batch')]);
   assert.equal((await call('/sent')).length, 1);
+  assert.equal((await call('/sentCampaigns'))[0].deal.id, freeOffer.id, 'Free only receives the unlocked offer');
   await call('/register', { ...free, body: { ...free.body, subscriptionPlan: 'pro', notificationsEnabled: true, revision: friday } });
   await call('/batch');
   assert.equal((await call('/sent')).length, 1, 'same installation shares the daily claim across audience changes');
@@ -267,15 +280,18 @@ test('Free and Pro receive one evening digest, legacy Pro and old binaries never
   assert.equal((await call('/sent')).length, 3);
 });
 
-test('morning Pro claim and evening digest claim are independent with no repeated daily offer', async t => {
+test('v3 sends at most one push per day, preserving the evening recap for a device without a morning push', async t => {
   const call = await runtime(t, digestFlags);
   const morning = sunday - 9 * 3600000;
   await call('/fixture', { now: morning, source: digestSource(morning) });
   await call('/register', digestDevice(1, { revision: morning, marketingConsentAt: morning - 1000 }));
+  await call('/register', digestDevice(2, { revision: morning, marketingConsentAt: morning - 1000, notificationsEnabled: false }));
   await call('/batch');
+  assert.deepEqual(await call('/sent'), [{ id: device(1).body.appDeviceId, day: '2026-10-11' }]);
   await call('/fixture', { now: sunday, source: digestSource(sunday) });
   await call('/batch'); await call('/batch');
-  const campaigns = await call('/sentCampaigns');
+  const campaigns = await call('/campaignLog');
+  assert.deepEqual(campaigns.map(c => c.installation), [device(1).body.appDeviceId, device(2).body.appDeviceId]);
   assert.deepEqual(campaigns.map(c => c.type), ['daily_deal', 'weekly_digest']);
   assert.ok(campaigns[1].deals.every(d => d.id !== campaigns[0].deal.id));
 });
@@ -300,4 +316,209 @@ test('evening revalidates every offer, honours opt-out, and skips empty or disab
     lastUpdated: new Date(sunday).toISOString(), deals: [deal] } } });
   await empty('/register', digestDevice(1)); await empty('/batch');
   assert.equal((await empty('/status')).deliveries[0].state, 'no_current_deal');
+});
+
+const monday = Date.parse('2026-12-14T08:05:17.432Z'); // 09:05 in Vienna
+const weeklyId = 'community:ba728cd3-51da-4a01-9a14-e5ab79190536';
+
+function editorialSource(at, weeklyPick = weeklyId) {
+  const date = new Date(at).toISOString().slice(0, 10);
+  const week = '2026-12-14';
+  const offer = (id, title, brand, validUntil = '2026-12-31') => ({
+    ...deal, id, brand, title, url: `https://angebote.example/${id}`, validFrom: week, validUntil,
+    expires: validUntil, pipelineLifecycle: { stage: 'published', manualDecision: 'approved',
+      publishedAt: id === weeklyId ? '2026-12-14T05:30:00Z' : `${date}T06:00:00Z` },
+  });
+  const featured = offer('pro-' + date, '1+1 Pizza gratis', 'Pizzeria Wien');
+  const weekly = offer(weeklyId, '1+1 Pasta gratis', 'Pasta Wien');
+  const alternative = offer('alternative', '1+1 Falafel gratis', 'Falafel Wien');
+  const highlight = weeklyPick === weeklyId ? weekly : alternative;
+  const tip = offer('tip-' + date, '1+1 Burger gratis', 'Burger Wien ' + date,
+    date === '2026-12-19' ? date : undefined);
+  const deals = [featured, weekly, alternative, tip];
+  if (date === '2026-12-20') {
+    deals.push(offer('recap-sushi', '1+1 Sushi gratis', 'Sushi Wien'), offer('recap-wrap', '1+1 Wrap gratis', 'Wrap Wien'));
+  }
+  return {
+    feed: { lastUpdated: new Date(at).toISOString(), deals },
+    state: { ok: true, overrides: [] }, featured: { date, dealId: featured.id },
+    weekly: { week, dealId: highlight.id, title: highlight.title, brand: highlight.brand,
+      url: highlight.url, category: highlight.category, eligibility: { eligible: true }, manualPick: true },
+  };
+}
+
+async function registerEditorial(call, n, provider, subscriptionPlan, notificationsEnabled, overrides = {}) {
+  const body = {
+    ...device(n).body, subscriptionPlan, notificationsEnabled, policyVersion: 4, marketingEnabled: true,
+    marketingConsentVersion: 3, marketingConsentAt: monday - 1000, revision: monday,
+    ...(provider === 'fcm' ? { packageName: 'com.stefanataalla.freefinderwien', token: `fcm-editorial-token-${n}-`.repeat(3) } : {}),
+    ...overrides,
+  };
+  assert.equal((await call(`/api/push/${provider}/register`, body)).registered, true);
+  return body.appDeviceId;
+}
+
+test('v4 delivers the published weekly offer, rotating tips or Pro daily and one Sunday recap across both providers', async t => {
+  const call = await runtime(t, digestFlags);
+  const audience = [];
+  await call('/fixture', { now: monday, source: editorialSource(monday) });
+  for (const provider of ['apns', 'fcm']) {
+    for (const [plan, daily] of [['free', false], ['pro', true], ['plus', false]]) {
+      const installation = await registerEditorial(call, audience.length + 1, provider, plan, daily);
+      audience.push({ installation, daily });
+    }
+  }
+  for (let offset = 0; offset < 7; offset++) {
+    const morning = monday + offset * 86400000;
+    const fixture = editorialSource(morning);
+    await call('/fixture', { now: morning, source: fixture });
+    const preview = await call('/preview');
+    assert.equal(preview.sends, 0);
+    await Promise.all([call('/batch'), call('/batch')]);
+    await call('/resetMemory');
+    await call('/fixture', { now: morning, source: fixture });
+    await call('/batch');
+    const events = (await call('/campaignLog')).filter(row => row.day === fixture.featured.date);
+    assert.equal(events.length, audience.length, 'all installations reached once in the morning');
+    for (const { installation, daily } of audience) {
+      const received = events.filter(row => row.installation === installation);
+      assert.equal(received.length, 1, 'one send per device even with competing batches and another invocation');
+      const [campaign] = received;
+      const expected = preview.dailyTips[daily ? 'pro' : 'free'];
+      assert.equal(expected.kind, campaign.kind);
+      assert.deepEqual(expected.dealIds, (campaign.deals || [campaign.deal]).map(d => d.id),
+        'preview honours the same recent selections as delivery');
+      assert.equal(campaign.expires, Date.parse(`${campaign.day}T09:00:00Z`), 'expires exactly at 10:00 Vienna');
+      if (daily && offset > 0 && offset < 6) {
+        assert.equal(campaign.type, 'daily_deal');
+        assert.equal(campaign.kind, 'daily');
+        assert.equal(campaign.deal.id, fixture.featured.dealId);
+      } else {
+        assert.equal(campaign.type, 'daily_tip');
+        assert.ok((campaign.deals || [campaign.deal]).every(d => d.id !== fixture.featured.dealId));
+        if (offset === 0) {
+          assert.equal(campaign.kind, 'weekly');
+          assert.equal(campaign.deal.id, weeklyId, 'exact public community ID, including colon');
+        } else if (offset === 6) {
+          assert.equal(campaign.kind, 'recap');
+          assert.ok(campaign.deals.length > 1, 'recap contains multiple current offers');
+        } else {
+          assert.equal(campaign.kind, offset === 5 ? 'ending' : 'tip');
+        }
+      }
+    }
+    await call('/fixture', { now: morning + 9 * 3600000, source: fixture });
+    await call('/batch');
+    assert.equal((await call('/sent')).length, (offset + 1) * audience.length, 'no second push at 18:00');
+  }
+  const log = await call('/campaignLog');
+  for (const { installation } of audience) {
+    const offers = log.filter(row => row.installation === installation).map(row => row.deal.id);
+    assert.equal(new Set(offers).size, 7, 'different primary offer each day');
+  }
+});
+
+test('a stale daily selection cannot expose a client-side Pro deal in a weekly or fallback notification', async t => {
+  const call = await runtime(t, digestFlags);
+  const fixture = editorialSource(monday);
+  const { date } = fixture.featured;
+  for (const dealId of [null, '']) {
+    await call('/fixture', { now: monday, source: { ...fixture, featured: { date, dealId } } });
+    assert.deepEqual((await call('/preview')).dailyTips.free.dealIds, [weeklyId],
+      'a confirmed empty daily selection explicitly clears the Pro lock');
+  }
+  await call('/fixture', { now: monday, source: { ...fixture, featured: { date } } });
+  assert.deepEqual((await call('/preview')).dailyTips.free.dealIds, [], 'an omitted ID does not clear the lock');
+  fixture.featured = { date: '2026-12-13', dealId: 'old-pick' };
+  await call('/fixture', { now: monday, source: fixture });
+  await registerEditorial(call, 1, 'apns', 'free', false);
+  await registerEditorial(call, 2, 'fcm', 'pro', true);
+  const preview = await call('/preview');
+  assert.deepEqual(preview.dailyTips.free.dealIds, []);
+  assert.deepEqual(preview.dailyTips.pro.dealIds, []);
+  await call('/batch');
+  assert.deepEqual((await call('/status')).deliveries, [
+    { day: '2026-12-14', state: 'no_current_deal', status: 0, count: 2 },
+  ]);
+});
+
+test('v4 weekly selection changes stop later batches even when the original deal is still in the feed', async t => {
+  const call = await runtime(t, digestFlags);
+  await call('/fixture', { now: monday, source: editorialSource(monday) });
+  for (let n = 1; n <= 21; n++) await registerEditorial(call, n, 'apns', 'free', false);
+  await call('/batch');
+  const sent = await call('/sentCampaigns');
+  assert.equal(sent.length, 20);
+  assert.ok(sent.every(c => c.kind === 'weekly' && c.deal.id === weeklyId));
+  await call('/fixture', { now: monday + 1000, source: editorialSource(monday, 'alternative') });
+  await call('/batch');
+  assert.equal((await call('/sent')).length, 20);
+  assert.ok((await call('/status')).deliveries.some(row => row.state === 'stale_selection' && row.count === 1));
+});
+
+test('v3 counts the special concert and Wednesday digest towards the two marketing pushes per Vienna week', async t => {
+  const call = await runtime(t, digestFlags);
+  const evening = Date.parse('2026-12-13T17:05:00Z');
+  const date = '2026-12-13';
+  const fixture = digestSource(evening);
+  fixture.featured.date = date;
+  fixture.feed.deals = fixture.feed.deals.map(d => ({ ...d, validUntil: '2026-12-31',
+    pipelineLifecycle: { ...d.pipelineLifecycle, publishedAt: '2026-12-09T08:00:00Z' } }));
+  await call('/fixture', { now: evening, source: fixture });
+  for (const n of [1, 2]) {
+    await call('/register', digestDevice(n, { revision: evening, marketingConsentAt: evening - 7 * 86400000, subscriptionPlan: 'free' }));
+    await call('/priorMarketing', { installation: device(n).body.appDeviceId, day: '2026-12-09:digest' });
+  }
+  await call('/priorMarketing', { installation: device(1).body.appDeviceId, day: '2026-12-12:one-time-concert' });
+  await call('/priorMarketing', { installation: device(2).body.appDeviceId, day: '2026-12-06:digest' });
+  await call('/batch');
+  await call('/batch');
+  assert.deepEqual(await call('/sent'), [{ id: device(2).body.appDeviceId, day: date }],
+    'previous Sunday belongs to the preceding Vienna week');
+  assert.ok((await call('/status')).deliveries.some(row => row.day === date + ':digest' &&
+    row.state === 'weekly_limit' && row.count === 1));
+});
+
+test('existing v3 and v4 digest consents receive the weekly offer on Wednesday evening and never become daily tips', async t => {
+  const call = await runtime(t, digestFlags);
+  const wednesday = monday + 2 * 86400000;
+  await call('/fixture', { now: wednesday, source: editorialSource(wednesday) });
+  const recipients = [];
+  let n = 0;
+  for (const provider of ['apns', 'fcm']) {
+    for (const policyVersion of [3, 4]) {
+      for (const [plan, marketingConsentVersion] of [['free', 1], ['pro', 2]]) {
+        recipients.push(await registerEditorial(call, ++n, provider, plan, false, {
+          policyVersion, marketingConsentVersion, revision: wednesday,
+        }));
+      }
+    }
+    // Neither an opt-out nor a missing consent timestamp is permission to send.
+    await registerEditorial(call, ++n, provider, 'free', false, { revision: wednesday, marketingEnabled: false });
+    await registerEditorial(call, ++n, provider, 'free', false, { revision: wednesday, marketingConsentAt: null });
+  }
+  for (const morning of [wednesday, monday + 6 * 86400000]) {
+    await call('/fixture', { now: morning, source: editorialSource(morning) });
+    await call('/batch');
+    const evening = morning + 9 * 3600000;
+    const fixture = editorialSource(evening);
+    await call('/fixture', { now: evening, source: fixture });
+    await call('/batch');
+    await call('/batch');
+    const events = (await call('/campaignLog')).filter(c => c.day === fixture.featured.date);
+    assert.deepEqual(events.map(c => c.installation).sort(), [...recipients].sort());
+    for (const event of events) {
+      assert.equal(event.expires, Date.parse(`${event.day}T18:00:00Z`), 'expires exactly at 19:00 Vienna');
+      if (morning === wednesday) {
+        assert.equal(event.type, 'discovery_digest');
+        assert.equal(event.kind, 'weekly');
+        assert.equal(event.deal.id, weeklyId);
+      } else {
+        assert.equal(event.type, 'weekly_digest');
+        assert.equal(event.kind, 'recap');
+        assert.ok(event.deals.length > 1);
+        assert.ok(event.deals.every(d => d.id !== weeklyId && d.id !== fixture.featured.dealId));
+      }
+    }
+  }
 });
