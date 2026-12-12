@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T09:20:59.660Z",
+  "generatedAt": "2026-12-12T09:30:07.446Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -16,7 +16,7 @@
       {
         "name": "instagram-profiles",
         "observedAt": "2026-12-12T07:04:31.163Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
         "attempted": 0,
@@ -25,7 +25,7 @@
       {
         "name": "instagram-previews",
         "observedAt": "2026-12-12T07:04:31.163Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
         "attempted": 0,
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-11T15:29:41.519Z",
+        "observedAt": "2026-12-12T09:29:38.985Z",
         "status": "recovery-not-yet-proven",
         "reason": "public-only",
         "retryAt": "",
@@ -43,11 +43,11 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-11T15:29:41.519Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-12T02:55:19.406Z",
-        "attempted": 0,
+        "observedAt": "2026-12-12T09:29:38.985Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-13T09:27:55.017Z",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
@@ -1222,13 +1222,13 @@
       "lastRun": {
         "status": "discovery-degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-11T15:27:34.336Z",
-        "finishedAt": "2026-12-11T15:29:41.519Z",
-        "observedAt": "2026-12-11T15:29:41.519Z",
+        "startedAt": "2026-12-12T09:27:54.608Z",
+        "finishedAt": "2026-12-12T09:29:38.985Z",
+        "observedAt": "2026-12-12T09:29:38.985Z",
         "evidenceFreshness": "fresh",
         "reportFile": "tiktok-scanner-report.json",
         "counts": {
-          "checkedVideos": 16,
+          "checkedVideos": 17,
           "acceptedDeals": 0
         },
         "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
@@ -2739,29 +2739,29 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-11T14:39:47.626Z",
-        "finishedAt": "2026-12-11T14:41:28.942Z",
-        "observedAt": "2026-12-11T14:41:28.942Z",
+        "startedAt": "2026-12-12T09:27:40.715Z",
+        "finishedAt": "2026-12-12T09:29:08.204Z",
+        "observedAt": "2026-12-12T09:29:08.204Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
-          "rawCandidates": 26,
-          "normalizedCandidates": 16,
+          "rawCandidates": 25,
+          "normalizedCandidates": 18,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 16
+          "rejectedDeals": 18
         },
-        "durationMs": 101316,
+        "durationMs": 87489,
         "rejectedByReason": {
-          "no-consumer-food-benefit": 4,
-          "non-food-ad": 8,
-          "giveaway": 1,
+          "giveaway": 4,
+          "no-consumer-food-benefit": 2,
+          "non-food-ad": 10,
           "post-older-than-seven-days": 1,
-          "alcohol-offer": 2
+          "paid-upsell-without-saving": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-11T14:41:28.942Z"
+        "lastSuccessfulAt": "2026-12-12T09:29:08.204Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
