@@ -1,34 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-12T13:15:20.479Z",
+  "checkedAt": "2026-12-12T13:30:00.997Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-12T13:14:03.146Z",
-    "inventoryCandidates": 646,
-    "inventoryDistinct": 632,
+    "observedAt": "2026-12-12T13:28:52.344Z",
+    "inventoryCandidates": 647,
+    "inventoryDistinct": 633,
     "sources": [
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-12T12:17:28.133Z",
-        "startedAt": "2026-12-12T12:10:03.981Z",
-        "finishedAt": "2026-12-12T12:17:28.133Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 150,
-          "freshlyVerified": 8,
-          "retained": 74,
-          "newCollectorIds": 0
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
-        }
-      },
       {
         "source": "food3",
         "label": "Firecrawl Key 2 - Food",
@@ -131,6 +108,29 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-12T13:28:14.588Z",
+        "startedAt": "2026-12-12T13:24:57.984Z",
+        "finishedAt": "2026-12-12T13:28:14.588Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 175,
+          "freshlyVerified": 12,
+          "retained": 71,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -700,13 +700,13 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-12T13:15:12.004Z",
-    "runId": "48978439456",
-    "checked": 354,
-    "sourceValid": 1,
-    "blocked": 353,
+    "observedAt": "2026-12-12T13:29:55.893Z",
+    "runId": "48979860136",
+    "checked": 351,
+    "sourceValid": 0,
+    "blocked": 351,
     "reasonOccurrences": {
-      "offer-not-proven": 261,
+      "offer-not-proven": 259,
       "weekly-directory": 36,
       "outside-source-age": 147,
       "source-url-invalid": 23,
@@ -720,7 +720,7 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "slack-confirmed": 1,
+      "already-seen-post": 1,
       "discovery-excluded": 2,
       "validator-blocked": 3
     },
@@ -1068,7 +1068,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-12T13:15:13.118Z",
+      "observedAt": "2026-12-12T13:29:29.676Z",
       "knownKeys": 919
     },
     "repositoryFeed": {
