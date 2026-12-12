@@ -14,12 +14,16 @@ function fixture() {
   } };
   f.fetchImpl = async url => {
     f.fetchCalls++;
+    if (url.endsWith('/attempts/1/jobs?per_page=10')) {
+      if (f.jobError) return new Response('', { status: 503 });
+      return Response.json(f.jobs);
+    }
     if (url.includes('/variables/')) return Response.json({ value:f.enabled });
     if (url.includes('/runs?')) return Response.json({ workflow_runs: [f.current, ...f.history] });
     return Response.json({ state:f.state });
   };
   f.claim = (runId='100', clock=now, workflow=lanes[0].workflow) => {
-    f.current = { id:runId, status:'in_progress', event:'workflow_dispatch', created_at:clock.toISOString(), run_started_at:clock.toISOString(), run_attempt:1 };
+    f.current = { id:runId, status:'in_progress', event:'workflow_dispatch', created_at:clock.toISOString(), run_started_at:clock.toISOString(), run_attempt:f.attempt || 1 };
     return claimScheduledSourceRun(f.env,{workflow,runId},{fetchImpl:f.fetchImpl,now:clock});
   };
   return f;
@@ -113,4 +117,98 @@ test('current head run proceeds despite a newer queued run; denied runs never re
   f.history=[{id:'101',status:'completed',event:'schedule',created_at:'2026-12-03T05:15:00Z'}];
   assert.equal((await f.claim('102',new Date('2026-12-03T17:10:00Z'))).allowed,true,'a known denied run cannot renew the prior admission time');
   assert.equal((await f.claim('101',new Date('2026-12-04T17:10:00Z'))).allowed,false,'a withheld run cannot be rerun into permission');
+});
+
+async function admissionOnly(workflow, conclusion = 'failure') {
+  const f = fixture();
+  const yaml = await readFile(new URL(`../../.github/workflows/${workflow}`, import.meta.url), 'utf8');
+  const names = [...yaml.split('\njobs:\n')[1].matchAll(/^  ([a-z0-9-]+):\s*$/gm)].map(match => match[1]);
+  assert.equal(names.shift(), 'source-admission');
+  assert.ok(names.length);
+  const admission = yaml.split('\n  source-admission:')[1].split(/\n  \S/)[0];
+  const actions = [...admission.matchAll(/^ +(?:- )?(?:uses|run): (.+)$/gm)].map(match => match[1]);
+  const audit = ['apify-discovery.yml', 'food-provider-discovery.yml'].includes(workflow);
+  assert.deepEqual(actions, [...(audit ? [`echo 'allowed=true' >> "$GITHUB_OUTPUT"`] : []),
+    'actions/checkout@v4', 'actions/setup-node@v4', 'node scripts/claim-scheduled-source.mjs']);
+  const at = new Date(+now - 60_000).toISOString();
+  const run = { id: 99, status: 'completed', event: 'schedule', conclusion, run_attempt: 1, head_branch: 'main',
+    head_sha: 'a'.repeat(40), path: `.github/workflows/${workflow}`, created_at: at, run_started_at: at, updated_at: at };
+  const common = { run_id: 99, run_attempt: 1, head_sha: run.head_sha, head_branch: 'main', status: 'completed' };
+  const steps = ['Set up job', ...actions.map(action => 'Run ' + action), 'Post Run actions/setup-node@v4',
+    'Post Run actions/checkout@v4', 'Complete job'].map(name => ({ name, status: 'completed',
+    conclusion: name.startsWith('Run echo') ? 'skipped' : name.startsWith('Run node') ? conclusion : 'success' }));
+  f.history = [run];
+  f.jobs = { total_count: 1 + names.length, jobs: [
+    { ...common, id: 1, name: 'source-admission', conclusion, steps },
+    ...names.map((name, i) => ({ ...common, id: i + 2, name, conclusion: 'skipped', steps: [] })),
+  ] };
+  return f;
+}
+
+test('all 13 actual workflow shapes require complete skipped jobs for a missing denial receipt', async () => {
+  for (const { workflow } of lanes) {
+    for (const conclusion of ['failure', 'success']) {
+      const f = await admissionOnly(workflow, conclusion);
+      assert.equal((await f.claim('100', now, workflow)).allowed, true, workflow + ' ' + conclusion);
+      assert.equal((await f.claim('101', now, workflow)).allowed, false);
+    }
+  }
+});
+
+test('partial, changed or ambiguous evidence continues to consume the interval', async () => {
+  const mutate = [
+    (run) => { run.run_attempt = 2; }, (run) => { run.head_branch = 'other'; },
+    (run) => { run.conclusion = 'cancelled'; }, (run) => { run.path = '.github/workflows/other.yml'; },
+    (run) => { run.updated_at = 'bad'; }, (_, proof) => { proof.total_count++; },
+    (_, proof) => { proof.jobs.pop(); proof.total_count--; },
+    (_, proof) => { proof.jobs[1].head_sha = 'b'.repeat(40); },
+    (_, proof) => { proof.jobs[1].run_id++; }, (_, proof) => { proof.jobs[1].run_attempt++; },
+    (_, proof) => { proof.jobs[1].name = 'unexpected'; }, (_, proof) => { proof.jobs[1].conclusion = 'failure'; },
+    (_, proof) => { proof.jobs[1].steps.push({ name: 'provider', conclusion: 'success' }); },
+    (_, proof) => { proof.jobs[0].steps.push({ name: 'provider', status: 'completed', conclusion: 'success' }); },
+    (_, proof) => { proof.jobs[0].steps[3].conclusion = 'success'; },
+  ];
+  for (const change of mutate) {
+    const f = await admissionOnly(lanes[0].workflow);
+    change(f.history[0], f.jobs);
+    assert.equal((await f.claim()).reason, 'recent-source-attempt', String(change));
+    assert.equal(f.data.has('watchdog:scheduled-source:admission:tiktok-deals.yml'), false);
+  }
+  const f = await admissionOnly(lanes[0].workflow);
+  f.jobError = true;
+  await assert.rejects(f.claim(), /503/);
+  assert.equal(f.data.size, 0);
+});
+
+test('failed negative receipt never grants access or shifts the previous real admission', async () => {
+  const f = await admissionOnly(lanes[0].workflow, 'success');
+  const original = { runId: '90', claimedAt: new Date(+now - 720 * 60_000).toISOString() };
+  const key = 'watchdog:scheduled-source:admission:tiktok-deals.yml';
+  f.data.set(key, original);
+  f.breakWrite = true;
+  assert.deepEqual(await f.claim('99', new Date(+now - 1)), { allowed: false, reason: 'source-cadence', receiptStored: false });
+  assert.equal(f.fetchCalls, 0);
+  assert.deepEqual(f.data.get(key), original);
+  f.attempt = 2;
+  assert.equal((await f.claim('99')).reason, 'run-already-attempted');
+  f.attempt = 1;
+  await assert.rejects(f.claim(), /write failed/);
+  f.breakWrite = false;
+  assert.equal((await f.claim()).allowed, true);
+});
+
+test('a later admission cannot hide a real source attempt behind a skipped one', async () => {
+  const f = await admissionOnly(lanes[0].workflow);
+  f.history.push({ ...f.history[0], id: 98, run_attempt: 2 });
+  assert.equal((await f.claim()).reason, 'recent-source-attempt');
+  assert.equal(f.fetchCalls, 2, 'no additional reads for unprovable history');
+});
+
+test('admission POST reports only HTTP status on failure and never retries', async () => {
+  let posts = 0;
+  await assert.rejects(claimSourceAdmission({ workflow: lanes[0].workflow, runId: '101',
+    apiBase: 'https://worker.example', token: 'test', fetchImpl: async () => {
+      posts++; return new Response('private failure details', { status: 503 });
+    } }), { message: 'Source admission unavailable (HTTP 503)' });
+  assert.equal(posts, 1);
 });

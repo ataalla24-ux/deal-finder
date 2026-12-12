@@ -135,3 +135,53 @@ test('known denied admissions do not count as real source attempts in recovery',
   assert.equal((await f.run())[0].action,'requested');
   assert.deepEqual(f.posts.map(row=>row.workflow),['tiktok-deals.yml']);
 });
+
+test('a late successful claim is protected before reserving another full slot', async () => {
+  const f = fixture();
+  f.data.set('watchdog:scheduled-source:admission:tiktok-deals.yml',
+    { runId: '98', claimedAt: new Date(+now - 720 * 60_000 + 1).toISOString() });
+  assert.equal((await f.run(now, 1))[0].action, 'recent');
+  assert.equal(f.calls.length, 0);
+  assert.equal(f.data.has('watchdog:scheduled-source:tiktok-deals.yml'), false);
+  f.data.set('watchdog:scheduled-source:cursor', { next: 0 });
+  assert.equal((await f.run(new Date(+now + 1), 1))[0].action, 'requested');
+  assert.equal(f.posts.length, 1);
+});
+
+test('the last watchdog result rotates across thirteen lanes without a cursor write on normal ticks', async () => {
+  const f = fixture({ state: 'disabled' });
+  const key = 'watchdog:discovery:health';
+  const report = rows => [{ workflow: 'deal-moderation.yml' }, ...rows];
+  let previous = [10, 11, 12, 0].map(i => ({ workflow: lanes[i].workflow, action: 'recent' }));
+  let next = 1;
+  for (const [i, count] of [1, 4, 4, 4, 4, 1, 1].entries()) {
+    const time = new Date(+now + i * 900000);
+    f.data.set(key, { checkedAt: new Date(+time - 900000).toISOString(), results: report(previous) });
+    previous = await f.run(time, count);
+    assert.deepEqual(previous.map(row => row.workflow),
+      Array.from({ length: count }, (_, n) => lanes[(next + n) % lanes.length].workflow));
+    next = (next + count) % lanes.length;
+    assert.equal(f.data.has('watchdog:scheduled-source:cursor'), false);
+  }
+  assert.equal(f.posts.length, 0);
+});
+
+test('stale, malformed and incomplete health cannot select lanes or disable durable claim checks', async () => {
+  const row = { workflow: lanes[3].workflow, action: 'failed' };
+  const prefix = { workflow: 'deal-moderation.yml' };
+  const current = new Date(+now - 600000).toISOString();
+  for (const [checkedAt, results] of [
+    [current, [row]], [current, [prefix, row, row, row, row]], [current, [prefix, row, row]],
+    [current, [prefix, { workflow: 'scheduled-sources', action: 'failed' }]],
+    ['broken', [prefix, row]], [new Date(+now + 1).toISOString(), [prefix, row]],
+    [new Date(+now - 3600000).toISOString(), [prefix, row]],
+  ]) {
+    const f = fixture();
+    f.data.set('watchdog:discovery:health', { checkedAt, results });
+    f.data.set('watchdog:scheduled-source:cursor', { next: 2 });
+    f.data.set('watchdog:scheduled-source:admission:power-scraper.yml', { runId: '99', claimedAt: current });
+    assert.deepEqual(await f.run(now, 1), [{ workflow: lanes[2].workflow, action: 'recent' }]);
+    assert.equal(f.posts.length, 0);
+    assert.equal(f.data.get('watchdog:scheduled-source:cursor').next, 3);
+  }
+});

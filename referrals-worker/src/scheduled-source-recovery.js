@@ -18,6 +18,23 @@ export const SOURCE_RECOVERY_LANES = [
 
 const PREFIX = 'watchdog:scheduled-source:';
 const GRACE_MS = 15 * 60_000;
+// Deliberately exhaustive. A changed workflow shape needs review before its
+// runs can qualify as proof of *no* provider work.
+const SOURCE_JOBS = {
+  'tiktok-deals.yml': ['scan-deals', 'import-browser-posts'],
+  'apify-discovery.yml': ['discover'],
+  'power-scraper.yml': ['scrape-power'],
+  'food-provider-discovery.yml': ['discovery'],
+  'apify-instagram-daily.yml': ['scrape-apify-instagram'],
+  'instagram-ai-agent.yml': ['scan-instagram-ai'],
+  'firecrawl-gastro-key1.yml': ['gastro'],
+  'vienna-merchant-discovery.yml': ['discover'],
+  'firecrawl-food-key2.yml': ['food'],
+  'firecrawl-consumables-key3.yml': ['consumables'],
+  'firecrawl-instagram-key4.yml': ['gastro'],
+  'firecrawl-instagram-key5.yml': ['instagram-gastro'],
+  'firecrawl-daily-sync.yml': ['scrape-and-prepare'],
+};
 function timestamp(value) {
   if (typeof value !== 'string') return NaN;
   const parsed = Date.parse(value);
@@ -25,12 +42,43 @@ function timestamp(value) {
   const iso = new Date(parsed).toISOString();
   return value === iso || value === iso.replace('.000Z', 'Z') ? parsed : NaN;
 }
-function sourceRuns(payload, now, excludeRunId = '', deniedRuns = {}) {
+function canCheckAdmission(run, workflow, now, admission) {
+  const updated = timestamp(run.updated_at);
+  return Number.isSafeInteger(run.id) && run.id > 0 && run.run_attempt === 1
+    && (!admission || BigInt(run.id) > BigInt(admission.runId))
+    && run.status === 'completed' && ['success', 'failure'].includes(run.conclusion)
+    && ['schedule', 'workflow_dispatch'].includes(run.event) && run.head_branch === 'main'
+    && run.path === `.github/workflows/${workflow}` && /^[a-f0-9]{40}$/.test(run.head_sha)
+    && updated >= timestamp(run.run_started_at) && updated <= +now;
+}
+async function onlyAdmissionRan(run, workflow, read) {
+  const expected = SOURCE_JOBS[workflow];
+  if (!expected) return false;
+  const payload = await read(`/actions/runs/${run.id}/attempts/1/jobs?per_page=10`);
+  const jobs = payload?.jobs;
+  if (!Array.isArray(jobs) || payload.total_count !== jobs.length || jobs.length !== expected.length + 1
+    || !jobs.every(job => Number.isSafeInteger(job?.id) && job.id > 0 && job.run_id === run.id
+      && job.run_attempt === 1 && job.status === 'completed' && job.head_sha === run.head_sha
+      && job.head_branch === run.head_branch && Array.isArray(job.steps))
+    || new Set(jobs.map(job => job.id)).size !== jobs.length) return false;
+  const gate = jobs.find(job => job.name === 'source-admission');
+  if (!gate || gate.conclusion !== run.conclusion) return false;
+  const audit = ['apify-discovery.yml', 'food-provider-discovery.yml'].includes(workflow);
+  const expectedSteps = ['Set up job', ...(audit ? [`Run echo 'allowed=true' >> "$GITHUB_OUTPUT"`] : []),
+    'Run actions/checkout@v4', 'Run actions/setup-node@v4', 'Run node scripts/claim-scheduled-source.mjs',
+    'Post Run actions/setup-node@v4', 'Post Run actions/checkout@v4', 'Complete job'];
+  return gate.steps.length === expectedSteps.length
+    && gate.steps.every((step, i) => step?.name === expectedSteps[i] && step.status === 'completed')
+    && (!audit || gate.steps[1].conclusion === 'skipped')
+    && gate.steps[audit ? 4 : 3].conclusion === run.conclusion
+    && expected.every(name => jobs.some(job => job.name === name && job.conclusion === 'skipped' && job.steps.length === 0));
+}
+async function sourceRuns(payload, now, { lane, read, admission, slot = Infinity, excludeRunId = '', deniedRuns }) {
   if (!Array.isArray(payload?.workflow_runs)) throw new Error('Invalid source recovery run history');
   if (payload.workflow_runs.some(run => !run || typeof run.status !== 'string' || !run.status)) throw new Error('Invalid source recovery run status');
   const others = payload.workflow_runs.filter(run => {
     const id = String(run.id);
-    if (id === excludeRunId || Object.hasOwn(deniedRuns, id)) return false;
+    if (id === excludeRunId || (Object.hasOwn(deniedRuns, id) && !(run.run_attempt > 1))) return false;
     // A later job waiting for this same workflow concurrency group has not
     // started source work and must not prevent the head job from being admitted.
     return !(excludeRunId && ['queued', 'pending'].includes(run.status) && /^[1-9]\d{0,19}$/.test(id) && BigInt(id) > BigInt(excludeRunId));
@@ -42,9 +90,26 @@ function sourceRuns(payload, now, excludeRunId = '', deniedRuns = {}) {
     const created = timestamp(run.created_at);
     const started = run.run_started_at == null && !(run.run_attempt > 1) ? created : timestamp(run.run_started_at);
     if (![created, started].every(at => Number.isFinite(at) && at <= +now) || started < created) throw new Error('Invalid source recovery run timestamp');
-    return Math.max(created, started);
+    return { run, at: Math.max(created, started) };
   });
-  return { active, newest: Math.max(0, ...times) };
+  // A missing denial receipt can otherwise restart a 12/24h clock. Only
+  // inspect attempts that would actually block this slot. A real, active,
+  // ambiguous or rerun attempt retains the full original protection.
+  const newest = Math.max(0, ...times.map(row => row.at));
+  const blocks = at => at >= slot || +now - at < lane.interval * 60_000;
+  const recent = times.filter(row => blocks(row.at));
+  if (active || !recent.length || recent.length > 2
+    || recent.some(({ run }) => !canCheckAdmission(run, lane.workflow, now, admission))) return { active, newest };
+  for (const { run } of recent) {
+    if (!await onlyAdmissionRan(run, lane.workflow, read)) return { active, newest };
+  }
+  return { active, newest: Math.max(0, ...times.filter(row => !blocks(row.at)).map(row => row.at)) };
+}
+async function sourceAdmission(env, workflow, now) {
+  const previous = await env.REFERRAL_KV.get(PREFIX + 'admission:' + workflow, 'json');
+  if (previous != null && (!/^[1-9]\d{0,19}$/.test(previous.runId || '') || !Number.isFinite(timestamp(previous.claimedAt))
+    || timestamp(previous.claimedAt) > +now)) throw new Error('Invalid saved source admission');
+  return previous;
 }
 async function sourceDeniedRuns(env, workflow, now) {
   const rows = await env.REFERRAL_KV.get(PREFIX + 'denied:' + workflow, 'json');
@@ -52,14 +117,16 @@ async function sourceDeniedRuns(env, workflow, now) {
   if (typeof rows !== 'object' || Array.isArray(rows) || Object.entries(rows).some(([id, at]) => !/^[1-9]\d{0,19}$/.test(id) || !Number.isFinite(timestamp(at)) || timestamp(at) > +now)) throw new Error('Invalid denied source receipts');
   return Object.fromEntries(Object.entries(rows).filter(([,at]) => +now - timestamp(at) < 31 * 86400_000).sort((a,b) => timestamp(b[1]) - timestamp(a[1])).slice(0,100));
 }
-function sourceClient(env, fetchImpl) {
+function sourceClient(env, fetchImpl, deadline = Infinity) {
   const token = env.GITHUB_WORKFLOW_TOKEN || env.GITHUB_TOKEN;
   if (!token || !env.REFERRAL_KV) throw new Error('Source recovery credentials/storage missing');
   const base = `https://api.github.com/repos/${encodeURIComponent(env.GITHUB_OWNER || 'ataalla24-ux')}/${encodeURIComponent(env.GITHUB_REPO || 'deal-finder')}`;
   const headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json',
     'user-agent': 'freefinder-scheduled-source-recovery', 'x-github-api-version': '2022-11-28' };
   const read = async path => {
-    const response = await fetchImpl(base + path, { headers, signal: AbortSignal.timeout(10000) });
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new Error('Source admission deadline');
+    const response = await fetchImpl(base + path, { headers, signal: AbortSignal.timeout(Math.min(10000, remaining)) });
     if (!response.ok) throw new Error(`Source recovery GitHub read failed (${response.status})`);
     return response.json();
   };
@@ -72,31 +139,40 @@ function sourceClient(env, fetchImpl) {
 export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { fetchImpl = fetch, now = new Date() } = {}) {
   const lane = SOURCE_RECOVERY_LANES.find(row => row.workflow === workflow);
   if (!lane || typeof runId !== 'string' || !/^[1-9]\d{0,19}$/.test(runId) || !Number.isFinite(+now)) throw new Error('Invalid source run claim');
-  const { read } = sourceClient(env, fetchImpl);
+  // Keep the entire sequence within the caller's timeout, with room for
+  // storage and readback. A timed-out POST is never retried.
+  const deadline = Date.now() + 25000;
+  const { read } = sourceClient(env, fetchImpl, deadline);
   const key = PREFIX + 'admission:' + workflow;
   const deniedRuns = await sourceDeniedRuns(env, workflow, now);
-  const previous = await env.REFERRAL_KV.get(key, 'json');
+  const previous = await sourceAdmission(env, workflow, now);
   const deny = async reason => {
     // A rejected workflow never reaches a provider step. Preserve that proof so
     // its GitHub creation timestamp cannot continually postpone a real scan.
     const rows = Object.fromEntries([[runId, now.toISOString()], ...Object.entries(deniedRuns).filter(([id]) => id !== runId)].slice(0,100));
-    await env.REFERRAL_KV.put(PREFIX + 'denied:' + workflow, JSON.stringify(rows));
+    try {
+      await env.REFERRAL_KV.put(PREFIX + 'denied:' + workflow, JSON.stringify(rows));
+    } catch {
+      // This negative receipt is only a cache. The completed GitHub jobs
+      // must independently prove a skip before the next admission.
+      return { allowed: false, reason, receiptStored: false };
+    }
     return { allowed: false, reason };
   };
-  if (previous != null) {
-    if (!/^[1-9]\d{0,19}$/.test(previous.runId || '') || !Number.isFinite(timestamp(previous.claimedAt)) || timestamp(previous.claimedAt) > +now) throw new Error('Invalid saved source admission');
-    if (BigInt(runId) <= BigInt(previous.runId)) return { allowed: false, reason: 'run-already-consumed' };
-    if (+now - timestamp(previous.claimedAt) < lane.interval * 60_000) return deny('source-cadence');
-  }
+  if (previous && BigInt(runId) <= BigInt(previous.runId)) return { allowed: false, reason: 'run-already-consumed' };
   if (Object.hasOwn(deniedRuns, runId)) return { allowed: false, reason: 'run-already-withheld' };
+  if (previous && +now - timestamp(previous.claimedAt) < lane.interval * 60_000) return deny('source-cadence');
   if (lane.enabled && (await read(`/actions/variables/${lane.enabled[0]}`)).value !== lane.enabled[1]) return deny('source-paused');
   if ((await read(`/actions/workflows/${workflow}`)).state !== 'active') return deny('workflow-disabled');
   // All branches matter: old diagnostic branches may predate the admission job.
   const payload = await read(`/actions/workflows/${workflow}/runs?per_page=100`);
-  if (!payload?.workflow_runs?.some(run => String(run?.id) === runId && ['in_progress', 'queued', 'pending', 'waiting'].includes(run.status))) throw new Error('Requesting source run not observed');
-  const history = sourceRuns(payload, now, runId, deniedRuns);
+  const current = payload?.workflow_runs?.find(run => String(run?.id) === runId && ['in_progress', 'queued', 'pending', 'waiting'].includes(run.status));
+  if (!current) throw new Error('Requesting source run not observed');
+  if (current.run_attempt > 1) return { allowed: false, reason: 'run-already-attempted' };
+  const history = await sourceRuns(payload, now, { lane, read, admission: previous, excludeRunId: runId, deniedRuns });
   if (history.active) return deny('another-source-run-active');
   if (+now - history.newest < lane.interval * 60_000) return deny('recent-source-attempt');
+  if (Date.now() >= deadline) throw new Error('Source admission deadline');
   const record = { runId, claimedAt: now.toISOString() };
   await env.REFERRAL_KV.put(key, JSON.stringify(record));
   const saved = await env.REFERRAL_KV.get(key, 'json');
@@ -109,17 +185,41 @@ export function latestSourceSlot(lane, now) {
   return Math.max(...[0, -1].flatMap(offset => lane.hours.map(hour => +day + offset * 86400_000 + (hour * 60 + lane.minute) * 60_000)).filter(at => at <= cutoff));
 }
 
+// The watchdog already persists its ordered results after each tick. Reuse
+// the last complete sweep fragment for rotation only, never for admission.
+// If health is stale or malformed, use the independent legacy cursor.
+function nextSourceIndex(report, now) {
+  const age = +now - timestamp(report?.checkedAt);
+  if (!(age > 0 && age <= 20 * 60_000) || !Array.isArray(report.results)) return null;
+  const rows = report.results.slice(report.results.findLastIndex(row => row?.workflow === 'deal-moderation.yml') + 1);
+  if (rows.length === report.results.length || ![1, 4].includes(rows.length)) return null;
+  const size = SOURCE_RECOVERY_LANES.length;
+  const first = SOURCE_RECOVERY_LANES.findIndex(lane => lane.workflow === rows[0]?.workflow);
+  if (first < 0 || !rows.every((row, i) => row?.workflow === SOURCE_RECOVERY_LANES[(first + i) % size].workflow
+    && typeof row.action === 'string' && row.action)) return null;
+  return (first + rows.length) % size;
+}
+
 // Every dispatch path is serialized in the existing workflow concurrency group.
 // KV intent/readback is conservative recovery bookkeeping, not distributed CAS.
 export async function recoverScheduledSources(env, { fetchImpl = fetch, now = new Date(), maxChecks = 4 } = {}) {
   const ref = env.GITHUB_REF || 'main';
-  const { base, headers, read } = sourceClient(env, fetchImpl);
-  const cursor = await env.REFERRAL_KV.get(PREFIX + 'cursor', 'json');
-  const start = Number.isInteger(cursor?.next) && cursor.next >= 0 && cursor.next < SOURCE_RECOVERY_LANES.length ? cursor.next : 0;
+  const { base, headers, read: githubRead } = sourceClient(env, fetchImpl);
+  // Admission evidence shares the original ten GETs per tick. The cursor
+  // rotates across all thirteen lanes, including when reads are exhausted.
   const count = Math.min(4, Math.max(1, maxChecks));
-  // Advance before network calls so a permanently failing source cannot starve
-  // later sources. A full normal sweep takes at most four existing cron ticks.
-  await env.REFERRAL_KV.put(PREFIX + 'cursor', JSON.stringify({ next: (start + count) % SOURCE_RECOVERY_LANES.length }));
+  let remaining = Math.min(10, count * 2 + 3);
+  const read = path => {
+    if (remaining <= 0) throw new Error('Source recovery read limit');
+    remaining--;
+    return githubRead(path);
+  };
+  let start = nextSourceIndex(await env.REFERRAL_KV.get('watchdog:discovery:health', 'json'), now);
+  if (start === null) {
+    const cursor = await env.REFERRAL_KV.get(PREFIX + 'cursor', 'json');
+    start = Number.isInteger(cursor?.next) && cursor.next >= 0 && cursor.next < SOURCE_RECOVERY_LANES.length ? cursor.next : 0;
+    await env.REFERRAL_KV.put(PREFIX + 'cursor', JSON.stringify({ next: (start + count) % SOURCE_RECOVERY_LANES.length }));
+  }
   const results = []; let dispatched = 0;
   for (let offset = 0; offset < count; offset++) {
     const lane = SOURCE_RECOVERY_LANES[(start + offset) % SOURCE_RECOVERY_LANES.length];
@@ -135,13 +235,20 @@ export async function recoverScheduledSources(env, { fetchImpl = fetch, now = ne
       if (previous && (timestamp(previous.slotAt) >= slot || +now - timestamp(previous.requestedAt) < lane.interval * 60_000)) {
         results.push({ workflow, action: 'cooldown' }); continue;
       }
+      // A dispatch can precede the durable claim by seconds or minutes.
+      // An early retry here would burn an entire slot on a known denial.
+      const admission = await sourceAdmission(env, workflow, now);
+      if (admission && +now - timestamp(admission.claimedAt) < lane.interval * 60_000) {
+        results.push({ workflow, action: 'recent' }); continue;
+      }
       if (lane.enabled) {
         const setting = await read(`/actions/variables/${lane.enabled[0]}`);
         if (setting.value !== lane.enabled[1]) { results.push({ workflow, action: 'paused' }); continue; }
       }
       const metadata = await read(`/actions/workflows/${workflow}`);
       if (metadata.state !== 'active') { results.push({ workflow, action: 'disabled' }); continue; }
-      const history = sourceRuns(await read(`/actions/workflows/${workflow}/runs?per_page=100`), now, '', await sourceDeniedRuns(env, workflow, now));
+      const history = await sourceRuns(await read(`/actions/workflows/${workflow}/runs?per_page=100`), now,
+        { lane, read, admission, slot, deniedRuns: await sourceDeniedRuns(env, workflow, now) });
       if (history.active) {
         results.push({ workflow, action: 'already-running' }); continue;
       }
