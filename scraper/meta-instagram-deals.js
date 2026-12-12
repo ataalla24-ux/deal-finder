@@ -27,7 +27,8 @@ import {
   getViennaEvidence,
   extractStructuredOwnerUsername,
 } from './deal-evidence-utils.js';
-import { parseExpiryShape } from './expiry-utils.js';
+import { matchingGraphOfferDays, parseExpiryShape } from './expiry-utils.js';
+import { consecutiveOfferPeriod, parseConsecutiveOfferDays } from './explicit-offer-period.js';
 import {
   extractActiveOfferWindow,
   hasRecurringOfferSchedule,
@@ -1211,7 +1212,13 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const account = context?.account || null;
   const viennaEvidence = graphViennaEvidence(raw, caption, ocrText, trustedAiLocation, account, config);
   if (!viennaEvidence.verified) return { deal: null, rejection: 'missing-vienna-evidence' };
-  const expiry = expiryFromText(contentText, now, '', config.unknownExpiryTtlHours, sourcePublishedAt);
+  // Parse the full original promotion before any single-date fallback. Never
+  // join partial dates across a caption, OCR output or generated copy.
+  const pair = captionPromotion.accepted && !raw.is_repost && contentText === caption
+    && typeof raw.caption === 'string' && raw.caption.replace(/\s+/g, ' ').trim() === caption
+    ? consecutiveOfferPeriod(parseConsecutiveOfferDays(raw.caption, { referenceDate: sourcePublishedAt })) : null;
+  const expiry = pair ? { ...pair, expirySource: 'content-date' }
+    : expiryFromText(contentText, now, '', config.unknownExpiryTtlHours, sourcePublishedAt);
   const expiryRejection = explicitExpiryRejection(expiry, now);
   if (expiryRejection) return { deal: null, rejection: expiryRejection };
   const originalRecord = graphOriginalRecord(raw, context, now);
@@ -1294,6 +1301,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   });
   // Reader copy may include AI/OCR additions; expiry needs the original post.
   deal.caption = caption;
+  if (pair) Object.assign(deal, pair);
   deal.promotionEvidence = promotion.evidence;
   if (+now - Date.parse(sourcePublishedAt) > 7 * DAY_MS) Object.assign(deal, originalRecord);
   if (promotion.lowPrice) { deal.offerKind = promotion.offerKind; deal.priceEvidence = promotion.lowPrice; }
@@ -2188,7 +2196,8 @@ export function retainMetaOutbox(current, previous, now = new Date(), rejectedId
     if (discoveryRejection(deal)) return false;
     const text = [deal.title, deal.description].filter(Boolean).join(' ');
     if (getMetaNonOfferRejection(text)) return false;
-    const expiry = Date.parse(deal.validUntil || deal.expires || '');
+    // A calendar day alone parses as midnight at the start of day two.
+    const expiry = Date.parse(matchingGraphOfferDays(deal)?.expires || deal.validUntil || deal.expires || '');
     if (Number.isFinite(expiry) && expiry < +now) return false;
     if (deal.originSource === 'Meta Ad Library API') return hasFreshActiveAdEvidence(deal, now) && !getAdFoodBenefitRejection(text);
     const published = Date.parse(deal.sourcePublishedAt || deal.pubDate || '');

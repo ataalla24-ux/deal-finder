@@ -21,7 +21,7 @@ import {
   loadDealModeration,
   moderationCounts,
 } from './deal-moderation-utils.js';
-import { inspectDealUrlHealth, isVagueExpiry, normalizeDealExpiry, parseExpiryDetails, repairObservationExpiry, repairStartOnlyExpiry } from './expiry-utils.js';
+import { inspectDealUrlHealth, isVagueExpiry, matchingGraphOfferDays, normalizeDealExpiry, parseExpiryDetails, repairObservationExpiry, repairStartOnlyExpiry } from './expiry-utils.js';
 import { copyOfferPeriod, offerPeriodFields } from './offer-period-fields.js';
 import { hasOnlyPreviewDescription, preisjaegerThreadId } from './approval-source-evidence.js';
 import { isSupportedIamstudentApprovalUrl, isReviewedIamstudentApprovalEvidence, iamstudentApprovalDateHold, prepareIamstudentApprovalCopy, prepareIamstudentApprovalPeriod } from './approval-iamstudent-source-evidence.js';
@@ -233,6 +233,9 @@ function applyEditChangesToDeal(deal, changes, message) {
     next.pubDateSource = 'slack.human-review';
   }
   if (changes.expires) {
+    // The inferred two-day literal must not become a human-reviewed period
+    // when the reviewer replaces its end date in the thread.
+    if (matchingGraphOfferDays(deal)) copyOfferPeriod(next, { expires: changes.expires });
     next.validUntil = changes.expires;
     next.expirySource = 'slack.human-review';
     next.expiresSource = 'slack.human-review';

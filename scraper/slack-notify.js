@@ -895,6 +895,10 @@ function formatDate(value) {
   if (!value) return 'k.A.';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
+  // Calendar fields are civil days. Midnight UTC would move them to the
+  // previous day on a worker west of UTC.
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+    return d.toLocaleDateString('de-AT', { timeZone: 'Europe/Vienna' });
   return d.toLocaleDateString('de-AT');
 }
 

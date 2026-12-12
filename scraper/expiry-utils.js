@@ -1,4 +1,4 @@
-import { endOfUtcDay, parseExplicitOfferPeriod, viennaInstant } from './explicit-offer-period.js';
+import { consecutiveOfferPeriod, endOfUtcDay, parseConsecutiveOfferDays, parseExplicitOfferPeriod, viennaInstant } from './explicit-offer-period.js';
 export { parseExplicitOfferPeriod, matchingTimedOfferPeriod } from './explicit-offer-period.js';
 import { load } from 'cheerio';
 import { cardEditorialWhen } from './deal-card-editor.js';
@@ -1765,6 +1765,22 @@ export function repairStartOnlyExpiry(deal, options = {}) {
   return true;
 }
 
+// A replay may preserve the original two calendar days, never add one. Slack
+// temporarily projects the exact expiry instant to its YYYY-MM-DD day.
+export function matchingGraphOfferDays(deal) {
+  if (!deal?.evidence?.mediaId || deal.id !== `meta-ig-${deal.evidence.mediaId}`
+    || !/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[\w-]+\/?(?:\?.*)?$/.test(deal.url || '')
+    || !['instagram-graph-timestamp', 'url.instagramShortcode'].includes(deal.sourcePublishedAtSource)
+    || deal.expiryKind !== 'range' || deal.validOn || hasReviewedOfferPeriod(deal)
+    || deal.isRepost || deal.metaGraphIsRepost || deal.metaGraphBlockingReason
+    || (deal.metaGraphMediaId && deal.metaGraphMediaId !== deal.evidence.mediaId)
+    || (deal.metaGraphCaption && deal.metaGraphCaption !== deal.caption)) return null;
+  const period = consecutiveOfferPeriod(parseConsecutiveOfferDays(deal.caption, { referenceDate: deal.sourcePublishedAt }));
+  return period && period.validFrom === deal.validFrom && period.validUntil === deal.validUntil
+    && period.expiresOriginal === deal.expiresOriginal && period.expiryDisplayText === deal.expiryDisplayText
+    && [period.expires, period.validUntil].includes(deal.expires) ? period : null;
+}
+
 export async function normalizeDealExpiry(deal, options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   if (deal?.approvedExpiryEvidence) {
@@ -1786,13 +1802,15 @@ export async function normalizeDealExpiry(deal, options = {}) {
   if (explicit || (literalShape.kind === 'recurring' && explicitSchedule
       && (literalShape.validUntil || hasReviewedOfferPeriod(deal) || !deal.expires))) {
     // Keep a complete offer period atomic across dedupe, validation and live replay.
+    const graphDays = explicit && matchingGraphOfferDays(deal);
     applyStructuredExpiryFields(deal, literal, { now });
     const closingTime = literal.match(/\bbis\s+((?:[01]?\d|2[0-3]):[0-5]\d)\s*(?:Uhr)?/i)?.[1];
     const terminal = literalShape.validUntil;
-    deal.expires = explicit?.expires || (terminal
+    deal.expires = graphDays?.expires || explicit?.expires || (terminal
       ? (closingTime ? viennaInstant(terminal, closingTime.padStart(5, '0')) : `${terminal}T23:59:59.999Z`) : '');
     deal.expiresPrecision = deal.expires ? 'day' : '';
-    if (hasReviewedOfferPeriod(deal) || options.allowUrlLookup === false) return deal;
+    if (hasReviewedOfferPeriod(deal) || options.allowUrlLookup === false
+      || (graphDays && shouldSkipUrlExpiryLookup(deal, deal.url, literal))) return deal;
   }
   // Non-continuous community days retain their separately reviewed structure.
   if (deal.communityDateReview && deal.pipelineLifecycle?.manualDecision === 'approved'

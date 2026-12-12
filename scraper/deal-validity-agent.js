@@ -16,7 +16,8 @@ import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from '
 import { normalizeDealFacts, locationConflictReason } from './deal-factual-guards.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
-import { inspectDealUrlHealth, isVagueExpiry, matchingTimedOfferPeriod, parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry, sparhamsterCouponRoundPath } from './expiry-utils.js';
+import { inspectDealUrlHealth, isVagueExpiry, matchingGraphOfferDays, matchingTimedOfferPeriod, parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry, sparhamsterCouponRoundPath } from './expiry-utils.js';
+import { parseConsecutiveOfferDays } from './explicit-offer-period.js';
 import { hasReviewedOfferPeriod, hasReviewExpiry, isReviewExpirySource } from './offer-period-fields.js';
 import { isHumanReviewedCommunity, resolveCommunityYearlessDate } from './community-review-utils.js';
 import {
@@ -747,7 +748,7 @@ function reviewedCommunityClockCalendar(deal, literal, now) {
     confidence: 'high', evidenceSource: 'slack.community-human-review'};
 }
 
-function collectExpiryCandidates(deal, health, now) {
+function collectExpiryCandidates(deal, health, now, graphDays) {
   const candidates = [];
   const reviewedPeriod = hasReviewedOfferPeriod(deal);
   const add = (source, raw, shape = null, rank = 50) => {
@@ -861,6 +862,13 @@ function collectExpiryCandidates(deal, health, now) {
     if (!window) return;
     const validFrom = toIsoDate(window.startDate);
     const validUntil = toIsoDate(window.endDate);
+    // The legacy "gültig am" heuristic stops after the first token. Never
+    // truncate a proven Graph pair when re-reading the same caption.
+    if (graphDays && window.kind === 'single' && validUntil === graphDays.validFrom) {
+      if (source === 'deal.caption.offer-window') return;
+      const pair = parseConsecutiveOfferDays(contentHints.title, { referenceDate: deal.sourcePublishedAt });
+      if (pair?.validFrom === graphDays.validFrom && pair.validUntil === graphDays.validUntil) return;
+    }
     // A start is useful for display, but does not disprove a separately
     // established end. It may replace an internal review deadline only.
     if (!validUntil && (window.kind !== 'start' || !validFrom
@@ -1264,7 +1272,8 @@ async function validateDeal(deal, context) {
   const freshnessSensitive = socialPostDeal || newsAggregatorDeal || isCrawlerDeal(deal)
     || officialFood?.deal?.evidence?.extractionMethod === 'published-receipt-campaign';
   const expiryDeal = officialFood?.ok ? officialFood.deal : deal;
-  const expiryCandidates = collectExpiryCandidates(expiryDeal, evidenceHealth, now);
+  const graphDays = matchingGraphOfferDays(expiryDeal);
+  const expiryCandidates = collectExpiryCandidates(expiryDeal, evidenceHealth, now, graphDays);
   const expiry = getExpiryDecision(expiryCandidates, now, expiryDeal);
   const recurring = hasRecurringSchedule(deal, expiryCandidates);
   const activeValidity = hasActiveExplicitValidity(deal, expiry, now);
@@ -1395,8 +1404,9 @@ async function validateDeal(deal, context) {
 
   const explicitPeriod = parseExplicitOfferPeriod(deal.expiresOriginal || deal.expiryDisplayText || '');
   if (explicitPeriod?.error) reasons.push(explicitPeriod.error);
-  const reviewedCandidate = expiryCandidates.find(candidate => candidate.source === 'deal.reviewed-period');
-  const sourceCandidate = expiryCandidates.find(candidate => candidate.source === 'url.dateHints');
+  const reviewedCandidate = expiryCandidates.find(candidate => candidate.source === 'deal.reviewed-period') || graphDays;
+  const sourceCandidate = expiryCandidates.find(candidate => candidate.source === 'url.dateHints')
+    || (graphDays && expiryCandidates.find(candidate => candidate.source === 'url.contentHints.title'));
   if (reviewedCandidate && sourceCandidate && (
     ((reviewedCandidate.validUntil || reviewedCandidate.validOn) && (sourceCandidate.validUntil || sourceCandidate.validOn)
       && (reviewedCandidate.validUntil || reviewedCandidate.validOn) !== (sourceCandidate.validUntil || sourceCandidate.validOn))

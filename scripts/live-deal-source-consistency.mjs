@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { canonicalInstagramPostKey, decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
 import { parseExpiryShape } from '../scraper/expiry-utils.js';
-import { viennaInstant } from '../scraper/explicit-offer-period.js';
+import { parseConsecutiveOfferDays, viennaInstant } from '../scraper/explicit-offer-period.js';
 import { basicCopyHold, contradictedOfferPriceHold } from '../scraper/approval-two-stage.js';
 import { titleClaimGuard } from '../scraper/deal-card-editor.js';
 import { offerPeriodFields } from '../scraper/offer-period-fields.js';
@@ -323,6 +323,19 @@ export function assessLiveDealSourceConsistency(deal, { now = new Date(), latest
       && !result.issues.some(row => row.fields.some(field => fields.has(field))
         || row.code === 'explicit-offer-end-conflict' && (manualPeriod(deal) || offerPeriodFields.some(field => fields.has(field))));
     result.reason = 'positive-source-contradiction';
+    return result;
+  }
+  // Maintenance alone can rebind an approved period. Flag any remaining
+  // disagreement for review, including a manual edit or a missing current read.
+  const pair = canonicalInstagramPostKey(deal.url) && parseConsecutiveOfferDays(text, {
+    referenceDate: latestEvidence?.sourcePublishedAt || deal.sourcePublishedAt,
+  });
+  if (pair && (deal.validOn || deal.expiryKind !== 'range' || deal.validFrom !== pair.validFrom
+    || deal.validUntil !== pair.validUntil || clean(deal.expires).slice(0, 10) !== pair.validUntil)) {
+    result.issues.push({ code: 'consecutive-offer-days-mismatch', severity: 'review',
+      message: 'Der gespeicherte Zeitraum stimmt nicht mit den zwei Aktionstagen im Originalbeitrag überein.',
+      fields: ['validFrom', 'validUntil', 'validOn', 'expires'], sourceQuote: pair.quote });
+    result.reason = 'public-period-needs-review';
     return result;
   }
   // A failed numeric/title gate can reflect an incomplete quote, another offer,

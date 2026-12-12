@@ -66,6 +66,10 @@ on:
       - "scripts/expiry-embedded-clock-range.mjs"
       - "scripts/expiry-original-today.mjs"
       - "scraper/explicit-offer-period.js"
+      - "scraper/meta-instagram-deals.js"
+      - "scripts/test-consecutive-offer-days.mjs"
+      - "scripts/test-dahab-ingestion.mjs"
+      - "scripts/test-approved-consecutive-days.mjs"
       - "scripts/test-approved-expiry-evidence.mjs"
       - "scripts/test-expiry-publication-retention.mjs"
       - "scripts/test-expiry-embedded-clock-range.mjs"
@@ -175,6 +179,7 @@ jobs:
           node --test scripts/test-approved-copy.mjs
           node scripts/test-slack-date-pipeline.mjs
           node scripts/test-expiry-normalization.mjs
+          node --test scripts/test-consecutive-offer-days.mjs scripts/test-dahab-ingestion.mjs scripts/test-approved-consecutive-days.mjs
           node --test scripts/test-expiry-observation-date.mjs
           node scripts/test-deal-validity-evidence.mjs
           node scripts/test-slack-delivery-state.mjs

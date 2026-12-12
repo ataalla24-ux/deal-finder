@@ -7,7 +7,7 @@ import { titleClaimGuard } from '../scraper/deal-card-editor.js';
 import { AiCreditDeferred, createProductionCreditFetch, dealEnrichmentModelTimeoutMs, freeCreditOpenAiFetch, isAstraEnrichmentActive, modelForTask } from '../scraper/ai-credit-budget.js';
 import { canonicalInstagramPostKey, decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
 import { parseExpiryShape, parseExplicitOfferPeriod, repairObservationExpiry } from '../scraper/expiry-utils.js';
-import { viennaInstant } from '../scraper/explicit-offer-period.js';
+import { consecutiveOfferPeriod, parseConsecutiveOfferDays, viennaInstant } from '../scraper/explicit-offer-period.js';
 import { assessFixedFlightEnd } from './expiry-fixed-flight.mjs';
 import { assessInstagramFiniteRangeEnd } from './expiry-instagram-finite-range.mjs';
 import { assessOriginalSocialCopy } from './original-social-copy.mjs';
@@ -21,7 +21,7 @@ import { reconcileReviewedApprovalExpiry } from '../scraper/approval-reviewed-so
 import { offerPeriodFields } from '../scraper/offer-period-fields.js';
 import { projectEnrichmentDeal, stripEnrichmentNotice, updateDealEnrichment } from '../scraper/deal-enrichment-state.js';
 import {photoSubjectHash} from './deal-photo-contract.mjs';
-import { readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
 import { assessEmbeddedClockRangeEnd, assessOriginalEventClockEnd, assessReviewedTwoDayEventEnd,
   assessReviewedSingleActionDayEnd, assessReviewedDailyCampaignEnd, assessReviewedOneDayWindowEnd,
   assessReviewedWholeDayEnd,
@@ -505,6 +505,67 @@ function exactEndEvidence(deal, end, edits, latest, texts) {
   return ownedPeriod[0] || '';
 }
 
+// A pair of adjacent days in the original merchant caption can prove a
+// calendar range. Never use generated card copy to establish its dates.
+function approvedConsecutiveDays(deal, latest, now, edits) {
+  if (!deal.approvedExpiryEvidence || deal.metaGraphIsRepost !== false || deal.metaGraphRejection
+    || deal.isBusiness || deal.liveForceKeep || deal.communityDateReview || deal.reviewedSourceCopy?.offerPeriodEvidence
+    || deal.metaGraphOcrText || deal.evidence?.mediaEvidence?.ocrText || deal.postCaption
+    || deal.evidence?.mediaId !== deal.metaGraphMediaId || deal.evidence?.username !== deal.ownerUsername
+    || deal.expiryEstimated || deal.expiresDetectedFromUrl || deal.end_date || deal.validity_date || deal.validityText
+    || [deal.expiresSource, deal.expirySource, deal.validity?.expirySource].includes('manual')
+    || !Number.isFinite(Date.parse(deal.metaGraphVerifiedAt))
+    || latest && (latest.isRepost !== false || latest.ocrText || latest.officialText
+      || Date.parse(latest.verifiedAt) < Date.parse(latest.sourcePublishedAt))) return null;
+  const parsed = parseConsecutiveOfferDays(deal.metaGraphCaption, { referenceDate: deal.sourcePublishedAt });
+  if (!parsed) return null;
+  const fields = protectedFields(deal, edits);
+  if (fields.has('validity') || fields.has('expiryEstimated') || offerPeriodFields.some(field => fields.has(field))
+    || matchingEdits(deal, edits).some(edit => edit.restoreDeal)) return null;
+  const receipt = readApprovedExpiryEvidence(deal, { now });
+  if (!receipt || receipt.manualDecision !== 'approved' || receipt.originalMedia || receipt.linkedDocument
+    || Date.parse(receipt.verifiedAt) > +now || Date.parse(receipt.verifiedAt) < Date.parse(deal.metaGraphVerifiedAt)
+    || receipt.sourceText !== deal.metaGraphCaption || clean(deal.caption) !== clean(receipt.sourceText)) return null;
+  const source = identifiedOriginalEventSource(deal, latest, now, false, {
+    graphClockTolerance: 5 * 60000, reviewedReceipt: true,
+  });
+  if (!source || source.text !== clean(receipt.sourceText)
+    || viennaDate.format(new Date(source.publishedAt)) !== viennaDate.format(new Date(deal.sourcePublishedAt))) return null;
+  // A generated title may be a literal excerpt ending at the two dates.
+  // Inspect anything outside the original text for contradictory timing.
+  const caption = source.text.toLowerCase();
+  const copy = [deal.title, deal.description, ...matchingEdits(deal, edits).flatMap(edit => [edit.title, edit.description])]
+    .map(value => {
+      const text = clean(value).toLowerCase();
+      return text.includes(clean(parsed.quote).toLowerCase()) && caption.includes(text) ? '' : text.replace(caption, '');
+    }).join(' ');
+  const context = source.text + ' ' + copy;
+  if (uncertainExpiry.test(context) || hasContinuingOfferTiming(context) || contradictedExpiryTiming.test(normalizedDateText(context))
+    || /\d\s*[./:-]\s*\d|\b\d{1,2}\.?\s*(?:uhr|jan|jän|feb|mär|mae|apr|mai|jun|jul|aug|sep|okt|nov|dez)|\b(?:heute|morgen|täglich|wöchentlich|abgesagt|geschlossen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/i.test(copy)) return null;
+  const period = consecutiveOfferPeriod(parsed);
+  return period && { period, receipt, quote: parsed.quote, originalPostPublishedAt: source.publishedAt };
+}
+
+function repairCollapsedOfferDays(deal, latest, now, edits) {
+  // Only repair the old parser's first-day output, with a matching recent
+  // second observation. A missing, changed or rejected post cannot extend it.
+  if (deal.expiryKind !== 'end' || deal.validOn || deal.validFrom || deal.expiresSource !== 'text'
+    || deal.expirySource !== 'deal.structured' || deal.validity?.expirySource !== 'deal.structured'
+    || !latest?.graphAccepted || latest.graphRejection || +now - Date.parse(latest.verifiedAt) > dayMs
+    || Date.parse(latest.verifiedAt) < Date.parse(deal.approvedAt)) return deal;
+  const proof = approvedConsecutiveDays(deal, latest, now, edits);
+  if (!proof || deal.validUntil !== proof.period.validFrom || +now > Date.parse(proof.period.expires)
+    || [deal.expires, deal.expiresOriginal, deal.expiryDisplayText, deal.validity.expiryDate]
+      .some(value => value !== deal.validUntil + 'T23:59:59.999Z')) return deal;
+  const expirySource = 'approved-original-consecutive-days';
+  const next = { ...deal, ...proof.period, expirySource,
+    validity: { ...deal.validity, expiryDate: proof.period.validUntil, expirySource } };
+  // Rebind the unchanged approval evidence atomically with the corrected period.
+  const { sourceText, sourceUrl, verifiedAt } = proof.receipt;
+  next.approvedExpiryEvidence = captureApprovedExpiryEvidence(next, { sourceText, sourceUrl, verifiedAt, now });
+  return next.approvedExpiryEvidence ? next : deal;
+}
+
 export function assessAutomaticExpiry(deal, { now = new Date(), edits = [], policy = {}, latestEvidence, scheduledExpiryOnly = false } = {}) {
   const hold = reason => ({ eligible: false, reason });
   if (protectedDeal(deal, edits, policy)) return hold('protected-or-explicit-owner-keep');
@@ -553,6 +614,19 @@ export function assessAutomaticExpiry(deal, { now = new Date(), edits = [], poli
   if (uncertainExpiry.test(text) || hasContinuingOfferTiming([text, deal.title].join(' '))
     || end && contradictedExpiryTiming.test(timingContext))
     return hold('ongoing-extended-or-uncertain');
+  const consecutive = approvedConsecutiveDays(deal, latestEvidence, now, edits);
+  if (consecutive) {
+    const { period, receipt, quote, originalPostPublishedAt } = consecutive;
+    if (deal.validOn || deal.expiryKind !== 'range' || deal.validFrom !== period.validFrom
+      || end !== period.validUntil || deal.expires !== period.expires
+      || deal.expiresOriginal !== period.expiresOriginal || deal.expiryDisplayText !== period.expiryDisplayText
+      || deal.validity?.expiryDate && ![end, period.expires].includes(deal.validity.expiryDate))
+      return hold('consecutive-offer-days-need-review');
+    if (+now <= Date.parse(period.expires)) return hold('not-expired-or-safety-grace');
+    const evidence = [quote, receipt.sourceText];
+    return { eligible: true, reason: 'confirmed-original-consecutive-days', validUntil: end,
+      expires: period.expires, originalPostPublishedAt, evidenceHash: hash(evidence), evidence };
+  }
   if (reviewedPeriod) {
     if (+now < Date.parse(reviewedPeriod.expires)) return hold('not-expired-or-safety-grace');
     const reason = { 'two-day-event': 'reviewed-original-two-day-event-end', 'single-action-day': 'reviewed-original-single-action-day',
@@ -693,6 +767,12 @@ export function maintainDeals(deals, { policy = {}, state = {}, edits = [], now 
     const fields = protectedFields(deal, edits);
     const latestEvidence = sourceEvidence.get(deal.id);
     if (!protectedDeal(deal, edits, policy)) {
+      const range = repairCollapsedOfferDays(deal, latestEvidence, now, edits);
+      if (range !== deal) {
+        corrected.push({ id: deal.id, fields: Object.keys(range).filter(field => range[field] !== deal[field]),
+          method: 'approved-original-consecutive-days' });
+        deal = range;
+      }
       const repaired = repairApprovedSocialStart(deal, { now, edits, latestEvidence });
       if (repaired !== deal) {
         const repairedFields = [...new Set([...Object.keys(deal), ...Object.keys(repaired)])]
