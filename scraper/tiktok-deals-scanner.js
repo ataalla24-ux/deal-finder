@@ -14,6 +14,7 @@ import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIn
 import { createTikTokOriginalInspections } from './tiktok-original-inspections.js';
 import { campaignHash, recordIndexYield, scheduledStarts } from './tiktok-index-yield.js';
 import { discoverTikTokLinksViaTavily } from './tiktok-public-index.js';
+import { readViennaTikTokFocusHandles } from './tiktok-vienna-focus.js';
 import { INSTAGRAM_TAVILY_CACHE, readInstagramTavilyCache, updateInstagramTavilyCache, writeInstagramTavilyCache } from './instagram-tavily-index.js';
 import { createTikTokDirectSearch, tikTokAccessRefusal } from './tiktok-browser-search.js';
 import { readPublicTikTokOriginal } from './tiktok-signed-in-browser.js';
@@ -1782,6 +1783,7 @@ async function main() {
       enabled: indexEnabled, starts: indexStarts, history: previousReport.tavilyDiscovery?.familyHistory,
       previous: previousReport.tavilyDiscovery,
       verifiedOriginals: readVerifiedTikTokFocusOriginals(DOCS_DIR, { now: started }),
+      viennaHandles: indexEnabled ? readViennaTikTokFocusHandles(DOCS_DIR, { now: started }) : [],
       apiKey: process.env.TAVILY_API_KEY,
       freePlanConfirmed: process.env.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED === '1',
       instagramIndex: { enabled: true, previous: instagramIndexCache },

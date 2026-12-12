@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { semanticCrossPlatformOfferKey } from './deal-evidence-utils.js';
 
 const DAY = 86400000;
-export const TIKTOK_QUERY_FAMILIES = ['opening', 'two-for-one', 'loyalty', 'tasting', 'meal', 'price'];
+export const TIKTOK_QUERY_FAMILIES = ['opening', 'two-for-one', 'loyalty', 'tasting', 'meal', 'price', 'vienna-profile'];
 export function queryFamily(query) {
   if (/eröffn|eroeffn|opening|neueröffnung/i.test(query)) return 'opening';
   if (/1\s*\+\s*1|2 für 1|zweites?|2 for 1/i.test(query)) return 'two-for-one';
@@ -36,7 +36,7 @@ export function scheduledStarts(previous, provenance, started) {
   return starts.slice(-40);
 }
 
-export function cadenceForecast(starts, now) {
+export function cadenceForecast(starts, now, history = []) {
   const rows = recent(starts, now);
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const first = Math.min(...rows.map(row => Date.parse(row.at)));
@@ -45,13 +45,27 @@ export function cadenceForecast(starts, now) {
   if (!Number.isFinite(fullDays) || fullDays < 3) return null;
   const unique = new Set(rows.filter(row => Date.parse(row.at) >= start && Date.parse(row.at) < today)
     .map(row => row.id));
-  return { fullDays, observedScheduledStarts: unique.size, startsPerDay: Math.max(1, Math.min(2, unique.size / fullDays)) };
+  // Watchdog dispatches also spend search credits. Count completed index work
+  // separately so it can only reduce the catch-up allowance. The same run may
+  // appear in both histories, so never add the two totals.
+  const completed = new Set(recent(history, now).filter(row => {
+    const time = Date.parse(row.at);
+    return time >= start && time < today && TIKTOK_QUERY_FAMILIES.some(name => {
+      const count = row.families?.[name]?.completedQueries;
+      return Number.isSafeInteger(count) && count > 0;
+    });
+  }).map(row => Date.parse(row.at)));
+  const observed = Math.max(unique.size, completed.size);
+  return { fullDays, observedScheduledStarts: unique.size, observedIndexRuns: completed.size,
+    startsPerDay: Math.max(1, Math.min(2, observed / fullDays)) };
 }
 
 export function preferredQueryFamily(history, now) {
   const scores = new Map();
   for (const row of recent(history, now)) {
     for (const family of TIKTOK_QUERY_FAMILIES) {
+      // This separate slot is never one of the ordinary keyword searches.
+      if (family === 'vienna-profile') continue;
       const results = row.families?.[family];
       if (!results) continue;
       const score = scores.get(family) || { queries: 0, newCampaigns: 0 };

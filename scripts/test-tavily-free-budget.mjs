@@ -288,6 +288,30 @@ test('usage rate limits and unexpectedly expensive Basic searches terminate the 
   assert.deepEqual(result.links, [video]);
 });
 
+test('successful watchdog index runs can only narrow catch-up, without double counting schedule history', async () => {
+  const { getFreeSearchBudget } = await import('../scraper/tiktok-public-index.js');
+  const now = new Date('2026-12-12T09:27:54Z');
+  const starts = [{ id: '47177844716', at: '2026-12-03T19:01:07.780Z' }];
+  const history = Array.from({length: 15}, (_, i) => ({
+    at: new Date(Date.UTC(2026, 11, 4, 7 + i * 12)).toISOString(),
+    families: { opening: { completedQueries: 4, confirmedNewCampaigns: 1 } },
+  }));
+  const options = usage({ current_plan: 'free', plan_usage: 356 });
+  const expected = getFreeSearchBudget(options, now, 100, { starts, history });
+  assert.equal(expected.cadence.observedIndexRuns, 15);
+  assert.equal(expected.cadence.observedScheduledStarts, 0);
+  assert.equal(expected.cadence.startsPerDay, 15 / 8);
+  assert.equal(expected.plannedQueries, 17);
+  const repeated = getFreeSearchBudget(options, now, 100, {
+    starts: [...starts, {id:'12345', at:history[0].at}],
+    history: [...history, history[0], {at:'2026-12-04T06:00:00Z',families:{}},
+      {at:'2026-12-04T01:00:00Z',families:{meal:{completedQueries:0}}}],
+  });
+  assert.equal(repeated.cadence.startsPerDay, 15 / 8);
+  assert.equal(repeated.plannedQueries, expected.plannedQueries);
+  assert.equal(getFreeSearchBudget(options, now, 100, { starts, history: [history[0]] }).plannedQueries, 21);
+});
+
 test('actual scheduled starts inform a bounded catch-up only after confirmed yield', async () => {
   const { getFreeSearchBudget } = await import('../scraper/tiktok-public-index.js');
   const { scheduledStarts, cadenceForecast, preferredQueryFamily, recordIndexYield } = await import('../scraper/tiktok-index-yield.js');

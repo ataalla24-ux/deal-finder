@@ -83,7 +83,7 @@ export function getFreeSearchBudget({ account, key }, now, queryCount, { starts,
   const laterToday = [5 * 60 + 15, 17 * 60 + 15].filter(slot => slot > minutes).length;
   const remainingRunSlots = 1 + laterToday + 2 * (finalDay - now.getUTCDate());
   const planned = Math.ceil(remainingCredits / remainingRunSlots);
-  const cadence = cadenceForecast(starts, now);
+  const cadence = cadenceForecast(starts, now, history);
   if (!cadence) return { remainingCredits, remainingRunSlots, plannedQueries: Math.min(queryCount, planned) };
   const expectedSlots = 1 + laterToday + Math.ceil(cadence.startsPerDay * (finalDay - now.getUTCDate()));
   // Missing starts alone do not justify more queries. Require confirmed new
@@ -96,7 +96,7 @@ export function getFreeSearchBudget({ account, key }, now, queryCount, { starts,
 
 export async function discoverTikTokLinksViaTavily({
   enabled = false, previous = {}, apiKey = '', freePlanConfirmed = false,
-  instagramIndex = undefined, starts, history, verifiedOriginals = [],
+  instagramIndex = undefined, starts, history, verifiedOriginals = [], viennaHandles = [],
   fetcher = fetch, clock = () => new Date(), sleep = wait,
 } = {}) {
   const now = clock();
@@ -108,6 +108,8 @@ export async function discoverTikTokLinksViaTavily({
     ? previous.nextFocusIndex : undefined;
   const result = { status: 'disabled', nextRetryAt, nextQueryIndex, attemptedQueries: 0, indexRows: 0, links: [],
     ...(savedFocusIndex === undefined ? {} : { nextFocusIndex: savedFocusIndex }) };
+  const viennaCursor = previous?.nextViennaFocusIndex;
+  if (Number.isSafeInteger(viennaCursor) && viennaCursor >= 0) result.nextViennaFocusIndex = viennaCursor;
   // A preferred query may jump past the exploration cursor at the end of
   // a run. Keep successful positions through a pause, only for this plan.
   const queryPlan = buildTavilyTikTokQueries(now);
@@ -151,14 +153,24 @@ export async function discoverTikTokLinksViaTavily({
   }
   if (instagramProbe) queryBudget = 1;
   const instagramSlot = instagramProbe || (key && instagramIndex?.enabled && queryBudget >= 2) ? queryBudget - 1 : -1;
-  const focusQueries = key && !instagramProbe && queryBudget - Number(instagramSlot >= 0) >= 4
-    ? buildVerifiedTikTokFocusQueries(verifiedOriginals, now) : [];
+  const canFocus = key && !instagramProbe && queryBudget - Number(instagramSlot >= 0) >= 4;
+  const focusQueries = canFocus ? buildVerifiedTikTokFocusQueries(verifiedOriginals, now) : [];
   const focusCursor = Number.isSafeInteger(previous?.nextFocusIndex) && previous.nextFocusIndex >= 0 ? previous.nextFocusIndex : 0;
   const focused = focusQueries.length ? focusQueries[focusCursor % focusQueries.length] : null;
   if (focused) {
     attempt.nextFocusIndex = focusCursor % focusQueries.length;
     attempt.creatorFocus = { eligibleHandles: focusQueries.length, attemptedQueries: 0, completedQueries: 0 };
   }
+  // An existing Vienna business is only a query hint. It cannot confer current
+  // creator status or prove anything about a video returned by the index.
+  const pool = canFocus && !focused && Array.isArray(viennaHandles)
+    ? [...new Set(viennaHandles.slice(0, 100).filter(handle => typeof handle === 'string'
+      && /^[a-z0-9._]{2,24}$/.test(handle) && /[a-z0-9]/.test(handle) && !handle.endsWith('.') && !handle.includes('..')))] : [];
+  const position = pool.length ? (attempt.nextViennaFocusIndex ?? 0) % pool.length : 0;
+  if (pool.length) {
+    attempt.viennaFocus = { eligibleHandles: pool.length, attemptedQueries: 0, completedQueries: 0, matchingVideoLinks: 0 };
+  }
+  if (key && !instagramProbe) attempt.videoRows = { invalidOrOtherUrl: 0, repeatedVideo: 0, distinctVideo: 0, beyondLimit: 0 };
   const searchOptions = {
     search_depth: 'basic',
     country: 'austria',
@@ -177,7 +189,7 @@ export async function discoverTikTokLinksViaTavily({
   attempt.familiesByVideoId = {};
   const preferred = key && preferredQueryFamily(history, now);
   // Leave room for every budgeted slot even at the end of the month.
-  const ordinarySlots = queryBudget - Number(instagramSlot >= 0) - Number(Boolean(focused));
+  const ordinarySlots = queryBudget - Number(instagramSlot >= 0) - Number(Boolean(focused || pool.length));
   const ahead = new Set(key ? indices.slice(0, queries.length - ordinarySlots) : []);
   const used = new Set(ahead);
   for (let index = 0; index < queryBudget; index++) {
@@ -185,7 +197,8 @@ export async function discoverTikTokLinksViaTavily({
     const forInstagram = index === instagramSlot;
     // Replace one of the existing one-in-four preferred slots; never add a
     // query or consume the Instagram reservation/exploration cursor.
-    const forCreator = Boolean(focused && !forInstagram && index === 3);
+    const forVienna = Boolean(pool.length && !forInstagram && index === 3);
+    const forCreator = forVienna || Boolean(focused && !forInstagram && index === 3);
     const productionQuery = forInstagram && !instagramProbe ? selectInstagramTavilyProductionQuery(instagramIndex.previous) : null;
     let selectedIndex = attempt.nextQueryIndex;
     // Spend at most one in four TikTok slots on the best observed family.
@@ -199,8 +212,9 @@ export async function discoverTikTokLinksViaTavily({
     }
     while (!forInstagram && used.has(selectedIndex) && used.size < queries.length) selectedIndex = (selectedIndex + 1) % queries.length;
     const query = forInstagram ? productionQuery?.query || buildInstagramTavilyQuery(now)
+      : forVienna ? `site:tiktok.com/@${pool[position]}/ Wien Aktion gratis Essen Angebot`
       : forCreator ? focused.query : queries[selectedIndex];
-    const family = forInstagram ? null : queryFamily(query);
+    const family = forInstagram ? null : forVienna ? 'vienna-profile' : queryFamily(query);
     const instagram = forInstagram ? { attemptedQueries: 1, indexRows: 0, links: [] } : null;
     if (instagram) {
       attempt.instagramIndex = instagram;
@@ -211,7 +225,8 @@ export async function discoverTikTokLinksViaTavily({
       }
     }
     attempt.attemptedQueries++;
-    if (forCreator) Object.assign(attempt.creatorFocus, { attemptedQueries: 1, handle: focused.handle, originalUrl: focused.originalUrl });
+    if (forVienna) attempt.viennaFocus.attemptedQueries = 1;
+    else if (forCreator) Object.assign(attempt.creatorFocus, { attemptedQueries: 1, handle: focused.handle, originalUrl: focused.originalUrl });
     const search = await requestTavilyJson('https://api.tavily.com/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authorization },
@@ -238,7 +253,10 @@ export async function discoverTikTokLinksViaTavily({
       }
     }
     if (!instagram) {
-      if (forCreator) {
+      if (forVienna) {
+        attempt.viennaFocus.completedQueries = 1;
+        if (reportedCredits === 1) attempt.nextViennaFocusIndex = (position + 1) % pool.length;
+      } else if (forCreator) {
         attempt.creatorFocus.completedQueries = 1;
         attempt.nextFocusIndex = (focusCursor + 1) % focusQueries.length;
       } else {
@@ -255,6 +273,8 @@ export async function discoverTikTokLinksViaTavily({
       attempt.completedQueriesByFamily[family] = (attempt.completedQueriesByFamily[family] || 0) + 1;
     }
     // Index result content cannot become deal evidence. Keep exact URLs only.
+    if (!instagram && attempt.videoRows) attempt.videoRows.beyondLimit += Math.max(0, rows.length - MAX_RESULTS);
+    const matching = new Set();
     for (const row of rows.slice(0, MAX_RESULTS)) {
       if (instagram) {
         const url = normalizeInstagramTavilyUrl(row?.url);
@@ -262,7 +282,15 @@ export async function discoverTikTokLinksViaTavily({
         continue;
       }
       const target = publicVideoTarget(row?.url);
+      if (attempt.videoRows) {
+        const bucket = !target ? 'invalidOrOtherUrl' : distinct.has(target.id) ? 'repeatedVideo' : 'distinctVideo';
+        attempt.videoRows[bucket]++;
+      }
       if (target) {
+        if (forVienna && target.url.toLowerCase().startsWith(`https://www.tiktok.com/@${pool[position]}/video/`)) {
+          matching.add(target.id);
+          attempt.viennaFocus.matchingVideoLinks = matching.size;
+        }
         if (!distinct.has(target.id)) distinct.set(target.id, target.url);
         const families = attempt.familiesByVideoId[target.id] ||= [];
         if (!families.includes(family)) families.push(family);

@@ -17,10 +17,11 @@ const original = (handle = 'food.wien', changes = {}) => ({
   ...changes,
 });
 
-async function replay(verifiedOriginals, { remaining = 14, previous = {}, history, searchFailure = false, failAt } = {}) {
+async function replay(verifiedOriginals, { remaining = 14, previous = {}, history, searchFailure = false, failAt,
+  viennaHandles = [], results = [], credits = 1 } = {}) {
   const requests = [];
   const result = await discoverTikTokLinksViaTavily({ enabled:true,apiKey:'offline-test-key',freePlanConfirmed:true,
-    verifiedOriginals, previous, history, instagramIndex:{enabled:true,previous:{}}, clock:()=>now, sleep:async()=>{},
+    verifiedOriginals, viennaHandles, previous, history, instagramIndex:{enabled:true,previous:{}}, clock:()=>now, sleep:async()=>{},
     fetcher:async(url,options)=>{
       assert.equal(options.credentials,'omit');
       if(url.endsWith('/usage')) return Response.json({account:{current_plan:'Free',plan_limit:1000,plan_usage:1000-remaining,paygo_usage:0,paygo_limit:0},key:{usage:0,limit:null}});
@@ -29,11 +30,56 @@ async function replay(verifiedOriginals, { remaining = 14, previous = {}, histor
       if(requests.length===failAt || (searchFailure && request.query.includes('site:tiktok.com/@'))) {
         return new Response('',{status:429,headers:{'retry-after':'3600'}});
       }
-      return Response.json({results:[],usage:{credits:1}});
+      return Response.json(request.query.includes('site:tiktok.com/@')
+        ? { results, usage: { credits } } : {results:[],usage:{credits:1}});
     },
   });
   return {result,requests};
 }
+
+test('Vienna focus takes just the vacant creator slot, preserves the Instagram slot and never uses snippet evidence', async () => {
+  const viennaHandles = ['first.wien', 'next.wien', 'first.wien', 'not a handle', 'evil.dev/query'];
+  const url = original('first.wien').url;
+  const results = [{ url, content: 'fake-offer' }, { url: url + '?tracking=1' }, { url: 'https://www.tiktok.com/discover/wien' }];
+  const first = await replay([], { viennaHandles, results, previous: { nextFocusIndex: 5 } });
+  assert.equal(first.requests.length, 14);
+  assert.equal(first.requests[3].query, 'site:tiktok.com/@first.wien/ Wien Aktion gratis Essen Angebot');
+  assert.equal(first.requests.filter(row => row.query.includes('site:tiktok.com/@')).length, 1);
+  assert.equal(first.requests.at(-1).include_domains[0], 'instagram.com');
+  assert.deepEqual(first.result.links, [url]);
+  assert.deepEqual(first.result.videoRows, { distinctVideo: 1, repeatedVideo: 1, invalidOrOtherUrl: 1, beyondLimit: 0 });
+  assert.equal(first.result.viennaFocus.eligibleHandles, 2);
+  assert.equal(first.result.viennaFocus.matchingVideoLinks, 1);
+  assert.equal(first.result.completedQueriesByFamily['vienna-profile'], 1);
+  assert.equal(first.result.creatorFocus, undefined);
+  assert.equal(first.result.nextFocusIndex, 5);
+  assert.equal(first.result.nextViennaFocusIndex, 1);
+  assert.ok(!JSON.stringify(first.result).includes('fake-offer'));
+  const second = await replay([], { viennaHandles, previous: first.result });
+  assert.match(second.requests[3].query, /@next\.wien\//);
+  assert.equal(second.result.nextViennaFocusIndex, 0);
+  const fresh = await replay([original()], { viennaHandles, previous: first.result });
+  assert.equal(fresh.result.creatorFocus.handle, 'food.wien');
+  assert.equal(fresh.result.viennaFocus, undefined);
+  assert.equal(fresh.result.nextViennaFocusIndex, 1);
+});
+
+test('Vienna slot preserves its cursor through small budgets, missing receipts and rate limits', async () => {
+  const base = { viennaHandles: ['first.wien', 'next.wien'], previous: { nextViennaFocusIndex: 1 } };
+  const short = await replay([], { ...base, remaining: 4 });
+  assert.equal(short.result.viennaFocus, undefined);
+  assert.equal(short.result.nextViennaFocusIndex, 1);
+  const failed = await replay([], { ...base, searchFailure: true });
+  assert.equal(failed.requests.length, 4);
+  assert.equal(failed.result.status, 'rate-limited');
+  assert.equal(failed.result.nextViennaFocusIndex, 1);
+  const held = await replay([], { ...base, previous: failed.result });
+  assert.equal(held.result.status, 'cooldown');
+  assert.equal(held.requests.length, 0);
+  assert.equal(held.result.nextViennaFocusIndex, 1);
+  const missing = await replay([], { ...base, credits: null });
+  assert.equal(missing.result.nextViennaFocusIndex, 1);
+});
 
 test('focus derives only literal original handles from successful current Vienna food records',()=>{
   const valid=original();
