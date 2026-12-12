@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-12T06:57:47.480Z",
+  "generatedAt": "2026-12-12T07:05:01.636Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-12T00:44:03.024Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-12T04:54:57.108Z",
-        "attempted": 0,
+        "observedAt": "2026-12-12T07:04:31.163Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-13T07:02:08.703Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-12T00:44:03.024Z",
+        "observedAt": "2026-12-12T07:04:31.163Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-12T00:44:03.024Z",
+        "observedAt": "2026-12-12T07:04:31.163Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 650,
-    "uniqueCandidates": 624,
-    "distinctCandidates": 635,
+    "totalCandidates": 648,
+    "uniqueCandidates": 622,
+    "distinctCandidates": 633,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -116,8 +116,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 62,
-        "totalDeals": 6
+        "missionFitScore": 65,
+        "totalDeals": 4
       },
       {
         "sourceKey": "firecrawl5",
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
+        "coverageScore": 55,
         "totalDeals": 84,
-        "fresh1dCount": 19
+        "fresh1dCount": 18
       },
       {
         "sourceKey": "gastro2",
@@ -179,8 +179,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 72,
-        "totalDeals": 6
+        "precisionScore": 74,
+        "totalDeals": 4
       },
       {
         "sourceKey": "firecrawl5",
@@ -229,8 +229,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 51,
-        "totalDeals": 6
+        "sourceWeightScore": 52,
+        "totalDeals": 4
       }
     ],
     "topSourcesToFix": [
@@ -316,7 +316,7 @@
       "uniqueDeals": 79,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 19,
+      "fresh1dCount": 18,
       "fresh7dCount": 72,
       "viennaCount": 77,
       "foodDrinkCount": 54,
@@ -412,7 +412,7 @@
       "issues": [],
       "healthScore": 68,
       "missionFitScore": 53,
-      "coverageScore": 56,
+      "coverageScore": 55,
       "precisionScore": 66,
       "sourceWeightScore": 60
     },
@@ -1029,32 +1029,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 5,
+      "totalDeals": 4,
+      "uniqueDeals": 3,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
-      "fresh1dCount": 2,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 6,
+      "fresh1dCount": 1,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 4,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "5-Gänge-Menü mit Beef Wellington ab 49 €",
-        "Peri-Peri-Mittagsmenü mit Beilage um 11,90 €",
-        "Eine Pepsi gratis bei direkter Telefonbestellung"
+        "Eine Pepsi gratis zur direkten Telefonbestellung",
+        "5-Gänge-Menü mit Beef Wellington: Early Bird um 49 €",
+        "Peri-Peri-Mittagsmenü mit Beilage um 11,90 €"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-12T00:44:03.024Z",
-        "observedAt": "2026-12-12T00:44:03.024Z",
+        "finishedAt": "2026-12-12T07:04:31.163Z",
+        "observedAt": "2026-12-12T07:04:31.163Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 30,
-          "acceptedDeals": 6
+          "discoveredCandidates": 31,
+          "acceptedDeals": 4
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1072,24 +1072,24 @@
         "observedPublic": 1
       },
       "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
+      "duplicateRate": 0.3,
       "fresh1dRate": 0.3,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 1,
-      "promoRate": 0.2,
+      "promoRate": 0.3,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.7,
+      "averageQualityScore": 98.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 6
+          "count": 4
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 5
+          "count": 3
         },
         {
           "value": "gratis",
@@ -1101,10 +1101,10 @@
         "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 50,
-      "missionFitScore": 62,
-      "coverageScore": 15,
-      "precisionScore": 72,
-      "sourceWeightScore": 51
+      "missionFitScore": 65,
+      "coverageScore": 14,
+      "precisionScore": 74,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "wien-combined",
