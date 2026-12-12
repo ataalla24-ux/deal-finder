@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T11:12:35.388Z",
+  "generatedAt": "2026-12-12T11:54:24.530Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-12T11:11:43.645Z",
+      "feedbackUpdatedAt": "2026-12-12T11:40:33.485Z",
       "lastPublicCheck": "2026-12-12T10:18:29.265Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 650,
+    "totalCandidates": 646,
     "uniqueCandidates": 622,
-    "distinctCandidates": 634,
-    "duplicateClusters": 12,
+    "distinctCandidates": 633,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -82,25 +82,31 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 57,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 55,
-        "totalDeals": 33
+        "totalDeals": 32
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 53,
+        "totalDeals": 5
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 54,
-        "totalDeals": 86
+        "healthScore": 52,
+        "totalDeals": 85
       }
     ],
     "topMissionSources": [
+      {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "missionFitScore": 78,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -118,12 +124,6 @@
         "sourceLabel": "Instagram AI Agent",
         "missionFitScore": 65,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "missionFitScore": 61,
-        "totalDeals": 2
       },
       {
         "sourceKey": "vienna-websites",
@@ -150,8 +150,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 42,
-        "totalDeals": 86,
+        "coverageScore": 41,
+        "totalDeals": 85,
         "fresh1dCount": 0
       },
       {
@@ -171,6 +171,12 @@
     ],
     "topPrecisionSources": [
       {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "precisionScore": 88,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 74,
@@ -181,12 +187,6 @@
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 74,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "precisionScore": 72,
-        "totalDeals": 2
       },
       {
         "sourceKey": "meta-instagram",
@@ -209,6 +209,12 @@
         "totalDeals": 84
       },
       {
+        "sourceKey": "firecrawl5",
+        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+        "sourceWeightScore": 60,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 59,
@@ -225,12 +231,6 @@
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 52,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "firecrawl5",
-        "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-        "sourceWeightScore": 51,
-        "totalDeals": 2
       }
     ],
     "topSourcesToFix": [
@@ -314,11 +314,11 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 84,
-      "uniqueDeals": 78,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
+      "uniqueDeals": 79,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 18,
-      "fresh7dCount": 72,
+      "fresh7dCount": 70,
       "viennaCount": 77,
       "foodDrinkCount": 52,
       "promoCount": 39,
@@ -353,14 +353,14 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 76,
+        "confirmedSlack": 75,
         "confirmedApproved": 4,
         "observedPublic": 3
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
+      "fresh7dRate": 0.8,
       "viennaRate": 0.9,
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
@@ -516,133 +516,24 @@
       "sourceWeightScore": 59
     },
     {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 6,
-      "uniqueDeals": 5,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 3,
-      "foodDrinkCount": 3,
-      "promoCount": 5,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zushi Market: 1-€-Aktion und 1+1 gratis/halber Preis für Begleitperson",
-        "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
-        "Karlsplatz: GRATIS Weihnachtszauber auf Schienen in Wien! Wusstet ihr, dass ihr ... kostenloswien #weihnachten familienausflug manne"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-12T09:27:59.813Z",
-        "finishedAt": "2026-12-12T09:30:09.489Z",
-        "observedAt": "2026-12-12T09:30:09.489Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 4,
-          "verifiedCandidates": 6,
-          "previousDeals": 4,
-          "acceptedDeals": 6,
-          "rejectedDeals": 4,
-          "retained": 4
-        },
-        "durationMs": 129676,
-        "rejectedByReason": {
-          "missing-concrete-offer": 2,
-          "post-verification-rejected": 2
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-12T09:30:09.489Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 75.7,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 57,
-      "missionFitScore": 47,
-      "coverageScore": 11,
-      "precisionScore": 56,
-      "sourceWeightScore": 44
-    },
-    {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 33,
+      "totalDeals": 32,
       "uniqueDeals": 29,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 1,
+      "fresh7dCount": 2,
+      "viennaCount": 0,
       "foodDrinkCount": 32,
-      "promoCount": 19,
+      "promoCount": 18,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Krampus: heute zählt nur eine Frage: Traust du dich an Extra Hot? ...",
         "Klimmzug-Rabatt: 1 Klimmzug = 1 % Rabatt; bei 50 Klimmzügen 50 % Rabatt; bei 100 Klimmzügen ist das Essen gratis",
-        "2 Crispy Chicken zum Preis von einem (1+1 gratis)"
+        "2 Crispy Chicken zum Preis von einem (1+1 gratis)",
+        "Zwei Portionen Schnitzel zum Preis von einer (1+1 gratis)"
       ],
       "lastRun": {
         "status": "completed",
@@ -689,15 +580,11 @@
       "foodDrinkRate": 1,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.8,
+      "averageQualityScore": 65,
       "topCategories": [
         {
           "value": "essen",
           "count": 32
-        },
-        {
-          "value": "shopping",
-          "count": 1
         }
       ],
       "topTypes": [
@@ -707,7 +594,7 @@
         },
         {
           "value": "bogo",
-          "count": 11
+          "count": 10
         },
         {
           "value": "gratis",
@@ -729,19 +616,125 @@
       "sourceWeightScore": 46
     },
     {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 5,
+      "uniqueDeals": 4,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 5,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
+      "promoCount": 4,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
+        "Karlsplatz: GRATIS Weihnachtszauber auf Schienen in Wien! Wusstet ihr, dass ihr ... kostenloswien #weihnachten familienausflug manne",
+        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-12T09:27:59.813Z",
+        "finishedAt": "2026-12-12T09:30:09.489Z",
+        "observedAt": "2026-12-12T09:30:09.489Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 4,
+          "verifiedCandidates": 6,
+          "previousDeals": 4,
+          "acceptedDeals": 6,
+          "rejectedDeals": 4,
+          "retained": 4
+        },
+        "durationMs": 129676,
+        "rejectedByReason": {
+          "missing-concrete-offer": 2,
+          "post-verification-rejected": 2
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-12T09:30:09.489Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.4,
+      "promoRate": 0.8,
+      "missingUrlRate": 0,
+      "averageQualityScore": 75.2,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "kultur",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 4
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 53,
+      "missionFitScore": 42,
+      "coverageScore": 10,
+      "precisionScore": 51,
+      "sourceWeightScore": 40
+    },
+    {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 86,
+      "totalDeals": 85,
       "uniqueDeals": 80,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
-      "fresh7dCount": 7,
-      "viennaCount": 5,
-      "foodDrinkCount": 84,
-      "promoCount": 36,
+      "fresh7dCount": 6,
+      "viennaCount": 4,
+      "foodDrinkCount": 83,
+      "promoCount": 35,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Onlypizza: pizza and pepsi",
@@ -789,15 +782,15 @@
       "duplicateRate": 0.1,
       "fresh1dRate": 0,
       "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
+      "viennaRate": 0,
       "foodDrinkRate": 1,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.7,
+      "averageQualityScore": 64.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 80
+          "count": 79
         },
         {
           "value": "kaffee",
@@ -819,7 +812,7 @@
         },
         {
           "value": "bogo",
-          "count": 22
+          "count": 21
         },
         {
           "value": "gratis",
@@ -838,11 +831,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 54,
-      "missionFitScore": 48,
-      "coverageScore": 42,
-      "precisionScore": 49,
-      "sourceWeightScore": 49
+      "healthScore": 52,
+      "missionFitScore": 46,
+      "coverageScore": 41,
+      "precisionScore": 46,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "joe",
@@ -1025,98 +1018,6 @@
       "sourceWeightScore": 52
     },
     {
-      "sourceKey": "firecrawl5",
-      "file": "deals-pending-firecrawl5.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
-      "totalDeals": 2,
-      "uniqueDeals": 1,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 1,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krampus: heute zählt nur eine Frage: Traust du dich an Extra Hot? ...",
-        "Zushi Market: Hey 🥢Zushi Market Eröffnung am 07.12 in 1010 Wien! ..."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-12T09:29:12.567Z",
-        "finishedAt": "2026-12-12T09:31:56.044Z",
-        "observedAt": "2026-12-12T09:31:56.044Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
-        "counts": {
-          "rawCandidates": 4,
-          "normalizedCandidates": 4,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 4,
-          "retained": 2
-        },
-        "durationMs": 163477,
-        "rejectedByReason": {
-          "post-verification-rejected": 4
-        },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-11T07:25:25.041Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.5,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 80,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "bogo",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 61,
-      "coverageScore": 13,
-      "precisionScore": 72,
-      "sourceWeightScore": 51
-    },
-    {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
@@ -1211,6 +1112,92 @@
       "coverageScore": 11,
       "precisionScore": 61,
       "sourceWeightScore": 43
+    },
+    {
+      "sourceKey": "firecrawl5",
+      "file": "deals-pending-firecrawl5.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Zushi Market: Hey 🥢Zushi Market Eröffnung am 07.12 in 1010 Wien! ..."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-12T09:29:12.567Z",
+        "finishedAt": "2026-12-12T09:31:56.044Z",
+        "observedAt": "2026-12-12T09:31:56.044Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl5.json",
+        "counts": {
+          "rawCandidates": 4,
+          "normalizedCandidates": 4,
+          "verifiedCandidates": 2,
+          "previousDeals": 2,
+          "acceptedDeals": 2,
+          "rejectedDeals": 4,
+          "retained": 2
+        },
+        "durationMs": 163477,
+        "rejectedByReason": {
+          "post-verification-rejected": 4
+        },
+        "errorCount": 1,
+        "lastSuccessfulAt": "2026-12-11T07:25:25.041Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 80,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 78,
+      "coverageScore": 15,
+      "precisionScore": 88,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "tiktok",
@@ -2020,7 +2007,7 @@
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 9,
-        "confirmedApproved": 0,
+        "confirmedApproved": 1,
         "observedPublic": 0
       },
       "uniqueRate": 1,
