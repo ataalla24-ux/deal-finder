@@ -320,6 +320,7 @@ test('actual API wrapper corrects 40 to 30 while discarding stale prices and kee
   const {deal,page}=actualApi(),before=structuredClone(deal),row=apiObserved(deal,page),result=apiAssess(deal,row);
   assert.equal(row.status,'verified');assert.equal(row.sourceKind,'lieferando-discovery-offer-v1');
   assert.equal(result.status,'changed');assert.match(result.patch.title,/30 % auf ausgewählte Produkte bei Lieferando/);
+  assert.equal(result.patch.title, '30 % auf ausgewählte Produkte bei Lieferando – ' + deal.brand);
   assert.doesNotMatch(JSON.stringify(result.patch),/40|Super.Deals|6 €|10 €/);
   assert.deepEqual(Object.keys(result.patch).sort(),['description','title']);assert.deepEqual(deal,before);
   assert.equal(result.provenance.sourceUrl,deal.url);assert.equal(deal.photoUrl,base.photoUrl);

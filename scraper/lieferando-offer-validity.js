@@ -199,7 +199,7 @@ export function assessLieferandoOfferValidity(original, { now = new Date(), cach
   if (['price','originalPrice','discount','discountPercent','minimumSpend','conditions','couponCode'].some(k => deal[k] != null && deal[k] !== ''))
     return unverified('structured-price-or-conditions-need-review');
   const patch = discovery ? {
-    title: `${deal.brand}: ${o.percent} % auf ausgewählte Produkte bei Lieferando`,
+    title: `${o.percent} % auf ausgewählte Produkte bei Lieferando – ${deal.brand}`,
     description: `Lieferando zeigt für ${deal.brand} ${o.percent} % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.`,
     ...(deal.promotionEvidence ? { promotionEvidence: `${o.percent}% auf ausgewählte Produkte bei Lieferando` } : {})
   } : {
