@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-12T00:28:58.628Z",
+  "generatedAt": "2026-12-12T00:44:38.006Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-11T11:47:23.586Z",
+        "observedAt": "2026-12-12T00:44:03.024Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-12T04:54:57.108Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-11T11:47:23.586Z",
+        "observedAt": "2026-12-12T00:44:03.024Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-11T11:47:23.586Z",
+        "observedAt": "2026-12-12T00:44:03.024Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-12T09:25:16.272Z",
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 641,
-    "uniqueCandidates": 615,
+    "totalCandidates": 639,
+    "uniqueCandidates": 617,
     "distinctCandidates": 627,
-    "duplicateClusters": 12,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "firecrawl5",
@@ -114,6 +114,12 @@
         "totalDeals": 9
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 62,
+        "totalDeals": 6
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "missionFitScore": 61,
@@ -124,12 +130,6 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
         "totalDeals": 16
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 56,
-        "totalDeals": 82
       }
     ],
     "topCoverageSources": [
@@ -177,6 +177,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 72,
+        "totalDeals": 6
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "precisionScore": 72,
@@ -191,12 +197,6 @@
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
-        "precisionScore": 64,
-        "totalDeals": 1
-      },
-      {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 1
       }
@@ -227,10 +227,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 47,
-        "totalDeals": 79
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 51,
+        "totalDeals": 6
       }
     ],
     "topSourcesToFix": [
@@ -809,9 +809,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 82,
-      "uniqueDeals": 75,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 7,
+      "uniqueDeals": 77,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 19,
       "fresh7dCount": 71,
       "viennaCount": 76,
@@ -1017,32 +1017,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 8,
+      "totalDeals": 6,
       "uniqueDeals": 5,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 8,
-      "viennaCount": 8,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 2,
+      "fresh7dCount": 6,
+      "viennaCount": 6,
       "foodDrinkCount": 6,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "10 % Rabatt auf alle Gutscheine der Huth Gastronomie",
+        "5-Gänge-Menü mit Beef Wellington ab 49 €",
         "Peri-Peri-Mittagsmenü mit Beilage um 11,90 €",
-        "20 % Rabatt auf Tickets fürs Wiener SchokoladeFest"
+        "Eine Pepsi gratis bei direkter Telefonbestellung"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-11T11:47:23.586Z",
-        "observedAt": "2026-12-11T11:47:23.586Z",
+        "finishedAt": "2026-12-12T00:44:03.024Z",
+        "observedAt": "2026-12-12T00:44:03.024Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 34,
-          "acceptedDeals": 8
+          "discoveredCandidates": 30,
+          "acceptedDeals": 6
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1059,58 +1059,40 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 98.1,
+      "averageQualityScore": 97.7,
       "topCategories": [
         {
           "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "gastronomie",
-          "count": 1
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        },
-        {
-          "value": "veranstaltungen",
-          "count": 1
+          "count": 6
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 6
+          "count": 5
         },
         {
           "value": "gratis",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
           "count": 1
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
+        "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 50,
-      "missionFitScore": 46,
-      "coverageScore": 12,
-      "precisionScore": 60,
-      "sourceWeightScore": 43
+      "missionFitScore": 62,
+      "coverageScore": 15,
+      "precisionScore": 72,
+      "sourceWeightScore": 51
     },
     {
       "sourceKey": "wien-combined",
