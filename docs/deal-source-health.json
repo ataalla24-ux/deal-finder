@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:57:21.674Z",
+  "generatedAt": "2026-12-12T05:34:05.436Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-12T04:56:32.451Z",
+      "feedbackUpdatedAt": "2026-12-12T05:26:15.489Z",
       "lastPublicCheck": "2026-12-12T04:15:38.242Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -88,30 +88,30 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 62,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 55,
         "totalDeals": 33
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 54,
-        "totalDeals": 86
       }
     ],
     "topMissionSources": [
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 74,
+        "totalDeals": 3
+      },
       {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 70,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 68,
-        "totalDeals": 3
       },
       {
         "sourceKey": "instagram-ai",
@@ -171,6 +171,12 @@
     ],
     "topPrecisionSources": [
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 74,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
@@ -189,12 +195,6 @@
         "totalDeals": 82
       },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 66,
-        "totalDeals": 3
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "precisionScore": 64,
@@ -209,16 +209,16 @@
         "totalDeals": 82
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 59,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 55,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 55,
-        "totalDeals": 3
       },
       {
         "sourceKey": "joe",
@@ -323,33 +323,33 @@
       "promoCount": 39,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Warum voll zahlen, wenn der Deal zwei Straßen weiter läuft?",
         "Schülerangebot: Hühnerdöner + Pepsi oder Ayran für 5,50 €",
-        "Mit dabei: Kinderpunsch, auf Wunsch mit Schuss, Waldbeerpunsch, Zimtschnecken, Topfen- und Nougatbällchen mit 4+1 Aktion, Bueno- und Pistazi",
-        "🍁 🕰️You can enter the Schönbrunn Palace Park daily free of charge during opening hours: November to December 2026: 6.30 am – 5.30 pm 💛 📷"
+        "Mit dabei: Kinderpunsch, auf Wunsch mit Schuss, Waldbeerpunsch, Zimtschnecken, Topfen- und Nougatbällchen mit 4+1 Aktion, Bueno- und Pistazi"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-12T04:09:55.329Z",
-        "finishedAt": "2026-12-12T04:19:42.004Z",
-        "observedAt": "2026-12-12T04:19:42.004Z",
+        "startedAt": "2026-12-12T05:25:30.689Z",
+        "finishedAt": "2026-12-12T05:33:24.730Z",
+        "observedAt": "2026-12-12T05:33:24.730Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1001,
-          "freshlyVerified": 13,
-          "retained": 69,
-          "newCollectorIds": 0
+          "freshPostsFetched": 2159,
+          "freshlyVerified": 10,
+          "retained": 72,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-12T04:19:42.004Z"
+        "lastSuccessfulAt": "2026-12-12T05:33:24.730Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 1,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 72,
@@ -394,11 +394,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 52
+          "count": 53
         },
         {
           "value": "gratis",
-          "count": 23
+          "count": 22
         },
         {
           "value": "bogo",
@@ -513,12 +513,12 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
       "totalDeals": 3,
-      "uniqueDeals": 2,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
       "fresh7dCount": 3,
-      "viennaCount": 1,
+      "viennaCount": 2,
       "foodDrinkCount": 3,
       "promoCount": 3,
       "missingUrlCount": 0,
@@ -565,11 +565,11 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
+      "uniqueRate": 0.3,
+      "duplicateRate": 0.7,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
-      "viennaRate": 0.3,
+      "viennaRate": 0.7,
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
@@ -596,13 +596,115 @@
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
+        "Wien-Signal ist zu schwach",
+        "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 64,
-      "missionFitScore": 68,
-      "coverageScore": 13,
-      "precisionScore": 66,
-      "sourceWeightScore": 55
+      "missionFitScore": 74,
+      "coverageScore": 14,
+      "precisionScore": 74,
+      "sourceWeightScore": 59
+    },
+    {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 4,
+      "uniqueDeals": 4,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 4,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Karlsplatz: GRATIS Weihnachtszauber auf Schienen in Wien! Wusstet ihr, dass ihr ... kostenloswien #weihnachten familienausflug manne",
+        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
+        "lidloesterreich: Aktionspreis: 1,99 € pro Getränk (Fahrt inklusive); 100 % der Einnahmen gehen an das Ö3-Weihnachtswunder"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-11T05:09:33.389Z",
+        "finishedAt": "2026-12-11T05:10:49.376Z",
+        "observedAt": "2026-12-11T05:10:49.376Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 5,
+          "normalizedCandidates": 4,
+          "verifiedCandidates": 4,
+          "previousDeals": 4,
+          "acceptedDeals": 4,
+          "rejectedDeals": 5,
+          "retained": 4
+        },
+        "durationMs": 75987,
+        "rejectedByReason": {
+          "missing-concrete-offer": 1,
+          "post-verification-rejected": 4
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-11T05:10:49.376Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.8,
+      "missingUrlRate": 0,
+      "averageQualityScore": 73,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 3
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 62,
+      "missionFitScore": 47,
+      "coverageScore": 11,
+      "precisionScore": 58,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "firecrawl4",
@@ -823,107 +925,6 @@
       "coverageScore": 41,
       "precisionScore": 49,
       "sourceWeightScore": 48
-    },
-    {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 4,
-      "uniqueDeals": 3,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 1,
-      "foodDrinkCount": 2,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Karlsplatz: GRATIS Weihnachtszauber auf Schienen in Wien! Wusstet ihr, dass ihr ... kostenloswien #weihnachten familienausflug manne",
-        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
-        "lidloesterreich: Aktionspreis: 1,99 € pro Getränk (Fahrt inklusive); 100 % der Einnahmen gehen an das Ö3-Weihnachtswunder"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-11T05:09:33.389Z",
-        "finishedAt": "2026-12-11T05:10:49.376Z",
-        "observedAt": "2026-12-11T05:10:49.376Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 5,
-          "normalizedCandidates": 4,
-          "verifiedCandidates": 4,
-          "previousDeals": 4,
-          "acceptedDeals": 4,
-          "rejectedDeals": 5,
-          "retained": 4
-        },
-        "durationMs": 75987,
-        "rejectedByReason": {
-          "missing-concrete-offer": 1,
-          "post-verification-rejected": 4
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-11T05:10:49.376Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.8,
-      "missingUrlRate": 0,
-      "averageQualityScore": 73,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 2
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 3
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 53,
-      "missionFitScore": 44,
-      "coverageScore": 9,
-      "precisionScore": 50,
-      "sourceWeightScore": 41
     },
     {
       "sourceKey": "joe",
