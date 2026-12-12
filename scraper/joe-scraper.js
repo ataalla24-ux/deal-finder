@@ -312,14 +312,28 @@ function looksLikeRelevantJoeAuthOffer(text) {
   return true;
 }
 
-async function openPage(browser, url) {
-  const page = await browser.newPage({ userAgent: USER_AGENT, locale: 'de-AT' });
-  await page.goto(url, {
-    waitUntil: 'domcontentloaded',
-    timeout: 90000,
-  });
-  await page.waitForTimeout(1500);
-  return page;
+function browserHost(url) {
+  const host = new URL(url).hostname;
+  return /(^|\.)joe-club\.at$/.test(host) ? 'joe-club.at' : host;
+}
+
+// Keep only status and timing, never response bodies or account URLs. A
+// first-party bootstrap or API refusal applies to the next page on that host.
+function browserWait(page, host, clock) {
+  const wait = { limited: false, retryAt: '' };
+  const recorded = new WeakSet();
+  const record = (response, document = false) => {
+    const status = response?.status();
+    if (!(status >= 400) || recorded.has(response)) return;
+    const url = response.url?.() || response.request?.().url();
+    if (!document && (!url || browserHost(url) !== host)) return;
+    recorded.add(response);
+    if (status === 429) wait.limited = true;
+    const retryAt = retryAfterAt(response.headers?.()['retry-after'], new Date(clock()));
+    if (Date.parse(retryAt) > (Date.parse(wait.retryAt) || 0)) wait.retryAt = retryAt;
+  };
+  page.on('response', record);
+  return { wait, record };
 }
 
 export async function readJoeBenefits(browser, storageState, { signalsOnly = false, clock = Date.now } = {}) {
@@ -328,15 +342,13 @@ export async function readJoeBenefits(browser, storageState, { signalsOnly = fal
     const page = await context.newPage();
     const technical = { documentStatus: null, bundleStatus: null, bundleMime: null, consentScriptStatus: null,
       bundleNetworkError: null, failedOwnRequests: 0, firstOwnHttpError: null, firstOwnScriptError: null };
-    let providerRetryAt = '';
-    let bundleRateLimited = false;
-    const recordWait = response => {
-      const parsed = retryAfterAt(response?.headers?.()['retry-after'], new Date(clock()));
-      if (parsed > providerRetryAt) providerRetryAt = parsed;
+    const { wait, record } = browserWait(page, 'joe-club.at', clock);
+    const unavailable = () => {
+      const denied = [technical.documentStatus, technical.bundleStatus].includes(403);
+      const status = wait.limited ? 'provider-rate-limited' : denied ? 'provider-access-denied' : 'provider-unavailable';
+      return { deals: [], health: { status, authenticated: false, readableOffers: 0, technical,
+        ...(wait.retryAt ? { retryAt: wait.retryAt } : {}) } };
     };
-    const rateLimited = () => ({ deals: [], health: { status: 'provider-rate-limited',
-      authenticated: false, readableOffers: 0, technical,
-      ...(providerRetryAt ? { retryAt: providerRetryAt } : {}) } });
     const classify = request => {
       const u = new URL(request.url());
       if (u.origin === 'https://web.cmp.usercentrics.eu' && u.pathname === '/ui/loader.js') return 'consent';
@@ -349,10 +361,6 @@ export async function readJoeBenefits(browser, storageState, { signalsOnly = fal
       if (kind === 'consent') technical.consentScriptStatus = status;
       if (kind === 'bundle') {
         technical.bundleStatus = status;
-        if (status === 429) {
-          bundleRateLimited = true;
-          recordWait(response);
-        }
         const mime = (response.headers()['content-type'] || '').toLowerCase();
         technical.bundleMime = /javascript|ecmascript/.test(mime) ? 'javascript' : mime.includes('html') ? 'html' : 'other';
       }
@@ -373,25 +381,23 @@ export async function readJoeBenefits(browser, storageState, { signalsOnly = fal
       technical.firstOwnScriptError = ['TypeError', 'SyntaxError', 'ReferenceError', 'SecurityError', 'ChunkLoadError',
         'RangeError'].includes(error.name) ? error.name : 'other';
     });
-    const response = await page.goto(JOE_PRIVATE_BENEFITS_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-    technical.documentStatus = response?.status() ?? null;
-    if (technical.documentStatus === 429) {
-      recordWait(response);
-      return rateLimited();
+    try {
+      const response = await page.goto(JOE_PRIVATE_BENEFITS_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+      technical.documentStatus = response?.status() ?? null;
+      record(response, true);
+      // Rejected entry documents and bootstrap scripts do not prove a bad login.
+      if (wait.limited || !response || technical.documentStatus >= 400) return unavailable();
+      await page.waitForTimeout(1500);
+      if (wait.limited || technical.bundleStatus >= 400) return unavailable();
+      const result = await extractLoggedInJoeBenefitsPage(page, { signalsOnly });
+      if (wait.limited || technical.bundleStatus >= 400) return unavailable();
+      if (wait.retryAt) result.health.retryAt = wait.retryAt;
+      result.health.technical = technical;
+      return result;
+    } catch (error) {
+      if (wait.limited || wait.retryAt) return unavailable();
+      throw error;
     }
-    await page.waitForTimeout(1500);
-    if (bundleRateLimited) return rateLimited();
-    const result = await extractLoggedInJoeBenefitsPage(page, { signalsOnly });
-    const accessStatus = [technical.documentStatus, technical.bundleStatus];
-    // A rejected entry document or bootstrap script says nothing about whether
-    // the saved session is valid. A failed secondary fetch is only diagnostic.
-    if (bundleRateLimited) return rateLimited();
-    if (accessStatus.includes(403) || accessStatus.some(code => code >= 500)) {
-      const status = accessStatus.includes(403) ? 'provider-access-denied' : 'provider-unavailable';
-      return { deals: [], health: { status, authenticated: false, readableOffers: 0, technical, signals: result.health.signals } };
-    }
-    result.health.technical = technical;
-    return result;
   } finally { await context.close(); }
 }
 
@@ -423,10 +429,10 @@ async function extractActionsPage(page, source) {
   const validityText = validityMatch ? cleanText(validityMatch[1]) : '';
   const validityEnd = parseDateRangeEnd(validityText);
 
-  const extremDeal = buildDeal({
+  const extremDeal = validityEnd && buildDeal({
     title: 'jö Äpp Extrem Aktion bei BILLA',
     description: makeDescription([
-      validityText || 'Zusätzliche Aktionen für Ihren Einkauf bei BILLA und BILLA PLUS.',
+      validityText,
       'Zusätzliche Aktionen für Ihren Einkauf bei BILLA und BILLA PLUS.',
       'Die konkreten Vorteilsartikel werden in der jö äpp bzw. im Aktionsslider angezeigt.',
     ]),
@@ -891,9 +897,10 @@ function dedupeDeals(deals) {
   });
 }
 
-function savedPrivateAccessPause(previous, now) {
+export function savedPrivateAccessPause(previous, now) {
   const saved = previous.privateAccessPause;
-  if (saved?.reason === 'provider-rate-limited' && Date.parse(saved.retryAt) > +now) return saved;
+  if (saved && !Number.isFinite(Date.parse(saved.retryAt))) throw Error('Invalid saved jö cooldown');
+  if (saved && Date.parse(saved.retryAt) > +now) return saved;
   if (saved || previous.authenticatedCoverage?.status !== 'provider-rate-limited') return null;
   const observed = Date.parse(previous.generatedAt);
   if (!Number.isFinite(observed) || observed > +now) return null;
@@ -901,6 +908,23 @@ function savedPrivateAccessPause(previous, now) {
   const retryAt = providerDeadline > observed ? providerDeadline : observed + PRIVATE_RATE_LIMIT_MS;
   return retryAt > +now ? { reason: 'provider-rate-limited', retryAt: new Date(retryAt).toISOString(),
     observedAt: new Date(observed).toISOString(), providerWaitRecorded: providerDeadline > observed } : null;
+}
+
+function accessPause(retryAt, observedAt) {
+  const providerWaitRecorded = Date.parse(retryAt) > +observedAt;
+  return { reason: 'provider-rate-limited', observedAt: observedAt.toISOString(), providerWaitRecorded,
+    retryAt: providerWaitRecorded ? retryAt : new Date(+observedAt + PRIVATE_RATE_LIMIT_MS).toISOString() };
+}
+
+// Only retain a public browser row from its own failed source for at most
+// two daily passes. A skipped pass never advances the last observation.
+function publicSource(deal) {
+  if (deal.source !== 'jö Bonus Club' || !deal.title || !deal.url) return '';
+  if (deal.id === dealId('joe-omv', deal.title, deal.url)) return 'omv-joe';
+  if (deal.id === dealId('joe-bipa', deal.title, deal.url)) return 'bipa-joe';
+  if (deal.id !== dealId('joe', deal.title, deal.url)) return '';
+  if (deal.title === 'jö Äpp Extrem Aktion bei BILLA' && !deal.expires) return '';
+  return ['jö Äpp Extrem Aktion bei BILLA', 'BILLA 2 Go Bons'].includes(deal.title) ? 'billa-actions' : 'joe-benefits';
 }
 
 export async function runJoeScraper(options = {}) {
@@ -919,29 +943,66 @@ export async function runJoeScraper(options = {}) {
 
   try {
     const allDeals = [];
-    let previous = {};
-    let previousDeals = [];
-    try { previous = JSON.parse(fs.readFileSync(reportPath, 'utf8')); } catch {}
-    try { previousDeals = JSON.parse(fs.readFileSync(outputPath, 'utf8')).deals || []; } catch {}
-    let privateAccessPause = savedPrivateAccessPause(previous, now);
+    const previous = hasFile(reportPath) ? JSON.parse(fs.readFileSync(reportPath, 'utf8')) : {};
+    const previousDeals = hasFile(outputPath) ? JSON.parse(fs.readFileSync(outputPath, 'utf8')).deals : [];
+    const previousById = new Map(previousDeals.map(row => [row.id, row]));
     const retained = retainActiveOmvPromotions([], previousDeals, now);
     const current = await (options.collectPublic || collectOmvPromotions)({ now, previous: previous.publicDiscovery || {}, knownCampaignUrls: retained.map(deal => deal.url) });
     const publicDeals = retainActiveOmvPromotions(current.deals, retained, now);
     allDeals.push(...publicDeals);
     const sourceReports = [];
+    const clock = options.now ? () => +now : Date.now;
+    const joeHost = browserHost(JOE_PRIVATE_BENEFITS_URL);
+    const pauses = new Map();
+    const saved = savedPrivateAccessPause(previous, now);
+    if (saved) pauses.set(joeHost, saved);
+    for (const row of previous.sources || []) {
+      const match = SOURCES.find(source => source.key === row.source);
+      if (!match || !(Date.parse(row.cooldown?.retryAt) > +now)) continue;
+      const host = browserHost(match.url);
+      if (Date.parse(row.cooldown.retryAt) > (Date.parse(pauses.get(host)?.retryAt) || 0)) pauses.set(host, row.cooldown);
+    }
+
+    // One saved-session navigation before any public jö partner page. A refusal
+    // stops the remaining same-host pages, leaving BILLA and OMV independent.
     let auth = { status: 'not-configured', authenticated: false, readableOffers: 0 };
-    const authStateAvailable = hasFile(storagePath);
-    if (authStateAvailable) {
-      console.log('🔐 gespeicherter jö auth state gefunden');
-    } else {
-      console.log('ℹ️ kein gespeicherter jö auth state gefunden');
+    let privateDeals = [];
+    if (pauses.has(joeHost)) {
+      auth = { status: 'provider-rate-limit-cooldown', authenticated: false, readableOffers: 0, retryAt: pauses.get(joeHost).retryAt };
+    } else if (hasFile(storagePath)) {
+      try {
+        const result = await (options.readBenefits || readJoeBenefits)(browser, storagePath, { clock });
+        auth = result.health;
+        if (auth.status === 'provider-rate-limited' || auth.retryAt) {
+          const pause = accessPause(auth.retryAt, new Date(clock()));
+          pauses.set(joeHost, pause);
+          auth = { ...auth, retryAt: pause.retryAt };
+        }
+        if (auth.status !== 'provider-rate-limited') privateDeals = result.deals;
+      } catch {
+        auth = { status: 'auth-read-error', authenticated: false, readableOffers: 0 };
+      }
     }
 
     for (const source of options.sources || SOURCES) {
-      console.log(`🔎 ${source.url}`);
-      let page;
+      const host = browserHost(source.url);
+      const entry = { source: source.key, status: 'deferred', candidates: 0 };
+      sourceReports.push(entry);
+      let page, wait;
       try {
-        page = await openPage(browser, source.url);
+        if (pauses.has(host)) continue;
+        page = await browser.newPage({ userAgent: USER_AGENT, locale: 'de-AT' });
+        if (pauses.has(joeHost)) {
+          await page.route(/^https?:\/\/(?:[a-z0-9-]+\.)*joe-club\.at\//i, route => route.abort());
+        }
+        const observer = browserWait(page, host, clock);
+        wait = observer.wait;
+        const response = await page.goto(source.url, { waitUntil: 'domcontentloaded', timeout: 90000 });
+        observer.record(response, true);
+        entry.httpStatus = response?.status() ?? null;
+        if (!(entry.httpStatus >= 200 && entry.httpStatus < 300)) throw Error('document-unavailable');
+        await page.waitForTimeout(1500);
+        if (wait.limited || wait.retryAt) throw Error('provider-wait');
         let deals = [];
         if (source.key === 'billa-actions') {
           deals = await extractActionsPage(page, source);
@@ -952,54 +1013,59 @@ export async function runJoeScraper(options = {}) {
         } else if (source.key === 'bipa-joe') {
           deals = await extractBipaJoePage(page, source);
         }
-
-        console.log(`   ↳ ${deals.length} jö Deals`);
+        if (wait.limited || wait.retryAt) throw Error('provider-wait');
+        for (const deal of deals) {
+          const old = previousById.get(deal.id);
+          // A recurring benefit with unchanged terms was not published anew.
+          const same = old && old.expires === deal.expires && old.description === deal.description;
+          deal.pubDate = (same && old.pubDate) || now.toISOString();
+          deal.lastCheckedAt = now.toISOString();
+        }
         allDeals.push(...deals);
-        sourceReports.push({ source: source.key, status: 'ok', candidates: deals.length });
-      } catch (error) {
-        sourceReports.push({ source: source.key, status: 'error', error: error.message });
+        entry.status = 'ok';
+        entry.candidates = deals.length;
+      } catch {
+        entry.status = 'error';
+        entry.error = entry.httpStatus >= 400 ? `HTTP ${entry.httpStatus}` : 'page-unreadable';
       } finally {
         await page?.close();
+        if (wait?.limited || wait?.retryAt) pauses.set(host, accessPause(wait.retryAt, new Date(clock())));
+        if (pauses.has(host)) entry.cooldown = pauses.get(host);
       }
     }
-
-    if (privateAccessPause) {
-      auth = { status: 'provider-rate-limit-cooldown', authenticated: false, readableOffers: 0, retryAt: privateAccessPause.retryAt };
-    } else if (authStateAvailable) {
-      try {
-        console.log(`🔎 ${JOE_PRIVATE_BENEFITS_URL} (auth)`);
-        const result = await (options.readBenefits || readJoeBenefits)(browser, storagePath);
-        auth = result.health;
-        if (auth.status === 'provider-rate-limited') {
-          const observedAt = options.now || new Date();
-          const providerDeadline = Date.parse(auth.retryAt);
-          const providerWaitRecorded = providerDeadline > +observedAt;
-          const retryAt = new Date(providerWaitRecorded ? providerDeadline : +observedAt + PRIVATE_RATE_LIMIT_MS).toISOString();
-          privateAccessPause = { reason: auth.status, observedAt: observedAt.toISOString(), retryAt, providerWaitRecorded };
-          auth = { ...auth, retryAt };
-        } else {
-          allDeals.push(...result.deals);
-        }
-        console.log(`   ↳ ${result.deals.length} jö Auth-Deals (${auth.status})`);
-      } catch {
-        auth = { status: 'auth-read-error', authenticated: false, readableOffers: 0 };
-      }
-    }
+    const privateAccessPause = pauses.get(joeHost);
+    const unavailable = new Set(sourceReports.filter(row => row.status !== 'ok').map(row => row.source));
+    const fallback = previousDeals.filter(row => {
+      const age = +now - Date.parse(row.lastCheckedAt || row.pubDate);
+      return unavailable.has(publicSource(row)) && age >= 0 && age <= 48 * 3600_000;
+    });
+    allDeals.push(...fallback, ...privateDeals);
 
     const expired = [];
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
     const unique = dedupeDeals(allDeals).filter(deal => {
       const raw = deal.validUntil || deal.expires || '';
-      const expiry = /^20\d{2}-\d{2}-\d{2}/.test(raw) ? new Date(raw.slice(0, 10) + 'T23:59:59.999Z') : parseDateRangeEnd(raw);
-      if (expiry && +expiry < +now) { expired.push({ id: deal.id, reason: 'offer-expired' }); return false; }
+      const expiry = /^20\d{2}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : formatIso(parseDateRangeEnd(raw)).slice(0, 10);
+      if (expiry && expiry < today) { expired.push({ id: deal.id, reason: 'offer-expired' }); return false; }
       return true;
     });
-    const errors = [...sourceReports.filter(row => row.status === 'error').map(row => `${row.source}: ${row.error}`),
+    for (const deal of unique) {
+      const old = previousById.get(deal.id);
+      if (old && deal.source === 'jö Bonus Club') {
+        deal.isNew = false;
+        if (old.discoveredAt && deal.discoveredAt) deal.discoveredAt = old.discoveredAt;
+      }
+    }
+    const newPendingCandidates = unique.filter(row => !previousById.has(row.id)).length;
+    const errors = [...sourceReports.filter(row => row.status !== 'ok').map(row => `${row.source}: ${row.error || row.status}`),
       ...current.report.pages.filter(row => row.status !== 'ok').map(row => `${row.url}: ${row.error || row.status}`),
       ...(auth.status === 'authenticated-offers-read' ? [] : [`jö account coverage: ${auth.status}; readable offers: ${auth.readableOffers}`])];
     const report = { generatedAt: new Date().toISOString(), status: errors.length ? 'degraded' : 'ok',
       authenticatedCoverage: auth, publicDiscovery: current.report, sources: sourceReports,
       ...(privateAccessPause ? { privateAccessPause } : {}),
       expired, candidates: unique.length, publicOmvCandidates: current.deals.length,
+      newPendingCandidates, retainedPreviousDeals: unique.length - newPendingCandidates,
+      cachedBrowserCandidates: fallback.filter(row => unique.includes(row)).length,
       retainedPublicCampaigns: publicDeals.filter(deal => !current.deals.some(row => row.id === deal.id)).length, errors };
     fs.mkdirSync(outputDir, { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));

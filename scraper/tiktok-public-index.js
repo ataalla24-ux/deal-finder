@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { retryAfterAt } from './source-http-policy.js';
 import { cadenceForecast, preferredQueryFamily, queryFamily } from './tiktok-index-yield.js';
@@ -107,6 +108,14 @@ export async function discoverTikTokLinksViaTavily({
     ? previous.nextFocusIndex : undefined;
   const result = { status: 'disabled', nextRetryAt, nextQueryIndex, attemptedQueries: 0, indexRows: 0, links: [],
     ...(savedFocusIndex === undefined ? {} : { nextFocusIndex: savedFocusIndex }) };
+  // A preferred query may jump past the exploration cursor at the end of
+  // a run. Keep successful positions through a pause, only for this plan.
+  const queryPlan = buildTavilyTikTokQueries(now);
+  const planId = createHash('sha256').update(JSON.stringify(queryPlan)).digest('hex');
+  const saved = previous?.completedAhead;
+  const indices = saved?.planId === planId && Array.isArray(saved.indices)
+    ? saved.indices.slice(0, queryPlan.length).filter(i => Number.isSafeInteger(i) && i >= 0 && i < queryPlan.length) : [];
+  if (indices.length) result.completedAhead = { planId, indices };
   if (!enabled) return result;
   const key = typeof apiKey === 'string' ? apiKey.trim() : '';
   const accessMode = freePlanConfirmed || apiKey ? 'keyed' : 'keyless';
@@ -119,7 +128,6 @@ export async function discoverTikTokLinksViaTavily({
   if (freePlanConfirmed && !key) return { ...indexRun, status: 'key-missing' };
   if (nextRetryAt) return { ...indexRun, status: 'cooldown' };
 
-  const queryPlan = buildTavilyTikTokQueries(now);
   const queries = [...new Set(key ? queryPlan : queryPlan.slice(0, 4))];
   if (!queries.length) return { ...indexRun, status: 'no-search-queries' };
   const attempt = { ...indexRun, queryIndex: nextQueryIndex % queries.length, nextQueryIndex: nextQueryIndex % queries.length };
@@ -168,7 +176,10 @@ export async function discoverTikTokLinksViaTavily({
   attempt.completedQueriesByFamily = {};
   attempt.familiesByVideoId = {};
   const preferred = key && preferredQueryFamily(history, now);
-  const used = new Set();
+  // Leave room for every budgeted slot even at the end of the month.
+  const ordinarySlots = queryBudget - Number(instagramSlot >= 0) - Number(Boolean(focused));
+  const ahead = new Set(key ? indices.slice(0, queries.length - ordinarySlots) : []);
+  const used = new Set(ahead);
   for (let index = 0; index < queryBudget; index++) {
     if (index > 0) await sleep(REQUEST_INTERVAL_MS);
     const forInstagram = index === instagramSlot;
@@ -232,7 +243,14 @@ export async function discoverTikTokLinksViaTavily({
         attempt.nextFocusIndex = (focusCursor + 1) % focusQueries.length;
       } else {
         used.add(selectedIndex);
-        if (!bonus || selectedIndex === attempt.nextQueryIndex) attempt.nextQueryIndex = (selectedIndex + 1) % queries.length;
+        if (bonus && selectedIndex !== attempt.nextQueryIndex) {
+          ahead.add(selectedIndex);
+        } else {
+          attempt.nextQueryIndex = (selectedIndex + 1) % queries.length;
+          while (ahead.delete(attempt.nextQueryIndex)) attempt.nextQueryIndex = (attempt.nextQueryIndex + 1) % queries.length;
+        }
+        if (ahead.size) attempt.completedAhead = { planId, indices: [...ahead] };
+        else delete attempt.completedAhead;
       }
       attempt.completedQueriesByFamily[family] = (attempt.completedQueriesByFamily[family] || 0) + 1;
     }

@@ -37,12 +37,15 @@ const RUN_STARTED_AT = new Date();
 const AGENT_TIMEOUT_SECONDS = positiveInteger(process.env.FIRECRAWL5_AGENT_TIMEOUT_SECONDS, 120);
 const MAX_CREDITS_PER_TARGET = positiveInteger(process.env.FIRECRAWL5_MAX_CREDITS_PER_TARGET, 300);
 const TARGETS_PER_RUN = positiveInteger(process.env.FIRECRAWL5_TARGETS_PER_RUN, 4);
+// Through 2026-12-12 Search found 21 candidates here. The 39 agent fallbacks
+// found none and timed out eight times. Keep the profile in the normal rotation.
+const MOSQUITO_PROFILE = 'https://www.instagram.com/mosquito_mexican/';
 const DISCOVERY_URLS = [
   'https://www.instagram.com/ciosgrill/',
   'https://www.instagram.com/corner_xvi/',
   'https://www.instagram.com/tokki_korean_bbq/',
   'https://www.instagram.com/sajado.bbq/',
-  'https://www.instagram.com/mosquito_mexican/',
+  MOSQUITO_PROFILE,
   'https://www.instagram.com/zushimarket/',
   'https://www.instagram.com/tastyfood.vienna/',
 ];
@@ -159,15 +162,19 @@ async function main() {
   console.log(`💳 Maximal ${MAX_CREDITS_PER_TARGET} Credits und ${AGENT_TIMEOUT_SECONDS}s pro Ziel`);
 
   for (const targetUrl of ACTIVE_DISCOVERY_URLS) {
-    const stat = { url: targetUrl, status: 'started', rawCandidates: 0, searchCandidates: 0, creditsUsed: 0 };
+    const searchOnly = targetUrl === MOSQUITO_PROFILE;
+    const stat = { url: targetUrl, status: 'started', searchOnly, rawCandidates: 0, searchCandidates: 0, creditsUsed: 0 };
     let stopAfterTarget = false;
     try {
-      const searchPosts = (await searchFreshInstagramPosts(firecrawl, targetUrl, {
+      const posts = await searchFreshInstagramPosts(firecrawl, targetUrl, {
         now: RUN_STARTED_AT,
         limit: 12,
-      })).filter(isConcreteFirecrawlSearchResult);
+        requireWebResults: searchOnly,
+      });
+      stat.searchPosts = posts.length;
+      const searchPosts = posts.filter(isConcreteFirecrawlSearchResult);
       stat.searchCandidates = searchPosts.length;
-      if (searchPosts.length > 0) {
+      if (searchPosts.length > 0 || searchOnly) {
         rawOffers.push(...searchPosts.map((post) => ({
           restaurant_name: post.ownerUsername || 'Instagram Gastro',
           post_url: post.url,
@@ -180,7 +187,7 @@ async function main() {
           discovery_target: targetUrl,
           discovery_method: post.discoveryMethod,
         })));
-        stat.status = 'completed-search';
+        stat.status = searchPosts.length ? 'completed-search' : 'completed-search-empty';
         stat.rawCandidates = searchPosts.length;
         completedSources += 1;
         console.log(`   ${targetUrl} → ${searchPosts.length} direkte Posts via Firecrawl Search`);
@@ -190,6 +197,18 @@ async function main() {
     } catch (error) {
       stat.searchError = error.message;
       console.log(`   ${targetUrl} → Search-Warnung: ${error.message}`);
+      const status = Number(error.statusCode || error.status || error.response?.status);
+      const providerStop = [401, 402, 403, 429].includes(status)
+        || isFirecrawlRateOrCreditError(error.message)
+        || /unauthorized|forbidden|payment required|out of credits|too many requests/i.test(error.message);
+      if (searchOnly || providerStop) {
+        stat.status = 'failed';
+        stat.error = error.message;
+        runErrors.push(`${targetUrl}: Search: ${error.message}`);
+        sourceStats.push(stat);
+        if (providerStop) break;
+        continue;
+      }
     }
     try {
       const result = await runBoundedFirecrawlAgent(firecrawl, {

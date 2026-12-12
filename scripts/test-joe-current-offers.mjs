@@ -243,3 +243,105 @@ test('scraper writes visible partial coverage, complete candidate and pipeline r
     assert(source.issues.some(issue => /jö-Zugriff/.test(issue)));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Captured 12 December status and public BILLA period, no cookies or response bodies.
+function browserReplay(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'joe-browser-replay-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const storageStatePath = path.join(dir, 'fixture.json');
+  fs.writeFileSync(storageStatePath, '{}');
+  const calls = [];
+  const run = async (at, { code = 429, billa = 200, partner = 429, retryAfter = '', empty = false } = {}) => {
+    const browser = { close: async () => {}, newPage: async () => {
+      const page = new EventEmitter();
+      let actions = false;
+      page.route = async pattern => {
+        assert.match('https://www.joe-club.at/vorteile', pattern);
+        assert.doesNotMatch('https://www.billa.at/', pattern);
+      };
+      page.goto = async url => {
+        calls.push(new URL(url).pathname);
+        actions = url.endsWith('/aktionen');
+        const status = url.includes('/partner/') ? partner : billa;
+        const response = { status: () => status, url: () => url, headers: () => ({ 'retry-after': retryAfter }) };
+        page.emit('response', response);
+        return response;
+      };
+      page.close = page.waitForTimeout = async () => {};
+      page.evaluate = async () => actions ? { links: [],
+        text: empty ? 'BILLA' : 'Extrem Aktion* Gültig von Donnerstag, 10.12. bis Mittwoch, 16.12.2026' }
+        : [{ heading: 'jö Einkaufsbonus', text: 'jö Einkaufsbonus Für 100 Ös gibt es 1 Euro Vergünstigung.', links: [] }];
+      return page;
+    } };
+    return runJoeScraper({ now: new Date(at), outputDir: dir, storageStatePath, browserType: { launch: async () => browser },
+      collectPublic: async () => ({ deals: parseOmvPromotion(html, url, new Date(at)).deals, report: { pages: [] } }),
+      readBenefits: async () => {
+        calls.push('/vorteile');
+        return { deals: [], health: { status: code === 429 ? 'provider-rate-limited' : 'authenticated-no-readable-offers',
+          authenticated: code === 200, readableOffers: 0 } };
+      } });
+  };
+  return { calls, run };
+}
+
+test('private refusal is checked first and suspends the two partner pages only, preserving public validity and IDs', async t => {
+  const { calls, run } = browserReplay(t);
+  const a = await run('2026-12-12T09:42:32.874Z');
+  assert.deepEqual(calls, ['/vorteile', '/unsere-aktionen/aktionen', '/unsere-aktionen/jo-bonus-club-vorteile-billa']);
+  assert.equal(a.report.privateAccessPause.retryAt, '2026-12-13T09:42:32.874Z');
+  assert.equal(a.report.privateAccessPause.providerWaitRecorded, false);
+  assert.deepEqual(a.report.sources.map(r => r.status), ['ok', 'ok', 'deferred', 'deferred']);
+  assert.equal(a.report.newPendingCandidates, 5);
+  const b = await run('2026-12-13T09:42:32.873Z');
+  assert.equal(calls.filter(p => p === '/vorteile' || p.startsWith('/partner/')).length, 1);
+  assert.equal(b.report.newPendingCandidates, 0);
+  assert.equal(b.report.retainedPreviousDeals, 5);
+  assert(b.payload.deals.every(d => d.isNew === false));
+  const evidence = ({ id, pubDate, expires, discoveredAt }) => ({ id, pubDate, expires, discoveredAt });
+  assert.deepEqual(b.payload.deals.map(evidence), a.payload.deals.map(evidence));
+  const c = await run(b.report.privateAccessPause.retryAt, { code: 200, retryAfter: '172800' });
+  assert.equal(calls.at(-1), '/partner/omv');
+  assert.equal(c.report.sources[2].status, 'error');
+  assert.equal(c.report.sources[2].httpStatus, 429);
+  assert.equal(c.report.sources[3].status, 'deferred');
+  assert.equal(c.report.privateAccessPause.retryAt, '2026-12-15T09:42:32.874Z');
+  assert.equal(c.report.privateAccessPause.providerWaitRecorded, true);
+  const d = await run('2026-12-15T09:42:32.873Z');
+  assert.equal(d.report.authenticatedCoverage.status, 'provider-rate-limit-cooldown');
+  assert.equal(calls.filter(p => p === '/vorteile').length, 2);
+});
+
+test('temporary BILLA hold preserves verified public rows, never extends expiry or invents an action', async t => {
+  const { calls, run } = browserReplay(t);
+  const first = await run('2026-12-16T08:00:00Z');
+  const down = await run('2026-12-16T09:00:00Z', { billa: 503, retryAfter: '259200' });
+  assert.equal(down.report.cachedBrowserCandidates, 2);
+  assert.equal(down.report.newPendingCandidates, 0);
+  assert.equal(down.report.sources[1].status, 'deferred');
+  assert.equal(down.payload.deals.at(-1).lastCheckedAt, first.payload.deals.at(-1).lastCheckedAt);
+  const midnight = await run('2026-12-16T23:00:00Z');
+  assert.equal(midnight.report.expired.length, 1);
+  assert.equal(midnight.report.cachedBrowserCandidates, 1);
+  const late = await run('2026-12-18T08:00:00.001Z');
+  assert.equal(late.report.cachedBrowserCandidates, 0);
+  assert.equal(calls.filter(p => p.startsWith('/unsere-aktionen/')).length, 3);
+  const clear = await run('2026-12-19T10:00:00Z', { empty: true });
+  assert.equal(clear.report.sources[0].candidates, 0);
+  assert(!clear.payload.deals.some(row => /Extrem Aktion/.test(row.title)));
+});
+
+test('an own API 429 preserves the longest Retry-After even when main navigation fails', async () => {
+  const page = new EventEmitter();
+  page.goto = async () => {
+    for (const [host, seconds] of [['external.test', '864000'], ['api.joe-club.at', '172800'], ['www.joe-club.at', '15']]) {
+      const request = { url: () => 'https://' + host + '/redacted', resourceType: () => 'xhr' };
+      page.emit('response', { request: () => request, status: () => 429, headers: () => ({ 'retry-after': seconds }) });
+    }
+    throw Error('navigation failed');
+  };
+  const browser = { newContext: async () => ({ newPage: async () => page, close: async () => {} }) };
+  const result = await readJoeBenefits(browser, undefined, { clock: () => +now });
+  assert.equal(result.health.status, 'provider-rate-limited');
+  assert.equal(result.health.retryAt, '2026-11-06T17:00:00.000Z');
+  assert(!JSON.stringify(result).includes('redacted'));
+});

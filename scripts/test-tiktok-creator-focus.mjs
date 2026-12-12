@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { buildVerifiedTikTokFocusQueries, readVerifiedTikTokFocusOriginals } from '../scraper/tiktok-public-index-queries.js';
+import { buildTavilyTikTokQueries, buildVerifiedTikTokFocusQueries, readVerifiedTikTokFocusOriginals } from '../scraper/tiktok-public-index-queries.js';
 import { discoverTikTokLinksViaTavily } from '../scraper/tiktok-public-index.js';
 
 const now = new Date('2026-11-30T17:15:00.000Z');
@@ -17,7 +17,7 @@ const original = (handle = 'food.wien', changes = {}) => ({
   ...changes,
 });
 
-async function replay(verifiedOriginals, { remaining = 14, previous = {}, history, searchFailure = false } = {}) {
+async function replay(verifiedOriginals, { remaining = 14, previous = {}, history, searchFailure = false, failAt } = {}) {
   const requests = [];
   const result = await discoverTikTokLinksViaTavily({ enabled:true,apiKey:'offline-test-key',freePlanConfirmed:true,
     verifiedOriginals, previous, history, instagramIndex:{enabled:true,previous:{}}, clock:()=>now, sleep:async()=>{},
@@ -26,7 +26,9 @@ async function replay(verifiedOriginals, { remaining = 14, previous = {}, histor
       if(url.endsWith('/usage')) return Response.json({account:{current_plan:'Free',plan_limit:1000,plan_usage:1000-remaining,paygo_usage:0,paygo_limit:0},key:{usage:0,limit:null}});
       const request=JSON.parse(options.body);requests.push(request);
       assert.equal(request.search_depth,'basic');assert.equal(request.max_age_hours,-1);
-      if(searchFailure && request.query.includes('site:tiktok.com/@')) return new Response('',{status:429,headers:{'retry-after':'3600'}});
+      if(requests.length===failAt || (searchFailure && request.query.includes('site:tiktok.com/@'))) {
+        return new Response('',{status:429,headers:{'retry-after':'3600'}});
+      }
       return Response.json({results:[],usage:{credits:1}});
     },
   });
@@ -71,12 +73,63 @@ test('no verified current original or fewer than four TikTok slots leaves baseli
   assert.deepEqual(await replay([original()],{remaining:4}),await replay([],{remaining:4}));
 });
 
+const openingHistory = [{at:'2026-11-29T12:00:00.000Z',families:{opening:{completedQueries:2,confirmedNewCampaigns:1}}}];
+
 test('creator slot shares the existing preferred-family allowance without replacing remaining family slots',async()=>{
-  const history=[{at:'2026-11-29T12:00:00.000Z',families:{opening:{completedQueries:2,confirmedNewCampaigns:1}}}];
-  const focused=await replay([original()],{history});
+  const focused=await replay([original()],{history:openingHistory});
   assert.equal(focused.requests.length,14);
   assert.match(focused.requests[3].query,/site:tiktok\.com\/@/);
   for(const index of [7,11]) assert.match(focused.requests[index].query,/eröffnung|opening/i);
+});
+
+test('a late preferred query is charged once as the next run passes its slot',async()=>{
+  const plan=buildTavilyTikTokQueries(now);
+  const options={remaining:21,history:openingHistory};
+  const first=await replay([],{...options,previous:{nextQueryIndex:53}});
+  assert.equal(first.result.nextQueryIndex,72);
+  assert.deepEqual(first.result.completedAhead.indices,[73]);
+  const next=await replay([],{...options,previous:first.result});
+  assert.deepEqual(next.requests.slice(0,2).map(row=>row.query),[plan[72],plan[74]]);
+  const all=[...first.requests,...next.requests];
+  assert.equal(new Set(all.filter(r=>r.include_domains[0]==='tiktok.com').map(r=>r.query)).size,40);
+  assert.equal(all.filter(r=>r.include_domains[0]==='instagram.com').length,2);
+  assert.equal(first.result.reportedSearchCredits+next.result.reportedSearchCredits,42);
+  assert.match(plan[73],/Döner 1 Euro Eröffnung #wien/);
+});
+
+test('a failed priority search is never marked completed and its provider pause still holds',async()=>{
+  const denied=await replay([],{remaining:5,history:openingHistory,previous:{nextQueryIndex:60},failAt:4});
+  assert.equal(denied.result.status,'rate-limited');
+  assert.equal(denied.result.nextQueryIndex,63);
+  assert.equal(denied.result.completedAhead,undefined);
+  const held=await replay([],{previous:denied.result});
+  assert.equal(held.result.status,'cooldown');
+  assert.equal(held.result.nextRetryAt,denied.result.nextRetryAt);
+  assert.equal(held.requests.length,0);
+});
+
+test('a later shared-index pause retains an already completed TikTok position',async()=>{
+  const limited=await replay([],{remaining:5,history:openingHistory,previous:{nextQueryIndex:60},failAt:5});
+  assert.equal(limited.result.status,'rate-limited');
+  assert.deepEqual(limited.result.completedAhead.indices,[64]);
+  const held=await replay([],{previous:limited.result});
+  assert.equal(held.result.status,'cooldown');
+  assert.deepEqual(held.result.completedAhead,limited.result.completedAhead);
+  assert.equal(held.requests.length,0);
+});
+
+test('the skip list is bound to the query plan and cannot crowd out a full rotation',async()=>{
+  const plan=buildTavilyTikTokQueries(now);
+  const {result}=await replay([],{remaining:5,history:openingHistory,previous:{nextQueryIndex:60}});
+  const stale={...result,completedAhead:{...result.completedAhead,planId:'obsolete'}};
+  const next=await replay([],{previous:stale,remaining:3});
+  assert.deepEqual(next.requests.slice(0,2).map(r=>r.query),plan.slice(63,65));
+  const invalid={...result,completedAhead:{...result.completedAhead,indices:['63',-1,null,1.5,999,64,...plan.keys()]}};
+  const full=await replay([],{previous:invalid,remaining:1000,history:openingHistory});
+  assert.equal(full.requests.length,plan.length);
+  assert.equal(new Set(full.requests.slice(0,-1).map(r=>r.query)).size,plan.length-1);
+  assert.equal(full.requests.some(r=>r.query===plan[64]),false);
+  assert.deepEqual(full.requests.at(-1).include_domains,['instagram.com']);
 });
 
 test('failed creator search preserves its cursor and respects the existing stop/retry policy',async()=>{
