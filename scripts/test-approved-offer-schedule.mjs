@@ -100,6 +100,18 @@ test('no change or removal with contradicting source, unsafe evidence or owner l
   const { deal, post } = example();
   const [fixed] = run(deal, post).deals;
   const now = new Date('2026-12-30T18:00Z');
+  for (const description of ['Nur am 29 Dezember', 'Jeden Tag gültig', 'Aktion verschoben']) {
+    const edits = [{ dealId: deal.id, description }];
+    for (const options of [{ edits }, {}]) {
+      assert.equal(run({ ...deal, description }, post, options).changed, false);
+      assert.equal(run({ ...fixed, description }, post, { ...options, now }).deals.length, 1);
+    }
+  }
+  for (const field of ['title', 'description']) {
+    const edits = [{ dealId: deal.id, [field]: deal[field] }];
+    assert.equal(run(deal, post, { edits }).changed, false);
+    assert.equal(run({ ...fixed, liveEditedFields: [field] }, post, { now }).deals.length, 1);
+  }
   for (const patch of [{ mediaId: '0000000000' }, { caption: weekly + ' Verlängert!' }, { isRepost: true },
     { verifiedAt: '2027-01-01T10:00Z' }, { blockingReason: 'removed' }, { sourcePublishedAt: '2026-12-02T10:00Z' },
     { ocrText: 'Jeden Tag' }, { ownerUsername: 'other' }]) {

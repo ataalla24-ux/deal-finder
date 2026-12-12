@@ -49,6 +49,7 @@ function automaticMerchant(deal, receipt, schedule, latest, now, alreadyApplied)
     const text = clean(raw).toLowerCase();
     if (caption.includes(text)) continue;
     const extra = text.replace(caption, '').replace(schedule.literal.toLowerCase(), '');
+    if (/\b(?:jänner|jaenner|januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|jeden|jede|immer|tagtäglich|verlegt|verlängert|verlaengert|verschoben|abgelaufen|unbefristet|dauerhaft|ausverkauft|beendet|am\s+\d+|vorerst|solange|weiterhin|daily|every|extended)\b/i.test(extra)) return false;
     if (/\d\s*[./:-]\s*\d|\b\d{1,2}\.|\b(?:ab|bis|uhr|heute|morgen|später|statt|nicht|ausser|außer|abgesagt|geschlossen|täglich|wöchentlich|montags?|dienstags?|mittwochs?|donnerstags?|freitags?|samstags?|sonntags?)\b/i.test(extra)) return false;
   }
   return true;
@@ -83,6 +84,9 @@ export function approvedSchedule(deal, { now, latest, policy, fields, matchedEdi
     || latest && !sameObservation(deal, latest, decoded, schedule, now)) return null;
   const applied = deal.expirySource === 'approved-original-schedule';
   const entry = policy.reviewedOfferSchedules?.[deal.id];
+  // Only an exact reviewed copy binding can resolve a human edit. Even
+  // identical staged and live text may contain a newer offer period.
+  if (!entry && (fields.has('title') || fields.has('description'))) return null;
   if (!(entry ? matchesReviewedSchedule(deal, receipt, entry, applied)
     : automaticMerchant(deal, receipt, schedule, latest, now, applied))) return null;
   const period = scheduledOfferPeriod(schedule);

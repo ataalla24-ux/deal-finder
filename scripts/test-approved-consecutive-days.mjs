@@ -126,6 +126,7 @@ test('manual edits, changed proof, conflicting terms, clocks or nonconsecutive d
 test('a gap between two stated dates is never treated as a continuous range', () => {
   const old = legacy('Gratis Kaffee am 12.12 und 14.12 in Wien');
   old.title = 'Gratis Kaffee';
+  old.liveEditedFields = ['photoUrl'];
   const [fixed] = run(old, { edits: [] }, { ...latest, caption: old.caption }).deals;
   assert.equal(fixed.expiryKind, 'date-list');
   assert.equal(fixed.validFrom, undefined);
