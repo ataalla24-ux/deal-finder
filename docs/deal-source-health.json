@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T09:30:07.446Z",
+  "generatedAt": "2026-12-12T09:31:41.388Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 647,
-    "uniqueCandidates": 621,
-    "distinctCandidates": 632,
-    "duplicateClusters": 11,
+    "totalCandidates": 653,
+    "uniqueCandidates": 625,
+    "distinctCandidates": 637,
+    "duplicateClusters": 12,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -90,8 +90,8 @@
       {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 62,
-        "totalDeals": 4
+        "healthScore": 57,
+        "totalDeals": 6
       },
       {
         "sourceKey": "firecrawl4",
@@ -129,7 +129,7 @@
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
-        "totalDeals": 16
+        "totalDeals": 20
       }
     ],
     "topCoverageSources": [
@@ -313,9 +313,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 83,
-      "uniqueDeals": 78,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 77,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 17,
       "fresh7dCount": 71,
       "viennaCount": 76,
@@ -610,45 +610,45 @@
       "file": "deals-pending-firecrawl2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 4,
-      "uniqueDeals": 4,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
+      "totalDeals": 6,
+      "uniqueDeals": 5,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 2,
-      "foodDrinkCount": 2,
-      "promoCount": 3,
+      "fresh7dCount": 6,
+      "viennaCount": 3,
+      "foodDrinkCount": 3,
+      "promoCount": 5,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Karlsplatz: GRATIS Weihnachtszauber auf Schienen in Wien! Wusstet ihr, dass ihr ... kostenloswien #weihnachten familienausflug manne",
-        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
-        "lidloesterreich: Aktionspreis: 1,99 € pro Getränk (Fahrt inklusive); 100 % der Einnahmen gehen an das Ö3-Weihnachtswunder"
+        "Zushi Market: 1-€-Aktion und 1+1 gratis/halber Preis für Begleitperson",
+        "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
+        "Karlsplatz: GRATIS Weihnachtszauber auf Schienen in Wien! Wusstet ihr, dass ihr ... kostenloswien #weihnachten familienausflug manne"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-11T05:09:33.389Z",
-        "finishedAt": "2026-12-11T05:10:49.376Z",
-        "observedAt": "2026-12-11T05:10:49.376Z",
+        "startedAt": "2026-12-12T09:27:59.813Z",
+        "finishedAt": "2026-12-12T09:30:09.489Z",
+        "observedAt": "2026-12-12T09:30:09.489Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl2.json",
         "counts": {
-          "rawCandidates": 5,
+          "rawCandidates": 6,
           "normalizedCandidates": 4,
-          "verifiedCandidates": 4,
+          "verifiedCandidates": 6,
           "previousDeals": 4,
-          "acceptedDeals": 4,
-          "rejectedDeals": 5,
+          "acceptedDeals": 6,
+          "rejectedDeals": 4,
           "retained": 4
         },
-        "durationMs": 75987,
+        "durationMs": 129676,
         "rejectedByReason": {
-          "missing-concrete-offer": 1,
-          "post-verification-rejected": 4
+          "missing-concrete-offer": 2,
+          "post-verification-rejected": 2
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-11T05:10:49.376Z"
+        "lastSuccessfulAt": "2026-12-12T09:30:09.489Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -663,22 +663,26 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0.5,
       "foodDrinkRate": 0.5,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 73,
+      "averageQualityScore": 75.7,
       "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        },
         {
           "value": "shopping",
           "count": 2
         },
         {
-          "value": "essen",
+          "value": "kultur",
           "count": 1
         },
         {
@@ -689,7 +693,11 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 3
+          "count": 4
+        },
+        {
+          "value": "bogo",
+          "count": 1
         },
         {
           "value": "rabatt",
@@ -700,11 +708,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 62,
+      "healthScore": 57,
       "missionFitScore": 47,
       "coverageScore": 11,
-      "precisionScore": 58,
-      "sourceWeightScore": 46
+      "precisionScore": 56,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "firecrawl4",
@@ -1967,15 +1975,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 16,
-      "uniqueDeals": 16,
+      "totalDeals": 20,
+      "uniqueDeals": 20,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 3,
-      "foodDrinkCount": 14,
-      "promoCount": 12,
+      "foodDrinkCount": 18,
+      "promoCount": 15,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Jeden Sonntag gibt es unser Kindermenü für nur 5,90 statt 10,90 – für gemeinsame Genussmomente mit der ganzen Familie!",
@@ -1985,17 +1993,17 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-11T06:39:32.133Z",
-        "finishedAt": "2026-12-11T06:41:22.479Z",
-        "observedAt": "2026-12-11T06:41:22.479Z",
+        "startedAt": "2026-12-12T09:27:59.709Z",
+        "finishedAt": "2026-12-12T09:31:17.140Z",
+        "observedAt": "2026-12-12T09:31:17.140Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
           "attemptedPages": 200,
-          "successfulPages": 181,
+          "successfulPages": 178,
           "homepageCandidates": 4,
-          "offerPageCandidates": 4,
-          "retained": 8
+          "offerPageCandidates": 0,
+          "retained": 16
         },
         "lastSuccessfulAt": null
       },
@@ -2020,11 +2028,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 53.6,
+      "averageQualityScore": 52.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 12
+          "count": 15
         },
         {
           "value": "trinken",
@@ -2032,17 +2040,17 @@
         },
         {
           "value": "kaffee",
-          "count": 1
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "gratis",
-          "count": 11
+          "count": 14
         },
         {
           "value": "rabatt",
-          "count": 4
+          "count": 5
         },
         {
           "value": "freebie",
@@ -2057,9 +2065,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 57,
-      "coverageScore": 16,
+      "coverageScore": 18,
       "precisionScore": 59,
-      "sourceWeightScore": 40
+      "sourceWeightScore": 41
     },
     {
       "sourceKey": "flights",
