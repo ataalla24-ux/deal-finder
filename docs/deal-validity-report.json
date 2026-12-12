@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T11:10:39.175Z",
+  "generatedAt": "2026-12-12T11:13:43.671Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 353,
@@ -887,7 +887,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-12T11:09:12.358Z",
+      "sourceDate": "2026-12-12T11:12:28.867Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -2822,13 +2822,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 293,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-9-20260222",
@@ -7215,16 +7217,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48966985659",
-    "headSha": "ffe2f82321dc84d2f3bba023b913158295a41e5c",
-    "checkoutSha": "ffe2f82321dc84d2f3bba023b913158295a41e5c",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "48967086814",
+    "headSha": "5725b2b7919314ae1db2528a26912564d0e0e5b7",
+    "checkoutSha": "c3ad58874dd40ffc5c37bc4055bd2de1bb373adf",
+    "triggeringRun": {
+      "runId": "48966696564",
+      "headSha": "ffe2f82321dc84d2f3bba023b913158295a41e5c",
+      "event": "schedule",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-12T11:05:48.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48966696564"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48966985659"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48967086814"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-12T11:10:39.206Z",
+    "checkedAt": "2026-12-12T11:13:43.707Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 4,
     "counts": {
@@ -7293,7 +7302,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-12T11:10:39.207Z",
+    "checkedAt": "2026-12-12T11:13:43.710Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {

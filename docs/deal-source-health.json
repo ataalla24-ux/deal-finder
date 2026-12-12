@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T11:09:36.705Z",
+  "generatedAt": "2026-12-12T11:12:35.388Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-12T10:40:35.031Z",
+      "feedbackUpdatedAt": "2026-12-12T11:11:43.645Z",
       "lastPublicCheck": "2026-12-12T10:18:29.265Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 652,
-    "uniqueCandidates": 624,
-    "distinctCandidates": 636,
+    "totalCandidates": 650,
+    "uniqueCandidates": 622,
+    "distinctCandidates": 634,
     "duplicateClusters": 12,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 84
+      },
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
@@ -137,8 +143,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 57,
-        "totalDeals": 86,
+        "coverageScore": 56,
+        "totalDeals": 84,
         "fresh1dCount": 18
       },
       {
@@ -186,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
-        "totalDeals": 86
+        "totalDeals": 84
       },
       {
         "sourceKey": "tiktok",
@@ -197,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 60,
+        "totalDeals": 84
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 59,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 86
       },
       {
         "sourceKey": "joe",
@@ -295,7 +301,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -303,6 +308,115 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 84,
+      "uniqueDeals": 78,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 18,
+      "fresh7dCount": 72,
+      "viennaCount": 77,
+      "foodDrinkCount": 52,
+      "promoCount": 39,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Tuesday 15 December, 18:00, Vienna 1060: Levi's free evening for complete beginners",
+        "Comes with rice, soup and the salad of the day, all for €11.50. Tofu lovers, this one's for you 🥢 Reserve your table at Yamato",
+        "👉 Kommentiere „KÜCHE“ und wir schicken dir unseren Gratis-Planungs-Leitfaden per Nachricht!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-12T11:06:46.763Z",
+        "finishedAt": "2026-12-12T11:09:53.263Z",
+        "observedAt": "2026-12-12T11:09:53.263Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 115,
+          "freshlyVerified": 6,
+          "retained": 78,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-12T11:09:53.263Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 76,
+        "confirmedApproved": 4,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 44
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 54
+        },
+        {
+          "value": "gratis",
+          "count": 23
+        },
+        {
+          "value": "bogo",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 56,
+      "precisionScore": 66,
+      "sourceWeightScore": 60
+    },
     {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
@@ -729,117 +843,6 @@
       "coverageScore": 42,
       "precisionScore": 49,
       "sourceWeightScore": 49
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 86,
-      "uniqueDeals": 80,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 18,
-      "fresh7dCount": 72,
-      "viennaCount": 79,
-      "foodDrinkCount": 53,
-      "promoCount": 40,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Tuesday 15 December, 18:00, Vienna 1060: Levi's free evening for complete beginners",
-        "Comes with rice, soup and the salad of the day, all for €11.50. Tofu lovers, this one's for you 🥢 Reserve your table at Yamato",
-        "👉 Kommentiere „KÜCHE“ und wir schicken dir unseren Gratis-Planungs-Leitfaden per Nachricht!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-12T10:25:11.243Z",
-        "finishedAt": "2026-12-12T10:29:08.998Z",
-        "observedAt": "2026-12-12T10:29:08.998Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 524,
-          "freshlyVerified": 9,
-          "retained": 77,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-12T09:20:20.890Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 76,
-        "confirmedApproved": 4,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 45
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 55
-        },
-        {
-          "value": "gratis",
-          "count": 24
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 57,
-      "precisionScore": 66,
-      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",

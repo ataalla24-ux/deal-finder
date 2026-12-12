@@ -1,11 +1,34 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-12T11:10:41.024Z",
+  "checkedAt": "2026-12-12T11:13:47.487Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-12T11:09:36.705Z",
-    "inventoryCandidates": 652,
-    "inventoryDistinct": 636,
+    "observedAt": "2026-12-12T11:12:35.388Z",
+    "inventoryCandidates": 650,
+    "inventoryDistinct": 634,
     "sources": [
+      {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-12T11:09:53.263Z",
+        "startedAt": "2026-12-12T11:06:46.763Z",
+        "finishedAt": "2026-12-12T11:09:53.263Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 115,
+          "freshlyVerified": 6,
+          "retained": 78,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
+        }
+      },
       {
         "source": "food3",
         "label": "Firecrawl Key 2 - Food",
@@ -107,29 +130,6 @@
           "currentVienna": null,
           "confirmedSlack": null,
           "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-12T10:29:08.998Z",
-        "startedAt": "2026-12-12T10:25:11.243Z",
-        "finishedAt": "2026-12-12T10:29:08.998Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 524,
-          "freshlyVerified": 9,
-          "retained": 77,
-          "newCollectorIds": 3
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 3,
-          "currentVienna": null,
-          "confirmedSlack": 1,
-          "confirmedApproved": 0,
           "observedPublic": null
         }
       },
@@ -700,8 +700,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-12T11:10:39.175Z",
-    "runId": "48966985659",
+    "observedAt": "2026-12-12T11:13:43.671Z",
+    "runId": "48967086814",
     "checked": 353,
     "sourceValid": 0,
     "blocked": 353,
@@ -730,14 +730,14 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-12T10:40:35.031Z",
-    "feedbackSnapshotAt": "2026-12-12T10:40:35.031Z",
+    "asOf": "2026-12-12T11:11:43.645Z",
+    "feedbackSnapshotAt": "2026-12-12T11:11:43.645Z",
     "lastPublicCheck": "2026-12-12T10:18:29.265Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-05T10:40:35.031Z",
-        "to": "2026-12-12T10:40:35.031Z",
+        "from": "2026-12-05T11:11:43.645Z",
+        "to": "2026-12-12T11:11:43.645Z",
         "confirmedSlack": 220,
         "confirmedApproved": 18,
         "observedPublic": 10,
@@ -860,9 +860,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-12T10:40:35.031Z",
-        "to": "2026-12-12T10:40:35.031Z",
-        "confirmedSlack": 789,
+        "from": "2026-11-12T11:11:43.645Z",
+        "to": "2026-12-12T11:11:43.645Z",
+        "confirmedSlack": 788,
         "confirmedApproved": 100,
         "observedPublic": 84,
         "sources": [
@@ -904,7 +904,7 @@
           },
           {
             "source": "vienna-merchant-website",
-            "confirmedSlack": 29,
+            "confirmedSlack": 28,
             "confirmedApproved": 2,
             "observedPublic": 2
           },
@@ -1059,7 +1059,7 @@
       "knownKeys": 917
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-12T10:40:44.680Z",
+      "observedAt": "2026-12-12T11:11:53.145Z",
       "listedOffers": 77
     },
     "currentlyHeldApproved": null,
