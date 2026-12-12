@@ -99,6 +99,64 @@ export function selectLiveDealSourceProof(deal, latest, now) {
   return { reason: 'independent-bound-source-unavailable' };
 }
 
+// A discovery cutoff alone is not a withdrawal of a previously approved
+// offer. This proof authorizes a title draft only. Do not feed it into
+// discovery, description, period, moderation or availability decisions.
+export function selectLiveTitleProof(deal, latest, now = new Date()) {
+  const normal = selectLiveDealSourceProof(deal, latest, now);
+  if (latest?.graphAccepted !== false || latest.graphRejection !== 'post-too-old'
+    || latest.blockingReason !== 'post-too-old') return normal;
+  const fields = protectedFields(deal, []);
+  const original = deal.evidence?.originalPost, verification = deal.postVerification;
+  if (deal.metaGraphBlockingReason || deal.metaGraphRejection
+    || deal.metaGraphVerified !== true || deal.metaGraphAccepted !== true
+    || deal.metaGraphIsRepost !== false || latest.isRepost !== false
+    || [deal, latest, deal.evidence, original, verification].some(row => row && (row.isRepost || row.isReshare || row.isOriginal === false
+      || row.repost || row.reshare || row.repostedFrom || /story|repost|reshare/i.test(row.mediaProductType)))
+    || protectedOffer(deal, {}, []) || manualPeriod(deal) || deal.expiryEstimated
+    || fields.has('*') || fields.has('title')
+    || deal.pipelineLifecycle?.stage !== 'published' || deal.pipelineLifecycle.manualDecision !== 'approved') return normal;
+  const receipt = readApprovedExpiryEvidence(deal, { now });
+  if (!receipt || receipt.originalMedia || receipt.linkedDocument || receipt.sourceText.length >= 1800
+    || receipt.sourceText !== latest.caption || receipt.sourceText !== deal.metaGraphCaption
+    || (deal.caption && deal.caption !== receipt.sourceText) || latest.ocrText !== '' || deal.metaGraphOcrText !== ''
+    || /\brepost|throwback|rückblick|rueckblick|vergangen|abgelaufen|beendet|ausverkauft|sold out|nicht mehr gültig|nicht mehr gueltig/i.test(receipt.sourceText)) return normal;
+  const owner = deal.ownerUsername;
+  const identity = deal.evidence?.entityResolution;
+  if (typeof owner !== 'string' || !/^[a-z0-9._]{2,30}$/.test(owner) || latest.ownerUsername !== owner
+    || [deal.merchantUsername, deal.evidence?.username, identity?.ownerUsername, identity?.merchantUsername,
+      original?.ownerUsername, verification?.ownerUsername]
+      .some(value => value && value !== owner)
+    || deal.sourceAccountType !== 'merchant' || latest.sourceAccountType !== 'merchant'
+    || !Array.isArray(latest.sourceTypes) || !latest.sourceTypes.includes('account')
+    || !Array.isArray(latest.sourceNames) || !latest.sourceNames.includes('@' + owner)
+    || latest.sourceNames.some(name => typeof name !== 'string' || name.startsWith('@') && name !== '@' + owner)
+    || typeof latest.mediaId !== 'string' || !/^\d{10,25}$/.test(latest.mediaId) || deal.metaGraphMediaId !== latest.mediaId
+    || deal.evidence?.mediaId && deal.evidence.mediaId !== latest.mediaId
+    || (deal.id.startsWith('meta-ig-') && deal.id !== 'meta-ig-' + latest.mediaId)
+    || latest.url !== deal.url || latest.postKey !== canonicalInstagramPostKey(deal.url)
+    || [original?.url, original?.postUrl, original?.permalink, verification?.originalPostUrl,
+      verification?.finalUrl, deal.validity?.finalUrl].some(url => url && canonicalInstagramPostKey(url) !== latest.postKey)
+    || latest.sourcePublishedAtSource !== 'instagram-graph-timestamp'
+    || !['url.instagramShortcode', 'instagram-graph-timestamp'].includes(deal.sourcePublishedAtSource)) return normal;
+  const decoded = decodeInstagramShortcodeDate(deal.url);
+  const verified = Date.parse(latest.verifiedAt);
+  if (!decoded || !knownTime(latest.verifiedAt, now) || age(latest.verifiedAt, now) >= 86400000
+    || verified - Date.parse(latest.sourcePublishedAt) <= 7 * 86400000
+    || ![latest.sourcePublishedAt, deal.sourcePublishedAt].every(value => knownTime(value, now)
+      && Math.abs(Date.parse(value) - +decoded) <= 60000 && sameDay(new Date(value), decoded))
+    || ![deal.approvedAt, deal.metaGraphVerifiedAt, receipt.verifiedAt, receipt.manualDecisionAt, deal.pipelineLifecycle.publishedAt]
+      .every(value => knownTime(value, now) && Date.parse(value) >= +decoded && Date.parse(value) <= verified)) return normal;
+  const end = deal.validUntil, today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
+  if (!exactDay(end) || end < today || deal.validOn && deal.validOn !== end || deal.dateConfidence !== 'high'
+    || deal.validFrom && (!exactDay(deal.validFrom) || deal.validFrom > today)
+    || !['end', 'range'].includes(deal.expiryKind) || deal.validity?.expiryDate !== end
+    || !['ok', 'warning'].includes(deal.validity?.status) || deal.validity?.reasons?.length
+    || !(Date.parse(deal.expires) > +now) || deal.expires.slice(0, 10) !== end) return normal;
+  return { proof: { text: latest.caption, sourceUrl: latest.url, verifiedAt: latest.verifiedAt,
+    sourceHash: receipt.sourceHash, kind: 'approved-graph-title-only', current: true, ageOnly: true } };
+}
+
 const ratios = value => [...new Set([...fold(value).matchAll(/(?<!\d)(\d{1,2})\s*\+\s*(\d{1,2})(?!\d)/g)]
   .map(match => `${Number(match[1])}+${Number(match[2])}`))];
 const money = '(?:(\\d+(?:[.,]\\d{1,2})?)\\s*(?:€|euros?|eur)|(?:€|euros?|eur)\\s*(\\d+(?:[.,]\\d{1,2})?))';

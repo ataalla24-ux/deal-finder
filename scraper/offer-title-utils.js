@@ -109,6 +109,34 @@ export function needsSourceBackedTitle(value = '', originalSource = '') {
     || /^(?:Instagram|TikTok|Community[- ]Deal)|gemeinsam schmeckt|jetzt sichern|mega deal/i.test(title);
 }
 
+// Check the text itself, independent of the preferred 50-character target.
+// A complete 51–60 character proposal can retain important offer conditions.
+export function isIncompleteLiveTitle(value = '', originalSource = '') {
+  const title = stripSlackEmojiCodes(value || '').normalize('NFC');
+  if (!title || /(?:\.{3}|…|[,;:&/]|\s\+|\p{L}-|\s[–—-])$/u.test(title)
+    || /\([^)]*$/u.test(title)
+    || /(?:^|\s)(?:und|oder|für|mit|ohne|ab|bis|bei|beim|auf|von|vom|zu|zum|zur|im|wenn|falls|nur|statt|der|die|das|den|dem|ein|eine|einer|einem|einen)$/iu.test(title)) return true;
+
+  // Only identify a cut word or unfinished condition when the original
+  // contains the whole prefix. Never use a similar phrase to complete it.
+  if (!originalSource || title.length < 12 || !/\p{L}$/u.test(title)) return false;
+  const source = stripSlackEmojiCodes(originalSource).normalize('NFC').toLowerCase();
+  const prefix = title.toLowerCase();
+  const start = source.indexOf(prefix);
+  if (start < 0 || (start > 0 && /[\p{L}\p{N}]/u.test(source[start - 1]))) return false;
+  const rest = source.slice(start + prefix.length);
+  return /^\p{L}/u.test(rest)
+    || (/\b(?:wenn|falls)\s/iu.test(title) && /^ (?:bestellen|kaufen|konsumieren|einlösen|bezahlen)\b/u.test(rest));
+}
+
+// Live review only. These hints never supply a missing product or authorize a change.
+export function needsLiveTitleRepair(value = '', originalSource = '') {
+  const title = stripSlackEmojiCodes(value || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
+  return needsSourceBackedTitle(value, originalSource) || isIncompleteLiveTitle(title, originalSource)
+    || /^1\s*\+\s*1(?:[ –-]+(?:aktion|angebot|deal|gratis))?(?:[ :–-]+bei\b.*|[.!]*)$/iu.test(title)
+    || /^(?:geteilter deal-link|neuer deal|angebot des tages|aktion des tages)[.!]*$/iu.test(title);
+}
+
 // Rewrite only complete, evidenced patterns. Unknown or ambiguous copy stays for review.
 export function polishOfferTitle(value = '', description = '') {
   const original = String(value).trim();
