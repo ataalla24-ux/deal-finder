@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T03:54:23.107Z",
+  "generatedAt": "2026-12-12T04:04:39.142Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-12T03:26:11.098Z",
+      "feedbackUpdatedAt": "2026-12-12T03:56:42.530Z",
       "lastPublicCheck": "2026-12-11T04:27:05.341Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 640,
-    "uniqueCandidates": 618,
-    "distinctCandidates": 628,
-    "duplicateClusters": 10,
+    "totalCandidates": 647,
+    "uniqueCandidates": 621,
+    "distinctCandidates": 632,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -97,7 +97,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
-        "totalDeals": 79
+        "totalDeals": 86
       }
     ],
     "topMissionSources": [
@@ -150,8 +150,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 38,
-        "totalDeals": 79,
+        "coverageScore": 41,
+        "totalDeals": 86,
         "fresh1dCount": 0
       },
       {
@@ -600,9 +600,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
       "totalDeals": 33,
-      "uniqueDeals": 30,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
+      "uniqueDeals": 29,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 1,
       "fresh7dCount": 3,
       "viennaCount": 1,
@@ -703,44 +703,44 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 79,
-      "uniqueDeals": 76,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
+      "totalDeals": 86,
+      "uniqueDeals": 80,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 2,
-      "foodDrinkCount": 77,
-      "promoCount": 34,
+      "fresh7dCount": 7,
+      "viennaCount": 5,
+      "foodDrinkCount": 84,
+      "promoCount": 36,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "heute zählt nur eine Frage: Traust du dich an Extra Hot? ...",
-        "20 % Rabatt auf alle URBAN's-Gutscheine mit dem Aktionscode „Weihnachtsgutschein“; Einlösung der Gutscheine ab 01.01.2027.",
-        "1+1 Schnitzel: zwei Portionen zum Preis von einer"
+        "Onlypizza: pizza and pepsi",
+        "pizzeria_il_mercato_: Das sind die Gesichter hinter deiner Pizza. 👋 Frischer Teig ...",
+        "20 % Rabatt auf alle URBAN's-Gutscheine mit dem Aktionscode „Weihnachtsgutschein“; Einlösung der Gutscheine ab 01.01.2027."
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-11T03:09:36.483Z",
-        "finishedAt": "2026-12-11T03:19:25.528Z",
-        "observedAt": "2026-12-11T03:19:25.528Z",
+        "startedAt": "2026-12-12T03:54:42.272Z",
+        "finishedAt": "2026-12-12T04:04:08.082Z",
+        "observedAt": "2026-12-12T04:04:08.082Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-gastro2.json",
         "counts": {
-          "rawCandidates": 28,
-          "normalizedCandidates": 28,
-          "verifiedCandidates": 80,
-          "previousDeals": 84,
-          "acceptedDeals": 80,
-          "rejectedDeals": 9,
+          "rawCandidates": 41,
+          "normalizedCandidates": 41,
+          "verifiedCandidates": 86,
+          "previousDeals": 79,
+          "acceptedDeals": 86,
+          "rejectedDeals": 18,
           "retained": 63
         },
-        "durationMs": 589045,
+        "durationMs": 565810,
         "rejectedByReason": {
-          "post-verification-rejected": 9
+          "post-verification-rejected": 18
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-11T03:19:25.528Z"
+        "lastSuccessfulAt": "2026-12-12T04:04:08.082Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -755,33 +755,37 @@
         "confirmedApproved": 3,
         "observedPublic": 1
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0,
       "fresh7dRate": 0.1,
-      "viennaRate": 0,
+      "viennaRate": 0.1,
       "foodDrinkRate": 1,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.9,
+      "averageQualityScore": 64.7,
       "topCategories": [
         {
           "value": "essen",
-          "count": 73
+          "count": 80
         },
         {
           "value": "kaffee",
           "count": 4
         },
         {
+          "value": "fitness",
+          "count": 1
+        },
+        {
           "value": "shopping",
-          "count": 2
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 43
+          "count": 47
         },
         {
           "value": "bogo",
@@ -789,15 +793,15 @@
         },
         {
           "value": "gratis",
-          "count": 9
+          "count": 10
         },
         {
           "value": "gutschein",
-          "count": 3
+          "count": 4
         },
         {
           "value": "freebie",
-          "count": 2
+          "count": 3
         }
       ],
       "issues": [
@@ -805,10 +809,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 54,
-      "missionFitScore": 46,
-      "coverageScore": 38,
-      "precisionScore": 47,
-      "sourceWeightScore": 47
+      "missionFitScore": 48,
+      "coverageScore": 41,
+      "precisionScore": 49,
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "firecrawl2",
