@@ -1,14 +1,14 @@
 {
   "lieferando": [
     {
-      "id": "g2-1v4lzp8",
-      "status": "unverified",
-      "reason": "changed-offer-needs-bound-photo-review"
-    },
-    {
       "id": "meta-ig-17957451630296459",
-      "status": "confirmed",
-      "reason": "current-super-deals-confirmed",
+      "status": "changed",
+      "reason": "current-super-deals-copy-reconciled",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
         "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
@@ -18,11 +18,14 @@
         "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
+      "inputHash": "e5e9bc6071b296695ae8f0067eab6f7d0cfe0819d9cb7ce5e3b388c2b5832625",
+      "observationClaimHash": "e5e9bc6071b296695ae8f0067eab6f7d0cfe0819d9cb7ce5e3b388c2b5832625",
+      "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
       "correctionLineage": {
         "version": 1,
         "dealId": "meta-ig-17957451630296459",
         "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
-        "resultHash": "e5e9bc6071b296695ae8f0067eab6f7d0cfe0819d9cb7ce5e3b388c2b5832625",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
         "observationClaimHash": "e5e9bc6071b296695ae8f0067eab6f7d0cfe0819d9cb7ce5e3b388c2b5832625",
         "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "sourceKind": "lieferando-discovery-offer-v1",
@@ -30,12 +33,20 @@
         "approvedAt": "2026-11-19T14:49:43.789Z",
         "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
         "checkedAt": "2026-12-12T10:05:59.544Z"
+      },
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-13T10:05:59.544Z"
       }
     },
     {
       "id": "g2-mpwntm",
-      "status": "confirmed",
-      "reason": "current-super-deals-confirmed",
+      "status": "changed",
+      "reason": "current-super-deals-copy-reconciled",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
+        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+      },
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
         "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -45,11 +56,14 @@
         "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "currentRead": true
       },
+      "inputHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
+      "observationClaimHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
+      "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
       "correctionLineage": {
         "version": 1,
         "dealId": "g2-mpwntm",
         "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "resultHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
+        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "observationClaimHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
         "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
         "sourceKind": "lieferando-discovery-offer-v1",
@@ -57,20 +71,33 @@
         "approvedAt": "2026-10-27T08:55:38.904Z",
         "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
         "checkedAt": "2026-12-12T10:05:57.890Z"
+      },
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-13T10:05:57.890Z"
+      }
+    },
+    {
+      "id": "g2-1v4lzp8",
+      "status": "unverified",
+      "reason": "changed-offer-needs-bound-photo-review",
+      "deferred": {
+        "reason": "source-cooldown",
+        "nextAttemptAt": "2026-12-13T10:05:58.441Z"
       }
     }
   ],
-  "checkedAt": "2026-12-12T10:05:55.659Z",
+  "checkedAt": "2026-12-12T10:09:41.996Z",
   "missingDescriptions": 1,
-  "offerPageAttempts": 4,
-  "sourceRequests": 5,
+  "offerPageAttempts": 1,
+  "sourceRequests": 2,
   "verified": [],
   "unresolved": [
     {
       "id": "g2-1v4lzp8",
       "title": "30 % auf Super Deals, konkret etwa Pizza Salami und Cheeseburger um 10,15 € statt 14,50 €, Wiener Schnitzel um 9,03 € statt 12,90 € und Pizza Margherita um 8,33 € statt 11,90 €",
-      "reason": "source-http-403",
-      "nextAttemptAt": null,
+      "reason": "source-cooldown",
+      "nextAttemptAt": "2026-12-13T10:05:58.441Z",
       "lastAttemptAt": "2026-12-10T09:18:52.153Z"
     }
   ],
