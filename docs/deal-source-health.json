@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T01:28:31.404Z",
+  "generatedAt": "2026-12-12T01:53:18.113Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 639,
-    "uniqueCandidates": 617,
-    "distinctCandidates": 627,
+    "totalCandidates": 641,
+    "uniqueCandidates": 619,
+    "distinctCandidates": 629,
     "duplicateClusters": 10,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 70,
+        "totalDeals": 84
+      },
       {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
@@ -92,12 +98,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 79
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 53,
-        "totalDeals": 4
       }
     ],
     "topMissionSources": [
@@ -143,8 +143,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
-        "totalDeals": 82,
+        "coverageScore": 57,
+        "totalDeals": 84,
         "fresh1dCount": 19
       },
       {
@@ -192,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 69,
-        "totalDeals": 82
+        "totalDeals": 84
       },
       {
         "sourceKey": "tiktok",
@@ -203,16 +203,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 63,
+        "totalDeals": 84
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 62,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 82
       },
       {
         "sourceKey": "firecrawl5",
@@ -300,7 +300,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -308,6 +307,115 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 84,
+      "uniqueDeals": 79,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 19,
+      "fresh7dCount": 72,
+      "viennaCount": 77,
+      "foodDrinkCount": 55,
+      "promoCount": 40,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🍁 🕰️You can enter the Schönbrunn Palace Park daily free of charge during opening hours: November to December 2026: 6.30 am – 5.30 pm 💛 📷",
+        "Say hola to our Lunch Deal",
+        "🕚 Mo–Fr, 11–14 Uhr 🍽️ Mittagsmenüs inkl"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-12T01:40:02.648Z",
+        "finishedAt": "2026-12-12T01:52:39.794Z",
+        "observedAt": "2026-12-12T01:52:39.794Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1413,
+          "freshlyVerified": 10,
+          "retained": 74,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-12T01:52:39.794Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 72,
+        "confirmedApproved": 4,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 47
+        },
+        {
+          "value": "shopping",
+          "count": 18
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 54
+        },
+        {
+          "value": "gratis",
+          "count": 23
+        },
+        {
+          "value": "bogo",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [],
+      "healthScore": 70,
+      "missionFitScore": 56,
+      "coverageScore": 57,
+      "precisionScore": 69,
+      "sourceWeightScore": 63
+    },
     {
       "sourceKey": "firecrawl5",
       "file": "deals-pending-firecrawl5.json",
@@ -802,117 +910,6 @@
       "coverageScore": 9,
       "precisionScore": 50,
       "sourceWeightScore": 41
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 82,
-      "uniqueDeals": 77,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 19,
-      "fresh7dCount": 71,
-      "viennaCount": 76,
-      "foodDrinkCount": 54,
-      "promoCount": 38,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🕚 Mo–Fr, 11–14 Uhr 🍽️ Mittagsmenüs inkl",
-        "50% Rabatt",
-        "Erster Monat gratis, danach 14,99 € im Monat"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-12T00:24:57.435Z",
-        "finishedAt": "2026-12-12T00:28:20.423Z",
-        "observedAt": "2026-12-12T00:28:20.423Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 328,
-          "freshlyVerified": 10,
-          "retained": 72,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-11T23:20:37.528Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 72,
-        "confirmedApproved": 4,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 46
-        },
-        {
-          "value": "shopping",
-          "count": 17
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 53
-        },
-        {
-          "value": "gratis",
-          "count": 22
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 56,
-      "coverageScore": 56,
-      "precisionScore": 69,
-      "sourceWeightScore": 57
     },
     {
       "sourceKey": "joe",
