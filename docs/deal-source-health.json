@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-12T04:54:21.331Z",
+  "generatedAt": "2026-12-12T04:57:21.674Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-12T00:44:03.024Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-12T04:54:57.108Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-12T04:05:50.256Z",
+      "feedbackUpdatedAt": "2026-12-12T04:56:32.451Z",
       "lastPublicCheck": "2026-12-12T04:15:38.242Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 646,
-    "uniqueCandidates": 620,
-    "distinctCandidates": 631,
+    "totalCandidates": 648,
+    "uniqueCandidates": 622,
+    "distinctCandidates": 633,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -85,7 +85,7 @@
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 64,
-        "totalDeals": 1
+        "totalDeals": 3
       },
       {
         "sourceKey": "firecrawl4",
@@ -102,16 +102,16 @@
     ],
     "topMissionSources": [
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 78,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 70,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 68,
+        "totalDeals": 3
       },
       {
         "sourceKey": "instagram-ai",
@@ -171,12 +171,6 @@
     ],
     "topPrecisionSources": [
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 80,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
@@ -195,6 +189,12 @@
         "totalDeals": 82
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 66,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "precisionScore": 64,
@@ -209,16 +209,16 @@
         "totalDeals": 82
       },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 62,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "sourceWeightScore": 55,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 55,
+        "totalDeals": 3
       },
       {
         "sourceKey": "joe",
@@ -512,43 +512,45 @@
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 1,
-      "uniqueDeals": 0,
+      "totalDeals": 3,
+      "uniqueDeals": 2,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 1,
+      "fresh7dCount": 3,
       "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
+      "foodDrinkCount": 3,
+      "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Ort unklar: Happy Hour auf Getränke in der Vilveta Bar (15–20 Uhr) ...",
+        "Zushi Market: 🍣💚 Ein neuer @zushimarket mit Roboter in Wien? 🍲1 €- ...",
         "Ort unklar: Das sind die Gesichter hinter deiner Pizza. 👋 Frischer Teig ..."
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-11T04:09:36.936Z",
-        "finishedAt": "2026-12-11T04:09:57.615Z",
-        "observedAt": "2026-12-11T04:09:57.615Z",
+        "startedAt": "2026-12-12T04:54:39.797Z",
+        "finishedAt": "2026-12-12T04:55:07.151Z",
+        "observedAt": "2026-12-12T04:55:07.151Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-food3.json",
         "counts": {
-          "rawCandidates": 7,
-          "normalizedCandidates": 6,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 5,
-          "retained": 2
+          "rawCandidates": 4,
+          "normalizedCandidates": 3,
+          "verifiedCandidates": 3,
+          "previousDeals": 1,
+          "acceptedDeals": 3,
+          "rejectedDeals": 2,
+          "retained": 1
         },
-        "durationMs": 20679,
+        "durationMs": 27354,
         "rejectedByReason": {
           "missing-concrete-offer": 1,
-          "post-verification-rejected": 4
+          "post-verification-rejected": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-11T04:09:57.615Z"
+        "lastSuccessfulAt": "2026-12-12T04:55:07.151Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -563,36 +565,44 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0,
-      "duplicateRate": 1,
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
-      "viennaRate": 1,
+      "viennaRate": 0.3,
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 72,
+      "averageQualityScore": 71.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 1
+          "count": 3
         }
       ],
       "topTypes": [
         {
+          "value": "bogo",
+          "count": 1
+        },
+        {
           "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "rabatt",
           "count": 1
         }
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
+        "Wien-Signal ist zu schwach"
       ],
       "healthScore": 64,
-      "missionFitScore": 78,
-      "coverageScore": 15,
-      "precisionScore": 80,
-      "sourceWeightScore": 62
+      "missionFitScore": 68,
+      "coverageScore": 13,
+      "precisionScore": 66,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "firecrawl4",
@@ -831,7 +841,7 @@
       "missingUrlCount": 0,
       "sampleTitles": [
         "Karlsplatz: GRATIS Weihnachtszauber auf Schienen in Wien! Wusstet ihr, dass ihr ... kostenloswien #weihnachten familienausflug manne",
-        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in deiner",
+        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
         "lidloesterreich: Aktionspreis: 1,99 € pro Getränk (Fahrt inklusive); 100 % der Einnahmen gehen an das Ö3-Weihnachtswunder"
       ],
       "lastRun": {
