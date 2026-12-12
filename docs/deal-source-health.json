@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T22:19:43.036Z",
+  "generatedAt": "2026-12-12T22:37:29.518Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 642,
-    "uniqueCandidates": 618,
-    "distinctCandidates": 629,
+    "totalCandidates": 632,
+    "uniqueCandidates": 608,
+    "distinctCandidates": 619,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -143,7 +143,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 47,
+        "coverageScore": 50,
         "totalDeals": 75,
         "fresh1dCount": 10
       },
@@ -157,14 +157,14 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 38,
-        "totalDeals": 33,
-        "fresh1dCount": 33
+        "coverageScore": 32,
+        "totalDeals": 23,
+        "fresh1dCount": 23
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 25,
+        "coverageScore": 29,
         "totalDeals": 30,
         "fresh1dCount": 13
       }
@@ -223,7 +223,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
+        "sourceWeightScore": 58,
         "totalDeals": 75
       },
       {
@@ -512,9 +512,9 @@
       ],
       "healthScore": 67,
       "missionFitScore": 51,
-      "coverageScore": 47,
+      "coverageScore": 50,
       "precisionScore": 65,
-      "sourceWeightScore": 57
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "firecrawl4",
@@ -920,7 +920,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 70,
-      "coverageScore": 16,
+      "coverageScore": 18,
       "precisionScore": 62,
       "sourceWeightScore": 52
     },
@@ -1006,9 +1006,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 63,
-      "coverageScore": 14,
+      "coverageScore": 15,
       "precisionScore": 72,
-      "sourceWeightScore": 51
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "wien-combined",
@@ -1624,97 +1624,6 @@
       "sourceWeightScore": 27
     },
     {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 33,
-      "uniqueDeals": 33,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 33,
-      "fresh7dCount": 33,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 4,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Bis zu 60% Rabatt auf ausgewählte Aufenthalte in Riviera Maya",
-        "Bis zu 76% Rabatt auf Alma en Pena",
-        "Bis zu 79% Rabatt auf Napapijri"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 40,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.1,
-      "promoRate": 0.1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 48.5,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 27
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        },
-        {
-          "value": "sport",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 24
-        },
-        {
-          "value": "gutschein",
-          "count": 5
-        },
-        {
-          "value": "gratis",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 28,
-      "coverageScore": 38,
-      "precisionScore": 31,
-      "sourceWeightScore": 30
-    },
-    {
       "sourceKey": "freikirchen",
       "file": "deals-pending-freikirchen.json",
       "inventoryAvailable": true,
@@ -1880,9 +1789,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 25,
+      "coverageScore": 29,
       "precisionScore": 37,
-      "sourceWeightScore": 30
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gottesdienste",
@@ -1951,6 +1860,89 @@
       "coverageScore": 17,
       "precisionScore": 36,
       "sourceWeightScore": 27
+    },
+    {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 23,
+      "uniqueDeals": 23,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 23,
+      "fresh7dCount": 23,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Fashion-Deals mit bis zu 70% Rabatt im ABOUT YOU Outlet",
+        "Bis zu 60% Rabatt auf ausgewählte Norton-Abos für zwei Jahre",
+        "100 € SharkNinja Gutschein für Shark FlexStyle"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 40,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 49.3,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 20
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 18
+        },
+        {
+          "value": "gutschein",
+          "count": 4
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 22,
+      "coverageScore": 32,
+      "precisionScore": 26,
+      "sourceWeightScore": 26
     },
     {
       "sourceKey": "vienna-websites",

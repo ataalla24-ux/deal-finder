@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-12T22:20:58.164Z",
+  "checkedAt": "2026-12-12T22:38:39.826Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-12T22:19:43.036Z",
-    "inventoryCandidates": 642,
-    "inventoryDistinct": 629,
+    "observedAt": "2026-12-12T22:37:29.518Z",
+    "inventoryCandidates": 632,
+    "inventoryDistinct": 619,
     "sources": [
       {
         "source": "food3",
@@ -332,24 +332,6 @@
         }
       },
       {
-        "source": "gutscheine",
-        "label": "Gutscheine.at",
-        "observedAt": null,
-        "startedAt": null,
-        "finishedAt": null,
-        "outcome": "unknown",
-        "freshness": "unknown",
-        "collectorCounts": {},
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "freikirchen",
         "label": "Freikirchen Wien",
         "observedAt": null,
@@ -388,6 +370,24 @@
       {
         "source": "gottesdienste",
         "label": "Kirchen Gottesdienste",
+        "observedAt": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "outcome": "unknown",
+        "freshness": "unknown",
+        "collectorCounts": {},
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
+      {
+        "source": "gutscheine",
+        "label": "Gutscheine.at",
         "observedAt": null,
         "startedAt": null,
         "finishedAt": null,
@@ -700,16 +700,16 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-12T22:20:56.084Z",
-    "runId": "49033577616",
-    "checked": 349,
-    "sourceValid": 0,
-    "blocked": 349,
+    "observedAt": "2026-12-12T22:38:33.633Z",
+    "runId": "49035326568",
+    "checked": 346,
+    "sourceValid": 5,
+    "blocked": 341,
     "reasonOccurrences": {
       "offer-not-proven": 259,
       "weekly-directory": 36,
       "outside-source-age": 147,
-      "source-url-invalid": 23,
+      "source-url-invalid": 15,
       "expired": 11,
       "future-source-date": 3,
       "other": 8,
@@ -730,15 +730,15 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-12T22:11:24.035Z",
-    "feedbackSnapshotAt": "2026-12-12T22:11:24.035Z",
+    "asOf": "2026-12-12T22:38:36.983Z",
+    "feedbackSnapshotAt": "2026-12-12T22:38:36.983Z",
     "lastPublicCheck": "2026-12-12T10:18:29.265Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-05T22:11:24.035Z",
-        "to": "2026-12-12T22:11:24.035Z",
-        "confirmedSlack": 194,
+        "from": "2026-12-05T22:38:36.983Z",
+        "to": "2026-12-12T22:38:36.983Z",
+        "confirmedSlack": 198,
         "confirmedApproved": 17,
         "observedPublic": 8,
         "sources": [
@@ -786,7 +786,7 @@
           },
           {
             "source": "Gutscheine.at",
-            "confirmedSlack": 40,
+            "confirmedSlack": 44,
             "confirmedApproved": 1,
             "observedPublic": 0
           },
@@ -848,9 +848,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-12T22:11:24.035Z",
-        "to": "2026-12-12T22:11:24.035Z",
-        "confirmedSlack": 786,
+        "from": "2026-11-12T22:38:36.983Z",
+        "to": "2026-12-12T22:38:36.983Z",
+        "confirmedSlack": 790,
         "confirmedApproved": 101,
         "observedPublic": 84,
         "sources": [
@@ -910,7 +910,7 @@
           },
           {
             "source": "Gutscheine.at",
-            "confirmedSlack": 103,
+            "confirmedSlack": 107,
             "confirmedApproved": 7,
             "observedPublic": 6
           },
@@ -1061,8 +1061,8 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-12T22:20:21.896Z",
-      "knownKeys": 916
+      "observedAt": "2026-12-12T22:38:37.003Z",
+      "knownKeys": 920
     },
     "repositoryFeed": {
       "observedAt": "2026-12-12T22:11:33.943Z",
