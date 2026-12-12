@@ -10,13 +10,19 @@ import {
 } from '../scraper/deal-normalization-utils.js';
 import { normalizeLogoCacheRecord, repairCachedLogoReference } from './cache-deal-logos.mjs';
 
-for (const title of ['Drei-Kunden: 10–25 % auf 2 Std. Padel je nach Spielzeit',
+for (const title of ['Drei-Kunden: 10–25 % auf 2 Std. Padel je nach Spielzeit', 'Drei-Kunden: 10 % aufs Fitnessabo für Neumitglieder',
   'Bis zu 25 % auf Padel', '10 % weniger auf die Mitgliedschaft', '12,5 % auf Training']) {
   assert.equal(inferPreferredType({ title, description: 'Sende eine gratis SMS fuer deinen Code.', type: 'gratis' }), 'rabatt');
 }
 for (const title of ['Gratis Kaffee', '100 % kostenlos: Training', '1+1 Pizza gratis']) {
   assert.notEqual(inferPreferredType({ title, description: '25 % auf weitere Produkte.' }), 'rabatt');
 }
+const secondFree = { title: 'Zu jedem Döner ein zweiter gratis', type: 'gratis',
+  description: 'Bei Dahab bekommst du zu jedem gekauften Döner einen zweiten gratis.' };
+assert.equal(normalizeDealRecord(secondFree).type, 'bogo');
+assert.equal(normalizeDealRecord({ ...secondFree, liveEditedFields: ['type'] }).type, 'gratis');
+for (const title of ['Zu jedem Döner ein Getränk gratis', 'Zu jedem Döner kein zweiter gratis', 'Ein zweiter gratis?'])
+  assert.notEqual(inferPreferredType({ title }), 'bogo');
 const fitnessWithFoodAddOns = {
   id: 'fitness-fixture', brand: 'clever fit', category: 'fitness',
   title: 'Drei-Kunden: 10 % aufs Fitnessabo fuer Neumitglieder', type: 'rabatt',
@@ -24,6 +30,8 @@ const fitnessWithFoodAddOns = {
   url: 'https://www.drei.at/de/dreiplus/ersparnisse/cleverfit/',
 };
 assert.equal(normalizeDealRecord(fitnessWithFoodAddOns).logo, '💪');
+assert.equal(normalizeDealRecord({ ...fitnessWithFoodAddOns, type: 'gratis',
+  description: 'Mit Drei sparst du als Neumitglied 10 % auf alle Mitgliedschaften. Sende CLEVER gratis per SMS an 5353.' }).type, 'rabatt');
 assert.equal(normalizeDealRecord({ ...fitnessWithFoodAddOns, logo: '🏋️', liveEditedFields: ['logo'] }).logo, '🏋️');
 assert.equal(normalizeDealRecord({ brand: 'Cafe Beispiel', category: 'essen', title: '1+1 Waffel gratis' }).logo, '🥞');
 

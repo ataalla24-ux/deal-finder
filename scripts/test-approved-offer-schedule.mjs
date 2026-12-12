@@ -81,6 +81,27 @@ test('calendar availability skips every gap, checks Vienna start and finish, and
   }
 });
 
+test('repair the old publication writer’s ISO-only date labels only with the original intact receipt', () => {
+  for (const text of [weekly, separate]) {
+    const { deal, post, reviewed } = example(text, true);
+    const [fixed] = run(deal, post, { policy: reviewed }).deals;
+    const flat = { ...fixed, expiresOriginal: fixed.expires, expiryDisplayText: fixed.expires,
+      expiresPrecision: 'day', ...(text === separate ? { expiryKind: 'end', dateConfidence: 'low' } : {}) };
+    assert.equal(readApprovedExpiryEvidence(flat, { now }), null);
+    for (const scheduledExpiryOnly of [true, false]) {
+      const opts = { policy: reviewed, scheduledExpiryOnly };
+      assert.deepEqual(run(flat, post, opts).deals, [fixed]);
+      assert.deepEqual(run(fixed, post, opts).report.corrected, []);
+      for (const patch of [{ validUntil: '2026-12-29' }, { expires: '2026-12-30' }, { title: 'Neuer Titel' },
+        { expiryDisplayText: 'Bis 31.12.' }, { approvedExpiryEvidence: undefined }, { liveEditedFields: ['expires'] }]) {
+        const changed = { ...flat, ...patch };
+        assert.deepEqual(run(changed, post, opts).deals, [changed]);
+      }
+      assert.deepEqual(run(flat, { ...post, caption: text + ' Verschoben' }, opts).deals, [flat]);
+    }
+  }
+});
+
 test('legacy attribution is usable only under a reviewed, exact source, copy and period binding', () => {
   const { deal, post, reviewed } = example(separate, true);
   assert.equal(run(deal, post).changed, false);

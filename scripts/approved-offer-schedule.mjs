@@ -70,6 +70,20 @@ export function approvedSchedule(deal, { now, latest, policy, fields, matchedEdi
     || matchedEdits.some(edit => edit.restoreDeal || ['title','description'].some(field => edit[field] && clean(edit[field]) !== clean(deal[field])))) return null;
   const schedule = parseScheduledOfferDays(deal.metaGraphCaption, { referenceDate: deal.sourcePublishedAt });
   if (!schedule) return null;
+  const period = scheduledOfferPeriod(schedule);
+  if (!period) return null;
+  const applied = deal.expirySource === 'approved-original-schedule';
+  // An older publisher flattened the label to the unchanged final instant.
+  // Check only that specific projection. The original, unchanged receipt must
+  // authenticate the reconstructed period before any field can be returned.
+  if (applied && !matchingScheduledOffer(deal)) {
+    const weekly = schedule.kind === 'weekly';
+    if (deal.expires !== period.expires || deal.expiresSource !== period.expiresSource
+      || deal.expiresOriginal !== period.expires || deal.expiryDisplayText !== period.expires
+      || deal.expiresPrecision !== 'day' || deal.validUntil !== period.validUntil || deal.validFrom !== period.validFrom
+      || deal.expiryKind !== (weekly ? 'recurring' : 'end') || deal.dateConfidence !== (weekly ? 'high' : 'low')) return null;
+    deal = { ...deal, ...period };
+  }
   const receipt = readApprovedExpiryEvidence(deal, { now });
   const published = Date.parse(deal.sourcePublishedAt), verified = Date.parse(deal.metaGraphVerifiedAt);
   const decoded = decodeInstagramShortcodeDate(deal.url), key = canonicalInstagramPostKey(deal.url);
@@ -82,15 +96,12 @@ export function approvedSchedule(deal, { now, latest, policy, fields, matchedEdi
     || !(verified >= Math.max(+decoded, published) && verified <= Date.parse(deal.approvedAt)
       && Date.parse(deal.approvedAt) <= Date.parse(receipt.verifiedAt) && Date.parse(receipt.verifiedAt) <= +now)
     || latest && !sameObservation(deal, latest, decoded, schedule, now)) return null;
-  const applied = deal.expirySource === 'approved-original-schedule';
   const entry = policy.reviewedOfferSchedules?.[deal.id];
   // Only an exact reviewed copy binding can resolve a human edit. Even
   // identical staged and live text may contain a newer offer period.
   if (!entry && (fields.has('title') || fields.has('description'))) return null;
   if (!(entry ? matchesReviewedSchedule(deal, receipt, entry, applied)
     : automaticMerchant(deal, receipt, schedule, latest, now, applied))) return null;
-  const period = scheduledOfferPeriod(schedule);
-  if (!period) return null;
   if (applied) {
     if (!matchingScheduledOffer(deal) || deal.validity.expiryDate !== period.validUntil
       || deal.validity.expirySource !== period.expirySource) return null;

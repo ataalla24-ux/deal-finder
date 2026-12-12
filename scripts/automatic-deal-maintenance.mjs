@@ -781,7 +781,7 @@ export function maintainDeals(deals, { policy = {}, state = {}, edits = [], now 
     const fields = protectedFields(deal, edits);
     const latestEvidence = sourceEvidence.get(deal.id);
     if (!protectedDeal(deal, edits, policy)) {
-      const schedule = deal.expirySource !== 'approved-original-schedule' && approvedSchedule(deal, {
+      const schedule = approvedSchedule(deal, {
         now, latest: latestEvidence, policy, fields, matchedEdits: matchingEdits(deal, edits),
       });
       if (schedule && schedule.deal !== deal) {

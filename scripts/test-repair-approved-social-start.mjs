@@ -4,8 +4,9 @@ import { captureApprovedExpiryEvidence, readApprovedExpiryEvidence } from './app
 import { repairApprovedSocialStart } from './repair-approved-social-start.mjs';
 import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
 import { normalizeDealExpiry } from '../scraper/expiry-utils.js';
-import { mergeSupplementalSocialDeal } from '../scraper/normalize-live-deals.js';
-import { validateApprovalCandidates } from '../scraper/slack-approve.js';
+import { mergeSupplementalSocialDeal, normalizeSocialDeal } from '../scraper/normalize-live-deals.js';
+import { normalizeDeal, validateApprovalCandidates } from '../scraper/slack-approve.js';
+import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
 import { parseScheduledOfferDays, scheduledOfferPeriod } from '../scraper/explicit-offer-period.js';
 
 const caption = 'Nascheck eröffnet seine 5. Filiale, und diesmal mitten im 1. Bezirk! 🧇✨ 🗓️ Ab Freitag 11.12. ⏰ 12-22Uhr 📍 Rotenturmstraße 21, 1010 Wien 💸 Zum Opening bekommt ihr jede Waffel um nur 3 €, inkl. 1 Topping, 1 Sauce + Schlagobers oder Eis. Aber nur solange der Vorrat reicht, also seid schnell! 🏃‍♀️💨 👇 Schreibt in die Kommentare, mit wem ihr kommt! Wir freuen uns auf euch 🩷 #nascheck #wienfood #1010wien #neueröffnung bubblewaffel';
@@ -86,6 +87,30 @@ function scheduledWaffles(when, offer = original) {
   assert.ok(scheduled.approvedExpiryEvidence);
   return scheduled;
 }
+
+test('unrelated approvals preserve both weekday schedules through repeated live record cleanup', async () => {
+  for (const scheduled of [scheduledWaffles('am 8. und 12. Dezember 2026'),
+    scheduledWaffles('bis Ende Dezember jeden Sonntag von 12 bis 17 Uhr')]) {
+    let current = structuredClone(scheduled);
+    for (let pass = 0; pass < 2; pass++) {
+      current = normalizeDealRecord(normalizeDeal(current, { now: replayAt }));
+      current = mergeSupplementalSocialDeal(current, original, { now: replayAt });
+      current = normalizeDealRecord(normalizeSocialDeal(current));
+      assert.equal(current.expiresOriginal, scheduled.expiresOriginal);
+      assert.equal(current.expiryDisplayText, scheduled.expiryDisplayText);
+      await normalizeDealExpiry(current, { now: replayAt, allowUrlLookup: false, forceUrlLookup: true });
+      assert.equal(current.expiresPrecision, scheduled.expiresPrecision);
+      assert.equal(current.dateConfidence, scheduled.dateConfidence);
+      assert.deepEqual(readApprovedExpiryEvidence(current, { now: replayAt }), scheduled.approvedExpiryEvidence);
+    }
+    for (const patch of [{ approvedExpiryEvidence: undefined }, { metaGraphCaption: 'Andere Aktion' },
+      { expires: end }, { expiryDisplayText: 'Sonntag abends' }]) {
+      const invalid = normalizeDealRecord({ ...scheduled, ...patch });
+      assert.equal(invalid.expiryDisplayText, '');
+      assert.equal(readApprovedExpiryEvidence(invalid, { now: replayAt }), null);
+    }
+  }
+});
 
 test('replaying separate action days keeps the second day and its Vienna closing instant', async () => {
   const scheduled = scheduledWaffles('am 8. und 12. Dezember 2026');

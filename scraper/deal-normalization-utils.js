@@ -5,6 +5,7 @@ import { cardEditorialWhen } from './deal-card-editor.js';
 import { concreteFoodOfferTitle, isPromotionalIntro, polishOfferTitle, stripSlackEmojiCodes } from './offer-title-utils.js';
 import { isCommunitySubmission } from './community-identity-utils.js';
 import { hasReviewedOfferPeriod } from './offer-period-fields.js';
+import { matchingScheduledOffer } from './explicit-offer-period.js';
 
 const PUBLIC_BRAND_LOGO_BASE_URL = 'https://freefinder.at/assets/brand-logos';
 
@@ -862,6 +863,7 @@ function inferPreferredType(deal = {}) {
   }
 
   if (/\b(1\+1|2for1|2 for 1|2f[üu]r1|2 f[üu]r 1|bogo)\b/i.test(title)
+      || /^zu\s+jed(?:em|er)\s+(?:[\p{L}-]+\s+){1,5}ein(?:e|en)?\s+zweite(?:r|s|n)?\s+(?:gratis|kostenlos)[.!]?$/iu.test(title)
       || /\b3\b[^.!?]{0,40}\bzum preis von\s*2\b/i.test(title)) {
     return 'bogo';
   }
@@ -871,7 +873,7 @@ function inferPreferredType(deal = {}) {
   }
 
   // "10–25 % auf ..." remains a discount even when requesting its code is free.
-  if (!titleClaimsFree && /\b\d{1,2}(?:[,.]\d+)?\s*%\s+(?:auf|weniger|sparen)\b/i.test(title)) {
+  if (!titleClaimsFree && /\b\d{1,2}(?:[,.]\d+)?\s*%\s+(?:aufs?|weniger|sparen)\b/i.test(title)) {
     return 'rabatt';
   }
 
@@ -1286,7 +1288,13 @@ function normalizeDealRecord(deal = {}) {
     if (editedFields.has(field) && Object.hasOwn(deal, field)) normalized[field] = deal[field];
   }
   if (editedFields.has('logo') && deal.logo) normalized.logo = deal.logo;
-  if (hasReviewedOfferPeriod(deal)) {
+  // Generic weekday headings are stripped by sanitizeExpiryText. Keep the
+  // exact dates and hours when the complete schedule reconstructs from the
+  // original caption. This is display-only, the writer still checks the receipt.
+  const receipt = deal.approvedExpiryEvidence;
+  const scheduled = receipt?.manualDecision === 'approved' && receipt.sourceText === deal.metaGraphCaption
+    && receipt.period?.expiryDisplayText === deal.expiryDisplayText && matchingScheduledOffer(deal);
+  if (hasReviewedOfferPeriod(deal) || scheduled) {
     for (const field of ['expiresOriginal', 'expiryDisplayText']) {
       if (Object.hasOwn(deal, field)) normalized[field] = cleanUiNoiseText(deal[field]);
     }
