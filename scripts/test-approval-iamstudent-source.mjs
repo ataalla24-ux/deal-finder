@@ -189,7 +189,7 @@ test('reviewed source template fills only missing copy with all restrictions and
   assert.ok(prepared.description.length <= 550);
   for (const condition of ['Neuanmeldung', 'Joining Code PASTALOVER', 'während der Registrierung',
     'Studierende', 'Zwei Pasta-Gerichte', 'eines gratis', 'Pomodoro, Carbonara, Bolognese oder Bolognese vegan',
-    'Prämien', 'Warenkorb', 'Vapianisti', '30 Tagen nach Anmeldung', 'einmal pro Person',
+    'Gutschein unter „Prämien“', 'Warenkorb', 'Vapianisti', '30 Tagen nach Anmeldung', 'einmal pro Person',
     'allen VAPIANO-Restaurants in Österreich außer Linz']) assert.ok(prepared.description.includes(condition), condition);
   assert.equal(prepared.approvalCopyReview, undefined);
   assert.equal(prepared.reviewedSourceCopy.method, 'reviewed-source-template-v1');

@@ -13,7 +13,7 @@ const TERMS_HASH = '3343bc62eb9c5f17b92bc0bd2db0b64cb698cab2946111393a318fd6f958
 const CAPTION_HASH = '78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033';
 const REVIEWED_TITLE = '1+1 Pasta für Studierende bei App-Neuanmeldung';
 const QUEUE_TITLE = '1+1 gratis Pasta bei Neuanmeldung in der VAPIANO Lovers App (Pomodoro, Carbonara, Bolognese oder Bolognese vegan)';
-const REVIEWED_DESCRIPTION = 'Bei Neuanmeldung in der VAPIANO Lovers App den Joining Code PASTALOVER während der Registrierung eingeben. Für Studierende: Zwei Pasta-Gerichte bestellen, eines gratis (Pomodoro, Carbonara, Bolognese oder Bolognese vegan). Die Prämie unter „Prämien“ in den Warenkorb legen oder einem Vapianisti Bescheid sagen. Binnen 30 Tagen nach Anmeldung einlösen, einmal pro Person. Gültig in allen VAPIANO-Restaurants in Österreich außer Linz.';
+const REVIEWED_DESCRIPTION = 'Bei Neuanmeldung in der VAPIANO Lovers App den Joining Code PASTALOVER während der Registrierung eingeben. Für Studierende: Zwei Pasta-Gerichte bestellen, eines gratis (Pomodoro, Carbonara, Bolognese oder Bolognese vegan). Den Gutschein unter „Prämien“ in den Warenkorb legen oder einem Vapianisti Bescheid sagen. Binnen 30 Tagen nach Anmeldung einlösen, einmal pro Person. Gültig in allen VAPIANO-Restaurants in Österreich außer Linz.';
 const clean = value => String(value || '').normalize('NFC').replace(/\s+/g, ' ').trim();
 const hash = value => createHash('sha256').update(value).digest('hex');
 
