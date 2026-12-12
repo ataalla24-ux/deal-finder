@@ -230,8 +230,12 @@ async function probeOwnProfile(cookies, username) {
   try {
     const context = await browser.newContext({ locale: 'de-AT', timezoneId: 'Europe/Vienna' });
     await context.addCookies(cookies.map(({ name, value }) => ({ name, value, domain: '.instagram.com', path: '/', secure: true })));
+    const restored = await context.cookies('https://www.instagram.com/');
+    if (!restored.some(row => row.name === 'sessionid' && row.value)) {
+      throw Object.assign(new Error('Session cookie was not restored'), { status: 'cookie-restore-failed' });
+    }
     const page = await context.newPage();
-    return await validateBrowserSession(page, { username });
+    return await validateBrowserSession(page, { username, expectedUserId: restored.find(row => row.name === 'ds_user_id')?.value || '' });
   } finally {
     await browser.close();
   }
@@ -289,7 +293,16 @@ export async function validateInstagramAuth(cookies, options = {}) {
       if (result?.ok !== true || result?.accountMatched !== true) throw new Error('Profile not confirmed');
       return { ...base, ok: true, status: 'ok', reason: 'Sitzung und eigene Profilansicht bestätigt', attempts: 1, credentialsState: 'valid', canProceed: true, consecutiveRateLimits: 0, nextRetryAt: '', sessionUiAction: result.sessionUiAction === 'declined-optional-cookies' ? 'declined-optional-cookies' : 'none' };
     } catch (error) {
-      if (error?.status === 'rate-limited') return { ...rateLimitResult({ username: base.username, diagnostics, previousReport, nowMs, response: { status: 429 }, config }), validationMethod: 'own-profile-ui', canProceed: false };
+      if (error?.status === 'rate-limited') {
+        const headers = new Headers();
+        const retryAt = error.details?.retryAt;
+        if (typeof retryAt === 'string' && Number.isFinite(Date.parse(retryAt))) headers.set('retry-after', new Date(retryAt).toISOString());
+        return { ...rateLimitResult({ username: base.username, diagnostics, previousReport,
+          nowMs: options.nowMs ?? Date.now(), response: { status: error.details?.httpStatus || 429, headers }, config }),
+          validationMethod: 'own-profile-ui', canProceed: false };
+      }
+      if (error?.status === 'cookie-restore-failed') return { ...base, ok: false, status: 'validation-unconfirmed',
+        reason: 'Gespeicherte Sitzung konnte im Browser nicht geladen werden.', validationFailure: 'cookie-restore-failed', attempts: 0 };
       // Only fixed categories leave the browser: never page text, challenge URLs,
       // account identifiers, email addresses, or the provider's error message.
       const pageState = ['challenge', 'email-code', 'two-factor'].includes(error?.details?.pageState) ? error.details.pageState : '';
@@ -441,6 +454,15 @@ export async function validateInstagramAuth(cookies, options = {}) {
 }
 
 export function classifyOwnProfileResult(report) {
+  const signals = report?.browserSignals;
+  if (report?.validationMethod === 'own-profile-ui' && report.ok === false && report.canProceed === false
+    && report.status === 'validation-unconfirmed' && report.validationFailure === 'own-profile-unconfirmed'
+    && report.diagnostics?.hasSessionCookie === true && signals?.sessionCookiePresent === false
+    && ['home', 'login'].includes(signals.route) && signals.httpStatus === 200 && signals.documentState === 'complete') {
+    return { ...report, validationFailure: 'session-lost-on-navigation',
+      reason: 'Das Sitzungscookie fehlte nach dem Profilaufruf. Die Instagram-Websitzung muss manuell erneuert werden.',
+      shouldRefreshCookies: false, credentialsState: 'unknown', userInteractionRequired: true };
+  }
   if (report?.validationMethod !== 'own-profile-ui' || report.ok !== false || report.canProceed !== false
     || report.browserSignals?.route !== 'consent' || report.browserSignals.httpStatus !== 200
     || report.browserSignals.documentState !== 'complete') return report;
@@ -566,7 +588,9 @@ async function postSlackWarning(report, clearedFiles) {
     : `⚠️ *Instagram Auth kaputt* (${context})`;
   const recommendation = unresolvedConsent ? 'Die Sitzung ist dadurch nicht als ungültig belegt. Keine unbekannte Einwilligung automatisch bestätigen; bestehende offizielle Meta-Verbindung separat beurteilen.' : report.rateLimited
     ? 'Apify darf trotzdem anlaufen; Cookies nicht wegen HTTP 429 erneuern.'
-    : 'Bitte Instagram-Session/Cookies erneuern; sonst liefern Apify/Daily Sync keine Posts.';
+    : report.validationFailure === 'session-lost-on-navigation'
+      ? 'Bitte die Websitzung über die manuelle Instagram-Anmeldung erneuern. Der Graph-Zugang wird separat geprüft.'
+      : 'Bitte die Instagram-Websitzung prüfen. Der Graph-Zugang wird separat geprüft.';
   const text = [
     headline,
     `Status: ${report.status}`,

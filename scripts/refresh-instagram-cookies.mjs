@@ -266,6 +266,10 @@ export async function fillLoginForm(page, username, password, { openPage = true 
   try {
     await usernameInput.fill(username, { timeout: 10000 });
     await passwordInput.fill(password, { timeout: 10000 });
+    // Controlled forms may only commit the last field on change/blur.
+    // Let that happen before checking the values and the submit control.
+    await passwordInput.blur({ timeout: 3000 });
+    assertLoginOrigin(page);
     if (await usernameInput.inputValue() !== username || await passwordInput.inputValue() !== password) {
       throw new Error('input mismatch');
     }
@@ -452,6 +456,16 @@ export async function submitLoginForm(page, context, passwordInput, {
   if (typeof page.url === 'function') diagnostics.beforeRoute = instagramSessionRoute(page.url(), '');
   const observer = observeLoginResponses(page, diagnostics, exactAction);
   try {
+    if (diagnostics.chosenButtonDisabled) {
+      // Wait for the ordinary enabled state. Never click a disabled control
+      // or switch to another submission path after an ambiguous click.
+      try { await button.click({ trial: true, timeout: 5000 }); }
+      catch {
+        throw new InstagramRefreshError('form-unavailable', 'Instagram hat die Anmeldeschaltfläche nicht freigegeben. Keine Anmeldung gesendet.');
+      }
+      assertLoginOrigin(page);
+      await verifyLoginControl(passwordInput);
+    }
     diagnostics.submitActionCount = 1;
     try {
       if (button) await button.click({ timeout: 5000 });
@@ -579,12 +593,21 @@ async function waitForSessionCookie(context, timeout = 20000) {
   return cookies;
 }
 
+function checkProfileResponse(response) {
+  const httpStatus = response?.status() || 0;
+  const retryAt = instagramLoginRetryAt(response?.headers?.()?.['retry-after']);
+  if (httpStatus === 429 || retryAt) {
+    throw new InstagramRefreshError('rate-limited', 'Instagram hat die Profilprüfung gedrosselt.', { httpStatus, retryAt });
+  }
+  if (httpStatus >= 400) throw new InstagramRefreshError('validation-failed', `Instagram Profilprüfung fehlgeschlagen (HTTP ${httpStatus}); keine Secrets aktualisiert.`, { httpStatus });
+}
+
 export async function validateBrowserSession(page, { username, expectedUserId = '', timeout = 20000 } = {}) {
   if (!/^[a-z0-9._]{1,30}$/i.test(username || '')) throw new InstagramRefreshError('wrong-account', 'Erwartetes Scraper-Konto fehlt; keine Secrets aktualisiert.');
   const targetPath = `/${username.toLowerCase()}/`;
   // Ordinary own-profile UI, not the obsolete private web_profile_info endpoint.
   let response = await page.goto(`${INSTAGRAM_HOME}${username}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  if (response && response.status() >= 400) throw new InstagramRefreshError(response.status() === 429 ? 'rate-limited' : 'validation-failed', `Instagram Profilprüfung fehlgeschlagen (HTTP ${response.status()}); keine Secrets aktualisiert.`, { httpStatus: response.status() });
+  checkProfileResponse(response);
   const blockingBeforeChoice = await detectBlockingState(page);
   if (blockingBeforeChoice) throw blockingBeforeChoice;
   const optionalCookiesDeclined = await declineOptionalInstagramCookies(page);
@@ -595,7 +618,7 @@ export async function validateBrowserSession(page, { username, expectedUserId = 
     const blockingAfterChoice = await detectBlockingState(page);
     if (blockingAfterChoice) throw blockingAfterChoice;
     response = await page.goto(`${INSTAGRAM_HOME}${username}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    if (response && response.status() >= 400) throw new InstagramRefreshError(response.status() === 429 ? 'rate-limited' : 'validation-failed', `Instagram Profilprüfung fehlgeschlagen (HTTP ${response.status()}); keine Secrets aktualisiert.`, { httpStatus: response.status() });
+    checkProfileResponse(response);
   }
   const editProfile = page.getByRole('link', { name: /^(Edit profile|Profil bearbeiten)$/i }).first();
   const editButton = page.getByRole('button', { name: /^(Edit profile|Profil bearbeiten)$/i }).first();
@@ -956,6 +979,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     };
     writeReport(report);
     writeGithubStatus(report);
+    // Never log provider text, form contents, identifiers, or cookie values.
+    console.log('Instagram refresh signals ' + JSON.stringify({
+      stage: loginDiagnostics.stage, fieldsFilled: loginDiagnostics.formFilled,
+      submissions: loginDiagnostics.submitActionCount, loginRequests: loginDiagnostics.observedRequests,
+      sameOriginPosts: loginDiagnostics.sameOriginPosts, sessionPresent: loginDiagnostics.sessionCookiePresent,
+      ownerCookiePresent: loginDiagnostics.ownerCookiePresent,
+      httpStatus: Number.isInteger(failure.details?.httpStatus) ? failure.details.httpStatus : null,
+      retryAt: typeof failure.details?.retryAt === 'string' && Number.isFinite(Date.parse(failure.details.retryAt))
+        ? new Date(failure.details.retryAt).toISOString() : '',
+    }));
     console.error(`Instagram cookie refresh failed [${failure.status}]: ${failure.reason}`);
     process.exit(1);
   });

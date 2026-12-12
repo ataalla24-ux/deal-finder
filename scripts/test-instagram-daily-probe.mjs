@@ -6,6 +6,42 @@ import { validateInstagramAuth, classifyOwnProfileResult } from './check-instagr
 const cookies = [{ name: 'sessionid', value: 'offline-fixture' }];
 const env = { INSTAGRAM_AUTH_METHOD: 'own-profile-ui', INSTAGRAM_USERNAME: 'fixture_account' };
 
+test('a session lost on the home redirect needs a manual refresh and cannot open the scraper', async () => {
+  const result = await validateInstagramAuth(cookies, { env, browserProbe: async () => {
+    throw Object.assign(new Error('private response'), { details: { ownProfileSignals: {
+      sessionCookiePresent: false, ownerCookiePresent: true, documentState: 'complete',
+      httpStatus: 200, location: 'other', route: 'home', editControlVisible: false,
+    } } });
+  } });
+  assert.equal(result.validationFailure, 'session-lost-on-navigation');
+  assert.equal(result.userInteractionRequired, true);
+  assert.equal(result.credentialsState, 'unknown');
+  assert.equal(result.shouldRefreshCookies, false);
+  assert.equal(result.canProceed, false);
+  assert.equal(result.ok, false);
+  const prior = { ...result, validationFailure: 'own-profile-unconfirmed', userInteractionRequired: false };
+  for (const delta of [{ route: 'consent' }, { sessionCookiePresent: true }, { httpStatus: 403 }, { documentState: 'loading' }]) {
+    const r = classifyOwnProfileResult({ ...prior, browserSignals: { ...prior.browserSignals, ...delta } });
+    assert.notEqual(r.validationFailure, 'session-lost-on-navigation');
+    assert.equal(r.canProceed, false);
+  }
+});
+
+test('own-profile rate limit preserves a longer provider wait through the health check', async () => {
+  const nowMs = Date.parse('2026-12-12T10:00:00Z');
+  const retryAt = '2026-12-13T10:00:00.000Z';
+  const limited = await validateInstagramAuth(cookies, { env, nowMs, browserProbe: async () => {
+    throw Object.assign(new Error('private'), { status: 'rate-limited', details: { httpStatus: 429, retryAt } });
+  } });
+  assert.equal(limited.nextRetryAt, retryAt);
+  assert.equal(limited.canProceed, false);
+  const stopped = await validateInstagramAuth(cookies, { env, nowMs: nowMs + 3600000, previousReport: limited,
+    browserProbe: async () => assert.fail('unexpected browser call during pause') });
+  assert.equal(stopped.nextRetryAt, retryAt);
+  assert.equal(stopped.attempts, 0);
+  assert.equal(stopped.canProceed, false);
+});
+
 for (const state of ['challenge', 'email-code', 'two-factor']) {
   test(`own-profile ${state} is explicit, private and never retries or proceeds`, async () => {
     let probes = 0;

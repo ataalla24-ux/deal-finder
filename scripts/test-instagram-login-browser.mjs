@@ -243,6 +243,32 @@ test('input changed by a page is rejected before any submit', async t => {
   assert.equal(await page.evaluate(() => window.submits), 0);
 });
 
+test('login commits both fields before one click on a form enabled by a change event', async t => {
+  const { page, context } = await fixture(t, login.replace('<button>Anmelden', '<button disabled>Anmelden')
+    .replace('RESPONSE', '') + `<script>document.querySelector('[name=password]').addEventListener('change', () => {
+      document.querySelector('form button').disabled = false;
+    });</script>`);
+  const { usernameInput, passwordInput } = await fillLoginForm(page, 'fixture-user', 'fixture-password', { openPage: false });
+  const diagnostics = createLoginDiagnostics();
+  await assert.rejects(submitLoginForm(page, context, passwordInput, { usernameInput, diagnostics, resultTimeout: 80 }),
+    { status: 'login-unconfirmed' });
+  assert.equal(diagnostics.submitActionCount, 1);
+  assert.equal(await page.evaluate(() => window.submits), 1);
+});
+
+test('profile response stops before any navigation retry when the provider supplies a wait', async t => {
+  const { page } = await fixture(t, '<div></div>');
+  let visits = 0;
+  await page.route('**/fixture_account/', route => {
+    visits++;
+    return route.fulfill({ status: 429, headers: { 'Retry-After': '86400' }, body: 'private' });
+  });
+  const before = Date.now();
+  await assert.rejects(validateBrowserSession(page, { username: 'fixture_account' }),
+    e => e.status === 'rate-limited' && Date.parse(e.details.retryAt) >= before + 86400000);
+  assert.equal(visits, 1);
+});
+
 test('manual session requires own-profile controls, matching location and cookie owner', async t => {
   const { page, context } = await fixture(t, '<a href="/accounts/edit/">Profil bearbeiten</a>');
   await context.addCookies([{ name: 'sessionid', value: 'fixture-session', domain: '.instagram.com', path: '/' }, { name: 'ds_user_id', value: 'fixture-owner', domain: '.instagram.com', path: '/' }]);
