@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-12T10:05:09.601Z",
+  "checkedAt": "2026-12-12T10:06:08.358Z",
   "inputFeedVersion": "ff1-0fca3f291d4d68c61d96",
   "assessedCount": 75,
-  "finalCount": 75,
+  "finalCount": 77,
   "assessedIds": [
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "meta-ig-18151900213560543",
@@ -156,9 +156,11 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-17957451630296459",
+    "g2-mpwntm"
   ],
-  "finalAssessedCoreHash": "f828ff528be13558866401df52159901a157c359047b65bf394df6105b0eae24",
+  "finalAssessedCoreHash": "6b4503842a0e02ea022a73319bb887e4fbc806f673a952429e4417a3154f0b34",
   "source": [
     {
       "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
@@ -881,7 +883,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-drei-plus-bc992fd55c290e1f",
@@ -1352,6 +1354,36 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ig-17957451630296459",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "g2-mpwntm",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     }
   ],
   "duplicates": {
@@ -1729,6 +1761,16 @@
       },
       {
         "id": "jesuszentrum-events",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "g2-mpwntm",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       }
@@ -2245,11 +2287,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 75,
+      "assessedCount": 77,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 75,
+      "keptCount": 77,
       "assessments": [
         {
           "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
@@ -2700,6 +2742,18 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "g2-mpwntm",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
@@ -2708,8 +2762,90 @@
   "corrections": [],
   "quarantined": [],
   "lieferando": {
-    "assessments": [],
-    "restored": [],
+    "assessments": [
+      {
+        "id": "meta-ig-17957451630296459",
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-12T10:05:59.544Z",
+          "checkedAt": "2026-12-12T10:05:59.544Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        },
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "meta-ig-17957451630296459",
+          "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+          "resultHash": "e5e9bc6071b296695ae8f0067eab6f7d0cfe0819d9cb7ce5e3b388c2b5832625",
+          "observationClaimHash": "e5e9bc6071b296695ae8f0067eab6f7d0cfe0819d9cb7ce5e3b388c2b5832625",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "approvedAt": "2026-11-19T14:49:43.789Z",
+          "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+          "checkedAt": "2026-12-12T10:05:59.544Z"
+        }
+      },
+      {
+        "id": "g2-mpwntm",
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-12T10:05:57.890Z",
+          "checkedAt": "2026-12-12T10:05:57.890Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        },
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "g2-mpwntm",
+          "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
+          "resultHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
+          "observationClaimHash": "8cf2b09d790b4b69af1495b3719c9491032a4a6208b73c05fd97b2ac66122c68",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "approvedAt": "2026-10-27T08:55:38.904Z",
+          "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
+          "checkedAt": "2026-12-12T10:05:57.890Z"
+        }
+      }
+    ],
+    "restored": [
+      {
+        "id": "meta-ig-17957451630296459",
+        "kind": "lieferando-current-offer-unverified",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-12T10:05:59.544Z",
+          "checkedAt": "2026-12-12T10:05:59.544Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        }
+      },
+      {
+        "id": "g2-mpwntm",
+        "kind": "lieferando-current-offer-unverified",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
+          "verifiedAt": "2026-12-12T10:05:57.890Z",
+          "checkedAt": "2026-12-12T10:05:57.890Z",
+          "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+          "currentRead": true
+        }
+      }
+    ],
     "maxAgeHours": 24
   },
   "reviewIds": [
@@ -2781,7 +2917,9 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-17957451630296459",
+    "g2-mpwntm"
   ],
   "providerRequests": 0,
   "modelRequests": 0,
