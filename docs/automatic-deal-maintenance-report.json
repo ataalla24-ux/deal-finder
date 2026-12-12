@@ -1,8 +1,8 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-11T04:24:30.547Z",
-  "beforeCount": 76,
-  "afterCount": 76,
+  "checkedAt": "2026-12-12T01:49:25.581Z",
+  "beforeCount": 75,
+  "afterCount": 75,
   "hidden": [],
   "corrected": [],
   "review": [
@@ -74,18 +74,31 @@
       "fields": [
         "dates"
       ]
+    },
+    {
+      "id": "g2-1hlgnly",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
+      ]
     }
   ],
   "newHides": 0,
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 76,
+    "assessedCount": 75,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 76,
+    "keptCount": 75,
     "assessments": [
+      {
+        "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "meta-ig-18151900213560543",
         "eligible": false,
@@ -222,7 +235,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -238,12 +251,6 @@
       },
       {
         "id": "merchant-web-ffa1ce705e966323ca5d",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "meta-ig-17957451630296459",
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
@@ -360,7 +367,7 @@
         "id": "benefit-drei-plus-bc992fd55c290e1f",
         "eligible": false,
         "action": "retained",
-        "reason": "not-expired-or-safety-grace"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -379,12 +386,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "manual-period-cleared"
-      },
-      {
-        "id": "g2-mpwntm",
-        "eligible": false,
-        "action": "retained",
-        "reason": "missing-or-conflicting-explicit-end"
       },
       {
         "id": "meta-ig-18144789436596678",
@@ -480,7 +481,7 @@
         "id": "benefit-drei-plus-aekytk",
         "eligible": false,
         "action": "retained",
-        "reason": "not-expired-or-safety-grace"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
@@ -545,13 +546,13 @@
     ]
   },
   "ai": {
-    "attempted": 2,
+    "attempted": 1,
     "corrected": 0,
     "deferred": 0,
     "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -603,9 +604,9 @@
         "title",
         "description"
       ],
-      "reason": "not-due",
-      "nextAttemptAt": "2026-12-11T08:16:25.146Z",
-      "lastAttemptAt": "2026-12-10T08:16:25.146Z"
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-13T01:49:25.581Z",
+      "lastAttemptAt": "2026-12-12T01:49:25.581Z"
     },
     {
       "id": "meta-ig-18102211919690934",
@@ -622,9 +623,9 @@
       "fields": [
         "title"
       ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-12T04:24:30.547Z",
-      "lastAttemptAt": "2026-12-11T04:24:30.547Z"
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2026-12-12T01:53:11.801Z",
+      "lastAttemptAt": "2026-12-11T01:53:11.801Z"
     },
     {
       "id": "community:c359a875-171a-4284-935b-232e4071fa9b",
@@ -640,9 +641,18 @@
       "fields": [
         "dates"
       ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-12T04:24:30.547Z",
-      "lastAttemptAt": "2026-12-11T04:24:30.547Z"
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2026-12-12T01:53:11.801Z",
+      "lastAttemptAt": "2026-12-11T01:53:11.801Z"
+    },
+    {
+      "id": "g2-1hlgnly",
+      "fields": [
+        "title"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ]
 }
