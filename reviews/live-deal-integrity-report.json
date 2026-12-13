@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-13T22:42:52.600Z",
-  "inputFeedVersion": "ff1-598baca21cf44c862fd9",
+  "checkedAt": "2026-12-13T23:11:47.715Z",
+  "inputFeedVersion": "ff1-d24fbb0b9ca586bacc62",
   "assessedCount": 74,
-  "finalCount": 74,
+  "finalCount": 73,
   "assessedIds": [
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
+    "meta-ig-18151900213560543",
     "meta-ig-18102211919690934",
     "flight-1f0nx10",
     "flight-1khuw79",
@@ -29,7 +30,6 @@
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
-    "meta-ig-18151900213560543",
     "merchant-web-ffa1ce705e966323ca5d",
     "fc4g-1f2mc3",
     "flight-138vxgk",
@@ -105,7 +105,6 @@
     "meta-ig-18379885654240780",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
-    "meta-ig-18151900213560543",
     "merchant-web-ffa1ce705e966323ca5d",
     "fc4g-1f2mc3",
     "flight-138vxgk",
@@ -156,7 +155,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "8a3c1e8d6ba9e14250137d03b159cf414dc834c03a6de6473b21eb81c8a1323a",
+  "finalAssessedCoreHash": "ee300d5d0a80a75d8e08a642b0c8b2c2b67563ec367f4448fcc9cc51dcb070e4",
   "source": [
     {
       "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
@@ -524,21 +523,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-18151900213560543",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
     },
     {
       "id": "merchant-web-ffa1ce705e966323ca5d",
@@ -1440,11 +1424,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-18151900213560543",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "merchant-web-ffa1ce705e966323ca5d",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1743,16 +1722,25 @@
     "initial": {
       "mode": "complete-confirmed",
       "assessedCount": 74,
-      "confirmedExpiredCount": 0,
-      "removedCount": 0,
+      "confirmedExpiredCount": 1,
+      "removedCount": 1,
       "deferredCount": 0,
-      "keptCount": 74,
+      "keptCount": 73,
       "assessments": [
         {
           "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
           "eligible": false,
           "action": "retained",
           "reason": "source-year-or-end-not-confirmed"
+        },
+        {
+          "id": "meta-ig-18151900213560543",
+          "eligible": true,
+          "action": "removed",
+          "reason": "confirmed-original-consecutive-days",
+          "validUntil": "2026-12-13",
+          "expires": "2026-12-13T22:59:59.999Z",
+          "evidenceHash": "48bd0a81888296550413321c2ccc81b4ca7fcbaae1c021df812da52257302c62"
         },
         {
           "id": "meta-ig-18102211919690934",
@@ -1891,12 +1879,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-18151900213560543",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
@@ -2196,11 +2178,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 74,
+      "assessedCount": 73,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 74,
+      "keptCount": 73,
       "assessments": [
         {
           "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
@@ -2345,12 +2327,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
-        },
-        {
-          "id": "meta-ig-18151900213560543",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "merchant-web-ffa1ce705e966323ca5d",
@@ -2649,7 +2625,14 @@
       ]
     }
   },
-  "expired": [],
+  "expired": [
+    {
+      "id": "meta-ig-18151900213560543",
+      "validUntil": "2026-12-13",
+      "reason": "confirmed-original-consecutive-days",
+      "replay": false
+    }
+  ],
   "corrections": [],
   "quarantined": [],
   "lieferando": {
@@ -2681,7 +2664,6 @@
     "fc4g-lz0vhn",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
-    "meta-ig-18151900213560543",
     "merchant-web-ffa1ce705e966323ca5d",
     "fc4g-1f2mc3",
     "flight-138vxgk",
