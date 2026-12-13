@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-13T09:43:23.544Z",
+  "checkedAt": "2026-12-13T09:59:08.752Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-13T09:41:54.934Z",
-    "inventoryCandidates": 652,
-    "inventoryDistinct": 638,
+    "observedAt": "2026-12-13T09:57:56.448Z",
+    "inventoryCandidates": 656,
+    "inventoryDistinct": 642,
     "sources": [
       {
         "source": "food3",
@@ -386,14 +386,20 @@
         }
       },
       {
-        "source": "gutscheine",
-        "label": "Gutscheine.at",
-        "observedAt": null,
-        "startedAt": null,
-        "finishedAt": null,
-        "outcome": "unknown",
-        "freshness": "unknown",
-        "collectorCounts": {},
+        "source": "vienna-websites",
+        "label": "Wiener Lokal-Angebotsseiten",
+        "observedAt": "2026-12-13T09:57:15.715Z",
+        "startedAt": "2026-12-13T09:54:52.177Z",
+        "finishedAt": "2026-12-13T09:57:15.715Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "attemptedPages": 200,
+          "successfulPages": 182,
+          "homepageCandidates": 9,
+          "offerPageCandidates": 0,
+          "retained": 15
+        },
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -404,20 +410,14 @@
         }
       },
       {
-        "source": "vienna-websites",
-        "label": "Wiener Lokal-Angebotsseiten",
-        "observedAt": "2026-12-12T09:31:17.140Z",
-        "startedAt": "2026-12-12T09:27:59.709Z",
-        "finishedAt": "2026-12-12T09:31:17.140Z",
-        "outcome": "partial",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "attemptedPages": 200,
-          "successfulPages": 178,
-          "homepageCandidates": 4,
-          "offerPageCandidates": 0,
-          "retained": 16
-        },
+        "source": "gutscheine",
+        "label": "Gutscheine.at",
+        "observedAt": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "outcome": "unknown",
+        "freshness": "unknown",
+        "collectorCounts": {},
         "matched": {
           "scope": null,
           "uniqueCollectorCandidates": null,
@@ -700,20 +700,20 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-13T09:43:17.013Z",
-    "runId": "49094040492",
-    "checked": 344,
-    "sourceValid": 0,
+    "observedAt": "2026-12-13T09:58:57.550Z",
+    "runId": "49095490738",
+    "checked": 348,
+    "sourceValid": 4,
     "blocked": 344,
     "reasonOccurrences": {
-      "offer-not-proven": 264,
+      "offer-not-proven": 261,
       "weekly-directory": 36,
       "outside-source-age": 149,
-      "source-url-invalid": 17,
+      "source-url-invalid": 14,
       "expired": 16,
+      "other": 8,
       "excluded-source": 59,
       "vienna-unproven": 24,
-      "other": 5,
       "contest": 8,
       "original-date-unproven": 152
     },
@@ -729,15 +729,15 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-13T09:26:18.038Z",
-    "feedbackSnapshotAt": "2026-12-13T09:26:18.038Z",
+    "asOf": "2026-12-13T09:59:01.414Z",
+    "feedbackSnapshotAt": "2026-12-13T09:59:01.414Z",
     "lastPublicCheck": "2026-12-13T02:56:40.960Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-06T09:26:18.038Z",
-        "to": "2026-12-13T09:26:18.038Z",
-        "confirmedSlack": 207,
+        "from": "2026-12-06T09:59:01.414Z",
+        "to": "2026-12-13T09:59:01.414Z",
+        "confirmedSlack": 211,
         "confirmedApproved": 16,
         "observedPublic": 7,
         "sources": [
@@ -766,13 +766,13 @@
             "observedPublic": 0
           },
           {
-            "source": "Meta Instagram Graph",
-            "confirmedSlack": 9,
+            "source": "vienna-merchant-website",
+            "confirmedSlack": 13,
             "confirmedApproved": 1,
             "observedPublic": 0
           },
           {
-            "source": "vienna-merchant-website",
+            "source": "Meta Instagram Graph",
             "confirmedSlack": 9,
             "confirmedApproved": 1,
             "observedPublic": 0
@@ -853,9 +853,9 @@
       },
       {
         "days": 30,
-        "from": "2026-11-13T09:26:18.038Z",
-        "to": "2026-12-13T09:26:18.038Z",
-        "confirmedSlack": 801,
+        "from": "2026-11-13T09:59:01.414Z",
+        "to": "2026-12-13T09:59:01.414Z",
+        "confirmedSlack": 805,
         "confirmedApproved": 101,
         "observedPublic": 84,
         "sources": [
@@ -891,7 +891,7 @@
           },
           {
             "source": "vienna-merchant-website",
-            "confirmedSlack": 29,
+            "confirmedSlack": 33,
             "confirmedApproved": 3,
             "observedPublic": 2
           },
@@ -1060,22 +1060,22 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-13T09:42:38.294Z",
-      "knownKeys": 931
+      "observedAt": "2026-12-13T09:59:01.432Z",
+      "knownKeys": 935
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-13T09:26:27.841Z",
+      "observedAt": "2026-12-13T09:56:36.827Z",
       "listedOffers": 76
     },
     "currentlyHeldApproved": null,
     "basis": "Seen keys prevent repeats; they are not delivery receipts. Repository feed is not a public HTTP readback. Private approval queue is excluded."
   },
   "registry": {
-    "observedAt": "2026-12-12T09:31:17.385Z",
+    "observedAt": "2026-12-13T09:57:15.938Z",
     "totals": {
       "directoryBranches": 7213,
       "businesses": 6956,
-      "sources": 5010,
+      "sources": 5049,
       "knownDistrictBranches": 4355,
       "unknownDistrictBranches": 2858,
       "postcodeFilled": 15,
@@ -1083,9 +1083,9 @@
     },
     "gaps": {
       "withoutWebsite": 3780,
-      "withoutInstagram": 5796,
-      "withoutFacebook": 6838,
-      "withoutTikTok": 7173,
+      "withoutInstagram": 5795,
+      "withoutFacebook": 6799,
+      "withoutTikTok": 7170,
       "unknownDistrictBranches": 2858,
       "postcodeConflicts": 0
     },

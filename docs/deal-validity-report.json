@@ -1,25 +1,27 @@
 {
-  "generatedAt": "2026-12-13T09:43:17.013Z",
+  "generatedAt": "2026-12-13T09:58:57.550Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 344,
-    "allowed": 0,
+    "total": 348,
+    "allowed": 4,
     "blocked": 344,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
-      "kein konkretes Angebot erkennbar": 262,
+      "kein konkretes Angebot erkennbar": 259,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 83,
+      "älter als 7 Tage (2026-02-22)": 81,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 11,
+      "URL ungültig (HTTP 404)": 8,
       "älter als 7 Tage (2026-11-29)": 4,
       "relative Kurz-Aktion abgelaufen (2026-12-09)": 1,
-      "älter als 7 Tage (2026-04-19)": 29,
+      "älter als 7 Tage (2026-04-19)": 28,
       "älter als 7 Tage (2016-10-30)": 3,
       "älter als 7 Tage (2023-09-21)": 3,
+      "kostenlose Infrastruktur statt Deal": 3,
+      "älter als 7 Tage (2024-03-18)": 3,
       "URL ungültig (Inhalt nicht mehr verfügbar)": 4,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 11,
       "älter als 7 Tage (2026-11-21)": 10,
@@ -47,14 +49,14 @@
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
-      "kein konkreter Deal": 264,
+      "kein konkreter Deal": 261,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 149,
-      "ungültige URL": 17,
+      "ungültige URL": 14,
       "abgelaufen": 16,
+      "sonstiges": 8,
       "ausgeschlossene Quelle": 59,
       "nicht Wien": 24,
-      "sonstiges": 5,
       "Gewinnspiel": 8,
       "kein echtes Post-Datum": 152
     },
@@ -105,10 +107,11 @@
         "blocked": 35,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 35,
+          "kein konkreter Deal": 34,
           "Gottesdienste außerhalb Wochenlauf": 35,
           "älter als 7 Tage": 32,
-          "ungültige URL": 2
+          "ungültige URL": 1,
+          "sonstiges": 1
         }
       },
       "Google News RSS": {
@@ -163,10 +166,11 @@
         "blocked": 97,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 96,
+          "kein konkreter Deal": 94,
           "älter als 7 Tage": 92,
-          "ungültige URL": 7,
+          "ungültige URL": 5,
           "Gottesdienste außerhalb Wochenlauf": 1,
+          "sonstiges": 2,
           "nicht Wien": 1
         }
       },
@@ -221,10 +225,10 @@
         }
       },
       "vienna-merchant-website": {
-        "total": 1,
-        "allowed": 0,
+        "total": 5,
+        "allowed": 4,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
           "sonstiges": 1
@@ -232,7 +236,70 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "merchant-web-87e7fd7512a9adcdecd9",
+      "title": "Bei jeder Bestellung gibt's Punkte — für Gratis-Bowls & Goodies.",
+      "brand": "Honu Tiki Bowls",
+      "source": "vienna-merchant-website",
+      "url": "https://www.honu.at/",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-13T09:54:52.177Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "merchant-web-b3a7d359e728132dd269",
+      "title": "Lade Dir die App runter, bestelle in Sekunden vor und hol Dir mit jeder Bestellung Punkte für Deine Gratis-Bowl.",
+      "brand": "Honu Tiki Bowls",
+      "source": "vienna-merchant-website",
+      "url": "https://www.honu.at/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten"
+      ],
+      "sourceDate": "2026-12-13T09:54:52.177Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "merchant-web-a6ae9db90976cfe358a4",
+      "title": "Versand in Österreich inklusive – oder im Café abholen, dann gibt's ein Getränk gratis dazu",
+      "brand": "kaffemik",
+      "source": "vienna-merchant-website",
+      "url": "https://www.kaffemik.at/",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-13T09:54:52.177Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "merchant-web-618f845e87b122564294",
+      "title": "Bei jedem Kaffee „Abonniere und spare“ wählen: 10 % günstiger, jede Woche, jeden Monat oder alle 2 Monate.",
+      "brand": "kaffemik",
+      "source": "vienna-merchant-website",
+      "url": "https://www.kaffemik.at/",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-13T09:54:52.177Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -874,7 +941,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-13T09:40:03.335Z",
+      "sourceDate": "2026-12-13T09:58:20.517Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1154,18 +1221,19 @@
       "source": "Freikirchen Wien",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 238,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-8-20260419",
@@ -1457,19 +1525,17 @@
       "source": "Freikirchen Wien",
       "url": "https://www.gasometer.at",
       "reasons": [
-        "kein konkretes Angebot erkennbar",
+        "kostenlose Infrastruktur statt Deal",
         "Gottesdienste nur im Wochenlauf",
-        "älter als 7 Tage (2026-04-19)"
+        "älter als 7 Tage (2024-03-18)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
-      "sourceDate": "2026-04-19T08:59:47.145Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 238,
+      "warnings": [],
+      "sourceDate": "2024-03-18T10:02:56.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 1000,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "freikirche-23-20260419",
@@ -1503,15 +1569,13 @@
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 238,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "freikirche-25-20260419",
@@ -2094,18 +2158,16 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.gasometer.at",
       "reasons": [
-        "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-02-22)"
+        "kostenlose Infrastruktur statt Deal",
+        "älter als 7 Tage (2024-03-18)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
-      "sourceDate": "2026-02-22T21:12:35.964Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 294,
+      "warnings": [],
+      "sourceDate": "2024-03-18T10:02:56.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 1000,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gemeinde-2-20260222",
@@ -2266,17 +2328,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 294,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-11-20260222",
@@ -2747,18 +2810,16 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.gasometer.at",
       "reasons": [
-        "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-02-22)"
+        "kostenlose Infrastruktur statt Deal",
+        "älter als 7 Tage (2024-03-18)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
-      "sourceDate": "2026-02-22T21:12:35.964Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 294,
+      "warnings": [],
+      "sourceDate": "2024-03-18T10:02:56.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 1000,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gottesdienste-2-20260222",
@@ -3068,17 +3129,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 294,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-19-20260222",
@@ -7057,9 +7119,9 @@
         "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung"
       ],
       "warnings": [],
-      "sourceDate": "2026-12-08T04:54:46.298Z",
+      "sourceDate": "2026-12-13T09:54:52.177Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 5,
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "deal.evidence.offerTiming",
       "urlStatus": "HTTP 200"
@@ -7067,23 +7129,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49094040492",
-    "headSha": "7e8b771c38f435aaebfd3a9dcd789b2fdd9cbad8",
-    "checkoutSha": "7e8b771c38f435aaebfd3a9dcd789b2fdd9cbad8",
+    "runId": "49095490738",
+    "headSha": "50087f8ea4725fe53c2f1952cde6d15c6161e3f3",
+    "checkoutSha": "50087f8ea4725fe53c2f1952cde6d15c6161e3f3",
     "triggeringRun": {
-      "runId": "49093798460",
-      "headSha": "4b965f4f15ea63e90b0f04a9aebf4ef38521e55f",
+      "runId": "49095197312",
+      "headSha": "de0c0c99a415f1fe7a929506d29bd9162e5fdbfb",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-13T09:38:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49093798460"
+      "name": "Vienna Merchant Discovery",
+      "startedAt": "2026-12-13T09:54:07.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49095197312"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49094040492"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49095490738"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-13T09:43:17.047Z",
+    "checkedAt": "2026-12-13T09:59:01.449Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -7165,7 +7227,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-13T09:43:17.049Z",
+    "checkedAt": "2026-12-13T09:59:01.450Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
