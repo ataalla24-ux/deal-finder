@@ -2,9 +2,137 @@
   "schemaVersion": 1,
   "sourceKey": "wien-combined",
   "sourceLabel": "Wien Deals Combined",
-  "updatedAt": "2026-12-12T09:54:50.901Z",
+  "updatedAt": "2026-12-13T04:51:08.358Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "49068535739",
+        "headSha": "51c358ffdcab0b2e479f5e3393bf717560096b60",
+        "checkoutSha": "51c358ffdcab0b2e479f5e3393bf717560096b60",
+        "triggeringRun": null,
+        "event": "schedule",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49068535739"
+      },
+      "runId": "wien-combined-2026-12-13T04:51:08.358Z",
+      "sourceKey": "wien-combined",
+      "sourceLabel": "Wien Deals Combined",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-13T04:50:21.744Z",
+      "finishedAt": "2026-12-13T04:51:08.358Z",
+      "durationMs": 46614,
+      "outputFile": "docs/deals-pending-wien-combined.json",
+      "counts": {
+        "rawCandidates": 5,
+        "normalizedCandidates": 0,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 5
+      },
+      "rejectedByReason": {
+        "missing-text": 2,
+        "no-concrete-offer": 3
+      },
+      "rejectedSamples": [
+        {
+          "reason": "missing-text",
+          "deal": {
+            "id": "18129126221317712",
+            "title": "#wien #vienna #wienliebe #wienisst #wienfood",
+            "brand": "",
+            "url": "https://www.instagram.com/reel/Dg3iR6ENCTO/",
+            "source": "#wienisst",
+            "pubDate": "2026-12-12T23:58:19+0000",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "missing-text",
+          "deal": {
+            "id": "18133933615844504",
+            "title": "#wien #vienna #wienliebe #wienisst #wienfood",
+            "brand": "",
+            "url": "https://www.instagram.com/p/Dg3X6F0jWpf/",
+            "source": "#wienisst",
+            "pubDate": "2026-12-12T22:26:27+0000",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-concrete-offer",
+          "deal": {
+            "id": "18092806997295432",
+            "title": "Schenkt euch was Vernünftiges. 🔪 ... #bbq #wien #trixiekiddos #barbecue #wienisst",
+            "brand": "",
+            "url": "https://www.instagram.com/reel/Dg2yMU7tUoS/",
+            "source": "#wienisst",
+            "pubDate": "2026-12-12T16:57:18+0000",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-concrete-offer",
+          "deal": {
+            "id": "18112137467304762",
+            "title": "💚 Neu bei Laus & Maus! Cremige Pistazie trifft auf feine Vanille und einen nussigen Boden. Vegan, laktosefrei und einfach unwiderstehlich! Ein kleines Stück Glück zu deinem Liebli",
+            "brand": "",
+            "url": "https://www.instagram.com/p/Dg2o419trFV/",
+            "source": "#wienisst",
+            "pubDate": "2026-12-12T15:38:10+0000",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "no-concrete-offer",
+          "deal": {
+            "id": "18147299836717248",
+            "title": "LACHS AVOCADO TATAR Frisch, leicht und einfach gut. 🥑🐟 Fein geschnittener Lachs mit Avocado – unser Tatar für alle, die es frisch mögen. 📍 KIBŌ Ramen & Izakaya, Burggasse 4, 107",
+            "brand": "",
+            "url": "https://www.instagram.com/p/Dgc5Uh6IXBi/",
+            "source": "#wienisst",
+            "pubDate": "2026-12-12T10:00:04+0000",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        }
+      ],
+      "diagnostics": {
+        "hashtags": 9,
+        "successfulSources": 4,
+        "failedSources": 0,
+        "uniquePosts": 5,
+        "budgetDeferred": true,
+        "quotaRetryAt": "",
+        "cachedGraphPosts": 0,
+        "retainedPreviousDeals": 2,
+        "skipImmediateDispatch": false,
+        "rescueEligible": 0,
+        "rescuedDeals": 0,
+        "mediaAnalyzed": 0,
+        "mediaAiCalls": 0,
+        "mediaVisionCalls": 0,
+        "mediaTokens": 0,
+        "graphVersion": "v26.0"
+      },
+      "constraints": {
+        "maxSocialPostAgeDays": 7
+      },
+      "errors": [
+        "#viennaeats: Instagram scan paused: api-usage",
+        "#viennafood: Instagram scan paused: api-usage",
+        "#wienfood: Instagram scan paused: api-usage",
+        "#viennarestaurants: Instagram scan paused: api-usage",
+        "#wienfoodie: Instagram scan paused: api-usage"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -28159,207 +28287,6 @@
       },
       "errors": [
         "#vienna: Instagram shared quota paused: request or quota unavailable"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "wien-combined-2026-10-28T13:29:58.917Z",
-      "sourceKey": "wien-combined",
-      "sourceLabel": "Wien Deals Combined",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-28T13:28:30.237Z",
-      "finishedAt": "2026-10-28T13:29:58.917Z",
-      "durationMs": 88680,
-      "outputFile": "docs/deals-pending-wien-combined.json",
-      "counts": {
-        "rawCandidates": 12,
-        "normalizedCandidates": 0,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 0,
-        "rejectedDeals": 12
-      },
-      "rejectedByReason": {
-        "no-concrete-offer": 6,
-        "general-recommendation": 5,
-        "alcohol-offer": 1
-      },
-      "rejectedSamples": [
-        {
-          "reason": "no-concrete-offer",
-          "deal": {
-            "id": "17977008942153191",
-            "title": "Meet our Caprese Bread. 🍅🌿 Hummus, tomato concassé, cucumber & basil pesto on crispy sourdough – simple, fresh and seriously good. Have you tried it yet? 🤩 Photos: wynnflorante",
-            "brand": "",
-            "url": "https://www.instagram.com/p/DfCYeFMjxf4/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-28T12:00:13+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "no-concrete-offer",
-          "deal": {
-            "id": "17872592826645486",
-            "title": "Winter is here, and so is our coziest dish yet. Introducing our Winter Special: Seolleongtang (설렁탕). Slow-simmered for hours into a deep, milky-rich beef bone broth, served steamin",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfCPFrSxkx-/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-28T10:40:35+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "general-recommendation",
-          "deal": {
-            "id": "18639280660020861",
-            "title": "POV: You just found one of the BEST STEAK SPOTS in Vienna! 🥩🍸🍽️ Juicy steaks, premium cuts & authentic Spanish vibes! A must-visit for every steak lover! 📍 inigoasador.vienna J",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfCJmdiN2AQ/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-28T09:50:55+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "no-concrete-offer",
-          "deal": {
-            "id": "18212792260363757",
-            "title": "Ein großes Dankeschön an all unsere lieben Kunden! Eure Unterstützung bedeutet uns sehr viel und motiviert uns jeden Tag aufs Neue. Schön, dass ihr Teil unserer Reise seid! 📍 Elte",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfCILiBt95J/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-28T09:38:14+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "no-concrete-offer",
-          "deal": {
-            "id": "17966645921983054",
-            "title": "Your favorites, our bestsellers ✨ Kennt ihr schon unsere beliebtesten Gerichte? 👀 Von frischen Salaten über italienische Burrata bis hin zu österreichischen Klassikern – hier ist",
-            "brand": "",
-            "url": "https://www.instagram.com/p/DfCC8jQCF3A/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-28T08:52:08+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "alcohol-offer",
-          "deal": {
-            "id": "18023477123866406",
-            "title": "Pizza Napoletana und ein gutes Glas Wein – manchmal braucht es nicht mehr für einen perfekten Abend bei Biotto in Wien. 🍕🍷🇮🇹 Luftiger Pizzateig, frische Zutaten und ein Glas We",
-            "brand": "",
-            "url": "https://www.instagram.com/p/DfAmsWJjOze/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-27T19:26:01+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "no-concrete-offer",
-          "deal": {
-            "id": "18173348842460714",
-            "title": "Golden Fries = Golden Happiness! 🍟 Crispy fries, delicious toppings, and the ultimate comfort food for every fries lover! 🤤 Who would you share these with? 📍 Neubaugasse 48–50,",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfAgi9Gxqyd/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-27T18:33:13+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "general-recommendation",
-          "deal": {
-            "id": "17945357706087881",
-            "title": "📍 Mels Place | Vienna, 6th district ☕️ Homemade sandwiches, fresh focaccia & delicious cakes – all in the coziest little café 🤎 Follow along so you don’t miss any of my favorite",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfAJBEbgq4Q/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-27T15:07:59+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "general-recommendation",
-          "deal": {
-            "id": "18430110493145283",
-            "title": "📍 Mels Place | Vienna, 6th district ☕️ Homemade sandwiches, fresh focaccia & delicious cakes – all in the coziest little café 🤎 Follow along so you don’t miss any of my favorite",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfAItj-g92Z/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-27T15:05:11+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "general-recommendation",
-          "deal": {
-            "id": "18139351750635971",
-            "title": "📍 Mels Place | Vienna, 6th district ☕️ Homemade sandwiches, fresh focaccia & delicious cakes – all in the coziest little café 🤎 Follow along so you don’t miss any of my favorite",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfAIKdnAxQR/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-27T15:00:16+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "general-recommendation",
-          "deal": {
-            "id": "18399938404163951",
-            "title": "📍 melsplace.cafe | Vienna, 6th district ☕️ Homemade sandwiches, fresh focaccia & delicious cakes – all in the coziest little café 🤎 Follow along so you don’t miss any of my favor",
-            "brand": "",
-            "url": "https://www.instagram.com/reel/DfAHshhgeR6/",
-            "source": "#viennaeats",
-            "pubDate": "2026-10-27T14:56:15+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "no-concrete-offer",
-          "deal": {
-            "id": "18129477343883726",
-            "title": "Was wäre das Wake Up ohne die Menschen, die euch jeden Besuch so angenehm machen? 💛 Mit einem Lächeln und eurem Lieblingsgetränk am Tablett – danke an unser Team für diesen Sommer",
-            "brand": "",
-            "url": "https://www.instagram.com/p/DfAWHubisNO/",
-            "source": "#sommerinwien",
-            "pubDate": "2026-10-27T17:01:15+0000",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "hashtags": 10,
-        "successfulSources": 4,
-        "failedSources": 0,
-        "uniquePosts": 12,
-        "rescueEligible": 0,
-        "rescuedDeals": 0,
-        "mediaAnalyzed": 0,
-        "mediaAiCalls": 0,
-        "mediaVisionCalls": 0,
-        "mediaTokens": 0,
-        "graphVersion": "v26.0"
-      },
-      "constraints": {
-        "maxSocialPostAgeDays": 7
-      },
-      "errors": [
-        "#viennafood: Instagram shared quota paused: request or quota unavailable"
       ]
     }
   ]
