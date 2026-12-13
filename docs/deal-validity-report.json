@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T06:40:27.880Z",
+  "generatedAt": "2026-12-13T06:46:08.563Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 343,
@@ -14,7 +14,7 @@
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 11,
+      "URL ungültig (HTTP 404)": 8,
       "älter als 7 Tage (2026-11-29)": 4,
       "relative Kurz-Aktion abgelaufen (2026-12-09)": 1,
       "älter als 7 Tage (2026-04-19)": 27,
@@ -54,7 +54,7 @@
       "kein konkreter Deal": 260,
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 149,
-      "ungültige URL": 17,
+      "ungültige URL": 14,
       "abgelaufen": 16,
       "Post-Datum in Zukunft": 3,
       "sonstiges": 8,
@@ -113,7 +113,7 @@
           "kein konkreter Deal": 34,
           "Gottesdienste außerhalb Wochenlauf": 35,
           "älter als 7 Tage": 32,
-          "ungültige URL": 2,
+          "ungültige URL": 1,
           "Post-Datum in Zukunft": 1,
           "sonstiges": 1
         }
@@ -172,7 +172,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
           "älter als 7 Tage": 92,
-          "ungültige URL": 7,
+          "ungültige URL": 5,
           "Gottesdienste außerhalb Wochenlauf": 1,
           "sonstiges": 2,
           "Post-Datum in Zukunft": 2,
@@ -883,7 +883,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-13T06:39:03.787Z",
+      "sourceDate": "2026-12-13T06:44:18.871Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1161,18 +1161,19 @@
       "source": "Freikirchen Wien",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 238,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-8-20260419",
@@ -2267,17 +2268,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 294,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-11-20260222",
@@ -3066,17 +3068,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.adventisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 294,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-19-20260222",
@@ -3967,6 +3970,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -3974,7 +3978,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1tjs3if",
@@ -4006,6 +4010,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4013,7 +4018,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1jx3m6k",
@@ -4083,6 +4088,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4090,7 +4096,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1oj1c1v",
@@ -4121,6 +4127,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4128,7 +4135,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-139bzav",
@@ -4159,6 +4166,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4166,7 +4174,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-eelvfk",
@@ -4216,6 +4224,26 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: HTTP 429"
+    },
+    {
+      "id": "vpr-1jnj7tw",
+      "title": "GRATIS: Gratis KlimaTicket für Grundwehrdiener und Zivildiener",
+      "brand": "BMIMI INFOTHEK",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPSTdMYTYzZ1ZVRmd3bHh3bzVGY3R0dWJUY0NmRkxSS3NMZVk3OWJGa3lyWkR2TlpJT3JmdHhJaENLd0d3WXI4MkNQSVVHM3kyeDBTdkJnVUU2TFc1ZUEzcGl0S2ZOMGN3TGZ0UERCQ1hjRFJMZkVnRFlkYWpUdzFmQlJGMXI4UzRCVVk2THdBSDc?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4226,11 +4254,32 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "vpr-1jnj7tw",
-      "title": "GRATIS: Gratis KlimaTicket für Grundwehrdiener und Zivildiener",
-      "brand": "BMIMI INFOTHEK",
+      "id": "vpr-s2u4if",
+      "title": "GRATIS: Woman’s Day Special: INJOY Villach schenkt dir 3 Monate Gratis-Training!",
+      "brand": "INJOY Villach",
       "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPSTdMYTYzZ1ZVRmd3bHh3bzVGY3R0dWJUY0NmRkxSS3NMZVk3OWJGa3lyWkR2TlpJT3JmdHhJaENLd0d3WXI4MkNQSVVHM3kyeDBTdkJnVUU2TFc1ZUEzcGl0S2ZOMGN3TGZ0UERCQ1hjRFJMZkVnRFlkYWpUdzFmQlJGMXI4UzRCVVk2THdBSDc?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQNnVzR21OeG0tQjlMeXJKckU1LXN5T2dUUHpTdjUwb2lNTUp5Nm02enRJNGJTenRuY3J0YVdOOHdEaUZpS3IzbWt0TzlLT3c4RFR0MHNYR1ZESjlpZWNUTENfTmx1R3ZyQm8yaldlNmlmM0EwN3M4VnpicXFOZ1FsRmhvcnNaa0dDemFvazBtQm1iRmxibmhlQXNYc2czV1V5?oc=5",
+      "reasons": [
+        "nicht eindeutig in Wien",
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: HTTP 429"
+    },
+    {
+      "id": "vpr-1ixo7ee",
+      "title": "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien",
+      "brand": "Lidl",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOenpzMkctU2IxNURxTnlYSGtxX0UwSHlDUTlIb2FJbHc0bTRpd0RRbGUtTTFPbTQxYkNkN1RNeE1kNlhUUmFQWEtyeHQ4UjQ1eXFXSE1ILTZRM0VkN0tsVXlCdi1Db1A3ZHNibVB4VTVxVDNjLUotUW5oVjFvNEppTU9hMkh5UWpoNXpyY3R6a19hcGw1T1BKd2ZWUjhvYTAzamfSAacBQVVfeXFMTW5GMjNnOVkwczhDZTJEZlRUZHBrWnB3NGp0alAySnRnZ0F4ZVF1VXBCR1pTalNZcVhYWGVoUk9hN1J3WnpBYWxla3dUbDRYLS1TeHpHOTVYOFptd0NFMXBIVWk0dDR0dWRrNXJ4S3NSQ2JRN2R0WnVXRjBFWGRMYUNTU3dnWmtkUjIxWm9kUld6NWNpeDFzUklfaldIUU5vR1hLZXVTU3c?oc=5",
       "reasons": [
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
@@ -4246,45 +4295,6 @@
       "urlStatus": "unklar: HTTP 429"
     },
     {
-      "id": "vpr-s2u4if",
-      "title": "GRATIS: Woman’s Day Special: INJOY Villach schenkt dir 3 Monate Gratis-Training!",
-      "brand": "INJOY Villach",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQNnVzR21OeG0tQjlMeXJKckU1LXN5T2dUUHpTdjUwb2lNTUp5Nm02enRJNGJTenRuY3J0YVdOOHdEaUZpS3IzbWt0TzlLT3c4RFR0MHNYR1ZESjlpZWNUTENfTmx1R3ZyQm8yaldlNmlmM0EwN3M4VnpicXFOZ1FsRmhvcnNaa0dDemFvazBtQm1iRmxibmhlQXNYc2czV1V5?oc=5",
-      "reasons": [
-        "nicht eindeutig in Wien",
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "vpr-1ixo7ee",
-      "title": "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien",
-      "brand": "Lidl",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOenpzMkctU2IxNURxTnlYSGtxX0UwSHlDUTlIb2FJbHc0bTRpd0RRbGUtTTFPbTQxYkNkN1RNeE1kNlhUUmFQWEtyeHQ4UjQ1eXFXSE1ILTZRM0VkN0tsVXlCdi1Db1A3ZHNibVB4VTVxVDNjLUotUW5oVjFvNEppTU9hMkh5UWpoNXpyY3R6a19hcGw1T1BKd2ZWUjhvYTAzamfSAacBQVVfeXFMTW5GMjNnOVkwczhDZTJEZlRUZHBrWnB3NGp0alAySnRnZ0F4ZVF1VXBCR1pTalNZcVhYWGVoUk9hN1J3WnpBYWxla3dUbDRYLS1TeHpHOTVYOFptd0NFMXBIVWk0dDR0dWRrNXJ4S3NSQ2JRN2R0WnVXRjBFWGRMYUNTU3dnWmtkUjIxWm9kUld6NWNpeDFzUklfaldIUU5vR1hLZXVTU3c?oc=5",
-      "reasons": [
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "vpr-1jxg791",
       "title": "Ministerium startet befristete \"Kennenlern-Aktion\" für Klimaticket",
       "brand": "Ministerium",
@@ -4294,6 +4304,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4301,7 +4312,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1yqclrr",
@@ -4313,6 +4324,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4320,7 +4332,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-179rcbp",
@@ -4332,6 +4344,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4339,7 +4352,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-wvdbfj",
@@ -4447,6 +4460,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4454,7 +4468,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-md35ep",
@@ -4467,6 +4481,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4474,7 +4489,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1f66qc7",
@@ -4506,6 +4521,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4513,7 +4529,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-43inlt",
@@ -4546,6 +4562,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4553,7 +4570,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1vkczmc",
@@ -4587,6 +4604,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4594,7 +4612,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-wozdjf",
@@ -4646,6 +4664,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4653,7 +4672,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-boac8w",
@@ -4666,6 +4685,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4673,7 +4693,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1lmeggc",
@@ -4706,6 +4726,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4713,7 +4734,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1lhg6e3",
@@ -4726,6 +4747,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4733,7 +4755,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1lhg6e3",
@@ -4746,6 +4768,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4753,7 +4776,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1pj5qjo",
@@ -4766,6 +4789,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4773,7 +4797,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-2q2ey8",
@@ -4846,6 +4870,7 @@
       ],
       "warnings": [
         "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4853,7 +4878,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-2yllsp",
@@ -5005,6 +5030,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5012,7 +5038,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-zyse5a",
@@ -5128,6 +5154,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5135,7 +5162,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1i8y1c7",
@@ -5148,6 +5175,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5155,7 +5183,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-931686",
@@ -5169,6 +5197,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5176,7 +5205,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1e0503m",
@@ -5270,6 +5299,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5277,7 +5307,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-173tp7n",
@@ -5334,6 +5364,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5341,7 +5372,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-x6otri",
@@ -5354,6 +5385,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5361,7 +5393,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1k7t1h6",
@@ -5395,6 +5427,7 @@
       ],
       "warnings": [
         "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen",
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5402,7 +5435,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-e5h0e4",
@@ -5435,7 +5468,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5443,7 +5475,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-uh11n3",
@@ -5476,6 +5508,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5483,7 +5516,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1yvv9g9",
@@ -5496,6 +5529,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5503,7 +5537,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-k5a9k7",
@@ -5598,6 +5632,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5605,7 +5640,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-19xrnun",
@@ -5638,6 +5673,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5645,7 +5681,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-lk4d1o",
@@ -5679,6 +5715,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5686,7 +5723,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-2c99i4",
@@ -5721,6 +5758,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5728,7 +5766,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-wm5vn2",
@@ -5763,6 +5801,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5770,7 +5809,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-19eb759",
@@ -5805,6 +5844,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5812,7 +5852,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-15pplwv",
@@ -5847,6 +5887,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5854,7 +5895,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-l8nv1z",
@@ -5888,6 +5929,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5895,7 +5937,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1fpjjv6",
@@ -5909,6 +5951,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5916,7 +5959,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-egvafy",
@@ -5951,6 +5994,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5958,7 +6002,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1jg8g4m",
@@ -5993,6 +6037,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6000,7 +6045,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1g61jmt",
@@ -6013,6 +6058,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6020,7 +6066,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-95mok5",
@@ -6032,6 +6078,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6039,7 +6086,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-raf31t",
@@ -6093,6 +6140,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6100,7 +6148,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1q9wrtn",
@@ -6236,6 +6284,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6243,7 +6292,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-8ft9l4",
@@ -6256,6 +6305,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6263,7 +6313,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1dhjgr1",
@@ -6296,6 +6346,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6303,7 +6354,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1nrhs2a",
@@ -6356,6 +6407,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6363,7 +6415,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1gbc9h9",
@@ -6376,6 +6428,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6383,7 +6436,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-k063hp",
@@ -6502,6 +6555,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6509,7 +6563,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1x50bru",
@@ -6523,6 +6577,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6530,7 +6585,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-bm4puc",
@@ -6586,6 +6641,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6593,7 +6649,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-122puk1",
@@ -6628,6 +6684,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6635,7 +6692,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-5th9ly",
@@ -6690,6 +6747,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6697,7 +6755,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-16t1hap",
@@ -6732,6 +6790,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6739,7 +6798,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-gqe7lm",
@@ -6837,6 +6896,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6844,7 +6904,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-196pitd",
@@ -6858,6 +6918,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6865,7 +6926,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-14a4343",
@@ -6942,6 +7003,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6949,7 +7011,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-fseyvc",
@@ -7054,16 +7116,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49077710984",
-    "headSha": "3336e997bec62a932eccaf3579d897f7962744ad",
-    "checkoutSha": "3336e997bec62a932eccaf3579d897f7962744ad",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49078181971",
+    "headSha": "75b656bc6e76587cf847eff543ec902e15191d33",
+    "checkoutSha": "75b656bc6e76587cf847eff543ec902e15191d33",
+    "triggeringRun": {
+      "runId": "49077708485",
+      "headSha": "3336e997bec62a932eccaf3579d897f7962744ad",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-13T06:39:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49077708485"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49077710984"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49078181971"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-13T06:40:27.909Z",
+    "checkedAt": "2026-12-13T06:46:08.588Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -7145,7 +7214,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-13T06:40:27.910Z",
+    "checkedAt": "2026-12-13T06:46:08.589Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
