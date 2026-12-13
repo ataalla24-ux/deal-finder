@@ -2,21 +2,21 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "48958997614",
-    "headSha": "5d086be80faf617e1b3343fe39306ad0615006e9",
-    "checkoutSha": "994d05905864bbc875e7b99fa41652faed43fffe",
+    "runId": "49096589641",
+    "headSha": "95817831239d4d0b1d4daf458b982cc323585a7a",
+    "checkoutSha": "95817831239d4d0b1d4daf458b982cc323585a7a",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/48958997614"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49096589641"
   },
-  "runId": "joe-2026-12-12T09:42:32.875Z",
+  "runId": "joe-2026-12-13T10:10:09.860Z",
   "sourceKey": "joe",
   "sourceLabel": "jö Bonus Club",
   "status": "completed-with-errors",
-  "startedAt": "2026-12-12T09:42:13.950Z",
-  "finishedAt": "2026-12-12T09:42:32.875Z",
-  "durationMs": 18925,
+  "startedAt": "2026-12-13T10:09:56.264Z",
+  "finishedAt": "2026-12-13T10:10:09.860Z",
+  "durationMs": 13596,
   "outputFile": "docs/deals-pending-joe.json",
   "counts": {
     "rawCandidates": 9,
@@ -34,22 +34,27 @@
       "authenticated": false,
       "readableOffers": 0,
       "technical": {
-        "documentStatus": 429,
-        "bundleStatus": null,
-        "bundleMime": null,
-        "consentScriptStatus": null,
+        "documentStatus": 200,
+        "bundleStatus": 200,
+        "bundleMime": "other",
+        "consentScriptStatus": 200,
         "bundleNetworkError": null,
         "failedOwnRequests": 0,
-        "firstOwnHttpError": null,
+        "firstOwnHttpError": {
+          "kind": "fetch",
+          "status": 429
+        },
         "firstOwnScriptError": null
       },
-      "retryAt": "2026-12-13T09:42:32.874Z"
+      "retryAt": "2026-12-14T10:10:05.093Z"
     },
     "publicOmvCandidates": 3,
     "note": "Candidates require normal Slack validation and human approval; zero readable private offers is not healthy account coverage."
   },
   "constraints": {},
   "errors": [
+    "omv-joe: deferred",
+    "bipa-joe: deferred",
     "jö account coverage: provider-rate-limited; readable offers: 0"
   ]
 }
