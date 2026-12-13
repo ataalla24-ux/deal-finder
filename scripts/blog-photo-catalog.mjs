@@ -71,6 +71,7 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  'burgerista-westfield-club-menue-wien-donauzentrum': 'burger',
   'haveli-express-20-prozent-abholung-wien-floridsdorf': 'indian-meal',
   ...Object.fromEntries(newDistrictGuides.map(({slug, photo}) => [slug, photo])),
   'leopoldstadt-1020-wien-angebote': 'riesenrad',

@@ -14,6 +14,87 @@ import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } fr
 
 const dailyGuides = [
   {
+  "ids": [
+    "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94"
+  ],
+  "slug": "burgerista-westfield-club-menue-wien-donauzentrum",
+  "topic": "essen",
+  "title": "BURGERISTA Donau Zentrum: Clubmenü ab 14,40 €",
+  "meta": "BURGERISTA im Donau Zentrum: zwei Cheeseburger, Steak-Pommes und ein Getränk um 14,40 € mit Westfield Club bis 31.12.2026. Einlösung und Menüvergleich.",
+  "eyebrow": "Westfield-Clubmenüs · 1220 Wien · bis 31. Dezember 2026",
+  "headline": "BURGERISTA Donau Zentrum: Was steckt im 14,40-€-Clubmenü?",
+  "intro": "Zwei Cheeseburger mit einer Portion Steak-Pommes und einem Getränk: Dieses Paket bewirbt Westfield für BURGERISTA im Donau Zentrum um 14,40 Euro. Hier vergleichst du es mit der Lord-Bacon-Alternative und bereitest deinen digitalen Clubnachweis vor.",
+  "published": "2026-12-13",
+  "publishedLabel": "13. Dezember 2026",
+  "modified": "2026-12-13",
+  "modifiedLabel": "13. Dezember 2026",
+  "dealPage": true,
+  "expires": "2026-12-31T23:59:59+01:00",
+  "image": "/assets/blog/photos/burger.jpg",
+  "imageWidth": 1200,
+  "imageHeight": 630,
+  "imageAlt": "Symbolfoto: Burger als Illustration, kein dokumentiertes BURGERISTA-Clubmenü",
+  "sections": [
+    [
+      "menues",
+      "Zwei Cheeseburger oder Lord Bacon: die Clubpreise",
+      "<p>Die <a href=\"https://www.westfield.com/de/austria/donauzentrum/restaurants/offers/westfield-club-bis-40percent/174849\" rel=\"noopener\" data-track=\"deal_outbound\">offizielle Westfield-Angebotsseite für BURGERISTA</a> nennt zwei konkrete Pakete. Beide setzen eine Westfield-Clubmitgliedschaft voraus:</p><div class=\"table-scroll\" role=\"region\" aria-labelledby=\"menues\" tabindex=\"0\"><table style=\"table-layout:fixed\"><thead><tr><th scope=\"col\" style=\"width:148px\">Paket</th><th scope=\"col\">Enthalten</th><th scope=\"col\">Clubpreis</th></tr></thead><tbody><tr><th scope=\"row\">Cheeseburger-Menü (A4)</th><td>2 Cheeseburger’ista, Steak-Pommes, 1 Getränk</td><td>14,40 €</td></tr><tr><th scope=\"row\">Lord-Bacon-Menü</th><td>1 Lord Bacon, Steak-Pommes, 1 Getränk</td><td>14,90 €</td></tr></tbody></table></div><p><small>Tabelle bei Bedarf seitlich verschieben.</small></p><p>Beim A4-Paket sind zwei Burger enthalten, aber nur <strong>ein Getränk und eine Portion Pommes</strong>. Wer es teilt, hat damit keine zwei vollständigen Menüs mit jeweils eigener Beilage und eigenem Getränk. Die Lord-Bacon-Kombination kostet 0,50 Euro mehr und enthält einen anderen Burger.</p><p>Getränkegröße, verfügbare Sorten und mögliche Aufpreise für Änderungen nennt die Angebotsbeschreibung nicht. Frage vor der Bestellung nach deiner gewünschten Auswahl. Die Überschrift „bis −40 %“ belegt keinen pauschalen Rabatt auf jede Bestellung; für die Planung sind die veröffentlichten Paketpreise maßgeblich.</p>"
+    ],
+    [
+      "club",
+      "Den digitalen Westfield-Clubnachweis vorbereiten",
+      "<p>Für den Zugang zu Angeboten beschreibt die <a href=\"https://www.westfield.com/de/austria/donauzentrum/club\" rel=\"noopener\">offizielle Clubseite des Donau Zentrums</a> eine digitale Mitgliedskarte. Du findest sie entweder in der Westfield App oder nach dem Einloggen im Online-Profil. Eine frühere physische Clubkarte ist laut Westfield nicht mehr gültig.</p><ol><li><strong>Vor der Anfahrt einloggen:</strong> Prüfe, ob du auf dein Clubkonto zugreifen und den Barcode öffnen kannst. Falls du noch kein Mitglied bist, lies die Registrierungsbedingungen direkt bei Westfield.</li><li><strong>Nachweis bereithalten:</strong> Öffne die digitale Karte in der App oder über das Kontosymbol auf der Westfield-Website. Die App ist damit nicht der einzige beschriebene Zugangsweg.</li><li><strong>Vor dem Bezahlen vorzeigen:</strong> Westfield erklärt das Scannen oder Vorzeigen des Barcodes an teilnehmenden Stellen. Sprich bei BURGERISTA ausdrücklich das gewünschte Clubmenü an und lass den Preis bestätigen.</li></ol><p>Eine gespeicherte Angebotsseite ersetzt keine nachweisbare Mitgliedschaft. Wenn dein Login nicht funktioniert, kläre die Anerkennung vor dem Bestellen.</p>"
+    ],
+    [
+      "bestellen",
+      "Gesamtbetrag prüfen und andere Gutscheine abgrenzen",
+      "<p>Die Aktion ist <strong>nicht mit anderen Gutscheinen und Aktionen kombinierbar</strong>. Wähle deshalb zuerst, welchen Vorteil du verwenden möchtest. Auf ein Clubmenü kommt nicht automatisch noch ein weiterer Couponrabatt.</p><p>Für deine Budgetplanung: Zwei separat bestätigte A4-Pakete ergeben rechnerisch 28,80 Euro. Daraus folgt kein Anspruch auf mehrere Pakete je Mitglied; die Angebotsseite nennt keine Mengenregel. Frag danach, falls du für mehrere Personen bestellst. Zusätzliche Getränke oder Beilagen kommen zu ihrem jeweils bestätigten Preis hinzu.</p><p>Die BURGERISTA-Standortseite verlinkt Lieferdienste. Das belegt keine Teilnahme von foodora oder Wolt an diesem Westfield-Vorteil. Vergleiche bei einer Lieferbestellung den tatsächlich dort angebotenen Gesamtpreis inklusive Gebühren. Einen allgemeinen Ablauf zum Prüfen verschiedener Coupons findest du im <a href=\"restaurant-gutscheine-wien.html\">Wiener Restaurant-Gutscheinratgeber</a>.</p>"
+    ],
+    [
+      "standort",
+      "Wagramer Straße 79: Standort und Besuchszeit prüfen",
+      "<p>Die <a href=\"https://www.burgerista.com/wien-donauzentrum/\" rel=\"noopener\">offizielle BURGERISTA-Standortseite</a> nennt <strong>Wagramer Straße 79, 1220 Wien</strong>. Im <a href=\"https://www.westfield.com/de/austria/donauzentrum/geschafte/burgerista/72311\" rel=\"noopener\">Westfield-Restaurantverzeichnis</a> ist BURGERISTA auf Level 1 eingetragen. Orientiere dich am konkreten Restaurant und nicht allein an den allgemeinen Centerzeiten.</p><p>BURGERISTA führt regulär Montag bis Donnerstag und Sonntag 11:00–22:30 Uhr sowie Freitag und Samstag 11:00–23:00 Uhr an. Die daneben veröffentlichten Weihnachts- und Silvesterzeiten haben keine Jahresangabe. Kläre deinen Feiertagsbesuch deshalb vorab; diese nicht datierte Sonderzeitenliste ist keine sichere Zusage für Weihnachten 2026.</p><p>Auch das Aktionsende am 31. Dezember bedeutet keine Öffnung bis Mitternacht. Plane die Einlösung innerhalb der tatsächlich bestätigten Restaurantzeiten. Für weitere lokale Alternativen nutze den <a href=\"guenstig-essen-wien.html#1220\">Bezirksguide für günstiges Essen in der Donaustadt</a>.</p>"
+    ],
+    [
+      "quelle",
+      "Offizielle Quellen, Frist und Bildhinweis",
+      "<p>Am <time datetime=\"2026-12-13\">13. Dezember 2026</time> anhand der Westfield-Angebots- und Clubseite sowie der offiziellen Restaurantverzeichnisse geprüft. Die Angebotsseite nennt <strong>31. Dezember 2026</strong> als Enddatum. Es wurde keine Bestellung oder Einlösung durchgeführt; Verfügbarkeit und konkrete Auswahl vor Ort bestätigen.</p><p>Das vorhandene FreeFinder-Burgerfoto ist ein Symbolbild. Es zeigt weder die bestätigte Portion noch die beiden Cheeseburger des A4-Pakets.</p>"
+    ]
+  ],
+  "faqs": [
+    [
+      "Was ist im BURGERISTA-Clubmenü um 14,40 Euro enthalten?",
+      "Zwei Cheeseburger’ista, eine Portion Steak-Pommes und ein Getränk. Das Angebot ist auf der Westfield-Seite als A4 bezeichnet und gilt nur für Westfield-Clubmitglieder."
+    ],
+    [
+      "Brauche ich die Westfield App für den Clubnachweis?",
+      "Westfield beschreibt die digitale Clubkarte sowohl in der App als auch im Online-Profil. Die frühere physische Clubkarte ist nicht mehr gültig."
+    ],
+    [
+      "Kann ich das Clubmenü mit einem anderen Gutschein kombinieren?",
+      "Nein. Die Westfield-Angebotsseite schließt die Kombination mit anderen Gutscheinen und Aktionen ausdrücklich aus."
+    ],
+    [
+      "Bis wann gibt es die BURGERISTA-Clubmenüs im Donau Zentrum?",
+      "Die am 13. Dezember 2026 geprüfte Westfield-Seite nennt den 31. Dezember 2026 als Enddatum. Die tatsächlichen Restaurantzeiten und Feiertagsöffnung vorher bestätigen."
+    ]
+  ],
+  "related": [
+    [
+      "Günstig essen in 1220 Wien",
+      "guenstig-essen-wien.html#1220"
+    ],
+    [
+      "Donaustadt: lokale Angebote",
+      "donaustadt-1220-wien-angebote.html"
+    ],
+    [
+      "Restaurant-Gutscheine in Wien",
+      "restaurant-gutscheine-wien.html"
+    ]
+  ]
+},
+  {
     ids: ['g2-105k1g7'], slug: 'haveli-express-20-prozent-abholung-wien-floridsdorf', topic: 'essen',
     title: 'Haveli Express Wien: 20 % auf Speisen bei Abholung',
     meta: 'Haveli Express in 1210 Wien: 20 % Abholrabatt bis 31. Dezember 2026. Mit Preisbeispielen, Telefon, Abholzeiten und Ausnahmen für Mittagsaktionen.',
@@ -1503,7 +1584,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
       ['1100', '1100 Wien: zwei Pizzen zur Abholung bei DCIP Bistro', `<p>In der <strong>Hintschiggasse 1</strong> bietet DCIP Bistro bis einschließlich <strong>31. Jänner 2027</strong> Pizza 1+1 zur Abholung: Die zweite muss gleich teuer oder günstiger sein. Andere Rabatte sind ausgeschlossen. Telefonische Bestellung und täglich angekündigte Abendzeiten stehen im <a href="dcip-bistro-pizza-1plus1-wien-favoriten.html">DCIP-Guide mit Abholcheck</a>.</p>`],
       ['1110', '1110 Wien: Geburtstagsbuffet bei Watertuin', `<p>Wer am Geburtstag in <strong>Simmering</strong> essen gehen möchte, findet bei Watertuin einen bedingten Gratisvorteil. Das Lokal ist laut <a href="https://www.watertuin.at/kontakt" rel="noopener">offizieller Kontaktseite</a> in der <strong>Etrichstraße 23, 1110 Wien</strong>.</p><p>Die <a href="https://www.watertuin.at/aktionen" rel="noopener" data-track="deal_outbound">Geburtstagsaktion bei Watertuin</a> umfasst Essen und Trinken für das Geburtstagskind. Mindestens eine erwachsene Begleitperson muss den normalen Vollpreis zahlen; eine Reservierung ist verpflichtend. Fällt der Geburtstag auf einen Dienstag, nennt Watertuin als Ausnahme den folgenden Mittwoch oder Donnerstag. Die Aktion gilt bis auf Widerruf.</p><p>Für die Gruppe ist der Besuch deshalb nicht komplett kostenlos. Vergleiche den aktuellen Preis der Begleitung vor der Reservierung. Weitere Möglichkeiten für deinen Tag stehen unter <a href="geburtstag-gratis-wien.html">Geburtstag gratis in Wien: Essen und Eintritt</a>.</p>`],
       ['1210', '1210 Wien: indisches Essen mit Abholrabatt bei Haveli Express', `<p>Haveli Express in der <strong>Brünnerstrasse 76/3</strong> kündigt <strong>20 % auf Speisen bei Abholung bis 31. Dezember 2026</strong> an. Mittagsaktionen und andere Angebote sind ausgeschlossen. Der am 11. Dezember geprüfte <a href="haveli-express-20-prozent-abholung-wien-floridsdorf.html">Haveli-Guide mit Preisbeispielen</a> erklärt telefonische Bestellung, Reisbeilagen und Abholzeiten. Dienstag ist Ruhetag; Feiertagszeiten vorab bestätigen lassen.</p>`],
-      ['1220', '1220 Wien: Kindergerichte zum halben Preis in Kagran', `<p>Im Gasthaus Napoleon am <strong>Kagraner Platz 33</strong> gibt es laut Aktionsseite montags bis freitags von 15:30 bis 17:30 Uhr <strong>50 % auf Kindergerichte für Kinder bis 12 Jahre</strong>. Im <a href="napoleon-kinder-happy-hour-wien.html">Napoleon-Guide zur Kinder-Happy-Hour</a> findest du die Beispielpreise, die U1-Anfahrt und die abweichende Endzeit auf der Kinderkarte.</p><p>Ab 16 Uhr gibt es außerdem den <a href="xxxlutz-schnitzel-happy-hour-wien.html">XXXLutz-Happy-Hour-Guide mit zwei Schnitzeln um 8 € als Abholpreis</a>, inklusive Wagramer Straße 248, Küchenzeiten und Frist bis 8. Dezember 2026. Die dort verlinkten Wiener Restaurants sind sonntags regulär geschlossen.</p><p>Ab 1. Dezember kündigt das Restaurant Zum Schinakl am Laberlweg 19 außerdem <a href="schinakl-pizza-rabatt-wien-alte-donau.html">3,60 Euro weniger je Pizza an der Alten Donau</a> an, mindestens bis Ende 2026. Der Guide trennt den festen Euro-Nachlass von einem Prozentrabatt und erklärt Küchenzeiten sowie berechnete Preisbeispiele.</p>`],
+      ['1220', '1220 Wien: Kindergerichte zum halben Preis in Kagran', `<p>Für einen Burgerstopp im Donau Zentrum erklärt der <a href="burgerista-westfield-club-menue-wien-donauzentrum.html">BURGERISTA-Guide zu den Westfield-Clubmenüs</a> die Kombination aus zwei Cheeseburgern, Steak-Pommes und einem Getränk um 14,40 Euro. Offizielle Quelle am 13. Dezember geprüft, bis 31. Dezember 2026 angekündigt; digitale Clubkarte nötig, andere Gutscheine ausgeschlossen.</p><p>Im Gasthaus Napoleon am <strong>Kagraner Platz 33</strong> gibt es laut Aktionsseite montags bis freitags von 15:30 bis 17:30 Uhr <strong>50 % auf Kindergerichte für Kinder bis 12 Jahre</strong>. Im <a href="napoleon-kinder-happy-hour-wien.html">Napoleon-Guide zur Kinder-Happy-Hour</a> findest du die Beispielpreise, die U1-Anfahrt und die abweichende Endzeit auf der Kinderkarte.</p><p>Ab 16 Uhr gibt es außerdem den <a href="xxxlutz-schnitzel-happy-hour-wien.html">XXXLutz-Happy-Hour-Guide mit zwei Schnitzeln um 8 € als Abholpreis</a>, inklusive Wagramer Straße 248, Küchenzeiten und Frist bis 8. Dezember 2026. Die dort verlinkten Wiener Restaurants sind sonntags regulär geschlossen.</p><p>Ab 1. Dezember kündigt das Restaurant Zum Schinakl am Laberlweg 19 außerdem <a href="schinakl-pizza-rabatt-wien-alte-donau.html">3,60 Euro weniger je Pizza an der Alten Donau</a> an, mindestens bis Ende 2026. Der Guide trennt den festen Euro-Nachlass von einem Prozentrabatt und erklärt Küchenzeiten sowie berechnete Preisbeispiele.</p>`],
       ['kosten', 'Gratis, Rabatt oder 1+1: Was lohnt sich für dich?', `<p>Ein günstiges Essen in Wien beginnt mit dem <strong>tatsächlichen Gesamtpreis</strong>. Ein Mindestumsatz-Gutschein spart nur, wenn du diesen Betrag ohnehin ausgeben möchtest. Für einen Kaffee reicht ein zeitlich begrenzter Fixpreis; ein Geburtstagsangebot setzt dagegen den richtigen Tag und oft Begleitung voraus.</p><ul><li><strong>Allein unterwegs:</strong> Prüfe, ob ein Vorteil eine zweite zahlende Person verlangt.</li><li><strong>Zu zweit essen:</strong> Vergleiche 1+1-Angebote mit dem regulären Einzelpreis und möglichen Menü-Ausnahmen.</li><li><strong>Mittagessen oder Frühstück:</strong> Achte auf die konkrete Uhrzeit; ein Morgenangebot gilt nicht automatisch mittags.</li><li><strong>Liefern lassen:</strong> Liefer- und Servicegebühren können einen Rabatt verkleinern. Prüfe den Endbetrag, nicht nur die Prozentangabe.</li></ul><p>Für weitere Food-Aktionen vergleiche <a href="gratis-essen-wien.html">Gratis Essen in Wien</a>, <a href="restaurant-gutscheine-wien.html">Restaurant-Gutscheine in Wien</a> und <a href="eins-plus-eins-wien.html">1+1-Angebote</a>. Veraltete Eröffnungspreise sind kein Beleg für einen heutigen Deal.</p>`],
     ],
     faqs: [
