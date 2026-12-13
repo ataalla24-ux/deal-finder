@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T20:54:20.104Z",
+  "generatedAt": "2026-12-13T21:31:55.866Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T20:41:26.599Z",
+      "feedbackUpdatedAt": "2026-12-13T21:11:10.299Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 12,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 655,
-    "uniqueCandidates": 632,
-    "distinctCandidates": 642,
+    "totalCandidates": 653,
+    "uniqueCandidates": 630,
+    "distinctCandidates": 640,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 75,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 68,
-        "totalDeals": 87
       },
       {
         "sourceKey": "instagram-apify",
@@ -143,8 +137,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 61,
-        "totalDeals": 87,
+        "coverageScore": 60,
+        "totalDeals": 85,
         "fresh1dCount": 15
       },
       {
@@ -198,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
-        "totalDeals": 87
+        "totalDeals": 85
       }
     ],
     "topWeightedSources": [
@@ -207,12 +201,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 66,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 87
       },
       {
         "sourceKey": "firecrawl5",
@@ -225,6 +213,12 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 56,
+        "totalDeals": 85
       },
       {
         "sourceKey": "instagram-ai",
@@ -305,6 +299,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -402,115 +397,6 @@
       "coverageScore": 16,
       "precisionScore": 84,
       "sourceWeightScore": 66
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 87,
-      "uniqueDeals": 82,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 15,
-      "fresh7dCount": 74,
-      "viennaCount": 77,
-      "foodDrinkCount": 49,
-      "promoCount": 40,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🤍 Mit einem Gutschein fürs sophie7 verschenkt ihr nicht nur Genuss, sondern auch besondere Momente an einem Ort, an dem neue Geschichten en",
-        "👑 MONDAY SPECIAL عند AL King!",
-        "Mein kostenloser 10-Minuten-Finanz-Check zeigt es dir mit einer Ampel für sechs Bereiche"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-13T20:10:07.684Z",
-        "finishedAt": "2026-12-13T20:19:22.681Z",
-        "observedAt": "2026-12-13T20:19:22.681Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 240,
-          "freshlyVerified": 19,
-          "retained": 68,
-          "newCollectorIds": 4
-        },
-        "lastSuccessfulAt": "2026-12-13T20:19:22.681Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 4,
-        "currentVienna": null,
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
-        "confirmedApproved": 4,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 41
-        },
-        {
-          "value": "shopping",
-          "count": 24
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        },
-        {
-          "value": "freizeit",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 54
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [],
-      "healthScore": 68,
-      "missionFitScore": 53,
-      "coverageScore": 61,
-      "precisionScore": 66,
-      "sourceWeightScore": 61
     },
     {
       "sourceKey": "instagram-apify",
@@ -808,6 +694,117 @@
       "coverageScore": 46,
       "precisionScore": 46,
       "sourceWeightScore": 48
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 85,
+      "uniqueDeals": 80,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 15,
+      "fresh7dCount": 72,
+      "viennaCount": 76,
+      "foodDrinkCount": 48,
+      "promoCount": 39,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🤍 Mit einem Gutschein fürs sophie7 verschenkt ihr nicht nur Genuss, sondern auch besondere Momente an einem Ort, an dem neue Geschichten en",
+        "👑 MONDAY SPECIAL عند AL King!",
+        "Mein kostenloser 10-Minuten-Finanz-Check zeigt es dir mit einer Ampel für sechs Bereiche"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-13T21:24:44.680Z",
+        "finishedAt": "2026-12-13T21:31:20.578Z",
+        "observedAt": "2026-12-13T21:31:20.578Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1921,
+          "freshlyVerified": 5,
+          "retained": 80,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-13T20:19:22.681Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 79,
+        "confirmedApproved": 4,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 40
+        },
+        {
+          "value": "shopping",
+          "count": 23
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        },
+        {
+          "value": "freizeit",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 53
+        },
+        {
+          "value": "gratis",
+          "count": 26
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 53,
+      "coverageScore": 60,
+      "precisionScore": 66,
+      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
