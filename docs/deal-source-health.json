@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T18:24:22.965Z",
+  "generatedAt": "2026-12-13T18:52:10.038Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T18:11:08.851Z",
+      "feedbackUpdatedAt": "2026-12-13T18:40:36.876Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 12,
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 648,
-    "uniqueCandidates": 625,
-    "distinctCandidates": 635,
+    "totalCandidates": 647,
+    "uniqueCandidates": 624,
+    "distinctCandidates": 634,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 73,
-        "totalDeals": 3
+        "healthScore": 75,
+        "totalDeals": 2
       },
       {
         "sourceKey": "instagram-apify",
@@ -96,6 +96,12 @@
     ],
     "topMissionSources": [
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 78,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "missionFitScore": 78,
@@ -106,12 +112,6 @@
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 74,
-        "totalDeals": 3
       },
       {
         "sourceKey": "instagram-ai",
@@ -137,9 +137,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 51,
+        "coverageScore": 50,
         "totalDeals": 79,
-        "fresh1dCount": 8
+        "fresh1dCount": 7
       },
       {
         "sourceKey": "gastro2",
@@ -179,8 +179,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 77,
-        "totalDeals": 3
+        "precisionScore": 84,
+        "totalDeals": 2
       },
       {
         "sourceKey": "instagram-ai",
@@ -199,8 +199,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 63,
-        "totalDeals": 3
+        "sourceWeightScore": 66,
+        "totalDeals": 2
       },
       {
         "sourceKey": "firecrawl5",
@@ -217,7 +217,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 54,
+        "sourceWeightScore": 53,
         "totalDeals": 79
       },
       {
@@ -312,19 +312,18 @@
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 3,
-      "uniqueDeals": 2,
+      "totalDeals": 2,
+      "uniqueDeals": 1,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 3,
+      "fresh7dCount": 2,
       "viennaCount": 2,
-      "foodDrinkCount": 3,
-      "promoCount": 3,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Ort unklar: Happy Hour auf Getränke in der Vilveta Bar (15–20 Uhr) ...",
-        "Zushi Market: 🍣💚 Ein neuer @zushimarket mit Roboter in Wien? 🍲1 €- ...",
         "Ort unklar: Das sind die Gesichter hinter deiner Pizza. 👋 Frischer Teig ..."
       ],
       "lastRun": {
@@ -364,26 +363,22 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
-      "viennaRate": 0.7,
+      "viennaRate": 1,
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 71.3,
+      "averageQualityScore": 72,
       "topCategories": [
         {
           "value": "essen",
-          "count": 3
+          "count": 2
         }
       ],
       "topTypes": [
-        {
-          "value": "bogo",
-          "count": 1
-        },
         {
           "value": "freebie",
           "count": 1
@@ -395,13 +390,13 @@
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
+        "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 73,
-      "missionFitScore": 74,
-      "coverageScore": 15,
-      "precisionScore": 77,
-      "sourceWeightScore": 63
+      "healthScore": 75,
+      "missionFitScore": 78,
+      "coverageScore": 16,
+      "precisionScore": 84,
+      "sourceWeightScore": 66
     },
     {
       "sourceKey": "instagram-apify",
@@ -709,7 +704,7 @@
       "uniqueDeals": 74,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 8,
+      "fresh1dCount": 7,
       "fresh7dCount": 66,
       "viennaCount": 70,
       "foodDrinkCount": 46,
@@ -808,9 +803,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 51,
-      "coverageScore": 51,
+      "coverageScore": 50,
       "precisionScore": 65,
-      "sourceWeightScore": 54
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "joe",
