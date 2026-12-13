@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T13:39:23.316Z",
+  "generatedAt": "2026-12-13T14:13:30.948Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -34,7 +34,7 @@
       {
         "name": "tiktok-public-search",
         "observedAt": "2026-12-13T11:11:33.288Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "public-only",
         "retryAt": "2026-12-13T14:05:30.936Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T13:11:31.135Z",
+      "feedbackUpdatedAt": "2026-12-13T14:10:22.062Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 13,
@@ -446,7 +446,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 76,
+        "confirmedSlack": 75,
         "confirmedApproved": 3,
         "observedPublic": 2
       },
@@ -2267,7 +2267,7 @@
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 1,
+      "fresh7dCount": 0,
       "viennaCount": 0,
       "foodDrinkCount": 1,
       "promoCount": 3,
@@ -2308,7 +2308,7 @@
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.3,
+      "fresh7dRate": 0,
       "viennaRate": 0,
       "foodDrinkRate": 0.3,
       "promoRate": 1,
@@ -2336,6 +2336,7 @@
       ],
       "issues": [
         "Collector-Bericht älter als 36 Stunden",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
