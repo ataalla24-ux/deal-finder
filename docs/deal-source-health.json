@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T20:09:52.439Z",
+  "generatedAt": "2026-12-13T20:20:01.480Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T19:41:35.043Z",
+      "feedbackUpdatedAt": "2026-12-13T20:12:30.249Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 12,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 651,
-    "uniqueCandidates": 628,
-    "distinctCandidates": 638,
+    "totalCandidates": 655,
+    "uniqueCandidates": 632,
+    "distinctCandidates": 642,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -78,8 +78,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 65,
-        "totalDeals": 83
+        "healthScore": 68,
+        "totalDeals": 87
       },
       {
         "sourceKey": "instagram-apify",
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 55,
-        "totalDeals": 83,
-        "fresh1dCount": 11
+        "coverageScore": 61,
+        "totalDeals": 87,
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gastro2",
@@ -195,10 +195,10 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "tiktok-browser",
-        "sourceLabel": "TikTok Browser",
-        "precisionScore": 64,
-        "totalDeals": 1
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 66,
+        "totalDeals": 87
       }
     ],
     "topWeightedSources": [
@@ -207,6 +207,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 66,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 87
       },
       {
         "sourceKey": "firecrawl5",
@@ -219,12 +225,6 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 83
       },
       {
         "sourceKey": "instagram-ai",
@@ -408,42 +408,42 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 83,
-      "uniqueDeals": 78,
+      "totalDeals": 87,
+      "uniqueDeals": 82,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 11,
-      "fresh7dCount": 70,
-      "viennaCount": 74,
-      "foodDrinkCount": 48,
-      "promoCount": 37,
+      "fresh1dCount": 15,
+      "fresh7dCount": 74,
+      "viennaCount": 77,
+      "foodDrinkCount": 49,
+      "promoCount": 40,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "🛍️ Unsere Schnitzel Box um 7,50 €: Peri Peri oder Classic, mit Reis oder Pommes",
-        "Ob Vorrat, Frühstück, Süßes oder Haushalt – sichern Sie sich unsere Top-Deals: ⚡ NUR AM MONTAG, 14.12.2026: 🥛 Ömür Joghurt (2,5 kg) – nur 3",
-        "10 % RABATT mit dem Code LISAMARIA10 🤩 golfrauschvienna"
+        "🤍 Mit einem Gutschein fürs sophie7 verschenkt ihr nicht nur Genuss, sondern auch besondere Momente an einem Ort, an dem neue Geschichten en",
+        "👑 MONDAY SPECIAL عند AL King!",
+        "Mein kostenloser 10-Minuten-Finanz-Check zeigt es dir mit einer Ampel für sechs Bereiche"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-13T18:55:03.180Z",
-        "finishedAt": "2026-12-13T19:00:19.596Z",
-        "observedAt": "2026-12-13T19:00:19.596Z",
+        "startedAt": "2026-12-13T20:10:07.684Z",
+        "finishedAt": "2026-12-13T20:19:22.681Z",
+        "observedAt": "2026-12-13T20:19:22.681Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1161,
-          "freshlyVerified": 12,
-          "retained": 71,
+          "freshPostsFetched": 240,
+          "freshlyVerified": 19,
+          "retained": 68,
           "newCollectorIds": 4
         },
-        "lastSuccessfulAt": "2026-12-13T19:00:19.596Z"
+        "lastSuccessfulAt": "2026-12-13T20:19:22.681Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
+        "newDistinct": 4,
         "currentVienna": null,
-        "confirmedSlack": 2,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": null
       },
@@ -454,21 +454,21 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
       "viennaRate": 0.9,
       "foodDrinkRate": 0.6,
-      "promoRate": 0.4,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 40
+          "count": 41
         },
         {
           "value": "shopping",
-          "count": 22
+          "count": 24
         },
         {
           "value": "kaffee",
@@ -490,11 +490,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 52
+          "count": 54
         },
         {
           "value": "gratis",
-          "count": 25
+          "count": 27
         },
         {
           "value": "bogo",
@@ -505,14 +505,12 @@
           "count": 3
         }
       ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 65,
-      "missionFitScore": 48,
-      "coverageScore": 55,
-      "precisionScore": 63,
-      "sourceWeightScore": 57
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 61,
+      "precisionScore": 66,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "instagram-apify",
