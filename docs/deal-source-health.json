@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:12:31.682Z",
+  "generatedAt": "2026-12-13T11:45:36.256Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T11:11:41.749Z",
+      "feedbackUpdatedAt": "2026-12-13T11:40:37.264Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 13,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 651,
-    "uniqueCandidates": 628,
-    "distinctCandidates": 638,
+    "totalCandidates": 648,
+    "uniqueCandidates": 625,
+    "distinctCandidates": 635,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -74,6 +74,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 73,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 77
       },
       {
         "sourceKey": "firecrawl4",
@@ -131,8 +137,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 51,
-        "totalDeals": 80,
+        "coverageScore": 50,
+        "totalDeals": 77,
         "fresh1dCount": 8
       },
       {
@@ -186,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 65,
-        "totalDeals": 80
+        "totalDeals": 77
       }
     ],
     "topWeightedSources": [
@@ -211,8 +217,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 54,
-        "totalDeals": 80
+        "sourceWeightScore": 58,
+        "totalDeals": 77
       },
       {
         "sourceKey": "gastro2",
@@ -292,7 +298,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -395,6 +400,117 @@
       "coverageScore": 15,
       "precisionScore": 77,
       "sourceWeightScore": 63
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 77,
+      "uniqueDeals": 72,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 8,
+      "fresh7dCount": 64,
+      "viennaCount": 68,
+      "foodDrinkCount": 45,
+      "promoCount": 37,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🕯️ Die Vorsorgeuntersuchung können alle ab 18 mit Wohnsitz in Österreich einmal im Jahr kostenlos machen.* Der Schwerpunkt liegt auf Herz-K",
+        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken",
+        "20 % USt"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-13T11:40:00.087Z",
+        "finishedAt": "2026-12-13T11:44:52.271Z",
+        "observedAt": "2026-12-13T11:44:52.271Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1187,
+          "freshlyVerified": 9,
+          "retained": 68,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-13T11:44:52.271Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 75,
+        "confirmedApproved": 3,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 38
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kaffee",
+          "count": 7
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 46
+        },
+        {
+          "value": "gratis",
+          "count": 26
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 51,
+      "coverageScore": 50,
+      "precisionScore": 65,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "firecrawl4",
@@ -615,118 +731,6 @@
       "coverageScore": 47,
       "precisionScore": 49,
       "sourceWeightScore": 50
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 80,
-      "uniqueDeals": 75,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 8,
-      "fresh7dCount": 66,
-      "viennaCount": 71,
-      "foodDrinkCount": 48,
-      "promoCount": 37,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🕯️ Die Vorsorgeuntersuchung können alle ab 18 mit Wohnsitz in Österreich einmal im Jahr kostenlos machen.* Der Schwerpunkt liegt auf Herz-K",
-        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken",
-        "20 % USt"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-13T10:25:06.641Z",
-        "finishedAt": "2026-12-13T10:35:33.374Z",
-        "observedAt": "2026-12-13T10:35:33.374Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1346,
-          "freshlyVerified": 4,
-          "retained": 76,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-13T09:14:56.152Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 75,
-        "confirmedApproved": 3,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 41
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kaffee",
-          "count": 7
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 49
-        },
-        {
-          "value": "gratis",
-          "count": 26
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 51,
-      "precisionScore": 65,
-      "sourceWeightScore": 54
     },
     {
       "sourceKey": "joe",
