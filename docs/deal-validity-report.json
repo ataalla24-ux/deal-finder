@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-13T22:40:46.074Z",
+  "generatedAt": "2026-12-13T22:49:30.701Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 346,
-    "allowed": 0,
+    "total": 348,
+    "allowed": 2,
     "blocked": 346,
-    "warnings": 0,
+    "warnings": 2,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 264,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -208,20 +208,20 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 7,
-        "allowed": 0,
+        "total": 8,
+        "allowed": 1,
         "blocked": 7,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 6,
           "älter als 7 Tage": 1
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 8,
-        "allowed": 0,
+        "total": 9,
+        "allowed": 1,
         "blocked": 8,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "sonstiges": 3,
           "kein konkreter Deal": 5
@@ -259,7 +259,44 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18092155139301212",
+      "title": "One extra sauce free (XMAS-13-RP)",
+      "brand": "@crepeteriawien",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/Dg474T7jZf0/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-13T13:00:00.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18106761872167127",
+      "title": "Preis-Tipp: Espresso um 1 € bei Wochenmenü",
+      "brand": "Wochenmenü",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/p/Dg5uXzcCKkG/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "startet am 2026-12-14"
+      ],
+      "sourceDate": "2026-12-13T20:21:13.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-18",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -901,7 +938,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-13T22:38:51.844Z",
+      "sourceDate": "2026-12-13T22:48:41.169Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -7116,23 +7153,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49173744997",
-    "headSha": "5584aa920e97de7cd12d8dd3121064e806b67b5f",
-    "checkoutSha": "5584aa920e97de7cd12d8dd3121064e806b67b5f",
+    "runId": "49174671982",
+    "headSha": "0a46b31cbdefd011a74fbd92c37b564852f32af8",
+    "checkoutSha": "0a46b31cbdefd011a74fbd92c37b564852f32af8",
     "triggeringRun": {
-      "runId": "49173716912",
+      "runId": "49173736864",
       "headSha": "5584aa920e97de7cd12d8dd3121064e806b67b5f",
-      "event": "schedule",
-      "name": "Firecrawl Key 4 - Gastro Discovery",
-      "startedAt": "2026-12-13T22:38:48.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49173716912"
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-13T22:39:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49173736864"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49173744997"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49174671982"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-13T22:40:46.107Z",
+    "checkedAt": "2026-12-13T22:49:32.605Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -7187,7 +7224,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-13T22:40:46.111Z",
+    "checkedAt": "2026-12-13T22:49:32.607Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
