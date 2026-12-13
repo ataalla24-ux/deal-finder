@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T10:10:49.706Z",
+  "generatedAt": "2026-12-13T10:12:56.105Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -114,16 +114,16 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 59,
-        "totalDeals": 5
-      },
-      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 55,
         "totalDeals": 24
+      },
+      {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "missionFitScore": 55,
+        "totalDeals": 9
       }
     ],
     "topCoverageSources": [
@@ -137,9 +137,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 53,
+        "coverageScore": 52,
         "totalDeals": 80,
-        "fresh1dCount": 10
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "gastro2",
@@ -185,7 +185,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 69,
+        "precisionScore": 67,
         "totalDeals": 5
       },
       {
@@ -217,7 +217,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
+        "sourceWeightScore": 58,
         "totalDeals": 80
       },
       {
@@ -408,7 +408,7 @@
       "uniqueDeals": 75,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 10,
+      "fresh1dCount": 9,
       "fresh7dCount": 67,
       "viennaCount": 71,
       "foodDrinkCount": 48,
@@ -506,9 +506,9 @@
       ],
       "healthScore": 67,
       "missionFitScore": 51,
-      "coverageScore": 53,
+      "coverageScore": 52,
       "precisionScore": 65,
-      "sourceWeightScore": 59
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "firecrawl4",
@@ -838,7 +838,7 @@
       "uniqueDeals": 3,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 5,
       "foodDrinkCount": 4,
@@ -878,7 +878,7 @@
       },
       "uniqueRate": 0.6,
       "duplicateRate": 0.4,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
@@ -907,13 +907,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
-      "coverageScore": 14,
-      "precisionScore": 69,
-      "sourceWeightScore": 49
+      "missionFitScore": 54,
+      "coverageScore": 13,
+      "precisionScore": 67,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "firecrawl2",
@@ -1125,23 +1126,23 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-12T09:29:12.567Z",
-        "finishedAt": "2026-12-12T09:31:56.044Z",
-        "observedAt": "2026-12-12T09:31:56.044Z",
+        "startedAt": "2026-12-13T10:09:37.970Z",
+        "finishedAt": "2026-12-13T10:12:18.710Z",
+        "observedAt": "2026-12-13T10:12:18.710Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl5.json",
         "counts": {
-          "rawCandidates": 4,
-          "normalizedCandidates": 4,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 4,
-          "retained": 2
+          "rawCandidates": 7,
+          "normalizedCandidates": 7,
+          "verifiedCandidates": 1,
+          "previousDeals": 1,
+          "acceptedDeals": 1,
+          "rejectedDeals": 7,
+          "retained": 1
         },
-        "durationMs": 163477,
+        "durationMs": 160740,
         "rejectedByReason": {
-          "post-verification-rejected": 4
+          "post-verification-rejected": 7
         },
         "errorCount": 1,
         "lastSuccessfulAt": "2026-12-11T07:25:25.041Z"
