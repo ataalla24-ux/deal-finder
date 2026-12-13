@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T02:58:51.932Z",
+  "generatedAt": "2026-12-13T03:03:16.138Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 639,
-    "uniqueCandidates": 614,
-    "distinctCandidates": 625,
+    "totalCandidates": 638,
+    "uniqueCandidates": 613,
+    "distinctCandidates": 624,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 73,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 77
       },
       {
         "sourceKey": "firecrawl4",
@@ -97,7 +91,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 52,
-        "totalDeals": 85
+        "totalDeals": 84
       }
     ],
     "topMissionSources": [
@@ -151,7 +145,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 41,
-        "totalDeals": 85,
+        "totalDeals": 84,
         "fresh1dCount": 0
       },
       {
@@ -223,7 +217,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
+        "sourceWeightScore": 53,
         "totalDeals": 77
       },
       {
@@ -301,6 +295,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -404,117 +399,6 @@
       "coverageScore": 15,
       "precisionScore": 77,
       "sourceWeightScore": 63
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 77,
-      "uniqueDeals": 72,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 8,
-      "fresh7dCount": 64,
-      "viennaCount": 69,
-      "foodDrinkCount": 47,
-      "promoCount": 37,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🍔 Burger kaufen – 2. Burger nur 1 €!",
-        "50% Rabatt + Code WINTER10 🎁 Link in Bio",
-        "Say hola to our Lunch Deal"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-13T01:55:12.604Z",
-        "finishedAt": "2026-12-13T01:58:26.642Z",
-        "observedAt": "2026-12-13T01:58:26.642Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 165,
-          "freshlyVerified": 13,
-          "retained": 64,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-13T01:58:26.642Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 72,
-        "confirmedApproved": 3,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 39
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 47
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 67,
-      "missionFitScore": 51,
-      "coverageScore": 49,
-      "precisionScore": 65,
-      "sourceWeightScore": 58
     },
     {
       "sourceKey": "firecrawl4",
@@ -719,15 +603,15 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 85,
-      "uniqueDeals": 80,
+      "totalDeals": 84,
+      "uniqueDeals": 79,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 4,
-      "foodDrinkCount": 83,
-      "promoCount": 35,
+      "fresh7dCount": 5,
+      "viennaCount": 3,
+      "foodDrinkCount": 82,
+      "promoCount": 34,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Onlypizza: pizza and pepsi",
@@ -783,7 +667,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 79
+          "count": 78
         },
         {
           "value": "kaffee",
@@ -805,7 +689,7 @@
         },
         {
           "value": "bogo",
-          "count": 21
+          "count": 20
         },
         {
           "value": "gratis",
@@ -829,6 +713,118 @@
       "coverageScore": 41,
       "precisionScore": 46,
       "sourceWeightScore": 47
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 77,
+      "uniqueDeals": 72,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 8,
+      "fresh7dCount": 64,
+      "viennaCount": 69,
+      "foodDrinkCount": 47,
+      "promoCount": 37,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🍔 Burger kaufen – 2. Burger nur 1 €!",
+        "50% Rabatt + Code WINTER10 🎁 Link in Bio",
+        "Say hola to our Lunch Deal"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-13T02:55:37.164Z",
+        "finishedAt": "2026-12-13T03:02:34.587Z",
+        "observedAt": "2026-12-13T03:02:34.587Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 50,
+          "freshlyVerified": 3,
+          "retained": 74,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-13T01:58:26.642Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 72,
+        "confirmedApproved": 3,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 39
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 47
+        },
+        {
+          "value": "gratis",
+          "count": 25
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 51,
+      "coverageScore": 49,
+      "precisionScore": 65,
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "joe",
