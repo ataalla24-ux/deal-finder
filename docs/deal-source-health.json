@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T08:58:12.351Z",
+  "generatedAt": "2026-12-13T09:15:37.671Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 649,
-    "uniqueCandidates": 624,
-    "distinctCandidates": 635,
+    "totalCandidates": 652,
+    "uniqueCandidates": 627,
+    "distinctCandidates": 638,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -79,7 +79,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 67,
-        "totalDeals": 77
+        "totalDeals": 80
       },
       {
         "sourceKey": "firecrawl4",
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 48,
-        "totalDeals": 77,
-        "fresh1dCount": 7
+        "coverageScore": 52,
+        "totalDeals": 80,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gastro2",
@@ -198,7 +198,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 65,
-        "totalDeals": 77
+        "totalDeals": 80
       }
     ],
     "topWeightedSources": [
@@ -224,7 +224,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 58,
-        "totalDeals": 77
+        "totalDeals": 80
       },
       {
         "sourceKey": "joe",
@@ -409,44 +409,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 77,
-      "uniqueDeals": 72,
+      "totalDeals": 80,
+      "uniqueDeals": 75,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 7,
-      "fresh7dCount": 64,
-      "viennaCount": 68,
-      "foodDrinkCount": 47,
-      "promoCount": 35,
+      "fresh1dCount": 10,
+      "fresh7dCount": 67,
+      "viennaCount": 71,
+      "foodDrinkCount": 48,
+      "promoCount": 37,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Schülerangebot: Hühnerdöner + Pepsi oder Ayran für 5,50 €",
-        "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
-        "Jeden Freitag: 30 % auf alles, was ihr konsumiert"
+        "🕯️ Die Vorsorgeuntersuchung können alle ab 18 mit Wohnsitz in Österreich einmal im Jahr kostenlos machen.* Der Schwerpunkt liegt auf Herz-K",
+        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken",
+        "20 % USt"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-13T07:55:14.981Z",
-        "finishedAt": "2026-12-13T08:02:11.653Z",
-        "observedAt": "2026-12-13T08:02:11.653Z",
+        "startedAt": "2026-12-13T09:10:03.037Z",
+        "finishedAt": "2026-12-13T09:14:56.152Z",
+        "observedAt": "2026-12-13T09:14:56.152Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 242,
-          "freshlyVerified": 10,
+          "freshPostsFetched": 823,
+          "freshlyVerified": 13,
           "retained": 67,
-          "newCollectorIds": 0
+          "newCollectorIds": 3
         },
-        "lastSuccessfulAt": "2026-12-13T08:02:11.653Z"
+        "lastSuccessfulAt": "2026-12-13T09:14:56.152Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 3,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 73,
@@ -461,19 +461,19 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.4,
       "topCategories": [
         {
           "value": "essen",
-          "count": 39
+          "count": 41
         },
         {
           "value": "shopping",
-          "count": 20
+          "count": 21
         },
         {
           "value": "kaffee",
-          "count": 8
+          "count": 7
         },
         {
           "value": "kultur",
@@ -491,11 +491,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 48
+          "count": 49
         },
         {
           "value": "gratis",
-          "count": 24
+          "count": 26
         },
         {
           "value": "freebie",
@@ -511,7 +511,7 @@
       ],
       "healthScore": 67,
       "missionFitScore": 51,
-      "coverageScore": 48,
+      "coverageScore": 52,
       "precisionScore": 65,
       "sourceWeightScore": 58
     },
@@ -1023,7 +1023,7 @@
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 2,
+      "fresh7dCount": 1,
       "viennaCount": 2,
       "foodDrinkCount": 1,
       "promoCount": 1,
@@ -1073,7 +1073,7 @@
       "uniqueRate": 0.5,
       "duplicateRate": 0.5,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0.5,
       "viennaRate": 1,
       "foodDrinkRate": 0.5,
       "promoRate": 0.5,
