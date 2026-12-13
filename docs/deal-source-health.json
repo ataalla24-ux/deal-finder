@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:11:24.122Z",
+  "generatedAt": "2026-12-13T16:47:25.739Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T16:10:31.219Z",
+      "feedbackUpdatedAt": "2026-12-13T16:40:43.187Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 12,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 649,
-    "uniqueCandidates": 626,
-    "distinctCandidates": 636,
+    "totalCandidates": 650,
+    "uniqueCandidates": 627,
+    "distinctCandidates": 637,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 73,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 80
       },
       {
         "sourceKey": "instagram-apify",
@@ -143,9 +137,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 50,
-        "totalDeals": 80,
-        "fresh1dCount": 7
+        "coverageScore": 51,
+        "totalDeals": 81,
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
@@ -198,7 +192,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 65,
-        "totalDeals": 80
+        "totalDeals": 81
       }
     ],
     "topWeightedSources": [
@@ -223,8 +217,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
-        "totalDeals": 80
+        "sourceWeightScore": 54,
+        "totalDeals": 81
       },
       {
         "sourceKey": "instagram-ai",
@@ -305,6 +299,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -407,117 +402,6 @@
       "coverageScore": 15,
       "precisionScore": 77,
       "sourceWeightScore": 63
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 80,
-      "uniqueDeals": 75,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 7,
-      "fresh7dCount": 67,
-      "viennaCount": 71,
-      "foodDrinkCount": 48,
-      "promoCount": 38,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Say hola to our Lunch Deal",
-        "🤍 📅 Freitag, 25. Dezember 2026 · 12:00–14:30 Uhr 🍽️ Erwachsene 52 € · Kinder unter 12 Jahren 15 € 🥩 Extra für Filet-Fans: 120 g Augenwei",
-        "NICHT VERPASSEN: 1+1 Döner GRATIS nurnoch heute (13.12) 🔥 📍 Rußbergstraße 9, 1210 Wien"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-13T15:25:01.205Z",
-        "finishedAt": "2026-12-13T15:33:44.033Z",
-        "observedAt": "2026-12-13T15:33:44.033Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 160,
-          "freshlyVerified": 9,
-          "retained": 71,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-13T15:33:44.033Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 73,
-        "confirmedApproved": 3,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 40
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 49
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 67,
-      "missionFitScore": 51,
-      "coverageScore": 50,
-      "precisionScore": 65,
-      "sourceWeightScore": 58
     },
     {
       "sourceKey": "instagram-apify",
@@ -815,6 +699,118 @@
       "coverageScore": 46,
       "precisionScore": 46,
       "sourceWeightScore": 48
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 81,
+      "uniqueDeals": 76,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 8,
+      "fresh7dCount": 68,
+      "viennaCount": 72,
+      "foodDrinkCount": 48,
+      "promoCount": 38,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "LÖFFEL RAUS 🥄🤎 Dein neuer Lieblingsstopp nach der Schule UM NUR 3,50 €!",
+        "Say hola to our Lunch Deal",
+        "🤍 📅 Freitag, 25. Dezember 2026 · 12:00–14:30 Uhr 🍽️ Erwachsene 52 € · Kinder unter 12 Jahren 15 € 🥩 Extra für Filet-Fans: 120 g Augenwei"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-13T16:39:58.481Z",
+        "finishedAt": "2026-12-13T16:46:49.689Z",
+        "observedAt": "2026-12-13T16:46:49.689Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1280,
+          "freshlyVerified": 10,
+          "retained": 71,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-13T15:33:44.033Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 73,
+        "confirmedApproved": 3,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 40
+        },
+        {
+          "value": "shopping",
+          "count": 22
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "kultur",
+          "count": 6
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 50
+        },
+        {
+          "value": "gratis",
+          "count": 25
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 51,
+      "coverageScore": 51,
+      "precisionScore": 65,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "joe",
