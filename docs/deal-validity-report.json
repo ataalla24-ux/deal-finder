@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-13T03:40:42.649Z",
+  "generatedAt": "2026-12-13T04:20:34.317Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 341,
-    "allowed": 0,
+    "total": 342,
+    "allowed": 1,
     "blocked": 341,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 257,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -198,10 +198,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 6,
-        "allowed": 0,
+        "total": 7,
+        "allowed": 1,
         "blocked": 6,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 5,
           "älter als 7 Tage": 1
@@ -240,7 +240,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17959494708288938",
+      "title": "Jeden Freitag: 30 % auf alles, was ihr konsumiert",
+      "brand": "Shishita Club Lounge",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/Dg0G6LgBqMa/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-11T16:00:11.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -882,7 +901,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-13T03:39:58.336Z",
+      "sourceDate": "2026-12-13T04:18:58.344Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -7006,16 +7025,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49062590359",
-    "headSha": "2206797fa8b0979ea367fd7a5dbbb1bb032d15b5",
-    "checkoutSha": "2206797fa8b0979ea367fd7a5dbbb1bb032d15b5",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49065978619",
+    "headSha": "a723b831d80707e60d5717b7aa635536a542fe12",
+    "checkoutSha": "a723b831d80707e60d5717b7aa635536a542fe12",
+    "triggeringRun": {
+      "runId": "49065127674",
+      "headSha": "71ec34968d6954aa7a875a01d822461e3bee73ef",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-13T04:08:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49065127674"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49062590359"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49065978619"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-13T03:40:42.684Z",
+    "checkedAt": "2026-12-13T04:20:34.905Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -7097,7 +7123,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-13T03:40:42.686Z",
+    "checkedAt": "2026-12-13T04:20:34.907Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
