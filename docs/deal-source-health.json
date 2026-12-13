@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:09:27.167Z",
+  "generatedAt": "2026-12-13T11:12:31.682Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,7 +33,7 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-12T21:41:19.164Z",
+        "observedAt": "2026-12-13T11:11:33.288Z",
         "status": "paused",
         "reason": "public-only",
         "retryAt": "2026-12-13T14:05:30.936Z",
@@ -43,18 +43,18 @@
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-12T21:41:19.164Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-13T09:27:55.017Z",
-        "attempted": 0,
+        "observedAt": "2026-12-13T11:11:33.288Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-14T11:10:23.848Z",
+        "attempted": 1,
         "deliveredToSlack": null
       }
     ]
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T10:40:37.697Z",
+      "feedbackUpdatedAt": "2026-12-13T11:11:41.749Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 13,
@@ -1210,14 +1210,14 @@
       "lastRun": {
         "status": "discovery-degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-12T21:40:11.726Z",
-        "finishedAt": "2026-12-12T21:41:19.164Z",
-        "observedAt": "2026-12-12T21:41:19.164Z",
+        "startedAt": "2026-12-13T11:10:21.631Z",
+        "finishedAt": "2026-12-13T11:11:33.288Z",
+        "observedAt": "2026-12-13T11:11:33.288Z",
         "evidenceFreshness": "fresh",
         "reportFile": "tiktok-scanner-report.json",
         "counts": {
-          "checkedVideos": 8,
-          "acceptedDeals": 1
+          "checkedVideos": 6,
+          "acceptedDeals": 0
         },
         "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
       },
