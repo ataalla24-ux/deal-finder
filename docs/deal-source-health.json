@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T22:06:06.274Z",
+  "generatedAt": "2026-12-13T22:12:18.248Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T21:41:20.667Z",
+      "feedbackUpdatedAt": "2026-12-13T22:11:33.507Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 12,
@@ -65,9 +65,9 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 666,
-    "uniqueCandidates": 643,
-    "distinctCandidates": 653,
-    "duplicateClusters": 10,
+    "uniqueCandidates": 641,
+    "distinctCandidates": 652,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -120,10 +120,10 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "missionFitScore": 57,
-        "totalDeals": 1
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 58,
+        "totalDeals": 2
       }
     ],
     "topCoverageSources": [
@@ -701,9 +701,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 85,
-      "uniqueDeals": 80,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 79,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 15,
       "fresh7dCount": 71,
       "viennaCount": 76,
@@ -1093,61 +1093,65 @@
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
       "totalDeals": 2,
-      "uniqueDeals": 1,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
+      "uniqueDeals": 0,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 1,
+      "fresh7dCount": 2,
       "viennaCount": 2,
       "foodDrinkCount": 1,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!",
-        "Bei merkundwuerdig beim Praterstern gibt es den ganzen Dezember ein Beef-Wellington-Menü in fünf Gängen, als Early Bird um 49 Euro oder am A"
+        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken",
+        "AKTION: Böbrek-Yürek Dürüm nur €3.90 – solange der Vorrat reicht!"
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-13T04:50:21.744Z",
-        "finishedAt": "2026-12-13T04:51:08.358Z",
-        "observedAt": "2026-12-13T04:51:08.358Z",
+        "startedAt": "2026-12-13T22:08:27.177Z",
+        "finishedAt": "2026-12-13T22:10:12.391Z",
+        "observedAt": "2026-12-13T22:10:12.391Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 5,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
+          "rawCandidates": 35,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 1,
           "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 5,
-          "retained": 2
+          "acceptedDeals": 1,
+          "rejectedDeals": 32,
+          "retained": 1
         },
-        "durationMs": 46614,
+        "durationMs": 105214,
         "rejectedByReason": {
+          "no-concrete-offer": 21,
+          "weak-food-offer": 1,
+          "alcohol-offer": 3,
           "missing-text": 2,
-          "no-concrete-offer": 3
+          "excluded-promotion-type": 3,
+          "general-recommendation": 2
         },
-        "errorCount": 5,
+        "errorCount": 3,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.5,
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 0.5,
+      "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.5,
       "promoRate": 0.5,
@@ -1171,15 +1175,13 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
-        "wenige Deals sind frischer als 1 Tag",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 47,
+      "missionFitScore": 58,
       "coverageScore": 11,
-      "precisionScore": 61,
-      "sourceWeightScore": 43
+      "precisionScore": 63,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "firecrawl5",
@@ -1587,7 +1589,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 43,
+        "confirmedSlack": 46,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
