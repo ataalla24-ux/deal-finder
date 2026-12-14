@@ -7,6 +7,7 @@ import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary,
 import { dailyCoverage, coverageDay, coverageUsername } from './instagram-daily-coverage.js';
 import { reviewedFoodGuides, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
+import { VIENNA_TAG_COUNT, isRotatingHashtag, rotatingHashtags, viennaGraphHashtags, scanViennaHashtags } from './instagram-vienna-hashtags.js';
 import { centreProfiles } from './centre-merchant-catalog.js';
 import '../sentry/instrument.mjs';
 
@@ -258,6 +259,10 @@ function shortTtlIso(now, hours) {
 }
 
 export function buildConfig(env = process.env, now = new Date()) {
+  const foodOnly = booleanEnv(env, 'META_INSTAGRAM_FOOD_SOURCES_ONLY', false);
+  const coverageMode = booleanEnv(env, 'META_INSTAGRAM_MAX_COVERAGE', false);
+  const tags = foodOnly && coverageMode ? viennaGraphHashtags(env.META_INSTAGRAM_HASHTAGS, now)
+    : foodOnly ? foodGraphHashtags(env.META_INSTAGRAM_HASHTAGS) : parseList(env.META_INSTAGRAM_HASHTAGS, DEFAULT_HASHTAGS);
   const verifiedAccounts = new Set(
     parseList(env.META_INSTAGRAM_VERIFIED_ACCOUNTS).map((item) => item.replace(/^@/, '').toLowerCase())
   );
@@ -283,10 +288,8 @@ export function buildConfig(env = process.env, now = new Date()) {
     instagramAccessToken: cleanText(env.INSTAGRAM_ACCESS_TOKEN || env.META_INSTAGRAM_ACCESS_TOKEN || '', 700),
     instagramUserId: cleanText(env.INSTAGRAM_USER_ID || env.IG_USER_ID || '', 100),
     adSearchTerms,
-    foodSourcesOnly: booleanEnv(env, 'META_INSTAGRAM_FOOD_SOURCES_ONLY', false),
-    hashtags: (booleanEnv(env, 'META_INSTAGRAM_FOOD_SOURCES_ONLY', false)
-      ? foodGraphHashtags(env.META_INSTAGRAM_HASHTAGS)
-      : parseList(env.META_INSTAGRAM_HASHTAGS, DEFAULT_HASHTAGS))
+    foodSourcesOnly: foodOnly,
+    hashtags: tags
       .map((item) => item.replace(/^#/, '').toLowerCase())
       .filter((item) => /^[a-z0-9_.äöüß]+$/i.test(item))
       .slice(0, 30),
@@ -294,7 +297,7 @@ export function buildConfig(env = process.env, now = new Date()) {
       .map((item) => item.replace(/^@/, '').toLowerCase())
       .filter((item) => /^[a-z0-9._]{1,30}$/i.test(item)),
     verifiedAccounts,
-    coverageMode: booleanEnv(env, 'META_INSTAGRAM_MAX_COVERAGE', false),
+    coverageMode,
     dailyCoverage: booleanEnv(env, 'META_INSTAGRAM_DAILY_COVERAGE', false),
     discoveryPoolLimit: numberEnv(env, 'META_INSTAGRAM_DISCOVERY_POOL_LIMIT', 200, 1, 5000),
     maxAccountsPerRun: numberEnv(env, 'META_INSTAGRAM_MAX_ACCOUNTS_PER_RUN', 20, 1, 300),
@@ -1901,6 +1904,8 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
 
   for (const tag of plannedHashtags) {
     if (globalError || budget.stats.stopped) break;
+    // Recheck the live window even for an old configuration or a cached ID.
+    if (isRotatingHashtag(tag) && !rotatingHashtags(config.profileNow()).includes(tag)) continue;
     selectedHashtags.push(tag);
     try {
       let hashtagId = cleanText(hashtagIds[tag], 100);
@@ -2303,6 +2308,9 @@ export async function runMetaInstagramCollector(options = {}) {
   config.scanNow = now;
   config.dailyCoverage = Boolean(config.dailyCoverage && config.coverageMode && config.foodSourcesOnly);
   config.profileNow = options.profileNow || (() => options.now ? now : new Date());
+  if (config.foodSourcesOnly && config.coverageMode) {
+    config.hashtags = viennaGraphHashtags(config.hashtags, now, { expand: false });
+  }
   config.hashtagReviewFeedback = options.hashtagReviewFeedback
     || readJson(path.join(path.dirname(config.statePath), 'deal-review-feedback.json'), {}).events || [];
   const state = readJson(config.statePath, {
@@ -2495,6 +2503,14 @@ export async function runMetaInstagramCollector(options = {}) {
     });
     const result = await collectInstagramGraph(config, accountCatalog, state, now, fetchImpl);
     graphObservations = graphSourceObservations(result);
+    if (config.foodSourcesOnly && config.coverageMode) {
+      report.sources.instagramGraph.viennaHashtags = {
+        catalogSize: VIENNA_TAG_COUNT,
+        rotating: config.hashtags.filter(isRotatingHashtag),
+        freshReads: result.selectedHashtags.filter(tag => graphObservations.has(`#${tag}`)),
+        captions: scanViennaHashtags(result.raw, graphObservations),
+      };
+    }
     receipts = result.receipts;
     report.sources.instagramGraph.coverage = result.coverage;
     report.sources.instagramGraph.requestBudget = result.requestBudget;

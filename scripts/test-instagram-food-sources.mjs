@@ -13,8 +13,166 @@ assert.deepEqual(selectInstagramFoodAccounts([{
 import { buildConfig, loadAccountCatalog, runMetaInstagramCollector } from '../scraper/meta-instagram-deals.js';
 import { selectCoverageAccounts, selectCoverageHashtags } from '../scraper/instagram-source-scheduler.js';
 import { runWienDealsCombined } from '../scraper/wien-deals-combined.js';
+import { VIENNA_TAG_COUNT, rotatingHashtags, captionHashtags, scanViennaHashtags } from '../scraper/instagram-vienna-hashtags.js';
 
 const now = new Date('2026-10-30T14:00:00Z');
+
+const rotationStart = Date.parse('2026-12-14T20:00:00Z');
+const hour = 3600000;
+const rotationConfig = {
+  META_INSTAGRAM_FOOD_SOURCES_ONLY: '1', META_INSTAGRAM_MAX_COVERAGE: '1',
+  META_INSTAGRAM_MAX_HASHTAGS_PER_RUN: '8', META_INSTAGRAM_HASHTAGS: FOOD_GRAPH_HASHTAGS.join(','),
+};
+
+test('the full production list enables rotation, restricted lists and Combined stay restricted', () => {
+  const full = env => buildConfig(env, new Date(rotationStart)).hashtags;
+  assert.deepEqual(full(rotationConfig), [...FOOD_GRAPH_HASHTAGS, '1010wien', 'newopeningvienna']);
+  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: '' }), full(rotationConfig));
+  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: '#wienessen,unknown' }), ['wienessen']);
+  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: 'freevienna' }), []);
+  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: '#1010WIEN, #wien, #1230Wien' }), ['wien', '1010wien']);
+  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: 'sommerinwien' }), []);
+  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_MAX_COVERAGE: '0' }), FOOD_GRAPH_HASHTAGS);
+  assert.deepEqual(foodGraphHashtags('1010wien,gratisessenwien', COMBINED_FOOD_HASHTAGS), COMBINED_FOOD_HASHTAGS);
+  assert.deepEqual(rotatingHashtags(rotationStart - 1), []);
+  assert.deepEqual(rotatingHashtags(rotationStart + 21 * hour), []);
+  assert.deepEqual(rotatingHashtags(new Date(NaN)), []);
+});
+
+test('each rolling seven days stays within 30 including Combined, reruns, retries and late media fetches', () => {
+  const all = new Set(FOOD_GRAPH_HASHTAGS);
+  const window = new Map();
+  const topics = new Set();
+  const areas = new Set();
+  const finishDelay = 65 * 60_000;
+  // A new distinct tag can only increase the rolling union at its opening.
+  // Assume every search is used at both extremes, even with no saved state.
+  for (let day = 0; day < 3 * 24; day++) {
+    const start = rotationStart + day * 24 * hour;
+    const end = start + 21 * hour - 1;
+    const active = rotatingHashtags(start);
+    assert.deepEqual(rotatingHashtags(end), active);
+    assert.deepEqual(rotatingHashtags(end + 1), []);
+    assert.deepEqual(rotatingHashtags(start + 24 * hour - 1), []);
+    assert.equal(active.length, day % 2 ? 1 : 2);
+    for (const [tag, last] of window) if (start - last > 168 * hour) window.delete(tag);
+    for (const tag of active) {
+      window.set(tag, end + finishDelay);
+      all.add(tag);
+      const hits = captionHashtags('#' + tag);
+      hits.topics.forEach(t => topics.add(t));
+      hits.districts.forEach(n => areas.add(n));
+    }
+    const union = new Set([...COMBINED_FOOD_HASHTAGS, ...FOOD_GRAPH_HASHTAGS, ...window.keys()]);
+    assert(union.size <= 30, day + ' would search ' + union.size);
+    if (day === 23) {
+      assert.equal(all.size, 54);
+      assert.equal(areas.size, 23);
+      assert.deepEqual([...topics].sort(), ['discount', 'free', 'gratis', 'kostenlos', 'offer', 'opening']);
+    }
+  }
+  assert.equal(VIENNA_TAG_COUNT, all.size);
+});
+
+test('real scheduler gives all 23 districts and 13 topics a turn inside existing food, retry and discovery rules', () => {
+  const state = { hashtagPerformance: {} };
+  const reached = new Set();
+  for (let step = 0; step < 24 * 24; step++) {
+    const now = new Date(rotationStart + step * hour);
+    const config = buildConfig(rotationConfig, now);
+    const tags = selectCoverageHashtags(config.hashtags, config, state, now);
+    assert(tags.length <= 8);
+    assert(tags.filter(tag => !isDedicatedFoodHashtag(tag)).length <= 2);
+    for (const tag of tags) {
+      reached.add(tag);
+      const old = state.hashtagPerformance[tag];
+      if (old) assert(+now - Date.parse(old.lastRunAt) >= 3 * hour);
+      state.hashtagPerformance[tag] = { runs: (old?.runs || 0) + 1, recentFetched: 5,
+        recentNewAccepted: isDedicatedFoodHashtag(tag) ? 5 : 0, lastRunAt: now.toISOString() };
+    }
+  }
+  assert.equal(reached.size, 54);
+});
+
+test('local hashtag matching handles exact German spellings, all postcodes and unique fresh captions only', () => {
+  for (let i = 1; i <= 23; i++) {
+    const postal = 1000 + i * 10;
+    assert.deepEqual(captionHashtags('#' + postal + 'Wien #Wien' + postal).districts, [i]);
+  }
+  assert.deepEqual(captionHashtags('#Neueröffnung #Rabatte #Angebote #FREE #Kostenlos #Gratis #gratis').topics,
+    ['opening', 'discount', 'offer', 'free', 'kostenlos', 'gratis']);
+  assert.deepEqual(captionHashtags('#Landstraße #RudolfsheimFuenfhaus #Wa\u0308hring #Doebling').districts, [3,15,18,19]);
+  assert.deepEqual(captionHashtags('sale#free #freezer #glutenfree #free_shipping #1010wiener #rabattcode'),
+    { districts: [], topics: [] });
+  assert.deepEqual(captionHashtags('https://x.at/#1010wien www.x.at/?q=#free ##rabatt ##wien1 #gratis.pro #gratis-abo /#gratis'),
+    { districts: [], topics: [] });
+  const row = (id, caption) => ({ context: { sourceName: '@merchant' }, item: { id, caption } });
+  const one = row('a', 'Pizza #gratis #gratis #1010Wien');
+  const unrelated = row('b', 'Software #Free');
+  const cached = row('c', 'Pizza #wien #kostenlos');
+  const stats = scanViennaHashtags([one, structuredClone(one), unrelated, cached],
+    new Map([['@merchant', new Map([['a', null], ['b', null]])]]));
+  assert.deepEqual(stats, { posts: 2, matched: 2, districts: { 1: 1 }, topics: { gratis: 1, free: 1 } });
+  assert.equal(one.context.mediaPriorityBoost, 15);
+  assert.equal(unrelated.context.mediaPriorityBoost, undefined);
+  assert.equal(cached.context.mediaPriorityBoost, undefined);
+});
+
+test('collector searches new tags, respects holds, cached IDs and cutoffs and never derives city proof from a district', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-tag-rotation-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = name => path.join(dir, name + '.json');
+  fs.writeFileSync(file('empty'), JSON.stringify({ accounts: [] }));
+  const paths = { watchlistPath: file('empty'), registryPath: file('empty'), publishedPath: file('empty'), candidatePaths: [] };
+  const now = new Date(rotationStart + hour);
+  const config = {
+    ...buildConfig(rotationConfig, now), instagramAccessToken: 'FAKE', instagramUserId: '123',
+    hashtags: rotatingHashtags(now), statePath: file('state'), reportPath: file('report'), graphEvidencePath: file('evidence'),
+    outputPath: file('output'), mediaOcrEnabled: false, mediaLlmEnabled: false, maxGraphRequests: 8,
+  };
+  const simulate = async ({ state = {}, clock = now, stop = false } = {}) => {
+    fs.writeFileSync(file('state'), JSON.stringify(state));
+    const calls = [];
+    const result = await runMetaInstagramCollector({ env: {}, now, config, paths, write: false, profileNow: () => clock,
+      scanState: { version: 1, sources: {} }, peerScanStatePath: file('peer'), fetchImpl: async url => {
+        const { pathname, searchParams } = new URL(url);
+        const tag = searchParams.get('q');
+        calls.push(tag || pathname);
+        if (tag) return Response.json({ data: [{ id: tag === '1010wien' ? '1234' : '5678' }] },
+          stop ? { headers: { 'x-app-usage': '{"call_count":95}' } } : undefined);
+        assert(pathname.endsWith('/recent_media'));
+        const post = { id: '17956370598344176', media_type: 'IMAGE', timestamp: now.toISOString(),
+          permalink: 'https://www.instagram.com/p/DgATgxgNNlu/', caption: 'Heute 1+1 gratis auf alle Pizzen #gratis #1010wien' };
+        return Response.json({ data: pathname.includes('/1234/') ? [post] : [] });
+      } });
+    return { calls, ...result, graph: result.report.sources.instagramGraph };
+  };
+  const first = await simulate();
+  assert.equal(first.shouldFail, false);
+  assert.equal(first.calls.length, 4);
+  assert.deepEqual(first.graph.viennaHashtags.freshReads.sort(), ['1010wien', 'newopeningvienna']);
+  assert.equal(first.graph.viennaHashtags.captions.districts[1], 1);
+  assert.equal(first.graph.accepted, 0);
+  assert.equal(first.report.totalDeals, 0);
+  const state = { hashtagIds: { '1010wien': '1234' },
+    sourceFailures: { hashtags: { newopeningvienna: { code: '100', count: 1, lastFailedAt: now.toISOString(),
+      cooldownUntil: new Date(+now + 72 * hour).toISOString() } } } };
+  const cached = await simulate({ state });
+  assert.equal(cached.calls.length, 1);
+  assert.match(cached.calls[0], /\/1234\/recent_media$/);
+  assert.deepEqual(cached.graph.viennaHashtags.freshReads, ['1010wien']);
+  const expired = await simulate({ state, clock: new Date(rotationStart + 21 * hour) });
+  assert.equal(expired.calls.length, 0);
+  assert.deepEqual(expired.graph.viennaHashtags.freshReads, []);
+  const held = await simulate({ stop: true });
+  assert.equal(held.calls.length, 1);
+  assert.deepEqual(held.graph.viennaHashtags.freshReads, []);
+  assert.equal(held.graph.requestBudget.stopped, true);
+  config.hashtags = ['#FREEVIENNA', ' freevienna ', 'unknown', '1190wien'];
+  const outside = await simulate();
+  assert.equal(outside.calls.length, 0);
+  assert.deepEqual(outside.graph.plannedHashtags, []);
+});
 
 test('both Graph searches share a bounded evergreen pool already used by these jobs', () => {
   const previousUnion = new Set('gratiswien gratisinwien wiengastro wienessen wienkaffee wienaktion wienrabatt wiengutschein neueröffnungwien wienangebote wienangebot wiengratis viennadeals wienerdeals happyhourvienna wien vienna viennafood wienevents wientipps wienfamilie sommerinwien wienergastro essenwien viennaeats viennaevents viennarestaurants wienfood wienisst wienfoodie wienstreetfood'.split(' '));

@@ -1,6 +1,7 @@
 import { isFoodDrinkSource } from './food-discovery-utils.js';
 import { inferInstagramAccountRole } from './instagram-entity-resolution.js';
 import { isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
+import { isRotatingHashtag } from './instagram-vienna-hashtags.js';
 import { dailyCoverage } from './instagram-daily-coverage.js';
 import { DAILY_GUIDE_GOAL, isViennaFoodGuide } from './instagram-food-bloggers.js';
 
@@ -283,9 +284,12 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
     add(oldest);
     const foods = ranked.filter(isDedicatedFoodHashtag);
     const discovery = ranked.filter((tag) => !isDedicatedFoodHashtag(tag));
-    // Let the already configured, due Vienna opening tag compete in the two
-    // discovery slots. Keep the oldest-due reservation and food quota intact.
-    if (limit >= 8) discovery.sort((a, b) => Number(b === 'neueröffnungwien') - Number(a === 'neueröffnungwien'));
+    // Include time-limited searches inside the existing two discovery slots.
+    // Keep the opening tag, the oldest-due reservation and the food quota.
+    if (limit >= 8) {
+      const priority = tag => tag === 'neueröffnungwien' ? 2 : Number(isRotatingHashtag(tag));
+      discovery.sort((a, b) => priority(b) - priority(a));
+    }
     const priority = [...foods.slice(0, 6), ...discovery, ...foods.slice(6)];
     for (const tag of priority) {
       if (selected.length >= limit) break;

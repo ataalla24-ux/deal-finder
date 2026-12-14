@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DAILY_GUIDE_GOAL } from '../scraper/instagram-food-bloggers.js';
+import { VIENNA_TAG_COUNT, rotatingHashtags } from '../scraper/instagram-vienna-hashtags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +34,30 @@ for (const [sourceName, source] of Object.entries(report?.sources || {})) {
   }
   if (!Number.isFinite(Number(source?.fetched))) fail(`${sourceName}.fetched is missing`);
   if (!Array.isArray(source?.errors)) fail(`${sourceName}.errors is missing`);
+}
+
+const tags = report.sources?.instagramGraph?.viennaHashtags;
+const tagLines = [];
+if (tags) {
+  const { rotating, freshReads, captions } = tags;
+  const observed = (report.sources.instagramGraph.coverage || [])
+    .filter(row => row.pages > 0 && !row.cacheHit && row.source?.startsWith('#')).map(row => row.source.slice(1));
+  const active = rotatingHashtags(Date.parse(report.generatedAt));
+  const validCounts = (counts, validKey) => counts && typeof counts === 'object' && !Array.isArray(counts)
+    && Object.entries(counts).every(([key, n]) => validKey(key) && Number.isSafeInteger(n) && n > 0 && n <= captions.matched);
+  if (tags.catalogSize !== VIENNA_TAG_COUNT || !Array.isArray(rotating) || new Set(rotating).size !== rotating.length
+      || rotating.some(tag => !active.includes(tag)) || !Array.isArray(freshReads)
+      || new Set(freshReads).size !== freshReads.length || freshReads.length !== observed.length
+      || freshReads.some(tag => !observed.includes(tag) || !report.selectedHashtags.includes(tag))
+      || report.selectedHashtags.length > report.discoveryBudget.maxHashtagsPerRun
+      || !Number.isSafeInteger(captions?.posts) || !Number.isSafeInteger(captions.matched)
+      || captions.matched < 0 || captions.matched > captions.posts
+      || !validCounts(captions.districts, key => /^(?:[1-9]|1\d|2[0-3])$/.test(key))
+      || !validCounts(captions.topics, key => ['opening','discount','offer','free','kostenlos','gratis'].includes(key))) {
+    fail('invalid Instagram hashtag coverage');
+  }
+  tagLines.push(`- Vienna hashtags — ${tags.catalogSize} in catalog, ${rotating.length} in rotation now, ${freshReads.length} fresh reads including ${freshReads.filter(tag => rotating.includes(tag)).length} rotating tags.`,
+    `- Caption matches — ${captions.matched} of ${captions.posts} posts with captions, ${Object.keys(captions.districts).length} districts represented.`);
 }
 
 const daily = report.accountCoverage?.daily;
@@ -86,6 +111,7 @@ const summary = [
   `- First checks this run: ${report.accountCoverage?.firstChecksThisRun || 0}`,
   `- Shared quota: ${(report.sources?.instagramGraph?.sharedQuota || report.sources?.adLibrary?.sharedQuota)?.requests || 0} calls, current operational budget ${(report.sources?.instagramGraph?.sharedQuota || report.sources?.adLibrary?.sharedQuota)?.limitPerHour || 'unknown'}/hour; highest usage ${(report.sources?.instagramGraph?.sharedQuota || report.sources?.adLibrary?.sharedQuota)?.highestUsagePercent || 0}%; not a published Meta maximum`,
   `- Selected hashtags: ${Array.isArray(report.selectedHashtags) ? report.selectedHashtags.length : 0}/${report.discoveryBudget?.hashtagPoolSize || 0}`,
+  ...tagLines,
   `- Hashtag posts accepted: ${Object.values(report.sources?.instagramGraph?.hashtagYield || {}).reduce((sum, row) => sum + Number(row?.recentAccepted || 0), 0)}`,
   '',
 ].join('\n');

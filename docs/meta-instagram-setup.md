@@ -92,7 +92,10 @@ added as discovery candidates. Final app approvals reserve recurring account slo
 lowers account priority, and blocked providers are excluded. Normal expiry does not count as a quality
 rejection.
 
-The high-intent pool rotates every two hours while preserving proven tags. Merchant and scout slots
+The full list of 18 core terms (also the default) enables the
+[Vienna hashtag rotation](instagram-graph-coverage.md#vienna-hashtag-rotation)
+in the food-only coverage workflow. An explicit subset restricts the search.
+Merchant and scout slots
 prefer accounts outside the six-hour rescan window, so the same top profiles no longer consume every
 run. Repeatedly invalid accounts
 and hashtags receive exponentially longer cooldowns instead of consuming API quota every run. Keep the

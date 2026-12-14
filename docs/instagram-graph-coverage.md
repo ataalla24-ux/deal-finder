@@ -76,9 +76,30 @@ Meta documents Platform limits for Business Discovery and Hashtag Search as
 `200 × active app users` per rolling hour, plus processing-time and unpublished
 user limits. 150 is our safety budget for a single-user assumption, not a Meta
 guarantee. Header-based pauses remain necessary. Hashtag discovery still has its
-separate 30-distinct-hashtags/7-day cap; current configured pool union is 28.
+separate cap of 30 distinct hashtags per account in any rolling seven days.
 Sources: [Meta rate limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/)
-and [hashtag search](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/hashtag-search/).
+and [hashtag search](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-facebook-login/hashtag-search).
+
+### Vienna hashtag rotation
+
+The main collector keeps 18 core terms available, including all terms used
+by Combined. In a 24-day cycle it also offers one search per district and
+13 searches for openings, discounts, offers and giveaways. One or two of
+these 36 terms become eligible each day at 20:00 UTC for 21 hours. Any
+eight consecutive days offer 12 extra terms. A slot reopens after at least
+171 hours, leaving more than seven days even if a run lasts 65 minutes.
+This accounts for cached-ID requests and retries without relying on saved
+successes. Keep the UTC schedule stable across deployments. When changing
+slot assignments, let the old terms age out before admitting replacements.
+
+The eight-tag run cap, two discovery slots, cooldowns and shared API
+budget still apply. A search can miss its window. Recent media cannot
+recover an entire rotation. The collector also examines post captions
+already returned by Graph for all districts and topics in every run.
+These matches can raise the priority of food posts in the existing OCR
+queue. They grant no location, ownership, deal or publication authority.
+The report separates successful non-cached searches from caption matches
+under `sources.instagramGraph.viennaHashtags`.
 
 Reports include `requestBudget` and per-source `coverage`: pages, distinct/new
 posts, stop reason, continuation and cache hits. `newPosts` means new to that

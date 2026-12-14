@@ -61,10 +61,10 @@ event snapshot from before the preceding serialized job saved its scan state.
 
 ## Hashtags and cost controls
 
-The existing configured 28-tag pool is retained. Wien Combined's configured
-ten tags are already a subset, keeping their union below Meta's 30 distinct
-hashtags per connected account per rolling seven days. No new speculative
-hashtags or account credentials are created.
+The [Vienna hashtag rotation](instagram-graph-coverage.md#vienna-hashtag-rotation)
+keeps 18 tags available and rotates 36 additional terms through the other
+12 slots. Combined uses a subset of the 18. Both workflows together stay
+within 30 distinct hashtags per connected account per rolling seven days.
 
 Choose up to eight due tags per run: reward fresh candidate yield with sample
 smoothing; prioritize food and concrete benefit tags; reserve exploration for
