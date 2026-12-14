@@ -1,16 +1,16 @@
 {
-  "startedAt": "2026-12-14T12:11:40.902Z",
-  "finishedAt": "2026-12-14T12:13:02.380Z",
-  "lastUpdated": "2026-12-14T12:13:02.380Z",
+  "startedAt": "2026-12-14T13:23:32.480Z",
+  "finishedAt": "2026-12-14T13:24:31.457Z",
+  "lastUpdated": "2026-12-14T13:24:31.457Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49283004917",
-    "headSha": "c057bdf28a7f48f793de429565371c27aaab33ca",
-    "checkoutSha": "c057bdf28a7f48f793de429565371c27aaab33ca",
+    "runId": "49296175659",
+    "headSha": "0175346aefbcab00d54b249e3de788c8b291292f",
+    "checkoutSha": "0175346aefbcab00d54b249e3de788c8b291292f",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49283004917"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49296175659"
   },
   "status": "discovery-degraded",
   "outputPreserved": true,
@@ -131,34 +131,17 @@
   "discovered": 0,
   "apiCandidates": 0,
   "apiDiscovery": {
-    "errors": [
-      {
-        "keyword": "wien gratis 14 dezember 2026",
-        "offset": 0,
-        "error": "TikTok returned a provider error",
-        "status": 200,
-        "code": "provider-error",
-        "providerCode": "2483",
-        "providerSignal": "login-required"
-      }
-    ],
-    "attemptedRequests": 1,
-    "emptyResponses": 0,
+    "errors": [],
+    "attemptedRequests": 0,
     "rawItems": 0,
-    "normalizedItems": 0,
-    "ignoredItems": 0,
-    "stoppedReason": "provider-error",
     "nextRetryAt": "2026-12-15T12:26:29.764Z",
+    "stoppedReason": "public-only",
+    "publicAccessCheckedAt": "2026-12-14T13:23:34.647Z",
+    "searchLoginOnlyPause": true,
     "nextKeywordIndex": 2,
-    "checkedBy": {
-      "repository": "ataalla24-ux/deal-finder",
-      "runId": "49285761927",
-      "headSha": "dad84f457f2cac8ba9dfd317efe5ab160f9f3390",
-      "checkoutSha": "dad84f457f2cac8ba9dfd317efe5ab160f9f3390",
-      "triggeringRun": null,
-      "event": "workflow_dispatch",
-      "runAttempt": "1",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49285761927"
+    "boundedRetry": {
+      "mode": "single-request",
+      "failures": 2
     },
     "lastFailure": {
       "status": 200,
@@ -178,37 +161,13 @@
         "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49285761927"
       }
     },
-    "boundedRetry": {
-      "mode": "single-request",
-      "failures": 2
-    },
-    "transport": "direct-browser-search",
-    "navigations": 1,
-    "searchRequests": 1,
-    "siteAdjustedSearchRequests": 1,
-    "lastSearchResponse": {
-      "status": 200,
-      "declaredBytes": 125,
-      "decodedBytes": 125,
-      "retryAfterProvided": false,
-      "bodyState": "json"
-    },
-    "homepageNavigation": "same-origin-redirect",
-    "normalizedCandidates": 0,
-    "inspectedPublicLinks": 0
+    "publicNextRetryAt": "",
+    "publicVideoLinks": 0
   },
   "searchDiscovery": {
-    "errors": [
-      {
-        "query": "site:tiktok.com wien 2 für 1 essen",
-        "error": "Search challenge; no bypass attempted",
-        "httpStatus": 403,
-        "retryAt": "",
-        "retryAfterProvided": false
-      }
-    ],
-    "attemptedQueries": 1,
-    "stoppedReason": "search-unavailable",
+    "errors": [],
+    "attemptedQueries": 0,
+    "stoppedReason": "search-cooldown",
     "nextRetryAt": "2026-12-15T12:11:41.329Z",
     "lastAttemptAt": "2026-12-14T12:11:41.055Z",
     "boundedRetry": {
@@ -230,11 +189,60 @@
       "nextIndex": 0
     }
   },
-  "pendingIndexedTikTokLinks": [],
+  "pendingIndexedTikTokLinks": [
+    {
+      "url": "https://www.tiktok.com/@foodwithly/video/7717991334652431655",
+      "sources": [
+        "tavily"
+      ],
+      "firstSeenAt": "2026-12-14T13:24:25.140Z",
+      "tavilyFamilies": [
+        "loyalty"
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@schwestern.bazar/video/7717001311941709078",
+      "sources": [
+        "tavily"
+      ],
+      "firstSeenAt": "2026-12-14T13:24:25.140Z",
+      "tavilyFamilies": [
+        "price"
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@caseycwolf/video/7718439464678313238",
+      "sources": [
+        "tavily"
+      ],
+      "firstSeenAt": "2026-12-14T13:24:25.140Z",
+      "tavilyFamilies": [
+        "tasting"
+      ]
+    }
+  ],
   "originalInspections": {
     "version": 1,
     "maxAgeDays": 7,
     "entries": [
+      {
+        "url": "https://www.tiktok.com/@zushimoment/video/7717324487418580246",
+        "attemptedAt": "2026-12-14T13:24:30.904Z",
+        "verifiedAt": "2026-12-14T13:24:30.904Z",
+        "publishedAt": "2026-12-10T11:00:00.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein starkes Gratis-/Deal-Signal",
+        "retryAt": "2026-12-14T19:24:30.904Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@the.frugal.foodie4/video/7717059050147532045",
+        "attemptedAt": "2026-12-14T13:24:27.991Z",
+        "verifiedAt": "2026-12-14T13:24:27.991Z",
+        "publishedAt": "2026-12-08T22:10:50.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-14T19:24:27.991Z"
+      },
       {
         "url": "https://www.tiktok.com/@umuditestet/video/7718413903994113313",
         "attemptedAt": "2026-12-14T12:13:01.669Z",
@@ -805,20 +813,20 @@
     ]
   },
   "inspectionReuse": {
-    "deferredOriginals": 0,
+    "deferredOriginals": 3,
     "oldOriginals": 0,
-    "mutableOrUnavailable": 0
+    "mutableOrUnavailable": 3
   },
   "tavilyDiscovery": {
     "status": "completed",
     "nextRetryAt": "",
-    "nextQueryIndex": 3,
+    "nextQueryIndex": 20,
     "attemptedQueries": 18,
-    "indexRows": 177,
+    "indexRows": 166,
     "nextFocusIndex": 0,
     "nextViennaFocusIndex": 1,
     "accessMode": "keyed",
-    "queryIndex": 117,
+    "queryIndex": 3,
     "usageChecks": 1,
     "usageHttpStatus": 200,
     "completedQueries": 18,
@@ -846,25 +854,19 @@
     },
     "videoRows": {
       "invalidOrOtherUrl": 161,
-      "repeatedVideo": 5,
-      "distinctVideo": 11,
+      "repeatedVideo": 0,
+      "distinctVideo": 5,
       "beyondLimit": 0
     },
     "completedQueriesByFamily": {
-      "meal": 2,
-      "tasting": 3,
-      "price": 4,
-      "opening": 5,
-      "loyalty": 2,
-      "two-for-one": 1
+      "meal": 3,
+      "opening": 6,
+      "loyalty": 1,
+      "price": 2,
+      "two-for-one": 4,
+      "tasting": 1
     },
     "httpStatus": 200,
-    "completedAhead": {
-      "planId": "2e74dfd129f875ae37110bb96692d78604ef806a056b52334b08bdd4f038fdf8",
-      "indices": [
-        4
-      ]
-    },
     "tikTokStatus": "completed",
     "scheduledStarts": [
       {
@@ -1632,41 +1634,70 @@
           "c89ab5e245d4441bbe7faf81245c0c4f28933e4ed5f9f1694046b94aad0dd4f1"
         ],
         "campaignHashes": []
+      },
+      {
+        "at": "2026-12-14T13:23:32.480Z",
+        "families": {
+          "opening": {
+            "completedQueries": 6
+          },
+          "two-for-one": {
+            "completedQueries": 4
+          },
+          "loyalty": {
+            "completedQueries": 1,
+            "originalReads": 1
+          },
+          "tasting": {
+            "completedQueries": 1
+          },
+          "meal": {
+            "completedQueries": 3
+          },
+          "price": {
+            "completedQueries": 2,
+            "originalReads": 1,
+            "newCurrentViennaOriginals": 1
+          }
+        },
+        "videoHashes": [
+          "566a03daa17692e9670749b80e26cdc927046ccfd99dcc0d327d2ebbc3a0d68d"
+        ],
+        "campaignHashes": []
       }
     ],
-    "canonicalVideoLinks": 11,
-    "publicPageAttempts": 9,
+    "canonicalVideoLinks": 5,
+    "publicPageAttempts": 2,
     "instagramSearch": {
       "status": "completed",
       "attemptedQueries": 1,
-      "indexRows": 20,
-      "canonicalLinks": 18,
-      "productionQueryId": "vienna-bogo-restaurant-coffee",
+      "indexRows": 0,
+      "canonicalLinks": 0,
+      "productionQueryId": "vienna-opening-benefits",
       "productionQueryPlanVersion": 1,
       "nextProductionQueryCursor": {
         "version": 1,
-        "nextTopicId": "vienna-opening-benefits"
+        "nextTopicId": "vienna-bogo-restaurant-coffee"
       }
     },
-    "publicPagesWithDatedOriginal": 9,
+    "publicPagesWithDatedOriginal": 2,
     "acceptedDeals": 0
   },
   "coverage": {
     "directRowsChecked": 0,
     "uniqueDirectVideosChecked": 0,
-    "publicPageAttempts": 9,
-    "publicPagesWithOriginal": 9,
-    "publicPagesWithDatedOriginal": 9,
-    "uniquePublicVideosChecked": 9,
-    "uniqueVideosChecked": 9
+    "publicPageAttempts": 2,
+    "publicPagesWithOriginal": 2,
+    "publicPagesWithDatedOriginal": 2,
+    "uniquePublicVideosChecked": 2,
+    "uniqueVideosChecked": 2
   },
   "accepted": 0,
-  "initialRejected": 9,
-  "finalRejected": 9,
+  "initialRejected": 2,
+  "finalRejected": 2,
   "rejectionReasons": {
-    "kein eindeutiges Wien-Signal": 6,
-    "kein starkes Gratis-/Deal-Signal": 2,
-    "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 1
+    "kein eindeutiges Wien-Signal": 1,
+    "kein starkes Gratis-/Deal-Signal": 1
   },
   "mediaConfig": {
     "maxAgeHours": 72,
@@ -1706,128 +1737,33 @@
     "errors": []
   },
   "timings": {
-    "apiDiscoveryMs": 47,
-    "searchDiscoveryMs": 81116,
+    "apiDiscoveryMs": 29,
+    "searchDiscoveryMs": 56758,
     "mediaRescueMs": 1,
-    "totalScannerMs": 81478
+    "totalScannerMs": 58977
   },
-  "discoveryErrors": [
-    {
-      "query": "site:tiktok.com wien 2 für 1 essen",
-      "error": "Search challenge; no bypass attempted",
-      "httpStatus": 403,
-      "retryAt": "",
-      "retryAfterProvided": false
-    }
-  ],
-  "apiErrors": [
-    {
-      "keyword": "wien gratis 14 dezember 2026",
-      "offset": 0,
-      "error": "TikTok returned a provider error",
-      "status": 200,
-      "code": "provider-error",
-      "providerCode": "2483",
-      "providerSignal": "login-required"
-    }
-  ],
+  "discoveryErrors": [],
+  "apiErrors": [],
   "rejected": [
     {
-      "url": "https://www.tiktok.com/@umuditestet/video/7717709920623136033",
+      "url": "https://www.tiktok.com/@the.frugal.foodie4/video/7717059050147532045",
       "keyword": "",
       "reason": "kein eindeutiges Wien-Signal",
-      "title": "📍Grill Mood, ein sympathisches Pärchen kämpft um seine Existenz- wegen der Baustelle bleiben die Kunden aus Adresse: Heinrich-Plett-Allee 30, 28259 Bremen #fyp #foodspot #bremen #döner",
-      "description": "📍Grill Mood, ein sympathisches Pärchen kämpft um seine Existenz- wegen der Baustelle bleiben die Kunden aus Adresse: Heinrich-Plett-Allee 30, 28259 Bremen #fyp #foodspot #bremen #döner",
-      "ownerUsername": "umuditestet",
-      "pubDate": "2026-12-10T16:16:17.000Z",
+      "title": "🍚 Teriyaki Madness: Dec 11, buy any regular or large bowl, get a FREE junior or regular Chicken Teriyaki Bowl. Join Mad Rewards by Dec 10. In-store, online or app. One use per offer; participating locations. Save, share & follow!",
+      "description": "🍚 Teriyaki Madness: Dec 11, buy any regular or large bowl, get a FREE junior or regular Chicken Teriyaki Bowl. Join Mad Rewards by Dec 10. In-store, online or app. One use per offer; participating locations. Save, share & follow!",
+      "ownerUsername": "the.frugal.foodie4",
+      "pubDate": "2026-12-08T22:10:50.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@schwestern.bazar/video/7717001311941709078",
-      "keyword": "",
-      "reason": "Gewinnspiel/Verlosung statt direkt nutzbarem Deal",
-      "title": "Sorry Männer, dieser Sonntag gehört UNS! 🤭💗 Ein Tag voller Shopping, Genuss, Beauty, kreativer Workshops und unvergesslicher Momente – exklusiv für Frauen & Kinder! 🎁 Gewinne im Wert von 2.500 € 🛍️ 100 begehrte Goodiebags 🍰 Kulinarische Highlights ✨ EINTRITT FREI 📅 Sonntag, 13.12.2026 ⏰ 12–20 Uhr 📍 Paradies Event, Wien Markiere deine Mädels und macht euch einen wunderschönen Sonntag bei uns! 🥹💕 #schwesternbazar #wien #frauenevent #wienevents #shoppingwien",
-      "description": "Sorry Männer, dieser Sonntag gehört UNS! 🤭💗 Ein Tag voller Shopping, Genuss, Beauty, kreativer Workshops und unvergesslicher Momente – exklusiv für Frauen & Kinder! 🎁 Gewinne im Wert von 2.500 € 🛍️ 100 begehrte Goodiebags 🍰 Kulinarische Highlights ✨ EINTRITT FREI 📅 Sonntag, 13.12.2026 ⏰ 12–20 Uhr 📍 Paradies Event, Wien Markiere deine Mädels und macht euch einen wunderschönen Sonntag bei uns! 🥹💕 #schwesternbazar #wien #frauenevent #wienevents #shoppingwien",
-      "ownerUsername": "schwestern.bazar",
-      "pubDate": "2026-12-08T18:26:32.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@caseycwolf/video/7718439464678313238",
+      "url": "https://www.tiktok.com/@zushimoment/video/7717324487418580246",
       "keyword": "",
       "reason": "kein starkes Gratis-/Deal-Signal",
-      "title": "You never know when I’m gonna pop up to gift you some delicious Manner gift packages! I had SO much fun brightening people’s days with these perfect holiday gifts 🥰 #vienna #viennaaustra #manner",
-      "description": "You never know when I’m gonna pop up to gift you some delicious Manner gift packages! I had SO much fun brightening people’s days with these perfect holiday gifts 🥰 #vienna #viennaaustra #manner",
-      "ownerUsername": "caseycwolf",
-      "pubDate": "2026-12-12T15:27:16.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@flitzeemmi/video/7716891115588275489",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Anzeige Essen fällt mir meistens bei Migräne eher schwer… aber mache mir gleich trotzdem was.",
-      "description": "Anzeige Essen fällt mir meistens bei Migräne eher schwer… aber mache mir gleich trotzdem was.",
-      "ownerUsername": "flitzeemmi",
-      "pubDate": "2026-12-08T11:18:58.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@foodwithly/video/7717991334652431655",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Anzeige | Pho im Winter = bestes Essen 🇻🇳🍲 Quang Anh Too 📍 Braunschweig Einfach mit dem Code FOODLY bei @Uber Eats bestellen 🖤💚 Neukunde bei Uber Eats? Code: FOODLY 2x12€ Rabatt, 20€ Mindestbestellwert. Nur in Deutschland & für Neukunden. AGB: https://t.uber.com/creator-agb. #vietnamesisch #vietnam #braunschweig #braunschweigcity #pho",
-      "description": "Anzeige | Pho im Winter = bestes Essen 🇻🇳🍲 Quang Anh Too 📍 Braunschweig Einfach mit dem Code FOODLY bei @Uber Eats bestellen 🖤💚 Neukunde bei Uber Eats? Code: FOODLY 2x12€ Rabatt, 20€ Mindestbestellwert. Nur in Deutschland & für Neukunden. AGB: https://t.uber.com/creator-agb. #vietnamesisch #vietnam #braunschweig #braunschweigcity #pho",
-      "ownerUsername": "foodwithly",
-      "pubDate": "2026-12-11T10:28:20.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@jco.indonesia/video/7716908921922784520",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Your old favorites, now in a whole new way to indulge! 👀🍦🍩 A familiar taste, a fresh new experience. Get ready to rediscover your favorites with **J.COOL Signature Series**. Something delicious is coming your way! Stay tuned, J.CO Lovers! 🧡 #JCOINDONESIA #JCOOLSIGNATURESERIES #JCODONUTS",
-      "description": "Your old favorites, now in a whole new way to indulge! 👀🍦🍩 A familiar taste, a fresh new experience. Get ready to rediscover your favorites with **J.COOL Signature Series**. Something delicious is coming your way! Stay tuned, J.CO Lovers! 🧡 #JCOINDONESIA #JCOOLSIGNATURESERIES #JCODONUTS",
-      "ownerUsername": "jco.indonesia",
-      "pubDate": "2026-12-08T12:27:56.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@foodiewien/video/7718771268463365398",
-      "keyword": "",
-      "reason": "kein starkes Gratis-/Deal-Signal",
-      "title": "Bazaar in Wien - @Schwestern Bazar 🗒️13.12.26 12-20 Uhr *Empfehlung 📍Himberger Straße 2, 1100 Wien #bazaar #vienna #matcha #chocolate",
-      "description": "Bazaar in Wien - @Schwestern Bazar 🗒️13.12.26 12-20 Uhr *Empfehlung 📍Himberger Straße 2, 1100 Wien #bazaar #vienna #matcha #chocolate",
-      "ownerUsername": "foodiewien",
-      "pubDate": "2026-12-13T12:54:50.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@abibg2027/video/7717318140312505639",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "Kommt zu unserer Abiparty am 18.12.26 in der VW Halle in Wallroth!🪩🕺🎉#goviral #abi27 #abiparty",
-      "description": "Kommt zu unserer Abiparty am 18.12.26 in der VW Halle in Wallroth!🪩🕺🎉#goviral #abi27 #abiparty",
-      "ownerUsername": "abibg2027",
-      "pubDate": "2026-12-09T14:55:56.000Z",
-      "pubDateSource": "time.datetime",
-      "mediaType": "VIDEO"
-    },
-    {
-      "url": "https://www.tiktok.com/@umuditestet/video/7718413903994113313",
-      "keyword": "",
-      "reason": "kein eindeutiges Wien-Signal",
-      "title": "📍Imbiss Stein, Kultimbiss seit 1995 😍 Adresse: Lange Str. 107, 32139 Spenge",
-      "description": "📍Imbiss Stein, Kultimbiss seit 1995 😍 Adresse: Lange Str. 107, 32139 Spenge",
-      "ownerUsername": "umuditestet",
-      "pubDate": "2026-12-12T13:48:08.000Z",
+      "title": "Zwei Konzepte, ein Standort! 👀🍣 Ob eine leckere Zushi Bowl für unterwegs oder ein tolles All You Can Eat & Drink Erlebnis, in unserem neuen Zushi Market in der Babenbergerstraße ist beides möglich! 🥡 Kiosk: Hol dir deine Zushi Bowl um nur 9,90 € 🥢 All You Can Eat & Drink: Iss und trink so viel du möchtest, für Erwachsene bereits ab 20,90 € pro Person! 📍 Babenbergerstraße 5, 1010 Wien Team Kiosk oder Team Buffet? Verratet es uns in den Kommentaren! 💚 #zushimarket #allyoucaneat #zushibowl #v",
+      "description": "Zwei Konzepte, ein Standort! 👀🍣 Ob eine leckere Zushi Bowl für unterwegs oder ein tolles All You Can Eat & Drink Erlebnis, in unserem neuen Zushi Market in der Babenbergerstraße ist beides möglich! 🥡 Kiosk: Hol dir deine Zushi Bowl um nur 9,90 € 🥢 All You Can Eat & Drink: Iss und trink so viel du möchtest, für Erwachsene bereits ab 20,90 € pro Person! 📍 Babenbergerstraße 5, 1010 Wien Team Kiosk oder Team Buffet? Verratet es uns in den Kommentaren! 💚 #zushimarket #allyoucaneat #zushibowl #viennafood #wien",
+      "ownerUsername": "zushimoment",
+      "pubDate": "2026-12-10T11:00:00.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     }
@@ -1835,10 +1771,15 @@
   "dailyCoverage": {
     "day": "2026-12-14",
     "target": 1200,
-    "continuity": "public-baseline",
-    "checkedThisRun": 9,
-    "addedThisRun": 7,
-    "uniqueChecked": 12,
+    "continuity": "partial",
+    "checkedThisRun": 2,
+    "addedThisRun": 2,
+    "uniqueChecked": 2,
+    "targetReached": false
+  },
+  "runCoverage": {
+    "target": 1200,
+    "uniqueChecked": 2,
     "targetReached": false
   }
 }
