@@ -91,11 +91,29 @@ test('replacement retains the Community card style and clears all old attachment
 test('unavailable or substituted photo bytes cannot supersede the already delivered preview',async()=>{
   const edited = {...await draft(),title:'Gratis Döner'};
   const f = requests({badPhoto:true});
-  const result = await refreshPendingDealPhoto(edited,{root,now,request:f.request,token:'offline-token',channel:'offline-channel'});
+  const result = await refreshPendingDealPhoto(edited,{root,now,request:f.request,token:'offline-token',channel:'offline-channel',
+    beforeSlackWrite:()=>assert.fail('GET-only image checks do not block map conflict recovery')});
   assert.equal(result.status,'unavailable');
   assert.equal(result.reason,'preview-unavailable');
   assert.equal(result.deal,edited);
   assert.equal(f.calls.length,0);
+});
+
+test('even a lost Slack response marks a write before the request leaves the client',async()=>{
+  const edited = {...await draft(),title:'Gratis Döner'};
+  const f = requests();
+  const trace = [];
+  const result = await refreshPendingDealPhoto(edited,{root,now,token:'offline-token',channel:'offline-channel',
+    beforeSlackWrite:()=>trace.push('attempt'),
+    request:async(url, init)=>{
+      if (init?.method === 'POST') {
+        trace.push('sent');
+        if (String(url).endsWith('/chat.postMessage')) throw Error('lost response');
+      }
+      return f.request(url,init);
+    }});
+  assert.equal(result.reason,'slack-post-failed');
+  assert.deepEqual(trace,['attempt','sent','attempt','sent']);
 });
 
 test('Slack failure leaves the edited deal held and does not reuse any old approval',async()=>{

@@ -60,7 +60,7 @@ async function reconcileCommunityPhoto(deal, transition, {request, token, channe
 
 export async function refreshPendingDealPhoto(deal,{
   root=process.cwd(),now=new Date(),enabled=true,request=fetch,
-  token=process.env.SLACK_BOT_TOKEN,channel=process.env.SLACK_CHANNEL_ID,prepareImage=prepareDealImagePreview,privateState,
+  token=process.env.SLACK_BOT_TOKEN,channel=process.env.SLACK_CHANNEL_ID,prepareImage=prepareDealImagePreview,privateState,beforeSlackWrite,
 }={}) {
   const result = {deal,status:'unchanged'};
   if (!enabled || !deal?.imageApprovalRequired || !deal.slackTs
@@ -102,6 +102,7 @@ export async function refreshPendingDealPhoto(deal,{
     .map(part => ({type:'section',text:{type:'mrkdwn',text:part}})));
   if (!blocks.some(block => block.type === 'image')) blocks.push(image);
   const slack = async (method,payload) => {
+    beforeSlackWrite?.();
     try {
       const response = await request(`https://slack.com/api/${method}`,{method:'POST',redirect:'error',
         signal:AbortSignal.timeout(10_000),headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},

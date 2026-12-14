@@ -1999,9 +1999,12 @@ async function refreshChangedApprovalImage(deal,now) {
   if (!deal.imageApprovalRequired
     || !requiresUnlabelledPhotoReview(deal)
       && dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now})) return {deal,status:'unchanged'};
-  approvalSlackWriteAttempted = true;
   const {refreshPendingDealPhoto} = await import('../scripts/refresh-pending-deal-photo.mjs');
-  return refreshPendingDealPhoto({...deal,imageApprovalContextHash:undefined},{root:ROOT,now});
+  // A missing preview may only have required local checks or GET requests.
+  // Mark the attempt before the first Slack write, including a lost response.
+  return refreshPendingDealPhoto({...deal,imageApprovalContextHash:undefined},{
+    root:ROOT,now,beforeSlackWrite:()=>{ approvalSlackWriteAttempted = true; },
+  });
 }
 
 function bindHumanApprovedImageContext(deal,now) {

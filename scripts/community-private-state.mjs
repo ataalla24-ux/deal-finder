@@ -4,7 +4,7 @@ import {generatedPhotoInputHash} from './deal-photo-contract.mjs';
 import {dealImagePreviewBlock} from '../scraper/deal-image-pilot.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { activeCommunityRecord } from '../referrals-worker/src/community-review-state.js';
+import { activeCommunityRecord, communityId, communityExpiry } from '../referrals-worker/src/community-review-state.js';
 import { privateCommunityRow } from './community-public-boundary.mjs';
 export { privateCommunityRow };
 
@@ -22,11 +22,19 @@ function write(file, value) {
   fs.renameSync(temporary, file);
 }
 
+// Delivery marks its normalized card new, while approval derives the flag
+// from its age. This display flag alone must not rewrite private KV records
+// on alternating runs. Photo fingerprints stay strict over every field.
+function reviewFingerprint({isNew, ...record}) {
+  return communityPhotoQueueFingerprint(record);
+}
+
 export function reviewDiff(before, after, now = Date.now()) {
   const current = new Map(after.filter(row => activeCommunityRecord(row, now + 90000)).map(row => [row.id, row]));
   const previous = new Map(before.map(row => [row.id, row]));
   return {
-    upserts: [...current.values()].filter(row => JSON.stringify(row) !== JSON.stringify(previous.get(row.id))),
+    upserts: [...current.values()].filter(row => !previous.has(row.id)
+      || reviewFingerprint(row) !== reviewFingerprint(previous.get(row.id))),
     removes: [...previous.keys()].filter(id => !current.has(id)),
   };
 }
@@ -44,7 +52,18 @@ async function request(scope, body, options = {}) {
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined, redirect: 'error', signal: AbortSignal.timeout(25000),
   });
-  if (!response.ok) throw new Error(`Private community state HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`Private community state HTTP ${response.status}`);
+    // The Worker also uses 422 for a failed KV operation partway through a
+    // batch. Never replay arbitrary 4xx responses, holds, or lost responses.
+    if (response.status === 422 && scope === 'queue' && body && !response.headers?.has('retry-after')) {
+      const failure = await response.json().catch(() => null);
+      if (failure?.ok === false && failure.error === 'Community review update failed') {
+        error.code = 'COMMUNITY_QUEUE_UPDATE_FAILED';
+      }
+    }
+    throw error;
+  }
   const json = await response.json();
   if (!json.ok) throw new Error('Private community state refused');
   return json;
@@ -160,14 +179,56 @@ export async function persistCommunityPhotoReceipt(previous, next, options = {})
   return savePhotoQueueRow(previous, row, options);
 }
 
-async function save(scope, changes) {
+async function retryQueueBatch(batch, before, options) {
+  const ids = [...batch.upserts.map(row => row.id), ...batch.removes];
+  if (new Set(ids).size !== ids.length || ids.some(id => !communityId(id) || id !== `community:${communityId(id)}`)) {
+    throw Error('Invalid private queue batch; recovery stopped');
+  }
+  await (options.wait || (ms => new Promise(resolve => setTimeout(resolve, ms))))(2500);
+  const current = await get('queue', options);
+  for (const id of ids) {
+    const original = before.filter(row => row.id === id);
+    const visible = current.filter(row => row.id === id);
+    const intended = batch.upserts.find(row => row.id === id);
+    if (original.length !== 1 || visible.length > 1) throw Error('Private queue identity changed; recovery stopped');
+    if (!intended && !visible.length) continue;
+    // Do not resurrect missing rows, overwrite edits, or extend retention.
+    const hash = visible.length && communityPhotoQueueFingerprint(visible[0]);
+    if (!hash || (hash !== communityPhotoQueueFingerprint(original[0])
+        && (!intended || hash !== communityPhotoQueueFingerprint(intended)))
+        || (intended && (communityExpiry(original[0]) !== communityExpiry(intended)
+          || !activeCommunityRecord(intended, Date.now() + 90000)))) {
+      throw Error('Private queue changed or expired; recovery stopped');
+    }
+  }
+  // Seeing the intended row alone does not confirm its cleanup receipts.
+  // The Worker skips unchanged KV rows and completes any missing receipts.
+  const removes = batch.removes.filter(id => current.some(row => row.id === id));
+  if (!batch.upserts.length && !removes.length) return {updated: 0};
+  return request('queue', {...batch, removes}, options);
+}
+
+async function save(scope, changes, options = {}) {
+  let canRecover = scope === 'queue' && Array.isArray(options.approvalSnapshot);
   for (const name of ['upserts', 'removes']) {
     for (let i = 0; i < changes[name].length; i += 6) {
       const batch = changes[name].slice(i, i + 6);
-      const result = await request(scope, { upserts: [], removes: [], [name]: batch });
+      const body = { upserts: [], removes: [], [name]: batch };
+      let result;
+      try {
+        result = await request(scope, body, options);
+      } catch (error) {
+        if (!canRecover || error.code !== 'COMMUNITY_QUEUE_UPDATE_FAILED') throw error;
+        canRecover = false; // One reconciliation for this entire approval run.
+        result = await retryQueueBatch(body, options.approvalSnapshot, options);
+      }
       if (name === 'upserts' && result.updated !== batch.length) throw new Error('Private community write was incomplete');
     }
   }
+}
+
+export async function saveApprovalQueue(before, after, options = {}) {
+  await save('queue', reviewDiff(before, after), {...options, approvalSnapshot: before});
 }
 
 async function main(action) {
@@ -182,16 +243,19 @@ async function main(action) {
     const before = await get('intake');
     const after = read(privateIntake).deals;
     await save('intake', reviewDiff(before, after));
-  } else if (action === 'hydrate') {
-    const [queue, intake] = await Promise.all([get('queue'), get('intake')]);
+  } else if (action === 'hydrate' || action === 'hydrate-approval') {
+    // Only delivery consumes the separate intake. Approval uses its second
+    // private read slot exclusively for reconciling a refused queue write.
+    const [queue, intake] = await Promise.all([get('queue'), action === 'hydrate' ? get('intake') : null]);
     const initial = read(publicQueue);
     write(privateQueue, { ...initial, deals: [...initial.deals.filter(row => !privateCommunityRow(row)), ...queue] });
-    write(privateIntake, { deals: intake });
+    if (intake) write(privateIntake, { deals: intake });
     write(snapshot, queue);
   } else if (['persist', 'stage-public', 'save-queue'].includes(action)) {
     const before = read(snapshot);
     const result = read(privateQueue);
-    if (action !== 'stage-public') await save('queue', reviewDiff(before, result.deals.filter(privateCommunityRow)));
+    if (action === 'save-queue') await saveApprovalQueue(before, result.deals.filter(privateCommunityRow));
+    if (action === 'persist') await save('queue', reviewDiff(before, result.deals.filter(privateCommunityRow)));
     const deals = result.deals.filter(row => !privateCommunityRow(row));
     if (action !== 'save-queue' && JSON.stringify(read(publicQueue).deals) !== JSON.stringify(deals)) {
       write(publicQueue, { ...result, deals, totalDeals: deals.length });

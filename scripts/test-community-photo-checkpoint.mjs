@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {refreshPendingDealPhoto} from './refresh-pending-deal-photo.mjs';
-import {communityPhotoQueueFingerprint,readCommunityPhotoQueueDeal,persistCommunityPhotoReceipt} from './community-private-state.mjs';
+import {communityPhotoQueueFingerprint,readCommunityPhotoQueueDeal,persistCommunityPhotoReceipt,saveApprovalQueue} from './community-private-state.mjs';
 import {redactPublishedCommunityDraft as sharedRedact} from './community-public-boundary.mjs';
 import {generatedPhotoInputHash,generatedPhotoIdentityHash,photoDigest} from './deal-photo-contract.mjs';
 import {preparePublishedApprovedDeals} from '../scraper/slack-approve.js';
@@ -25,6 +25,80 @@ function fixture(row=previous){let current=structuredClone(row);const calls=[];r
  if(init.method==='POST'){const body=JSON.parse(init.body);assert.deepEqual(body.removes,[]);assert.equal(body.upserts.length,1);current=structuredClone(body.upserts[0]);return Response.json({ok:true,updated:1});}
  return Response.json({ok:true,deals:[current]});}};}
 const opts=f=>({request:f.request,apiBase:'https://private.example',token:'fixture',persistLocal:false});
+const rejectedUpdate = headers => Response.json({ok:false,error:'Community review update failed'},{status:422,headers});
+const approvalSave = (before,after,request) => saveApprovalQueue(before,after,{...opts({request}),
+  wait:async ms=>assert.equal(ms,2500)});
+test('one private queue repair completes a partially written batch including its cleanup receipts', async () => {
+  const second = {...previous,id:'community:second',submissionId:'second'};
+  const initial = [previous,second];
+  const target = initial.map(row=>({...row,approvalBlock:{...row.approvalBlock,noticeTs:'1796053000.000002'}}));
+  const calls = [];
+  await approvalSave(initial,target,async(url,init)=>{
+    assert.equal(new URL(url).hostname,'private.example');
+    assert.equal(new URL(url).searchParams.get('scope'),'queue');
+    calls.push(init.method);
+    if(init.method==='GET') return Response.json({ok:true,deals:[target[0],second]});
+    assert.deepEqual(JSON.parse(init.body),{upserts:target,removes:[]});
+    return calls.length===1 ? rejectedUpdate() : Response.json({ok:true,updated:2});
+  });
+  assert.deepEqual(calls,['POST','GET','POST']);
+  await approvalSave([previous],[Object.fromEntries(Object.entries(previous).reverse())],
+    async()=>assert.fail('no KV churn for reordered object keys'));
+  await approvalSave([{...previous,isNew:true}],[{...previous,isNew:false}],
+    async()=>assert.fail('no KV churn for the new-badge flag alone'));
+  const updated = {...previous,isNew:false,slackFormEditTs:'1796053000.000099'};
+  let written = 0;
+  await approvalSave([{...previous,isNew:true}],[updated],async(url,init)=>{
+    assert.deepEqual(JSON.parse(init.body).upserts,[updated]);
+    written++;
+    return Response.json({ok:true,updated:1});
+  });
+  assert.equal(written,1);
+});
+test('private queue reconciliation refuses changed, missing, duplicate and edited rows', async () => {
+  for(const rows of [[],[previous,previous],[{...previous,slackTs:'1796053000.000012'}],
+    [{...previous,slackFormEditTs:'1796053000.000015'}],[{...previous,title:'CONCURRENT_EDIT'}]]) {
+    let writes = 0;
+    await assert.rejects(approvalSave([previous],[{...previous,title:'UPDATED'}],async(url,init)=>{
+      if(init.method==='GET') return Response.json({ok:true,deals:rows});
+      writes++;
+      return rejectedUpdate();
+    }),/recovery stopped/);
+    assert.equal(writes,1);
+  }
+});
+test('private queue cleanup repeats only still present exact removals and never deletes edited rows', async () => {
+  for(const rows of [[],[previous],[{...previous,title:'New revision'}]]) {
+    let writes = 0;
+    const operation = approvalSave([previous],[],async(url,init)=>{
+      if(init.method==='GET') return Response.json({ok:true,deals:rows});
+      assert.deepEqual(JSON.parse(init.body),{upserts:[],removes:[previous.id]});
+      return ++writes===1 ? rejectedUpdate() : Response.json({ok:true,updated:0});
+    });
+    if(rows.length && rows[0]!==previous) await assert.rejects(operation,/recovery stopped/);
+    else await operation;
+    assert.equal(writes,rows[0]===previous ? 2 : 1);
+  }
+});
+test('one bounded recovery across all private batches, no retry of holds, unknown responses or incomplete reads', async () => {
+  const initial = Array.from({length:7},(_,i)=>({...previous,id:'community:row-'+i,submissionId:'row-'+i}));
+  const target = initial.map(row=>({...row,title:'LOCAL_DRAFT'}));
+  let writes = 0, reads = 0;
+  await assert.rejects(approvalSave(initial,target,async(url,init)=>{
+    if(init.method==='GET') {reads++;return Response.json({ok:true,deals:initial});}
+    const {upserts} = JSON.parse(init.body);
+    assert.ok(upserts.length<=6);
+    return ++writes===2 ? Response.json({ok:true,updated:6}) : rejectedUpdate();
+  }),/HTTP 422/);
+  assert.deepEqual([writes,reads],[3,1]);
+  for (const fail of [()=>rejectedUpdate({'Retry-After':'60'}),()=>Response.json({error:'PRIVATE_DRAFT'},{status:422}),
+    ()=>Response.json({ok:false},{status:429}),()=>Response.json({ok:true,updated:0}),()=>{throw Error('offline');}]) {
+    let calls = 0;
+    await assert.rejects(approvalSave(initial,target,async()=>{calls++;return fail();}),
+      error=>!/PRIVATE_DRAFT|LOCAL_DRAFT/.test(error.message));
+    assert.equal(calls,1);
+  }
+});
 test('confirmed Community photo receipt survives a later unrelated publication failure without publishing or borrowing old approval',async()=>{
  const f=fixture();const before=await readCommunityPhotoQueueDeal(previous.id,opts(f));
  const stored=await persistCommunityPhotoReceipt(before,next(),opts(f));

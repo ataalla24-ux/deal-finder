@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Eight reads, with the early probes retained and room for a queued Pages
+// deployment. Even eight 6s timeouts plus these waits take at most 164s.
+const readDelays = [6000, 8000, 12000, 16000, 20000, 24000, 30000];
 const fields = ['id','title','description','brand','url','expires','validFrom','validUntil','photoUrl'];
 const fingerprint = deal => JSON.stringify(fields.map(field => deal[field] ?? ''));
 const isDealList = deals => Array.isArray(deals) && deals.every(deal => deal && typeof deal.id === 'string');
@@ -18,7 +21,8 @@ export async function verifySlackApprovalPublic(expected, {request=fetch, wait=p
   if (!isDealList(expected)) throw Error('Invalid expected approval rows');
   if (!expected.length) return {status:'no-new-approval',expected:0,confirmed:0};
   let confirmed = 0;
-  for (let attempt=0;attempt<attempts;attempt++) {
+  const limit = Math.min(attempts, readDelays.length + 1);
+  for (let attempt=0;attempt<limit;attempt++) {
     try {
       // Fresh cache key per attempt: GitHub Pages can briefly serve the old
       // bundle to a new reader even after the Git push succeeds.
@@ -33,7 +37,7 @@ export async function verifySlackApprovalPublic(expected, {request=fetch, wait=p
       confirmed = expected.filter(deal => live.get(deal.id) === fingerprint(deal)).length;
       if (confirmed === expected.length) return {status:'publicly-confirmed',expected:expected.length,confirmed};
     } catch { confirmed = 0; }
-    if (attempt + 1 < attempts) await wait(8000);
+    if (attempt + 1 < limit) await wait(readDelays[attempt]);
   }
   return {status:'not-yet-publicly-confirmed',expected:expected.length,confirmed};
 }

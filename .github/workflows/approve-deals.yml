@@ -102,6 +102,7 @@ jobs:
       feed_changed: ${{ steps.approval.outputs.feed_changed }}
       source_conflict: ${{ steps.writer-source.outputs.retryable_conflict }}
       push_conflict: ${{ steps.push.outputs.retryable_conflict }}
+      private_save_failed: ${{ steps.push.outcome == 'success' && steps.save-private.outcome == 'failure' }}
 
     steps:
       - name: 📥 Checkout Repository
@@ -155,7 +156,7 @@ jobs:
           APPROVAL_MAP_GEOCODE_REQUESTS: '8'
           APPROVAL_MAP_SOURCE_REQUESTS: '4'
         run: |
-          node scripts/community-private-state.mjs hydrate
+          node scripts/community-private-state.mjs hydrate-approval
           cp -p .community-internal/queue.json .community-internal/approval-before.json
           node scraper/slack-approve.js
           node scripts/community-private-state.mjs stage-public
@@ -205,6 +206,7 @@ jobs:
           node scripts/commit-generated.mjs --message "✅ ${TIMESTAMP} - Genehmigte Deals (${DEAL_COUNT} total)" --files docs/deals.json docs/deals-pending-all.json docs/deal-review-feedback.json docs/instagram-merchant-registry.json docs/live-deal-validation-report.json docs/live-deal-review-candidates.json docs/live-deal-edit-report.json 'docs/assets/brand-logos/*.png' docs/vienna-food-benefit-pause.json docs/carrier-benefit-pause.json docs/reviewed-social-source-pause.json docs/deal-map-locations.json reviews/map-location-catalog.json reviews/map-geocode-cache.json reviews/map-source-address-cache.json reviews/approval-map-readiness.json reviews/enrichment-inputs.json reviews/maintenance-source-evidence.json docs/live-deal-edits.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg' reviews/generated-deal-images.json
 
       - name: Persist private review changes after successful publication
+        id: save-private
         env:
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
         run: node scripts/community-private-state.mjs save-queue
@@ -232,7 +234,9 @@ jobs:
 
   confirm-public-feed:
     needs: approve-deals
-    if: needs.approve-deals.outputs.published_commit != '' && needs.approve-deals.outputs.feed_changed == 'true'
+    # A failed private receipt remains a job failure, but cannot undo a verified
+    # push. Confirm that specific public commit even when that last step failed.
+    if: ${{ !cancelled() && (needs.approve-deals.result == 'success' || needs.approve-deals.outputs.private_save_failed == 'true') && needs.approve-deals.outputs.published_commit != '' && needs.approve-deals.outputs.published_parent != '' && needs.approve-deals.outputs.feed_changed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
     permissions:

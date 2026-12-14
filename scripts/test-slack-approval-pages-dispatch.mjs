@@ -18,13 +18,23 @@ test('only a committed changed feed starts deployment, outside the shared writer
   assert.doesNotMatch(job, /group: deal-state-writer/);
   assert.match(job, /permissions:\s+contents: read\s+actions: write/);
   assert.match(workflow, /feed_changed: \$\{\{ steps\.approval\.outputs\.feed_changed \}\}/);
-  const expression = job.match(/    if: (.+)/)?.[1];
+  const expression = job.match(/    if: (.+)/)?.[1].replace(/^\$\{\{\s*|\s*\}\}$/g, '')
+    .replaceAll('needs.approve-deals.', 'needs["approve-deals"].');
+  const evaluate = Function('needs', 'cancelled', `return (${expression});`);
+  const ready = (commit, changed, {result = 'success', privateFailure = '', cancelled = false, parent = 'b'.repeat(40)} = {}) =>
+    Boolean(evaluate({'approve-deals': {result, outputs: {published_commit: commit, published_parent: parent,
+      feed_changed: changed, private_save_failed: privateFailure}}}, () => cancelled));
   for (const [commit, changed, expected] of [['', 'true', false], ['a'.repeat(40), 'false', false],
     ['a'.repeat(40), '', false], ['a'.repeat(40), 'true', true]]) {
-    const needs = {'approve-deals': {outputs: {published_commit: commit, feed_changed: changed}}};
-    const js = expression.replaceAll('needs.approve-deals.', 'needs["approve-deals"].');
-    assert.equal(Boolean(Function('needs', `return (${js});`)(needs)), expected);
+    assert.equal(ready(commit, changed), expected);
+    assert.equal(ready(commit, changed, {result: 'failure', privateFailure: 'true'}), expected);
+    assert.equal(ready(commit, changed, {result: 'failure'}), false);
+    assert.equal(ready(commit, changed, {parent: ''}), false);
+    assert.equal(ready(commit, changed, {cancelled: true}), false);
   }
+  assert.match(workflow, /private_save_failed: \$\{\{ steps\.push\.outcome == 'success' && steps\.save-private\.outcome == 'failure' \}\}/);
+  assert.match(workflow, /id: save-private\s+env:[^]+?run: node scripts\/community-private-state\.mjs save-queue/);
+  assert.match(workflow, /node scripts\/community-private-state\.mjs hydrate-approval\s+cp -p \.community-internal\/queue\.json/);
   assert.match(dispatch, /continue-on-error: true/);
   assert.match(dispatchRun, /^timeout --kill-after=5s 20s gh workflow run pages-publication\.yml /);
   assert.match(verify, /APPROVAL_PUBLISHED_COMMIT: \$\{\{ needs\.approve-deals\.outputs\.published_commit \}\}/);

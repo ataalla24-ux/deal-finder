@@ -8,6 +8,19 @@ const other = {...hitomi,id:'already-live'};
 test('only new committed human approvals require public readback', () => {
   assert.deepEqual(newlyApprovedFeedRows([other],[other,hitomi,{id:'discovered-only'}]),[hitomi]);
 });
+test('a late Pages deployment is checked without extra API calls or accepting an outdated offer', async () => {
+  for (const publishedAt of [89_000, Infinity]) {
+    let ms = 0, calls = 0;
+    const result = await verifySlackApprovalPublic([hitomi], {attempts: 50, wait: async delay => { ms += delay; },
+      request: async () => {
+        calls++;
+        return Response.json({deals: [ms >= publishedAt ? hitomi : {...hitomi, title:'Stale'}]});
+      }});
+    assert.equal(result.confirmed, Number.isFinite(publishedAt) ? 1 : 0);
+    assert.equal(calls, 8);
+    assert.ok(ms + calls * 6000 < 180_000);
+  }
+});
 test('retries transport errors and old feed; accepts newer feed containing the exact offer', async () => {
   const requests = [];
   const result = await verifySlackApprovalPublic([hitomi],{wait:async()=>{},request:async url=>{
