@@ -129,6 +129,44 @@ test('use canonical receipts, read-only current offers, and the existing outbox 
   assert.equal(current[0].id, 'official-coffee-offer');
 });
 
+test('reserve on a website is not a Booking.com deal and repeated copy keeps the newest original', () => {
+  const caption = "FREE entrance at the Austrian Parliament in Vienna. It's free to take a tour (booking on official website). Gratis Eintritt ins österreichische Parlament in Wien. Führung kostenlos buchen.";
+  const older = post({ caption, time: seconds - 3600 });
+  const newer = post({ caption: caption.replace("It's", 'It’s'), suffix: 2 });
+  for (const pair of [[older, newer], [newer, older]]) {
+    const result = importTikTokBrowserPosts(pair, { now });
+    assert.equal(result.counts.duplicate, 1);
+    assert.equal(result.added.length, 1);
+    const [deal] = result.added;
+    assert.equal(deal.url, newer.url);
+    assert.equal(deal.brand, 'Österreichisches Parlament');
+    assert.equal(deal.merchantName, deal.brand);
+    assert.doesNotMatch(deal.title, /booking/i);
+    assert.equal(importTikTokBrowserPosts([older], { now, previous: [deal] }).counts.duplicate, 1);
+  }
+});
+
+test('a customer-only voucher keeps the eligibility condition and the issuing bank', () => {
+  const input = post({ caption: 'Als Raiffeisen-Kund:in gibt es einen gratis Gutscheincode für die Eisstockbahn am Schloss Schönbrunn. #wien' });
+  input.url = input.url.replace('cafemilano', 'raiffeisennoewien');
+  const result = importTikTokBrowserPosts([input], { now });
+  assert.equal(result.added.length, 1);
+  assert.equal(result.added[0].brand, 'Raiffeisen NÖ-Wien');
+  assert.match(result.added[0].title, /Raiffeisen-Kund/);
+  assert.equal(result.added[0].validUntil, '');
+});
+
+test('avoid promoting news, undifferentiated ticket guides, and unnamed skating anecdotes', () => {
+  for (const caption of [
+    'A cook in Vienna gives it away for free. A violation could result in a fine. #news #wien',
+    'Free admission in Vienna. Ticketed Christmas concerts and more. Save this guide. #wien',
+    'FREE ice skating in Vienna? Done 😊 #free #Vienna',
+  ]) {
+    const result = importTikTokBrowserPosts([post({ caption })], { now });
+    assert.equal(result.counts.rejected, 1);
+  }
+});
+
 test('workflow input is read from its event file and only fresh candidates trigger a traced outbox write', t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'tiktok-browser-import-'));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));

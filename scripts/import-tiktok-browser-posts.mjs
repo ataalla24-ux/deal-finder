@@ -65,13 +65,54 @@ function publicPostEvidence(post, now) {
   return { url: publicUrl, accountHandle, description: post.caption, timeDateTime: date.toISOString() };
 }
 
+// A long, repeated description by the same creator can have multiple video IDs
+// and no semantic offer key. Keep relative-day promotions eligible on a new day.
+function captionKey(url, text, publishedAt, now) {
+  if (typeof text !== 'string' || text.length < 120 || text.length > 1800
+      || !isCurrent(new Date(publishedAt), now) || /\b(?:today|tomorrow|heute|morgen|tonight)\b/i.test(text)) return '';
+  const owner = /^https:\/\/www\.tiktok\.com\/@([\w.-]{2,40})\/video\/\d{16,22}$/.exec(url)?.[1];
+  return owner ? owner.toLowerCase() + ':' + text.trim().replace(/\s+/g, ' ').replace(/[‘’]/g, "'") : '';
+}
+
+function reviewBrowserOffer(deal, { accountHandle, description }) {
+  if (!deal) return null;
+  const text = description.replace(/\s+/g, ' ').trim();
+  // News about a concluded giveaway, a mixed ticket guide, or an unnamed
+  // activity does not establish one redeemable offer at an identifiable venue.
+  if (/\b(?:news|sources:)/i.test(text) && /\b(?:gives? it away|gave .{1,40} away) for free\b/i.test(text)
+      && /\b(?:violation|fine|threat|illegal|police)\b/i.test(text)) return null;
+  if (/\bfree (?:entry|admission)\b/i.test(text) && /\bticketed .{0,30}concerts\b/i.test(text)
+      && /\b(?:save this guide|event guide)\b/i.test(text)) return null;
+  const plain = text.replace(/#[\p{L}\d_]+/gu, ' ').replace(/[^\p{L}\d]+/gu, ' ').trim();
+  if (/^(?:free ice ?skating|gratis eislaufen) in (?:vienna|wien)(?: done| erledigt)?$/i.test(plain)) return null;
+
+  // "booking on official website" is a reservation instruction, not a hotel.
+  if (/\bAustrian Parliament in Vienna\b/i.test(text) && /österreichische[srn]? Parlament in Wien/i.test(text)
+      && /Gratis Eintritt/i.test(text) && /Führung kostenlos buchen/i.test(text) && !/booking\.com/i.test(text)) {
+    const brand = 'Österreichisches Parlament';
+    return { ...deal, brand, merchantName: brand, category: 'kultur', logo: '🏛️',
+      title: 'Gratis Eintritt und kostenlose Führung im Wiener Parlament',
+      description: 'Der Eintritt ins österreichische Parlament in Wien ist frei. Kostenlose Führungen kannst du auf der Website des Parlaments buchen.' };
+  }
+  if (accountHandle.toLowerCase() === 'raiffeisennoewien' && /Raiffeisen-Kund/i.test(text)
+      && /gratis Gutscheincode/i.test(text) && /Eisstockbahn.{0,60}Schloss Schönbrunn/i.test(text)) {
+    const brand = 'Raiffeisen NÖ-Wien';
+    return { ...deal, brand, merchantName: brand, category: 'freizeit',
+      title: 'Gutscheincode für die Eisstockbahn in Schönbrunn für Raiffeisen-Kund:innen' };
+  }
+  return deal;
+}
+
 export function importTikTokBrowserPosts(posts, {
   knownDeals = [], previous = [], seenPostKeys = [], moderation = {}, now = new Date(),
 } = {}) {
   const knownIds = new Set(knownDeals.map(row => row.id).filter(Boolean));
   const knownPosts = new Set(seenPostKeys);
   const knownOffers = new Set();
+  const knownCaptions = new Set();
   for (const row of [...knownDeals, ...previous]) {
+    const caption = captionKey(row.url, row.caption, row.sourcePublishedAt, now);
+    if (caption) knownCaptions.add(caption);
     const key = canonicalSocialPostKey(row.url);
     const offer = semanticCrossPlatformOfferKey(row);
     if (key) knownPosts.add(key);
@@ -80,12 +121,16 @@ export function importTikTokBrowserPosts(posts, {
   const retained = previous.filter(row => isCurrent(new Date(row.sourcePublishedAt), now));
   const added = [];
   const counts = { received: posts.length, accepted: 0, invalid: 0, rejected: 0, duplicate: 0, capacity: 0 };
-  for (const post of posts) {
-    const evidence = publicPostEvidence(post, now);
+  const originals = posts.map(post => publicPostEvidence(post, now));
+  originals.sort((a, b) => (b?.timeDateTime || '').localeCompare(a?.timeDateTime || ''));
+  for (const evidence of originals) {
     if (!evidence) { counts.invalid++; continue; }
     const key = canonicalSocialPostKey(evidence.url);
     if (knownPosts.has(key)) { counts.duplicate++; continue; }
-    const { deal } = buildDealFromPost(evidence.url, evidence, { now, discoveredAt: now });
+    const caption = captionKey(evidence.url, evidence.description, evidence.timeDateTime, now);
+    if (caption && knownCaptions.has(caption)) { counts.duplicate++; continue; }
+    const raw = buildDealFromPost(evidence.url, evidence, { now, discoveredAt: now });
+    const deal = reviewBrowserOffer(raw.deal, evidence);
     // A handle fallback or street address cannot resolve the offer merchant.
     const brand = deal?.brand?.trim();
     if (!brand || genericMerchant.test(brand) || streetWithHouseNumber.test(brand)) {
@@ -105,6 +150,7 @@ export function importTikTokBrowserPosts(posts, {
     }
     if (retained.length + added.length >= maxOutbox) { counts.capacity++; continue; }
     knownIds.add(candidate.id);
+    if (caption) knownCaptions.add(caption);
     knownPosts.add(key);
     if (offer) knownOffers.add(offer);
     added.push(candidate);
