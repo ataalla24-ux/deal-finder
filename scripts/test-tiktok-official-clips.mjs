@@ -79,3 +79,17 @@ test('a current ad needs recent delivery and a separate explicit offer period ev
     assert.equal(clipSource({kind:'ads',hit:{id:ad.id},item:{...item,last_shown_date}},now),undefined);
   }
 });
+test('the last five matching ads fit alongside one creator and media diagnostics stay numeric',async()=>{
+  const ads=Array.from({length:5},(_,i)=>({...source,key:'key'+i,url:source.url+i}));
+  const creators=[{...source,kind:'commercial',key:'test'},{...source,kind:'commercial',key:'test2'}];
+  assert.equal(selectClips([...ads,...creators],{},new Set(),{}).filter(c=>c.kind==='ads').length,5);
+  const items=selectClips([...ads,...creators],{},new Set(),{},{key1:+now});
+  assert.equal(items.length,6);
+  assert.ok(items.every(c=>c.key!=='key1'));
+  const r=await inspectClips({clips:[source],checks:{},now,fetchMedia:async()=>({status:'ok',bytes:Buffer.from('fixture')}),
+    analyze:async()=>({ocr:'Wien',frames:8,status:'partial',warnings:['duration-truncated','private-native-text']})});
+  assert.equal(r.stats.partial,1);
+  assert.equal(r.stats.complete,0);
+  assert.deepEqual(r.stats.warnings,{'duration-truncated':1});
+  assert.doesNotMatch(JSON.stringify(r),/private-native-text/);
+});

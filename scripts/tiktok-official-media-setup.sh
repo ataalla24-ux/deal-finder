@@ -39,4 +39,3 @@ cmake -S source -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
   -DGGML_NATIVE=ON -DGGML_CCACHE=OFF
 cmake --build build --config Release --target whisper-cli --parallel 3
 install -m 700 build/bin/whisper-cli whisper-cli
-

@@ -82,7 +82,12 @@ export function selectClips(clips,checks,known,moderation,attempts={}) {
   const prioritize=(a,b)=>(attempts[a.key]||0)-(attempts[b.key]||0) || Number(/wien|vienna/i.test(b.merchant))-Number(/wien|vienna/i.test(a.merchant))
     ||Number(Boolean(b.url || b.library))-Number(Boolean(a.url || a.library)) || b.at-a.at;
   const ads=candidates.ads.sort(prioritize), other=candidates.commercial.sort(prioritize);
-  return [...ads.slice(0,4),...other.slice(0,2),...ads.slice(4),...other.slice(2)].slice(0,maxClips);
+  // Finish the final five unseen local ad results together when possible.
+  // Never give a repeated failed transfer priority over an unseen creator.
+  const untried=ads.filter(clip=>!attempts[clip.key]).length;
+  const n=untried===5 ? 5 : 4;
+  return [...ads.slice(0,n),...other.slice(0,maxClips-n),...ads.slice(n),...other.slice(maxClips-n)]
+    .sort((a,b)=>Number(!!attempts[a.key])-Number(!!attempts[b.key])).slice(0,maxClips);
 }
 
 const numbers=new Map(Object.entries({zehn:10,fünfzehn:15,zwanzig:20,fünfundzwanzig:25,dreißig:30,
@@ -151,7 +156,7 @@ export function assessClip(source,result,now) {
 export async function inspectClips({clips,checks,attempts={},analyze,now,fetchMedia=fetchTikTokMedia,
     wait=sleep,clock=()=>Date.now(),checkpoint=()=>{}}) {
   const stats={status:'completed',selected:clips.length,attempted:0,downloaded:0,analyzed:0,frames:0,ocr:0,speech:0,
-    ads:0,commercial:0,benefits:0,vienna:0,qualified:0,outcomes:{}};
+    ads:0,commercial:0,benefits:0,vienna:0,qualified:0,complete:0,partial:0,warnings:{},outcomes:{}};
   const add=kind=>{stats.outcomes[kind]=(stats.outcomes[kind]||0)+1;};
   const deals=[],until=clock()+270000;
   let hold=null;
@@ -179,7 +184,14 @@ export async function inspectClips({clips,checks,attempts={},analyze,now,fetchMe
     catch{output={status:'failed'};}
     finally{response.bytes.fill(0);}
     if (!['completed','partial'].includes(output?.status)){add('decoder-failed');stats.status='partial';break;}
-    if (output.status==='partial') stats.status='partial';
+    if (output.status==='partial') {
+      stats.status='partial';
+      stats.partial++;
+      // Keep arbitrary text, native diagnostics and provider data out of reports.
+      for (const reason of ['speech-failed','ocr-failed','video-decode-failed','duration-truncated','text-overflow']) {
+        if(output.warnings?.includes(reason))stats.warnings[reason]=(stats.warnings[reason]||0)+1;
+      }
+    } else stats.complete++;
     stats.analyzed++;
     stats[source.kind]++;
     stats.frames+=Number.isSafeInteger(output.frames)?output.frames:0;
