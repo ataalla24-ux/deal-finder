@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T19:31:44.262Z",
+  "generatedAt": "2026-12-14T20:03:00.538Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -136,8 +136,8 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 71,
-      "candidates": 0
+      "deals": 76,
+      "candidates": 1
     },
     "deals-pending-power.json": {
       "deals": 37,
@@ -172,19 +172,28 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 2,
-  "candidateAccounts": 1,
+  "candidatePosts": 3,
+  "candidateAccounts": 2,
   "skippedAccountCooldowns": 0,
   "selectedAccounts": [
     {
       "username": "movent.wien",
       "candidates": 2
+    },
+    {
+      "username": "goodnight.at_wien",
+      "candidates": 1
     }
   ],
-  "fetchedPosts": 12,
-  "exactMatches": 2,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "movent.wien",
+      "message": "Instagram shared quota paused: shared cooldown"
+    }
+  ],
   "accountFailures": {
     "lisa.invienna": {
       "count": 1,
@@ -195,20 +204,26 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 1,
-    "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 50,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: shared cooldown",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-14T20:08:47.707Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "cooldown"
   },
-  "blockedEvidencePosts": 193,
-  "unmatchedCandidatePosts": 0,
-  "message": "2/2 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "globalError": {
+    "username": "movent.wien",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: shared cooldown"
+  },
+  "blockedEvidencePosts": 219,
+  "unmatchedCandidatePosts": 3,
+  "message": "0/3 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
