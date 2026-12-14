@@ -3,7 +3,7 @@ import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { collectStep, reviewStep } from './run-tiktok-official.mjs';
+import { collectStep, reviewStep, mediaStep, slackStep } from './run-tiktok-official.mjs';
 
 const now = new Date('2026-11-23T12:00:00Z');
 const seconds = +now / 1000 - 3600;
@@ -97,13 +97,20 @@ test('failed review still persists a provider pause, and corrupted state prevent
 test('workflow isolates credentials, commits only encrypted review state and statistics, uses no browser login', () => {
   const code = fs.readFileSync(new URL('../.github/workflows/tiktok-api.yml', import.meta.url), 'utf8');
   assert.match(code, /cron: '45 5,17 \* \* \*'/);
-  assert.doesNotMatch(code, /TIKTOK_(?:USERNAME|PASSWORD|SESSION)|playwright|OPENAI_API_KEY|SLACK_/);
+  assert.doesNotMatch(code, /TIKTOK_(?:USERNAME|PASSWORD|SESSION)|playwright|OPENAI_API_KEY/);
   const [before, collect] = code.split('      - name: Read authorized public TikTok data');
-  const [auth, rest] = collect.split('      - name: Validate dated posts');
+  const [auth, following] = collect.split('      - name: Check public API media');
+  const [decoding,rest] = following.split('      - name: Validate dated posts');
+  const [review,notify]=rest.split('      - name: Send eligible TikTok reviews');
+  assert.doesNotMatch(decoding,/secrets\.|env:/);
+  assert.doesNotMatch(auth+review,/SLACK_/);
+  assert.match(decoding,/run-tiktok-official.mjs media/);
+  assert.match(notify,/run-tiktok-official.mjs slack/);
+  assert.deepEqual(notify.match(/secrets\.\w+/g),['secrets.TIKTOK_API_REVIEW_KEY','secrets.SLACK_BOT_TOKEN','secrets.SLACK_CHANNEL_ID']);
   assert.doesNotMatch(before, /secrets\./);
   assert.match(before,/environment: tiktok-official/);
   assert.equal(auth.match(/secrets\.TIKTOK_/g).length,10);
-  assert.deepEqual(rest.match(/secrets\.\w+/g),['secrets.TIKTOK_API_REVIEW_KEY']);
+  assert.deepEqual(review.match(/secrets\.\w+/g),['secrets.TIKTOK_API_REVIEW_KEY']);
   assert.doesNotMatch(rest,/deals-pending|upload-artifact/);
   assert.match(rest,/--files source-state\/tiktok-api\.json\s*$/);
 });
@@ -221,4 +228,46 @@ test('a mismatched original stays pending alongside verified progress in a priva
   assert.equal(report.originalBatch.remaining,1);
   assert.equal(report.lanes.original.outcomes.mismatch,1);
   assert.deepEqual(openReview(report.vault,key,report.lastUpdated).queue,[queue[1]]);
+});
+
+test('private commercial video to combined evidence to Slack, no private text or signed media leaves state',async t=>{
+  const {params,state,out}=fixture(t);
+  const channel='C123456789',token='test-credential';
+  const cloud={key:'bb'.repeat(32),media:true};
+  const inputs={discovery:'test-discovery',advertiserId:'451',key:'test-key',secret:'test-secret'};
+  fs.writeFileSync(state,JSON.stringify({version:1,holds:{},checked:{},lastUpdated:now.toISOString()}));
+  const fetchImpl=async target=>{
+    if(target.pathname.endsWith('/trending_list/'))return Response.json({code:0,data:{list:[]}});
+    if(target.pathname.endsWith('/oauth/token/'))return Response.json({access_token:'private-fixture'});
+    if(target.pathname.includes('commercial_content'))return Response.json({error:{code:'ok'},data:{commercial_contents:[]}});
+    assert.ok(target.searchParams.get('fields').includes('ad.first_shown_date'));
+    return Response.json({error:{code:'ok'},data:{ads:[{advertiser:{business_name:'Cafe Milano'},ad:{
+      id:'1234567890123456789',first_shown_date:20261122,status:'active',videos:[{url:'https://example.tiktokcdn.com/clip?sign=private'}]}}]}});
+  };
+  const plan={...params,cloud,inputs,fetchImpl};
+  const first=await collectStep(plan);
+  assert.equal(first.media.selected,1);
+  assert.equal(first.media.status,'pending');
+  await mediaStep({...plan,fetchMedia:async()=>({status:'ok',bytes:Buffer.from('fixture')}),
+    analyze:async()=>({status:'completed',frames:8,ocr:'Wien. Bis 30.11.2026.',speech:'Zweiter Kaffee gratis. Geheime Testpassage.'})});
+  const result=await reviewStep(plan);
+  assert.equal(result.newCandidates,1);
+  assert.equal(result.media.qualified,1);
+  assert.equal(fs.existsSync(out),false);
+  assert.deepEqual(fs.readdirSync(params.temp),[]);
+  let posts=0;
+  const mock=async (target,init)=>{
+    if(target.pathname.endsWith('/auth.test'))return Response.json({ok:true,user_id:'UBOT',bot_id:'BBOT'},{headers:{'x-oauth-scopes':'channels:history,chat:write'}});
+    if(target.pathname.endsWith('/conversations.history'))return Response.json({ok:true,messages:[],has_more:false});
+    assert.equal(target.pathname,'/api/chat.postMessage');
+    assert.match(init.body,/Kaffee gratis/);
+    assert.doesNotMatch(init.body,/Geheime|tiktokcdn|sign=private/);
+    posts++;
+    return Response.json({ok:true,ts:'1797277800.000123',channel});
+  };
+  const send=()=>slackStep({...plan,token,channel,fetchImpl:mock});
+  assert.equal((await send()).sent,1);
+  await send();
+  assert.equal(posts,1);
+  assert.doesNotMatch(fs.readFileSync(state,'utf8'),/Kaffee gratis|Geheime|tiktokcdn|sign=private|1797277800|Cafe Milano|test-credential/);
 });

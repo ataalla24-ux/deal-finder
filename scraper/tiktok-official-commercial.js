@@ -59,7 +59,7 @@ function adTerms(keywords) {
   return terms.size ? [...terms.values()] : ['Wien'];
 }
 
-export async function collectCommercial({ kind, call, now = new Date(), keywords = [] }) {
+export async function collectCommercial({ kind, call, now = new Date(), keywords = [], onMedia }) {
   if (!['ads', 'commercial'].includes(kind) || !(now instanceof Date) || !Number.isFinite(+now)
       || typeof call !== 'function' || !Array.isArray(keywords)) throw new TypeError('Invalid TikTok commercial query');
   const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
@@ -68,8 +68,10 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
   const ads = kind === 'ads';
   const path = ads ? '/v2/research/adlib/ad/query/' : '/v2/research/adlib/commercial_content/query/';
   const fields = ads ? 'ad.id,ad.videos,advertiser.business_name' : 'id,create_timestamp,brand_names,videos';
+  const mediaFields = ads ? fields + ',ad.first_shown_date,ad.status' : fields + ',creator';
   const filters = ads ? { country_code_list: ['AT'], ad_published_date_range: range }
     : { creator_country_code: 'AT', content_published_date_range: range };
+  if (ads && onMedia) Object.assign(filters, { ad_type: 'VIDEO', ad_status: 'ACTIVE' });
   const max_count = ads ? 10 : 50;
   // Only Query Ads supports free text. For creator posts AT is a country
   // filter only; Vienna and offer eligibility still need original evidence.
@@ -77,14 +79,15 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
     body: { filters, max_count, ...(term ? { search_term: term, search_type: 'exact_phrase' } : {}) },
     cursors: new Set(),
   }));
-  const results = new Map();
+  const results = new Map(), media = new Map();
   for (let count = 0; count < MAX_CALLS && queue.length; count++) {
     const { body, cursors } = queue.shift();
-    const data = await call({ path, method: 'POST', query: { fields }, body });
+    const data = await call({ path, method: 'POST', query: { fields: onMedia ? mediaFields : fields }, body });
     const rows = ads ? data?.ads : data?.commercial_contents;
     if (!Array.isArray(rows)) throw new Error('Invalid TikTok commercial response');
     for (const row of rows.slice(0, max_count)) {
       const hit = readHit(row, ads, start, end);
+      if (onMedia && hit && !media.has(hit.id)) media.set(hit.id, {kind, hit, item:ads ? row.ad : row});
       if (hit && (!results.has(hit.id) || (hit.url && !results.get(hit.id).url))) results.set(hit.id, hit);
     }
     const cursor = data.search_id;
@@ -94,5 +97,8 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
       queue.push({ body: { ...body, search_id: cursor }, cursors });
     }
   }
+  // The opt-in callback runs only after a successful lane. Direct CDN URLs
+  // are temporary capabilities, never fields on normal API hits or reports.
+  for (const entry of media.values()) onMedia(entry);
   return [...results.values()];
 }

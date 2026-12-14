@@ -135,7 +135,15 @@ export function originalOfferPeriod(caption, createTime, now = new Date()) {
 
 export function assessOriginalOffer(post, now = new Date()) {
   const { url, caption, createTime } = post || {};
-  const data = typeof url === 'string' && url.length <= 240 && video.test(url) && evidence(caption, createTime, now);
+  if (typeof url !== 'string' || url.length > 240 || !video.test(url))
+    return { status: 'invalid', location: 'none', offer: false, validity: 'unknown' };
+  return assessOfferEvidence(caption, createTime, now);
+}
+
+// API media has a separately authenticated source identity. Do not invent
+// a public TikTok video URL to reuse the city, offer and period rules.
+export function assessOfferEvidence(caption, createTime, now) {
+  const data = evidence(caption, createTime, now);
   if (!data) return { status: 'invalid', location: 'none', offer: false, validity: 'unknown' };
   const { normalized, prose, period } = data;
   const location = locationOf(normalized, prose);

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run only before credentials are attached. Neither audio nor video is sent to the model host.
+set -euo pipefail
+umask 077
+: "${RUNNER_TEMP:?runner temp directory required}"
+root="$RUNNER_TEMP/tiktok-local-tools"
+mkdir -m 700 -- "$root"
+cd "$root"
+sudo apt-get -qq update
+sudo apt-get -qq install -y --no-install-recommends \
+  cmake g++ make ffmpeg tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng espeak-ng fonts-dejavu-core util-linux bubblewrap
+
+# whisper.cpp v1.9.6, multilingual Whisper base. Verify both before executing.
+commit="96ec4d9823e9d0211944172da35f9f29134af990"
+git init -q source
+git -C source fetch -q --no-tags --depth=1 https://github.com/ggml-org/whisper.cpp.git "$commit"
+git -C source checkout -q --detach FETCH_HEAD
+test "$(git -C source rev-parse HEAD)" = "$commit"
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+  --retry 2 --connect-timeout 10 --max-time 100 --max-filesize 147951465 \
+  'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin' \
+  --output ggml-base.bin
+echo '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  ggml-base.bin' | sha256sum --check -
+cmake -S source -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
+  -DWHISPER_CURL=OFF -DWHISPER_BUILD_SERVER=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON \
+  -DGGML_NATIVE=ON -DGGML_CCACHE=OFF
+cmake --build build --config Release --target whisper-cli --parallel 3
+install -m 700 build/bin/whisper-cli whisper-cli
+
