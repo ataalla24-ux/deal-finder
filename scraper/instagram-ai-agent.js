@@ -21,7 +21,7 @@ import { createInstagramWebAccess } from './instagram-web-access-policy.js';
 import {
   instagramAbsoluteDate, instagramDocumentSnapshot, instagramPageHasAccessWall, isInstagramOpenGraphHeaderOnly,
   normalizeInstagramPublicPostUrl, readInstagramBoundStructuredCaption, readInstagramBoundVisibleCaption,
-  readInstagramPostLinkedDate,
+  readInstagramPostLinkedDate, readInstagramProfileTimeline,
 } from './instagram-page-access.js';
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 import { parseInstagramSearchResults, runInstagramSearchQueries } from './instagram-search-discovery.js';
@@ -557,16 +557,6 @@ function trustedSourceDealPostDate(sourceDeal = {}) {
   return null;
 }
 
-function extractInstagramPostPaths(value) {
-  const text = decodeHtmlEntities(String(value || ''))
-    .replace(/\\u002f/gi, '/')
-    .replace(/\\\//g, '/');
-  const matches = text.match(/\/(?:p|reel|reels|tv)\/[A-Za-z0-9_-]+\/?/g) || [];
-  return [...new Set(matches)]
-    .map((postPath) => normalizeInstagramPostUrl(`https://www.instagram.com${postPath}`))
-    .filter(Boolean);
-}
-
 function makeCandidate({ url, title = '', snippet = '', source = '', query = '', sourceDeal = null }) {
   const normalizedUrl = normalizeInstagramPostUrl(url);
   if (!normalizedUrl || isVorteilsclubDeal(sourceDeal) || isVorteilsclubDeal({ url, title, description: snippet })) return null;
@@ -1010,6 +1000,8 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
   const access = options.access || WEB_ACCESS;
   const stats = {
     accountsVisited: 0,
+    timelineLinks: 0,
+    skippedKnown: 0,
     discovered: 0,
     blocked: 0,
     noPostLinks: 0,
@@ -1019,11 +1011,14 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
     errors: [],
   };
   const allowedAccounts = accounts.filter(account => !isVorteilsclubDeal({ username: account?.username }));
-  if (!(options.enabled ?? CONFIG.profileDiscoveryEnabled) || allowedAccounts.length === 0) return stats;
+  if (!(options.enabled ?? CONFIG.profileDiscoveryEnabled) || allowedAccounts.length === 0
+    || CONFIG.maxProfilePostsPerAccount < 1 || CONFIG.maxProfileAccounts < 1) return stats;
   const pause = access.pause('profiles');
   if (pause) return { ...stats, stoppedEarly: true, stoppedReason: 'web-access-cooldown', nextRetryAt: pause.nextRetryAt };
 
   const selected = selectRotatingAccounts(allowedAccounts, CONFIG.maxProfileAccounts);
+  const known = options.knownPosts || new Map();
+  terminalHistoryKeysCache ??= loadTerminalHistoryKeys();
 
   const browser = await (options.browserType || chromium).launch({ headless: true });
   const context = await browser.newContext({
@@ -1044,6 +1039,7 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
       try {
         let data = null;
         let urls = [];
+        let readableGrid = false;
         const profileUrls = [
           `https://www.instagram.com/${username}/`,
         ];
@@ -1070,7 +1066,13 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
             html: document.documentElement?.innerHTML || '',
           }));
           // Check the actual profile access before trusting embedded/cached links.
-          if (instagramPageHasAccessWall({ ...data, bodyText: data.text })) {
+          const wall = instagramPageHasAccessWall({ ...data, bodyText: data.text });
+          // Read the already rendered grid only. Hidden metadata, embeds and
+          // unrelated accounts in scripts must not consume the six post slots.
+          const timeline = !wall && navigation?.status() === 200 && data.finalUrl && !isProfileUnavailable(data)
+            ? await readInstagramProfileTimeline(page, profileUrl, CONFIG.maxProfilePostsPerAccount * 3, 500)
+            : null;
+          if (wall || timeline?.status === 'blocked') {
             stats.blocked += 1;
             stats.stoppedEarly = true;
             stats.stoppedReason = 'login-wall';
@@ -1079,11 +1081,24 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
             stopProfileScan = true;
             break;
           }
-          urls = extractInstagramPostPaths(data.html).slice(0, CONFIG.maxProfilePostsPerAccount);
-          if (urls.length > 0 || !isProfileUnavailable(data)) break;
+          if (timeline?.status === 'readable') {
+            readableGrid = true;
+            const selectedKeys = new Set();
+            for (const url of timeline.urls) {
+              const key = canonicalInstagramPostKey(url);
+              stats.timelineLinks++;
+              if (!key || known.has(key) || map.has(key) || selectedKeys.has(key) || terminalHistoryKeysCache.has(key)) {
+                stats.skippedKnown++;
+                continue;
+              }
+              urls.push(url);
+              selectedKeys.add(key);
+              if (urls.length >= CONFIG.maxProfilePostsPerAccount) break;
+            }
+          }
         }
 
-        if (!stopProfileScan && urls.length === 0) {
+        if (!stopProfileScan && !readableGrid) {
           if (isProfileUnavailable(data)) {
             stats.blocked += 1;
             consecutiveUnavailable += 1;
@@ -1093,7 +1108,7 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
           }
         } else {
           consecutiveUnavailable = 0;
-          if (!stopProfileScan && urls.length > 0) access.success('profiles');
+          if (!stopProfileScan && readableGrid) access.success('profiles');
         }
 
         for (const url of urls) {
@@ -2444,7 +2459,7 @@ function sourcePriority(candidate) {
   const source = candidate.source || '';
   if (source.includes('seed-url')) return 0;
   if (source.startsWith('profile:')) return 1;
-  if (source.includes('duckduckgo') || source.includes(INSTAGRAM_TAVILY_SOURCE)) return 2;
+  if (source.includes('duckduckgo') || source.includes('deferred-web') || source.includes(INSTAGRAM_TAVILY_SOURCE)) return 2;
   if (source.includes('instagram')) return 3;
   return 3;
 }
@@ -2459,7 +2474,7 @@ function freshnessPriority(candidate) {
     return 6;
   }
   const source = candidate.source || '';
-  if (source.includes('seed-url') || source.startsWith('profile:') || source.includes('duckduckgo')
+  if (source.includes('seed-url') || source.startsWith('profile:') || source.includes('duckduckgo') || source.includes('deferred-web')
     || source.includes(INSTAGRAM_TAVILY_SOURCE)) return 1;
   return 5;
 }
@@ -2519,8 +2534,46 @@ export function filterKnownInstagramCandidates(candidates, known) {
   return { remaining, skipped };
 }
 
+// A search result is a lead only. Carry stripped public links across a
+// preview pause without retaining snippets, merchant claims or post dates.
+// Tavily and seed links already have their own bounded sources.
+const MAX_DEFERRED_WEB_LINKS = 120;
+
+export function readDeferredWebLinks(previousReport, now = new Date()) {
+  const links = new Map();
+  const saved = previousReport?.deferredWebLinks;
+  if (!Array.isArray(saved)) return links;
+  for (const row of saved.slice(0, MAX_DEFERRED_WEB_LINKS)) {
+    const url = typeof row?.url === 'string' && normalizeInstagramPublicPostUrl(row.url);
+    const firstSeen = Date.parse(instagramAbsoluteDate(row?.firstSeenAt));
+    if (!url || !(firstSeen <= +now && firstSeen > +now - ABSOLUTE_MAX_POST_AGE_DAYS * DAY_MS)) continue;
+    const key = canonicalInstagramPostKey(url);
+    if (key && !links.has(key)) links.set(key, { url, firstSeenAt: new Date(firstSeen).toISOString() });
+  }
+  return links;
+}
+
+export function remainingWebLinks(remaining, saved, now = new Date()) {
+  const result = [];
+  for (const candidate of remaining) {
+    if (!/(?:^|, )(?:profile:|duckduckgo\b|deferred-web\b)/.test(candidate.source || '')) continue;
+    const url = normalizeInstagramPublicPostUrl(candidate.url);
+    if (!url || isTerminalRejection(candidate.rejectionReason) || hasStructuredPostEvidence(candidate, now)) continue;
+    const preview = candidate.preview;
+    // A normal response, including a removed post, ends this queue entry.
+    if (preview?.status && preview.status < 500 && ![401, 403, 429].includes(preview.status) && !preview.loginWall) continue;
+    const prior = saved.get(canonicalInstagramPostKey(url));
+    if (prior && Date.parse(prior.firstSeenAt) <= +now - ABSOLUTE_MAX_POST_AGE_DAYS * DAY_MS) continue;
+    result.push({ url, firstSeenAt: prior?.firstSeenAt || now.toISOString() });
+    if (result.length === MAX_DEFERRED_WEB_LINKS) break;
+  }
+  return result;
+}
+
 async function discoverCandidates(accounts, knownPosts) {
   const map = new Map();
+  const previousReport = readJson(REPORT_PATH, {});
+  const saved = readDeferredWebLinks(previousReport);
   const stats = {
     seedUrls: addSeedCandidates(map),
     existingCandidates: 0,
@@ -2540,21 +2593,33 @@ async function discoverCandidates(accounts, knownPosts) {
     const { remaining, skipped } = filterKnownInstagramCandidates([...map.values()], knownPosts);
     stats.knownPostsSkipped = skipped;
     stats.discoveredCandidates = map.size;
-    return { candidates: rankCandidatesForScan(remaining).slice(0, CONFIG.maxCandidates), stats };
+    const ranked = rankCandidatesForScan(remaining);
+    // Keep unavailable URL-only leads out of the model/offer selection while
+    // other sources can still provide their own dated, structured evidence.
+    const paused = WEB_ACCESS.pause();
+    const available = paused ? ranked.filter(row => {
+      const webLead = (row.source || '').split(', ').some(source => source === 'duckduckgo'
+        || source === INSTAGRAM_TAVILY_SOURCE || source === 'deferred-web' || source.startsWith('profile:'));
+      return !webLead || postSignal(row);
+    }) : ranked;
+    stats.awaitingWebAccess = ranked.length - available.length;
+    return { candidates: available.slice(0, CONFIG.maxCandidates), stats,
+      deferredLinks: now => remainingWebLinks(ranked, saved, now) };
   };
   stats.existingCandidates = collectExistingCandidates(map);
   const index = readInstagramTavilyCache(path.join(ROOT, INSTAGRAM_TAVILY_CACHE));
   const indexedLeads = getInstagramTavilyLeads(index);
   for (const { url, source } of indexedLeads) addCandidate(map, makeCandidate({ url, source }));
   stats.tavilyIndexLeads = indexedLeads.length;
-  stats.profileDiscovery = await discoverProfileCandidates(accounts, map);
+  for (const { url } of saved.values()) addCandidate(map, makeCandidate({ url, source: 'deferred-web' }));
+  stats.profileDiscovery = await discoverProfileCandidates(accounts, map, { knownPosts });
 
   if (!CONFIG.searchEnabled) return finish();
 
   const queries = buildSearchQueries(accounts);
   stats.searchQueries = queries;
   const searched = await runInstagramSearchQueries(queries, {
-    search: searchDuckDuckGo, sleep, previousReport: readJson(REPORT_PATH, {}),
+    search: searchDuckDuckGo, sleep, previousReport,
   });
   for (const candidate of searched.candidates) addCandidate(map, candidate);
   stats.searchDiscovered = searched.candidates.length;
@@ -2711,7 +2776,7 @@ async function main() {
     pending: readJson(path.join(DOCS_DIR, 'deals-pending-all.json'), {})?.deals,
     seen: readJson(path.join(DOCS_DIR, 'slack-seen-posts.json'), {}),
   });
-  const { candidates, stats } = await discoverCandidates(accounts, known);
+  const { candidates, stats, deferredLinks } = await discoverCandidates(accounts, known);
   console.log(`Candidates: ${candidates.length} (${stats.existingCandidates} existing, ${stats.searchDiscovered} search hits)`);
 
   const previewErrors = await enrichPreviews(candidates);
@@ -2782,6 +2847,8 @@ async function main() {
     },
     existingCandidates: stats.existingCandidates,
     tavilyIndexLeads: stats.tavilyIndexLeads,
+    awaitingWebAccess: stats.awaitingWebAccess,
+    deferredWebLinks: deferredLinks(outputTime),
     seedUrls: stats.seedUrls,
     profileDiscovery: stats.profileDiscovery,
     previewErrors,

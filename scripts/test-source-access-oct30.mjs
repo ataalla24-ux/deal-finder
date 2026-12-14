@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createInstagramWebAccess } from '../scraper/instagram-web-access-policy.js';
-import { discoverProfileCandidates, enrichPreviews, enrichRenderedPreviews, fetchInstagramPreview, fetchRenderedInstagramPreview, extractViennaLocation } from '../scraper/instagram-ai-agent.js';
+import { knownInstagramPosts, makeCandidate, readDeferredWebLinks, remainingWebLinks, discoverProfileCandidates, enrichPreviews, enrichRenderedPreviews, fetchInstagramPreview, fetchRenderedInstagramPreview, extractViennaLocation } from '../scraper/instagram-ai-agent.js';
 import { filterAlreadyQueuedDeals, loadQueuedDealDuplicateKeys, loadRecentlySeenPostKeys, buildSlackMessage } from '../scraper/slack-notify.js';
 import { runScheduledPowerSource } from '../scraper/power-source-scheduling.js';
 import { POWER_FOOD_SOURCES } from '../scraper/power-food-sources.js';
@@ -83,18 +83,84 @@ test('explicit Instagram deadlines are not extended by legacy summaries or repor
   assert.equal(next.pause('profiles'), null);
 });
 
+function timelineBrowser(urls, finalUrl = 'https://www.instagram.com/merchant/') {
+  const fake = browser();
+  const html = '<script>"/p/NotAProfilePost/"</script>' + urls.map(url => `<a href="${url}">Post</a>`).join('');
+  fake.page.evaluate = async () => ({ finalUrl, title: 'Cafe', text: 'Cafe in Wien', html });
+  fake.page.url = () => finalUrl;
+  fake.page.content = async () => html;
+  fake.page.waitForFunction = async () => ({ jsonValue: async () => urls, dispose: async () => {} });
+  return fake;
+}
+
 test('a real recovered profile resets the expired failure counter, not just an empty page', async () => {
   const first = createInstagramWebAccess({ now });
   first.failure('profiles', { reason: 'profile-unavailable' });
   const access = createInstagramWebAccess({ now: clock(7), previousReport: { webAccess: first.snapshot() } });
-  const fake = browser();
-  fake.page.evaluate = async () => ({ title: 'Cafe', text: 'Cafe in Wien', html: '<a href="/p/RealPost123/">Post</a>' });
+  const fake = timelineBrowser(['https://www.instagram.com/p/RealPost123/']);
   const result = await discoverProfileCandidates([{ username: 'merchant' }], new Map(), {
     enabled: true, access, browserType: fake.browserType,
   });
   assert.equal(result.discovered, 1);
   assert.deepEqual(access.snapshot(), {});
   assert.equal(access.failure('profiles', { reason: 'profile-unavailable' }).consecutiveFailures, 1);
+});
+
+test('known profile posts do not take fresh slots and a redirected grid never proves access', async () => {
+  const recent = 'https://www.instagram.com/reel/NewToday123/';
+  const duplicate = 'https://www.instagram.com/p/NewToday123/';
+  const knownPosts = knownInstagramPosts({ live: candidates });
+  for (const redirected of [false, true]) {
+    const fake = timelineBrowser([...candidates.map(c => c.url), recent, duplicate],
+      redirected ? 'https://www.instagram.com/other/' : undefined);
+    const map = new Map();
+    const result = await discoverProfileCandidates([{ username: 'merchant' }], map, {
+      enabled: true, knownPosts, access: createInstagramWebAccess({ now }), browserType: fake.browserType,
+    });
+    assert.equal(fake.calls.navigation, 1);
+    assert.deepEqual([...map.values()].map(item => item.url), redirected ? [] : [recent]);
+    assert.equal(result.discovered, redirected ? 0 : 1);
+    assert.equal(result.skippedKnown, redirected ? 0 : candidates.length + 1);
+  }
+});
+
+test('website pause retains stripped leads once, resumes with a real preview, and never resets lead age', async () => {
+  const url = 'https://www.instagram.com/reel/FreshPost123/';
+  const firstSeenAt = now.toISOString();
+  const candidate = makeCandidate({ url, source: 'duckduckgo', snippet: 'Offer text from search is not proof' });
+  const held = createInstagramWebAccess({ now });
+  held.failure('all', { reason: 'login-wall' });
+  await enrichPreviews([candidate], { access: held, enabled: true, fetchPreview: async () => assert.fail() });
+  const links = remainingWebLinks([candidate], new Map(), now);
+  assert.deepEqual(links, [{ url, firstSeenAt }]);
+  const report = { deferredWebLinks: links, webAccess: held.snapshot() };
+  const later = clock(7);
+  const saved = readDeferredWebLinks(report, later);
+  const resumed = makeCandidate({ url: [...saved.values()][0].url, source: 'deferred-web' });
+  assert.equal(resumed.snippet, '');
+  assert.deepEqual(remainingWebLinks([resumed], saved, later), links);
+  const access = createInstagramWebAccess({ now: later, previousReport: report });
+  const previews = await enrichPreviews([resumed], { access, enabled: true, sleep: async () => {},
+    fetchPreview: async target => { assert.equal(target, url); return { status: 200 }; } });
+  assert.equal(previews.stats.attempted, 1);
+  assert.deepEqual(remainingWebLinks([resumed], saved, later), []);
+  assert.equal(readDeferredWebLinks(report, clock(168)).size, 0);
+});
+
+test('Instagram web backlog rejects foreign URLs, tracking, aliases, future timestamps and excessive rows', () => {
+  const url = 'https://www.instagram.com/p/FreshPost123/';
+  const firstSeenAt = now.toISOString();
+  const saved = readDeferredWebLinks({ deferredWebLinks: [
+    { url: 'https://www.instagram.com.example/p/BadLink/', firstSeenAt },
+    { url: url + '?tracking=1', firstSeenAt, pubDate: firstSeenAt },
+    { url: url.replace('/p/', '/reel/'), firstSeenAt },
+    { url: 'https://www.instagram.com/reel/Another001/', firstSeenAt: clock(1).toISOString() },
+  ] }, now);
+  assert.deepEqual([...saved.values()], [{ url, firstSeenAt }]);
+  const bulk = Array.from({ length: 250 }, (_, i) => makeCandidate({
+    url: 'https://www.instagram.com/p/MerchantPost' + i + '/', source: 'profile:merchant',
+  }));
+  assert.equal(remainingWebLinks(bulk, new Map(), now).length, 120);
 });
 
 test('healthcheck429 pauses every website transport without disabling cached evidence or Graph', async () => {
