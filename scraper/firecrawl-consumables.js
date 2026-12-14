@@ -7,6 +7,7 @@ import '../sentry/instrument.mjs';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
 import fs from 'fs';
+import { centreProfiles, matchesRetailPost, retailRotation } from './centre-merchant-catalog.js';
 import {
   mergeFirecrawlDealHistory,
   readFirecrawlDealOutput,
@@ -47,11 +48,21 @@ const DISCOVERY_URLS = [
   'https://www.instagram.com/explore/tags/wiengratis/',
   'https://www.instagram.com/explore/tags/kostenloswien/',
 ];
-const ACTIVE_DISCOVERY_URLS = selectRotatingFirecrawlTargets(
-  DISCOVERY_URLS,
-  TARGETS_PER_RUN,
-  RUN_STARTED_AT,
-);
+function retailTargets() {
+  try {
+    const registry = JSON.parse(fs.readFileSync('docs/instagram-merchant-registry.json', 'utf8'));
+    const blocked = new Set(registry.accounts.filter(row => row.blockedByModeration)
+      .map(row => row.username.replace(/^@/, '').toLowerCase()));
+    return centreProfiles('retail', {}, RUN_STARTED_AT, blocked).filter(row => !DISCOVERY_URLS.includes(row.url));
+  } catch {
+    console.warn('Händlerprofile zurückgestellt, Verzeichnis nicht lesbar');
+    return [];
+  }
+}
+const retailProfiles = retailTargets();
+const RETAIL = new Map(retailProfiles.map(profile => [profile.url, profile.username]));
+const ACTIVE_DISCOVERY_URLS = retailRotation(DISCOVERY_URLS, retailProfiles,
+  TARGETS_PER_RUN, RUN_STARTED_AT, selectRotatingFirecrawlTargets);
 const DISCOVERY_PROMPT = `Untersuche das angegebene Instagram-Konto oder Hashtag-Ziel nach möglichst vielen konkreten Gratis-, 1+1-, Coupon- und starken Rabattangeboten für Verbrauchsartikel. Suche neben Essen und Getränken gezielt auch Drogerie, Beauty, Haushalt und kostenlose Produktaktionen. Nur Angebote aufnehmen, die in Wien in einer Filiale oder vor Ort nutzbar sind und deren Originalpost in den letzten 7 Tagen veröffentlicht wurde; Tag, Monat und Jahr ausdrücklich prüfen. Zukünftig beginnende Angebote sind erwünscht, wenn der Post selbst höchstens 7 Tage alt ist. Erfasse Gültigkeitszeitraum, Produkt oder Leistung, exakten Wien-Bezug, direkten /p/...- oder /reel/...-Link, Account-Handle und Veröffentlichungszeitpunkt. Veröffentlichungsdatum und Angebotszeitraum niemals verwechseln. Alte Posts, Gewinnspiele, Empfehlungen, reine Onlinecodes, Gratis-Versand und Posts ohne konkreten Vorteil weglassen. Bei eindeutig frischem Originalpost darf ein unlesbares Detail leer bleiben, damit Graph API und Validator nachprüfen können.`;
 if (!FIRECRAWL_API_KEY) {
   const error = new Error('FIRECRAWL_API_KEY3 oder FIRECRAWL_API_KEY nicht gesetzt');
@@ -148,15 +159,17 @@ async function main() {
   const sourceStats = [];
   let totalCreditsUsed = 0;
   let completedSources = 0;
-  console.log(`🎯 ${ACTIVE_DISCOVERY_URLS.length}/${DISCOVERY_URLS.length} rotierende Ziele`);
+  console.log(`🎯 ${ACTIVE_DISCOVERY_URLS.length}/${DISCOVERY_URLS.length + RETAIL.size} rotierende Ziele`);
   console.log(`💳 Maximal ${MAX_CREDITS_PER_TARGET} Credits und ${AGENT_TIMEOUT_SECONDS}s pro Ziel`);
 
   for (const targetUrl of ACTIVE_DISCOVERY_URLS) {
+    const retailOwner = RETAIL.get(targetUrl);
     const stat = { url: targetUrl, status: 'started', rawCandidates: 0, searchCandidates: 0, creditsUsed: 0 };
     let stopAfterTarget = false;
     try {
       const searchPosts = (await searchFreshInstagramPosts(firecrawl, targetUrl, {
         now: RUN_STARTED_AT,
+        requireOwner: Boolean(retailOwner),
         limit: 12,
       })).filter(isConcreteFirecrawlSearchResult);
       stat.searchCandidates = searchPosts.length;
@@ -186,7 +199,9 @@ async function main() {
     try {
       const result = await runBoundedFirecrawlAgent(firecrawl, {
         urls: [targetUrl],
-        prompt: `${DISCOVERY_PROMPT}\n\nStartziel dieses Durchlaufs: ${targetUrl}`,
+        prompt: [DISCOVERY_PROMPT, retailOwner
+          ? 'Prüfe auch konkrete Filialaktionen für Mode, Schuhe, Technik und weitere Waren. Nur Originalbeiträge von @' + retailOwner + '. Keine Filiale aus dem Markennamen ableiten.'
+          : '', 'Startziel dieses Durchlaufs: ' + targetUrl].join('\n'),
         schema: key3Schema,
         model: 'spark-1-mini',
       }, {
@@ -228,6 +243,11 @@ async function main() {
     const postTimestampRaw = normalizeText(post.post_timestamp);
     const offerType = normalizeText(post.offer_type);
     const ownerUsername = normalizeText(post.owner_username).replace(/^@/, '').toLowerCase();
+    const retailOwner = RETAIL.get(post.discovery_target);
+    if (retailOwner && ownerUsername !== retailOwner) {
+      rejected.push({ reason: 'unconfirmed-retail-owner', deal: { url: originalPostUrl } });
+      continue;
+    }
     const offerSignal = `${itemOrService} ${offerType} ${validityPeriod}`;
 
     if (looksLikeGiveaway(offerSignal)) {
@@ -263,7 +283,7 @@ async function main() {
     const type = inferType(offerSignal);
     const category = /(kosmetik|beauty|make.?up|parfum|pflege|shampoo|drogerie)/i.test(`${itemOrService} ${offerType}`)
       ? 'beauty'
-      : (/(haushalt|reiniger|waschmittel|produkt|artikel)/i.test(`${itemOrService} ${offerType}`)
+      : (retailOwner || /(haushalt|reiniger|waschmittel|produkt|artikel)/i.test(`${itemOrService} ${offerType}`)
           ? 'shopping'
           : inferCategory(itemOrService, offerType));
     deals.push({
@@ -295,10 +315,11 @@ async function main() {
     now: RUN_STARTED_AT,
   });
   console.log(`🛡️ Fresh history: ${history.retainedPreviousDeals}/${history.previousDeals}; exact duplicates merged: ${history.duplicateCount}`);
-  const verifiedDeals = await verifyFirecrawlDeals(history.deals, {
+  const verified = await verifyFirecrawlDeals(history.deals, {
     sourceKey: 'firecrawl-key3-consumables',
     now: RUN_STARTED_AT,
   });
+  const verifiedDeals = verified.filter(deal => matchesRetailPost(deal, RETAIL));
   const verifiedIDs = new Set(verifiedDeals.map((deal) => deal.id));
   rejected.push(...deals
     .filter((deal) => !verifiedIDs.has(deal.id))
@@ -333,7 +354,7 @@ async function main() {
     diagnostics: {
       agentStatus: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
       creditsUsed: totalCreditsUsed,
-      configuredSources: DISCOVERY_URLS.length,
+      configuredSources: DISCOVERY_URLS.length + RETAIL.size,
       attemptedSources: sourceStats.length,
       completedSources,
       targetsPerRun: TARGETS_PER_RUN,

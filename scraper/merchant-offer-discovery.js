@@ -173,7 +173,7 @@ export function canonicalHomepageUrl(value, website) {
 export function merchantPageObservation(row, previous) {
   const signature = value => createHash('sha256').update(JSON.stringify([
     [...(value.offerUrls || [])].sort(),
-    (value.deals || value.homepageDeals || []).map(deal =>
+    (value.retailDeals || value.deals || value.homepageDeals || []).map(deal =>
       [deal.id, deal.evidence?.contentHash, deal.validFrom, deal.validUntil]).sort(),
   ])).digest('hex');
   const offerHash = signature(row);
@@ -184,7 +184,7 @@ export function merchantPageObservation(row, previous) {
 export function merchantRevisitDays(row, homepage, now) {
   if (row?.status !== 'ok') return homepage ? 30 : 14;
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
-  const productive = (row.deals || row.homepageDeals || []).some(deal =>
+  const productive = (row.retailDeals || row.deals || row.homepageDeals || []).some(deal =>
     !deal.validUntil || String(deal.validUntil).slice(0, 10) >= today);
   const stable = Math.min(3, Math.max(0, Number(row.unchangedChecks) || 0));
   if (productive) return [2, 3, 5, 7][stable];
@@ -200,10 +200,11 @@ export function merchantPageDueAt(row, homepage, now) {
 
 // Reserve a fifth of due slots for pages that previously produced an offer.
 // Unused slots return to the ordinary oldest-due queue, including unread pages.
-export function selectDueMerchantPages(ranked, state, limit, onePerHost = false) {
+export function selectDueMerchantPages(ranked, state, limit, onePerHost = false, groupedHosts = new Set()) {
   const selected = [], used = new Set();
   function take(row) {
-    const key = onePerHost ? new URL(row.url).hostname : row.url;
+    const host = new URL(row.url).hostname.replace(/^www\./, '');
+    const key = onePerHost || groupedHosts.has(host) ? host : row.url;
     if (used.has(key)) return;
     used.add(key);
     selected.push(row);
@@ -212,7 +213,7 @@ export function selectDueMerchantPages(ranked, state, limit, onePerHost = false)
   for (const row of ranked) {
     if (selected.length >= reserved) break;
     const previous = state[row.url];
-    if (previous?.status === 'ok' && (previous.deals?.length || previous.homepageDeals?.length)) take(row);
+    if (previous?.status === 'ok' && (previous.deals?.length || previous.homepageDeals?.length || previous.retailDeals?.length)) take(row);
   }
   // Keep the productive reservation and most of the oldest-due rotation.
   // No extra slots or repeat requests for the same merchant.
@@ -220,6 +221,12 @@ export function selectDueMerchantPages(ranked, state, limit, onePerHost = false)
   for (const row of ranked) {
     if (selected.length >= focusLimit) break;
     if (row.chainPage || row.benefitKind) take(row);
+  }
+  // Use only ordinary rotation slots after productive and benefit reservations.
+  const centreLimit = Math.min(limit, selected.length + Math.floor(limit / 5));
+  for (const row of ranked) {
+    if (selected.length >= centreLimit) break;
+    if (row.centre) take(row);
   }
   for (const row of ranked) {
     if (selected.length >= limit) break;
@@ -229,7 +236,7 @@ export function selectDueMerchantPages(ranked, state, limit, onePerHost = false)
 }
 
 // Offer pages replace homepage slots; they do not add a second request budget.
-export function selectMerchantOfferPages(directory, websiteState, offerState, now, budget, powerReport = {}, curatedPages = []) {
+export function selectMerchantOfferPages(directory, websiteState, offerState, now, budget, powerReport = {}, curatedPages = [], centrePlan = {}) {
   const coveredUrls = new Set();
   const coveredPaths = new Set();
   function covered(value) {
@@ -279,6 +286,18 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
     const previous = offerState[url];
     if (merchantPageDueAt(previous, false, now) > +now) continue;
     byUrl.set(url, { ...task, checkedAt: previous?.checkedAt || '' });
+  }
+  for (const url of byUrl.keys()) {
+    if (centrePlan.managedPath?.(url)) byUrl.delete(url);
+  }
+  for (const task of centrePlan.pages || []) {
+    const { url } = task;
+    if (byUrl.has(url) || coveredUrls.has(url) || coveredPaths.has(url.replace(/\/$/, ''))
+      || merchantOfferHostPaused(url, offerState, now, powerReport)
+      || merchantOfferHostPaused(url, websiteState, now)
+      || merchantPageDueAt(offerState[url], false, now) > +now) continue;
+    const chainPage = directChainPages(task.merchant).includes(url);
+    byUrl.set(url, chainPage ? { ...task, chainPage } : task);
   }
   const dueAt = row => merchantPageDueAt(offerState[row.url], false, now);
   const ranked = [...byUrl.values()].sort((a, b) => dueAt(a) - dueAt(b)

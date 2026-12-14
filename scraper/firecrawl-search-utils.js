@@ -135,6 +135,7 @@ export async function searchFreshInstagramPosts(client, targetUrl, options = {})
     const url = normalizeInstagramPostUrl(row?.url || row?.metadata?.sourceURL || row?.metadata?.url);
     if (!url) continue;
     const detectedOwner = ownerUsernameFromTitle(row?.title || row?.metadata?.title);
+    if (options.requireOwner && (!detectedOwner || target.kind !== 'account')) continue;
     if (target.kind === 'account' && detectedOwner && detectedOwner !== target.value.toLowerCase()) continue;
     const candidate = {
       url,
