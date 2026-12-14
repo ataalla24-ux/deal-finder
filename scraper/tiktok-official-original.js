@@ -147,6 +147,7 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
     else if (['mismatch','unverified','undated','invalid'].some(reason=>stats.outcomes[reason])) stats.status='partial';
   } catch (e) {
     stats.status = e instanceof TikTokApiError ? e.reason : 'invalid-data';
+    if (e instanceof TikTokApiError && e.document) stats.document = e.document;
   }
   stats.deferred = Math.max(0,rows.length-(requests.original||0));
   return stats;

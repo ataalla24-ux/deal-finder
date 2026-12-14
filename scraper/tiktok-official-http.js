@@ -151,7 +151,28 @@ export function officialClient({ fetchImpl = fetch, clock = () => new Date(), ho
       if (response.status >= 300 && response.status < 400 &&
         /login|captcha|challenge|verify/i.test(response.headers.get('location') || '')) stopPublic();
       if ([404,410].includes(response.status)) return null;
-      if (response.status !== 200 || response.redirected || (response.url && response.url !== target)) fail('http-error');
+      if (response.status !== 200 || response.redirected || (response.url && response.url !== target)) {
+        const error = new TikTokApiError('http-error');
+        // Only fixed classifications, never URLs, query strings, headers or bodies.
+        if (Number.isInteger(response.status) && response.status >= 100 && response.status <= 599) {
+          error.document = { kind, status:response.status };
+          if (response.status >= 300 && response.status < 400) {
+            const location = response.headers.get('location');
+            error.document.redirect = 'other';
+            try {
+              if (location) {
+                const next = new URL(location,target);
+                if (next.origin === PUBLIC) {
+                  error.document.redirect = next.pathname === new URL(target).pathname ? 'same-path' : 'same-site';
+                } else if (next.protocol === 'https:' && next.hostname.endsWith('.tiktok.com')) {
+                  error.document.redirect = 'tiktok-subdomain';
+                }
+              }
+            } catch {}
+          }
+        }
+        throw error;
+      }
       if (!response.body || response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== mime) fail('invalid-reply');
       if (Number(response.headers.get('content-length')) > max) fail('reply-too-large');
       let length = 0;

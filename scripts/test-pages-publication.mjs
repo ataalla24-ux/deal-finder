@@ -231,10 +231,10 @@ test('workflow preserves publication consumers, domain setup, restricted permiss
 
 // An internal writer may skip a Pages subscription only for this one literal
 // command. Fail closed on extra files, multiple writes and folded continuations.
-const apiOutputs = ['source-state/tiktok-api.json', 'docs/deals-pending-tiktok-api.json'];
-const apiWrite = 'run: node scripts/commit-generated.mjs --message "Collect TikTok API evidence [skip ci]" --files ' + apiOutputs.join(' ');
+const apiOutput = 'source-state/tiktok-api.json';
+const apiWrite = 'run: node scripts/commit-generated.mjs --message "Collect TikTok API evidence [skip ci]" --files ' + apiOutput;
 function isInternalApiWriter(file, text) {
-  if (file !== 'tiktok-api.yml' || apiOutputs.some(output => isPublicChange(output, policy))) return false;
+  if (file !== 'tiktok-api.yml' || isPublicChange(apiOutput, policy)) return false;
   const lines = text.split(/\r?\n/).filter(line => line.trim() && !line.trimStart().startsWith('#'));
   const writes = lines.filter(line => /commit-generated|docs\//.test(line));
   if (writes.length !== 1 || writes[0].trimStart() !== apiWrite) return false;
@@ -247,8 +247,9 @@ test('only the fixed internal TikTok API write can skip a public writer subscrip
   assert.equal(isInternalApiWriter(file, line), true);
   assert.equal(isInternalApiWriter('other.yml', line), false);
   for (const changed of [line + ' docs/deals.json', line + '\n          extra.json',
-    line + '\n' + line, line.replace(apiOutputs[1], 'docs/live-deal-quality-report.json'),
-    line.replace(apiOutputs[0], 'source-state/*.json')]) assert.equal(isInternalApiWriter(file, changed), false);
+    line + '\n' + line, line + ' docs/deals-pending-tiktok-api.json',
+    line.replace(apiOutput, 'docs/live-deal-quality-report.json'),
+    line.replace(apiOutput, 'source-state/*.json')]) assert.equal(isInternalApiWriter(file, changed), false);
 });
 
 test('every existing public generated-state writer has a completion bridge, independent of GITHUB_TOKEN and skip-ci text', () => {
@@ -261,7 +262,7 @@ test('every existing public generated-state writer has a completion bridge, inde
   for (const file of fs.readdirSync(workflows).filter(file => file.endsWith('.yml'))) {
     const text = fs.readFileSync(path.join(workflows, file), 'utf8');
     if (file === 'tiktok-api.yml') {
-      assert.ok(isInternalApiWriter(file, text), 'TikTok API writes must stay limited to its two internal outputs');
+      assert.ok(isInternalApiWriter(file, text), 'TikTok API writes must stay limited to its internal state file');
       continue;
     }
     if (!text.includes('node scripts/commit-generated.mjs') || !text.includes('docs/') || file === 'slack-live-deal-list.yml') continue;

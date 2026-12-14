@@ -145,3 +145,17 @@ test('two daily runs prioritize all 37 distinct API links within six turns, rega
   }
   assert.equal(Object.keys(previous.originalChecks).length,37);
 });
+
+test('report a failed robots read separately, without disclosing or following any redirect',async()=>{
+  for (const [status,location,redirect] of [
+    [502,'',''],[302,'/robots.txt?ticket=redacted','same-path'],
+    [301,'https://other.invalid/?name=redacted','other'],[307,'https://us.tiktok.com/robots.txt','tiktok-subdomain']
+  ]) {
+    const rules=()=>new Response('private-reply',{status,headers:{location}});
+    const {report,calls}=await run({rules});
+    assert.equal(calls.length,3);
+    assert.deepEqual(report.lanes.original.document,{kind:'robots',status,...(redirect && {redirect})});
+    assert.equal(report.requests.original,undefined);
+    assert.doesNotMatch(JSON.stringify(report),/redacted|other.invalid|us.tiktok|private-reply/);
+  }
+});
