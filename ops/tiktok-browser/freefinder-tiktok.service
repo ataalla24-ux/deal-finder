@@ -1,0 +1,23 @@
+[Unit]
+Description=FreeFinder TikTok browser
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/home/freefinder-tt/.local/state/freefinder-tiktok/verified.json
+
+[Service]
+Type=oneshot
+User=freefinder-tt
+WorkingDirectory=/opt/freefinder-tiktok
+Environment=HOME=/home/freefinder-tt
+ExecStart=/usr/local/bin/freefinder-tiktok run
+TimeoutStartSec=20min
+Restart=no
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/freefinder-tt/.local/state/freefinder-tiktok
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes

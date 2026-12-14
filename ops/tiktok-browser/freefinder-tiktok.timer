@@ -1,0 +1,12 @@
+[Unit]
+Description=FreeFinder TikTok browser twice daily
+
+[Timer]
+OnCalendar=*-*-* 06:15:00 UTC
+OnCalendar=*-*-* 18:15:00 UTC
+AccuracySec=1min
+Persistent=false
+Unit=freefinder-tiktok.service
+
+[Install]
+WantedBy=timers.target

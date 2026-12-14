@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/local/bin:/usr/bin:/bin
+umask 077
+[[ $EUID -ne 0 && $(id -un) == freefinder-tt && $HOME == /home/freefinder-tt ]] ||
+  { echo 'Run as freefinder-tt' >&2; exit 1; }
+[[ $# == 1 ]] || { echo 'Expected one mode' >&2; exit 2; }
+cd /opt/freefinder-tiktok
+state="$HOME/.local/state/freefinder-tiktok"
+[[ -d $state && ! -L $state && -O $state && $(stat -c %a "$state") == 700 ]] ||
+  { echo 'Private state directory required' >&2; exit 1; }
+export SENTRY_DISABLED=1 PLAYWRIGHT_BROWSERS_PATH="$PWD/.browsers"
+export GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1 GH_NO_EXTENSION_UPDATE_NOTIFIER=1
+export GH_CONFIG_DIR="$HOME/.config/gh" XDG_CACHE_HOME="$state/cache" XDG_CONFIG_HOME="$state/config"
+unset GH_TOKEN GITHUB_TOKEN NODE_OPTIONS
+cmd=(node scripts/run-tiktok-server.mjs "$1")
+case "$1" in
+  preflight|status) ;;
+  login)
+    [[ ${DISPLAY:-} =~ ^(localhost|127\.0\.0\.1|unix)?:[0-9]+(\.[0-9]+)?$ ]] ||
+      { echo 'Private local or SSH-forwarded DISPLAY required' >&2; exit 1; }
+    ;;
+  probe|run)
+    cmd=(xvfb-run -a --server-args="-screen 0 1366x768x24 -nolisten tcp" "${cmd[@]}")
+    ;;
+  *) echo 'Use preflight, login, probe, run or status' >&2; exit 2 ;;
+esac
+exec flock --exclusive --nonblock --conflict-exit-code 75 --close "$state/runner.lock" "${cmd[@]}"
