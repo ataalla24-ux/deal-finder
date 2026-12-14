@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T20:38:54.087Z",
+  "generatedAt": "2026-12-14T21:02:36.050Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,10 +54,10 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T20:29:20.419Z",
+      "feedbackUpdatedAt": "2026-12-14T20:57:10.844Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 20,
+        "confirmedSlack": 22,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -138,9 +138,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 50,
+        "coverageScore": 49,
         "totalDeals": 78,
-        "fresh1dCount": 10
+        "fresh1dCount": 9
       },
       {
         "sourceKey": "gutscheine",
@@ -203,12 +203,6 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 53,
-        "totalDeals": 78
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 49,
@@ -219,6 +213,12 @@
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 48,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 47,
+        "totalDeals": 35
       }
     ],
     "topSourcesToFix": [
@@ -617,118 +617,6 @@
       "coverageScore": 8,
       "precisionScore": 44,
       "sourceWeightScore": 35
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 78,
-      "uniqueDeals": 70,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 8,
-      "fresh1dCount": 10,
-      "fresh7dCount": 66,
-      "viennaCount": 68,
-      "foodDrinkCount": 47,
-      "promoCount": 37,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "👉 Special: Beim Kauf eines Gutscheins ab €100 erhalten Sie eine 15-minütige Fuß- oder Nackenmassage gratis dazu!",
-        "Mit einem Café Eiles Gutschein liegst du immer richtig 🩷🎁",
-        "One of the highlights is the secret tower, where you can climb up to enjoy a special view of the surrounding area"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-14T20:33:49.733Z",
-        "finishedAt": "2026-12-14T20:38:11.467Z",
-        "observedAt": "2026-12-14T20:38:11.467Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1446,
-          "freshlyVerified": 2,
-          "retained": 76,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-14T19:30:59.870Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 84,
-        "confirmedApproved": 6,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 37
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 10
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 48
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 50,
-      "precisionScore": 65,
-      "sourceWeightScore": 53
     },
     {
       "sourceKey": "joe",
@@ -1275,6 +1163,119 @@
       "coverageScore": 66,
       "precisionScore": 30,
       "sourceWeightScore": 34
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 78,
+      "uniqueDeals": 70,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 8,
+      "fresh1dCount": 9,
+      "fresh7dCount": 66,
+      "viennaCount": 68,
+      "foodDrinkCount": 47,
+      "promoCount": 37,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "👉 Special: Beim Kauf eines Gutscheins ab €100 erhalten Sie eine 15-minütige Fuß- oder Nackenmassage gratis dazu!",
+        "Mit einem Café Eiles Gutschein liegst du immer richtig 🩷🎁",
+        "One of the highlights is the secret tower, where you can climb up to enjoy a special view of the surrounding area"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-14T20:58:27.352Z",
+        "finishedAt": "2026-12-14T21:01:48.320Z",
+        "observedAt": "2026-12-14T21:01:48.320Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 765,
+          "freshlyVerified": 0,
+          "retained": 78,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-14T19:30:59.870Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 86,
+        "confirmedApproved": 6,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 37
+        },
+        {
+          "value": "shopping",
+          "count": 20
+        },
+        {
+          "value": "kaffee",
+          "count": 10
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "fitness",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 48
+        },
+        {
+          "value": "gratis",
+          "count": 25
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 51,
+      "coverageScore": 49,
+      "precisionScore": 65,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "member-benefits",
