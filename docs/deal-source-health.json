@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T12:13:34.272Z",
+  "generatedAt": "2026-12-14T12:30:45.273Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -34,10 +34,10 @@
       {
         "name": "tiktok-public-search",
         "observedAt": "2026-12-14T12:13:02.380Z",
-        "status": "recovery-not-yet-proven",
-        "reason": "public-only",
-        "retryAt": "",
-        "attempted": 0,
+        "status": "paused",
+        "reason": "provider-error",
+        "retryAt": "2026-12-15T12:26:29.764Z",
+        "attempted": 1,
         "rawItems": 0,
         "deliveredToSlack": null
       },
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T11:57:00.861Z",
-      "lastPublicCheck": "2026-12-14T11:44:48.926Z",
+      "feedbackUpdatedAt": "2026-12-14T12:26:38.311Z",
+      "lastPublicCheck": "2026-12-14T12:29:16.671Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
         "confirmedApproved": 1,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 631,
-    "uniqueCandidates": 608,
-    "distinctCandidates": 618,
+    "totalCandidates": 638,
+    "uniqueCandidates": 615,
+    "distinctCandidates": 625,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -102,16 +102,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 59,
-        "totalDeals": 5
-      },
-      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 54,
+        "totalDeals": 5
       },
       {
         "sourceKey": "vienna-websites",
@@ -140,7 +140,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 45,
         "totalDeals": 66,
-        "fresh1dCount": 11
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
@@ -152,8 +152,8 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 27,
-        "totalDeals": 29,
+        "coverageScore": 30,
+        "totalDeals": 36,
         "fresh1dCount": 13
       }
     ],
@@ -173,7 +173,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 68,
+        "precisionScore": 65,
         "totalDeals": 5
       },
       {
@@ -215,10 +215,10 @@
         "totalDeals": 100
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 49,
-        "totalDeals": 5
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 47,
+        "totalDeals": 35
       }
     ],
     "topSourcesToFix": [
@@ -628,7 +628,7 @@
       "uniqueDeals": 60,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 11,
+      "fresh1dCount": 10,
       "fresh7dCount": 58,
       "viennaCount": 58,
       "foodDrinkCount": 35,
@@ -838,7 +838,7 @@
       "uniqueDeals": 2,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 5,
       "foodDrinkCount": 4,
@@ -878,7 +878,7 @@
       },
       "uniqueRate": 0.4,
       "duplicateRate": 0.6,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
@@ -907,13 +907,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
+      "missionFitScore": 54,
       "coverageScore": 13,
-      "precisionScore": 68,
-      "sourceWeightScore": 49
+      "precisionScore": 65,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "food3",
@@ -1274,6 +1275,108 @@
       "coverageScore": 66,
       "precisionScore": 30,
       "sourceWeightScore": 34
+    },
+    {
+      "sourceKey": "member-benefits",
+      "file": "deals-pending-member-benefits.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Member Benefits",
+      "totalDeals": 36,
+      "uniqueDeals": 36,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 13,
+      "fresh7dCount": 13,
+      "viennaCount": 6,
+      "foodDrinkCount": 10,
+      "promoCount": 19,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
+        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
+        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.4,
+      "fresh7dRate": 0.4,
+      "viennaRate": 0.2,
+      "foodDrinkRate": 0.3,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 52.5,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 9
+        },
+        {
+          "value": "shopping",
+          "count": 9
+        },
+        {
+          "value": "essen",
+          "count": 7
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 21
+        },
+        {
+          "value": "gratis",
+          "count": 8
+        },
+        {
+          "value": "bogo",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 36,
+      "coverageScore": 30,
+      "precisionScore": 43,
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "events",
@@ -1641,104 +1744,6 @@
       "coverageScore": 18,
       "precisionScore": 36,
       "sourceWeightScore": 27
-    },
-    {
-      "sourceKey": "member-benefits",
-      "file": "deals-pending-member-benefits.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Member Benefits",
-      "totalDeals": 29,
-      "uniqueDeals": 29,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 13,
-      "fresh7dCount": 13,
-      "viennaCount": 0,
-      "foodDrinkCount": 5,
-      "promoCount": 19,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
-        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.4,
-      "fresh7dRate": 0.4,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.2,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 49.4,
-      "topCategories": [
-        {
-          "value": "kultur",
-          "count": 9
-        },
-        {
-          "value": "shopping",
-          "count": 7
-        },
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "reisen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 15
-        },
-        {
-          "value": "gratis",
-          "count": 8
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 35,
-      "coverageScore": 27,
-      "precisionScore": 39,
-      "sourceWeightScore": 31
     },
     {
       "sourceKey": "power",
