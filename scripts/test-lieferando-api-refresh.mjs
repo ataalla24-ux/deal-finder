@@ -94,17 +94,23 @@ test('four offer slots remain bounded and the oldest held original is queried fi
   assert.equal(third.report.sourceRequests, 0); assert.equal(third.report.offerPageAttempts, 0);
 }));
 
-test('other redemption robots and page requests count against the same five HTTP and four offer limits', () => fixture(async ({ root, put }) => {
+function putFoodRoutes(put) {
   const food = [
     ['fc4g-vqsqje', 'https://www.ikea.com/at/de/stores/wien-nord/'],
     ['g2-1gkjf0g', 'https://www.ikea.com/at/de/stores/wien-westbahnhof/ikea-wien-westbahnhof-angebote-pub1aba7a60/'],
     ['b1-s5vhj5', 'https://www.ikea.com/at/de/ikea-family/benefits/'],
   ].map(([id, url]) => ({ id, url, title: 'Reviewed food offer', description: 'Existing approved conditions.', category: 'essen' }));
-  const deals = [makeDeal(0), makeDeal(1)]; put('docs/deals.json', { deals: [...food, ...deals] });
   put('reviews/deal-redemptions.json', { reviews: food.map(deal => ({ dealId: deal.id, sourceUrl: deal.url,
     expectedTitle: deal.title, expectedDescription: deal.description, reviewUntil: now.toISOString(),
     recheck: { kind: 'official-food-page', url: deal.url, contentHash: 'old-approved-hash' },
-  })) }); const calls = [];
+  })) });
+  return food;
+}
+
+test('other redemption robots and page requests count against the same five HTTP and four offer limits', () => fixture(async ({ root, put }) => {
+  const food = putFoodRoutes(put);
+  const deals = [makeDeal(0), makeDeal(1)]; put('docs/deals.json', { deals: [...food, ...deals] });
+  const calls = [];
   const result = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: async (url, init) => {
     if (url.startsWith(LIEFERANDO_DISCOVERY_ORIGIN)) return apiFetch(deals, calls)(url, init);
     calls.push(url); assert.ok(url.startsWith('https://www.ikea.com/'));
@@ -198,4 +204,73 @@ test('disabled freshness and offline execution never query the discovery API', (
   put('reviews/live-deal-integrity-policy.json', { enabled: true, lieferandoFreshness: { enabled: false } });
   const disabled = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true,
     fetchImpl: () => assert.fail('disabled freshness has no new source adapter') }); assert.equal(disabled.report.sourceRequests, 0);
+}));
+
+test('overdue held restaurants share a bounded head start and alternate with ordinary food and copy work', () => fixture(async ({ root, put }) => {
+  const food = putFoodRoutes(put);
+  const other = { id: 'editorial', title: 'Preview', description: '', url: 'https://www.preisjaeger.at/deals/noodle-king-371850' };
+  const deals = [makeDeal(0), makeDeal(1), makeDeal(2), makeDeal(3), makeDeal(4, '1020')];
+  put('docs/deals.json', { deals: [...food, other] });
+  put('reviews/live-deal-integrity-state.json', { quarantined: deals.map(originalDeal => ({
+    id: originalDeal.id, kind: 'lieferando-current-offer-unverified', originalDeal,
+  })) });
+  const held = fs.readFileSync(path.join(root, 'reviews/live-deal-integrity-state.json'), 'utf8');
+  const stale = Object.fromEntries(deals.map((deal, i) => [deal.id, {
+    sourceKind: 'lieferando-discovery-offer-v1', checkedAt: new Date(+now - [42, 48, 47, 45, 37][i] * hour).toISOString(),
+    nextAttemptAt: new Date(+now - hour).toISOString(),
+  }]));
+  put('reviews/maintenance-source-evidence.json', { entries: {}, lieferandoOffers: stale });
+  const calls = [], run = async at => {
+    calls.length = 0;
+    const { report, cache } = await refreshMaintenanceEvidence({ root, now: at, renewRedemptions: true, fetchImpl: async (url, init) => {
+      if (url.startsWith(LIEFERANDO_DISCOVERY_ORIGIN)) return apiFetch(deals, calls, requested =>
+        response(bodyFor(deals, requested.split('/').at(-1)), { headers: { date: at.toUTCString() } }))(url, init);
+      calls.push(url);
+      const robots = url.endsWith('/robots.txt');
+      return new Response(robots ? 'User-agent: *\nAllow: /' : '<html>Reviewed food offer</html>',
+        { headers: { 'content-type': robots ? 'text/plain' : 'text/html' } });
+    } });
+    assert.equal(report.sourceRequests, calls.length); assert.ok(calls.length <= 5); assert.ok(report.offerPageAttempts <= 4);
+    assert.equal(fs.readFileSync(path.join(root, 'reviews/live-deal-integrity-state.json'), 'utf8'), held);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'docs/deals.json'))).deals, [...food, other]);
+    return { report, cache };
+  };
+  const first = await run(now);
+  assert.deepEqual(calls, [...deals.slice(1, 4).map(urlFor), 'https://www.ikea.com/robots.txt', food[0].url]);
+  assert.equal(first.report.lieferandoPriorityRequests, 3);
+  assert.equal(first.report.offerPageAttempts, 4);
+  assert.equal(first.report.lieferando.filter(item => item.status === 'changed').length, 4, 'the second 1020 deal shares a response even at the ceiling');
+  assert.deepEqual(first.cache.lieferandoOffers[deals[0].id], stale[deals[0].id]);
+  const normal = await run(new Date(+now + 25 * hour));
+  assert.equal(normal.report.lieferandoPriorityRequests, 0);
+  assert.deepEqual(calls, ['https://www.ikea.com/robots.txt', ...food.map(d => d.url), other.url]);
+  assert.ok(normal.report.lieferando.every(row => row.deferred.reason === 'run-request-budget'));
+  const next = await run(new Date(+now + 26 * hour));
+  assert.equal(next.report.lieferandoPriorityRequests, 3);
+  assert.equal(calls[0], urlFor(deals[0]), 'the oldest still waiting postcode leads the next priority turn');
+  assert.equal(next.report.lieferando.filter(item => item.status === 'changed').length, 5);
+}));
+
+test('priority skips cooling postcodes, honors a new host pause and immediately releases unused slots', () => fixture(async ({ root, put }) => {
+  const food = putFoodRoutes(put), deals = [makeDeal(0), makeDeal(1), makeDeal(2)];
+  const until = new Date(+now + hour).toISOString();
+  put('docs/deals.json', { deals: [...food, ...deals] });
+  put('reviews/maintenance-source-evidence.json', { lieferandoPriorityNext: true, entries: {
+    [urlFor(deals[0])]: { url: urlFor(deals[0]), nextAttemptAt: until },
+  } });
+  const calls = [];
+  const { report, cache } = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: async url => {
+    calls.push(url);
+    if (url.startsWith(LIEFERANDO_DISCOVERY_ORIGIN)) return response('held', { status: 429, headers: { 'retry-after': '172800' } });
+    const robots = url.endsWith('/robots.txt');
+    return new Response(robots ? 'User-agent: *\nAllow: /' : '<html>Reviewed offer</html>',
+      { headers: { 'content-type': robots ? 'text/plain' : 'text/html' } });
+  } });
+  assert.deepEqual(calls, [urlFor(deals[1]), 'https://www.ikea.com/robots.txt', ...food.map(d => d.url)]);
+  assert.equal(report.lieferandoPriorityRequests, 1);
+  assert.equal(report.sourceRequests, 5); assert.equal(report.offerPageAttempts, 4);
+  assert.equal(report.lieferando[0].deferred.reason, 'source-cooldown');
+  assert.equal(report.lieferando[2].deferred.reason, 'host-pause');
+  assert.equal(cache.entries[urlFor(deals[1])].nextAttemptAt, new Date(+now + 48 * hour).toISOString());
+  assert.equal(cache.entries[urlFor(deals[0])].nextAttemptAt, until);
 }));

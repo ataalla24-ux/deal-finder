@@ -74,9 +74,12 @@ export async function allowFoodOfferPage({ url, state, now, getRobots, remaining
   return true;
 }
 
-// Allocate at most three of the ordinary four offer-page slots. Keep one HTTP
-// request and one offer slot available for existing source/copy maintenance.
-export async function checkDueRedemptionPages({ manifest, live, state, now, getPage, getRobots, remaining, paused = () => false }) {
+// Allocate at most three of the ordinary four offer-page slots. A completed
+// source request already satisfies the one-slot maintenance reservation.
+export async function checkDueRedemptionPages({ manifest, live, state, now, getPage, getRobots, remaining, paused = () => false, usedOfferSlots = 0 }) {
+  if (!Number.isInteger(usedOfferSlots) || usedOfferSlots < 0 || usedOfferSlots >= 4) return [];
+  const pageLimit = Math.min(3, 4 - usedOfferSlots);
+  const reserve = usedOfferSlots ? 0 : 1;
   const liveById = new Map(live.map(deal => [deal.id, deal]));
   const due = manifest.reviews.filter(row => {
     const source = sources[row.dealId], deal = liveById.get(row.dealId);
@@ -89,11 +92,11 @@ export async function checkDueRedemptionPages({ manifest, live, state, now, getP
   state.pages ||= {}; state.robots ||= {}; state.pauses ||= {};
   const seen = [];
   for (const row of due) {
-    if (seen.length >= 3 || remaining() <= 1) break;
+    if (seen.length >= pageLimit || remaining() <= reserve) break;
     const { url } = sources[row.dealId], origin = new URL(url).origin;
     if (paused(url) || Date.parse(state.pauses[origin]) > +now) continue;
     try {
-      if (!await allowFoodOfferPage({ url, state, now, getRobots, remaining, reserve: 1 })) continue;
+      if (!await allowFoodOfferPage({ url, state, now, getRobots, remaining, reserve })) continue;
       seen.push(url);
       const page = await getPage(url);
       if (page.finalUrl !== url || page.status && page.status !== 200) throw Error('unconfirmed-page');
