@@ -1,6 +1,6 @@
 import { getAdFoodBenefitRejection, isFoodDrinkSource } from './food-discovery-utils.js';
 import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
-import { foodBloggerSeeds } from './instagram-food-bloggers.js';
+import { reviewedFoodGuides } from './instagram-food-bloggers.js';
 
 export const FOOD_GRAPH_HASHTAGS = Object.freeze([
   'viennafood', 'wienessen', 'viennaeats', 'viennarestaurants',
@@ -15,7 +15,7 @@ export const COMBINED_FOOD_HASHTAGS = Object.freeze([
 ]);
 const ALLOWED_TAGS = new Set(FOOD_GRAPH_HASHTAGS);
 const FOOD_TAGS = new Set(FOOD_GRAPH_HASHTAGS.slice(0, 12));
-const foodBloggers = new Set(foodBloggerSeeds().map(seed => seed.username));
+const foodBloggers = new Set(reviewedFoodGuides().map(seed => seed.username));
 const SCOUTS = new Set([
   'lisa.maria.b', 'shaysfoodblog', 'foodiewien', 'tastyfood.vienna',
   'eatinvienna_', 'viennaeats', 'viennafoodstories', 'viennarestaurants',

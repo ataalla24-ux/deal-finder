@@ -5,7 +5,7 @@ import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, s
 import { selectDiscoveryAccounts } from './vienna-merchant-discovery.js';
 import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary, dailyAccountTarget } from './instagram-source-scheduler.js';
 import { dailyCoverage, coverageDay, coverageUsername } from './instagram-daily-coverage.js';
-import { foodBloggerSeeds, moderatedFoodBloggers } from './instagram-food-bloggers.js';
+import { reviewedFoodGuides, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
 import { centreProfiles } from './centre-merchant-catalog.js';
 import '../sentry/instrument.mjs';
@@ -456,7 +456,7 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
     && !paths.watchlistPath && !paths.registryPath;
   const bloggers = includeBloggers ? moderatedFoodBloggers(readJson(path.join(DOCS_DIR,'deal-moderation.json'), null)) : [];
   if (includeBloggers) {
-    for (const seed of foodBloggerSeeds()) {
+    for (const seed of reviewedFoodGuides()) {
       if (!bloggers.some(row => row.username === seed.username)) blockedUsernames.add(seed.username);
     }
   }
@@ -2736,7 +2736,9 @@ export async function runMetaInstagramCollector(options = {}) {
   }
   report.accountCoverage.mode = config.coverageMode ? 'breadth-first-fair-rotation' : 'legacy-weighted-shards';
   report.accountCoverage.firstChecksThisRun = report.selectedAccounts.filter((account) =>
-    account.selectionLane === 'first-check' && graphObservations.has(`@${account.username}`)).length;
+    graphObservations.has(`@${account.username}`) && (config.dailyCoverage
+      ? !state.accountPerformance?.[account.username]?.lastRunAt
+      : account.selectionLane === 'first-check')).length;
   report.accountCoverage.selectionLanes = report.selectedAccounts.reduce((counts, account) => {
     const lane = account.selectionLane || 'legacy'; counts[lane] = (counts[lane] || 0) + 1; return counts;
   }, {});

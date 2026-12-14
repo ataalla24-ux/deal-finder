@@ -1,4 +1,5 @@
 import { inferInstagramAccountRole, normalizeInstagramUsername } from './instagram-entity-resolution.js';
+import { isViennaFoodGuide } from './instagram-food-bloggers.js';
 
 const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' });
 export const coverageDay = date => viennaDay.format(date);
@@ -14,7 +15,7 @@ const bucket = () => ({total:0,checked:0,remaining:0,paused:0});
 function emptySummary() {
   return {...bucket(),eligible:0,attempted:0,failedAttempts:0,skipped:0,
     pausedReasons:{'110':0,'100':0,'24':0,'media-collection-unavailable':0,other:0},
-    scouts:bucket(),roles:Object.fromEntries(roles.map(role=>[role,bucket()])),
+    scouts:bucket(),foodGuides:bucket(),roles:Object.fromEntries(roles.map(role=>[role,bucket()])),
     run:{attempted:0,successful:0,failed:0}};
 }
 
@@ -35,6 +36,9 @@ function priorDay(previous,day) {
   const old = previous?.day===day ? previous.previousDay : previous;
   if (old?.day!==yesterday) return null;
   const summary=emptySummary();
+  // An older daily report did not distinguish the curated cohort. Leave it
+  // absent instead of retroactively claiming any of yesterday's profiles.
+  if (!Object.hasOwn(old.summary || {},'foodGuides')) delete summary.foodGuides;
   function copyTotals(out,input) {
     if (!input || typeof input!=='object' || Array.isArray(input)) return false;
     for (const [key,value] of Object.entries(out)) {
@@ -94,6 +98,7 @@ export function dailyCoverage({accounts,performance={},failures={},now=new Date(
     const role=inferInstagramAccountRole(account);
     const counts=[summary,summary.roles[role] || summary.roles.unknown];
     if (scouts.has(role)) counts.push(summary.scouts);
+    if (isViennaFoodGuide(account)) counts.push(summary.foodGuides);
     for (const group of counts) {
       group.total++;
       group[status]++;

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { buildConfig, runMetaInstagramCollector } from '../scraper/meta-instagram-deals.js';
+import { reviewedFoodGuides } from '../scraper/instagram-food-bloggers.js';
 
 const start = new Date('2026-12-14T21:00:00Z'); // 22:00 in Vienna
 const later = minutes => new Date(+start + minutes * 60_000);
@@ -27,10 +28,10 @@ function fixture(t, accounts, blocked = []) {
     META_INSTAGRAM_MAX_COVERAGE: '1',
     META_INSTAGRAM_FOOD_SOURCES_ONLY: '1',
   };
-  return async ({ now = start, reply = emptyHead, limit = 10, peer, profileNow } = {}) => {
+  return async ({ now = start, reply = emptyHead, limit = 10, accountLimit = 20, peer, profileNow } = {}) => {
     const config = {
       ...buildConfig(env, now), instagramAccessToken: 'FAKE', instagramUserId: '123', hashtags: [],
-      maxGraphRequests: limit, maxRetries: 0, taggedMediaEnabled: false,
+      maxGraphRequests: limit, maxAccountsPerRun:accountLimit, maxRetries: 0, taggedMediaEnabled: false,
       mediaOcrEnabled: false, mediaLlmEnabled: false, mediaVisionEnabled: false,
       statePath: file('state'), reportPath: file('report'), outputPath: file('out'),
       graphEvidencePath: file('evidence'),
@@ -184,4 +185,30 @@ test('a head completing over midnight belongs to the receipt day and ends the pr
   assert.equal(result.daily.previousDay.summary.checked, 1);
   assert.equal(result.summary.checked, 1);
   assert.deepEqual(result.attemptedAt, { [result.calls[1]]: midnight.toISOString() });
+});
+
+test('a saved partial day resumes without re-counting successful reads, holds, platforms or blocked guides', async t => {
+  const guides = reviewedFoodGuides().slice(0,110);
+  assert.equal(guides.length,110);
+  const blocked = guides[0].username;
+  const run = fixture(t, [...guides, {username:'foodora.at',accountType:'platform',category:'food'},
+    ...Array.from({length:50},(_,i)=>merchant('restaurant_'+i))], [blocked]);
+  const first = await run({limit:64,accountLimit:300,
+    reply:(name,i)=>i<=5 ? graphError(110) : emptyHead(name)});
+  assert.equal(first.calls.length,64);
+  assert.ok(first.calls[7].startsWith('restaurant_'));
+  assert.equal(first.report.accountCoverage.firstChecksThisRun,59);
+  assert.ok(!first.calls.includes(blocked));
+  assert.equal(first.summary.foodGuides.total,109);
+  assert.equal(first.summary.foodGuides.paused,5);
+  assert.equal(first.summary.foodGuides.checked,51);
+  assert.equal(first.summary.checked,59);
+  const next = await run({limit:80,accountLimit:300,now:later(65)});
+  assert.equal(next.calls.some(name=>first.calls.includes(name)),false);
+  assert.deepEqual(next.summary.foodGuides,{total:109,checked:104,remaining:0,paused:5});
+  assert.equal(next.summary.scouts.total,110);
+  const tomorrow = await run({limit:1,accountLimit:300,now:later(540)});
+  assert.equal(tomorrow.daily.previousDay.summary.foodGuides.checked,104);
+  assert.equal(tomorrow.summary.foodGuides.checked,1);
+  assert.equal(tomorrow.summary.foodGuides.paused,5);
 });

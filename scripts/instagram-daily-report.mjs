@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { buildConfig, graphAccountCatalog, pruneSourceFailures } from '../scraper/meta-instagram-deals.js';
 import { dailyCoverage } from '../scraper/instagram-daily-coverage.js';
+import { DAILY_GUIDE_GOAL, isViennaFoodGuide } from '../scraper/instagram-food-bloggers.js';
 import { inferInstagramAccountRole } from '../scraper/instagram-entity-resolution.js';
 
 const now = new Date();
@@ -19,10 +20,12 @@ const failures = pruneSourceFailures(state.sourceFailures,now).accounts;
 const {day,summary,details} = dailyCoverage({accounts,performance:state.accountPerformance,
   failures, previous:state.dailyCoverage, now});
 const roles = new Map(accounts.map(account => [account.username, inferInstagramAccountRole(account)]));
+const guides = new Set(accounts.filter(isViennaFoodGuide).map(a => a.username));
 const profiles = Object.entries(details).flatMap(([status,names]) => names.map(username => ({
-  username, role:roles.get(username), status,
+  username, role:roles.get(username), status, foodGuide:guides.has(username),
   lastReadAt:state.accountPerformance?.[username]?.lastRunAt || null,
   retryAt:status === 'paused' ? failures[username].cooldownUntil : null,
 })));
 const {run, ...totals} = summary;
-console.log(JSON.stringify({day,asOf:now.toISOString(),stateUpdatedAt:state.updatedAt,totals,profiles}, null, 2));
+const guideGoal = {target:DAILY_GUIDE_GOAL, missing:Math.max(0,DAILY_GUIDE_GOAL - totals.foodGuides.checked)};
+console.log(JSON.stringify({day,asOf:now.toISOString(),stateUpdatedAt:state.updatedAt,totals,guideGoal,profiles}, null, 2));

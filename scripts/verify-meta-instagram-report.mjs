@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { DAILY_GUIDE_GOAL } from '../scraper/instagram-food-bloggers.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,6 +47,13 @@ for (const snapshot of [daily, daily?.previousDay].filter(Boolean)) {
       || s.run.attempted !== s.run.successful + s.run.failed
       || (snapshot === daily && s.total !== report.accountCoverage.totalAccounts)) fail('invalid daily Instagram coverage');
   dailyLines.push(`- ${day} (Vienna, last recorded scan) — ${s.checked} checked, ${s.remaining} still open, ${s.paused} paused out of ${s.total} profiles. Creators, discovery and platforms — ${s.scouts.checked} checked, ${s.scouts.remaining} open, ${s.scouts.paused} paused.`);
+  const guides = s.foodGuides;
+  if (guides) {
+    if (!valid(guides) || ['total','checked','remaining','paused'].some(key =>
+        guides[key] > s.roles.creator[key] + s.roles.discovery[key])) fail('invalid food guide coverage');
+    const missing = Math.max(0, DAILY_GUIDE_GOAL - guides.checked);
+    dailyLines.push(`- ${day} · Wiener Food-Blogger und Gastro-Seiten — **${guides.checked} von ${guides.total} geprüft**, ${guides.remaining} offen, ${guides.paused} pausiert. Tagesziel ${DAILY_GUIDE_GOAL} · ${missing ? missing+' fehlen' : 'erreicht'}.`);
+  }
 }
 
 const summary = [

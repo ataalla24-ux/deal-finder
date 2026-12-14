@@ -2,6 +2,7 @@ import { isFoodDrinkSource } from './food-discovery-utils.js';
 import { inferInstagramAccountRole } from './instagram-entity-resolution.js';
 import { isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
 import { dailyCoverage } from './instagram-daily-coverage.js';
+import { DAILY_GUIDE_GOAL, isViennaFoodGuide } from './instagram-food-bloggers.js';
 
 const isFoodAccount = account => account.foodDiscoveryEligible === true || isFoodDrinkSource(account);
 
@@ -113,7 +114,7 @@ export function dailyAccountTarget(accounts, config, state, now) {
 
 export function selectCoverageAccounts(accounts, config, state = {}, now = new Date()) {
   if (config.dailyCoverage && config.coverageMode && config.foodSourcesOnly) {
-    const { details, attemptedAt } = dailyCoverage({ accounts, performance:state.accountPerformance,
+    const { summary, details, attemptedAt } = dailyCoverage({ accounts, performance:state.accountPerformance,
       failures:state.sourceFailures?.accounts, previous:state.dailyCoverage, now });
     const remaining = new Set(details.remaining);
     const paused = new Set(details.paused);
@@ -139,13 +140,40 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
         if (hours === 1 || manual(account, scout).approved > 0 || Number(stats.recentNewAccepted || 0) > 0.1) repeat.push(account);
       }
     }
-    const result = [];
-    for (const group of [fresh, retry, repeat]) {
-      const slots = config.maxAccountsPerRun - result.length;
-      if (slots <= 0) break;
-      if (group.length) result.push(...rankCoverageAccounts(group, { ...config, maxAccountsPerRun:slots }, state, now, group !== repeat));
+    const limit = config.maxAccountsPerRun;
+    const missing = Math.max(0, DAILY_GUIDE_GOAL - summary.foodGuides.checked);
+    // Order existing slots only. Include alternates for failed reads and leave
+    // a regular lane even if the shared provider allowance ends mid-batch.
+    const priority = [];
+    if (missing > 0) {
+      const desired = missing + Math.min(30, Math.max(0, Number(config.maxAccountBackfill || 0)));
+      for (const group of [fresh,retry]) {
+        const guides = group.filter(isViennaFoodGuide);
+        const slots = Math.min(desired,limit) - priority.length;
+        if (guides.length && slots > 0) priority.push(...rankCoverageAccounts(guides,
+          { ...config, maxAccountsPerRun:slots }, state, now, true));
+      }
     }
-    return result;
+    const admitted = new Set(priority.map(row => row.username));
+    const regular = [];
+    for (const group of [fresh, retry, repeat]) {
+      const slots = limit - regular.length;
+      if (slots <= 0) break;
+      const pool = group.filter(row => !admitted.has(row.username));
+      if (pool.length) regular.push(...rankCoverageAccounts(pool, { ...config, maxAccountsPerRun:slots }, state, now, group !== repeat));
+    }
+    if (!priority.length) return regular;
+    const result = [];
+    for (const account of priority) {
+      if (result.length >= limit) break;
+      if (result.length % 8 === 7) {
+        let index = regular.findIndex(row => remaining.has(row.username) && inferInstagramAccountRole(row) === 'merchant');
+        if (index < 0) index = regular.findIndex(row => remaining.has(row.username) && !isViennaFoodGuide(row));
+        if (index >= 0) result.push(regular.splice(index,1)[0]);
+      }
+      if (result.length < limit) result.push({ ...account, selectionLane:'vienna-food-guide' });
+    }
+    return [...result, ...regular].slice(0,limit);
   }
   return rankCoverageAccounts(accounts, config, state, now, false);
 }

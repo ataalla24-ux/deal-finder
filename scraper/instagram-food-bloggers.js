@@ -1,3 +1,6 @@
+import { additionalViennaGuides } from './instagram-vienna-food-guides.js';
+import { inferInstagramAccountRole } from './instagram-entity-resolution.js';
+
 // Public editorial references checked 2026-12-14. These identify accounts
 // covering Viennese food venues. They never verify merchant ownership, branch,
 // sponsorship status, promotion terms, location or access through Graph.
@@ -73,6 +76,25 @@ export function foodBloggerSeeds() {
   }));
 }
 
+export function reviewedFoodGuides() {
+  return [...foodBloggerSeeds(), ...additionalViennaGuides()];
+}
+
+export const DAILY_GUIDE_GOAL = 100;
+// This list only defines the reporting and scheduling cohort. The original
+// watchlist/registry entries still have to pass the normal source filters.
+const guideNames = new Set([
+  'foodiewien','tastyfood.vienna','eatinvienna_','behalal.official','vienna.coffee',
+  'viennaafterclass','viennaeats','viennafoodstories','viennarestaurants',
+  'viennawurstelstand','lisa.maria.b','shaysfoodblog',
+  ...reviewedFoodGuides().map(seed => seed.username),
+]);
+
+export function isViennaFoodGuide(account) {
+  return !account?.blockedByModeration && guideNames.has(account?.username)
+    && ['creator','discovery'].includes(inferInstagramAccountRole(account));
+}
+
 // Many editorial seeds do not yet have a registry row. Apply the same
 // provider blocks to them directly, including explicit profile URL blocks.
 export function moderatedFoodBloggers(moderation) {
@@ -97,6 +119,6 @@ export function moderatedFoodBloggers(moderation) {
       if (match) blocked.add(match[1]);
     } catch { return []; }
   }
-  return foodBloggerSeeds().filter(({username}) => ![...blocked].some(provider =>
+  return reviewedFoodGuides().filter(({username}) => ![...blocked].some(provider =>
     username === provider || username.startsWith(provider + '.') || username.startsWith(provider + '_')));
 }
