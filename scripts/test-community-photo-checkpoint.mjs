@@ -310,3 +310,25 @@ test('approval queue reports only counters and never marks a failed recovery com
   await saveApprovalQueue([previous],[{...previous,viennaEvidence:{}}],options);
   assert.deepEqual(reports,[{event:'planned',upserts:0,removes:0},{event:'completed',upserts:0,removes:0}]);
 });
+
+test('explicit storage limits and invalid batches never trigger a queue retry or disclose text',async()=>{
+  for (const [status,reason] of [[503,'daily-limit'],[429,'rate-limit'],[422,'expiration'],[422,'invalid-batch'],[503,'PRIVATE EXAMPLE']]) {
+    let calls=0;
+    await assert.rejects(approvalSave([previous],[{...previous,title:'new'}],async()=>{
+      calls++;
+      return Response.json({ok:false,error:'Community review update failed',reason},{status});
+    }),e=>e.message.includes('HTTP '+status) && !e.message.includes('PRIVATE EXAMPLE'));
+    assert.equal(calls,1);
+  }
+});
+
+test('fixed counters distinguish repeat observations without suppressing actual writes',async()=>{
+  const initial=[previous,{...previous,id:'community:two'},{...previous,id:'community:three'}];
+  const target=initial.map((row,i)=>({...row,approvalBlock:{...row.approvalBlock,
+    ...(i===0?{checkedAt:now.toISOString()}:i===1?{lastRetryAttemptAt:now.toISOString()}:{noticeTs:'1796053000.000099'})}}));
+  const counts=[],saved=[];
+  const request=async(_,init)=>{saved.push(...JSON.parse(init.body).upserts);return Response.json({ok:true,updated:3});};
+  await saveApprovalQueue(initial,target,{...opts({request}),reportChecks:c=>counts.push(c)});
+  assert.deepEqual(counts,[{rechecked:1,rotated:1,other:1}]);
+  assert.deepEqual(saved,target);
+});

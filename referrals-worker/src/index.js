@@ -4716,7 +4716,25 @@ export default {
       try {
         const updated = await updateCommunityReviewScope(env.REFERRAL_KV, scope, input);
         return json({ ok: true, updated });
-      } catch { return invalid('Community review update failed', 422); }
+      } catch (error) {
+        // This authenticated endpoint must never forward provider text, keys
+        // or submitted fields. Distinguish explicit limits from a partial
+        // batch failure that the client can reconcile once.
+        const text = typeof error?.message === 'string' ? error.message.slice(0, 512) : '';
+        const reason = /limit exceeded for the day|daily (?:write |read |delete )?(?:quota|limit).*exceed/i.test(text) ? 'daily-limit'
+          : /too many requests|rate limit|(?:^|[^0-9])429(?:$|[^0-9])/i.test(text) ? 'rate-limit'
+          : /^Invalid community review (?:batch|identifiers)$/.test(text) ? 'invalid-batch'
+          : /expiration|expiration_ttl/i.test(text) ? 'expiration'
+          : /KV (?:PUT|DELETE|GET) failed|storage error|internal error/i.test(text) ? 'storage'
+          : 'unknown';
+        const status = reason === 'daily-limit' ? 503 : reason === 'rate-limit' ? 429 : 422;
+        const response = json({ ok: false, error: 'Community review update failed', reason }, status);
+        if (reason === 'daily-limit') {
+          const day = 86400000;
+          response.headers.set('Retry-After', String(Math.ceil((day - Date.now() % day) / 1000)));
+        }
+        return response;
+      }
     }
 
     if (path === '/api/deals/submissions/admin/pending' && request.method === 'GET') {

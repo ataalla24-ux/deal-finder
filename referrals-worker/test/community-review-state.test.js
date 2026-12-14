@@ -69,3 +69,28 @@ test('legacy sweep handles pagination and only deletes timestamped expired recor
   assert.equal(await purgeExpiredCommunitySubmissions(kv, now), 2);
   assert.deepEqual([...values.keys()].sort(), ['deal:submission:a', 'deal:submission:d']);
 });
+
+test('private review storage failures return fixed categories without provider or submission details', async () => {
+  for (const [message, status, reason] of [
+    ['KV put() limit exceeded for the day.',503,'daily-limit'],
+    ['KV PUT failed: 429 Too Many Requests',429,'rate-limit'],
+    ['invalid expiration_ttl',422,'expiration'],
+    ['KV DELETE failed: 500',422,'storage'],
+    ['Unknown internal problem',422,'unknown'],
+  ]) {
+    const {call,kv}=fixture();
+    kv.put=async()=>{throw new Error(message+' PRIVATE EXAMPLE');};
+    const response=await call('queue',{upserts:[{id:'community:test',submittedAt:Date.now()-10000}],removes:[]});
+    assert.equal(response.status,status);
+    assert.deepEqual(await response.json(),{ok:false,error:'Community review update failed',reason});
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    if(status===503){
+      const seconds=Number(response.headers.get('Retry-After'));
+      assert.ok(seconds>0 && seconds<=86400);
+    } else assert.equal(response.headers.has('Retry-After'),false);
+  }
+  const {call}=fixture();
+  const response=await call('queue',{upserts:[{id:'bad id'}],removes:[]});
+  assert.equal(response.status,422);
+  assert.equal((await response.json()).reason,'invalid-batch');
+});

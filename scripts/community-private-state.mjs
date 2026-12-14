@@ -62,10 +62,16 @@ async function request(scope, body, options = {}) {
     const error = new Error(`Private community state HTTP ${response.status}`);
     // The Worker also uses 422 for a failed KV operation partway through a
     // batch. Never replay arbitrary 4xx responses, holds, or lost responses.
-    if (response.status === 422 && scope === 'queue' && body && !response.headers?.has('retry-after')) {
+    if ([422,429,503].includes(response.status) && scope === 'queue' && body) {
       const failure = await response.json().catch(() => null);
       if (failure?.ok === false && failure.error === 'Community review update failed') {
-        error.code = 'COMMUNITY_QUEUE_UPDATE_FAILED';
+        const reason = ['daily-limit','rate-limit','invalid-batch','expiration','storage','unknown'].includes(failure.reason)
+          ? failure.reason : '';
+        if (reason) error.message += ' (' + reason + ')';
+        if (response.status === 422 && !response.headers?.has('retry-after')
+          && !['daily-limit','rate-limit','invalid-batch','expiration'].includes(reason)) {
+          error.code = 'COMMUNITY_QUEUE_UPDATE_FAILED';
+        }
       }
     }
     throw error;
@@ -234,10 +240,32 @@ async function save(scope, changes, options = {}) {
   }
 }
 
+// Diagnose repeated checks without logging identifiers, values or arbitrary
+// field names. These counts are never used to decide which changes to save.
+function summarizeQueueChecks(before, changes) {
+  const prior = new Map(before.map(row => [row.id, row]));
+  let rechecked = 0, rotated = 0, other = 0;
+  for (const row of changes.upserts) {
+    const old = prior.get(row.id);
+    if (!old?.approvalBlock || !row.approvalBlock) { other++; continue; }
+    const probe = {...row, approvalBlock: {...row.approvalBlock,
+      lastRetryAttemptAt: old.approvalBlock.lastRetryAttemptAt}};
+    if (reviewFingerprint(old) === reviewFingerprint(probe)) { rotated++; continue; }
+    probe.approvalBlock.checkedAt = old.approvalBlock.checkedAt;
+    if (row.pipelineLifecycle && old.pipelineLifecycle) probe.pipelineLifecycle = {
+      ...row.pipelineLifecycle, manualDecisionAt: old.pipelineLifecycle.manualDecisionAt,
+    };
+    if (reviewFingerprint(old) === reviewFingerprint(probe)) rechecked++;
+    else other++;
+  }
+  return {rechecked, rotated, other};
+}
+
 export async function saveApprovalQueue(before, after, options = {}) {
   const changes = reviewDiff(before, after);
   const counts = {upserts: changes.upserts.length, removes: changes.removes.length};
   options.report?.({event: 'planned', ...counts});
+  options.reportChecks?.(summarizeQueueChecks(before, changes));
   await save('queue', changes, {...options, approvalSnapshot: before});
   options.report?.({event: 'completed', ...counts});
 }
@@ -267,6 +295,7 @@ async function main(action) {
     const result = read(privateQueue);
     if (action === 'save-queue') await saveApprovalQueue(before, result.deals.filter(privateCommunityRow), {
       report: counts => console.log('Private review queue ' + JSON.stringify(counts)),
+      reportChecks: counts => console.log('Private review checks ' + JSON.stringify(counts)),
     });
     if (action === 'persist') await save('queue', reviewDiff(before, result.deals.filter(privateCommunityRow)));
     const deals = result.deals.filter(row => !privateCommunityRow(row));
