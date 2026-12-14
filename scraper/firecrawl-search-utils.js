@@ -76,6 +76,9 @@ export function buildFreshInstagramDealSearchQuery(targetUrl, options = {}) {
 export function buildFreshWebDealSearchQuery(targetUrl, options = {}) {
   const now = options.now instanceof Date ? options.now : new Date(options.now || Date.now());
   const since = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  if (targetUrl === 'https://www.westfield.com/de/austria/donauzentrum/angebote') {
+    return 'site:westfield.com inurl:offers (inurl:donauzentrum OR inurl:scs) ("Westfield Club" OR Rabatt OR Aktion OR gratis) after:'+since;
+  }
   let hostname = '';
   try {
     hostname = new URL(targetUrl).hostname.replace(/^www\./, '');
@@ -84,6 +87,12 @@ export function buildFreshWebDealSearchQuery(targetUrl, options = {}) {
   }
   const foodScope = options.foodFocus ? ` ${FOOD_SEARCH_SCOPE}` : '';
   return `site:${hostname} (Wien OR Vienna)${foodScope} (gratis OR kostenlos OR "1+1" OR "2 für 1" OR rabatt OR aktion OR angebot OR coupon OR gutschein) after:${since}`;
+}
+
+// Rotate a single existing web seat. IKEA also has a dedicated first-party reader.
+export function gastroWebTarget(url, now) {
+  return url==='https://www.ikea.com/at/de/offers/' && Math.floor(+now/86400000)%3===0
+    ? 'https://www.westfield.com/de/austria/donauzentrum/angebote' : url;
 }
 
 function ownerUsernameFromTitle(title) {

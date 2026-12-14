@@ -4,7 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'node:url';
 import { disabledViennaFoodReport } from './vienna-food-benefits.js';
-import { CARRIER_SOURCES, collectCarrierBenefits, readCarrierPauses, recordCarrierPauses } from './carrier-benefits.js';
+import { CARRIER_SOURCES, collectCarrierBenefits, createCarrierFetcher, readCarrierPauses, recordCarrierPauses } from './carrier-benefits.js';
+import { collectCentreOffers } from './centre-offers.js';
 import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 const ROOT = process.cwd();
@@ -418,9 +419,11 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
   const live = readJson(path.join(root, 'docs', 'deals.json'), { deals: [] });
   const carrierSources = scope === 'a1-magenta'
     ? CARRIER_SOURCES.filter(source => ['a1-smile', 'magenta-moments'].includes(source.key)) : CARRIER_SOURCES;
+  const state=readCarrierPauses(carrierPausePath);
+  const client=fetchCarrierPage ? null : createCarrierFetcher({state,recordPause:s=>recordCarrierPauses(s,carrierPausePath)});
   const carriers = await collectCarrierBenefits({
     previous: previous.deals || [], live: Array.isArray(live) ? live : live.deals || [],
-    state: readCarrierPauses(carrierPausePath), maxDeals: MAX_DEALS_PER_SOURCE, sources: carrierSources, fetchPage: fetchCarrierPage,
+    state, sharedClient:client, maxDeals: MAX_DEALS_PER_SOURCE, sources: carrierSources, fetchPage: fetchCarrierPage,
   });
   recordCarrierPauses(carriers.state, carrierPausePath);
   const carrierReport = carrierSources.length === CARRIER_SOURCES.length ? carriers.report : {
@@ -431,6 +434,17 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
   fs.writeFileSync(path.join(root, 'docs', 'carrier-benefit-coverage.json'), JSON.stringify(carrierReport, null, 2) + '\n');
   const carrierOnly = ['carriers', 'a1-magenta'].includes(scope);
   const allDeals = carrierOnly ? mergeCarrierPending(previous, carriers.deals, carrierSources) : [...carriers.deals];
+  let centreReport=previous.centreReport;
+  if (!carrierOnly && client) {
+    const indexed=readJson(path.join(root,'docs','deals-pending-gastro2.json'),{}).centreOfferLinks;
+    const result=await collectCentreOffers({client,previous,live:Array.isArray(live)?live:live.deals||[],
+      moderation:readJson(path.join(root,'docs','deal-moderation.json'),{}),
+      indexed:Array.isArray(indexed)?indexed:[],maxDeals:MAX_DEALS_PER_SOURCE});
+    centreReport=result.report;
+    allDeals.push(...result.deals);
+    console.log('Centre discovery',JSON.stringify({verified:centreReport.newlyVerified,requests:centreReport.requests,
+      sharedRequests:client.requests,remaining:client.remaining,held:centreReport.held.length}));
+  }
   const errors = carriers.report.providers.flatMap(provider => provider.errors.map(error => ({ source:provider.source,...error })));
   if (carrierOnly) errors.push(...(previous.errors || []).filter(error => !carrierSources.some(source => source.url === error.url)
     && !isVorteilsclubDeal(error)));
@@ -453,6 +467,7 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
     sources: SOURCES.map(({ key, source, url, membership }) => ({ key, source, url, membership })),
     deals,
     carrierReport,
+    ...(centreReport ? {centreReport}:{}),
     viennaFoodReport: disabledViennaFoodReport(),
   };
 

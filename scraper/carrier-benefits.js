@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { sourceHttpError, sourceFailureFields } from './source-http-policy.js';
+import { centreOrigins, isCentreUrl, verifyCentreOffer } from './centre-offers.js';
 
 export const CARRIER_SOURCES = [
   { key:'drei-plus', source:'Drei Plus', membership:'Drei Kund:innen; angebotsspezifische Tarifvoraussetzungen', url:'https://www.drei.at/de/dreiplus/', distance:'Österreich' },
@@ -35,7 +36,7 @@ export function readCarrierPauses(file = PAUSE_PATH) {
   catch (error) { if (error.code === 'ENOENT') return {}; throw error; }
   if (!state || typeof state !== 'object' || Array.isArray(state)) throw new Error('Invalid carrier source pauses');
   for (const [origin, row] of Object.entries(state)) {
-    if (!CARRIER_ORIGINS.has(origin)
+    if ((!CARRIER_ORIGINS.has(origin) && !centreOrigins.has(origin))
         || !row || !Number.isFinite(Date.parse(row.retryAt))) throw new Error('Invalid carrier source pause');
   }
   return state;
@@ -68,6 +69,8 @@ export function isCarrierUrl(value, { robots = false } = {}) {
 export function carrierBenefitPostKey(deal = {}) {
   // Slack history retains IDs/URLs but not custom evidence fields.
   const id=String(deal.id || '');
+  if (deal.url==='https://www.huma-eleven.at/de/aktuelles/angebote/' && /^benefit-centre-card-[a-f0-9]{16}$/.test(id))
+    return 'centre-card:'+id;
   return deal.url===CARRIER_SOURCES[2].url && /^benefit-a1-smile-[a-f0-9]{16}$/.test(id)
     ? `carrier-offer:${id}` : '';
 }
@@ -308,7 +311,7 @@ export function parseCarrierTeasers(html, source, { previous = [], now = new Dat
 
 export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch,
   sleep=ms=>new Promise(r=>setTimeout(r,ms)), maxRequests=48, recordPause=()=>{} } = {}) {
-  let requests=0, queue=Promise.resolve(); const robots=new Map();
+  let requests=0, queue=Promise.resolve(); const robots=new Map(), started=Date.now();
   async function request(url) {
     if (requests >= maxRequests) throw new Error('Carrier request limit');
     requests++;
@@ -317,11 +320,15 @@ export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch
       headers:{'user-agent':USER_AGENT,'accept-language':'de-AT,de;q=0.9'}});
     if (!response.ok) {
       await response.body?.cancel();
-      if (new URL(url).pathname === '/robots.txt' && response.status === 404) return '';
-      const error=sourceHttpError(response.status,response.headers.get('retry-after'),now);
-      if ([401,403,429].includes(response.status)) {
-        error.retryAt=new Date(Math.max(+now+86400000,Date.parse(error.retryAt)||0)).toISOString();
-        state[new URL(url).origin]={retryAt:error.retryAt,httpStatus:response.status,checkedAt:now.toISOString()};
+      const centre=centreOrigins.has(new URL(url).origin);
+      const received=centre ? new Date(+now+Math.max(0,Date.now()-started)) : now;
+      if (new URL(url).pathname === '/robots.txt' && response.status === 404 &&
+          !(centre && response.headers.has('retry-after'))) return '';
+      const error=sourceHttpError(response.status,response.headers.get('retry-after'),received);
+      if ([401,403,429].includes(response.status) ||
+          (centre && response.headers.has('retry-after'))) {
+        error.retryAt=new Date(Math.max(+received+86400000,Date.parse(error.retryAt)||0)).toISOString();
+        state[new URL(url).origin]={retryAt:error.retryAt,httpStatus:response.status,checkedAt:received.toISOString()};
         recordPause(state);
       }
       throw error;
@@ -333,9 +340,9 @@ export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch
     for await(const part of response.body){size+=part.length;if(size>2500000)throw new Error('Carrier HTML limit');chunks.push(part);}
     return Buffer.concat(chunks).toString('utf8');
   }
-  const fetchPage = url => {
+  const enqueue = (url, allowed) => {
     const job=queue.catch(()=>{}).then(async()=>{
-      if (!isCarrierUrl(url)) throw new Error('Untrusted carrier URL');
+      if (!allowed(url)) throw new Error('Untrusted carrier URL');
       const origin=new URL(url).origin, retry=state[origin]?.retryAt;
       if (retry && !Number.isFinite(Date.parse(retry))) throw new Error('Invalid carrier source pause');
       if (Date.parse(retry)>+now) throw Object.assign(new Error('Carrier source cooldown'),{...state[origin]});
@@ -345,12 +352,13 @@ export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch
     });
     queue=job;return job;
   };
-  return {fetchPage,state,get requests(){return requests;}};
+  return {fetchPage:url=>enqueue(url,isCarrierUrl),fetchCentrePage:url=>enqueue(url,isCentreUrl),
+    state,get requests(){return requests;},get remaining(){return Math.max(0,maxRequests-requests);}};
 }
 
 export async function collectCarrierBenefits({ previous=[],live=[],now=new Date(),state={},fetchPage,
-  maxDeals=80,sources=CARRIER_SOURCES } = {}) {
-  const client=fetchPage ? null : createCarrierFetcher({state,now,recordPause:recordCarrierPauses});
+  maxDeals=80,sources=CARRIER_SOURCES, sharedClient } = {}) {
+  const client=fetchPage ? null : sharedClient || createCarrierFetcher({state,now,recordPause:recordCarrierPauses});
   const get=fetchPage || client.fetchPage, deals=[], report=[];
   const identities=[...new Map([...live,...previous].map(deal=>[deal.id,deal])).values()];
   for (const source of sources) {
@@ -410,6 +418,10 @@ export async function collectCarrierBenefits({ previous=[],live=[],now=new Date(
 
 let defaultClient;
 export async function verifyCarrierBenefit(deal, {now=new Date(),fetchPage,cache=new Map()} = {}) {
+  if (deal.evidence?.type==='official-centre-offer' || String(deal.id||'').startsWith('benefit-centre-')) {
+    const get=fetchPage || (defaultClient ||= createCarrierFetcher({now,state:readCarrierPauses(),recordPause:recordCarrierPauses})).fetchCentrePage;
+    return verifyCentreOffer(deal,{now,fetchPage:get,cache});
+  }
   if (deal.evidence?.type !== 'official-carrier-benefit' && !deal.carrierProvider) return null;
   const source=CARRIER_SOURCES.find(s=>s.key===deal.carrierProvider);
   if(!source || !isCarrierUrl(deal.url)) return {ok:false,reason:'untrusted-carrier-evidence'};

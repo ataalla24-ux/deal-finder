@@ -52,6 +52,30 @@ assert.equal(accountRescanHours(merchants[0], { runs: 8, accepted: 0 }, start), 
 assert.equal(selectCoverageAccounts([merchants[0]], config, { accountPerformance: { [merchants[0].username]: { lastRunAt: start.toISOString() } } }, start).length, 0);
 assert.equal(selectDiscoveryAccounts({ generatedAt: start.toISOString(), accounts: merchants }, start, 5000).length, 891);
 
+// Centre branches only enter the small focus reservation when the current
+// directory still links the public merchant profile on the expected host.
+const venue = { sourceUrl: 'https://www.openstreetmap.org/node/7', website: 'https://akakiko.at/', observedAt: start.toISOString() };
+const branch = { ...merchants[0], username: 'akakiko_official', verifiedVienna: false, merchants: [venue] };
+const oldRun = { lastRunAt: new Date(+start - 96 * HOUR).toISOString(), runs: 15 };
+const branchHistory = { accountPerformance: { ...Object.fromEntries(proven.map(a => [a.username, oldRun])), [branch.username]: oldRun } };
+const pickBranch = profile => selectCoverageAccounts([...accounts, profile], config, branchHistory, start);
+const branches = pickBranch(branch);
+assert.equal(branches.length, config.maxAccountsPerRun);
+assert.equal(branches[3].selectionLane, 'food-branch');
+assert.equal(branches[3].username, branch.username);
+assert.equal(branches[3].verifiedVienna, false);
+assert.equal(branches[3].rescanHours, 72);
+assert.equal(new Set(branches.map(a => a.username)).size, branches.length);
+for (const invalid of [{ discoveryEvidenceKind: 'directory-tag' },
+  { merchants: [{ ...venue, website: 'https://akakiko.at.other.example/' }] },
+  { merchants: [{ ...venue, observedAt: '2026-01-01' }] }, { merchants: [{ ...venue, observedAt: '2026-12-01' }] },
+  { manualRejectedDeals: 3 }]) {
+  assert.ok(!pickBranch({ ...branch, ...invalid }).some(a => a.selectionLane === 'food-branch'));
+}
+assert.ok(!selectCoverageAccounts([...accounts, branch], config,
+  { accountPerformance: { [branch.username]: { ...oldRun, lastRunAt: new Date(+start - HOUR).toISOString() } } }, start)
+  .some(a => a.username === branch.username), 'branch discovery cannot shorten the cooldown');
+
 const tagState = { hashtagPerformance: {
   wienkaffee: { recentFetched: 100, recentNewAccepted: 4, lastRunAt: new Date(+start - 4 * HOUR).toISOString() },
   wienrabatt: { recentFetched: 0, runs: 10, lastRunAt: start.toISOString() },
@@ -71,6 +95,13 @@ assert.equal(broadLimited.filter((tag) => ['wien', 'vienna'].includes(tag)).leng
 assert.deepEqual(selectCoverageHashtags(pool, { ...config, maxHashtagsPerRun: 0 }, broadLeaders, start), []);
 
 const foodTagConfig = { ...config, foodSourcesOnly: true, maxHashtagsPerRun: 3 };
+const openTag = 'neueröffnungwien';
+const venueTags = ['viennafood', 'wienessen', 'wienisst', 'wienfood', 'wienkaffee', 'wiengastro', 'wienangebot', 'gratisinwien', openTag];
+const venueTagConfig = { ...foodTagConfig, maxHashtagsPerRun: 8 };
+const openingTags = selectCoverageHashtags(venueTags, venueTagConfig, {}, start);
+assert.ok(openingTags.includes(openTag) && openingTags.length === 8);
+assert.ok(!selectCoverageHashtags(venueTags, venueTagConfig, { hashtagPerformance: { [openTag]: { lastRunAt: start.toISOString() } } }, start).includes(openTag));
+assert.ok(!selectCoverageHashtags(venueTags.slice(0, -1), venueTagConfig, {}, start).includes(openTag));
 const recentSlowTag = { runs: 152, newAccepted: 1, recentNewAccepted: 0.002, recentFetched: 0.002,
   lastRunAt: new Date(+start - 30 * HOUR).toISOString(), lastNewAcceptedAt: new Date(+start - 40 * 24 * HOUR).toISOString() };
 const dueProductive = { runs: 470, newAccepted: 142, recentNewAccepted: 1.727, recentFetched: 81,
@@ -138,6 +169,22 @@ try {
   assert.equal(catalog.length, 891);
   assert(catalog.every((account) => account.verifiedVienna === false));
   assert(catalog.every((account) => account.discoveryEvidenceKind === 'directory-and-website-link'));
+  const opening = { username: 'testcafe.wien', accountType: 'merchant', category: 'food' };
+  const mentioned = { ...opening, username: 'photocafe.wien' };
+  const source = { ownerUsername: opening.username, sourceAccountType: 'merchant', category: 'food',
+    title: 'Pizza gratis zur Neueröffnung', description: 'Neueröffnung in 1220 Wien am 8. Oktober! Foto @photocafe.wien',
+    source: 'Meta Instagram', expirySource: 'content-date', validOn: '2026-10-08' };
+  const openingCatalog = overrides => loadAccountCatalog({ ...config, scanNow: start }, {
+    ...paths, watchlistPath: write('opening-watch.json', { accounts: [opening, mentioned] }),
+    candidatePaths: [write('openings.json', { deals: [{ ...source, ...overrides }] })],
+  }, {});
+  const openingPicks = overrides => selectCoverageAccounts(openingCatalog(overrides), config, {
+    accountPerformance: { [opening.username]: oldRun, [mentioned.username]: oldRun },
+  }, start).filter(row => row.selectionLane === 'food-opening');
+  assert.deepEqual(openingPicks({}).map(a => a.username), [opening.username]);
+  assert.deepEqual(openingPicks({ expirySource: 'estimated' }), []);
+  assert.deepEqual(openingPicks({ validOn: '2026-09-06' }), []);
+  assert.deepEqual(openingPicks({ description: 'Nur in Graz' }), []);
   const historical = Object.fromEntries(merchants.slice(0, 600).map((account) => [account.username, { lastRunAt: start.toISOString(), runs: 1 }]));
   const testConfig = { ...config, instagramAccessToken: 'FAKE', instagramUserId: '123', hashtags: ['wienkaffee', 'wiengastro'], maxGraphRequests: 30, maxRetries: 0,
     statePath: write('state.json', {}), outputPath: path.join(dir, 'pending.json'), reportPath: path.join(dir, 'report.json'), mediaOcrEnabled: false, mediaLlmEnabled: false, mediaVisionEnabled: false };

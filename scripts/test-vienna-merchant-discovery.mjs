@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildMerchantDirectory, discoveryAccounts, extractMerchantLinks, instagramHandle, merchantWebsite, selectDiscoveryAccounts } from '../scraper/vienna-merchant-discovery.js';
 import { publicIPv4, robotsAllowsDiscovery, runDiscovery } from './discover-vienna-merchants.mjs';
-import { curatedMerchantTask, canonicalHomepageUrl, currentMerchantCandidates, extractMerchantOfferCandidates, isMerchantWebsiteReview } from '../scraper/merchant-offer-discovery.js';
+import { curatedMerchantTask, canonicalHomepageUrl, canonicalOfferUrl, currentMerchantCandidates, extractMerchantOfferCandidates, isMerchantWebsiteReview, selectMerchantOfferPages } from '../scraper/merchant-offer-discovery.js';
 import { buildConfig, loadAccountCatalog } from '../scraper/meta-instagram-deals.js';
 
 const now = new Date();
@@ -264,3 +264,110 @@ await runDiscovery({ now:homeNow, curatedPages:[], read:(f,fb)=>conditionalFiles
 assert.deepEqual(responses, [{'if-none-match':'"observed"'}]);
 assert.equal(conditionalFiles['reviews/vienna-merchant-website-state.json'][homeUrl].unchangedChecks,1);
 assert.deepEqual(conditionalFiles['docs/deals-pending-vienna-websites.json'].deals,[]);
+
+// Same-site information pages enter the existing offer budget. Never turn
+// newsletter signup, account actions or ordinary menu prices into deals.
+const chainNow = new Date('2026-12-14T12:15:00Z');
+const cafe = { ...homeMerchant, observedAt: chainNow.toISOString() };
+const benefitCards = [
+  ['mittagsmenü', 'lunch', 'Mittagsmenü mit Pizza um 5 € statt 10 €'],
+  ['app', 'app', '1+1 Pizza mit der App'],
+  ['newsletter', 'newsletter', 'Kaffee gratis für neue Newsletter-Abonnenten'],
+  ['de/geburtstagsgeschenk', 'birthday', 'Zum Geburtstag Kaffee gratis'],
+  ['rewards', 'loyalty', 'Kaffee gratis für 100 Punkte'],
+  ['coupons', 'coupons', '20 % Rabatt auf Pizza mit Coupon'],
+  ['neueröffnung', 'opening', 'Pizza gratis zur Neueröffnung in Wien'],
+];
+for (const [slug, benefitKind, title] of benefitCards) {
+  const url = new URL(slug, cafe.website).href;
+  assert.deepEqual(extractMerchantLinks('<a href="/' + slug + '?utm_source=social">Aktion</a>', cafe.website).offerUrls, [url]);
+  assert.equal(canonicalOfferUrl(url, cafe.website), url);
+  const task = { url, merchant: cafe, benefitKind };
+  const card = '<article><h2>' + title + '</h2><p>In Wien bis 24.12.2026.</p></article>';
+  const [offer] = extractMerchantOfferCandidates(card, task, chainNow);
+  assert.equal(offer?.evidence.benefitKind, benefitKind, url);
+  assert.equal(offer.validUntil, '2026-12-24');
+  assert.ok(offer.reviewRequired && isMerchantWebsiteReview(offer, chainNow));
+  assert.deepEqual(extractMerchantOfferCandidates(card.replace('24.12.', '10.12.'), task, chainNow), []);
+  assert.deepEqual(extractMerchantOfferCandidates(card.replace('<article>', '<article hidden>'), task, chainNow), []);
+  assert.deepEqual(extractMerchantOfferCandidates(card.replace('In Wien', 'Aktion beendet in Wien'), task, chainNow), []);
+}
+for (const slug of ['account/app', 'newsletter?token=private', 'newsletter/subscribe', 'newsletter/abbestellen',
+  'app?redirect=https://other.example', 'auth/rewards', 'login/treuepass', 'geburtstag.pdf', 'register/bonusclub',
+  'coupons?token=private', 'aktion-app?client=abc']) {
+  assert.deepEqual(extractMerchantLinks('<a href="/' + slug + '">Vorteil</a>', cafe.website).offerUrls, []);
+  assert.equal(canonicalOfferUrl(new URL(slug, cafe.website).href, cafe.website), '', slug);
+}
+for (const [slug, title] of [['mittagsmenue', 'Mittagsmenü Pizza 12 Euro'], ['newsletter', 'Gratis Newsletter mit Kaffeetipps'],
+  ['rewards', 'Kaffee gratis'], ['app', 'Mit der App Pizza gewinnen']]) {
+  assert.deepEqual(extractMerchantOfferCandidates('<article><h2>' + title + '</h2><p>In Wien bis 24.12.2026.</p></article>',
+    { merchant: cafe, url: new URL(slug, cafe.website).href }, chainNow), []);
+}
+
+const ak = { ...cafe, name: 'Akakiko', website: 'https://akakiko.at/' };
+const zushi = { ...cafe, name: 'Zushimarket Running Zushi', website: 'https://zushi-market.at/' };
+const merchants = [ak, zushi, { ...ak, address: 'Andere Filiale' }];
+const chainState = Object.fromEntries(merchants.map(m => [m.website, { status: 'ok', policyVersion: 2, checkedAt: chainNow.toISOString() }]));
+const chainRows = selectMerchantOfferPages({ merchants }, chainState, {}, chainNow, 200);
+assert.deepEqual(chainRows.map(row => row.url), ['https://akakiko.at/angebot', 'https://zushi-market.at/aktion-app/']);
+assert.equal(selectMerchantOfferPages({ merchants }, chainState, {}, chainNow, 5).length, 1);
+assert.equal(selectMerchantOfferPages({ merchants }, chainState, {}, chainNow, 4).length, 0);
+assert.deepEqual(selectMerchantOfferPages({ merchants }, {}, {}, chainNow, 200), []);
+assert.deepEqual(selectMerchantOfferPages({ merchants: [{ ...ak, name: 'Andere Marke' }] }, chainState, {}, chainNow, 200), []);
+assert.deepEqual(selectMerchantOfferPages({ merchants }, chainState, {}, new Date('2027-02-01'), 200), []);
+assert.deepEqual(selectMerchantOfferPages({ merchants }, chainState,
+  { 'https://www.akakiko.at/': { httpStatus: 429, checkedAt: chainNow.toISOString() } },
+  chainNow, 200, { sources: [{ url: chainRows[1].url }] }), [], 'skip paused hosts and Power pages');
+
+// Reduced public HTML from 14 December. Preserve the active day, weekend
+// online restriction, both prices, the footnote and app redemption condition.
+function dailyTable(active) {
+  const card = day => '<div class="dow-col" onclick="' + (day === active ? 'toMenu();' : '') + '"><div class="dow-foodbox">'
+    + '<div class="dow-foodbox-dow">' + day + '</div><div class="dow-foodbox-name">Cashew Chicken</div>'
+    + '<div class="dow-foodbox-name"><span class="dow-foodbox-oldprice">23,00</span>* 17,80</div></div></div>';
+  return '<div class="dow-container">' + ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'].map(card).join('')
+    + '<div class="dow-row-weekend"><div class="dow-weekend-header">Nur Online</div>' + card('Samstag') + card('Sonntag')
+    + '<div class="dow-asterisk">*Preis inklusive <!--Misosuppe-->Spargel Kimchi und Hauptspeise berechnet.</div></div></div>';
+}
+const table = dailyTable('Montag');
+const [monday] = extractMerchantOfferCandidates(table, chainRows[0], chainNow);
+assert.match(monday.title, /Montag.*Cashew Chicken.*17,80 statt 23,00/);
+assert.match(monday.evidence.weekdaySourceText, /23,00\* 17,80.*Spargel Kimchi/);
+assert.ok(monday.reviewRequired && !monday.address && !monday.validUntil && isMerchantWebsiteReview(monday, chainNow));
+const nextViennaDay = new Date('2026-12-14T23:00:00Z');
+assert.equal(isMerchantWebsiteReview(monday, nextViennaDay), false);
+assert.deepEqual(currentMerchantCandidates({ day: { status: 'ok', checkedAt: chainNow.toISOString(), deals: [monday] } }, nextViennaDay), []);
+assert.match(extractMerchantOfferCandidates(dailyTable('Samstag'), chainRows[0], new Date('2026-12-19T13:00:00Z'))[0].title, /nur online/);
+for (const bad of [dailyTable('Dienstag'), table.replace('toMenu();', ''), table.replace('17,80', '24,00'),
+  table.replace('Nur Online', ''), table.replace('Preis inklusive', 'Nur gültig bis 01.12.2026')])
+  assert.deepEqual(extractMerchantOfferCandidates(bad, chainRows[0], chainNow), []);
+const zushiHtml = '<main><div class="elementor-widget-heading"><h1>Holen Sie sich jetzt Ihr gratis 0,3l Softgetränk!</h1></div>'
+  + '<div class="elementor-widget-text-editor"><p>Laden Sie sich die Zushi App herunter und wir schenken Ihnen '
+  + '<strong>10 Zushi Coins</strong> (= 1 x 0,3l Softgetränk).</p></div></main>';
+const [drink] = extractMerchantOfferCandidates(zushiHtml, chainRows[1], chainNow);
+assert.match(drink.title, /10 Zushi Coins.*App-Download.*Softdrink/);
+assert.equal(drink.brand, 'Zushi Market');
+assert.ok(drink.reviewRequired && isMerchantWebsiteReview(drink, chainNow) && !drink.address);
+for (const bad of [zushiHtml.replace('10 Zushi', '5 Zushi'), zushiHtml.replace('<strong>', '<strong hidden>'),
+  zushiHtml.replace('<main>', '<main>Angebot beendet')])
+  assert.deepEqual(extractMerchantOfferCandidates(bad, chainRows[1], chainNow), []);
+const files = { 'reviews/vienna-merchant-directory.json': { merchants, generatedAt: chainNow.toISOString() },
+  'reviews/vienna-merchant-website-state.json': chainState };
+const reads = [];
+const runChains = () => runDiscovery({ now: chainNow, curatedPages: [], wait: async () => {}, log: () => {},
+  read: (key, fallback) => files[key] || fallback, save: (key, data) => { files[key] = data; },
+  fetchPage: async (url, hops, origin, allowed) => {
+    reads.push(url);
+    if (url.endsWith('/robots.txt')) return { url, status: 200, headers: {}, body: 'User-agent: *\nDisallow: /login' };
+    assert.equal(new URL(url).origin, origin);
+    assert.ok(allowed(url) && !allowed(origin + '/login') && !allowed(origin + '/app') && !allowed(url + '?token=private'));
+    return { url, status: 200, headers: { 'content-type': 'text/html' }, body: url === chainRows[0].url ? table : zushiHtml };
+  } });
+const chainReport = await runChains();
+assert.equal(chainReport.chainPagesAttemptedThisRun, 2);
+assert.equal(chainReport.benefitPagesAttemptedThisRun.app, 1);
+assert.equal(chainReport.offerPageCandidatesThisRun, 2);
+assert.equal((await runChains()).chainPagesAttemptedThisRun, 0);
+assert.equal(reads.length, 4, 'one robots and content read per merchant, no reads while cooling');
+assert.equal(files['docs/deals.json'], undefined);
+console.log('Public chain offers, expiry, site restrictions and conditional benefits passed');

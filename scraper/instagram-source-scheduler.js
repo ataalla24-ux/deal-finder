@@ -52,6 +52,42 @@ function districtDiverse(accounts) {
   return result;
 }
 
+// Donau Zentrum brands with a matching website link in the Vienna directory.
+// The list changes ordering only. Never introduce an account, trust a location,
+// or assume an Austrian chain offer applies to a particular branch.
+const centreProfiles = new Map([
+  ['aidacafe', 'aida.at'], ['akakiko_official', 'akakiko.at'],
+  ['baeckereidermann', 'dermann.at'], ['bombayexpress_at', 'bombayexpress.at'],
+  ['burgerista_official', 'burgerista.com'], ['dunkin_at', 'dunkin.at'],
+  ['geier.diebaeckerei', 'geier.at'], ['honu.tikibowls', 'honu.at'],
+  ['kennys.austria', 'kennys.at'], ['kfc_austria', 'kfc.co.at'],
+  ['leberkas.pepi', 'leberkaspepi.at'], ['mcdonalds_austria', 'mcdonalds.at'],
+  ['oefferl.bio', 'oefferl.bio'], ['shodaimatcha_vienna', 'shodai.at'],
+  ['starbucks_at', 'starbucks.at'], ['stroeckbrot', 'stroeck.at'],
+  ['trzesniewski.wien', 'trzesniewski.at'], ['vapiano_austria', 'vapiano.at'],
+  ['zushimarket', 'zushi-market.at'],
+]);
+
+function merchantFocus(account, now) {
+  if (account.blockedByModeration || inferInstagramAccountRole(account) !== 'merchant'
+      || (manual(account).rejected >= 3 && !manual(account).approved)) return '';
+  const opening = time(account.nextOpeningAt);
+  if (opening === time(account.openingSourceAt) && opening >= +now - 24 * HOUR && opening <= +now + 7 * 24 * HOUR) return 'food-opening';
+  if (account.discoveryEvidenceKind !== 'directory-and-website-link') return '';
+  for (const venue of account.merchants || []) {
+    const observed = time(venue.observedAt);
+    if (observed > +now || observed < +now - 45 * 24 * HOUR
+      || !/^https:\/\/www\.openstreetmap\.org\/(?:node|way|relation)\/\d+$/.test(venue.sourceUrl)) continue;
+    try {
+      const website = new URL(venue.website);
+      if (website.protocol !== 'https:' || website.username || website.password || website.port) continue;
+      if (centreProfiles.get(account.username) === website.hostname.replace(/^www\./, '')
+        || (venue.postcode === '1220' && /(?:donau[ -]?zentrum|wagramer stra(?:ß|ss)e\s+(?:79|94)\b)/i.test(venue.address))) return 'food-branch';
+    } catch { /* Missing website proof confers no priority. */ }
+  }
+  return '';
+}
+
 export function selectCoverageAccounts(accounts, config, state = {}, now = new Date()) {
   const limit = Math.max(0, Math.min(accounts.length, Number(config.maxAccountsPerRun || 0)));
   const performance = state.accountPerformance || {};
@@ -74,6 +110,12 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
   const provenSlots = Math.min(proven.length, Math.floor(foodTarget * 0.70));
   const scoutSlots = Math.min(scouts.length, Math.floor(foodTarget * 0.10));
   const lanes = [cold.slice(0, coldSlots), proven.slice(0, provenSlots), scouts.slice(0, scoutSlots)];
+  // Use up to 5% of the existing food slots, only after the eligibility and
+  // cooldown filters. The original reservations and first three picks stand.
+  const spare = foodTarget - coldSlots - provenSlots - scoutSlots;
+  const focus = food.map(account => ({ account, lane: merchantFocus(account, now) })).filter(row => row.lane)
+    .sort((a, b) => Number(b.lane === 'food-opening') - Number(a.lane === 'food-opening') || oldest(a.account, b.account))
+    .slice(0, Math.min(spare, Math.floor(foodTarget / 20)));
   const selected = [];
   const seen = new Set();
   const add = (account, lane) => {
@@ -83,8 +125,10 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
   };
   // Interleave the reservations: a small remaining quota must not spend every
   // admitted call on incumbents before it reaches a new merchant or a scout.
-  while (lanes.some((items) => items.length)) {
+  while (focus.length || lanes.some((items) => items.length)) {
     for (let index = 0; index < lanes.length; index += 1) add(lanes[index].shift(), ['first-check', 'proven-food', 'food-scout'][index]);
+    const row = focus.shift();
+    if (row) add(row.account, first(row.account) ? 'first-check' : row.lane);
   }
   for (const account of districtDiverse(food.filter((item) => !seen.has(item.username)).sort(oldest))) {
     if (selected.length >= foodTarget) break;
@@ -147,6 +191,9 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
     add(oldest);
     const foods = ranked.filter(isDedicatedFoodHashtag);
     const discovery = ranked.filter((tag) => !isDedicatedFoodHashtag(tag));
+    // Let the already configured, due Vienna opening tag compete in the two
+    // discovery slots. Keep the oldest-due reservation and food quota intact.
+    if (limit >= 8) discovery.sort((a, b) => Number(b === 'neueröffnungwien') - Number(a === 'neueröffnungwien'));
     const priority = [...foods.slice(0, 6), ...discovery, ...foods.slice(6)];
     for (const tag of priority) {
       if (selected.length >= limit) break;

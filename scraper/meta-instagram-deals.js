@@ -476,6 +476,7 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
     };
     const openingAt = toIso(raw?.nextOpeningAt);
     if (openingAt) existing.nextOpeningAt = openingAt;
+    if (openingAt && raw.openingMerchant === username && /^(?:candidate|mention):/.test(origin)) existing.openingSourceAt = openingAt;
     if (origin === 'vienna-directory') {
       existing.discoveryEvidenceKind = raw.evidenceKind || '';
       existing.merchants = merchantDetails(raw.merchants);
@@ -546,6 +547,14 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
         || String(deal?.sourceName || '').replace(/^@/, '')
       );
       const publication = getPublicationEvidence(deal);
+      const nextOpeningAt = /(?:eröffnung|eroeffnung|opening)/i.test([deal.title, deal.description].join(' '))
+        && ['content-date', 'text', 'deal.structured'].includes(deal.expirySource || deal.expiresSource)
+        ? (deal.validFrom || deal.validOn || '') : '';
+      // A caption can mention a photographer, other venues and the opening
+      // business together. Give only the named merchant or owner priority.
+      const openingMerchant = nextOpeningAt && hasInstagramCandidateEvidence(deal) && !locationConflictReason(deal)
+        && (getViennaEvidence(deal).hasViennaEvidence || hasViennaText(textWithoutHashtags(deal.description || '')))
+        ? normalizeInstagramUsername(deal.merchantUsername) || username : '';
       if (username && hasInstagramCandidateEvidence(deal)) add({
         username,
         name: deal.brand,
@@ -554,7 +563,7 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
         accountType: deal?.sourceAccountType
           || (normalizeInstagramUsername(deal?.scoutUsername) === username ? 'creator' : '')
           || (normalizeInstagramUsername(deal?.merchantUsername) === username ? 'merchant' : ''),
-        nextOpeningAt: /(?:eröffnung|eroeffnung|opening)/i.test(`${deal.title || ''} ${deal.description || ''}`) && ['content-date', 'text', 'deal.structured'].includes(deal.expirySource || deal.expiresSource) ? (deal.validFrom || deal.validOn || '') : '',
+        nextOpeningAt, openingMerchant,
         sourcePublishedAt: publication.sourcePublishedAt,
         consumerFoodOfferEvidence: (getViennaEvidence(deal).hasViennaEvidence || hasViennaText(textWithoutHashtags(deal.description || '')))
           && !locationConflictReason(deal)
@@ -567,7 +576,7 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
           username: mentionedUsername,
           priority: 82,
           category: deal?.category || '',
-          nextOpeningAt: /(?:eröffnung|eroeffnung|opening)/i.test(`${deal.title || ''} ${deal.description || ''}`) && ['content-date', 'text', 'deal.structured'].includes(deal.expirySource || deal.expiresSource) ? (deal.validFrom || deal.validOn || '') : '',
+          nextOpeningAt, openingMerchant,
           sourcePublishedAt: publication.sourcePublishedAt,
         }, `mention:${path.basename(candidatePath)}`);
       }

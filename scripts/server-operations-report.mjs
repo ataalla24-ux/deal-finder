@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { duplicateDealKey } from '../scraper/deal-evidence-utils.js';
+import { productPhotoRecovery } from '../scraper/approval-restored-source-retry.js';
 import { creditPeriodExposure, dailyCreditExposureUsd, DEAL_IMAGE_GENERATION_MODEL, executionProfileSettings, LIVE_DEAL_REVIEW_EXECUTION_PROFILE, isAstraEnrichmentActive, loadAiCreditPolicy, modelForTask } from '../scraper/ai-credit-budget.js';
 import { inspectSourceBackedQuality } from '../scraper/source-backed-quality.js';
 import { loadDealMapReviewContext, reviewDealMap } from './deal-map-review.mjs';
@@ -37,7 +38,7 @@ function approvalReason(reason) {
   return 'approval-review-required';
 }
 
-export function buildRecoveryQueue(live, pending, { mapContext, now = new Date() } = {}) {
+export function buildRecoveryQueue(live, pending, { mapContext, now = new Date(), root = process.cwd() } = {}) {
   const existing = new Set(live.map(duplicateDealKey).filter(Boolean));
   const ids = new Set(live.map(d => d.id)), seen = new Set();
   const idCounts = countBy(pending.map(deal => deal.id));
@@ -52,8 +53,10 @@ export function buildRecoveryQueue(live, pending, { mapContext, now = new Date()
     const issues = audit.issues.map(i => i.code);
     if (!mapContext?.today) issues.push('audit-context-missing');
     if (idCounts[deal.id] > 1) issues.push('duplicate-pending-id');
+    const photoRecovery = productPhotoRecovery(deal, { now, root });
     const priority = duplicate || issues.includes('duplicate-pending-id') ? 'duplicate-review'
-      : issues.includes('audit-context-missing') ? 'audit-needed' : !issues.length ? 'human-review-ready'
+      : issues.includes('audit-context-missing') ? 'audit-needed' : !issues.length && photoRecovery ? 'photo-review-needed'
+      : !issues.length ? 'human-review-ready'
       : issues.includes('source-blocked') || issues.includes('excluded-offer') ? 'blocked-source'
       : issues.includes('evidence-missing') ? 'source-evidence-needed'
       : issues.includes('map-incomplete') ? 'venue-verification-needed' : 'copy-or-period-review';
@@ -65,6 +68,7 @@ export function buildRecoveryQueue(live, pending, { mapContext, now = new Date()
       ? lastObservedTime(now, deal.pipelineLifecycle.manualDecisionAt) : null;
     return { id: deal.id, title: deal.title, source: deal.originSource || deal.source || 'unknown',
       url: deal.url, duplicateOf: duplicate || null, priority, issues, blockedReasons, queuedAt,
+      ...(photoRecovery ? { photoRecovery } : {}),
       ageHours: ageHours(now, queuedAt), lastCheckedAt, approvalRecordedAt, approvalAgeHours: ageHours(now, approvalRecordedAt),
       retryAt: timestamp(deal.approvalBlock?.retryAt || deal.approvalBlock?.nextRetryAt),
       fingerprint: hash([deal, audit.fingerprint, issues, key, priority]), automaticPublicationAllowed: false };
@@ -125,8 +129,12 @@ export function buildEnrichmentQueue(live, maintenance, sourceRefresh, now = new
 }
 
 function formatRecoveryQueues(sourceRecovery, enrichment) {
+  const photos = sourceRecovery.byPhotoRecovery;
   const sections = ['', '## Offene Prüfungen', '',
     'Wartezeiten stammen aus gespeicherten Prüfdaten. Ein abgelaufener Termin beweist keinen erneuten Versuch.',
+    '', `Lokal geprüfte Produktfotos bei blockierten Freigaben · ${photos['product-image-missing'] || 0} ohne passenden Treffer, ` +
+      `${photos['catalog-photo-unavailable'] || 0} mit fehlender oder ungültiger Datei, ` +
+      `${photos['preview-candidate'] || 0} mögliche Vorschauen. Jede neue Vorschau benötigt eine eigene Slack-Freigabe.`,
     '', '| ID | Aufgabe | Wartealter in Stunden | Letzter belegter Versuch | Bekannte Wiederprüfung |',
     '|---|---|---:|---|---|'];
   const blocked = sourceRecovery.rows.filter(row => row.approvalRecordedAt || row.blockedReasons.length)
@@ -344,7 +352,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
   const quality = read(root,'reviews/server-quality-audit.json',{});
   const live = rows(read(root,'docs/deals.json',{})), pending = rows(read(root,'docs/deals-pending-all.json',{}));
   const mapContext = loadDealMapReviewContext({root,now});
-  const queue = buildRecoveryQueue(live,pending,{mapContext,now});
+  const queue = buildRecoveryQueue(live,pending,{mapContext,now,root});
   const qualitySnapshot = { checkedAt:quality.checkedAt || null,
     feedMatches:quality.feedHash === hash(live), mapContextMatches:quality.mapContextHash === hash(mapContext),
     sourceEvidenceMatches:quality.sourceEvidenceHash === hash([...maintenanceEvidenceFor(live,
@@ -375,6 +383,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
   const maintenance = read(root,'docs/automatic-deal-maintenance-report.json',{});
   const sourceRecovery = { total:queue.length, uniqueIds:new Set(queue.map(row=>row.id)).size,
     auditMode:'fresh-offline-check', byPriority:countBy(queue.map(row=>row.priority)),
+    byPhotoRecovery:countBy(queue.flatMap(row=>row.photoRecovery ? [row.photoRecovery.status] : [])),
     bySource:countBy(queue.map(row=>row.source)), rows:queue };
   const enrichment = buildEnrichmentQueue(live,maintenance,read(root,'reviews/maintenance-source-report.json',{}),now);
   const reviewPack=buildPublicationReviewPack(live,pending,queue,{now});

@@ -1,6 +1,45 @@
 import { isSupportedIamstudentApprovalUrl } from './approval-iamstudent-source-evidence.js';
+import { dealImageAssetKeyForSelection } from './deal-image-subject.js';
+import { readUnlabelledCatalogPhoto } from './owned-catalog-photos.js';
+import { ownerGalleryOffer } from './owner-gallery-offers.js';
 
 const OLD_UNAVAILABLE_REASON = 'URL ungültig (Inhalt nicht mehr verfügbar)';
+export const MISSING_PRODUCT_PHOTO = 'Bildfreigabe ausstehend: Ein passendes Produktfoto fehlt.';
+
+// Inspect the exact, already notified hold locally on every fallback scan.
+// The only decision here is when to look at the Slack card again. In particular
+// a local JPEG is neither proof of its public bytes nor approval of a new photo.
+export function productPhotoRecovery(deal, { now = new Date(), root = process.cwd(),
+  generatedPhotos = process.env.FREEFINDER_GENERATED_DEAL_PHOTOS } = {}) {
+  const block = deal?.approvalBlock;
+  if (generatedPhotos === '1' || deal?.imagePreparationState !== 'product-image-missing'
+    || !deal.slackTs || !deal.slackThreadTs || deal.imageApprovalRequired !== true
+    || !block?.noticeTs || block.reasons?.length !== 1 || block.reasons[0] !== MISSING_PRODUCT_PHOTO
+    || block.notifiedSignature !== JSON.stringify([2, MISSING_PRODUCT_PHOTO])
+    || deal.pipelineLifecycle?.manualDecision !== 'approved' || deal.pipelineLifecycle.stage === 'published'
+    || deal.pipelineLifecycle.publishedAt || deal.publishedAt || deal.approvedAt
+    || deal.pendingDealImage || deal.approvedDealImage || deal.photoUrl || deal.communityPhotoRefresh
+    || String(deal.id).startsWith('community:') || deal.originSource === 'community-submission'
+    || [deal.slackEditedFields, deal.liveEditedFields].some(fields => fields != null
+      && (!Array.isArray(fields) || fields.includes('photoUrl')))
+    || ownerGalleryOffer(deal)) return null;
+  const checkedAt = Date.parse(block.checkedAt);
+  if (!Number.isFinite(checkedAt) || !Number.isFinite(+now) || checkedAt > +now) return null;
+
+  const key = dealImageAssetKeyForSelection(deal, { catalogVersion: 2, selectionVersion: 4 });
+  if (key) {
+    try {
+      if (readUnlabelledCatalogPhoto(root, key)) return { status: 'preview-candidate', retryNotBefore: null };
+    } catch { /* Missing or incomplete files remain held. */ }
+  }
+  // Keep the ordinary path available for edits and a periodic full recheck,
+  // even when nothing in this checkout can satisfy the photo requirement.
+  const edited = [deal.slackFormEditTs, deal.lastSlackEditTs].some(ts => Number(ts) * 1000 > checkedAt);
+  const attempted = Date.parse(block.lastRetryAttemptAt);
+  const due = Math.max(checkedAt, attempted <= +now ? attempted : 0) + 6 * 60 * 60 * 1000;
+  return { status: key ? 'catalog-photo-unavailable' : 'product-image-missing',
+    retryNotBefore: !edited && due > +now ? new Date(due).toISOString() : null };
+}
 
 // Slot eligibility only. The caller filters moderation first, then rereads the
 // actual Slack reaction and runs the ordinary source, date and location checks.

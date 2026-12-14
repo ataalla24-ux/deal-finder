@@ -10,6 +10,7 @@ import { buildRecoveryQueue, updatePublicationPilot, creditSnapshot, formatCredi
 import { auditServerQuality } from './server-quality-audit.mjs';
 import { processDeals } from '../scraper/smart-summary.js';
 import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
+import { MISSING_PRODUCT_PHOTO } from '../scraper/approval-restored-source-retry.js';
 
 const now=new Date('2026-11-06T12:00:00Z'), url='https://www.drei.at/de/dreiplus/ersparnisse/cleverfit/';
 const text='10 % Rabatt auf das Fitnessabo fuer neue Mitglieder. Alle Bedingungen.';
@@ -398,6 +399,21 @@ test('queue ages and retries come from current public deal and maintenance recei
   assert.equal(awaiting.ageHours, 2);
   assert.equal(awaiting.retryAt, retry);
   assert(!JSON.stringify(awaiting).includes('private'));
+});
+
+test('a matched local photo is still a blocked approval until the new Slack preview is approved', () => {
+  const held = { ...ready, category: 'kaffee', imageApprovalRequired: true, imagePreparationState: 'product-image-missing',
+    slackTs: '1794000000.1', slackThreadTs: '1793999999.1', pipelineLifecycle: { manualDecision: 'approved' },
+    approvalBlock: { checkedAt: '2026-11-06T11:00:00Z', reasons: [MISSING_PRODUCT_PHOTO],
+      noticeTs: 'private-notice', notifiedSignature: JSON.stringify([2, MISSING_PRODUCT_PHOTO]) } };
+  const [candidate] = buildRecoveryQueue([], [held], { now, mapContext });
+  assert.equal(candidate.photoRecovery.status, 'preview-candidate');
+  assert.notEqual(candidate.priority, 'human-review-ready');
+  assert.equal(candidate.automaticPublicationAllowed, false);
+  assert.equal(candidate.retryAt, null);
+  assert.ok(!JSON.stringify(candidate).includes('private-notice'));
+  const [missing] = buildRecoveryQueue([], [held], { now, mapContext, root: '/nonexistent/fixture-path' });
+  assert.deepEqual(missing.photoRecovery, { status: 'catalog-photo-unavailable', retryNotBefore: '2026-11-06T17:00:00.000Z' });
 });
 
 test('aged protected fields, missing adapters and inaccessible sources carry distinct recovery actions', () => {

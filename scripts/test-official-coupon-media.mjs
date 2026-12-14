@@ -8,6 +8,7 @@ import {
 import {POWER_FOOD_SOURCES,isAllowedFoodUrl} from '../scraper/power-food-sources.js';
 import {verifyOfficialFoodDeal} from '../scraper/power-food-verification.js';
 import {crawlFoodSource} from '../scraper/power-food-crawler.js';
+import {runScheduledPowerSource} from '../scraper/power-source-scheduling.js';
 import {applyCardEditorial} from '../scraper/deal-card-editor.js';
 import {reviewedRestaurantCards, allowedRestaurantCouponAsset} from '../scraper/reviewed-restaurant-coupons.js';
 import fs from 'node:fs';
@@ -225,6 +226,78 @@ test('PDF images are bounded and rejected rather than merging unsupported layout
   assert.equal(parsePdfImageList(line).length,1);
   for (const text of ['',line.replace('800 740','9000 8000'),line.replace('image','smask'),Array(13).fill(line).join('\n')]) assert.throws(()=>parsePdfImageList(text));
 });
+test('individual cards keep PDF indices and never inherit pixels from logos or masked images',()=>{
+  const rows=['1 0 image 90 40','1 1 image 800 740','1 2 smask 800 740','1 3 image 800 740',
+    '2 4 image 450 1400','2 5 image 1304 1206'];
+  let report;
+  const cards=parsePdfImageList(rows.join('\n'),2,layout=>{report=layout;});
+  assert.deepEqual(cards.map(c=>c.index),[3,5]);
+  assert.deepEqual(report.skipped.map(c=>c.index),[0,1,2,4]);
+  assert.equal(report.objects,6);
+  for (const bad of ['1 1 image 9000 9000','1 1 image 6000000 1\n1 2 image 800 740',
+    '1 1 image NaN 740','1 1 image 800 740\n1 2 smask 800 740',
+    '1 1 mask 800 740\n1 2 smask 800 740','1 1 stencil 800 740','1 2 image 800 740','3 1 image 800 740',
+    '1 0 image 800 740','1 1 image -800 740','1 1 image 0 740','1 1 image 800 740\nunparsed']) {
+    assert.throws(()=>parsePdfImageList(rows[0]+'\n'+bad),/unsupported-coupon-pdf-layout/,bad);
+  }
+  const limit=[...Array.from({length:4},(_,i)=>'1 '+i+' image 2500 2400'),'1 4 image 1 1'];
+  assert.throws(()=>parsePdfImageList(limit.join('\n')),/coupon-pdf-pixel-limit/);
+  const over=Array.from({length:13},(_,i)=>'1 '+i+' image 800 740').join('\n');
+  assert.throws(()=>parsePdfImageList(over,1,layout=>{report=layout;}),/unsupported-coupon-pdf-layout/);
+  assert.deepEqual(report,{pages:1,objects:13,skipped:[],reason:'object-limit'});
+});
+test('extracted PDF numbers and dimensions must match the listing before OCR',async()=>{
+  for (const [index,width,reason] of [['002',800,/extraction-mismatch/],['001',801,/image-layout/]]) {
+    await assert.rejects(readWithFakeCommands(asset,data,{execute:async(command,args)=>{
+      if (command==='pdfinfo') return {stdout:'Pages: 1'};
+      if (command==='pdfimages' && args.includes('-list')) return {stdout:'1 0 image 2 2\n1 1 image '+width+' 740'};
+      if (command==='pdfimages') {
+        fs.writeFileSync(args.at(-1)+'-000.png','logo');
+        fs.writeFileSync(args.at(-1)+'-'+index+'.jpg','card');
+        return {stdout:''};
+      }
+      assert.equal(command,'ffprobe');
+      return fakeCouponCommand(command,args);
+    }}),reason);
+  }
+});
+
+// Embed the existing reviewed JPEG byte-for-byte, immediately after a logo.
+function mixedCouponPdf(jpeg) {
+  const stream=(properties,bytes)=>Buffer.concat([Buffer.from('<< '+properties+' /Length '+bytes.length+' >>\nstream\n'),bytes,Buffer.from('\nendstream')]);
+  const image='/Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8';
+  const objects=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 900 800] /Resources << /XObject << /Logo 5 0 R /Card 6 0 R >> >> /Contents 4 0 R >>',
+    stream('',Buffer.from('q 1 0 0 1 0 0 cm /Logo Do Q q 800 0 0 740 30 30 cm /Card Do Q')),
+    stream(image+' /Width 1 /Height 1',Buffer.alloc(3)),
+    stream(image+' /Width 800 /Height 740 /Filter /DCTDecode',jpeg),
+  ];
+  let pdf=Buffer.from('%PDF-1.4\n'),xref='xref\n0 7\n0000000000 65535 f \n';
+  for (const [i,object] of objects.entries()) {
+    xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';
+    pdf=Buffer.concat([pdf,Buffer.from((i+1)+' 0 obj\n'),Buffer.from(object),Buffer.from('\nendobj\n')]);
+  }
+  return Buffer.concat([pdf,Buffer.from(xref+'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n')]);
+}
+test('real Poppler and OCR preserve a reviewed JPEG, its index and expiry in a mixed PDF',async t=>{
+  if (['pdfimages','pdfinfo','ffmpeg','ffprobe','tesseract'].some(command=>spawnSync(command,['-version']).error)) {
+    assert.notEqual(process.env.REQUIRE_COUPON_PIXEL_TEST,'1');
+    t.skip('Local PDF and OCR tools absent'); return;
+  }
+  const jpeg=fs.readFileSync(new URL('./fixtures/nordsee-coupons-20261113/card-005.jpg',import.meta.url));
+  const pdf=mixedCouponPdf(jpeg);
+  const result=await extractCouponMediaOffers(html,source,{fetchAsset:async()=>pdf,now:new Date('2026-11-13T20:00Z')});
+  assert.equal(result.assets[0].status,'ok',result.assets[0].error);
+  assert.equal(result.assets[0].cards,1);
+  assert.deepEqual(result.assets[0].pdfLayout.skipped,[{page:1,index:0,type:'image',width:1,height:1}]);
+  assert.equal(result.deals.length,1);
+  assert.equal(result.deals[0].evidence.media.index,1);
+  assert.equal(result.deals[0].evidence.media.cardSha256,nordseeCapture.cards[5].sha256);
+  assert.equal(result.deals[0].validUntil,'2026-11-30');
+  assert.equal(result.deals[0].reviewRequired,true);
+});
 test('transport rejects redirects, MIME tricks, oversized streams and false magic',async()=>{
   let calls=0;
   await assert.rejects(fetchCouponAsset(asset,{fetch:async()=>{calls++;return new Response('',{status:302,headers:{location:'http://127.0.0.1'}})}}));
@@ -269,6 +342,76 @@ test('PDF is one request, missing tools are reported and cannot use a paid fallb
   assert.equal(requests,1);assert.equal(r.deals.length,1);assert.equal(r.assets[0].cards,1);
   const fail=await extractCouponMediaOffers(html,source,{now,...mocks,readAsset:async()=>{throw new Error('ENOENT tesseract')}});
   assert.equal(fail.deals.length,0);assert.equal(fail.assets[0].status,'error');
+});
+const imageEntry={title:'Alaska-Seelachsfilet 1+1',img:{detail:image},date_expire:null};
+const mediaPage=promo=>html+"<script>var dati_pagina = JSON.parse('"+
+  JSON.stringify(JSON.stringify({promo})).slice(1,-1)+"');</script>";
+test('only an admitted later run can replace a failed PDF layout with one fresh official image',async()=>{
+  const firstHtml=mediaPage([null,{...imageEntry,img:{detail:'https://['}},
+    {...imageEntry,img:{detail:image.replace('1496','1497')},date_expire:'2026-10-10 10:00:00'},imageEntry]);
+  const reads=[];
+  const fetchPage=async()=>({html:firstHtml,finalUrl:source.url});
+  const couponMedia={fetchAsset:async asset=>{reads.push(asset.url);return data;},
+    readAsset:async(asset,bytes,options)=>{
+      if (asset.kind==='pdf' && reads.length===1)
+        parsePdfImageList('1 0 image 600 1200',1,options.onPdfLayout);
+      return [card];
+    }};
+  const run=(previous,at)=>runScheduledPowerSource(source,{sources:previous?[previous]:[]},
+    configured=>crawlFoodSource(configured,{now:at,fetchPage,couponMedia}),at);
+  const failed=await run(null,now);
+  assert.equal(failed.cooldown.lastError,'unsupported-coupon-pdf-layout');
+  assert.equal(failed.pages[0].media[0].pdfLayout.reason,'no-individual-cards');
+  assert.deepEqual(reads,[url]);
+  const retryAt=Date.parse(failed.cooldown.nextRetryAt);
+  const deferred=await run(failed,new Date(retryAt-1));
+  assert.deepEqual(deferred.cooldown,failed.cooldown);
+  assert.equal(deferred.status,'deferred');
+  assert.deepEqual(reads,[url]);
+  const recovered=await run(deferred,new Date(retryAt));
+  assert.deepEqual(reads,[url,image]);
+  assert.equal(recovered.rows[0].reviewRequired,true);
+  assert.equal(recovered.rows[0].evidence.media.url,image);
+  assert.deepEqual(recovered.pages[0].media[0].fallback,{reason:'previous-pdf-layout',eligibleImages:1});
+  const regular=await run(recovered,new Date(retryAt+86400000));
+  assert.equal(regular.rows[0].evidence.media.url,url);
+  assert.deepEqual(reads,[url,image,url]);
+  assert.equal((await verifyOfficialFoodDeal(recovered.rows[0],{now,fetchPage,couponMedia})).ok,true);
+  assert.deepEqual(reads,[url,image,url,image]);
+  const removed=await verifyOfficialFoodDeal(recovered.rows[0],{now,couponMedia,fetchPage:async()=>({html,finalUrl:source.url})});
+  assert.equal(removed.ok,false);
+  assert.equal(reads.length,4,'a removed image cannot borrow evidence from the PDF');
+});
+test('provider failures and other local errors cannot switch to another asset',async()=>{
+  const page=mediaPage([imageEntry]);
+  for (const reason of ['HTTP 401','HTTP 403','HTTP 429','HTTP 500','coupon-ocr-total-time-limit','coupon-pdf-pixel-limit']) {
+    const reads=[];
+    const collect=configured=>crawlFoodSource(configured,{now,fetchPage:async()=>({html:page,finalUrl:source.url}),
+      couponMedia:{...mocks,fetchAsset:async asset=>{reads.push(asset.url);throw new Error(reason);}}});
+    const failed=await runScheduledPowerSource(source,{},collect,now);
+    const retry=Date.parse(failed.cooldown.nextRetryAt);
+    const held=await runScheduledPowerSource(source,{sources:[failed]},collect,new Date(retry-1));
+    assert.deepEqual(reads,[url]);
+    await runScheduledPowerSource(source,{sources:[held]},collect,new Date(retry));
+    assert.deepEqual(reads,[url,url],reason);
+  }
+});
+test('a linked image never replaces missing or contradictory terms with metadata',async()=>{
+  const retrySource={...source,retryCouponImage:true};
+  const page=mediaPage([imageEntry]);
+  for (const footer of [card.footer.replace('.2026',''),card.footer+'\nGültig bis 01.12.2026',card.footer+'\n01.12.2026',
+    card.footer.replace('30.11.2026','21.10.2026')]) {
+    const r=await extractCouponMediaOffers(page,retrySource,{...mocks,now,readAsset:async()=>[{...card,footer}]});
+    assert.equal(r.deals.length,0);
+  }
+  const conflict=mediaPage([{...imageEntry,date_expire:'2026-12-01 11:00:00'}]);
+  const r=await extractCouponMediaOffers(conflict,retrySource,{...mocks,now});
+  assert.equal(r.deals.length,0);
+  assert.equal(r.rejected[0].reason,'coupon-metadata-date-conflict');
+  const duplicate=mediaPage([imageEntry,{...imageEntry,title:'Anderer Coupon'}]);
+  assert.deepEqual(discoverCouponMedia(duplicate,source).map(a=>a.url),[url]);
+  const recheck=await extractCouponMediaOffers(page,retrySource,{...mocks,now,assetUrl:url});
+  assert.equal(recheck.deals[0].evidence.media.url,url);
 });
 test('collector records media failures, exact evidence survives repeat verification',async()=>{
   const fetchPage=async()=>({html,finalUrl:source.url});

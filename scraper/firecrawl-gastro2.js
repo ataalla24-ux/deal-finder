@@ -5,6 +5,8 @@ import '../sentry/instrument.mjs';
 // ============================================
 
 import Firecrawl from '@mendable/firecrawl-js';
+import { offerLinks } from './centre-offers.js';
+import { gastroWebTarget } from './firecrawl-search-utils.js';
 import { z } from 'zod';
 import fs from 'fs';
 import {
@@ -162,6 +164,7 @@ async function main() {
   console.log();
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
+  const centreUrls = [];
   const allDeals = [];
   const rejected = [];
   const runErrors = [];
@@ -173,7 +176,7 @@ async function main() {
   console.log(`🔎 Ergänzende Fresh Search über ${SCRAPE_URLS.length} Ziele...`);
 
   for (let i = 0; i < SCRAPE_URLS.length; i++) {
-    const url = SCRAPE_URLS[i];
+    const url = gastroWebTarget(SCRAPE_URLS[i],RUN_STARTED_AT);
     const source = new URL(url).hostname.replace('www.', '');
     const stat = {
       id: `search:${i + 1}`,
@@ -193,7 +196,14 @@ async function main() {
       const searchRows = isInstagramUrl(url)
         ? await searchFreshInstagramPosts(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true })
         : await searchFreshWebDeals(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true });
-      const relevantRows = searchRows
+      // Only carry allowlisted URLs over to the independent official-page verifier.
+      // A search result or snippet is never a Westfield deal.
+      if (source==='westfield.com') {
+        const found=offerLinks(searchRows.map(row=>row.url));
+        centreUrls.push(...found);
+        stat.centreLinks=found.length;
+      }
+      const relevantRows = (source==='westfield.com'?[]:searchRows)
         .filter(isConcreteFirecrawlSearchResult)
         .filter((row) => !getExcludedGastroDiscoverySource(row, row.url));
       stat.searchCandidates = relevantRows.length;
@@ -409,6 +419,8 @@ async function main() {
     totalDeals: finalDeals.length,
     freshDiscoveryDeals: allDeals.length,
     retainedPreviousDeals: history.retainedPreviousDeals,
+    centreOfferLinks:offerLinks([...centreUrls,...(Array.isArray(previousOutput.payload?.centreOfferLinks)
+      ? previousOutput.payload.centreOfferLinks : [])]).slice(0,100),
     pipelineReport: `deal-pipeline-last-run-${SOURCE_KEY}.json`,
     deals: finalDeals,
   };

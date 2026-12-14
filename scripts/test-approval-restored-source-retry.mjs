@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { isRestoredIamstudentApprovalRetry } from '../scraper/approval-restored-source-retry.js';
-import { needsOwnerGalleryRetry } from '../scraper/owner-gallery-offers.js';
+import { isRestoredIamstudentApprovalRetry, MISSING_PRODUCT_PHOTO, productPhotoRecovery } from '../scraper/approval-restored-source-retry.js';
+import { planApprovalRetries } from '../scraper/slack-approve.js';
 import { filterModeratedDeals } from '../scraper/deal-moderation-utils.js';
 
 // Exact retained candidate and original failure; no output-directory dependency.
@@ -16,6 +15,58 @@ const candidate = {
     checkedAt: '2026-10-25T11:24:57.678Z' },
 };
 const now = new Date('2026-11-14T09:47:56.586Z');
+const held = {
+  id: 'held-offer', title: '40 % auf ausgewählte Produkte', brand: 'Pizza & Burger',
+  category: 'essen', url: 'https://example.invalid/offer', imageApprovalRequired: true,
+  slackTs: '1794000005.101', slackThreadTs: '1794000000.101',
+  imagePreparationState: 'product-image-missing', pipelineLifecycle: { manualDecision: 'approved' },
+  approvalBlock: { reasons: [MISSING_PRODUCT_PHOTO], checkedAt: '2026-11-14T09:00:00Z',
+    noticeTs: '1794000006.101', notifiedSignature: JSON.stringify([2, MISSING_PRODUCT_PHOTO]) },
+};
+
+test('missing product evidence frees a slot, later strict matches return to the same bounded scan', () => {
+  const ready = { ...held, title: 'Gratis Döner mit Gutschein', slackTs: '1794000007.101', id: 'matched' };
+  const ordinary = Array.from({ length: 5 }, (_, index) => ({ ...candidate, id: 'other-' + index,
+    slackTs: '179400000' + index + '.1', approvalBlock: { reasons: ['Angebotsbeleg ausstehend'],
+      checkedAt: '2026-11-0' + (index + 1) + 'T09:00:00Z' } }));
+  const rows = [held, ...ordinary, ready];
+  const before = structuredClone(rows);
+  const { approvalRetries, photoHolds } = planApprovalRetries(rows, { now });
+  assert.deepEqual([...photoHolds.values()], [
+    { status: 'product-image-missing', retryNotBefore: '2026-11-14T15:00:00.000Z' },
+    { status: 'preview-candidate', retryNotBefore: null },
+  ]);
+  assert.deepEqual(approvalRetries.map(d => d.id), ['matched', 'other-0', 'other-1', 'other-2']);
+  assert.equal(planApprovalRetries(rows, { now, maxThreads: 1 }).approvalRetries.length, 1);
+  assert.equal(planApprovalRetries(rows, { now, maxDeals: 2 }).approvalRetries.length, 2);
+  assert.deepEqual(rows, before);
+  assert.deepEqual(planApprovalRetries([held], { now }).approvalRetries, []);
+  assert.deepEqual(planApprovalRetries([held], { now: new Date('2026-11-14T15:00Z') }).approvalRetries, [held]);
+  assert.equal(productPhotoRecovery(ready, { now, root: '/nonexistent/fixture-path' }).status, 'catalog-photo-unavailable');
+  assert.equal(productPhotoRecovery({ ...held, lastSlackEditTs: String(+now / 1000) }, { now }).retryNotBefore, null);
+});
+
+test('only notified public missing-photo holds use this local policy', () => {
+  const block = held.approvalBlock;
+  for (const patch of [
+    { approvalBlock: { ...block, noticeTs: '' } }, { approvalBlock: { ...block, notifiedSignature: 'changed' } },
+    { approvalBlock: { ...block, reasons: [...block.reasons, 'nicht eindeutig in Wien'] } },
+    { approvalBlock: { ...block, checkedAt: 'invalid' } }, { approvalBlock: { ...block, checkedAt: '2026-12-01' } },
+    { pipelineLifecycle: { manualDecision: 'rejected' } }, { publishedAt: now.toISOString() },
+    { pendingDealImage: {} }, { approvedDealImage: { status: 'locked' } },
+    { photoUrl: 'https://example.invalid/approved.jpg' }, { slackEditedFields: ['photoUrl'] },
+    { originSource: 'community-submission' }, { id: 'community:fixture' }, { imageApprovalRequired: false },
+  ]) assert.equal(productPhotoRecovery({ ...held, ...patch }, { now }), null);
+  assert.equal(productPhotoRecovery(held, { now, generatedPhotos: '1' }), null);
+});
+
+test('an attempted reaction read rotates an unconfirmed retry without updating offer validation time', () => {
+  const unread = { ...held, title: 'Gratis Döner mit Gutschein', approvalBlock: {
+    ...held.approvalBlock, lastRetryAttemptAt: '2026-11-14T09:45:00Z' } };
+  const { approvalRetries } = planApprovalRetries([unread, candidate], { now, maxDeals: 1 });
+  assert.deepEqual(approvalRetries, [candidate]);
+  assert.equal(unread.approvalBlock.checkedAt, held.approvalBlock.checkedAt);
+});
 
 test('the actual old VAPIANO hold is eligible without mutating its decision or block', () => {
   const before = structuredClone(candidate);
@@ -73,18 +124,9 @@ test('existing moderation removes the exact candidate before retry selection', (
 test('the production retry filter includes the old approved hold in existing slots', () => {
   // Exercise the complete selector setup used in production without starting
   // the credentialed runner. Keep ordinary/restored retries in the same slots.
-  const source = readFileSync(new URL('../scraper/slack-approve.js', import.meta.url), 'utf8');
-  const selector = source.match(/const scanTime = new Date\(\);([\s\S]*?)\n  const retryThreads/)[1];
   const scanTime = new Date('2026-12-08T20:24:00Z');
-  const select = new Function('queuedDeals', 'cleanText', 'ensureArray', 'isApprovalRetryReason',
-    'isRestoredIamstudentApprovalRetry', 'isReviewedCampaignRetry', 'needsOwnerGalleryRetry',
-    'pendingApprovalKey', 'scanTime', 'APPROVE_FULL_SCAN_MAX_THREADS', 'APPROVE_FULL_SCAN_MAX_DEALS',
-    selector + '\nreturn approvalRetries;');
-  const run = (rows, maxThreads = 24, maxDeals = 500) => select(rows,
-    value => String(value || '').trim(), value => Array.isArray(value) ? value : [],
-    reason => /^(?:Angebotsbeleg|Bildfreigabe) ausstehend/.test(reason),
-    deal => isRestoredIamstudentApprovalRetry(deal, now), () => false, needsOwnerGalleryRetry,
-    deal => deal.slackTs || deal.id, scanTime, maxThreads, maxDeals);
+  const run = (rows, maxThreads = 24, maxDeals = 500) =>
+    planApprovalRetries(rows, { now: scanTime, maxThreads, maxDeals }).approvalRetries;
   const ordinary = Array.from({ length: 5 }, (_, index) => ({ ...candidate, id: `normal-${index}`,
     url: 'https://example.invalid/', slackTs: `179400000${index}.1`, slackThreadTs: `179400000${index}.0`,
     approvalBlock: { reasons: ['Angebotsbeleg ausstehend'], checkedAt: `2026-11-0${index + 1}T00:00:00Z` } }));

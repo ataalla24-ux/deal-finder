@@ -70,7 +70,13 @@ export async function runScheduledPowerSource(source, previousReport, collect, n
   const pageCooldowns = Object.fromEntries(Object.entries(previous?.pageCooldowns || {})
     .filter(([, value]) => timestamp(value.nextRetryAt) > +now));
   const previousDetailUrl = source.cashbackCampaigns ? previous?.pages?.findLast(page => page.url !== source.url)?.url : undefined;
-  const result = await collect({ ...source, pageCooldowns, ...(previousDetailUrl ? { previousDetailUrl } : {}) });
+  // Only a local PDF layout failure qualifies, and only on a later admitted
+  // run. Provider denials, rate limits and transport failures never switch URL.
+  const retryCouponImage = source.couponMedia==='nordsee-at-v1' && previous?.url===source.url
+    && cooldown?.reason==='source-error' && cooldown.lastError==='unsupported-coupon-pdf-layout'
+    && timestamp(cooldown.nextRetryAt)>0;
+  const result = await collect({ ...source, pageCooldowns, ...(previousDetailUrl ? { previousDetailUrl } : {}),
+    ...(retryCouponImage ? { retryCouponImage:true } : {}) });
   for (const page of result.pages || []) {
     if (page.status === 'ok') delete pageCooldowns[page.url];
     else if (page.error && page.url !== source.url && ![401, 403, 429].includes(httpStatus(page))) {

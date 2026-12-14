@@ -7,9 +7,10 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {prepareDealImagePreview} from '../scraper/deal-image-pilot.js';
 import {inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
 import {photoDigest} from './deal-photo-contract.mjs';
+import {MISSING_PRODUCT_PHOTO} from '../scraper/approval-restored-source-retry.js';
 
 const repository=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-for(const mode of ['targeted','regular']) for(const scenario of ['original','edited','orphan','legacy-labelled']) test(`actual ${mode} approval: ${scenario}`,async()=>{
+for(const mode of ['targeted','regular']) for(const scenario of ['original','edited','orphan','legacy-labelled', ...(mode==='regular'?['missing-photo']:[])]) test(`actual ${mode} approval: ${scenario}`,async()=>{
   const edited=scenario==='edited',refresh=scenario!=='original';
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'owned-image-approval-'));
   const previousEnv={...process.env},previousFetch=globalThis.fetch;
@@ -56,12 +57,15 @@ for(const mode of ['targeted','regular']) for(const scenario of ['original','edi
     let {main}=await import(pathToFileURL(path.join(root,'scraper/slack-approve.js')));
     const {buildSlackMessage}=await import(pathToFileURL(path.join(root,'scraper/slack-notify.js')));
     let message={ts,thread_ts:thread,user:'BOT',text:buildSlackMessage(queued,1)},hasCurrentApproval=true;
-    const external=[],posts=[];
+    const external=[],posts=[],photoReads=[];
+    let incorrectPhoto=false;
     const editCommand={ts:String(Math.floor(+now/1000)+1)+'.123456',text:'edit 1 titel: Gratis Döner mit Gutschein | beschreibung: Ein Döner gratis gegen Vorlage des Gutscheins.'};
     globalThis.fetch=async(url,init={})=>{
       const target=new URL(url);
       if(refresh && target.hostname==='freefinder.at') {
+        photoReads.push(target.href);
         const bytes=fs.readFileSync(path.join(root,'docs',target.pathname));
+        if(incorrectPhoto) bytes[bytes.length-6]^=1;
         return new Response(bytes,{headers:{'content-type':'image/jpeg','content-length':String(bytes.length)}});
       }
       if(target.hostname==='cafe-fixture.example') {
@@ -80,7 +84,38 @@ for(const mode of ['targeted','regular']) for(const scenario of ['original','edi
       assert.fail('Unexpected fixture request '+target.pathname);
     };
     if(scenario==='orphan') delete queued.pendingDealImage;
-    write('docs/deals.json',{deals:[],totalDeals:0});write('docs/deals-pending-all.json',{deals:[queued]});
+    if(scenario==='missing-photo') {
+      const file=path.join(root,'docs',new URL(queued.pendingDealImage.previewURL).pathname);
+      const bytes=fs.readFileSync(file);
+      fs.unlinkSync(file);
+      delete queued.pendingDealImage;
+      Object.assign(queued,{imagePreparationState:'product-image-missing',pipelineLifecycle:{manualDecision:'approved'},
+        approvalBlock:{checkedAt:new Date(+now-60000).toISOString(),reasons:[MISSING_PRODUCT_PHOTO],
+          noticeTs:ts+'1',notifiedSignature:JSON.stringify([2,MISSING_PRODUCT_PHOTO])}});
+      message.text=buildSlackMessage(queued,1);
+      message.reactions=[{name:'white_check_mark',users:['U_OFFLINE_REVIEWER']}];
+      write('docs/deals.json',{deals:[],totalDeals:0});write('docs/deals-pending-all.json',{deals:[queued]});
+      await main();
+      assert.deepEqual(read('docs/deals-pending-all.json').deals[0].approvalBlock,queued.approvalBlock);
+      assert.deepEqual([external.length,photoReads.length,posts.length],[0,0,0],'unchanged gap needs no source check, JPEG GET or repost');
+      fs.writeFileSync(file,bytes);
+      hasCurrentApproval=false;
+      await main();
+      const reread=read('docs/deals-pending-all.json').deals[0];
+      assert.ok(reread.approvalBlock.lastRetryAttemptAt,'fresh reactions override a stale check in the thread');
+      assert.equal(reread.approvalBlock.checkedAt,queued.approvalBlock.checkedAt);
+      assert.deepEqual([external.length,photoReads.length,posts.length],[0,0,0]);
+      assert.equal(read('docs/deals.json').deals.length,0);
+      hasCurrentApproval=true;
+      incorrectPhoto=true;
+      await main();
+      assert.deepEqual([external.length,photoReads.length,posts.length],[0,1,0],'mismatched public bytes cannot replace the old card');
+      assert.equal(read('docs/deals-pending-all.json').deals[0].slackTs,ts);
+      assert.equal(read('docs/deals.json').deals.length,0);
+      incorrectPhoto=false;
+    } else {
+      write('docs/deals.json',{deals:[],totalDeals:0});write('docs/deals-pending-all.json',{deals:[queued]});
+    }
     await main();
     if(refresh) {
       assert.equal(read('docs/deals.json').deals.length,0,'old check must not approve a new image');
@@ -91,10 +126,12 @@ for(const mode of ['targeted','regular']) for(const scenario of ['original','edi
       assert.equal(remaining[0].pipelineLifecycle.manualDecision,'');
       assert.equal(posts.filter(p=>p.method.endsWith('/chat.postMessage')).length,1);
       assert.equal(external.length,0,'new preview requires its own check before source validation');
-      if(scenario==='legacy-labelled') {
+      if(scenario==='legacy-labelled' || scenario==='missing-photo') {
         const replacement=remaining[0];
         assert.equal(replacement.pendingDealImage.catalogVersion,2);
-        assert.notEqual(replacement.pendingDealImage.sha256,queued.pendingDealImage.sha256);
+        assert.equal(replacement.approvalBlock,undefined);
+        if(scenario==='legacy-labelled') assert.notEqual(replacement.pendingDealImage.sha256,queued.pendingDealImage.sha256);
+        if(scenario==='missing-photo') assert.equal(photoReads.length,2,'one JPEG check per attempted replacement');
         message={ts:replacement.slackTs,thread_ts:thread,user:'BOT',text:buildSlackMessage(replacement,1)};
         if(mode==='targeted') {
           process.env.APPROVE_SLACK_MESSAGE_TS=replacement.slackTs;

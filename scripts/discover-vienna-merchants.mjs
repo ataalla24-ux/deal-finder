@@ -179,8 +179,14 @@ export async function runDiscovery(options = {}) {
         const validators = {};
         if (cachedEmpty && previous.etag) validators['if-none-match'] = previous.etag;
         else if (cachedEmpty && previous.lastModified) validators['if-modified-since'] = previous.lastModified;
-        const page = await fetchPage(url, 0, task.merchant ? new URL(url).origin : '',
-          task.merchant && robots.status === 200 ? value => robotsAllowsDiscovery(robots.body, value) : () => true, validators);
+        const pageAllowed = value => {
+          if (task.merchant && robots.status === 200 && !robotsAllowsDiscovery(robots.body, value)) return false;
+          if (!task.benefitKind && !task.chainPage) return true;
+          // Public benefit pages can redirect to a sign-in or app deep link.
+          // Accept only the known path (with optional trailing slash).
+          return merchantCoverageWebsite(value)?.replace(/\/$/, '') === url.replace(/\/$/, '');
+        };
+        const page = await fetchPage(url, 0, task.merchant ? new URL(url).origin : '', pageAllowed, validators);
         if (page.status === 304 && page.url === url && Object.keys(validators).length) {
           targetState[url] = { ...previous, ...previousCoverage,
             lastSuccessfulAt: previousCoverage.lastSuccessfulAt ? now.toISOString() : null, checkedAt: now.toISOString(),
@@ -248,6 +254,11 @@ export async function runDiscovery(options = {}) {
     nextSourceRetryAt: sourceRetrySchedule[0]?.retryAt || null,
     generatedAt: now.toISOString(), runProvenance: githubRunProvenance(), venues: directory.merchants.length, websites: new Set(directory.merchants.map(m => m.website).filter(Boolean)).size,
     sitesAttemptedThisRun: sites.length, offerPagesAttemptedThisRun: offerTasks.length,
+    chainPagesAttemptedThisRun: offerTasks.filter(task => task.chainPage).length,
+    benefitPagesAttemptedThisRun: offerTasks.reduce((counts, task) => {
+      if (task.benefitKind) counts[task.benefitKind] = (counts[task.benefitKind] || 0) + 1;
+      return counts;
+    }, {}),
     totalPageSlotsUsed: tasks.length, pageSlotBudget: budget,
     offerCandidates: candidates.length, offerPagesDeferredThisRun: offerTasks.filter(t => offerState[t.url]?.status !== 'ok').length,
     homepageCandidatesThisRun: homepageCandidatesThisRun.length,

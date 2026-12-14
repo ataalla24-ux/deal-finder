@@ -26,7 +26,7 @@ import { copyOfferPeriod, hasReviewedOfferPeriod, offerPeriodFields } from './of
 import { matchingScheduledOffer } from './explicit-offer-period.js';
 import { hasOnlyPreviewDescription, preisjaegerThreadId } from './approval-source-evidence.js';
 import { isSupportedIamstudentApprovalUrl, isReviewedIamstudentApprovalEvidence, iamstudentApprovalDateHold, prepareIamstudentApprovalCopy, prepareIamstudentApprovalPeriod } from './approval-iamstudent-source-evidence.js';
-import { isRestoredIamstudentApprovalRetry } from './approval-restored-source-retry.js';
+import { isRestoredIamstudentApprovalRetry, MISSING_PRODUCT_PHOTO, productPhotoRecovery } from './approval-restored-source-retry.js';
 import { isDealNewByDate } from './deal-freshness-utils.js';
 import { buildReport, buildSummary, validateDealsForSlack } from './deal-validity-agent.js';
 import { isVorteilsclubDeal } from './deal-discovery-policy.js';
@@ -734,7 +734,7 @@ function normalizeDeal(raw, options = {}) {
     pubDateSource: cleanText(deal.pubDateSource || deal.sourcePublishedAtSource),
     discoveredAt: toIsoDate(deal.discoveredAt),
     qualityScore: Number(deal.qualityScore) || 0,
-    votes: Number(deal.votes) || (deal.carrierProvider ? 0 : 1),
+    votes: Number(deal.votes) || (deal.carrierProvider || deal.evidence?.type==='official-centre-offer' ? 0 : 1),
     priority: Number(deal.priority) || 3,
     hot: Boolean(deal.hot),
     isNew: false,
@@ -877,6 +877,7 @@ async function validateApprovalCandidates(deals, options = {}) {
   });
   const sourceLookup = mapOptions ? await findApprovalAddresses(candidates.filter(humanApproved), mapOptions) : null;
   const officialSourceCopy = new Map(candidates.filter(deal => deal.originSource === 'power-official-food'
+    || deal.evidence?.type === 'official-centre-offer' && String(deal.id).startsWith('benefit-centre-')
     || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
     .map(deal => [deal.id, { title: deal.title, description: deal.description }]));
   candidates = candidates.map(deal => preparePublicationTitle(deal, { existingIds }));
@@ -1174,7 +1175,9 @@ async function retainBlockedApproval(deal, reasons) {
   const truncate = (text, limit) => Array.from(String(text || '')).slice(0, limit).join('');
   const text = `Noch nicht veröffentlicht: ${truncate(deal.title, 180)}\n`
     + reasons.map(reason => `- ${truncate(reason, 500)}`).join('\n')
-    + (retryable
+    + (reasons.includes(MISSING_PRODUCT_PHOTO)
+      ? '\nFreeFinder prüft automatisch erneut, ob ein passendes Produktfoto verfügbar ist. Lass das Häkchen gesetzt. Sobald eine neue Vorschau im Thread erscheint, prüfe sie und gib die neue Nachricht separat frei.'
+      : retryable
       ? '\nDein Freigabe-Häkchen kann gesetzt bleiben. FreeFinder prüft den Deal automatisch erneut und veröffentlicht nach erfolgreicher Prüfung. Fehlende Belege kannst du unter Bearbeiten ergänzen.'
       : '\nDer Deal bleibt gespeichert. Bitte beim Deal auf Bearbeiten klicken, fehlende Angaben ergänzen und danach das Freigabe-Häkchen entfernen und erneut setzen.');
   const noticeTs = blocked.approvalBlock.noticeTs;
@@ -1202,7 +1205,7 @@ async function retainImageBlockedApproval(deal, previous) {
   // Restore it only on a hold for the same offer and exact Slack card.
   const sameCard = previous?.id === deal.id && previous?.slackTs && previous.slackTs === deal.slackTs;
   const reason = deal.imagePreparationState === 'product-image-missing' && !deal.pendingDealImage
-    ? 'Bildfreigabe ausstehend: Ein passendes Produktfoto fehlt.'
+    ? MISSING_PRODUCT_PHOTO
     : 'Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.';
   return retainBlockedApproval({ ...deal, approvalBlock: sameCard ? previous.approvalBlock : undefined }, [reason]);
 }
@@ -1714,6 +1717,30 @@ async function runTargetedApproval({ moderation, botUserId }) {
   return true;
 }
 
+export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT,
+  maxThreads = APPROVE_FULL_SCAN_MAX_THREADS, maxDeals = APPROVE_FULL_SCAN_MAX_DEALS } = {}) {
+  const candidates = queuedDeals.filter(deal => cleanText(deal.slackTs) && cleanText(deal.slackThreadTs)
+    && (ensureArray(deal.approvalBlock?.reasons).some(isApprovalRetryReason)
+      || isRestoredIamstudentApprovalRetry(deal, now) || isReviewedCampaignRetry(deal, now)));
+  const lastAttempt = deal => Math.max(...[deal.approvalBlock?.checkedAt, deal.approvalBlock?.lastRetryAttemptAt]
+    .map(value => Date.parse(value)).map(time => time <= +now ? time : 0));
+  candidates.sort((a, b) => lastAttempt(a) - lastAttempt(b));
+  const gallery = candidates.filter(deal => needsOwnerGalleryRetry(deal, now)).slice(0, 2);
+  const photoHolds = new Map();
+  for (const deal of candidates) {
+    const recovery = productPhotoRecovery(deal, { now, root });
+    if (recovery) photoHolds.set(pendingApprovalKey(deal), recovery);
+  }
+  // Keep the existing gallery priority and give one recovered preview a
+  // chance without letting a backlog of photos occupy all reserved places.
+  const ready = candidates.find(deal => photoHolds.get(pendingApprovalKey(deal))?.status === 'preview-candidate'
+    && !(Date.parse(deal.approvalBlock.lastRetryAttemptAt) > Date.parse(deal.approvalBlock.checkedAt)));
+  const due = candidates.filter(deal => !photoHolds.get(pendingApprovalKey(deal))?.retryNotBefore);
+  const approvalRetries = [...new Set([...gallery, ...(ready ? [ready] : []), ...due])]
+    .slice(0, Math.min(4, maxThreads > 0 ? maxThreads : 4, maxDeals > 0 ? maxDeals : 4));
+  return { approvalRetries, photoHolds };
+}
+
 async function main() {
   console.log('🔍 SLACK APPROVE - strict approved-only mode');
 
@@ -1735,16 +1762,13 @@ async function main() {
     console.log(`🛡️ Moderation filter: ${queuedModeration.removed.length} queued Deals entfernt`);
   }
   const queuedDeals = queuedModeration.deals;
-  const scanTime = new Date();
-  const galleryRetryKeys = new Set(queuedDeals.filter(deal => needsOwnerGalleryRetry(deal, scanTime))
-    .sort((left, right) => String(left.approvalBlock.checkedAt).localeCompare(String(right.approvalBlock.checkedAt)))
-    .slice(0, 2).map(pendingApprovalKey));
-  const approvalRetries = queuedDeals.filter(deal => cleanText(deal.slackTs) && cleanText(deal.slackThreadTs)
-    && (ensureArray(deal.approvalBlock?.reasons).some(isApprovalRetryReason)
-      || isRestoredIamstudentApprovalRetry(deal) || isReviewedCampaignRetry(deal)))
-    .sort((left, right) => Number(galleryRetryKeys.has(pendingApprovalKey(right))) - Number(galleryRetryKeys.has(pendingApprovalKey(left)))
-      || String(left.approvalBlock?.checkedAt || '').localeCompare(String(right.approvalBlock?.checkedAt || '')))
-    .slice(0, Math.min(4, APPROVE_FULL_SCAN_MAX_THREADS || 4, APPROVE_FULL_SCAN_MAX_DEALS || 4));
+  const { approvalRetries, photoHolds } = planApprovalRetries(queuedDeals);
+  if (photoHolds.size) {
+    const holds = [...photoHolds.values()];
+    console.log(`📷 Product photo holds: ${holds.length} checked locally, ` +
+      `${holds.filter(row => row.status === 'preview-candidate').length} preview candidates, ` +
+      `${holds.filter(row => row.retryNotBefore).length} waiting for a matching file or full recheck`);
+  }
   const retryThreads = [...new Set(approvalRetries.map(deal => cleanText(deal.slackThreadTs)))];
   const retryKeys = new Set(approvalRetries.map(pendingApprovalKey));
   const queueThreadTs = [...new Set(queuedDeals.map((deal) => cleanText(deal.slackThreadTs)).filter(Boolean))];
@@ -1792,7 +1816,8 @@ async function main() {
       !String(deal.id || '').startsWith('community:')
       || queueDealsForThread.some(row => row.id === deal.id && row.slackTs === deal.slackTs)
     ));
-    const queuedRetries = new Map(queueDealsForThread.filter(deal => retryKeys.has(pendingApprovalKey(deal)))
+    const queuedRetries = new Map(queueDealsForThread.filter(deal => retryKeys.has(pendingApprovalKey(deal))
+      || photoHolds.has(pendingApprovalKey(deal)))
       .map(deal => [pendingApprovalKey(deal), deal]));
     const basePendingDeals = mergeParsedDealsWithQueue(parsedDeals, queueDealsForThread)
       .map(deal => queuedRetries.get(pendingApprovalKey(deal)) || deal);
@@ -1864,9 +1889,11 @@ async function main() {
 
   for (let i = 0; i < approvalCheckDeals.length; i += 1) {
     const deal = approvalCheckDeals[i];
+    const key = pendingApprovalKey(deal);
+    const isRetry = retryKeys.has(key);
     const msg = messageByTs.get(deal.slackTs);
     let reactions = msg && Array.isArray(msg.reactions) ? msg.reactions : [];
-    if ((retryKeys.has(pendingApprovalKey(deal)) || reactions.length === 0) && deal.slackTs) {
+    if ((isRetry || reactions.length === 0) && deal.slackTs) {
       reactions = await getReactions(deal.slackTs);
     }
     const reviewDecision = resolveHumanReviewDecision({ reactions, botUserId });
@@ -1885,9 +1912,24 @@ async function main() {
         at: decisionAt,
       });
     } else if (reviewDecision.decision === 'approved') {
+      // Recent threads can also include unselected holds. Save any edits for
+      // the next local check. Only a selected retry has a fresh reactions.get
+      // for this card. Rejections above and direct Slack events stay immediate.
+      if (photoHolds.has(key) && !isRetry) {
+        unapproved.push(deal);
+        await sleep(200);
+        continue;
+      }
       const refreshedImage = await refreshChangedApprovalImage(deal,decisionAt);
       if (refreshedImage.status === 'refreshed') {
         unapproved.push(refreshedImage.deal);
+        continue;
+      }
+      if (photoHolds.get(key)?.status === 'preview-candidate' && refreshedImage.status === 'unavailable') {
+        // A public-byte mismatch or failed Slack replacement is still a
+        // photo hold. No source/API revalidation can publish this old card.
+        unapproved.push({ ...deal, approvalBlock: { ...deal.approvalBlock, lastRetryAttemptAt: decisionAt.toISOString() } });
+        await sleep(200);
         continue;
       }
       if (requiresUnlabelledPhotoReview(deal)) {
@@ -1921,6 +1963,10 @@ async function main() {
       }
     } else if (isBlockedApprovalDeal(deal)) {
       console.log('  🚫 blocked expired/invalid Slack deal');
+    } else if (isRetry && deal.approvalBlock) {
+      // A removed reaction or an unreadable card is not an approval. Rotate
+      // the slot without claiming a successful validation or changing checkedAt.
+      unapproved.push({ ...deal, approvalBlock: { ...deal.approvalBlock, lastRetryAttemptAt: decisionAt.toISOString() } });
     } else {
       unapproved.push(deal);
     }

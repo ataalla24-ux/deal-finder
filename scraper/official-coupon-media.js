@@ -38,7 +38,7 @@ export function discoverCouponMedia(html, source, pageUrl = source.url) {
     }).filter(url => allowedRestaurantCouponAsset(url, 'pdf')))]
       .slice(0, 1).map(url => ({kind:'pdf',url,title:'',format:'reviewed-restaurant-v1'}));
   }
-  if (source.couponMedia !== 'nordsee-at-v1' || pageUrl !== ROOT) return [];
+  if (source.couponMedia !== 'nordsee-at-v1' || source.url !== ROOT || pageUrl !== ROOT) return [];
   const $ = load(html);
   const assets = [];
   // Decode the site's JSON string literal as data, never execute page scripts.
@@ -47,8 +47,11 @@ export function discoverCouponMedia(html, source, pageUrl = source.url) {
     try {
       const data = JSON.parse(JSON.parse('"' + literal + '"'));
       for (const entry of Object.values(data.promo || {}).slice(0, 40)) {
-        const url = new URL(entry.img?.detail || '', ROOT).href;
-        if (allowedCouponAsset(url, 'image') && typeof entry.title === 'string')
+        if (typeof entry?.img?.detail!=='string' || typeof entry.title!=='string') continue;
+        if (entry.date_expire!=null && typeof entry.date_expire!=='string') continue;
+        let url;
+        try { url = new URL(entry.img.detail, ROOT).href; } catch { continue; }
+        if (allowedCouponAsset(url, 'image') && foodText(entry.title))
           assets.push({ kind:'image', url, title:foodText(entry.title), metadataExpiry:entry.date_expire?.slice(0,10) || '' });
       }
     } catch { /* A changed/invalid schema cannot produce trusted image URLs. */ }
@@ -56,7 +59,8 @@ export function discoverCouponMedia(html, source, pageUrl = source.url) {
   if ($('a[href]').toArray().some(e => {
     try { return new URL($(e).attr('href'), ROOT).href === ROOT + '/pdf'; } catch { return false; }
   })) assets.push({kind:'pdf',url:ROOT + '/pdf',title:''});
-  return assets.filter((a,i) => assets.findIndex(b=>a.url===b.url)===i);
+  return assets.filter((a,i) => assets.findIndex(b=>a.url===b.url)===i
+    && !assets.some(b=>a.url===b.url && (a.title!==b.title || a.metadataExpiry!==b.metadataExpiry)));
 }
 
 export async function fetchCouponAsset(asset, options = {}) {
@@ -110,22 +114,54 @@ async function run(command, args, runtime, options = {}) {
   }
 }
 
-export function parsePdfImageList(text) {
-  const rows = text.split('\n').filter(line=>/^\s*\d+\s+\d+\s/.test(line)).map(line=> {
-    const v = line.trim().split(/\s+/);
-    return {page:Number(v[0]),index:Number(v[1]),type:v[2],width:Number(v[3]),height:Number(v[4])};
-  });
-  if (!rows.length || rows.length > MAX_CARDS || rows.some(r=>r.type!=='image'
-    || r.width*r.height>6000000 || r.width<400 || r.height<350 || r.width/r.height<1 || r.width/r.height>1.15))
-    throw new Error('unsupported-coupon-pdf-layout');
-  if (rows.reduce((n,r)=>n+r.width*r.height,0)>24000000) throw new Error('coupon-pdf-pixel-limit');
-  return rows;
+function cardDimensions(width,height) {
+  return Number.isSafeInteger(width) && Number.isSafeInteger(height) && width*height<=6000000
+    && width>=400 && height>=350 && width/height>=1 && width/height<=1.15;
 }
 
-async function ocrCard(file, dir, index, runtime) {
+export function parsePdfImageList(text, pages = 2, onLayout) {
+  // Keep the original bounds on ALL extracted objects, including decoration
+  // and masks. Never split a page into guessed regions or renumber coupons.
+  const lines = text.split('\n').map(line=>line.trim())
+    .filter(line=>line && !/^(?:page\s+num\s+type\s+width\s+height\b.*|-+)$/.test(line));
+  const layout = {pages,objects:lines.length,skipped:[]};
+  const fail = (reason,message='unsupported-coupon-pdf-layout') => {
+    onLayout?.({...layout,reason});
+    throw new Error(message);
+  };
+  if (!lines.length || lines.length>MAX_CARDS) fail(lines.length ? 'object-limit' : 'no-images');
+  let pixels=0;
+  const rows=[];
+  for (const [index,line] of lines.entries()) {
+    const match = line.match(/^(\d+)\s+(\d+)\s+(image|mask|smask)\s+(\d+)\s+(\d+)(?:\s|$)/);
+    if (!match) fail('malformed-row');
+    const [,p,n,type,w,h] = match;
+    const page=Number(p),width=Number(w),height=Number(h);
+    const previous=rows.at(-1);
+    if (Number(n)!==index || page<(previous?.page ?? 1) || page>pages) fail('invalid-order');
+    // Keep even discarded objects within the maximum possible side lengths
+    // of a supported card (6 MP, width/height from 1 to 1.15).
+    if (width<1 || height<1 || width*height>6000000
+      || width>Math.sqrt(6000000*1.15) || height>Math.sqrt(6000000)) fail('object-size');
+    pixels+=width*height;
+    if (pixels>24000000) fail('pixel-limit','coupon-pdf-pixel-limit');
+    if (type!=='image' && (previous?.type!=='image' || previous.page!==page)) fail('orphan-mask');
+    rows.push({page,index,type,width,height});
+  }
+  // pdfimages emits the mask immediately after its image. Neither the
+  // unmasked pixels nor the mask are evidence of the visible terms.
+  const cards=rows.filter(row=>row.type==='image' && cardDimensions(row.width,row.height)
+    && !['mask','smask'].includes(rows[row.index+1]?.type));
+  layout.skipped=rows.filter(row=>!cards.includes(row));
+  if (!cards.length) fail('no-individual-cards');
+  onLayout?.(layout);
+  return cards;
+}
+
+async function ocrCard(file, dir, index, runtime, expected) {
   const {stdout:probe} = await run('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','json',file],runtime);
   const {width,height} = JSON.parse(probe).streams?.[0] || {};
-  if (!width || !height || width*height>6000000 || width<400 || height<350 || width/height<1 || width/height>1.15)
+  if (!cardDimensions(width,height) || expected && (expected.width!==width || expected.height!==height))
     throw new Error('unsupported-coupon-image-layout');
   // Hash every decoded pixel, including prices, quantities, dates and fine
   // print. PDF CreationDate and PNG compression cannot identify an offer.
@@ -168,17 +204,24 @@ export async function readCouponAsset(asset, data, options = {}) {
     let files;
     if (asset.kind === 'pdf') {
       const {stdout:info} = await run('pdfinfo',[file],runtime);
-      if (!/^Pages:\s+[12]\s*$/m.test(info)) throw new Error('coupon-pdf-page-limit');
+      const pages=Number(info.match(/^Pages:\s+([12])\s*$/m)?.[1]);
+      if (!pages) throw new Error('coupon-pdf-page-limit');
       const {stdout:list} = await run('pdfimages',['-f','1','-l','2','-list',file],runtime);
-      const rows = parsePdfImageList(list);
+      let objects;
+      const rows = parsePdfImageList(list,pages,layout=>{
+        objects=layout.objects;
+        options.onPdfLayout?.(layout);
+      });
       await run('pdfimages',['-f','1','-l','2','-png','-j',file,path.join(dir,'card')],runtime);
-      files = (await fs.readdir(dir)).filter(f=>/^card-\d+\.(?:png|jpg)$/.test(f)).sort();
-      if (files.length !== rows.length) throw new Error('coupon-pdf-extraction-mismatch');
-    } else files = ['input.image'];
+      const names = (await fs.readdir(dir)).filter(f=>f.startsWith('card-')).sort();
+      if (names.length!==objects || names.some((name,i)=>!/^card-\d{3}\.(?:png|jpg)$/.test(name) || Number(name.slice(5,8))!==i))
+        throw new Error('coupon-pdf-extraction-mismatch');
+      files = rows.map(row=>({name:names[row.index],index:row.index,expected:row}));
+    } else files = [{name:'input.image',index:0}];
     const cards = [];
-    for (const [index,name] of files.entries()) {
+    for (const {index,name,expected} of files) {
       const cardFile = path.join(dir,name);
-      cards.push({...await ocrCard(cardFile,dir,index,runtime),index,sha256:HASH(await fs.readFile(cardFile))});
+      cards.push({...await ocrCard(cardFile,dir,index,runtime,expected),index,sha256:HASH(await fs.readFile(cardFile))});
     }
     remainingTime(runtime);
     return cards;
@@ -226,6 +269,8 @@ function parseCouponCardOffer(card, asset, source, now, reviewedFoodLabel = '') 
   if (exclusion) return {reason:exclusion};
   const footer = foodText(card.footer);
   // No inferred year, missing terms, unreadable territory or document-wide date.
+  if ((footer.match(/Gültig bis/gi) || []).length>1 || (footer.match(/\b\d{1,2}\.\d{1,2}\.20\d{2}\b/g) || []).length>1)
+    return {reason:'coupon-ambiguous-terms'};
   if (!/Gültig bis \d{1,2}\.\d{1,2}\.20\d{2}/i.test(footer)
     || !/in allen teilnehmenden Restaurants in Österreich/i.test(footer)
     || !/Nicht gültig an Autobahnraststätten/i.test(footer)) return {reason:'coupon-terms-unreadable'};
@@ -255,7 +300,8 @@ function parseCouponCardOffer(card, asset, source, now, reviewedFoodLabel = '') 
   const deal = parsed.deals[0];
   if (!deal) return {reason:parsed.rejected[0]?.reason || 'coupon-not-an-offer'};
   const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'}).format(now);
-  if (asset.metadataExpiry && asset.metadataExpiry < today) return {reason:'coupon-metadata-date-conflict'};
+  if (asset.metadataExpiry && (asset.metadataExpiry < today || asset.metadataExpiry!==deal.validUntil))
+    return {reason:'coupon-metadata-date-conflict'};
   deal.evidence.extractionMethod = 'official-coupon-local-ocr';
   deal.evidence.media = {url:asset.url,kind:asset.kind,sha256:asset.sha256,index:card.index,
     cardSha256:card.sha256,
@@ -272,25 +318,40 @@ export async function extractCouponMediaOffers(html, source, options = {}) {
   const now = options.now || new Date();
   const assets = discoverCouponMedia(html,source,options.pageUrl);
   const result = {deals:[],rejected:[],assets:[]};
-  // One PDF contains all individual coupons; use images only if there is no
-  // PDF link. A denied PDF is not retried through an alternate transport.
-  let selected = assets.some(a=>a.kind==='pdf') ? assets.filter(a=>a.kind==='pdf') : assets.filter(a=>a.kind==='image').slice(0,6);
+  const pdf = assets.filter(a=>a.kind==='pdf');
+  const images = assets.filter(a=>a.kind==='image');
+  let selected = pdf.length ? pdf : images.slice(0,6);
+  // Reverification always requires the original, still-linked asset. A fresh
+  // collection after a PDF layout failure may use ONE linked image instead,
+  // never in addition to the PDF. The printed terms are still mandatory.
+  let fallback;
   if (options.assetUrl) selected = assets.filter(a=>a.url===options.assetUrl);
+  else if (source.retryCouponImage && source.couponMedia==='nordsee-at-v1') {
+    const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'}).format(now);
+    const current = images.filter(a=>!a.metadataExpiry || /^\d{4}-\d{2}-\d{2}$/.test(a.metadataExpiry) && a.metadataExpiry>=today);
+    if (current.length) {
+      selected=[current[Math.floor(Date.parse(today)/86400000)%current.length]];
+      fallback={reason:'previous-pdf-layout',eligibleImages:current.length};
+    } else selected=pdf;
+  }
   for (const asset of selected) {
+    const diagnostics = fallback ? {fallback} : {};
     try {
       if (!options.readAsset && asset.format !== 'reviewed-restaurant-v1' && process.env.COUPON_TOOLS_AVAILABLE === '0') throw new Error('coupon-tools-unavailable');
       const data = await (options.fetchAsset || fetchCouponAsset)(asset);
       const bound = {...asset,sha256:HASH(data)};
-      const cards = await (options.readAsset || readCouponAsset)(bound,data);
+      const cards = await (options.readAsset || readCouponAsset)(bound,data,{
+        onPdfLayout:layout=>{ diagnostics.pdfLayout=layout; },
+      });
       if (cards.length > MAX_CARDS) throw new Error('coupon-card-limit');
       for (const card of cards) {
         const offer = couponCardOffer(card,bound,source,now);
         if (offer.deal) result.deals.push(offer.deal);
         else result.rejected.push({url:asset.url,index:card.index,reason:offer.reason});
       }
-      result.assets.push({url:asset.url,kind:asset.kind,status:'ok',bytes:data.length,cards:cards.length,sha256:bound.sha256});
+      result.assets.push({url:asset.url,kind:asset.kind,status:'ok',bytes:data.length,cards:cards.length,sha256:bound.sha256,...diagnostics});
     } catch (error) {
-      result.assets.push({url:asset.url,kind:asset.kind,status:['coupon-tools-unavailable','coupon-document-needs-review'].includes(error.message) ? 'deferred' : 'error',error:error.message,...sourceFailureFields(error)});
+      result.assets.push({url:asset.url,kind:asset.kind,status:['coupon-tools-unavailable','coupon-document-needs-review'].includes(error.message) ? 'deferred' : 'error',error:error.message,...sourceFailureFields(error),...diagnostics});
       if ([401,403,429].includes(error.status || error.httpStatus) || /HTTP (401|403|429)/.test(error.message)) break;
     }
   }

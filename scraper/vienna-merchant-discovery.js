@@ -41,6 +41,26 @@ export function merchantCoverageWebsite(value, query = '') {
   return merchantWebsite(safe);
 }
 
+// Public information pages only. Do not follow activation, subscription or
+// redemption links. A category is a crawl hint, never evidence of a benefit.
+const benefitPaths = [
+  ['lunch', /^(?:mittags?(?:men[uü]e?s?|tisch|deals?|aktion|angebote?|karte)|business-?lunch|lunch(?:-?(?:menu|deals?|specials?))?)$/i],
+  ['coupons', /^(?:coupons?|gutschein(?:aktion|e)|rabatt(?:codes?|aktionen?))$/i],
+  ['newsletter', /^newsletter(?:-(?:bonus|vorteile|gutschein|abonnentinnen))?$/i],
+  ['app', /^(?:app(?:-(?:deals|vorteile|coupons|angebote))?|aktion-app|unsere-app|bkapp|mymcdonalds)$/i],
+  ['birthday', /^(?:geburtstag(?:s-?(?:angebote?|geschenk|aktion|bonus|gutschein))?|birthday(?:-?(?:special|gift|bonus))?)$/i],
+  ['loyalty', /^(?:treue(?:punkte|pass|karte|programm|bonus)|kunden(?:karte|club)|stempel(?:pass|karte)|bonus(?:programm|club|punkte|karte)|(?:faq-)?rewards|loyalty|verw[oö]e?hnpass)$/i],
+  ['opening', /^(?:neuer[oö]e?ffnung|er[oö]e?ffnungs(?:angebote?|aktion)|grand-?opening|opening-special)$/i],
+];
+
+export function merchantBenefitKind(value) {
+  const safe = merchantCoverageWebsite(value, 'tracking');
+  if (!safe) return '';
+  const path = decodeURIComponent(new URL(safe).pathname);
+  const leaf = /^\/(?:(?:de|de-at|at|en)\/)?(?:(?:news|neuigkeiten|vorteile|aktionen|angebote|speisekarte|service)\/)?([^/]+?)(?:\.html?)?\/?$/i.exec(path)?.[1];
+  return leaf ? benefitPaths.find(([, pattern]) => pattern.test(leaf))?.[0] || '' : '';
+}
+
 export function instagramHandle(value) {
   let text = String(value || '').trim();
   if (/instagram\.com/i.test(text)) {
@@ -141,7 +161,11 @@ export function extractMerchantLinks(html, pageUrl) {
         const profile = merchantCoverageProfile(url.href, platform, 'tracking');
         if (profile && links.size < 10 && isProfileLink(platform)) links.add(profile);
       }
-      if (url.origin === new URL(pageUrl).origin && /aktion|angebot|happy.hour|coupon|special|(?:^|\/)offers?(?:\/|$)/i.test(url.pathname) && merchantWebsite(url.href)) offers.add(url.href);
+      if (url.origin !== new URL(pageUrl).origin) return;
+      if (merchantBenefitKind(url.origin + url.pathname)) {
+        const infoPage = merchantCoverageWebsite(url.href, 'tracking');
+        if (infoPage) offers.add(infoPage);
+      } else if (/aktion|angebot|happy.hour|coupon|special|(?:^|\/)offers?(?:\/|$)/i.test(url.pathname) && merchantWebsite(url.href)) offers.add(url.href);
     } catch {}
   });
   const socialLinks = Object.fromEntries(Object.entries(social).filter(([, urls]) => urls.size).map(([platform, urls]) => [platform, [...urls].sort()]));

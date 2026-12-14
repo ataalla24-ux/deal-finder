@@ -20,6 +20,10 @@ on:
       - "scraper/member-benefits-scraper.js"
       - "scripts/test-vienna-food-benefits.mjs"
       - "scraper/carrier-benefits.js"
+      - "scraper/centre-offers.js"
+      - "scripts/test-centre-offers.mjs"
+      - "scraper/firecrawl-gastro2.js"
+      - "scraper/firecrawl-search-utils.js"
       - "scripts/test-carrier-benefits.mjs"
       - "scripts/commit-generated.mjs"
       - "scripts/test-generated-state-merge.mjs"
@@ -78,6 +82,10 @@ on:
       - "scraper/member-benefits-scraper.js"
       - "scripts/test-vienna-food-benefits.mjs"
       - "scraper/carrier-benefits.js"
+      - "scraper/centre-offers.js"
+      - "scripts/test-centre-offers.mjs"
+      - "scraper/firecrawl-gastro2.js"
+      - "scraper/firecrawl-search-utils.js"
       - "scripts/test-carrier-benefits.mjs"
       - "scripts/commit-generated.mjs"
       - "scripts/test-generated-state-merge.mjs"
@@ -141,6 +149,7 @@ jobs:
           node scripts/test-vienna-merchant-discovery.mjs
           node --test scripts/test-vienna-food-benefits.mjs
           node --test scripts/test-carrier-benefits.mjs
+          node --test scripts/test-centre-offers.mjs
           node scripts/test-generated-state-merge.mjs
           node --test scripts/test-food-provider-discovery.mjs
           node --test scripts/test-discovery-source-recovery.mjs
