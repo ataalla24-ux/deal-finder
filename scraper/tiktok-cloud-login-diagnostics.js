@@ -121,11 +121,13 @@ function inspectPassportResponse({ url, status, body } = {}) {
     && [...messages, data.status_msg, data.error, payload.error, data.error_message, payload.error_message]
       .every(value => value === undefined || classifyTikTokLoginErrorText(value) === 'none')
     && [data.success, payload.success].every(value => value === undefined || value === true);
+  result.explicitSuccess = result.errorCode === '0' || payload.success === true || data.success === true
+    || messages.some(value => typeof value === 'string' && /^(?:ok|success|successful)\.?$/i.test(value.trim()));
   return result;
 }
 
 export function sanitizeTikTokPassportResponse(input) {
-  const { readable, clearInitialization, ...safe } = inspectPassportResponse(input);
+  const { readable, clearInitialization, explicitSuccess, ...safe } = inspectPassportResponse(input);
   return safe;
 }
 
@@ -164,21 +166,27 @@ export async function inspectTikTokPassportReply(response, block) {
 export function observeTikTokLoginEvents(context, report, providerBlock, { timeout = 2000, limit = 12 } = {}) {
   const pending = passportBarrier({ timeout, limit });
   const tracked = new WeakMap();
+  // Chromium follows a 307 itself. No response body or replay is needed.
+  // Only a matching, inspected POST on the same path can close this pair.
+  const redirects = new Set();
+  const redirectRows = new WeakSet();
+  const complete = () => pending.isReady() && [...redirects].every(pair =>
+    pair.destination && pair.destination === pair.observed && pair.confirmed === true);
   const counts = { failedBeforeReply: 0, failedAfterReply: 0, pathMismatch: 0, unreadable: 0,
     overflow: 0, unmatched: 0 };
   let submitted = false, initializationError = false;
   const bootstrap = row => row.endpoint === 'region-bootstrap' || row.endpoint === 'webauthn';
   function initialized() {
     const { passportRequests: counts, passportResponses: replies } = report;
-    return !submitted && !initializationError && pending.isReady()
+    return !submitted && !initializationError && complete()
       && !providerBlock.retryAfter && !providerBlock.retryAt && !providerBlock.rateLimited
       && !providerBlock.challenge && !providerBlock.otp
       && counts.credentialLogin === 0 && counts.locallyBlocked === 0 && counts.afterSubmit === 0
       && counts.beforeSubmit === replies.length && replies.some(bootstrap)
       && replies.every(row => row.afterSubmit === false && row.retryAfterProvided === false
-        && Number.isInteger(row.httpStatus) && row.httpStatus >= 200 && row.httpStatus < 300
-        && ((row.errorCode === '0' && row.errorCategory === 'none')
-          || (bootstrap(row) && row.errorCode === null && row.errorCategory === 'other-error')));
+        && (redirectRows.has(row) || (Number.isInteger(row.httpStatus) && row.httpStatus >= 200 && row.httpStatus < 300
+          && ((row.errorCode === '0' && row.errorCategory === 'none')
+            || (bootstrap(row) && row.errorCode === null && row.errorCategory === 'other-error')))));
   }
   const passport = url => recognizedTikTokAuthOrigin(url.href) && /^\/passport\/(?:web|account)\//.test(url.pathname);
   context.on('request', request => {
@@ -192,7 +200,17 @@ export function observeTikTokLoginEvents(context, report, providerBlock, { timeo
         : /\/login\/?$/.test(url.pathname) ? 'credential-login' : 'other-passport';
       if (endpoint === 'credential-login') report.passportRequests.credentialLogin++;
       if (!pending.start(request)) { counts.overflow++; return; }
-      tracked.set(request, { endpoint, afterSubmit: submitted, received: false, failed: false });
+      const meta = { endpoint, afterSubmit: submitted, received: false, failed: false };
+      tracked.set(request, meta);
+      const source = request.redirectedFrom?.();
+      if (source && !submitted) {
+        const pair = tracked.get(source)?.redirect;
+        if (!pair || pair.observed || endpoint !== pair.endpoint) pending.invalidate();
+        else {
+          pair.observed = url.href;
+          meta.from = pair;
+        }
+      }
     } catch { pending.invalidate(); }
   });
   context.on('requestfailed', request => {
@@ -233,10 +251,37 @@ export function observeTikTokLoginEvents(context, report, providerBlock, { timeo
         } else pending.settle(request, true);
         return;
       }
-      void inspectTikTokPassportReply(response, providerBlock).then(({ readable, clearInitialization, ...safe }) => {
+      if (response.status() === 307 && !meta.afterSubmit && !meta.from && meta.endpoint !== 'credential-login') {
+        const pair = { endpoint: meta.endpoint };
+        meta.redirect = pair;
+        redirects.add(pair);
+        void (async () => {
+          const retry = await response.headerValue('retry-after');
+          recordTikTokLoginRetry(providerBlock, retry);
+          const location = await response.headerValue('location');
+          if (retry !== null || typeof location !== 'string' || !location.trim()) throw Error();
+          const target = new URL(location, url);
+          if (!passport(target) || target.hash || target.pathname.replace(/\/$/, '') !== url.pathname.replace(/\/$/, '')
+              || [...target.searchParams.keys()].some(k => /^(?:password|username|email)$/i.test(k))) throw Error();
+          pair.destination = target.href;
+          const row = { endpoint: meta.endpoint, afterSubmit: false, httpStatus: 307, retryAfterProvided: false,
+            errorCategory: 'redirect', errorCode: null };
+          redirectRows.add(row);
+          report.passportResponses.push(row);
+          pending.settle(request, meta.failed);
+        })().catch(() => { counts.unreadable++; pending.settle(request, true); });
+        return;
+      }
+      void inspectTikTokPassportReply(response, providerBlock).then(({ readable, clearInitialization, explicitSuccess, ...safe }) => {
         if (!meta.afterSubmit && clearInitialization !== true) initializationError = true;
         if (!readable) counts.unreadable++;
-        report.passportResponses.push({ endpoint: meta.endpoint, afterSubmit: meta.afterSubmit, ...safe });
+        const row = { endpoint: meta.endpoint, afterSubmit: meta.afterSubmit, ...safe };
+        if (meta.from && readable && clearInitialization && explicitSuccess && safe.httpStatus === 200 && safe.retryAfterProvided === false
+            && (safe.errorCategory === 'none' || (safe.errorCategory === 'other-error' && safe.errorCode === null))) {
+          meta.from.confirmed = true;
+          redirectRows.add(row);
+        }
+        report.passportResponses.push(row);
         pending.settle(request, !readable || meta.failed);
       }).catch(() => { counts.unreadable++; pending.settle(request, true); });
     } catch {
@@ -248,8 +293,8 @@ export function observeTikTokLoginEvents(context, report, providerBlock, { timeo
   return {
     submitted() { submitted = true; },
     initialized,
-    isReady: pending.isReady,
-    ready: pending.ready,
+    isReady: complete,
+    ready: async () => await pending.ready() && complete(),
     summary: () => ({ ...counts, timedOut: pending.timedOut() }),
   };
 }

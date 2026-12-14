@@ -39,6 +39,7 @@ export function claimCloudLogin(state, options) {
   return { version: 1, bootstrapId: state.bootstrapId, notBefore: state.notBefore,
     ...(state.previousAttempt ? { previousAttempt: state.previousAttempt } : {}),
     ...(state.manualReview ? { manualReview: state.manualReview } : {}),
+    ...(state.previousPreflight ? { previousPreflight: state.previousPreflight } : {}),
     ...(state.expiresAt ? { expiresAt: state.expiresAt } : {}),
     attempt: { runId: options.env.GITHUB_RUN_ID, claimedAt: options.now.toISOString(), outcome: 'claimed', completedAt: null } };
 }
