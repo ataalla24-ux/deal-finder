@@ -32,3 +32,7 @@ jobs:
       - name: Commit member benefit state
         run: |
           node scripts/commit-generated.mjs --message "Member benefits deals $(date +%Y-%m-%d)" --files docs/deals-pending-member-benefits.json docs/vienna-food-benefit-pause.json docs/carrier-benefit-pause.json docs/carrier-benefit-coverage.json
+
+      - name: Report Westfield website and app coverage
+        continue-on-error: true
+        run: node scripts/westfield-coverage-report.mjs >> "$GITHUB_STEP_SUMMARY"

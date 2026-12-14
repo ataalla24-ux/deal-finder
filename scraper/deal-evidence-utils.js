@@ -115,7 +115,7 @@ function uniqueMatches(text, pattern, mapper = (match) => match[0]) {
 function offerBranchKey(deal) {
   if (deal.originSource==='member-benefits-scraper' && deal.evidence?.type==='official-centre-offer'
     && deal.evidence.sourceUrl===deal.url && isScsOfferIdentity(deal)) {
-    const branch=/^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/scs\/(?:restaurants|geschafte|shops|unterhaltung|entertainment)\/[a-z0-9-]{1,100}\/([1-9]\d{2,9})$/.exec(deal.evidence.branchUrl);
+    const branch=/^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/scs\/(?:restaurants|geschafte|shops|unterhaltung|entertainments?)\/[a-z0-9-]{1,100}\/([1-9]\d{2,9})$/.exec(deal.evidence.branchUrl);
     if (branch) return 'scs-'+branch[1];
   }
   const text = normalizeFingerprintText([deal.address, deal.location, deal.distance, deal.description].filter(v => typeof v === 'string').join(' '));

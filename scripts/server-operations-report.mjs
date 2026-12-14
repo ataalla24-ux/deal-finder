@@ -347,6 +347,65 @@ export function summarizeSourceReport(report, {file='',now=new Date()}={}) {
     caveat: 'Collector counts and retained outbox are not unique new deals or Slack delivery receipts. Branch counts overlap and must not be added. Rejection counts cover the recorded audit rows only; absent run provenance does not prove a scheduled run.' };
 }
 
+const westfieldCentres = { scs: 'SCS', donauzentrum: 'Donau Zentrum' };
+
+// Keep only bounded numeric summaries. A later carrier-only refresh can update
+// the enclosing file without checking either centre or the app again.
+export function summarizeWestfieldCoverage(snapshot, now = new Date()) {
+  const unavailable = (status, checkedAt = null) => ({ status, checkedAt, centres: {} });
+  if (snapshot == null) return unavailable('missing-report');
+  const at = timestamp(snapshot.checkedAt);
+  if (snapshot.version !== 1 || !at || ![at, at.replace('.000Z', 'Z')].includes(snapshot.checkedAt)
+      || !Number.isFinite(+now) || Date.parse(at) > +now) return unavailable('invalid-report');
+  if (+now - Date.parse(at) > 30 * 3600000) return unavailable('stale', at);
+  const centres = {};
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  for (const key of Object.keys(westfieldCentres)) {
+    const row = snapshot.centres?.[key];
+    if (typeof row?.covered !== 'boolean') continue;
+    const fields = ['known','checked','verified','held','changed','unreachable','expired','roster'];
+    if (!fields.every(name => count(row[name])) || row.verified > row.checked) continue;
+    const observed = raw => {
+      const iso=timestamp(raw);
+      return iso && raw===iso && iso<=at && +now-Date.parse(iso)<86400000 ? iso : null;
+    };
+    const webObservedAt=observed(row.webObservedAt), appObservedAt=observed(row.appObservedAt);
+    const listed = webObservedAt && count(row.listed) ? row.listed : null;
+    const expected = webObservedAt && count(row.expected) ? row.expected : null;
+    const covered = row.covered && listed !== null && listed === expected;
+    // The collector only emits app counts for a fresh, separate comparison.
+    // Even a complete public list cannot prove that the app was read.
+    const appListed = appObservedAt && count(row.appListed) ? row.appListed : null;
+    const comparable=covered && appListed!==null && Math.abs(Date.parse(webObservedAt)-Date.parse(appObservedAt))<=3600000;
+    centres[key] = { ...Object.fromEntries(fields.map(name => [name, row[name]])), listed, expected, covered,
+      webObservedAt,appObservedAt,
+      missing: covered && count(row.missing) ? row.missing : null, appListed,
+      appOnly: comparable && count(row.appOnly) && row.appOnly <= appListed ? row.appOnly : null };
+  }
+  const valid = Object.keys(centres).length;
+  return { status: !valid ? 'invalid-report' : valid < 2 ? 'partial' : 'current', checkedAt: at, centres };
+}
+
+export function formatWestfieldCoverage(report) {
+  const heading = '\n## Westfield-Angebote\n\n';
+  if (report.status === 'stale') return heading + '- Der letzte Abgleich vom ' + report.checkedAt + ' ist veraltet.\n';
+  if (!Object.keys(report.centres).length) return heading + '- Kein aktueller, auswertbarer Abgleich vorhanden.\n';
+  const value = n => n ?? 'unbekannt';
+  return heading + 'Stand ' + report.checkedAt + '\n\n' + Object.entries(westfieldCentres).map(([key, name]) => {
+    const r = report.centres[key];
+    if (!r) return '- ' + name + ' ohne auswertbaren Abgleich.';
+    const app = r.appListed === null ? 'Kein aktueller App-Abgleich.' :
+      `App-Abgleich vom ${r.appObservedAt} mit ${r.appListed} Angeboten. ` + (r.appOnly === null
+        ? 'Anzahl der ausschließlich in der App gefundenen Angebote unbekannt.' : `${r.appOnly} davon nur in der App gefunden.`);
+    const list=r.listed===null ? 'Keine aktuelle öffentliche Gesamtübersicht. ' :
+      `Öffentliche Liste ${r.covered ? 'vollständig' : 'unvollständig'} (${r.listed} von ${value(r.expected)}) vom ${r.webObservedAt}. `;
+    return `- **${name}** · ${r.roster || 'keine aktuell bestätigten'} Gastronomieeinträge, ${r.known} bekannte Angebotslinks. `
+      + list
+      + `Detailprüfungen ${r.checked}, bestätigt ${r.verified}, zurückgehalten ${r.held}, geändert ${report.replay ? 'unbekannt' : r.changed}, `
+      + `in der Liste fehlend ${value(r.missing)}, nicht erreichbar ${r.unreachable}, abgelaufen ${r.expired}. ${app}`;
+  }).join('\n') + '\n';
+}
+
 export async function writeOperationsReport({ root = process.cwd(), now = new Date(), request = fetch, apply = true,
   event = process.env.GITHUB_EVENT_NAME, scheduledSlot = process.env.QUALITY_SLOT, sourceEnv = process.env } = {}) {
   const quality = read(root,'reviews/server-quality-audit.json',{});
@@ -365,10 +424,15 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
     {now,event,runId:process.env.GITHUB_RUN_ID,sha:process.env.GITHUB_SHA});
   const prior = read(root,'reviews/server-operations-report.json',null);
   const feedback = read(root,'docs/deal-review-feedback.json',null);
+  let westfield = summarizeWestfieldCoverage(null, now);
   const [publicFeed, sources, ledger] = await Promise.all([
     feedback ? probeLiveFeed(request, { includeReceipts:true }) : { status:'not-checked' },
     monitorSources({
-      readJson: file => read(root,file,null),
+      readJson: file => {
+        const data = read(root,file,null);
+        if (file === 'docs/deals-pending-member-benefits.json') westfield = summarizeWestfieldCoverage(data?.centreReport?.westfield, now);
+        return data;
+      },
       readWorkflow: file => {
         try { return fs.readFileSync(path.join(root,'.github/workflows',file),'utf8'); }
         catch (error) { if (error.code === 'ENOENT') return ''; throw error; }
@@ -409,7 +473,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
       byStatus:countBy(mapRows.map(r=>r.status)),reviewNeeded:mapRows.filter(r=>!['mapped','online-only'].includes(r.status))},
     blog:{...read(root,'reviews/server-blog-report.json',{status:'not-run',automaticPublicationEnabled:false,localBlogReplacementReady:false}),
       lastPublicReceipt:read(root,'reviews/server-blog-public-receipt.json',null)},
-    sources,
+    sources, westfield,
     credits:creditSnapshot(ledger,loadAiCreditPolicy(),now),
     routing:Object.fromEntries(['extract','vision','editor','review'].map(role=>[role,modelForTask(role)])),
     routingReasoningEffort:'max',routingReasoningMode:'pro',routingScope:'default-new-requests',
@@ -429,7 +493,7 @@ export async function writeOperationsReport({ root = process.cwd(), now = new Da
     const freshnessSummary=`\n## Aktualitaet\n\n- Entwurfsregeln frisch und lokal geprueft, ohne Modell- oder Quellenaufruf. ${report.sourceRecovery.uniqueIds} unterschiedliche IDs in ${queue.length} Eintraegen; doppelte IDs bleiben Prueffaelle.\n- Live-/Bildpruefstand: ${qualitySnapshot.status}; letzte Pruefung ${qualitySnapshot.checkedAt || 'unbekannt'}. Bei veraltetem Stand sind leere Hinweisliste und Bildzaehler KEIN Entwarnungsnachweis.\n`;
     const readinessSummary=`\n## Freigabe und Einloesung\n\n- ${pilot.evaluation.currentSamples} Pilotfaelle aktuell, ${pilot.evaluation.archivedSamples} fruehere Pruefstaende unveraendert archiviert. Keine alten Bewertungen uebernehmen.\n- Aktueller, unbewerteter Pruefbogen: ${reviewPack.cases.length} Faelle; reviews/automatic-publication-review-pack.json. Keine unabhaengige menschliche Bewertung erfunden.\n- Quellengepruefte Einloese-/Buchungswege: ${report.redemptions.sourceReviewedRoutes} von ${live.length}; ${report.redemptions.unconfirmedReviews} ausdruecklich unbestaetigte, ${report.redemptions.missingReviews} fehlende aktuelle Einloesepruefungen. Besuchsinfos sind keine Gutscheine; ein Buchungslink bestaetigt keinen aktuellen Flugpreis.\n- Karte frisch lokal geprueft: ${JSON.stringify(report.map.byStatus)}.\n`;
     const text = markdown + imageSummary + freshnessSummary + readinessSummary + formatRecoveryQueues(sourceRecovery, enrichment)
-      + formatSourceOperations(sources) + formatSourcePublicationYield(sourceYield);
+      + formatSourceOperations(sources) + formatWestfieldCoverage(westfield) + formatSourcePublicationYield(sourceYield);
     fs.writeFileSync(path.join(root,'reviews/server-operations-report.md'),text);
     if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,text);
   }

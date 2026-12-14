@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { maintenanceEvidenceFor, refreshMaintenanceEvidence } from './refresh-maintenance-evidence.mjs';
-import { buildRecoveryQueue, updatePublicationPilot, creditSnapshot, formatCreditSummary, writeOperationsReport,
+import { buildRecoveryQueue, updatePublicationPilot, creditSnapshot, formatCreditSummary, writeOperationsReport, summarizeWestfieldCoverage,
   buildPublicationReviewPack, redemptionSummary, summarizeSourceReport, nativeImageSummary, buildEnrichmentQueue } from './server-operations-report.mjs';
 import { auditServerQuality } from './server-quality-audit.mjs';
 import { processDeals } from '../scraper/smart-summary.js';
@@ -370,6 +370,80 @@ test('source audit distinguishes Meta branches, retained outbox and actual candi
   const power=summarizeSourceReport({finishedAt:now.toISOString(),summary:{acceptedDeals:37},sources:[]},{now});
   assert.equal(power.counts.acceptedDeals,37);assert.equal(power.newlyDeliveredToSlack,null);
   assert.equal(summarizeSourceReport(null,{now}).status,'missing-report');
+});
+
+const centre = { known: 6, listed: 4, expected: 4, covered: true, checked: 3, verified: 2, held: 1,
+  webObservedAt: now.toISOString(),appObservedAt: null,
+  changed: 1, missing: 1, unreachable: 0, expired: 0, roster: 65, appListed: null, appOnly: null };
+const westfield = { version: 1, checkedAt: now.toISOString(), centres: { scs: centre,
+  donauzentrum: { ...centre, covered: false, roster: 61, listed: 2, missing: null } } };
+
+test('Westfield public coverage never implies an app observation or an expired offer', () => {
+  const project = patch => summarizeWestfieldCoverage({ ...westfield,
+    centres: { ...westfield.centres, scs: { ...centre, ...patch } } }, now).centres.scs;
+  assert.deepEqual(project({}), centre);
+  const appObservedAt=now.toISOString();
+  assert.equal(project({appObservedAt,appListed: 5, appOnly: 1}).appOnly, 1);
+  assert.equal(project({appObservedAt,appListed: 0, appOnly: 0}).appOnly, 0);
+  assert.equal(project({appObservedAt,appListed: 0, appOnly: 1}).appOnly, null);
+  assert.equal(project({appListed: 3,appOnly:1}).appListed,null);
+  assert.equal(project({appObservedAt:new Date(+now-86400000).toISOString(),appListed:3,appOnly:1}).appListed,null);
+  assert.equal(project({appObservedAt:new Date(+now-3600001).toISOString(),appListed:3,appOnly:1}).appOnly,null);
+  assert.equal(project({webObservedAt:new Date(+now-86400000).toISOString()}).covered,false);
+  for (const patch of [{ covered:false }, { listed:3 }, { expected:null }, { listed:null, expected:null }]) {
+    const row = project({ ...patch, appListed: 4, appOnly: 1 });
+    assert.equal(row.covered, false);
+    assert.equal(row.missing, null);
+    assert.equal(row.expired, 0);
+    assert.equal(row.appOnly, null);
+  }
+  for (const patch of [{known:-1}, {roster:1.9}, {checked:'3'}, {verified:4}, {unreachable:2**53}, {covered:'true'}]) {
+    assert.equal(project(patch), undefined);
+  }
+  assert.equal(summarizeWestfieldCoverage(null, now).status, 'missing-report');
+  for (const checkedAt of ['bad', '2026-02-30T00:00:00Z', '2026-11-06T12:00:01Z', '2026-11-05T05:59:59Z']) {
+    const report = summarizeWestfieldCoverage({ ...westfield, checkedAt }, now);
+    assert.deepEqual(report.centres, {});
+    assert.equal(report.status, checkedAt === '2026-11-05T05:59:59Z' ? 'stale' : 'invalid-report');
+  }
+});
+
+test('operations projects only current Westfield counters from the ordinary member file, with no extra requests', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'operations-westfield-'));
+  const member = path.join(root, 'docs/deals-pending-member-benefits.json');
+  const priorSummary = process.env.GITHUB_STEP_SUMMARY;
+  try {
+    for (const dir of ['docs','reviews']) fs.mkdirSync(path.join(root, dir));
+    process.env.GITHUB_STEP_SUMMARY = path.join(root, 'summary.md');
+    let calls = 0;
+    const report = (apply=false) => writeOperationsReport({ root, now, apply, sourceEnv:{},
+      request: async () => { calls++; return new Response('', {status:503}); } });
+    assert.equal((await report()).westfield.status, 'missing-report');
+    const baseline = calls;
+    const input = { ...westfield, centres: { ...westfield.centres, private:centre,
+      scs:{...centre, private:'private-token', urls:['https://example.org/private']} } };
+    const put = data => fs.writeFileSync(member, JSON.stringify({ lastUpdated: now.toISOString(),
+      centreReport: { checkedAt: now.toISOString(), westfield:data } }));
+    put(input);
+    const current = (await report(true)).westfield;
+    assert.equal(calls, 2 * baseline);
+    assert.equal(current.status, 'current');
+    assert.deepEqual(current.centres, westfield.centres);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'reviews/server-operations-report.json'))).westfield, current);
+    const md = fs.readFileSync(path.join(root, 'reviews/server-operations-report.md'), 'utf8');
+    assert.match(md, /SCS.*65 Gastronomieeinträge.*Liste vollständig \(4 von 4\).*Kein aktueller App-Abgleich/);
+    assert.match(md, /Donau Zentrum.*61 Gastronomieeinträge.*Liste unvollständig.*\(2 von 4\).*fehlend unbekannt/);
+    assert.doesNotMatch(md, /private-token|example\.org\/private/);
+    assert.equal(fs.readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8'), md);
+    put({ ...input, checkedAt: '2026-11-01T00:00:00Z' });
+    assert.equal((await report()).westfield.status, 'stale');
+    fs.writeFileSync(member, '{');
+    assert.deepEqual((await report()).westfield.centres, {});
+  } finally {
+    if (priorSummary === undefined) delete process.env.GITHUB_STEP_SUMMARY;
+    else process.env.GITHUB_STEP_SUMMARY = priorSummary;
+    fs.rmSync(root, {recursive:true, force:true});
+  }
 });
 
 test('queue ages and retries come from current public deal and maintenance receipts', () => {

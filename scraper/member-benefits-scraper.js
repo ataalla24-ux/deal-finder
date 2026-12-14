@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { disabledViennaFoodReport } from './vienna-food-benefits.js';
 import { CARRIER_SOURCES, collectCarrierBenefits, createCarrierFetcher, readCarrierPauses, recordCarrierPauses } from './carrier-benefits.js';
 import { collectCentreOffers, offerKey } from './centre-offers.js';
+import { westfieldPlan, measureWestfield } from './westfield-coverage.js';
 import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 const ROOT = process.cwd();
@@ -438,10 +439,14 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
   let centreReport=previous.centreReport;
   if (!carrierOnly && client) {
     const indexed=readJson(path.join(root,'docs','deals-pending-gastro2.json'),{}).centreOfferLinks;
-    const result=await collectCentreOffers({client,previous,live:Array.isArray(live)?live:live.deals||[],
+    const now=new Date(), observations=new Map(), current=Array.isArray(live)?live:live.deals||[];
+    const plan=westfieldPlan(root,now);
+    const result=await collectCentreOffers({client,previous,live:current,now,observations,monitorLive:plan.links,
       moderation:readJson(path.join(root,'docs','deal-moderation.json'),{}),
-      indexed:Array.isArray(indexed)?indexed:[],maxDeals:MAX_DEALS_PER_SOURCE});
+      indexed:[...plan.links,...(Array.isArray(indexed)?indexed:[])],maxDeals:MAX_DEALS_PER_SOURCE});
     centreReport=result.report;
+    const summary=measureWestfield({...plan,report:centreReport,previous,live:current,observations});
+    console.log('Westfield coverage',JSON.stringify(summary));
     allDeals.push(...result.deals);
     console.log('Centre discovery',JSON.stringify({verified:centreReport.newlyVerified,requests:centreReport.requests,
       sharedRequests:client.requests,remaining:client.remaining,held:centreReport.held.length}));

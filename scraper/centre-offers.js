@@ -18,8 +18,8 @@ const regional = new Map([
   ['https://wienmitte-themall.at/mittagsangebote/', ['Wien Mitte The Mall', 'main article, main .menu-item']],
 ]);
 export const centreOrigins = new Set([west, ...[...regional.keys()].map(url=>new URL(url).origin)]);
-const offerPattern = /^\/(de|en)\/austria\/(donauzentrum|scs)\/(restaurants|geschafte|shops|unterhaltung|entertainment)\/offers\/[a-z0-9-]{1,160}\/([1-9]\d{2,9})$/;
-const storePattern = /^\/(de|en)\/austria\/(donauzentrum|scs)\/(restaurants|geschafte|shops|unterhaltung|entertainment)\/([a-z0-9-]{1,100})\/([1-9]\d{2,9})$/;
+const offerPattern = /^\/(de|en)\/austria\/(donauzentrum|scs)\/(restaurants|geschafte|shops|unterhaltung|entertainments?)\/offers\/[a-z0-9-]{1,160}\/([1-9]\d{2,9})$/;
+const storePattern = /^\/(de|en)\/austria\/(donauzentrum|scs)\/(restaurants|geschafte|shops|unterhaltung|entertainments?)\/([a-z0-9-]{1,100})\/([1-9]\d{2,9})$/;
 const indexPattern = /^\/de\/austria\/(donauzentrum|scs)\/(restaurants|angebote|club)$/;
 function matchWest(url, pattern) {
   if (typeof url !== 'string' || !url.startsWith(west+'/')) return null;
@@ -292,7 +292,7 @@ function links(html) {
   return offerLinks($('main a[href]').map((_,a)=>westLink($(a).attr('href'))).get());
 }
 // Normalize historical identities only. Network reads always require the original allowlist.
-function historicalKey(e) {
+export function historicalKey(e) {
   try {
     const url=new URL(typeof e==='string'?e:e.url||e.value);
     if (!['westfield.com','www.westfield.com'].includes(url.hostname)) return '';
@@ -302,7 +302,8 @@ function historicalKey(e) {
 
 // One paced client covers telecom, robots, directories, details and retries. The
 // rotation persists links and attempt times, never pre-approved snippets or HTML.
-export async function collectCentreOffers({client,previous={},live=[],moderation={},indexed=[],now=new Date(),maxDeals=80}) {
+export async function collectCentreOffers({client,previous={},live=[],moderation={},indexed=[],now=new Date(),maxDeals=80,
+  observations,monitorLive=[]}) {
   const at=now.toISOString(), start=client.requests, pending=previous.deals || [], prior=previous.centreReport || {};
   const report={checkedAt:at,complete:false,pages:[],directories:{},held:[],knownLive:0,moderated:0};
   const known=new Set(live.map(historicalKey).filter(Boolean)), freshDirectories=new Set();
@@ -341,7 +342,11 @@ export async function collectCentreOffers({client,previous={},live=[],moderation
             row.status='branch-unconfirmed';report.held.push({url,reason:row.status});return;
           }
         }
-        if (result.deal) {stage(result.deal);row.status='verified';}
+        if (result.deal) {
+          if (offerKey(url)) observations?.set(offerKey(url),result.deal);
+          if (known.has(offerKey(url))) row.status='live-verified';
+          else {stage(result.deal);row.status='verified';}
+        }
         else {row.status=result.reason;report.held.push({url,...result});}
       } else {
         const found=links(html);
@@ -370,9 +375,10 @@ export async function collectCentreOffers({client,previous={},live=[],moderation
   if(prior.pages?.[0]?.url===directories[0]) directories.reverse();
   const [first,second]=oldest(directories);
   await visit(first);
+  const liveChecks=new Set(monitorLive.map(offerKey).filter(Boolean));
   const queue=offerLinks([...hints,...indexed,...seeds,...(prior.links||[]),...pending.map(d=>d.url)]).slice(0,240);
   const todo=oldest(queue.filter(url=>{
-    if (known.has(offerKey(url))) {report.knownLive++;return false;}
+    if (known.has(offerKey(url))) {report.knownLive++;if (!liveChecks.has(offerKey(url))) return false;}
     if (blocked.has(offerKey(url))) {report.moderated++;return false;}
     return true;
   }));

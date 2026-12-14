@@ -26,7 +26,7 @@ export function captureMapEnrichmentInput(deal) {
 
 // For display and comparison only. Eligibility requires a new detail-page read.
 export function isScsOfferIdentity(deal) {
-  const offer=/^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/scs\/(?:restaurants|geschafte|shops|unterhaltung|entertainment)\/offers\/[a-z0-9-]{1,160}\/([1-9]\d{2,9})$/.exec(deal.url);
+  const offer=/^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/scs\/(?:restaurants|geschafte|shops|unterhaltung|entertainments?)\/offers\/[a-z0-9-]{1,160}\/([1-9]\d{2,9})$/.exec(deal.url);
   return Boolean(offer && deal.id==='benefit-centre-scs-'+offer[1]);
 }
 

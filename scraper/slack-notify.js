@@ -3,6 +3,7 @@ import { isMerchantWebsiteReview } from './merchant-offer-discovery.js';
 import { originalDailyClockMismatch } from '../scripts/expiry-embedded-clock-range.mjs';
 import { bogoTitleMismatch, correctedBogoTitle, explicitBogoProduct, polishOfferTitle } from './offer-title-utils.js';
 import { carrierBenefitPostKey } from './carrier-benefits.js';
+import { historicalKey as westfieldHistoryKey, offerKey as westfieldOfferKey } from './centre-offers.js';
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
 import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
 import { filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
@@ -1440,9 +1441,26 @@ async function loadRecentlySeenPostKeys(options = {}) {
   return seenKeys;
 }
 
+function incomingCentreKey(d) {
+  const key=d?.originSource==='member-benefits-scraper' && d.evidence?.type==='official-centre-offer'
+    && d.evidence.sourceUrl===d.url && westfieldOfferKey(d.url);
+  return key && d.id==='benefit-centre-'+key ? key : '';
+}
+
 function filterRecentlySeenDeals(deals, seenKeys) {
   if (!seenKeys || seenKeys.size === 0) return { deals, removed: 0 };
+  // Old messages (including Community) store exact URLs. Keep their 30-day
+  // window and only compare language aliases for incoming centre candidates.
+  const centres = new Set();
+  if (deals.some(incomingCentreKey)) {
+    for (const seen of seenKeys) {
+      if (!String(seen).includes('westfield.com/')) continue;
+      const key = westfieldHistoryKey(seen);
+      if (key) centres.add(key);
+    }
+  }
   const filtered = deals.filter((deal) => {
+    if (centres.has(incomingCentreKey(deal))) return false;
     const key = dealPostKey(deal);
     return !key || !seenKeys.has(key);
   });
@@ -1536,6 +1554,10 @@ function collectDealDuplicateKeys(deals, options = {}) {
   const keys = new Set();
   for (const deal of ensureArray(deals)) {
     if (requireSlackTs && !cleanText(deal.slackTs)) continue;
+    if (String(deal.url).includes('westfield.com/')) {
+      const centre=westfieldHistoryKey(deal);
+      if (centre) keys.add('westfield:'+centre);
+    }
     for (const key of buildDealDuplicateKeys(deal)) keys.add(key);
     const coveredTimeKey = !merchantInstructionCampaign(deal) && semanticVenueTimeGapKey(deal, true);
     if (coveredTimeKey) keys.add(coveredTimeKey);
@@ -1913,6 +1935,8 @@ async function revalidateRecentPostedQueue(deals, options = {}) {
 function filterAlreadyQueuedDeals(deals, queuedDealKeys) {
   if (!queuedDealKeys || queuedDealKeys.size === 0) return { deals, removed: 0 };
   const filtered = deals.filter((deal) => {
+    const centre=incomingCentreKey(deal);
+    if (centre && queuedDealKeys.has('westfield:'+centre)) return false;
     const keys = buildDealDuplicateKeys(deal);
     return keys.length === 0 || !keys.some((key) => queuedDealKeys.has(key));
   });

@@ -22,6 +22,10 @@ on:
       - "scraper/carrier-benefits.js"
       - "scraper/centre-offers.js"
       - "scripts/test-centre-offers.mjs"
+      - "scraper/westfield-coverage.js"
+      - "scripts/*westfield*.mjs"
+      - "reviews/westfield-reference-links.json"
+      - "reviews/westfield-feed.json"
       - "scraper/firecrawl-gastro2.js"
       - "scraper/firecrawl-search-utils.js"
       - "scripts/test-carrier-benefits.mjs"
@@ -84,6 +88,10 @@ on:
       - "scraper/carrier-benefits.js"
       - "scraper/centre-offers.js"
       - "scripts/test-centre-offers.mjs"
+      - "scraper/westfield-coverage.js"
+      - "scripts/*westfield*.mjs"
+      - "reviews/westfield-reference-links.json"
+      - "reviews/westfield-feed.json"
       - "scraper/firecrawl-gastro2.js"
       - "scraper/firecrawl-search-utils.js"
       - "scripts/test-carrier-benefits.mjs"
@@ -150,6 +158,8 @@ jobs:
           node --test scripts/test-vienna-food-benefits.mjs
           node --test scripts/test-carrier-benefits.mjs
           node --test scripts/test-centre-offers.mjs
+          node --test scripts/test-westfield-coverage.mjs scripts/test-import-westfield-web.mjs
+          node scripts/westfield-coverage-report.mjs >> "$GITHUB_STEP_SUMMARY"
           node scripts/test-generated-state-merge.mjs
           node --test scripts/test-food-provider-discovery.mjs
           node --test scripts/test-discovery-source-recovery.mjs
