@@ -87,10 +87,11 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
   if (cloud) {
     report.privateMode = true;
     report.mediaChecks=checks;
+    report.mediaAttempts=clipHistory({mediaChecks:previous.mediaAttempts},now);
     report.mediaHold=paused ? (Number.isFinite(Date.parse(pause)) ? pause : 'review') : null;
     report.slackHold=previous.slackHold||null;
     const libraryReady=!report.holds.library && ['commercial','ads'].every(name=>report.lanes[name].status==='completed');
-    const chosen=onMedia && libraryReady ? selectClips(clips,checks,known,moderation) : [];
+    const chosen=onMedia && libraryReady ? selectClips(clips,checks,known,moderation,report.mediaAttempts) : [];
     report.media={status:paused?'paused':cloud.resume?'skipped':!onMedia?'unavailable':
       !libraryReady?'api-unavailable':chosen.length?'pending':'no-new-media',available:clips.length,selected:chosen.length};
     if (chosen.length) write(path.join(temp,mediaFile),{at:report.lastUpdated,clips:chosen});
@@ -148,13 +149,14 @@ export async function mediaStep({base=root,temp,analyze,fetchMedia,now=new Date(
       data.clips.length!==report.media.selected || report.mediaHold) throw Error('invalid-media-handoff');
   const batch=path.join(temp,temporary), handoff=read(batch);
   if (handoff.at!==data.at) throw Error('invalid-media-batch');
-  const save=({stats,hold,checks})=>{
+  const save=({stats,hold,checks,attempts})=>{
+    report.mediaAttempts=attempts;
     report.media={...stats,available:report.media.available};
     report.mediaHold=hold;
     report.mediaChecks=checks;
     write(file,report);
   };
-  const result=await inspectClips({clips:data.clips,checks:report.mediaChecks,fetchMedia,analyze,now,wait,checkpoint:save});
+  const result=await inspectClips({clips:data.clips,checks:report.mediaChecks,attempts:report.mediaAttempts,fetchMedia,analyze,now,wait,checkpoint:save});
   save(result);
   write(batch,{...handoff,clipDeals:result.deals});
   return report.media;

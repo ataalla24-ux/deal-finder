@@ -53,7 +53,7 @@ export function clipHistory(previous,now) {
   }
   return checks;
 }
-export function selectClips(clips,checks,known,moderation) {
+export function selectClips(clips,checks,known,moderation,attempts={}) {
   const unique=new Set(), candidates={ads:[],commercial:[]};
   for (const clip of clips) {
     if(!clip||checks[clip.key]||unique.has(clip.key)||known.has(clip.url)||
@@ -61,7 +61,9 @@ export function selectClips(clips,checks,known,moderation) {
     unique.add(clip.key);
     candidates[clip.kind].push(clip);
   }
-  const prioritize=(a,b)=>Number(/wien|vienna/i.test(b.merchant))-Number(/wien|vienna/i.test(a.merchant))
+  // A large, truncated or temporarily inaccessible video must not occupy
+  // a slot ahead of every untried clip in each consecutive collection.
+  const prioritize=(a,b)=>(attempts[a.key]||0)-(attempts[b.key]||0) || Number(/wien|vienna/i.test(b.merchant))-Number(/wien|vienna/i.test(a.merchant))
     ||Number(Boolean(b.url))-Number(Boolean(a.url)) || b.at-a.at;
   const ads=candidates.ads.sort(prioritize), other=candidates.commercial.sort(prioritize);
   return [...ads.slice(0,4),...other.slice(0,2),...ads.slice(4),...other.slice(2)].slice(0,maxClips);
@@ -121,7 +123,7 @@ export function assessClip(source,result,now) {
   return {...assessed,deal};
 }
 
-export async function inspectClips({clips,checks,analyze,now,fetchMedia=fetchTikTokMedia,
+export async function inspectClips({clips,checks,attempts={},analyze,now,fetchMedia=fetchTikTokMedia,
     wait=sleep,clock=()=>Date.now(),checkpoint=()=>{}}) {
   const stats={status:'completed',selected:clips.length,attempted:0,downloaded:0,analyzed:0,frames:0,ocr:0,speech:0,
     ads:0,commercial:0,benefits:0,vienna:0,qualified:0,outcomes:{}};
@@ -132,12 +134,13 @@ export async function inspectClips({clips,checks,analyze,now,fetchMedia=fetchTik
     if(clock()>=until){stats.status='partial';break;}
     if(stats.attempted)await wait(1500);
     stats.attempted++;
+    if (Object.keys(attempts).length<500) attempts[source.key]=+now;
     const response=await fetchMedia(source.media);
     if(response.holdUntil){
       hold=response.holdUntil;
       stats.status='paused';
       add(response.status);
-      checkpoint({stats,hold,checks});
+      checkpoint({stats,hold,checks,attempts});
       break;
     }
     if(response.status!=='ok'){
@@ -165,7 +168,7 @@ export async function inspectClips({clips,checks,analyze,now,fetchMedia=fetchTik
     else if(evaluated.deal)stats.incomplete=(stats.incomplete||0)+1;
     if(output.status==='completed' && !evaluated.deal && evaluated.status!=='future' && Object.keys(checks).length<500)checks[source.key]=+now;
   }
-  return {stats,hold,deals,checks};
+  return {stats,hold,deals,checks,attempts};
 }
 
 export function addClipDeals(reviewed,clips,options) {

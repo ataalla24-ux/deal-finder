@@ -32,7 +32,7 @@ function sandbox(dir,temp,program,args,timeout) {
     '--setenv','LANG','C.UTF-8','--setenv','OMP_THREAD_LIMIT','1','--setenv','OPENBLAS_NUM_THREADS','1',
     '--ro-bind','/usr','/usr','--symlink','usr/bin','/bin','--symlink','usr/lib','/lib',
     '--symlink','usr/lib64','/lib64','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',
-    '--dev','/dev','--proc','/proc','--tmpfs','/tmp','--bind',dir,'/work','--chdir','/work'];
+    '--dev','/dev','--proc','/proc','--tmpfs','/tmp','--bind',dir,'/work','--chdir','/'];
   if (program==='whisper-cli') {
     for (const name of ['whisper-cli','ggml-base.bin'])
       cmd.push('--ro-bind',path.join(temp,'tiktok-local-tools',name),'/'+name);
@@ -41,7 +41,9 @@ function sandbox(dir,temp,program,args,timeout) {
   // Drop to the unprivileged runner user before any media parser executes.
   cmd.push('--cap-drop','ALL','--cap-add','CAP_SETUID','--cap-add','CAP_SETGID','--',
     '/usr/bin/setpriv','--reuid='+process.getuid(),'--regid='+process.getgid(),'--clear-groups','--no-new-privs','--',
-    '/usr/bin/prlimit','--as=3221225472','--fsize=8388608','--core=0','--cpu='+Math.ceil(timeout/1000*2),'--',
+    // /work is a mode-0700 directory owned by the unprivileged user.
+    // Enter it only after dropping privileges, never broaden access.
+    '/usr/bin/env','--chdir=/work','/usr/bin/prlimit','--as=3221225472','--fsize=8388608','--core=0','--cpu='+Math.ceil(timeout/1000*2),'--',
     program==='whisper-cli' ? '/whisper-cli' : '/usr/bin/'+program,...args);
   return ['-n',...cmd];
 }

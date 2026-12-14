@@ -26,6 +26,8 @@ test('MP4 analysis omits credentials, forbids network and external references, a
     assert.ok(options.timeout<=42000 && options.timeout>0);
     for(const flag of ['--unshare-net','--unshare-pid','--clearenv','--no-new-privs','--core=0']) assert.ok(args.includes(flag));
     assert.equal(args.includes(process.cwd()),false);
+    assert.equal(args[args.indexOf('--chdir')+1],'/');
+    assert.ok(args.indexOf('--chdir=/work')>args.indexOf('--no-new-privs'));
     if(args.includes('/usr/bin/ffprobe') || args.includes('/usr/bin/ffmpeg')){
       assert.equal(args[args.indexOf('-protocol_whitelist')+1],'file');
       assert.equal(args[args.indexOf('-f')+1],'mov');

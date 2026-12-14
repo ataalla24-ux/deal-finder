@@ -60,3 +60,10 @@ test('matching spoken period corroborates OCR, conflicting amounts or denials do
   }
   assert.equal(assessClip(source,{ocr,speech:'Zwanzig Prozent Rabatt bis 20. Dezember 2026.'},now).deal.validUntil,'2026-12-20');
 });
+test('a failed attempt rotates behind unseen videos without being classified as checked',async()=>{
+  const clips=[source,{...source,key:'unseen',url:source.url+'1',at:source.at-1000}];
+  const result=await inspectClips({clips:[source],checks:{},now,fetchMedia:async()=>({status:'too-large'})});
+  assert.deepEqual(result.checks,{});
+  assert.equal(result.attempts[source.key],+now);
+  assert.equal(selectClips(clips,result.checks,new Set(),{},result.attempts)[0].key,'unseen');
+});
