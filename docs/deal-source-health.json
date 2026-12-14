@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:37:48.798Z",
+  "generatedAt": "2026-12-14T10:42:31.831Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 666,
-    "uniqueCandidates": 641,
-    "distinctCandidates": 652,
+    "totalCandidates": 668,
+    "uniqueCandidates": 643,
+    "distinctCandidates": 654,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -74,6 +74,12 @@
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 68,
         "totalDeals": 81
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 65,
+        "totalDeals": 4
       },
       {
         "sourceKey": "firecrawl4",
@@ -209,16 +215,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "sourceWeightScore": 50,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 49,
         "totalDeals": 101
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 49,
-        "totalDeals": 5
       }
     ],
     "topSourcesToFix": [
@@ -288,7 +294,6 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
-        "firecrawl2",
         "firecrawl5",
         "food3",
         "instagram-apify2",
@@ -411,6 +416,107 @@
       "coverageScore": 52,
       "precisionScore": 66,
       "sourceWeightScore": 60
+    },
+    {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 4,
+      "uniqueDeals": 4,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 1,
+      "fresh7dCount": 4,
+      "viennaCount": 2,
+      "foodDrinkCount": 1,
+      "promoCount": 4,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
+        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
+        "Zushi Market: 1 € Bowl für die ersten 500 Personen; 1+1 gratis All-You-Can-Eat-Buffet"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-14T10:39:41.061Z",
+        "finishedAt": "2026-12-14T10:41:57.510Z",
+        "observedAt": "2026-12-14T10:41:57.510Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 5,
+          "verifiedCandidates": 4,
+          "previousDeals": 2,
+          "acceptedDeals": 4,
+          "rejectedDeals": 4,
+          "retained": 2
+        },
+        "durationMs": 136449,
+        "rejectedByReason": {
+          "missing-concrete-offer": 1,
+          "post-verification-rejected": 3
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-14T10:41:57.510Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 0.3,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 82.5,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 65,
+      "missionFitScore": 53,
+      "coverageScore": 11,
+      "precisionScore": 61,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "firecrawl4",
@@ -820,100 +926,6 @@
       "coverageScore": 13,
       "precisionScore": 68,
       "sourceWeightScore": 49
-    },
-    {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 2,
-      "uniqueDeals": 2,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 1,
-      "foodDrinkCount": 0,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
-        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-13T09:55:03.477Z",
-        "finishedAt": "2026-12-13T09:57:35.532Z",
-        "observedAt": "2026-12-13T09:57:35.532Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 3,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 3,
-          "previousDeals": 3,
-          "acceptedDeals": 3,
-          "rejectedDeals": 3,
-          "retained": 3
-        },
-        "durationMs": 152055,
-        "rejectedByReason": {
-          "missing-concrete-offer": 1,
-          "post-verification-rejected": 2
-        },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-12T09:30:09.489Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 0,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84,
-      "topCategories": [
-        {
-          "value": "kultur",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 36,
-      "coverageScore": 8,
-      "precisionScore": 50,
-      "sourceWeightScore": 37
     },
     {
       "sourceKey": "food3",
