@@ -494,14 +494,20 @@ async function recordProductAnalyticsEvents(request, env) {
 }
 
 async function productAnalyticsSummary(request, env) {
-  if (!isMerchantRequestAuthorized(request, env)) {
+  const url = new URL(request.url);
+  const views = url.searchParams.getAll("view");
+  const paywallOnly = views.length === 1 && views[0] === "paywall";
+  // The lifecycle administrator can read only the aggregate paywall view.
+  const ownerSecret = paywallOnly ? env.MERCHANT_PROMO_ADMIN_SECRET : undefined;
+  const paywallAdmin = typeof ownerSecret === "string" && ownerSecret.trim().length > 0 &&
+    await creatorHash(request.headers.get("authorization") || "") === await creatorHash("Bearer " + ownerSecret);
+  if (!paywallAdmin && !isMerchantRequestAuthorized(request, env)) {
     return json({ ok: false, error: "Merchant API secret is invalid" }, 401);
   }
   if (!env.MERCHANT_CAMPAIGNS) {
     return json({ ok: false, error: "Analytics storage is not configured" }, 503);
   }
 
-  const url = new URL(request.url);
   const days = clampInteger(url.searchParams.get("days"), 7, 1, PRODUCT_ANALYTICS_RETENTION_DAYS);
   const daily = [];
   const eventTotals = {};
@@ -509,6 +515,7 @@ async function productAnalyticsSummary(request, env) {
   const planTotals = {};
   const allUsers = new Set();
   const clientSubscriptionGroups = new Map();
+  const installationStages = new Map();
   let scannedEvents = 0;
   let truncated = false;
 
@@ -525,6 +532,9 @@ async function productAnalyticsSummary(request, env) {
     const dayEvents = {};
 
     for (const event of result.events) {
+      if (paywallOnly && (!CLIENT_SUBSCRIPTION_EVENTS.has(event.name) ||
+          !["ios", "android"].includes(event.platform) ||
+          !sanitizeClientFunnelProperties(event.properties, event.platform))) continue;
       incrementCounter(dayEvents, event.name);
       incrementCounter(eventTotals, event.name);
       incrementCounter(platformTotals, event.platform);
@@ -532,6 +542,17 @@ async function productAnalyticsSummary(request, env) {
       if (CLIENT_SUBSCRIPTION_EVENTS.has(event.name) && event.properties?.variant) {
         const { surface, variant, productId, trialEligibility, trialDuration } = event.properties;
         const dimensions = { platform: event.platform, surface, variant, productId, trialEligibility, trialDuration };
+        if (paywallOnly) {
+          dimensions.date = day;
+          // Reopening the paywall or switching plans is still one installation per stage.
+          if (event.anonymousIdHash) {
+            const group = { platform: event.platform, surface, variant };
+            const scope = JSON.stringify(group);
+            if (!installationStages.has(scope)) installationStages.set(scope, { ...group, byEvent: {} });
+            const byEvent = installationStages.get(scope).byEvent;
+            (byEvent[event.name] ??= new Set()).add(event.anonymousIdHash);
+          }
+        }
         const key = JSON.stringify(dimensions);
         if (!clientSubscriptionGroups.has(key)) clientSubscriptionGroups.set(key, { ...dimensions, byEvent: {} });
         incrementCounter(clientSubscriptionGroups.get(key).byEvent, event.name);
@@ -549,6 +570,27 @@ async function productAnalyticsSummary(request, env) {
       byEvent: dayEvents,
     });
     if (truncated) break;
+  }
+
+  if (paywallOnly) {
+    const installationsByStage = [...installationStages.values()].map(({ byEvent, ...group }) => ({
+      ...group,
+      byEvent: Object.fromEntries(Object.entries(byEvent).map(([name, ids]) => [name, ids.size])),
+    }));
+    const response = json({
+      ok: true,
+      generatedAt: new Date().toISOString(),
+      periodDays: days,
+      retentionDays: PRODUCT_ANALYTICS_RETENTION_DAYS,
+      clientSubscriptionFunnel: {
+        source: "client_reported",
+        groups: [...clientSubscriptionGroups.values()],
+        installationsByStage,
+      },
+      truncated,
+    });
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
   }
 
   return json({
@@ -604,10 +646,11 @@ function sanitizeAnalyticsEvent(value, now = Date.now()) {
 function sanitizeClientFunnelProperties(value, platform) {
   if (!value || typeof value !== "object") return null;
   const { surface, variant, productId, method, trialEligibility, trialDuration, purchaseProvider } = value;
+  const newFirstLaunch = variant === "new_first_launch" && surface === "first_launch";
   if (!FUNNEL_PRODUCTS[platform]?.has(productId) || !["monthly", "yearly"].includes(method) ||
       !productId.endsWith(`.${method}`) ||
       !["first_launch", "qr_trial", "map", "premium_sheet", "premium_activity"].includes(surface) ||
-      !["legacy_food", "standard"].includes(variant) ||
+      (!newFirstLaunch && !["legacy_food", "standard"].includes(variant)) ||
       purchaseProvider !== (platform === "ios" ? "app_store" : "google_play")) return null;
   const validDuration = (trialEligibility === "offered" && ["P7D", "P1M"].includes(trialDuration)) ||
     (trialEligibility === "not_offered" && trialDuration === "none") ||
