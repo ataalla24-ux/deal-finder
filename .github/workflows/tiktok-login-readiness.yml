@@ -1,0 +1,56 @@
+name: TikTok login readiness
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ataalla24-ux/deal-finder'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SENTRY_DISABLED: '1'
+    steps:
+      # No checkout, third-party packages, network calls or child processes in
+      # the key check. Only the presence flags reach the decision step.
+      - name: Check login configuration without submitting any credentials
+        id: configuration
+        env:
+          HAS_USERNAME: ${{ secrets.TIKTOK_USERNAME != '' }}
+          HAS_PASSWORD: ${{ secrets.TIKTOK_PASSWORD != '' }}
+          SESSION_KEY: ${{ secrets.TIKTOK_SESSION_ENCRYPTION_KEY }}
+        run: |
+          node - <<'NODE'
+          const key = process.env.SESSION_KEY || '';
+          delete process.env.SESSION_KEY;
+          const bytes = Buffer.from(key, 'base64');
+          const keyValid = bytes.length === 32 && bytes.toString('base64') === key;
+          bytes.fill(0);
+          const credentials = process.env.HAS_USERNAME === 'true' && process.env.HAS_PASSWORD === 'true';
+          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, 'credentials=' + credentials + '\nkey=' + keyValid + '\n');
+          console.log('TikTok configuration:', JSON.stringify({ credentialsPresent: credentials, keyFormatValid: keyValid }));
+          NODE
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Read current login restrictions and session availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CREDENTIALS_PRESENT: ${{ steps.configuration.outputs.credentials }}
+          KEY_VALID: ${{ steps.configuration.outputs.key }}
+        run: node scripts/check-tiktok-login-readiness.mjs
+
+      - name: Validate login handling without contacting TikTok
+        run: |
+          node --test scripts/test-tiktok-cloud-login-*.mjs scripts/test-tiktok-cloud-auth-control.mjs scripts/test-tiktok-cloud-lookup.mjs
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium chromium-headless-shell
+          node scripts/check-tiktok-offline-browser.mjs

@@ -14,6 +14,7 @@ export function cloudLoginAdmission(state, { now = new Date(), env = process.env
       || env.GITHUB_REF !== 'refs/heads/main' || !['schedule', 'workflow_dispatch'].includes(env.GITHUB_EVENT_NAME)
       || !/^\d+$/.test(env.GITHUB_RUN_ID || '')) return 'trusted-main-run-required';
   if (state?.sessionBlockedAt) return 'session-needs-manual-review';
+  if (state?.accessPauseUntil && !(Date.parse(state.accessPauseUntil) <= +now)) return 'local-login-pause';
   if (artifactLookup !== 'absent') return artifactLookup === 'found' ? 'session-available' : 'session-lookup-unavailable';
   if (!state || state.version !== 1 || state.bootstrapId !== TIKTOK_AUTH_BOOTSTRAP_ID
       || state.attempt !== null || !Number.isFinite(Date.parse(state.notBefore))) return 'bootstrap-not-armed';
@@ -36,12 +37,15 @@ export function claimCloudLogin(state, options) {
     ...(state.expiresAt ? { expiresAt: state.expiresAt } : {}),
     attempt: { runId: options.env.GITHUB_RUN_ID, claimedAt: options.now.toISOString(), outcome: 'claimed', completedAt: null } };
 }
-export function completeCloudLogin(state, { runId, outcome, now = new Date(), authResponsesComplete, retryAfterProvided }) {
+export function completeCloudLogin(state, { runId, outcome, now = new Date(), authResponsesComplete, retryAfterProvided, retryAt }) {
   if (state?.version !== 1 || state.bootstrapId !== TIKTOK_AUTH_BOOTSTRAP_ID || state.attempt?.runId !== runId
       || state.attempt.outcome !== 'claimed' || !OUTCOMES.has(outcome)) throw new Error('cloud-login-completion-refused');
   // A missing header on a subset of replies cannot lift a provider pause.
   const complete = authResponsesComplete === true;
-  return { ...state, attempt: { ...state.attempt, outcome, completedAt: now.toISOString(),
+  const until = retryAfterProvided === true && typeof retryAt === 'string' ? Date.parse(retryAt) : NaN;
+  const extend = until > +now && (!state.accessPauseUntil || until > Date.parse(state.accessPauseUntil));
+  return { ...state, ...(extend ? { accessPauseUntil: new Date(until).toISOString() } : {}),
+    attempt: { ...state.attempt, outcome, completedAt: now.toISOString(),
     authResponsesComplete: complete,
     retryAfterProvided: retryAfterProvided === true ? true : complete && retryAfterProvided === false ? false : null } };
 }

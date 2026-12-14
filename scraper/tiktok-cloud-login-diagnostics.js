@@ -1,3 +1,5 @@
+import { retryAfterAt } from './source-http-policy.js';
+
 // Observed in the public, credential-free GitHub login page on 2026-12-02,
 // run 46972012929. This list sanitizes telemetry; it does not authorize requests.
 export const TIKTOK_OBSERVED_AUTH_ORIGINS = Object.freeze([
@@ -21,7 +23,7 @@ export function recordTikTokAuthStop(block, { errorCategory, httpStatus, retryAf
 // Track only the in-flight requests, with no request data in the diagnostic.
 export function passportBarrier({ limit = 12, timeout = 2000 } = {}) {
   const pending = new Map();
-  let unavailable = false, observed = 0, timedOut = false;
+  let unavailable = false, observed = 0, timedOut = false, unfinished = 0;
   function settle(request, failed = false) {
     if (!pending.has(request)) return;
     if (failed) unavailable = true;
@@ -30,18 +32,21 @@ export function passportBarrier({ limit = 12, timeout = 2000 } = {}) {
   }
   return {
     start(request) {
-      if (++observed > limit) { unavailable = true; return; }
+      if (++observed > limit || pending.has(request)) { unavailable = true; return false; }
       let resolve;
       const done = new Promise(finish => { resolve = finish; });
       pending.set(request, { resolve, done });
+      return true;
     },
     settle,
+    invalidate() { unavailable = true; },
+    timedOut: () => unfinished,
     isReady: () => !unavailable && !pending.size,
     async ready() {
       let timer;
       try {
         const deadline = new Promise(resolve => {
-          timer = setTimeout(() => { timedOut = unavailable = true; resolve(); }, timeout);
+          timer = setTimeout(() => { unfinished = pending.size; timedOut = unavailable = true; resolve(); }, timeout);
         });
         // A failed request forbids admission, but a different reply may still
         // carry a provider stop or Retry-After. Drain it within the same bound.
@@ -118,6 +123,15 @@ export function sanitizeTikTokPassportResponse(input) {
   return safe;
 }
 
+// Only retain a normalized absolute deadline. An invalid or empty header
+// remains a stop even though it cannot establish a time to resume.
+export function recordTikTokLoginRetry(block, header, receivedAt = new Date()) {
+  if (typeof header !== 'string') return;
+  block.retryAfter = true;
+  const until = retryAfterAt(header, receivedAt);
+  if (until && (!block.retryAt || Date.parse(until) > Date.parse(block.retryAt))) block.retryAt = until;
+}
+
 // Keep positive header evidence even if body inspection later fails.
 export async function inspectTikTokPassportReply(response, block) {
   const status = response.status();
@@ -127,7 +141,7 @@ export async function inspectTikTokPassportReply(response, block) {
     const header = await response.headerValue('retry-after');
     if (header !== null && typeof header !== 'string') throw new Error('header-unavailable');
     retryAfterProvided = header !== null;
-    if (retryAfterProvided) block.retryAfter = true;
+    recordTikTokLoginRetry(block, header);
     const length = Number(await response.headerValue('content-length'));
     const body = length > MAX_BODY_BYTES ? '' : await response.text();
     const result = inspectPassportResponse({ url: response.url(), status, body });
@@ -136,6 +150,87 @@ export async function inspectTikTokPassportReply(response, block) {
   } catch {
     return { retryAfterProvided, httpStatus: status, errorCode: null, errorCategory: 'unreadable-response', readable: false };
   }
+}
+
+// Browser request failure can arrive *after* response headers but before the
+// async header/body inspection completes. Fail admission immediately, while
+// keeping the existing bounded wait for the inspection that owns this reply.
+export function observeTikTokLoginEvents(context, report, providerBlock, { timeout = 2000, limit = 12 } = {}) {
+  const pending = passportBarrier({ timeout, limit });
+  const tracked = new WeakMap();
+  const counts = { failedBeforeReply: 0, failedAfterReply: 0, pathMismatch: 0, unreadable: 0,
+    overflow: 0, unmatched: 0 };
+  let submitted = false;
+  const passport = url => recognizedTikTokAuthOrigin(url.href) && /^\/passport\/(?:web|account)\//.test(url.pathname);
+  context.on('request', request => {
+    try {
+      if (request.method() !== 'POST') return;
+      const url = new URL(request.url());
+      if (!passport(url)) return;
+      report.passportRequests[submitted ? 'afterSubmit' : 'beforeSubmit']++;
+      const endpoint = /\/store_region\/?$/.test(url.pathname) ? 'region-bootstrap'
+        : /\/fido2\//.test(url.pathname) ? 'webauthn'
+        : /\/login\/?$/.test(url.pathname) ? 'credential-login' : 'other-passport';
+      if (endpoint === 'credential-login') report.passportRequests.credentialLogin++;
+      if (!pending.start(request)) { counts.overflow++; return; }
+      tracked.set(request, { endpoint, afterSubmit: submitted, received: false, failed: false });
+    } catch { pending.invalidate(); }
+  });
+  context.on('requestfailed', request => {
+    const meta = tracked.get(request);
+    if (!meta || meta.failed) return;
+    meta.failed = true;
+    pending.invalidate();
+    if (meta.received) counts.failedAfterReply++;
+    else {
+      counts.failedBeforeReply++;
+      pending.settle(request, true);
+    }
+  });
+  context.on('response', response => {
+    let request, meta;
+    try {
+      request = response.request();
+      if (request.method() !== 'POST') return;
+      const url = new URL(response.url());
+      meta = tracked.get(request);
+      if (!meta && !passport(url)) return;
+      if (response.status() === 429) providerBlock.rateLimited = true;
+      if (!meta || meta.received || meta.failed) {
+        counts.unmatched++;
+        pending.invalidate();
+        return;
+      }
+      meta.received = true;
+      if (!passport(url) || !/^\/passport\/(?:web|account)\/[a-z0-9_/-]{1,160}$/i.test(url.pathname)
+          || url.href !== new URL(request.url()).href) {
+        counts.pathMismatch++;
+        pending.invalidate();
+        // Do not read an unrecognized body. Keep any first-party stop header.
+        if (passport(url)) {
+          void Promise.resolve().then(() => response.headerValue('retry-after'))
+            .then(header => recordTikTokLoginRetry(providerBlock, header))
+            .catch(() => { counts.unreadable++; }).finally(() => pending.settle(request, true));
+        } else pending.settle(request, true);
+        return;
+      }
+      void inspectTikTokPassportReply(response, providerBlock).then(({ readable, ...safe }) => {
+        if (!readable) counts.unreadable++;
+        report.passportResponses.push({ endpoint: meta.endpoint, afterSubmit: meta.afterSubmit, ...safe });
+        pending.settle(request, !readable || meta.failed);
+      }).catch(() => { counts.unreadable++; pending.settle(request, true); });
+    } catch {
+      counts.unreadable++;
+      pending.invalidate();
+      if (meta) pending.settle(request, true);
+    }
+  });
+  return {
+    submitted() { submitted = true; },
+    isReady: pending.isReady,
+    ready: pending.ready,
+    summary: () => ({ ...counts, timedOut: pending.timedOut() }),
+  };
 }
 
 // A response can prove a stop. Only the normal trusted browser flow can prove

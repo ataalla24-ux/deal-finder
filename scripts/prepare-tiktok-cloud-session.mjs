@@ -24,6 +24,8 @@ try {
   report.localLoginNotBefore = new Date(earliest).toISOString();
   if (remote.state.sessionBlockedAt) {
     report.outcome = 'session-needs-manual-review';
+  } else if (remote.state.accessPauseUntil && !(Date.parse(remote.state.accessPauseUntil) <= Date.now())) {
+    report.outcome = 'local-login-pause';
   } else if (process.env.TIKTOK_ARTIFACT_LOOKUP === 'found') {
     const input = path.join(process.env.RUNNER_TEMP, 'tiktok-session-input', 'session.enc.json');
     if (fs.statSync(input).size > 1_000_000) throw new Error();
@@ -48,6 +50,7 @@ try {
       await client.writeState(claimed, completeCloudLogin(claimed.state, {
         runId: process.env.GITHUB_RUN_ID, outcome: attempt.outcome,
         authResponsesComplete: attempt.authResponsesComplete, retryAfterProvided: attempt.retryAfterProvided,
+        retryAt: attempt.providerBlock?.retryAt,
       }));
     }
   }

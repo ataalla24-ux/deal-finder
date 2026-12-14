@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { runBoundedTikTokLogin } from './tiktok-cloud-login-guard.js';
 import { createTikTokLoginAdapter } from './tiktok-cloud-login-browser.js';
-import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, inspectTikTokPassportReply, classifyTikTokLoginErrorText, tikTokLoginVerdict, passportBarrier } from './tiktok-cloud-login-diagnostics.js';
+import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, observeTikTokLoginEvents, classifyTikTokLoginErrorText, tikTokLoginVerdict, recordTikTokLoginRetry } from './tiktok-cloud-login-diagnostics.js';
 
 import { cloudBrowserEnvironment } from './tiktok-cloud-session-runtime.js';
 import { captureTikTokStorageState, encryptTikTokSession } from './tiktok-cloud-session.js';
@@ -20,8 +20,8 @@ const report = {
 };
 let browser, sealed, documentObserved = false;
 const providerBlock = { rateLimited: false, challenge: false, otp: false, retryAfter: false };
-const barrier = passportBarrier();
-const verdict = () => tikTokLoginVerdict(report, { documentObserved, responsesReady: barrier.isReady() });
+let barrier;
+const verdict = () => tikTokLoginVerdict(report, { documentObserved, responsesReady: barrier?.isReady() === true });
 // Local conservative pause after the actual rate-limited run 46973903630.
 // TikTok supplied no Retry-After; this is not a promised provider unblock time.
 const localLoginNotBefore = '2026-12-03T21:25:00.603Z';
@@ -44,38 +44,8 @@ try {
     // These are the official page's observed security SDKs, needed for its normal
     // login initialization. No proxy, stealth, or challenge-solving service is used.
     const observedSecurityOrigins = new Set(['https://verification.tiktokw.us', 'https://mssdk.tiktokw.us']);
-    let submittedPhase = false;
-    const requestPhase = new WeakMap();
     report.providerBlock = providerBlock;
-    let repliesObserved = 0;
-    context.on('requestfailed', request => barrier.settle(request, true));
-    context.on('request', request => {
-      requestPhase.set(request, submittedPhase);
-      try { const u = new URL(request.url());
-        if (request.method() === 'POST' && recognizedTikTokAuthOrigin(u.href) && /^\/passport\/(?:web|account)\//.test(u.pathname)) {
-          barrier.start(request);
-          report.passportRequests[submittedPhase ? 'afterSubmit' : 'beforeSubmit']++;
-          if (/\/login\/?$/.test(u.pathname) && !/\/fido2\//.test(u.pathname)) report.passportRequests.credentialLogin++;
-        }
-      } catch {}
-    });
-    context.on('response', response => {
-      const request = response.request();
-      let u;
-      try { u = new URL(response.url()); } catch { return; }
-      if (request.method() !== 'POST' || !recognizedTikTokAuthOrigin(u.href)
-          || !/^\/passport\/(?:web|account)\/[a-z0-9_/-]{1,160}$/i.test(u.pathname)) return;
-      const afterSubmit = requestPhase.get(request) === true;
-      const endpoint = /\/store_region\/?$/.test(u.pathname) ? 'region-bootstrap'
-        : /\/fido2\//.test(u.pathname) ? 'webauthn'
-        : /\/login\/?$/.test(u.pathname) ? 'credential-login' : 'other-passport';
-      if (response.status() === 429) providerBlock.rateLimited = true;
-      if (++repliesObserved > 12) { barrier.settle(request, true); return; }
-      void inspectTikTokPassportReply(response, providerBlock).then(({ readable, ...safe }) => {
-        report.passportResponses.push({ endpoint, afterSubmit, ...safe });
-        barrier.settle(request, !readable);
-      }).catch(() => barrier.settle(request, true));
-    });
+    barrier = observeTikTokLoginEvents(context, report, providerBlock);
     // Never trace, screenshot, write plaintext cookies, or print an exception in this mode.
     await context.route('**/*', async route => {
       try {
@@ -104,7 +74,7 @@ try {
     const document = await page.goto('https://www.tiktok.com/login', { waitUntil: 'domcontentloaded', timeout: 30000 });
     if (document?.status() === 429) providerBlock.rateLimited = true;
     const retry = await document?.headerValue('retry-after');
-    if (typeof retry === 'string') providerBlock.retryAfter = true;
+    recordTikTokLoginRetry(providerBlock, retry);
     documentObserved = document?.status() === 200 && retry === null;
     if (!documentObserved) {
       report.outcome = 'login-page-unavailable';
@@ -120,7 +90,7 @@ try {
         rateLimited: ui.rateLimited || providerBlock.rateLimited || providerBlock.retryAfter,
         challenge: ui.challenge || providerBlock.challenge, otp: ui.otp || providerBlock.otp }; };
       Object.assign(report, await runBoundedTikTokLogin({ ...adapter, inspect: finalState, submitOnce: async () => {
-        submittedPhase = true;
+        barrier.submitted();
         return adapter.submitOnce();
       } }, { username, password }));
       try {
@@ -154,9 +124,10 @@ try {
   else report.search.status = report.search.attempted ? 'search-failed' : 'not-attempted';
 } finally {
   // No session leaves the browser until any late responses are accounted for.
-  await barrier.ready();
+  await barrier?.ready();
   await browser?.close().catch(() => { documentObserved = false; });
-  await barrier.ready();
+  await barrier?.ready();
+  if (barrier) report.responseAudit = barrier.summary();
   Object.assign(report, verdict());
   if (report.authenticated) {
     try {

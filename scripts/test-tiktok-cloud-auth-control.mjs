@@ -10,6 +10,22 @@ test('current local pause cannot be reset by changing state to an earlier date',
   assert.equal(cloudLoginAdmission({ ...state, notBefore: '2000-01-01' }, { ...options, now: new Date('2026-12-03T20:00Z') }), 'local-login-pause');
   assert.equal(cloudLoginAdmission(state, options), 'eligible-once');
 });
+
+test('a late Retry-After persists even on incomplete replies and never shortens a longer restriction', () => {
+  const claimed = claimCloudLogin(state, options);
+  const retryAt = '2026-12-08T19:58:00.000Z';
+  const earlier = '2026-12-05T05:30:01.000Z';
+  const result = { runId: env.GITHUB_RUN_ID, outcome: 'rate-limited', now: options.now,
+    authResponsesComplete: false, retryAfterProvided: true, retryAt };
+  const saved = completeCloudLogin(claimed, result);
+  assert.equal(saved.accessPauseUntil, retryAt);
+  assert.equal(saved.attempt.authResponsesComplete, false);
+  assert.equal(cloudLoginAdmission({ ...state, accessPauseUntil: retryAt }, options), 'local-login-pause');
+  assert.equal(cloudLoginAdmission({ ...state, accessPauseUntil: 'unknown' }, options), 'local-login-pause');
+  assert.equal(completeCloudLogin({ ...claimed, accessPauseUntil: retryAt }, { ...result, retryAt: earlier }).accessPauseUntil, retryAt);
+  assert.equal(completeCloudLogin(claimed, { ...result, retryAt: 'garbage' }).accessPauseUntil, undefined);
+  assert.equal(completeCloudLogin(claimed, { ...result, retryAfterProvided: null }).accessPauseUntil, undefined);
+});
 test('a claimed or ambiguous attempt can never automatically submit again', () => {
   const claimed = claimCloudLogin(state, options);
   assert.equal(claimed.attempt.outcome, 'claimed');
