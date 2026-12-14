@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { canonicalSocialPostKey, semanticCrossPlatformOfferKey } from './deal-evidence-utils.js';
+import { validCatalogue } from './tiktok-official-clips.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
 
 const day = 86400000;
@@ -33,27 +34,32 @@ function validNow(deal, now) {
 
 function cardFor(deal, now, moderation) {
   const {url, id, collectionMode, title, mediaEvidence} = deal;
+  const catalogue=validCatalogue(deal);
   const merchant = deal.merchantName || deal.merchant || deal.brand;
   const location = deal.location || deal.distance || deal.city;
-  if (collectionMode !== 'official-api' || !visible(id) || !visible(url) || !(video.test(url) || ad.test(url))
+  if (collectionMode !== 'official-api' || !visible(id) || !(catalogue || (visible(url) && (video.test(url) || ad.test(url))))
       || !validNow(deal,now) || ![title,merchant,location].every(visible)
       || !/\b(wien|vienna|1(?:0[1-9]|1\d|2[0-3])0)\b/i.test(location) || moderationReasonForDeal(deal,moderation)
-      || (ad.test(url) && mediaEvidence?.ocr !== true && mediaEvidence?.speech !== true)) return;
+      || ((catalogue || ad.test(url)) && mediaEvidence?.ocr !== true && mediaEvidence?.speech !== true)) return;
   const fields = [title,merchant,location].map(clean);
   if (fields.some(value=>!value || value.length > 300 || unsafe(value))) return;
   const evidence = [mediaEvidence?.ocr === true && 'Videobild', mediaEvidence?.speech === true && 'Ton'].filter(Boolean).join(' und ') || 'Beitragstext';
   const date = deal.validUntil.split('-').reverse().join('.');
   const time = instant(deal.expires) ? ', '+new Date(deal.expires).toLocaleTimeString('de-AT',{timeZone:'Europe/Vienna',hour:'2-digit',minute:'2-digit'})+' Uhr' : '';
-  const digest = hash('freefinder-tiktok-review-v1:'+postKey(url));
+  const destination=catalogue ? 'https://library.tiktok.com/' : url;
+  const digest = hash('freefinder-tiktok-review-v1:'+(catalogue ? id : postKey(url)));
   const marker = 'TT2-'+digest.slice(0,24);
   const client_msg_id = [digest.slice(0,8),digest.slice(8,12),'5'+digest.slice(13,16),'a'+digest.slice(17,20),digest.slice(20,32)].join('-');
   // Untrusted content appears only in plain text. The one linked string is a
-  // validated public original. Never forward a signed URL, caption or transcript.
-  const text = 'TikTok 2 · Wiener Angebot prüfen · '+marker+'\n'+url;
+  // validated original or the library landing page with exact lookup fields.
+  // Never forward a signed URL, caption or transcript.
+  const text = 'TikTok 2 · Wiener Angebot prüfen · '+marker+'\n'+destination;
   const blocks = [
     { type:'header', text:{type:'plain_text',text:'TikTok 2 · Wiener Angebot prüfen'} },
     { type:'section', text:{type:'plain_text',text:fields.join('\n')+'\nGültig bis '+date+time+'\nQuelle: '+evidence} },
-    { type:'context', elements:[{type:'mrkdwn',text:'<'+url+'|Original öffnen> · Nur zur Prüfung · '+marker}] },
+    ...(catalogue ? [{type:'section',text:{type:'plain_text',text:'Andere kommerzielle Inhalte · Creator '+deal.library.creator+
+      ' · '+deal.sourcePublishedAt.slice(0,10)+' · ID '+deal.library.contentId}}] : []),
+    { type:'context', elements:[{type:'mrkdwn',text:'<'+destination+'|'+(catalogue?'In TikToks Bibliothek suchen':'Original öffnen')+'> · Nur zur Prüfung · '+marker}] },
   ];
   return {marker, payload:{client_msg_id,text,blocks,unfurl_links:false,unfurl_media:false,link_names:false}};
 }
@@ -78,7 +84,8 @@ function checkHistory(messages, bot, deal, card) {
       if (links.some(link=>postKey(link)===key)) duplicate = true;
       continue;
     }
-    if (!links.includes(deal.url) || (msg.user !== bot.user_id && msg.bot_id !== bot.bot_id)
+    const matches=validCatalogue(deal) ? /https:\/\/library\.tiktok\.com\/(?:[>\s]|$)/.test(msg.text) : links.includes(deal.url);
+    if (!matches || (msg.user !== bot.user_id && msg.bot_id !== bot.bot_id)
         || (msg.user && msg.user !== bot.user_id) || (msg.bot_id && msg.bot_id !== bot.bot_id)) return 'uncertain';
     return msg.ts;
   }

@@ -67,3 +67,15 @@ test('a failed attempt rotates behind unseen videos without being classified as 
   assert.equal(result.attempts[source.key],+now);
   assert.equal(selectClips(clips,result.checks,new Set(),{},result.attempts)[0].key,'unseen');
 });
+test('a current ad needs recent delivery and a separate explicit offer period even when it started earlier',()=>{
+  const counts={};
+  const item={...ad,first_shown_date:20261015,last_shown_date:'2026-12-13'};
+  const clip=clipSource({kind:'ads',hit:{id:ad.id,advertiser:'Lokales Café'},item},now,counts);
+  assert.equal(counts.olderFirstDelivery,1);
+  assert.equal(assessClip(clip,{speech:safe},now).deal.sourcePublishedAtSource,'ad-last-shown-day');
+  assert.equal(assessClip(clip,{speech:'Nur heute Kaffee gratis in Wien'},now).deal,undefined);
+  assert.equal(assessClip(clip,{speech:'Kaffee gratis in Wien'},now).deal,undefined);
+  for(const last_shown_date of [20261011,20261129,20261231,20261131]) {
+    assert.equal(clipSource({kind:'ads',hit:{id:ad.id},item:{...item,last_shown_date}},now),undefined);
+  }
+});

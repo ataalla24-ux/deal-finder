@@ -17,30 +17,46 @@ const excluded=/vorteilsclub|freefinder/i;
 const safeLabel=s=>typeof s==='string' && !/[<>@|\\\p{C}]|www\.|https?:/iu.test(s) && s.trim().length<=100 ? s.trim() : '';
 
 function firstShown(value) {
-  const match=/^(20\d\d)(\d\d)(\d\d)$/.exec(String(value));
+  const text=String(value);
+  const match=/^(20\d\d)(\d\d)(\d\d)$/.exec(text) || /^(20\d\d)-(\d\d)-(\d\d)$/.exec(text);
   if(!match)return;
   const date=match.slice(1).join('-');
   const ms=Date.parse(date+'T00:00:00Z');
   if (Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10)===date) return ms;
 }
 
-export function clipSource({kind,hit,item},now) {
+export function clipSource({kind,hit,item},now,diagnostics={}) {
   const ad=kind==='ads';
+  const tally=category=>{diagnostics[category]=(diagnostics[category]||0)+1;};
   const id=hit.id;
-  if (!['ads','commercial'].includes(kind) || !/^[a-zA-Z0-9_-]{1,128}$/.test(id) || String(item.id)!==id) return;
-  if (ad && (!/^[1-9]\d{0,21}$/.test(id) || String(item.status).toLowerCase()!=='active'))return;
-  const at=ad ? firstShown(item.first_shown_date) : hit.createTime*1000;
-  if(!dated(at)||at>+now||+now-at>7*day)return;
+  if (!['ads','commercial'].includes(kind) || !/^[a-zA-Z0-9_-]{1,128}$/.test(id) || String(item.id)!==id)
+    return tally('invalidIdentity');
+  if (ad && !/^[1-9]\d{0,21}$/.test(id))return tally('nonNumericAdId');
+  if (ad && String(item.status).toLowerCase()!=='active')return tally(item.status==null?'missingStatus':'inactive');
+  const first=ad ? firstShown(item.first_shown_date) : hit.createTime*1000;
+  if(!dated(first)||first>+now)return tally('invalidDate');
+  const last=ad && item.last_shown_date!=null ? firstShown(item.last_shown_date) : first;
+  if(!dated(last)||last>+now||last<first)return tally('invalidLastShown');
+  if(+now-last>7*day)return tally('old');
+  // An active, recently delivered ad may have started before this week.
+  // Never infer its offer period or original upload time from delivery.
+  if(ad && +now-first>7*day)tally('olderFirstDelivery');
+  const at=last;
   const videos=Array.isArray(item.videos)?item.videos:[item.video];
   const direct=videos.find(v=>isTikTokMediaUrl(v?.url) && (v.status==null||String(v.status).toLowerCase()==='active'));
-  if(!direct)return;
+  if(!direct)return tally(videos.some(v=>v?.url)?'unsupportedMedia':'noVideo');
   const merchant=safeLabel(hit.advertiser);
-  if(excluded.test([merchant,item.creator?.username,hit.url].join(' ').replace(/[._ -]/g,'')))return;
+  if(excluded.test([merchant,item.creator?.username,hit.url].join(' ').replace(/[._ -]/g,'')))return tally('excluded');
   // Do not turn a library content identifier into a made-up public video.
   // An unrelated share URL alongside a CDN video is not a match either.
   const link=hit.url && canonical.test(hit.url) && hit.url.endsWith('/'+direct.id) ? hit.url : '';
   const url=ad?'https://library.tiktok.com/ads/detail/?ad_id='+id:link;
-  return {kind,key:hash(kind+':'+id),url,at,merchant,media:direct.url};
+  const handle=item.creator?.username;
+  const library=!ad && !url && typeof handle==='string' && /^[a-zA-Z0-9._-]{2,40}$/.test(handle) &&
+    !handle.endsWith('.') && !handle.includes('..') ? {creator:handle,contentId:id} : null;
+  tally(url?'permalink':library?'catalogue':'noReference');
+  return {kind,key:hash(kind+':'+id),url,at,merchant,media:direct.url,
+    ...(library && {library}),...(ad && {first})};
 }
 
 export function clipHistory(previous,now) {
@@ -56,7 +72,7 @@ export function clipHistory(previous,now) {
 export function selectClips(clips,checks,known,moderation,attempts={}) {
   const unique=new Set(), candidates={ads:[],commercial:[]};
   for (const clip of clips) {
-    if(!clip||checks[clip.key]||unique.has(clip.key)||known.has(clip.url)||
+    if(!clip||checks[clip.key]||unique.has(clip.key)||(clip.url && known.has(clip.url))||known.has('tt-media-'+clip.key)||
       (clip.url && moderationReasonForDeal({url:clip.url,brand:clip.merchant},moderation)))continue;
     unique.add(clip.key);
     candidates[clip.kind].push(clip);
@@ -64,7 +80,7 @@ export function selectClips(clips,checks,known,moderation,attempts={}) {
   // A large, truncated or temporarily inaccessible video must not occupy
   // a slot ahead of every untried clip in each consecutive collection.
   const prioritize=(a,b)=>(attempts[a.key]||0)-(attempts[b.key]||0) || Number(/wien|vienna/i.test(b.merchant))-Number(/wien|vienna/i.test(a.merchant))
-    ||Number(Boolean(b.url))-Number(Boolean(a.url)) || b.at-a.at;
+    ||Number(Boolean(b.url || b.library))-Number(Boolean(a.url || a.library)) || b.at-a.at;
   const ads=candidates.ads.sort(prioritize), other=candidates.commercial.sort(prioritize);
   return [...ads.slice(0,4),...other.slice(0,2),...ads.slice(4),...other.slice(2)].slice(0,maxClips);
 }
@@ -80,6 +96,14 @@ function clean(value) {
       const amount=numbers.get(n.toLowerCase())||(/^\d{1,3}$/.test(n)&&+n<=100?n:null);
       return amount ? amount+' %' : s;
     });
+}
+export function validCatalogue(source) {
+  const record=source?.library;
+  if(!record || source.url!=='' || typeof record.contentId!=='string' || typeof record.creator!=='string' ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(record.contentId) || !/^[a-zA-Z0-9._-]{2,40}$/.test(record.creator) ||
+      record.creator.includes('..') || record.creator.endsWith('.') || excluded.test(record.creator.replace(/[._-]/g,'')))return false;
+  const key=hash('commercial:'+record.contentId);
+  return source.key===key || source.id==='tt-media-'+key;
 }
 export function assessClip(source,result,now) {
   const ocr=clean(result.ocr),speech=clean(result.speech);
@@ -106,7 +130,7 @@ export function assessClip(source,result,now) {
   // to the first display day, or reuse an ad's run dates for offer expiry.
   const ad=source.kind==='ads';
   if(ad && /\b(?:heute|morgen|today|tomorrow)\b/i.test(caption))return {...assessed,status:'unconfirmed'};
-  if(!(ad?adLink:canonical).test(source.url)||!safeLabel(source.merchant))return {...assessed,status:'unlinked'};
+  if((!(ad?adLink:canonical).test(source.url) && !validCatalogue(source))||!safeLabel(source.merchant))return {...assessed,status:'unlinked'};
   if(!period)return {...assessed,status:'unconfirmed'};
   const proof=[ocr,speech].find(line=>line && assessOfferEvidence(line,seconds,now).offer);
   if (!proof)return {...assessed,status:'unusable'};
@@ -117,7 +141,8 @@ export function assessClip(source,result,now) {
   const deal={id:'tt-media-'+source.key,source:'TikTok',url,brand:merchant,merchantName:merchant,merchant,
     title:section,description:section,location:'Wien',collectionMode:'official-api',
     mediaEvidence:{ocr:!!ocr,speech:!!speech},sourcePublishedAt:new Date(source.at).toISOString(),
-    sourcePublishedAtSource:ad?'ad-first-shown-day':'tiktok-timestamp',
+    ...(source.library && {library:source.library}),
+    sourcePublishedAtSource:ad ? (source.first===source.at?'ad-first-shown-day':'ad-last-shown-day') : 'tiktok-timestamp',
     validFrom:period.validFrom||'',validUntil:period.validUntil,expires:period.expires||period.validUntil,
     expirySource:'tiktok-media',dateConfidence:'review-required'};
   return {...assessed,deal};
@@ -173,22 +198,23 @@ export async function inspectClips({clips,checks,attempts={},analyze,now,fetchMe
 
 export function addClipDeals(reviewed,clips,options) {
   const all=[...options.knownDeals,...reviewed.deals];
-  const urls=new Set(all.map(row=>row.url));
+  const urls=new Set(all.map(row=>row.url).filter(Boolean));
+  const ids=new Set(all.map(row=>row.id));
   const keys=new Set([...options.seenPostKeys,...all.map(row=>canonicalSocialPostKey(row.url))].filter(Boolean));
   const offers=new Set(all.map(row=>semanticCrossPlatformOfferKey(row)).filter(Boolean));
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'}).format(options.now);
   for(const deal of clips) {
     reviewed.counts.received++;
-    if(!deal?.mediaEvidence || (!canonical.test(deal.url) && !adLink.test(deal.url)) ||
+    if(!deal?.mediaEvidence || (!canonical.test(deal.url) && !adLink.test(deal.url) && !validCatalogue(deal)) ||
        !deal.validUntil || deal.validUntil<today || (deal.validFrom && deal.validFrom>today) ||
        (deal.expires.includes('T') && Date.parse(deal.expires)<=+options.now) ||
        moderationReasonForDeal(deal,options.moderation)){reviewed.counts.rejected++;continue;}
     const offer=semanticCrossPlatformOfferKey(deal),post=canonicalSocialPostKey(deal.url);
-    if(urls.has(deal.url)||(offer&&offers.has(offer))||(post&&keys.has(post))) {
+    if(ids.has(deal.id)||(deal.url && urls.has(deal.url))||(offer&&offers.has(offer))||(post&&keys.has(post))) {
       reviewed.counts.duplicate++;continue;
     }
     if(reviewed.deals.length>=120){reviewed.counts.capacity++;continue;}
-    urls.add(deal.url);offers.add(offer);keys.add(post);
+    ids.add(deal.id);if(deal.url)urls.add(deal.url);offers.add(offer);keys.add(post);
     reviewed.added.push(deal);reviewed.deals.push(deal);reviewed.counts.accepted++;
   }
 }

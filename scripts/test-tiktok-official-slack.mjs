@@ -194,3 +194,24 @@ test('rate limit deadlines start on receipt and survive subsequent invocations, 
   }
 });
 
+test('a library-only clip identifies its real commercial record without creating a fake TikTok link or sharing media',async()=>{
+  const {clipSource,assessClip}=await import('../scraper/tiktok-official-clips.js');
+  const id='vTestExample1';
+  const hit={id,advertiser:'Testladen',createTime:+now/1000-300};
+  const item={id,creator:{username:'testladen'},videos:[{url:'https://example.tiktokcdn.com/ad?sign=private'}]};
+  const clip=clipSource({kind:'commercial',item,hit},now);
+  const {deal}=assessClip(clip,{ocr:'In Wien. Gültig bis 20.12.2026.',speech:'Zweiter Kaffee gratis.'},now);
+  assert.equal(deal.url,'');
+  const sender=fixture([deal]);
+  assert.equal((await sender.run()).counts.sent,1);
+  const body=JSON.parse(sender.calls.at(-1).params.body);
+  assert.match(body.text,/https:\/\/library\.tiktok\.com\//);
+  assert.match(JSON.stringify(body.blocks),/vTestExample1/);
+  assert.doesNotMatch(JSON.stringify(body),/tiktokcdn|sign=private|\/video\//);
+  const control=fixture([{...deal,library:{creator:'other',contentId:'wrong'}}]);
+  assert.equal((await control.run()).counts.suppressed,1);
+  const replay=fixture([deal],{},{
+    'conversations.history':()=>history([{text:body.text,ts,user:'UBOT',bot_id:'BBOT'}]),
+  });
+  assert.equal((await replay.run()).counts.recovered,1);
+});

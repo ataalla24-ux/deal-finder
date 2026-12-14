@@ -71,12 +71,12 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
   if (!Array.isArray(prior.deals)) throw Error('invalid-queue');
   const known = new Set([...prior.deals,...(stored?.deals || [])].map(row => row.url));
   const publicLinks = [...selected.leads.map(row => row.url), ...readKnownTikTokLinks(docs, { now })];
-  const clips = [];
+  const clips = [], sources={ads:{},commercial:{}};
   const checks=cloud ? clipHistory(previous,now) : {};
   const pause=previous?.mediaHold;
   const paused=pause!=null && !(Date.parse(pause)<=+now);
   const onMedia=cloud?.media && !cloud.resume && !paused ? input=>{
-    const clip=clipSource(input,now);
+    const clip=clipSource(input,now,sources[input.kind]);
     if(clip)clips.push(clip);
   } : undefined;
   const result = await collectOfficial({ onMedia, verifyOriginals:true, inputs:cloud?.resume ? {} : inputs, previous, browserReport,
@@ -91,8 +91,8 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
     report.mediaHold=paused ? (Number.isFinite(Date.parse(pause)) ? pause : 'review') : null;
     report.slackHold=previous.slackHold||null;
     const libraryReady=!report.holds.library && ['commercial','ads'].every(name=>report.lanes[name].status==='completed');
-    const chosen=onMedia && libraryReady ? selectClips(clips,checks,known,moderation,report.mediaAttempts) : [];
-    report.media={status:paused?'paused':cloud.resume?'skipped':!onMedia?'unavailable':
+    const chosen=onMedia && libraryReady ? selectClips(clips,checks,new Set([...known,...stored.deals.map(d=>d.id)]),moderation,report.mediaAttempts) : [];
+    report.media={sources,status:paused?'paused':cloud.resume?'skipped':!onMedia?'unavailable':
       !libraryReady?'api-unavailable':chosen.length?'pending':'no-new-media',available:clips.length,selected:chosen.length};
     if (chosen.length) write(path.join(temp,mediaFile),{at:report.lastUpdated,clips:chosen});
     report.reviewOnly = Boolean(cloud.resume);
@@ -151,7 +151,7 @@ export async function mediaStep({base=root,temp,analyze,fetchMedia,now=new Date(
   if (handoff.at!==data.at) throw Error('invalid-media-batch');
   const save=({stats,hold,checks,attempts})=>{
     report.mediaAttempts=attempts;
-    report.media={...stats,available:report.media.available};
+    report.media={...stats,available:report.media.available,sources:report.media.sources};
     report.mediaHold=hold;
     report.mediaChecks=checks;
     write(file,report);

@@ -68,7 +68,7 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
   const ads = kind === 'ads';
   const path = ads ? '/v2/research/adlib/ad/query/' : '/v2/research/adlib/commercial_content/query/';
   const fields = ads ? 'ad.id,ad.videos,advertiser.business_name' : 'id,create_timestamp,brand_names,videos';
-  const mediaFields = ads ? fields + ',ad.first_shown_date,ad.status' : fields + ',creator';
+  const mediaFields = ads ? fields + ',ad.first_shown_date,ad.last_shown_date,ad.status' : fields + ',creator';
   const filters = ads ? { country_code_list: ['AT'], ad_published_date_range: range }
     : { creator_country_code: 'AT', content_published_date_range: range };
   if (ads && onMedia) Object.assign(filters, { ad_type: 'VIDEO', ad_status: 'ACTIVE' });
