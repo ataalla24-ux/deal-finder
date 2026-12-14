@@ -104,6 +104,9 @@ test('local hashtag matching handles exact German spellings, all postcodes and u
   assert.deepEqual(captionHashtags('#Landstraße #RudolfsheimFuenfhaus #Wa\u0308hring #Doebling').districts, [3,15,18,19]);
   assert.deepEqual(captionHashtags('sale#free #freezer #glutenfree #free_shipping #1010wiener #rabattcode'),
     { districts: [], topics: [] });
+  assert.deepEqual(captionHashtags('#GratisDöner #gratiskaffee #GRATISFRÜHSTÜCK #GratisWaffel #freepunsch #freemeal #lunchdeal #1plus1').topics,
+    ['gratis', 'free', 'offer', 'discount']);
+  assert.deepEqual(captionHashtags('#freedomtravel #freezeyourbeans #newopeninghours #gutscheinidee #freecoffeehouse').topics, []);
   assert.deepEqual(captionHashtags('https://x.at/#1010wien www.x.at/?q=#free ##rabatt ##wien1 #gratis.pro #gratis-abo /#gratis'),
     { districts: [], topics: [] });
   const row = (id, caption) => ({ context: { sourceName: '@merchant' }, item: { id, caption } });

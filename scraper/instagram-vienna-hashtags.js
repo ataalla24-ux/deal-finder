@@ -16,11 +16,14 @@ export const VIENNA_DISTRICTS = Object.freeze([
 
 const captionTerms = {
   opening: ['neueröffnung', 'neueröffnungen', 'neueroeffnung', 'neueroeffnungen', 'newopening', 'grandopening',
-    'openingvienna', 'neueröffnungwien', 'neueroeffnungwien', 'wienneueröffnung'],
-  discount: ['rabatt', 'rabatte', 'rabattaktion', 'rabattwien', 'wienrabatte', 'discount', 'gutschein', 'wiengutschein'],
-  offer: ['aktion', 'aktionen', 'wienaktion', 'angebot', 'angebote', 'wienangebot', 'angebotewien', 'deal', 'deals'],
-  free: ['free', 'freefood', 'freewien', 'viennafree', 'freefoodvienna'],
-  kostenlos: ['kostenlos', 'wienkostenlos', 'kostenlosinwien'],
+    'eröffnung', 'eroeffnung', 'eröffnungsfeier', 'eroeffnungsfeier', 'eröffnungsangebot', 'openingparty',
+    'openingvienna', 'neueröffnungwien', 'neueroeffnungwien', 'wienneueröffnung', 'wieneröffnung'],
+  discount: ['rabatt', 'rabatte', 'rabattaktion', 'rabattwien', 'wienrabatte', 'discount', 'gutschein', 'wiengutschein',
+    'gutscheine', 'gutscheinaktion', '1plus1', '2for1'],
+  offer: ['aktion', 'aktionen', 'wienaktion', 'angebot', 'angebote', 'wienangebot', 'angebotewien', 'deal', 'deals',
+    'mittagsangebot', 'lunchdeal', 'happyhour', 'happyhourwien'],
+  free: ['free', 'freefood', 'freewien', 'viennafree', 'freefoodvienna', 'freebiesalert'],
+  kostenlos: ['kostenlos', 'wienkostenlos', 'kostenlosinwien', 'kostenfrei', 'kostenlosessen'],
   gratis: ['gratis', 'gratisessen', 'gratiswien', 'gratisinwien', 'wiengratis'],
 };
 
@@ -83,6 +86,15 @@ for (const [index, terms] of VIENNA_DISTRICTS.entries()) {
 const topicByTag = new Map(searches);
 for (const [topic, words] of Object.entries(captionTerms)) {
   for (const word of words) topicByTag.set(word, topic);
+}
+// Exact food compounds only. A prefix like "free" can also mean "freedom"
+// or "freezer", and "glutenfree" has no price implication.
+const compounds = new Map([
+  ['gratis', ['kaffee', 'frühstück', 'fruehstueck', 'döner', 'doener', 'waffel', 'punsch', 'pizza', 'eis', 'burger']],
+  ['free', ['meal', 'coffee', 'punsch', 'breakfast', 'pizza', 'icecream', 'burger']],
+]);
+for (const [prefix, products] of compounds) {
+  for (const product of products) topicByTag.set(prefix + product, prefix);
 }
 
 export function captionHashtags(caption) {
