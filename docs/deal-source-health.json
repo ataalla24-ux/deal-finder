@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T21:45:00.618Z",
+  "generatedAt": "2026-12-14T22:24:36.093Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,10 +54,10 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T21:38:07.947Z",
+      "feedbackUpdatedAt": "2026-12-14T21:56:31.650Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 22,
+        "confirmedSlack": 21,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -129,6 +129,13 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 59,
+        "totalDeals": 78,
+        "fresh1dCount": 9
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 50,
@@ -136,25 +143,18 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 49,
-        "totalDeals": 78,
-        "fresh1dCount": 9
-      },
-      {
-        "sourceKey": "gutscheine",
-        "sourceLabel": "Gutscheine.at",
-        "coverageScore": 38,
-        "totalDeals": 32,
-        "fresh1dCount": 32
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 31,
+        "coverageScore": 45,
         "totalDeals": 39,
         "fresh1dCount": 13
+      },
+      {
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 24,
+        "totalDeals": 37,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -215,10 +215,10 @@
         "totalDeals": 4
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 47,
-        "totalDeals": 35
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 48,
+        "totalDeals": 78
       }
     ],
     "topSourcesToFix": [
@@ -1273,9 +1273,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 51,
-      "coverageScore": 49,
+      "coverageScore": 59,
       "precisionScore": 65,
-      "sourceWeightScore": 46
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "member-benefits",
@@ -1375,9 +1375,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 34,
-      "coverageScore": 31,
+      "coverageScore": 45,
       "precisionScore": 41,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 35
     },
     {
       "sourceKey": "power",
@@ -1711,7 +1711,7 @@
       "uniqueDeals": 32,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 32,
+      "fresh1dCount": 0,
       "fresh7dCount": 32,
       "viennaCount": 0,
       "foodDrinkCount": 1,
@@ -1738,7 +1738,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 1,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0,
       "foodDrinkRate": 0,
@@ -1783,15 +1783,16 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 25,
-      "coverageScore": 38,
-      "precisionScore": 28,
-      "sourceWeightScore": 28
+      "missionFitScore": 3,
+      "coverageScore": 15,
+      "precisionScore": 16,
+      "sourceWeightScore": 14
     },
     {
       "sourceKey": "gottesdienste",
