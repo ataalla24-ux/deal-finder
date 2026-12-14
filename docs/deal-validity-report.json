@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-14T16:29:40.885Z",
+  "generatedAt": "2026-12-14T16:35:52.649Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 341,
-    "allowed": 0,
+    "total": 342,
+    "allowed": 1,
     "blocked": 341,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 258,
       "älter als 7 Tage (2020-04-25)": 1,
@@ -223,10 +223,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 6,
-        "allowed": 0,
+        "total": 7,
+        "allowed": 1,
         "blocked": 6,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 3,
           "sonstiges": 3
@@ -266,7 +266,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18102014123441224",
+      "title": "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!",
+      "brand": "Digitalestempelkarte",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/Dg7t2dVIson/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Einlöseanleitung gehört in die Details; Produkt und Vorteil als Titel verwenden; Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-14T14:55:09.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-17T16:24:56.734Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -904,7 +922,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-14T16:29:11.131Z",
+      "sourceDate": "2026-12-14T16:33:49.136Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -5295,7 +5313,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5303,7 +5320,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-x6otri",
@@ -6986,23 +7003,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49335018254",
-    "headSha": "ede394fa906c804194d43e5d2f619d79481daa75",
-    "checkoutSha": "c8c01ace87c1a4d531eca8bb0aa61f935048b7d0",
+    "runId": "49336433320",
+    "headSha": "bf5b80e1c6baceba28721b456d8abc3dd9d4efe4",
+    "checkoutSha": "bf5b80e1c6baceba28721b456d8abc3dd9d4efe4",
     "triggeringRun": {
-      "runId": "49334503945",
-      "headSha": "b13f0289c7222cbfbf7a24b41d24d30813ae4110",
+      "runId": "49334208569",
+      "headSha": "ccca7279526ae94e4809b64ef8b20903537dfb46",
       "event": "workflow_dispatch",
-      "name": "TikTok manual deal scan",
-      "startedAt": "2026-12-14T16:25:23.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49334503945"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-14T16:24:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49334208569"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49335018254"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49336433320"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-14T16:29:40.915Z",
+    "checkedAt": "2026-12-14T16:35:53.007Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -7087,7 +7104,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-14T16:29:40.917Z",
+    "checkedAt": "2026-12-14T16:35:53.009Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
