@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:44:09.660Z",
+  "generatedAt": "2026-12-14T10:56:27.964Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T10:43:34.371Z",
+      "feedbackUpdatedAt": "2026-12-14T10:45:16.629Z",
       "lastPublicCheck": "2026-12-14T02:33:20.993Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 669,
-    "uniqueCandidates": 644,
-    "distinctCandidates": 655,
+    "totalCandidates": 638,
+    "uniqueCandidates": 613,
+    "distinctCandidates": 624,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 68,
-        "totalDeals": 81
+        "healthScore": 66,
+        "totalDeals": 70
       },
       {
         "sourceKey": "firecrawl2",
@@ -120,10 +120,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "missionFitScore": 53,
-        "totalDeals": 81
+        "totalDeals": 36
       }
     ],
     "topCoverageSources": [
@@ -131,35 +131,35 @@
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
-        "totalDeals": 148,
+        "totalDeals": 143,
+        "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "coverageScore": 50,
+        "totalDeals": 101,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 52,
-        "totalDeals": 81,
+        "coverageScore": 48,
+        "totalDeals": 70,
         "fresh1dCount": 13
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 49,
-        "totalDeals": 101,
-        "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 39,
-        "totalDeals": 36,
-        "fresh1dCount": 36
+        "coverageScore": 38,
+        "totalDeals": 32,
+        "fresh1dCount": 32
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 25,
-        "totalDeals": 30,
+        "coverageScore": 27,
+        "totalDeals": 29,
         "fresh1dCount": 13
       }
     ],
@@ -185,8 +185,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 66,
-        "totalDeals": 81
+        "precisionScore": 64,
+        "totalDeals": 70
       },
       {
         "sourceKey": "tiktok-browser",
@@ -196,12 +196,6 @@
       }
     ],
     "topWeightedSources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 81
-      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
@@ -215,16 +209,22 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 57,
+        "totalDeals": 70
+      },
+      {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "sourceWeightScore": 50,
         "totalDeals": 4
       },
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "sourceWeightScore": 49,
-        "totalDeals": 101
+        "totalDeals": 36
       }
     ],
     "topSourcesToFix": [
@@ -313,15 +313,15 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 81,
-      "uniqueDeals": 75,
+      "totalDeals": 70,
+      "uniqueDeals": 64,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
       "fresh1dCount": 13,
-      "fresh7dCount": 66,
-      "viennaCount": 72,
-      "foodDrinkCount": 45,
-      "promoCount": 38,
+      "fresh7dCount": 62,
+      "viennaCount": 62,
+      "foodDrinkCount": 34,
+      "promoCount": 32,
       "missingUrlCount": 0,
       "sampleTitles": [
         "👇 🍗 Team Klassiker: Munchos Special (1/2 Hähnchen, 1 Beilage) – 12,90 € 🧆 Team Veggie: Falafel Bomb – 9,90 € 🤷 Team Unentschlossen: This",
@@ -360,16 +360,16 @@
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0.2,
-      "fresh7dRate": 0.8,
+      "fresh7dRate": 0.9,
       "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
+      "foodDrinkRate": 0.5,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
+      "averageQualityScore": 86.4,
       "topCategories": [
         {
           "value": "essen",
-          "count": 37
+          "count": 27
         },
         {
           "value": "shopping",
@@ -377,7 +377,7 @@
         },
         {
           "value": "kaffee",
-          "count": 8
+          "count": 7
         },
         {
           "value": "kultur",
@@ -395,11 +395,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 50
+          "count": 42
         },
         {
           "value": "gratis",
-          "count": 26
+          "count": 23
         },
         {
           "value": "freebie",
@@ -411,11 +411,11 @@
         }
       ],
       "issues": [],
-      "healthScore": 68,
-      "missionFitScore": 53,
-      "coverageScore": 52,
-      "precisionScore": 66,
-      "sourceWeightScore": 60
+      "healthScore": 66,
+      "missionFitScore": 49,
+      "coverageScore": 48,
+      "precisionScore": 64,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "firecrawl2",
@@ -622,9 +622,9 @@
       ],
       "healthScore": 58,
       "missionFitScore": 53,
-      "coverageScore": 23,
+      "coverageScore": 24,
       "precisionScore": 53,
-      "sourceWeightScore": 48
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "gastro2",
@@ -738,7 +738,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 49,
+      "coverageScore": 50,
       "precisionScore": 47,
       "sourceWeightScore": 49
     },
@@ -765,9 +765,9 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-13T10:09:56.264Z",
-        "finishedAt": "2026-12-13T10:10:09.860Z",
-        "observedAt": "2026-12-13T10:10:09.860Z",
+        "startedAt": "2026-12-14T10:54:57.530Z",
+        "finishedAt": "2026-12-14T10:55:13.619Z",
+        "observedAt": "2026-12-14T10:55:13.619Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-joe.json",
         "counts": {
@@ -778,7 +778,7 @@
           "acceptedDeals": 9,
           "rejectedDeals": 0
         },
-        "durationMs": 13596,
+        "durationMs": 16089,
         "rejectedByReason": {},
         "errorCount": 3,
         "lastSuccessfulAt": null
@@ -1197,14 +1197,14 @@
       "file": "deals-pending-vienna-promo-radar.json",
       "inventoryAvailable": true,
       "sourceLabel": "Vienna Promo Radar",
-      "totalDeals": 148,
-      "uniqueDeals": 144,
+      "totalDeals": 143,
+      "uniqueDeals": 139,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 2,
       "viennaCount": 0,
-      "foodDrinkCount": 67,
+      "foodDrinkCount": 66,
       "promoCount": 26,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -1234,15 +1234,15 @@
       "foodDrinkRate": 0.5,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 37.7,
+      "averageQualityScore": 37.9,
       "topCategories": [
         {
           "value": "essen",
-          "count": 49
+          "count": 48
         },
         {
           "value": "reisen",
-          "count": 38
+          "count": 36
         },
         {
           "value": "shopping",
@@ -1254,7 +1254,7 @@
         },
         {
           "value": "fitness",
-          "count": 12
+          "count": 11
         },
         {
           "value": "beauty",
@@ -1264,7 +1264,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 124
+          "count": 119
         },
         {
           "value": "gratis",
@@ -1286,212 +1286,6 @@
       "coverageScore": 66,
       "precisionScore": 30,
       "sourceWeightScore": 34
-    },
-    {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 38,
-      "uniqueDeals": 38,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 14,
-      "foodDrinkCount": 27,
-      "promoCount": 14,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!",
-        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-14T05:55:34.994Z",
-        "finishedAt": "2026-12-14T05:55:55.480Z",
-        "observedAt": "2026-12-14T05:55:55.480Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 38,
-          "normalizedCandidates": 38,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 38,
-          "rejectedDeals": 0
-        },
-        "durationMs": 20486,
-        "rejectedByReason": {},
-        "errorCount": 14,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.4,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 60.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 19
-        },
-        {
-          "value": "technik",
-          "count": 6
-        },
-        {
-          "value": "trinken",
-          "count": 6
-        },
-        {
-          "value": "kaffee",
-          "count": 5
-        },
-        {
-          "value": "sport",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 29
-        },
-        {
-          "value": "gratis",
-          "count": 6
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 42,
-      "coverageScore": 24,
-      "precisionScore": 51,
-      "sourceWeightScore": 35
-    },
-    {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 36,
-      "uniqueDeals": 36,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 36,
-      "fresh7dCount": 36,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "50% Rabatt auf jedes ÖBB Standard-Ticket",
-        "Fashion-Deals mit bis zu 70% Rabatt im ABOUT YOU Outlet",
-        "Bis zu 60% Rabatt auf ausgewählte Norton-Abos für zwei Jahre"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 46,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0.1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 45.8,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 30
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "reisen",
-          "count": 1
-        },
-        {
-          "value": "sport",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 30
-        },
-        {
-          "value": "gutschein",
-          "count": 4
-        },
-        {
-          "value": "gratis",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 25,
-      "coverageScore": 39,
-      "precisionScore": 28,
-      "sourceWeightScore": 28
     },
     {
       "sourceKey": "events",
@@ -1702,24 +1496,24 @@
       "sourceWeightScore": 27
     },
     {
-      "sourceKey": "member-benefits",
-      "file": "deals-pending-member-benefits.json",
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
       "inventoryAvailable": true,
-      "sourceLabel": "Member Benefits",
-      "totalDeals": 30,
-      "uniqueDeals": 30,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 32,
+      "uniqueDeals": 32,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 13,
-      "fresh7dCount": 13,
+      "fresh1dCount": 32,
+      "fresh7dCount": 32,
       "viennaCount": 0,
-      "foodDrinkCount": 6,
-      "promoCount": 19,
+      "foodDrinkCount": 1,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
-        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
+        "50% Rabatt auf jedes ÖBB Standard-Ticket",
+        "Fashion-Deals mit bis zu 70% Rabatt im ABOUT YOU Outlet",
+        "Bis zu 60% Rabatt auf ausgewählte Norton-Abos für zwei Jahre"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -1731,77 +1525,66 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
+        "confirmedSlack": 46,
+        "confirmedApproved": 1,
         "observedPublic": 0
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.4,
-      "fresh7dRate": 0.4,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
       "viennaRate": 0,
-      "foodDrinkRate": 0.2,
-      "promoRate": 0.6,
+      "foodDrinkRate": 0,
+      "promoRate": 0.1,
       "missingUrlRate": 0,
-      "averageQualityScore": 50,
+      "averageQualityScore": 45.6,
       "topCategories": [
         {
-          "value": "kultur",
-          "count": 9
+          "value": "shopping",
+          "count": 26
         },
         {
-          "value": "shopping",
-          "count": 7
+          "value": "beauty",
+          "count": 3
         },
         {
           "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
+          "count": 1
         },
         {
           "value": "reisen",
-          "count": 2
+          "count": 1
+        },
+        {
+          "value": "sport",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 15
-        },
-        {
-          "value": "gratis",
-          "count": 8
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 2
+          "count": 27
         },
         {
           "value": "gutschein",
-          "count": 1
+          "count": 3
+        },
+        {
+          "value": "gratis",
+          "count": 2
         }
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
         "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 33,
-      "coverageScore": 25,
-      "precisionScore": 37,
-      "sourceWeightScore": 30
+      "missionFitScore": 25,
+      "coverageScore": 38,
+      "precisionScore": 28,
+      "sourceWeightScore": 28
     },
     {
       "sourceKey": "gottesdienste",
@@ -1867,9 +1650,222 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 17,
+      "coverageScore": 18,
       "precisionScore": 36,
       "sourceWeightScore": 27
+    },
+    {
+      "sourceKey": "member-benefits",
+      "file": "deals-pending-member-benefits.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Member Benefits",
+      "totalDeals": 29,
+      "uniqueDeals": 29,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 13,
+      "fresh7dCount": 13,
+      "viennaCount": 0,
+      "foodDrinkCount": 5,
+      "promoCount": 19,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
+        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
+        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.4,
+      "fresh7dRate": 0.4,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.2,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 49.4,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 9
+        },
+        {
+          "value": "shopping",
+          "count": 7
+        },
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 15
+        },
+        {
+          "value": "gratis",
+          "count": 8
+        },
+        {
+          "value": "bogo",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 35,
+      "coverageScore": 27,
+      "precisionScore": 39,
+      "sourceWeightScore": 31
+    },
+    {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 28,
+      "uniqueDeals": 28,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 14,
+      "foodDrinkCount": 18,
+      "promoCount": 12,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
+        "KitchenAid Küchenmaschine kaufen und Gratis Zubehör sichern!",
+        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-14T05:55:34.994Z",
+        "finishedAt": "2026-12-14T05:55:55.480Z",
+        "observedAt": "2026-12-14T05:55:55.480Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 38,
+          "normalizedCandidates": 38,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 38,
+          "rejectedDeals": 0
+        },
+        "durationMs": 20486,
+        "rejectedByReason": {},
+        "errorCount": 14,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.4,
+      "missingUrlRate": 0,
+      "averageQualityScore": 65.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 12
+        },
+        {
+          "value": "technik",
+          "count": 6
+        },
+        {
+          "value": "trinken",
+          "count": 5
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "sport",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 21
+        },
+        {
+          "value": "gratis",
+          "count": 5
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 40,
+      "coverageScore": 20,
+      "precisionScore": 51,
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "vienna-websites",
@@ -1917,7 +1913,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 13,
+        "confirmedSlack": 14,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
