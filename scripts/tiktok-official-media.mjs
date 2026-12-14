@@ -39,13 +39,29 @@ function sandbox(dir,temp,program,args,timeout) {
   }
   // Root only sets up the mount and network namespaces on the hosted VM.
   // Drop to the unprivileged runner user before any media parser executes.
-  cmd.push('--cap-drop','ALL','--cap-add','CAP_SETUID','--cap-add','CAP_SETGID','--',
-    '/usr/bin/setpriv','--reuid='+process.getuid(),'--regid='+process.getgid(),'--clear-groups','--no-new-privs','--',
+  cmd.push('--',
+    '/usr/bin/setpriv','--reuid='+process.getuid(),'--regid='+process.getgid(),'--clear-groups','--no-new-privs',
+    '--bounding-set=-all','--inh-caps=-all','--ambient-caps=-all','--',
     // /work is a mode-0700 directory owned by the unprivileged user.
     // Enter it only after dropping privileges, never broaden access.
     '/usr/bin/env','--chdir=/work','/usr/bin/prlimit','--as=3221225472','--fsize=8388608','--core=0','--cpu='+Math.ceil(timeout/1000*2),'--',
     program==='whisper-cli' ? '/whisper-cli' : '/usr/bin/'+program,...args);
   return ['-n',...cmd];
+}
+
+// Verify the process identity and all capability sets before using any media.
+export async function assertMediaIsolation(temp=process.env.RUNNER_TEMP) {
+  const dir=await fs.mkdtemp(path.join(temp,'private-probe-'));
+  try {
+    const uid=process.getuid();
+    if (!uid) throw Error('unprivileged-user-required');
+    const {stdout}=await execute('/usr/bin/sudo',sandbox(dir,temp,'cat',['/proc/self/status'],3000),
+      {cwd:dir,env:{PATH:'/usr/bin:/bin'},maxBuffer:65536,timeout:4000});
+    const ids=stdout.match(/^Uid:\s+([\d \t]+)$/m)?.[1]?.trim().split(/\s+/);
+    const caps=[...stdout.matchAll(/^Cap(?:Inh|Prm|Eff|Bnd|Amb):\s+(\w+)$/gm)];
+    if (ids?.length!==4 || !ids.every(n=>+n===uid) || !/^NoNewPrivs:\s+1$/m.test(stdout) ||
+        caps.length!==5 || !caps.every(m=>/^0+$/.test(m[1]))) throw Error('media-isolation-unverified');
+  } finally { await fs.rm(dir,{recursive:true,force:true}); }
 }
 
 export async function analyzeTikTokMedia(source,{exec=execute,temp=process.env.RUNNER_TEMP}={}) {

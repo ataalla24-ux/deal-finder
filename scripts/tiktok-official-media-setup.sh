@@ -3,12 +3,16 @@
 set -euo pipefail
 umask 077
 : "${RUNNER_TEMP:?runner temp directory required}"
+project="$PWD"
 root="$RUNNER_TEMP/tiktok-local-tools"
 mkdir -m 700 -- "$root"
 cd "$root"
 sudo apt-get -qq update
 sudo apt-get -qq install -y --no-install-recommends \
   cmake g++ make ffmpeg tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng espeak-ng fonts-dejavu-core util-linux bubblewrap
+
+(cd "$project" && node --input-type=module -e "import {assertMediaIsolation} from './scripts/tiktok-official-media.mjs'; await assertMediaIsolation();")
+echo 'Verified media runner UID and zero effective, permitted and bounding capabilities'
 
 # whisper.cpp v1.9.6, multilingual Whisper base. Verify both before executing.
 commit="96ec4d9823e9d0211944172da35f9f29134af990"
