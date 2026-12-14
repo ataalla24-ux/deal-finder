@@ -1,15 +1,31 @@
 {
-  "checkedAt": "2026-12-14T15:20:03.479Z",
+  "checkedAt": "2026-12-14T15:26:42.747Z",
   "requests": 0,
   "sourceRequests": 0,
   "checks": {
-    "fc4g-smgjv2": {
+    "benefit-centre-donauzentrum-131429": {
       "locationIds": [],
       "addresses": [],
-      "reason": "online-only",
-      "channel": "online",
-      "status": "online-only",
-      "sourceReason": "online-only"
+      "reason": "missing-exact-address",
+      "channel": "onsite-or-unknown",
+      "status": "needs-review",
+      "sourceReason": "offer-heading-mismatch"
+    },
+    "benefit-centre-donauzentrum-205270": {
+      "locationIds": [
+        "address-16c6c6b9b368bb27"
+      ],
+      "addresses": [
+        {
+          "street": "Wagramer Straße",
+          "number": "81",
+          "postalCode": "1220"
+        }
+      ],
+      "reason": "verified-address-reuse",
+      "channel": "onsite-or-unknown",
+      "status": "mapped",
+      "sourceReason": "verified-address-reuse"
     }
   }
 }
