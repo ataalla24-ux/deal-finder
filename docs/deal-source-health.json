@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-14T10:58:03.601Z",
+  "generatedAt": "2026-12-14T11:03:05.507Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-14T04:28:05.125Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-14T08:55:04.635Z",
-        "attempted": 0,
+        "observedAt": "2026-12-14T10:58:22.122Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-15T10:55:30.911Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-14T04:28:05.125Z",
+        "observedAt": "2026-12-14T10:58:22.122Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-14T04:28:05.125Z",
+        "observedAt": "2026-12-14T10:58:22.122Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T10:45:16.629Z",
-      "lastPublicCheck": "2026-12-14T02:33:20.993Z",
+      "feedbackUpdatedAt": "2026-12-14T10:59:53.766Z",
+      "lastPublicCheck": "2026-12-14T11:02:25.918Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
         "confirmedApproved": 1,
@@ -349,12 +349,12 @@
         "currentVienna": null,
         "confirmedSlack": 1,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 79,
         "confirmedApproved": 5,
-        "observedPublic": 2
+        "observedPublic": 3
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
@@ -856,20 +856,20 @@
       "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Eine Pepsi gratis bei direkter Telefonbestellung",
-        "Mittagsmenü mit Tagessuppe um 12,90 €",
-        "Kostenloser KI-Einstiegsabend mit Levi"
+        "Eine Pepsi gratis bei telefonischer Bestellung",
+        "Kostenloser KI-Einstiegsabend mit Levi",
+        "Mittagsmenü mit Tagessuppe um 12,90 €"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-14T04:28:05.125Z",
-        "observedAt": "2026-12-14T04:28:05.125Z",
+        "finishedAt": "2026-12-14T10:58:22.122Z",
+        "observedAt": "2026-12-14T10:58:22.122Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 34,
+          "discoveredCandidates": 15,
           "acceptedDeals": 5
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -895,7 +895,7 @@
       "foodDrinkRate": 0.8,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 97,
+      "averageQualityScore": 97.4,
       "topCategories": [
         {
           "value": "essen",
