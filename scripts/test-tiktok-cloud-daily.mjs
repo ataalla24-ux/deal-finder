@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyTikTokCounter } from '../scraper/tiktok-daily-coverage.js';
 import { cloudLoginAdmission, claimCloudLogin, TIKTOK_AUTH_BOOTSTRAP_ID } from '../scraper/tiktok-cloud-auth-control.js';
-import { recordTikTokAuthStop } from '../scraper/tiktok-cloud-login-diagnostics.js';
+import { recordTikTokAuthStop, passportBarrier } from '../scraper/tiktok-cloud-login-diagnostics.js';
 
 const secret = Buffer.alloc(32, 53).toString('base64');
 const started = new Date('2026-12-14T10:00:00Z');
@@ -79,4 +79,24 @@ test('unexpected Passport endpoints still stop on rate limit, security or verifi
   assert.deepEqual(block,{rateLimited:true,otp:true,challenge:true});
   recordTikTokAuthStop(block,{httpStatus:429,retryAfterProvided:true});
   assert.equal(block.retryAfter,true);
+});
+test('new responses arriving while a check drains also need to complete', async () => {
+  const b = passportBarrier();
+  b.start(1);
+  const result=b.ready();
+  b.start(2); b.settle(1);
+  assert.equal(b.isReady(),false);
+  setImmediate(()=>b.settle(2));
+  assert.equal(await result,true);
+});
+test('unreadable, missing and excess replies cannot permit a password submission or session export', async () => {
+  for(const signal of ['failed','timeout','overflow']){
+    const b = passportBarrier({timeout:10,limit:1});
+    b.start(1);
+    if(signal==='failed') b.settle(1,true);
+    if(signal==='overflow') { b.start(2); b.settle(1); }
+    assert.equal(await b.ready(),false);
+    b.settle(1);
+    assert.equal(b.isReady(),false);
+  }
 });

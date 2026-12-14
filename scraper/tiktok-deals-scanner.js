@@ -1751,7 +1751,9 @@ async function main() {
     console.log(`🔎 TikTok API candidates: ${apiDiscovery.rows.length}`);
     for (const item of apiDiscovery.rows) {
       const { deal, reason } = buildDealFromPost(item.data.url, item.data);
-      if (item.data.timeDateTime && item.data.description?.trim()) dayCounter.observe(item.data.url);
+      if (item.data.timeDateTime && typeof item.data.description === 'string' && item.data.description.trim()) {
+        dayCounter.observe(item.data.url);
+      }
       if (cloudSession.authenticated) {
         // Search metadata only selects links. A separate anonymous browser must
         // verify the exact public original before a deal or caption is exported.

@@ -17,6 +17,41 @@ export function recordTikTokAuthStop(block, { errorCategory, httpStatus, retryAf
   if (errorCategory === 'otp-required') block.otp = true;
 }
 
+// Absence of a response is not evidence that the provider allowed a login.
+// Track only the in-flight requests, with no request data in the diagnostic.
+export function passportBarrier({ limit = 12, timeout = 2000 } = {}) {
+  const pending = new Map();
+  let unavailable = false, observed = 0;
+  function settle(request, failed = false) {
+    if (!pending.has(request)) return;
+    if (failed) unavailable = true;
+    pending.get(request).resolve();
+    pending.delete(request);
+  }
+  return {
+    start(request) {
+      if (++observed > limit) { unavailable = true; return; }
+      let resolve;
+      const done = new Promise(finish => { resolve = finish; });
+      pending.set(request, { resolve, done });
+    },
+    settle,
+    isReady: () => !unavailable && !pending.size,
+    async ready() {
+      let timer;
+      try {
+        const deadline = new Promise(resolve => {
+          timer = setTimeout(() => { unavailable = true; resolve(); }, timeout);
+        });
+        while (!unavailable && pending.size) {
+          await Promise.race([deadline, Promise.all([...pending.values()].map(item => item.done))]);
+        }
+        return !unavailable;
+      } finally { clearTimeout(timer); }
+    },
+  };
+}
+
 export function recognizedTikTokAuthOrigin(value) {
   try {
     const url = new URL(value);

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { runBoundedTikTokLogin } from './tiktok-cloud-login-guard.js';
 import { createTikTokLoginAdapter } from './tiktok-cloud-login-browser.js';
-import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, sanitizeTikTokPassportResponse, classifyTikTokLoginErrorText, recordTikTokAuthStop } from './tiktok-cloud-login-diagnostics.js';
+import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, sanitizeTikTokPassportResponse, classifyTikTokLoginErrorText, recordTikTokAuthStop, passportBarrier } from './tiktok-cloud-login-diagnostics.js';
 
 import { cloudBrowserEnvironment } from './tiktok-cloud-session-runtime.js';
 import { captureTikTokStorageState, encryptTikTokSession } from './tiktok-cloud-session.js';
@@ -44,11 +44,13 @@ try {
     let submittedPhase = false;
     const requestPhase = new WeakMap();
     const providerBlock = { rateLimited: false, challenge: false, otp: false, retryAfter: false };
-    const responseTasks = [];
+    const barrier = passportBarrier();
+    context.on('requestfailed', request => barrier.settle(request, true));
     context.on('request', request => {
       requestPhase.set(request, submittedPhase);
       try { const u = new URL(request.url());
         if (request.method() === 'POST' && recognizedTikTokAuthOrigin(u.href) && /^\/passport\/web\//.test(u.pathname)) {
+          barrier.start(request);
           report.passportRequests[submittedPhase ? 'afterSubmit' : 'beforeSubmit']++;
           if (/\/login\/?$/.test(u.pathname) && !/\/fido2\//.test(u.pathname)) report.passportRequests.credentialLogin++;
         }
@@ -64,19 +66,22 @@ try {
       const endpoint = /\/store_region\/?$/.test(u.pathname) ? 'region-bootstrap'
         : /\/fido2\//.test(u.pathname) ? 'webauthn'
         : /\/login\/?$/.test(u.pathname) ? 'credential-login' : 'other-passport';
-      if (responseTasks.length >= 12 && endpoint !== 'credential-login') return;
-      responseTasks.push((async () => {
+      if (response.status() === 429) providerBlock.rateLimited = true;
+      if (report.passportResponses.length >= 12) { barrier.settle(request, true); return; }
+      void (async () => {
         try {
           const retryAfterProvided = await response.headerValue('retry-after') !== null;
           if (retryAfterProvided) providerBlock.retryAfter = true;
-          if (response.status() === 429) providerBlock.rateLimited = true;
           const length = Number(await response.headerValue('content-length'));
           const body = length > 32768 ? '' : await response.text();
           const safe = sanitizeTikTokPassportResponse({ url: u.href, status: response.status(), body });
           report.passportResponses.push({ endpoint, afterSubmit, retryAfterProvided, ...safe });
           recordTikTokAuthStop(providerBlock, safe);
-        } catch { report.passportResponses.push({ endpoint, afterSubmit, httpStatus: response.status(), errorCode: null, errorCategory: 'unreadable-response' }); }
-      })());
+        } catch {
+          barrier.settle(request, true);
+          report.passportResponses.push({ endpoint, afterSubmit, httpStatus: response.status(), errorCode: null, errorCategory: 'unreadable-response' });
+        } finally { barrier.settle(request); }
+      })();
     });
     // Never trace, screenshot, write plaintext cookies, or print an exception in this mode.
     await context.route('**/*', async route => {
@@ -112,17 +117,18 @@ try {
       await page.getByPlaceholder('Password', { exact: true }).waitFor({ state: 'visible', timeout: 8000 });
       await page.waitForTimeout(3000);
       const adapter = createTikTokLoginAdapter(page);
-      const finalState = async () => { const ui = await adapter.inspect(); return { ...ui,
+      const finalState = async () => { const ui = await adapter.inspect();
+        if (!await barrier.ready()) return null;
+        return { ...ui,
         rateLimited: ui.rateLimited || providerBlock.rateLimited || providerBlock.retryAfter,
         challenge: ui.challenge || providerBlock.challenge, otp: ui.otp || providerBlock.otp }; };
       Object.assign(report, await runBoundedTikTokLogin({ ...adapter, inspect: finalState, submitOnce: async () => {
         submittedPhase = true;
         return adapter.submitOnce();
       } }, { username, password }));
-      await Promise.race([Promise.allSettled(responseTasks), new Promise(resolve => setTimeout(resolve, 2000))]);
       try {
         report.finalUi = await finalState();
-        if (report.finalUi.trustedOrigin) {
+        if (report.finalUi?.trustedOrigin) {
           const errorCopy = await page.evaluate(() => [...document.querySelectorAll('[role="alert"],[data-e2e*="error"],[class*="Error"]')]
             .filter(el => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
             .map(el => el.innerText || '').join(' ').slice(0, 2048));
@@ -131,6 +137,10 @@ try {
       } catch { report.visibleErrorCategory = 'unavailable'; }
       report.providerBlock = providerBlock;
       const final = report.finalUi;
+      if (!barrier.isReady()) {
+        report.authenticated = false;
+        report.outcome = 'inspection-unavailable';
+      }
       if (providerBlock.rateLimited || providerBlock.retryAfter || providerBlock.challenge || providerBlock.otp) {
         report.authenticated = false;
         report.outcome = providerBlock.rateLimited || providerBlock.retryAfter ? 'rate-limited'
@@ -142,7 +152,13 @@ try {
       }
       if (report.authenticated && final?.authenticated && final.trustedOrigin && !final.challenge && !final.otp && !final.rateLimited) {
         try {
-          const encrypted = encryptTikTokSession({ storageState: captureTikTokStorageState(await context.storageState()), key,
+          const storageState = captureTikTokStorageState(await context.storageState());
+          if (!barrier.isReady() || Object.values(providerBlock).some(Boolean)) {
+            report.authenticated = false;
+            report.outcome = 'inspection-unavailable';
+            return report;
+          }
+          const encrypted = encryptTikTokSession({ storageState, key,
             proof: { authenticated: true, trustedOrigin: true, origin: 'https://www.tiktok.com', inspectedAt: new Date().toISOString() } });
           fs.writeFileSync(encryptedPath, encrypted, { mode: 0o600 });
           report.sessionSaved = true;
