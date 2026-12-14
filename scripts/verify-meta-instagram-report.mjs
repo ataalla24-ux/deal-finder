@@ -34,10 +34,25 @@ for (const [sourceName, source] of Object.entries(report?.sources || {})) {
   if (!Array.isArray(source?.errors)) fail(`${sourceName}.errors is missing`);
 }
 
+const daily = report.accountCoverage?.daily;
+const dailyLines = [];
+for (const snapshot of [daily, daily?.previousDay].filter(Boolean)) {
+  const {day,summary:s} = snapshot;
+  const valid = row => row && ['total','checked','remaining','paused'].every(k => Number.isSafeInteger(row[k]) && row[k] >= 0)
+    && row.checked + row.remaining + row.paused === row.total;
+  if (!/^\d{4}-\d\d-\d\d$/.test(day) || !valid(s) || !valid(s.scouts)
+      || s.eligible !== s.checked + s.remaining || s.attempted + s.skipped !== s.total
+      || s.attempted !== s.checked + s.failedAttempts
+      || s.run.attempted !== s.run.successful + s.run.failed
+      || (snapshot === daily && s.total !== report.accountCoverage.totalAccounts)) fail('invalid daily Instagram coverage');
+  dailyLines.push(`- ${day} (Vienna, last recorded scan) — ${s.checked} checked, ${s.remaining} still open, ${s.paused} paused out of ${s.total} profiles. Creators, discovery and platforms — ${s.scouts.checked} checked, ${s.scouts.remaining} open, ${s.scouts.paused} paused.`);
+}
+
 const summary = [
   '## Meta Instagram discovery',
   '',
   `- Status: **${report.status}**`,
+  ...dailyLines,
   `- Verified candidates: **${report.totalDeals}** (${report.newDeals || 0} newly observed; not manual Slack approvals)`,
   `- Food candidates: ${report.foodDiscovery?.foodDeals || 0} (${report.foodDiscovery?.newFoodDeals || 0} newly observed)`,
   `- Food account share: ${report.foodDiscovery?.selectedFoodAccounts || 0}/${report.selectedAccounts?.length || 0}`,

@@ -1,5 +1,6 @@
 import { getAdFoodBenefitRejection, isFoodDrinkSource } from './food-discovery-utils.js';
 import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { foodBloggerSeeds } from './instagram-food-bloggers.js';
 
 export const FOOD_GRAPH_HASHTAGS = Object.freeze([
   'viennafood', 'wienessen', 'viennaeats', 'viennarestaurants',
@@ -14,6 +15,7 @@ export const COMBINED_FOOD_HASHTAGS = Object.freeze([
 ]);
 const ALLOWED_TAGS = new Set(FOOD_GRAPH_HASHTAGS);
 const FOOD_TAGS = new Set(FOOD_GRAPH_HASHTAGS.slice(0, 12));
+const foodBloggers = new Set(foodBloggerSeeds().map(seed => seed.username));
 const SCOUTS = new Set([
   'lisa.maria.b', 'shaysfoodblog', 'foodiewien', 'tastyfood.vienna',
   'eatinvienna_', 'viennaeats', 'viennafoodstories', 'viennarestaurants',
@@ -66,6 +68,8 @@ export function instagramFoodSourceDecision(account = {}) {
   if (account.blockedByModeration) return { allowed: false, reason: 'human-moderation' };
   if (FOOD_PLATFORMS.has(username)) return { allowed: true, reason: 'food-platform-or-grocer' };
   if (SCOUTS.has(username)) return { allowed: true, reason: 'food-scout' };
+  if (account.origins?.includes('vienna-food-bloggers') && foodBloggers.has(username)
+    && ['creator','discovery'].includes(account.accountType)) return { allowed: true, reason: 'food-scout' };
   if (account.approvedFoodSource === true) return { allowed: true, reason: 'approved-vienna-food-source' };
   if (account.origins?.includes('vienna-directory') && account.merchants?.some(merchant =>
     /^(?:restaurant|cafe|fast_food|bakery|ice_cream|bar|pub|food_court|canteen|deli|supermarket|confectionery)$/.test(merchant.kind))) {

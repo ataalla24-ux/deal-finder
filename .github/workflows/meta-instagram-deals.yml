@@ -46,6 +46,7 @@ jobs:
           npm run test:instagram-food-discovery
           SENTRY_DISABLED=1 node scripts/test-vienna-merchant-discovery.mjs
           SENTRY_DISABLED=1 node scripts/test-instagram-max-coverage.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-instagram-daily-{coverage,collector,scan}.mjs scripts/test-instagram-food-bloggers.mjs
           node scripts/test-instagram-media-budget.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
@@ -132,6 +133,7 @@ jobs:
           META_INSTAGRAM_VERIFIED_ACCOUNTS: ${{ vars.META_INSTAGRAM_VERIFIED_ACCOUNTS }}
           META_INSTAGRAM_TAGGED_MEDIA_ENABLED: ${{ vars.META_INSTAGRAM_TAGGED_MEDIA_ENABLED }}
           META_INSTAGRAM_MAX_COVERAGE: '1'
+          META_INSTAGRAM_DAILY_COVERAGE: '1'
           META_INSTAGRAM_FOOD_SOURCES_ONLY: '1'
           META_INSTAGRAM_DISCOVERY_POOL_LIMIT: '5000'
           META_INSTAGRAM_MAX_ACCOUNTS_PER_RUN: ${{ inputs.validation_scan && '64' || '300' }}

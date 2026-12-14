@@ -62,6 +62,10 @@ on:
       - 'scripts/test-review-clarity.mjs'
       - 'scripts/test-instagram-media-budget.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
+      - 'scripts/test-instagram-daily-*.mjs'
+      - 'scripts/test-instagram-food-bloggers.mjs'
+      - 'scripts/instagram-daily-report.mjs'
+      - 'scripts/verify-meta-instagram-report.mjs'
       - 'scripts/test-instagram-request-timeout.mjs'
       - 'scripts/test-meta-instagram-deals.mjs'
       - 'scripts/test-meta-recall.mjs'
@@ -136,6 +140,10 @@ on:
       - 'scripts/test-instagram-request-timeout.mjs'
       - 'scripts/test-instagram-media-budget.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
+      - 'scripts/test-instagram-daily-*.mjs'
+      - 'scripts/test-instagram-food-bloggers.mjs'
+      - 'scripts/instagram-daily-report.mjs'
+      - 'scripts/verify-meta-instagram-report.mjs'
       - 'scripts/test-meta-token-health.mjs'
       - 'scripts/apply-reviewed-deal-copy.mjs'
       - 'scripts/test-reviewed-deal-copy.mjs'
@@ -207,6 +215,7 @@ jobs:
           node --test scripts/test-apify-instagram-access.mjs
           node --test scripts/test-apify-discovery.mjs scripts/test-apify-food-discovery.mjs
           node scripts/test-instagram-max-coverage.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-instagram-daily-{coverage,collector,scan}.mjs scripts/test-instagram-food-bloggers.mjs
           node scripts/test-instagram-media-budget.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs

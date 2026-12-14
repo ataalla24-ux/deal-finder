@@ -3,7 +3,9 @@ import { currentOriginalOffer, graphOriginalRecord } from './current-original-of
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
 import { selectDiscoveryAccounts } from './vienna-merchant-discovery.js';
-import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary } from './instagram-source-scheduler.js';
+import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary, dailyAccountTarget } from './instagram-source-scheduler.js';
+import { dailyCoverage, coverageDay, coverageUsername } from './instagram-daily-coverage.js';
+import { foodBloggerSeeds, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
 import { centreProfiles } from './centre-merchant-catalog.js';
 import '../sentry/instrument.mjs';
@@ -293,6 +295,7 @@ export function buildConfig(env = process.env, now = new Date()) {
       .filter((item) => /^[a-z0-9._]{1,30}$/i.test(item)),
     verifiedAccounts,
     coverageMode: booleanEnv(env, 'META_INSTAGRAM_MAX_COVERAGE', false),
+    dailyCoverage: booleanEnv(env, 'META_INSTAGRAM_DAILY_COVERAGE', false),
     discoveryPoolLimit: numberEnv(env, 'META_INSTAGRAM_DISCOVERY_POOL_LIMIT', 200, 1, 5000),
     maxAccountsPerRun: numberEnv(env, 'META_INSTAGRAM_MAX_ACCOUNTS_PER_RUN', 20, 1, 300),
     foodAccountShare: numberEnv(env, 'META_INSTAGRAM_FOOD_ACCOUNT_SHARE', 0.8, 0, 1),
@@ -449,9 +452,18 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
     .map((account) => normalizedUsername(account?.username))
     .filter(Boolean));
   const byUsername = new Map();
+  const includeBloggers = config.dailyCoverage && config.foodSourcesOnly && config.coverageMode
+    && !paths.watchlistPath && !paths.registryPath;
+  const bloggers = includeBloggers ? moderatedFoodBloggers(readJson(path.join(DOCS_DIR,'deal-moderation.json'), null)) : [];
+  if (includeBloggers) {
+    for (const seed of foodBloggerSeeds()) {
+      if (!bloggers.some(row => row.username === seed.username)) blockedUsernames.add(seed.username);
+    }
+  }
 
   function add(raw, origin) {
     const username = normalizedUsername(raw?.username || raw?.handle || raw);
+    if (config.dailyCoverage && !coverageUsername(username)) return;
     if (!username || blockedUsernames.has(username) || isVorteilsclubDeal({ username }) || !/^[a-z0-9._]{1,30}$/i.test(username)) return;
     const existing = byUsername.get(username) || {
       username,
@@ -506,6 +518,10 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
     existing.scoutApprovedDeals = Math.max(existing.scoutApprovedDeals, Number(raw?.scoutApprovedDeals || 0));
     existing.scoutRejectedDeals = Math.max(existing.scoutRejectedDeals, Number(raw?.scoutRejectedDeals || 0));
     existing.scoutFeedbackSampleSize = Math.max(existing.scoutFeedbackSampleSize, Number(raw?.scoutFeedbackSampleSize || 0));
+    if (config.dailyCoverage && origin === 'registry') {
+      existing.scoutManualApprovedDeals = Number(raw?.scoutManualApprovedDeals || 0);
+      existing.scoutManualRejectedDeals = Number(raw?.scoutManualRejectedDeals || 0);
+    }
     const candidateAt = toIso(raw?.lastCandidateAt || raw?.sourcePublishedAt || raw?.pubDate);
     if (candidateAt && Date.parse(candidateAt) > (Date.parse(existing.lastCandidateAt) || 0)) {
       existing.lastCandidateAt = candidateAt;
@@ -597,6 +613,14 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
       account.centreMerchant = { centres, website: profile.website };
       account.name ||= name;
       if (profile.products) account.foodOfferSamples = [...account.foodOfferSamples, profile.products];
+    }
+    if (config.dailyCoverage) {
+      for (const seed of bloggers) {
+        const existing = byUsername.get(seed.username);
+        if (existing && !['unknown','creator','discovery'].includes(existing.accountType)) continue;
+        add({ ...seed, accountType: existing && existing.accountType !== 'unknown' ? existing.accountType : seed.accountType },
+          'vienna-food-bloggers');
+      }
     }
   }
 
@@ -1664,7 +1688,8 @@ export async function fetchInstagramBusinessDiscoveryMedia(config, account, fetc
         instagramBusinessDiscoveryUrl(config, username, false, after), config, fetchImpl);
     usage = response.usage;
     const business = response.payload?.business_discovery || {};
-    if (!business.media || !Array.isArray(business.media.data)) {
+    if (!business.media || !Array.isArray(business.media.data)
+        || (config.dailyCoverage && normalizedUsername(business.username) !== username)) {
       // An omitted/malformed collection is not evidence that the account has
       // no posts. Keep it as a source failure, with a durable bounded retry.
       throw Object.assign(new Error('Meta Business Discovery returned no media collection'), { code: 'media-collection-unavailable' });
@@ -1693,15 +1718,15 @@ async function fetchGraphMediaWithFallback(primaryUrl, fallbackUrl, config, fetc
   }
 }
 
-function pruneSourceFailures(value, now) {
+export function pruneSourceFailures(value, now) {
   const maxAge = 30 * DAY_MS;
   const pruneGroup = (group) => Object.fromEntries(Object.entries(group || {})
     .filter(([, failure]) => {
       const timestamp = Date.parse(failure?.lastAt || '');
-      return Number.isFinite(timestamp) && now.getTime() - timestamp <= maxAge;
+      return sourceOnCooldown(failure, now) || (Number.isFinite(timestamp) && now.getTime() - timestamp <= maxAge);
     })
     .map(([key, failure]) => {
-      if (cleanText(failure?.code, 80) !== '110') return [key, failure];
+      if (cleanText(failure?.code, 80) !== '110' || !Number.isFinite(Date.parse(failure.lastAt))) return [key, failure];
       const lastAt = Date.parse(failure.lastAt);
       const monthlyCooldownUntil = lastAt + 720 * 60 * 60 * 1000;
       const existingCooldownUntil = Date.parse(failure.cooldownUntil || '');
@@ -1711,7 +1736,7 @@ function pruneSourceFailures(value, now) {
         cooldownUntil: new Date(Math.max(monthlyCooldownUntil, existingCooldownUntil || 0)).toISOString(),
       }];
     })
-    .slice(-500));
+    .filter(([, failure], index, entries) => index >= entries.length - 500 || sourceOnCooldown(failure, now)));
   return {
     accounts: pruneGroup(value?.accounts),
     hashtags: pruneGroup(value?.hashtags),
@@ -1760,8 +1785,8 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   const sourceFailures = pruneSourceFailures(state?.sourceFailures, now);
   const availableAccounts = accountCatalog.filter((account) => !sourceOnCooldown(sourceFailures.accounts[account.username], now));
   const baselineAccounts = availableAccounts.filter((account) => !account.graphRotationReplacement);
-  const accountTarget = Math.min(config.maxAccountsPerRun, baselineAccounts.length);
-  const baselineInitial = selectAccountShard(baselineAccounts, config, state, now);
+  const accountTarget = dailyAccountTarget(baselineAccounts, config, state, now);
+  const baselineInitial = selectAccountShard(baselineAccounts, { ...config, maxAccountsPerRun:accountTarget }, state, now);
   const maxAccountBackfill = Math.max(0, Number(config.maxAccountBackfill || 0));
   const maxAccountAttempts = Math.min(
     baselineAccounts.length,
@@ -1782,6 +1807,8 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       .slice(0, baselineReserve.length)
     : baselineReserve;
   const accountQueue = [...initialAccounts, ...reserveAccounts];
+  const receipts = new Map();
+  const profileTime = () => config.dailyCoverage ? config.profileNow() : now;
   const selectedAccounts = [];
   const availableHashtags = config.hashtags.filter((tag) => !sourceOnCooldown(sourceFailures.hashtags[tag], now));
   const plannedHashtags = selectHashtagShard(availableHashtags, config, state, now);
@@ -1801,6 +1828,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   let successfulAccounts = 0;
 
   const collectAccount = async (account, phaseFetch) => {
+    if (config.dailyCoverage && coverageDay(profileTime()) !== coverageDay(now)) return false;
     selectedAccounts.push(account);
     try {
       const response = await fetchInstagramBusinessDiscoveryMedia(
@@ -1809,8 +1837,11 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       usage.push(response.usage);
       raw.push(...response.entries);
       coverage.push({ source: `@${account.username}`, ...response.scan });
+      if (config.dailyCoverage && (!response.scan.pages || response.scan.cacheHit)) return true;
+      const observedAt = profileTime();
+      receipts.set(account.username, observedAt);
       if (response.pageError) {
-        recordSourceFailure(sourceFailures, 'accounts', account.username, response.pageError, config, now);
+        recordSourceFailure(sourceFailures, 'accounts', account.username, response.pageError, config, observedAt);
         errors.push({ source: `@${account.username}`, status: Number(response.pageError?.status || 0),
           code: response.pageError?.code || '', message: safeErrorMessage(response.pageError, config),
           ...(sourceFailures.accounts[account.username]?.cooldownUntil
@@ -1825,12 +1856,14 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         return false;
       }
       const errorRow = { source: `@${account.username}`, status: Number(error?.status || 0), code: error?.code || '', message: safeErrorMessage(error, config) };
+      const observedAt = profileTime();
+      receipts.set(account.username, observedAt);
       errors.push(errorRow);
       if (isGlobalMetaGraphError(error)) {
         globalError = errorRow;
         return false;
       }
-      recordSourceFailure(sourceFailures, 'accounts', account.username, error, config, now);
+      recordSourceFailure(sourceFailures, 'accounts', account.username, error, config, observedAt);
       if (sourceFailures.accounts[account.username]?.cooldownUntil)
         errorRow.retryAt = sourceFailures.accounts[account.username].cooldownUntil;
     }
@@ -1938,6 +1971,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
     const continuations = selectedAccounts.filter((account) => coverage.some((row) => row.source === `@${account.username}` && row.incomplete));
     const seen = new Set(raw.map((entry) => `${entry.context?.sourceName}:${entry.item?.id || entry.item?.permalink}`));
     for (const account of continuations) {
+      if (config.dailyCoverage && coverageDay(profileTime()) !== coverageDay(now)) break;
       if (budget.stats.stopped || budget.stats.maxRequests - budget.stats.requests < 2) break;
       try {
         const response = await fetchInstagramBusinessDiscoveryMedia(config, account, fetchImpl);
@@ -1966,6 +2000,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
     hashtagIds,
     selectedAccounts,
     successfulAccounts,
+    receipts,
     backfillAttempts: Math.max(0, selectedAccounts.length - initialAccounts.length),
     selectedHashtags,
     plannedHashtags,
@@ -2238,6 +2273,26 @@ export function retainMetaOutbox(current, previous, now = new Date(), rejectedId
   return [...byId.values()];
 }
 
+export function graphAccountCatalog(config, paths, state) {
+  const loadedAccounts = loadAccountCatalog(config, paths, {
+    ...state,
+    discoveredAccounts: pruneDiscoveredAccounts(state.discoveredAccounts, config.scanNow),
+  });
+  const sourceSelection = config.foodSourcesOnly ? selectInstagramFoodAccounts(loadedAccounts) : { accounts: loadedAccounts, excluded: [] };
+  const tinmoExcluded = sourceSelection.excluded.findIndex((account) => account.username === 'tinmowien'
+    && account.reason === 'no-food-source-evidence');
+  if (config.coverageMode && tinmoExcluded >= 0) {
+    // Business Discovery already read this restaurant's own opening post DgATgxgNNlu.
+    const tinmo = loadedAccounts.find((account) => account.username === 'tinmowien'
+      && account.accountType === 'merchant' && account.verifiedVienna && account.origins.includes('registry'));
+    if (tinmo) {
+      sourceSelection.accounts.push({ ...tinmo, foodDiscoveryEligible: true, graphRotationReplacement: true });
+      sourceSelection.excluded.splice(tinmoExcluded, 1);
+    }
+  }
+  return {loadedAccounts, sourceSelection};
+}
+
 export async function runMetaInstagramCollector(options = {}) {
   const clockStart = Date.now();
   const now = options.now instanceof Date ? options.now : new Date(clockStart);
@@ -2246,6 +2301,8 @@ export async function runMetaInstagramCollector(options = {}) {
   const config = { ...(options.config || buildConfig(env, now)) };
   const fetchImpl = sharedInstagramFetch(options.fetchImpl || fetch, env);
   config.scanNow = now;
+  config.dailyCoverage = Boolean(config.dailyCoverage && config.coverageMode && config.foodSourcesOnly);
+  config.profileNow = options.profileNow || (() => options.now ? now : new Date());
   config.hashtagReviewFeedback = options.hashtagReviewFeedback
     || readJson(path.join(path.dirname(config.statePath), 'deal-review-feedback.json'), {}).events || [];
   const state = readJson(config.statePath, {
@@ -2273,22 +2330,7 @@ export async function runMetaInstagramCollector(options = {}) {
   const lastGoodPayload = previousPayload && Array.isArray(previousPayload.deals)
     ? previousPayload
     : null;
-  const loadedAccounts = loadAccountCatalog(config, options.paths || {}, {
-    ...state,
-    discoveredAccounts: previousDiscoveredAccounts,
-  });
-  const sourceSelection = config.foodSourcesOnly ? selectInstagramFoodAccounts(loadedAccounts) : { accounts: loadedAccounts, excluded: [] };
-  const tinmoExcluded = sourceSelection.excluded.findIndex((account) => account.username === 'tinmowien'
-    && account.reason === 'no-food-source-evidence');
-  if (config.coverageMode && tinmoExcluded >= 0) {
-    // Business Discovery already read this restaurant's own opening post DgATgxgNNlu.
-    const tinmo = loadedAccounts.find((account) => account.username === 'tinmowien'
-      && account.accountType === 'merchant' && account.verifiedVienna && account.origins.includes('registry'));
-    if (tinmo) {
-      sourceSelection.accounts.push({ ...tinmo, foodDiscoveryEligible: true, graphRotationReplacement: true });
-      sourceSelection.excluded.splice(tinmoExcluded, 1);
-    }
-  }
+  const { loadedAccounts, sourceSelection } = graphAccountCatalog(config, options.paths || {}, state);
   const accountCatalog = sourceSelection.accounts;
   config.accountRoleIndex = buildInstagramRoleIndex(accountCatalog);
   const configured = {
@@ -2375,6 +2417,7 @@ export async function runMetaInstagramCollector(options = {}) {
   const graphEvidenceEntries = [];
   const candidateAudit = [];
   let graphObservations = new Map();
+  let receipts = new Map();
   const discoveredThisRun = new Set();
   const nextState = {
     version: 4,
@@ -2387,6 +2430,7 @@ export async function runMetaInstagramCollector(options = {}) {
     mediaLlmUsage: [...previousLlmUsage],
     sourceFailures: pruneSourceFailures(state?.sourceFailures, now),
     accountPerformance: { ...(state?.accountPerformance || {}) },
+    ...(state.dailyCoverage ? { dailyCoverage: state.dailyCoverage } : {}),
     hashtagPerformance: { ...(state?.hashtagPerformance || {}) },
     discoveredAccounts: { ...previousDiscoveredAccounts },
     adLibraryFailure: state?.adLibraryFailure || null,
@@ -2451,6 +2495,7 @@ export async function runMetaInstagramCollector(options = {}) {
     });
     const result = await collectInstagramGraph(config, accountCatalog, state, now, fetchImpl);
     graphObservations = graphSourceObservations(result);
+    receipts = result.receipts;
     report.sources.instagramGraph.coverage = result.coverage;
     report.sources.instagramGraph.requestBudget = result.requestBudget;
     report.sources.instagramGraph.sharedQuota = fetchImpl.quotaStats || null;
@@ -2609,6 +2654,12 @@ export async function runMetaInstagramCollector(options = {}) {
     const hashtagOutcomes = new Map(scannedHashtags.map((tag) =>
       [tag, graphLearningOutcome(graphObservations.get(`#${tag}`), newWinnerId)]));
     nextState.accountPerformance = updateAccountPerformance(state?.accountPerformance, scannedAccounts, accountOutcomes, now);
+    if (config.dailyCoverage) {
+      for (const {username} of scannedAccounts) {
+        const receipt = receipts.get(username);
+        if (receipt && nextState.accountPerformance[username]) nextState.accountPerformance[username].lastRunAt = receipt.toISOString();
+      }
+    }
     nextState.hashtagPerformance = updateHashtagPerformance(state?.hashtagPerformance, scannedHashtags, hashtagOutcomes, now);
     const recentYield = (outcomes, performance) => Object.fromEntries([...outcomes.keys()].map((key) => {
       const { recentFetched, recentAccepted, recentNewAccepted } = performance[key] || {};
@@ -2660,6 +2711,29 @@ export async function runMetaInstagramCollector(options = {}) {
   };
   report.freshPostsFetched = report.sources.instagramGraph.fetched;
   report.accountCoverage = accountCoverageSummary(accountCatalog, nextState.accountPerformance, now);
+  if (config.dailyCoverage && configured.instagramGraph) {
+    // Attribute in-flight reads to the Vienna date on which the response
+    // arrived. A later Ads/OCR phase must not move this scan into tomorrow.
+    const groups = new Map([[coverageDay(now), {at:now, attempts:[], successes:[]}]]);
+    for (const [name, at] of receipts) {
+      const day = coverageDay(at);
+      if (!groups.has(day)) groups.set(day, {at, attempts:[], successes:[]});
+      const group = groups.get(day);
+      group.at = at;
+      group.attempts.push(name);
+      if (graphObservations.has(`@${name}`)) group.successes.push(name);
+    }
+    const performance = { ...state.accountPerformance };
+    const failures = pruneSourceFailures(state.sourceFailures, now).accounts;
+    for (const {at, attempts, successes} of groups.values()) {
+      for (const name of attempts) failures[name] = nextState.sourceFailures.accounts[name];
+      for (const name of successes) performance[name] = nextState.accountPerformance[name];
+      const {day,summary,previousDay,attemptedAt} = dailyCoverage({accounts:accountCatalog,
+        performance, failures, now:at, previous:nextState.dailyCoverage, attempts, successes, receipts});
+      report.accountCoverage.daily = {day,summary,previousDay};
+      nextState.dailyCoverage = {day,summary,previousDay,attemptedAt};
+    }
+  }
   report.accountCoverage.mode = config.coverageMode ? 'breadth-first-fair-rotation' : 'legacy-weighted-shards';
   report.accountCoverage.firstChecksThisRun = report.selectedAccounts.filter((account) =>
     account.selectionLane === 'first-check' && graphObservations.has(`@${account.username}`)).length;
@@ -2701,7 +2775,8 @@ export async function runMetaInstagramCollector(options = {}) {
   if (allFailed && !freshVerifiedDeals.length) {
     report.preservedDeals = lastGoodPayload?.deals?.length || 0;
     report.message = `All configured Meta sources failed; preserved ${report.preservedDeals} last-good deal(s).`;
-    const sourceFailuresChanged = JSON.stringify(nextState.mediaBacklog) !== JSON.stringify(state?.mediaBacklog || [])
+    const saveProgress = config.dailyCoverage && receipts.size > 0;
+    const sourceFailuresChanged = saveProgress || JSON.stringify(nextState.mediaBacklog) !== JSON.stringify(state?.mediaBacklog || [])
       || JSON.stringify(nextState.mediaEvidence) !== JSON.stringify(state?.mediaEvidence || {})
       || JSON.stringify(nextState.mediaLlmUsage) !== JSON.stringify(state?.mediaLlmUsage || [])
       || JSON.stringify(nextState.sourceFailures) !== JSON.stringify(pruneSourceFailures(state?.sourceFailures, now))
@@ -2709,6 +2784,7 @@ export async function runMetaInstagramCollector(options = {}) {
       || JSON.stringify(nextState.adLibraryScan) !== JSON.stringify(state?.adLibraryScan || null);
     const failedState = sourceFailuresChanged
       ? { ...state, version: 4, updatedAt: now.toISOString(), sourceFailures: nextState.sourceFailures, adLibraryFailure: nextState.adLibraryFailure, adLibraryScan: nextState.adLibraryScan,
+        ...(saveProgress ? {dailyCoverage:nextState.dailyCoverage, accountPerformance:nextState.accountPerformance} : {}),
         mediaBacklog: nextState.mediaBacklog, mediaEvidence: nextState.mediaEvidence, mediaLlmUsage: nextState.mediaLlmUsage }
       : state;
     if (options.write !== false) {

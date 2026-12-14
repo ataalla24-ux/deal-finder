@@ -1,6 +1,7 @@
 import { isFoodDrinkSource } from './food-discovery-utils.js';
 import { inferInstagramAccountRole } from './instagram-entity-resolution.js';
 import { isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
+import { dailyCoverage } from './instagram-daily-coverage.js';
 
 const isFoodAccount = account => account.foodDiscoveryEligible === true || isFoodDrinkSource(account);
 
@@ -98,12 +99,63 @@ function merchantFocus(account, now) {
   return '';
 }
 
+const viennaHour = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Vienna', hour:'2-digit', hourCycle:'h23'});
+
+// In the last 18 slots only seven had room for > 75 profile heads.
+// Use productive early slots; recompute any late backlog from receipts.
+export function dailyAccountTarget(accounts, config, state, now) {
+  const cap = Math.min(config.maxAccountsPerRun, accounts.length);
+  if (!config.dailyCoverage || !config.coverageMode || !config.foodSourcesOnly) return cap;
+  const { summary } = dailyCoverage({ accounts, performance:state.accountPerformance, now });
+  const slots = Math.max(1, Math.ceil((23 - Number(viennaHour.format(now))) * 0.6));
+  return Math.min(cap, Math.max(64, Math.ceil(accounts.length / 7), Math.ceil(summary.remaining / slots)));
+}
+
 export function selectCoverageAccounts(accounts, config, state = {}, now = new Date()) {
+  if (config.dailyCoverage && config.coverageMode && config.foodSourcesOnly) {
+    const { details, attemptedAt } = dailyCoverage({ accounts, performance:state.accountPerformance,
+      failures:state.sourceFailures?.accounts, previous:state.dailyCoverage, now });
+    const remaining = new Set(details.remaining);
+    const paused = new Set(details.paused);
+    const fresh = [], retry = [], repeat = [];
+    for (const account of accounts) {
+      const {username} = account;
+      if (account.blockedByModeration || !isFoodAccount(account) || paused.has(username)
+        || time(state.sourceFailures?.accounts?.[username]?.cooldownUntil) > +now) continue;
+      const stats = state.accountPerformance?.[username] || {};
+      const hours = accountRescanHours(account, stats, now);
+      const pending = remaining.has(username);
+      // Shorten the old 12/24/72h rotation only for the first read of a
+      // Vienna day. Keep manual rejection holds and the cross-midnight gap.
+      const gap = pending && hours <= 72 ? Math.min(hours, config.accountRescanHours || 6) : hours;
+      const last = time(stats.lastRunAt);
+      if (last && +now - last < gap * HOUR) continue;
+      if (pending) {
+        const attempted = time(Object.hasOwn(attemptedAt, username) && attemptedAt[username]);
+        if (attempted && +now - attempted < HOUR) continue;
+        (attempted ? retry : fresh).push(account);
+      } else {
+        const scout = ['creator','discovery','platform'].includes(inferInstagramAccountRole(account));
+        if (hours === 1 || manual(account, scout).approved > 0 || Number(stats.recentNewAccepted || 0) > 0.1) repeat.push(account);
+      }
+    }
+    const result = [];
+    for (const group of [fresh, retry, repeat]) {
+      const slots = config.maxAccountsPerRun - result.length;
+      if (slots <= 0) break;
+      if (group.length) result.push(...rankCoverageAccounts(group, { ...config, maxAccountsPerRun:slots }, state, now, group !== repeat));
+    }
+    return result;
+  }
+  return rankCoverageAccounts(accounts, config, state, now, false);
+}
+
+function rankCoverageAccounts(accounts, config, state, now, dailyFirst) {
   const limit = Math.max(0, Math.min(accounts.length, Number(config.maxAccountsPerRun || 0)));
   const performance = state.accountPerformance || {};
   const stats = (account) => performance[account.username] || {};
   const last = (account) => time(stats(account).lastRunAt);
-  const due = accounts.filter((account) => !last(account) || +now - last(account) >= accountRescanHours(account, stats(account), now) * HOUR);
+  const due = dailyFirst ? accounts : accounts.filter((account) => !last(account) || +now - last(account) >= accountRescanHours(account, stats(account), now) * HOUR);
   const first = (account) => !last(account);
   const food = due.filter(isFoodAccount);
   const foodReservation = Math.ceil(limit * Math.max(0, Math.min(1, Number(config.foodAccountShare ?? 0.9))));
@@ -118,11 +170,11 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
   const scouts = food.filter(isScout).sort(oldest);
   const coldSlots = Math.min(cold.length, Math.ceil(foodTarget * 0.10));
   const provenSlots = Math.min(proven.length, Math.floor(foodTarget * 0.70));
-  const scoutSlots = Math.min(scouts.length, Math.floor(foodTarget * 0.10));
+  const scoutSlots = Math.min(scouts.length, dailyFirst ? Math.ceil(foodTarget * 0.2) : Math.floor(foodTarget * 0.10));
   const lanes = [cold.slice(0, coldSlots), proven.slice(0, provenSlots), scouts.slice(0, scoutSlots)];
   // Use up to 5% of the existing food slots, only after the eligibility and
   // cooldown filters. The original reservations and first three picks stand.
-  const spare = foodTarget - coldSlots - provenSlots - scoutSlots;
+  const spare = Math.max(0, foodTarget - coldSlots - provenSlots - scoutSlots);
   const focus = food.map(account => ({ account, lane: merchantFocus(account, now) })).filter(row => row.lane)
     .sort((a, b) => Number(b.lane === 'food-opening') - Number(a.lane === 'food-opening') || oldest(a.account, b.account))
     .slice(0, Math.min(spare, Math.floor(foodTarget / 20)));
@@ -131,12 +183,14 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
   const add = (account, lane) => {
     if (!account || seen.has(account.username) || selected.length >= limit) return;
     seen.add(account.username);
-    selected.push({ ...account, selectionLane: lane, rescanHours: accountRescanHours(account, stats(account), now) });
+    const hours = accountRescanHours(account, stats(account), now);
+    selected.push({ ...account, selectionLane: lane,
+      rescanHours: dailyFirst && hours <= 72 ? Math.min(hours, config.accountRescanHours || 6) : hours });
   };
   // Interleave the reservations: a small remaining quota must not spend every
   // admitted call on incumbents before it reaches a new merchant or a scout.
   while (focus.length || lanes.some((items) => items.length)) {
-    for (let index = 0; index < lanes.length; index += 1) add(lanes[index].shift(), ['first-check', 'proven-food', 'food-scout'][index]);
+    for (const index of dailyFirst ? [2,0,1] : [0,1,2]) add(lanes[index].shift(), ['first-check', 'proven-food', 'food-scout'][index]);
     const row = focus.shift();
     if (row) add(row.account, first(row.account) ? 'first-check' : row.lane);
   }
