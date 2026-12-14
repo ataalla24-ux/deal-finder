@@ -167,3 +167,39 @@ test('older private queue precedes new Discovery references during normal collec
   assert.equal(result.calls[4].target.href,url(11));
   assert.equal(result.report.originalBatch.remaining,5);
 });
+
+test('one temporary policy outage costs a video slot and never overrides a provider instruction',async()=>{
+  let count=0;
+  const unavailable=(headers={})=>new Response(null,{status:503,headers});
+  const result=await run({size:12,rules:()=>++count===1 ? unavailable() : robots()});
+  assert.equal(result.report.requests.robots,2);
+  assert.equal(result.report.requests.original,6);
+  assert.deepEqual(result.waits,[30000,...Array(6).fill(1500)]);
+  assert.equal(result.report.lanes.original.status,'completed');
+  for (const [headers,expected] of [
+    [{'Retry-After':'60'},'rate-limited'],[{'Retry-After':'n/a'},'rate-limited'],
+    [{'CF-Mitigated':'challenge'},'http-error'],[{Location:'/login'},'http-error'],
+  ]) {
+    const stopped=await run({rules:()=>unavailable(headers)});
+    assert.equal(stopped.report.lanes.original.status,expected);
+    assert.deepEqual(stopped.waits,[]);
+    assert.equal(stopped.report.requests.robots,1);
+    assert.equal(stopped.report.requests.original,undefined);
+    if(expected==='rate-limited')assert.ok(stopped.report.holds.embed);
+  }
+  for(const [rules,config,expected] of [
+    [()=>unavailable(),{},2],[()=>unavailable(),{embedLimit:2},1],
+    [()=>new Response(null,{status:403}),{},1],[()=>new Response(null,{status:429}),{},1],
+  ]) {
+    const r=await run({rules,config});
+    assert.equal(r.report.requests.robots,expected);
+    assert.equal(r.report.requests.original,undefined);
+  }
+  count=0;
+  const denied=await run({rules:()=>++count===1 ? unavailable() : robots('User-agent: *\nDisallow: /')});
+  assert.equal(denied.report.requests.original,undefined);
+  assert.equal(denied.report.lanes.original.status,'robots-disallowed');
+  const video=await run({size:3,reply:()=>unavailable()});
+  assert.equal(video.report.requests.original,1);
+  assert.equal(video.report.requests.robots,1);
+});

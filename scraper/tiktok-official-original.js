@@ -99,7 +99,7 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
   stats.cached = rows.length-eligible.length;
   if (limit < 2 || !eligible.length) return stats;
   try {
-    const robots = await client.publicDocument(robotsUrl, userAgent);
+    const robots = await client.publicDocument(robotsUrl, userAgent, limit >= 3 ? wait : undefined);
     if (!robots || !/^user-agent\s*:/im.test(robots)) { stats.status = 'robots-unavailable'; return stats; }
     const policy = robotsParser(robotsUrl, robots);
     const interval = Math.max(1500,(policy.getCrawlDelay(userAgent)||0)*1000);

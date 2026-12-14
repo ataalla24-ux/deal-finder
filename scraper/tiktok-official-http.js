@@ -132,7 +132,7 @@ export function officialClient({ fetchImpl = fetch, clock = () => new Date(), ho
   // The HTML reader shares the public host's stop state and the eight
   // request ceiling with oEmbed, including the robots policy request.
   const stopPublic = () => hold('embed','access-denied',null);
-  async function publicDocument(target, userAgent) {
+  async function publicDocument(target, userAgent, waitForPolicyRetry) {
     if (paused('embed')) fail('paused');
     const robots = target === PUBLIC + '/robots.txt';
     if (!robots && (typeof target !== 'string' || !/^https:\/\/www\.tiktok\.com\/@[\w.-]{2,40}\/video\/[1-9]\d{15,21}$/.test(target)))
@@ -141,10 +141,25 @@ export function officialClient({ fetchImpl = fetch, clock = () => new Date(), ho
     const kind = robots ? 'robots' : 'original';
     const mime = robots ? 'text/plain' : 'text/html';
     const max = robots ? 512*1024 : 2*1024*1024;
-    requests[kind] = (requests[kind] || 0) + 1;
-    try {
-      const response = await fetchImpl(new URL(target), { method:'GET', redirect:'manual', credentials:'omit',
+    const read = () => {
+      if (paused('embed')) fail('paused');
+      if (publicCount() >= routes.embed[3]) fail('request-budget');
+      requests[kind] = (requests[kind] || 0) + 1;
+      return fetchImpl(new URL(target), { method:'GET', redirect:'manual', credentials:'omit',
         headers:{Accept:mime,'User-Agent':userAgent}, signal:AbortSignal.timeout(12000) });
+    };
+    try {
+      let response = await read();
+      // One delayed retry of the policy GET on a temporary outage only.
+      // It replaces one possible original, never increases the shared ceiling.
+      if (robots && response.status === 503 && typeof waitForPolicyRetry === 'function'
+          && !response.redirected && (!response.url || response.url === target)
+          && !['retry-after','location','cf-mitigated','www-authenticate'].some(k=>response.headers.has(k))
+          && !requests.embed && !requests.original && requests.robots === 1) {
+        await response.body?.cancel();
+        await waitForPolicyRetry(30000);
+        response = await read();
+      }
       const retry = response.headers.get('retry-after');
       if (response.status === 429 || retry !== null) hold('embed','rate-limited',retry);
       if ([401,403].includes(response.status)) stopPublic();
