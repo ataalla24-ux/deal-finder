@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T22:52:56.368Z",
+  "generatedAt": "2026-12-14T23:07:18.167Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,21 +54,27 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T22:27:19.514Z",
+      "feedbackUpdatedAt": "2026-12-14T22:55:53.298Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 20,
+        "confirmedSlack": 19,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 663,
-    "uniqueCandidates": 636,
-    "distinctCandidates": 648,
+    "totalCandidates": 666,
+    "uniqueCandidates": 639,
+    "distinctCandidates": 651,
     "duplicateClusters": 12,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 82
+      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -114,26 +120,26 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 24
+        "totalDeals": 82
       }
     ],
     "topCoverageSources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 68,
+        "totalDeals": 82,
+        "fresh1dCount": 13
+      },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
         "totalDeals": 143,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 59,
-        "totalDeals": 78,
-        "fresh1dCount": 9
       },
       {
         "sourceKey": "gastro2",
@@ -179,8 +185,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 65,
-        "totalDeals": 78
+        "precisionScore": 66,
+        "totalDeals": 82
       },
       {
         "sourceKey": "tiktok-browser",
@@ -190,6 +196,12 @@
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 63,
+        "totalDeals": 82
+      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
@@ -213,12 +225,6 @@
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 48,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 48,
-        "totalDeals": 78
       }
     ],
     "topSourcesToFix": [
@@ -292,7 +298,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -300,6 +305,115 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 82,
+      "uniqueDeals": 74,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 8,
+      "fresh1dCount": 13,
+      "fresh7dCount": 70,
+      "viennaCount": 71,
+      "foodDrinkCount": 48,
+      "promoCount": 40,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Feel free to contact us for reservations and individual enquiries",
+        "So läuft's: 1. Persönlicher Entwurf in 24 h – gratis und unverbindlich 2. Druckfreigabe zum Prüfen 3. Druck & Lieferung – Design + Druck ab",
+        "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-14T22:55:13.784Z",
+        "finishedAt": "2026-12-14T23:06:25.342Z",
+        "observedAt": "2026-12-14T23:06:25.342Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1763,
+          "freshlyVerified": 11,
+          "retained": 71,
+          "newCollectorIds": 4
+        },
+        "lastSuccessfulAt": "2026-12-14T23:06:25.342Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 3,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 85,
+        "confirmedApproved": 5,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.9,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 38
+        },
+        {
+          "value": "shopping",
+          "count": 22
+        },
+        {
+          "value": "kaffee",
+          "count": 10
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 49
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 68,
+      "precisionScore": 66,
+      "sourceWeightScore": 63
+    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -1165,119 +1279,6 @@
       "sourceWeightScore": 34
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 78,
-      "uniqueDeals": 70,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 8,
-      "fresh1dCount": 9,
-      "fresh7dCount": 66,
-      "viennaCount": 68,
-      "foodDrinkCount": 47,
-      "promoCount": 37,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "👉 Special: Beim Kauf eines Gutscheins ab €100 erhalten Sie eine 15-minütige Fuß- oder Nackenmassage gratis dazu!",
-        "Mit einem Café Eiles Gutschein liegst du immer richtig 🩷🎁",
-        "One of the highlights is the secret tower, where you can climb up to enjoy a special view of the surrounding area"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-14T21:40:55.459Z",
-        "finishedAt": "2026-12-14T21:44:07.728Z",
-        "observedAt": "2026-12-14T21:44:07.728Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1054,
-          "freshlyVerified": 0,
-          "retained": 78,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-14T19:30:59.870Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 86,
-        "confirmedApproved": 6,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 37
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 10
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "fitness",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 48
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 51,
-      "coverageScore": 59,
-      "precisionScore": 65,
-      "sourceWeightScore": 48
-    },
-    {
       "sourceKey": "member-benefits",
       "file": "deals-pending-member-benefits.json",
       "inventoryAvailable": true,
@@ -1867,14 +1868,14 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 24,
-      "uniqueDeals": 24,
+      "totalDeals": 23,
+      "uniqueDeals": 23,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 22,
+      "foodDrinkCount": 21,
       "promoCount": 17,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -1908,7 +1909,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 16,
+        "confirmedSlack": 17,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -1920,11 +1921,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 50.5,
+      "averageQualityScore": 50.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 18
+          "count": 17
         },
         {
           "value": "kaffee",
@@ -1942,7 +1943,7 @@
         },
         {
           "value": "rabatt",
-          "count": 7
+          "count": 6
         },
         {
           "value": "freebie",
