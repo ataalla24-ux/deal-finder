@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T09:39:27.364Z",
+  "generatedAt": "2026-12-14T10:22:28.126Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T09:26:25.813Z",
+      "feedbackUpdatedAt": "2026-12-14T10:12:16.876Z",
       "lastPublicCheck": "2026-12-14T02:33:20.993Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -64,22 +64,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 668,
-    "uniqueCandidates": 643,
-    "distinctCandidates": 654,
+    "totalCandidates": 667,
+    "uniqueCandidates": 642,
+    "distinctCandidates": 653,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 66,
+        "healthScore": 68,
         "totalDeals": 81
       },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 58,
-        "totalDeals": 37
+        "totalDeals": 36
       },
       {
         "sourceKey": "gastro2",
@@ -133,7 +133,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 52,
         "totalDeals": 81,
-        "fresh1dCount": 14
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "gastro2",
@@ -179,7 +179,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 64,
+        "precisionScore": 66,
         "totalDeals": 81
       },
       {
@@ -190,6 +190,12 @@
       }
     ],
     "topWeightedSources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 60,
+        "totalDeals": 81
+      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
@@ -203,22 +209,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 81
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 49,
-        "totalDeals": 37
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 49,
         "totalDeals": 102
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 49,
+        "totalDeals": 5
       }
     ],
     "topSourcesToFix": [
@@ -312,44 +312,44 @@
       "uniqueDeals": 75,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 14,
+      "fresh1dCount": 13,
       "fresh7dCount": 67,
       "viennaCount": 72,
-      "foodDrinkCount": 44,
+      "foodDrinkCount": 45,
       "promoCount": 38,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Ending the year the only way we know: with endless pasta 🍝 ALL YOU CAN PASTA on New Year’s Eve and New Year’s Day, 31.12. & 01.01., from 11",
-        "Neupreis 679 € + Chip-Tuning 110 € = 789 € – jetzt für 550 € VB",
-        "bongsusilat, claim your free page to get your own Reel with a Collab invite and a Story 🙌"
+        "👇 🍗 Team Klassiker: Munchos Special (1/2 Hähnchen, 1 Beilage) – 12,90 € 🧆 Team Veggie: Falafel Bomb – 9,90 € 🤷 Team Unentschlossen: This",
+        "Wir starten mit Free-Flow-Sprudel und Flying Tapas, bevor Küchenchef Philipp Jansich mit seinem Chef’s Choice Menü das volle Programm servie",
+        "Ending the year the only way we know: with endless pasta 🍝 ALL YOU CAN PASTA on New Year’s Eve and New Year’s Day, 31.12. & 01.01., from 11"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-14T08:55:02.401Z",
-        "finishedAt": "2026-12-14T09:03:29.708Z",
-        "observedAt": "2026-12-14T09:03:29.708Z",
+        "startedAt": "2026-12-14T10:09:46.876Z",
+        "finishedAt": "2026-12-14T10:21:47.478Z",
+        "observedAt": "2026-12-14T10:21:47.478Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 2258,
-          "freshlyVerified": 13,
-          "retained": 68,
-          "newCollectorIds": 0
+          "freshPostsFetched": 2744,
+          "freshlyVerified": 7,
+          "retained": 74,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-14T09:03:29.708Z"
+        "lastSuccessfulAt": "2026-12-14T10:21:47.478Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 1,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 78,
-        "confirmedApproved": 4,
+        "confirmedApproved": 5,
         "observedPublic": 2
       },
       "uniqueRate": 0.9,
@@ -357,18 +357,18 @@
       "fresh1dRate": 0.2,
       "fresh7dRate": 0.8,
       "viennaRate": 0.9,
-      "foodDrinkRate": 0.5,
+      "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
       "averageQualityScore": 86.1,
       "topCategories": [
         {
           "value": "essen",
-          "count": 36
+          "count": 37
         },
         {
           "value": "shopping",
-          "count": 25
+          "count": 24
         },
         {
           "value": "kaffee",
@@ -406,25 +406,25 @@
         }
       ],
       "issues": [],
-      "healthScore": 66,
-      "missionFitScore": 49,
+      "healthScore": 68,
+      "missionFitScore": 53,
       "coverageScore": 52,
-      "precisionScore": 64,
-      "sourceWeightScore": 57
+      "precisionScore": 66,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 37,
-      "uniqueDeals": 33,
+      "totalDeals": 36,
+      "uniqueDeals": 32,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 3,
-      "foodDrinkCount": 37,
+      "fresh7dCount": 5,
+      "viennaCount": 2,
+      "foodDrinkCount": 36,
       "promoCount": 22,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -472,7 +472,7 @@
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.2,
+      "fresh7dRate": 0.1,
       "viennaRate": 0.1,
       "foodDrinkRate": 1,
       "promoRate": 0.6,
@@ -481,7 +481,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 36
+          "count": 35
         },
         {
           "value": "supermarkt",
@@ -491,7 +491,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 16
+          "count": 15
         },
         {
           "value": "bogo",
@@ -516,9 +516,9 @@
       ],
       "healthScore": 58,
       "missionFitScore": 53,
-      "coverageScore": 24,
+      "coverageScore": 23,
       "precisionScore": 53,
-      "sourceWeightScore": 49
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "gastro2",
@@ -574,7 +574,7 @@
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 25,
-        "confirmedApproved": 4,
+        "confirmedApproved": 5,
         "observedPublic": 0
       },
       "uniqueRate": 1,
