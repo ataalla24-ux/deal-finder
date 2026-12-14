@@ -5,7 +5,7 @@ root = File.expand_path('..', __dir__)
 docs = File.join(root, 'docs')
 config = YAML.load_file(File.join(docs, '_config.yml'))
 excluded = config.fetch('exclude')
-required = %w[deal-admin.html deals-pending-all.json deal-candidates-index.json
+required = %w[deal-admin.html deals-pending-all.json deals-pending-tiktok-api.json deal-candidates-index.json
   deal-review-feedback.json sent-deal-ids.json meta-instagram-state.json
   meta-instagram-scan-state.json reviewed-social-source-pause.json]
 raise 'Jekyll exclusions bypassed by .nojekyll' if File.exist?(File.join(docs, '.nojekyll'))

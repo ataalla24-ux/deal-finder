@@ -25,6 +25,82 @@ test('a Mac import cannot make a parked TikTok cloud collector appear healthy', 
   assert.deepEqual(rows.map(row => row.schedule.status), ['disabled', 'manual-only']);
 });
 
+const apiAt = '2026-11-27T18:05:00.000Z';
+const apiReport = {
+  lastUpdated: apiAt, runProvenance: { runId: '51', event: 'schedule' }, status: 'ok',
+  completePosts: 2, distinctVideoLinks: 5, newCandidates: 1,
+  requests: { display: 1, embed: 3, token: 1, private: 17 },
+  lanes: { display: { status: 'completed', records: 2 }, embed: { status: 'completed', records: 3 },
+    private: { status: 'fixture-secret' } }, holds: {}, leads: [{ url: 'fixture-secret' }],
+};
+async function monitorApi(report, previous = [], output = null) {
+  const registry = sourceOperationsRegistry.filter(row => row.key === 'tiktok-api');
+  const [row] = await monitorSources({ now, env: { ...env, TIKTOK_CLOUD_SCAN_ENABLED: 'false' }, registry, previous,
+    readWorkflow: file => fs.readFileSync(new URL('../.github/workflows/' + file, import.meta.url), 'utf8'),
+    readJson: file => ({ 'source-state/tiktok-api.json': report, 'docs/deals-pending-tiktok-api.json': output })[file],
+    request: async () => json([run(51, '2026-11-27T17:50:00Z')]) });
+  return row;
+}
+
+test('TikTok API has a separate schedule, counts and evidence even without a pending file', async () => {
+  const row = await monitorApi(apiReport);
+  assert.equal(row.workflowFile, 'tiktok-api.yml');
+  assert.equal(row.file, 'source-state/tiktok-api.json');
+  assert.equal(row.schedule.status, 'workflow-succeeded');
+  assert.equal(row.collectorOutcome, 'new-candidates');
+  assert.equal(row.lastConfirmedCollection.runId, '51');
+  assert.equal(row.lastConfirmedNew.count, 1);
+  assert.equal(row.counts.outboxCount, null);
+  assert.deepEqual(row.counts.requests, { display: 1, embed: 3, token: 1 });
+  assert.equal(row.counts.branches.display.fetched, 2);
+  assert.equal(row.counts.branches.embed.requests, 3);
+  assert.doesNotMatch(JSON.stringify(row), /fixture-secret|fixture-token/);
+  assert.match(formatSourceOperations([row]), /Vollständige Beiträge 2 · Verschiedene Videolinks 5 · API-Aufrufe 5/);
+});
+
+test('oEmbed-only, absent credentials and token requests cannot refresh authenticated collection evidence', async () => {
+  const lanes = Object.fromEntries(['display', 'mentions', 'discovery', 'commercial', 'ads'].map(name =>
+    [name, { status: 'not-configured', records: 0 }]));
+  const idle = { ...apiReport, status: 'idle', newCandidates: 0, completePosts: 0, requests: {}, lanes };
+  const first = await monitorApi(idle);
+  assert.equal(first.collectorOutcome, 'not-configured');
+  assert.equal(first.lastConfirmedCollection, null);
+  const prior = await monitorApi(apiReport);
+  for (const status of ['ok', 'idle', 'degraded']) {
+    const row = await monitorApi({ ...idle, status, lastUpdated: '2026-11-27T18:30:00Z',
+      requests: { token: 1, embed: 3 }, lanes: { ...lanes, embed: { status: 'completed', records: 3 } } },
+    [prior], { lastUpdated: apiAt, deals: [{ id: 'existing' }] });
+    assert.equal(row.counts.authenticatedStatus, 'oembed-only');
+    assert.equal(row.counts.outboxCount, 1);
+    assert.equal(row.lastConfirmedCollection.at, apiAt);
+    assert.equal(row.lastConfirmedNew.at, apiAt);
+    assert(!['no-new-candidates', 'report-observed', 'collector-ran'].includes(row.collectorOutcome));
+    assert.match(formatSourceOperations([row]), /oembed-only/);
+  }
+});
+
+test('TikTok API failures, degraded reports and timed or manual holds remain explicit', async () => {
+  const upcoming = '2026-11-28T07:00:00.000Z';
+  const holds = { discovery: '2026-11-29T07:00:00Z', organic: upcoming, display: '2026-11-27T19:00:00Z',
+    private: '2026-11-27T22:00:00Z' };
+  const degraded = await monitorApi({ ...apiReport, status: 'degraded', holds });
+  assert.equal(degraded.collectorOutcome, 'partially-available');
+  assert.equal(degraded.nextRetryAt, upcoming);
+  assert.deepEqual(degraded.holds.map(h => h.scope), ['display', 'organic', 'discovery']);
+  const failed = await monitorApi({ ...apiReport, status: 'failed' });
+  assert.equal(failed.collectorOutcome, 'collection-failed');
+  assert.equal(failed.lastConfirmedNew, null);
+  assert.equal(failed.lastConfirmedCollection, null);
+  const paused = { ...apiReport, status: 'paused', lanes: { display: { status: 'paused' } }, requests: {} };
+  const review = await monitorApi({ ...paused, holds: { display: 'review' } });
+  assert.equal(review.collectorOutcome, 'held');
+  assert.equal(review.nextRetryAt, null);
+  assert.match(formatSourceOperations([review]), /Manuelle Prüfung nötig/);
+  assert.equal((await monitorApi({ ...paused, holds: { display: holds.display } })).collectorOutcome, 'awaiting-post-hold-observation');
+  const missing = await monitorApi(null, [], { lastUpdated: apiAt, deals: [] });
+  assert.equal(missing.collectorOutcome, 'report-missing');
+});
+
 test('registry covers active collection, intake and review workflows and parses real schedule declarations', () => {
   const workflows = new Set(sourceOperationsRegistry.filter(spec => !spec.mode).map(spec => spec.workflow));
   assert(workflows.size >= 20 && workflows.size <= 25);

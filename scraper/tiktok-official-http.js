@@ -1,0 +1,132 @@
+import { retryAfterAt } from './source-http-policy.js';
+
+const OPEN = 'https://open.tiktokapis.com';
+const BUSINESS = 'https://business-api.tiktok.com';
+const PUBLIC = 'https://www.tiktok.com';
+const routes = {
+  token: [OPEN, 'POST', ['/v2/oauth/token/'], 1],
+  display: [OPEN, 'POST', ['/v2/video/list/'], 3],
+  commercial: [OPEN, 'POST', ['/v2/research/adlib/commercial_content/query/'], 4],
+  ads: [OPEN, 'POST', ['/v2/research/adlib/ad/query/'], 4],
+  discovery: [BUSINESS, 'GET', ['/open_api/v1.3/discovery/trending_list/', '/open_api/v1.3/discovery/video_list/'], 4],
+  mentions: [BUSINESS, 'GET', ['/open_api/v1.3/business/mention/video/list/'], 3],
+  embed: [PUBLIC, 'GET', ['/oembed'], 8],
+};
+export const groups = { display: 'display', token: 'library', commercial: 'library', ads: 'library',
+  mentions: 'organic', discovery: 'discovery', embed: 'embed' };
+
+export class TikTokApiError extends Error {
+  constructor(reason) { super(reason); this.reason = reason; }
+}
+const fail = reason => { throw new TikTokApiError(reason); };
+const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+
+async function parseReply(response) {
+  const max = 2 * 1024 * 1024;
+  if (!response.body || Number(response.headers.get('content-length')) > max) fail('invalid-reply');
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of response.body) {
+    size += chunk.length;
+    if (size > max) fail('reply-too-large');
+    chunks.push(chunk);
+  }
+  try {
+    // TikTok also returns bare i64 IDs. Recover the exact digits on Node 22.
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'), (key, value, ctx) => {
+      if (typeof value !== 'number' || Number.isSafeInteger(value) || !Number.isInteger(value)) return value;
+      if (!/^\d{16,22}$/.test(ctx?.source || '')) throw Error();
+      return ctx.source;
+    });
+  } catch { fail('invalid-reply'); }
+}
+
+export function officialClient({ fetchImpl = fetch, clock = () => new Date(), holds, requests }) {
+  const stopped = new Set();
+  function hold(kind, reason, retry) {
+    const group = groups[kind];
+    const received = clock();
+    // A malformed explicit instruction stays pending for manual review.
+    const parsed = retry !== null ? retryAfterAt(retry, received) : '';
+    const text = retry?.trim();
+    const invalid = retry !== null && !(/^\d+$/.test(text)
+      ? Number.isSafeInteger(Number(text)) && +received + Number(text) * 1000 <= 8640000000000000
+      : Number.isFinite(Date.parse(text)) && new Date(text).toUTCString() === text);
+    const until = Math.max(+received + 86400000, Date.parse(parsed) || 0);
+    const extend = key => {
+      if (invalid || (holds[key] && !Number.isFinite(Date.parse(holds[key])))) holds[key] = 'review';
+      else if (!holds[key] || Date.parse(holds[key]) < until) holds[key] = new Date(until).toISOString();
+    };
+    extend(group);
+    if (reason === 'rate-limited') {
+      // No more calls on this API host, including other credential types.
+      for (const [other, route] of Object.entries(routes)) {
+        if (route[0] !== routes[kind][0]) continue;
+        extend(groups[other]);
+      }
+    }
+    fail(reason);
+  }
+  const paused = kind => {
+    const key = groups[kind], at = holds[key];
+    return stopped.has(key) || (at !== undefined && !(Date.parse(at) <= +clock()));
+  };
+  function bind(kind, token) {
+    if (!Object.hasOwn(routes, kind)) fail('invalid-route');
+    const [host, verb, paths, limit] = routes[kind];
+    return async function call({ path, method, query = {}, body }) {
+      if (paused(kind)) fail('paused');
+      if (!paths.includes(path) || method !== verb || (method === 'GET' && body !== undefined)) fail('invalid-route');
+      if ((requests[kind] || 0) >= limit) fail('request-budget');
+      const url = new URL(path, host);
+      for (const [k,v] of Object.entries(query)) {
+        if (!/^[a-z_]{1,48}$/.test(k) || /token|secret|password/.test(k)
+            || typeof v !== 'string' || v.length > 2000) fail('invalid-query');
+        url.searchParams.set(k, v);
+      }
+      const headers = { Accept: 'application/json' };
+      let payload;
+      if (kind === 'token') {
+        headers['Content-Type'] = 'application/x-www-form-urlencoded';
+        payload = new URLSearchParams(body).toString();
+      } else if (kind !== 'embed') {
+        if (typeof token !== 'string' || !token.trim() || /[\s\x00-\x1f]/.test(token)) fail('invalid-token');
+        if (host === BUSINESS) headers['Access-Token'] = token;
+        else headers.Authorization = 'Bearer ' + token;
+        if (verb === 'POST') {
+          headers['Content-Type'] = 'application/json';
+          payload = JSON.stringify(body);
+        }
+      }
+      requests[kind] = (requests[kind] || 0) + 1;
+      try {
+        const response = await fetchImpl(url, { method, headers, body: payload, redirect: 'manual',
+          credentials: 'omit', signal: AbortSignal.timeout(12000) });
+        const retry = response.headers.get('retry-after');
+        if (response.status === 429 || retry !== null) hold(kind, 'rate-limited', retry);
+        if ([401,403].includes(response.status)) hold(kind, 'access-denied', null);
+        if (kind === 'embed' && [404,410].includes(response.status)) return null;
+        if (!response.ok || response.status !== 200 || response.redirected) fail('http-error');
+        const result = await parseReply(response);
+        if (!object(result)) fail('invalid-reply');
+        if (kind === 'embed') return result;
+        const code = host === BUSINESS ? result.code : typeof result.error === 'string' ? result.error : result.error?.code;
+        if (['rate_limit_exceeded', 'rate_limited', 'too_many_requests', '40100', '40102', '40103', '429'].includes(String(code))) {
+          hold(kind, 'rate-limited', null);
+        }
+        if (kind === 'token') {
+          if (result.error || typeof result.access_token !== 'string' || !result.access_token.trim()) fail('token-failed');
+          return result.access_token;
+        }
+        if (host === BUSINESS ? code !== 0 : code !== 'ok') fail('api-error');
+        if (!object(result.data)) fail('invalid-reply');
+        return result.data;
+      } catch (error) {
+        stopped.add(groups[kind]);
+        if (error instanceof TikTokApiError) throw error;
+        fail('transport-error');
+      }
+    };
+  }
+  return { bind, paused };
+}

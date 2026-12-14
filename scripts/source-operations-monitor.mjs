@@ -21,6 +21,7 @@ export const sourceOperationsRegistry = [
   source('instagram-web', 'Instagram · Veraltete private Web-Route', 'firecrawl-daily-sync', { report: docs('instagram-web-report'), mode: 'disabled' }),
   source('tiktok', 'TikTok · Cloud-Suche', 'tiktok-deals', { report: docs('tiktok-scanner-report'), enabledBy: 'TIKTOK_CLOUD_SCAN_ENABLED' }),
   source('tiktok-browser', 'TikTok · Browser-Import', 'tiktok-deals', { mode: 'manual-only' }),
+  source('tiktok-api', 'TikTok · Offizielle APIs', 'tiktok-api', { report: 'source-state/tiktok-api.json' }),
   source('wien-combined', 'Wien Deals Combined', 'wien-deals-combined', { report: docs('wien-deals-combined-report'), runReport: pipeline('wien-combined'), history: docs('deal-pipeline-runs-wien-combined') }),
   firecrawl('gastro2', 1, 'Gastro', 'firecrawl-gastro-key1'),
   firecrawl('food3', 2, 'Food', 'firecrawl-food-key2'),
@@ -211,6 +212,40 @@ function holdEntries(report, providerState) {
     .sort((a, b) => Date.parse(a.retryAt) - Date.parse(b.retryAt)).slice(-20);
 }
 
+const tikTokApiLanes = ['display', 'mentions', 'discovery', 'commercial', 'ads'];
+function tikTokApiHolds(report) {
+  return ['display', 'organic', 'discovery', 'library', 'embed'].flatMap(scope => {
+    const deadline = report?.holds?.[scope];
+    if (deadline === undefined) return [];
+    const retryAt = iso(deadline);
+    return [{ scope, reason: retryAt ? 'provider-paused' : 'manual-review', retryAt }];
+  }).sort((a, b) => (a.retryAt || '').localeCompare(b.retryAt || ''));
+}
+
+function tikTokApiSnapshot(report) {
+  const requests = {};
+  for (const key of [...tikTokApiLanes, 'embed', 'token']) {
+    const count = number(report?.requests?.[key]);
+    if (count !== null) requests[key] = count;
+  }
+  const branches = Object.fromEntries([...tikTokApiLanes, 'embed'].map(key => [key, {
+    status: slug(report?.lanes?.[key]?.status), fetched: number(report?.lanes?.[key]?.records),
+    requests: requests[key] ?? 0,
+  }]));
+  // Public oEmbed and a successful token exchange do not prove access to
+  // account data. Require a completed, requested lane for that observation.
+  const available = tikTokApiLanes.filter(key => branches[key].status === 'completed' && requests[key] > 0);
+  const authenticatedStatus = available.length ? 'api-observed'
+    : branches.embed.status === 'completed' && requests.embed > 0 ? 'oembed-only'
+      : tikTokApiLanes.every(key => branches[key].status === 'not-configured') ? 'api-not-configured' : 'api-unverified';
+  return { requests, branches, authenticatedStatus,
+    attempted: report?.requests ? number(Object.values(requests).reduce((sum, n) => sum + n, 0)) : null,
+    fetched: number(report?.completePosts), discovered: number(report?.distinctVideoLinks),
+    newCandidates: number(report?.newCandidates),
+    authenticatedRecords: available.some(key => branches[key].fetched > 0),
+  };
+}
+
 function collectorSnapshot(spec, report, output) {
   const central = spec.key === 'central' ? report?.summary : null;
   const verified = number(report?.verifiedDeals, report?.uniqueVerifiedCandidates, report?.outbox?.freshlyVerified,
@@ -242,6 +277,7 @@ function collectorSnapshot(spec, report, output) {
   return { fetched, discovered, checked, newDiscoveredPosts, verified, accepted, attempted, newCandidates: fresh,
     retainedCount: previous, outboxCount: recordedCount,
     sourceCoverage, branches, ...(central ? { validationBlocked: number(central.blocked) } : {}),
+    ...(spec.key === 'tiktok-api' ? tikTokApiSnapshot(report) : {}),
     ...(branch ? { authenticatedStatus: branch, authenticatedOffers: number(report.authenticatedCoverage?.readableOffers) } : {}) };
 }
 
@@ -255,11 +291,17 @@ function collectorOutcome(report, snapshot, holds, now, mode, readFailed) {
   if (status === 'skipped' && (report.eligiblePages === 0 || (Array.isArray(report.skipped) && report.skipped.some(row => row?.reason === 'no-eligible-pages')))) return 'no-eligible-inputs';
   if (['failed', 'error', 'timed_out', 'aborted'].includes(status)) return 'collection-failed';
   if (status === 'reserved') return 'awaiting-completed-collector-report';
-  const held = holds.some(hold => Date.parse(hold.retryAt) > +now);
+  const held = holds.some(hold => hold.reason === 'manual-review' && hold.retryAt === null || Date.parse(hold.retryAt) > +now);
   if ((snapshot.fetched === 0 && report.budgetDeferred) || ['paused', 'deferred', 'rate-limited', 'cooldown'].includes(status)) {
     return held ? 'held' : 'awaiting-post-hold-observation';
   }
   if (status === 'skipped' || status.startsWith('skipped-') || report.budget?.allowed === false) return 'collector-skipped';
+  if (snapshot.authenticatedRecords !== undefined) {
+    if (held && snapshot.authenticatedStatus !== 'api-observed') return 'held';
+    if (snapshot.authenticatedStatus === 'api-not-configured') return 'not-configured';
+    if (status === 'idle') return 'collector-idle';
+    if (status === 'ok' && snapshot.authenticatedStatus !== 'api-observed') return 'collector-outcome-unknown';
+  }
   if (['partial', 'degraded', 'discovery-degraded', 'completed-with-errors'].includes(status)
     || report.budgetDeferred || (report.summary?.failedSources > 0) || report.errors?.length) return 'partially-available';
   if (held) return snapshot.fetched > 0 || snapshot.accepted > 0 ? 'partially-available' : 'held';
@@ -318,18 +360,20 @@ export async function monitorSources({ readJson, readWorkflow, now = new Date(),
     const collector = collectorSnapshot(spec, report, output);
     const workflow = workflowHealth(spec.mode, schedules.get(spec.workflow), metadata[spec.workflow],
       now, previous?.schedule?.lastSuccessfulScheduledRun, repository);
-    const holds = holdEntries(report, state);
+    const holds = spec.key === 'tiktok-api' ? tikTokApiHolds(report) : holdEntries(report, state);
     const at = observedAt(report);
     const receipt = provenance(report, rawRun, repository);
     const current = at && Date.parse(at) <= +now ? { at, ...receipt } : null;
-    const confirmedNew = current && collector.newCandidates > 0 ? { ...current, count: collector.newCandidates } : null;
+    const apiEvidence = spec.key !== 'tiktok-api' || (collector.authenticatedRecords && ['ok', 'degraded'].includes(report?.status));
+    const confirmedNew = current && apiEvidence && collector.newCandidates > 0 ? { ...current, count: collector.newCandidates } : null;
     const history = read(spec.history)?.runs;
     const lastRecordedCollection = Array.isArray(history) ? history.slice(0, 90).find(run =>
       typeof observedAt(run) === 'string' && Date.parse(observedAt(run)) <= +now
       && run.counts?.rawCandidates > 0 && !['failed', 'deferred'].includes(run.status)) : null;
     const historicalCollection = lastRecordedCollection
       ? { at: observedAt(lastRecordedCollection), ...provenance(lastRecordedCollection, null, repository) } : null;
-    const healthy = current && (collector.fetched > 0 || collector.checked > 0 || collector.sourceCoverage.healthy > 0) ? current : null;
+    const healthy = current && (spec.key === 'tiktok-api' ? apiEvidence
+      : collector.fetched > 0 || collector.checked > 0 || collector.sourceCoverage.healthy > 0) ? current : null;
     const reportBehindWorkflow = workflow.latestScheduledRun?.conclusion === 'success'
       && (!current || Date.parse(current.at) < Date.parse(workflow.latestScheduledRun.createdAt));
     return { key: spec.key, label: spec.label, file: spec.report || spec.output, workflowFile: spec.workflow,
@@ -361,12 +405,17 @@ export function formatSourceOperations(sources) {
         workflow.expectedByNow ? `erwartet seit ${when}` : null,
         lastRun ? `${formatRun(lastRun)} ${safeCell(lastRun.conclusion || lastRun.status)} ${lastRun.startedAt || lastRun.createdAt}` : null,
         workflow.status === 'schedule-unverified' ? workflow.metadata : null].filter(Boolean).join(' · ');
+      const official = row.key === 'tiktok-api';
       const outcome = [row.collectorOutcome, row.reportBehindWorkflow ? 'Bericht älter als Lauf' : null,
-        row.counts.authenticatedStatus, row.reportStatus,
+        row.counts.authenticatedStatus, official && row.reportStatus === 'ok' && row.counts.authenticatedStatus !== 'api-observed'
+          ? null : row.reportStatus,
+        official && row.holds.some(hold => hold.reason === 'manual-review') ? 'Manuelle Prüfung nötig' : null,
         row.lastConfirmedCollection ? `letzter belegter Rücklauf ${row.lastConfirmedCollection.at}` : null,
         row.lastConfirmedNew ? `zuletzt neu ${row.lastConfirmedNew.at}` : null].filter(Boolean).map(safeCell).join(' · ');
       const metrics = [
-        ['Abgerufene Datensätze', row.counts.fetched], ['Entdeckte Kandidaten', row.counts.discovered],
+        [official ? 'Vollständige Beiträge' : 'Abgerufene Datensätze', row.counts.fetched],
+        [official ? 'Verschiedene Videolinks' : 'Entdeckte Kandidaten', row.counts.discovered],
+        ...(official ? [['API-Aufrufe', row.counts.attempted]] : []),
         ['Geprüft', row.counts.checked], ['Neu entdeckte Posts', row.counts.newDiscoveredPosts],
         ['Akzeptiert', row.counts.accepted], ['Neue bestätigte Kandidaten', row.counts.newCandidates],
         ['Im Ausgang', row.counts.outboxCount],

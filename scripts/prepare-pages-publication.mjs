@@ -57,7 +57,7 @@ export const PAGES_WRITER_IDENTITIES = [
   {"name": "Wien Deals Combined", "path": ".github/workflows/wien-deals-combined.yml", "workflowId": 236405954},
 ];
 export const PAGES_WRITERS = PAGES_WRITER_IDENTITIES.map(writer => writer.name);
-export const REQUIRED_PRIVATE_FILES = ['deal-admin.html', 'deals-pending-all.json', 'deal-candidates-index.json',
+export const REQUIRED_PRIVATE_FILES = ['deal-admin.html', 'deals-pending-all.json', 'deals-pending-tiktok-api.json', 'deal-candidates-index.json',
   'deal-review-feedback.json', 'sent-deal-ids.json', 'meta-instagram-state.json', 'meta-instagram-scan-state.json',
   'reviewed-social-source-pause.json'];
 export const REQUIRED_PUBLIC_FILES = ['CNAME', 'index.html', 'app/index.html', 'pro-test.html', 'deals.json',

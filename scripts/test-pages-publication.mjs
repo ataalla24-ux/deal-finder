@@ -169,6 +169,7 @@ test('legacy mode is read-only and refuses deployment until the existing site is
 test('public policy retains all private exclusions and association files, and fails closed on unsupported YAML', () => {
   for (const file of REQUIRED_PRIVATE_FILES) assert.ok(policy.exclude.includes(file));
   for (const bad of [config.replace('  - .well-known\n', ''), config.replace('  - deal-admin.html\n', ''),
+    config.replace('  - deals-pending-tiktok-api.json\n', ''),
     config + '\nplugins:\n  - custom-plugin\n', config + '\nexclude:\n  - ../reviews\n',
     config + '\ninclude:\n  - .env\n', config + '\nexclude:\n  - deals.json\n']) assert.throws(() => parsePagesPolicy(bad));
 });
@@ -182,13 +183,14 @@ test('build verification proves exact static bytes, including .well-known and al
 }));
 
 test('missing association, changed feed, changed image or excluded internal output prevents upload', () => {
-  for (const attack of ['missing-association', 'changed-feed', 'changed-image', 'private-file', 'private-markdown-output', 'hidden-file'])
+  for (const attack of ['missing-association', 'changed-feed', 'changed-image', 'private-file', 'private-tiktok', 'private-markdown-output', 'hidden-file'])
     fixture(({ root, put, build }) => {
       build();
       if (attack === 'missing-association') fs.unlinkSync(path.join(root, '_site/.well-known/assetlinks.json'));
       if (attack === 'changed-feed') put('_site/deals.json', 'changed');
       if (attack === 'changed-image') put('_site/assets/approved-deal-photos/current.jpg', 'changed');
       if (attack === 'private-file') put('_site/deals-pending-all.json', 'private');
+      if (attack === 'private-tiktok') put('_site/deals-pending-tiktok-api.json', 'private');
       if (attack === 'private-markdown-output') put('_site/slack-live-review-setup.html', 'private');
       if (attack === 'hidden-file') put('_site/.credentials', 'private');
       assert.throws(() => verifyPagesBuild({ root }), undefined, attack);
@@ -227,6 +229,28 @@ test('workflow preserves publication consumers, domain setup, restricted permiss
     assert.ok(fs.readFileSync(path.join(repository, '.github/workflows', name), 'utf8').includes(`workflows: ['${PAGES_WORKFLOW_NAME}']`));
 });
 
+// An internal writer may skip a Pages subscription only for this one literal
+// command. Fail closed on extra files, multiple writes and folded continuations.
+const apiOutputs = ['source-state/tiktok-api.json', 'docs/deals-pending-tiktok-api.json'];
+const apiWrite = 'run: node scripts/commit-generated.mjs --message "Collect TikTok API evidence [skip ci]" --files ' + apiOutputs.join(' ');
+function isInternalApiWriter(file, text) {
+  if (file !== 'tiktok-api.yml' || apiOutputs.some(output => isPublicChange(output, policy))) return false;
+  const lines = text.split(/\r?\n/).filter(line => line.trim() && !line.trimStart().startsWith('#'));
+  const writes = lines.filter(line => /commit-generated|docs\//.test(line));
+  if (writes.length !== 1 || writes[0].trimStart() !== apiWrite) return false;
+  const next = lines[lines.indexOf(writes[0]) + 1];
+  return !next || next.search(/\S/) <= writes[0].search(/\S/);
+}
+
+test('only the fixed internal TikTok API write can skip a public writer subscription', () => {
+  const file = 'tiktok-api.yml', line = '        ' + apiWrite;
+  assert.equal(isInternalApiWriter(file, line), true);
+  assert.equal(isInternalApiWriter('other.yml', line), false);
+  for (const changed of [line + ' docs/deals.json', line + '\n          extra.json',
+    line + '\n' + line, line.replace(apiOutputs[1], 'docs/live-deal-quality-report.json'),
+    line.replace(apiOutputs[0], 'source-state/*.json')]) assert.equal(isInternalApiWriter(file, changed), false);
+});
+
 test('every existing public generated-state writer has a completion bridge, independent of GITHUB_TOKEN and skip-ci text', () => {
   const workflows = path.join(repository, '.github/workflows');
   assert.equal(new Set(PAGES_WRITER_IDENTITIES.map(row => row.workflowId)).size, PAGES_WRITERS.length);
@@ -236,6 +260,10 @@ test('every existing public generated-state writer has a completion bridge, inde
   }
   for (const file of fs.readdirSync(workflows).filter(file => file.endsWith('.yml'))) {
     const text = fs.readFileSync(path.join(workflows, file), 'utf8');
+    if (file === 'tiktok-api.yml') {
+      assert.ok(isInternalApiWriter(file, text), 'TikTok API writes must stay limited to its two internal outputs');
+      continue;
+    }
     if (!text.includes('node scripts/commit-generated.mjs') || !text.includes('docs/') || file === 'slack-live-deal-list.yml') continue;
     const name = text.match(/^name: ["']?(.+?)["']?$/m)?.[1];
     assert.ok(PAGES_WRITER_IDENTITIES.some(row => row.name === name && row.path === `.github/workflows/${file}`),

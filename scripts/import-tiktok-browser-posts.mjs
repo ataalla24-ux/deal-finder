@@ -188,6 +188,7 @@ function main() {
       ...rows('deals.json'),
       ...rows('deals-pending-all.json'),
       ...rows('deals-pending-tiktok.json'),
+      ...rows('deals-pending-tiktok-api.json', 'deals', true),
       ...rows('deals-pending-meta-instagram.json', 'deals', true),
       ...rows('deal-candidates-index.json', 'candidates'),
     ],
