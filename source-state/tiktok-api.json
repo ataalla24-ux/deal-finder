@@ -1,12 +1,13 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-14T20:08:40.136Z",
+  "lastUpdated": "2026-12-14T20:10:19.767Z",
   "requests": {
     "discovery": 2,
     "token": 1,
     "commercial": 4,
     "ads": 4,
-    "robots": 1
+    "robots": 1,
+    "original": 2
   },
   "lanes": {
     "display": {
@@ -30,22 +31,20 @@
       "records": 11
     },
     "original": {
-      "status": "http-error",
+      "status": "completed",
       "records": 0,
       "available": 37,
-      "deferred": 37,
-      "outcomes": {},
+      "deferred": 35,
+      "outcomes": {
+        "old": 2
+      },
       "location": {},
       "validity": {},
       "offers": 0,
-      "cached": 35,
-      "document": {
-        "kind": "robots",
-        "status": 503
-      }
+      "cached": 35
     },
     "embed": {
-      "status": "paused",
+      "status": "no-links",
       "records": 0,
       "unmatched": 0
     }
@@ -202,6 +201,14 @@
     "d862a84ee343388fe2e255479086dfa2": {
       "at": 1797278861847,
       "until": 1797300461847
+    },
+    "57ae92b4033248e7d58228f6065b70b9": {
+      "at": 1797279019767,
+      "until": 1797883819767
+    },
+    "8519d192976f708dea29ba4c0421b7d0": {
+      "at": 1797279019767,
+      "until": 1797883819767
     }
   },
   "distinctVideoLinks": 37,
@@ -213,31 +220,31 @@
   "originalBatch": {
     "size": 37,
     "known": 35,
-    "inspected": 0,
-    "remaining": 3,
+    "inspected": 2,
+    "remaining": 1,
     "overflow": 0
   },
   "adCount": 11,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49381054964",
-    "headSha": "4e6c1fc1ad124a780ba7dc083f9053056f3685f8",
-    "checkoutSha": "4e6c1fc1ad124a780ba7dc083f9053056f3685f8",
+    "runId": "49381397165",
+    "headSha": "27190dd844c09ad560f1f144558df01309ef840d",
+    "checkoutSha": "27190dd844c09ad560f1f144558df01309ef840d",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49381054964"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49381397165"
   },
-  "status": "degraded",
+  "status": "ok",
   "review": "completed",
   "privateMode": true,
   "reviewOnly": false,
   "vault": {
     "version": 1,
-    "at": "2026-12-14T20:08:40.136Z",
-    "iv": "4MsUd2pXS/eHF7qz",
-    "tag": "aSUsb4Ri1QgKKDCOEfk4cg==",
-    "body": "uWkZ4/X0yqRgjSo4DgrGDhjVpw6H9u80u8vvITVSP3wK+UUPTnNLWjLDd0nReXfD6UAyg/3sQxGWSkvPXPDg7yE2Qa+DRiRwkvWvQnP32dMQxkjx9atBo2GAAZK/ShetJsNV6hVaFI0VACwfPurhKm7s0QN1yi6q4E3msDi3OTdCNnquK8M8CfKSy0TI/+AMm9AlXQDsGX8k+lLQ1YKYd4m0/tC1/olNLaESsEdkzjiAr/G09Xf4qOs0tiJmifTZReBooQ4lf8Scih6clVFey4l8AE2QNYUj6ww2wU4J2VQaxpYetFte4uVHWCVDbo/LI7lkcohvjbJ1RI80NmcBxpBBBevomx2tH3p90/brkV7vZ1HZB9qNciZhogNecZ7JA2g/9p7Ml+Ck67eCr+g0+da2+TkOd1cazHSZAiASKw=="
+    "at": "2026-12-14T20:10:19.767Z",
+    "iv": "kdh7IVYzwIqgRukP",
+    "tag": "jiEBpTfK7YwB1eC/OlXFOA==",
+    "body": "swSrO4P/3V/O4T3QEzMSi81LImDKRWQKO+gpDK+Vro9n+omGmFc2Jh3DNw5YIaaNvHtLzBhZADQkq0BrMSb5V6xXTp6pVOQ1XrLgZfdCY4YwgYpjoD9yz8bYRItEhgNnAGrYDcWr3EsRtF0Qh9QT5blMb7Zss4QfSneh"
   },
   "privateCandidateCount": 0,
   "counts": {
