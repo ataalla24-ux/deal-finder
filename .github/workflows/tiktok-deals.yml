@@ -22,6 +22,10 @@ on:
         description: Check once whether public search still needs sign-in after a new owner request
         type: boolean
         default: false
+      reviewed_login_run:
+        description: Optional manually reviewed prior sign-in report ID for one fresh sign-in check
+        type: string
+        default: ''
       tavily_index:
         description: Search the free cached Tavily index for recent TikTok links
         type: boolean
@@ -104,7 +108,17 @@ jobs:
           SENTRY_DISABLED: '1'
           TIKTOK_ALLOW_LOGIN_FALLBACK: ${{ github.event_name != 'workflow_dispatch' || !inputs.legacy_search }}
           TIKTOK_CHECK_GUEST_ACCESS: ${{ github.event_name == 'workflow_dispatch' && !inputs.scheduled_recovery && inputs.check_guest_access }}
+          TIKTOK_REVIEWED_LOGIN_RUN: ${{ inputs.reviewed_login_run }}
         run: node scripts/scan-tiktok-guest.mjs
+
+      - name: Read the reviewed sign-in status before requesting credentials
+        if: ${{ steps.guest.outputs.review_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.guest.outputs.review_run }}
+          name: tiktok-cloud-auth-status
+          path: ${{ runner.temp }}/tiktok-prior-status
 
       - name: Find a trusted encrypted TikTok session
         id: session_lookup
@@ -112,6 +126,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TIKTOK_LOGIN_FALLBACK: ${{ steps.guest.outputs.fallback }}
           TIKTOK_FRESH_LOGIN_REQUIRED: ${{ steps.guest.outputs.fresh }}
+          TIKTOK_REVIEWED_LOGIN_RUN: ${{ steps.guest.outputs.review_run }}
         run: node scripts/find-tiktok-cloud-session.mjs
 
       - name: Download encrypted session only
@@ -130,6 +145,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TIKTOK_ARTIFACT_LOOKUP: ${{ steps.session_lookup.outputs.status }}
+          TIKTOK_FRESH_LOGIN_REQUIRED: ${{ steps.guest.outputs.fresh }}
+          TIKTOK_REVIEWED_LOGIN_RUN: ${{ steps.guest.outputs.review_run }}
           TIKTOK_USERNAME: ${{ steps.session_lookup.outputs.admission == 'eligible-once' && secrets.TIKTOK_USERNAME || '' }}
           TIKTOK_PASSWORD: ${{ steps.session_lookup.outputs.admission == 'eligible-once' && secrets.TIKTOK_PASSWORD || '' }}
           TIKTOK_SESSION_ENCRYPTION_KEY: ${{ secrets.TIKTOK_SESSION_ENCRYPTION_KEY }}

@@ -7,11 +7,42 @@ import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, observeTikTok
 import { cloudBrowserEnvironment } from './tiktok-cloud-session-runtime.js';
 import { captureTikTokStorageState, encryptTikTokSession } from './tiktok-cloud-session.js';
 
+// Keep the adapter's form, origin and uniqueness checks. Recheck the live
+// network evidence after its asynchronous locator checks, at each action.
+export function monitoredLoginAdapter(page, report, barrier) {
+  const ready = () => barrier.initialized() && report.blockedRequests.credentialUrl === 0
+    && report.blockedRequests.unreadableRequest === 0;
+  const guard = () => {
+    if (!ready()) throw new Error('login-initialization-unverified');
+  };
+  const adapter = createTikTokLoginAdapter(page, {
+    beforeFill: guard,
+    beforeClick() { guard(); barrier.submitted(); },
+  });
+  return {
+    ...adapter,
+    inspectUi: adapter.inspect,
+    async inspect() {
+      const ui = await adapter.inspect();
+      if (!await barrier.ready()) return null;
+      const block = report.providerBlock;
+      const state = { ...ui, rateLimited: ui.rateLimited || block.rateLimited || block.retryAfter,
+        challenge: ui.challenge || block.challenge, otp: ui.otp || block.otp };
+      return state.rateLimited || state.challenge || state.otp || ready() ? state : null;
+    },
+    async submitOnce() {
+      await adapter.submitOnce();
+      // This only proves the browser action returned, not a POST or login.
+      report.submitReturned = true;
+    },
+  };
+}
+
 export async function attemptTikTokCloudLogin({ username, password, key, encryptedPath }) {
 const report = {
   checkedAt: new Date().toISOString(), mode: 'password-login',
   runId: process.env.GITHUB_RUN_ID || null, checkout: process.env.GITHUB_SHA || null,
-  outcome: 'not-started', credentialsUsed: false, loginSubmitted: false, authenticated: false,
+  outcome: 'not-started', credentialsUsed: false, loginSubmitted: false, submitReturned: false, authenticated: false,
   search: { attempted: false, configuredMaximum: 1200, uniqueVideoRecordsChecked: 0, potentialDeals: 0 },
   slackMessagesSent: 0,
   blockedRequests: { credentialUrl: 0, externalNavigation: 0, externalWrite: 0, unreadableRequest: 0 },
@@ -77,18 +108,10 @@ try {
       await page.getByRole('link', { name: 'Log in with email or username', exact: true }).click({ timeout: 8000 });
       await page.getByPlaceholder('Password', { exact: true }).waitFor({ state: 'visible', timeout: 8000 });
       await page.waitForTimeout(3000);
-      const adapter = createTikTokLoginAdapter(page);
-      const finalState = async () => { const ui = await adapter.inspect();
-        if (!await barrier.ready()) return null;
-        return { ...ui,
-        rateLimited: ui.rateLimited || providerBlock.rateLimited || providerBlock.retryAfter,
-        challenge: ui.challenge || providerBlock.challenge, otp: ui.otp || providerBlock.otp }; };
-      Object.assign(report, await runBoundedTikTokLogin({ ...adapter, inspect: finalState, submitOnce: async () => {
-        barrier.submitted();
-        return adapter.submitOnce();
-      } }, { username, password }));
+      const adapter = monitoredLoginAdapter(page, report, barrier);
+      Object.assign(report, await runBoundedTikTokLogin(adapter, { username, password }));
       try {
-        report.finalUi = await adapter.inspect();
+        report.finalUi = await adapter.inspectUi();
         if (report.loginSubmitted && report.finalUi.trustedOrigin && report.finalUi.safeForm) {
           const errorCopy = await page.evaluate(() => {
             if (location.origin !== 'https://www.tiktok.com' || window !== window.top

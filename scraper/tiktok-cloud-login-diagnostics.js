@@ -115,11 +115,17 @@ function inspectPassportResponse({ url, status, body } = {}) {
   const priority = ['rate-limited', 'challenge-required', 'otp-required', 'bad-credentials', 'account-restricted'];
   result.errorCategory = priority.find(category => categories.includes(category))
     || (result.errorCode === '0' && httpStatus >= 200 && httpStatus < 300 ? 'none' : 'other-error');
+  // An absent status code and an unrecognized error can both sanitize to
+  // null / other-error. Distinguish them while the input is still available.
+  result.clearInitialization = candidates.every(value => value === undefined || numericErrorCode(value) === '0')
+    && [...messages, data.status_msg, data.error, payload.error, data.error_message, payload.error_message]
+      .every(value => value === undefined || classifyTikTokLoginErrorText(value) === 'none')
+    && [data.success, payload.success].every(value => value === undefined || value === true);
   return result;
 }
 
 export function sanitizeTikTokPassportResponse(input) {
-  const { readable, ...safe } = inspectPassportResponse(input);
+  const { readable, clearInitialization, ...safe } = inspectPassportResponse(input);
   return safe;
 }
 
@@ -160,7 +166,20 @@ export function observeTikTokLoginEvents(context, report, providerBlock, { timeo
   const tracked = new WeakMap();
   const counts = { failedBeforeReply: 0, failedAfterReply: 0, pathMismatch: 0, unreadable: 0,
     overflow: 0, unmatched: 0 };
-  let submitted = false;
+  let submitted = false, initializationError = false;
+  const bootstrap = row => row.endpoint === 'region-bootstrap' || row.endpoint === 'webauthn';
+  function initialized() {
+    const { passportRequests: counts, passportResponses: replies } = report;
+    return !submitted && !initializationError && pending.isReady()
+      && !providerBlock.retryAfter && !providerBlock.retryAt && !providerBlock.rateLimited
+      && !providerBlock.challenge && !providerBlock.otp
+      && counts.credentialLogin === 0 && counts.locallyBlocked === 0 && counts.afterSubmit === 0
+      && counts.beforeSubmit === replies.length && replies.some(bootstrap)
+      && replies.every(row => row.afterSubmit === false && row.retryAfterProvided === false
+        && Number.isInteger(row.httpStatus) && row.httpStatus >= 200 && row.httpStatus < 300
+        && ((row.errorCode === '0' && row.errorCategory === 'none')
+          || (bootstrap(row) && row.errorCode === null && row.errorCategory === 'other-error')));
+  }
   const passport = url => recognizedTikTokAuthOrigin(url.href) && /^\/passport\/(?:web|account)\//.test(url.pathname);
   context.on('request', request => {
     try {
@@ -214,7 +233,8 @@ export function observeTikTokLoginEvents(context, report, providerBlock, { timeo
         } else pending.settle(request, true);
         return;
       }
-      void inspectTikTokPassportReply(response, providerBlock).then(({ readable, ...safe }) => {
+      void inspectTikTokPassportReply(response, providerBlock).then(({ readable, clearInitialization, ...safe }) => {
+        if (!meta.afterSubmit && clearInitialization !== true) initializationError = true;
         if (!readable) counts.unreadable++;
         report.passportResponses.push({ endpoint: meta.endpoint, afterSubmit: meta.afterSubmit, ...safe });
         pending.settle(request, !readable || meta.failed);
@@ -227,6 +247,7 @@ export function observeTikTokLoginEvents(context, report, providerBlock, { timeo
   });
   return {
     submitted() { submitted = true; },
+    initialized,
     isReady: pending.isReady,
     ready: pending.ready,
     summary: () => ({ ...counts, timedOut: pending.timedOut() }),

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cloudLoginAdmission, claimCloudLogin, completeCloudLogin, githubCloudAuthApi } from '../scraper/tiktok-cloud-auth-control.js';
 import { trustedCloudSessionRun, cloudSessionPaths } from '../scraper/tiktok-cloud-session-runtime.js';
-import { decryptTikTokSession } from '../scraper/tiktok-cloud-session.js';
+import { decryptTikTokSession, validTikTokSessionKey } from '../scraper/tiktok-cloud-session.js';
 import { attemptTikTokCloudLogin } from '../scraper/tiktok-cloud-auth-browser.js';
 
 // Credentials are confined to this step and removed before any subprocess could run.
@@ -34,7 +34,7 @@ try {
     report.outcome = 'encrypted-session-ready-for-verification';
   } else {
     const options = { now: new Date(), env: process.env, credentialsAvailable: Boolean(username?.trim() && password?.trim()),
-      keyAvailable: typeof key === 'string' && /^[A-Za-z0-9+/]{43}=$/.test(key), artifactLookup: process.env.TIKTOK_ARTIFACT_LOOKUP };
+      keyAvailable: validTikTokSessionKey(key), artifactLookup: process.env.TIKTOK_ARTIFACT_LOOKUP };
     report.outcome = cloudLoginAdmission(remote.state, options);
     if (report.outcome === 'eligible-once') {
       claimed = await client.writeState(remote, claimCloudLogin(remote.state, options));

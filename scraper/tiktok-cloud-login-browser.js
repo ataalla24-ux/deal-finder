@@ -66,7 +66,7 @@ async function boundedRead(action, timeoutMs = 3000) {
   } finally { clearTimeout(timer); }
 }
 
-export function createTikTokLoginAdapter(page) {
+export function createTikTokLoginAdapter(page, { beforeFill, beforeClick } = {}) {
   let submitted = false;
   async function inspect(timeoutMs = 3000) {
     try {
@@ -95,15 +95,20 @@ export function createTikTokLoginAdapter(page) {
     inspect,
     async fillCredentials(username, password) {
       await requireSafeForm();
-      await (await unique(usernameInput())).fill(username, { timeout: 3000 });
+      const user = await unique(usernameInput());
+      beforeFill?.();
+      await user.fill(username, { timeout: 3000 });
       await requireSafeForm();
-      await (await unique(passwordInput())).fill(password, { timeout: 3000 });
+      const pass = await unique(passwordInput());
+      beforeFill?.();
+      await pass.fill(password, { timeout: 3000 });
     },
     async submitOnce() {
       if (submitted) throw new Error('login-already-submitted');
       await requireSafeForm();
       const button = await unique(submitButton());
       submitted = true;
+      beforeClick?.();
       await button.click({ timeout: 4000, noWaitAfter: true });
     },
     async waitForResult() {

@@ -47,6 +47,10 @@ function decodeBase64(value, bytes, code) {
   }
   return decoded;
 }
+export function validTikTokSessionKey(value) {
+  try { decodeBase64(value, 32, 'invalid-key').fill(0); return true; }
+  catch { return false; }
+}
 function parseJson(value, maximum, code) {
   if (typeof value !== 'string' || Buffer.byteLength(value) > maximum) fail(code);
   try { return JSON.parse(value); } catch { fail(code); }

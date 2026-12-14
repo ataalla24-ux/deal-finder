@@ -1,3 +1,5 @@
+import { reviewedLoginCheck } from './tiktok-cloud-login-review.js';
+
 // Public operational state only. Never store account IDs, credentials or cookies here.
 export const TIKTOK_AUTH_REPO = 'ataalla24-ux/deal-finder';
 export const TIKTOK_AUTH_STATE_PATH = 'source-state/tiktok-cloud-auth.json';
@@ -21,7 +23,9 @@ export function cloudLoginAdmission(state, { now = new Date(), env = process.env
   // second fixed waiting period. A provider restriction is independent of it.
   if (!Number.isFinite(+now) || +now < Date.parse(state.notBefore)) return 'local-login-pause';
   if ('expiresAt' in state && (!Number.isFinite(Date.parse(state.expiresAt)) || +now >= Date.parse(state.expiresAt))) return 'bootstrap-expired';
-  if (state.previousAttempt && (state.previousAttempt.outcome !== 'rate-limited'
+  if (state.manualReview) {
+    if (!reviewedLoginCheck(state, env, now)) return 'previous-login-hold';
+  } else if (state.previousAttempt && (state.previousAttempt.outcome !== 'rate-limited'
       || state.previousAttempt.retryAfterProvided !== false || state.previousAttempt.authResponsesComplete !== true
       || !Number.isFinite(Date.parse(state.previousAttempt.completedAt))
       || Date.parse(state.previousAttempt.completedAt) > +now)) return 'previous-login-hold';
@@ -34,6 +38,7 @@ export function claimCloudLogin(state, options) {
   if (cloudLoginAdmission(state, options) !== 'eligible-once') throw new Error('cloud-login-not-admitted');
   return { version: 1, bootstrapId: state.bootstrapId, notBefore: state.notBefore,
     ...(state.previousAttempt ? { previousAttempt: state.previousAttempt } : {}),
+    ...(state.manualReview ? { manualReview: state.manualReview } : {}),
     ...(state.expiresAt ? { expiresAt: state.expiresAt } : {}),
     attempt: { runId: options.env.GITHUB_RUN_ID, claimedAt: options.now.toISOString(), outcome: 'claimed', completedAt: null } };
 }

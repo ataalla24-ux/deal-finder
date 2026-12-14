@@ -18,11 +18,13 @@ const admission = policy === 'eligible-once' ? lookup.admission : policy;
 const earliest = Math.max(Date.parse(state.notBefore) || 0, Date.parse(state.accessPauseUntil) || 0);
 const decisionAtDeadline = earliest > +now
   ? cloudLoginAdmission(state, { ...options, now: new Date(earliest) }) : undefined;
+const latest = state.attempt?.completedAt ? state.attempt : state.previousAttempt;
 console.log('TikTok login readiness:', JSON.stringify({
   checkedAt: now.toISOString(), artifact: lookup.status, admission, decisionAtDeadline,
+  attemptClaimed: Boolean(state.attempt), attemptCompleted: Boolean(state.attempt?.completedAt),
   localTimerActive: Date.parse(state.notBefore) > +now,
-  unresolvedProviderStop: state.previousAttempt?.outcome === 'rate-limited'
-    && (state.previousAttempt.authResponsesComplete !== true || state.previousAttempt.retryAfterProvided !== false),
+  unresolvedProviderStop: latest?.outcome === 'rate-limited'
+    && (latest.authResponsesComplete !== true || latest.retryAfterProvided !== false),
   deadline: earliest > +now ? new Date(earliest).toISOString() : undefined,
   priorIncomplete: state.previousAttempt?.authResponsesComplete === false,
   passwordSubmitted: false, providerRequests: 0,

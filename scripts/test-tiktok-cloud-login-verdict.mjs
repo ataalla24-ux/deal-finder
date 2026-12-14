@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import test from 'node:test';
-import { inspectTikTokPassportReply, passportBarrier, tikTokLoginVerdict } from '../scraper/tiktok-cloud-login-diagnostics.js';
+import { inspectTikTokPassportReply, observeTikTokLoginEvents, passportBarrier, tikTokLoginVerdict } from '../scraper/tiktok-cloud-login-diagnostics.js';
+import { monitoredLoginAdapter } from '../scraper/tiktok-cloud-auth-browser.js';
+import { runBoundedTikTokLogin } from '../scraper/tiktok-cloud-login-guard.js';
 
 const response = (body, { retry = null, status = 200, length = null } = {}) => ({
   status: () => status,
@@ -101,4 +104,109 @@ test('conflicting replies stop an otherwise verified session without guessing th
     assert.equal(result.authenticated, false);
     assert.equal(result.outcome, 'authentication-no-longer-verified');
   }
+});
+
+// Only mock browser events. Exercise the real form adapter and guard, including
+// responses arriving between a form check and a locator action.
+function initializationFixture({ interruptAt, clickFailure = false } = {}) {
+  const context = new EventEmitter();
+  const report = { passportRequests: { beforeSubmit: 0, afterSubmit: 0, credentialLogin: 0, locallyBlocked: 0 },
+    passportResponses: [], blockedRequests: { credentialUrl: 0, unreadableRequest: 0 }, submitReturned: false,
+    providerBlock: { rateLimited: false, challenge: false, otp: false, retryAfter: false } };
+  const events = observeTikTokLoginEvents(context, report, report.providerBlock);
+  const reply = ({ path = 'store_region', body = '{}', status, retry, failed } = {}) => {
+    const request = { method: () => 'POST', url: () => 'https://www.tiktok.com/passport/web/' + path + '/' };
+    context.emit('request', request);
+    if (failed) context.emit('requestfailed', request);
+    else context.emit('response', { ...response(body, { status, retry }), request: () => request, url: request.url });
+  };
+  const actions = [];
+  function locator(label) {
+    return {
+      filter: options => {
+        assert.deepEqual(options, { visible: true });
+        return {
+          async count() {
+            if (interruptAt === label) reply({ status: 429 });
+            return 1;
+          },
+          async fill() { actions.push(label); },
+          async click() {
+            actions.push(label);
+            if (clickFailure) throw Error('private-marker');
+            reply({ path: 'user/login', body: '{"status_code":0}' });
+          },
+        };
+      },
+    };
+  }
+  const page = {
+    url: () => 'https://www.tiktok.com/login/phone-or-email/email',
+    getByPlaceholder: locator, getByRole: locator,
+    async evaluate() {
+      const authenticated = actions.includes('button') && !clickFailure;
+      return { trustedOrigin: true, safeForm: !authenticated, challenge: false, otp: false, rateLimited: false, authenticated };
+    },
+  };
+  const adapter = monitoredLoginAdapter(page, report, events);
+  return { actions, reply, report, async run() {
+    Object.assign(report, await runBoundedTikTokLogin(adapter, { username: 'fixture', password: 'private-marker' }));
+    await events.ready();
+    assert.doesNotMatch(JSON.stringify(report), /fixture|private-marker|https?:|passport\/web/);
+  } };
+}
+
+test('only clean initialization permits the two fields and one click, with or without a bootstrap code', async () => {
+  for (const init of [{}, { path: 'fido2/init', body: '{"message":"success"}' }, { body: '{"status_code":0}' }]) {
+    const f = initializationFixture();
+    f.reply(init);
+    await f.run();
+    assert.deepEqual(f.actions, ['Email or username', 'Password', 'button']);
+    assert.equal(f.report.loginSubmitted, true);
+    assert.equal(f.report.submitReturned, true);
+    assert.equal(f.report.passportRequests.credentialLogin, 1);
+    assert.equal(f.report.passportResponses.at(-1).afterSubmit, true);
+  }
+});
+
+test('absent, incomplete, negative, malformed and ambiguous initialization blocks all input', async () => {
+  for (const bad of [null, { failed: true }, { status: 302 }, { status: 403 }, { status: 429 }, { retry: '' },
+    { path: 'unrecognized' }, { path: 'user/login', body: '{"status_code":0}' }, { body: null },
+    { body: '{"error_code":7}' }, { body: '{"error_code":"unknown"}' }, { body: '{"message":"private-marker"}' },
+    { body: '{"status_code":0,"message":"private-marker"}' }, { body: '{"status_code":0,"data":{"status_code":1}}' },
+    { body: '{"message":"Verify to continue"}' }, { body: '{"message":"Enter your code"}' },
+    { body: '{"message":"Too many attempts"}' }, { body: '{"success":false}' }]) {
+    const f = initializationFixture();
+    if (bad) {
+      f.reply();
+      f.reply(bad);
+    }
+    await f.run();
+    assert.deepEqual(f.actions, []);
+    assert.equal(f.report.loginSubmitted, false);
+    assert.equal(f.report.submitReturned, false);
+  }
+});
+
+test('new provider stops during each locator lookup block the very next action', async () => {
+  const steps = ['Email or username', 'Password', 'button'];
+  for (const [index, interruptAt] of steps.entries()) {
+    const f = initializationFixture({ interruptAt });
+    f.reply();
+    await f.run();
+    assert.deepEqual(f.actions, steps.slice(0, index));
+    assert.equal(f.report.submitReturned, false);
+    assert.equal(f.report.passportRequests.credentialLogin, 0);
+    assert.equal(f.report.providerBlock.rateLimited, true);
+  }
+});
+
+test('a started submit that throws is never reported as a returned action or retried', async () => {
+  const f = initializationFixture({ clickFailure: true });
+  f.reply();
+  await f.run();
+  assert.equal(f.report.loginSubmitted, true);
+  assert.equal(f.report.submitReturned, false);
+  assert.equal(f.report.authenticated, false);
+  assert.deepEqual(f.actions, ['Email or username', 'Password', 'button']);
 });

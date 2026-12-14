@@ -16,6 +16,12 @@ const approval = process.env.TIKTOK_CHECK_GUEST_ACCESS === 'true'
 const guest = await collectCloudGuest({ previous, run, launch: options => chromium.launch(options),
   approval, search: fetchTikTokApiCandidates, allowLogin: process.env.TIKTOK_ALLOW_LOGIN_FALLBACK === 'true' });
 const digest = writeCloudGuest(guest, run, previous);
+const reviewed = approval?.manualReview?.runId;
+if (guest.checkPublicAccess && guest.fallback && guest.api.attemptedRequests === 1
+    && typeof reviewed === 'string' && /^[1-9]\d{0,19}$/.test(reviewed)
+    && reviewed === approval.previousAttempt?.runId && reviewed === process.env.TIKTOK_REVIEWED_LOGIN_RUN) {
+  fs.appendFileSync(process.env.GITHUB_OUTPUT, 'review_run=' + reviewed + '\n');
+}
 fs.appendFileSync(process.env.GITHUB_OUTPUT, 'digest=' + digest + '\nfallback=' + guest.fallback + '\n');
 fs.appendFileSync(process.env.GITHUB_OUTPUT, 'fresh=' + (guest.fallback && guest.api.attemptedRequests > 0) + '\n');
 console.log('TikTok guest search:', JSON.stringify({ requests: guest.api.attemptedRequests,
