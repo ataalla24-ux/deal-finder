@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { officialClient, groups, TikTokApiError } from './tiktok-official-http.js';
+import { inspectApiOriginals, originalHistory } from './tiktok-official-original.js';
 import { collectCommercial } from './tiktok-official-commercial.js';
 import { collectDiscovery } from './tiktok-official-discovery.js';
 import { collectDisplay } from './tiktok-official-display.js';
@@ -68,8 +69,10 @@ function cleanHistory(previous, now) {
 }
 
 export async function collectOfficial({ inputs = {}, previous, browserReport, publicLinks = [], now = new Date(),
-  permit = () => true, fetchImpl, clock, wait = sleep, embedLimit = 8 } = {}) {
+  permit = () => true, fetchImpl, clock, wait = sleep, embedLimit = 8, verifyOriginals = false } = {}) {
   const { holds, checked } = cleanHistory(previous, now);
+  const originalChecks = originalHistory(previous, now);
+  const publicLimit = Number.isSafeInteger(embedLimit) ? Math.min(8,Math.max(0,embedLimit)) : 0;
   const requests = {}, lanes = {}, rows = new Map(), ads = new Map();
   const client = officialClient({ fetchImpl, clock, holds, requests });
   const keywords = ['Wien gratis', 'Wien Aktion', 'Wien Rabatt', 'Wien', 'wienfood', 'viennafood', 'wienangebote', 'viennagiveaway'];
@@ -125,17 +128,29 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
     });
   }
   for (const url of publicLinks.slice(0,120)) record('index', { url });
+  const fromApi = row => verifyOriginals && ['discovery','commercial','ads'].includes(row.kind);
+  const held = blockedEmbed(browserReport, now);
+  if (verifyOriginals) {
+    const targets = [...rows.values()].filter(row => fromApi(row) && !row.conflict && !row.caption);
+    if (targets.length) lanes.original = await inspectApiOriginals({
+      rows:targets, now, prior:originalChecks, client, browserReport:held ? null : browserReport,
+      wait, limit:publicLimit, requests,
+    });
+  }
+  const publicDelay = lanes.original?.embedDelay;
+  if (lanes.original) delete lanes.original.embedDelay;
   const embed = lanes.embed = { status: 'no-links', records: 0, unmatched: 0 };
-  const due = [...rows.values()].filter(row => !row.conflict && !row.caption && !checked[shortHash(row.id)])
+  const due = [...rows.values()].filter(row => !fromApi(row) && !row.conflict && !row.caption && !checked[shortHash(row.id)])
     .sort((a,b) => Number(Boolean(b.createTime)) - Number(Boolean(a.createTime)))
-    .slice(0, Math.min(8, Math.max(0, embedLimit)));
-  if (blockedEmbed(browserReport, now) || client.paused('embed')) embed.status = 'paused';
+    .slice(0, Math.max(0, publicLimit-(requests.robots||0)-(requests.original||0)));
+  if (held || client.paused('embed') || lanes.original?.status === 'paused' ||
+      (requests.robots && (!publicDelay || lanes.original?.status?.startsWith('robots-')))) embed.status = 'paused';
   else if (due.length) {
     const call = client.bind('embed');
     embed.status = 'completed';
     for (const row of due) {
       try {
-        if (requests.embed) await wait(1200);
+        if (requests.embed || requests.robots) await wait(publicDelay || 1200);
         const data = await call({ method: 'GET', path: '/oembed', query: { url: row.url } });
         const evidence = inspectEmbed(data, row);
         checked[shortHash(row.id)] = +now;
@@ -167,12 +182,16 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
     retained.delete(row.id);
     if (row.conflict) continue;
     if (row.caption && row.createTime) posts.push({ url: row.url, caption: row.caption, createTime: row.createTime });
+    // The local inspection already classified these references. Do not
+    // export unverified API URLs into the repository's public lead history.
+    else if (fromApi(row)) continue;
     else if (row.kind !== 'index' || row.embedded) leads.push({ url: row.url, source: row.kind,
       needs: !row.createTime ? 'publication-date' : 'caption', observedAt: +now,
       embedVerified: row.embedded === true || (old?.url === row.url && old.embedVerified) });
   }
   leads.push(...retained.values());
   const report = { version: 1, lastUpdated: now.toISOString(), requests, lanes, holds, checked,
+    ...(verifyOriginals || previous?.originalChecks ? {originalChecks} : {}),
     distinctVideoLinks: rows.size, completePosts: posts.length, conflicts: [...rows.values()].filter(v => v.conflict).length,
     needsReview: Math.min(120, leads.length), leads: leads.slice(0,120), adReferences: [...ads.values()].slice(0,40) };
   return { report, posts };

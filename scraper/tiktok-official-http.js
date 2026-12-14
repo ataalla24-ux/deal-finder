@@ -71,13 +71,14 @@ export function officialClient({ fetchImpl = fetch, clock = () => new Date(), ho
     const key = groups[kind], at = holds[key];
     return stopped.has(key) || (at !== undefined && !(Date.parse(at) <= +clock()));
   };
+  const publicCount = () => (requests.embed || 0) + (requests.robots || 0) + (requests.original || 0);
   function bind(kind, token) {
     if (!Object.hasOwn(routes, kind)) fail('invalid-route');
     const [host, verb, paths, limit] = routes[kind];
     return async function call({ path, method, query = {}, body }) {
       if (paused(kind)) fail('paused');
       if (!paths.includes(path) || method !== verb || (method === 'GET' && body !== undefined)) fail('invalid-route');
-      if ((requests[kind] || 0) >= limit) fail('request-budget');
+      if ((kind === 'embed' ? publicCount() : requests[kind] || 0) >= limit) fail('request-budget');
       const url = new URL(path, host);
       for (const [k,v] of Object.entries(query)) {
         if (!/^[a-z_]{1,48}$/.test(k) || /token|secret|password/.test(k)
@@ -128,5 +129,45 @@ export function officialClient({ fetchImpl = fetch, clock = () => new Date(), ho
       }
     };
   }
-  return { bind, paused };
+  // The HTML reader shares the public host's stop state and the eight
+  // request ceiling with oEmbed, including the robots policy request.
+  const stopPublic = () => hold('embed','access-denied',null);
+  async function publicDocument(target, userAgent) {
+    if (paused('embed')) fail('paused');
+    const robots = target === PUBLIC + '/robots.txt';
+    if (!robots && (typeof target !== 'string' || !/^https:\/\/www\.tiktok\.com\/@[\w.-]{2,40}\/video\/[1-9]\d{15,21}$/.test(target)))
+      fail('invalid-route');
+    if (publicCount() >= routes.embed[3] || (robots && requests.robots)) fail('request-budget');
+    const kind = robots ? 'robots' : 'original';
+    const mime = robots ? 'text/plain' : 'text/html';
+    const max = robots ? 512*1024 : 2*1024*1024;
+    requests[kind] = (requests[kind] || 0) + 1;
+    try {
+      const response = await fetchImpl(new URL(target), { method:'GET', redirect:'manual', credentials:'omit',
+        headers:{Accept:mime,'User-Agent':userAgent}, signal:AbortSignal.timeout(12000) });
+      const retry = response.headers.get('retry-after');
+      if (response.status === 429 || retry !== null) hold('embed','rate-limited',retry);
+      if ([401,403].includes(response.status)) stopPublic();
+      if (response.status >= 300 && response.status < 400 &&
+        /login|captcha|challenge|verify/i.test(response.headers.get('location') || '')) stopPublic();
+      if ([404,410].includes(response.status)) return null;
+      if (response.status !== 200 || response.redirected || (response.url && response.url !== target)) fail('http-error');
+      if (!response.body || response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== mime) fail('invalid-reply');
+      if (Number(response.headers.get('content-length')) > max) fail('reply-too-large');
+      let length = 0;
+      const chunks = [];
+      for await (const chunk of response.body) {
+        length += chunk.byteLength;
+        if (length > max) fail('reply-too-large');
+        chunks.push(chunk);
+      }
+      if (!length) fail('invalid-reply');
+      return new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
+    } catch (e) {
+      stopped.add('embed');
+      if (e instanceof TikTokApiError) throw e;
+      fail('transport-error');
+    }
+  }
+  return {bind,paused,publicDocument,stopPublic};
 }

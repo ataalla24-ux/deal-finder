@@ -104,3 +104,44 @@ test('workflow isolates credentials, commits only pending data and state, uses n
   assert.equal(auth.match(/secrets\.TIKTOK_/g).length,8);
   assert.match(rest,/--files source-state\/tiktok-api\.json docs\/deals-pending-tiktok-api\.json\s*$/);
 });
+
+test('real workflow verifies a Discovery original and preserves the exact Vienna offer deadline',async t=>{
+  const {params,out}=fixture(t);
+  const caption='Zweiter Kaffee gratis bei Cafe Milano. Kaiserstraße 105, 1070 Wien. Heute von 10 bis 16 Uhr.';
+  const fetchImpl = async target=>{
+    if(target.pathname.endsWith('/trending_list/')) return Response.json({code:0,data:{list:[
+      {hashtag_id:'4321',hashtag_name:'wien',top_country_list:['AT']},
+    ]}});
+    if(target.pathname.endsWith('/video_list/')) return Response.json({code:0,data:{list:[
+      {hashtag_id:'4321',top_video_list:[{video_id:id,share_url:url}]},
+    ]}});
+    if(target.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /');
+    assert.equal(target.href,url);
+    const data={__DEFAULT_SCOPE__:{'webapp.video-detail':{statusCode:0,itemInfo:{itemStruct:{
+      id,author:'cafemilano',privateItem:false,desc:caption,createTime:seconds,
+    }}}}};
+    return new Response('<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">'+JSON.stringify(data)+'</script>',{headers:{'Content-Type':'text/html'}});
+  };
+  await collectStep({...params,inputs:{discovery:'test-only',advertiserId:'451'},fetchImpl,wait:async()=>{}});
+  assert.equal(fs.existsSync(out),false);
+  const result=await reviewStep(params);
+  assert.equal(result.newCandidates,1);
+  const deal=JSON.parse(fs.readFileSync(out)).deals[0];
+  assert.equal(deal.validUntil,'2026-11-23');
+  assert.equal(deal.expires,'2026-11-23T15:00:00.000Z');
+  assert.equal(deal.collectionMode,'official-api');
+  assert.equal(deal.approvedAt,undefined);
+});
+test('review does not promote an offer that expired between collection and handoff',async t=>{
+  const {params,out}=fixture(t);
+  const fresh = async () => {
+    const value = await response().json();
+    value.data.videos[0].video_description = text.replace('30.11.2026','23.11.2026');
+    return Response.json(value);
+  };
+  await collectStep({...params,inputs:{display:'test-only'},fetchImpl:fresh});
+  const result=await reviewStep({...params,now:new Date('2026-11-23T23:01:00Z')});
+  assert.equal(result.newCandidates,0);
+  assert.equal(result.counts.rejected,1);
+  assert.equal(fs.existsSync(out),false);
+});

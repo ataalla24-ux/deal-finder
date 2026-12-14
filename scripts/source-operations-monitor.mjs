@@ -224,11 +224,11 @@ function tikTokApiHolds(report) {
 
 function tikTokApiSnapshot(report) {
   const requests = {};
-  for (const key of [...tikTokApiLanes, 'embed', 'token']) {
+  for (const key of [...tikTokApiLanes, 'embed', 'token', 'robots', 'original']) {
     const count = number(report?.requests?.[key]);
     if (count !== null) requests[key] = count;
   }
-  const branches = Object.fromEntries([...tikTokApiLanes, 'embed'].map(key => [key, {
+  const branches = Object.fromEntries([...tikTokApiLanes, 'embed', 'original'].map(key => [key, {
     status: slug(report?.lanes?.[key]?.status), fetched: number(report?.lanes?.[key]?.records),
     requests: requests[key] ?? 0,
   }]));

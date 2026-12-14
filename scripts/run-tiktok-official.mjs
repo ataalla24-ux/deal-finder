@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assessOriginalOffer, originalOfferPeriod } from '../scraper/tiktok-official-offer.js';
 import { collectOfficial, takeApiInputs } from '../scraper/tiktok-official.js';
 import { selectTikTokIndexedLeads, readKnownTikTokLinks } from '../scraper/tiktok-known-links.js';
 import { moderationReasonForDeal } from '../scraper/deal-moderation-utils.js';
@@ -44,7 +45,7 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
   if (!Array.isArray(prior.deals)) throw Error('invalid-queue');
   const known = new Set(prior.deals.map(row => row.url));
   const publicLinks = [...selected.leads.map(row => row.url), ...readKnownTikTokLinks(docs, { now })];
-  const result = await collectOfficial({ inputs, previous, browserReport, publicLinks, now, fetchImpl, wait,
+  const result = await collectOfficial({ verifyOriginals:true, inputs, previous, browserReport, publicLinks, now, fetchImpl, wait,
     permit: url => !known.has(url) && !moderationReasonForDeal({ url }, moderation) });
   // Persist any provider holds even if the later, credential-free review fails.
   const report = { ...result.report, runProvenance: provenance, status: 'failed', review: 'pending' };
@@ -53,7 +54,41 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
   return report;
 }
 
-export async function reviewStep({ base = root, temp }) {
+export function reviewOfficialPosts(posts, options, importer) {
+  const { now } = options;
+  const periods = new Map();
+  let invalid = 0, duplicate = 0;
+  const qualified = posts.filter(post => {
+    const {status} = assessOriginalOffer(post,now);
+    if (status === 'invalid') invalid++;
+    if (status !== 'eligible') return false;
+    const period = originalOfferPeriod(post.caption, post.createTime, now);
+    if (!period) return false;
+    if (periods.has(post.url)) { duplicate++; return false; }
+    periods.set(post.url,period);
+    return true;
+  });
+  const result = importer(qualified,options);
+  result.counts.received = posts.length;
+  result.counts.invalid += invalid;
+  result.counts.duplicate += duplicate;
+  result.counts.rejected += posts.length-qualified.length-invalid-duplicate;
+  for (const candidate of result.added) {
+    const period = periods.get(candidate.url);
+    if (!period) throw Error('missing-original-period');
+    Object.assign(candidate,{
+      collectionMode:'official-api',
+      validFrom:period.validFrom || '', validUntil:period.validUntil,
+      expires:period.expires || period.validUntil,
+      expirySource:'tiktok-post-caption', dateConfidence:'high',
+    });
+    if (period.validFrom && period.validFrom === period.validUntil) candidate.validOn = period.validFrom;
+    else delete candidate.validOn;
+  }
+  return result;
+}
+
+export async function reviewStep({ base = root, temp, now }) {
   const file = path.join(base, state);
   const report = read(file);
   const batch = path.join(temp, temporary);
@@ -68,8 +103,8 @@ export async function reviewStep({ base = root, temp }) {
     if (!Array.isArray(value)) throw Error('invalid-deal-store');
     return value;
   };
-  const reviewed = importTikTokBrowserPosts(data.posts, {
-    now: new Date(report.lastUpdated),
+  const reviewed = reviewOfficialPosts(data.posts, {
+    now: now || new Date(report.lastUpdated),
     knownDeals: [
       ...rows('deals.json'), ...rows('deals-pending-all.json'), ...rows('deals-pending-tiktok.json'),
       ...rows('deals-pending-tiktok-browser.json', 'deals', true),
@@ -79,9 +114,8 @@ export async function reviewStep({ base = root, temp }) {
     previous: rows(queue, 'deals', true),
     seenPostKeys: rows('slack-seen-posts.json', 'seenPostKeys'),
     moderation: read(path.join(docs, 'deal-moderation.json')),
-  });
+  },importTikTokBrowserPosts);
   if (reviewed.added.length) {
-    for (const candidate of reviewed.added) candidate.collectionMode = 'official-api';
     write(path.join(docs, queue), { version: 1, source: 'TikTok API', lastUpdated: report.lastUpdated,
       runProvenance: report.runProvenance, totalDeals: reviewed.deals.length, deals: reviewed.deals });
   }
@@ -102,11 +136,14 @@ async function main() {
     return;
   }
   if (process.argv[2] !== 'review') throw Error('unknown-step');
-  const { status, lanes, requests, completePosts, newCandidates, needsReview, counts } = await reviewStep({ temp });
+  const { status, lanes, requests, completePosts, newCandidates, needsReview, counts } = await reviewStep({ temp, now:new Date() });
   console.log('TikTok API summary ' + JSON.stringify({ status, lanes, requests, completePosts, newCandidates, needsReview, counts }));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
     '### TikTok API · ' + status, '', '| Quelle | Status | Abrufe | Datensätze |', '|---|---|---:|---:|',
     ...Object.entries(lanes).map(([name, row]) => '| ' + [name, row.status, requests[name] || 0, row.records].join(' | ') + ' |'),
+    ...(requests.robots ? ['| robots.txt | – | ' + requests.robots + ' | – |'] : []),
+    ...(lanes.original ? ['', 'Originalbeiträge geprüft: ' + (requests.original || 0) +
+      '. Zurückgestellt: ' + lanes.original.deferred + '.'] : []),
     '', completePosts + ' datierte Beiträge mit Text, ' + newCandidates + ' neue Prüfkandidaten.',
     'Unvollständige Videohinweise im Bestand: ' + needsReview + '.', '',
   ].join('\n'));

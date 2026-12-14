@@ -58,6 +58,14 @@ test('TikTok API has a separate schedule, counts and evidence even without a pen
   assert.match(formatSourceOperations([row]), /Vollständige Beiträge 2 · Verschiedene Videolinks 5 · API-Aufrufe 5/);
 });
 
+test('TikTok public original and robots requests count without implying an authenticated scan', async () => {
+  const result = await monitorApi({...apiReport, requests:{original:7,robots:1},
+    lanes:{original:{status:'completed',records:4}}});
+  assert.equal(result.counts.attempted,8);
+  assert.equal(result.counts.branches.original.fetched,4);
+  assert.equal(result.counts.authenticatedRecords,false);
+});
+
 test('oEmbed-only, absent credentials and token requests cannot refresh authenticated collection evidence', async () => {
   const lanes = Object.fromEntries(['display', 'mentions', 'discovery', 'commercial', 'ads'].map(name =>
     [name, { status: 'not-configured', records: 0 }]));
