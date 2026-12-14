@@ -236,6 +236,7 @@ function tikTokApiSnapshot(report) {
   // account data. Require a completed, requested lane for that observation.
   const available = tikTokApiLanes.filter(key => branches[key].status === 'completed' && requests[key] > 0);
   const authenticatedStatus = available.length ? 'api-observed'
+    : report?.reviewOnly === true && report?.privateMode === true ? 'review-only'
     : branches.embed.status === 'completed' && requests.embed > 0 ? 'oembed-only'
       : tikTokApiLanes.every(key => branches[key].status === 'not-configured') ? 'api-not-configured' : 'api-unverified';
   return { requests, branches, authenticatedStatus,
@@ -298,6 +299,7 @@ function collectorOutcome(report, snapshot, holds, now, mode, readFailed) {
   if (status === 'skipped' || status.startsWith('skipped-') || report.budget?.allowed === false) return 'collector-skipped';
   if (snapshot.authenticatedRecords !== undefined) {
     if (held && snapshot.authenticatedStatus !== 'api-observed') return 'held';
+    if (snapshot.authenticatedStatus === 'review-only') return status === 'degraded' ? 'partially-available' : 'review-only';
     if (snapshot.authenticatedStatus === 'api-not-configured') return 'not-configured';
     if (status === 'idle') return 'collector-idle';
     if (status === 'ok' && snapshot.authenticatedStatus !== 'api-observed') return 'collector-outcome-unknown';

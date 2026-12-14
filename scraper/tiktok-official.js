@@ -134,9 +134,12 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
   }
   for (const url of publicLinks.slice(0,120)) record('index', { url });
   const fromApi = row => verifyOriginals && ['discovery','commercial','ads'].includes(row.kind);
+  const observations = new Map(carry.map(entry => [entry.url,entry.observedAt]));
   const held = blockedEmbed(browserReport, now);
   if (verifyOriginals) {
     const targets = [...rows.values()].filter(row => fromApi(row) && !row.conflict && !row.caption);
+    // Within each retry tier give older queued items priority over fresh trends.
+    if (privateMode) targets.sort((a,b) => (observations.get(a.url) ?? +now) - (observations.get(b.url) ?? +now));
     if (targets.length) lanes.original = await inspectApiOriginals({
       rows:targets, now, prior:originalChecks, client, browserReport:held ? null : browserReport,
       wait, limit:publicLimit, requests,
@@ -200,7 +203,6 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
     distinctVideoLinks: rows.size, completePosts: posts.length, conflicts: [...rows.values()].filter(v => v.conflict).length,
     needsReview: Math.min(120, leads.length), leads: leads.slice(0,120), adReferences: [...ads.values()].slice(0,40) };
   if (!privateMode) return { report, posts };
-  const observations = new Map(carry.map(entry => [entry.url,entry.observedAt]));
   const targets = [...rows.values()].filter(row => fromApi(row) && !row.conflict);
   // Keep the remaining batch out of public data. A previous retry marker
   // is not proof of a completed inspection.

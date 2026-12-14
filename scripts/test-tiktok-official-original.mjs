@@ -159,3 +159,11 @@ test('report a failed robots read separately, without disclosing or following an
     assert.doesNotMatch(JSON.stringify(report),/redacted|other.invalid|us.tiktok|private-reply/);
   }
 });
+
+test('older private queue precedes new Discovery references during normal collection',async()=>{
+  const carry=[{url:url(11),observedAt:+now-1000},{url:url(12),observedAt:+now-2000}];
+  const result=await run({size:10,config:{privateMode:true,carry}});
+  assert.equal(result.calls[3].target.href,url(12));
+  assert.equal(result.calls[4].target.href,url(11));
+  assert.equal(result.report.originalBatch.remaining,5);
+});

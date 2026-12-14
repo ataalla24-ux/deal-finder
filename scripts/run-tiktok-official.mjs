@@ -25,8 +25,14 @@ function write(file, value) {
   fs.writeFileSync(temp, JSON.stringify(value, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
   fs.renameSync(temp, file);
 }
-function outcome(lanes) {
-  const codes = Object.values(lanes).map(row => row.status);
+function outcome({lanes, privateMode, reviewOnly, originalBatch}) {
+  // A continuation deliberately makes no fresh API call. Display and
+  // Mentions are optional for the two-API cloud job.
+  const codes = Object.entries(lanes)
+    .filter(([name,row]) => !privateMode || row.status !== 'not-configured' ||
+      (!reviewOnly && !['display','mentions'].includes(name)))
+    .map(([,row]) => row.status);
+  if (privateMode && lanes.original?.status === 'partial' && originalBatch?.inspected > 0) return 'degraded';
   const completed = codes.includes('completed');
   if (codes.every(code => code === 'completed' || code === 'no-links')) return completed ? 'ok' : 'idle';
   if (completed) return 'degraded';
@@ -150,7 +156,7 @@ export async function reviewStep({ base = root, temp, now, cloud }) {
     write(path.join(docs, queue), { version: 1, source: 'TikTok API', lastUpdated: report.lastUpdated,
       runProvenance: report.runProvenance, totalDeals: reviewed.deals.length, deals: reviewed.deals });
   }
-  Object.assign(report, { status: outcome(report.lanes), review: 'completed', counts: reviewed.counts,
+  Object.assign(report, { status: outcome(report), review: 'completed', counts: reviewed.counts,
     newCandidates: reviewed.added.length });
   write(file, report);
   return report;
@@ -177,10 +183,11 @@ async function main() {
     '### TikTok API · ' + status, '', '| Quelle | Status | Abrufe | Datensätze |', '|---|---|---:|---:|',
     ...Object.entries(lanes).map(([name, row]) => '| ' + [name, row.status, requests[name] || 0, row.records].join(' | ') + ' |'),
     ...(requests.robots ? ['| robots.txt | – | ' + requests.robots + ' | – |'] : []),
-    ...(lanes.original ? ['', 'Originalbeiträge geprüft: ' + (requests.original || 0) +
-      '. Zurückgestellt: ' + lanes.original.deferred + '.'] : []),
+    ...(lanes.original ? ['', 'Originalabrufe: ' + (requests.original || 0) +
+      '. Eindeutig geprüft: ' + originalBatch.inspected + '. Offen: ' + originalBatch.remaining +
+      '. Über der Speichergrenze: ' + originalBatch.overflow + '.'] : []),
     '', completePosts + ' datierte Beiträge mit Text, ' + newCandidates + ' neue Prüfkandidaten.',
-    'Unvollständige Videohinweise im Bestand: ' + needsReview + '.', '',
+    'Weitere unvollständige Hinweise außerhalb der Prüfliste: ' + needsReview + '.', '',
   ].join('\n'));
   if (status === 'failed') process.exitCode = 1;
 }

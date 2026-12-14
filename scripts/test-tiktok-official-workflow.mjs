@@ -200,3 +200,25 @@ test('private cloud stores only sealed candidates and resumes the 23 missing ori
   await assert.rejects(collectStep({...params,inputs,cloud:{key:'ab'.repeat(32)},fetchImpl:()=>assert.fail()}),/invalid-tiktok-review/);
   await assert.rejects(collectStep({...params,inputs}),/private-key-required/);
 });
+
+test('a mismatched original stays pending alongside verified progress in a private continuation',async t=>{
+  const {params,state}=fixture(t);
+  const {sealReview,openReview}=await import('../scraper/tiktok-official-vault.js');
+  const key='ab'.repeat(32);
+  const other=url.replace(id,String(BigInt(id)+1n));
+  const queue=[url,other].map(url=>({url,observedAt:+now-1}));
+  fs.writeFileSync(state,JSON.stringify({version:1,holds:{},checked:{},privateMode:true,lastUpdated:now.toISOString(),
+    vault:sealReview({deals:[],queue},key,now.toISOString())}));
+  const plan={...params,cloud:{key,resume:true},wait:async()=>{},fetchImpl:async target=>{
+    if(target.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /');
+    const data={ItemModule:{[target.pathname.split('/').pop()]:{id,author:'cafemilano',privateItem:false,desc:'Ausflug in Wien',createTime:seconds}}};
+    return new Response('<script id="SIGI_STATE">'+JSON.stringify(data)+'</script>',{headers:{'Content-Type':'text/html'}});
+  }};
+  await collectStep(plan);
+  const report=await reviewStep(plan);
+  assert.equal(report.status,'degraded');
+  assert.equal(report.originalBatch.inspected,1);
+  assert.equal(report.originalBatch.remaining,1);
+  assert.equal(report.lanes.original.outcomes.mismatch,1);
+  assert.deepEqual(openReview(report.vault,key,report.lastUpdated).queue,[queue[1]]);
+});

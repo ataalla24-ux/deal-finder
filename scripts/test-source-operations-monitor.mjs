@@ -289,3 +289,14 @@ test('social counts distinguish checked, discovered and accepted from truly new 
   assert.match(markdown, /Entdeckte Kandidaten 62 · Akzeptiert 3 · Neue bestätigte Kandidaten unbekannt/);
   assert.match(markdown, /Abgerufene Datensätze 1 · Geprüft 8 · Neu entdeckte Posts 0 · Akzeptiert 1/);
 });
+
+test('private original continuation neither fabricates API access nor reports missing credentials', async () => {
+  const prior = await monitorApi(apiReport);
+  for (const [status,expected] of [['degraded','partially-available'],['ok','review-only'],['failed','collection-failed']]) {
+    const row=await monitorApi({...apiReport,status,privateMode:true,reviewOnly:true,
+      lastUpdated:'2026-11-27T18:30:00Z',requests:{robots:1,original:7},lanes:{original:{status:'completed',records:6}}},[prior]);
+    assert.equal(row.counts.authenticatedStatus,'review-only');
+    assert.equal(row.collectorOutcome,expected);
+    assert.equal(row.lastConfirmedCollection.at,apiAt);
+  }
+});
