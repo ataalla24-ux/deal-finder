@@ -1,17 +1,31 @@
 {
-  "checkedAt": "2026-12-14T13:05:27.697Z",
+  "checkedAt": "2026-12-14T13:31:23.701Z",
   "requests": 0,
   "sourceRequests": 0,
   "checks": {
-    "benefit-centre-scs-192033": {
-      "locationIds": [
-        "nordsee-at-1438"
-      ],
+    "benefit-centre-donauzentrum-131429": {
+      "locationIds": [],
       "addresses": [],
-      "reason": "verified-scs-branch",
+      "reason": "missing-exact-address",
+      "channel": "onsite-or-unknown",
+      "status": "needs-review",
+      "sourceReason": "offer-heading-mismatch"
+    },
+    "benefit-centre-donauzentrum-205270": {
+      "locationIds": [
+        "address-16c6c6b9b368bb27"
+      ],
+      "addresses": [
+        {
+          "street": "Wagramer Straße",
+          "number": "81",
+          "postalCode": "1220"
+        }
+      ],
+      "reason": "verified-address-reuse",
       "channel": "onsite-or-unknown",
       "status": "mapped",
-      "sourceReason": "verified-scs-branch"
+      "sourceReason": "verified-address-reuse"
     }
   }
 }
