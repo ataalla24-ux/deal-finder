@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T11:03:05.507Z",
+  "generatedAt": "2026-12-14T11:34:26.755Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -44,7 +44,7 @@
       {
         "name": "tiktok-web-search",
         "observedAt": "2026-12-14T00:11:10.410Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-14T11:10:23.848Z",
         "attempted": 0,
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T10:59:53.766Z",
-      "lastPublicCheck": "2026-12-14T11:02:25.918Z",
+      "feedbackUpdatedAt": "2026-12-14T11:26:34.353Z",
+      "lastPublicCheck": "2026-12-14T11:05:14.572Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
         "confirmedApproved": 1,
@@ -64,34 +64,28 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 638,
-    "uniqueCandidates": 613,
-    "distinctCandidates": 624,
-    "duplicateClusters": 11,
+    "totalCandidates": 631,
+    "uniqueCandidates": 608,
+    "distinctCandidates": 618,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 66,
-        "totalDeals": 70
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 55,
+        "totalDeals": 35
       },
       {
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 65,
-        "totalDeals": 4
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 58,
-        "totalDeals": 36
+        "healthScore": 55,
+        "totalDeals": 3
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
-        "totalDeals": 101
+        "totalDeals": 100
       }
     ],
     "topMissionSources": [
@@ -120,10 +114,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 53,
-        "totalDeals": 36
+        "totalDeals": 25
       }
     ],
     "topCoverageSources": [
@@ -138,15 +132,15 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 50,
-        "totalDeals": 101,
+        "totalDeals": 100,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 48,
-        "totalDeals": 70,
-        "fresh1dCount": 13
+        "coverageScore": 45,
+        "totalDeals": 66,
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gutscheine",
@@ -186,7 +180,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 64,
-        "totalDeals": 70
+        "totalDeals": 66
       },
       {
         "sourceKey": "tiktok-browser",
@@ -211,20 +205,20 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 57,
-        "totalDeals": 70
+        "sourceWeightScore": 51,
+        "totalDeals": 66
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "sourceWeightScore": 50,
-        "totalDeals": 4
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 49,
-        "totalDeals": 36
+        "totalDeals": 100
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 49,
+        "totalDeals": 5
       }
     ],
     "topSourcesToFix": [
@@ -299,6 +293,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "food-providers",
@@ -308,133 +303,132 @@
   },
   "sources": [
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 70,
-      "uniqueDeals": 64,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 13,
-      "fresh7dCount": 62,
-      "viennaCount": 62,
-      "foodDrinkCount": 34,
-      "promoCount": 32,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 35,
+      "uniqueDeals": 32,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 0,
+      "fresh7dCount": 4,
+      "viennaCount": 1,
+      "foodDrinkCount": 35,
+      "promoCount": 21,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "👇 🍗 Team Klassiker: Munchos Special (1/2 Hähnchen, 1 Beilage) – 12,90 € 🧆 Team Veggie: Falafel Bomb – 9,90 € 🤷 Team Unentschlossen: This",
-        "Wir starten mit Free-Flow-Sprudel und Flying Tapas, bevor Küchenchef Philipp Jansich mit seinem Chef’s Choice Menü das volle Programm servie",
-        "Ending the year the only way we know: with endless pasta 🍝 ALL YOU CAN PASTA on New Year’s Eve and New Year’s Day, 31.12. & 01.01., from 11"
+        "BILLA",
+        "Mode -50% bei Scotch & Soda, 1140 Wien",
+        "1+1 gratis: Beim Kauf von zwei ausgewählten Hauptspeisen und zwei ausgewählten Getränken ist eine Hauptspeise und ein Getränk gratis (Thai Klassik Duo; rechnerisch 50 % Rabatt auf das Duo). Der passende Magenta-Moments-Gutschein muss in der App aktiviert werden."
       ],
       "lastRun": {
-        "status": "ok",
+        "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-14T10:09:46.876Z",
-        "finishedAt": "2026-12-14T10:21:47.478Z",
-        "observedAt": "2026-12-14T10:21:47.478Z",
+        "startedAt": "2026-12-14T01:24:29.352Z",
+        "finishedAt": "2026-12-14T01:31:08.655Z",
+        "observedAt": "2026-12-14T01:31:08.655Z",
         "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "freshPostsFetched": 2744,
-          "freshlyVerified": 7,
-          "retained": 74,
-          "newCollectorIds": 1
+          "rawCandidates": 14,
+          "normalizedCandidates": 14,
+          "verifiedCandidates": 37,
+          "previousDeals": 37,
+          "acceptedDeals": 37,
+          "rejectedDeals": 8,
+          "retained": 32
         },
-        "lastSuccessfulAt": "2026-12-14T10:21:47.478Z"
+        "durationMs": 399303,
+        "rejectedByReason": {
+          "post-verification-rejected": 8
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-14T01:31:08.655Z"
       },
       "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
+        "scope": null,
+        "newDistinct": null,
         "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
-        "confirmedApproved": 5,
-        "observedPublic": 3
+        "confirmedSlack": 8,
+        "confirmedApproved": 1,
+        "observedPublic": 0
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
+      "averageQualityScore": 64.4,
       "topCategories": [
         {
           "value": "essen",
-          "count": 27
+          "count": 34
         },
         {
-          "value": "shopping",
-          "count": 24
-        },
-        {
-          "value": "kaffee",
-          "count": 7
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "freizeit",
-          "count": 2
+          "value": "supermarkt",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 42
-        },
-        {
-          "value": "gratis",
-          "count": 23
-        },
-        {
-          "value": "freebie",
-          "count": 3
+          "count": 15
         },
         {
           "value": "bogo",
-          "count": 2
+          "count": 11
+        },
+        {
+          "value": "gratis",
+          "count": 7
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
         }
       ],
-      "issues": [],
-      "healthScore": 66,
-      "missionFitScore": 49,
-      "coverageScore": 48,
-      "precisionScore": 64,
-      "sourceWeightScore": 57
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 55,
+      "missionFitScore": 52,
+      "coverageScore": 23,
+      "precisionScore": 50,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "firecrawl2",
       "file": "deals-pending-firecrawl2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 4,
-      "uniqueDeals": 4,
+      "totalDeals": 3,
+      "uniqueDeals": 3,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 1,
-      "fresh7dCount": 4,
-      "viennaCount": 2,
-      "foodDrinkCount": 1,
-      "promoCount": 4,
+      "fresh7dCount": 3,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
         "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
         "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
-        "Zushi Market: 1 € Bowl für die ersten 500 Personen; 1+1 gratis All-You-Can-Eat-Buffet"
+        "Manner: The iconic pink Manner Christmas Tram is spreading Christmas magic around Vienna's Ringstrasse - and it's completely F"
       ],
       "lastRun": {
         "status": "completed",
@@ -478,19 +472,15 @@
       "duplicateRate": 0,
       "fresh1dRate": 0.3,
       "fresh7dRate": 1,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 0.3,
+      "viennaRate": 0.3,
+      "foodDrinkRate": 0,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 82.5,
+      "averageQualityScore": 84,
       "topCategories": [
         {
           "value": "shopping",
           "count": 2
-        },
-        {
-          "value": "essen",
-          "count": 1
         },
         {
           "value": "kultur",
@@ -501,149 +491,37 @@
         {
           "value": "gratis",
           "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
         }
       ],
       "issues": [
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 65,
-      "missionFitScore": 53,
-      "coverageScore": 11,
-      "precisionScore": 61,
-      "sourceWeightScore": 50
-    },
-    {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 36,
-      "uniqueDeals": 32,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 2,
-      "foodDrinkCount": 36,
-      "promoCount": 22,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Zushi Market: 1 € Bowl am 07.12. und 1+1 gratis All You Can Eat Buffet ...",
-        "BILLA",
-        "Mode -50% bei Scotch & Soda, 1140 Wien"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-14T01:24:29.352Z",
-        "finishedAt": "2026-12-14T01:31:08.655Z",
-        "observedAt": "2026-12-14T01:31:08.655Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 14,
-          "normalizedCandidates": 14,
-          "verifiedCandidates": 37,
-          "previousDeals": 37,
-          "acceptedDeals": 37,
-          "rejectedDeals": 8,
-          "retained": 32
-        },
-        "durationMs": 399303,
-        "rejectedByReason": {
-          "post-verification-rejected": 8
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-14T01:31:08.655Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 12,
-        "confirmedApproved": 2,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 35
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 15
-        },
-        {
-          "value": "bogo",
-          "count": 12
-        },
-        {
-          "value": "gratis",
-          "count": 7
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 58,
-      "missionFitScore": 53,
-      "coverageScore": 24,
-      "precisionScore": 53,
-      "sourceWeightScore": 49
+      "healthScore": 55,
+      "missionFitScore": 39,
+      "coverageScore": 9,
+      "precisionScore": 48,
+      "sourceWeightScore": 39
     },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 101,
+      "totalDeals": 100,
       "uniqueDeals": 96,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 3,
-      "foodDrinkCount": 99,
-      "promoCount": 40,
+      "fresh7dCount": 5,
+      "viennaCount": 2,
+      "foodDrinkCount": 98,
+      "promoCount": 39,
       "missingUrlCount": 0,
       "sampleTitles": [
         "9. DEZEMBER 💜 Heute wird's gemütlich! ☕️ Wir schenken ...",
-        "Zushi Market: 1 € Bowl am 07.12. und 1+1 gratis All You Can Eat Buffet ...",
-        "20 % Rabatt auf alle URBAN's-Gutscheine mit dem Aktionscode „Weihnachtsgutschein“; Einlösung der Gutscheine ab 01.01.2027."
+        "20 % Rabatt auf alle URBAN's-Gutscheine mit dem Aktionscode „Weihnachtsgutschein“; Einlösung der Gutscheine ab 01.01.2027.",
+        "Zwei Portionen Schnitzel zum Preis von einer Portion (1+1 gratis)."
       ],
       "lastRun": {
         "status": "completed",
@@ -694,7 +572,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 95
+          "count": 94
         },
         {
           "value": "kaffee",
@@ -716,7 +594,7 @@
         },
         {
           "value": "bogo",
-          "count": 22
+          "count": 21
         },
         {
           "value": "gratis",
@@ -740,6 +618,117 @@
       "coverageScore": 50,
       "precisionScore": 47,
       "sourceWeightScore": 49
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 66,
+      "uniqueDeals": 60,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 11,
+      "fresh7dCount": 58,
+      "viennaCount": 58,
+      "foodDrinkCount": 35,
+      "promoCount": 30,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "👇 🍗 Team Klassiker: Munchos Special (1/2 Hähnchen, 1 Beilage) – 12,90 € 🧆 Team Veggie: Falafel Bomb – 9,90 € 🤷 Team Unentschlossen: This",
+        "Wir starten mit Free-Flow-Sprudel und Flying Tapas, bevor Küchenchef Philipp Jansich mit seinem Chef’s Choice Menü das volle Programm servie",
+        "Ending the year the only way we know: with endless pasta 🍝 ALL YOU CAN PASTA on New Year’s Eve and New Year’s Day, 31.12. & 01.01., from 11"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-14T11:25:00.707Z",
+        "finishedAt": "2026-12-14T11:33:39.594Z",
+        "observedAt": "2026-12-14T11:33:39.594Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 456,
+          "freshlyVerified": 6,
+          "retained": 60,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-14T10:21:47.478Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 79,
+        "confirmedApproved": 5,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 28
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kaffee",
+          "count": 7
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "freizeit",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 40
+        },
+        {
+          "value": "gratis",
+          "count": 21
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 49,
+      "coverageScore": 45,
+      "precisionScore": 64,
+      "sourceWeightScore": 51
     },
     {
       "sourceKey": "joe",
@@ -1059,7 +1048,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
+        "confirmedSlack": 2,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
