@@ -27,7 +27,8 @@ const article = JSON.parse($('script[type="application/ld+json"]').first().text(
 assert.equal(article.datePublished, '2026-11-13');
 const holidayNotice = $('#feiertag-8-dezember').next('p');
 const holidayChecked = holidayNotice.find('time').attr('datetime') || checked;
-assert.equal(article.dateModified, [checked, holidayChecked].sort().at(-1));
+const sourceLinkMaintenance = html.includes('Der ursprüngliche Stadteintrag zu diesem vergangenen Termin ist nicht mehr erreichbar.') ? '2026-12-14' : checked;
+assert.equal(article.dateModified, [checked, holidayChecked, sourceLinkMaintenance].sort().at(-1));
 const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date());
 if (viennaDay >= '2026-12-02' && viennaDay <= '2026-12-08') {
   assert.equal(holidayNotice.find('a[href="weihnachtsmaerkte-wien.html#8-dezember"]').length, 1);
@@ -83,15 +84,16 @@ const holiday = advent('[id="8-dezember"]').nextUntil('h2');
 assert.equal(holiday.filter('h3').length, 5);
 assert.match(holiday.text(), /Dienstag, 8\. Dezember 2026.*gratis Punsch und Gebäck.*Eintritt frei/s);
 const adventArticle = JSON.parse(advent('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
-assert.equal(adventArticle.dateModified, '2026-12-10');
-assert.match(advent('.article-meta').text(), /10\. Dezember 2026/);
+assert.equal(adventArticle.dateModified, '2026-12-14');
+assert.match(advent('.article-meta').text(), /14\. Dezember 2026/);
 for (const [hours, place] of [['18:00–22:00', '1160 Wien'], ['10:00 bis 20:00', '1220 Wien'], ['12:00 bis 20:00', '1040 Wien'], ['11:00 bis 21:30', '1070 Wien'], ['19:30 Uhr', '1130 Wien']]) {
   assert.ok(holiday.filter('p').toArray().some(element => {
     const tip = advent(element);
     return tip.text().includes(hours) && tip.text().includes(place) && tip.find('a[href^="https://"]').length > 0;
   }));
 }
-assert.equal(holiday.find('a[href="https://la21.wien/termin/punschabend-im-graetzl/"]').length, 1);
+assert.equal(holiday.find('a[href="https://la21.wien/termine/"]').length, 1);
+assert.match(holiday.text(), /ursprüngliche Eintrag zu diesem vergangenen Termin ist nicht mehr erreichbar/);
 assert.match(holiday.text(), /Winterpunsch mit und ohne Alkohol und Gebäck, ohne Kauf oder Anmeldung/);
 assert.match(holiday.text(), /Lichterpfad ab 16:00 Uhr/);
 assert.doesNotMatch(holiday.text(), /Tag im ORF/);
@@ -130,7 +132,7 @@ assert.equal(birthday('.article-body > h2').first().attr('id'), 'ohne-begleitung
 const solo = birthday('#ohne-begleitung').nextUntil('h2');
 assert.equal(solo.find('a[href="#donauturm-ticketkauf"],a[href="#madame-tussauds"]').length, 2);
 assert.doesNotMatch(solo.text(), /Watertuin|Starbucks/);
-assert.match(birthday('#geburtstag-mit-bedingungen').nextUntil('h2').text(), /Vollpreis.*20 € Rabatt ab 40 €.*Gold-Reward.*13\. November 2026/s);
+assert.match(birthday('#geburtstag-mit-bedingungen').nextUntil('h2').text(), /Vollpreis.*20 € Rabatt ab einer Rechnung von 50 €.*Gold-Reward.*13\. November 2026.*Viet Soup wurde am 14\. Dezember 2026 aktualisiert/s);
 assert.equal(birthday('[data-birthday-window]').length, 6);
 assert.match(birthday('#zu-zweit').next('p').text(), /28\. Oktober 2026/);
 const birthdayGift = birthday('#geburtstagsgeschenke-kinder').nextUntil('h2');

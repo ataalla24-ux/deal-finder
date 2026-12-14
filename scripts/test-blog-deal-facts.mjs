@@ -44,7 +44,11 @@ for (const [slug, published, checked, price, addresses, conditions] of cases) {
   assert.equal(article.dateModified, '2026-11-10');
   const entry = sitemap('loc').filter((_, loc) => sitemap(loc).text() === canonical).parent();
   assert.equal(entry.length, 1);
-  assert.equal(entry.find('lastmod').text(), article.dateModified);
+  const lastmod = entry.find('lastmod').text();
+  assert.match(lastmod, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(lastmod >= article.dateModified, 'Sitemap maintenance must not predate the source review');
+  assert.ok(lastmod <= new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Vienna' }), 'Maintenance must not be future-dated');
+  if (lastmod > article.dateModified) assert.ok($('body').hasClass('deal-is-expired'), 'Later maintenance records the archive publication');
   const expiry = $('main').attr('data-deal-expires');
   assert.equal(inspectBlogRevision(html, slug, expiry?.slice(0, 10)), 'curated-deal-summary-needs-review');
   if (expiry) {
