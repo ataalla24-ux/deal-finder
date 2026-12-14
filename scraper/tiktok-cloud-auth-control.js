@@ -2,7 +2,6 @@
 export const TIKTOK_AUTH_REPO = 'ataalla24-ux/deal-finder';
 export const TIKTOK_AUTH_STATE_PATH = 'source-state/tiktok-cloud-auth.json';
 export const TIKTOK_AUTH_BOOTSTRAP_ID = 'owner-approved-20261202';
-export const TIKTOK_AUTH_NOT_BEFORE = '2026-12-03T21:25:00.603Z';
 export const TIKTOK_SESSION_ARTIFACT = 'tiktok-cloud-session-v1';
 const OUTCOMES = new Set(['authenticated', 'rate-limited', 'challenge-required', 'otp-required', 'bad-credentials',
   'account-restricted', 'not-authenticated', 'login-error', 'login-page-unavailable', 'login-preparation-failed',
@@ -18,13 +17,14 @@ export function cloudLoginAdmission(state, { now = new Date(), env = process.env
   if (artifactLookup !== 'absent') return artifactLookup === 'found' ? 'session-available' : 'session-lookup-unavailable';
   if (!state || state.version !== 1 || state.bootstrapId !== TIKTOK_AUTH_BOOTSTRAP_ID
       || state.attempt !== null || !Number.isFinite(Date.parse(state.notBefore))) return 'bootstrap-not-armed';
-  if (!Number.isFinite(+now) || +now < Math.max(Date.parse(state.notBefore), Date.parse(TIKTOK_AUTH_NOT_BEFORE))) return 'local-login-pause';
+  // notBefore and expiresAt bound the owner's one-use approval. Do not add a
+  // second fixed waiting period. A provider restriction is independent of it.
+  if (!Number.isFinite(+now) || +now < Date.parse(state.notBefore)) return 'local-login-pause';
   if ('expiresAt' in state && (!Number.isFinite(Date.parse(state.expiresAt)) || +now >= Date.parse(state.expiresAt))) return 'bootstrap-expired';
   if (state.previousAttempt && (state.previousAttempt.outcome !== 'rate-limited'
-      || state.previousAttempt.retryAfterProvided !== false
-      || ('authResponsesComplete' in state.previousAttempt && state.previousAttempt.authResponsesComplete !== true)
+      || state.previousAttempt.retryAfterProvided !== false || state.previousAttempt.authResponsesComplete !== true
       || !Number.isFinite(Date.parse(state.previousAttempt.completedAt))
-      || +now < Date.parse(state.previousAttempt.completedAt) + 86400000)) return 'previous-login-hold';
+      || Date.parse(state.previousAttempt.completedAt) > +now)) return 'previous-login-hold';
   if (!keyAvailable) return 'session-key-unavailable';
   if (!credentialsAvailable) return 'missing-credentials';
   return 'eligible-once';

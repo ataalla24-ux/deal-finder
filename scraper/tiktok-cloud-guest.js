@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { authenticatedTikTokSearchPrevious, isTikTokSearchLoginOnlyPause, runTikTokApiDiscovery } from './tiktok-search-discovery.js';
+import { authenticatedTikTokSearchPrevious, isTikTokSearchLoginOnlyPause, runTikTokApiDiscovery, tikTokPublicPostRetryAt } from './tiktok-search-discovery.js';
+import { TIKTOK_AUTH_BOOTSTRAP_ID } from './tiktok-cloud-auth-control.js';
 import { cloudBrowserEnvironment, trustedCloudSessionRun } from './tiktok-cloud-session-runtime.js';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -21,7 +22,26 @@ export function needsTikTokLogin(api, previous, now = new Date()) {
     .every(stop => !stop || Date.parse(stop.retryAt) <= +now);
 }
 
-export async function collectCloudGuest({ previous, run, launch, search, allowLogin, clock = () => new Date() }) {
+// A manual check may refresh just the locally cached "login required" answer
+// after a new approval. It cannot grant a password attempt. Keep the bounded
+// retry and every shared access restriction, including uncertain headers.
+function checkGuestAccess(prior, previous, run, approval, now) {
+  if (!approval || run?.event !== 'workflow_dispatch' || String(run.runAttempt) !== '1'
+      || approval.version !== 1 || approval.bootstrapId !== TIKTOK_AUTH_BOOTSTRAP_ID
+      || approval.sessionBlockedAt || approval.attempt !== null
+      || (approval.accessPauseUntil && !(Date.parse(approval.accessPauseUntil) <= +now))
+      || previous.cloudSession?.authenticated !== false || previous.apiCandidates !== 0
+      || previous.guestSearch?.loginRequired !== true || previous.guestSearch.candidates !== 0
+      || previous.guestSearch.loginHold?.lastFailure?.failedAt !== prior.lastFailure?.failedAt
+      || prior.rawItems !== 0 || !isTikTokSearchLoginOnlyPause(prior) || tikTokPublicPostRetryAt(prior)
+      || prior.publicNextRetryAt || !(Date.parse(prior.nextRetryAt) > +now)) return false;
+  const start = Date.parse(approval.notBefore);
+  return start > Date.parse(prior.lastFailure?.failedAt) && start <= +now && Date.parse(approval.expiresAt) > +now
+    && [prior.postVisitStop, previous.apiDiscovery?.postVisitStop, previous.searchDiscovery?.postVisitStop]
+      .every(stop => !stop || Date.parse(stop.retryAt) <= +now);
+}
+
+export async function collectCloudGuest({ previous, run, launch, search, allowLogin, approval, clock = () => new Date() }) {
   const now = clock();
   if (!previous?.apiDiscovery || typeof previous.apiDiscovery !== 'object'
       || Array.isArray(previous.apiDiscovery)) throw new Error('Missing previous TikTok access state');
@@ -34,6 +54,9 @@ export async function collectCloudGuest({ previous, run, launch, search, allowLo
   for (const date of [prior.nextRetryAt, prior.postVisitStop?.retryAt, previous.searchDiscovery?.postVisitStop?.retryAt]) {
     if (date && !Number.isFinite(Date.parse(date))) throw new Error('Invalid TikTok access deadline');
   }
+  const checkPublicAccess = checkGuestAccess(prior, previous, run, approval, now);
+  if (checkPublicAccess) prior = { ...prior, nextRetryAt: '',
+    boundedRetry: { mode: 'single-request', failures: prior.boundedRetry?.failures === 2 ? 2 : 1 } };
   const options = { previous: prior, previousRunProvenance: previous.runProvenance,
     runProvenance: run, fullKeywordScan: true, verifiedAuthentication: false };
   let api;
@@ -53,7 +76,7 @@ export async function collectCloudGuest({ previous, run, launch, search, allowLo
   }
   const finished = clock();
   const loginRequired = needsTikTokLogin(api, previous, finished);
-  return { api, startedAt: +now, durationMs: Math.max(0, finished - now), loginRequired,
+  return { api, startedAt: +now, durationMs: Math.max(0, finished - now), loginRequired, checkPublicAccess,
     fallback: allowLogin === true && loginRequired };
 }
 
@@ -96,6 +119,7 @@ export async function sessionAfterGuest(guest, previous, restore, env = process.
 export function guestSummary(guest, admission) {
   const { api } = guest;
   return { attemptedRequests: api.attemptedRequests, candidates: api.rows.length,
+    checkedPublicAccess: guest.checkPublicAccess === true,
     stoppedReason: api.stoppedReason, nextRetryAt: api.nextRetryAt,
     loginRequired: guest.loginRequired, fallbackRequested: guest.fallback, admission,
     ...(guest.loginRequired ? { loginHold: { stoppedReason: api.stoppedReason, nextRetryAt: api.nextRetryAt,

@@ -6,7 +6,7 @@ import os from 'node:os';
 import { collectCloudGuest, readCloudGuest, writeCloudGuest, guestSummary, sessionAfterGuest } from '../scraper/tiktok-cloud-guest.js';
 import { authenticatedTikTokSearchPrevious, runTikTokApiDiscovery, tikTokDiscoveryHealth, selectTikTokPostVisits } from '../scraper/tiktok-search-discovery.js';
 import { fetchTikTokApiCandidates } from '../scraper/tiktok-deals-scanner.js';
-import { TIKTOK_AUTH_REPO } from '../scraper/tiktok-cloud-auth-control.js';
+import { TIKTOK_AUTH_REPO, TIKTOK_AUTH_BOOTSTRAP_ID, cloudLoginAdmission } from '../scraper/tiktok-cloud-auth-control.js';
 
 const now = new Date('2026-12-14T12:26:29.764Z');
 const next = new Date(+now + 1800000);
@@ -118,6 +118,48 @@ test('first guest attempt after an existing bounded pause is one request even wi
   assert.equal(result.api.attemptedRequests, 1);
   assert.equal(result.api.rows.length, 1);
   assert.equal(result.fallback, false);
+});
+
+test('one new manual approval permits only a single public check, independently of password admission', async () => {
+  const first = await guest(login);
+  const state = { apiDiscovery: first.api, apiCandidates: 0, cloudSession: { authenticated: false },
+    guestSearch: guestSummary(first, 'previous-login-hold') };
+  const manual = { ...run, event: 'workflow_dispatch' };
+  const approval = { version: 1, bootstrapId: TIKTOK_AUTH_BOOTSTRAP_ID, attempt: null,
+    notBefore: new Date(+now + 10).toISOString(), expiresAt: new Date(+next + 60000).toISOString(),
+    previousAttempt: { outcome: 'rate-limited', completedAt: now.toISOString(), authResponsesComplete: false, retryAfterProvided: null } };
+  let requests = 0;
+  const options = { previous: state, approval, run: manual, clock: () => next,
+    search: (_, opts) => runTikTokApiDiscovery({ ...opts, now: next, keywords: ['food', 'coffee'],
+      wait: never, request: async () => { requests++; return login; } }) };
+  const actual = await guest(null, options);
+  assert.equal(actual.checkPublicAccess, true);
+  assert.equal(actual.fallback, true);
+  assert.equal(requests, 1);
+  const env = { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: manual.event, GITHUB_REPOSITORY: TIKTOK_AUTH_REPO,
+    GITHUB_REF: 'refs/heads/main', GITHUB_RUN_ID: manual.runId };
+  assert.equal(cloudLoginAdmission(approval, { now: next, env, artifactLookup: 'absent',
+    credentialsAvailable: true, keyAvailable: true }), 'previous-login-hold');
+  for (const other of [
+    { previous: { ...state, apiDiscovery: actual.api, guestSearch: guestSummary(actual, 'previous-login-hold') } },
+    { run: { ...manual, runAttempt: '2' } }, { run: { ...manual, event: 'schedule' } },
+    { approval: null }, { approval: { ...approval, notBefore: now.toISOString() } },
+    { approval: { ...approval, expiresAt: next.toISOString() } }, { approval: { ...approval, attempt: {} } },
+    { approval: { ...approval, accessPauseUntil: approval.expiresAt } },
+    { previous: { ...state, apiCandidates: 1 } },
+    { previous: { ...state, searchDiscovery: { postVisitStop: { retryAt: approval.expiresAt } } } },
+    ...[true, null, undefined].map(value => ({ previous: { ...state, apiDiscovery: { ...first.api,
+      lastFailure: { ...first.api.lastFailure, retryAfterProvided: value } } } })),
+  ]) {
+    const held = await guest(null, { ...options, ...other, launch: never, search: never });
+    assert.equal(held.api.attemptedRequests, 0);
+    assert.equal(held.checkPublicAccess, false);
+  }
+  const withData = await guest(null, { ...options, search: (_, opts) => runTikTokApiDiscovery({ ...opts,
+    now: next, keywords: ['food','coffee'], wait: never, normalize: item => item,
+    request: async () => ({ status: 200, ok: true, body: { data: [{ url: 'public' }], has_more: true } }) }) });
+  assert.equal(withData.api.attemptedRequests, 1);
+  assert.equal(withData.fallback, false);
 });
 
 test('guest receipt is private, bound to the exact run, attempt and prior report, checked and single-use', async t => {

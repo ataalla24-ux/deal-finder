@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cloudLoginAdmission, claimCloudLogin, completeCloudLogin, githubCloudAuthApi, TIKTOK_AUTH_NOT_BEFORE } from '../scraper/tiktok-cloud-auth-control.js';
+import { cloudLoginAdmission, claimCloudLogin, completeCloudLogin, githubCloudAuthApi } from '../scraper/tiktok-cloud-auth-control.js';
 import { trustedCloudSessionRun, cloudSessionPaths } from '../scraper/tiktok-cloud-session-runtime.js';
 import { decryptTikTokSession } from '../scraper/tiktok-cloud-session.js';
 import { attemptTikTokCloudLogin } from '../scraper/tiktok-cloud-auth-browser.js';
@@ -13,15 +13,14 @@ delete process.env.TIKTOK_SESSION_ENCRYPTION_KEY;
 const dir = path.join(process.env.RUNNER_TEMP || '/nonexistent', 'freefinder-tiktok-session');
 const encryptedPath = path.join(dir, 'session.enc.json');
 const report = { checkedAt: new Date().toISOString(), outcome: 'not-started', loginSubmitted: false,
-  authenticated: false, sessionSaved: false, localLoginNotBefore: TIKTOK_AUTH_NOT_BEFORE };
+  authenticated: false, sessionSaved: false };
 let remote, claimed;
 try {
   if (!trustedCloudSessionRun(process.env)) throw new Error();
   const client = githubCloudAuthApi({ token: process.env.GH_TOKEN });
   remote = await client.readState();
-  const earliest = Math.max(Date.parse(TIKTOK_AUTH_NOT_BEFORE), Date.parse(remote.state.notBefore) || 0,
-    (Date.parse(remote.state.previousAttempt?.completedAt) || 0) + 86400000);
-  report.localLoginNotBefore = new Date(earliest).toISOString();
+  const earliest = Math.max(Date.parse(remote.state.notBefore) || 0, Date.parse(remote.state.accessPauseUntil) || 0);
+  if (earliest > Date.now()) report.loginNotBefore = new Date(earliest).toISOString();
   if (remote.state.sessionBlockedAt) {
     report.outcome = 'session-needs-manual-review';
   } else if (remote.state.accessPauseUntil && !(Date.parse(remote.state.accessPauseUntil) <= Date.now())) {

@@ -18,6 +18,10 @@ on:
         description: Guest search only, without the optional cloud login
         type: boolean
         default: false
+      check_guest_access:
+        description: Check once whether public search still needs sign-in after a new owner request
+        type: boolean
+        default: false
       tavily_index:
         description: Search the free cached Tavily index for recent TikTok links
         type: boolean
@@ -99,6 +103,7 @@ jobs:
         env:
           SENTRY_DISABLED: '1'
           TIKTOK_ALLOW_LOGIN_FALLBACK: ${{ github.event_name != 'workflow_dispatch' || !inputs.legacy_search }}
+          TIKTOK_CHECK_GUEST_ACCESS: ${{ github.event_name == 'workflow_dispatch' && !inputs.scheduled_recovery && inputs.check_guest_access }}
         run: node scripts/scan-tiktok-guest.mjs
 
       - name: Find a trusted encrypted TikTok session

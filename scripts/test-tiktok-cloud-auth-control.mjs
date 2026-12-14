@@ -1,14 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cloudLoginAdmission, claimCloudLogin, completeCloudLogin, trustedSessionArtifact,
-  githubCloudAuthApi, TIKTOK_AUTH_NOT_BEFORE, TIKTOK_AUTH_BOOTSTRAP_ID } from '../scraper/tiktok-cloud-auth-control.js';
+  githubCloudAuthApi, TIKTOK_AUTH_BOOTSTRAP_ID } from '../scraper/tiktok-cloud-auth-control.js';
 const env = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'ataalla24-ux/deal-finder', GITHUB_REF: 'refs/heads/main',
   GITHUB_EVENT_NAME: 'schedule', GITHUB_RUN_ID: '123' };
-const state = { version: 1, bootstrapId: TIKTOK_AUTH_BOOTSTRAP_ID, notBefore: TIKTOK_AUTH_NOT_BEFORE, attempt: null };
+const state = { version: 1, bootstrapId: TIKTOK_AUTH_BOOTSTRAP_ID, notBefore: '2026-12-03T21:25:00.603Z', attempt: null };
 const options = { now: new Date('2026-12-04T05:15:00Z'), env, credentialsAvailable: true, keyAvailable: true, artifactLookup: 'absent' };
-test('current local pause cannot be reset by changing state to an earlier date', () => {
-  assert.equal(cloudLoginAdmission({ ...state, notBefore: '2000-01-01' }, { ...options, now: new Date('2026-12-03T20:00Z') }), 'local-login-pause');
+test('only the approval window controls local timing, never a hard-coded calendar date', () => {
+  const now = new Date('2026-12-03T20:00Z');
+  assert.equal(cloudLoginAdmission(state, { ...options, now }), 'local-login-pause');
+  assert.equal(cloudLoginAdmission({ ...state, notBefore: now.toISOString() }, { ...options, now }), 'eligible-once');
+  assert.equal(cloudLoginAdmission({ ...state, notBefore: '' }, options), 'bootstrap-not-armed');
   assert.equal(cloudLoginAdmission(state, options), 'eligible-once');
+});
+
+test('an immediate one-use approval cannot clear a provider deadline or an uncertain throttle', () => {
+  const previousAttempt = { outcome: 'rate-limited', completedAt: new Date(+options.now - 2000).toISOString(),
+    authResponsesComplete: true, retryAfterProvided: false };
+  const current = { ...state, previousAttempt, notBefore: options.now.toISOString() };
+  assert.equal(cloudLoginAdmission(current, options), 'eligible-once');
+  for (const changes of [{ retryAfterProvided: true }, { retryAfterProvided: null },
+    { authResponsesComplete: undefined }, { authResponsesComplete: false }, { outcome: 'challenge-required' },
+    { completedAt: 'invalid' }, { completedAt: new Date(+options.now + 1).toISOString() }]) {
+    const held = { ...current, previousAttempt: { ...previousAttempt, ...changes } };
+    assert.equal(cloudLoginAdmission(held, options), 'previous-login-hold');
+    assert.throws(() => claimCloudLogin(held, options), /not-admitted/);
+  }
+  assert.equal(cloudLoginAdmission(claimCloudLogin(current, options), options), 'bootstrap-not-armed');
 });
 
 test('a late Retry-After persists even on incomplete replies and never shortens a longer restriction', () => {

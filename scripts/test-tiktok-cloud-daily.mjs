@@ -62,12 +62,14 @@ test('explicit one-run approval is bounded in time, respects preceding holds and
   const env = {GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'ataalla24-ux/deal-finder',GITHUB_REF:'refs/heads/main',
     GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_RUN_ID:'71'};
   const opts={env, now:started,credentialsAvailable:true,keyAvailable:true,artifactLookup:'absent'};
-  const previousAttempt={completedAt:'2026-12-12T21:40:09Z',outcome:'rate-limited',retryAfterProvided:false};
+  const previousAttempt={completedAt:'2026-12-12T21:40:09Z',outcome:'rate-limited',retryAfterProvided:false,authResponsesComplete:true};
   const state={version:1,bootstrapId:TIKTOK_AUTH_BOOTSTRAP_ID,attempt:null,previousAttempt,
     notBefore:'2026-12-12T21:40:10Z',expiresAt:'2026-12-15T00:00:00Z'};
   assert.equal(cloudLoginAdmission(state,opts),'eligible-once');
   assert.equal(cloudLoginAdmission(state,{...opts,now:new Date(state.expiresAt)}),'bootstrap-expired');
-  assert.equal(cloudLoginAdmission(state,{...opts,now:new Date('2026-12-13T21:00:00Z')}),'previous-login-hold');
+  assert.equal(cloudLoginAdmission(state,{...opts,now:new Date(state.notBefore)}),'eligible-once');
+  assert.equal(cloudLoginAdmission({...state, previousAttempt:{...previousAttempt,authResponsesComplete:false}},
+    {...opts,now:new Date('2026-12-13T21:00:00Z')}),'previous-login-hold');
   for (const retryAfterProvided of [true,undefined]) assert.equal(cloudLoginAdmission({...state,
     previousAttempt:{...previousAttempt,retryAfterProvided}},opts),'previous-login-hold');
   const claim=claimCloudLogin(state,opts);

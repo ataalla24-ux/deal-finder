@@ -40,6 +40,8 @@ test('read-only diagnostic distinguishes a known local delay from the unresolved
   assert.doesNotMatch(p.stdout, /offline-standin/);
   const fields = JSON.parse(p.stdout.split('readiness: ')[1]);
   assert.equal(fields.admission, 'local-login-pause');
+  assert.equal(fields.localTimerActive, true);
+  assert.equal(fields.unresolvedProviderStop, true);
   assert.equal(fields.decisionAtDeadline, 'previous-login-hold');
   assert.equal(fields.providerRequests, 0);
   assert.equal(fields.passwordSubmitted, false);

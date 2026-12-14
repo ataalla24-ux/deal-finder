@@ -13,13 +13,16 @@ const lookup = await lookupTikTokInputs({
 const now = new Date();
 const options = { env, now, credentialsAvailable: env.CREDENTIALS_PRESENT === 'true',
   keyAvailable: env.KEY_VALID === 'true', artifactLookup: lookup.status };
-const admission = cloudLoginAdmission(state, options);
-const earliest = Math.max(Date.parse(state.notBefore) || 0,
-  (Date.parse(state.previousAttempt?.completedAt) || 0) + 86400000, Date.parse(state.accessPauseUntil) || 0);
+const policy = cloudLoginAdmission(state, options);
+const admission = policy === 'eligible-once' ? lookup.admission : policy;
+const earliest = Math.max(Date.parse(state.notBefore) || 0, Date.parse(state.accessPauseUntil) || 0);
 const decisionAtDeadline = earliest > +now
   ? cloudLoginAdmission(state, { ...options, now: new Date(earliest) }) : undefined;
 console.log('TikTok login readiness:', JSON.stringify({
   checkedAt: now.toISOString(), artifact: lookup.status, admission, decisionAtDeadline,
+  localTimerActive: Date.parse(state.notBefore) > +now,
+  unresolvedProviderStop: state.previousAttempt?.outcome === 'rate-limited'
+    && (state.previousAttempt.authResponsesComplete !== true || state.previousAttempt.retryAfterProvided !== false),
   deadline: earliest > +now ? new Date(earliest).toISOString() : undefined,
   priorIncomplete: state.previousAttempt?.authResponsesComplete === false,
   passwordSubmitted: false, providerRequests: 0,
