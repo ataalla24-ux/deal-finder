@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T00:04:30.039Z",
+  "generatedAt": "2026-12-14T00:12:26.003Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -33,31 +33,31 @@
       },
       {
         "name": "tiktok-public-search",
-        "observedAt": "2026-12-13T11:11:33.288Z",
-        "status": "awaiting-post-cooldown-run",
+        "observedAt": "2026-12-14T00:11:10.410Z",
+        "status": "recovery-not-yet-proven",
         "reason": "public-only",
-        "retryAt": "2026-12-13T14:05:30.936Z",
+        "retryAt": "",
         "attempted": 0,
         "rawItems": 0,
         "deliveredToSlack": null
       },
       {
         "name": "tiktok-web-search",
-        "observedAt": "2026-12-13T11:11:33.288Z",
+        "observedAt": "2026-12-14T00:11:10.410Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-14T11:10:23.848Z",
-        "attempted": 1,
+        "attempted": 0,
         "deliveredToSlack": null
       }
     ]
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-13T23:41:32.382Z",
+      "feedbackUpdatedAt": "2026-12-14T00:11:15.665Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 13,
+        "confirmedSlack": 14,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -443,12 +443,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 2,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 81,
+        "confirmedSlack": 83,
         "confirmedApproved": 4,
         "observedPublic": 2
       },
@@ -1207,13 +1207,13 @@
       "lastRun": {
         "status": "discovery-degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-13T11:10:21.631Z",
-        "finishedAt": "2026-12-13T11:11:33.288Z",
-        "observedAt": "2026-12-13T11:11:33.288Z",
+        "startedAt": "2026-12-14T00:09:56.712Z",
+        "finishedAt": "2026-12-14T00:11:10.410Z",
+        "observedAt": "2026-12-14T00:11:10.410Z",
         "evidenceFreshness": "fresh",
         "reportFile": "tiktok-scanner-report.json",
         "counts": {
-          "checkedVideos": 6,
+          "checkedVideos": 5,
           "acceptedDeals": 0
         },
         "lastSuccessfulAt": "2026-12-06T22:42:12.368Z"
