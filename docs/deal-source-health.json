@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:56:27.964Z",
+  "generatedAt": "2026-12-14T10:58:03.601Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -243,7 +243,7 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 0,
         "issues": [
-          "Collector meldet teilweise Abdeckung",
+          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -294,7 +294,6 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
-        "firecrawl5",
         "food3",
         "instagram-apify2",
         "joe",
@@ -2547,36 +2546,37 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-13T10:09:37.970Z",
-        "finishedAt": "2026-12-13T10:12:18.710Z",
-        "observedAt": "2026-12-13T10:12:18.710Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-14T10:54:28.677Z",
+        "finishedAt": "2026-12-14T10:56:26.453Z",
+        "observedAt": "2026-12-14T10:56:26.453Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl5.json",
         "counts": {
-          "rawCandidates": 7,
-          "normalizedCandidates": 7,
-          "verifiedCandidates": 1,
-          "previousDeals": 1,
-          "acceptedDeals": 1,
-          "rejectedDeals": 7,
-          "retained": 1
+          "rawCandidates": 5,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 5,
+          "retained": 0
         },
-        "durationMs": 160740,
+        "durationMs": 117776,
         "rejectedByReason": {
-          "post-verification-rejected": 7
+          "missing-concrete-offer": 3,
+          "post-verification-rejected": 2
         },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-11T07:25:25.041Z"
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-14T10:56:26.453Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -2595,7 +2595,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
@@ -2738,9 +2738,9 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-13T10:24:53.896Z",
-        "finishedAt": "2026-12-13T10:26:03.936Z",
-        "observedAt": "2026-12-13T10:26:03.936Z",
+        "startedAt": "2026-12-14T10:55:13.251Z",
+        "finishedAt": "2026-12-14T10:56:38.355Z",
+        "observedAt": "2026-12-14T10:56:38.355Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
@@ -2751,13 +2751,12 @@
           "acceptedDeals": 0,
           "rejectedDeals": 14
         },
-        "durationMs": 70040,
+        "durationMs": 85104,
         "rejectedByReason": {
-          "giveaway": 4,
-          "non-food-ad": 5,
-          "no-consumer-food-benefit": 2,
+          "non-food-ad": 8,
+          "giveaway": 1,
           "post-older-than-seven-days": 2,
-          "paid-upsell-without-saving": 1
+          "alcohol-offer": 3
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-12T21:56:22.767Z"
