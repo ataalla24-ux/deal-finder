@@ -188,7 +188,8 @@ export async function runSignedIn(mode, {
     return;
   }
   const keywords = selectedKeywords(now, mode, state.previewCursor);
-  const pending = pendingTikTokOriginals(state.pendingOriginals, now);
+  const resumeAfter = state.status === 'access-challenge' ? state.nextRetryAt : state.pendingResumeAfter;
+  const pending = pendingTikTokOriginals(state.pendingOriginals, now, resumeAfter);
   const key = url => createHash('sha256').update(url.split('/').at(-1)).digest('hex');
   const checked = Object.fromEntries(Object.entries(state.checked || {}).filter(([id, at]) =>
     /^[0-9a-f]{64}$/.test(id) && Number.isSafeInteger(at) && at <= +now && +now - at < 86400000));
@@ -199,7 +200,7 @@ export async function runSignedIn(mode, {
     result = await collect(page, {
       keywords, maxQueries: keywords.length, maxPosts: mode === 'probe' ? 3 : 16, nextRetryAt: state.nextRetryAt,
       previewFirst: mode !== 'probe', skipVideo: url => Boolean(checked[key(url)]),
-      pendingOriginals: mode === 'run' ? pending : [],
+      pendingOriginals: mode === 'run' ? pending : [], resumeAfter,
       onProgress: log,
     });
   } finally {
@@ -212,7 +213,8 @@ export async function runSignedIn(mode, {
   const controls = result.stop?.reason === 'normal-search-controls-unavailable' ? result.stop
     : result.errors.find(error => error.reason === 'normal-search-controls-unavailable');
   const pendingOriginals = mode !== 'run' ? pending : result.stop
-    ? pendingTikTokOriginals([...pending, ...(result.pendingOriginals || [])], new Date()) : [];
+    ? pendingTikTokOriginals([...pending, ...(result.pendingOriginals || [])], new Date(), resumeAfter)
+    : pendingTikTokOriginals(result.remainingOriginals, new Date(), resumeAfter);
   const summary = {
     status: result.stop?.reason || (result.videoCount && !result.posts.length ? 'no-public-evidence'
       : skippedSearches ? 'completed-with-skipped-search' : 'completed'),
@@ -235,6 +237,9 @@ export async function runSignedIn(mode, {
   writeLocalJson(stateFile, {
     ...summary, checked, cursor: state.cursor || 0,
     ...(pendingOriginals.length && { pendingOriginals }),
+    ...(pendingOriginals.length && Date.parse(resumeAfter) <= +now && {
+      pendingResumeAfter: new Date(resumeAfter).toISOString(),
+    }),
     previewCursor: (state.previewCursor || 0) + (mode === 'run' && !result.stop ? result.queryCount : 0),
   });
   log(summary);

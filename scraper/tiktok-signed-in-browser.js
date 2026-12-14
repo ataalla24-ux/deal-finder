@@ -15,14 +15,21 @@ const REQUEST_SPACING_MS = 1500;
 
 // Keep only ranked public URLs from completed grids. No preview text or
 // inferred date is carried into a later run or used as offer evidence.
-export function pendingTikTokOriginals(rows, now) {
+export function pendingTikTokOriginals(rows, now, resumeAfter) {
+  // An access pause may outlast the normal URL cache. Keep links available
+  // for the next scheduled checks only, never re-date or trust old content.
+  const day = 86400000;
+  const resumed = Date.parse(resumeAfter);
+  const recentResume = resumed <= +now && +now - resumed < day;
   const allowed = new Map();
   for (const row of Array.isArray(rows) ? rows.slice(0, 32) : []) {
     const match = typeof row?.url === 'string'
       && /^https:\/\/www\.tiktok\.com\/@([\w.-]{2,40})\/video\/([1-9]\d{15,21})$/.exec(row.url);
     if (!match || match[0] !== row.url || match[1].includes('..') || match[1].endsWith('.')
       || /^(?:freefinder(?:at|wien)?|.*vorteilsclub.*)$/i.test(match[1].replace(/[._-]/g, ''))
-      || !Number.isSafeInteger(row.at) || row.at > +now || +now - row.at >= 86400000) continue;
+      || !Number.isSafeInteger(row.at) || row.at > +now) continue;
+    const lifetime = recentResume && row.at <= resumed && resumed - row.at <= 2*day ? 2*day : day;
+    if (+now - row.at >= lifetime) continue;
     if (!allowed.has(match[2])) allowed.set(match[2], { url: row.url, at: row.at });
   }
   return [...allowed.values()].slice(0, 16);
@@ -275,7 +282,7 @@ function watchBrowserRefusals(page, clock) {
 
 export async function collectTikTokBrowserEvidence(page, {
   keywords = [], maxQueries = 1, maxPosts = 3, nextRetryAt = '', timeoutMs = 12000, settleMs = 700,
-  now, clock = () => now || new Date(), previewFirst = false, onProgress, skipVideo = () => false, pendingOriginals = [],
+  now, clock = () => now || new Date(), previewFirst = false, onProgress, skipVideo = () => false, pendingOriginals = [], resumeAfter,
 } = {}) {
   const result = { posts: [], queryCount: 0, videoCount: 0, errors: [], stop: null };
   const previews = new Map();
@@ -518,12 +525,15 @@ export async function collectTikTokBrowserEvidence(page, {
       });
       Object.assign(result, counts);
       candidates = ranked.map(card => card.url);
-      const previous = pendingTikTokOriginals(pendingOriginals, clock())
-        .filter(row => !skipVideo(row.url)).slice(0, Math.floor(limit / 2));
+      const queued = pendingTikTokOriginals(pendingOriginals, clock(), resumeAfter)
+        .filter(row => !skipVideo(row.url));
+      const previous = queued.slice(0, Math.floor(limit / 2));
       if (previous.length) {
         const ids = new Set(previous.map(row => row.url.split('/').at(-1)));
         candidates = [...previous.map(row => row.url), ...candidates.filter(url => !ids.has(url.split('/').at(-1)))].slice(0, limit);
         result.resumedOriginals = previous.length;
+        const selectedIds = new Set(candidates.map(url => url.split('/').at(-1)));
+        result.remainingOriginals = queued.filter(row => !selectedIds.has(row.url.split('/').at(-1)));
       }
     } else candidates = interleaveOriginals(searchResults, limit);
     stage = 'video';

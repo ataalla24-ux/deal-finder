@@ -256,3 +256,18 @@ test('visible verification in a dialog stops both search and video checks',async
   assert.ok(Date.parse(result.stop.nextRetryAt)>+now);
   assert.deepEqual(calls,['/foryou','/search']);
 });
+
+test('after a real pause only links survive for the next slot, still within the original cap',async t=>{
+  const hour=3600000,at=+now-33*hour;
+  const links=Array.from({length:15},(_,i)=>({url:origin+path(90+i),at}));
+  const resumeAfter=new Date(+now-8*hour).toISOString();
+  assert.equal(pendingTikTokOriginals(links,now).length,0);
+  assert.equal(pendingTikTokOriginals(links,now,new Date(+now+hour).toISOString()).length,0);
+  assert.equal(pendingTikTokOriginals(links,new Date(at+48*hour),resumeAfter).length,0);
+  const {result}=await scan(t,()=>cards(48,i=>card(i)),{maxPosts:16,pendingOriginals:links,resumeAfter});
+  assert.equal(result.stop,null);
+  assert.equal(result.resumedOriginals,8);
+  assert.equal(result.videoCount,16);
+  assert.deepEqual(result.remainingOriginals,links.slice(8));
+  assert.equal(result.posts[0].caption,'Original caption');
+});

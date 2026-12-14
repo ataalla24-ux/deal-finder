@@ -123,3 +123,22 @@ test('non-public fields in a persisted batch cannot reach the workflow', async t
   await runSignedIn('run', options);
   assert.equal(calls.length, 0);
 });
+
+test('a verification pause outlives the normal link cache without losing unprocessed links or changing age',async t=>{
+  const {options,configs,file,post,result,log,calls}=fixture(t);
+  const entry={url:post.url,at:Date.now()-33*3600000};
+  const nextRetryAt=new Date(Date.now()-8*3600000).toISOString();
+  fs.writeFileSync(file('run-state.json'),JSON.stringify({
+    status:'access-challenge',nextRetryAt,pendingOriginals:[{...entry,caption:'must not survive'}],
+  }),{mode:0o600});
+  result.posts=[];
+  result.remainingOriginals=[entry];
+  await runSignedIn('run',options);
+  assert.deepEqual(configs[0].pendingOriginals,[entry]);
+  assert.equal(configs[0].resumeAfter,nextRetryAt);
+  const state=JSON.parse(fs.readFileSync(file('run-state.json')));
+  assert.deepEqual(state.pendingOriginals,[entry]);
+  assert.equal(state.pendingResumeAfter,nextRetryAt);
+  assert.doesNotMatch(JSON.stringify(log),/survive|tiktok\.com/);
+  assert.equal(calls.length,0);
+});
