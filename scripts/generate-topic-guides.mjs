@@ -14,6 +14,85 @@ import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } fr
 
 const dailyGuides = [
   {
+    slug: 'x-mak-wintermarkt-wien-gratis', topic: 'freizeit',
+    title: 'X-MAK Wintermarkt Wien: Eintritt frei vom 18. bis 20. Dezember',
+    meta: 'Der X-MAK Wintermarkt im MAK-Garten ist vom 18. bis 20. Dezember 2026 gratis. Öffnungszeiten, Eingang und kostenlose Workshops am Wochenende.',
+    eyebrow: 'Designmarkt · 18.–20. Dezember 2026 · 1010 Wien',
+    headline: 'X-MAK Wintermarkt Wien: gratis in den MAK-Garten',
+    intro: 'Design im MAK-Garten und zwei offene Werkstätten für Familien: Beim X-MAK Wintermarkt ist der Eintritt frei. Hier steht, wann du kommen kannst, welcher Eingang zum Markt führt und warum der Ausstellungseintritt davon getrennt ist.',
+    published: '2026-12-14', publishedLabel: '14. Dezember 2026', modified: '2026-12-14', modifiedLabel: '14. Dezember 2026',
+    expires: '2026-12-20T20:00:00+01:00', cardLinkLabel: 'Öffnungszeiten und Werkstätten ansehen',
+    image: '/assets/blog/photos/mak-stubenring.jpg', imageWidth: 1200, imageHeight: 630,
+    imageAlt: 'Außenansicht des MAK am Stubenring; der Wintermarkt findet im Garten statt',
+    sections: [
+      ['markt', 'Wann und wo ist der Wintermarkt im MAK?', `<p><strong>Freitag, 18., bis Sonntag, 20. Dezember 2026, jeweils 13:00–20:00 Uhr. Eintritt: 0 €.</strong> Zum Markt gehst du über die <strong>Fritz-Wotruba-Promenade</strong> in den MAK-Garten im 1. Bezirk. Die Postadresse des Museums ist Stubenring 5, 1010 Wien. Ein Einkauf ist für den Marktbesuch nicht erforderlich. Designobjekte, Essen und Getränke werden separat verkauft. <a href="https://www.mak.at/veranstaltung/x-mak_winter_markt_2026_2026-12-20_1300" rel="noopener">Zeiten und Eingang beim MAK</a>.</p>`],
+      ['familie', 'Gratis mit Kindern: Mini MAK Adventures am Samstag und Sonntag', `<p><strong>19. und 20. Dezember, jeweils 14:00–17:00 Uhr:</strong> Laut MAK sind die offene Architekturbaustelle in der DIREKTION FÜR ALLE! und die Schmuckbaustelle in der Säulenhalle ohne Teilnahmegebühr und ohne Anmeldung zugänglich. Wer Schmuck umgestalten will, bringt alten Modeschmuck mit. Die Plätze vor Ort können begrenzt sein. <a href="https://www.mak.at/vermittlung/mini_mak_adventures_offene_schmuckbaustelle__2026-12-20_1400" rel="noopener">Details zur Schmuckwerkstatt</a>.</p>`],
+      ['museum', 'Brauche ich ein Museumsticket?', `<p><strong>Für den Markt und die genannten Werkstätten nicht. Für die regulären Ausstellungen ist ein Ticket erforderlich.</strong> Das MAK nennt den Haupteingang am Stubenring 5 als barrierefreien Museumseingang. Der Weg zum Garten folgt der eigenen Veranstaltungsbeschilderung. Anders am <strong>Sonntag, 27. Dezember, 10:00–18:00 Uhr:</strong> Das MAK kündigt an diesem separaten Termin freien Eintritt zu den Ausstellungen an. Für die Führungen gibt es eigene Gratistickets. <a href="https://www.mak.at/besuch" rel="noopener">Besuch und Anfahrt</a> · <a href="https://www.mak.at/veranstaltung/eintritt_frei_supported_by_porsche_2026-12-27_1000" rel="noopener">Gratis-Museumstag am 27. Dezember</a>.</p>`],
+      ['quelle', 'Prüfstand und Bildnachweis', `<p>Termine, Eintritt und Werkstätten am <time datetime="2026-12-14">14. Dezember 2026</time> beim MAK geprüft. Das Bild zeigt die Fassade, nicht den diesjährigen Markt. <a href="https://commons.wikimedia.org/wiki/File:MAK_Au%C3%9Fenansicht_Stubenring.jpg" rel="noopener">Foto: MAK/Christian Mendez</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, zugeschnitten und verkleinert.</p>`],
+    ],
+    faqs: [
+      ['Ist der X-MAK Wintermarkt gratis?', 'Ja. Der Gartenmarkt ist vom 18. bis 20. Dezember 2026 jeweils von 13 bis 20 Uhr kostenlos zugänglich. Einkäufe und Gastronomie kosten extra.'],
+      ['Muss ich für Mini MAK Adventures reservieren?', 'Für die beiden offenen Werkstätten am 19. und 20. Dezember nennt das MAK keine Anmeldepflicht und keine Teilnahmegebühr. Für die Schmuckwerkstatt alten Modeschmuck mitbringen.'],
+    ],
+    related: [['Kostenlose mdw-Adventkonzerte in Wien', 'mdw-pop-up-adventkalender-wien-gratis.html'], ['Weihnachtsmärkte und Gratis-Tipps', 'weihnachtsmaerkte-wien.html'], ['Modellbahn-Fahrtage mit freiem Eintritt', 'modellbahn-mexikoplatz-wien-gratis.html']],
+  },
+  {
+    slug: 'mdw-pop-up-adventkalender-wien-gratis', topic: 'freizeit',
+    title: 'mdw Adventkalender Wien: 5 Gratis-Konzerte',
+    meta: 'Fünf kostenlose mdw-Adventkonzerte in Wien vom 18. bis 22. Dezember 2026: Kutschkermarkt, Q19, Handelskai, carla Nord und IKEA Wien Nord.',
+    eyebrow: 'Live-Musik · 18.–22. Dezember 2026 · Wien',
+    headline: 'Gratis-Konzerte des mdw Pop-up-Adventkalenders in Wien',
+    intro: 'Live-Musik am Markt, am Handelskai oder beim Einkauf: Fünf öffentliche Auftritte des mdw Pop-up-Adventkalenders sind vom 18. bis 22. Dezember ohne Eintritt und ohne Anmeldung zugänglich.',
+    published: '2026-12-14', publishedLabel: '14. Dezember 2026', modified: '2026-12-14', modifiedLabel: '14. Dezember 2026',
+    expires: '2026-12-22T23:59:59+01:00', cardLinkLabel: 'Fünf Termine und Adressen ansehen',
+    image: '/assets/blog/photos/kutschkermarkt.jpg', imageWidth: 1200, imageHeight: 630,
+    imageAlt: 'Archivfoto des Kutschkermarkts in der Kutschkergasse, Wien-Währing',
+    sections: [
+      ['termine', 'Fünf Gratis-Konzerte vom 18. bis 22. Dezember 2026', `
+        <p>Zu diesen fünf öffentlichen Terminen nennt die mdw <strong>freien Eintritt und keine Anmeldung oder Reservierung</strong>. Die Zeiten geben den Beginn an; eine feste Veranstaltungsdauer übernehmen wir nicht.</p>
+        <div class="table-scroll" role="region" aria-labelledby="termine" tabindex="0"><table><thead><tr><th scope="col">Beginn</th><th scope="col">Ort und Programm</th></tr></thead><tbody>
+          <tr><th scope="row">Fr, 18.12., 16:00</th><td>Kutschkermarkt, Kutschkergasse, 1180 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119212" rel="noopener">Stille Acht</a></td></tr>
+          <tr><th scope="row">Sa, 19.12., 10:30</th><td>Q19, Grinzinger Straße 112, 1190 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119213" rel="noopener">Sunnseitn &amp; Unchained Memories</a></td></tr>
+          <tr><th scope="row">So, 20.12., 16:00</th><td>Vorplatz der U-Bahn-Station Handelskai, Maria-Restituta-Platz, 1200 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119214" rel="noopener">Bring on the Loop mit Jonas Kägi</a></td></tr>
+          <tr><th scope="row">Mo, 21.12., 16:00</th><td>carla Nord, Steinheilgasse 3A, 1210 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119215" rel="noopener">Winterweise</a></td></tr>
+          <tr><th scope="row">Di, 22.12., 16:00</th><td>IKEA Wien Nord, Sverigestraße 1A, 1220 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119216" rel="noopener">Freedom Square &amp; Voices4u</a></td></tr>
+        </tbody></table></div>`],
+      ['auswahl', 'Welcher Termin passt zu deinem Adventausflug?', `<p>Für einen kurzen Halt im Freien passen der <strong>Kutschkermarkt am Freitag</strong> und der <strong>Stationsvorplatz am Handelskai am Sonntag</strong>. Der Auftritt am Handelskai setzt auf Stimme und Loop-Technik. Am Samstag beginnt das Programm im Q19 schon am Vormittag. Der Dienstag in Wien Nord verbindet ein Instrumentalensemble mit einer Showgruppe. Einkäufe oder Konsumation sind nicht Teil des Konzertangebots.</p><p>Diese Termine gehören zur Pop-up-Reihe mit der Stadt Wien. Der 23. Dezember steht im mdw-Kalender als geschlossene Veranstaltung, am 24. Dezember ist eine ORF-Liveübertragung angekündigt. Beides ist hier kein öffentliches Konzert zum Hingehen.</p>`],
+      ['quelle', 'Originaltermine und Bildnachweis', `<p>Der <a href="https://www.mdw.ac.at/advent/" rel="noopener">mdw-Adventkalender</a> und die Einzeltermine wurden am <time datetime="2026-12-14">14. Dezember 2026</time> geprüft. Vor der Abfahrt bei der mdw nach möglichen Programmänderungen schauen. <a href="https://commons.wikimedia.org/wiki/File:Wien_Kutschkermarkt_2007-07-20_4.JPG" rel="noopener">Archivfoto Kutschkermarkt: Der gelehrte hermes / Wikimedia Commons</a>, gemeinfrei, zugeschnitten und verkleinert.</p>`],
+    ],
+    faqs: [
+      ['Kostet ein mdw Pop-up-Adventkonzert Eintritt?', 'Für die fünf hier verlinkten Auftritte vom 18. bis 22. Dezember nennt die mdw freien Eintritt und keine Anmeldung.'],
+      ['Wann beginnt das Gratis-Konzert am Handelskai?', 'Am Sonntag, 20. Dezember 2026, um 16:00 Uhr am Vorplatz der U-Bahn-Station Handelskai, Maria-Restituta-Platz, 1200 Wien.'],
+    ],
+    related: [['Adventkonzerte mit und ohne Gratis-Zählkarte', 'gratis-adventkonzerte-wien.html'], ['X-MAK Wintermarkt und Gratis-Werkstätten', 'x-mak-wintermarkt-wien-gratis.html'], ['Weihnachtsmärkte in Wien', 'weihnachtsmaerkte-wien.html']],
+  },
+  {
+    slug: 'modellbahn-mexikoplatz-wien-gratis', topic: 'freizeit',
+    title: 'Modellbahn Wien gratis: 3 Fahrtage am Mexikoplatz im Dezember',
+    meta: 'Gratis-Modellbahn in 1020 Wien am 20., 24. und 27. Dezember 2026. Fahrtage mit Railjets und S-Bahn im MBV Mexikoplatz: Zeiten, Eingang und Anfahrt.',
+    eyebrow: 'Modelleisenbahn · 20., 24. und 27. Dezember 2026 · 1020 Wien',
+    headline: 'Modellbahn am Mexikoplatz: drei Fahrtage mit freiem Eintritt',
+    intro: 'Miniaturzüge schauen statt auf den nächsten Zug warten: Der Modellbauverein Mexikoplatz öffnet seine Anlage am letzten Adventsonntag, an Heiligabend und am 27. Dezember. Der Verein nennt freien Eintritt für die Fahrtage.',
+    published: '2026-12-14', publishedLabel: '14. Dezember 2026', modified: '2026-12-14', modifiedLabel: '14. Dezember 2026',
+    expires: '2026-12-27T18:00:00+01:00', cardLinkLabel: 'Fahrtage und Eingang ansehen',
+    image: '/assets/blog/photos/modellbahn-blauer-blitz.jpg', imageWidth: 1200, imageHeight: 630,
+    imageAlt: 'Symbolfoto eines österreichischen H0-Modelltriebwagens, nicht vom Fahrtag',
+    sections: [
+      ['fahrtage', 'Wann fährt die Modellbahn am Mexikoplatz?', `<p>Der <a href="https://www.mbv-mexikoplatz.com/fahrtage" rel="noopener">Fahrtagskalender des Vereins</a> nennt für diese Besuche <strong>Eintritt frei</strong>:</p><ul>
+        <li><strong>Sonntag, 20. Dezember, 14:00–18:00 Uhr:</strong> letzter Weihnachtsfahrtag im Advent mit vorbildgerechtem Zugbetrieb auf der H0-Anlage.</li>
+        <li><strong>Donnerstag, 24. Dezember, 10:00–15:00 Uhr:</strong> „Warten aufs Christkind“ mit Modellbahnbetrieb am Vormittag und frühen Nachmittag.</li>
+        <li><strong>Sonntag, 27. Dezember, 10:00–18:00 Uhr:</strong> Themenfahrtag mit Railjets und S-Bahn. Die <a href="https://basiskultur.at/bk-events/s-bahn-und-railjet-im-modellbahnverein-mbv-mexikoplatz-27-12-2026/" rel="noopener">Veranstaltungsseite von Basis.Kultur</a> nennt außerdem die Möglichkeit, am nachgebauten Stellwerk mitzumachen. Vor Ort fragen, wann das möglich ist.</li>
+      </ul><p>Gezeigt wird Modellbahnbetrieb im Maßstab 1:87, keine Zugfahrt für Besucher:innen. Punsch wird beim Verein erwähnt; der freie Eintritt ist keine Zusage für kostenlose Getränke.</p>`],
+      ['anfahrt', 'Wo ist der Eingang zur Modelleisenbahn?', `<p><strong>Mexikoplatz 1, 1020 Wien, Leopoldstadt.</strong> Laut Verein liegt der Eingang auf der Rosenpark-Seite an der Engerthstraße. Die Anreisehinweise nennen <strong>U1 Vorgartenstraße</strong> oder die Bushaltestelle Walcherstraße. Für die genannten öffentlichen Fahrtage ist keine Reservierung angegeben. Bei Fragen zu Zugang, Kinderwagen oder größeren Gruppen frag vorab direkt beim <a href="https://www.mbv-mexikoplatz.com/blank" rel="noopener">Modellbauverein</a> nach.</p>`],
+      ['quelle', 'Prüfstand und Bildnachweis', `<p>Kalender, Anreise und der Termin bei Basis.Kultur wurden am <time datetime="2026-12-14">14. Dezember 2026</time> geprüft. Das Foto zeigt ein H0-Modell als Beispiel, nicht die Anlage des Vereins. <a href="https://commons.wikimedia.org/wiki/File:Kleinbahn_H0_scale_model_railway_%C3%96BB_Railcar_5045_Blauer_Blitz.jpg" rel="noopener">Foto: Nr. 13465 / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license">CC BY-SA 3.0</a>, zugeschnitten und verkleinert.</p>`],
+    ],
+    faqs: [
+      ['Wie viel kostet die Modellbahn am Mexikoplatz im Dezember?', 'Bei den genannten Fahrtagen am 20., 24. und 27. Dezember 2026 ist der Eintritt laut Verein frei.'],
+      ['Hat die Modellbahn am 24. Dezember geöffnet?', 'Ja. Der Verein kündigt am 24. Dezember 2026 den Fahrtag „Warten aufs Christkind“ von 10 bis 15 Uhr an.'],
+    ],
+    related: [['Gratis-Ausflüge am 24., 25. und 26. Dezember', 'weihnachtsmaerkte-wien.html#weihnachten-gratis'], ['X-MAK Wintermarkt und Gratis-Museumstag', 'x-mak-wintermarkt-wien-gratis.html'], ['Gratis-Tipps in der Leopoldstadt', 'leopoldstadt-1020-wien-angebote.html']],
+  },
+  {
   "ids": [
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610"
   ],
@@ -279,12 +358,13 @@ const dailyGuides = [
     eyebrow: 'Adventmusik · 1020, 1050 und 1130 Wien',
     headline: 'Gratis Adventkonzerte in Wien 2026: Markt, Festsaal und Zählkarten',
     intro: 'Weihnachtsmusik ohne Eintritt gibt es im Dezember am Karmelitermarkt, im Amtshaus Margareten und im Festsaal in Hietzing. Am Markt kannst du den Anlass spontan planen; für die beiden Saalkonzerte gibt es kostenlose Zählkarten. Die Unterschiede bei Ort und Einlass stehen hier im Überblick.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-14', modifiedLabel: '14. Dezember 2026',
     expires: '2026-12-19T23:59:59+01:00', cardLinkLabel: 'Konzerttermine und Gratis-Tickets ansehen',
     image: '/assets/blog/photos/christkindlmarkt-rathausplatz.jpg', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'Archivfoto: Adventbeleuchtung am Wiener Rathausplatz 2023, nicht Konzertort',
     sections: [
       ['termine', 'Kostenlose Weihnachtskonzerte nach Datum', `
+        <p><strong>Weitere Termine:</strong> Der <a href="mdw-pop-up-adventkalender-wien-gratis.html">mdw Pop-up-Adventkalender vom 18. bis 22. Dezember</a> bietet fünf öffentliche Gratis-Konzerte ohne Anmeldung. Für einen Ausflug mit Kindern gibt es außerdem <a href="x-mak-wintermarkt-wien-gratis.html">kostenlose Werkstätten beim X-MAK Wintermarkt</a> und <a href="modellbahn-mexikoplatz-wien-gratis.html">freie Modellbahn-Fahrtage</a>.</p>
         <p><small>Archivfoto: <a href="https://commons.wikimedia.org/wiki/File:Rathausplatz_Christkindlmarkt_0.jpg" rel="noopener">Geolina163 / Wikimedia Commons</a>, Dezember 2023, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>. Zugeschnitten und verkleinert. Das Bild dient der Illustration und zeigt keinen der Konzertorte.</small></p>
         <p>Für die Auswahl zählt nicht nur „0 € Eintritt“. Am Karmelitermarkt findet die Musik im Freien statt. Die beiden Konzerte im Amtshaus sind mit Gratis-Zählkarten verknüpft; das Kontingent ist begrenzt und kann sich ändern.</p>
         <div class="table-scroll" role="region" aria-labelledby="termine" tabindex="0"><table><thead><tr><th scope="col">Termin</th><th scope="col">Ort</th><th scope="col">Einlass</th></tr></thead><tbody>

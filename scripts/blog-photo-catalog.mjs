@@ -5,6 +5,33 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 // Generic editorial photographs, never evidence of a merchant's exact product.
 export const photoRecipes = {
   'hot-wings': { generated: 'hot-wings.png', subject: 'Sechs knusprige Hot Wings' },
+  'mak-stubenring': {
+    subject: 'Außenansicht des MAK am Stubenring; der Wintermarkt findet im Garten statt',
+    licensed: {
+      filename: 'MAK_Außenansicht_Stubenring.jpg',
+      url: 'https://commons.wikimedia.org/wiki/File:MAK_Au%C3%9Fenansicht_Stubenring.jpg',
+      author: 'MAK/Christian Mendez',
+      license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    },
+  },
+  'kutschkermarkt': {
+    subject: 'Kutschkermarkt in der Kutschkergasse, Wien-Währing',
+    licensed: {
+      filename: 'Wien_Kutschkermarkt_2007-07-20_4.JPG',
+      url: 'https://commons.wikimedia.org/wiki/File:Wien_Kutschkermarkt_2007-07-20_4.JPG',
+      author: 'Der gelehrte hermes',
+      license: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    },
+  },
+  'modellbahn-blauer-blitz': {
+    subject: 'Österreichischer H0-Modelltriebwagen, Beispielbild und keine Aufnahme der Vereinsanlage',
+    licensed: {
+      filename: 'Kleinbahn_H0_scale_model_railway_ÖBB_Railcar_5045_Blauer_Blitz.jpg',
+      url: 'https://commons.wikimedia.org/wiki/File:Kleinbahn_H0_scale_model_railway_%C3%96BB_Railcar_5045_Blauer_Blitz.jpg',
+      author: 'Nr. 13465',
+      license: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    },
+  },
   'christkindlmarkt-rathausplatz': {
     subject: 'Beleuchteter Christkindlmarkt am Wiener Rathausplatz im Dezember 2023',
     licensed: {
@@ -71,6 +98,9 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  'x-mak-wintermarkt-wien-gratis': 'mak-stubenring',
+  'mdw-pop-up-adventkalender-wien-gratis': 'kutschkermarkt',
+  'modellbahn-mexikoplatz-wien-gratis': 'modellbahn-blauer-blitz',
   'stroeck-newsletter-kaffee-1-euro-wien': 'coffee',
   'burgerista-westfield-club-menue-wien-donauzentrum': 'burger',
   'haveli-express-20-prozent-abholung-wien-floridsdorf': 'indian-meal',

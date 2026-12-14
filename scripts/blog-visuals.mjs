@@ -8,6 +8,9 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'x-mak-wintermarkt-wien-gratis': { lines: ['X-MAK Wintermarkt'], topic: 'Kostenloser Designmarkt in Wien', tone: 'blue' },
+  'mdw-pop-up-adventkalender-wien-gratis': { lines: ['mdw Adventkalender'], topic: 'Kostenlose Pop-up-Konzerte in Wien', tone: 'blue' },
+  'modellbahn-mexikoplatz-wien-gratis': { lines: ['Modellbahn am Mexikoplatz'], topic: 'Fahrtage mit freiem Eintritt', tone: 'blue' },
   'stroeck-newsletter-kaffee-1-euro-wien': { lines: ['Ströck Newsletter-Kaffee'], topic: 'Kleiner Kaffee um 1 Euro', tone: 'yellow' },
   'burgerista-westfield-club-menue-wien-donauzentrum': { lines: ['BURGERISTA Clubmenüs'], topic: 'Burger im Donau Zentrum', tone: 'yellow' },
   'haveli-express-20-prozent-abholung-wien-floridsdorf': { lines: ['Haveli Express'], topic: 'Indisch zum Abholen in Floridsdorf', tone: 'yellow' },

@@ -168,4 +168,33 @@ assert.equal(foodOffers.find('time').attr('datetime'), '2026-12-10');
 assert.match(foodOffers.text(), /1100 Wien.*31\. Jänner 2027.*1060 Wien.*Ende 2026.*1220 Wien.*31\. Dezember 2026.*1150 Wien.*3\. Jänner 2027/s);
 assert.equal(foodOffers.find('a[href^="https://"]').length, 5);
 assert.equal(index('h2 a[href="eins-plus-eins-wien.html"]').closest('article').attr('data-topic'), 'essen');
-console.log('Weekend, Advent and birthday guides: dated tips, source links, deals, archive, sitemap and preserved date planner.');
+const freeEvents = [
+  ['x-mak-wintermarkt-wien-gratis', '2026-12-20T20:00:00+01:00', 'mak-stubenring', /0 €.*Fritz-Wotruba-Promenade/s, 'https://www.mak.at/veranstaltung/x-mak_winter_markt_2026_2026-12-20_1300'],
+  ['mdw-pop-up-adventkalender-wien-gratis', '2026-12-22T23:59:59+01:00', 'kutschkermarkt', /freien Eintritt und keine Anmeldung/, 'https://www.mdw.ac.at/advent/'],
+  ['modellbahn-mexikoplatz-wien-gratis', '2026-12-27T18:00:00+01:00', 'modellbahn-blauer-blitz', /Eintritt frei.*20\. Dezember.*24\. Dezember.*27\. Dezember/s, 'https://www.mbv-mexikoplatz.com/fahrtage'],
+];
+const concertGuide = load(read('blog/gratis-adventkonzerte-wien.html'));
+for (const [slug, expires, photo, terms, source] of freeEvents) {
+  const file = `blog/${slug}.html`;
+  const html = read(file);
+  const event = load(html);
+  const eventCard = index(`h2 a[href="${slug}.html"]`).closest('.post-card');
+  assert.equal(eventCard.length, 1, slug);
+  assert.equal(eventCard.attr('data-deal-expires'), expires, slug);
+  assert.equal(eventCard.find('img').attr('src'), `/assets/blog/photos/${photo}.jpg`);
+  assert.equal(event('link[rel="canonical"]').attr('href'), `https://freefinder.at/${file}`);
+  assert.equal(event('.article-body time').attr('datetime'), '2026-12-14');
+  assert.ok(event(`a[href="${source}"]`).length, slug);
+  assert.match(event('.article-body').text(), terms);
+  assert.equal(concertGuide(`a[href="${slug}.html"]`).length, 1);
+  const listing = sitemap('url').filter((_, row) => sitemap(row).find('loc').text() === `https://freefinder.at/${file}`);
+  assert.equal(listing.length, 1);
+  assert.equal(listing.find('lastmod').text(), '2026-12-14');
+  assert.match(load(polishHtml(html, file, Date.parse(expires) + 1000))('title').text(), /Archiv/);
+}
+const mak = load(read('blog/x-mak-wintermarkt-wien-gratis.html'));
+assert.match(mak('.article-body').text(), /Werkstätten nicht\. Für die regulären Ausstellungen ist ein Ticket erforderlich.*27\. Dezember.*10:00–18:00/s);
+const mdw = load(read('blog/mdw-pop-up-adventkalender-wien-gratis.html'));
+assert.equal(mdw('#termine').nextUntil('h2').find('tbody a').length, 5);
+assert.match(mdw('.article-body').text(), /23\. Dezember.*geschlossene Veranstaltung.*24\. Dezember.*Liveübertragung/s);
+console.log('Weekend, Advent, birthday and event guides: verified copy, source links, expiry, sitemap and date planner.');
