@@ -14,7 +14,7 @@ fail() { echo "$*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || fail 'Installation requires root'
 . /etc/os-release
-[[ $ID == ubuntu && $VERSION_ID == 24.04 ]] || fail 'Requires Ubuntu 24.04'
+[[ $ID == ubuntu && ( $VERSION_ID == 22.04 || $VERSION_ID == 24.04 ) ]] || fail 'Requires Ubuntu 22.04 or 24.04'
 case "$(dpkg --print-architecture)" in amd64|arm64) ;; *) fail 'Requires amd64 or arm64' ;; esac
 for tool in systemctl runuser node npm gh xvfb-run Xvfb xauth flock; do
   command -v "$tool" >/dev/null || fail "Missing $tool"
@@ -51,6 +51,11 @@ cp -R --parents -- "${files[@]}" "$stage/"
 )
 chgrp "$(id -gn "$user")" "$stage"
 chmod 0750 "$stage"
+(
+  cd "$stage"
+  runuser -u "$user" -- env -i HOME="$home" PATH="$PATH" SENTRY_DISABLED=1 PLAYWRIGHT_BROWSERS_PATH="$stage/.browsers" \
+    xvfb-run -a --server-args="-screen 0 1366x768x24 -nolisten tcp" node scripts/test-tiktok-server-profile.mjs
+) || fail 'Sandboxed browser startup or profile isolation check failed. Installation stopped before service registration.'
 mv -T -- "$stage" "$app"
 stage=''
 install -m 0755 "$app/ops/tiktok-browser/freefinder-tiktok" "$bin"

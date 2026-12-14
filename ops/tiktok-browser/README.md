@@ -1,6 +1,11 @@
 # TikTok-Browser für FreeFinder
 
-Für einen eigenen Ubuntu-24.04-Server mit systemd, ARM64 oder x86-64.
+Für einen eigenen Ubuntu-Server mit systemd, ARM64 oder x86-64.
+Ubuntu 22.04 LTS und 24.04 LTS werden bei der Installation geprüft.
+Auf den getesteten GitHub-Rechnern mit Ubuntu 24.04 konnte das von
+Playwright gelieferte Chromium seine Sandbox nicht starten. Die Installation
+prüft deshalb auch den tatsächlichen Start unter dem Dienstkonto und bricht
+bei einem Fehler vor der Registrierung des Dienstes ab. Die Sandbox bleibt aktiv.
 Bei Oracle nur eine im Konto ausdrücklich als kostenlos bestätigte Instanz
 mit entsprechendem Speicher und Netzwerk verwenden. Das Paket legt keine
 Cloud-Ressourcen an. Der Rechner muss selbständig laufen und ausgehend
