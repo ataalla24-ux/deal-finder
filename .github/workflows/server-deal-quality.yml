@@ -187,6 +187,7 @@ jobs:
           QUALITY_SLOT: ${{ steps.slot.outputs.slot }}
           APIFY_2_DISCOVERY_ENABLED: ${{ vars.APIFY_2_DISCOVERY_ENABLED }}
           FOOD_PROVIDER_DISCOVERY_ENABLED: ${{ vars.FOOD_PROVIDER_DISCOVERY_ENABLED }}
+          TIKTOK_CLOUD_SCAN_ENABLED: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED }}
         run: node scripts/server-operations-report.mjs
       - name: Commit guarded maintenance and audit
         if: steps.slot.outputs.run == 'true'

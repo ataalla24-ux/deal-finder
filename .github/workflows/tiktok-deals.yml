@@ -49,8 +49,10 @@ permissions:
   actions: read
 
 jobs:
+  # With the collector on the owner's Mac, ordinary and recovery dispatches
+  # must stop before reserving a slot. The separate browser import stays live.
   source-admission:
-    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '') }}
+    if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -69,7 +71,7 @@ jobs:
         run: node scripts/claim-scheduled-source.mjs
   scan-deals:
     needs: source-admission
-    if: ${{ (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '')) && needs.source-admission.outputs.allowed == 'true' }}
+    if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '')) && needs.source-admission.outputs.allowed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

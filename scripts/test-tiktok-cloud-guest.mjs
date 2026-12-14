@@ -185,6 +185,15 @@ test('guest receipt is private, bound to the exact run, attempt and prior report
 
 test('both daily GitHub-hosted slots and recovery go through an isolated guest step before credentials', () => {
   const workflow = fs.readFileSync('.github/workflows/tiktok-deals.yml', 'utf8');
+  for (const job of ['source-admission', 'scan-deals']) {
+    const body = workflow.split('  ' + job + ':\n')[1].split('    runs-on:')[0];
+    assert.ok(body.includes("if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' &&"));
+    assert.ok(body.includes("inputs.browsed_posts == ''"));
+    assert.doesNotMatch(body, /scheduled_recovery/);
+  }
+  const browser = workflow.split('  import-browser-posts:')[1];
+  assert.match(browser, /inputs\.browsed_posts != ''/);
+  assert.doesNotMatch(browser, /TIKTOK_CLOUD_SCAN_ENABLED|needs: source-admission|TIKTOK_PASSWORD/);
   assert.match(workflow, /cron: '15 5,17 \* \* \*'/);
   const scan = workflow.split('  scan-deals:')[1].split('  import-browser-posts:')[0];
   assert.match(scan, /runs-on: ubuntu-latest/);

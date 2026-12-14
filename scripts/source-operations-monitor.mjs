@@ -19,7 +19,7 @@ export const sourceOperationsRegistry = [
   source('instagram-ai', 'Instagram AI · Suche und Profile', 'instagram-ai-agent', { report: docs('instagram-ai-report') }),
   source('instagram-discovery', 'Instagram · Öffentliche Profile', 'firecrawl-daily-sync', { report: docs('instagram-discovery-report') }),
   source('instagram-web', 'Instagram · Veraltete private Web-Route', 'firecrawl-daily-sync', { report: docs('instagram-web-report'), mode: 'disabled' }),
-  source('tiktok', 'TikTok · Scanner', 'tiktok-deals', { report: docs('tiktok-scanner-report') }),
+  source('tiktok', 'TikTok · Cloud-Suche', 'tiktok-deals', { report: docs('tiktok-scanner-report'), enabledBy: 'TIKTOK_CLOUD_SCAN_ENABLED' }),
   source('tiktok-browser', 'TikTok · Browser-Import', 'tiktok-deals', { mode: 'manual-only' }),
   source('wien-combined', 'Wien Deals Combined', 'wien-deals-combined', { report: docs('wien-deals-combined-report'), runReport: pipeline('wien-combined'), history: docs('deal-pipeline-runs-wien-combined') }),
   firecrawl('gastro2', 1, 'Gastro', 'firecrawl-gastro-key1'),

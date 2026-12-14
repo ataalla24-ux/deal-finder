@@ -15,6 +15,16 @@ const json = workflow_runs => Response.json({ workflow_runs });
 const fixture = (key, workflow, extra = {}) =>
   ({ key, label: key, workflow, report: `${key}-report.json`, output: `${key}-output.json`, ...extra });
 
+test('a Mac import cannot make a parked TikTok cloud collector appear healthy', async () => {
+  const registry = sourceOperationsRegistry.filter(row => ['tiktok', 'tiktok-browser'].includes(row.key));
+  const quality = fs.readFileSync(new URL('../.github/workflows/server-deal-quality.yml', import.meta.url), 'utf8');
+  assert.ok(quality.includes('TIKTOK_CLOUD_SCAN_ENABLED: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED }}'));
+  const rows = await monitorSources({ now, registry, env: { ...env, TIKTOK_CLOUD_SCAN_ENABLED: 'false' },
+    readWorkflow: () => assert.fail('inactive collector must not read its schedule'), readJson: () => null,
+    request: () => assert.fail('no cloud run lookup') });
+  assert.deepEqual(rows.map(row => row.schedule.status), ['disabled', 'manual-only']);
+});
+
 test('registry covers active collection, intake and review workflows and parses real schedule declarations', () => {
   const workflows = new Set(sourceOperationsRegistry.filter(spec => !spec.mode).map(spec => spec.workflow));
   assert(workflows.size >= 20 && workflows.size <= 25);
