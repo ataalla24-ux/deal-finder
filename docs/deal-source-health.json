@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-14T17:39:34.109Z",
+  "generatedAt": "2026-12-14T17:43:54.198Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-14T10:58:22.122Z",
+        "observedAt": "2026-12-14T17:43:16.673Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-15T10:55:30.911Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-14T10:58:22.122Z",
+        "observedAt": "2026-12-14T17:43:16.673Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-14T10:58:22.122Z",
+        "observedAt": "2026-12-14T17:43:16.673Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T17:23:19.685Z",
+      "feedbackUpdatedAt": "2026-12-14T17:41:38.085Z",
       "lastPublicCheck": "2026-12-14T17:20:01.464Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 657,
-    "uniqueCandidates": 630,
-    "distinctCandidates": 642,
+    "totalCandidates": 656,
+    "uniqueCandidates": 629,
+    "distinctCandidates": 641,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -102,6 +102,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 57,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
@@ -112,12 +118,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "missionFitScore": 55,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 54,
-        "totalDeals": 5
       }
     ],
     "topCoverageSources": [
@@ -171,16 +171,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 66,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
         "totalDeals": 70
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 65,
-        "totalDeals": 5
       },
       {
         "sourceKey": "tiktok-browser",
@@ -215,10 +215,10 @@
         "totalDeals": 100
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 47,
-        "totalDeals": 35
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 48,
+        "totalDeals": 4
       }
     ],
     "topSourcesToFix": [
@@ -832,32 +832,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 5,
-      "uniqueDeals": 2,
+      "totalDeals": 4,
+      "uniqueDeals": 1,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 5,
-      "foodDrinkCount": 4,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 3,
       "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Eine Pepsi gratis bei telefonischer Bestellung",
-        "Kostenloser KI-Einstiegsabend mit Levi",
+        "Kostenloser KI-Einstiegsworkshop mit Levi",
         "Mittagsmenü mit Tagessuppe um 12,90 €"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-14T10:58:22.122Z",
-        "observedAt": "2026-12-14T10:58:22.122Z",
+        "finishedAt": "2026-12-14T17:43:16.673Z",
+        "observedAt": "2026-12-14T17:43:16.673Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 15,
-          "acceptedDeals": 5
+          "discoveredCandidates": 14,
+          "acceptedDeals": 4
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -874,19 +874,19 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.4,
-      "duplicateRate": 0.6,
+      "uniqueRate": 0.3,
+      "duplicateRate": 0.8,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
-      "promoRate": 0.4,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.4,
+      "averageQualityScore": 96.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         },
         {
           "value": "workshop",
@@ -895,11 +895,11 @@
       ],
       "topTypes": [
         {
-          "value": "rabatt",
-          "count": 3
+          "value": "gratis",
+          "count": 2
         },
         {
-          "value": "gratis",
+          "value": "rabatt",
           "count": 2
         }
       ],
@@ -909,10 +909,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 54,
+      "missionFitScore": 57,
       "coverageScore": 13,
-      "precisionScore": 65,
-      "sourceWeightScore": 47
+      "precisionScore": 66,
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "food3",
