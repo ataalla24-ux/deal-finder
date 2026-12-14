@@ -1,5 +1,5 @@
 // TikTok for Business Discovery, documentation 1825119032526849 and
-// 1825119056527362. The seven-day window measures popularity, not post age.
+// 1825119056527362. Trend windows measure popularity, not post age.
 const trendingPath = '/open_api/v1.3/discovery/trending_list/';
 const videosPath = '/open_api/v1.3/discovery/video_list/';
 const batchSize = 10;
@@ -7,11 +7,11 @@ const maxTags = 3 * batchSize;
 const decimal = value => typeof value === 'string' && /^[1-9]\d{0,21}$/.test(value);
 const fold = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
-function list(data) {
+function list(data, dateRange) {
   const filters = data?.filter_info;
   if (!Array.isArray(data?.list)) throw Error('invalid-discovery-list');
   if (filters && ((filters.country_code !== undefined && filters.country_code !== 'AT')
-    || (filters.date_range !== undefined && filters.date_range !== '7DAY')
+    || (filters.date_range !== undefined && filters.date_range !== dateRange)
     || (filters.discovery_type !== undefined && filters.discovery_type !== 'HASHTAG'))) {
     throw Error('unexpected-discovery-filters');
   }
@@ -48,27 +48,35 @@ function videoReference(video) {
   return link ? { id, url: 'https://www.tiktok.com/@' + link[1] + '/video/' + id } : { id };
 }
 
-export async function collectDiscovery({ call, now, keywords, advertiserId }) {
+export async function collectDiscovery({ call, now, keywords, advertiserId, includeDaily = false }) {
   if (!decimal(advertiserId) || !Array.isArray(keywords) || !(now instanceof Date) || !Number.isFinite(+now)) {
     throw Error('invalid-discovery-input');
   }
-  const query = { advertiser_id: advertiserId, discovery_type: 'HASHTAG', country_code: 'AT', date_range: '7DAY' };
-  const trends = await call({ path: trendingPath, method: 'GET', query: { ...query, category_name: 'ALL' } });
-  const tags = chooseTags(list(trends), keywords);
+  // The weekly scan takes precedence. A daily trend lookup is only useful
+  // with room for its own video lookup under the same four-call ceiling.
   const videos = new Map();
-  for (let i = 0; i < tags.length; i += batchSize) {
-    const batch = new Map(tags.slice(i, i + batchSize));
-    const data = await call({ path: videosPath, method: 'GET',
-      query: { ...query, hashtag_ids: JSON.stringify([...batch.keys()]) } });
-    for (const group of list(data)) {
-      const tag = batch.get(group?.hashtag_id);
-      if (!tag || (group.hashtag_name !== undefined
-        && (typeof group.hashtag_name !== 'string' || fold(group.hashtag_name) !== tag.name))) continue;
-      batch.delete(group.hashtag_id);
-      if (!Array.isArray(group.top_video_list)) throw Error('invalid-discovery-videos');
-      for (const video of group.top_video_list.slice(0, 20)) {
-        const ref = videoReference(video);
-        if (ref && !videos.get(ref.id)?.url) videos.set(ref.id, ref);
+  let remaining = 4;
+  for (const dateRange of ['7DAY', '1DAY']) {
+    if (dateRange === '1DAY' && (includeDaily !== true || remaining < 2)) break;
+    const query = { advertiser_id: advertiserId, discovery_type: 'HASHTAG', country_code: 'AT', date_range: dateRange };
+    const trends = await call({ path: trendingPath, method: 'GET', query: { ...query, category_name: 'ALL' } });
+    const tags = chooseTags(list(trends, dateRange), keywords).slice(0, dateRange === '1DAY' ? batchSize : maxTags);
+    remaining--;
+    for (let i = 0; i < tags.length && remaining > 0; i += batchSize) {
+      remaining--;
+      const batch = new Map(tags.slice(i, i + batchSize));
+      const data = await call({ path: videosPath, method: 'GET',
+        query: { ...query, hashtag_ids: JSON.stringify([...batch.keys()]) } });
+      for (const group of list(data, dateRange)) {
+        const tag = batch.get(group?.hashtag_id);
+        if (!tag || (group.hashtag_name !== undefined
+          && (typeof group.hashtag_name !== 'string' || fold(group.hashtag_name) !== tag.name))) continue;
+        batch.delete(group.hashtag_id);
+        if (!Array.isArray(group.top_video_list)) throw Error('invalid-discovery-videos');
+        for (const video of group.top_video_list.slice(0, 20)) {
+          const ref = videoReference(video);
+          if (ref && !videos.get(ref.id)?.url) videos.set(ref.id, ref);
+        }
       }
     }
   }

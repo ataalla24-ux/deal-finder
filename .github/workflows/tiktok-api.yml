@@ -22,7 +22,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment: tiktok-official
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 25
     env:
       SENTRY_DISABLED: '1'
     steps:
@@ -63,7 +63,7 @@ jobs:
         run: node scripts/run-tiktok-official.mjs collect
       - name: Check public API media on this runner without credentials
         if: steps.tools.outcome == 'success'
-        timeout-minutes: 7
+        timeout-minutes: 14
         continue-on-error: true
         run: node scripts/run-tiktok-official.mjs media
       - name: Validate dated posts and seal the private review queue

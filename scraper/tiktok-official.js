@@ -69,7 +69,7 @@ function cleanHistory(previous, now) {
 }
 
 export async function collectOfficial({ inputs = {}, previous, browserReport, publicLinks = [], now = new Date(),
-  permit = () => true, fetchImpl, clock, wait = sleep, embedLimit = 8, verifyOriginals = false, carry = [], privateMode = false, onMedia } = {}) {
+  permit = () => true, fetchImpl, clock, wait = sleep, embedLimit = 8, verifyOriginals = false, carry = [], privateMode = false, onMedia, focusHandles = [] } = {}) {
   const { holds, checked } = cleanHistory(previous, now);
   const originalChecks = originalHistory(previous, now);
   const publicLimit = Number.isSafeInteger(embedLimit) ? Math.min(8,Math.max(0,embedLimit)) : 0;
@@ -118,13 +118,13 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
     kind: 'mentions', call: client.bind('mentions', organic), businessId, now,
   }));
   await lane('discovery', discovery && advertiserId, () => collectDiscovery({
-    call: client.bind('discovery', discovery), now, advertiserId, keywords,
+    call: client.bind('discovery', discovery), now, advertiserId, keywords, includeDaily: privateMode && Boolean(onMedia),
   }));
   for (const kind of ['commercial','ads']) {
     await lane(kind, library || (key && secret), async () => {
       if (!library) library = await client.bind('token')({ path: '/v2/oauth/token/', method: 'POST',
         body: { client_key: key, client_secret: secret, grant_type: 'client_credentials' } });
-      return collectCommercial({ kind, now, call: client.bind(kind, library), keywords, onMedia: privateMode ? onMedia : undefined });
+      return collectCommercial({ kind, now, call: client.bind(kind, library), keywords, focusHandles, onMedia: privateMode ? onMedia : undefined });
     });
   }
   // Only previously authenticated, encrypted Discovery originals may be

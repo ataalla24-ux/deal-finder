@@ -29,7 +29,7 @@ test('inactive, stale, invalid and known media are not downloaded, selection is 
     assert.equal(clipSource({kind:'ads',hit:{id:ad.id},item:{...ad,...v}},now),undefined);
   }
   const clips=Array.from({length:15},(_,i)=>({...source,key:'k'+i,url:source.url+i,kind:i>10?'commercial':'ads'}));
-  const result=selectClips([...clips,...clips],{k0:+now},new Set([clips[1].url]),{});
+  const result=selectClips([...clips,...clips],{k0:+now},new Set([clips[1].url]),{},{},6);
   assert.equal(result.length,6);
   assert.equal(result.filter(clip=>clip.kind==='commercial').length,2);
   assert.ok(result.every(c=>!['k0','k1'].includes(c.key)));
@@ -83,7 +83,7 @@ test('the last five matching ads fit alongside one creator and media diagnostics
   const ads=Array.from({length:5},(_,i)=>({...source,key:'key'+i,url:source.url+i}));
   const creators=[{...source,kind:'commercial',key:'test'},{...source,kind:'commercial',key:'test2'}];
   assert.equal(selectClips([...ads,...creators],{},new Set(),{}).filter(c=>c.kind==='ads').length,5);
-  const items=selectClips([...ads,...creators],{},new Set(),{},{key1:+now});
+  const items=selectClips([...ads,...creators],{},new Set(),{},{key1:+now},6);
   assert.equal(items.length,6);
   assert.ok(items.every(c=>c.key!=='key1'));
   const r=await inspectClips({clips:[source],checks:{},now,fetchMedia:async()=>({status:'ok',bytes:Buffer.from('fixture')}),
@@ -92,4 +92,20 @@ test('the last five matching ads fit alongside one creator and media diagnostics
   assert.equal(r.stats.complete,0);
   assert.deepEqual(r.stats.warnings,{'duration-truncated':1});
   assert.doesNotMatch(JSON.stringify(r),/private-native-text/);
+});
+
+test('a full priority batch analyzes 24 and checkpoints completed reviews without raw text in counters',async()=>{
+  const clips=Array.from({length:24},(_,i)=>({...source,key:'key'+i,priorityBasis:i<18?'merchant':'ad-search'}));
+  const saved=[],waits=[];
+  const out=await inspectClips({clips,checks:{},now,clock:()=>0,wait:ms=>waits.push(ms),
+    fetchMedia:async()=>({status:'ok',bytes:Buffer.from('fixture')}),
+    analyze:async()=>({status:'completed',frames:8,ocr:'private-only text'}),
+    checkpoint:r=>saved.push([r.stats.analyzed,r.stats.status,Object.keys(r.checks).length])});
+  assert.deepEqual(saved.at(-1),[24,'pending',24]);
+  assert.equal(out.stats.status,'completed');
+  assert.equal(out.stats.frames,192);
+  assert.equal(out.stats.priority.merchant.complete,18);
+  assert.equal(out.stats.priority['ad-search'].analyzed,6);
+  assert.doesNotMatch(JSON.stringify(out.stats),/private-only|secret/);
+  assert.deepEqual(waits,Array(23).fill(1500));
 });

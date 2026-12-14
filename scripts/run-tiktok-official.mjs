@@ -9,7 +9,8 @@ import { openReview, sealReview } from '../scraper/tiktok-official-vault.js';
 import { originalHistory } from '../scraper/tiktok-official-original.js';
 import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 
-import { clipSource, clipHistory, selectClips, inspectClips, addClipDeals } from '../scraper/tiktok-official-clips.js';
+import { readViennaTikTokFocusHandles } from '../scraper/tiktok-vienna-focus.js';
+import { maxClips, clipSource, clipHistory, selectClips, inspectClips, addClipDeals } from '../scraper/tiktok-official-clips.js';
 import { deliverTikTokSlack } from '../scraper/tiktok-official-slack.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -75,11 +76,12 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
   const checks=cloud ? clipHistory(previous,now) : {};
   const pause=previous?.mediaHold;
   const paused=pause!=null && !(Date.parse(pause)<=+now);
+  const focusHandles=new Set(cloud?.media && !cloud.resume && !paused ? readViennaTikTokFocusHandles(docs,{now}) : []);
   const onMedia=cloud?.media && !cloud.resume && !paused ? input=>{
-    const clip=clipSource(input,now,sources[input.kind]);
+    const clip=clipSource(input,now,sources[input.kind],focusHandles);
     if(clip)clips.push(clip);
   } : undefined;
-  const result = await collectOfficial({ onMedia, verifyOriginals:true, inputs:cloud?.resume ? {} : inputs, previous, browserReport,
+  const result = await collectOfficial({ onMedia, focusHandles:[...focusHandles], verifyOriginals:true, inputs:cloud?.resume ? {} : inputs, previous, browserReport,
     publicLinks:cloud ? [] : publicLinks, now, fetchImpl, wait, privateMode:Boolean(cloud), carry:stored?.queue || [],
     permit: url => !known.has(url) && !moderationReasonForDeal({ url }, moderation) });
   // Persist any provider holds even if the later, credential-free review fails.
@@ -145,11 +147,12 @@ export async function mediaStep({base=root,temp,analyze,fetchMedia,now=new Date(
   if (report.media?.status!=='pending') return report.media;
   const input=path.join(temp,mediaFile), data=read(input);
   fs.unlinkSync(input);
-  if (data.at!==report.lastUpdated || !Array.isArray(data.clips) || data.clips.length>6 ||
+  if (data.at!==report.lastUpdated || !Array.isArray(data.clips) || data.clips.length>maxClips ||
       data.clips.length!==report.media.selected || report.mediaHold) throw Error('invalid-media-handoff');
   const batch=path.join(temp,temporary), handoff=read(batch);
   if (handoff.at!==data.at) throw Error('invalid-media-batch');
-  const save=({stats,hold,checks,attempts})=>{
+  const save=({stats,hold,checks,attempts,deals})=>{
+    write(batch,{...handoff,clipDeals:deals});
     report.mediaAttempts=attempts;
     report.media={...stats,available:report.media.available,sources:report.media.sources};
     report.mediaHold=hold;
@@ -158,7 +161,6 @@ export async function mediaStep({base=root,temp,analyze,fetchMedia,now=new Date(
   };
   const result=await inspectClips({clips:data.clips,checks:report.mediaChecks,attempts:report.mediaAttempts,fetchMedia,analyze,now,wait,checkpoint:save});
   save(result);
-  write(batch,{...handoff,clipDeals:result.deals});
   return report.media;
 }
 

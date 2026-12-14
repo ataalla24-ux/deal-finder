@@ -199,3 +199,35 @@ test('changing query before replacing a full old grid does not lose the new resu
   assert.equal(result.staleCount, 48);
   assert.deepEqual(calls, ['/foryou', '/search', '/search', path(48)]);
 });
+
+test('reuse the open search input without toggling it shut or filling another combo', async t => {
+  const active = form.replace(' hidden>', '>').replace('hidden=false', 'hidden=true')
+    + '<input role="combobox" name="unrelated" oninput="document.querySelector(\'nav\').remove()">';
+  const { result, calls } = await scan(t, () => cards(60, i => card(i)), { maxPosts: 1 },
+    { '/foryou': { contentType: 'text/html', body: active } });
+  assert.equal(result.stop, null);
+  assert.equal(result.previewCount, 60);
+  assert.deepEqual(calls, ['/foryou', '/search', path(0)]);
+});
+
+test('an unrelated input, ambiguous search or changed value never submits', async t => {
+  for (const extra of ['<input role="combobox" name="other">',
+    '<input name="q" role="combobox"><input name="q" role="combobox">',
+    '<input name="q" role="combobox" oninput="this.value=123">']) {
+    const { result, calls } = await scan(t, () => '', { timeoutMs: 550 }, {
+      '/foryou': { contentType: 'text/html', body: form.split('<input')[0] + '<form action="/search">' + extra + '</form>' },
+    });
+    assert.equal(result.stop?.reason, 'normal-search-controls-unavailable');
+    assert.deepEqual(calls, ['/foryou']);
+  }
+});
+
+test('search opener cannot submit a different form or a POST even if it reveals a single combo', async t => {
+  for (const attrs of ['action="/other"', 'action="https://example.com/search"', 'action="/search" method="post"']) {
+    const { result, calls } = await scan(t, () => '', { timeoutMs: 550 }, {
+      '/foryou': { contentType: 'text/html', body: form.replace('action="/search"', attrs) },
+    });
+    assert.equal(result.stop?.reason, 'normal-search-controls-unavailable');
+    assert.deepEqual(calls, ['/foryou']);
+  }
+});

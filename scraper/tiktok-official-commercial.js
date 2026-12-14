@@ -59,7 +59,7 @@ function adTerms(keywords) {
   return terms.size ? [...terms.values()] : ['Wien'];
 }
 
-export async function collectCommercial({ kind, call, now = new Date(), keywords = [], onMedia }) {
+export async function collectCommercial({ kind, call, now = new Date(), keywords = [], onMedia, focusHandles = [] }) {
   if (!['ads', 'commercial'].includes(kind) || !(now instanceof Date) || !Number.isFinite(+now)
       || typeof call !== 'function' || !Array.isArray(keywords)) throw new TypeError('Invalid TikTok commercial query');
   const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
@@ -75,10 +75,26 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
   const max_count = ads ? 10 : 50;
   // Only Query Ads supports free text. For creator posts AT is a country
   // filter only; Vienna and offer eligibility still need original evidence.
-  const queue = (ads ? adTerms(keywords) : [null]).map(term => ({
+  // Leave two slots available for pages of actual city matches. Short
+  // compound searches previously used all four before following a cursor.
+  const queue = (ads ? (onMedia ? ['Wien','Vienna'] : adTerms(keywords)) : [null]).map(term => ({
     body: { filters, max_count, ...(term ? { search_term: term, search_type: 'exact_phrase' } : {}) },
     cursors: new Set(),
   }));
+  if (!ads && onMedia) {
+    // Always retain a country-wide first page. Rotate local public business
+    // names twice daily. The filters never become evidence of location.
+    const names = [...new Set(focusHandles.filter(name => typeof name === 'string'
+      && /^[a-z0-9._]{2,24}$/.test(name) && !name.includes('..') && !name.endsWith('.')))].slice(0,64);
+    if (names.length) {
+      const offset = (Math.floor(+now / (DAY/2)) * 20) % names.length;
+      const rotated = [...names.slice(offset), ...names.slice(0,offset)].slice(0,20);
+      for (let i=0; i<rotated.length; i+=10) {
+        queue.push({ body: { filters: { ...filters, creator_usernames: rotated.slice(i,i+10) }, max_count },
+          cursors: new Set() });
+      }
+    }
+  }
   const results = new Map(), media = new Map();
   for (let count = 0; count < MAX_CALLS && queue.length; count++) {
     const { body, cursors } = queue.shift();
@@ -87,7 +103,7 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
     if (!Array.isArray(rows)) throw new Error('Invalid TikTok commercial response');
     for (const row of rows.slice(0, max_count)) {
       const hit = readHit(row, ads, start, end);
-      if (onMedia && hit && !media.has(hit.id)) media.set(hit.id, {kind, hit, item:ads ? row.ad : row});
+      if (onMedia && hit && !media.has(hit.id)) media.set(hit.id, {kind, hit, item:ads ? row.ad : row, searchTerm: ads ? body.search_term : undefined});
       if (hit && (!results.has(hit.id) || (hit.url && !results.get(hit.id).url))) results.set(hit.id, hit);
     }
     const cursor = data.search_id;

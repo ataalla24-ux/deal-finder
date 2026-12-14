@@ -108,3 +108,33 @@ test('unknown modes, malformed results and provider failures cannot become succe
   }), error => error === failure);
   assert.equal(calls, 2);
 });
+
+test('private Vienna ad search pages both city terms and commits no search hints to API records',async()=>{
+  const hints=[], calls=[];
+  const data=await collectCommercial({kind:'ads',now,onMedia:input=>hints.push(input.searchTerm),call:async({body})=>{
+    calls.push(body);
+    return {ads:[{ad:{id:calls.length}}],has_more:true,search_id:'page-'+body.search_term};
+  }});
+  assert.deepEqual(hints,['Wien','Vienna','Wien','Vienna']);
+  assert.deepEqual(calls.map(c=>c.search_id),[undefined,undefined,'page-Wien','page-Vienna']);
+  assert.ok(calls.every(c=>c.filters.ad_status==='ACTIVE' && c.filters.ad_type==='VIDEO'));
+  assert.doesNotMatch(JSON.stringify(data),/Wien|Vienna/);
+});
+
+test('public Vienna creator filters rotate without losing generic coverage or adding requests',async()=>{
+  const handles=Array.from({length:40},(_,i)=>'lokal'+i);
+  const all=[];
+  for(const time of [now,new Date(+now+43200000)]){
+    const calls=[];
+    await collectCommercial({kind:'commercial',now:time,focusHandles:[...handles,'lokal0','@private','bad..name',null],
+      onMedia:assert.fail,call:async({body})=>{
+        calls.push(body);return {commercial_contents:[],has_more:true,search_id:'cursor'+calls.length};
+      }});
+    assert.equal(calls.length,4);
+    assert.ok(calls.every(c=>c.filters.creator_country_code==='AT' && !c.search_term));
+    assert.deepEqual(calls.map(c=>c.filters.creator_usernames?.length),[undefined,10,10,undefined]);
+    assert.equal(calls[3].search_id,'cursor1');
+    all.push(...calls.flatMap(c=>c.filters.creator_usernames||[]));
+  }
+  assert.deepEqual(all.sort(),handles.sort());
+});

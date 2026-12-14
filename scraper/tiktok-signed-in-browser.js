@@ -353,17 +353,63 @@ export async function collectTikTokBrowserEvidence(page, {
     if (after) return after;
     if (!ready) return { stage, reason: 'session-unverified' };
     const searchbox = page.getByRole('searchbox', { name: /^(?:suchen|search)$/i }).filter({ visible: true });
-    const combobox = page.getByRole('combobox').filter({ visible: true });
+    const searchInput = page.locator([
+      'input[role="combobox"][name="q"]', 'input[role="combobox"][type="search"]',
+      'input[role="combobox"][data-e2e="search-user-input"]',
+      'form[action="/search"] input[role="combobox"]:not([name])', '[role="search"] input[role="combobox"]',
+    ].join(',')).filter({ visible: true });
+    const combos = page.getByRole('combobox').filter({ visible: true });
     let control = 'open-search';
+    let combobox = searchInput;
+    const missing = () => ({ stage, reason: 'normal-search-controls-unavailable', control });
+    const searchTarget = () => combobox.evaluate(input => {
+      if (!(input instanceof HTMLInputElement) || !['text','search'].includes(input.type)) return false;
+      const form = input.form;
+      if (form) {
+        if (form.method !== 'get') return false;
+        if (form.getAttribute('action')) {
+          const url = new URL(form.action);
+          if (url.origin !== location.origin || !/^\/search(?:\/video)?\/?$/.test(url.pathname)) return false;
+        }
+      }
+      // A newly opened, unnamed search widget can be outside a form.
+      return input.name === 'q' || input.type === 'search' || input.dataset.e2e === 'search-user-input'
+        || !!input.closest('[role="search"]') || (!input.name && (!form || !!form.getAttribute('action')));
+    }, undefined, { timeout });
+    const check = async () => {
+      if (previewFirst && result.queryCount) return gridRefusal(missing());
+      const refusal = await pageRefusal();
+      if (refusal) return refusal;
+      if (!await page.evaluate(visibleAccountNavigation)) return { stage, reason: 'session-unverified' };
+      if (await page.locator('dialog[open], [role="dialog"], [aria-modal="true"], iframe[src*="captcha" i]')
+        .filter({ visible: true }).count()) return { ...missing(), detail: 'visible-dialog' };
+      return monitor.current();
+    };
     try {
-      await searchbox.click({ timeout });
+      // The search panel may still be open. Clicking its toggle again hides
+      // the input. Reuse only a unique, editable, search-specific control.
+      const blocked = await check();
+      if (blocked) return blocked;
+      const count = await searchInput.count();
+      if (count > 1) return missing();
+      if (!count || !await searchInput.isEditable({ timeout })) {
+        const alreadyVisible = await combos.count();
+        await searchbox.click({ timeout });
+        control = 'fill-search';
+        const opened = await check();
+        if (opened) return opened;
+        // A newly revealed single combo is also supported on older layouts.
+        if (!alreadyVisible && !await searchInput.count()) combobox = combos;
+      }
       control = 'fill-search';
+      if (!await searchTarget()) return missing();
       await combobox.fill(keyword, { timeout });
+      const beforeSubmit = await check();
+      if (beforeSubmit) return beforeSubmit;
+      if (!await searchTarget() || await combobox.inputValue({ timeout }) !== keyword) return missing();
     } catch {
-      return await pageRefusal() || { stage, reason: 'normal-search-controls-unavailable', control };
+      return await pageRefusal() || missing();
     }
-    const beforeSubmit = await pageRefusal();
-    if (beforeSubmit) return beforeSubmit;
     result.queryCount++;
     try {
       await Promise.all([

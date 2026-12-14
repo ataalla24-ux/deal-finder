@@ -2,10 +2,13 @@
 // importer. A card has to bind one visible date and caption to one video.
 export const PREVIEW_LIMIT = 1200;
 export const PREVIEW_QUERIES = 48;
-const PER_QUERY = 48;
+// Stop scrolling at the original threshold. Keep extra cards already
+// rendered by TikTok in the final batch without another page request.
+const SCROLL_TARGET = 48;
+const PER_QUERY = 72;
 const MAX_SCROLLS = 3;
 
-function gridSnapshot({ keyword, minimum, scroll, previousIds }) {
+function gridSnapshot({ keyword, minimum, scroll, previousIds, limit }) {
   const page = new URL(location.href);
   if (page.origin !== 'https://www.tiktok.com' || !/^\/search(?:\/video)?\/?$/.test(page.pathname)
     || page.searchParams.getAll('q').length !== 1 || page.searchParams.get('q') !== keyword) return false;
@@ -36,7 +39,7 @@ function gridSnapshot({ keyword, minimum, scroll, previousIds }) {
       }
       break;
     }
-    if (found.size >= 48) break;
+    if (found.size >= limit) break;
   }
   if (scroll && end) end.scrollIntoView({ block: 'start', behavior: 'instant' });
   if (minimum) return found.size >= minimum && (!previousIds?.length || [...found.keys()].some(id => !previousIds.includes(id)));
@@ -52,11 +55,11 @@ export async function collectPreviewGrid(page, keyword, { previews, guard, timeo
   for (let round = 0; round <= MAX_SCROLLS; round++) {
     // A client-side navigation may update q before the previous grid unmounts.
     // Wait for changed IDs, then still accept a truly identical grid as duplicates.
-    await page.waitForFunction(gridSnapshot, { keyword, minimum: ids.size + 1, previousIds: round ? [] : previousIds },
+    await page.waitForFunction(gridSnapshot, { keyword, limit: PER_QUERY, minimum: ids.size + 1, previousIds: round ? [] : previousIds },
       { timeout: round ? Math.min(3500, timeout) : timeout, polling: 250 }).catch(() => {});
     failure = await guard();
     if (failure) return failure;
-    const cards = await page.evaluate(gridSnapshot, { keyword });
+    const cards = await page.evaluate(gridSnapshot, { keyword, limit: PER_QUERY });
     if (!cards) return { stage: 'search', reason: 'search-page-mismatch' };
     const previous = ids.size;
     for (const card of cards) {
@@ -65,11 +68,11 @@ export async function collectPreviewGrid(page, keyword, { previews, guard, timeo
       if (!previews.has(id)) previews.set(id, card);
       if (previews.size >= PREVIEW_LIMIT || ids.size >= PER_QUERY) break;
     }
-    if (ids.size === previous || previews.size >= PREVIEW_LIMIT || ids.size >= PER_QUERY || round === MAX_SCROLLS) break;
+    if (ids.size === previous || previews.size >= PREVIEW_LIMIT || ids.size >= SCROLL_TARGET || round === MAX_SCROLLS) break;
     await page.waitForTimeout(spacing);
     failure = await guard();
     if (failure) return failure;
-    await page.evaluate(gridSnapshot, { keyword, scroll: true });
+    await page.evaluate(gridSnapshot, { keyword, limit: PER_QUERY, scroll: true });
   }
   if (!ids.size && !await page.getByText(/^(?:keine ergebnisse(?: gefunden)?|no results found)[.!]?$/i)
     .filter({ visible: true }).first().isVisible()) return { stage: 'search', reason: 'rendered-results-unverified' };

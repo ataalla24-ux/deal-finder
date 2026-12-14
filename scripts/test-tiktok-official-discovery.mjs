@@ -92,3 +92,59 @@ test('validation precedes requests and transport errors stop all further work', 
     assert.equal(calls, failing);
   }
 });
+
+test('daily Vienna discovery uses only the spare pair and deduplicates IDs across both windows', async () => {
+  const calls = [];
+  const other = '7711000000000000002';
+  const rows = await collectDiscovery({ ...options, includeDaily: true, call: async request => {
+    calls.push(request);
+    const { date_range, hashtag_ids } = request.query;
+    const daily = date_range === '1DAY';
+    const filter_info = { date_range, discovery_type: 'HASHTAG', country_code: 'AT' };
+    if (!hashtag_ids) return { filter_info, list: daily ? [
+      tag('2', 'ViennaFood'), tag('3', 'WienVorteilsclub'), tag('4', 'Vienna', ['US']), tag('5', 'Wienerwald'),
+    ] : [tag('1', 'wien')] };
+    return { filter_info, list: daily ? [
+      posts('2', { video_id: id, share_url: url + '?tracking=ignored' }, { video_id: other, share_url: url.replace(id,other) }),
+      posts('1', { video_id: '7711000000000000003' }),
+    ] : [posts('1', { video_id: id })] };
+  } });
+  assert.deepEqual(rows, [{ id, url }, { id: other, url: url.replace(id,other) }]);
+  assert.deepEqual(calls.map(c=>c.query), [
+    { ...base, category_name: 'ALL' }, { ...base, hashtag_ids: '["1"]' },
+    { ...base, date_range: '1DAY', category_name: 'ALL' },
+    { ...base, date_range: '1DAY', hashtag_ids: '["2"]' },
+  ]);
+  assert.ok(calls.every(c=>c.method === 'GET'));
+});
+
+test('the weekly path keeps all needed batches and never starts a daily lookup with just one request left', async () => {
+  for (const count of [0,1,10,11,20,21,31]) {
+    const windows = [];
+    await collectDiscovery({ ...options, includeDaily: true, call: async ({query})=>{
+      windows.push(query.date_range);
+      if (query.hashtag_ids) return {list:[]};
+      const n = query.date_range === '7DAY' ? count : 31;
+      return { list: Array.from({length:n}, (_,i)=>tag(String(i+1),'wien'+i)) };
+    } });
+    const weekly = Math.min(4,1+Math.ceil(count/10));
+    assert.deepEqual(windows, [...Array(weekly).fill('7DAY'), ...Array(weekly<=2 ? 2 : 0).fill('1DAY')]);
+  }
+});
+
+test('daily response filter mismatches and transport holds fail immediately', async () => {
+  const stop = Object.assign(new Error('provider-stop'), {retryAt:'2026-12-16T00:00:00Z'});
+  for (const failAt of [3,4]) {
+    for (const filter of [null,{date_range:'7DAY'},{country_code:'US'},{discovery_type:'VIDEO'}]) {
+      let count=0;
+      await assert.rejects(collectDiscovery({...options,includeDaily:true,call:async ({query})=>{
+        if (++count===failAt) {
+          if (!filter) throw stop;
+          return {filter_info:filter,list:[]};
+        }
+        return {list:query.hashtag_ids?[posts('1',{video_id:id})]:[tag('1','Wien')]};
+      }}), filter ? /unexpected-discovery-filters/ : error=>error===stop);
+      assert.equal(count,failAt);
+    }
+  }
+});

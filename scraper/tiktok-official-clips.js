@@ -8,7 +8,7 @@ import {canonicalSocialPostKey,semanticCrossPlatformOfferKey} from './deal-evide
 import {moderationReasonForDeal} from './deal-moderation-utils.js';
 
 const day=86400000;
-const maxClips=6;
+export const maxClips=24;
 const hash=value=>createHash('sha256').update(value).digest('hex').slice(0,32);
 const dated=ms=>Number.isSafeInteger(ms) && ms>0;
 const canonical=/^https:\/\/www\.tiktok\.com\/@[\w.-]{2,40}\/video\/[1-9]\d{15,21}$/;
@@ -25,7 +25,19 @@ function firstShown(value) {
   if (Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10)===date) return ms;
 }
 
-export function clipSource({kind,hit,item},now,diagnostics={}) {
+// These are ranking signals only. Neither labels nor a search term may be
+// appended to the OCR/transcript, or satisfy the Vienna offer check.
+const labelWords=value=>typeof value==='string' ? value.normalize('NFKC').toLowerCase()
+  .replace(/[^\p{L}\d]+/gu,' ').trim() : '';
+const otherCity=/wiener\s*(?:neu\s*stadt|wald|sdorf)|vienna\s*(?:virginia|va\b)|baden\s*bei\s*wien|\b(?:graz|salzburg|linz|klagenfurt|villach|innsbruck|schwechat|vösendorf|st p[öo]lten|berlin|hamburg|münchen|munich|zürich|prag|bratislava|virginia|usa|germany|deutschland)\b/iu;
+const cityExcluded=/\b(?:ausgenommen|außer|ausser|nicht|except|excluding|not)\b.{0,32}\b(?:wien|vienna)\b|\b(?:wien|vienna) (?:ist |is )?(?:ausgenommen|excluded|nicht dabei)\b/iu;
+const outside=value=>otherCity.test(value)||cityExcluded.test(value);
+const district=/\b(?:1(?:0[1-9]|1\d|2[0-3])0|innere stadt|leopoldstadt|landstra(?:ße|sse)|wieden|margareten|mariahilf|josefstadt|alsergrund|meidling|hietzing|penzing|rudolfsheim|ottakring|hernals|währing|waehring|döbling|doebling|brigittenau|floridsdorf|donaustadt|liesing)\b|\bin (?:neubau|favoriten)\b/iu;
+const cityName=/(?:wien|vienna)(?:\b|\d|food|eats|deal|kaffee|cafe|coffee|gratis|gutschein|rabatt|aktion|angebot|events?|tipps?|guide|restaurant|brunch|pizza|burger|liebe|blog|local|life|city|spots?|tourism|tourist|univ)/iu;
+const city=value=>cityName.test(value)||district.test(value);
+const offerTopic=/gratis|kostenlos|rabatt|aktion|gutschein|angebot|deals?|eintritt|food|essen|restaurant|burger|cafe|café|kaffee|coffee|brunch|pizza|kebab|bäckerei|bakery|sushi|bubble\s*tea|event|festival|museum/i;
+
+export function clipSource({kind,hit,item,searchTerm},now,diagnostics={},focusHandles=new Set()) {
   const ad=kind==='ads';
   const tally=category=>{diagnostics[category]=(diagnostics[category]||0)+1;};
   const id=hit.id;
@@ -46,16 +58,22 @@ export function clipSource({kind,hit,item},now,diagnostics={}) {
   const direct=videos.find(v=>isTikTokMediaUrl(v?.url) && (v.status==null||String(v.status).toLowerCase()==='active'));
   if(!direct)return tally(videos.some(v=>v?.url)?'unsupportedMedia':'noVideo');
   const merchant=safeLabel(hit.advertiser);
-  if(excluded.test([merchant,item.creator?.username,hit.url].join(' ').replace(/[._ -]/g,'')))return tally('excluded');
+  const handle=item.creator?.username;
+  const creator=typeof handle==='string' && /^[a-zA-Z0-9._-]{2,40}$/.test(handle) &&
+    !handle.endsWith('.') && !handle.includes('..') ? handle : '';
+  const provider=labelWords(merchant), owner=labelWords(creator), term=labelWords(searchTerm);
+  if([hit.advertiser,handle,hit.url].some(v=>excluded.test(labelWords(v).replaceAll(' ',''))))return tally('excluded');
+  if(outside(provider)||outside(owner))return tally('outside');
+  const priorityBasis=creator && (focusHandles.has(creator.toLowerCase()) || city(owner)) ? 'creator'
+    : city(provider) ? 'merchant' : ad && city(term) && !outside(term) ? 'ad-search' : 'austria';
+  const relevantTopic=offerTopic.test(provider)||offerTopic.test(owner);
   // Do not turn a library content identifier into a made-up public video.
   // An unrelated share URL alongside a CDN video is not a match either.
   const link=hit.url && canonical.test(hit.url) && hit.url.endsWith('/'+direct.id) ? hit.url : '';
   const url=ad?'https://library.tiktok.com/ads/detail/?ad_id='+id:link;
-  const handle=item.creator?.username;
-  const library=!ad && !url && typeof handle==='string' && /^[a-zA-Z0-9._-]{2,40}$/.test(handle) &&
-    !handle.endsWith('.') && !handle.includes('..') ? {creator:handle,contentId:id} : null;
+  const library=!ad && !url && creator ? {creator,contentId:id} : null;
   tally(url?'permalink':library?'catalogue':'noReference');
-  return {kind,key:hash(kind+':'+id),url,at,merchant,media:direct.url,
+  return {kind,key:hash(kind+':'+id),url,at,merchant,media:direct.url,priorityBasis,relevantTopic,
     ...(library && {library}),...(ad && {first})};
 }
 
@@ -69,25 +87,50 @@ export function clipHistory(previous,now) {
   }
   return checks;
 }
-export function selectClips(clips,checks,known,moderation,attempts={}) {
-  const unique=new Set(), candidates={ads:[],commercial:[]};
-  for (const clip of clips) {
-    if(!clip||checks[clip.key]||unique.has(clip.key)||(clip.url && known.has(clip.url))||known.has('tt-media-'+clip.key)||
-      (clip.url && moderationReasonForDeal({url:clip.url,brand:clip.merchant},moderation)))continue;
+function selectionTier(clip) {
+  if (['creator','merchant'].includes(clip.priorityBasis)) return 0;
+  if (clip.kind==='ads' && clip.priorityBasis==='ad-search') return 1;
+  return 2;
+}
+
+export function selectClips(clips,checks,known,moderation,attempts={},limit=maxClips) {
+  if(!Number.isSafeInteger(limit)||limit<=0)return [];
+  limit=Math.min(limit,maxClips);
+  const unique=new Set(), candidates=[];
+  for(const clip of clips) {
+    if(!clip||!['ads','commercial'].includes(clip.kind)||!clip.key||checks[clip.key]||unique.has(clip.key))continue;
+    const id='tt-media-'+clip.key, creator=clip.library?.creator;
+    if((clip.url && known.has(clip.url)) || known.has(id) ||
+      moderationReasonForDeal({id,url:clip.url,brand:clip.merchant,source:'TikTok'},moderation) ||
+      (creator && moderationReasonForDeal({url:'https://www.tiktok.com/@'+creator,brand:creator},moderation)))continue;
     unique.add(clip.key);
-    candidates[clip.kind].push(clip);
+    candidates.push(clip);
   }
-  // A large, truncated or temporarily inaccessible video must not occupy
-  // a slot ahead of every untried clip in each consecutive collection.
-  const prioritize=(a,b)=>(attempts[a.key]||0)-(attempts[b.key]||0) || Number(/wien|vienna/i.test(b.merchant))-Number(/wien|vienna/i.test(a.merchant))
-    ||Number(Boolean(b.url || b.library))-Number(Boolean(a.url || a.library)) || b.at-a.at;
-  const ads=candidates.ads.sort(prioritize), other=candidates.commercial.sort(prioritize);
-  // Finish the final five unseen local ad results together when possible.
-  // Never give a repeated failed transfer priority over an unseen creator.
-  const untried=ads.filter(clip=>!attempts[clip.key]).length;
-  const n=untried===5 ? 5 : 4;
-  return [...ads.slice(0,n),...other.slice(0,maxClips-n),...ads.slice(n),...other.slice(maxClips-n)]
-    .sort((a,b)=>Number(!!attempts[a.key])-Number(!!attempts[b.key])).slice(0,maxClips);
+  const prioritize=(a,b)=>(attempts[a.key]||0)-(attempts[b.key]||0)
+    ||Number(Boolean(b.url || b.library))-Number(Boolean(a.url || a.library))
+    ||Number(!!b.relevantTopic)-Number(!!a.relevantTopic)||b.at-a.at;
+  const targeted=candidates.filter(clip=>selectionTier(clip)<2).length;
+  // Normally reserve at most three exploratory places. If targeted supply
+  // is low, let a half-batch explore AT, still labeled as unconfirmed.
+  const genericLimit=Math.max(3,Math.ceil(limit/2)-targeted);
+  let generic=0;
+  const selected=[];
+  for(const retry of [false,true]) {
+    for(const tier of [0,1,2]) {
+      const room=Math.min(limit-selected.length,tier===2 ? genericLimit-generic : limit);
+      if(!room)continue;
+      const bucket=candidates.filter(c=>selectionTier(c)===tier && !!attempts[c.key]===retry);
+      const ads=bucket.filter(c=>c.kind==='ads').sort(prioritize);
+      const creators=bucket.filter(c=>c.kind==='commercial').sort(prioritize);
+      // Within an equal priority tier allow both sources a share. A smaller
+      // ad batch can finish in full without displacing all creators.
+      const n=ads.length<room ? ads.length : Math.ceil(2*room/3);
+      const chosen=[...ads.slice(0,n),...creators,...ads.slice(n)].slice(0,room);
+      selected.push(...chosen);
+      if(tier===2)generic+=chosen.length;
+    }
+  }
+  return selected;
 }
 
 const numbers=new Map(Object.entries({zehn:10,fünfzehn:15,zwanzig:20,fünfundzwanzig:25,dreißig:30,
@@ -157,20 +200,29 @@ export async function inspectClips({clips,checks,attempts={},analyze,now,fetchMe
     wait=sleep,clock=()=>Date.now(),checkpoint=()=>{}}) {
   const stats={status:'completed',selected:clips.length,attempted:0,downloaded:0,analyzed:0,frames:0,ocr:0,speech:0,
     ads:0,commercial:0,benefits:0,vienna:0,qualified:0,complete:0,partial:0,warnings:{},outcomes:{}};
+  stats.priority={};
+  const countBasis=(clip,event)=>{
+    const basis=['creator','merchant','ad-search'].includes(clip.priorityBasis)?clip.priorityBasis:'austria';
+    stats.priority[basis]??={selected:0,attempted:0,analyzed:0,complete:0};
+    stats.priority[basis][event]++;
+  };
+  for (const clip of clips.slice(0,maxClips)) countBasis(clip,'selected');
   const add=kind=>{stats.outcomes[kind]=(stats.outcomes[kind]||0)+1;};
-  const deals=[],until=clock()+270000;
+  const deals=[],until=clock()+660000;
   let hold=null;
   for(const source of clips.slice(0,maxClips)) {
     if(clock()>=until){stats.status='partial';break;}
     if(stats.attempted)await wait(1500);
+    if(clock()>=until){stats.status='partial';break;}
     stats.attempted++;
+    countBasis(source,'attempted');
     if (Object.keys(attempts).length<500) attempts[source.key]=+now;
     const response=await fetchMedia(source.media);
     if(response.holdUntil){
       hold=response.holdUntil;
       stats.status='paused';
       add(response.status);
-      checkpoint({stats,hold,checks,attempts});
+      checkpoint({stats,hold,checks,attempts,deals});
       break;
     }
     if(response.status!=='ok'){
@@ -191,7 +243,11 @@ export async function inspectClips({clips,checks,attempts={},analyze,now,fetchMe
       for (const reason of ['speech-failed','ocr-failed','video-decode-failed','duration-truncated','text-overflow']) {
         if(output.warnings?.includes(reason))stats.warnings[reason]=(stats.warnings[reason]||0)+1;
       }
-    } else stats.complete++;
+    } else {
+      stats.complete++;
+      countBasis(source,'complete');
+    }
+    countBasis(source,'analyzed');
     stats.analyzed++;
     stats[source.kind]++;
     stats.frames+=Number.isSafeInteger(output.frames)?output.frames:0;
@@ -204,6 +260,9 @@ export async function inspectClips({clips,checks,attempts={},analyze,now,fetchMe
     if(evaluated.deal && output.status==='completed'){stats.qualified++;deals.push(evaluated.deal);}
     else if(evaluated.deal)stats.incomplete=(stats.incomplete||0)+1;
     if(output.status==='completed' && !evaluated.deal && evaluated.status!=='future' && Object.keys(checks).length<500)checks[source.key]=+now;
+    // A long batch can outlive the runner step. Keep completed evidence in
+    // the private handoff before marking IDs checked in the public counters.
+    checkpoint({stats:{...stats,status:'pending'},hold,checks,attempts,deals});
   }
   return {stats,hold,deals,checks,attempts};
 }
