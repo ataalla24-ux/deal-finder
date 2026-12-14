@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:22:16.615Z",
+  "generatedAt": "2026-12-14T01:31:36.424Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -65,9 +65,9 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 663,
-    "uniqueCandidates": 640,
-    "distinctCandidates": 650,
-    "duplicateClusters": 10,
+    "uniqueCandidates": 642,
+    "distinctCandidates": 651,
+    "duplicateClusters": 9,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -90,13 +90,13 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 55,
+        "healthScore": 58,
         "totalDeals": 37
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 52,
+        "healthScore": 54,
         "totalDeals": 94
       }
     ],
@@ -221,16 +221,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 49,
+        "totalDeals": 37
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 49,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 48,
-        "totalDeals": 94
       }
     ],
     "topSourcesToFix": [
@@ -595,43 +595,43 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
       "totalDeals": 37,
-      "uniqueDeals": 33,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
+      "uniqueDeals": 34,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 1,
+      "fresh7dCount": 6,
+      "viennaCount": 3,
       "foodDrinkCount": 37,
-      "promoCount": 21,
+      "promoCount": 22,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Onlypizza: pizza and pepsi",
-        "onlynoodle_: No background music could ever beat the sound of sizzling ...",
+        "Zushi Market: 1 € Bowl am 07.12. und 1+1 gratis All You Can Eat Buffet ...",
+        "BILLA",
         "Mode -50% bei Scotch & Soda, 1140 Wien"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-13T00:54:41.507Z",
-        "finishedAt": "2026-12-13T00:59:57.655Z",
-        "observedAt": "2026-12-13T00:59:57.655Z",
+        "startedAt": "2026-12-14T01:24:29.352Z",
+        "finishedAt": "2026-12-14T01:31:08.655Z",
+        "observedAt": "2026-12-14T01:31:08.655Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "rawCandidates": 17,
-          "normalizedCandidates": 17,
+          "rawCandidates": 14,
+          "normalizedCandidates": 14,
           "verifiedCandidates": 37,
-          "previousDeals": 32,
+          "previousDeals": 37,
           "acceptedDeals": 37,
-          "rejectedDeals": 11,
-          "retained": 31
+          "rejectedDeals": 8,
+          "retained": 32
         },
-        "durationMs": 316148,
+        "durationMs": 399303,
         "rejectedByReason": {
-          "post-verification-rejected": 11
+          "post-verification-rejected": 8
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-13T00:59:57.655Z"
+        "lastSuccessfulAt": "2026-12-14T01:31:08.655Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -649,22 +649,26 @@
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0,
+      "fresh7dRate": 0.2,
+      "viennaRate": 0.1,
       "foodDrinkRate": 1,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.6,
+      "averageQualityScore": 64.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 37
+          "count": 36
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 17
+          "count": 16
         },
         {
           "value": "bogo",
@@ -672,7 +676,7 @@
         },
         {
           "value": "gratis",
-          "count": 6
+          "count": 7
         },
         {
           "value": "freebie",
@@ -687,11 +691,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 55,
-      "missionFitScore": 52,
-      "coverageScore": 23,
-      "precisionScore": 50,
-      "sourceWeightScore": 47
+      "healthScore": 58,
+      "missionFitScore": 53,
+      "coverageScore": 24,
+      "precisionScore": 53,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "gastro2",
@@ -699,9 +703,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 94,
-      "uniqueDeals": 89,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 90,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 4,
@@ -750,8 +754,8 @@
         "confirmedApproved": 4,
         "observedPublic": 0
       },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0.1,
       "viennaRate": 0,
@@ -803,10 +807,10 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 52,
+      "healthScore": 54,
       "missionFitScore": 46,
       "coverageScore": 46,
-      "precisionScore": 46,
+      "precisionScore": 47,
       "sourceWeightScore": 48
     },
     {
