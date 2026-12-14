@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-14T02:29:25.076Z",
-  "feedHash": "ab412728a942df491d2f07bda0631621ba91ae048f076a6db3613b991e8d00b0",
-  "mapContextHash": "40ca24ef88a3fb9c0d794c154f36776e0cc81e58cc57e928c3832184112b73dc",
+  "checkedAt": "2026-12-14T11:02:24.090Z",
+  "feedHash": "2f1e4e1c93bf14c276550509bd98253625f6e34438c7258cf6c161d0a6d45c46",
+  "mapContextHash": "b0a10e371d59d08c3a84ee7e284caa76066ad85ee72b3ca87fc7e9afb333ab12",
   "sourceEvidenceHash": "1997b2505265a3617550fb7c768b0bf1b75e295113cf695293a6b6bc2cc01360",
-  "liveCount": 73,
+  "liveCount": 71,
   "checks": {
     "sourceCopyDate": true,
     "map": true,
@@ -40,15 +40,16 @@
     "reviewedPlatformImages": 0,
     "lowResolutionDeals": [],
     "reviewedPrimaryPhotoDeals": [
+      "meta-ig-18106761872167127",
       "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
       "meta-ig-18102211919690934",
       "flight-1f0nx10",
+      "flight-1khuw79",
       "flight-1kh7xkq",
       "flight-186lmc9",
       "flight-137zini",
       "g2-105k1g7",
       "instagram-ai-611b93513908",
-      "community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3",
       "merchant-web-49c8059038b53973f768",
       "meta-ig-17917596060560167",
       "community:c359a875-171a-4284-935b-232e4071fa9b",
@@ -56,7 +57,6 @@
       "meta-ig-18116992763200443",
       "instagram-ai-d0f02774b0df",
       "flight-1sbfgzq",
-      "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
       "meta-ig-18135640468834453",
       "meta-ig-17985483531004896",
       "power-food-18b3d86d8172",
@@ -86,13 +86,59 @@
     "sharedAssignments": [],
     "caveat": "Current compiled selection and bounded asset/crop review; changed feeds need a fresh observation. No installed-version or recipient UI certification."
   },
-  "modelCalls": 4,
-  "photoDeferred": 1,
-  "visionModel": "gpt-6.2-astra",
+  "modelCalls": 0,
+  "photoDeferred": 0,
+  "visionModel": "gpt-6.2-sol",
   "reasoningEffort": "max",
   "reasoningMode": "pro",
   "automaticPublicationEnabled": false,
   "live": [
+    {
+      "id": "meta-ig-18106761872167127",
+      "issues": [
+        {
+          "code": "upstream-validity-review",
+          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+        }
+      ],
+      "requiresReview": true,
+      "publicationMode": "human-approval",
+      "automaticPublicationAllowed": false,
+      "fingerprint": "4263d4ecb42e33fa12fabf11b43670529312163daf35880c42a97dfe8085318b",
+      "map": {
+        "status": "mapped",
+        "reason": "verified-address-reuse",
+        "locationIds": [
+          "address-2a47d7ad21bec771"
+        ]
+      },
+      "websitePhoto": {
+        "src": "/assets/approved-deal-photos/a05d98348c65f07a-a95dcde9f56f7195d0317e08cd779d445eddc9eea6f4bf46b957848cc834f549.jpg",
+        "key": "bound-meta-ig-18106761872167127",
+        "status": "not-reviewed"
+      },
+      "nativePhoto": {
+        "status": "feed-changed-recheck-required",
+        "originalPhoto": {
+          "status": "not-reviewed",
+          "url": "https://freefinder.at/assets/approved-deal-photos/a05d98348c65f07a-a95dcde9f56f7195d0317e08cd779d445eddc9eea6f4bf46b957848cc834f549.jpg",
+          "permissionStatus": "documented",
+          "bindingStatus": "current",
+          "imageKind": "editorial-illustration",
+          "fullSha256": "a95dcde9f56f7195d0317e08cd779d445eddc9eea6f4bf46b957848cc834f549",
+          "cardSha256": "ace4a447f186e5e2562b3f7e0587593a60c924ecc44bb141d8bdf50174865200",
+          "crop": {
+            "left": 0,
+            "top": 93,
+            "width": 1200,
+            "height": 444
+          },
+          "provesMerchantPhoto": false,
+          "automaticReplacement": false,
+          "recipientUiTest": false
+        }
+      }
+    },
     {
       "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
       "issues": [
@@ -119,32 +165,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/321237a227ad6291-38e59b9877e34dcd2c858e9c14aadc394cd9d5ce53a03977e092840bcb6ec2cf.jpg",
         "key": "bound-community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-12-13T02:54:58.753Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-12T04:13:14.407Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/321237a227ad6291-38e59b9877e34dcd2c858e9c14aadc394cd9d5ce53a03977e092840bcb6ec2cf.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -185,31 +211,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/64e0ebae35b259f9-9f3f206079b57f0ad54ebe3f6cce4eb7a68297dcff468e2970a1a7dfcbb4196b.jpg",
         "key": "bound-meta-ig-18102211919690934",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-14T02:29:25.076Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-13T02:54:58.753Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/64e0ebae35b259f9-9f3f206079b57f0ad54ebe3f6cce4eb7a68297dcff468e2970a1a7dfcbb4196b.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -252,30 +259,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/5aaeb83f2c8085ba-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1f0nx10",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-14T02:29:25.076Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-14T02:29:25.076Z",
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/5aaeb83f2c8085ba-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -323,8 +312,22 @@
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "status": "deferred",
-          "automaticReplacement": false
+          "status": "not-reviewed",
+          "url": "https://freefinder.at/assets/approved-deal-photos/7455b5c36231499a-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
+          "permissionStatus": "documented",
+          "bindingStatus": "current",
+          "imageKind": "editorial-illustration",
+          "fullSha256": "a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2",
+          "cardSha256": "78c1e3a755a55397d6e8c63ed1bc67d074e05d0f38bcb7960e0f5d47aa026bcd",
+          "crop": {
+            "left": 0,
+            "top": 93,
+            "width": 1200,
+            "height": 444
+          },
+          "provesMerchantPhoto": false,
+          "automaticReplacement": false,
+          "recipientUiTest": false
         }
       }
     },
@@ -569,60 +572,6 @@
       }
     },
     {
-      "id": "community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3",
-      "issues": [
-        {
-          "code": "stored-end-past",
-          "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-        },
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        },
-        {
-          "code": "evidence-missing",
-          "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "0bdeef3834376affd14663a13f636148aef4be482b35de7c1561411196da16a9",
-      "map": {
-        "status": "mapped",
-        "reason": "verified-address-reuse",
-        "locationIds": [
-          "interspar-restaurant-huma-eleven"
-        ]
-      },
-      "websitePhoto": {
-        "src": "/assets/approved-deal-photos/a9a1c06d8fc7331f-5f6c06c06b9cd2508efb5add3a4c5323cac209df45ceeeb53eaad64850eb3239.jpg",
-        "key": "bound-community:0bc825e3-86b3-462b-ac42-3fe02fd74ef3",
-        "status": "not-reviewed"
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": {
-          "status": "not-reviewed",
-          "url": "https://freefinder.at/assets/approved-deal-photos/a9a1c06d8fc7331f-5f6c06c06b9cd2508efb5add3a4c5323cac209df45ceeeb53eaad64850eb3239.jpg",
-          "permissionStatus": "documented",
-          "bindingStatus": "current",
-          "imageKind": "editorial-illustration",
-          "fullSha256": "5f6c06c06b9cd2508efb5add3a4c5323cac209df45ceeeb53eaad64850eb3239",
-          "cardSha256": "e6b617c81f11dd45c0fa4241e0c6afd03a500662e75d494e8256701de76d3233",
-          "crop": {
-            "left": 0,
-            "top": 93,
-            "width": 1200,
-            "height": 444
-          },
-          "provesMerchantPhoto": false,
-          "automaticReplacement": false,
-          "recipientUiTest": false
-        }
-      }
-    },
-    {
       "id": "merchant-web-49c8059038b53973f768",
       "issues": [
         {
@@ -690,32 +639,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/1081f9912df50dc1-1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d.jpg",
         "key": "bound-meta-ig-17917596060560167",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-04T19:46:17.128Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-04T19:46:17.128Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/1081f9912df50dc1-1fc65691e0287325299f7d04a3cad6a98b912cdb42ad2dff1517968f87d6ee8d.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -883,32 +812,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/f6bd85c32786e745-a95dcde9f56f7195d0317e08cd779d445eddc9eea6f4bf46b957848cc834f549.jpg",
         "key": "bound-community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-04T09:57:51.255Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-04T09:57:51.255Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/f6bd85c32786e745-a95dcde9f56f7195d0317e08cd779d445eddc9eea6f4bf46b957848cc834f549.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -949,32 +858,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/1198a488dc05bd17-f1c17e230182466bdf5b5a99e73c39fdaebf8c28ac4324e57b813ba0220a5397.jpg",
         "key": "bound-meta-ig-18116992763200443",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-04T09:57:51.255Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-04T09:57:51.255Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/1198a488dc05bd17-f1c17e230182466bdf5b5a99e73c39fdaebf8c28ac4324e57b813ba0220a5397.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1063,32 +952,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/bb7e1d2d97c25e69-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
         "key": "bound-flight-1sbfgzq",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-12-02T09:01:59.511Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-02T09:01:59.511Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/bb7e1d2d97c25e69-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1100,80 +969,6 @@
             "top": 93,
             "width": 1200,
             "height": 444
-          },
-          "provesMerchantPhoto": false,
-          "automaticReplacement": false,
-          "recipientUiTest": false
-        }
-      }
-    },
-    {
-      "id": "community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
-      "issues": [
-        {
-          "code": "stored-end-past",
-          "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-        },
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        },
-        {
-          "code": "evidence-missing",
-          "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "f354e30054f65cfb61a8e401512a7f2aca9554878a8a03c5024e808be91c8f14",
-      "map": {
-        "status": "mapped",
-        "reason": "verified-address-reuse",
-        "locationIds": [
-          "vcc-jesuszentrum-guglgasse"
-        ]
-      },
-      "websitePhoto": {
-        "src": "/assets/approved-deal-photos/5c151a080905acb5-7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748.jpg",
-        "key": "bound-community:d6d8634c-0021-4e05-a0e9-f98e96e6b8af",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-12-02T11:59:46.964Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": {
-          "matchesProduct": false,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": true,
-          "status": "needs-review",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-12-02T11:59:46.964Z",
-          "cached": true,
-          "url": "https://freefinder.at/assets/approved-deal-photos/5c151a080905acb5-7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748.jpg",
-          "permissionStatus": "documented",
-          "bindingStatus": "current",
-          "imageKind": "editorial-illustration",
-          "fullSha256": "7559e418b9df9bd1d60f534df21acf371809ac9ea76f2b91a1e56f792e315748",
-          "cardSha256": "b3e7af7b7d31da6941e76eabfa7c60e313220c0b20d688d2c3a3a8184ee8a32e",
-          "crop": {
-            "left": 0,
-            "top": 0,
-            "width": 2060,
-            "height": 762
           },
           "provesMerchantPhoto": false,
           "automaticReplacement": false,
@@ -1253,17 +1048,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-28T18:59:02.123Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1378,17 +1163,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/family-lunch.webp",
         "key": "family-lunch",
-        "matchesProduct": false,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "needs-review",
-        "checkedAt": "2026-11-21T18:00:36.282Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -1612,39 +1387,6 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/gift.webp",
         "key": "gift",
-        "status": "not-reviewed"
-      },
-      "nativePhoto": {
-        "status": "feed-changed-recheck-required",
-        "originalPhoto": null
-      }
-    },
-    {
-      "id": "meta-ig-17985475356121180",
-      "issues": [
-        {
-          "code": "stored-end-past",
-          "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-        },
-        {
-          "code": "upstream-validity-review",
-          "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        }
-      ],
-      "requiresReview": true,
-      "publicationMode": "human-approval",
-      "automaticPublicationAllowed": false,
-      "fingerprint": "d2aea3e5927148aeb11a8d96855e99ec102bb33bb20648b50cf3dc35aa33efc8",
-      "map": {
-        "status": "mapped",
-        "reason": "verified-address-reuse",
-        "locationIds": [
-          "address-7d3e15bb7841a519"
-        ]
-      },
-      "websitePhoto": {
-        "src": "/assets/blog/photos/family-lunch.webp",
-        "key": "family-lunch",
         "status": "not-reviewed"
       },
       "nativePhoto": {
@@ -1961,17 +1703,7 @@
       "websitePhoto": {
         "src": "/assets/blog/photos/cherry-latte.webp",
         "key": "cherry-latte",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-28T21:21:52.622Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -2822,32 +2554,12 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/602f2a64dbd57290-2d30092d343e8ac3aac6b1be7ac70a7290687e8aa95c25764ff1ebfd7c9cf43a.jpg",
         "key": "bound-g2-1gbztrr",
-        "matchesProduct": true,
-        "emptyTableOrPackaging": false,
-        "uncertain": false,
-        "status": "symbolic-match",
-        "checkedAt": "2026-11-27T20:01:35.492Z",
-        "model": "gpt-6.2-astra",
-        "reasoningEffort": "max",
-        "reasoningMode": "pro",
-        "provesMerchantPhoto": false,
-        "automaticReplacement": false,
-        "cached": true
+        "status": "not-reviewed"
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "matchesProduct": true,
-          "emptyTableOrPackaging": false,
-          "cropKeepsProduct": true,
-          "visuallyClear": true,
-          "uncertain": false,
-          "status": "visual-match",
-          "model": "gpt-6.2-astra",
-          "reasoningEffort": "max",
-          "reasoningMode": "pro",
-          "checkedAt": "2026-11-27T20:01:35.492Z",
-          "cached": true,
+          "status": "not-reviewed",
           "url": "https://freefinder.at/assets/approved-deal-photos/602f2a64dbd57290-2d30092d343e8ac3aac6b1be7ac70a7290687e8aa95c25764ff1ebfd7c9cf43a.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -3523,8 +3235,8 @@
     }
   ],
   "pending": {
-    "count": 314,
-    "reviewNeeded": 314,
+    "count": 320,
+    "reviewNeeded": 320,
     "rows": [
       {
         "id": "fc4g-zz2f5b",
@@ -5567,6 +5279,10 @@
           {
             "code": "period-unconfirmed",
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
           },
           {
             "code": "upstream-validity-review",
@@ -9333,6 +9049,116 @@
         "fingerprint": "19ad0589e26b42474c65791d2f4f36610b1f08158e86948680dd50ee18e7bc56"
       },
       {
+        "id": "meta-ig-18105528659533387",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "d997503ba5047de092f296ac8f4f112dac66c94765ce2524111a667ff8a93985"
+      },
+      {
+        "id": "meta-ig-18083228225404959",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f6255dc1de2da16c3bbf0ec9dcf4aa7b5630cfe8f3c2bd5e7e789507fedab973"
+      },
+      {
+        "id": "gs-633062",
+        "issues": [
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "a88967e1eb1055d63e6a130aba5fbdaffb6e56e783520f59b105c9fb155df44d"
+      },
+      {
+        "id": "gs-632946",
+        "issues": [
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "742ff2d58936ea7eced04e2935f06b5d57c6b477c77d9cbdcf70ccfdfc21817b"
+      },
+      {
+        "id": "gs-632841",
+        "issues": [
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "7e581d973e592ecc4a7a63e2c31a5beea136a4796a8368c19975e9f0a10f5a6d"
+      },
+      {
+        "id": "fc4g-ci12h5",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "3176b011b20a214fd78e23ce171ed018cb8afe36b4a86c87df0a3398965836bd"
+      },
+      {
         "id": "g2-12dzbps",
         "issues": [
           {
@@ -9422,6 +9248,60 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "d4b39b74eaedf639a081e68e817c861959ed85fe0170e80094360d4ac9defd32"
+      },
+      {
+        "id": "fc4g-19mg7w9",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "05b9e52043f6d56a6893971cb0c368bd97ecac7d9a98bef51a5cdc43dd300efb"
+      },
+      {
+        "id": "merchant-web-62bb7ef667892ff83fdc",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "ac0112b0bb20e33addf31aeb2323c1e75fe5c84b941e21da8b790d71e688be99"
       },
       {
         "id": "fc4g-1f2ygsb",
@@ -9541,11 +9421,11 @@
         "fingerprint": "01c95fa115e7346ff20a86e7297c28163e08e5f097d7119322ab6ec28e320143"
       },
       {
-        "id": "g2-vfbuki",
+        "id": "merchant-web-fdedf59144b1a8e65648",
         "issues": [
           {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
             "code": "source-blocked",
@@ -9558,37 +9438,12 @@
           {
             "code": "map-incomplete",
             "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "f30a984397b700bd8356f6a32363f3f0988b851f5e44e7b58c98c837c2669b25"
-      },
-      {
-        "id": "social-food-review-1mikyey",
-        "issues": [
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "d87f9c559cf336fe2bfbbeac89fdd06df42fa2e7bf0b2188747d495fff6f3a81"
+        "fingerprint": "fbabf493d868655f5b150043c034959a4f79c27e8c3c6a562ebe751378423326"
       },
       {
         "id": "fc4g-1ny1r7c",
@@ -9649,7 +9504,103 @@
         "fingerprint": "b294af133fa2d4e1333ebcdecb3bb280d9c34d4e6bc31168f2e28ef10a1dfcdc"
       },
       {
-        "id": "merchant-web-62bb7ef667892ff83fdc",
+        "id": "meta-ig-18107665610381386",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "cdb207bbbf00cf4f72681044344db0896dc9c5e6cb86f4f264221e514a8ad06f"
+      },
+      {
+        "id": "social-food-review-1mikyey",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "d87f9c559cf336fe2bfbbeac89fdd06df42fa2e7bf0b2188747d495fff6f3a81"
+      },
+      {
+        "id": "meta-ig-18082804361772890",
+        "issues": [
+          {
+            "code": "missing-merchant",
+            "label": "Tatsaechlichen Anbieter bestaetigen."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "94d1b03b2e4c53265b8e441c63630197fe9058b6438ee664b7343e4d340e518a"
+      },
+      {
+        "id": "merchant-web-4c2e63266921ca3ce885",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "3c4e180effd3cf50df22413bfe2a804cf5512d8b7281ed1d40d9d673bc938f9b"
+      },
+      {
+        "id": "fc3-9jixx9",
         "issues": [
           {
             "code": "long-title",
@@ -9660,8 +9611,25 @@
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "11df0749a035d37873d614cc1c4fdbe33d8eb41bf7f049edda40b15ca5d04dc1"
+      },
+      {
+        "id": "meta-ig-18295291624293164",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
             "code": "upstream-validity-review",
@@ -9675,18 +9643,64 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "ac0112b0bb20e33addf31aeb2323c1e75fe5c84b941e21da8b790d71e688be99"
+        "fingerprint": "148f5512d24d369bfe58870d5d5ef074726f96c64025a891ad68ec2d313c92f7"
       },
       {
-        "id": "merchant-web-fdedf59144b1a8e65648",
+        "id": "meta-ig-18143000947725141",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "7bfcface30955a6b0c71a78e767452ca6a8f7183630cd85ef5b798ae99b42154"
+      },
+      {
+        "id": "g2-uiltfx",
         "issues": [
           {
             "code": "period-unconfirmed",
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f889239c393b3ab17f71771e0bb3893f3bdb42a2da772d3ca1a34cca6a5b58ef"
+      },
+      {
+        "id": "meta-ig-17979511071175430",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
           },
           {
             "code": "upstream-validity-review",
@@ -9700,7 +9714,7 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "fbabf493d868655f5b150043c034959a4f79c27e8c3c6a562ebe751378423326"
+        "fingerprint": "c4bc821864eb7e14cf6e558f5bb5fb05428ea74094037a4798375bf3231a735d"
       },
       {
         "id": "fc4g-1lpext1",
@@ -9868,23 +9882,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "713989ffc917b827362fb7d246f55b845d5b47b500d7ff928a2899bbfe0ee645"
-      },
-      {
-        "id": "meta-ig-18106761872167127",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "d0a5e24a74588a15d3e13c7b8f1d35f2865db5770996a228e050f0696bdb330e"
       },
       {
         "id": "gs-153001",
@@ -10386,162 +10383,6 @@
         "fingerprint": "fd580e237deba6c90cdc0c4687c04c4ff9189c1f941d19e10cfc32917fb00895"
       },
       {
-        "id": "meta-ig-18107665610381386",
-        "issues": [
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "cdb207bbbf00cf4f72681044344db0896dc9c5e6cb86f4f264221e514a8ad06f"
-      },
-      {
-        "id": "fc4g-19mg7w9",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "05b9e52043f6d56a6893971cb0c368bd97ecac7d9a98bef51a5cdc43dd300efb"
-      },
-      {
-        "id": "fc4g-ci12h5",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "3176b011b20a214fd78e23ce171ed018cb8afe36b4a86c87df0a3398965836bd"
-      },
-      {
-        "id": "gs-633062",
-        "issues": [
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "a88967e1eb1055d63e6a130aba5fbdaffb6e56e783520f59b105c9fb155df44d"
-      },
-      {
-        "id": "gs-632946",
-        "issues": [
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "742ff2d58936ea7eced04e2935f06b5d57c6b477c77d9cbdcf70ccfdfc21817b"
-      },
-      {
-        "id": "gs-632841",
-        "issues": [
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "7e581d973e592ecc4a7a63e2c31a5beea136a4796a8368c19975e9f0a10f5a6d"
-      },
-      {
-        "id": "meta-ig-18083228225404959",
-        "issues": [
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "f6255dc1de2da16c3bbf0ec9dcf4aa7b5630cfe8f3c2bd5e7e789507fedab973"
-      },
-      {
-        "id": "meta-ig-18105528659533387",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "d997503ba5047de092f296ac8f4f112dac66c94765ce2524111a667ff8a93985"
-      },
-      {
         "id": "g2-1tthexk",
         "issues": [
           {
@@ -10630,15 +10471,11 @@
         "fingerprint": "6fa8cf37d59a8d1d6759b057586372161678ca69e0bb3f326cc795d7c95f70f3"
       },
       {
-        "id": "meta-ig-18082804361772890",
+        "id": "g2-vfbuki",
         "issues": [
           {
-            "code": "missing-merchant",
-            "label": "Tatsaechlichen Anbieter bestaetigen."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
             "code": "source-blocked",
@@ -10651,12 +10488,16 @@
           {
             "code": "map-incomplete",
             "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "94d1b03b2e4c53265b8e441c63630197fe9058b6438ee664b7343e4d340e518a"
+        "fingerprint": "f30a984397b700bd8356f6a32363f3f0988b851f5e44e7b58c98c837c2669b25"
       },
       {
         "id": "g2-148hwag",
@@ -10686,6 +10527,35 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "e047b5d75924518082f92695770036e2c5641f8ee0448f09ad07f042ad52fc8a"
+      },
+      {
+        "id": "g2-ofa4nm",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "50a2e699990fcf7361beed85daa235561811633b6fe02da7317b935b5c1769b1"
       },
       {
         "id": "g2-xcz4i0",
@@ -10725,7 +10595,6 @@
         "fc4g-lz0vhn",
         "meta-ig-17951877888349508",
         "merchant-web-ffa1ce705e966323ca5d",
-        "meta-ig-17985475356121180",
         "g2-1hlgnly",
         "meta-ig-18101671448672416",
         "g2-1gkjf0g",
