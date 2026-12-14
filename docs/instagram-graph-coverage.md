@@ -82,18 +82,26 @@ and [hashtag search](https://developers.facebook.com/documentation/instagram-pla
 
 ### Vienna hashtag rotation
 
-The main collector keeps 18 core terms available, including all terms used
-by Combined. In a 24-day cycle it also offers one search per district and
-13 searches for openings, discounts, offers and giveaways. One or two of
-these 36 terms become eligible each day at 20:00 UTC for 21 hours. Any
-eight consecutive days offer 12 extra terms. A slot reopens after at least
-171 hours, leaving more than seven days even if a run lasts 65 minutes.
-This accounts for cached-ID requests and retries without relying on saved
-successes. Keep the UTC schedule stable across deployments. When changing
-slot assignments, let the old terms age out before admitting replacements.
+The main collector keeps six terms available every day. These are
+`#wien`, `#viennafood`, `#wiengastro`, `#wienfood`, `#wienessen` and
+`#wienisst`. The other 48 terms rotate in 16 groups of three. They include
+the other 12 original terms, one term per district and 13 additional terms
+for openings, discounts, offers and giveaways. A group opens at 20:00 UTC
+and closes 21 hours later. Combined intersects its food-only list with
+the same schedule. Optional diagnostic queries use only the six fixed terms.
 
-The eight-tag run cap, two discovery slots, cooldowns and shared API
-budget still apply. A search can miss its window. Recent media cannot
+Eight consecutive groups plus the six fixed terms cover at most 30 distinct
+terms. A slot reopens 171 hours after it closes, leaving more than seven
+days even if a run lasts 65 minutes. This accounts for cached-ID requests
+and retries without relying on saved successes. The first eight groups
+starting 14 December 2026 at 20:00 UTC include the 12 former non-fixed
+terms and both additional terms from the previous plan's launch day.
+Keep the UTC schedule stable. Validate the overlap before changing groups
+or rerunning old code with a different schedule.
+
+The main collector's eight-tag run cap, two discovery slots, cooldowns and
+shared API budget still apply. Some groups require more than one run.
+A search can miss its window. Recent media cannot
 recover an entire rotation. The collector also examines post captions
 already returned by Graph for all districts and topics in every run.
 These matches can raise the priority of food posts in the existing OCR

@@ -49,7 +49,7 @@ The existing GitHub workflow is already wired. If it reports `Bad signature`, th
 - `META_INSTAGRAM_MAX_HASHTAGS_PER_RUN` controls how many high-intent tags are selected per run.
 - `META_INSTAGRAM_ACCOUNT_RESCAN_HOURS` controls when recently scanned accounts yield their reserved
   slots to accounts that have not been checked yet (six hours in the workflow).
-- `WIEN_COMBINED_GRAPH_HASHTAGS` is a separate broad Vienna discovery pool for the daily combined scan.
+- `WIEN_COMBINED_GRAPH_HASHTAGS` restricts the Combined collector to a food-only subset of the shared schedule.
 - `META_INSTAGRAM_ACCOUNTS` for additional Business Discovery usernames.
 - `META_INSTAGRAM_VERIFIED_ACCOUNTS` for accounts whose Vienna address has been checked outside the post.
 - `META_INSTAGRAM_MEDIA_OCR_ENABLED` to disable media OCR explicitly (enabled in the workflow).
@@ -92,15 +92,15 @@ added as discovery candidates. Final app approvals reserve recurring account slo
 lowers account priority, and blocked providers are excluded. Normal expiry does not count as a quality
 rejection.
 
-The full list of 18 core terms (also the default) enables the
+The full legacy list of 18 terms (also the default) enables the 16-day
 [Vienna hashtag rotation](instagram-graph-coverage.md#vienna-hashtag-rotation)
-in the food-only coverage workflow. An explicit subset restricts the search.
+in the food-only coverage workflow. Six terms remain available each day.
+The remaining 48 rotate in groups of three. An explicit subset restricts the search.
 Merchant and scout slots
 prefer accounts outside the six-hour rescan window, so the same top profiles no longer consume every
 run. Repeatedly invalid accounts
-and hashtags receive exponentially longer cooldowns instead of consuming API quota every run. Keep the
-union of `META_INSTAGRAM_HASHTAGS` and `WIEN_COMBINED_GRAPH_HASHTAGS` bounded so the two workflows use
-complementary rather than duplicate Graph hashtag searches.
+and hashtags receive cooldowns. Both workflows respect the main collector's
+hashtag pauses. Optional health probes may use only the six fixed terms.
 
 Generated files:
 

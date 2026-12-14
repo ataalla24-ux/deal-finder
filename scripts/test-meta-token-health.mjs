@@ -28,12 +28,21 @@ const check = (metadata, options = {}) => runCheck({ env: { ...env, ...options.e
     if (url.pathname.endsWith('/me')) return Response.json({ id: 'fixture-user' });
     if (url.pathname.endsWith('/permissions')) return Response.json({ data: [{ permission: 'instagram_basic', status: 'granted' }] });
     if (url.pathname.endsWith('/media')) return Response.json({ data: [] });
+    if (url.pathname.endsWith('/ig_hashtag_search')) {
+      assert.equal(url.searchParams.get('q'), 'viennafood');
+      return Response.json({ data: [{ id: '345' }] });
+    }
+    if (url.pathname.endsWith('/345/recent_media')) return Response.json({ data: [] });
     if (url.searchParams.get('fields')?.includes('business_discovery')) return Response.json({ business_discovery: { username: 'ciosgrill', media: { data: [] } } });
     throw new Error(`Unexpected fixture route ${url.pathname}`);
   },
 });
 
 const renewed = await check(data);
+for (const [tag, expected] of [['#viennafood','ok'], ['wienkaffee','skipped'], ['other','skipped']]) {
+  const probe = await check(data, {env: {META_INSTAGRAM_HEALTHCHECK_HASHTAG:tag}});
+  assert.equal(probe.report.checks.find(row => row.name === 'hashtag-search').status, expected);
+}
 assert.equal(renewed.ok, true, 'provider expiry supersedes stale configured metadata');
 assert.equal(renewed.report.tokenExpiry.source, 'meta-debug-token');
 assert.equal(renewed.report.tokenExpiry.daysRemaining, 60);

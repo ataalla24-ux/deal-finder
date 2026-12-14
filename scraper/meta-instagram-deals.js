@@ -7,7 +7,8 @@ import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary,
 import { dailyCoverage, coverageDay, coverageUsername } from './instagram-daily-coverage.js';
 import { reviewedFoodGuides, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
-import { VIENNA_TAG_COUNT, isRotatingHashtag, rotatingHashtags, viennaGraphHashtags, scanViennaHashtags } from './instagram-vienna-hashtags.js';
+import { FIXED_VIENNA_TAGS, VIENNA_TAG_COUNT, activeViennaTags, isRotatingHashtag, isViennaRotationActive,
+  viennaGraphHashtags, scanViennaHashtags } from './instagram-vienna-hashtags.js';
 import { centreProfiles } from './centre-merchant-catalog.js';
 import '../sentry/instrument.mjs';
 
@@ -289,10 +290,10 @@ export function buildConfig(env = process.env, now = new Date()) {
     instagramUserId: cleanText(env.INSTAGRAM_USER_ID || env.IG_USER_ID || '', 100),
     adSearchTerms,
     foodSourcesOnly: foodOnly,
-    hashtags: tags
+    hashtags: activeViennaTags(tags
       .map((item) => item.replace(/^#/, '').toLowerCase())
       .filter((item) => /^[a-z0-9_.äöüß]+$/i.test(item))
-      .slice(0, 30),
+      .slice(0, 30), now),
     explicitAccounts: parseList(env.META_INSTAGRAM_ACCOUNTS)
       .map((item) => item.replace(/^@/, '').toLowerCase())
       .filter((item) => /^[a-z0-9._]{1,30}$/i.test(item)),
@@ -1905,7 +1906,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   for (const tag of plannedHashtags) {
     if (globalError || budget.stats.stopped) break;
     // Recheck the live window even for an old configuration or a cached ID.
-    if (isRotatingHashtag(tag) && !rotatingHashtags(config.profileNow()).includes(tag)) continue;
+    if (!activeViennaTags([tag], config.profileNow()).length) continue;
     selectedHashtags.push(tag);
     try {
       let hashtagId = cleanText(hashtagIds[tag], 100);
@@ -2310,6 +2311,8 @@ export async function runMetaInstagramCollector(options = {}) {
   config.profileNow = options.profileNow || (() => options.now ? now : new Date());
   if (config.foodSourcesOnly && config.coverageMode) {
     config.hashtags = viennaGraphHashtags(config.hashtags, now, { expand: false });
+  } else {
+    config.hashtags = activeViennaTags(config.hashtags, now);
   }
   config.hashtagReviewFeedback = options.hashtagReviewFeedback
     || readJson(path.join(path.dirname(config.statePath), 'deal-review-feedback.json'), {}).events || [];
@@ -2506,6 +2509,7 @@ export async function runMetaInstagramCollector(options = {}) {
     if (config.foodSourcesOnly && config.coverageMode) {
       report.sources.instagramGraph.viennaHashtags = {
         catalogSize: VIENNA_TAG_COUNT,
+        ...(isViennaRotationActive(now) ? { cycleDays: 16, fixed: config.hashtags.filter(tag => FIXED_VIENNA_TAGS.includes(tag)) } : {}),
         rotating: config.hashtags.filter(isRotatingHashtag),
         freshReads: result.selectedHashtags.filter(tag => graphObservations.has(`#${tag}`)),
         captions: scanViennaHashtags(result.raw, graphObservations),

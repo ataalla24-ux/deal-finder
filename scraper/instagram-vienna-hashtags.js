@@ -27,13 +27,12 @@ const captionTerms = {
   gratis: ['gratis', 'gratisessen', 'gratiswien', 'gratisinwien', 'wiengratis'],
 };
 
-// The 18 original tags include all of Combined's permitted searches. The other
-// 12 slots alternate 2/1 starts per UTC day. Each closes after 21 h, leaving
-// 171 h before reuse (168 h plus 3 h, longer than the 65 min job). This bounds
-// searches AND cached-ID media requests even after a lost write or rerun.
-// Keep this sequence stable across deployments. Changes need a 7-day handoff.
+// Both Graph collectors and optional probes share this UTC schedule.
 const start = Date.parse('2026-12-14T20:00:00Z');
 const hour = 3600000;
+export const FIXED_VIENNA_TAGS = Object.freeze([
+  'wien', 'viennafood', 'wiengastro', 'wienfood', 'wienessen', 'wienisst',
+]);
 const searches = [
   ['newopeningvienna', 'opening'], ['wienrabatt', 'discount'],
   ['freevienna', 'free'], ['kostenloswien', 'kostenlos'],
@@ -43,13 +42,41 @@ const searches = [
   ['mittagsangebotwien', 'offer'], ['lunchdealvienna', 'offer'],
   ['viennadeals', 'offer'],
 ];
-const rotation = Array.from({ length: 24 }, (_, day) => {
-  const primary = day === 23 ? searches[12][0] : VIENNA_DISTRICTS[day][0];
-  return day % 2 ? [primary] : [primary, searches[day / 2][0]];
-});
-const extra = new Set(rotation.flat());
-export const VIENNA_TAG_COUNT = FOOD_GRAPH_HASHTAGS.length + extra.size;
-export const isRotatingHashtag = tag => extra.has(tag);
+// The first eight groups include the twelve former non-fixed core tags and
+// both terms already searched on launch day. Legacy jobs ended on day zero.
+// A group is available for 21 h. At the ninth opening the previous group
+// has been closed for 171 h, leaving over 168 h even after a 65 min job.
+// Six fixed + eight groups of three = 30, including retries and cached IDs.
+// Keep assignments stable across deployments. Revalidate any new handoff.
+const rotation = [
+  ['1010wien', 'newopeningvienna', '1020wien'],
+  ['1030wien', 'viennaeats', 'gratisinwien'],
+  ['1040wien', 'viennarestaurants', 'neueröffnungwien'],
+  ['1050wien', 'wienkaffee', 'gratiswien'],
+  ['mariahilf', 'wienfoodie', 'wiengratis'],
+  ['1070wien', 'wienergastro', 'wienangebot'],
+  ['josefstadt', 'essenwien', 'wienrabatt'],
+  ['alsergrund', 'wienstreetfood', 'freevienna'],
+  ['1100wien', '1110wien', 'kostenloswien'],
+  ['meidling', 'hietzing', 'wienangebote'],
+  ['1140wien', '1150wien', 'gratisessenwien'],
+  ['ottakring', 'hernals', 'spareninwien'],
+  ['währing', 'döbling', 'wiendeals'],
+  ['1200wien', 'floridsdorf', 'neueröffnungenwien'],
+  ['donaustadt', 'gutscheinwien', 'mittagsangebotwien'],
+  ['liesing', 'lunchdealvienna', 'viennadeals'],
+];
+const rotating = new Set(rotation.flat());
+export const VIENNA_TAG_COUNT = FIXED_VIENNA_TAGS.length + rotating.size;
+export const isRotatingHashtag = tag => rotating.has(tag);
+export const isViennaRotationActive = now => +now >= start;
+
+export function activeViennaTags(tags, now) {
+  if (!Number.isFinite(+now)) return [];
+  if (!isViennaRotationActive(now)) return [...tags];
+  const allowed = new Set([...FIXED_VIENNA_TAGS, ...rotatingHashtags(now)]);
+  return tags.filter(tag => allowed.has(tag));
+}
 
 export function rotatingHashtags(now) {
   const age = +now - start;
@@ -58,17 +85,15 @@ export function rotatingHashtags(now) {
 }
 
 export function viennaGraphHashtags(value, now, { expand = true } = {}) {
-  const active = rotatingHashtags(now);
   const input = Array.isArray(value) ? value : String(value || '').split(/[\s,;]+/);
   const requested = new Set(input.map(tag => String(tag).trim().replace(/^#/, '').toLowerCase()).filter(Boolean));
-  const core = FOOD_GRAPH_HASHTAGS.filter(tag => requested.has(tag));
-  const explicit = [...requested].some(isRotatingHashtag);
-  // Only an empty variable or the entire legacy production list opts into
-  // automatic expansion. Never add anything to a restricted runtime config.
-  if (expand && (!requested.size || (core.length === FOOD_GRAPH_HASHTAGS.length && !explicit))) {
-    return [...FOOD_GRAPH_HASHTAGS, ...active];
-  }
-  return [...core, ...active.filter(tag => requested.has(tag))];
+  // The full old 18-tag deployment variable opts into the shared plan.
+  // A custom subset must never gain tags, even when none are due.
+  const full = expand && (!requested.size || (requested.size === FOOD_GRAPH_HASHTAGS.length
+    && FOOD_GRAPH_HASHTAGS.every(tag => requested.has(tag))));
+  const available = isViennaRotationActive(now)
+    ? [...FIXED_VIENNA_TAGS, ...rotatingHashtags(now)] : FOOD_GRAPH_HASHTAGS;
+  return available.filter(tag => full || requested.has(tag));
 }
 
 const areaByTag = new Map();

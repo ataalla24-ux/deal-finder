@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DAILY_GUIDE_GOAL } from '../scraper/instagram-food-bloggers.js';
-import { VIENNA_TAG_COUNT, rotatingHashtags } from '../scraper/instagram-vienna-hashtags.js';
+import { FIXED_VIENNA_TAGS, VIENNA_TAG_COUNT, rotatingHashtags } from '../scraper/instagram-vienna-hashtags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +43,15 @@ if (tags) {
   const observed = (report.sources.instagramGraph.coverage || [])
     .filter(row => row.pages > 0 && !row.cacheHit && row.source?.startsWith('#')).map(row => row.source.slice(1));
   const active = rotatingHashtags(Date.parse(report.generatedAt));
+  if (tags.cycleDays !== undefined) {
+    const configured = [...(tags.fixed || []), ...(rotating || [])];
+    const planned = report.sources.instagramGraph.plannedHashtags;
+    if (tags.cycleDays !== 16 || !Array.isArray(tags.fixed) || tags.fixed.some(tag => !FIXED_VIENNA_TAGS.includes(tag))
+        || new Set(configured).size !== configured.length || configured.length !== report.discoveryBudget.hashtagPoolSize
+        || !Array.isArray(planned) || planned.some(tag => !configured.includes(tag))
+        || report.selectedHashtags.some(tag => !planned.includes(tag))) fail('invalid Instagram rotation selection');
+    tagLines.push(`- Shared rotation — ${tags.cycleDays} days, ${tags.fixed.length} fixed terms, active group ${rotating.map(t => '#' + t).join(', ') || 'closed'}.`);
+  }
   const validCounts = (counts, validKey) => counts && typeof counts === 'object' && !Array.isArray(counts)
     && Object.entries(counts).every(([key, n]) => validKey(key) && Number.isSafeInteger(n) && n > 0 && n <= captions.matched);
   if (tags.catalogSize !== VIENNA_TAG_COUNT || !Array.isArray(rotating) || new Set(rotating).size !== rotating.length

@@ -1,4 +1,5 @@
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout } from '../scraper/instagram-shared-quota.js';
+import { FIXED_VIENNA_TAGS } from '../scraper/instagram-vienna-hashtags.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -458,7 +459,13 @@ async function runCheck(options = {}) {
     }
   }
 
-  if (config.hashtagTest) {
+  if (config.hashtagTest && !FIXED_VIENNA_TAGS.includes(config.hashtagTest)) {
+    addCheck(report, {
+      name: 'hashtag-search',
+      status: 'skipped',
+      detail: 'Optional probes are restricted to the six fixed Vienna hashtags.',
+    });
+  } else if (config.hashtagTest) {
     try {
       const search = await fetchMetaJson(graphUrl(config, '/ig_hashtag_search', {
         user_id: igUserId,

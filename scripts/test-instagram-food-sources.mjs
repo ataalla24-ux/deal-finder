@@ -13,7 +13,7 @@ assert.deepEqual(selectInstagramFoodAccounts([{
 import { buildConfig, loadAccountCatalog, runMetaInstagramCollector } from '../scraper/meta-instagram-deals.js';
 import { selectCoverageAccounts, selectCoverageHashtags } from '../scraper/instagram-source-scheduler.js';
 import { runWienDealsCombined } from '../scraper/wien-deals-combined.js';
-import { VIENNA_TAG_COUNT, rotatingHashtags, captionHashtags, scanViennaHashtags } from '../scraper/instagram-vienna-hashtags.js';
+import { FIXED_VIENNA_TAGS, VIENNA_TAG_COUNT, activeViennaTags, rotatingHashtags, captionHashtags, scanViennaHashtags } from '../scraper/instagram-vienna-hashtags.js';
 
 const now = new Date('2026-10-30T14:00:00Z');
 
@@ -26,13 +26,15 @@ const rotationConfig = {
 
 test('the full production list enables rotation, restricted lists and Combined stay restricted', () => {
   const full = env => buildConfig(env, new Date(rotationStart)).hashtags;
-  assert.deepEqual(full(rotationConfig), [...FOOD_GRAPH_HASHTAGS, '1010wien', 'newopeningvienna']);
+  assert.deepEqual(FIXED_VIENNA_TAGS, ['wien','viennafood','wiengastro','wienfood','wienessen','wienisst']);
+  assert.deepEqual(full(rotationConfig), [...FIXED_VIENNA_TAGS, '1010wien', 'newopeningvienna', '1020wien']);
   assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: '' }), full(rotationConfig));
   assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: '#wienessen,unknown' }), ['wienessen']);
   assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: 'freevienna' }), []);
   assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: '#1010WIEN, #wien, #1230Wien' }), ['wien', '1010wien']);
   assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_HASHTAGS: 'sommerinwien' }), []);
-  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_MAX_COVERAGE: '0' }), FOOD_GRAPH_HASHTAGS);
+  assert.deepEqual(full({ ...rotationConfig, META_INSTAGRAM_MAX_COVERAGE: '0' }).sort(), [...FIXED_VIENNA_TAGS].sort());
+  assert.deepEqual(full({ META_INSTAGRAM_HASHTAGS: 'unknown,gratiswien,wienfood,wienaktion' }), ['wienfood']);
   assert.deepEqual(foodGraphHashtags('1010wien,gratisessenwien', COMBINED_FOOD_HASHTAGS), COMBINED_FOOD_HASHTAGS);
   assert.deepEqual(rotatingHashtags(rotationStart - 1), []);
   assert.deepEqual(rotatingHashtags(rotationStart + 21 * hour), []);
@@ -40,21 +42,25 @@ test('the full production list enables rotation, restricted lists and Combined s
 });
 
 test('each rolling seven days stays within 30 including Combined, reruns, retries and late media fetches', () => {
-  const all = new Set(FOOD_GRAPH_HASHTAGS);
-  const window = new Map();
+  const all = new Set(FIXED_VIENNA_TAGS);
+  const legacy = [...FOOD_GRAPH_HASHTAGS, '1010wien', 'newopeningvienna'];
+  const window = new Map(legacy.map(tag => [tag, rotationStart + 21 * hour + 65 * 60_000]));
   const topics = new Set();
   const areas = new Set();
   const finishDelay = 65 * 60_000;
   // A new distinct tag can only increase the rolling union at its opening.
   // Assume every search is used at both extremes, even with no saved state.
-  for (let day = 0; day < 3 * 24; day++) {
+  for (let day = 0; day < 6 * 16; day++) {
     const start = rotationStart + day * 24 * hour;
     const end = start + 21 * hour - 1;
     const active = rotatingHashtags(start);
     assert.deepEqual(rotatingHashtags(end), active);
     assert.deepEqual(rotatingHashtags(end + 1), []);
     assert.deepEqual(rotatingHashtags(start + 24 * hour - 1), []);
-    assert.equal(active.length, day % 2 ? 1 : 2);
+    assert.equal(active.length, 3);
+    assert.equal(new Set(active).size, 3);
+    if (day < 16) assert(active.every(tag => !all.has(tag)));
+    else assert.deepEqual(active, rotatingHashtags(start - 16 * 24 * hour));
     for (const [tag, last] of window) if (start - last > 168 * hour) window.delete(tag);
     for (const tag of active) {
       window.set(tag, end + finishDelay);
@@ -63,10 +69,16 @@ test('each rolling seven days stays within 30 including Combined, reruns, retrie
       hits.topics.forEach(t => topics.add(t));
       hits.districts.forEach(n => areas.add(n));
     }
-    const union = new Set([...COMBINED_FOOD_HASHTAGS, ...FOOD_GRAPH_HASHTAGS, ...window.keys()]);
+    const combined = activeViennaTags(COMBINED_FOOD_HASHTAGS, start);
+    const union = new Set([...combined, ...FIXED_VIENNA_TAGS, ...window.keys()]);
     assert(union.size <= 30, day + ' would search ' + union.size);
-    if (day === 23) {
+    if (day === 7) {
+      assert.equal(union.size, 30);
+      assert(legacy.every(tag => all.has(tag)));
+    }
+    if (day === 15) {
       assert.equal(all.size, 54);
+      assert(FOOD_GRAPH_HASHTAGS.every(tag => all.has(tag)));
       assert.equal(areas.size, 23);
       assert.deepEqual([...topics].sort(), ['discount', 'free', 'gratis', 'kostenlos', 'offer', 'opening']);
     }
@@ -77,9 +89,10 @@ test('each rolling seven days stays within 30 including Combined, reruns, retrie
 test('real scheduler gives all 23 districts and 13 topics a turn inside existing food, retry and discovery rules', () => {
   const state = { hashtagPerformance: {} };
   const reached = new Set();
-  for (let step = 0; step < 24 * 24; step++) {
+  for (let step = 0; step < 16 * 24; step++) {
     const now = new Date(rotationStart + step * hour);
     const config = buildConfig(rotationConfig, now);
+    assert.deepEqual(config.hashtags, [...FIXED_VIENNA_TAGS, ...rotatingHashtags(now)]);
     const tags = selectCoverageHashtags(config.hashtags, config, state, now);
     assert(tags.length <= 8);
     assert(tags.filter(tag => !isDedicatedFoodHashtag(tag)).length <= 2);
@@ -130,7 +143,7 @@ test('collector searches new tags, respects holds, cached IDs and cutoffs and ne
   const now = new Date(rotationStart + hour);
   const config = {
     ...buildConfig(rotationConfig, now), instagramAccessToken: 'FAKE', instagramUserId: '123',
-    hashtags: rotatingHashtags(now), statePath: file('state'), reportPath: file('report'), graphEvidencePath: file('evidence'),
+    hashtags: ['1010wien','newopeningvienna'], statePath: file('state'), reportPath: file('report'), graphEvidencePath: file('evidence'),
     outputPath: file('output'), mediaOcrEnabled: false, mediaLlmEnabled: false, maxGraphRequests: 8,
   };
   const simulate = async ({ state = {}, clock = now, stop = false } = {}) => {
@@ -171,13 +184,18 @@ test('collector searches new tags, respects holds, cached IDs and cutoffs and ne
   assert.equal(held.calls.length, 1);
   assert.deepEqual(held.graph.viennaHashtags.freshReads, []);
   assert.equal(held.graph.requestBudget.stopped, true);
+  config.hashtags = rotatingHashtags(now);
+  const resume = await simulate({ state: { hashtagPerformance: Object.fromEntries(first.graph.viennaHashtags.freshReads
+    .map(tag => [tag, {lastRunAt: now.toISOString()}])) } });
+  assert.deepEqual(resume.graph.viennaHashtags.freshReads, ['1020wien']);
+  assert.equal(resume.graph.viennaHashtags.cycleDays, 16);
   config.hashtags = ['#FREEVIENNA', ' freevienna ', 'unknown', '1190wien'];
   const outside = await simulate();
   assert.equal(outside.calls.length, 0);
   assert.deepEqual(outside.graph.plannedHashtags, []);
 });
 
-test('both Graph searches share a bounded evergreen pool already used by these jobs', () => {
+test('both deployment variables retain their legacy lists and food-only constraints', () => {
   const previousUnion = new Set('gratiswien gratisinwien wiengastro wienessen wienkaffee wienaktion wienrabatt wiengutschein neueröffnungwien wienangebote wienangebot wiengratis viennadeals wienerdeals happyhourvienna wien vienna viennafood wienevents wientipps wienfamilie sommerinwien wienergastro essenwien viennaeats viennaevents viennarestaurants wienfood wienisst wienfoodie wienstreetfood'.split(' '));
   assert.equal(previousUnion.size, 31);
   assert.equal(FOOD_GRAPH_HASHTAGS.length, 18);
@@ -188,6 +206,87 @@ test('both Graph searches share a bounded evergreen pool already used by these j
   const config = buildConfig({ META_INSTAGRAM_FOOD_SOURCES_ONLY: '1', META_INSTAGRAM_HASHTAGS: 'sommerinwien,wienevents,wienessen,viernamystery' }, now);
   assert.deepEqual(config.hashtags, ['wienessen']);
   assert.deepEqual(foodGraphHashtags('sommerinwien'), [...FOOD_GRAPH_HASHTAGS]);
+});
+
+test('Combined and main share one 16-day window, including through UTC hour changes and Vienna DST', async () => {
+  const started = Date.parse('2026-12-14T20:00:00Z');
+  const hour = 3600000;
+  const calls = new Set();
+  for (const day of [...Array.from({ length: 16 }, (_, index) => index),103,104,105,314,315,316]) {
+    const now = new Date(started + day * 24 * hour + hour);
+    const sent = [];
+    const result = await runWienDealsCombined({
+      now, write: false, env: { INSTAGRAM_ACCESS_TOKEN: 'FAKE', INSTAGRAM_USER_ID: '123',
+        META_INSTAGRAM_FOOD_SOURCES_ONLY: '1', WIEN_COMBINED_GRAPH_HASHTAGS: COMBINED_FOOD_HASHTAGS.join(',') },
+      scanState: { version: 1, sources: {} }, metaState: {},
+      fetchImpl: async url => {
+        const u = new URL(url);
+        if (u.pathname.endsWith('/ig_hashtag_search')) {
+          const tag = u.searchParams.get('q');
+          calls.add(tag);
+          sent.push(tag);
+          return Response.json({ data: [{ id: '456' }] });
+        }
+        assert(u.pathname.endsWith('/recent_media'));
+        return Response.json({ data: [] });
+      },
+    });
+    const main = buildConfig(rotationConfig, now).hashtags;
+    const expected = COMBINED_FOOD_HASHTAGS.filter(tag => main.includes(tag));
+    assert.deepEqual([...sent].sort(), [...expected].sort());
+    assert.deepEqual(result.report.hashtags, sent);
+    assert.deepEqual(result.report.pausedHashtags, COMBINED_FOOD_HASHTAGS.filter(tag => !expected.includes(tag)));
+    assert.equal(result.report.requestBudget.requests, 2 * sent.length);
+    assert(sent.length >= 3 && sent.length <= 4);
+  }
+  assert.deepEqual([...calls].sort(), [...COMBINED_FOOD_HASHTAGS].sort());
+});
+
+test('Combined waits for inactive, held or closing sources without widening a subset or erasing valid deals', async () => {
+  const now = new Date(rotationStart + hour);
+  const prior = { id: 'held', originSource: 'Wien Deals Combined Graph', viennaVerified: true,
+    sourcePublishedAt: now.toISOString(), expires: new Date(+now + 10 * hour).toISOString(),
+    url: 'https://www.instagram.com/p/StillGood123/', title: '1+1 Pizza', description: '1+1 Pizza Wien',
+    evidence: { sourceName: '#wienkaffee', mediaId: '4343' } };
+  const expired = { ...prior, id:'expired', url: 'https://www.instagram.com/p/OldOffer123/',
+    expires: new Date(+now - hour).toISOString(), evidence: { ...prior.evidence, mediaId: '4656' } };
+  async function check(list, options = {}) {
+    const sent = [];
+    const {report, payload} = await runWienDealsCombined({
+      now, write: false, env: { INSTAGRAM_ACCESS_TOKEN: 'FAKE', INSTAGRAM_USER_ID: '123',
+        META_INSTAGRAM_FOOD_SOURCES_ONLY: '1', WIEN_COMBINED_GRAPH_HASHTAGS: list },
+      scanState: { version: 1, sources: {} }, metaState: {}, previousPayload: { deals:[prior,expired] },
+      fetchImpl: async url => {
+        const u = new URL(url);
+        sent.push(u.searchParams.get('q') || u.pathname);
+        return Response.json({ data: u.pathname.endsWith('/ig_hashtag_search') ? [{ id: '1234' }] : [] });
+      }, ...options,
+    });
+    return {sent, report, payload};
+  }
+  const paused = await check('wienkaffee');
+  assert.equal(paused.report.status, 'deferred');
+  assert.equal(paused.report.budgetDeferred, false);
+  assert.equal(paused.report.windowDeferred, true);
+  assert.equal(paused.report.retainedPreviousDeals, 1);
+  assert.deepEqual(paused.sent, []);
+  const partial = await check('wienkaffee,wienfood');
+  assert.deepEqual(partial.report.hashtags, ['wienfood']);
+  assert.deepEqual(partial.payload.deals, [prior]);
+  const held = await check('viennafood', { metaState:{ sourceFailures:{ hashtags:{
+    viennafood: { cooldownUntil: new Date(+now + hour).toISOString() },
+  } } } });
+  assert.deepEqual(held.sent, []);
+  const legacyHold = await check('viennafood', { metaState:{ sourceFailures:{ hashtags:{
+    viennafood: { code:'110', lastAt: new Date(+now - 50 * hour).toISOString(),
+      cooldownUntil: new Date(+now - hour).toISOString() },
+  } } } });
+  assert.deepEqual(legacyHold.sent, []);
+  assert.deepEqual((await check('###bad')).sent, []);
+  const closing = await check('viennaeats', { now:new Date(rotationStart + 25 * hour),
+    clock: () => new Date(rotationStart + 45 * hour) });
+  assert.deepEqual(closing.sent, []);
+  assert.equal(closing.report.windowDeferred, true);
 });
 
 test('Combined filters stale variable overrides before requesting hashtags', async () => {

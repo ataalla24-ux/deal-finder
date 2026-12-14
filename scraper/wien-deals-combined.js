@@ -10,9 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { canonicalInstagramPostKey } from './deal-evidence-utils.js';
 import { isFoodDrinkSource } from './food-discovery-utils.js';
 import { COMBINED_FOOD_HASHTAGS, foodGraphHashtags, isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
+import { activeViennaTags, isViennaRotationActive } from './instagram-vienna-hashtags.js';
 import {
   buildConfig,
   normalizeGraphMediaItem,
+  pruneSourceFailures,
 } from './meta-instagram-deals.js';
 import {
   enrichInstagramGraphMedia,
@@ -66,7 +68,7 @@ function parseHashtags(value) {
     .split(/[\s,;]+/)
     .map((entry) => entry.replace(/^#/, '').trim().toLowerCase())
     .filter((entry) => /^[a-z0-9_.äöüß-]{2,80}$/i.test(entry));
-  return [...new Set(hashtags.length > 0 ? hashtags : DEFAULT_HASHTAGS)].slice(0, 20);
+  return [...new Set(String(value || '').trim() ? hashtags : DEFAULT_HASHTAGS)].slice(0, 20);
 }
 
 export function orderCombinedHashtags(hashtags, scanStore) {
@@ -251,15 +253,22 @@ function isQuotaDeferral(error) {
 export async function runWienDealsCombined(options = {}) {
   const env = options.env || process.env;
   const now = options.now instanceof Date ? options.now : new Date();
+  const clock = options.clock || (() => options.now ? now : new Date());
   const accessToken = cleanText(env.INSTAGRAM_ACCESS_TOKEN || env.INSTAGRAM_GRAPH_ACCESS_TOKEN, 1000);
   const userId = cleanText(env.INSTAGRAM_USER_ID || env.INSTAGRAM_GRAPH_USER_ID, 120);
   const graphVersion = cleanText(env.META_GRAPH_VERSION || 'v26.0', 20);
   // Use a food-only subset of the main collector's reviewed hashtag pool.
   let hashtags = parseHashtags(env.WIEN_COMBINED_GRAPH_HASHTAGS);
   if (env.META_INSTAGRAM_FOOD_SOURCES_ONLY === '1') {
-    hashtags = foodGraphHashtags(hashtags, COMBINED_FOOD_HASHTAGS).filter(isDedicatedFoodHashtag);
-    if (!hashtags.length) hashtags = [...COMBINED_FOOD_HASHTAGS];
+    hashtags = foodGraphHashtags(hashtags, []).filter(isDedicatedFoodHashtag);
   }
+  // Combined may search only the intersection of its own list and the same
+  // window as the main collector. An empty intersection must not widen it.
+  const configuredTags = hashtags;
+  const failures = isViennaRotationActive(now)
+    ? pruneSourceFailures((options.metaState || readJson(META_STATE_PATH))?.sourceFailures, now).hashtags : {};
+  hashtags = activeViennaTags(configuredTags, now).filter(tag => !(Date.parse(failures[tag]?.cooldownUntil) > +now));
+  const pausedTags = new Set(configuredTags.filter(tag => !hashtags.includes(tag)));
   const maxMediaPerHashtag = Math.max(5, Math.min(50, Number(env.WIEN_COMBINED_MEDIA_PER_HASHTAG || 30)));
   const maxDeals = Math.max(1, Math.min(80, Number(env.WIEN_COMBINED_MAX_DEALS || 40)));
   const timeoutMs = Math.max(3000, Number(env.WIEN_COMBINED_GRAPH_TIMEOUT_MS || 12000));
@@ -304,6 +313,10 @@ export async function runWienDealsCombined(options = {}) {
   let quotaPause = null;
 
   for (const hashtag of hashtags) {
+    if (!activeViennaTags([hashtag], clock()).length) {
+      pausedTags.add(hashtag);
+      continue;
+    }
     try {
       let hashtagId = '';
       const scan = await scanGraphSource({
@@ -391,6 +404,12 @@ export async function runWienDealsCombined(options = {}) {
   const incompleteHashtags = new Set(sourceResults
     .filter(source => ['partial', 'deferred'].includes(source.status) || source.coverage?.incomplete)
     .map(source => `#${source.hashtag}`));
+  // Absence from today's window supplies no evidence that an earlier offer
+  // has ended. The normal expiry, age, origin and dedup guards still apply.
+  for (const tag of pausedTags) incompleteHashtags.add('#' + tag);
+  const pausedHashtags = [...pausedTags];
+  const windowDeferred = sourceResults.length === 0;
+  hashtags = hashtags.filter(tag => !pausedTags.has(tag));
   const previousByPost = new Map(previousDeals.map(deal => [canonicalInstagramPostKey(deal.url), deal]));
   const previousByMedia = new Map(previousDeals.filter(deal => deal.evidence?.mediaId)
     .map(deal => [deal.evidence.mediaId, deal]));
@@ -412,15 +431,19 @@ export async function runWienDealsCombined(options = {}) {
   const successfulSources = sourceResults.filter((source) => ['ok', 'partial'].includes(source.status)).length;
   const failedSources = sourceResults.filter((source) => ['error', 'partial'].includes(source.status));
   if (successfulSources === 0) {
-    const deferred = budgetDeferred && failedSources.length === 0;
+    const deferred = windowDeferred || (budgetDeferred && failedSources.length === 0);
     const heldDeals = deferred ? [...retained.values()].slice(0, maxDeals) : [];
     const report = {
       generatedAt: now.toISOString(),
       status: deferred ? 'deferred' : 'failed',
-      message: deferred
+      message: windowDeferred
+        ? `No configured hashtag is currently eligible. ${heldDeals.length} still-valid prior deal(s) retained.`
+        : deferred
         ? `Graph hashtag collection deferred by quota. ${heldDeals.length} still-valid prior deal(s) retained.`
         : 'No Graph hashtag source completed successfully; last-good output was preserved.',
       hashtags,
+      pausedHashtags,
+      windowDeferred,
       fetchedPosts,
       cachedGraphPosts,
       totalDeals: 0,
@@ -590,6 +613,8 @@ export async function runWienDealsCombined(options = {}) {
     status,
     message: `${currentDeals.length} evidence-checked Graph deal(s) from this scan, ${retainedDeals.length} retained from earlier runs, ${rescuedDeals} recovered from media.`,
     hashtags,
+    pausedHashtags,
+    windowDeferred,
     fetchedPosts,
     cachedGraphPosts,
     uniquePosts: uniqueEntries.length,
@@ -655,7 +680,7 @@ export function buildWienCombinedPipelineReport(result, { startedAt = RUN_STARTE
       quotaRetryAt: result.report.sharedQuota?.retryAt || '',
       cachedGraphPosts: result.report.cachedGraphPosts,
       retainedPreviousDeals: result.report.retainedPreviousDeals || 0,
-      skipImmediateDispatch: result.report.budgetDeferred && result.report.fetchedPosts === result.report.cachedGraphPosts,
+      skipImmediateDispatch: result.report.windowDeferred || (result.report.budgetDeferred && result.report.fetchedPosts === result.report.cachedGraphPosts),
       rescueEligible: result.report.rescueEligible || 0,
       rescuedDeals: result.report.rescuedDeals || 0,
       mediaAnalyzed: result.report.mediaEvidence?.analyzed || 0,

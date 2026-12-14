@@ -62,8 +62,8 @@ event snapshot from before the preceding serialized job saved its scan state.
 ## Hashtags and cost controls
 
 The [Vienna hashtag rotation](instagram-graph-coverage.md#vienna-hashtag-rotation)
-keeps 18 tags available and rotates 36 additional terms through the other
-12 slots. Combined uses a subset of the 18. Both workflows together stay
+keeps six tags available and rotates 48 additional terms in 16 days.
+Combined uses a subset of the active terms. Both workflows together stay
 within 30 distinct hashtags per connected account per rolling seven days.
 
 Choose up to eight due tags per run: reward fresh candidate yield with sample
