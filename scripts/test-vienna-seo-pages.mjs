@@ -15,7 +15,7 @@ const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
   'guenstig-essen-wien': '2026-12-03',
-  'geburtstag-gratis-wien': '2026-12-10',
+  'geburtstag-gratis-wien': '2026-12-14',
   'kinodonnerstag-wien-drei': '2026-11-28',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
   'silvester-wien-gratis': '2026-12-02',
@@ -25,6 +25,7 @@ const guideDates = {
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-14',
   'restaurant-gutscheine-wien': '2026-12-03',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
+  'rudolfsheim-fuenfhaus-1150-wien-angebote': '2026-12-14',
   ...Object.fromEntries(newDistrictGuides.map(({ slug, reviewedOn = districtReviewDay }) => [slug, reviewedOn])),
 };
 const slugs = Object.keys(guideDates);
@@ -41,11 +42,11 @@ for (const slug of slugs) {
   const entry = sitemap('url').filter((_, element) => sitemap(element).find('loc').text() === canonical);
   assert.equal(entry.length, 1, `${slug}: one sitemap entry`);
   const modified = guideDates[slug];
-  assert.equal(entry.find('lastmod').text(), modified);
+  assert.equal(entry.find('lastmod').text(), modified, `${slug}: sitemap lastmod`);
   const graph = JSON.parse($('script[type="application/ld+json"]').text())['@graph'];
   const article = graph.find(item => item['@type'] === 'Article');
   assert.equal(article.mainEntityOfPage, canonical);
-  assert.equal(article.dateModified, modified);
+  assert.equal(article.dateModified, modified, `${slug}: article dateModified`);
   const body = normalize($('.article-body').text());
   for (const question of graph.find(item => item['@type'] === 'FAQPage').mainEntity) {
     assert.ok(body.includes(normalize(question.name)), `${slug}: visible FAQ question`);
@@ -90,16 +91,22 @@ assert.match(favoriten('#gratis').nextUntil('h2').text(), /Kurpark Oberlaa.*Ada-
 const newDistrictChecks = [
   [districtGuides[2], /30\. September 2027.*Vorgartenstraße 144.*5 €.*Straße des 1\. Mai 114.*31\. Dezember 2026/s,
     /Wurstelpraters.*kostenlos.*Augarten.*7:00 bis 17:30 Uhr/s],
-  [districtGuides[3], /Europaplatz 1.*31\. Dezember 2026.*am selben Tag.*ab 50 €.*Märzstraße 108.*20 € Rabatt ab 40 €.*genau am Geburtstag/s,
+  [districtGuides[3], /Europaplatz 1.*31\. Dezember 2026.*am selben Tag.*ab 50 €.*Märzstraße 108.*20 € Geburtstagsrabatt ab einer Rechnung von 50 €.*genaues Zeitfenster.*nicht ausgewiesen/s,
     /Rosinagasse 4.*15:30 bis 17:30 Uhr.*Auer-Welsbach-Park/s],
   [districtGuides[4], /Weingartenallee 22.*31\. Dezember 2026.*nur beim Essen im Restaurant.*Sverigestraße 1A.*10:30 Uhr.*2\. Jänner 2027/s,
     /ArbeiterInnenstrand.*kostenlos.*Kagraner Platz 53–54.*14 bis 16 Uhr/s],
 ];
 for (const [slug, dealFacts, freeTips] of newDistrictChecks) {
   const $ = load(fs.readFileSync(path.join(docs, 'blog', `${slug}.html`), 'utf8'));
-  assert.match($('#deals').nextUntil('h2').text(), dealFacts);
+  const deals = $('#deals').nextUntil('h2');
+  assert.match(deals.text(), dealFacts);
   assert.match($('#gratis').nextUntil('h2').text(), freeTips);
-  assert.equal($('#deals').nextUntil('h2').find('time').attr('datetime'), '2026-12-03');
+  assert.equal(deals.find('time[datetime="2026-12-03"]').length, 1, slug);
+  if (slug === 'rudolfsheim-fuenfhaus-1150-wien-angebote') {
+    const vietSoup = deals.find('a[href="https://vietsoup.at/"]').closest('p');
+    assert.equal(vietSoup.find('time').attr('datetime'), guideDates[slug]);
+    assert.equal(vietSoup.find('a[href="geburtstag-gratis-wien.html#vietsoup"]').length, 1);
+  }
 }
 
 const kino = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[2]}.html`), 'utf8'));
