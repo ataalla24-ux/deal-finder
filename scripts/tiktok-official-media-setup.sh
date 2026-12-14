@@ -9,8 +9,17 @@ mkdir -m 700 -- "$root"
 cd "$root"
 sudo apt-get -qq update
 sudo apt-get -qq install -y --no-install-recommends \
-  cmake g++ make ffmpeg tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng espeak-ng fonts-dejavu-core util-linux bubblewrap
+  cmake g++ make ffmpeg tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng espeak-ng fonts-dejavu-core util-linux
 
+# A local empty filesystem for the already installed runner binaries.
+# No external container image or Docker socket is exposed to the decoder.
+mkdir -p fs/{work,usr,etc,tmp}
+chmod 755 fs fs/{work,usr,etc,tmp}
+ln -s usr/bin fs/bin
+ln -s usr/lib fs/lib
+ln -s usr/lib64 fs/lib64
+touch fs/etc/ld.so.cache fs/ggml-base.bin fs/whisper-cli
+tar -C fs -cf - . | docker image import - freefinder-media:local
 (cd "$project" && node --input-type=module -e "import {assertMediaIsolation} from './scripts/tiktok-official-media.mjs'; await assertMediaIsolation();")
 echo 'Verified media runner UID and zero effective, permitted and bounding capabilities'
 

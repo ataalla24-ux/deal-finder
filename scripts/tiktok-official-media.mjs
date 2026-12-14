@@ -27,26 +27,25 @@ async function mediaBytes(source, temp) {
 }
 
 function sandbox(dir,temp,program,args,timeout) {
-  const cmd = ['/usr/bin/bwrap','--die-with-parent','--new-session','--unshare-net','--unshare-pid',
-    '--unshare-ipc','--unshare-uts','--clearenv','--setenv','PATH','/usr/bin:/bin',
-    '--setenv','LANG','C.UTF-8','--setenv','OMP_THREAD_LIMIT','1','--setenv','OPENBLAS_NUM_THREADS','1',
-    '--ro-bind','/usr','/usr','--symlink','usr/bin','/bin','--symlink','usr/lib','/lib',
-    '--symlink','usr/lib64','/lib64','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',
-    '--dev','/dev','--proc','/proc','--tmpfs','/tmp','--bind',dir,'/work','--chdir','/'];
+  // The runner starts the container directly with a numeric unprivileged
+  // UID. There is no root-to-user transition inside the media sandbox.
+  const cmd=['run','--rm','--pull=never','--network=none','--read-only','--cap-drop=ALL',
+    '--security-opt=no-new-privileges','--user='+process.getuid()+':'+process.getgid(),
+    '--memory=2g','--pids-limit=64','--cpus=2','--log-driver=none',
+    '--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777',
+    '--env=LANG=C.UTF-8','--env=OMP_THREAD_LIMIT=1','--env=OPENBLAS_NUM_THREADS=1',
+    '--mount=type=bind,src=/usr,dst=/usr,readonly',
+    '--mount=type=bind,src=/etc/ld.so.cache,dst=/etc/ld.so.cache,readonly',
+    '--mount=type=bind,src='+dir+',dst=/work','--workdir=/work'];
   if (program==='whisper-cli') {
     for (const name of ['whisper-cli','ggml-base.bin'])
-      cmd.push('--ro-bind',path.join(temp,'tiktok-local-tools',name),'/'+name);
+      cmd.push('--mount=type=bind,src='+path.join(temp,'tiktok-local-tools',name)+',dst=/'+name+',readonly');
   }
-  // Root only sets up the mount and network namespaces on the hosted VM.
-  // Drop to the unprivileged runner user before any media parser executes.
-  cmd.push('--',
-    '/usr/bin/setpriv','--reuid='+process.getuid(),'--regid='+process.getgid(),'--clear-groups','--no-new-privs',
-    '--bounding-set=-all','--inh-caps=-all','--ambient-caps=-all','--',
-    // /work is a mode-0700 directory owned by the unprivileged user.
-    // Enter it only after dropping privileges, never broaden access.
-    '/usr/bin/env','--chdir=/work','/usr/bin/prlimit','--as=3221225472','--fsize=8388608','--core=0','--cpu='+Math.ceil(timeout/1000*2),'--',
+  cmd.push('freefinder-media:local','/usr/bin/prlimit','--as=3221225472','--fsize=8388608',
+    '--core=0','--cpu='+Math.ceil(timeout/1000*2),'--',
+    '/usr/bin/timeout','--kill-after=1s',String(Math.max(1,Math.floor(timeout/1000)))+'s',
     program==='whisper-cli' ? '/whisper-cli' : '/usr/bin/'+program,...args);
-  return ['-n',...cmd];
+  return cmd;
 }
 
 // Verify the process identity and all capability sets before using any media.
@@ -55,8 +54,8 @@ export async function assertMediaIsolation(temp=process.env.RUNNER_TEMP) {
   try {
     const uid=process.getuid();
     if (!uid) throw Error('unprivileged-user-required');
-    const {stdout}=await execute('/usr/bin/sudo',sandbox(dir,temp,'cat',['/proc/self/status'],3000),
-      {cwd:dir,env:{PATH:'/usr/bin:/bin'},maxBuffer:65536,timeout:4000});
+    const {stdout}=await execute('/usr/bin/docker',sandbox(dir,temp,'cat',['/proc/self/status'],3000),
+      {cwd:dir,env:{PATH:'/usr/bin:/bin'},maxBuffer:65536,timeout:10000});
     const ids=stdout.match(/^Uid:\s+([\d \t]+)$/m)?.[1]?.trim().split(/\s+/);
     const caps=[...stdout.matchAll(/^Cap(?:Inh|Prm|Eff|Bnd|Amb):\s+(\w+)$/gm)];
     if (ids?.length!==4 || !ids.every(n=>+n===uid) || !/^NoNewPrivs:\s+1$/m.test(stdout) ||
@@ -78,7 +77,7 @@ export async function analyzeTikTokMedia(source,{exec=execute,temp=process.env.R
     const run=async (program,args,limit)=>{
       const timeout=Math.floor(Math.min(limit,deadline-performance.now()));
       if(timeout<=0) throw Error('deadline');
-      const result=await exec('/usr/bin/sudo',sandbox(dir,temp,program,args,timeout),
+      const result=await exec('/usr/bin/docker',sandbox(dir,temp,program,args,timeout),
         {cwd:dir,env:{PATH:'/usr/bin:/bin'},maxBuffer:65536,timeout,killSignal:'SIGKILL',encoding:'utf8'});
       return result.stdout;
     };

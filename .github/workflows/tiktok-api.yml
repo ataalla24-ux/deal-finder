@@ -43,6 +43,9 @@ jobs:
         run: |
           bash scripts/tiktok-official-media-setup.sh
           TIKTOK_MEDIA_CALIBRATION=1 node --test scripts/test-tiktok-official-media.mjs
+      - name: Stop manual full tests before API calls on a failed calibration
+        if: github.event_name == 'workflow_dispatch' && inputs.resume_only != true && steps.tools.outcome != 'success'
+        run: exit 1
       - name: Read authorized public TikTok data
         env:
           TIKTOK_API_REVIEW_KEY: ${{ secrets.TIKTOK_API_REVIEW_KEY }}

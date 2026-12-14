@@ -21,14 +21,13 @@ test('MP4 analysis omits credentials, forbids network and external references, a
   const calls=[];
   const exec=async(command,args,options)=>{
     calls.push(args);
-    assert.equal(command,'/usr/bin/sudo');
+    assert.equal(command,'/usr/bin/docker');
     assert.deepEqual(options.env,{PATH:'/usr/bin:/bin'});
     assert.ok(options.timeout<=42000 && options.timeout>0);
-    for(const flag of ['--unshare-net','--unshare-pid','--clearenv','--no-new-privs','--core=0']) assert.ok(args.includes(flag));
-    assert.equal(args.includes(process.cwd()),false);
-    for(const flag of ['--bounding-set=-all','--inh-caps=-all','--ambient-caps=-all']) assert.ok(args.includes(flag));
-    assert.equal(args[args.indexOf('--chdir')+1],'/');
-    assert.ok(args.indexOf('--chdir=/work')>args.indexOf('--no-new-privs'));
+    for(const flag of ['--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges',
+        '--core=0','--pull=never','--log-driver=none','--workdir=/work']) assert.ok(args.includes(flag));
+    assert.ok(args.includes('--user='+process.getuid()+':'+process.getgid()));
+    assert.ok(!args.some(a=>a.includes(process.cwd())||a.includes('docker.sock')||a.includes('privileged')));
     if(args.includes('/usr/bin/ffprobe') || args.includes('/usr/bin/ffmpeg')){
       assert.equal(args[args.indexOf('-protocol_whitelist')+1],'file');
       assert.equal(args[args.indexOf('-f')+1],'mov');
