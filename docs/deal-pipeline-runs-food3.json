@@ -2,9 +2,106 @@
   "schemaVersion": 1,
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "updatedAt": "2026-12-13T05:40:12.672Z",
+  "updatedAt": "2026-12-14T06:12:37.997Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "49224758170",
+        "headSha": "7c6a36f4bcb2ea96a12152f14012a97fd52c7ccc",
+        "checkoutSha": "7c6a36f4bcb2ea96a12152f14012a97fd52c7ccc",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49224758170"
+      },
+      "runId": "food3-2026-12-14T06:12:37.997Z",
+      "sourceKey": "food3",
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-14T06:09:46.318Z",
+      "finishedAt": "2026-12-14T06:12:37.997Z",
+      "durationMs": 171679,
+      "outputFile": "docs/deals-pending-food3.json",
+      "counts": {
+        "rawCandidates": 2,
+        "normalizedCandidates": 2,
+        "verifiedCandidates": 2,
+        "previousDeals": 2,
+        "acceptedDeals": 2,
+        "rejectedDeals": 1
+      },
+      "rejectedByReason": {
+        "post-verification-rejected": 1
+      },
+      "rejectedSamples": [
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-6ime8f",
+            "title": "Instagram: Am Feiertag mal ausschlafen😴 danach noch deinen ...",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/p/DgpHFh6DVZF/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        }
+      ],
+      "diagnostics": {
+        "agentStatus": "completed-with-errors",
+        "creditsUsed": 0,
+        "configuredSources": 6,
+        "attemptedSources": 3,
+        "completedSources": 2,
+        "targetsPerRun": 3,
+        "agentTimeoutSeconds": 120,
+        "maxCreditsPerTarget": 300,
+        "sourceStats": [
+          {
+            "url": "https://www.instagram.com/explore/tags/happyhourwien/",
+            "status": "completed-search",
+            "rawCandidates": 1,
+            "searchCandidates": 1,
+            "creditsUsed": 0
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
+            "status": "failed",
+            "rawCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "error": "Firecrawl Agent nach 120s abgebrochen"
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
+            "status": "completed-search",
+            "rawCandidates": 1,
+            "searchCandidates": 1,
+            "creditsUsed": 0
+          }
+        ],
+        "retainedPreviousDeals": 2,
+        "prunedPreviousDeals": 0,
+        "duplicateCandidatesMerged": 1,
+        "verifier": {
+          "statusCounts": {
+            "verified-meta-graph": 2
+          },
+          "verifiedOriginalPosts": 0,
+          "timestampOnlyPosts": 0,
+          "unavailableOriginalPosts": 0,
+          "registryViennaEvidence": 1
+        }
+      },
+      "constraints": {},
+      "errors": [
+        "https://www.instagram.com/explore/tags/lunchdealwien/: Firecrawl Agent nach 120s abgebrochen"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -14503,116 +14600,6 @@
             "verified-original-post": 1
           },
           "verifiedOriginalPosts": 1,
-          "timestampOnlyPosts": 0,
-          "unavailableOriginalPosts": 0,
-          "registryViennaEvidence": 0
-        }
-      },
-      "constraints": {},
-      "errors": []
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "food3-2026-09-11T07:11:26.951Z",
-      "sourceKey": "food3",
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "status": "completed",
-      "startedAt": "2026-09-11T07:08:31.018Z",
-      "finishedAt": "2026-09-11T07:11:26.951Z",
-      "durationMs": 175933,
-      "outputFile": "docs/deals-pending-food3.json",
-      "counts": {
-        "rawCandidates": 3,
-        "normalizedCandidates": 3,
-        "verifiedCandidates": 5,
-        "previousDeals": 5,
-        "acceptedDeals": 5,
-        "rejectedDeals": 3
-      },
-      "rejectedByReason": {
-        "post-verification-rejected": 3
-      },
-      "rejectedSamples": [
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-ioud5n",
-            "title": "Munchy The Urban Kitchen: Cocktails, Spirits und Longdrinks",
-            "brand": "Munchy The Urban Kitchen",
-            "url": "https://www.instagram.com/p/DPLql2KEVBH/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "6. September 2026",
-            "expires": "Montag bis Freitag, 16:00–19:00 Uhr",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-1ywhakk",
-            "title": "Instagram: Lust auf etwas Besonderes? Unser beliebter Mohnstrudel ist ab Montag ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/Dc6jg1siPVp/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-1razyuc",
-            "title": "Instagram: Geheimtipp im 2. Bezirk: im Mai 2026 neu eröffnet hat das Grätzl-Café ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdGFw3NiGYO/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "agentStatus": "completed",
-        "creditsUsed": 0,
-        "configuredSources": 6,
-        "attemptedSources": 3,
-        "completedSources": 3,
-        "targetsPerRun": 3,
-        "agentTimeoutSeconds": 120,
-        "maxCreditsPerTarget": 300,
-        "sourceStats": [
-          {
-            "url": "https://www.instagram.com/explore/tags/happyhourwien/",
-            "status": "completed",
-            "rawCandidates": 1,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
-            "status": "completed",
-            "rawCandidates": 0,
-            "searchCandidates": 0,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
-            "status": "completed-search",
-            "rawCandidates": 2,
-            "searchCandidates": 2,
-            "creditsUsed": 0
-          }
-        ],
-        "retainedPreviousDeals": 5,
-        "prunedPreviousDeals": 0,
-        "duplicateCandidatesMerged": 0,
-        "verifier": {
-          "statusCounts": {
-            "verified-meta-graph": 5
-          },
-          "verifiedOriginalPosts": 0,
           "timestampOnlyPosts": 0,
           "unavailableOriginalPosts": 0,
           "registryViennaEvidence": 0
