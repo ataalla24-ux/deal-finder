@@ -1,21 +1,57 @@
 {
-  "startedAt": "2026-12-14T13:23:32.480Z",
-  "finishedAt": "2026-12-14T13:24:31.457Z",
-  "lastUpdated": "2026-12-14T13:24:31.457Z",
+  "startedAt": "2026-12-14T15:38:21.170Z",
+  "finishedAt": "2026-12-14T15:39:37.505Z",
+  "lastUpdated": "2026-12-14T15:39:37.505Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49296175659",
-    "headSha": "0175346aefbcab00d54b249e3de788c8b291292f",
-    "checkoutSha": "0175346aefbcab00d54b249e3de788c8b291292f",
+    "runId": "49324024266",
+    "headSha": "4d0dc161b7e03938e8a0e6d70613026ccfaaf07f",
+    "checkoutSha": "4d0dc161b7e03938e8a0e6d70613026ccfaaf07f",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49296175659"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49324024266"
   },
   "status": "discovery-degraded",
   "outputPreserved": true,
+  "guestSearch": {
+    "attemptedRequests": 0,
+    "candidates": 0,
+    "stoppedReason": "api-cooldown",
+    "nextRetryAt": "2026-12-15T12:26:29.764Z",
+    "loginRequired": true,
+    "fallbackRequested": true,
+    "admission": "local-login-pause",
+    "loginHold": {
+      "stoppedReason": "api-cooldown",
+      "nextRetryAt": "2026-12-15T12:26:29.764Z",
+      "nextKeywordIndex": 2,
+      "boundedRetry": {
+        "mode": "single-request",
+        "failures": 2
+      },
+      "lastFailure": {
+        "status": 200,
+        "code": "provider-error",
+        "providerCode": "2483",
+        "providerSignal": "login-required",
+        "failedAt": "2026-12-14T12:26:29.764Z",
+        "retryAfterProvided": false,
+        "runProvenance": {
+          "repository": "ataalla24-ux/deal-finder",
+          "runId": "49285761927",
+          "headSha": "dad84f457f2cac8ba9dfd317efe5ab160f9f3390",
+          "checkoutSha": "dad84f457f2cac8ba9dfd317efe5ab160f9f3390",
+          "triggeringRun": null,
+          "event": "workflow_dispatch",
+          "runAttempt": "1",
+          "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49285761927"
+        }
+      }
+    }
+  },
   "cloudSession": {
-    "status": "no-saved-session",
+    "status": "login-fallback-unavailable",
     "authenticated": false,
     "metadataCandidatesClassified": 0,
     "publicVerificationCandidates": 0,
@@ -133,16 +169,14 @@
   "apiDiscovery": {
     "errors": [],
     "attemptedRequests": 0,
+    "emptyResponses": 0,
     "rawItems": 0,
+    "normalizedItems": 0,
+    "ignoredItems": 0,
+    "stoppedReason": "api-cooldown",
     "nextRetryAt": "2026-12-15T12:26:29.764Z",
-    "stoppedReason": "public-only",
-    "publicAccessCheckedAt": "2026-12-14T13:23:34.647Z",
-    "searchLoginOnlyPause": true,
     "nextKeywordIndex": 2,
-    "boundedRetry": {
-      "mode": "single-request",
-      "failures": 2
-    },
+    "searchLoginOnlyPause": true,
     "lastFailure": {
       "status": 200,
       "code": "provider-error",
@@ -161,7 +195,10 @@
         "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49285761927"
       }
     },
-    "publicNextRetryAt": "",
+    "boundedRetry": {
+      "mode": "single-request",
+      "failures": 2
+    },
     "publicVideoLinks": 0
   },
   "searchDiscovery": {
@@ -197,6 +234,7 @@
       ],
       "firstSeenAt": "2026-12-14T13:24:25.140Z",
       "tavilyFamilies": [
+        "opening",
         "loyalty"
       ]
     },
@@ -219,12 +257,121 @@
       "tavilyFamilies": [
         "tasting"
       ]
+    },
+    {
+      "url": "https://www.tiktok.com/@foodiewien/video/7718771268463365398",
+      "sources": [
+        "tavily"
+      ],
+      "firstSeenAt": "2026-12-14T15:39:08.823Z",
+      "tavilyFamilies": [
+        "opening"
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@umuditestet/video/7718413903994113313",
+      "sources": [
+        "tavily"
+      ],
+      "firstSeenAt": "2026-12-14T15:39:08.823Z",
+      "tavilyFamilies": [
+        "opening"
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@jco.indonesia/video/7716908921922784520",
+      "sources": [
+        "tavily"
+      ],
+      "firstSeenAt": "2026-12-14T15:39:08.823Z",
+      "tavilyFamilies": [
+        "opening"
+      ]
     }
   ],
   "originalInspections": {
     "version": 1,
     "maxAgeDays": 7,
     "entries": [
+      {
+        "url": "https://www.tiktok.com/@valerialesecret/video/7718318921220197665",
+        "attemptedAt": "2026-12-14T15:39:36.922Z",
+        "verifiedAt": "2026-12-14T15:39:36.922Z",
+        "publishedAt": "2026-12-12T07:39:53.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-14T21:39:36.922Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dimas_samoilov/video/7716871401218608392",
+        "attemptedAt": "2026-12-14T15:39:33.899Z",
+        "verifiedAt": "2026-12-14T15:39:33.899Z",
+        "publishedAt": "2026-12-08T10:02:28.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-14T21:39:33.899Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@billionbeauty.eu/video/7718886580575931687",
+        "attemptedAt": "2026-12-14T15:39:30.944Z",
+        "verifiedAt": "2026-12-14T15:39:30.944Z",
+        "publishedAt": "2026-12-13T20:22:20.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-14T21:39:30.944Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@mina.yun/video/7716878765011258646",
+        "attemptedAt": "2026-12-14T15:39:27.909Z",
+        "verifiedAt": "2026-12-14T15:39:27.909Z",
+        "publishedAt": "2026-12-08T10:31:03.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein starkes Gratis-/Deal-Signal",
+        "retryAt": "2026-12-14T21:39:27.909Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@chickennationabj/video/7718818809506712850",
+        "attemptedAt": "2026-12-14T15:39:24.960Z",
+        "verifiedAt": "2026-12-14T15:39:24.960Z",
+        "publishedAt": "2026-12-13T15:59:18.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-14T21:39:24.960Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@rayli_001k/video/7717322775832153377",
+        "attemptedAt": "2026-12-14T15:39:21.255Z",
+        "outcome": "transient-read",
+        "reason": "original-not-read",
+        "retryAt": "2026-12-14T16:39:21.255Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@umuditestet/video/7718706968935812385",
+        "attemptedAt": "2026-12-14T15:39:18.207Z",
+        "verifiedAt": "2026-12-14T15:39:18.207Z",
+        "publishedAt": "2026-12-13T08:45:27.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-14T21:39:18.207Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@dahabdoener/video/7716925044987006230",
+        "attemptedAt": "2026-12-14T15:39:15.219Z",
+        "verifiedAt": "2026-12-14T15:39:15.219Z",
+        "publishedAt": "2026-12-08T13:30:36.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+        "retryAt": "2026-12-14T21:39:15.219Z"
+      },
+      {
+        "url": "https://www.tiktok.com/@jademclaire/video/7717061296637611286",
+        "attemptedAt": "2026-12-14T15:39:12.231Z",
+        "verifiedAt": "2026-12-14T15:39:12.231Z",
+        "publishedAt": "2026-12-08T22:19:18.000Z",
+        "outcome": "mutable-rejection",
+        "reason": "kein eindeutiges Wien-Signal",
+        "retryAt": "2026-12-14T21:39:12.231Z"
+      },
       {
         "url": "https://www.tiktok.com/@zushimoment/video/7717324487418580246",
         "attemptedAt": "2026-12-14T13:24:30.904Z",
@@ -813,27 +960,27 @@
     ]
   },
   "inspectionReuse": {
-    "deferredOriginals": 3,
+    "deferredOriginals": 6,
     "oldOriginals": 0,
-    "mutableOrUnavailable": 3
+    "mutableOrUnavailable": 6
   },
   "tavilyDiscovery": {
     "status": "completed",
     "nextRetryAt": "",
-    "nextQueryIndex": 20,
-    "attemptedQueries": 18,
-    "indexRows": 166,
+    "nextQueryIndex": 33,
+    "attemptedQueries": 17,
+    "indexRows": 134,
     "nextFocusIndex": 0,
     "nextViennaFocusIndex": 1,
     "accessMode": "keyed",
-    "queryIndex": 3,
+    "queryIndex": 20,
     "usageChecks": 1,
     "usageHttpStatus": 200,
-    "completedQueries": 18,
-    "queriesWithCreditUsage": 18,
-    "reportedSearchCredits": 18,
+    "completedQueries": 17,
+    "queriesWithCreditUsage": 17,
+    "reportedSearchCredits": 17,
     "budget": {
-      "remainingCredits": 571,
+      "remainingCredits": 535,
       "remainingRunSlots": 36,
       "expectedRunSlots": 33,
       "cadence": {
@@ -843,7 +990,7 @@
         "startsPerDay": 1.8
       },
       "catchUp": true,
-      "plannedQueries": 18
+      "plannedQueries": 17
     },
     "creatorFocus": {
       "eligibleHandles": 1,
@@ -853,20 +1000,26 @@
       "originalUrl": "https://www.tiktok.com/@dahabdoener/video/7718076599223995670"
     },
     "videoRows": {
-      "invalidOrOtherUrl": 161,
-      "repeatedVideo": 0,
-      "distinctVideo": 5,
+      "invalidOrOtherUrl": 118,
+      "repeatedVideo": 1,
+      "distinctVideo": 15,
       "beyondLimit": 0
     },
     "completedQueriesByFamily": {
-      "meal": 3,
-      "opening": 6,
+      "price": 4,
+      "meal": 2,
+      "opening": 5,
       "loyalty": 1,
-      "price": 2,
-      "two-for-one": 4,
-      "tasting": 1
+      "two-for-one": 4
     },
     "httpStatus": 200,
+    "completedAhead": {
+      "planId": "2e74dfd129f875ae37110bb96692d78604ef806a056b52334b08bdd4f038fdf8",
+      "indices": [
+        34,
+        40
+      ]
+    },
     "tikTokStatus": "completed",
     "scheduledStarts": [
       {
@@ -1664,39 +1817,70 @@
           "566a03daa17692e9670749b80e26cdc927046ccfd99dcc0d327d2ebbc3a0d68d"
         ],
         "campaignHashes": []
+      },
+      {
+        "at": "2026-12-14T15:38:21.170Z",
+        "families": {
+          "opening": {
+            "completedQueries": 5,
+            "originalReads": 6,
+            "newCurrentViennaOriginals": 2
+          },
+          "two-for-one": {
+            "completedQueries": 4
+          },
+          "loyalty": {
+            "completedQueries": 1,
+            "originalReads": 1
+          },
+          "meal": {
+            "completedQueries": 2
+          },
+          "price": {
+            "completedQueries": 4,
+            "originalReads": 1
+          }
+        },
+        "videoHashes": [
+          "55a05a8841e3c97b408c69d02557bd8a14dfbc26d8cc1bdb84799acd0dadd091",
+          "950479aa2508cbfa42e472a30ca92dd78aec6e70dce105d6b3e73359fa88864a"
+        ],
+        "campaignHashes": []
       }
     ],
-    "canonicalVideoLinks": 5,
-    "publicPageAttempts": 2,
+    "canonicalVideoLinks": 15,
+    "publicPageAttempts": 9,
     "instagramSearch": {
       "status": "completed",
       "attemptedQueries": 1,
-      "indexRows": 0,
-      "canonicalLinks": 0,
-      "productionQueryId": "vienna-opening-benefits",
+      "indexRows": 20,
+      "canonicalLinks": 18,
+      "productionQueryId": "vienna-bogo-restaurant-coffee",
       "productionQueryPlanVersion": 1,
       "nextProductionQueryCursor": {
         "version": 1,
-        "nextTopicId": "vienna-bogo-restaurant-coffee"
+        "nextTopicId": "vienna-opening-benefits"
       }
     },
-    "publicPagesWithDatedOriginal": 2,
+    "publicPagesWithDatedOriginal": 8,
     "acceptedDeals": 0
   },
   "coverage": {
     "directRowsChecked": 0,
     "uniqueDirectVideosChecked": 0,
-    "publicPageAttempts": 2,
-    "publicPagesWithOriginal": 2,
-    "publicPagesWithDatedOriginal": 2,
-    "uniquePublicVideosChecked": 2,
-    "uniqueVideosChecked": 2
+    "publicPageAttempts": 9,
+    "publicPagesWithOriginal": 8,
+    "publicPagesWithDatedOriginal": 8,
+    "uniquePublicVideosChecked": 8,
+    "uniqueVideosChecked": 8
   },
   "accepted": 0,
-  "initialRejected": 2,
-  "finalRejected": 2,
+  "initialRejected": 9,
+  "finalRejected": 9,
   "rejectionReasons": {
-    "kein eindeutiges Wien-Signal": 1,
+    "kein eindeutiges Wien-Signal": 6,
+    "explizites/relatives Aktionsdatum ist abgelaufen": 1,
+    "kein echtes TikTok-Post-Datum gefunden": 1,
     "kein starkes Gratis-/Deal-Signal": 1
   },
   "mediaConfig": {
@@ -1737,33 +1921,110 @@
     "errors": []
   },
   "timings": {
-    "apiDiscoveryMs": 29,
-    "searchDiscoveryMs": 56758,
-    "mediaRescueMs": 1,
-    "totalScannerMs": 58977
+    "apiDiscoveryMs": 119,
+    "searchDiscoveryMs": 73892,
+    "mediaRescueMs": 2,
+    "totalScannerMs": 76335
   },
   "discoveryErrors": [],
   "apiErrors": [],
   "rejected": [
     {
-      "url": "https://www.tiktok.com/@the.frugal.foodie4/video/7717059050147532045",
+      "url": "https://www.tiktok.com/@jademclaire/video/7717061296637611286",
       "keyword": "",
       "reason": "kein eindeutiges Wien-Signal",
-      "title": "🍚 Teriyaki Madness: Dec 11, buy any regular or large bowl, get a FREE junior or regular Chicken Teriyaki Bowl. Join Mad Rewards by Dec 10. In-store, online or app. One use per offer; participating locations. Save, share & follow!",
-      "description": "🍚 Teriyaki Madness: Dec 11, buy any regular or large bowl, get a FREE junior or regular Chicken Teriyaki Bowl. Join Mad Rewards by Dec 10. In-store, online or app. One use per offer; participating locations. Save, share & follow!",
-      "ownerUsername": "the.frugal.foodie4",
-      "pubDate": "2026-12-08T22:10:50.000Z",
+      "title": "Secured the @Marvel Entertainment Doomsday Popcorn Bucket a week early from @Vue Cinemas 💚⚡️ #doomsday #drdoom #popcornbucket #marveltok #avengers",
+      "description": "Secured the @Marvel Entertainment Doomsday Popcorn Bucket a week early from @Vue Cinemas 💚⚡️ #doomsday #drdoom #popcornbucket #marveltok #avengers",
+      "ownerUsername": "jademclaire",
+      "pubDate": "2026-12-08T22:19:18.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     },
     {
-      "url": "https://www.tiktok.com/@zushimoment/video/7717324487418580246",
+      "url": "https://www.tiktok.com/@dahabdoener/video/7716925044987006230",
+      "keyword": "",
+      "reason": "explizites/relatives Aktionsdatum ist abgelaufen",
+      "title": "Achtung❗️ 1+1 Aktion: Zu jedem Döner 1 Döner GRATIS🔥 📍Rußbergstraße 9, 1210 Wien ⏰ 12.12 und 13.12 #fy #viral #wien #angebot #döner",
+      "description": "Achtung❗️ 1+1 Aktion: Zu jedem Döner 1 Döner GRATIS🔥 📍Rußbergstraße 9, 1210 Wien ⏰ 12.12 und 13.12 #fy #viral #wien #angebot #döner",
+      "ownerUsername": "dahabdoener",
+      "pubDate": "2026-12-08T13:30:36.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@umuditestet/video/7718706968935812385",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "📍Hermsburger, Burger für 2,30€ 😳 Preise wie früher Adresse: Bahnhofstraße 58, 32257 Bünde #fyp #foodspot #deutsch #bünde",
+      "description": "📍Hermsburger, Burger für 2,30€ 😳 Preise wie früher Adresse: Bahnhofstraße 58, 32257 Bünde #fyp #foodspot #deutsch #bünde",
+      "ownerUsername": "umuditestet",
+      "pubDate": "2026-12-13T08:45:27.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@rayli_001k/video/7717322775832153377",
+      "keyword": "",
+      "reason": "kein echtes TikTok-Post-Datum gefunden",
+      "title": "",
+      "description": "",
+      "ownerUsername": "",
+      "pubDate": "",
+      "pubDateSource": "",
+      "mediaType": ""
+    },
+    {
+      "url": "https://www.tiktok.com/@chickennationabj/video/7718818809506712850",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "Chicken party, durant tout le mois de décembre",
+      "description": "Chicken party, durant tout le mois de décembre",
+      "ownerUsername": "chickennationabj",
+      "pubDate": "2026-12-13T15:59:18.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@mina.yun/video/7716878765011258646",
       "keyword": "",
       "reason": "kein starkes Gratis-/Deal-Signal",
-      "title": "Zwei Konzepte, ein Standort! 👀🍣 Ob eine leckere Zushi Bowl für unterwegs oder ein tolles All You Can Eat & Drink Erlebnis, in unserem neuen Zushi Market in der Babenbergerstraße ist beides möglich! 🥡 Kiosk: Hol dir deine Zushi Bowl um nur 9,90 € 🥢 All You Can Eat & Drink: Iss und trink so viel du möchtest, für Erwachsene bereits ab 20,90 € pro Person! 📍 Babenbergerstraße 5, 1010 Wien Team Kiosk oder Team Buffet? Verratet es uns in den Kommentaren! 💚 #zushimarket #allyoucaneat #zushibowl #v",
-      "description": "Zwei Konzepte, ein Standort! 👀🍣 Ob eine leckere Zushi Bowl für unterwegs oder ein tolles All You Can Eat & Drink Erlebnis, in unserem neuen Zushi Market in der Babenbergerstraße ist beides möglich! 🥡 Kiosk: Hol dir deine Zushi Bowl um nur 9,90 € 🥢 All You Can Eat & Drink: Iss und trink so viel du möchtest, für Erwachsene bereits ab 20,90 € pro Person! 📍 Babenbergerstraße 5, 1010 Wien Team Kiosk oder Team Buffet? Verratet es uns in den Kommentaren! 💚 #zushimarket #allyoucaneat #zushibowl #viennafood #wien",
-      "ownerUsername": "zushimoment",
-      "pubDate": "2026-12-10T11:00:00.000Z",
+      "title": "Wir haben für euch den Belvedere Christkindlmarkt getestet 🥰✨ der hat bis 31.12 offen! #wien #christkindlmarktwien #weihnachtsmarkt #adventsmarkt #schlossbelvedere",
+      "description": "Wir haben für euch den Belvedere Christkindlmarkt getestet 🥰✨ der hat bis 31.12 offen! #wien #christkindlmarktwien #weihnachtsmarkt #adventsmarkt #schlossbelvedere",
+      "ownerUsername": "mina.yun",
+      "pubDate": "2026-12-08T10:31:03.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@billionbeauty.eu/video/7718886580575931687",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "#kindergeburtstag #nrw #meerjungfrau",
+      "description": "#kindergeburtstag #nrw #meerjungfrau",
+      "ownerUsername": "billionbeauty.eu",
+      "pubDate": "2026-12-13T20:22:20.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@dimas_samoilov/video/7716871401218608392",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "Werbung @mixmarkt.leipzig 🎉NEUERÖFFNUNG MixMarkt 08.12.2026 , 9:00 Alle Center Ludwigsburger Str. 9, 04209 Leipzig",
+      "description": "Werbung @mixmarkt.leipzig 🎉NEUERÖFFNUNG MixMarkt 08.12.2026 , 9:00 Alle Center Ludwigsburger Str. 9, 04209 Leipzig",
+      "ownerUsername": "dimas_samoilov",
+      "pubDate": "2026-12-08T10:02:28.000Z",
+      "pubDateSource": "time.datetime",
+      "mediaType": "VIDEO"
+    },
+    {
+      "url": "https://www.tiktok.com/@valerialesecret/video/7718318921220197665",
+      "keyword": "",
+      "reason": "kein eindeutiges Wien-Signal",
+      "title": "So eine Eislaufbahn habt ihr garantiert noch nie in Deutschland gesehen! ⛸️✨🪩 Ich habe mich hier in Trance gefahren … *WERBUNG/VERLINKUNG* ➡️ @darkmatterberlin 📍 Köpenicker Chaussee 46, 10317 Berlin (Lichtenberg / Rummelsburg) Ich zeige euch im Video alle Details, inkl Preise. damit ihr selbst sehen könnt, was euch dort erwartet. 🥹✨ ⏰ Dienstag – Donnerstag: 14:00 – 22:00 Uhr, Freitag: 12:00 – 23:00 Uhr, Samstag: 11:00 – 23:00 Uhr, Sonntag: 11:00 – 22:00 Uhr Eine vorab Reservierung wird empfoh",
+      "description": "So eine Eislaufbahn habt ihr garantiert noch nie in Deutschland gesehen! ⛸️✨🪩 Ich habe mich hier in Trance gefahren … *WERBUNG/VERLINKUNG* ➡️ @darkmatterberlin 📍 Köpenicker Chaussee 46, 10317 Berlin (Lichtenberg / Rummelsburg) Ich zeige euch im Video alle Details, inkl Preise. damit ihr selbst sehen könnt, was euch dort erwartet. 🥹✨ ⏰ Dienstag – Donnerstag: 14:00 – 22:00 Uhr, Freitag: 12:00 – 23:00 Uhr, Samstag: 11:00 – 23:00 Uhr, Sonntag: 11:00 – 22:00 Uhr Eine vorab Reservierung wird empfohlen, da die Plätze begrenzt sind. #Schlittschuhlaufen #ausflugstipps #winter #whattodo #germany Baden-Württemberg Stuttgart Berlin reisetipps freizeittipp indoor Aktivität immersives ice-skating Erlebnis Eislaufen Schlittschuhbahn Eisbahn",
+      "ownerUsername": "valerialesecret",
+      "pubDate": "2026-12-12T07:39:53.000Z",
       "pubDateSource": "time.datetime",
       "mediaType": "VIDEO"
     }
@@ -1772,14 +2033,14 @@
     "day": "2026-12-14",
     "target": 1200,
     "continuity": "partial",
-    "checkedThisRun": 2,
-    "addedThisRun": 2,
-    "uniqueChecked": 2,
+    "checkedThisRun": 8,
+    "addedThisRun": 8,
+    "uniqueChecked": 10,
     "targetReached": false
   },
   "runCoverage": {
     "target": 1200,
-    "uniqueChecked": 2,
+    "uniqueChecked": 8,
     "targetReached": false
   }
 }
