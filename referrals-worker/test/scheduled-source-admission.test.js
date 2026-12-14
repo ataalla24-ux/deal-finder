@@ -23,19 +23,92 @@ function fixture() {
     return Response.json({ state:f.state });
   };
   f.claim = (runId='100', clock=now, workflow=lanes[0].workflow) => {
-    f.current = { id:runId, status:'in_progress', event:'workflow_dispatch', created_at:clock.toISOString(), run_started_at:clock.toISOString(), run_attempt:f.attempt || 1 };
+    f.current = { id:runId, status:'in_progress', event:'workflow_dispatch', created_at:clock.toISOString(), run_started_at:clock.toISOString(), run_attempt:f.attempt || 1, ...f.currentFields };
     return claimScheduledSourceRun(f.env,{workflow,runId},{fetchImpl:f.fetchImpl,now:clock});
   };
   return f;
 }
 
+const manualTikTok = {
+  event: 'workflow_dispatch', head_branch: 'main', path: '.github/workflows/tiktok-deals.yml',
+  run_attempt: 1, display_title: 'TikTok manual deal scan',
+};
+
+test('a verified manual TikTok scan can follow a completed scan in the same slot without waiting', async () => {
+  const f = fixture();
+  assert.equal((await f.claim()).allowed, true);
+  f.history = [{ ...f.current, status: 'completed', conclusion: 'success' }];
+  f.currentFields = manualTikTok;
+  assert.equal((await f.claim('101', new Date(+now + 1))).allowed, true);
+  assert.equal((await f.claim('101', new Date(+now + 2))).reason, 'run-already-consumed');
+  f.currentFields = { event: 'schedule' };
+  assert.equal((await f.claim('102', new Date(+now + 3))).reason, 'source-cadence');
+});
+
+test('the TikTok manual exception requires exact GitHub metadata and never admits a rerun', async () => {
+  for (const fields of [
+    { event: 'schedule' }, { head_branch: 'diagnostic' }, { path: '.github/workflows/other.yml' },
+    { display_title: 'TikTok Deal Scanner' }, { display_title: 'TikTok manual deal scan ' },
+    { run_attempt: undefined }, { run_attempt: 2 },
+  ]) {
+    const f = fixture();
+    assert.equal((await f.claim()).allowed, true);
+    f.currentFields = { ...manualTikTok, ...fields };
+    assert.equal((await f.claim('101', new Date(+now + 1))).allowed, false, JSON.stringify(fields));
+    assert.equal(f.data.get('watchdog:scheduled-source:admission:tiktok-deals.yml').runId, '100');
+  }
+});
+
+test('a manual TikTok scan still honors previous denials, active jobs and invalid evidence', async () => {
+  const f = fixture();
+  f.currentFields = manualTikTok;
+  f.history = [{ id: '98', event: 'schedule', status: 'in_progress', created_at: now.toISOString() }];
+  assert.equal((await f.claim()).reason, 'another-source-run-active');
+  f.history = [];
+  assert.equal((await f.claim()).reason, 'run-already-withheld');
+  f.history = [{ id: '98', event: 'schedule', status: 'completed', created_at: 'malformed' }];
+  await assert.rejects(f.claim('101'), /timestamp/);
+  assert.equal(f.data.has('watchdog:scheduled-source:admission:tiktok-deals.yml'), false);
+});
+
+test('TikTok admission switches at the UTC slot boundary, with no watchdog delay or rolling hold', async () => {
+  for (const time of ['05:15', '17:15']) {
+    const slot = new Date('2026-12-03T' + time + ':00Z');
+    const f = fixture();
+    f.currentFields = { event: 'schedule' };
+    assert.equal((await f.claim('100', new Date(+slot - 1))).allowed, true);
+    assert.equal((await f.claim('101', slot)).allowed, true);
+    assert.equal((await f.claim('102', new Date(+slot + 1))).reason, 'source-cadence');
+    for (const delta of [-1, 0]) {
+      const history = fixture();
+      history.history = [{ event: 'schedule', id: '99', status: 'completed', created_at: new Date(+slot + delta).toISOString() }];
+      const result = await history.claim('100', slot);
+      if (delta < 0) assert.equal(result.allowed, true);
+      else assert.equal(result.reason, 'recent-source-attempt');
+    }
+  }
+});
+
+test('all other sources retain their rolling minimum even with TikTok manual metadata', async () => {
+  assert.equal(lanes.find(lane => lane.workflow === 'apify-discovery.yml').interval, 720);
+  for (const { workflow, interval } of lanes.filter(lane => lane.workflow !== 'tiktok-deals.yml')) {
+    const f = fixture();
+    f.currentFields = manualTikTok;
+    const next = +now + interval * 60_000;
+    assert.equal((await f.claim('100', now, workflow)).allowed, true, workflow);
+    assert.equal((await f.claim('101', new Date(next - 1), workflow)).reason, 'source-cadence', workflow);
+    assert.equal((await f.claim('102', new Date(next), workflow)).allowed, true, workflow);
+  }
+});
+
 test('catch-up then ordinary cron and later reruns cannot perform duplicate provider work', async () => {
   const f=fixture();let providerCalls=0;
-  if ((await f.claim()).allowed) providerCalls++;
-  if ((await f.claim('101',new Date('2026-12-03T05:15:00Z'))).allowed) providerCalls++;
+  if ((await f.claim('100',new Date('2026-12-03T05:30:00Z'))).allowed) providerCalls++;
+  f.currentFields = { event: 'schedule' };
+  if ((await f.claim('101',new Date('2026-12-03T05:35:00Z'))).allowed) providerCalls++;
   if ((await f.claim('100',new Date('2026-12-04T05:15:00Z'))).allowed) providerCalls++;
   assert.equal(providerCalls,1);
-  assert.equal((await f.claim('102',new Date('2026-12-03T17:10:00Z'))).allowed,true,'next minimum interval may admit a new run');
+  assert.equal((await f.claim('102',new Date('2026-12-03T17:15:00Z'))).allowed,true,'next slot may admit a new run');
   assert.equal((await f.claim('101',new Date('2026-12-04T17:10:00Z'))).reason,'run-already-consumed');
 });
 
@@ -113,9 +186,9 @@ test('current head run proceeds despite a newer queued run; denied runs never re
   const f=fixture();
   f.history=[{id:'101',status:'queued',event:'schedule',created_at:'2026-12-03T05:10:00Z'}];
   assert.equal((await f.claim()).allowed,true);
-  assert.equal((await f.claim('101',new Date('2026-12-03T05:15:00Z'))).allowed,false);
-  f.history=[{id:'101',status:'completed',event:'schedule',created_at:'2026-12-03T05:15:00Z'}];
-  assert.equal((await f.claim('102',new Date('2026-12-03T17:10:00Z'))).allowed,true,'a known denied run cannot renew the prior admission time');
+  assert.equal((await f.claim('101',new Date('2026-12-03T05:14:59Z'))).allowed,false);
+  f.history=[{id:'101',status:'completed',event:'schedule',created_at:'2026-12-03T05:14:59Z'}];
+  assert.equal((await f.claim('102',new Date('2026-12-03T05:15:00Z'))).allowed,true,'a known denied run cannot renew the prior admission time');
   assert.equal((await f.claim('101',new Date('2026-12-04T17:10:00Z'))).allowed,false,'a withheld run cannot be rerun into permission');
 });
 
@@ -181,20 +254,21 @@ test('partial, changed or ambiguous evidence continues to consume the interval',
 });
 
 test('failed negative receipt never grants access or shifts the previous real admission', async () => {
-  const f = await admissionOnly(lanes[0].workflow, 'success');
+  const workflow = 'apify-discovery.yml';
+  const f = await admissionOnly(workflow, 'success');
   const original = { runId: '90', claimedAt: new Date(+now - 720 * 60_000).toISOString() };
-  const key = 'watchdog:scheduled-source:admission:tiktok-deals.yml';
+  const key = 'watchdog:scheduled-source:admission:' + workflow;
   f.data.set(key, original);
   f.breakWrite = true;
-  assert.deepEqual(await f.claim('99', new Date(+now - 1)), { allowed: false, reason: 'source-cadence', receiptStored: false });
+  assert.deepEqual(await f.claim('99', new Date(+now - 1), workflow), { allowed: false, reason: 'source-cadence', receiptStored: false });
   assert.equal(f.fetchCalls, 0);
   assert.deepEqual(f.data.get(key), original);
   f.attempt = 2;
-  assert.equal((await f.claim('99')).reason, 'run-already-attempted');
+  assert.equal((await f.claim('99', now, workflow)).reason, 'run-already-attempted');
   f.attempt = 1;
-  await assert.rejects(f.claim(), /write failed/);
+  await assert.rejects(f.claim('100', now, workflow), /write failed/);
   f.breakWrite = false;
-  assert.equal((await f.claim()).allowed, true);
+  assert.equal((await f.claim('100', now, workflow)).allowed, true);
 });
 
 test('a later admission cannot hide a real source attempt behind a skipped one', async () => {

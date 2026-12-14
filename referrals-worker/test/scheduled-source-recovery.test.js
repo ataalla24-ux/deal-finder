@@ -30,7 +30,7 @@ test('bounded latest-slot catch-up and fair cursor never replay all missed days'
   const f = fixture(); const report = await f.run();
   assert.equal(report.length, 4); assert.equal(f.posts.length, 2);
   assert.deepEqual(f.posts.map(x => x.workflow), ['tiktok-deals.yml', 'apify-discovery.yml']);
-  assert.deepEqual(f.posts[0].inputs, { text_only: 'true' });
+  assert.deepEqual(f.posts[0].inputs, { text_only: 'true', scheduled_recovery: 'true' });
   assert.deepEqual(f.posts[1].inputs, { mode: 'scan' });
   assert.equal(f.posts[0].ref, 'main');
   for (const { workflow } of f.posts) {
@@ -48,13 +48,15 @@ test('bounded latest-slot catch-up and fair cursor never replay all missed days'
   assert.deepEqual(f.posts.slice(-2).map(x => x.workflow), ['power-scraper.yml', 'food-provider-discovery.yml']);
 });
 
-test('existing starts, including failed provider attempts, consume the interval', async () => {
+test('existing starts, including failed provider attempts, consume the slot or rolling interval', async () => {
   for (const conclusion of ['success', 'failure', 'cancelled']) {
     const f = fixture({ runs: [{ ...runAt('2026-12-03T18:00:00Z'), conclusion }] });
     assert((await f.run()).every(x => x.action === 'recent')); assert.equal(f.posts.length, 0);
   }
   const f = fixture({ runs: [runAt('2026-12-03T08:00:00Z')] });
-  assert.equal((await f.run())[0].action, 'recent', '12h source cadence is not shortened');
+  const rows = await f.run();
+  assert.equal(rows[0].action, 'requested', 'a previous TikTok slot cannot delay recovery');
+  assert.equal(rows[1].action, 'recent', 'Apify 2 still observes its 12h cadence');
 });
 
 test('all active states and explicit workflow or source pauses suppress dispatch', async () => {
@@ -116,7 +118,13 @@ test('recovery mirrors existing cron slots and never changes production limits',
     const source = await readFile(new URL(`../../.github/workflows/${lane.workflow}`, import.meta.url), 'utf8');
     const hours = lane.workflow === 'apify-instagram-daily.yml' ? '*/6' : lane.hours.join(',');
     assert(source.includes(`cron: '${lane.minute} ${hours} * * *'`), `${lane.workflow} cron changed; recovery policy must be reviewed`);
-    assert(lane.interval >= Math.min(...lane.hours.map((hour, i, a) => ((a[(i + 1) % a.length] - hour + 24) % 24 || 24) * 60)));
+    if (lane.workflow === 'tiktok-deals.yml') {
+      assert.equal(lane.interval, 0);
+      assert.match(source, /scheduled_recovery:/);
+      assert.match(source, /TikTok manual deal scan/);
+    } else {
+      assert(lane.interval >= Math.min(...lane.hours.map((hour, i, a) => ((a[(i + 1) % a.length] - hour + 24) % 24 || 24) * 60)));
+    }
   }
   const source = await readFile(new URL('../src/scheduled-source-recovery.js', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /TIKTOK_USERNAME|TIKTOK_PASSWORD|OPENAI_API_KEY|retryAt\s*[:=]/);
@@ -140,16 +148,48 @@ test('known denied admissions do not count as real source attempts in recovery',
   assert.deepEqual(f.posts.map(row=>row.workflow),['tiktok-deals.yml']);
 });
 
-test('a late successful claim is protected before reserving another full slot', async () => {
+test('a late Apify 2 claim still requires a full 12h before reserving another slot', async () => {
   const f = fixture();
-  f.data.set('watchdog:scheduled-source:admission:tiktok-deals.yml',
+  f.data.set('watchdog:scheduled-source:cursor', { next: 1 });
+  f.data.set('watchdog:scheduled-source:admission:apify-discovery.yml',
     { runId: '98', claimedAt: new Date(+now - 720 * 60_000 + 1).toISOString() });
   assert.equal((await f.run(now, 1))[0].action, 'recent');
   assert.equal(f.calls.length, 0);
-  assert.equal(f.data.has('watchdog:scheduled-source:tiktok-deals.yml'), false);
-  f.data.set('watchdog:scheduled-source:cursor', { next: 0 });
+  assert.equal(f.data.has('watchdog:scheduled-source:apify-discovery.yml'), false);
+  f.data.set('watchdog:scheduled-source:cursor', { next: 1 });
   assert.equal((await f.run(new Date(+now + 1), 1))[0].action, 'requested');
   assert.equal(f.posts.length, 1);
+});
+
+test('TikTok watchdog keeps its grace period and deduplicates a claim, intent or real run within each slot', async () => {
+  const key = 'watchdog:scheduled-source:';
+  const workflow = 'tiktok-deals.yml';
+  const slot = Date.parse('2026-12-03T17:15:00Z');
+  const graceEnds = slot + 15 * 60_000;
+  for (const kind of ['claim', 'intent', 'history']) {
+    for (const delta of [-1, 0]) {
+      const start = new Date(slot + delta).toISOString();
+      const f = fixture({ runs: kind === 'history' ? [runAt(start)] : [] });
+      if (kind === 'claim') f.data.set(key + 'admission:' + workflow, { runId: '98', claimedAt: start });
+      if (kind === 'intent') f.data.set(key + workflow, {
+        requestedAt: start, slotAt: delta < 0 ? '2026-12-03T05:15:00.000Z' : start,
+      });
+      const prior = (await f.run(new Date(graceEnds - 1), 1))[0];
+      assert.equal(prior.action, kind === 'intent' ? 'cooldown' : 'recent', kind);
+      assert.equal(f.posts.length, 0);
+      f.data.set(key + 'cursor', { next: 0 });
+      const result = (await f.run(new Date(graceEnds), 1))[0];
+      if (delta < 0) {
+        assert.equal(result.action, 'requested', kind);
+        assert.equal(result.slotAt, new Date(slot).toISOString());
+        assert.equal(f.posts.length, 1);
+      } else {
+        assert.equal(result.action, kind === 'intent' ? 'cooldown' : 'recent', kind);
+        assert.equal(f.posts.length, 0);
+      }
+      if (kind === 'claim' && delta === 0) assert.equal(f.calls.length, 0);
+    }
+  }
 });
 
 test('the last watchdog result rotates across thirteen lanes without a cursor write on normal ticks', async () => {

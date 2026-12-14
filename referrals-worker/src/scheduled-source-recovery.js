@@ -1,7 +1,7 @@
 // Recover the newest missed slot only. The original workflow retains its own
 // provider, source, login, credit and approval guards; no provider is called here.
 export const SOURCE_RECOVERY_LANES = [
-  { workflow: 'tiktok-deals.yml', hours: [5, 17], minute: 15, interval: 720, inputs: { text_only: 'true' } },
+  { workflow: 'tiktok-deals.yml', hours: [5, 17], minute: 15, interval: 0, inputs: { text_only: 'true', scheduled_recovery: 'true' } },
   { workflow: 'apify-discovery.yml', hours: [5, 17], minute: 25, interval: 720, enabled: ['APIFY_2_DISCOVERY_ENABLED', 'true'], inputs: { mode: 'scan' } },
   { workflow: 'power-scraper.yml', hours: [5, 13], minute: 30, interval: 480 },
   { workflow: 'food-provider-discovery.yml', hours: [7, 11, 15, 19], minute: 45, interval: 240, enabled: ['FOOD_PROVIDER_DISCOVERY_ENABLED', 'true'], inputs: { mode: 'scan' } },
@@ -171,9 +171,16 @@ export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { f
   const current = payload?.workflow_runs?.find(run => String(run?.id) === runId && ['in_progress', 'queued', 'pending', 'waiting'].includes(run.status));
   if (!current) throw new Error('Requesting source run not observed');
   if (current.run_attempt > 1) return { allowed: false, reason: 'run-already-attempted' };
-  const history = await sourceRuns(payload, now, { lane, read, admission: previous, excludeRunId: runId, deniedRuns });
+  // TikTok has no rolling interval. The cron and watchdog still share one
+  // automatic scan per UTC slot. Only a distinct manual main run can go again.
+  const manualTikTok = workflow === 'tiktok-deals.yml' && current.event === 'workflow_dispatch'
+    && current.head_branch === 'main' && current.path === '.github/workflows/tiktok-deals.yml'
+    && current.run_attempt === 1 && current.display_title === 'TikTok manual deal scan';
+  const slot = lane.interval === 0 && !manualTikTok ? latestSourceSlot(lane, now, 0) : Infinity;
+  if (previous && timestamp(previous.claimedAt) >= slot) return deny('source-cadence');
+  const history = await sourceRuns(payload, now, { lane, read, admission: previous, slot, excludeRunId: runId, deniedRuns });
   if (history.active) return deny('another-source-run-active');
-  if (+now - history.newest < lane.interval * 60_000) return deny('recent-source-attempt');
+  if (history.newest >= slot || +now - history.newest < lane.interval * 60_000) return deny('recent-source-attempt');
   if (Date.now() >= deadline) throw new Error('Source admission deadline');
   const record = { runId, claimedAt: now.toISOString() };
   onPhase('claim-write');
@@ -183,8 +190,8 @@ export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { f
   if (saved?.runId !== runId || saved?.claimedAt !== record.claimedAt) throw new Error('Source admission readback failed');
   return { allowed: true, reason: 'source-run-admitted', workflow, runId };
 }
-export function latestSourceSlot(lane, now) {
-  const cutoff = +now - GRACE_MS;
+export function latestSourceSlot(lane, now, graceMs = GRACE_MS) {
+  const cutoff = +now - graceMs;
   const day = new Date(cutoff); day.setUTCHours(0, 0, 0, 0);
   return Math.max(...[0, -1].flatMap(offset => lane.hours.map(hour => +day + offset * 86400_000 + (hour * 60 + lane.minute) * 60_000)).filter(at => at <= cutoff));
 }
@@ -242,7 +249,8 @@ export async function recoverScheduledSources(env, { fetchImpl = fetch, now = ne
       // A dispatch can precede the durable claim by seconds or minutes.
       // An early retry here would burn an entire slot on a known denial.
       const admission = await sourceAdmission(env, workflow, now);
-      if (admission && +now - timestamp(admission.claimedAt) < lane.interval * 60_000) {
+      if (admission && ((lane.interval === 0 && timestamp(admission.claimedAt) >= slot)
+        || +now - timestamp(admission.claimedAt) < lane.interval * 60_000)) {
         results.push({ workflow, action: 'recent' }); continue;
       }
       if (lane.enabled) {

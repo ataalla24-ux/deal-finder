@@ -1,11 +1,15 @@
 name: "TikTok Deal Scanner"
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.browsed_posts != '' && 'TikTok browser candidate import' || github.workflow }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.browsed_posts != '' && 'TikTok browser candidate import' || github.event_name == 'workflow_dispatch' && !inputs.scheduled_recovery && 'TikTok manual deal scan' || github.workflow }}
 
 on:
   schedule:
     - cron: '15 5,17 * * *'
   workflow_dispatch:
     inputs:
+      scheduled_recovery:
+        description: Recover a missed scheduled scan only if its slot has not been used
+        type: boolean
+        default: false
       text_only:
         description: Run the scanner using public text evidence without paid model calls
         type: boolean
