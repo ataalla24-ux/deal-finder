@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T20:28:12.542Z",
+  "generatedAt": "2026-12-14T20:38:50.545Z",
   "source": "instagram-graph-cross-source-verification",
   "status": "failed-preserved",
   "configured": true,
@@ -136,7 +136,7 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 76,
+      "deals": 78,
       "candidates": 1
     },
     "deals-pending-power.json": {
@@ -191,7 +191,7 @@
   "errors": [
     {
       "username": "movent.wien",
-      "message": "Instagram shared quota paused: rolling-hour budget exhausted"
+      "message": "Instagram shared quota paused: shared cooldown"
     }
   ],
   "accountFailures": {
@@ -207,21 +207,21 @@
     "requests": 0,
     "reserved": 0,
     "stopped": true,
-    "reason": "Instagram shared quota paused: rolling-hour budget exhausted",
+    "reason": "Instagram shared quota paused: shared cooldown",
     "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "2026-12-14T20:33:11.253Z",
+    "retryAt": "2026-12-14T20:46:15.992Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "budget"
+    "stopKind": "cooldown"
   },
   "globalError": {
     "username": "movent.wien",
     "status": 0,
     "code": "SCAN_BUDGET",
-    "message": "Instagram shared quota paused: rolling-hour budget exhausted"
+    "message": "Instagram shared quota paused: shared cooldown"
   },
   "blockedEvidencePosts": 219,
   "unmatchedCandidatePosts": 3,
