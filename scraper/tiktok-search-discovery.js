@@ -189,7 +189,7 @@ export function tikTokDiscoveryHealth(api, search, accepted = 0, { index, public
   const publicSearchUnavailable = api.stoppedReason === 'public-only'
     && ((!search.attemptedQueries && index?.status !== 'completed') || missedOriginals);
   const webSearchUnavailable = !search.skippedThisRun && (search.errors?.length || search.nextRetryAt);
-  const unavailable = Boolean(api.errors?.length || tikTokPublicPostRetryAt(api) || webSearchUnavailable
+  const unavailable = Boolean(api.errors?.length || api.stoppedReason === 'api-cooldown' || tikTokPublicPostRetryAt(api) || webSearchUnavailable
     || publicSearchUnavailable || search.linkStateUnavailable || search.deferredUnavailableOriginals > 0);
   return { status: unavailable ? 'discovery-degraded' : 'completed',
     outputPreserved: (unavailable || Boolean(search.skippedThisRun)) && accepted === 0 };

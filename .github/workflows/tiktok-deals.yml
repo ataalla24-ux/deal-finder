@@ -15,7 +15,7 @@ on:
         type: boolean
         default: true
       legacy_search:
-        description: Enable the older direct TikTok search for this manual run
+        description: Guest search only, without the optional cloud login
         type: boolean
         default: false
       tavily_index:
@@ -94,15 +94,24 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium chromium-headless-shell
 
+      - name: Search TikTok in fresh guest Chromium first
+        id: guest
+        env:
+          SENTRY_DISABLED: '1'
+          TIKTOK_ALLOW_LOGIN_FALLBACK: ${{ github.event_name != 'workflow_dispatch' || !inputs.legacy_search }}
+        run: node scripts/scan-tiktok-guest.mjs
+
       - name: Find a trusted encrypted TikTok session
         id: session_lookup
         env:
           GH_TOKEN: ${{ github.token }}
+          TIKTOK_LOGIN_FALLBACK: ${{ steps.guest.outputs.fallback }}
+          TIKTOK_FRESH_LOGIN_REQUIRED: ${{ steps.guest.outputs.fresh }}
         run: node scripts/find-tiktok-cloud-session.mjs
 
       - name: Download encrypted session only
         continue-on-error: true
-        if: ${{ steps.session_lookup.outputs.status == 'found' }}
+        if: ${{ steps.session_lookup.outputs.admission == 'saved-session' }}
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -112,11 +121,12 @@ jobs:
           path: ${{ runner.temp }}/tiktok-session-input
 
       - name: Prepare the saved session or the one authorized login after its pause
+        if: ${{ steps.guest.outputs.fallback == 'true' && (steps.session_lookup.outputs.admission == 'saved-session' || steps.session_lookup.outputs.admission == 'eligible-once') }}
         env:
           GH_TOKEN: ${{ github.token }}
           TIKTOK_ARTIFACT_LOOKUP: ${{ steps.session_lookup.outputs.status }}
-          TIKTOK_USERNAME: ${{ secrets.TIKTOK_USERNAME }}
-          TIKTOK_PASSWORD: ${{ secrets.TIKTOK_PASSWORD }}
+          TIKTOK_USERNAME: ${{ steps.session_lookup.outputs.admission == 'eligible-once' && secrets.TIKTOK_USERNAME || '' }}
+          TIKTOK_PASSWORD: ${{ steps.session_lookup.outputs.admission == 'eligible-once' && secrets.TIKTOK_PASSWORD || '' }}
           TIKTOK_SESSION_ENCRYPTION_KEY: ${{ secrets.TIKTOK_SESSION_ENCRYPTION_KEY }}
         run: node scripts/prepare-tiktok-cloud-session.mjs
 
@@ -150,7 +160,9 @@ jobs:
           OPENAI_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.text_only == false && secrets.OPENAI_API_KEY || '' }}
           GH_TOKEN: ${{ github.token }}
           TIKTOK_SESSION_ENCRYPTION_KEY: ${{ secrets.TIKTOK_SESSION_ENCRYPTION_KEY }}
-          TIKTOK_PUBLIC_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.legacy_search && '0' || '1' }}
+          TIKTOK_GUEST_FIRST: '1'
+          TIKTOK_GUEST_DIGEST: ${{ steps.guest.outputs.digest }}
+          TIKTOK_LOGIN_ADMISSION: ${{ steps.session_lookup.outputs.admission }}
           TIKTOK_TAVILY_INDEX_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.tavily_index) || vars.TIKTOK_TAVILY_INDEX_ENABLED == '1' }}
           TIKTOK_TAVILY_FREE_PLAN_CONFIRMED: ${{ vars.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY || secrets.TAVIILY_API_KEY }}
@@ -197,6 +209,7 @@ jobs:
         if: ${{ always() }}
         run: |
           rm -rf -- "$RUNNER_TEMP/tiktok-session-input" "$RUNNER_TEMP/freefinder-tiktok-session"
+          rm -f -- "$RUNNER_TEMP/tiktok-guest-first.json"
 
       - name: Commit TikTok scanner state
         if: always()

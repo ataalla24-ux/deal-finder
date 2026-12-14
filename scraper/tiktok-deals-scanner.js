@@ -1,5 +1,6 @@
 import { readVerifiedTikTokFocusOriginals } from './tiktok-public-index-queries.js';
 import { startDailyTikTokCounter } from './tiktok-daily-coverage.js';
+import { guestSummary, readCloudGuest, sessionAfterGuest } from './tiktok-cloud-guest.js';
 import { restoreVerifiedTikTokSession, cloudBrowserEnvironment, mergeTikTokPublicCandidateLinks, withTikTokSessionPause } from './tiktok-cloud-session-runtime.js';
 import { authenticatedTikTokSearchPrevious, tikTokPublicPostRetryAt } from './tiktok-search-discovery.js';
 import '../sentry/instrument.mjs';
@@ -1671,11 +1672,12 @@ export function recordTikTokOriginalResult({ url, data = {}, reason = '', accept
 }
 
 async function main() {
-  const scannerStartedAt = Date.now();
-  const searchQueries = buildTikTokWebSearchQueries(new Date(scannerStartedAt));
   const runProvenance = githubRunProvenance();
   let previousReport = {};
   try { previousReport = JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8')); } catch {}
+  const guest = process.env.TIKTOK_GUEST_FIRST === '1' ? readCloudGuest(runProvenance, previousReport) : null;
+  const scannerStartedAt = guest?.startedAt ?? Date.now();
+  const searchQueries = buildTikTokWebSearchQueries(new Date(scannerStartedAt));
   const started = new Date(scannerStartedAt);
   const dayCounter = startDailyTikTokCounter(previousReport, started);
   const originalInspections = createTikTokOriginalInspections(previousReport.originalInspections, {
@@ -1708,7 +1710,12 @@ async function main() {
     timezoneId: 'Europe/Vienna',
   });
 
-  const cloudSession = await restoreVerifiedTikTokSession(browser);
+  const restore = () => restoreVerifiedTikTokSession(browser);
+  const cloudSession = guest ? await sessionAfterGuest(guest, previousReport, restore) : await restore();
+  if (guest) {
+    // Bind the guest refusal to this run, never to the last run's signed-in state.
+    previousReport = { ...previousReport, apiDiscovery: { ...guest.api }, cloudSession: { authenticated: false } };
+  }
   previousReport = withTikTokSessionPause(previousReport, cloudSession);
   const authenticatedCandidateLinks = [];
   let authenticatedCandidatesClassified = 0;
@@ -1718,7 +1725,7 @@ async function main() {
   const rescuePool = [];
   const publicVisits = [];
   const mediaConfig = buildTikTokMediaConfig(process.env);
-  const publicOnly = booleanEnv(process.env, 'TIKTOK_PUBLIC_ONLY', false);
+  const publicOnly = Boolean(guest) || booleanEnv(process.env, 'TIKTOK_PUBLIC_ONLY', false);
   const skipWebSearch = booleanEnv(process.env, 'TIKTOK_SKIP_WEB_SEARCH', false);
   let mediaRescue = null;
   let discovery = { links: [], errors: [] };
@@ -1730,9 +1737,11 @@ async function main() {
     let apiPage;
     try {
       apiPage = await context.newPage();
-      if (publicOnly && !cloudSession.authenticated) {
+      if (publicOnly) {
         await apiPage.route('**/api/search/**', route => route.abort('blockedbyclient'));
-        apiDiscovery = tikTokPublicOnlyAccess(previousReport);
+      }
+      if (publicOnly && !cloudSession.authenticated) {
+        apiDiscovery = guest ? previousReport.apiDiscovery : tikTokPublicOnlyAccess(previousReport);
       } else {
         apiDiscovery = await fetchTikTokApiCandidates(cloudSession.authenticated ? cloudSession.page : apiPage, {
           previous: authenticatedTikTokSearchPrevious(previousReport, { verifiedAuthentication: cloudSession.authenticated }), previousRunProvenance: previousReport.runProvenance,
@@ -1748,7 +1757,7 @@ async function main() {
         ...(held.postVisitStop ? { postVisitStop: held.postVisitStop } : {}),
         ...(lastFailure ? { lastFailure } : {}) };
     }
-    timings.apiDiscoveryMs = Date.now() - apiDiscoveryStartedAt;
+    timings.apiDiscoveryMs = Date.now() - apiDiscoveryStartedAt + (guest?.durationMs ?? 0);
     console.log(`🔎 TikTok API candidates: ${apiDiscovery.rows.length}`);
     for (const item of apiDiscovery.rows) {
       const { deal, reason } = buildDealFromPost(item.data.url, item.data);
@@ -1977,6 +1986,7 @@ async function main() {
     ...tikTokDiscoveryHealth(apiDiscovery, discovery, finalDeals.length, {
       index: { status: indexDiscovery.tikTokStatus || indexDiscovery.status }, publicVisits,
     }),
+    ...(guest ? { guestSearch: guestSummary(guest, process.env.TIKTOK_LOGIN_ADMISSION) } : {}),
     cloudSession: { status: cloudSession.status, authenticated: cloudSession.authenticated,
       metadataCandidatesClassified: authenticatedCandidatesClassified, publicVerificationCandidates: authenticatedCandidateLinks.length,
       unverifiedOriginalsNotExported: unverifiedAuthenticatedOriginals },
