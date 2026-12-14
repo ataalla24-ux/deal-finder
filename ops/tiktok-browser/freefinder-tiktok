@@ -16,13 +16,16 @@ unset GH_TOKEN GITHUB_TOKEN NODE_OPTIONS
 cmd=(node scripts/run-tiktok-server.mjs "$1")
 case "$1" in
   preflight|status) ;;
-  login)
+  login|connect)
     [[ ${DISPLAY:-} =~ ^(localhost|127\.0\.0\.1|unix)?:[0-9]+(\.[0-9]+)?$ ]] ||
       { echo 'Private local or SSH-forwarded DISPLAY required' >&2; exit 1; }
     ;;
   probe|run)
     cmd=(xvfb-run -a --server-args="-screen 0 1366x768x24 -nolisten tcp" "${cmd[@]}")
     ;;
-  *) echo 'Use preflight, login, probe, run or status' >&2; exit 2 ;;
+  self-test)
+    cmd=(xvfb-run -a --server-args="-screen 0 1366x768x24 -nolisten tcp" node scripts/test-tiktok-server-profile.mjs)
+    ;;
+  *) echo 'Use self-test, preflight, connect, login, probe, run or status' >&2; exit 2 ;;
 esac
 exec flock --exclusive --nonblock --conflict-exit-code 75 --close "$state/runner.lock" "${cmd[@]}"

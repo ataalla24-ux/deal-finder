@@ -14,11 +14,14 @@ import { collectTikTokBrowserEvidence } from '../scraper/tiktok-signed-in-browse
 import { admission, dispatchOnce, receiptStatus, readControls, publicBatch } from './tiktok-server-state.mjs';
 
 const day = 86_400_000;
-const modes = ['status', 'preflight', 'login', 'probe', 'run'];
+const modes = ['status', 'preflight', 'connect', 'login', 'probe', 'run'];
 function github(endpoint, body) {
   const args = ['api', '--hostname', 'github.com', '-H', 'X-GitHub-Api-Version: 2026-03-10',
     'repos/' + TIKTOK_AUTH_REPO + '/' + endpoint];
   if (body) args.push('--method', 'POST', '--input', '-');
+  if (endpoint.endsWith('/runs?per_page=100')) {
+    args.push('--jq', '{workflow_runs: [.workflow_runs[] | {status}]}');
+  }
   const response = spawnSync('gh', args, { timeout: 25000, encoding: 'utf8', maxBuffer: 3_000_000,
     input: body ? JSON.stringify(body) : undefined, stdio: ['pipe', 'pipe', 'ignore'] });
   if (response.status !== 0) throw Error('github-unavailable');
@@ -124,6 +127,16 @@ function keywordsFor(now, all, cursor, probe) {
 
 export async function serverCommand(mode, { dir, api = github, visit = visibleBrowser, clock = () => new Date() }) {
   if (!modes.includes(mode)) throw Error('unknown-mode');
+  // Private, operator-present session only. Re-read shared controls after
+  // the user closes the window. No scan or GitHub delivery on this command.
+  if (mode === 'connect') {
+    const options = { dir, api, visit, clock };
+    const existing = await serverCommand('status', options);
+    if (existing.verified) return serverCommand('probe', options);
+    const login = await serverCommand('login', options);
+    if (login.status !== 'browser-closed-probe-required') return login;
+    return serverCommand('probe', options);
+  }
   checkDirectory(dir);
   const profile = path.join(dir, 'profile');
   const profileId = checkDirectory(profile);

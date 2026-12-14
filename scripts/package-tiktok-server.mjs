@@ -14,7 +14,7 @@ if (process.argv.length !== 3 || !dest.endsWith('.tar.gz')) throw Error('Expecte
 process.env.SENTRY_DISABLED = '1';
 const files = new Set([
   'package.json', 'package-lock.json', 'reviews/ai-credit-policy.json',
-  'scripts/test-tiktok-server-state.mjs', 'scripts/test-tiktok-server-runner.mjs',
+  'scripts/test-tiktok-server-state.mjs', 'scripts/test-tiktok-server-runner.mjs', 'scripts/test-tiktok-server-profile.mjs',
   ...['README.md', 'freefinder-tiktok', 'install.sh', 'freefinder-tiktok.service', 'freefinder-tiktok.timer']
     .map(name => 'ops/tiktok-browser/' + name),
 ]);

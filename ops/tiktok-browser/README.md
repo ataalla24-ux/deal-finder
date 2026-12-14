@@ -48,8 +48,13 @@ GitHub-Zugriff unter diesem Benutzer zuerst sicher einrichten und prüfen.
 
 ```sh
 gh auth status --hostname github.com
+freefinder-tiktok self-test
 freefinder-tiktok preflight
 ```
+
+Der Selbsttest prüft mit einem isolierten, temporären Testprofil, ob
+Chromium startet und sich nach einem Neustart einen lokalen Testwert merkt.
+Er verwendet keine bestehende Sitzung und stellt keine Anfrage an TikTok.
 
 Nur bei `ready` und `browserInstalled: true` fortfahren. Bei
 `previous-login-hold` zuerst die unvollständige oder abgelehnte Anmeldung
@@ -59,16 +64,18 @@ reservierten Anmeldeversuch. Bei `dispatch-review` zuerst den Import in
 GitHub prüfen und denselben Auftrag nicht erneut abschicken.
 
 ```sh
-freefinder-tiktok login
+freefinder-tiktok connect
 ```
 
 Im sichtbaren Browser auf dem Server selbst anmelden, eventuelle Bestätigungen
 direkt bei TikTok abschließen und den Browser schließen. Zugangsdaten,
 Profil und Cookies bleiben dort. Bei einer Sperre die Freigabe abwarten.
-Danach unter demselben Benutzer prüfen.
+Nach dem Schließen des Fensters liest `connect` die gemeinsamen Fristen
+erneut und führt bei Freigabe eine Probe aus. Ein bereits bestätigtes Profil
+prüft der Befehl ohne neue Anmeldung. Eine Probe verschickt keine Angebote.
+Anschließend unter demselben Benutzer das Ergebnis prüfen.
 
 ```sh
-freefinder-tiktok probe
 freefinder-tiktok status
 ```
 

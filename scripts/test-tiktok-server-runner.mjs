@@ -131,6 +131,46 @@ test('incomplete auth replies block all browser entry including manual login', a
   assert.equal(f.opened.length, 0);
 });
 
+test('a personal connection verifies once and never submits a deal or repeats a verified login', async t => {
+  const f = fixture(t);
+  assert.equal((await f.cmd('connect')).status, 'verified');
+  assert.equal((await f.cmd('connect')).status, 'verified');
+  assert.deepEqual(f.opened.map(step => step.mode), ['login', 'probe', 'probe']);
+  assert.equal(new Set(f.opened.map(step => step.profile)).size, 1);
+  assert.equal(f.submitted.length, 0);
+});
+
+test('connect rechecks shared provider evidence after the private window closes', async t => {
+  const f = fixture(t);
+  const seen = [];
+  const result = await serverCommand('connect', { dir: f.dir, api: f.api, clock: () => now,
+    visit: async step => {
+      seen.push(step.mode);
+      f.report.apiDiscovery.nextRetryAt = '2026-12-22T10:00:00Z';
+    },
+  });
+  assert.equal(result.status, 'paused');
+  assert.deepEqual(seen, ['login']);
+  assert.equal((await f.cmd('status')).verified, false);
+  assert.equal(f.submitted.length, 0);
+});
+
+test('connect never opens a browser when the prior login evidence is incomplete', async t => {
+  const f = fixture(t);
+  f.auth.previousAttempt = { outcome: 'rate-limited', retryAfterProvided: null, authResponsesComplete: false };
+  assert.equal((await f.cmd('connect')).status, 'previous-login-hold');
+  assert.equal(f.opened.length, 0);
+  assert.equal(f.submitted.length, 0);
+});
+
+test('connect cannot turn a closed window into a verified profile without a real result', async t => {
+  const f = fixture(t);
+  f.result = { queryCount: 0, videoCount: 0, posts: [], stop: { reason: 'login-wall' } };
+  assert.equal((await f.cmd('connect')).status, 'login-wall');
+  assert.equal((await f.cmd('run')).status, 'probe-required');
+  assert.equal(f.submitted.length, 0);
+});
+
 test('a provider response invalidates the probe before dispatch and persists its hold', async t => {
   const f = fixture(t);
   await f.cmd('probe');

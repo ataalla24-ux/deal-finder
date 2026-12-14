@@ -1,0 +1,46 @@
+name: TikTok offline profile check
+on:
+  push:
+    branches: [codex/tiktok-private-readiness-20261214]
+    paths:
+      - '.github/workflows/tiktok-profile-readiness.yml'
+      - 'ops/tiktok-browser/**'
+      - 'scripts/*tiktok-server*.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      SENTRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate private browser package
+        run: |
+          bash -n ops/tiktok-browser/install.sh
+          bash -n ops/tiktok-browser/freefinder-tiktok
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          node scripts/package-tiktok-server.mjs "$RUNNER_TEMP/profile.tar.gz"
+          mkdir "$RUNNER_TEMP/package"
+          tar -xzf "$RUNNER_TEMP/profile.tar.gz" -C "$RUNNER_TEMP/package"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/package/node_modules"
+          cd "$RUNNER_TEMP/package"
+          node --test --test-reporter=tap scripts/test-tiktok-server-{runner,state}.mjs
+      - name: Install Chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium --no-shell
+      - name: Restart offline Chromium and verify separate empty profiles
+        run: |
+          cd "$RUNNER_TEMP/package"
+          xvfb-run -a --server-args="-screen 0 1366x768x24 -nolisten tcp" node scripts/test-tiktok-server-profile.mjs
