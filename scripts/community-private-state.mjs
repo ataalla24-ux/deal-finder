@@ -26,6 +26,12 @@ function write(file, value) {
 // from its age. This display flag alone must not rewrite private KV records
 // on alternating runs. Photo fingerprints stay strict over every field.
 function reviewFingerprint({isNew, ...record}) {
+  // Approval supplies {} for absent Vienna evidence. Delivery omits it.
+  // Compare only these two empty representations alike. Never strip real
+  // evidence, invalid values or the payload of a substantive update.
+  const evidence = record.viennaEvidence;
+  if (evidence && typeof evidence === 'object' && Object.getPrototypeOf(evidence) === Object.prototype
+      && Object.keys(evidence).length === 0) delete record.viennaEvidence;
   return communityPhotoQueueFingerprint(record);
 }
 
@@ -220,6 +226,7 @@ async function save(scope, changes, options = {}) {
       } catch (error) {
         if (!canRecover || error.code !== 'COMMUNITY_QUEUE_UPDATE_FAILED') throw error;
         canRecover = false; // One reconciliation for this entire approval run.
+        options.report?.({event: 'reconcile', operation: name, count: batch.length});
         result = await retryQueueBatch(body, options.approvalSnapshot, options);
       }
       if (name === 'upserts' && result.updated !== batch.length) throw new Error('Private community write was incomplete');
@@ -228,7 +235,11 @@ async function save(scope, changes, options = {}) {
 }
 
 export async function saveApprovalQueue(before, after, options = {}) {
-  await save('queue', reviewDiff(before, after), {...options, approvalSnapshot: before});
+  const changes = reviewDiff(before, after);
+  const counts = {upserts: changes.upserts.length, removes: changes.removes.length};
+  options.report?.({event: 'planned', ...counts});
+  await save('queue', changes, {...options, approvalSnapshot: before});
+  options.report?.({event: 'completed', ...counts});
 }
 
 async function main(action) {
@@ -254,7 +265,9 @@ async function main(action) {
   } else if (['persist', 'stage-public', 'save-queue'].includes(action)) {
     const before = read(snapshot);
     const result = read(privateQueue);
-    if (action === 'save-queue') await saveApprovalQueue(before, result.deals.filter(privateCommunityRow));
+    if (action === 'save-queue') await saveApprovalQueue(before, result.deals.filter(privateCommunityRow), {
+      report: counts => console.log('Private review queue ' + JSON.stringify(counts)),
+    });
     if (action === 'persist') await save('queue', reviewDiff(before, result.deals.filter(privateCommunityRow)));
     const deals = result.deals.filter(row => !privateCommunityRow(row));
     if (action !== 'save-queue' && JSON.stringify(read(publicQueue).deals) !== JSON.stringify(deals)) {

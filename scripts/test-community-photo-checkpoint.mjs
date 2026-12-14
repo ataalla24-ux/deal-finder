@@ -267,3 +267,46 @@ test('published calendar-review evidence keeps its literal and time but never it
   assert.equal(input.communityDateReview.user,calendar.user,'the private review input is not mutated');
  }
 });
+
+test('private review ignores only absent versus empty Vienna evidence in both writer directions',async()=>{
+  const stored=Array.from({length:10},(_,i)=>({...previous,id:'community:example-'+i,isNew:true}));
+  const normalized=stored.map(row=>({...row,isNew:false,viennaEvidence:{}}));
+  const noCall=async()=>assert.fail('an empty Vienna placeholder must not trigger a write');
+  await approvalSave(stored,normalized,noCall);
+  await approvalSave(normalized,stored,noCall);
+  assert.notEqual(communityPhotoQueueFingerprint(stored[0]),
+    communityPhotoQueueFingerprint({...stored[0],viennaEvidence:{}}));
+  for (const value of [null,false,[],{verified:false},{verified:true,detail:'Wien'},{type:'address'}]) {
+    const changed={...stored[0],viennaEvidence:value};
+    for(const [a,b] of [[stored[0],changed],[changed,normalized[0]]]){
+      const posted=[];
+      await approvalSave([a],[b],async (url,init)=>{
+        posted.push(JSON.parse(init.body));
+        return Response.json({ok:true,updated:1});
+      });
+      assert.deepEqual(posted,[{upserts:[b],removes:[]}]);
+    }
+  }
+  for(const change of [{viennaVerified:true},{manualDecision:'reject'},
+    {slackFormEditTs:'1796053000.000099'},{approvalBlock:{...previous.approvalBlock,noticeTs:'1796053000.000006'}},
+    {approvalBlock:{...previous.approvalBlock,checkedAt:now.toISOString()}}]){
+    const target=normalized.map((row,i)=>i===8?{...row,...change}:row);
+    const posted=[];
+    await approvalSave(stored,target,async(url,init)=>{
+      posted.push(JSON.parse(init.body));
+      return Response.json({ok:true,updated:1});
+    });
+    assert.deepEqual(posted,[{upserts:[target[8]],removes:[]}]);
+  }
+});
+
+test('approval queue reports only counters and never marks a failed recovery complete',async()=>{
+  const reports=[];
+  const request=async(url,init)=>init.method==='GET'?Response.json({ok:true,deals:[previous]}):rejectedUpdate();
+  const options={...opts({request}),report:event=>reports.push(event),wait:async()=>{}};
+  await assert.rejects(saveApprovalQueue([previous],[{...previous,title:'changed'}],options),/HTTP 422/);
+  assert.deepEqual(reports,[{event:'planned',upserts:1,removes:0},{event:'reconcile',operation:'upserts',count:1}]);
+  reports.length=0;
+  await saveApprovalQueue([previous],[{...previous,viennaEvidence:{}}],options);
+  assert.deepEqual(reports,[{event:'planned',upserts:0,removes:0},{event:'completed',upserts:0,removes:0}]);
+});
