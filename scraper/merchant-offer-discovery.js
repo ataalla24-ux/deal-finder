@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
-import { merchantBenefitKind, merchantCoverageWebsite, merchantWebsite } from './vienna-merchant-discovery.js';
+import { canonicalOfferUrl, excludedMerchantPath, merchantBenefitKind, merchantCoverageWebsite, merchantWebsite } from './vienna-merchant-discovery.js';
 import { FOOD_PRODUCT, extractFoodOffers, foodText } from './power-food-extraction.js';
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { merchantOfferHostPaused } from './source-http-policy.js';
 import { merchantFailureDueAt } from './merchant-source-recovery.js';
-export { merchantOfferHostPaused };
+export { canonicalOfferUrl, merchantOfferHostPaused };
 
 const DAY = 86400000;
 // Additional public pages found on the chains' Austrian sites. Only schedule
@@ -25,8 +25,6 @@ function directChainPages(merchant) {
   const [name, ...paths] = chainPages.get(origin) || [];
   return name?.test(merchant.name) ? paths.map(path => origin + path) : [];
 }
-const OFFER_PATH = /(?:^|[\/\s_.-])(?:aktionen?|aktionsbon|(?:tages|wochen|mittags)?angebote?|specials?|offers?|rabatt|deals?)(?=$|[\/\s_.-])|happy[-_\s]?hour|coupon|mittagsaktion|studentenangebot|geburtstagsangebot/i;
-const EXCLUDED_PATH = /(?:^|[\/_.-])(?:jobs?|jobangebote|karriere|careers?|stellen(?:angebote)?|bewerbung|catering|business|b2b|corporate|franchise|presse?|login|account|warenkorb|checkout|veranstaltungen?|reservierung|accessoires|running[-_]club|tee-gastronomie|ch|barcelona|praguex?|teams|kultur|bier)(?=$|[\/_.-])/i;
 
 // Official single-venue offer pages missing from the Vienna directory. These
 // compete for the same rotating slots and never create OSM records or map pins.
@@ -77,7 +75,7 @@ function merchantOfferTitle(deal) {
 const zushiHeading = 'Holen Sie sich jetzt Ihr gratis 0,3l Softgetränk!';
 const zushiTerms = 'Laden Sie sich die Zushi App herunter und wir schenken Ihnen 10 Zushi Coins (= 1 x 0,3l Softgetränk).';
 const weekday = now => new Intl.DateTimeFormat('de-AT', { weekday: 'long', timeZone: 'Europe/Vienna' }).format(now);
-const unavailableOffer = /\b(?:ausverkauft|vergriffen|abgelaufen|beendet|zurückgezogen|abgesagt|pausiert|nicht (?:mehr )?(?:erhältlich|verfügbar|gültig)|keine (?:aktuellen )?(?:angebote|aktionen))\b/i;
+const unavailableOffer = /\b(?:ausverkauft|vergriffen|abgelaufen|beendet|zurückgezogen|abgesagt|pausiert|(?:aktion|angebot|happy hour) (?:ist )?(?:schon |bereits )?vorbei|gilt nicht mehr|nicht (?:mehr )?(?:erhältlich|verfügbar|gültig)|keine (?:aktuellen )?(?:angebote|aktionen))\b/i;
 const conditionText = {
   app: /\bapp\b|mymcdonalds|bkapp/i,
   birthday: /geburtstag|birthday/i,
@@ -85,7 +83,45 @@ const conditionText = {
   loyalty: /treue|stempel|kund(?:en|innen)(?:karte|club)|rewards?|punkte|sterne|bonus|loyalty|verwöhnpass/i,
   opening: /er(?:ö|oe)ffnung|opening/i,
   lunch: /mittag|lunch/i,
+  'happy-hour': /\bhappy[-\s]?hours?\b/i,
 };
+
+// For time-limited promotions keep the title, prices, hours and expiry in one
+// visible card. Don't climb to a parent that might contain another promotion.
+function promotionCardSelector($) {
+  const marker = 'data-ff-offer-block';
+  $('[' + marker + ']').removeAttr(marker);
+  $('nav,footer,header').remove();
+  const cards = 'article,.offer,.offer-card,.promotion-card,.deal-card,.lunch-card,.happy-hour-card,.aktion';
+  const headings = 'h1,h2,h3,h4,h5,h6';
+  const explicit = $(cards);
+  // Keep the surrounding block even for a standalone paragraph. A sibling
+  // can carry the expiry or a qualification that changes the benefit.
+  const blocks = explicit.length ? explicit : $(headings + ',p').parent('section,div,li,main,body');
+  for (const element of blocks.toArray()) {
+    const block = $(element);
+    if (block.parents(cards).length || block.find(cards).length || block.find(headings).length > 1
+      || block.find('p').filter((_, el) => tangibleBenefit.test($(el).text())).length > 1) continue;
+    block.attr(marker, '1');
+  }
+  return '[' + marker + ']';
+}
+
+function misleadingPromotion(deal) {
+  const text = deal.description;
+  if ((!deal.validUntil && /\bbis\s+(?:(?:zum|inklusive|inkl\.)\s+)?\d{1,2}\.\s*\d{1,2}\./i.test(text))
+    || (deal.validFrom && deal.validUntil && deal.validFrom > deal.validUntil)) return true;
+  const comparison = /\b(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:euro|eur|€)?\s*statt\s*(?:€\s*)?(\d{1,3}(?:[.,]\d{1,2})?)\b/gi;
+  for (const [, price, former] of text.matchAll(comparison)) {
+    if (Number(price.replace(',', '.')) >= Number(former.replace(',', '.'))) return true;
+  }
+  for (const [, value] of text.matchAll(/\b(\d+(?:[.,]\d+)?)\s*%\s*(?:rabatt|auf|sparen|off)\b/gi)) {
+    const discount = Number(value.replace(',', '.'));
+    if (discount <= 0 || discount > 100) return true;
+  }
+  return false;
+}
+
 function spacedText(node) {
   const copy = node.clone();
   copy.find('div,span,h1,h2,h3,h4,p,li,br').prepend(' ').append(' ');
@@ -133,23 +169,6 @@ function explicitHomepageBenefit(deal) {
     || (price.test(text) && /\b(?:rabatt|ersparnis|billiger|günstiger|statt|aktionspreis|sonderpreis|vorteilspreis|kombiaktion|kaffeejause|bäckerjause|mittagsaktion)\b|\bhappy\s*hour\b/i.test(text));
 }
 
-export function canonicalOfferUrl(value, website) {
-  try {
-    const normalized = merchantWebsite(value);
-    if (!normalized) return '';
-    const url = new URL(normalized);
-    if (url.origin !== new URL(website).origin || EXCLUDED_PATH.test(decodeURIComponent(url.pathname))
-      || /\.(?:pdf|jpe?g|png|webp|gif|mp4)$/i.test(url.pathname)) return '';
-    if (merchantBenefitKind(url.origin + url.pathname)) return merchantCoverageWebsite(value, 'tracking');
-    if (!OFFER_PATH.test(decodeURIComponent(url.pathname))) return '';
-    for (const key of [...url.searchParams.keys()]) {
-      if (/^(utm_|fbclid$|gclid$)/i.test(key)) url.searchParams.delete(key);
-    }
-    url.searchParams.sort();
-    return url.href;
-  } catch { return ''; }
-}
-
 // A homepage is only eligible when it is the exact directory website already
 // fetched. Do not turn a redirect, another path, or a PDF into a new offer URL.
 export function canonicalHomepageUrl(value, website) {
@@ -163,7 +182,7 @@ export function canonicalHomepageUrl(value, website) {
       url.searchParams.sort();
     }
     if (page.origin !== home.origin || page.pathname.replace(/\/$/, '') !== home.pathname.replace(/\/$/, '')
-      || page.search !== home.search || EXCLUDED_PATH.test(decodeURIComponent(page.pathname))
+      || page.search !== home.search || excludedMerchantPath.test(decodeURIComponent(page.pathname))
       || /\.(?:pdf|jpe?g|png|webp|gif|mp4)$/i.test(page.pathname)) return '';
     return page.href;
   } catch { return ''; }
@@ -299,11 +318,16 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
     const chainPage = directChainPages(task.merchant).includes(url);
     byUrl.set(url, chainPage ? { ...task, chainPage } : task);
   }
+  if (centrePlan.allowPage) {
+    for (const [url, task] of byUrl) {
+      if (!centrePlan.allowPage(url, task.merchant)) byUrl.delete(url);
+    }
+  }
   const dueAt = row => merchantPageDueAt(offerState[row.url], false, now);
   const ranked = [...byUrl.values()].sort((a, b) => dueAt(a) - dueAt(b)
     || Number(Boolean(b.curated)) - Number(Boolean(a.curated)) || a.url.localeCompare(b.url));
   const limit = Math.max(0, Math.min(40, Math.floor(budget / 5)));
-  return selectDueMerchantPages(ranked, offerState, limit, true);
+  return selectDueMerchantPages(centrePlan.rank ? centrePlan.rank(ranked) : ranked, offerState, limit, true);
 }
 
 export function extractMerchantOfferCandidates(html, task, now) {
@@ -317,12 +341,14 @@ export function extractMerchantOfferCandidates(html, task, now) {
   const url = new URL(task.url);
   if (task.curated && !curatedMerchantTask(task.url)) return [];
   const benefitKind = !homepage && merchantBenefitKind(task.url);
+  const promotion = ['lunch', 'happy-hour', 'promotion'].includes(benefitKind)
+    || (!homepage && !benefitKind && /\/(?:aktionen|(?:tages|wochen)?angebote?)(?:\.html?)?\/?$/i.test(url.pathname));
   if ((task.benefitKind && task.benefitKind !== benefitKind)
     || (task.chainPage && !directChainPages(task.merchant).includes(task.url))) return [];
   let weekdayOffer;
-  if (benefitKind || task.url === 'https://akakiko.at/angebot') {
+  if (benefitKind || promotion) {
     const $ = load(html);
-    $('script,style,template,noscript,[hidden],[inert],[aria-hidden="true"],.hidden,.d-none,.expired,.inactive,.sold-out,[data-status="expired"]').remove();
+    $('script,style,template,noscript,[hidden],[inert],[aria-hidden="true" i],.hidden,.d-none,.expired,.inactive,.sold-out,[data-status="expired" i],[data-status="inactive" i],[data-status="sold-out" i]').remove();
     $('[style]').filter((_, el) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(el).attr('style'))).remove();
     if (task.url === 'https://akakiko.at/angebot') {
       weekdayOffer = akakikoDayOffer($, now);
@@ -342,7 +368,8 @@ export function extractMerchantOfferCandidates(html, task, now) {
     } else {
       // Include the complete card when the heading names the reward while the
       // following paragraph limits it to subscribers or a particular period.
-      if ($('article:has(h2),article:has(h3)').length) source.selector = 'article:has(h2),article:has(h3)';
+      if (promotion) source.selector = promotionCardSelector($);
+      else if ($('article:has(h2),article:has(h3)').length) source.selector = 'article:has(h2),article:has(h3)';
       html = $.html();
     }
   }
@@ -390,8 +417,9 @@ export function extractMerchantOfferCandidates(html, task, now) {
   return extractFoodOffers(html, source, { now, pageUrl: task.url }).deals.flatMap(deal => {
     const title = merchantOfferTitle(deal);
     if (!title || (homepage && !explicitHomepageBenefit(deal))
-      || (benefitKind && (unavailableOffer.test(deal.description)
-        || (conditionText[benefitKind] && !conditionText[benefitKind].test(deal.description))))
+      || (promotion && misleadingPromotion(deal))
+      || ((benefitKind || promotion) && unavailableOffer.test(deal.description))
+      || (conditionText[benefitKind] && !conditionText[benefitKind].test(deal.description))
       || discoveryRejection({ ...deal, title, originSource: 'vienna-merchant-website' })) return [];
     // Preserve prior IDs even when a vague heading gains a source-backed title.
     const identity = task.url + '|' + deal.title + (genericTitle.test(deal.title) ? '|' + deal.evidence.contentHash : '');

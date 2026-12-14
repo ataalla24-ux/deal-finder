@@ -44,7 +44,9 @@ export function merchantCoverageWebsite(value, query = '') {
 // Public information pages only. Do not follow activation, subscription or
 // redemption links. A category is a crawl hint, never evidence of a benefit.
 const benefitPaths = [
-  ['lunch', /^(?:mittags?(?:men[uü]e?s?|tisch|deals?|aktion|angebote?|karte)|business-?lunch|lunch(?:-?(?:menu|deals?|specials?))?)$/i],
+  ['lunch', /^(?:mittags?[-_ ]?(?:men[uü]e?s?|tisch|deals?|aktion(?:en)?|angebote?|karte|specials?)|mittagessen[-_ ]angebote?|(?:business[-_ ]?)?lunch(?:[-_ ]?(?:men[uü]e?s?|deals?|specials?|angebote?))?)$/i],
+  ['happy-hour', /^happy[-_ ]?hours?(?:[-_ ](?:angebote?|deals?|specials?))?$/i],
+  ['promotion', /^(?:aktion|(?:tages|wochen|monats|abhol|fr[uü]e?hst[uü]e?cks)[-_ ]?aktion(?:en)?|aktions(?:wochen?|angebote?|tage?)|rabatte)$/i],
   ['coupons', /^(?:coupons?|gutschein(?:aktion|e)|rabatt(?:codes?|aktionen?))$/i],
   ['newsletter', /^newsletter(?:-(?:bonus|vorteile|gutschein|abonnentinnen))?$/i],
   ['app', /^(?:app(?:-(?:deals|vorteile|coupons|angebote))?|aktion-app|unsere-app|bkapp|mymcdonalds)$/i],
@@ -57,24 +59,47 @@ export function merchantBenefitKind(value) {
   const safe = merchantCoverageWebsite(value, 'tracking');
   if (!safe) return '';
   const path = decodeURIComponent(new URL(safe).pathname);
-  const leaf = /^\/(?:(?:de|de-at|at|en)\/)?(?:(?:news|neuigkeiten|vorteile|aktionen|angebote|speisekarte|service)\/)?([^/]+?)(?:\.html?)?\/?$/i.exec(path)?.[1];
+  const leaf = /^\/(?:(?:de|de-at|at|en)\/)?(?:(?:news|neuigkeiten|vorteile|aktionen|angebote|speisekarte|service|aktuelles|restaurant|essen|men[uü]e?|specials|wien|vienna)\/)?([^/]+?)(?:\.html?|\.php)?\/?$/i.exec(path)?.[1];
   return leaf ? benefitPaths.find(([, pattern]) => pattern.test(leaf))?.[0] || '' : '';
+}
+
+const offerPath = /(?:^|[\/\s_.-])(?:aktion(?:en)?|aktionsbon|(?:tages|wochen|mittags)?angebote?|specials?|offers?|rabatt|deals?)(?=$|[\/\s_.-])|happy[-_\s]?hour|coupon|mittagsaktion|studentenangebot|geburtstagsangebot/i;
+export const excludedMerchantPath = /(?:^|[\/_.-])(?:jobs?|jobangebote|karriere|careers?|stellen(?:angebote)?|bewerbung|catering|business|b2b|corporate|franchise|presse?|login|account|warenkorb|checkout|veranstaltungen?|reservierung|accessoires|running[-_]club|tee-gastronomie|ch|barcelona|praguex?|teams|kultur|bier)(?=$|[\/_.-])/i;
+
+// Use the same admission before filling the ten link slots and when reading
+// persisted links. Reject arbitrary query strings and credentials before the
+// scheduler can contact a host. Fragments identify sections of one page.
+export function canonicalOfferUrl(value, website) {
+  try {
+    const safe = merchantCoverageWebsite(new URL(value).href.split('#')[0], 'tracking');
+    if (!safe || new URL(safe).origin !== new URL(website).origin) return '';
+    const path = decodeURIComponent(new URL(safe).pathname);
+    if (/\.(?!html?$|php$|aspx?$)[a-z0-9]{2,6}\/?$/i.test(path)
+      || /(?:^|[\/_. -])(?:subscribe|unsubscribe|anmelden|abmelden|abbestellen|konto|aktivieren|einl[oö]e?sen|redeem|download|wp-admin|wp-json)(?=$|[\/_. -])/i.test(path)) return '';
+    const kind = merchantBenefitKind(safe);
+    // "Business Lunch" is a meal, but a parent B2B segment stays excluded.
+    const check = kind === 'lunch' ? path.replace(/\/business[-_ ]lunch/i, '/lunch') : path;
+    if (excludedMerchantPath.test(check)) return '';
+    return kind || offerPath.test(path) ? safe : '';
+  } catch { return ''; }
 }
 
 export function instagramHandle(value) {
   let text = String(value || '').trim();
   if (/instagram\.com/i.test(text)) {
     try {
+      if (!/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/[a-z0-9._]{1,30}\/?(?:[?#].*)?$/i.test(text)) return '';
       const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
-      if (!['instagram.com', 'www.instagram.com'].includes(url.hostname.toLowerCase())) return '';
-      const parts = url.pathname.split('/').filter(Boolean);
-      if (parts.length !== 1) return '';
-      text = parts[0];
+      if (!['instagram.com', 'www.instagram.com'].includes(url.hostname) || url.username || url.password || url.port
+        || !/^\/[a-z0-9._]{1,30}\/?$/i.test(url.pathname) || /[\\\s\p{Cc}]/u.test(text)) return '';
+      text = url.pathname.split('/')[1];
     } catch { return ''; }
   }
   text = text.replace(/^@/, '').toLowerCase();
   if (isVorteilsclubDeal({ username: text })) return '';
-  return /^[a-z0-9._]{1,30}$/.test(text) && !/^(thefork|neotaste)([._]|$)/.test(text) && !['p', 'reel', 'reels', 'stories', 'explore', 'accounts', 'instagram'].includes(text) ? text : '';
+  return /^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9._]{1,30}$/.test(text) && !/^(thefork|neotaste)([._]|$)/.test(text)
+    && !['p', 'reel', 'reels', 'stories', 'explore', 'accounts', 'instagram', 'direct', 'tv', 'about',
+      'developer', 'developers', 'legal', 'help', 'privacy', 'share', 'challenge', 'oauth', 'ads'].includes(text) ? text : '';
 }
 
 const facebookNonPages = new Set(['about', 'ads', 'business', 'events', 'gaming', 'groups', 'help', 'hashtag',
@@ -104,6 +129,7 @@ export function merchantSocialProfile(value, platform) {
 }
 
 export function merchantCoverageProfile(value, platform, query = '') {
+  if (platform === 'instagram' && !instagramHandle(value)) return '';
   const url = coveragePublicUrl(value, query);
   if (!url) return '';
   if (platform !== 'instagram') return merchantSocialProfile(url, platform);
@@ -111,20 +137,74 @@ export function merchantCoverageProfile(value, platform, query = '') {
   return handle ? `https://www.instagram.com/${handle}/` : '';
 }
 
+// Directory tags are search hints. Never use a contact address, credentials,
+// a reservation form or an ordering service as the operator's public site.
+function directoryWebsite(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw || /[;#@\\\s\p{Cc}]|%40/iu.test(raw)) return '';
+  const site = merchantCoverageWebsite(merchantWebsite(raw), 'tracking');
+  if (!site || /(^|\.)(?:westfield\.com|ubereats\.com|foodora\.com|opentable\.[a-z.]+|bit\.ly)$/i.test(new URL(site).hostname)) return '';
+  return site;
+}
+
+function directoryInstagram(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw || /[;#\\\s\p{Cc}]/u.test(raw)) return '';
+  if (/^@?[a-z0-9._]{1,30}$/i.test(raw)) return instagramHandle(raw);
+  const url = raw.replace(/^http:\/\//i, 'https://').replace(/^((?:www\.)?instagram\.com\/)/i, 'https://$1');
+  return instagramHandle(merchantCoverageProfile(url, 'instagram', 'tracking'));
+}
+
+const nameKey = value => String(value || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+function directoryContact(t) {
+  const result = { website: '', instagram: '' };
+  for (const role of ['brand', 'operator']) {
+    const name = typeof t[role] === 'string' && t[role].length <= 120 ? t[role].trim() : '';
+    if (name && !/[@<>\p{Cc}]/u.test(name)) result[role] = name;
+    const site = directoryWebsite(t[role + ':website']);
+    const profile = directoryInstagram(t[role + ':instagram']);
+    if (site) result[role + 'Website'] = site;
+    if (profile) result[role + 'Instagram'] = profile;
+  }
+  if (typeof t['brand:wikidata'] === 'string' && /^Q[1-9]\d{0,14}$/.test(t['brand:wikidata'])) result.brandWikidata = t['brand:wikidata'];
+  const day = t.opening_date;
+  if (typeof day === 'string' && /^20\d\d-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day))
+    && new Date(day).toISOString().slice(0, 10) === day) result.openingDate = day;
+  const sameName = ['brand', 'operator'].filter(role => result[role] && nameKey(result[role]) === nameKey(t.name));
+  const sites = ['contact:website', 'website', 'contact:url', 'url', ...sameName.map(role => role + ':website')];
+  for (const field of sites) {
+    const url = directoryWebsite(t[field]);
+    if (url) { result.website = url; result.websiteTag = field; break; }
+  }
+  // Keep the branch's own tag before any same-name brand fallback.
+  for (const fields of [['contact:instagram', 'instagram', 'contact:website', 'website', 'contact:url', 'url'],
+    sameName.map(role => role + ':instagram')]) {
+    const profiles = new Map();
+    for (const field of fields) {
+      if (!field.endsWith('instagram') && !/^(?:https?:\/\/)?(?:www\.)?instagram\.com\//i.test(t[field])) continue;
+      const handle = directoryInstagram(t[field]);
+      if (handle && !profiles.has(handle)) profiles.set(handle, field);
+    }
+    if (profiles.size > 1) { result.instagramConflict = true; break; }
+    if (profiles.size) { [result.instagram, result.instagramTag] = profiles.entries().next().value; break; }
+  }
+  return result;
+}
+
 export function buildMerchantDirectory(payload, now = new Date()) {
   if (payload.remark || !Array.isArray(payload.elements) || !payload.elements.length) throw new Error('Incomplete or empty Overpass response; preserve previous directory');
   const records = new Map();
   for (const element of payload.elements) {
     const t = element.tags || {};
-    if (!t.name || t.disused === 'yes' || t.abandoned === 'yes' || t.closed === 'yes') continue;
+    if (typeof t.name !== 'string' || !t.name.trim() || t.disused === 'yes' || t.abandoned === 'yes' || t.closed === 'yes') continue;
+    if (!['node','way','relation'].includes(element.type) || !/^[1-9]\d{0,15}$/.test(element.id)) continue;
     if (!/^(restaurant|cafe|fast_food|bar|pub|ice_cream|food_court)$/.test(t.amenity || '') && !/^(bakery|confectionery|deli)$/.test(t.shop || '')) continue;
     const id = `${element.type}/${element.id}`;
     records.set(id, {
       id, name: t.name, kind: t.amenity || t.shop, cuisine: t.cuisine || '',
       address: [t['addr:street'], t['addr:housenumber'], t['addr:postcode'], t['addr:city']].filter(Boolean).join(' '),
       postcode: t['addr:postcode'] || '',
-      website: merchantWebsite(t['contact:website'] || t.website || ''),
-      instagram: instagramHandle(t['contact:instagram'] || t.instagram),
+      ...directoryContact(t),
       ...Object.fromEntries(['facebook', 'tiktok'].flatMap(platform => {
         const profile = merchantCoverageProfile(t[`contact:${platform}`] || t[platform], platform, 'tracking');
         return profile ? [[platform, profile]] : [];
@@ -137,11 +217,49 @@ export function buildMerchantDirectory(payload, now = new Date()) {
   return { generatedAt: now.toISOString(), attribution: '© OpenStreetMap contributors, ODbL 1.0', licenseUrl: 'https://www.openstreetmap.org/copyright', merchants: [...records.values()].sort((a,b) => a.id.localeCompare(b.id)) };
 }
 
+const siteHost = url => new URL(url).hostname.replace(/^www\./, '');
+const siteKey = url => siteHost(url) + new URL(url).pathname.replace(/\/$/, '');
+const ignoredSocialContext = 'template,noscript,article,blockquote,iframe,[hidden],[inert],[aria-hidden=true i],'
+  + '.instagram-media,.instagram-feed,.instafeed,.sbi_item,.sbi_photo,.embedded-post,[data-instgrm-permalink],'
+  + '[class*="testimonial" i],[class*="comment" i],[class*="sponsor" i],[class*="partner" i],'
+  + '[class*="embed" i],[class*="agency" i],[class*="credit" i],.hidden,.d-none';
+
+function linkedInstagramProfiles($, pageUrl, profiles) {
+  const page = merchantCoverageWebsite(pageUrl);
+  if (!page) return;
+  const add = value => {
+    const url = merchantCoverageProfile(value, 'instagram', 'tracking');
+    if (url && profiles.size < 10) profiles.add(url);
+  };
+  $('head link[rel~="me"][href]').slice(0, 10).each((_, el) => add($(el).attr('href')));
+  // Only an explicitly typed entity with its own URL matching this page may
+  // supply sameAs. No reviews, nested third parties or external JSON-LD calls.
+  $('script[type="application/ld+json"]').slice(0, 8).each((_, el) => {
+    if ($(el).closest(ignoredSocialContext).length) return;
+    const body = $(el).text();
+    if (body.length > 65536) return;
+    try {
+      const doc = JSON.parse(body);
+      const nodes = Array.isArray(doc) ? doc : Array.isArray(doc?.['@graph']) ? doc['@graph'] : [doc];
+      for (const entity of nodes.slice(0, 25)) {
+        if (!/^(?:LocalBusiness|Organization|FoodEstablishment|Restaurant|CafeOrCoffeeShop|Bakery|IceCreamShop|BarOrPub|FastFoodRestaurant)$/.test(entity?.['@type'])) continue;
+        const own = merchantCoverageWebsite(entity?.url);
+        if (!own || siteKey(own) !== siteKey(page)) continue;
+        const links = Array.isArray(entity.sameAs) ? entity.sameAs : [entity.sameAs];
+        for (const value of links.slice(0, 20)) add(value);
+      }
+    } catch { /* Invalid metadata cannot supply an account. */ }
+  });
+}
+
 export function extractMerchantLinks(html, pageUrl) {
   const $ = load(html);
+  // parse5 places template children in a detached fragment, outside closest().
+  $('template').remove();
   const handles = new Set();
   const offers = new Set();
   const social = { instagram: new Set(), facebook: new Set(), tiktok: new Set() };
+  linkedInstagramProfiles($, pageUrl, social.instagram);
   $('a[href]').each((i, element) => {
     try {
       const link = $(element);
@@ -151,7 +269,12 @@ export function extractMerchantLinks(html, pageUrl) {
       const isProfileLink = platform => /(?:^|\s)me(?:\s|$)/i.test(link.attr('rel') || '')
         || link.closest('header, footer, [role="banner"], [role="contentinfo"]').length
         || (link.attr('aria-label') || link.text()).trim().toLowerCase() === platform;
-      if (handle && social.instagram.size < 10 && isProfileLink('instagram')) {
+      if (handle && social.instagram.size < 10 && isProfileLink('instagram')
+        && !link.closest(ignoredSocialContext).length
+        && !/site by|webdesign|design by|agentur|fotograf|powered by/i.test(link.text())
+        && !/(?:^|\/)(?:\.|%2e){1,2}\//i.test(link.attr('href'))
+        && !link.parents().addBack().filter('[style]').toArray().some(el =>
+          /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')))) {
         const profile = merchantCoverageProfile(url.href, 'instagram', 'tracking');
         if (profile) social.instagram.add(profile);
       }
@@ -162,40 +285,119 @@ export function extractMerchantLinks(html, pageUrl) {
         if (profile && links.size < 10 && isProfileLink(platform)) links.add(profile);
       }
       if (url.origin !== new URL(pageUrl).origin) return;
-      if (merchantBenefitKind(url.origin + url.pathname)) {
-        const infoPage = merchantCoverageWebsite(url.href, 'tracking');
-        if (infoPage) offers.add(infoPage);
-      } else if (/aktion|angebot|happy.hour|coupon|special|(?:^|\/)offers?(?:\/|$)/i.test(url.pathname) && merchantWebsite(url.href)) offers.add(url.href);
+      if (offers.size >= 10 || link.is('[download],[rel~="nofollow" i]') || link.closest('[hidden],[inert],template').length) return;
+      const offer = canonicalOfferUrl(url.href, pageUrl);
+      if (offer && offer.replace(/\/$/, '') !== pageUrl.replace(/\/$/, '')
+        && !offers.has(offer.endsWith('/') ? offer.slice(0, -1) : offer + '/')) offers.add(offer);
     } catch {}
   });
   const socialLinks = Object.fromEntries(Object.entries(social).filter(([, urls]) => urls.size).map(([platform, urls]) => [platform, [...urls].sort()]));
   return { handles: [...handles], offerUrls: [...offers].slice(0, 10), ...(Object.keys(socialLinks).length ? { socialLinks } : {}) };
 }
 
-export function discoveryAccounts(directory, websiteState, now = new Date()) {
-  const accounts = new Map();
-  const cutoff = now.getTime() - 45 * 86400000;
+const PROFILE_MAX_AGE = 45 * 86400000;
+const PROFILE_LINK = 'directory-and-website-link';
+function freshObservation(value, now) {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value)) return false;
+  const time = Date.parse(value);
+  return time >= +now - PROFILE_MAX_AGE && time <= +now
+    && new Date(time).toISOString() === value.replace(/(\d\d:\d\d:\d\d)Z$/, '$1.000Z');
+}
+
+function ownProfile(site, website, now) {
+  const proof = site?.coverageLinkEvidence;
+  const profiles = proof?.socialLinks?.instagram;
+  if (site?.status !== 'ok' || proof?.basis !== 'same-merchant-host-response'
+    || !Array.isArray(profiles) || profiles.length !== 1
+    || ![proof.observedAt, site.lastSuccessfulAt, site.checkedAt].every(value => freshObservation(value, now))
+    || Date.parse(proof.observedAt) > Date.parse(site.lastSuccessfulAt)
+    || Date.parse(site.lastSuccessfulAt) > Date.parse(site.checkedAt)) return;
+  const page = merchantCoverageWebsite(proof.pageUrl);
+  if (!page || siteKey(page) !== siteKey(website)) return;
+  const username = instagramHandle(merchantCoverageProfile(profiles[0], 'instagram'));
+  if (username) return { username, observedAt: proof.observedAt, pageUrl: page };
+}
+
+export function sameResearchProof(merchant, receipt) {
+  return Boolean(merchant?.researchSource && merchant.researchReference && merchant.researchLabel
+    && receipt?.researchWebsite === merchant.website && receipt.researchLabel === merchant.researchLabel
+    && receipt.researchReference === merchant.researchReference);
+}
+
+// Keep mentions in the coverage registry. Only explicit directory tags and
+// fresh, unambiguous first-party links can nominate a merchant for Graph.
+export function merchantProfileEvidence(directory, websiteState = {}, now = new Date(), allowed = () => true) {
+  const result = new Map(), owners = new Map(), rows = [];
   for (const merchant of directory.merchants || []) {
-    if (!(Date.parse(merchant.observedAt) >= cutoff)) continue;
-    const site = websiteState[merchant.website];
-    const checked = site?.status === 'ok' && Date.parse(site.checkedAt) >= cutoff;
-    for (const username of new Set([merchant.instagram, ...(checked ? site.handles || [] : [])].filter(Boolean))) {
-      const prior = accounts.get(username);
-      const evidence = { merchant: merchant.name, sourceUrl: merchant.sourceUrl, website: merchant.website, observedAt: merchant.observedAt,
-        postcode: merchant.postcode, address: merchant.address, cuisine: merchant.cuisine, kind: merchant.kind };
-      if (prior) { if (prior.merchants.length < 10) prior.merchants.push(evidence); continue; }
-      accounts.set(username, { username, category: 'food', accountType: 'merchant', priority: 25,
-        verifiedVienna: false, evidenceKind: checked && site.handles?.includes(username) ? 'directory-and-website-link' : 'directory-tag',
-        merchants: [evidence], observedAt: merchant.observedAt });
+    if (!freshObservation(merchant.observedAt, now) || !nameKey(merchant.name)
+      || !/^https:\/\/www\.openstreetmap\.org\/(?:node|way|relation)\/[1-9]\d*$/.test(merchant.sourceUrl)) continue;
+    const website = merchantCoverageWebsite(merchant.website, 'tracking');
+    if (website) {
+      const host = siteHost(website);
+      if (!owners.has(host)) owners.set(host, new Set());
+      owners.get(host).add(nameKey(merchant.name));
     }
+    rows.push({ merchant, website });
+  }
+  for (const { merchant, website } of rows) {
+    if (merchant.instagramConflict) continue;
+    const tagged = directoryInstagram(merchant.instagram);
+    const receipt=websiteState[merchant.website] || websiteState[website];
+    const linked = website && owners.get(siteHost(website)).size === 1
+      && (!merchant.researchSource && !receipt?.researchLabel || sameResearchProof(merchant, receipt))
+      && ownProfile(receipt, website, now);
+    const reviewed = merchant.reviewedProfile;
+    const fromBrand = reviewed && website && merchantCoverageWebsite(reviewed.website)
+      && siteHost(website) === siteHost(reviewed.website) && freshObservation(reviewed.observedAt, now)
+      && directoryInstagram(reviewed.username) === reviewed.username ? reviewed : null;
+    const handles = new Set([tagged,linked?.username,fromBrand?.username].filter(Boolean));
+    if (handles.size !== 1 || !allowed('https://www.instagram.com/'+[...handles][0]+'/',merchant)) continue;
+    const direct = linked || fromBrand;
+    result.set(merchant.sourceUrl, { username: [...handles][0], website,
+      evidenceKind: direct ? PROFILE_LINK : 'directory-tag',
+      observedAt: direct ? direct.observedAt : merchant.observedAt,
+      ...(direct ? { pageUrl: direct.pageUrl || direct.website } : {}) });
+  }
+  return result;
+}
+
+export function discoveryAccounts(directory, websiteState, now = new Date(), allowed) {
+  const accounts = new Map();
+  const proofs = merchantProfileEvidence(directory, websiteState, now, allowed);
+  for (const merchant of directory.merchants || []) {
+    const proof = proofs.get(merchant.sourceUrl);
+    if (!proof) continue;
+    const { username, website, evidenceKind, observedAt } = proof;
+    const evidence = { merchant: merchant.name, sourceUrl: merchant.sourceUrl,
+      website:merchant.researchSource === 'place-match' ? '' : website, observedAt: merchant.observedAt,
+      profileObservedAt: observedAt, profileEvidenceKind: evidenceKind,
+      ...(merchant.rotationDistrict ? { rotationDistrict: merchant.rotationDistrict } : {}),
+      ...(merchant.discoveryPriority ? { discoveryPriority: merchant.discoveryPriority } : {}),
+      postcode: merchant.postcode, address: merchant.address, cuisine: merchant.cuisine, kind: merchant.kind };
+    if (!accounts.has(username)) accounts.set(username, { username, category: 'food', accountType: 'merchant',
+      priority: 25, verifiedVienna: false, evidenceKind, merchants: [], observedAt });
+    const account = accounts.get(username);
+    if (account.merchants.length >= 10) continue;
+    account.merchants.push(evidence);
+    if (evidenceKind === PROFILE_LINK) account.evidenceKind = PROFILE_LINK;
+    if (Date.parse(observedAt) > Date.parse(account.observedAt)) account.observedAt = observedAt;
   }
   return [...accounts.values()].sort((a,b) => a.username.localeCompare(b.username));
 }
 
 // A bounded rotating pool supplements established accounts, never overwrites them.
 export function selectDiscoveryAccounts(payload, now = new Date(), limit = 200) {
-  if (!(Date.parse(payload.generatedAt) >= now.getTime() - 45 * 86400000)) return [];
-  const all = (Array.isArray(payload.accounts) ? payload.accounts : []).filter(a => a && instagramHandle(a.username) === a.username);
+  if (!freshObservation(payload.generatedAt, now)) return [];
+  const all = (Array.isArray(payload.accounts) ? payload.accounts : []).flatMap(account => {
+    if (!account?.username || instagramHandle(account.username) !== account.username) return [];
+    const merchants = Array.isArray(account.merchants) ? account.merchants : [];
+    if (!merchants.some(row => row?.profileEvidenceKind)) return [account];
+    const current = merchants.filter(row => row?.profileEvidenceKind
+      && freshObservation(row.profileObservedAt, now) && freshObservation(row.observedAt, now));
+    if (!current.length) return [];
+    const evidenceKind = current.some(row => row.profileEvidenceKind === PROFILE_LINK) ? PROFILE_LINK : 'directory-tag';
+    return [{ ...account, evidenceKind, merchants: current }];
+  });
   if (!all.length) return [];
   const count = Math.max(0, Math.min(5000, limit, all.length));
   const offset = (Math.floor(now.getTime() / 86400000) * 200) % all.length;

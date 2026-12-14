@@ -1,6 +1,7 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { buildViennaCoverage } from '../scraper/vienna-coverage-registry.js';
 import { verifiedLocation } from './deal-map-enrichment.mjs';
+import { auditLocations, readResearchInputs } from '../scraper/vienna-location-research.js';
 
 const root = new URL('../', import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8'));
@@ -29,10 +30,12 @@ function verifiedAddressInputs(now) {
 }
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length && args[0] !== '--write')) throw new Error('Usage: node scripts/build-vienna-coverage.mjs [--write]');
+if (args.length > 1 || (args.length && !['--write','--summary','--inventory'].includes(args[0]))) {
+  throw new Error('Usage: node scripts/build-vienna-coverage.mjs [--write|--summary|--inventory]');
+}
 
 const now = new Date();
-const { registry, report } = buildViennaCoverage({
+const inputs = {
   now, addressEvidence: verifiedAddressInputs(now),
   directory: read('reviews/vienna-merchant-directory.json'),
   websiteState: read('reviews/vienna-merchant-website-state.json'),
@@ -41,7 +44,12 @@ const { registry, report } = buildViennaCoverage({
   instagramEvidence: read('docs/instagram-graph-post-evidence.json'),
   instagramScanState: read('docs/meta-instagram-scan-state.json'),
   tiktokEvidence: read('docs/tiktok-scanner-report.json'),
-});
+};
+const { registry, report } = buildViennaCoverage(inputs);
+const audit = auditLocations({directory:inputs.directory, registry, websites:inputs.websiteState,
+  offers:inputs.offerState, power:read('docs/power-scraper-report.json'),
+  scans:inputs.instagramScanState, inputs:readResearchInputs(read), now});
+report.locationResearch = audit.summary;
 
 if (args[0] === '--write') {
   const files = [
@@ -55,4 +63,13 @@ if (args[0] === '--write') {
     for (const item of files) rmSync(item.temp, { force: true });
   }
 }
-console.log(JSON.stringify(report, null, 2));
+if (args[0]==='--summary') {
+  const c=audit.summary;
+  console.log('## Wiener Gastronomie · '+new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna'}).format(now));
+  console.log(c.locations+' Standorte, davon '+c.withoutEligibleSource+' ohne geeignete Quelle und '+c.withoutRecentRead+' ohne erfolgreichen Abruf in den letzten 45 Tagen.');
+  console.log(c.newEntries+' neue Einträge, '+c.changedNames+' Namensänderungen, '+c.possibleOpenings+' mögliche Neueröffnungen.');
+  console.log('\n| Bezirk | Standorte | Website | Instagram | Ohne Quelle | Ohne aktuellen Abruf |');
+  console.log('| --- | ---: | ---: | ---: | ---: | ---: |');
+  for (const g of c.districts) console.log('| '+[g.district||'Ungeklärt',g.locations,g.website,g.instagram,
+    g.withoutEligibleSource,g.withoutRecentRead].join(' | ')+' |');
+} else console.log(JSON.stringify(args[0]==='--inventory' ? audit : report, null, 2));

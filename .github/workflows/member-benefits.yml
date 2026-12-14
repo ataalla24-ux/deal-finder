@@ -36,3 +36,9 @@ jobs:
       - name: Report Westfield website and app coverage
         continue-on-error: true
         run: node scripts/westfield-coverage-report.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Daily Vienna location coverage from saved receipts
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        env:
+          SENTRY_DISABLED: '1'
+        run: node scripts/build-vienna-coverage.mjs --summary >> "$GITHUB_STEP_SUMMARY"

@@ -41,7 +41,10 @@ function quality(account, stats = {}) {
 function districtDiverse(accounts) {
   const buckets = new Map();
   for (const account of accounts) {
-    const postcode = account.postcode || account.merchants?.find((item) => item.postcode)?.postcode || 'unknown';
+    const district = account.merchants?.find(item => Number.isInteger(item.rotationDistrict)
+      && item.rotationDistrict >= 1 && item.rotationDistrict <= 23)?.rotationDistrict;
+    const postcode = account.postcode || account.merchants?.find((item) => item.postcode)?.postcode
+      || (district ? String(1000 + district * 10) : 'unknown');
     if (!buckets.has(postcode)) buckets.set(postcode, []);
     buckets.get(postcode).push(account);
   }
@@ -74,6 +77,12 @@ function merchantFocus(account, now) {
   const opening = time(account.nextOpeningAt);
   if (opening === time(account.openingSourceAt) && opening >= +now - 24 * HOUR && opening <= +now + 7 * 24 * HOUR) return 'food-opening';
   if (account.centreMerchant && account.foodDiscoveryEligible === true) return 'food-branch';
+  // Directory changes are scheduling hints, never a launch date, city proof
+  // or a reason to bypass the normal account rescan interval.
+  if (account.foodDiscoveryEligible && account.origins?.includes('vienna-directory')
+    && account.merchants?.some(venue => ['new-entry','name-changed','opening-date'].includes(venue.discoveryPriority)
+      && time(venue.observedAt) <= +now && time(venue.observedAt) >= +now - 14 * 24 * HOUR
+      && /^https:\/\/www\.openstreetmap\.org\/(?:node|way|relation)\/\d+$/.test(venue.sourceUrl))) return 'food-branch';
   if (account.discoveryEvidenceKind !== 'directory-and-website-link') return '';
   for (const venue of account.merchants || []) {
     const observed = time(venue.observedAt);

@@ -42,6 +42,7 @@ jobs:
           SENTRY_DISABLED: '1'
         run: |
           node scripts/test-vienna-merchant-discovery.mjs
+          node --test scripts/test-vienna-location-*.mjs scripts/test-vienna-profile-proof.mjs scripts/test-vienna-offer-links.mjs
           node scripts/test-discovery-recall.mjs
           node --test scripts/test-curated-merchant-approval.mjs
       - name: Refresh directory and rotate website discovery

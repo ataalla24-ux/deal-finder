@@ -22,6 +22,11 @@ on:
       - "scraper/carrier-benefits.js"
       - "scraper/centre-offers.js"
       - "scraper/centre-merchant-*"
+      - "scraper/vienna-location-research.js"
+      - "reviews/vienna-brand-websites.json"
+      - "reviews/vienna-place-index.json"
+      - "scripts/test-vienna-*.mjs"
+      - "scripts/build-vienna-coverage.mjs"
       - "scraper/centre-retail-cards.js"
       - "scripts/test-centre-*.mjs"
       - "scraper/firecrawl-consumables.js"
@@ -91,6 +96,11 @@ on:
       - "scraper/carrier-benefits.js"
       - "scraper/centre-offers.js"
       - "scraper/centre-merchant-*"
+      - "scraper/vienna-location-research.js"
+      - "reviews/vienna-brand-websites.json"
+      - "reviews/vienna-place-index.json"
+      - "scripts/test-vienna-*.mjs"
+      - "scripts/build-vienna-coverage.mjs"
       - "scraper/centre-retail-cards.js"
       - "scripts/test-centre-*.mjs"
       - "scraper/firecrawl-consumables.js"
@@ -161,6 +171,8 @@ jobs:
           node --test scripts/test-reviewed-social-official-source.mjs
           node scripts/test-pipeline-run-reports.mjs
           node scripts/test-vienna-merchant-discovery.mjs
+          node --test scripts/test-vienna-location-*.mjs scripts/test-vienna-profile-proof.mjs scripts/test-vienna-offer-links.mjs
+          node scripts/build-vienna-coverage.mjs --summary >> "$GITHUB_STEP_SUMMARY"
           node --test scripts/test-vienna-food-benefits.mjs
           node --test scripts/test-carrier-benefits.mjs
           node --test scripts/test-centre-offers.mjs

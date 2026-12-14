@@ -5,7 +5,7 @@ import robotsParser from 'robots-parser';
 import { resolve4 } from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 import { VIENNA_FOOD_QUERY, buildMerchantDirectory, discoveryAccounts, extractMerchantLinks,
-  merchantCoverageProfile, merchantCoverageWebsite, merchantWebsite } from '../scraper/vienna-merchant-discovery.js';
+  merchantCoverageProfile, merchantCoverageWebsite, merchantWebsite, sameResearchProof } from '../scraper/vienna-merchant-discovery.js';
 import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantPageDueAt, selectDueMerchantPages, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
 import { sourceHttpError } from '../scraper/source-http-policy.js';
 import { merchantFailureRecovery } from '../scraper/merchant-source-recovery.js';
@@ -13,6 +13,8 @@ import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 import { centreSources } from '../scraper/centre-merchant-catalog.js';
 import { centrePagePlan, centrePageReport, siteHost } from '../scraper/centre-merchant-pages.js';
 import { extractCentreRetailCards } from '../scraper/centre-retail-cards.js';
+import { districtRotation, markDirectoryChanges, matchesMerchantPage, readResearchInputs,
+  researchLocations, siteRestrictions } from '../scraper/vienna-location-research.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const userAgent = 'FreeFinder-source-discovery/1.0 (+https://freefinder.at)';
@@ -34,7 +36,8 @@ export function publicIPv4(address) {
 // Pin a public DNS result for the connection; validate each redirect separately.
 export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}) {
   const normalized = merchantWebsite(value);
-  if (!normalized || hops > 3) throw new Error('Blocked URL or redirect limit');
+  if (!normalized || hops > 3 || /(^|\.)westfield\./i.test(new URL(normalized).hostname))
+    throw new Error('Blocked URL or redirect limit');
   const url = new URL(normalized);
   if (allowedOrigin && url.origin !== allowedOrigin) throw new Error('Cross-origin offer redirect deferred');
   if (!allowedPath(url.href)) throw new Error('Robots redirect policy deferred');
@@ -127,16 +130,25 @@ export async function runDiscovery(options = {}) {
     const url = 'https://overpass-api.de/api/interpreter?' + new URLSearchParams({ data: VIENNA_FOOD_QUERY });
     const response = await (options.fetchImpl || fetch)(url, { headers: { 'user-agent': userAgent }, signal: AbortSignal.timeout(115000) });
     if (!response.ok) throw new Error(`Overpass HTTP ${response.status}; existing data preserved`);
-    directory = buildMerchantDirectory(await response.json(), now);
+    directory = markDirectoryChanges(directory, buildMerchantDirectory(await response.json(), now));
     save('reviews/vienna-merchant-directory.json', directory);
   }
   const state = read('reviews/vienna-merchant-website-state.json', {});
   const offerState = read('reviews/vienna-merchant-offer-state.json', {});
   const powerReport = read('docs/power-scraper-report.json', {});
+  const inputs = options.research ?? readResearchInputs(read);
+  if (!options.read && (!Array.isArray(inputs.moderation.blockedUrls) || !Array.isArray(inputs.registry.accounts)))
+    throw new Error('Required moderation inputs unavailable');
+  const research = researchLocations(directory, inputs, now);
+  directory = research.directory;
+  const rotation = districtRotation(directory, now);
+  const rules = siteRestrictions(state, offerState, powerReport, now);
   const homepageMerchants = new Map();
+  const imported = new Map();
   for (const merchant of directory.merchants || []) {
     if (!merchantWebsite(merchant.website || '') || !(Date.parse(merchant.observedAt) >= +now - 45 * 86400000)
       || Date.parse(merchant.observedAt) > +now) continue;
+    if (merchant.researchSource) imported.set(merchant.website,merchant);
     const previous = homepageMerchants.get(merchant.website);
     // Shared mall/hotel websites can represent different businesses. Without
     // an unambiguous name keep link discovery, but do not attribute their offers.
@@ -147,6 +159,9 @@ export async function runDiscovery(options = {}) {
   const budget = Math.max(0, Math.min(500, Number(process.env.VIENNA_WEBSITE_BUDGET ?? 200) || 0));
   const sources = options.centreSources ?? (options.read ? [] : centreSources());
   const centrePlan = centrePagePlan(sources, state, offerState, powerReport, now);
+  centrePlan.rank = rotation.rank;
+  centrePlan.allowPage = (url,merchant) => research.allowed(url,merchant) && rules.available(url)
+    && (!merchant.researchSource || sameResearchProof(merchant, state[merchant.website]));
   const { homes, managedPath } = centrePlan;
   const offerTasks = selectMerchantOfferPages(directory, state, offerState, now, budget, powerReport,
     options.curatedPages ?? CURATED_MERCHANT_PAGES, centrePlan);
@@ -158,15 +173,15 @@ export async function runDiscovery(options = {}) {
     return merchantPageDueAt(row, true, now);
   };
   const dueSites = [...new Set([...homepageMerchants.keys(), ...homes.keys()])]
+    .filter(url => rules.available(url))
     .filter(url => !managedPath(url) || homes.has(url))
     .map(url => ({ url, dueAt: websiteDueAt(url), centre: homes.get(url) }))
     .filter(({ url, dueAt }) => dueAt <= +now && !(Date.parse(state[url]?.retryAt) > +now))
     .filter(({ url }) => !merchantOfferHostPaused(url, offerState, now, powerReport)
       && !merchantOfferHostPaused(url, state, now))
-    .filter(({ url }) => !offerTasks.some(task => new URL(task.url).origin === new URL(url).origin))
-    .filter(({ url }) => !centreHosts.has(siteHost(url)) || !offerHosts.has(siteHost(url)))
+    .filter(({ url }) => !offerHosts.has(siteHost(url)))
     .sort((a,b) => a.dueAt - b.dueAt || a.url.localeCompare(b.url));
-  const sites = selectDueMerchantPages(dueSites, state, budget - offerTasks.length, false, centreHosts);
+  const sites = selectDueMerchantPages(rotation.rank(dueSites), state, budget - offerTasks.length, true, centreHosts);
   const tasks = [...offerTasks, ...sites.map(({url, centre}) => ({ url, centre, homepageMerchant: homepageMerchants.get(url) }))];
   const homepageCandidatesThisRun = [], offerPageCandidatesThisRun = [];
   let cursor = 0;
@@ -174,12 +189,14 @@ export async function runDiscovery(options = {}) {
     while (cursor < tasks.length) {
       const task = tasks[cursor++];
       const { url } = task;
+      const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
+      const pinned = task.centre || supplement;
       const targetState = task.merchant ? offerState : state;
       const previous = targetState[url];
       const previousCoverage = coverageHistory(previous, url, now);
       try {
         const robotsUrl = new URL('/robots.txt', url).href;
-        const robots = task.centre
+        const robots = pinned
           ? await fetchPage(robotsUrl, 0, new URL(url).origin, value => value === robotsUrl)
           : await fetchPage(robotsUrl);
         if ([401, 403, 429].includes(robots.status)) throw sourceHttpError(robots.status, robots.headers['retry-after'], now);
@@ -189,21 +206,22 @@ export async function runDiscovery(options = {}) {
         await wait(Math.max(500, delay * 1000));
         // Positive candidates need full re-extraction of the current terms and dates.
         const cachedEmpty = previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
+          && (!supplement || sameResearchProof(supplement,previous))
           && !(previous.deals || previous.homepageDeals || []).length && !previous.retailDeals?.length
           && (!task.centre || previous.centrePage === task.centre.kind);
         const validators = {};
         if (cachedEmpty && previous.etag) validators['if-none-match'] = previous.etag;
         else if (cachedEmpty && previous.lastModified) validators['if-modified-since'] = previous.lastModified;
         const pageAllowed = value => {
-          if (task.centre && value !== url) return false;
-          if ((task.merchant || task.centre) && robots.status === 200 && !robotsAllowsDiscovery(robots.body, value)) return false;
+          if (pinned && value !== url) return false;
+          if ((task.merchant || pinned) && robots.status === 200 && !robotsAllowsDiscovery(robots.body, value)) return false;
           if (!task.benefitKind && !task.chainPage) return true;
           // Public benefit pages can redirect to a sign-in or app deep link.
           // Accept only the known path (with optional trailing slash).
           return merchantCoverageWebsite(value)?.replace(/\/$/, '') === url.replace(/\/$/, '');
         };
-        const page = await fetchPage(url, 0, task.merchant || task.centre ? new URL(url).origin : '', pageAllowed, validators);
-        if (task.centre && !pageAllowed(page.url)) throw new Error('Merchant redirect policy deferred');
+        const page = await fetchPage(url, 0, task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators);
+        if (pinned && !pageAllowed(page.url)) throw new Error('Merchant redirect policy deferred');
         if (page.status === 304 && page.url === url && Object.keys(validators).length) {
           targetState[url] = { ...previous, ...previousCoverage,
             lastSuccessfulAt: previousCoverage.lastSuccessfulAt ? now.toISOString() : null, checkedAt: now.toISOString(),
@@ -215,6 +233,9 @@ export async function runDiscovery(options = {}) {
         if (page.status !== 200) throw sourceHttpError(page.status, page.headers['retry-after'], now);
         if (page.status !== 200 || !/text\/html/i.test(page.headers['content-type'] || '')) throw new Error(`HTML unavailable (${page.status})`);
         const coveragePage = safeCoveragePage(url, page.url);
+        if (supplement && (!coveragePage || !matchesMerchantPage(page.body,supplement))) {
+          throw new Error('Merchant identity unconfirmed');
+        }
         const retailReview = [];
         const retail = task.centre?.kind === 'retail'
           ? extractCentreRetailCards(page.body, { ...task.centre, url }, now, retailReview) : null;
@@ -243,6 +264,8 @@ export async function runDiscovery(options = {}) {
           homepageCandidatesThisRun.push(...(retail?.deals || homepageDeals));
         }
         if (task.centre) targetState[url].centrePage = task.centre.kind;
+        if (supplement) Object.assign(targetState[url], {researchLabel:supplement.researchLabel,
+          researchWebsite:supplement.website, researchReference:supplement.researchReference});
         if (retail) Object.assign(targetState[url], { retailDeals: retail.deals, retailHints: retail.hints, retailReview });
         Object.assign(targetState[url], merchantPageObservation(targetState[url], previous));
         if (page.url === url && (page.headers.etag || page.headers['last-modified'])) {
@@ -258,13 +281,22 @@ export async function runDiscovery(options = {}) {
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
-  const candidates = currentMerchantCandidates(offerState, now, state);
+  // Never replay cached candidates from withdrawn, reassigned or blocked sources.
+  const active = records => Object.fromEntries(Object.entries(records).filter(([url,row]) => {
+    if (!row.researchLabel) return true;
+    const merchant = imported.get(row.researchWebsite);
+    const site = state[row.researchWebsite];
+    return merchant && sameResearchProof(merchant,row) && site?.status==='ok'
+      && sameResearchProof(merchant,site)
+      && !rules.paused(url) && research.allowed(url,merchant);
+  }));
+  const candidates = currentMerchantCandidates(active(offerState), now, active(state));
   // Only cards read in this run enter the ordinary pending queue. A previous
   // success, an inaccessible page or a 304 cannot confirm a shop promotion.
   candidates.push(...[...homepageCandidatesThisRun, ...offerPageCandidatesThisRun]
     .filter(deal => deal.originSource === 'centre-retail-website'));
   save('docs/deals-pending-vienna-websites.json', { lastUpdated: now.toISOString(), runProvenance: githubRunProvenance(), source: 'vienna-merchant-website', deals: candidates });
-  const accounts = discoveryAccounts(directory, state, now);
+  const accounts = discoveryAccounts(directory, state, now, research.allowed).filter(account => !research.blocked.has(account.username));
   save('docs/vienna-discovery-accounts.json', { generatedAt: now.toISOString(), attribution: directory.attribution, licenseUrl: directory.licenseUrl, accounts });
   const successfulPages = tasks.filter(task => (task.merchant ? offerState : state)[task.url]?.status === 'ok').length;
   const sourceFailures = tasks.flatMap(task => {
@@ -290,6 +322,7 @@ export async function runDiscovery(options = {}) {
       return counts;
     }, {}),
     totalPageSlotsUsed: tasks.length, pageSlotBudget: budget,
+    districtRotation: rotation.report(tasks),
     centreMerchants: centrePageReport(sources, tasks, state, offerState, now),
     offerCandidates: candidates.length, offerPagesDeferredThisRun: offerTasks.filter(t => offerState[t.url]?.status !== 'ok').length,
     homepageCandidatesThisRun: homepageCandidatesThisRun.length,
