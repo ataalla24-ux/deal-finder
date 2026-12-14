@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T00:54:17.169Z",
+  "generatedAt": "2026-12-14T01:22:16.615Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T00:41:18.152Z",
+      "feedbackUpdatedAt": "2026-12-14T01:11:31.945Z",
       "lastPublicCheck": "2026-12-13T02:56:40.960Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 667,
-    "uniqueCandidates": 642,
-    "distinctCandidates": 653,
-    "duplicateClusters": 11,
+    "totalCandidates": 663,
+    "uniqueCandidates": 640,
+    "distinctCandidates": 650,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -78,8 +78,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 66,
-        "totalDeals": 87
+        "healthScore": 68,
+        "totalDeals": 83
       },
       {
         "sourceKey": "instagram-apify",
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
-        "totalDeals": 87,
-        "fresh1dCount": 17
+        "coverageScore": 55,
+        "totalDeals": 83,
+        "fresh1dCount": 16
       },
       {
         "sourceKey": "gastro2",
@@ -191,8 +191,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 64,
-        "totalDeals": 87
+        "precisionScore": 66,
+        "totalDeals": 83
       },
       {
         "sourceKey": "tiktok-browser",
@@ -209,16 +209,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 60,
+        "totalDeals": 83
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 58,
-        "totalDeals": 87
       },
       {
         "sourceKey": "instagram-ai",
@@ -408,44 +408,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 87,
-      "uniqueDeals": 81,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 17,
-      "fresh7dCount": 72,
-      "viennaCount": 78,
+      "totalDeals": 83,
+      "uniqueDeals": 78,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 16,
+      "fresh7dCount": 68,
+      "viennaCount": 74,
       "foodDrinkCount": 47,
-      "promoCount": 42,
+      "promoCount": 38,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Peter’s Church), visitors can enjoy free Christmas carols and festive music throughout December",
-        "In acute danger, call the emergency number 144. The crisis helpline Telefonseelsorge 142 is free and open day and night",
-        "One extra sauce free (XMAS-13-RP)"
+        "Say hola to our Lunch Deal",
+        "Schülerangebot: Hühnerdöner + Pepsi oder Ayran für 5,50 €",
+        "Peter’s Church), visitors can enjoy free Christmas carols and festive music throughout December"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-13T23:54:55.489Z",
-        "finishedAt": "2026-12-14T00:03:50.010Z",
-        "observedAt": "2026-12-14T00:03:50.010Z",
+        "startedAt": "2026-12-14T01:09:59.174Z",
+        "finishedAt": "2026-12-14T01:21:37.264Z",
+        "observedAt": "2026-12-14T01:21:37.264Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 2330,
-          "freshlyVerified": 12,
-          "retained": 75,
-          "newCollectorIds": 2
+          "freshPostsFetched": 1613,
+          "freshlyVerified": 13,
+          "retained": 70,
+          "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-14T00:03:50.010Z"
+        "lastSuccessfulAt": "2026-12-14T01:21:37.264Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 2,
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 80,
@@ -457,10 +457,10 @@
       "fresh1dRate": 0.2,
       "fresh7dRate": 0.8,
       "viennaRate": 0.9,
-      "foodDrinkRate": 0.5,
+      "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
+      "averageQualityScore": 86.1,
       "topCategories": [
         {
           "value": "essen",
@@ -468,7 +468,7 @@
         },
         {
           "value": "shopping",
-          "count": 26
+          "count": 25
         },
         {
           "value": "kaffee",
@@ -476,41 +476,41 @@
         },
         {
           "value": "kultur",
-          "count": 6
-        },
-        {
-          "value": "fitness",
-          "count": 2
+          "count": 4
         },
         {
           "value": "freizeit",
+          "count": 2
+        },
+        {
+          "value": "technik",
           "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 52
+          "count": 53
         },
         {
           "value": "gratis",
-          "count": 29
-        },
-        {
-          "value": "bogo",
-          "count": 3
+          "count": 25
         },
         {
           "value": "freebie",
           "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 2
         }
       ],
       "issues": [],
-      "healthScore": 66,
-      "missionFitScore": 49,
-      "coverageScore": 56,
-      "precisionScore": 64,
-      "sourceWeightScore": 58
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 55,
+      "precisionScore": 66,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "instagram-apify",
@@ -746,7 +746,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 28,
+        "confirmedSlack": 23,
         "confirmedApproved": 4,
         "observedPublic": 0
       },
@@ -914,9 +914,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 3 - Consumables",
       "totalDeals": 3,
-      "uniqueDeals": 2,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
+      "uniqueDeals": 3,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 2,
@@ -966,8 +966,8 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 0.7,
@@ -1000,8 +1000,8 @@
       "healthScore": 50,
       "missionFitScore": 39,
       "coverageScore": 10,
-      "precisionScore": 53,
-      "sourceWeightScore": 39
+      "precisionScore": 56,
+      "sourceWeightScore": 40
     },
     {
       "sourceKey": "instagram-ai",
