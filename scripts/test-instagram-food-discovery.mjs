@@ -42,6 +42,11 @@ const deal = normalizeGraphMediaItem(post, context, config, now).deal;
 assert.ok(deal);
 assert.equal(deal.offerKind, 'low-price');
 assert.equal(deal.priceEvidence.amount, 2);
+const menu = normalizeGraphMediaItem({ ...post, caption: 'Unser Wochenmenü in Wien. Menüpreis: 11,90 € Freitag: 12,90 € Espresso: 1,00 € #Wochenmenü #wienessen' },
+  { sourceType: 'hashtag', sourceName: '#wienessen' }, config, now).deal;
+assert.ok(menu);
+assert.notEqual(menu.brand, 'Wochenmenü');
+assert.equal(menu.title, 'Wochenmenü · Espresso um 1 €');
 assert.match(deal.title, /Preis-Tipp/);
 assert.doesNotMatch(deal.title, /Rabatt|statt|%/i);
 assert.match(buildSlackMessage(normalizeDeal(deal, 'meta-instagram'), 1), /Typ: Preis-Tipp \(kein Rabatt behauptet\)/);

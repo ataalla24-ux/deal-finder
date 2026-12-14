@@ -1,5 +1,5 @@
 import { cleanText } from './deal-normalization-utils.js';
-import { isPromotionalIntro, isSocialInstructionTitle } from './offer-title-utils.js';
+import { hasPlaceholderMerchant, isMenuLabel, isPromotionalIntro, isSocialInstructionTitle } from './offer-title-utils.js';
 
 function key(value) {
   return cleanText(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -38,7 +38,8 @@ export function inspectDealContentQuality(deal = {}) {
       add('street-as-merchant', 'Anbieter scheint aus einem Straßennamen abgeleitet; Händler anhand der Quelle prüfen');
     }
   }
-  if (social && (/^(?:instagram|tiktok)(?:\s+(?:deal|gastro))?$/.test(brand)
+  if (social && (isMenuLabel(deal.brand) || hasPlaceholderMerchant(title)
+      || /^(?:instagram|tiktok)(?:\s+(?:deal|gastro))?$/.test(brand)
       || (!deal.merchantUsername && ['creator', 'scout', 'publisher'].includes(deal.sourceAccountType)))) {
     add('unresolved-merchant', 'Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet');
   }

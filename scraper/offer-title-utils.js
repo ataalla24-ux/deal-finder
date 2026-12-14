@@ -102,6 +102,36 @@ export function correctedBogoTitle(deal, source) {
   return offer.length + suffix.length > 50 ? offer : offer + suffix;
 }
 
+// A menu heading or discovery tag is not evidence of a venue name.
+export function isMenuLabel(value = '') {
+  return /^(?:(?:wochen|mittags?|tages|abend|frühstücks?)[\s-]*men(?:ü|ue|u)|men(?:ü|ue|u)preis|mittagstisch|mittagessen|lunch[\s-]*(?:menu|special)|daily[\s-]*menu)$/iu
+    .test(String(value).normalize('NFC').trim());
+}
+
+export function hasPlaceholderMerchant(value = '') {
+  const suffix = String(value).match(/\s+bei\s+([^!?.]+)[!?.]*$/iu)?.[1]?.trim();
+  return Boolean(suffix && (isMenuLabel(suffix) || /^(?:Instagram|TikTok|Facebook|Meta Anzeige|Community Fund)$/iu.test(suffix)));
+}
+
+// Keep a drink in the context of its actual price list. A menu heading
+// alone (especially in a hashtag) cannot prove a mandatory purchase.
+export function menuPriceHeading(source = '') {
+  const text = String(source).normalize('NFC').replace(/#[\p{L}\p{N}_-]+/gu, ' ');
+  const label = text.match(/(?<![\p{L}\p{N}])((?:wochen|mittags?|tages|abend)[ -]*men(?:ü|ue|u))(?!\p{L})/iu);
+  if (!label || !/men(?:ü|ue|u)preis\s*[:–-]?\s*(?:€\s*\d|\d{1,3}(?:[.,]\d{1,2})?\s*(?:€|eur\b|euro\b))/iu.test(text)
+    || /\b(?:ohne|unabhängig|separat|ausgenommen|kein|statt|außerhalb)\b/iu.test(text)) return '';
+  return label[1][0].toUpperCase() + label[1].slice(1);
+}
+
+export function foodPriceTitle(price, brand, source) {
+  const heading = ['coffee', 'drink'].includes(price.productKind) ? menuPriceHeading(source) : '';
+  const offer = price.product + ' um ' + String(price.amount).replace('.', ',') + ' €';
+  const core = heading ? heading + ' · ' + offer : 'Preis-Tipp: ' + offer;
+  const suffix = brand && !/^[@#]/.test(brand) && !hasPlaceholderMerchant(core + ' bei ' + brand)
+    ? ' bei ' + brand : '';
+  return heading && core.length + suffix.length > 50 ? core : core + suffix;
+}
+
 export function needsSourceBackedTitle(value = '', originalSource = '') {
   const title = String(value || '').replace(/\s+/g, ' ').trim();
   return title.length > 50 || !title || Boolean(bogoTitleMismatch(title, originalSource))
@@ -133,6 +163,9 @@ export function isIncompleteLiveTitle(value = '', originalSource = '') {
 export function needsLiveTitleRepair(value = '', originalSource = '') {
   const title = stripSlackEmojiCodes(value || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
   return needsSourceBackedTitle(value, originalSource) || isIncompleteLiveTitle(title, originalSource)
+    || hasPlaceholderMerchant(title)
+    || (/^Preis-Tipp:\s*(?:Espresso|Kaffee|Cappuccino|Latte|Coffee|Matcha|Limonade|Ayran|Saft|Softdrink|Smoothie)\s+/iu.test(title)
+      && Boolean(menuPriceHeading(originalSource)))
     || /^1\s*\+\s*1(?:[ –-]+(?:aktion|angebot|deal|gratis))?(?:[ :–-]+bei\b.*|[.!]*)$/iu.test(title)
     || /^(?:geteilter deal-link|neuer deal|angebot des tages|aktion des tages)[.!]*$/iu.test(title);
 }

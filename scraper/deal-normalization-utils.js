@@ -2,7 +2,7 @@ import { normalizeCategoryForScraper } from './category-utils.js';
 import { explicitFoodMerchant, isDirectMessageInstruction } from './deal-factual-guards.js';
 import { sanitizePublicDealText } from './public-deal-text.js';
 import { cardEditorialWhen } from './deal-card-editor.js';
-import { concreteFoodOfferTitle, isPromotionalIntro, polishOfferTitle, stripSlackEmojiCodes } from './offer-title-utils.js';
+import { concreteFoodOfferTitle, isMenuLabel, isPromotionalIntro, polishOfferTitle, stripSlackEmojiCodes } from './offer-title-utils.js';
 import { isCommunitySubmission } from './community-identity-utils.js';
 import { hasReviewedOfferPeriod } from './offer-period-fields.js';
 import { matchingScheduledOffer } from './explicit-offer-period.js';
@@ -486,7 +486,7 @@ function isSourceLikeBrand(value) {
 }
 
 function isPlausibleCaptionBrand(value) {
-  if (isStreetAddressBrand(value)) return false;
+  if (isStreetAddressBrand(value) || isMenuLabel(value)) return false;
   const text = cleanUiNoiseText(value).replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
   if (!text || text.length < 3 || text.length > 60) return false;
   if (text.split(/\s+/).length > 7 || /\d/.test(text)) return false;
@@ -535,7 +535,7 @@ function extractRepeatedBrandHashtag(value) {
 function extractCaptionBrand(value) {
   const text = cleanUiNoiseText(value);
   const namedVenue = text.match(/\b[Bb]ei\s+([\p{Lu}][\p{L}\p{N}&' -]{1,40}?)\s+gibt es\b/u)?.[1];
-  if (namedVenue && !/\b(?:wien|vienna|uns|euch)\b/i.test(namedVenue)) return namedVenue;
+  if (namedVenue && !isMenuLabel(namedVenue) && !/\b(?:wien|vienna|uns|euch)\b/i.test(namedVenue)) return namedVenue;
   const welcomeName = text.match(/\b[Ww]illkommen bei\s+([\p{Lu}][\p{L}&' -]{2,45}?)\s*(?=[–—.!:])/u)?.[1]?.trim();
   if (welcomeName && isPlausibleCaptionBrand(welcomeName)) {
     const brandKey = normalizeAscii(welcomeName).replace(/[^a-z0-9]/g, '');

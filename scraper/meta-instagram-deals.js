@@ -19,7 +19,7 @@ import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from '
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 import { locationConflictReason } from './deal-factual-guards.js';
 import { hasOriginalViennaExclusion, originalViennaHashtag } from './vienna-hashtag-evidence.js';
-import { explicitBogoProduct, polishOfferTitle } from './offer-title-utils.js';
+import { explicitBogoProduct, foodPriceTitle, polishOfferTitle } from './offer-title-utils.js';
 import { inferPreferredBrand } from './deal-normalization-utils.js';
 import {
   canonicalInstagramPostKey,
@@ -881,7 +881,7 @@ function inferTitle(text, brand, promotion) {
   if (promotion.offerKind === 'low-price') {
     if (brand === 'Nuje' && promotion.lowPrice.amount === 1 && /^espresso$/i.test(promotion.lowPrice.product)
       && /\bWochenmenü vom 14\.12\. bis 18\.12\./u.test(text)) return 'Espresso zum Mittagsmenü für 1 € bei Nuje';
-    return `Preis-Tipp: ${promotion.lowPrice.product} um ${String(promotion.lowPrice.amount).replace('.', ',')} € bei ${brand}`;
+    return foodPriceTitle(promotion.lowPrice, brand, text);
   }
   const birthdayEntryOffer = extractBirthdayEntryOffer(text);
   if (birthdayEntryOffer && promotion.type === 'rabatt') {

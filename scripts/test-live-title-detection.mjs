@@ -1,6 +1,53 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isIncompleteLiveTitle, needsLiveTitleRepair, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
+import { basicCopyHold } from '../scraper/approval-two-stage.js';
+import { copyReviewReasons, maintainDeals } from './automatic-deal-maintenance.mjs';
+import { captureApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+
+const now = new Date('2026-12-14T11:00:00Z');
+const policy = { version: 1, enabled: true, automaticLocalCopy: true };
+const caption = 'Unser Wochenmenü vom 14.12. bis 18.12. Menüpreis: 11,90 € Freitag: 12,90 € Espresso: 1,00 €';
+const menu = {
+  id: 'meta-ig-18106761872167127', metaGraphMediaId: '18106761872167127', evidence: { mediaId: '18106761872167127' },
+  brand: 'Wochenmenü', title: 'Preis-Tipp: Espresso um 1 € bei Wochenmenü', offerKind: 'low-price',
+  url: 'https://www.instagram.com/p/Dg5uXzcCKkG/', approvedAt: '2026-12-14T10:08:09.997Z',
+  validFrom: '2026-12-14', validUntil: '2026-12-18', expiryKind: 'range', metaGraphCaption: caption,
+  metaGraphVerified: true, metaGraphIsRepost: false, metaGraphAccepted: true, promotionEvidence: 'Espresso: 1,00 €',
+  priceEvidence: { productKind: 'coffee', product: 'Espresso', currency: 'EUR', amount: 1, evidence: 'Espresso: 1,00 €' },
+  description: 'Details werden ergänzt. ' + caption, enrichmentPending: true, enrichmentFields: ['description'],
+};
+menu.approvedExpiryEvidence = captureApprovedExpiryEvidence(menu, { sourceText: caption, verifiedAt: menu.approvedAt, now });
+
+test('menu tags do not establish the venue and approval still needs the merchant', () => {
+  assert.match(basicCopyHold(menu, { caption }), /Anbieter/);
+  assert.deepEqual(copyReviewReasons(menu, new Set(), needsLiveTitleRepair), ['title', 'description']);
+  assert.deepEqual(copyReviewReasons({ ...menu, enrichmentPending: false }, new Set(['title'])), ['description']);
+  assert.equal(needsLiveTitleRepair('Espresso um 1 € zum Mittagsmenü bei NUJE', caption), false);
+  assert.equal(needsLiveTitleRepair('Preis-Tipp: Espresso um 1 € bei NUJE', caption), true);
+  assert.equal(needsLiveTitleRepair('Preis-Tipp: Espresso um 1 € bei NUJE', 'Espresso: 1,00 € #Wochenmenü'), false);
+  assert.equal(needsLiveTitleRepair('Gratis Kaffee bei Wochenmenü Wien GmbH'), false);
+});
+
+test('a current exact price list can repair a generated title locally without completing the description', () => {
+  const first = maintainDeals([menu], { now, policy });
+  assert.deepEqual(first.deals, [{ ...menu, title: 'Wochenmenü · Espresso um 1 €' }]);
+  assert.equal(first.report.corrected[0].method, 'explicit-source-menu-price');
+  assert.deepEqual(first.report.review[0].fields, ['description']);
+  const again = maintainDeals(first.deals, { now, policy, state: first.state });
+  assert.equal(again.changed, false);
+  assert.equal(again.state.corrections.length, 1);
+  for (const patch of [{ metaGraphIsRepost: true }, { forceKeep: true }, { liveEditedFields: ['title'] },
+    { title: menu.title + ' mit App' }, { approvedAt: now.toISOString() }, { metaGraphCaption: caption + ' nur mit App' },
+    { priceEvidence: { ...menu.priceEvidence, amount: 0.1 } }, { brand: 'Andere' }, { metaGraphBlockingReason: 'blocked' }]) {
+    const changed = { ...menu, ...patch };
+    assert.deepEqual(maintainDeals([changed], { now, policy, state: first.state }).deals, [changed]);
+  }
+  for (const options of [{ now: new Date(+now + 86400000) }, { edits: [{ dealId: menu.id, title: menu.title }] },
+    { sourceEvidence: new Map([[menu.id, { graphAccepted: false }]]) }, { policy: { ...policy, automaticLocalCopy: false } }]) {
+    assert.deepEqual(maintainDeals([menu], { now, policy, state: first.state, ...options }).deals, [menu]);
+  }
+});
 
 test('live review catches visibly clipped lists, words and incomplete German phrases', () => {
   for (const title of [

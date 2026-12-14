@@ -13,7 +13,7 @@ import { assessInstagramFiniteRangeEnd } from './expiry-instagram-finite-range.m
 import { assessOriginalSocialCopy } from './original-social-copy.mjs';
 import { maintenanceEvidenceFor } from './refresh-maintenance-evidence.mjs';
 import { hasOnlyPreviewDescription } from '../scraper/approval-source-evidence.js';
-import { bogoTitleMismatch, correctedBogoTitle, isConditionOnlyOfferTitle, isIncompleteLiveTitle, needsLiveTitleRepair, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
+import { bogoTitleMismatch, correctedBogoTitle, foodPriceTitle, hasPlaceholderMerchant, isConditionOnlyOfferTitle, isIncompleteLiveTitle, menuPriceHeading, needsLiveTitleRepair, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
 import { reviewedIamstudentCopy } from '../scraper/approval-iamstudent-source-evidence.js';
 import { reviewedMarktguruCopy } from '../scraper/marktguru-cashback-evidence.js';
 import { contradictedOfferPriceHold } from '../scraper/approval-two-stage.js';
@@ -391,14 +391,42 @@ function duplicatedMerchantBenefitBadge(deal) {
 }
 
 const excessiveDescription = deal => clean(stripEnrichmentNotice(deal.description)).length > 500;
+const unfinishedCopy = value => /^(?:Details (?:werden ergänzt|folgen)|Beschreibung folgt|Weitere Infos folgen)(?:[.!…\s]|$)/iu.test(clean(value))
+  || /(?:^|\s)#[\p{L}\d_]{3,}(?:\s+#[\p{L}\d_]{3,})+(?:\s|$)/u.test(clean(value));
+
 export function copyReviewReasons(deal, fields = new Set(), titleNeedsReview = needsSourceBackedTitle) {
   const reasons = [];
   if (!fields.has('title') && titleNeedsReview(deal.title, deal.metaGraphCaption)) reasons.push('title');
   if (!fields.has('description') && (pendingDescription(deal) || hasOnlyPreviewDescription(deal)
-    || excessiveDescription(deal) || duplicatedMerchantBenefitBadge(deal))) reasons.push('description');
+    || unfinishedCopy(deal.description) || excessiveDescription(deal) || duplicatedMerchantBenefitBadge(deal))) reasons.push('description');
   if (!dateFields.some(key => fields.has(key))
     && (!dateFields.some(key => clean(deal[key])) || hasStartWithoutEnd(deal))) reasons.push('dates');
   return reasons;
+}
+
+// Only rewrite the old generated template. Verify the exact listed price, menu
+// and current approval together. Never derive a venue or an extra discount.
+function reviewedMenuTitle(deal, latest, edits, now) {
+  const price = deal.priceEvidence;
+  if (deal.offerKind !== 'low-price' || !['coffee', 'drink'].includes(price?.productKind)
+    || !/^(?:Espresso|Kaffee|Cappuccino|Latte|Coffee|Matcha|Limonade|Ayran|Saft|Softdrink|Smoothie)$/iu.test(price.product)
+    || price.currency !== 'EUR' || !Number.isFinite(price.amount) || price.amount <= 0
+    || !deal.brand || deal.title !== 'Preis-Tipp: ' + price.product + ' um ' + String(price.amount).replace('.', ',') + ' € bei ' + deal.brand
+    || blocksReviewedTitle(deal, edits) || deal.metaGraphAccepted !== true || deal.metaGraphVerified !== true
+    || deal.metaGraphIsRepost !== false || deal.metaGraphRejection || deal.metaGraphOcrText || latest?.ocrText
+    || deal.id !== 'meta-ig-' + deal.metaGraphMediaId || deal.evidence?.mediaId !== deal.metaGraphMediaId) return '';
+  const receipt = readApprovedExpiryEvidence(deal, { now });
+  const proof = selectLiveDealSourceProof(deal, latest, now).proof;
+  const text = clean(deal.metaGraphCaption);
+  if (!receipt || !proof?.current || clean(receipt.sourceText) !== text || clean(proof.text) !== text
+    || !menuPriceHeading(text) || !price.evidence || !text.includes(price.evidence)
+    || price.evidence !== deal.promotionEvidence) return '';
+  const match = price.evidence.match(/^(\p{L}+)\s*:\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*€$/u);
+  if (!match || match[1] !== price.product || Number(match[2].replace(',', '.')) !== price.amount
+    || text.toLowerCase().split(price.product.toLowerCase()).length !== 2
+    || /\b(?:gratis|rabatt|nur|mindest\w*|zuschlag|aufpreis|extra|nicht|kein\w*|gutschein|ab)\b/iu.test(text)) return '';
+  const title = foodPriceTitle(price, deal.brand, text);
+  return title !== deal.title && title.length <= 50 && liveTitleAllowed(deal, title, edits, [text]) ? title : '';
 }
 
 const hasStartWithoutEnd = deal => deal.expiryKind === 'start' && exactDay(deal.validFrom)
@@ -874,12 +902,27 @@ export function maintainDeals(deals, { policy = {}, state = {}, edits = [], now 
       && correctionSourceMatches(cachedPatch, deal, sourceEvidence.get(deal.id), now)
       && (!cachedPatch.reviewTitleProof || canReuseReviewedTitle(deal, cachedPatch, sourceEvidence.get(deal.id), edits, now))
       && !isConditionOnlyOfferTitle(cachedPatch.patch.title) && !bogoTitleMismatch(cachedPatch.patch.title, deal.metaGraphCaption)
-      && cachedPatch.method !== 'explicit-source-bogo-product'
+      && !['explicit-source-bogo-product', 'explicit-source-menu-price'].includes(cachedPatch.method)
       && !Object.keys(cachedPatch.patch).some(key => fields.has(key))) {
       const replay = { ...deal, ...cachedPatch.patch };
       if (maintenanceFingerprint(replay) === cachedPatch.resultHash) {
         deal = completeDescription(replay, cachedPatch.patch, now);
         corrected.push({id:deal.id, fields:Object.keys(cachedPatch.patch), method:'verified-correction-replay'});
+      }
+    }
+    if (policy.automaticLocalCopy === true && !fields.has('title') && !protectedDeal(deal, edits, policy)
+      && deal.offerKind === 'low-price' && !fields.has('brand')) {
+      const title = reviewedMenuTitle(deal, latestEvidence, edits, now);
+      if (title) {
+        const method = 'explicit-source-menu-price', originalDeal = deal;
+        deal = { ...deal, title };
+        const inputHash = maintenanceFingerprint(originalDeal), resultHash = maintenanceFingerprint(deal);
+        if (!nextState.corrections.some(entry => entry.id === deal.id && entry.method === method
+          && entry.inputHash === inputHash && entry.resultHash === resultHash)) {
+          nextState.corrections.push({ id: deal.id, inputHash, resultHash, at: now.toISOString(),
+            sourceHash: hash(sourceTexts(originalDeal, latestEvidence, now)), patch: { title }, originalDeal, method });
+        }
+        corrected.push({ id: deal.id, fields: ['title'], method });
       }
     }
     if (policy.automaticLocalCopy === true && !fields.has('title') && !protectedDeal(deal, edits, policy)
@@ -1041,6 +1084,9 @@ function blocksReviewedTitle(deal, edits) {
 
 function safeMaintenanceTitle(title, quote, evidence, deal) {
   return title !== clean(deal.title) && title.length >= 8 && title.length <= 60
+    && !hasPlaceholderMerchant(title)
+    && !(deal.offerKind === 'low-price' && ['coffee', 'drink'].includes(deal.priceEvidence?.productKind)
+      && evidence.some(menuPriceHeading) && !/men(?:ü|ue|u)(?!\p{L})/iu.test(title))
     && !/[\n<>]|https?:|\b(?:und|oder|für|mit|ab|bis)$/i.test(title)
     && !evidence.some(source => bogoTitleMismatch(title, source)) && groundedMaintenanceTitle(title, quote, evidence);
 }
@@ -1142,7 +1188,7 @@ async function titleProposal(deal, request, now, latestEvidence, fields = new Se
   // Keep the existing approval limit for complete mandatory conditions.
   // Live shortening must return a self-contained replacement within 500.
   if (requested.includes('description') && conditions.length <= 12000 && (!live || description.length <= 500)
-    && stripEnrichmentNotice(description) === description && !/(?:^|\s)#[\p{L}\d_]{3,}/u.test(description)
+    && stripEnrichmentNotice(description) === description && !unfinishedCopy(description) && !/(?:^|\s)#[\p{L}\d_]{3,}/u.test(description)
     && groundedMaintenanceDescription(description, conditions, evidence)) patch.description = description;
   if (requested.includes('dates')) Object.assign(patch, groundedDatePatch(clean(proposal.dateQuote), evidence, deal, fields));
   if (!Object.keys(patch).length || live?.proof?.ageOnly && !patch.title) return null;
