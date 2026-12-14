@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T13:25:09.443Z",
+  "generatedAt": "2026-12-14T14:06:31.629Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,8 +54,8 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T13:05:30.611Z",
-      "lastPublicCheck": "2026-12-14T12:29:16.671Z",
+      "feedbackUpdatedAt": "2026-12-14T13:55:33.655Z",
+      "lastPublicCheck": "2026-12-14T13:29:26.409Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 15,
         "confirmedApproved": 1,
@@ -69,6 +69,12 @@
     "distinctCandidates": 628,
     "duplicateClusters": 10,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 66,
+        "totalDeals": 66
+      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -138,9 +144,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 44,
+        "coverageScore": 45,
         "totalDeals": 66,
-        "fresh1dCount": 9
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gutscheine",
@@ -177,16 +183,16 @@
         "totalDeals": 5
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 64,
+        "totalDeals": 66
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 63,
-        "totalDeals": 66
       }
     ],
     "topWeightedSources": [
@@ -205,7 +211,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 50,
+        "sourceWeightScore": 56,
         "totalDeals": 66
       },
       {
@@ -292,7 +298,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -300,6 +305,115 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 66,
+      "uniqueDeals": 60,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 10,
+      "fresh7dCount": 59,
+      "viennaCount": 58,
+      "foodDrinkCount": 35,
+      "promoCount": 30,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "TUESDAY / DIENSTAG 15.12 Body-Doubling Sessions · 13:00–18:00 · free / gratis GalPals – Weekly Sapphic Meetup · 18:30–22:30 · free / gratis",
+        "Ist es mal ruhig, schickst du deinen Stammkunden ein Angebot direkt aufs Handy",
+        "👇 🍗 Team Klassiker: Munchos Special (1/2 Hähnchen, 1 Beilage) – 12,90 € 🧆 Team Veggie: Falafel Bomb – 9,90 € 🤷 Team Unentschlossen: This"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-14T13:55:18.006Z",
+        "finishedAt": "2026-12-14T14:05:46.783Z",
+        "observedAt": "2026-12-14T14:05:46.783Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 1610,
+          "freshlyVerified": 12,
+          "retained": 54,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-14T14:05:46.783Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 76,
+        "confirmedApproved": 5,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 26
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "freizeit",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 40
+        },
+        {
+          "value": "gratis",
+          "count": 22
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 66,
+      "missionFitScore": 49,
+      "coverageScore": 45,
+      "precisionScore": 64,
+      "sourceWeightScore": 56
+    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -616,118 +730,6 @@
       "coverageScore": 50,
       "precisionScore": 47,
       "sourceWeightScore": 49
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 66,
-      "uniqueDeals": 60,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 9,
-      "fresh7dCount": 58,
-      "viennaCount": 58,
-      "foodDrinkCount": 35,
-      "promoCount": 30,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Ist es mal ruhig, schickst du deinen Stammkunden ein Angebot direkt aufs Handy",
-        "👇 🍗 Team Klassiker: Munchos Special (1/2 Hähnchen, 1 Beilage) – 12,90 € 🧆 Team Veggie: Falafel Bomb – 9,90 € 🤷 Team Unentschlossen: This",
-        "Wir starten mit Free-Flow-Sprudel und Flying Tapas, bevor Küchenchef Philipp Jansich mit seinem Chef’s Choice Menü das volle Programm servie"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-14T12:39:55.282Z",
-        "finishedAt": "2026-12-14T12:49:55.135Z",
-        "observedAt": "2026-12-14T12:49:55.135Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2694,
-          "freshlyVerified": 4,
-          "retained": 62,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-14T10:21:47.478Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 76,
-        "confirmedApproved": 5,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 27
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "freizeit",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 40
-        },
-        {
-          "value": "gratis",
-          "count": 22
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 47,
-      "coverageScore": 44,
-      "precisionScore": 63,
-      "sourceWeightScore": 50
     },
     {
       "sourceKey": "joe",
