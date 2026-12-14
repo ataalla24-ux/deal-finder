@@ -1,13 +1,11 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-14T20:10:19.767Z",
+  "lastUpdated": "2026-12-14T20:22:58.306Z",
   "requests": {
     "discovery": 2,
     "token": 1,
     "commercial": 4,
-    "ads": 4,
-    "robots": 1,
-    "original": 2
+    "ads": 4
   },
   "lanes": {
     "display": {
@@ -31,17 +29,15 @@
       "records": 11
     },
     "original": {
-      "status": "completed",
+      "status": "no-links",
       "records": 0,
       "available": 37,
-      "deferred": 35,
-      "outcomes": {
-        "old": 2
-      },
+      "deferred": 37,
+      "outcomes": {},
       "location": {},
       "validity": {},
       "offers": 0,
-      "cached": 35
+      "cached": 37
     },
     "embed": {
       "status": "no-links",
@@ -219,32 +215,40 @@
   "adReferences": [],
   "originalBatch": {
     "size": 37,
-    "known": 35,
-    "inspected": 2,
+    "known": 37,
+    "inspected": 0,
     "remaining": 1,
     "overflow": 0
   },
   "adCount": 11,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49381397165",
-    "headSha": "27190dd844c09ad560f1f144558df01309ef840d",
-    "checkoutSha": "27190dd844c09ad560f1f144558df01309ef840d",
+    "runId": "49383637365",
+    "headSha": "77b986b1cd492263ec84c60cedbb7e612f9d505a",
+    "checkoutSha": "77b986b1cd492263ec84c60cedbb7e612f9d505a",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49381397165"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49383637365"
   },
-  "status": "ok",
+  "status": "degraded",
   "review": "completed",
   "privateMode": true,
+  "mediaChecks": {},
+  "mediaHold": null,
+  "slackHold": null,
+  "media": {
+    "status": "unavailable",
+    "available": 0,
+    "selected": 0
+  },
   "reviewOnly": false,
   "vault": {
     "version": 1,
-    "at": "2026-12-14T20:10:19.767Z",
-    "iv": "kdh7IVYzwIqgRukP",
-    "tag": "jiEBpTfK7YwB1eC/OlXFOA==",
-    "body": "swSrO4P/3V/O4T3QEzMSi81LImDKRWQKO+gpDK+Vro9n+omGmFc2Jh3DNw5YIaaNvHtLzBhZADQkq0BrMSb5V6xXTp6pVOQ1XrLgZfdCY4YwgYpjoD9yz8bYRItEhgNnAGrYDcWr3EsRtF0Qh9QT5blMb7Zss4QfSneh"
+    "at": "2026-12-14T20:22:58.306Z",
+    "iv": "gjJMWOLLWJrF4Tjo",
+    "tag": "xXbgar1emK067SPGgRnO9g==",
+    "body": "fQVc2CSHbgN5EKnIkboFoD3vP1hzm4LxIehGTdgemUSsfqqljbo3Mb56u0Ek0U/m434a+xFJ9jw2vIzNHcdh/Y03Ud0d1hIWpniPtBZQx3OWXvGCXQhQO7fjhFkVkcENDeJpreNaolqYGYOC7pOv2elBV+VgiOuc4q87"
   },
   "privateCandidateCount": 0,
   "counts": {
@@ -255,5 +259,15 @@
     "duplicate": 0,
     "capacity": 0
   },
-  "newCandidates": 0
+  "newCandidates": 0,
+  "slack": {
+    "status": "ready",
+    "sent": 0,
+    "recovered": 0,
+    "suppressed": 0,
+    "deferred": 0,
+    "reads": 2,
+    "attempts": 0,
+    "writeScope": "present"
+  }
 }
