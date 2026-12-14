@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-14T20:44:39.163Z",
+  "lastUpdated": "2026-12-14T21:00:34.779Z",
   "requests": {
-    "discovery": 2,
+    "discovery": 3,
     "token": 1,
-    "commercial": 4,
+    "commercial": 2,
     "ads": 4
   },
   "lanes": {
@@ -21,12 +21,12 @@
       "records": 37
     },
     "commercial": {
-      "status": "completed",
-      "records": 176
+      "status": "invalid-data",
+      "records": 0
     },
     "ads": {
       "status": "completed",
-      "records": 11
+      "records": 31
     },
     "original": {
       "status": "no-links",
@@ -220,16 +220,16 @@
     "remaining": 1,
     "overflow": 0
   },
-  "adCount": 11,
+  "adCount": 31,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49387931000",
-    "headSha": "ce8910436e8b88a793d70fe05305142551e34209",
-    "checkoutSha": "ce8910436e8b88a793d70fe05305142551e34209",
+    "runId": "49391122371",
+    "headSha": "79098f4ca17b308d90a30f17a79a10ba2f523bcc",
+    "checkoutSha": "79098f4ca17b308d90a30f17a79a10ba2f523bcc",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49387931000"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49391122371"
   },
   "status": "degraded",
   "review": "completed",
@@ -273,50 +273,27 @@
   "mediaHold": null,
   "slackHold": null,
   "media": {
-    "status": "partial",
-    "selected": 6,
-    "attempted": 6,
-    "downloaded": 6,
-    "analyzed": 6,
-    "frames": 48,
-    "ocr": 6,
-    "speech": 6,
-    "ads": 5,
-    "commercial": 1,
-    "benefits": 0,
-    "vienna": 0,
-    "qualified": 0,
-    "complete": 5,
-    "partial": 1,
-    "warnings": {
-      "duration-truncated": 1
-    },
-    "outcomes": {
-      "no-offer": 4,
-      "conflict": 1,
-      "unusable": 1
-    },
-    "available": 151,
     "sources": {
       "ads": {
+        "olderFirstDelivery": 26,
+        "permalink": 26,
         "old": 2,
-        "olderFirstDelivery": 9,
-        "permalink": 9
+        "noVideo": 2,
+        "outside": 1
       },
-      "commercial": {
-        "old": 34,
-        "catalogue": 141,
-        "noReference": 1
-      }
-    }
+      "commercial": {}
+    },
+    "status": "api-unavailable",
+    "available": 26,
+    "selected": 0
   },
   "reviewOnly": false,
   "vault": {
     "version": 1,
-    "at": "2026-12-14T20:44:39.163Z",
-    "iv": "OrkVnuix/7HuIvWm",
-    "tag": "ouDQf3EgUulPTcBi+lCMBg==",
-    "body": "X4QGe/LPdtTyWIVVci8Ayz53vG82Sl6q4e1Wyt2lkMaBhrQ4v0Oq3bqQRzRzwADss3GtZAOLJ8K83MsSHDeyOiacz5d7QGGnPJ9eMsYHX2OOyzeIM+hte5gBfNo/lxkDyFSw9S7zBOTnMANMUxjTrLBmARztbmodq4za"
+    "at": "2026-12-14T21:00:34.779Z",
+    "iv": "ssa9iTcNLsoUz8um",
+    "tag": "B0NMf7S9nyEm+a5jsQNbqA==",
+    "body": "UKf6G+pN6qu/1+tzkdT79bqVd1b5TAy2U86fDv/Hek7XJdUuXW6s4doSz/IvMoHhP+NOOy6nGCpvvKMgv8P2giraUwHvPFtOCktH+XdRFPonyTCFDWJyH8Scwt3yTINfQ46Zo4hGjMyBvTSUjXatQN1lkww/PyZMz4Oi"
   },
   "privateCandidateCount": 0,
   "counts": {
