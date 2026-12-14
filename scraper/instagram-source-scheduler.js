@@ -73,6 +73,7 @@ function merchantFocus(account, now) {
       || (manual(account).rejected >= 3 && !manual(account).approved)) return '';
   const opening = time(account.nextOpeningAt);
   if (opening === time(account.openingSourceAt) && opening >= +now - 24 * HOUR && opening <= +now + 7 * 24 * HOUR) return 'food-opening';
+  if (account.centreMerchant && account.foodDiscoveryEligible === true) return 'food-branch';
   if (account.discoveryEvidenceKind !== 'directory-and-website-link') return '';
   for (const venue of account.merchants || []) {
     const observed = time(venue.observedAt);

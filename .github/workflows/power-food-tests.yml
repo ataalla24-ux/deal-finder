@@ -21,7 +21,10 @@ on:
       - "scripts/test-vienna-food-benefits.mjs"
       - "scraper/carrier-benefits.js"
       - "scraper/centre-offers.js"
-      - "scripts/test-centre-offers.mjs"
+      - "scraper/centre-merchant-*"
+      - "scraper/centre-retail-cards.js"
+      - "scripts/test-centre-*.mjs"
+      - "scraper/firecrawl-consumables.js"
       - "scraper/westfield-coverage.js"
       - "scripts/*westfield*.mjs"
       - "reviews/westfield-reference-links.json"
@@ -87,7 +90,10 @@ on:
       - "scripts/test-vienna-food-benefits.mjs"
       - "scraper/carrier-benefits.js"
       - "scraper/centre-offers.js"
-      - "scripts/test-centre-offers.mjs"
+      - "scraper/centre-merchant-*"
+      - "scraper/centre-retail-cards.js"
+      - "scripts/test-centre-*.mjs"
+      - "scraper/firecrawl-consumables.js"
       - "scraper/westfield-coverage.js"
       - "scripts/*westfield*.mjs"
       - "reviews/westfield-reference-links.json"
@@ -158,6 +164,7 @@ jobs:
           node --test scripts/test-vienna-food-benefits.mjs
           node --test scripts/test-carrier-benefits.mjs
           node --test scripts/test-centre-offers.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-centre-merchants.mjs scripts/test-centre-retail-cards.mjs
           node --test scripts/test-westfield-coverage.mjs scripts/test-import-westfield-web.mjs
           node scripts/westfield-coverage-report.mjs >> "$GITHUB_STEP_SUMMARY"
           node scripts/test-generated-state-merge.mjs

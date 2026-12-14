@@ -5,6 +5,7 @@ import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, s
 import { selectDiscoveryAccounts } from './vienna-merchant-discovery.js';
 import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary } from './instagram-source-scheduler.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
+import { centreProfiles } from './centre-merchant-catalog.js';
 import '../sentry/instrument.mjs';
 
 import { createGraphRequestBudget, createGraphScanStore, scanGraphSource, scanGraphPages, graphCursor } from './instagram-graph-scan.js';
@@ -583,6 +584,21 @@ export function loadAccountCatalog(config, paths = {}, state = {}) {
     }
   }
   for (const username of config.explicitAccounts) add({ username, priority: 110 }, 'env');
+
+  // Only scheduler hints. Keep the existing identity, moderation, feedback,
+  // food filter and Vienna proof independent of the list of tenants.
+  if (config.foodSourcesOnly && config.coverageMode && !paths.watchlistPath && !paths.registryPath) {
+    const websites = readJson(path.join(ROOT, 'reviews/vienna-merchant-website-state.json'), {});
+    for (const profile of centreProfiles('food', websites, config.scanNow || new Date(), blockedUsernames)) {
+      const { username, name, centres } = profile;
+      if (!byUsername.has(username)) add({ username, name, category: 'food', accountType: 'merchant' }, 'centre-merchant');
+      const account = byUsername.get(username);
+      if (!account) continue;
+      account.centreMerchant = { centres, website: profile.website };
+      account.name ||= name;
+      if (profile.products) account.foodOfferSamples = [...account.foodOfferSamples, profile.products];
+    }
+  }
 
   const publishedPath = paths.publishedPath || (!paths.watchlistPath && !paths.registryPath ? path.join(DOCS_DIR, 'deals.json') : '');
   const published = publishedPath ? readJson(publishedPath, {}) : {};
