@@ -47,6 +47,11 @@ export function dailyTikTokCounter({ secret, started, previous, proof, runId }) 
       const id = idOf(url);
       if (id) { current.add(id); add(url); }
     },
+    // Independent of the day's carry-over and valid across midnight. Only
+    // dated, classified originals observed by this invocation enter current.
+    runCoverage() {
+      return { target, uniqueChecked: current.size, targetReached: current.size >= target };
+    },
     finish(finished) {
       // A boundary-spanning run must never be credited wholesale to either day.
       if (viennaDay.format(finished) !== day || +finished < +started) {

@@ -1,3 +1,5 @@
+import { createTikTokLoginAdapter } from './tiktok-cloud-login-browser.js';
+
 export async function tikTokAccessRefusal(page, document) {
   if (document && [401, 403, 429, 451].includes(document.status())) {
     return { status: document.status(), retryAfter: await document.headerValue('retry-after'), transportReason: 'document-http-error' };
@@ -141,7 +143,7 @@ const searchRoutePattern = '**/api/search/**';
 const auxiliarySearchPath = /^\/api\/search\/(?:user\/preview|suggest\/guide)\/?$/;
 const publicRouteShape = /^\/api\/search\/(?:general|item|user|suggest|recommend|suggest_words|suggest_guide|live|video|business|multi|aggregate)(?:\/(?:full|preview|guide|stream|list|mixed|v[1-9]\d?)){0,2}\/?$/;
 
-export async function createTikTokDirectSearch(page, { timeoutMs = 12000 } = {}) {
+export async function createTikTokDirectSearch(page, { timeoutMs = 12000, verifiedAuthentication = false } = {}) {
   const stats = { transport: 'direct-browser-search', navigations: 0, searchRequests: 0,
     siteAdjustedSearchRequests: 0, lastSearchResponse: null };
   let expectedSearch = null;
@@ -168,7 +170,19 @@ export async function createTikTokDirectSearch(page, { timeoutMs = 12000 } = {})
     stats,
     async request({ keyword, offset, count }) {
       stats.lastSearchResponse = null;
-      if (!stats.navigations) {
+      if (verifiedAuthentication === true && !stats.reusedVerifiedPage) {
+        // The session verifier has already loaded the home page and checked
+        // the HTTP status and Retry-After. Check this very page again before
+        // the first search instead of discarding it and loading a second one.
+        const state = await createTikTokLoginAdapter(page).inspect();
+        if (!state.trustedOrigin || !state.authenticated || state.challenge || state.otp || state.rateLimited) {
+          return { ok: false, status: state.rateLimited ? 429 : 403,
+            transportReason: state.challenge || state.otp ? 'access-challenge' : 'login-wall' };
+        }
+        const refusal = await tikTokAccessRefusal(page);
+        if (refusal) return { ok: false, ...refusal };
+        stats.reusedVerifiedPage = true;
+      } else if (!stats.navigations && !stats.reusedVerifiedPage) {
         stats.navigations++;
         const document = await page.goto(publicSearchOrigin + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
         const documentRetryAfter = document ? await document.headerValue('retry-after') : null;

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { captureTikTokStorageState, encryptTikTokSession, decryptTikTokSession } from './tiktok-cloud-session.js';
 import { createTikTokLoginAdapter } from './tiktok-cloud-login-browser.js';
 import { githubCloudAuthApi, TIKTOK_AUTH_REPO } from './tiktok-cloud-auth-control.js';
+import { tikTokRetryAt } from './tiktok-search-discovery.js';
 
 export const cloudBrowserEnvironment = (env = process.env) => Object.fromEntries(
   ['PATH', 'HOME', 'TMPDIR', 'TMP', 'TEMP', 'LANG', 'LC_ALL', 'TZ', 'LD_LIBRARY_PATH', 'SYSTEMROOT']
@@ -14,6 +15,18 @@ export const cloudSessionPaths = root => ({
 });
 export const trustedCloudSessionRun = env => env.GITHUB_ACTIONS === 'true' && env.GITHUB_REPOSITORY === TIKTOK_AUTH_REPO
   && env.GITHUB_REF === 'refs/heads/main' && ['schedule', 'workflow_dispatch'].includes(env.GITHUB_EVENT_NAME);
+
+// A provider stop while opening the verified home page applies to the
+// subsequent guest fallback too. A new stop must not shorten an older one.
+export function withTikTokSessionPause(report, session, now = new Date()) {
+  const until = Date.parse(session.accessPauseUntil);
+  if (!(until > +now)) return report;
+  const api = report.apiDiscovery || {};
+  const nextRetryAt = new Date(Math.max(until, Date.parse(api.nextRetryAt) || 0,
+    Date.parse(api.postVisitStop?.retryAt) || 0, Date.parse(report.searchDiscovery?.postVisitStop?.retryAt) || 0)).toISOString();
+  return { ...report, apiDiscovery: { ...api, nextRetryAt, searchLoginOnlyPause: false,
+    postVisitStop: { retryAt: nextRetryAt, transportReason: 'session-access-refused' } } };
+}
 
 // These are candidate URLs only. They always enter the anonymous original-page
 // lane, including its access deadlines and bounded visit budget.
@@ -37,16 +50,17 @@ export async function restoreVerifiedTikTokSession(browser, { env = process.env 
   const files = cloudSessionPaths(env.RUNNER_TEMP);
   if (!fs.existsSync(files.input)) return { ...result, status: 'no-saved-session' };
   let context, client, remote;
-  async function stop(status) {
+  async function stop(status, accessPauseUntil = '') {
     await context?.close().catch(() => {});
     try { fs.rmSync(files.output, { force: true }); } catch {}
     // Do not repeatedly test an invalid session at every scheduled run. This
     // metadata contains no account or credential data and requires explicit repair.
     if (remote && client) {
-      try { await client.writeState(remote, { ...remote.state, sessionBlockedAt: new Date().toISOString(), sessionBlockReason: status }); }
+      try { await client.writeState(remote, { ...remote.state, sessionBlockedAt: new Date().toISOString(), sessionBlockReason: status,
+        ...(accessPauseUntil ? { accessPauseUntil } : {}) }); }
       catch { /* No retry; an ambiguous state write never authorizes a login. */ }
     }
-    return { ...result, status };
+    return { ...result, status, ...(accessPauseUntil ? { accessPauseUntil } : {}) };
   }
   try {
     client = githubCloudAuthApi({ token: env.GH_TOKEN });
@@ -65,10 +79,15 @@ export async function restoreVerifiedTikTokSession(browser, { env = process.env 
     });
     const page = await context.newPage();
     const document = await page.goto('https://www.tiktok.com/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    if (document?.status() !== 200 || await document.headerValue('retry-after') !== null) return await stop('session-access-refused');
+    const retryAfter = document ? await document.headerValue('retry-after') : null;
+    if (document?.status() !== 200 || retryAfter !== null) {
+      return await stop('session-access-refused', tikTokRetryAt(retryAfter));
+    }
     const adapter = createTikTokLoginAdapter(page);
     const state = await adapter.waitForResult();
-    if (!state.trustedOrigin || !state.authenticated || state.challenge || state.otp || state.rateLimited) return await stop('session-verification-required');
+    if (!state.trustedOrigin || !state.authenticated || state.challenge || state.otp || state.rateLimited) {
+      return await stop('session-verification-required', state.challenge || state.otp || state.rateLimited ? tikTokRetryAt(null) : '');
+    }
     const encrypted = encryptTikTokSession({ storageState: captureTikTokStorageState(await context.storageState()), key,
       proof: { trustedOrigin: true, authenticated: true, origin: 'https://www.tiktok.com', inspectedAt: new Date().toISOString() } });
     fs.mkdirSync(path.dirname(files.output), { recursive: true, mode: 0o700 });

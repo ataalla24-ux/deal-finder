@@ -4,6 +4,9 @@ import { chromium } from 'playwright';
 import { fetchTikTokApiCandidates } from '../scraper/tiktok-deals-scanner.js';
 import { createTikTokBrowserSearch, observeTikTokPublicSearchPage, observeTikTokSearchRoutes } from '../scraper/tiktok-browser-search.js';
 import { selectTikTokPostVisits } from '../scraper/tiktok-search-discovery.js';
+import { createTikTokLoginAdapter } from '../scraper/tiktok-cloud-login-browser.js';
+import { runBoundedTikTokLogin } from '../scraper/tiktok-cloud-login-guard.js';
+import { dailyTikTokCounter } from '../scraper/tiktok-daily-coverage.js';
 
 const now = new Date('2026-11-11T12:00:00Z');
 const item = id => ({ id:String(id),author:{uniqueId:'vienna.cafe'},desc:'Wien: Gratis Kaffee',createTime:1794340800 });
@@ -40,6 +43,51 @@ async function fixture({ documentStatus=200, documentHeaders={}, html, homepage,
 }
 const scan = (page,options={}) => fetchTikTokApiCandidates(page,{keywords:['wien gratis kaffee'],now,
   wait:async()=>{},timeoutMs:1500,createTransport:createTikTokBrowserSearch,...options});
+
+test('offline browser fixture: a verified profile stays on the same page through 1,200 distinct search results', async () => {
+  const homepage = `<form><input type="text" name="username" placeholder="Email or username">
+    <input type="password" placeholder="Password"><button type="submit">Log in</button></form>
+    <script>
+      history.replaceState(null, '', '/login/phone-or-email/email');
+      document.querySelector('form').onsubmit = event => {
+        event.preventDefault();
+        history.replaceState(null, '', '/');
+        document.body.innerHTML = '<nav><a href="/@fixture">Profile</a></nav>';
+      };
+    </script>`;
+  await fixture({ homepage, api: (_, n) => response(body(
+    Array.from({length:30}, (_, i) => item(7710000000000000000n + BigInt(30*(n-1)+i))), true))
+  }, async (page, calls, documents) => {
+    await page.context().setOffline(true);
+    await page.goto('https://www.tiktok.com/');
+    const login = await runBoundedTikTokLogin(createTikTokLoginAdapter(page),
+      {username:'fixture', password:'unused-local-fixture'});
+    assert.equal(login.authenticated, true);
+    const search = await fetchTikTokApiCandidates(page, {
+      now, verifiedAuthentication: login.authenticated, fullKeywordScan:true, wait:async()=>{},
+    });
+    assert.equal(search.reusedVerifiedPage, true);
+    assert.deepEqual(documents, ['/']);
+    assert.equal(calls.length, 40);
+    assert.equal(search.stoppedReason, 'candidate-limit');
+    const counter = dailyTikTokCounter({started:now});
+    for (const {data} of search.rows) if (data.description && data.timeDateTime) counter.observe(data.url);
+    assert.deepEqual(counter.runCoverage(), {target:1200,uniqueChecked:1200,targetReached:true});
+  });
+});
+
+test('offline browser fixture: no reload or search if the verified profile disappears', async () => {
+  await fixture({ homepage:'<body><button>Log in</button></body>' }, async (page, calls, documents) => {
+    await page.context().setOffline(true);
+    await page.goto('https://www.tiktok.com/');
+    const search = await fetchTikTokApiCandidates(page, { now, verifiedAuthentication: true, fullKeywordScan:true });
+    assert.equal(search.searchRequests, 0);
+    assert.equal(search.lastFailure.authenticatedSearch, true);
+    assert.equal(search.lastFailure.transportReason, 'login-wall');
+    assert.deepEqual(documents, ['/']);
+    assert.equal(calls.length, 0);
+  });
+});
 
 const scanDirect = (page, options) => scan(page, { ...options, createTransport: undefined });
 

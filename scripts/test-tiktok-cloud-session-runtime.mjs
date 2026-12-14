@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { encryptTikTokSession, decryptTikTokSession } from '../scraper/tiktok-cloud-session.js';
-import { restoreVerifiedTikTokSession, cloudSessionPaths, cloudBrowserEnvironment } from '../scraper/tiktok-cloud-session-runtime.js';
+import { restoreVerifiedTikTokSession, cloudSessionPaths, cloudBrowserEnvironment, withTikTokSessionPause } from '../scraper/tiktok-cloud-session-runtime.js';
+import { tikTokPublicOnlyAccess, tikTokPublicPostRetryAt, authenticatedTikTokSearchPrevious } from '../scraper/tiktok-search-discovery.js';
 
 const KEY = Buffer.alloc(32, 29).toString('base64');
 const TOKEN = 'fixture-github-private-token';
@@ -161,6 +162,20 @@ test('an HTTP refusal closes the session and no encrypted success artifact survi
   assert.equal(f.getState().sessionBlockReason, 'session-access-refused');
   assert.equal(fs.existsSync(f.files.output), false);
   safe(result);
+});
+
+test('a verification refusal holds direct and public fallback including longer provider waits', async t => {
+  const f = fixture(t, { httpStatus: 429, retryAfter: '172800' });
+  const now = new Date();
+  const result = await restoreVerifiedTikTokSession(f.browser, { env: f.env });
+  assert.ok(Date.parse(result.accessPauseUntil) >= +now + 172800000);
+  assert.equal(f.getState().accessPauseUntil, result.accessPauseUntil);
+  const longer = new Date(+now + 259200000).toISOString();
+  for (const [previous, expected] of [[{}, result.accessPauseUntil], [{apiDiscovery:{nextRetryAt:longer}}, longer]]) {
+    const report = withTikTokSessionPause(previous, result, now);
+    assert.equal(tikTokPublicPostRetryAt(tikTokPublicOnlyAccess(report, now)), expected);
+    assert.equal(authenticatedTikTokSearchPrevious(report, {verifiedAuthentication:true, now}).nextRetryAt, expected);
+  }
 });
 
 test('challenge or explicit Retry-After prevents session reuse', async t => {

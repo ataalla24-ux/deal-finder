@@ -21,7 +21,7 @@ export function recordTikTokAuthStop(block, { errorCategory, httpStatus, retryAf
 // Track only the in-flight requests, with no request data in the diagnostic.
 export function passportBarrier({ limit = 12, timeout = 2000 } = {}) {
   const pending = new Map();
-  let unavailable = false, observed = 0;
+  let unavailable = false, observed = 0, timedOut = false;
   function settle(request, failed = false) {
     if (!pending.has(request)) return;
     if (failed) unavailable = true;
@@ -41,9 +41,11 @@ export function passportBarrier({ limit = 12, timeout = 2000 } = {}) {
       let timer;
       try {
         const deadline = new Promise(resolve => {
-          timer = setTimeout(() => { unavailable = true; resolve(); }, timeout);
+          timer = setTimeout(() => { timedOut = unavailable = true; resolve(); }, timeout);
         });
-        while (!unavailable && pending.size) {
+        // A failed request forbids admission, but a different reply may still
+        // carry a provider stop or Retry-After. Drain it within the same bound.
+        while (!timedOut && pending.size) {
           await Promise.race([deadline, Promise.all([...pending.values()].map(item => item.done))]);
         }
         return !unavailable;
@@ -84,9 +86,9 @@ function numericErrorCode(value) {
 
 // The caller must additionally select the exact public-observed Passport path
 // and enforce response-size limits before reading. This never changes policy.
-export function sanitizeTikTokPassportResponse({ url, status, body } = {}) {
+function inspectPassportResponse({ url, status, body } = {}) {
   const httpStatus = Number.isInteger(status) && status >= 100 && status <= 599 ? status : 0;
-  const result = { httpStatus, errorCode: null, errorCategory: 'unreadable-response' };
+  const result = { httpStatus, errorCode: null, errorCategory: 'unreadable-response', readable: false };
   let endpoint;
   try { endpoint = new URL(url); } catch { return result; }
   if (!recognizedTikTokAuthOrigin(endpoint.href) || !/^\/passport\/(?:web|account)\/[a-z0-9_/-]{1,160}$/i.test(endpoint.pathname)) {
@@ -97,6 +99,7 @@ export function sanitizeTikTokPassportResponse({ url, status, body } = {}) {
   let payload;
   try { payload = JSON.parse(body); } catch { return result; }
   if (!record(payload)) return result;
+  result.readable = httpStatus !== 0;
   const data = record(payload.data) ? payload.data : {};
   const candidates = [data.error_code, payload.error_code, payload.status_code, data.status_code];
   result.errorCode = candidates.map(numericErrorCode).find(value => value !== null) ?? null;
@@ -108,4 +111,60 @@ export function sanitizeTikTokPassportResponse({ url, status, body } = {}) {
   result.errorCategory = priority.find(category => categories.includes(category))
     || (result.errorCode === '0' && httpStatus >= 200 && httpStatus < 300 ? 'none' : 'other-error');
   return result;
+}
+
+export function sanitizeTikTokPassportResponse(input) {
+  const { readable, ...safe } = inspectPassportResponse(input);
+  return safe;
+}
+
+// Keep positive header evidence even if body inspection later fails.
+export async function inspectTikTokPassportReply(response, block) {
+  const status = response.status();
+  if (status === 429) block.rateLimited = true;
+  let retryAfterProvided = null;
+  try {
+    const header = await response.headerValue('retry-after');
+    if (header !== null && typeof header !== 'string') throw new Error('header-unavailable');
+    retryAfterProvided = header !== null;
+    if (retryAfterProvided) block.retryAfter = true;
+    const length = Number(await response.headerValue('content-length'));
+    const body = length > MAX_BODY_BYTES ? '' : await response.text();
+    const result = inspectPassportResponse({ url: response.url(), status, body });
+    recordTikTokAuthStop(block, result);
+    return { retryAfterProvided, ...result };
+  } catch {
+    return { retryAfterProvided, httpStatus: status, errorCode: null, errorCategory: 'unreadable-response', readable: false };
+  }
+}
+
+// A response can prove a stop. Only the normal trusted browser flow can prove
+// authentication. Do not infer credentials from unrelated initialization calls.
+export function tikTokLoginVerdict(report, { documentObserved, responsesReady }) {
+  const { passportRequests: counts, passportResponses: replies, providerBlock: block = {} } = report;
+  const authResponsesComplete = documentObserved === true && responsesReady === true
+    && counts.locallyBlocked === 0 && replies.length > 0 && replies.length === counts.beforeSubmit + counts.afterSubmit
+    && replies.every(row => typeof row.retryAfterProvided === 'boolean'
+      && !['unreadable-response', 'untrusted-response'].includes(row.errorCategory))
+    && (!report.loginSubmitted || replies.some(row => row.afterSubmit));
+  const retryAfterProvided = block.retryAfter || replies.some(row => row.retryAfterProvided === true)
+    ? true : authResponsesComplete ? false : null;
+  const ui = report.finalUi?.trustedOrigin ? report.finalUi : {};
+  const stopped = outcome => ({ outcome, authenticated: false, authResponsesComplete, retryAfterProvided });
+  if (block.rateLimited || retryAfterProvided || ui.rateLimited || report.outcome === 'rate-limited') return stopped('rate-limited');
+  if (block.challenge || ui.challenge || report.outcome === 'challenge-required') return stopped('challenge-required');
+  if (block.otp || ui.otp || report.outcome === 'otp-required') return stopped('otp-required');
+  if (report.loginSubmitted) {
+    for (const reason of ['account-restricted', 'bad-credentials']) {
+      if ((ui.safeForm && report.visibleErrorCategory === reason)
+          || replies.some(row => row.afterSubmit && row.endpoint === 'credential-login' && row.errorCategory === reason)) return stopped(reason);
+    }
+  }
+  if (!authResponsesComplete && (report.loginSubmitted || report.authenticated)) return stopped('inspection-unavailable');
+  if (report.authenticated && (!ui.authenticated || replies.some(row => row.afterSubmit
+      && (row.httpStatus >= 400 || ['bad-credentials', 'account-restricted'].includes(row.errorCategory)
+        || (row.endpoint === 'credential-login' && row.errorCategory !== 'none'))))) {
+    return stopped('authentication-no-longer-verified');
+  }
+  return { outcome: report.outcome, authenticated: report.authenticated, authResponsesComplete, retryAfterProvided };
 }

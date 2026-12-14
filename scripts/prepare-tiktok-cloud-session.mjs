@@ -19,6 +19,9 @@ try {
   if (!trustedCloudSessionRun(process.env)) throw new Error();
   const client = githubCloudAuthApi({ token: process.env.GH_TOKEN });
   remote = await client.readState();
+  const earliest = Math.max(Date.parse(TIKTOK_AUTH_NOT_BEFORE), Date.parse(remote.state.notBefore) || 0,
+    (Date.parse(remote.state.previousAttempt?.completedAt) || 0) + 86400000);
+  report.localLoginNotBefore = new Date(earliest).toISOString();
   if (remote.state.sessionBlockedAt) {
     report.outcome = 'session-needs-manual-review';
   } else if (process.env.TIKTOK_ARTIFACT_LOOKUP === 'found') {
@@ -44,6 +47,7 @@ try {
       }
       await client.writeState(claimed, completeCloudLogin(claimed.state, {
         runId: process.env.GITHUB_RUN_ID, outcome: attempt.outcome,
+        authResponsesComplete: attempt.authResponsesComplete, retryAfterProvided: attempt.retryAfterProvided,
       }));
     }
   }

@@ -104,6 +104,7 @@ export function isTikTokSearchLoginOnlyPause(api = {}) {
     && Date.parse(api.publicAccessCheckedAt) >= localDeadline;
   const isLoginRequired = item => item?.status === 200 && item.code === 'provider-error'
     && String(item.providerCode) === '2483' && item.providerSignal === 'login-required'
+    && item.authenticatedSearch === undefined
     && !item.transportReason && item.retryAfter == null && item.retryAt == null;
   // Only release this exact locally generated search delay. Missing header
   // evidence, a longer deadline, or another refusal remains a global hold.
@@ -128,8 +129,21 @@ export function tikTokPublicPostRetryAt(api = {}) {
     ? new Date(postStopAt).toISOString() : searchRetryAt;
 }
 
+function priorSearchApi(report) {
+  const api = report.apiDiscovery || {};
+  // Older full scans did not record the session on the individual failure.
+  // A standalone guest diagnostic has its own run ID and retains the full
+  // scan's top-level cloudSession, so do not ascribe that session to it.
+  const checkedBy = api.lastFailure?.runProvenance?.runId ?? api.checkedBy?.runId;
+  const separateProbe = checkedBy && report.runProvenance?.runId
+    && String(checkedBy) !== String(report.runProvenance.runId);
+  return report.cloudSession?.authenticated === true && api.attemptedRequests > 0
+    && !separateProbe && isTikTokSearchLoginOnlyPause(api)
+    ? { ...api, searchLoginOnlyPause: false } : api;
+}
+
 export function tikTokPublicOnlyAccess(previousReport = {}, now = new Date()) {
-  const api = previousReport.apiDiscovery || {};
+  const api = priorSearchApi(previousReport);
   const previousSearchStop = previousReport.searchDiscovery?.postVisitStop;
   const apiStopAt = Date.parse(api.postVisitStop?.retryAt) || 0;
   const searchStopAt = Date.parse(previousSearchStop?.retryAt) || 0;
@@ -154,7 +168,7 @@ export function tikTokPublicOnlyAccess(previousReport = {}, now = new Date()) {
 }
 
 export function authenticatedTikTokSearchPrevious(previousReport = {}, { verifiedAuthentication = false, now = new Date() } = {}) {
-  const api = previousReport.apiDiscovery || {};
+  const api = priorSearchApi(previousReport);
   const stops = [api.postVisitStop, previousReport.searchDiscovery?.postVisitStop].filter(Boolean);
   const activeStop = stops.filter(stop => Date.parse(stop.retryAt) > +now)
     .sort((left, right) => Date.parse(right.retryAt) - Date.parse(left.retryAt))[0];
@@ -204,6 +218,7 @@ function searchFailureEvidence(failure, { failedAt, runProvenance, retryAfterPro
     ...(providerCode !== undefined ? { providerCode } : {}),
     ...(providerSignals.has(failure.providerSignal) ? { providerSignal: failure.providerSignal } : {}),
     ...(transportReasons.has(failure.transportReason) ? { transportReason: failure.transportReason } : {}),
+    ...(failure.authenticatedSearch === true ? { authenticatedSearch: true } : {}),
     failedAt: Number.isFinite(Date.parse(failedAt)) ? new Date(failedAt).toISOString() : null,
     ...(typeof retryAfterProvided === 'boolean' ? { retryAfterProvided } : {}),
     runProvenance: runProvenance || null,
@@ -239,7 +254,7 @@ export function parseTikTokSearchResponse(result = {}) {
 
 export async function runTikTokApiDiscovery({ keywords, request, normalize, wait = async () => {},
   previous = {}, now, clock = () => now ?? new Date(), pages = 3, count = 30, maxCandidates = 1200,
-  fullKeywordScan = false, runProvenance, previousRunProvenance } = {}) {
+  fullKeywordScan = false, verifiedAuthentication = false, runProvenance, previousRunProvenance } = {}) {
   const boundedRetry = hasTikTokSingleRequestRetry(previous);
   const useFullScan = fullKeywordScan && !boundedRetry;
   const result = { rows: [], errors: [], attemptedRequests: 0, emptyResponses: 0,
@@ -248,6 +263,7 @@ export async function runTikTokApiDiscovery({ keywords, request, normalize, wait
   if (Date.parse(previous.nextRetryAt) > +clock()) {
     const lastFailure = previousTikTokSearchFailure(previous, previousRunProvenance);
     return { ...result, stoppedReason: 'api-cooldown', nextRetryAt: previous.nextRetryAt,
+      searchLoginOnlyPause: isTikTokSearchLoginOnlyPause(previous),
       ...(lastFailure ? { lastFailure } : {}),
       ...(previous.postVisitStop ? { postVisitStop: previous.postVisitStop } : {}),
       ...(boundedRetry ? { boundedRetry: { mode: SINGLE_REQUEST, failures: previous.boundedRetry.failures } } : {}) };
@@ -281,6 +297,12 @@ export async function runTikTokApiDiscovery({ keywords, request, normalize, wait
           && (retryAfter === '' || retryAfter == null);
         const failure = { status, code: parsed.code, providerCode: parsed.providerCode, providerSignal: parsed.providerSignal,
           ...(parsed.transportReason ? { transportReason: parsed.transportReason } : {}) };
+        // Only a refusal of a guest request can be resolved by signing in.
+        // Bind this evidence to the failed request, not the next session.
+        if (verifiedAuthentication === true) {
+          failure.authenticatedSearch = true;
+          result.searchLoginOnlyPause = false;
+        }
         result.errors.push({ keyword, offset, error: parsed.error, ...failure });
         // Null is an observed absent header. Some local transport failures use an empty placeholder.
         result.lastFailure = searchFailureEvidence(failure, { failedAt: failedAt.toISOString(), runProvenance,
@@ -297,8 +319,12 @@ export async function runTikTokApiDiscovery({ keywords, request, normalize, wait
         const item = normalize(raw);
         if (!item) { result.ignoredItems++; continue; }
         result.normalizedItems++;
-        if (seen.has(item.url)) continue;
-        seen.add(item.url);
+        // Handles may change between index entries. Count the video only once
+        // and keep its first normalized row. Preserve URL keys for other inputs.
+        const id = /^https:\/\/www\.tiktok\.com\/@[\w.-]{1,40}\/video\/(\d+)\/?$/.exec(item.url)?.[1];
+        const key = id ? 'video:' + id : 'url:' + item.url;
+        if (seen.has(key)) continue;
+        seen.add(key);
         result.rows.push({ keyword, offset, data: item });
         if (result.rows.length >= maxCandidates) return { ...result, stoppedReason: 'candidate-limit' };
       }

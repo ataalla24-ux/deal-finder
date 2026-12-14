@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { runBoundedTikTokLogin } from './tiktok-cloud-login-guard.js';
 import { createTikTokLoginAdapter } from './tiktok-cloud-login-browser.js';
-import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, sanitizeTikTokPassportResponse, classifyTikTokLoginErrorText, recordTikTokAuthStop, passportBarrier } from './tiktok-cloud-login-diagnostics.js';
+import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, inspectTikTokPassportReply, classifyTikTokLoginErrorText, tikTokLoginVerdict, passportBarrier } from './tiktok-cloud-login-diagnostics.js';
 
 import { cloudBrowserEnvironment } from './tiktok-cloud-session-runtime.js';
 import { captureTikTokStorageState, encryptTikTokSession } from './tiktok-cloud-session.js';
@@ -15,10 +15,13 @@ const report = {
   search: { attempted: false, configuredMaximum: 1200, uniqueVideoRecordsChecked: 0, potentialDeals: 0 },
   slackMessagesSent: 0,
   blockedRequests: { credentialUrl: 0, externalNavigation: 0, externalWrite: 0, unreadableRequest: 0 },
-  passportResponses: [],
+  passportResponses: [], authResponsesComplete: false, retryAfterProvided: null,
   passportRequests: { beforeSubmit: 0, afterSubmit: 0, credentialLogin: 0, locallyBlocked: 0 },
 };
-let browser;
+let browser, sealed, documentObserved = false;
+const providerBlock = { rateLimited: false, challenge: false, otp: false, retryAfter: false };
+const barrier = passportBarrier();
+const verdict = () => tikTokLoginVerdict(report, { documentObserved, responsesReady: barrier.isReady() });
 // Local conservative pause after the actual rate-limited run 46973903630.
 // TikTok supplied no Retry-After; this is not a promised provider unblock time.
 const localLoginNotBefore = '2026-12-03T21:25:00.603Z';
@@ -43,13 +46,13 @@ try {
     const observedSecurityOrigins = new Set(['https://verification.tiktokw.us', 'https://mssdk.tiktokw.us']);
     let submittedPhase = false;
     const requestPhase = new WeakMap();
-    const providerBlock = { rateLimited: false, challenge: false, otp: false, retryAfter: false };
-    const barrier = passportBarrier();
+    report.providerBlock = providerBlock;
+    let repliesObserved = 0;
     context.on('requestfailed', request => barrier.settle(request, true));
     context.on('request', request => {
       requestPhase.set(request, submittedPhase);
       try { const u = new URL(request.url());
-        if (request.method() === 'POST' && recognizedTikTokAuthOrigin(u.href) && /^\/passport\/web\//.test(u.pathname)) {
+        if (request.method() === 'POST' && recognizedTikTokAuthOrigin(u.href) && /^\/passport\/(?:web|account)\//.test(u.pathname)) {
           barrier.start(request);
           report.passportRequests[submittedPhase ? 'afterSubmit' : 'beforeSubmit']++;
           if (/\/login\/?$/.test(u.pathname) && !/\/fido2\//.test(u.pathname)) report.passportRequests.credentialLogin++;
@@ -61,27 +64,17 @@ try {
       let u;
       try { u = new URL(response.url()); } catch { return; }
       if (request.method() !== 'POST' || !recognizedTikTokAuthOrigin(u.href)
-          || !/^\/passport\/web\/[a-z0-9_/-]{1,160}$/i.test(u.pathname)) return;
+          || !/^\/passport\/(?:web|account)\/[a-z0-9_/-]{1,160}$/i.test(u.pathname)) return;
       const afterSubmit = requestPhase.get(request) === true;
       const endpoint = /\/store_region\/?$/.test(u.pathname) ? 'region-bootstrap'
         : /\/fido2\//.test(u.pathname) ? 'webauthn'
         : /\/login\/?$/.test(u.pathname) ? 'credential-login' : 'other-passport';
       if (response.status() === 429) providerBlock.rateLimited = true;
-      if (report.passportResponses.length >= 12) { barrier.settle(request, true); return; }
-      void (async () => {
-        try {
-          const retryAfterProvided = await response.headerValue('retry-after') !== null;
-          if (retryAfterProvided) providerBlock.retryAfter = true;
-          const length = Number(await response.headerValue('content-length'));
-          const body = length > 32768 ? '' : await response.text();
-          const safe = sanitizeTikTokPassportResponse({ url: u.href, status: response.status(), body });
-          report.passportResponses.push({ endpoint, afterSubmit, retryAfterProvided, ...safe });
-          recordTikTokAuthStop(providerBlock, safe);
-        } catch {
-          barrier.settle(request, true);
-          report.passportResponses.push({ endpoint, afterSubmit, httpStatus: response.status(), errorCode: null, errorCategory: 'unreadable-response' });
-        } finally { barrier.settle(request); }
-      })();
+      if (++repliesObserved > 12) { barrier.settle(request, true); return; }
+      void inspectTikTokPassportReply(response, providerBlock).then(({ readable, ...safe }) => {
+        report.passportResponses.push({ endpoint, afterSubmit, ...safe });
+        barrier.settle(request, !readable);
+      }).catch(() => barrier.settle(request, true));
     });
     // Never trace, screenshot, write plaintext cookies, or print an exception in this mode.
     await context.route('**/*', async route => {
@@ -101,7 +94,7 @@ try {
               || regionalPassport || observedSecurityOrigins.has(u.origin))) ? 'externalWrite' : null;
         if (reason) {
           report.blockedRequests[reason]++;
-          if (recognizedTikTokAuthOrigin(u.href) && /^\/passport\/web\//.test(u.pathname)) report.passportRequests.locallyBlocked++;
+          if (recognizedTikTokAuthOrigin(u.href) && /^\/passport\/(?:web|account)\//.test(u.pathname)) report.passportRequests.locallyBlocked++;
           return await route.abort();
         }
         return await route.continue();
@@ -109,7 +102,11 @@ try {
     });
     const page = await context.newPage();
     const document = await page.goto('https://www.tiktok.com/login', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    if (document?.status() !== 200 || await document.headerValue('retry-after') !== null) {
+    if (document?.status() === 429) providerBlock.rateLimited = true;
+    const retry = await document?.headerValue('retry-after');
+    if (typeof retry === 'string') providerBlock.retryAfter = true;
+    documentObserved = document?.status() === 200 && retry === null;
+    if (!documentObserved) {
       report.outcome = 'login-page-unavailable';
     } else {
       await page.getByRole('link', { name: 'Use phone / email / username', exact: true }).click({ timeout: 8000 });
@@ -127,43 +124,28 @@ try {
         return adapter.submitOnce();
       } }, { username, password }));
       try {
-        report.finalUi = await finalState();
-        if (report.finalUi?.trustedOrigin) {
-          const errorCopy = await page.evaluate(() => [...document.querySelectorAll('[role="alert"],[data-e2e*="error"],[class*="Error"]')]
-            .filter(el => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
-            .map(el => el.innerText || '').join(' ').slice(0, 2048));
+        report.finalUi = await adapter.inspect();
+        if (report.loginSubmitted && report.finalUi.trustedOrigin && report.finalUi.safeForm) {
+          const errorCopy = await page.evaluate(() => {
+            if (location.origin !== 'https://www.tiktok.com' || window !== window.top
+                || location.pathname.replace(/\/$/, '') !== '/login/phone-or-email/email') return '';
+            const fields = [...document.querySelectorAll('input[type="password"][placeholder="Password"]')]
+              .filter(el => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
+            const form = fields.length === 1 ? fields[0].form : null;
+            return [...(form?.querySelectorAll('[role="alert"],[data-e2e*="error"],[class*="Error"]') || [])]
+              .filter(el => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
+              .map(el => el.innerText || '').join(' ').slice(0, 2048);
+          });
           report.visibleErrorCategory = classifyTikTokLoginErrorText(errorCopy);
         }
       } catch { report.visibleErrorCategory = 'unavailable'; }
-      report.providerBlock = providerBlock;
-      const final = report.finalUi;
-      if (!barrier.isReady()) {
-        report.authenticated = false;
-        report.outcome = 'inspection-unavailable';
-      }
-      if (providerBlock.rateLimited || providerBlock.retryAfter || providerBlock.challenge || providerBlock.otp) {
-        report.authenticated = false;
-        report.outcome = providerBlock.rateLimited || providerBlock.retryAfter ? 'rate-limited'
-          : providerBlock.challenge ? 'challenge-required' : 'otp-required';
-      }
-      if (report.authenticated && (!final?.authenticated || !final.trustedOrigin || final.challenge || final.otp || final.rateLimited)) {
-        report.authenticated = false;
-        report.outcome = 'authentication-no-longer-verified';
-      }
-      if (report.authenticated && final?.authenticated && final.trustedOrigin && !final.challenge && !final.otp && !final.rateLimited) {
+      await barrier.ready();
+      if (verdict().authenticated) {
         try {
           const storageState = captureTikTokStorageState(await context.storageState());
-          if (!barrier.isReady() || Object.values(providerBlock).some(Boolean)) {
-            report.authenticated = false;
-            report.outcome = 'inspection-unavailable';
-            return report;
-          }
-          const encrypted = encryptTikTokSession({ storageState, key,
+          if (verdict().authenticated) sealed = encryptTikTokSession({ storageState, key,
             proof: { authenticated: true, trustedOrigin: true, origin: 'https://www.tiktok.com', inspectedAt: new Date().toISOString() } });
-          fs.writeFileSync(encryptedPath, encrypted, { mode: 0o600 });
-          report.sessionSaved = true;
-        } catch { report.outcome = 'session-save-failed'; }
-
+        } catch { report.outcome = 'session-save-failed'; report.authenticated = false; }
       }
     }
   }
@@ -171,7 +153,18 @@ try {
   if (report.outcome === 'not-started') report.outcome = 'login-preparation-failed';
   else report.search.status = report.search.attempted ? 'search-failed' : 'not-attempted';
 } finally {
-  await browser?.close().catch(() => {});
+  // No session leaves the browser until any late responses are accounted for.
+  await barrier.ready();
+  await browser?.close().catch(() => { documentObserved = false; });
+  await barrier.ready();
+  Object.assign(report, verdict());
+  if (report.authenticated) {
+    try {
+      if (!sealed) throw new Error('session-unavailable');
+      fs.writeFileSync(encryptedPath, sealed, { mode: 0o600 });
+      report.sessionSaved = true;
+    } catch { report.outcome = 'session-save-failed'; report.authenticated = false; }
+  }
 }
 return report;
 }

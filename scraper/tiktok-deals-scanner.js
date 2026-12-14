@@ -1,6 +1,6 @@
 import { readVerifiedTikTokFocusOriginals } from './tiktok-public-index-queries.js';
 import { startDailyTikTokCounter } from './tiktok-daily-coverage.js';
-import { restoreVerifiedTikTokSession, cloudBrowserEnvironment, mergeTikTokPublicCandidateLinks } from './tiktok-cloud-session-runtime.js';
+import { restoreVerifiedTikTokSession, cloudBrowserEnvironment, mergeTikTokPublicCandidateLinks, withTikTokSessionPause } from './tiktok-cloud-session-runtime.js';
 import { authenticatedTikTokSearchPrevious, tikTokPublicPostRetryAt } from './tiktok-search-discovery.js';
 import '../sentry/instrument.mjs';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
@@ -1709,6 +1709,7 @@ async function main() {
   });
 
   const cloudSession = await restoreVerifiedTikTokSession(browser);
+  previousReport = withTikTokSessionPause(previousReport, cloudSession);
   const authenticatedCandidateLinks = [];
   let authenticatedCandidatesClassified = 0;
   let unverifiedAuthenticatedOriginals = 0;
@@ -1735,7 +1736,7 @@ async function main() {
       } else {
         apiDiscovery = await fetchTikTokApiCandidates(cloudSession.authenticated ? cloudSession.page : apiPage, {
           previous: authenticatedTikTokSearchPrevious(previousReport, { verifiedAuthentication: cloudSession.authenticated }), previousRunProvenance: previousReport.runProvenance,
-          runProvenance, fullKeywordScan: true,
+          runProvenance, fullKeywordScan: true, verifiedAuthentication: cloudSession.authenticated,
         });
       }
     } catch {
@@ -2036,6 +2037,8 @@ async function main() {
 
   const volume = dayCounter.finish(new Date(payload.lastUpdated));
   report.dailyCoverage = volume.summary;
+  report.runCoverage = dayCounter.runCoverage();
+  console.log('TikTok per-run coverage:', JSON.stringify(report.runCoverage));
   if (volume.receipt && process.env.RUNNER_TEMP) {
     const destination = path.join(process.env.RUNNER_TEMP, 'tiktok-volume-output');
     fs.mkdirSync(destination, { mode: 0o700, recursive: true });

@@ -21,6 +21,7 @@ export function cloudLoginAdmission(state, { now = new Date(), env = process.env
   if ('expiresAt' in state && (!Number.isFinite(Date.parse(state.expiresAt)) || +now >= Date.parse(state.expiresAt))) return 'bootstrap-expired';
   if (state.previousAttempt && (state.previousAttempt.outcome !== 'rate-limited'
       || state.previousAttempt.retryAfterProvided !== false
+      || ('authResponsesComplete' in state.previousAttempt && state.previousAttempt.authResponsesComplete !== true)
       || !Number.isFinite(Date.parse(state.previousAttempt.completedAt))
       || +now < Date.parse(state.previousAttempt.completedAt) + 86400000)) return 'previous-login-hold';
   if (!keyAvailable) return 'session-key-unavailable';
@@ -35,10 +36,14 @@ export function claimCloudLogin(state, options) {
     ...(state.expiresAt ? { expiresAt: state.expiresAt } : {}),
     attempt: { runId: options.env.GITHUB_RUN_ID, claimedAt: options.now.toISOString(), outcome: 'claimed', completedAt: null } };
 }
-export function completeCloudLogin(state, { runId, outcome, now = new Date() }) {
+export function completeCloudLogin(state, { runId, outcome, now = new Date(), authResponsesComplete, retryAfterProvided }) {
   if (state?.version !== 1 || state.bootstrapId !== TIKTOK_AUTH_BOOTSTRAP_ID || state.attempt?.runId !== runId
       || state.attempt.outcome !== 'claimed' || !OUTCOMES.has(outcome)) throw new Error('cloud-login-completion-refused');
-  return { ...state, attempt: { ...state.attempt, outcome, completedAt: now.toISOString() } };
+  // A missing header on a subset of replies cannot lift a provider pause.
+  const complete = authResponsesComplete === true;
+  return { ...state, attempt: { ...state.attempt, outcome, completedAt: now.toISOString(),
+    authResponsesComplete: complete,
+    retryAfterProvided: retryAfterProvided === true ? true : complete && retryAfterProvided === false ? false : null } };
 }
 
 export function trustedSessionArtifact(artifact, run, repositoryId, now = new Date()) {

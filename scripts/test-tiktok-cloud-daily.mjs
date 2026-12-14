@@ -22,6 +22,7 @@ test('Vienna day counts real IDs once across sources, aliases and runs and never
   c.observe(url(615).replace('test','other'));
   c.observe('https://example.org/@test/video/7770000000000000000');
   const result = c.finish(args.started);
+  assert.deepEqual(c.runCoverage(), { target: 1200, uniqueChecked: 600, targetReached: false });
   assert.deepEqual(result.summary, {day:'2026-12-14', target:1200, continuity:'continued',
     checkedThisRun:600, addedThisRun:500, uniqueChecked:1200, targetReached:true});
   assert.ok(!JSON.stringify(result).includes(secret));

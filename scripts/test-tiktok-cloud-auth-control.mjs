@@ -20,6 +20,21 @@ test('a claimed or ambiguous attempt can never automatically submit again', () =
   }
   assert.throws(() => completeCloudLogin(claimed, { runId: 'other', outcome: 'authenticated' }));
 });
+
+test('store only verified pause evidence, never turn an incomplete observation into a retry grant', () => {
+  const claimed = claimCloudLogin(state, options);
+  for (const [complete, observed, stored] of [[true, false, false], [true, true, true], [false, true, true],
+    [false, false, null], [undefined, undefined, null], [true, undefined, null]]) {
+    const saved = completeCloudLogin(claimed, { runId: env.GITHUB_RUN_ID, outcome: 'rate-limited',
+      now: options.now, authResponsesComplete: complete, retryAfterProvided: observed });
+    assert.equal(saved.attempt.retryAfterProvided, stored);
+    assert.equal(saved.attempt.authResponsesComplete, complete === true);
+    const later = { ...options, now: new Date(+options.now + 90000000) };
+    assert.equal(cloudLoginAdmission(saved, later), 'bootstrap-not-armed');
+    assert.equal(cloudLoginAdmission({ ...state, previousAttempt: saved.attempt }, later),
+      stored === false ? 'eligible-once' : 'previous-login-hold');
+  }
+});
 test('untrusted runs, unknown artifact lookup, missing keys and prior stops never authorize login', () => {
   for (const changes of [{ GITHUB_ACTIONS: '' }, { GITHUB_REF: 'refs/heads/fork' }, { GITHUB_EVENT_NAME: 'pull_request' }, { GITHUB_REPOSITORY: 'other/repo' }]) {
     assert.equal(cloudLoginAdmission(state, { ...options, env: { ...env, ...changes } }), 'trusted-main-run-required');
