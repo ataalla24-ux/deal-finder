@@ -231,3 +231,28 @@ test('search opener cannot submit a different form or a POST even if it reveals 
     assert.deepEqual(calls, ['/foryou']);
   }
 });
+
+test('a passive overlay may disappear on its own before the next verified search',async t=>{
+  const {result,calls,progress}=await scan(t,term=>cards(48,i=>card(i+(term==='pizza'?48:0)))
+    +(term==='kaffee'?'<script>window.showPanel=true</script>':''),{
+    keywords:['kaffee','pizza'],maxPosts:1,duringWait:page=>page.evaluate(()=>{
+      if (!window.showPanel) return;
+      window.showPanel=false;
+      document.body.insertAdjacentHTML('beforeend','<dialog open>private fixture text</dialog>');
+      setTimeout(()=>document.querySelector('dialog').remove(),420);
+    }),
+  });
+  assert.equal(result.stop,null);
+  assert.equal(result.previewCount,96);
+  assert.equal(calls.filter(s=>s==='/search').length,2);
+  assert.ok(progress.some(p=>p.dialog==='other'));
+  assert.doesNotMatch(JSON.stringify(progress),/private fixture/);
+});
+
+test('visible verification in a dialog stops both search and video checks',async t=>{
+  const {result,calls}=await scan(t,()=>cards(48,i=>card(i))+'<dialog open>CAPTCHA</dialog>',
+    {keywords:['kaffee','pizza'],maxPosts:1});
+  assert.equal(result.stop?.reason,'access-challenge');
+  assert.ok(Date.parse(result.stop.nextRetryAt)>+now);
+  assert.deepEqual(calls,['/foryou','/search']);
+});

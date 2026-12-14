@@ -138,3 +138,15 @@ test('public Vienna creator filters rotate without losing generic coverage or ad
   }
   assert.deepEqual(all.sort(),handles.sort());
 });
+
+test('empty and malformed optional creator pages never erase validated commercial content',async()=>{
+  const focusStats={},seen=[];
+  const data=await collectCommercial({kind:'commercial',now,focusStats,onMedia:input=>seen.push(input.hit.id),
+    focusHandles:Array.from({length:20},(_,i)=>'cafe'+i),call:async({body})=>{
+      if(!body.filters.creator_usernames) return {commercial_contents:[{id:7}]};
+      return !focusStats.calls?{has_more:false}:{commercial_contents:{}};
+    }});
+  assert.deepEqual(focusStats,{calls:2,empty:1,invalid:1});
+  assert.deepEqual(data,[{id:'7'}]);
+  assert.deepEqual(seen,['7']);
+});

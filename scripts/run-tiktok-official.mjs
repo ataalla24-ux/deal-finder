@@ -92,8 +92,15 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
     report.mediaAttempts=clipHistory({mediaChecks:previous.mediaAttempts},now);
     report.mediaHold=paused ? (Number.isFinite(Date.parse(pause)) ? pause : 'review') : null;
     report.slackHold=previous.slackHold||null;
-    const libraryReady=!report.holds.library && ['commercial','ads'].every(name=>report.lanes[name].status==='completed');
-    const chosen=onMedia && libraryReady ? selectClips(clips,checks,new Set([...known,...stored.deals.map(d=>d.id)]),moderation,report.mediaAttempts) : [];
+    // A schema error on one source must not discard the other source's
+    // validated clips. A shared hold, transport or credential error still
+    // stops the entire library, including already buffered media.
+    const lanes=['commercial','ads'];
+    const valid=name=>['completed','partial'].includes(report.lanes[name].status);
+    const libraryReady=!report.holds.library && lanes.some(valid) &&
+      lanes.every(name=>valid(name) || report.lanes[name].status==='invalid-data');
+    const eligible=clips.filter(clip=>valid(clip.kind));
+    const chosen=onMedia && libraryReady ? selectClips(eligible,checks,new Set([...known,...stored.deals.map(d=>d.id)]),moderation,report.mediaAttempts) : [];
     report.media={sources,status:paused?'paused':cloud.resume?'skipped':!onMedia?'unavailable':
       !libraryReady?'api-unavailable':chosen.length?'pending':'no-new-media',available:clips.length,selected:chosen.length};
     if (chosen.length) write(path.join(temp,mediaFile),{at:report.lastUpdated,clips:chosen});

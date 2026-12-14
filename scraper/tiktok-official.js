@@ -121,11 +121,16 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
     call: client.bind('discovery', discovery), now, advertiserId, keywords, includeDaily: privateMode && Boolean(onMedia),
   }));
   for (const kind of ['commercial','ads']) {
+    const focusStats = {};
     await lane(kind, library || (key && secret), async () => {
       if (!library) library = await client.bind('token')({ path: '/v2/oauth/token/', method: 'POST',
         body: { client_key: key, client_secret: secret, grant_type: 'client_credentials' } });
-      return collectCommercial({ kind, now, call: client.bind(kind, library), keywords, focusHandles, onMedia: privateMode ? onMedia : undefined });
+      return collectCommercial({ kind, now, call: client.bind(kind, library), keywords, focusHandles, focusStats, onMedia: privateMode ? onMedia : undefined });
     });
+    if (focusStats.calls) {
+      lanes[kind].focus = focusStats;
+      if (focusStats.invalid && lanes[kind].status === 'completed') lanes[kind].status = 'partial';
+    }
   }
   // Only previously authenticated, encrypted Discovery originals may be
   // resumed without another trend search. Never infer a new publication date.

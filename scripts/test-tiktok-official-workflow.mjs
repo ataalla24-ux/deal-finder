@@ -271,3 +271,40 @@ test('private commercial video to combined evidence to Slack, no private text or
   assert.equal(posts,1);
   assert.doesNotMatch(fs.readFileSync(state,'utf8'),/Kaffee gratis|Geheime|tiktokcdn|sign=private|1797277800|Cafe Milano|test-credential/);
 });
+
+test('a malformed commercial response isolates the lane while shared provider holds stop all media',async t=>{
+  for (const outcome of ['invalid','hold']) {
+    const {params,state}=fixture(t);
+    const cloud={key:'bb'.repeat(32),media:true};
+    const inputs={discovery:'test-discovery',advertiserId:'451',key:'test-key',secret:'test-secret'};
+    fs.writeFileSync(state,JSON.stringify({version:1,holds:{},checked:{},lastUpdated:now.toISOString()}));
+    const fetchImpl=async target=>{
+      if(target.pathname.endsWith('/trending_list/'))return Response.json({code:0,data:{list:[]}});
+      if(target.pathname.endsWith('/oauth/token/'))return Response.json({access_token:'private-fixture'});
+      if(target.pathname.includes('commercial_content')){
+        if (outcome==='hold') return new Response(null,{status:429,headers:{'Retry-After':'3600'}});
+        return Response.json({error:{code:'ok'},data:{commercial_contents:{}}});
+      }
+      assert.equal(outcome,'invalid');
+      return Response.json({error:{code:'ok'},data:{ads:[{advertiser:{business_name:'Cafe Milano'},ad:{
+        id:'1234567890123456789',first_shown_date:20261122,status:'active',videos:[{url:'https://example.tiktokcdn.com/clip?sign=private'}]}}]}});
+    };
+    const plan={...params,cloud,inputs,fetchImpl};
+    const first=await collectStep(plan);
+    if(outcome==='hold'){
+      assert.ok(first.holds.library);
+      assert.equal(first.media.selected,0);
+      assert.equal(first.media.status,'api-unavailable');
+      continue;
+    }
+    assert.equal(first.lanes.commercial.status,'invalid-data');
+    assert.equal(first.media.selected,1);
+    assert.equal(first.media.status,'pending');
+    await mediaStep({...plan,fetchMedia:async()=>({status:'ok',bytes:Buffer.from('fixture')}),
+      analyze:async()=>({status:'completed',frames:8,ocr:'Wien.'})});
+    const result=await reviewStep(plan);
+    assert.equal(result.status,'degraded');
+    assert.equal(result.media.analyzed,1);
+    assert.equal(result.newCandidates,0);
+  }
+});

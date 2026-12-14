@@ -59,7 +59,7 @@ function adTerms(keywords) {
   return terms.size ? [...terms.values()] : ['Wien'];
 }
 
-export async function collectCommercial({ kind, call, now = new Date(), keywords = [], onMedia, focusHandles = [] }) {
+export async function collectCommercial({ kind, call, now = new Date(), keywords = [], onMedia, focusHandles = [], focusStats = {} }) {
   if (!['ads', 'commercial'].includes(kind) || !(now instanceof Date) || !Number.isFinite(+now)
       || typeof call !== 'function' || !Array.isArray(keywords)) throw new TypeError('Invalid TikTok commercial query');
   const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
@@ -100,6 +100,21 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
     const { body, cursors } = queue.shift();
     const data = await call({ path, method: 'POST', query: { fields: onMedia ? mediaFields : fields }, body });
     const rows = ads ? data?.ads : data?.commercial_contents;
+    if (body.filters.creator_usernames) {
+      focusStats.calls = (focusStats.calls || 0) + 1;
+      // The authenticated API can omit an empty result list. Only treat
+      // an explicit terminal page as empty. A malformed optional page is
+      // counted separately and cannot invalidate independent AT pages.
+      if (rows == null && (data?.has_more === false || data?.has_more === 'false')) {
+        focusStats.empty = (focusStats.empty || 0) + 1;
+        continue;
+      }
+      if (!Array.isArray(rows)) {
+        focusStats.invalid = (focusStats.invalid || 0) + 1;
+        continue;
+      }
+      focusStats.rows = (focusStats.rows || 0) + Math.min(rows.length,max_count);
+    }
     if (!Array.isArray(rows)) throw new Error('Invalid TikTok commercial response');
     for (const row of rows.slice(0, max_count)) {
       const hit = readHit(row, ads, start, end);

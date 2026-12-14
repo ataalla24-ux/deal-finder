@@ -300,20 +300,49 @@ export async function collectTikTokBrowserEvidence(page, {
   let stage = 'session';
   let interruptedGrid = null;
 
-  async function gridRefusal(failure) {
+  async function controlRefusal(failure) {
     const refusal = await pageRefusal();
     if (refusal) return refusal;
+    const previous = previewFirst && result.queryCount > 0;
+    if (previous && !hasExactSearch(page.url(), selected[result.queryCount - 1], true))
+      return { ...failure, detail: 'previous-search-changed' };
+    const dialogs = page.locator('dialog[open], [role="dialog"], [aria-modal="true"], iframe[src*="captcha" i]')
+      .filter({ visible: true });
+    if (await dialogs.count()) {
+      // Only a fixed classification can leave the page. Never close a
+      // dialog or submit a search while the overlay is visible.
+      const category = await dialogs.evaluateAll(nodes => {
+        const text = nodes.map(node => node.innerText || '').join(' ');
+        if (nodes.some(node => node.matches('iframe') || node.querySelector('iframe[src*="captcha" i],[id*="captcha" i]'))
+          || /captcha|security check|sicherheits(?:über)?prüfung|verify (?:that )?you|bestätige,? dass du|ungewöhnlicher datenverkehr/i.test(text)) return 'verification';
+        if (/anmelden|einloggen|log in|sign in|registrieren/i.test(text)) return 'login';
+        if (/pause einlegen|bildschirmzeit|screen time|take a break/i.test(text)) return 'usage';
+        if (/cookie|datenschutz|privacy|zustimmen|consent/i.test(text)) return 'consent';
+        if (/tiktok.app|app herunterladen|download (the )?app/i.test(text)) return 'app';
+        if (/benachrichtigung|notification/i.test(text)) return 'notifications';
+        if (nodes.some(node => node.querySelector('[role="combobox"],[type="search"]'))) return 'search-panel';
+        return 'other';
+      });
+      onProgress?.({ queryCount:result.queryCount, previewCount:previews.size, dialog:category });
+      if (category==='verification') return accessStop(stage,'access-challenge',403,null,clock());
+      if (category==='login') return {stage,reason:'login-wall'};
+      if (category==='other' && !failure.detail) {
+        await dialogs.first().waitFor({ state:'hidden',timeout:Math.min(3000,timeout) }).catch(()=>{});
+      }
+      const late = await pageRefusal();
+      if (late) return late;
+      if (category!=='other' || await dialogs.count()) return { ...failure, detail:'visible-dialog' };
+      if (previous && !hasExactSearch(page.url(), selected[result.queryCount - 1], true))
+        return { ...failure, detail: 'previous-search-changed' };
+    }
     if (!await page.evaluate(visibleAccountNavigation)) return { stage, reason: 'session-unverified' };
-    if (!hasExactSearch(page.url(), selected[result.queryCount - 1], true)) return { ...failure, detail: 'previous-search-changed' };
-    if (await page.locator('dialog[open], [role="dialog"], [aria-modal="true"], iframe[src*="captcha" i]')
-      .filter({ visible: true }).count()) return { ...failure, detail: 'visible-dialog' };
     return monitor.current();
   }
 
   async function navigate(url) {
     if (result.queryCount + result.videoCount) await page.waitForTimeout(REQUEST_SPACING_MS);
     const before = interruptedGrid && stage === 'video' && !result.videoCount
-      ? await gridRefusal(interruptedGrid) : await monitor.current();
+      ? await controlRefusal(interruptedGrid) : await monitor.current();
     if (before) return before;
     if (stage === 'video') result.videoCount++;
     const document = await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
@@ -376,15 +405,7 @@ export async function collectTikTokBrowserEvidence(page, {
       return input.name === 'q' || input.type === 'search' || input.dataset.e2e === 'search-user-input'
         || !!input.closest('[role="search"]') || (!input.name && (!form || !!form.getAttribute('action')));
     }, undefined, { timeout });
-    const check = async () => {
-      if (previewFirst && result.queryCount) return gridRefusal(missing());
-      const refusal = await pageRefusal();
-      if (refusal) return refusal;
-      if (!await page.evaluate(visibleAccountNavigation)) return { stage, reason: 'session-unverified' };
-      if (await page.locator('dialog[open], [role="dialog"], [aria-modal="true"], iframe[src*="captcha" i]')
-        .filter({ visible: true }).count()) return { ...missing(), detail: 'visible-dialog' };
-      return monitor.current();
-    };
+    const check = () => controlRefusal(missing());
     try {
       // The search panel may still be open. Clicking its toggle again hides
       // the input. Reuse only a unique, editable, search-specific control.
@@ -416,6 +437,9 @@ export async function collectTikTokBrowserEvidence(page, {
         page.waitForURL(url => hasExactSearch(url.href, keyword, previewFirst), { waitUntil: 'domcontentloaded', timeout }),
         combobox.press('Enter', { timeout }),
       ]);
+      // A stationary pointer over a navigation item can leave its hover
+      // panel open after a client-side search. Park it away from the menu.
+      if (previewFirst) await page.mouse.move(1,1);
     } catch {
       return await pageRefusal() || { stage, reason: 'search-page-mismatch' };
     }
@@ -442,7 +466,7 @@ export async function collectTikTokBrowserEvidence(page, {
           if (late) return stop(late);
           if (!ready) return stop({ stage, reason: 'session-unverified' });
           if (missingControl) {
-            const blocked = await gridRefusal(failure);
+            const blocked = await controlRefusal(failure);
             if (blocked) return stop(blocked);
             interruptedGrid = failure;
           }
