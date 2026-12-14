@@ -7,6 +7,7 @@ import '../sentry/instrument.mjs';
 import Firecrawl from '@mendable/firecrawl-js';
 import { offerLinks } from './centre-offers.js';
 import { gastroWebTarget } from './firecrawl-search-utils.js';
+import { webRotation } from './vienna-search-web.js';
 import { z } from 'zod';
 import fs from 'fs';
 import {
@@ -169,6 +170,12 @@ async function main() {
   const rejected = [];
   const runErrors = [];
   const sourceStats = [];
+  let venueSlots=new Map();
+  try {
+    venueSlots=webRotation({owner:process.env.VIENNA_WEB_OWNER,now:RUN_STARTED_AT});
+  } catch {
+    console.warn('Vienna venue research unavailable. Keeping standard slots.');
+  }
   let rawCandidateCount = 0;
   let completedSources = 0;
   let totalCreditsUsed = 0;
@@ -176,6 +183,19 @@ async function main() {
   console.log(`🔎 Ergänzende Fresh Search über ${SCRAPE_URLS.length} Ziele...`);
 
   for (let i = 0; i < SCRAPE_URLS.length; i++) {
+    // Replace at most four low-yield hashtag searches. Never send directory
+    // snippets, branch names, profiles or failed venue lookups to allDeals.
+    if(venueSlots.has(i)){
+      const stat={id:'search:'+(i+1),kind:'venue-research',rawCandidates:0,normalizedCandidates:0,creditsUsed:0};
+      try {
+        Object.assign(stat,await venueSlots.get(i)(firecrawl),{status:'completed-search'});
+      } catch {
+        stat.status='failed-search';
+        runErrors.push('Venue search incomplete');
+      }
+      sourceStats.push(stat);
+      continue;
+    }
     const url = gastroWebTarget(SCRAPE_URLS[i],RUN_STARTED_AT);
     const source = new URL(url).hostname.replace('www.', '');
     const stat = {

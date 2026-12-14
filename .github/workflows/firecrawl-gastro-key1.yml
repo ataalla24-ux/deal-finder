@@ -49,8 +49,18 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Reserve Vienna web slots on the shared daily list
+        id: vienna
+        continue-on-error: true
+        env:
+          SENTRY_DISABLED: '1'
+        run: |
+          node --test scripts/test-vienna-search-*.mjs
+          node scripts/reserve-vienna-search.mjs web
+
       - name: Run Gastro Scraper
         env:
+          VIENNA_WEB_OWNER: ${{ steps.vienna.outputs.owner }}
           FIRECRAWL_API_KEY1: ${{ secrets.FIRECRAWL_API_KEY1 }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           FIRECRAWL1_AGENT_TIMEOUT_SECONDS: 420
@@ -67,3 +77,7 @@ jobs:
       - name: Commit deals
         run: |
           node scripts/commit-generated.mjs --replace-conflicts --message "Gastro2 deals $(date +%Y-%m-%d)" --files docs/deals-pending-gastro2.json docs/deal-pipeline-last-run-gastro2.json docs/deal-pipeline-runs-gastro2.json
+
+      - name: Save separate unconfirmed source hints
+        if: ${{ !cancelled() && steps.vienna.outputs.owner != '' }}
+        run: node scripts/commit-generated.mjs --message "Update Vienna search hints [skip ci]" --files source-state/vienna-search-web.json

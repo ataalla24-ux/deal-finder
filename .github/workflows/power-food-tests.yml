@@ -23,6 +23,10 @@ on:
       - "scraper/centre-offers.js"
       - "scraper/centre-merchant-*"
       - "scraper/vienna-location-research.js"
+      - "scraper/vienna-search-*.js"
+      - "scripts/reserve-vienna-search.mjs"
+      - "reviews/vienna-search-*.json"
+      - ".github/workflows/firecrawl-gastro-key1.yml"
       - "reviews/vienna-brand-websites.json"
       - "reviews/vienna-place-index.json"
       - "scripts/test-vienna-*.mjs"
@@ -97,6 +101,10 @@ on:
       - "scraper/centre-offers.js"
       - "scraper/centre-merchant-*"
       - "scraper/vienna-location-research.js"
+      - "scraper/vienna-search-*.js"
+      - "scripts/reserve-vienna-search.mjs"
+      - "reviews/vienna-search-*.json"
+      - ".github/workflows/firecrawl-gastro-key1.yml"
       - "reviews/vienna-brand-websites.json"
       - "reviews/vienna-place-index.json"
       - "scripts/test-vienna-*.mjs"
@@ -166,12 +174,14 @@ jobs:
       - uses: ./.github/actions/coupon-tools
         with:
           force: 'true'
+      - uses: ./.github/actions/vienna-menu-tools
       - run: |
           node scripts/test-discovery-recall.mjs
           node --test scripts/test-reviewed-social-official-source.mjs
           node scripts/test-pipeline-run-reports.mjs
           node scripts/test-vienna-merchant-discovery.mjs
           node --test scripts/test-vienna-location-*.mjs scripts/test-vienna-profile-proof.mjs scripts/test-vienna-offer-links.mjs
+          node --test scripts/test-vienna-search-*.mjs
           node scripts/build-vienna-coverage.mjs --summary >> "$GITHUB_STEP_SUMMARY"
           node --test scripts/test-vienna-food-benefits.mjs
           node --test scripts/test-carrier-benefits.mjs

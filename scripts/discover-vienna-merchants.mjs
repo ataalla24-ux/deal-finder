@@ -13,6 +13,8 @@ import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 import { centreSources } from '../scraper/centre-merchant-catalog.js';
 import { centrePagePlan, centrePageReport, siteHost } from '../scraper/centre-merchant-pages.js';
 import { extractCentreRetailCards } from '../scraper/centre-retail-cards.js';
+import { lookupChecks, inspected, checkFailure, saveChecks } from '../scraper/vienna-search-checks.js';
+import { clockDay } from '../scraper/vienna-search-plan.js';
 import { districtRotation, markDirectoryChanges, matchesMerchantPage, readResearchInputs,
   researchLocations, siteRestrictions } from '../scraper/vienna-location-research.js';
 
@@ -34,7 +36,7 @@ export function publicIPv4(address) {
 }
 
 // Pin a public DNS result for the connection; validate each redirect separately.
-export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}) {
+export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}, asPdf = false) {
   const normalized = merchantWebsite(value);
   if (!normalized || hops > 3 || /(^|\.)westfield\./i.test(new URL(normalized).hostname))
     throw new Error('Blocked URL or redirect limit');
@@ -45,19 +47,19 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
   if (!addresses.length || !addresses.every(publicIPv4)) throw new Error('Non-public destination');
   const response = await new Promise((resolve, reject) => {
     const req = https.get(url, {
-      headers: { ...validators, 'user-agent': userAgent, 'accept': 'text/html,text/plain', 'accept-encoding': 'identity' },
+      headers: { ...validators, 'user-agent': userAgent, 'accept': asPdf?'application/pdf':'text/html,text/plain', 'accept-encoding': 'identity' },
       lookup: (host, options, callback) => options?.all ? callback(null, [{ address: addresses[0], family: 4 }]) : callback(null, addresses[0], 4),
     }, res => {
       const chunks = []; let size = 0;
       res.on('data', chunk => { size += chunk.length; if (size > 2_500_000) res.destroy(new Error('Response too large')); else chunks.push(chunk); });
       res.on('error', reject);
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8'), url: url.href }));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: asPdf?Buffer.concat(chunks):Buffer.concat(chunks).toString('utf8'), url: url.href }));
     });
     const timer = setTimeout(() => req.destroy(new Error('Request timeout')), 8000);
     req.on('close', () => clearTimeout(timer));
     req.on('error', reject);
   });
-  if ([301,302,303,307,308].includes(response.status)) return fetchMerchantPage(new URL(response.headers.location, url).href, hops + 1, allowedOrigin, allowedPath);
+  if ([301,302,303,307,308].includes(response.status)) return fetchMerchantPage(new URL(response.headers.location, url).href, hops + 1, allowedOrigin, allowedPath,{},asPdf);
   return response;
 }
 
@@ -139,10 +141,11 @@ export async function runDiscovery(options = {}) {
   const inputs = options.research ?? readResearchInputs(read);
   if (!options.read && (!Array.isArray(inputs.moderation.blockedUrls) || !Array.isArray(inputs.registry.accounts)))
     throw new Error('Required moderation inputs unavailable');
+  const rawDirectory=directory;
   const research = researchLocations(directory, inputs, now);
   directory = research.directory;
   const rotation = districtRotation(directory, now);
-  const rules = siteRestrictions(state, offerState, powerReport, now);
+  const rules = siteRestrictions(state, offerState, powerReport, now, inputs.checks);
   const homepageMerchants = new Map();
   const imported = new Map();
   for (const merchant of directory.merchants || []) {
@@ -181,8 +184,20 @@ export async function runDiscovery(options = {}) {
       && !merchantOfferHostPaused(url, state, now))
     .filter(({ url }) => !offerHosts.has(siteHost(url)))
     .sort((a,b) => a.dueAt - b.dueAt || a.url.localeCompare(b.url));
-  const sites = selectDueMerchantPages(rotation.rank(dueSites), state, budget - offerTasks.length, true, centreHosts);
-  const tasks = [...offerTasks, ...sites.map(({url, centre}) => ({ url, centre, homepageMerchant: homepageMerchants.get(url) }))];
+  const ranked=rotation.rank(dueSites);
+  const used=new Set([...offerHosts,...centreHosts]);
+  // Keep the entire offer allocation. Research replaces ordinary homepage
+  // slots only, with one request per host and the same robots/DNS guards.
+  let lookups=[];
+  try {
+    lookups=lookupChecks({read,owner:options.checkOwner??process.env.VIENNA_CHECK_OWNER,
+      directory:rawDirectory,now,rules,used,limit:budget-offerTasks.length,managed:managedPath});
+  } catch {
+    console.warn('Vienna research data unavailable. No additional venue checks.');
+  }
+  const researchHosts=new Set(lookups.map(t=>siteHost(t.url)));
+  const sites = selectDueMerchantPages(ranked.filter(t=>!researchHosts.has(siteHost(t.url))), state, budget - offerTasks.length-lookups.length, true, centreHosts);
+  const tasks = [...offerTasks,...lookups,...sites.map(({url, centre}) => ({ url, centre, homepageMerchant: homepageMerchants.get(url) }))];
   const homepageCandidatesThisRun = [], offerPageCandidatesThisRun = [];
   let cursor = 0;
   async function worker() {
@@ -190,11 +205,12 @@ export async function runDiscovery(options = {}) {
       const task = tasks[cursor++];
       const { url } = task;
       const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
-      const pinned = task.centre || supplement;
+      const pinned = task.lookup || task.centre || supplement;
       const targetState = task.merchant ? offerState : state;
       const previous = targetState[url];
       const previousCoverage = coverageHistory(previous, url, now);
       try {
+        if(task.lookup && !options.now && clockDay(new Date())!==clockDay(now)) continue;
         const robotsUrl = new URL('/robots.txt', url).href;
         const robots = pinned
           ? await fetchPage(robotsUrl, 0, new URL(url).origin, value => value === robotsUrl)
@@ -206,7 +222,7 @@ export async function runDiscovery(options = {}) {
         await wait(Math.max(500, delay * 1000));
         // Positive candidates need full re-extraction of the current terms and dates.
         const cachedEmpty = previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
-          && (!supplement || sameResearchProof(supplement,previous))
+          && !task.lookup && (!supplement || sameResearchProof(supplement,previous))
           && !(previous.deals || previous.homepageDeals || []).length && !previous.retailDeals?.length
           && (!task.centre || previous.centrePage === task.centre.kind);
         const validators = {};
@@ -220,7 +236,7 @@ export async function runDiscovery(options = {}) {
           // Accept only the known path (with optional trailing slash).
           return merchantCoverageWebsite(value)?.replace(/\/$/, '') === url.replace(/\/$/, '');
         };
-        const page = await fetchPage(url, 0, task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators);
+        const page = await fetchPage(url, 0, task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf);
         if (pinned && !pageAllowed(page.url)) throw new Error('Merchant redirect policy deferred');
         if (page.status === 304 && page.url === url && Object.keys(validators).length) {
           targetState[url] = { ...previous, ...previousCoverage,
@@ -231,6 +247,10 @@ export async function runDiscovery(options = {}) {
           continue;
         }
         if (page.status !== 200) throw sourceHttpError(page.status, page.headers['retry-after'], now);
+        if(task.lookup){
+          task.result=inspected(task,page,now);
+          continue;
+        }
         if (page.status !== 200 || !/text\/html/i.test(page.headers['content-type'] || '')) throw new Error(`HTML unavailable (${page.status})`);
         const coveragePage = safeCoveragePage(url, page.url);
         if (supplement && (!coveragePage || !matchesMerchantPage(page.body,supplement))) {
@@ -274,6 +294,10 @@ export async function runDiscovery(options = {}) {
           if (page.headers['last-modified']) targetState[url].lastModified = page.headers['last-modified'];
         }
       } catch (error) {
+        if(task.lookup){
+          task.result=checkFailure(task,error,now);
+          continue;
+        }
         targetState[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'deferred', reason: error.message, ...previousCoverage,
           ...merchantFailureRecovery(error, targetState[url], now, !task.merchant) };
       }
@@ -281,6 +305,13 @@ export async function runDiscovery(options = {}) {
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
+  saveChecks(lookups,inputs,save,now);
+  if(lookups.length){
+    const changed=new Set(lookups.map(t=>t.lookup.v.id));
+    const updated=researchLocations({merchants:rawDirectory.merchants.filter(v=>changed.has(v.id))},inputs,now);
+    const rows=new Map(updated.directory.merchants.map(v=>[v.id,v]));
+    directory={...directory,merchants:directory.merchants.map(v=>rows.get(v.id)||v)};
+  }
   // Never replay cached candidates from withdrawn, reassigned or blocked sources.
   const active = records => Object.fromEntries(Object.entries(records).filter(([url,row]) => {
     if (!row.researchLabel) return true;
@@ -298,8 +329,10 @@ export async function runDiscovery(options = {}) {
   save('docs/deals-pending-vienna-websites.json', { lastUpdated: now.toISOString(), runProvenance: githubRunProvenance(), source: 'vienna-merchant-website', deals: candidates });
   const accounts = discoveryAccounts(directory, state, now, research.allowed).filter(account => !research.blocked.has(account.username));
   save('docs/vienna-discovery-accounts.json', { generatedAt: now.toISOString(), attribution: directory.attribution, licenseUrl: directory.licenseUrl, accounts });
-  const successfulPages = tasks.filter(task => (task.merchant ? offerState : state)[task.url]?.status === 'ok').length;
+  const successfulPages = tasks.filter(task => task.lookup ? task.result && task.result.status!=='deferred'
+    : (task.merchant ? offerState : state)[task.url]?.status === 'ok').length;
   const sourceFailures = tasks.flatMap(task => {
+    if(task.lookup) return [];
     const row = (task.merchant ? offerState : state)[task.url];
     return row?.status === 'deferred' ? [{ url: task.url, pageKind: task.merchant ? 'offer' : 'homepage',
       reason: row.reason, failureKind: row.failureKind, httpStatus: row.httpStatus,
@@ -312,10 +345,13 @@ export async function runDiscovery(options = {}) {
     }))).sort((a, b) => a.retryAt.localeCompare(b.retryAt) || a.url.localeCompare(b.url));
   const report = { startedAt: now.toISOString(), finishedAt: new Date(+now + Date.now() - startTime).toISOString(),
     status: !tasks.length ? 'no-pages-due' : successfulPages === tasks.length ? 'completed' : 'completed-with-errors',
-    successfulPages, failedPages: sourceFailures.length, sourceFailures, sourceRetrySchedule,
+    successfulPages, failedPages: sourceFailures.length+lookups.filter(t=>t.result?.status==='deferred').length,
+    sourceFailures, sourceRetrySchedule,
     nextSourceRetryAt: sourceRetrySchedule[0]?.retryAt || null,
     generatedAt: now.toISOString(), runProvenance: githubRunProvenance(), venues: directory.merchants.length, websites: new Set(directory.merchants.map(m => m.website).filter(Boolean)).size,
-    sitesAttemptedThisRun: sites.length, offerPagesAttemptedThisRun: offerTasks.length,
+    sitesAttemptedThisRun: sites.length+lookups.length, offerPagesAttemptedThisRun: offerTasks.length,
+    venueChecks:{planned:lookups.length,verified:lookups.filter(t=>t.result?.status==='verified').length,
+      deferred:lookups.filter(t=>t.result?.status==='deferred').length},
     chainPagesAttemptedThisRun: offerTasks.filter(task => task.chainPage).length,
     benefitPagesAttemptedThisRun: offerTasks.reduce((counts, task) => {
       if (task.benefitKind) counts[task.benefitKind] = (counts[task.benefitKind] || 0) + 1;

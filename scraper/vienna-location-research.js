@@ -59,6 +59,8 @@ export function readResearchInputs(read) {
     brands:read('reviews/vienna-brand-websites.json',[]),
     moderation:read('docs/deal-moderation.json',{}),
     registry:read('docs/instagram-merchant-registry.json',{}),
+    checks:read('source-state/vienna-search-checks.json',{version:1,entries:{}}),
+    phones:read('reviews/vienna-search-phones.json',{}),
   };
 }
 
@@ -124,9 +126,21 @@ export function researchLocations(directory, inputs, now) {
       && ['name','address'].includes(hit.place.match) && placeKey(row.name).length>=4
       && placeKey(row.name)===placeKey(hit.place.name) && researchUrl(hit.place.website);
     const sameBrand=row.brand && nameKey(row.name)===nameKey(row.brand) && researchUrl(row.brandWebsite);
-    const options=[official,matched,sameBrand].filter(Boolean);
+    const saved=inputs.checks?.entries?.[locationKey(row)];
+    const verified=(saved?.status==='verified' || (saved?.status==='deferred' &&
+      saved.failureKind==='transient-source-error')) && saved.verified;
+    const phone=inputs.phones?.locations?.[row.id];
+    const fromSearch=verified && !conflict && fresh(verified.at,now) && fresh(saved.at,now)
+      && Date.parse(verified.at)<=Date.parse(saved.at)
+      && (verified.basis==='directory-address' || (verified.basis==='unique-phone'
+        && phone?.digest && phone.digest===verified.digest && phone.key===locationKey(row)
+        && fresh(inputs.phones.observedAt,now,120)))
+      && researchUrl(verified.home) && researchUrl(verified.source)
+      && new URL(verified.home).origin===new URL(verified.source).origin
+      && allowed(verified.source,row) && researchUrl(verified.home);
+    const options=[official,matched,sameBrand,fromSearch].filter(Boolean);
     const clash=new Set(options.map(host)).size>1;
-    const url=site || (!row.website && !clash && options[0]);
+    const url=site || ((!row.website || fromSearch) && !clash && options[0]);
     if (clash && !site) data.reason='conflicting-hosts';
     if (url && (!allowed(url,row) || (brand && !allowed(official,brand)))) {
       data.reason='moderated';
@@ -138,11 +152,20 @@ export function researchLocations(directory, inputs, now) {
     data.website=url;
     if (site) data.source='directory';
     else {
-      data.source=official ? 'official-brand' : matched ? 'place-match' : 'directory-brand';
+      data.source=official ? 'official-brand' : matched ? 'place-match' : sameBrand ? 'directory-brand' : 'verified-search';
       result.website=url;
       result.researchSource=data.source;
       result.researchLabel=official ? brand.name : row.name;
-      result.researchReference=official ? brand.proof : matched ? hit.place.id : row.sourceUrl;
+      result.researchReference=official ? brand.proof : matched ? hit.place.id : sameBrand ? row.sourceUrl : verified.source;
+    }
+    if(data.source==='verified-search'){
+      data.readAt=verified.at;
+      const link=saved.linked;
+      if(link && !row.instagramConflict && !blocked.has(link.username) && fresh(link.at,now)
+        && Date.parse(link.at)<=Date.parse(saved.at) && merchantCoverageWebsite(link.source)
+        && new URL(link.source).origin===new URL(url).origin && allowed(link.source,row)
+        && merchantCoverageProfile('https://www.instagram.com/'+link.username+'/','instagram'))
+        result.reviewedProfile={username:link.username,observedAt:link.at,website:link.source};
     }
     // A brand link is a discovery source, not a local branch account.
     if (brand?.instagram && !row.instagram && !row.instagramConflict && !clash
@@ -175,8 +198,13 @@ export function matchesMerchantPage(html, merchant) {
     });
 }
 
-export function siteRestrictions(websites,offers,power,now) {
+export function siteRestrictions(websites,offers,power,now,checks={}) {
   const paused=new Set(), held=new Set(), reserved=new Set();
+  for (const row of Object.values(checks.entries||{})) {
+    if (!merchantCoverageWebsite(row?.url)) continue;
+    if (Date.parse(row.retryAt)>+now) paused.add(host(row.url));
+    if (Date.parse(row.at)+day>+now) held.add(pathKey(row.url));
+  }
   for (const [state,home] of [[websites,true],[offers,false]]) {
     for (const [url,row] of Object.entries(state)) {
       if (!merchantCoverageWebsite(url,'tracking')) continue;
@@ -252,7 +280,7 @@ export function auditLocations({directory,registry,websites,offers,power,scans,i
   const proofs=merchantProfileEvidence(research.directory,websites,now,research.allowed);
   const refs = new Map(registry.sources.map(row=>[row.id,row]));
   const before = new Map(registry.branches.map(b=>[b.id,b]));
-  const rules=siteRestrictions(websites,offers,power,now);
+  const rules=siteRestrictions(websites,offers,power,now,inputs.checks);
   const rows=[];
   for(const merchant of research.directory.merchants) {
     const meta=research.info.get(merchant.id), baseline=before.get(merchant.id);
@@ -262,10 +290,11 @@ export function auditLocations({directory,registry,websites,offers,power,scans,i
     const site=websites[website];
     const successful=site && Object.hasOwn(site,'lastSuccessfulAt') ? site.lastSuccessfulAt : site?.checkedAt;
     const lastPage=site?.coverageLinkEvidence?.pageUrl;
-    const websiteRead=Boolean(website && site?.status==='ok' && fresh(successful,now)
+    const websiteRead=Boolean((meta.readAt && !rules.paused(website) && !(Date.parse(site?.checkedAt)>Date.parse(meta.readAt)))
+      || (website && site?.status==='ok' && fresh(successful,now)
       && fresh(site.checkedAt,now) && Date.parse(successful)<=Date.parse(site.checkedAt)
       && (!lastPage || (researchUrl(lastPage) && host(website)===host(lastPage)))
-      && (meta.source!=='place-match' || sameResearchProof(merchant,site)) && !rules.paused(website));
+      && (!['place-match','verified-search'].includes(meta.source) || sameResearchProof(merchant,site)) && !rules.paused(website)));
     const proof=proofs.get(merchant.sourceUrl);
     const profile=proof && !research.blocked.has(proof.username) ? proof.username : '';
     const checkpoint=profile && scans.sources?.['account:'+profile]?.checkpoint;

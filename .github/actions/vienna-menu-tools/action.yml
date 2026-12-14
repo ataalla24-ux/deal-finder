@@ -1,0 +1,13 @@
+name: Optional isolated Vienna menu reader
+description: Prepare the sandbox and text reader for merchant menus
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        if ! [ -x /usr/bin/bwrap ] || ! [ -x /usr/bin/pdftotext ]; then
+          if ! timeout --kill-after=5s 45s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -qq update ||
+             ! timeout --kill-after=5s 45s sudo apt-get -o Acquire::Retries=1 -qq install --no-install-recommends -y bubblewrap poppler-utils; then
+            echo '::warning::Optional PDF tools unavailable. Menus require a working sandbox.'
+          fi
+        fi

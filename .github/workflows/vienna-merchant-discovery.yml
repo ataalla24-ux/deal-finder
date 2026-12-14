@@ -45,9 +45,20 @@ jobs:
           node --test scripts/test-vienna-location-*.mjs scripts/test-vienna-profile-proof.mjs scripts/test-vienna-offer-links.mjs
           node scripts/test-discovery-recall.mjs
           node --test scripts/test-curated-merchant-approval.mjs
+      - uses: ./.github/actions/vienna-menu-tools
+        continue-on-error: true
+      - name: Reserve website verification on the shared daily list
+        id: vienna
+        continue-on-error: true
+        env:
+          SENTRY_DISABLED: '1'
+        run: |
+          node --test scripts/test-vienna-search-*.mjs
+          node scripts/reserve-vienna-search.mjs checks
       - name: Refresh directory and rotate website discovery
         env:
           VIENNA_WEBSITE_BUDGET: '200'
+          VIENNA_CHECK_OWNER: ${{ steps.vienna.outputs.owner }}
         run: node scripts/discover-vienna-merchants.mjs
       - name: Describe verified source coverage without extra requests
         id: coverage
@@ -56,10 +67,14 @@ jobs:
       - name: Save discovery sources only
         env:
           COVERAGE_BUILD_OUTCOME: ${{ steps.coverage.outcome }}
+          VIENNA_CHECK_OWNER: ${{ steps.vienna.outputs.owner }}
         run: |
           coverage_files=()
           if [ "$COVERAGE_BUILD_OUTCOME" = success ]; then
             coverage_files=(reviews/vienna-coverage-registry.json docs/vienna-coverage-report.json)
+          fi
+          if [ -n "${VIENNA_CHECK_OWNER:-}" ]; then
+            coverage_files+=(source-state/vienna-search-checks.json)
           fi
           node scripts/commit-generated.mjs \
             --message "Refresh Vienna merchant discovery" \

@@ -9,6 +9,16 @@ function search(client, query, params) {
   return searchClients.get(client)(query, params);
 }
 
+// Reuses the same queue and one existing Key 1 slot. Results are index
+// metadata only. No page extraction, AI pass or secondary search.
+export async function searchViennaIndex(client,query) {
+  if (!query || query.length>540 || /[\r\n]/.test(query)) throw Error('Invalid Vienna query');
+  const result=await search(client,query,{sources:['web'],limit:12,
+    location:'Vienna, Austria',timeout:30000,ignoreInvalidURLs:true});
+  if (!Array.isArray(result?.web)) throw Error('No index response');
+  return result.web.slice(0,12);
+}
+
 const OFFER_SIGNAL_PATTERN = /(?:\bgratis\b|\bkostenlos\b|\bfree\b|\bumsonst\b|\b0\s*€|\b1\s*[+&]\s*1\b|\b2\s*(?:für|for)\s*1\b|\bbogo\b|\b\d{1,2}\s*%|\brabatt\b|\baktion\b|\bangebot\b|\bdeal\b|\bcoupon\b|\bgutschein\b|\bhappy hour\b|\bstatt\s+(?:€\s*)?\d)/i;
 const GIVEAWAY_PATTERN = /(?:\bgewinnspiel\b|\bgiveaway\b|\bverlos(?:ung|en)\b|\bgewinn(?:e|en|st|t)?\b|\bzu gewinnen\b|\blostopf\b|\btagge\b|\bmarkiere\b.*\bfreund|\bkommentiere\b.*\bgewinn)/i;
 const SHIPPING_ONLY_PATTERN = /(?:\bgratis(?:er|e|es)? versand\b|\bkostenlos(?:er|e|es)? versand\b|\bfree shipping\b)/i;

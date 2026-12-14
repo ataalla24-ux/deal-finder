@@ -37,6 +37,13 @@ jobs:
         continue-on-error: true
         run: node scripts/westfield-coverage-report.mjs >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Fill the Vienna daily list on days with deferred providers
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        continue-on-error: true
+        env:
+          SENTRY_DISABLED: '1'
+        run: node scripts/reserve-vienna-search.mjs local
+
       - name: Daily Vienna location coverage from saved receipts
         if: ${{ !cancelled() && github.event_name == 'schedule' }}
         env:
