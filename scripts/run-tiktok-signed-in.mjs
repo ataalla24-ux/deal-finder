@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
-import { buildDealFromPost, buildTikTokApiKeywords } from '../scraper/tiktok-deals-scanner.js';
+import { importTikTokBrowserPosts, parseTikTokBrowserBatch } from './import-tiktok-browser-posts.mjs';
+import { previewKeywords } from '../scraper/tiktok-preview-keywords.js';
 import { collectTikTokBrowserEvidence } from '../scraper/tiktok-signed-in-browser.js';
 
-const workDir = path.join(os.homedir(), 'Library', 'Application Support', 'FreeFinder TikTok');
-const profileDir = path.join(workDir, 'Browser');
-const stateFile = path.join(workDir, 'run-state.json');
-const pendingFile = path.join(workDir, 'pending-posts.json');
+const defaultDir = path.join(os.homedir(), 'Library', 'Application Support', 'FreeFinder TikTok');
 const githubRepository = 'ataalla24-ux/deal-finder';
 const workflow = 'tiktok-deals.yml';
 const apiPrefix = `repos/${githubRepository}/actions`;
@@ -28,6 +28,10 @@ function checkDirectory(directory, create = false) {
 
 function readJson(file, missing) {
   try {
+    const stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.uid !== process.getuid() || (stat.mode & 0o077) || stat.size > 256000) {
+      throw new Error('invalid-local-state-file');
+    }
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (error) {
     if (error.code === 'ENOENT') return missing;
@@ -62,23 +66,26 @@ function githubApi(endpoint, input) {
 }
 
 function publicOfferPosts(posts, now) {
-  const offers = [];
+  const candidates = [];
   const seen = new Set();
   for (const post of posts) {
     const account = postPattern.exec(post.url)?.[1];
     const date = new Date(post.createTime);
     if (!account || !post.createTime || Number.isNaN(date.valueOf()) || seen.has(post.url)
         || typeof post.caption !== 'string' || !post.caption.trim() || post.caption.length > maxCaptionChars) continue;
-    const { deal } = buildDealFromPost(post.url, {
-      accountHandle: account, description: post.caption, timeDateTime: date.toISOString(),
-    }, { now });
-    if (!deal) continue;
     const candidate = { url: post.url, caption: post.caption, createTime: Math.floor(date.valueOf() / 1000) };
-    if (Buffer.byteLength(JSON.stringify({ version: 1, posts: [...offers, candidate] })) > maxPayloadBytes) continue;
-    offers.push(candidate);
+    candidates.push(candidate);
     seen.add(post.url);
   }
-  return offers;
+  const { added, counts } = importTikTokBrowserPosts(candidates, { now });
+  const accepted = new Set(added.map(deal => deal.url));
+  const offers = [];
+  for (const candidate of candidates) {
+    if (!accepted.has(candidate.url)) continue;
+    if (Buffer.byteLength(JSON.stringify({ version: 1, posts: [...offers, candidate] })) > maxPayloadBytes) continue;
+    offers.push(candidate);
+  }
+  return { offers, counts };
 }
 
 function selectedKeywords(now, mode, cursor) {
@@ -87,60 +94,73 @@ function selectedKeywords(now, mode, cursor) {
   }).format(now).toLowerCase();
   const openingQuery = `wien neueröffnung gratis ${month}`;
   if (mode === 'probe') return [openingQuery];
-  const rotating = buildTikTokApiKeywords(now).filter(word => word !== openingQuery);
-  const offset = (Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : 0) % rotating.length;
-  const terms = [...rotating.slice(offset), ...rotating.slice(0, offset)].slice(0, 4);
-  return [openingQuery, ...terms];
+  return previewKeywords(now, cursor);
 }
 
-function deliveryStatus() {
+function deliveryStatus(pendingFile, api) {
   const pending = readJson(pendingFile, null);
   if (!pending) return null;
-  if (pending.runId) {
-    const run = githubApi(`${apiPrefix}/runs/${pending.runId}`);
+  if (pending.sending) return { status: 'github-receipt-review' };
+  if (Object.hasOwn(pending, 'runId')) {
+    if (!Number.isSafeInteger(pending.runId) || pending.runId <= 0) return { status: 'github-receipt-review' };
+    const run = api(`${apiPrefix}/runs/${pending.runId}`);
+    if (run.id !== pending.runId || run.run_attempt !== 1 || run.head_branch !== 'main' || run.path !== '.github/workflows/' + workflow
+        || run.event !== 'workflow_dispatch' || run.display_title !== 'TikTok browser candidate import') {
+      return { status: 'github-receipt-review' };
+    }
     if (run.status !== 'completed') return { status: 'github-pending', runId: pending.runId };
     if (run.conclusion === 'success') {
       fs.unlinkSync(pendingFile);
       return null;
     }
+    return { status: 'github-import-failed', runId: pending.runId };
   }
   const encoded = JSON.stringify(pending.batch);
-  if (Buffer.byteLength(encoded) > maxPayloadBytes) throw new Error('public-batch-too-large');
-  const response = githubApi(`${apiPrefix}/workflows/${workflow}/dispatches`, {
+  const posts = parseTikTokBrowserBatch(encoded);
+  if (!posts.length || posts.length > 16 || importTikTokBrowserPosts(posts).added.length !== posts.length) {
+    return { status: 'github-batch-review' };
+  }
+  // An ambiguous POST must not be repeated on the next scheduled run.
+  writeLocalJson(pendingFile, { sending: true, batch: pending.batch });
+  const response = api(`${apiPrefix}/workflows/${workflow}/dispatches`, {
     ref: 'main', inputs: { browsed_posts: encoded },
   });
   const runId = response.workflow_run_id;
   if (!Number.isSafeInteger(runId) || runId <= 0) throw new Error('github-receipt-unavailable');
-  writeLocalJson(pendingFile, { batch: pending.batch, runId });
+  writeLocalJson(pendingFile, { runId });
   return { status: 'github-queued', runId };
 }
 
-async function openProfile() {
+async function openProfile(profileDir) {
   return chromium.launchPersistentContext(profileDir, {
     headless: false, locale: 'de-AT', timezoneId: 'Europe/Vienna',
     serviceWorkers: 'block', acceptDownloads: false,
   });
 }
 
-async function run() {
-  const mode = process.argv[2];
-  if (!['login', 'preflight', 'probe', 'run'].includes(mode) || process.argv.length !== 3) {
-    throw new Error('use-login-preflight-probe-or-run');
+export async function runSignedIn(mode, {
+  workDir = defaultDir, api = githubApi, open = openProfile, collect = collectTikTokBrowserEvidence,
+  log = value => console.log(JSON.stringify(value)),
+} = {}) {
+  const profileDir = path.join(workDir, 'Browser');
+  const stateFile = path.join(workDir, 'run-state.json');
+  const pendingFile = path.join(workDir, 'pending-posts.json');
+  if (!['login', 'preflight', 'probe', 'audit', 'run'].includes(mode)) {
+    throw new Error('use-login-preflight-probe-audit-or-run');
   }
-  process.umask(0o077);
   checkDirectory(workDir, mode === 'login');
   checkDirectory(profileDir, mode === 'login');
 
   if (mode === 'preflight') {
     const browserInstalled = fs.existsSync(chromium.executablePath());
-    const active = githubApi(`${apiPrefix}/workflows/${workflow}`).state === 'active';
-    const githubWriteAuthenticated = githubApi(`repos/${githubRepository}`).permissions?.push === true;
+    const active = api(`${apiPrefix}/workflows/${workflow}`).state === 'active';
+    const githubWriteAuthenticated = api(`repos/${githubRepository}`).permissions?.push === true;
     if (!browserInstalled || !active || !githubWriteAuthenticated) throw new Error('local-runner-preflight-failed');
-    console.log(JSON.stringify({ status: 'preflight-ok', browserInstalled, active, githubWriteAuthenticated }));
+    log({ status: 'preflight-ok', browserInstalled, active, githubWriteAuthenticated });
     return;
   }
   if (mode === 'login') {
-    const context = await openProfile();
+    const context = await open(profileDir);
     try {
       const closed = new Promise(resolve => context.once('close', resolve));
       const page = context.pages()[0] || await context.newPage();
@@ -154,54 +174,70 @@ async function run() {
   }
 
   if (mode === 'run') {
-    const delivery = deliveryStatus();
+    const delivery = deliveryStatus(pendingFile, api);
     if (delivery) {
-      console.log(JSON.stringify(delivery));
+      log(delivery);
       return;
     }
   }
   const state = readJson(stateFile, {});
   const now = new Date();
+  if (state.nextRetryAt && !Number.isFinite(Date.parse(state.nextRetryAt))) throw new Error('invalid-browser-hold');
   if (Date.parse(state.nextRetryAt) > +now) {
-    console.log(JSON.stringify({ status: 'browser-cooldown', nextRetryAt: state.nextRetryAt }));
+    log({ status: 'browser-cooldown', nextRetryAt: state.nextRetryAt });
     return;
   }
-  const keywords = selectedKeywords(now, mode, state.cursor);
-  const context = await openProfile();
+  const keywords = selectedKeywords(now, mode, state.previewCursor);
+  const key = url => createHash('sha256').update(url.split('/').at(-1)).digest('hex');
+  const checked = Object.fromEntries(Object.entries(state.checked || {}).filter(([id, at]) =>
+    /^[0-9a-f]{64}$/.test(id) && Number.isSafeInteger(at) && at <= +now && +now - at < 86400000));
+  const context = await open(profileDir);
   let result;
   try {
     const page = context.pages()[0] || await context.newPage();
-    result = await collectTikTokBrowserEvidence(page, {
+    result = await collect(page, {
       keywords, maxQueries: keywords.length, maxPosts: mode === 'probe' ? 3 : 16, nextRetryAt: state.nextRetryAt,
+      previewFirst: mode !== 'probe', skipVideo: url => Boolean(checked[key(url)]),
+      onProgress: log,
     });
   } finally {
     await context.close();
   }
 
-  const offers = publicOfferPosts(result.posts, now);
+  const { offers, counts } = result.stop ? { offers: [] } : publicOfferPosts(result.posts, new Date());
   const skippedSearches = result.errors.filter(error => error.reason === 'search-page-mismatch').length;
   const summary = {
-    status: result.stop?.reason || (skippedSearches ? 'completed-with-skipped-search' : 'completed'),
+    status: result.stop?.reason || (result.videoCount && !result.posts.length ? 'no-public-evidence'
+      : skippedSearches ? 'completed-with-skipped-search' : 'completed'),
     checkedAt: now.toISOString(), queryCount: result.queryCount, videoCount: result.videoCount,
-    publicPosts: result.posts.length, offerPosts: offers.length, skippedSearches,
+    previewCount: result.previewCount, recentCount: result.recentCount, recentLocalOfferCount: result.recentLocalOfferCount,
+    staleCount: result.staleCount, previouslyChecked: result.previouslyChecked,
+    publicPosts: result.posts.length, offerPosts: offers.length, localImport: counts, skippedSearches,
+    finishedAt: new Date().toISOString(),
     nextRetryAt: result.stop?.nextRetryAt || '',
   };
   if (mode === 'run' && offers.length) {
     writeLocalJson(pendingFile, { batch: { version: 1, posts: offers } });
   }
+  if (mode === 'run' && !result.stop) {
+    for (const post of result.posts) if (post.createTime) checked[key(post.url)] = +now;
+  }
   writeLocalJson(stateFile, {
-    ...summary,
-    cursor: mode === 'run' && result.queryCount > 0 ? (state.cursor || 0) + keywords.length - 1 : state.cursor || 0,
+    ...summary, checked, cursor: state.cursor || 0,
+    previewCursor: (state.previewCursor || 0) + (mode === 'run' && !result.stop ? result.queryCount : 0),
   });
-  console.log(JSON.stringify(summary));
+  log(summary);
   if (mode !== 'run' || !offers.length) return;
 
-  console.log(JSON.stringify(deliveryStatus()));
+  log(deliveryStatus(pendingFile, api));
 }
 
-run().catch(error => {
-  // Browser or CLI errors can contain full URLs, credentials or local paths.
-  const reason = /^[a-z]+(?:-[a-z]+)+$/.test(error?.message) ? error.message : 'local-runner-failed';
-  console.error(JSON.stringify({ status: 'error', reason }));
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.umask(0o077);
+  runSignedIn(process.argv.length === 3 ? process.argv[2] : '').catch(error => {
+    // Browser or CLI errors can contain full URLs, credentials or local paths.
+    const reason = /^[a-z]+(?:-[a-z]+)+$/.test(error?.message) ? error.message : 'local-runner-failed';
+    console.error(JSON.stringify({ status: 'error', reason }));
+    process.exitCode = 1;
+  });
+}

@@ -1,10 +1,13 @@
 import { tikTokAccessRefusal } from './tiktok-browser-search.js';
 import { tikTokRetryAt } from './tiktok-search-discovery.js';
 import { retryAfterAt } from './source-http-policy.js';
+import { collectPreviewGrid, PREVIEW_LIMIT, PREVIEW_QUERIES } from './tiktok-preview-cards.js';
+import { rankTikTokPreviews } from './tiktok-preview-ranking.js';
 
 const ORIGIN = 'https://www.tiktok.com';
 const VIDEO_PATH = /^\/@([a-z0-9._-]{2,40})\/video\/(\d{8,30})\/?$/i;
 const SEARCH_PATH = /^\/search\/?$/;
+const VIDEO_SEARCH_PATH = /^\/search\/video\/?$/;
 const SEARCH_RESULT_PATH = /^\/api\/search\/(?:general|item)\/full\/?$/;
 const MAX_QUERIES = 8;
 const MAX_POSTS = 20;
@@ -228,17 +231,17 @@ function watchBrowserRefusals(page, clock) {
   const pending = new Set();
   const observe = response => {
     const url = tiktokUrl(response.url());
-    if (!url || !(SEARCH_RESULT_PATH.test(url.pathname) || SEARCH_PATH.test(url.pathname))) return;
+    if (!url || !(SEARCH_RESULT_PATH.test(url.pathname) || SEARCH_PATH.test(url.pathname) || VIDEO_SEARCH_PATH.test(url.pathname))) return;
     const status = response.status();
     const noticed = clock();
     const check = Promise.resolve().then(async () => {
       const retryAfter = await response.headerValue('retry-after');
-      if (retryAfter === null && ![401, 403, 429, 451].includes(status)) return;
-      const reason = SEARCH_PATH.test(url.pathname) ? 'document-http-error' : 'search-response-refused';
+      if (retryAfter === null && status < 400) return;
+      const reason = SEARCH_RESULT_PATH.test(url.pathname) ? 'search-response-refused' : 'document-http-error';
       const failure = accessStop('search', reason, status, retryAfter, noticed);
       if (!refusal || failure.nextRetryAt > refusal.nextRetryAt) refusal = failure;
     }).catch(() => {
-      if ([401, 403, 429, 451].includes(status)) {
+      if (status >= 400) {
         refusal ||= accessStop('search', 'search-response-refused', status, null, noticed);
       }
     });
@@ -257,9 +260,12 @@ function watchBrowserRefusals(page, clock) {
 
 export async function collectTikTokBrowserEvidence(page, {
   keywords = [], maxQueries = 1, maxPosts = 3, nextRetryAt = '', timeoutMs = 12000, settleMs = 700,
-  now, clock = () => now || new Date(),
+  now, clock = () => now || new Date(), previewFirst = false, onProgress, skipVideo = () => false,
 } = {}) {
   const result = { posts: [], queryCount: 0, videoCount: 0, errors: [], stop: null };
+  const previews = new Map();
+  const previousIds = [];
+  if (previewFirst) result.previewCount = 0;
   const stop = failure => {
     result.errors.push(failure);
     result.stop = failure;
@@ -269,8 +275,8 @@ export async function collectTikTokBrowserEvidence(page, {
     stage: 'before-navigation', reason: 'cooldown', nextRetryAt,
   });
   const selected = [...new Set(keywords.filter(term => typeof term === 'string').map(term => term.trim())
-    .filter(term => term && term.length <= 160))].slice(0, boundedCount(maxQueries, 1, MAX_QUERIES));
-  const limit = boundedCount(maxPosts, 3, MAX_POSTS);
+    .filter(term => term && term.length <= 160))].slice(0, boundedCount(maxQueries, 1, previewFirst ? PREVIEW_QUERIES : MAX_QUERIES));
+  const limit = boundedCount(maxPosts, 3, previewFirst ? 16 : MAX_POSTS);
   if (!selected.length || !limit) return result;
   const timeout = boundedCount(timeoutMs, 12000, 15000) || 1;
   const pause = boundedCount(settleMs, 700, 2000);
@@ -285,6 +291,10 @@ export async function collectTikTokBrowserEvidence(page, {
     if (stage === 'video') result.videoCount++;
     const document = await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
     const retryAfter = document ? await document.headerValue('retry-after') : null;
+    if (previewFirst && stage === 'video' && retryAfter === null && [404, 410].includes(document?.status())
+        && page.url() === url) {
+      return await pageRefusal() || { stage, reason: 'original-removed', status: document.status() };
+    }
     if (document && (!document.ok() || retryAfter !== null)) {
       return accessStop(stage, 'document-http-error', document.status(), retryAfter, clock());
     }
@@ -328,7 +338,7 @@ export async function collectTikTokBrowserEvidence(page, {
     result.queryCount++;
     try {
       await Promise.all([
-        page.waitForURL(url => hasExactSearch(url.href, keyword), { waitUntil: 'domcontentloaded', timeout }),
+        page.waitForURL(url => hasExactSearch(url.href, keyword, previewFirst), { waitUntil: 'domcontentloaded', timeout }),
         combobox.press('Enter', { timeout }),
       ]);
     } catch {
@@ -344,11 +354,32 @@ export async function collectTikTokBrowserEvidence(page, {
       stage = 'search';
       const refused = await searchFromPage(keyword);
       if (refused && refused.reason !== 'search-page-mismatch') return stop(refused);
-      if (refused || !hasExactSearch(page.url(), keyword)) {
+      if (refused || !hasExactSearch(page.url(), keyword, previewFirst)) {
         const failure = { stage, reason: 'search-page-mismatch' };
-        if (!searchResults.length) return stop(failure);
+        if (!searchResults.length && !previews.size) return stop(failure);
+        if (previewFirst) {
+          const ready = await waitForAccount();
+          const late = await pageRefusal();
+          if (late) return stop(late);
+          if (!ready) return stop({ stage, reason: 'session-unverified' });
+        }
         result.errors.push(failure);
         break;
+      }
+      if (previewFirst) {
+        const guard = async () => {
+          const failure = await pageRefusal();
+          if (failure) return failure;
+          if (!hasExactSearch(page.url(), keyword, true)) return { stage, reason: 'search-page-mismatch' };
+          if (!await waitForAccount()) return await pageRefusal() || { stage, reason: 'session-unverified' };
+          return monitor.current();
+        };
+        const failure = await collectPreviewGrid(page, keyword, { previews, previousIds, guard, timeout, spacing: REQUEST_SPACING_MS });
+        if (failure) return stop(failure);
+        result.previewCount = previews.size;
+        onProgress?.({ queryCount: result.queryCount, previewCount: previews.size });
+        if (previews.size >= PREVIEW_LIMIT) break;
+        continue;
       }
       const urls = await visibleVideoLinks(page, keyword, MAX_POSTS, timeout);
       const ready = await waitForAccount();
@@ -367,9 +398,26 @@ export async function collectTikTokBrowserEvidence(page, {
       }
       searchResults.push(urls);
     }
+    let candidates;
+    if (previewFirst) {
+      result.previouslyChecked = 0;
+      const { selected: ranked, ...counts } = rankTikTokPreviews([...previews.values()], {
+        now: clock(), maxPosts: limit, skipVideo: url => {
+          if (!skipVideo(url)) return false;
+          result.previouslyChecked++;
+          return true;
+        },
+      });
+      Object.assign(result, counts);
+      candidates = ranked.map(card => card.url);
+    } else candidates = interleaveOriginals(searchResults, limit);
     stage = 'video';
-    for (const candidate of interleaveOriginals(searchResults, limit)) {
+    for (const candidate of candidates) {
       const blocked = await navigate(candidate);
+      if (blocked?.reason === 'original-removed') {
+        result.errors.push(blocked);
+        continue;
+      }
       if (blocked) return stop(blocked);
       const post = await readPublicTikTokOriginal(page, candidate);
       const late = await pageRefusal();
@@ -385,8 +433,8 @@ export async function collectTikTokBrowserEvidence(page, {
   return result;
 }
 
-function hasExactSearch(value, keyword) {
+function hasExactSearch(value, keyword, videos = false) {
   const url = tiktokUrl(value);
-  return Boolean(url && SEARCH_PATH.test(url.pathname) && url.searchParams.getAll('q').length === 1
+  return Boolean(url && (SEARCH_PATH.test(url.pathname) || (videos && VIDEO_SEARCH_PATH.test(url.pathname))) && url.searchParams.getAll('q').length === 1
     && url.searchParams.get('q') === keyword);
 }
