@@ -17,6 +17,13 @@ Freigegebene Zugänge als [GitHub Actions Secrets](https://github.com/ataalla24-
 
 Diese Obergrenzen gelten für FreeFinder. Die Treffer können sich überschneiden. Weder ein registriertes TikTok-Konto noch eine Berechtigung für die Videosuche stellt automatisch die obigen Zugänge bereit. Bei fehlender Freigabe steht bei der Quelle `not-configured`. TikTok beschränkt die [Research Tools](https://developers.tiktok.com/docs/en/research-api-faq) auf geeignete Forschende. Dieser kommerzielle Workflow enthält keine Forschungsabfragen, Veröffentlichungen, privaten Nachrichten, Werbeschaltungen oder Ausgaben für Werbung.
 
+## Anbindung der beiden Suchquellen
+
+1. Für [Commercial Content](https://developers.tiktok.com/products/commercial-content-api/) im Entwicklerkonto den konkreten kommerziellen Einsatz für FreeFinder angeben. Die [Entwicklerbedingungen](https://t.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en) unterscheiden zwischen dem Einsatz für die Aufsicht über Werberisiken und anderen Zwecken. Vor Nutzung für die App prüfen, dass die schriftliche Freigabe den konkreten Zweck und die Verarbeitung umfasst.
+2. Für den Dauerbetrieb die beiden Commercial-Client-Zugangsdaten der genehmigten Anwendung verwenden. [Client-Tokens](https://developers.tiktok.com/docs/en/client-access-token-management) gelten zwei Stunden. Die Kombination aus Key und Secret hat Vorrang vor einem noch gespeicherten Test-Token. Der Scraper holt pro Lauf einen Token für beide Abfragen und speichert ihn nur im Arbeitsspeicher. Bei einer Ablehnung wechselt er nicht auf andere Zugangsdaten.
+3. Für [Discovery](https://business-api.tiktok.com/portal/apps/) den Business-Entwicklerzugang und die passende App verwenden. Leserechte für die [Trend-Hashtags](https://business-api.tiktok.com/portal/docs/get-popular-hashtags/v1.3) und die [zugehörigen Videos](https://business-api.tiktok.com/portal/docs/get-trending-videos-related-to-hashtags/v1.3) prüfen. Die Werbekonto-ID muss zu dem autorisierten Werbekonto-Token gehören. Weder der Publishing-Token noch eine Business-Center-ID ersetzt diese Verbindung.
+4. Im Workflow die Berechtigung beider Quellen getrennt kontrollieren. Für die Bibliothek müssen `commercial` und `ads` abgeschlossen sein. Für Discovery belegt erst eine erfolgreiche Trendabfrage den Zugriff. Bei fehlenden Wien-Hashtags für AT gibt es keine Videoabfrage. Ein fehlender Zeitstempel bleibt auch bei einem aktuellen Trend ungeklärt.
+
 ## Verarbeitung und Kontrolle
 
 - Für ein Angebot braucht FreeFinder einen eindeutigen öffentlichen Link, Originaltext, ein belegtes Veröffentlichungsdatum innerhalb von sieben Tagen und einen plausiblen Wiener Vorteil. Der Trendzeitraum und das Datum einer Anzeige belegen kein Videodatum.

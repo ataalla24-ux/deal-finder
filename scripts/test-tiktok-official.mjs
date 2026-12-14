@@ -168,6 +168,37 @@ test('browser holds block public lookups independently of an authorized Display 
   }
 });
 
+test('scheduled runs prefer renewable credentials over a stale one-off token and retain provider holds', async () => {
+  const inputs = { key: 'fixture-private-key', secret: 'fixture-private-secret', library: 'fixture-private-old' };
+  let previous;
+  for (const slot of [0, 1]) {
+    const fresh = 'fixture-private-new-' + slot;
+    const { calls, report } = await run({ inputs, previous, now: new Date(+now + slot * day / 2) }, request => {
+      if (request.url.pathname === '/v2/oauth/token/') return Response.json({ access_token: fresh, expires_in: 7200 });
+      return open(request.url.pathname.endsWith('/ad/query/') ? { ads: [] } : { commercial_contents: [] });
+    });
+    assert.deepEqual(report.requests, { token: 1, commercial: 1, ads: 4 });
+    assert.equal(calls[0].url.pathname, '/v2/oauth/token/');
+    assert.equal(calls[0].headers.has('Authorization'), false);
+    assert.ok(calls.slice(1).every(req => req.headers.get('Authorization') === 'Bearer ' + fresh));
+    previous = report;
+  }
+  const denied = await run({ inputs }, () => new Response(null, { status: 403 }));
+  assert.equal(denied.calls.length, 1);
+  assert.equal(denied.calls[0].url.pathname, '/v2/oauth/token/');
+  assert.equal(denied.report.lanes.commercial.status, 'access-denied');
+  assert.equal(denied.report.lanes.ads.status, 'paused');
+  assert.equal((await run({ inputs, previous: denied.report })).calls.length, 0);
+});
+
+test('a standalone library token still works without a configured key pair', async () => {
+  const inputs = { library: 'fixture-private-test' };
+  const { calls, report } = await run({ inputs }, request =>
+    open(request.url.pathname.endsWith('/ad/query/') ? { ads: [] } : { commercial_contents: [] }));
+  assert.deepEqual(report.requests, { commercial: 1, ads: 4 });
+  assert.ok(calls.every(req => req.headers.get('Authorization') === 'Bearer ' + inputs.library));
+});
+
 test('a provider hold also prevents token exchange on the same host until the exact deadline', async () => {
   const inputs = { display, key: 'fixture-private-key', secret: 'fixture-private-secret' };
   const first = await run({ inputs }, () => new Response(null, { status: 429, headers: { 'Retry-After': '172800' } }));

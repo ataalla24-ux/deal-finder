@@ -74,7 +74,10 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
   const client = officialClient({ fetchImpl, clock, holds, requests });
   const keywords = ['Wien gratis', 'Wien Aktion', 'Wien Rabatt', 'Wien', 'wienfood', 'viennafood', 'wienangebote', 'viennagiveaway'];
   const { display, organic, businessId, discovery, advertiserId, key, secret } = inputs;
-  let library = inputs.library;
+  // TikTok client tokens expire after two hours. Use one fresh token per
+  // collection when the renewable pair is present, even if a one-off test
+  // token is still configured. Never retry a rejected pair with that token.
+  let library = key && secret ? undefined : inputs.library;
   const record = (kind, hit) => {
     if (kind === 'ads' && typeof hit.id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(hit.id)) {
       ads.set(hit.id, { id: hit.id, ...(hit.url?.startsWith('https://library.tiktok.com/') ? { url: hit.url } : {}) });
