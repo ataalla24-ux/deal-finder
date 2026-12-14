@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {communityApprovalVersionMatches} from './community-single-approval.js';
 import { mcflurryApprovalHold, mcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
@@ -354,11 +355,49 @@ function uniqueDealsByApprovalKey(deals) {
   return [...byKey.values()];
 }
 
+// A full poll may see the very same reaction and the very same hold.
+// Its clock is not a new human decision. Only restore the saved row after
+// validation, and only if every other persisted field matches exactly.
+export function preservePrivateHold(previous, current, now = new Date()) {
+  const block = previous?.approvalBlock;
+  const lifecycle = previous?.pipelineLifecycle;
+  if (!previous || !current || !isCommunitySubmission(previous)
+      || previous.id !== 'community:' + previous.submissionId
+      || !previous.slackThreadTs || !previous.slackTs || !block?.noticeTs || !block.notifiedSignature
+      || !Array.isArray(block.reasons) || !block.reasons.length || !current.approvalBlock
+      || !lifecycle?.manualDecisionUser || lifecycle.manualDecision !== 'approved'
+      || lifecycle.stage !== 'manually-approved' || !current.pipelineLifecycle
+      || previous.publishedAt || previous.approvedAt || lifecycle.publishedAt
+      || needsOwnerGalleryRetry(previous, now)) return current;
+  const checked = Date.parse(current.approvalBlock.checkedAt);
+  const observed = Date.parse(current.pipelineLifecycle.manualDecisionAt);
+  if (!(checked > Date.parse(block.checkedAt) && checked <= +now && observed <= checked
+      && observed > Date.parse(lifecycle.manualDecisionAt))) return current;
+  const restored = {...current,
+    approvalBlock: {...current.approvalBlock, checkedAt: block.checkedAt},
+    pipelineLifecycle: {...current.pipelineLifecycle, manualDecisionAt: lifecycle.manualDecisionAt},
+  };
+  return isDeepStrictEqual(JSON.parse(JSON.stringify(previous)), JSON.parse(JSON.stringify(restored)))
+    ? previous : current;
+}
+
 function mergeRemainingPendingQueue(allQueuedDeals, checkedDeals, stillUnapprovedDeals) {
   const checkedKeys = new Set(checkedDeals.map(pendingApprovalKey).filter(Boolean));
+  const original = new Map();
+  for (const deal of allQueuedDeals) {
+    const key = pendingApprovalKey(deal);
+    if (checkedKeys.has(key)) original.set(key, original.has(key) ? null : deal);
+  }
+  let unchanged = 0;
+  const pending = stillUnapprovedDeals.map(deal => {
+    const saved = preservePrivateHold(original.get(pendingApprovalKey(deal)), deal);
+    if (saved !== deal) unchanged++;
+    return saved;
+  });
+  if (unchanged) console.log('Private review unchanged holds ' + unchanged);
   return uniqueDealsByApprovalKey([
     ...allQueuedDeals.filter((deal) => !checkedKeys.has(pendingApprovalKey(deal))),
-    ...stillUnapprovedDeals,
+    ...pending,
   ]);
 }
 
@@ -1718,7 +1757,8 @@ async function runTargetedApproval({ moderation, botUserId }) {
 }
 
 export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT,
-  maxThreads = APPROVE_FULL_SCAN_MAX_THREADS, maxDeals = APPROVE_FULL_SCAN_MAX_DEALS } = {}) {
+  maxThreads = APPROVE_FULL_SCAN_MAX_THREADS, maxDeals = APPROVE_FULL_SCAN_MAX_DEALS,
+  runNumber = Number(process.env.GITHUB_RUN_NUMBER || 0) } = {}) {
   const candidates = queuedDeals.filter(deal => cleanText(deal.slackTs) && cleanText(deal.slackThreadTs)
     && (ensureArray(deal.approvalBlock?.reasons).some(isApprovalRetryReason)
       || isRestoredIamstudentApprovalRetry(deal, now) || isReviewedCampaignRetry(deal, now)));
@@ -1736,8 +1776,25 @@ export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT
   const ready = candidates.find(deal => photoHolds.get(pendingApprovalKey(deal))?.status === 'preview-candidate'
     && !(Date.parse(deal.approvalBlock.lastRetryAttemptAt) > Date.parse(deal.approvalBlock.checkedAt)));
   const due = candidates.filter(deal => !photoHolds.get(pendingApprovalKey(deal))?.retryNotBefore);
-  const approvalRetries = [...new Set([...gallery, ...(ready ? [ready] : []), ...due])]
-    .slice(0, Math.min(4, maxThreads > 0 ? maxThreads : 4, maxDeals > 0 ? maxDeals : 4));
+  const limit = Math.min(4, maxThreads > 0 ? maxThreads : 4, maxDeals > 0 ? maxDeals : 4);
+  const priority = [...new Set([...gallery, ...(ready ? [ready] : [])])];
+  // Private rechecks do not advance the stored approval clock. Rotate
+  // them by run number without persisting submission IDs in the repo.
+  // Keep the gallery and recovered photo priority and oldest public retries.
+  const available = due.filter(deal => !priority.includes(deal));
+  const privateRows = available.filter(isCommunitySubmission)
+    .sort((a,b) => a.id.localeCompare(b.id));
+  const ordinary = available.filter(deal => !isCommunitySubmission(deal));
+  const turn = Number.isSafeInteger(runNumber) && runNumber > 0 ? runNumber : 0;
+  const oneSeat = limit - priority.length === 1 && ordinary.length > 0;
+  // Targeted runs share the counter. Shift by one after each cycle to
+  // avoid selecting only even or odd positions on alternating full runs.
+  const cycle = Math.max(2, privateRows.length * (oneSeat ? 2 : 1));
+  const phase = turn + Math.floor(Math.max(0, turn - 1) / cycle);
+  const offset = privateRows.length ? (oneSeat ? Math.floor(phase / 2) : phase) % privateRows.length : 0;
+  const rotated = [...privateRows.slice(offset), ...privateRows.slice(0, offset)];
+  const first = oneSeat && phase % 2 ? [] : rotated.splice(0, 1);
+  const approvalRetries = [...priority, ...first, ...ordinary, ...rotated].slice(0, limit);
   return { approvalRetries, photoHolds };
 }
 

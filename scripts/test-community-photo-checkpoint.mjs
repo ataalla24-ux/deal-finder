@@ -7,7 +7,7 @@ import {refreshPendingDealPhoto} from './refresh-pending-deal-photo.mjs';
 import {communityPhotoQueueFingerprint,readCommunityPhotoQueueDeal,persistCommunityPhotoReceipt,saveApprovalQueue} from './community-private-state.mjs';
 import {redactPublishedCommunityDraft as sharedRedact} from './community-public-boundary.mjs';
 import {generatedPhotoInputHash,generatedPhotoIdentityHash,photoDigest} from './deal-photo-contract.mjs';
-import {preparePublishedApprovedDeals} from '../scraper/slack-approve.js';
+import {preparePublishedApprovedDeals,preservePrivateHold,planApprovalRetries} from '../scraper/slack-approve.js';
 import {dealImageSubjectHash} from '../scraper/deal-image-subject.js';
 const now=new Date();
 const previous={id:'community:fixture',submissionId:'fixture',originSource:'community-submission',submittedAt:now.toISOString(),
@@ -331,4 +331,64 @@ test('fixed counters distinguish repeat observations without suppressing actual 
   await saveApprovalQueue(initial,target,{...opts({request}),reportChecks:c=>counts.push(c)});
   assert.deepEqual(counts,[{rechecked:1,rotated:1,other:1}]);
   assert.deepEqual(saved,target);
+});
+
+test('an unchanged held card retains the original reviewer time only after identical full-scan checks',async()=>{
+  const past=new Date(+now-3600000).toISOString();
+  const original={...previous,pipelineLifecycle:{...previous.pipelineLifecycle,manualDecisionAt:past},
+    approvalBlock:{...previous.approvalBlock,noticeTs:'1796053000.000099',notifiedSignature:'seen',checkedAt:past}};
+  const observed={...original,approvalBlock:{...original.approvalBlock,checkedAt:now.toISOString()},
+    pipelineLifecycle:{...original.pipelineLifecycle,manualDecisionAt:now.toISOString()}};
+  const copy=structuredClone(observed);
+  const kept=preservePrivateHold(original,observed,now);
+  assert.equal(kept,original);
+  assert.deepEqual(observed,copy);
+  await approvalSave([original],[kept],async()=>assert.fail('read-only observation rewrote the private row'));
+  for(const change of [{title:'changed'},{validUntil:'2026-12-19'},{slackTs:'1796053000.000088'},
+    {slackFormEditTs:'1796053000.000088'},{pendingDealImage:{version:3}},{submittedAt:now.toISOString()+'Z'},
+    {pipelineLifecycle:{...observed.pipelineLifecycle,manualDecisionUser:'another-person'}},
+    {pipelineLifecycle:{...observed.pipelineLifecycle,manualDecision:'rejected'}},
+    {communityDateReview:{at:now.toISOString()}},{approvedAt:now.toISOString()},
+    {approvalBlock:{...observed.approvalBlock,noticeTs:'1796053000.000088'}},
+    {approvalBlock:{...observed.approvalBlock,reasons:['other']}},
+    {approvalBlock:{...observed.approvalBlock,lastRetryAttemptAt:now.toISOString()}},
+    {approvalBlock:undefined},{pipelineLifecycle:undefined}]){
+    const row={...observed,...change};
+    assert.equal(preservePrivateHold(original,row,now),row);
+  }
+  for(const patch of [{slackTs:''},{id:'other'},{originSource:'web'},{submissionId:'wrong'},
+    {approvalBlock:{...original.approvalBlock,noticeTs:''}},{approvalBlock:{...original.approvalBlock,notifiedSignature:''}}]){
+    const prior={...original,...patch}, row={...observed,...patch};
+    assert.equal(preservePrivateHold(prior,row,now),row);
+  }
+});
+
+test('full scan rotates held community cards while preserving room for public reviews and original bounds',()=>{
+  const rows=Array.from({length:10},(_,i)=>({...previous,id:'community:row-'+i,submissionId:'row-'+i,
+    slackTs:'1796053000.00000'+i,approvalBlock:{reasons:['Angebotsbeleg ausstehend'],checkedAt:now.toISOString()}}));
+  const other=rows.slice(0,5).map((r,i)=>({...r,id:'public-'+i,originSource:'web',slackTs:'1796053001.00000'+i}));
+  const checked=new Set(),single=new Set();
+  for(let n=1;n<=20;n++){
+    const run=maxThreads=>planApprovalRetries([...rows,...other],{maxThreads,maxDeals:500,now,runNumber:n}).approvalRetries;
+    const full=run(24);
+    assert.equal(full.length,4);
+    assert.ok(full.includes(other[0]));
+    assert.equal(full.filter(r=>rows.includes(r)).length,1);
+    checked.add(full[0].id);
+    const limited=run(1);
+    assert.equal(limited.length,1);
+    single.add(limited[0].id);
+  }
+  assert.equal(checked.size,10);
+  assert.equal(single.size,11);
+  for(const maxThreads of [1,24]){
+    for (const start of [1,2]) {
+      const covered=new Set();
+      for(let runNumber=start;runNumber<=40;runNumber+=2){
+        const {approvalRetries}=planApprovalRetries([...rows,...other],{maxThreads,maxDeals:500,now,runNumber});
+        for(const row of approvalRetries) if(rows.includes(row)) covered.add(row.id);
+      }
+      assert.equal(covered.size,10);
+    }
+  }
 });
