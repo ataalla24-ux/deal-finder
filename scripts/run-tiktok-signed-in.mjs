@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { importTikTokBrowserPosts, parseTikTokBrowserBatch } from './import-tiktok-browser-posts.mjs';
 import { previewKeywords } from '../scraper/tiktok-preview-keywords.js';
-import { collectTikTokBrowserEvidence } from '../scraper/tiktok-signed-in-browser.js';
+import { collectTikTokBrowserEvidence, pendingTikTokOriginals } from '../scraper/tiktok-signed-in-browser.js';
 
 const defaultDir = path.join(os.homedir(), 'Library', 'Application Support', 'FreeFinder TikTok');
 const githubRepository = 'ataalla24-ux/deal-finder';
@@ -188,6 +188,7 @@ export async function runSignedIn(mode, {
     return;
   }
   const keywords = selectedKeywords(now, mode, state.previewCursor);
+  const pending = pendingTikTokOriginals(state.pendingOriginals, now);
   const key = url => createHash('sha256').update(url.split('/').at(-1)).digest('hex');
   const checked = Object.fromEntries(Object.entries(state.checked || {}).filter(([id, at]) =>
     /^[0-9a-f]{64}$/.test(id) && Number.isSafeInteger(at) && at <= +now && +now - at < 86400000));
@@ -198,6 +199,7 @@ export async function runSignedIn(mode, {
     result = await collect(page, {
       keywords, maxQueries: keywords.length, maxPosts: mode === 'probe' ? 3 : 16, nextRetryAt: state.nextRetryAt,
       previewFirst: mode !== 'probe', skipVideo: url => Boolean(checked[key(url)]),
+      pendingOriginals: mode === 'run' ? pending : [],
       onProgress: log,
     });
   } finally {
@@ -207,6 +209,10 @@ export async function runSignedIn(mode, {
   const { offers, counts } = result.stop ? { offers: [] } : publicOfferPosts(result.posts, new Date());
   const skippedSearches = result.errors.filter(error => error.reason === 'search-page-mismatch'
     || (!result.stop && error.reason === 'normal-search-controls-unavailable')).length;
+  const controls = result.stop?.reason === 'normal-search-controls-unavailable' ? result.stop
+    : result.errors.find(error => error.reason === 'normal-search-controls-unavailable');
+  const pendingOriginals = mode !== 'run' ? pending : result.stop
+    ? pendingTikTokOriginals([...pending, ...(result.pendingOriginals || [])], new Date()) : [];
   const summary = {
     status: result.stop?.reason || (result.videoCount && !result.posts.length ? 'no-public-evidence'
       : skippedSearches ? 'completed-with-skipped-search' : 'completed'),
@@ -214,6 +220,9 @@ export async function runSignedIn(mode, {
     previewCount: result.previewCount, recentCount: result.recentCount, recentLocalOfferCount: result.recentLocalOfferCount,
     staleCount: result.staleCount, previouslyChecked: result.previouslyChecked,
     publicPosts: result.posts.length, offerPosts: offers.length, localImport: counts, skippedSearches,
+    ...(controls && { searchControl: controls.control, searchInterruption: controls.detail || 'input-unavailable' }),
+    ...(pendingOriginals.length && { deferredOriginalCount: pendingOriginals.length }),
+    ...(result.resumedOriginals && { prioritizedOriginalCount: result.resumedOriginals }),
     finishedAt: new Date().toISOString(),
     nextRetryAt: result.stop?.nextRetryAt || '',
   };
@@ -225,6 +234,7 @@ export async function runSignedIn(mode, {
   }
   writeLocalJson(stateFile, {
     ...summary, checked, cursor: state.cursor || 0,
+    ...(pendingOriginals.length && { pendingOriginals }),
     previewCursor: (state.previewCursor || 0) + (mode === 'run' && !result.stop ? result.queryCount : 0),
   });
   log(summary);

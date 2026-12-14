@@ -95,6 +95,27 @@ test('reports the skipped search separately from the verified pending batch', as
   assert.equal(calls.length, 1);
 });
 
+test('an interrupted grid preserves only public URLs locally and keeps logs and GitHub clean', async t => {
+  const { options, file, result, post, log, calls, configs } = fixture(t);
+  const entry = { at: Date.now() - 1000, url: post.url };
+  result.stop = { reason: 'normal-search-controls-unavailable', detail: 'visible-dialog', control: 'fill-search' };
+  result.pendingOriginals = [{ ...entry, caption: 'sensitive-preview' }];
+  await runSignedIn('run', options);
+  const saved = JSON.parse(fs.readFileSync(file('run-state.json')));
+  assert.equal(saved.searchInterruption, 'visible-dialog');
+  assert.equal(saved.searchControl, 'fill-search');
+  assert.deepEqual(saved.pendingOriginals, [entry]);
+  assert.equal(fs.statSync(file('run-state.json')).mode & 0o077, 0);
+  assert.doesNotMatch(JSON.stringify(log), /sensitive-preview|cafemilano|tiktok\.com/);
+  assert.equal(calls.length, 0);
+  result.stop = null;
+  result.posts = [];
+  await runSignedIn('run', options);
+  assert.deepEqual(configs[1].pendingOriginals, [entry]);
+  assert.equal(JSON.parse(fs.readFileSync(file('run-state.json'))).pendingOriginals, undefined);
+  assert.equal(calls.length, 0);
+});
+
 test('non-public fields in a persisted batch cannot reach the workflow', async t => {
   const { options, file, calls, post } = fixture(t);
   const batch = { version: 1, posts: [{ ...post, createTime: Date.parse(post.createTime) / 1000, extra: true }] };

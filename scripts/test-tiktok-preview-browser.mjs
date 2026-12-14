@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
-import { collectTikTokBrowserEvidence } from '../scraper/tiktok-signed-in-browser.js';
+import { collectTikTokBrowserEvidence, pendingTikTokOriginals } from '../scraper/tiktok-signed-in-browser.js';
 
 const origin = 'https://www.tiktok.com';
 const now = new Date('2026-12-14T12:00:00Z');
@@ -152,6 +152,12 @@ for (const kind of ['login','changed-url','modal','lost-account','429']) {
     { keywords: ['kaffee','pizza'], maxPosts: 1, timeoutMs: 650 },
     { [endpoint]: { status: 429, headers: { 'Retry-After': '172800' }, body: 'Wait' } });
     assert.ok(result.stop);
+    if (kind === 'modal' || kind === 'changed-url') {
+      assert.equal(result.stop.control, 'fill-search');
+      assert.equal(result.stop.detail, kind === 'modal' ? 'visible-dialog' : 'previous-search-changed');
+      assert.deepEqual(result.pendingOriginals, [{ url: origin + path(0), at: +now }]);
+      assert.equal(result.recentLocalOfferCount, 48);
+    } else assert.equal(result.pendingOriginals, undefined);
     if (kind === '429') assert.equal(result.stop.nextRetryAt, '2026-12-16T12:00:00.000Z');
     assert.equal(result.queryCount, 1);
     assert.deepEqual(calls, ['/foryou','/search', ...(kind === '429' ? [endpoint] : [])]);
@@ -159,6 +165,20 @@ for (const kind of ['login','changed-url','modal','lost-account','429']) {
     assert.deepEqual(result.posts, []);
   });
 }
+
+test('only recent public video URLs are queued and they share the original cap after a verified search', async t => {
+  const valid = { url: origin + path(85), at: +now - 1000 };
+  const pendingOriginals = [valid, { ...valid, url: origin + path(86), at: +now - 86400000 },
+    { ...valid, url: origin + path(87) + '?tracking=1' }, { ...valid, url: origin + path(88), at: +now + 1 },
+    { ...valid, url: origin + path(89).replace('cafe.fixture','freefinder.at') },
+    { ...valid, url: valid.url.replace('cafe.fixture','renamed') }, { ...valid, caption: 'old caption' }];
+  assert.deepEqual(pendingTikTokOriginals(pendingOriginals, now), [valid]);
+  const { result, calls } = await scan(t, () => cards(48, i => card(i)), { maxPosts: 2, pendingOriginals });
+  assert.deepEqual(calls, ['/foryou','/search',path(85),path(0)]);
+  assert.equal(result.resumedOriginals, 1);
+  assert.equal(result.posts.length, 2);
+  assert.equal(result.posts[0].caption, 'Original caption');
+});
 
 test('reject ambiguous search URL even when its visible cards look usable', async t => {
   const { result, calls } = await scan(t, () => card(1)

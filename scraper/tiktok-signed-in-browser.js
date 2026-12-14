@@ -13,6 +13,21 @@ const MAX_QUERIES = 8;
 const MAX_POSTS = 20;
 const REQUEST_SPACING_MS = 1500;
 
+// Keep only ranked public URLs from completed grids. No preview text or
+// inferred date is carried into a later run or used as offer evidence.
+export function pendingTikTokOriginals(rows, now) {
+  const allowed = new Map();
+  for (const row of Array.isArray(rows) ? rows.slice(0, 32) : []) {
+    const match = typeof row?.url === 'string'
+      && /^https:\/\/www\.tiktok\.com\/@([\w.-]{2,40})\/video\/([1-9]\d{15,21})$/.exec(row.url);
+    if (!match || match[0] !== row.url || match[1].includes('..') || match[1].endsWith('.')
+      || /^(?:freefinder(?:at|wien)?|.*vorteilsclub.*)$/i.test(match[1].replace(/[._-]/g, ''))
+      || !Number.isSafeInteger(row.at) || row.at > +now || +now - row.at >= 86400000) continue;
+    if (!allowed.has(match[2])) allowed.set(match[2], { url: row.url, at: row.at });
+  }
+  return [...allowed.values()].slice(0, 16);
+}
+
 function tiktokUrl(value) {
   try {
     const url = new URL(value);
@@ -260,7 +275,7 @@ function watchBrowserRefusals(page, clock) {
 
 export async function collectTikTokBrowserEvidence(page, {
   keywords = [], maxQueries = 1, maxPosts = 3, nextRetryAt = '', timeoutMs = 12000, settleMs = 700,
-  now, clock = () => now || new Date(), previewFirst = false, onProgress, skipVideo = () => false,
+  now, clock = () => now || new Date(), previewFirst = false, onProgress, skipVideo = () => false, pendingOriginals = [],
 } = {}) {
   const result = { posts: [], queryCount: 0, videoCount: 0, errors: [], stop: null };
   const previews = new Map();
@@ -289,9 +304,9 @@ export async function collectTikTokBrowserEvidence(page, {
     const refusal = await pageRefusal();
     if (refusal) return refusal;
     if (!await page.evaluate(visibleAccountNavigation)) return { stage, reason: 'session-unverified' };
-    if (!hasExactSearch(page.url(), selected[result.queryCount - 1], true)
-      || await page.locator('dialog[open], [role="dialog"], [aria-modal="true"], iframe[src*="captcha" i]')
-        .filter({ visible: true }).count()) return failure;
+    if (!hasExactSearch(page.url(), selected[result.queryCount - 1], true)) return { ...failure, detail: 'previous-search-changed' };
+    if (await page.locator('dialog[open], [role="dialog"], [aria-modal="true"], iframe[src*="captcha" i]')
+      .filter({ visible: true }).count()) return { ...failure, detail: 'visible-dialog' };
     return monitor.current();
   }
 
@@ -339,11 +354,13 @@ export async function collectTikTokBrowserEvidence(page, {
     if (!ready) return { stage, reason: 'session-unverified' };
     const searchbox = page.getByRole('searchbox', { name: /^(?:suchen|search)$/i }).filter({ visible: true });
     const combobox = page.getByRole('combobox').filter({ visible: true });
+    let control = 'open-search';
     try {
       await searchbox.click({ timeout });
+      control = 'fill-search';
       await combobox.fill(keyword, { timeout });
     } catch {
-      return await pageRefusal() || { stage, reason: 'normal-search-controls-unavailable' };
+      return await pageRefusal() || { stage, reason: 'normal-search-controls-unavailable', control };
     }
     const beforeSubmit = await pageRefusal();
     if (beforeSubmit) return beforeSubmit;
@@ -431,6 +448,13 @@ export async function collectTikTokBrowserEvidence(page, {
       });
       Object.assign(result, counts);
       candidates = ranked.map(card => card.url);
+      const previous = pendingTikTokOriginals(pendingOriginals, clock())
+        .filter(row => !skipVideo(row.url)).slice(0, Math.floor(limit / 2));
+      if (previous.length) {
+        const ids = new Set(previous.map(row => row.url.split('/').at(-1)));
+        candidates = [...previous.map(row => row.url), ...candidates.filter(url => !ids.has(url.split('/').at(-1)))].slice(0, limit);
+        result.resumedOriginals = previous.length;
+      }
     } else candidates = interleaveOriginals(searchResults, limit);
     stage = 'video';
     for (const candidate of candidates) {
@@ -450,6 +474,12 @@ export async function collectTikTokBrowserEvidence(page, {
     return stop(await monitor.current() || { stage, reason: 'browser-read-unavailable' });
   } finally {
     monitor.close();
+    if (previewFirst && result.stop?.reason === 'normal-search-controls-unavailable' && previews.size) {
+      const at = clock();
+      const { selected: ranked, ...counts } = rankTikTokPreviews([...previews.values()], { now: at, maxPosts: limit, skipVideo });
+      Object.assign(result, counts);
+      result.pendingOriginals = pendingTikTokOriginals(ranked.map(card => ({ url: card.url, at: +at })), at);
+    }
   }
   return result;
 }
