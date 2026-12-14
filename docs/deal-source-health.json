@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T18:59:29.182Z",
+  "generatedAt": "2026-12-14T19:02:41.763Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 655,
-    "uniqueCandidates": 628,
-    "distinctCandidates": 640,
+    "totalCandidates": 654,
+    "uniqueCandidates": 627,
+    "distinctCandidates": 639,
     "duplicateClusters": 12,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 70
+      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -138,8 +144,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 47,
-        "totalDeals": 71,
+        "coverageScore": 46,
+        "totalDeals": 70,
         "fresh1dCount": 10
       },
       {
@@ -180,7 +186,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 65,
-        "totalDeals": 71
+        "totalDeals": 70
       },
       {
         "sourceKey": "tiktok-browser",
@@ -205,8 +211,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 53,
-        "totalDeals": 71
+        "sourceWeightScore": 57,
+        "totalDeals": 70
       },
       {
         "sourceKey": "gastro2",
@@ -292,7 +298,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -300,6 +305,117 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 70,
+      "uniqueDeals": 62,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 8,
+      "fresh1dCount": 10,
+      "fresh7dCount": 58,
+      "viennaCount": 61,
+      "foodDrinkCount": 42,
+      "promoCount": 34,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "STEAK- ODER HÜHNERDÖNER + AYRAN FÜR NUR 4,90 €!",
+        "3 € Mini Burger bei nordsee_official mit der Neotaste App 🍔 🗒️09.12 bis 22.12 Mit „foodiewien2m“ bekommt ihr die App zwei Monate lang kost",
+        "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-14T18:55:19.405Z",
+        "finishedAt": "2026-12-14T19:01:34.840Z",
+        "observedAt": "2026-12-14T19:01:34.840Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 201,
+          "freshlyVerified": 3,
+          "retained": 67,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-14T19:01:34.840Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 78,
+        "confirmedApproved": 6,
+        "observedPublic": 3
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 33
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "freizeit",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 42
+        },
+        {
+          "value": "gratis",
+          "count": 24
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 51,
+      "coverageScore": 46,
+      "precisionScore": 65,
+      "sourceWeightScore": 57
+    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -616,118 +732,6 @@
       "coverageScore": 50,
       "precisionScore": 47,
       "sourceWeightScore": 49
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 71,
-      "uniqueDeals": 63,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 8,
-      "fresh1dCount": 10,
-      "fresh7dCount": 59,
-      "viennaCount": 62,
-      "foodDrinkCount": 42,
-      "promoCount": 34,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "STEAK- ODER HÜHNERDÖNER + AYRAN FÜR NUR 4,90 €!",
-        "3 € Mini Burger bei nordsee_official mit der Neotaste App 🍔 🗒️09.12 bis 22.12 Mit „foodiewien2m“ bekommt ihr die App zwei Monate lang kost",
-        "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-14T17:40:34.350Z",
-        "finishedAt": "2026-12-14T17:47:56.663Z",
-        "observedAt": "2026-12-14T17:47:56.663Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 878,
-          "freshlyVerified": 9,
-          "retained": 62,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-14T15:15:14.882Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 1,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 78,
-        "confirmedApproved": 6,
-        "observedPublic": 3
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 33
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "freizeit",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 43
-        },
-        {
-          "value": "gratis",
-          "count": 24
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 47,
-      "precisionScore": 65,
-      "sourceWeightScore": 53
     },
     {
       "sourceKey": "joe",
