@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { maintainFeedFile, maintainDeals, protectedFields, assessAutomaticExpiry } from './automatic-deal-maintenance.mjs';
+import { maintainFeedFile, maintainDeals, protectedFields, assessAutomaticExpiry, sourceTexts } from './automatic-deal-maintenance.mjs';
+import { hasReviewedOfferPeriod, hasReviewExpiry } from '../scraper/offer-period-fields.js';
+import { parseExpiryShape } from '../scraper/expiry-utils.js';
+import { resolveCommunityYearlessDate } from '../scraper/community-review-utils.js';
 import { assessLiveDealDuplicates } from './live-deal-duplicates.mjs';
 import { auditLiveDealSourceConsistency } from './live-deal-source-consistency.mjs';
 import { computeDealsFeedVersion } from './deals-feed-contract.mjs';
@@ -74,6 +77,85 @@ const editFingerprint = (deal, edits) => hash(matchingEdits(deal, edits));
 const deliveryPatchFields = new Set(['title', 'description', 'promotionEvidence']);
 const deliveryIdentityFields = new Set(['brand', 'logo', 'logoUrl']);
 const offerReadAt = assessment => Date.parse(assessment?.provenance?.checkedAt || assessment?.provenance?.verifiedAt);
+
+// A reviewed public calendar can run out before we can independently verify
+// the merchant's end. Keep the approved original for review, separately from
+// confirmed expiry. Never promote an inferred deadline or a review TTL.
+const elapsedReview = 'reviewed-public-period-elapsed';
+const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', dateStyle: 'short' });
+function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, maintenancePolicy }) {
+  if (assessment?.reason !== 'source-year-or-end-not-confirmed' || assessment.action !== 'retained'
+    || protectedOffer(deal, edits, maintenancePolicy) || !hasReviewedOfferPeriod(deal) || hasReviewExpiry(deal)
+    || deal.dateConfidence !== 'high' || deal.expiryEstimated || deal.expiresDetectedFromUrl
+    || deal.validityText || deal.end_date || deal.validity_date || deal.evidence?.offerTiming?.recurring
+    || deal.flight || deal.metaGraphIsRepost || deal.metaGraphBlockingReason
+    || !['single', 'range', 'end'].includes(deal.expiryKind)
+    || [deal.expiresSource, deal.expirySource, deal.validity?.expirySource].some(value =>
+      !value || /manual|recurring|schedule|estimate|ttl|observation|unknown/i.test(value))) return null;
+  const end = deal.validUntil || deal.validOn, literal = clean(deal.expiresOriginal);
+  const start = deal.validFrom || '';
+  if (!end || !literal || clean(deal.expiryDisplayText) !== literal || deal.validity.expiryDate !== end
+    || deal.validity.startDate && deal.validity.startDate !== start
+    || deal.validity.expirySource !== deal.expirySource || deal.validity.reasons?.length
+    || !['ok', 'warning'].includes(deal.validity.status)
+    || !(deal.expiryKind === 'single' ? deal.validOn && !deal.validUntil && !start
+      : !deal.validOn && (deal.expiryKind === 'range' ? start && start <= end : !start))
+    || ![end, end + 'T23:59:59.999Z'].includes(deal.expires)
+    || viennaDay.format(now) <= end || +now <= Date.parse(deal.expires)) return null;
+  const lifecycle = deal.pipelineLifecycle, approved = Date.parse(deal.approvedAt);
+  const published = Date.parse(lifecycle?.publishedAt), decision = Date.parse(lifecycle?.manualDecisionAt);
+  if (lifecycle?.stage !== 'published' || lifecycle.manualDecision !== 'approved'
+    || !(decision <= approved && approved <= published && published <= +now)
+    || viennaDay.format(published) > end || deal.communityApprovalIssue) return null;
+  // An owner may have changed the period since the public card was built.
+  // Only edits that reproduce its exact displayed literal are safe to replay.
+  const matched = matchingEdits(deal, edits);
+  if (matched.some(edit => (edit.clearFields || []).some(periodField)
+    || Object.keys(edit).some(key => periodField(key) && edit[key] !== deal[key]))
+    || [...(deal.liveEditedFields || []), ...(deal.slackEditedFields || [])].some(key =>
+      periodField(key) && !['expiresOriginal', 'expiryDisplayText'].includes(key))) return null;
+  const review = deal.communityDateReview;
+  const options = { now: new Date(approved), referenceDate: new Date(approved) };
+  if (review || deal.originSource === 'community-submission' || deal.id.startsWith('community:')) {
+    if (!deal.submissionId || deal.id !== 'community:' + deal.submissionId || deal.originSource !== 'community-submission'
+      || !review || typeof review.yearAnchoredToSubmission !== 'boolean' || review.literal !== literal
+      || Date.parse(review.at) !== decision || !(Date.parse(deal.submittedAt) <= decision)
+      || !['slack.community-human-review', 'deal.reviewed-period'].includes(deal.expirySource)
+      || deal.expiresSource !== deal.expirySource) return null;
+  } else if (!matched.some(edit => edit.dealId === deal.id && edit.url === deal.url
+    && edit.expiresOriginal === literal && edit.expiryDisplayText === literal
+    && Date.parse(edit.updatedAt) === Date.parse(deal.liveEditedAt) && Date.parse(edit.updatedAt) <= +now
+    && viennaDay.format(Date.parse(edit.updatedAt)) <= end)) return null;
+  if (review?.yearAnchoredToSubmission) {
+    // Recheck the existing human-reviewed year. A concert's start clock is
+    // never an end clock and the entire local calendar day remains available.
+    const match = /^am\s+(\d{1,2})\.(\d{1,2})\.?(?:\s+um\s+(?:[01]?\d|2[0-3]):[0-5]\d(?:\s+Uhr)?)?$/i.exec(literal);
+    if (!match || deal.expiryKind !== 'single' || deal.expirySource !== 'slack.community-human-review'
+      || decision - Date.parse(deal.submittedAt) > 14 * 86400000
+      || resolveCommunityYearlessDate(+match[1], +match[2], new Date(deal.submittedAt)) !== end) return null;
+  } else {
+    const parsed = parseExpiryShape(literal, options);
+    if (!/\b20\d{2}\b/.test(literal) || parsed.confidence !== 'high' || parsed.kind !== deal.expiryKind
+      || (parsed.validUntil || parsed.validOn) !== end || (parsed.validFrom || '') !== start) return null;
+  }
+  // Stale or blocked evidence and disagreements never authorize a hold. A
+  // newer source without the reviewed end must go back to a human as well.
+  if (!source || source.status === 'confirmedConflict' || source.reason === 'public-period-needs-review'
+    || !source.provenance && (latest || source.reason !== 'independent-bound-source-unavailable')) return null;
+  const texts = sourceTexts(deal, latest, now);
+  if (latest && !texts.some(value => {
+    const shape = parseExpiryShape(value, options);
+    return (shape.validOn || shape.validUntil) === end;
+  })) return null;
+  for (const text of [deal.title, deal.description, literal, ...texts].filter(Boolean)) {
+    if (/\b(?:jed(?:e|en|es|er)|wöchentlich|monatlich|jährlich|weekly|every|weiterhin|fortgesetzt|über mitternacht|am nächsten tag|verlängert|voraussichtlich|unbefristet|dauerhaft)\b/i.test(text)) return null;
+    const shape = parseExpiryShape(text, options);
+    if ((shape.validOn || shape.validUntil) && (shape.validOn || shape.validUntil) !== end
+      || shape.validFrom && shape.validFrom !== start) return null;
+  }
+  return { reason: assessment.reason, publicPeriodEnd: end, independentlyConfirmed: false,
+    approvedAt: deal.approvedAt, literalHash: hash(literal) };
+}
 
 // Current delivery discounts require a positive, recent provider observation.
 // A hold is deliberately distinct from an offer expiry. Keep the approved card
@@ -230,7 +312,7 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     const protectedByOwner = protectedOffer(deal, edits, maintenancePolicy);
     const copyOrPeriodProtected = [...fields].some(field => ['title','description','brand'].includes(field) || periodField(field));
     const previous = state.quarantined.find(entry => entry.id === deal.id
-      && !lieferandoQuarantine(entry.kind)
+      && !lieferandoQuarantine(entry.kind) && entry.kind !== elapsedReview
       && entry.fingerprint === recoveryFingerprint(deal)
       && entry.originalDeal && recoveryFingerprint(entry.originalDeal) === entry.fingerprint);
     // Losing access to the source must not silently resurrect the exact offer
@@ -285,6 +367,22 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
   deals = afterCorrections.deals;
   maintenance.state = afterCorrections.state;
   maintenance.report.hidden.push(...afterCorrections.report.hidden);
+  if (maintenancePolicy.automaticExpiry === true && policy.confirmedExpirySweep === true) {
+    const assessments = new Map(afterCorrections.report.expiry.assessments.map(row => [row.id, row]));
+    const sources = new Map(sourceRows.map(row => [row.id, row]));
+    let remaining = Math.min(5, Math.max(0, Math.floor(Number(maintenancePolicy.maxNewHidesPerRun) || 0)));
+    deals = deals.filter(deal => {
+      const decision = reviewedPeriodHold(deal, { now, edits, maintenancePolicy, assessment: assessments.get(deal.id),
+        source: sources.get(deal.id), latest: sourceEvidence.get(deal.id) });
+      if (!decision) return true;
+      const replay = state.quarantined.some(row => row.id === deal.id && row.kind === elapsedReview
+        && row.fingerprint === recoveryFingerprint(deal));
+      if (!replay && !remaining) { review.add(deal.id); return true; }
+      if (!replay) remaining--;
+      remember(deal, decision, elapsedReview);
+      return false;
+    });
+  }
   const duplicates = assessLiveDealDuplicates(deals, { now, edits, sourceEvidence, policy: maintenancePolicy });
   assertCoverage(duplicates.decisions, deals, 'Duplicate check');
   for (const row of duplicates.decisions) if (row.action === 'review') review.add(row.id);
@@ -341,6 +439,7 @@ export function finalizeIntegrityStatus({ root = process.cwd(), now = new Date()
   const status = { version: 1, checkedAt: report.checkedAt, publishedFeedVersion: computeDealsFeedVersion(deals),
     assessmentInputFeedVersion: report.inputFeedVersion, assessedCount: report.assessedCount, liveCount: deals.length,
     expiredRemoved: report.expired.length,
+    reviewedPeriodsQuarantined: report.quarantined.filter(row => row.kind === elapsedReview).length,
     duplicatesRemoved: report.quarantined.filter(row => row.kind === 'confirmed-duplicate').length,
     sourceConflictsQuarantined: report.quarantined.filter(row => row.kind === 'confirmed-source-conflict').length,
     lieferandoUnverifiedQuarantined: report.quarantined.filter(row => row.kind === 'lieferando-current-offer-unverified').length,

@@ -58,6 +58,103 @@ test('a real full sweep removes more than five confirmed ends and accounts for e
   } finally { globalThis.fetch = originalFetch; }
 });
 
+const calendarNow = new Date('2026-12-14T10:42:00Z');
+function reviewedCalendar(id, single = false) {
+  const at = '2026-12-09T08:00:00Z', end = '2026-12-12';
+  const literal = single ? 'am 12.12 um 17:00' : '09.12.2026 bis 12.12.2026';
+  const source = single ? 'slack.community-human-review' : 'deal.reviewed-period';
+  return { id: 'community:' + id, submissionId: id, originSource: 'community-submission',
+    brand: 'Testcafé ' + id, title: 'Kaffee zum Aktionspreis', description: 'Gültigkeit: ' + literal,
+    submittedAt: '2026-12-05T10:00:00Z', url: 'https://merchant.example/' + id, approvedAt: at,
+    pipelineLifecycle: { stage: 'published', manualDecision: 'approved', manualDecisionAt: at, publishedAt: '2026-12-09T08:00:01Z' },
+    communityDateReview: { literal, at, yearAnchoredToSubmission: single },
+    expiryKind: single ? 'single' : 'range', dateConfidence: 'high', expiresOriginal: literal, expiryDisplayText: literal,
+    expirySource: source, expiresSource: source, validity: { status: 'warning', expiryDate: end, expirySource: source },
+    ...(single ? { validOn: end, expires: end } : { validFrom: '2026-12-09', validUntil: end, expires: end + 'T23:59:59.999Z' }) };
+}
+
+test('elapsed reviewed periods are held without inventing independent evidence or disclosing private Community fields', async t => {
+  const single = reviewedCalendar('clock', true), range = reviewedCalendar('range');
+  single.communityDateReview.user = 'private-reviewer'; single.pipelineLifecycle.manualDecisionUser = 'private-reviewer';
+  single.submittedContent = 'private-draft'; single.slackFormEditTs = '123.456';
+  const merchant = { ...reviewedCalendar('merchant'), id: 'merchant', originSource: 'merchant', expirySource: 'url.contentHints.title',
+    expiresSource: 'text', expiresOriginal: '09.12.2026–12.12.2026', expiryDisplayText: '09.12.2026–12.12.2026',
+    liveEditedFields: ['expiresOriginal', 'expiryDisplayText'], liveEditedAt: '2026-12-09T10:00:00Z' };
+  merchant.validity.expirySource = merchant.expirySource;
+  delete merchant.communityDateReview; delete merchant.submissionId;
+  const edit = { dealId: merchant.id, url: merchant.url, updatedAt: merchant.liveEditedAt,
+    expiresOriginal: merchant.expiresOriginal, expiryDisplayText: merchant.expiryDisplayText };
+  const deals = [single, range, merchant], root = fixture(t, deals, [edit]);
+  const result = await runLiveDealIntegrity({ root, now: calendarNow });
+  assert.equal(result.deals.length, 0);
+  assert.equal(result.report.expired.length, 0);
+  assert.equal(result.report.quarantined.length, 3);
+  assert.ok(result.report.quarantined.every(row => row.kind === 'reviewed-public-period-elapsed'
+    && row.decision.publicPeriodEnd === '2026-12-12' && row.decision.independentlyConfirmed === false));
+  assert.equal(read(root, INTEGRITY_STATUS).reviewedPeriodsQuarantined, 3);
+  assert.equal(read(root, INTEGRITY_STATUS).expiredRemoved, 0);
+  assert.equal(read(root, INTEGRITY_STATE).quarantined.length, 3);
+  assert.doesNotMatch(JSON.stringify(read(root, INTEGRITY_STATE)), /private-reviewer|private-draft/);
+  write(root, 'docs/deals.json', { deals });
+  const replay = await runLiveDealIntegrity({ root, now: calendarNow });
+  assert.equal(replay.deals.length, 0);
+  assert.equal(replay.state.quarantined.length, 3);
+  // Review the actual incoming metadata again. A prior hold is not a ban.
+  write(root, 'docs/deals.json', { deals: [single, range, merchant] });
+  write(root, 'docs/live-deal-edits.json', { edits: [{ dealId: range.id, restoreDeal: range },
+    { dealId: single.id, forceKeep: true }, { ...edit, expiryDisplayText: 'bis 21.12.2026' }] });
+  assert.equal((await runLiveDealIntegrity({ root, now: calendarNow })).deals.length, 3);
+});
+
+test('calendar-only local days include the entire Vienna event day and retain legacy UTC end timestamps', async t => {
+  const single = reviewedCalendar('single', true), range = reviewedCalendar('range');
+  const root = fixture(t, [single, range]);
+  for (const [instant, ids] of [['2026-12-12T16:00:00Z', [single.id, range.id]],
+    ['2026-12-12T22:59:59.999Z', [single.id, range.id]], ['2026-12-12T23:00:00Z', [range.id]],
+    ['2026-12-13T00:00:00Z', []]]) {
+    const result = await runLiveDealIntegrity({ root, now: new Date(instant), apply: false });
+    assert.deepEqual(result.deals.map(row => row.id), ids, instant);
+  }
+  assert.ok(!fs.existsSync(path.join(root, INTEGRITY_STATE)));
+});
+
+test('weak, mismatched, recurring, extended, manually protected and unreviewed dates cannot authorize a hold', async t => {
+  const single = reviewedCalendar('single', true);
+  const root = fixture(t, []);
+  for (const patch of [
+    { expiryEstimated: true }, { expirySource: 'review-ttl' }, { expiresSource: 'post-age-review-ttl' },
+    { expiryKind: 'recurring' }, { dateConfidence: 'low' }, { expiryDisplayText: '13.12.' },
+    { validity: { ...single.validity, expiryDate: '2026-12-19' } }, { expires: '2026-12-13' },
+    { validOn: '2026-02-31' }, { validFrom: '2026-12-12' }, { approvedAt: undefined }, { pipelineLifecycle: {} },
+    { submissionId: 'other' }, { submittedAt: '2025-12-01T10:00:00Z' }, { communityDateReview: undefined },
+    { communityDateReview: { ...single.communityDateReview, at: '2026-12-08T10:00:00Z' } },
+    { description: 'Jeden Samstag ab 17 Uhr' }, { title: 'Verlängert bis 23. Dezember 2026' },
+    { description: 'Gültig bis 19.12.2026' }, { liveEditedFields: ['validOn'] },
+    { forceKeep: true }, { liveForceKeep: true }, { isBusiness: true }, { brand: 'Wolt' },
+    { metaGraphBlockingReason: 'unavailable' }, { approvedExpiryEvidence: { sourceHash: 'invalid' } },
+  ]) {
+    write(root, 'docs/deals.json', { deals: [{ ...single, ...patch }] });
+    const result = await runLiveDealIntegrity({ root, now: calendarNow, apply: false });
+    assert.equal(result.deals.length, 1, JSON.stringify(patch));
+  }
+});
+
+test('new public-period holds respect the configured cap and both disabling switches', async t => {
+  const deals = [reviewedCalendar('first'), reviewedCalendar('second')];
+  const root = fixture(t, deals), maintenance = 'reviews/automatic-maintenance-policy.json';
+  const policy = { ...read(root, maintenance), maxNewHidesPerRun: 1 };
+  write(root, maintenance, policy);
+  const first = await runLiveDealIntegrity({ root, now: calendarNow });
+  assert.equal(first.deals.length, 1);
+  assert.ok(first.report.reviewIds.includes(deals[1].id));
+  write(root, 'docs/deals.json', { deals });
+  write(root, maintenance, { ...policy, automaticExpiry: false });
+  assert.equal((await runLiveDealIntegrity({ root, now: calendarNow })).deals.length, 2);
+  write(root, maintenance, policy);
+  write(root, INTEGRITY_POLICY_FOR_TEST, { ...read(root, INTEGRITY_POLICY_FOR_TEST), confirmedExpirySweep: false });
+  assert.equal((await runLiveDealIntegrity({ root, now: calendarNow })).deals.length, 2);
+});
+
 test('positive title contradiction is quarantined with recoverable evidence and explicit owner keep is preserved', async t => {
   const bad = offer('wrong-free', { conflict: true }), kept = offer('owner-kept', { conflict: true });
   const root = fixture(t, [bad, kept], [{ dealId: ' owner-kept ', forceKeep: true }]);

@@ -1,4 +1,5 @@
 import { canonicalInstagramPostKey, decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
+import { readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
 
 const dayMs = 86400000;
 const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', dateStyle: 'short' });
@@ -43,6 +44,36 @@ function dateMentionsAgree(text, start, end) {
       return start.slice(5) === `${monthNumber}-${from.padStart(2, '0')}`
         && end.slice(5) === `${monthNumber}-${to.padStart(2, '0')}`;
     });
+}
+
+// A weekly menu can state the range in its first sentence and the hours
+// separately. Require one complete Monday–Friday period and the unchanged
+// caption bound to the approved card, even when the owner handle is unknown.
+function approvedMenuWeek(deal, latest, now, range, caption, start, end) {
+  const receipt = readApprovedExpiryEvidence(deal, { now });
+  if (!receipt || receipt.sourceUrl !== deal.url || receipt.sourceText !== deal.metaGraphCaption
+    || deal.id !== 'meta-ig-' + deal.metaGraphMediaId || deal.evidence?.mediaId !== deal.metaGraphMediaId
+    || deal.metaGraphVerified !== true || deal.metaGraphAccepted !== true || deal.metaGraphIsRepost !== false
+    || deal.metaGraphRejection || deal.metaGraphBlockingReason || deal.metaGraphOcrText
+    || latest && (latest.caption !== receipt.sourceText || latest.ocrText || latest.isRepost !== false
+      || latest.graphAccepted !== true || latest.graphRejection || latest.sourcePublishedAt !== deal.sourcePublishedAt)
+    || deal.pipelineLifecycle?.stage !== 'published' || deal.pipelineLifecycle.manualDecision !== 'approved'
+    || !(Date.parse(deal.metaGraphVerifiedAt) <= Date.parse(receipt.verifiedAt)
+      && Date.parse(deal.approvedAt) <= Date.parse(deal.pipelineLifecycle.publishedAt)
+      && Date.parse(deal.pipelineLifecycle.publishedAt) <= +now)
+    || deal.forceKeep || deal.liveForceKeep || deal.isBusiness || deal.expiryEstimated || deal.expiresDetectedFromUrl
+    || deal.expiryKind !== 'range' || deal.validFrom !== start || deal.validity?.expiryDate !== end
+    || deal.expires !== end + 'T23:59:59.999Z' || deal.expiresSource !== 'text'
+    || deal.expirySource !== 'url.contentHints.title' || deal.validity.expirySource !== deal.expirySource
+    || [...(deal.liveEditedFields || []), ...(deal.slackEditedFields || [])].some(key => /^(?:valid|expir|dateConfidence)/.test(key))
+    || new Date(start).getUTCDay() !== 1 || Date.parse(end) - Date.parse(start) !== 4 * dayMs) return false;
+  const before = caption.slice(0, range.index);
+  const hours = [...caption.matchAll(/\bmo\s*[–—-]\s*fr,?\s+([01]?\d|2[0-3]):([0-5]\d)\s*[–—-]\s*([01]?\d|2[0-3]):([0-5]\d)\s*uhr\b/g)];
+  if (!/\bwochenmenu\s+$/.test(before) || hours.length !== 1 || hours[0].index <= range.index
+    || (caption.match(/\b\d{1,2}:\d{2}\b/g) || []).length !== 2
+    || /\b(?:auch am|anschliessend|ab dann|jede\w*|wochentlich|immer|wiederkehrend|danach|zusatzlich am)\b/.test(caption.replace(/\bjede menge\b/g, ' '))) return false;
+  const [, h1, m1, h2, m2] = hours[0];
+  return Number(h1) * 60 + Number(m1) < Number(h2) * 60 + Number(m2);
 }
 
 export function assessInstagramFiniteRangeEnd(deal, latest, now = new Date()) {
@@ -98,7 +129,6 @@ export function assessInstagramFiniteRangeEnd(deal, latest, now = new Date()) {
   if (ranges.length !== 1) return null;
   const range = ranges[0];
   const offerClause = normalizedCaption.slice(range.index + range[0].length).split(/[.!?;]/, 1)[0];
-  if (!weekdays.test(offerClause)) return null;
   const [, fromDay, fromMonth, fromYear, untilDay, untilMonth, untilYear] = range;
   const end = exactDay(deal.validUntil);
   if (!end) return null;
@@ -111,6 +141,7 @@ export function assessInstagramFiniteRangeEnd(deal, latest, now = new Date()) {
     || (Date.parse(start) - Date.parse(publishedDay)) / dayMs > 14
     || (deal.validFrom && deal.validFrom !== start)
     || (deal.validity?.expiryDate && clean(deal.validity.expiryDate).slice(0, 10) !== end)) return null;
+  if (!weekdays.test(offerClause) && !approvedMenuWeek(deal, latest, now, range, normalizedCaption, start, end)) return null;
 
   const context = [caption, latest?.ocrText || (!latest && deal.metaGraphOcrText), deal.title, deal.description,
     deal.expiryDisplayText, deal.expiresOriginal];

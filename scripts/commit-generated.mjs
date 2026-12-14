@@ -36,6 +36,7 @@ const MAP_INPUT_FILES = [
   'reviews/automatic-maintenance-policy.json',
   'docs/deals-pending-gutscheine.json',
   'scraper/expiry-utils.js',
+  'scraper/community-review-utils.js',
   'scraper/deal-validity-agent.js',
   'scraper/instagram-ai-validity-utils.js',
   'scraper/deal-normalization-utils.js',
