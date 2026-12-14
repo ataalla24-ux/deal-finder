@@ -3,17 +3,29 @@ on:
   schedule:
     - cron: '26 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Community Deal Intake']
+    types: [completed]
+    branches: [main]
 
 # Serialize with ordinary merchant discovery. No provider or Slack credentials.
 concurrency:
   group: vienna-merchant-discovery
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
 jobs:
   websites:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.workflow_id == 259203612 &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.path == '.github/workflows/community-submissions.yml' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -25,8 +37,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Skip hours already claimed
+        id: admission
+        run: node scripts/vienna-daily-trigger.mjs
+      - if: steps.admission.outputs.due == 'true'
+        run: npm ci --no-audit --no-fund --ignore-scripts
       - name: Verify the website worker offline
-        run: node --test scripts/test-vienna-daily-cache.mjs scripts/test-vienna-daily-worker.mjs
+        if: steps.admission.outputs.due == 'true'
+        run: node --test scripts/test-vienna-daily-trigger.mjs scripts/test-vienna-daily-cache.mjs scripts/test-vienna-daily-worker.mjs
       - name: Claim, inspect and record this hour's public pages
+        if: steps.admission.outputs.due == 'true'
         run: node scripts/vienna-daily.mjs --run

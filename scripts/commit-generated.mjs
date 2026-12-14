@@ -127,7 +127,7 @@ const VIENNA_DAILY_FILE = 'source-state/vienna-daily.json';
 const VIENNA_DAILY_INPUTS = [
   'scripts/commit-generated.mjs', 'scripts/discover-vienna-merchants.mjs',
   'scripts/vienna-daily.mjs', 'scraper/vienna-daily-plan.js', 'scraper/vienna-daily-cache.js',
-  '.github/workflows/vienna-daily-websites.yml',
+  '.github/workflows/vienna-daily-websites.yml', 'scripts/vienna-daily-trigger.mjs',
   'scraper/vienna-location-research.js', 'scraper/vienna-merchant-discovery.js',
   'scraper/merchant-offer-discovery.js', 'scraper/merchant-source-recovery.js',
   'scraper/source-http-policy.js', 'scraper/deal-moderation-utils.js',

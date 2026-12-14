@@ -74,6 +74,14 @@ function merchantOfferTitle(deal) {
 
 const zushiHeading = 'Holen Sie sich jetzt Ihr gratis 0,3l Softgetränk!';
 const zushiTerms = 'Laden Sie sich die Zushi App herunter und wir schenken Ihnen 10 Zushi Coins (= 1 x 0,3l Softgetränk).';
+
+// Match the exact chain normalization used by the extractor. It does not
+// establish a branch, replace directory evidence or authorize any other URL.
+export function merchantOfferBrandMatches(merchant,deal) {
+  return merchant.name===deal.brand || (deal.brand==='Zushi Market'
+    && deal.url==='https://zushi-market.at/aktion-app/' && directChainPages(merchant).includes(deal.url)
+    && deal.evidence?.textSample===zushiHeading+' '+zushiTerms && deal.title===merchantOfferTitle(deal));
+}
 const weekday = now => new Intl.DateTimeFormat('de-AT', { weekday: 'long', timeZone: 'Europe/Vienna' }).format(now);
 const unavailableOffer = /\b(?:ausverkauft|vergriffen|abgelaufen|beendet|zurückgezogen|abgesagt|pausiert|(?:aktion|angebot|happy hour) (?:ist )?(?:schon |bereits )?vorbei|gilt nicht mehr|nicht (?:mehr )?(?:erhältlich|verfügbar|gültig)|keine (?:aktuellen )?(?:angebote|aktionen))\b/i;
 const conditionText = {

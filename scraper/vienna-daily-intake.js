@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { currentMerchantCandidates, isMerchantWebsiteReview, merchantPageObservation,
+import { canonicalHomepageUrl, currentMerchantCandidates, isMerchantWebsiteReview, merchantOfferBrandMatches, merchantPageObservation,
   selectMerchantOfferPages } from './merchant-offer-discovery.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
 import { merchantCoverageWebsite, sameResearchProof } from './vienna-merchant-discovery.js';
@@ -84,7 +84,7 @@ function binding(deal,page,home,byPath,now) {
   if (!website || home?.url!==website || home.kind!=='websites' || home.ambiguous
     || site.status!=='ok' || site.policyVersion!==2 || site.centrePage || site.retryAt
     || site.lastSuccessfulAt!==site.checkedAt || !fresh(site.checkedAt,now,45)
-    || site.coverageLinkEvidence?.pageUrl!==website
+    || !canonicalHomepageUrl(site.coverageLinkEvidence?.pageUrl,website)
     || site.coverageLinkEvidence?.basis!=='same-merchant-host-response'
     || !fresh(site.coverageLinkEvidence.observedAt,now,45)
     || Date.parse(site.coverageLinkEvidence.observedAt)>home.at
@@ -94,7 +94,7 @@ function binding(deal,page,home,byPath,now) {
   if(new Set(rows.map(m=>m.name.trim().toLowerCase())).size!==1) return false;
   const merchant=rows.find(m=>m.sourceUrl===lead.sourceUrl && m.name===lead.name && m.website===website
     && (m.address||'')===(lead.address||'') && Date.parse(m.observedAt)>=Date.parse(lead.observedAt));
-  if(!merchant || merchant.name!==deal.brand) return false;
+  if(!merchant || !merchantOfferBrandMatches(merchant,deal)) return false;
   for (const row of [site,page.row]) {
     if (merchant.researchSource ? !sameResearchProof(merchant,row)
       : row.researchLabel || row.researchReference || row.researchWebsite) return false;

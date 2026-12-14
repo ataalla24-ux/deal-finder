@@ -7,6 +7,7 @@ import { dailyPath } from '../scraper/vienna-daily-plan.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
 import { centreSources } from '../scraper/centre-merchant-catalog.js';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
+import { runnerAllowed } from './vienna-daily-trigger.mjs';
 
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const write=(file,data)=>{
@@ -73,8 +74,7 @@ async function main(mode) {
     console.log('Vienna pending for normal checks:',pending.deals.length);
     return;
   }
-  if(mode==='--run' && (!live || env.GITHUB_WORKFLOW!=='Vienna Daily Websites'
-    || !['schedule','workflow_dispatch'].includes(env.GITHUB_EVENT_NAME))) throw Error('Daily runner required');
+  if(mode==='--run' && !runnerAllowed(env)) throw Error('Daily runner required');
   preflight(read,now);
   const ledger=read(dailyPath);
   const result=await runDiscovery({read,centreSources:centreSources(),

@@ -145,3 +145,25 @@ test('Simultaneous conflicting receipts on www aliases cannot authorize either r
   data.websites['https://www.cafe.example/']=receipt(url,at,'');
   assert.deepEqual(run(data,{pending:receipt(url,earlier).homepageDeals}),[]);
 });
+
+test('official Zushi offer keeps the established chain label only with its full terms and a proven home',()=>{
+  const website='https://zushi-market.at/unsere_standorte/millennium-city-running-zushi/';
+  const source='https://zushi-market.at/aktion-app/';
+  const m={...merchant,name:'Zushimarket Running Zushi',website};
+  const home=receipt(website,earlier,'',m);
+  const card='<main><div class="elementor-widget-heading"><h1>Holen Sie sich jetzt Ihr gratis 0,3l Softgetränk!</h1></div>'
+    + '<div class="elementor-widget-text-editor"><p>Laden Sie sich die Zushi App herunter und wir schenken Ihnen '
+    + '<strong>10 Zushi Coins</strong> (= 1 x 0,3l Softgetränk).</p></div></main>';
+  const page=receipt(source,at,card,m);
+  const check=(row,offer=page)=>run({version:1,websites:{[website]:row},offers:{[source]:offer}},{merchants:[m]});
+  assert.equal(page.deals.length,1);
+  assert.equal(check(home).length,1);
+  assert.equal(check({...home,coverageLinkEvidence:undefined}).length,0);
+  assert.equal(check({...home,coverageLinkEvidence:{...home.coverageLinkEvidence,pageUrl:'https://other.example/'}}).length,0);
+  const wrong=structuredClone(page);
+  wrong.deals[0].brand='Andere Marke';
+  assert.equal(check(home,wrong).length,0);
+  const truncated=structuredClone(page);
+  truncated.deals[0].evidence.textSample='Holen Sie sich jetzt Ihr gratis 0,3l Softgetränk!';
+  assert.equal(check(home,truncated).length,0);
+});

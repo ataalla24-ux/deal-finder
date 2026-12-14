@@ -111,12 +111,14 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   report.remaining=homes.length;
   report.offersDue=distinctOffers.length;
   const pending=[...homes,...distinctOffers];
+  const parents=new Set(Object.values(offerState).flatMap(row=>row.status==='ok'
+    && Date.parse(row.checkedAt)>=+now-8*86400000 ? (row.deals||[]).map(d=>d.evidence?.directoryLead?.website) : []));
   const load=new Map();
   for(const t of pending) load.set(siteHost(t.url),(load.get(siteHost(t.url))||0)+1);
   function rank(task) {
     const row=(task.merchant?offerState:state)[task.url];
     const kind=task.benefitKind||merchantBenefitKind(task.url);
-    const priority=['happy-hour','promotion','lunch'].includes(kind)?4:
+    const priority=parents.has(task.url)&&!row?.coverageLinkEvidence?5:['happy-hour','promotion','lunch'].includes(kind)?4:
       task.merchant || /\/(?:aktionen|angebote|specials)\/?$/i.test(task.url)?3:signal(row)?2:task.homepageMerchant?.discoveryPriority?1:0;
     return {task,paths:load.get(siteHost(task.url)),priority,at:Date.parse(row?.checkedAt)||0};
   }
