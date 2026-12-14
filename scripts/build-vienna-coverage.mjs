@@ -3,6 +3,7 @@ import { buildViennaCoverage } from '../scraper/vienna-coverage-registry.js';
 import { verifiedLocation } from './deal-map-enrichment.mjs';
 import { auditLocations, readResearchInputs } from '../scraper/vienna-location-research.js';
 import { validPlan, paths, clockDay } from '../scraper/vienna-search-plan.js';
+import { dailyPath, mergeDaily } from '../scraper/vienna-daily-plan.js';
 
 const root = new URL('../', import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8'));
@@ -46,7 +47,13 @@ const inputs = {
   instagramScanState: read('docs/meta-instagram-scan-state.json'),
   tiktokEvidence: read('docs/tiktok-scanner-report.json'),
 };
+const scan=read(dailyPath);
+mergeDaily(scan,inputs.websiteState,inputs.offerState,now);
 const { registry, report } = buildViennaCoverage(inputs);
+if(scan.report?.status==='completed') {
+  const {day,urls,paths,aliases,checked,readable,held,remaining,otherCollector,excluded,unconfirmedHosts}=scan.report;
+  report.dailyWebsites={day,urls,paths,aliases,checked,readable,held,remaining,otherCollector,excluded,unconfirmedHosts};
+}
 const audit = auditLocations({directory:inputs.directory, registry, websites:inputs.websiteState,
   offers:inputs.offerState, power:read('docs/power-scraper-report.json'),
   scans:inputs.instagramScanState, inputs:readResearchInputs(read), now});
@@ -88,6 +95,11 @@ if (args[0] === '--write') {
 }
 if (args[0]==='--summary') {
   const c=audit.summary;
+  if(report.dailyWebsites) {
+    const r=report.dailyWebsites;
+    console.log(r.day+' · '+r.checked+' von '+r.paths+' Seiten geprüft, '+r.readable+' lesbar, '+
+      r.held+' zurückgestellt, '+r.otherCollector+' separat betreut, '+r.remaining+' offen.');
+  }
   console.log('## Wiener Gastronomie · '+new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna'}).format(now));
   console.log(c.locations+' Standorte, davon '+c.withoutEligibleSource+' ohne geeignete Quelle und '+c.withoutRecentRead+' ohne erfolgreichen Abruf in den letzten 45 Tagen.');
   console.log(c.newEntries+' neue Einträge, '+c.changedNames+' Namensänderungen, '+c.possibleOpenings+' mögliche Neueröffnungen.');

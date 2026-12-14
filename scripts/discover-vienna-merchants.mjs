@@ -1,3 +1,6 @@
+import { dailyCache } from '../scraper/vienna-daily-cache.js';
+import { dailyIntake } from '../scraper/vienna-daily-intake.js';
+import { dailyPath, mergeDaily, dailyPlan, reserveDaily, finishDaily, stableDeals } from '../scraper/vienna-daily-plan.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import https from 'node:https';
@@ -59,7 +62,11 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
     req.on('close', () => clearTimeout(timer));
     req.on('error', reject);
   });
-  if ([301,302,303,307,308].includes(response.status)) return fetchMerchantPage(new URL(response.headers.location, url).href, hops + 1, allowedOrigin, allowedPath,{},asPdf);
+  if ([301,302,303,307,308].includes(response.status)) {
+    if (response.headers['retry-after']) return response;
+    if (!response.headers.location) throw new Error('Redirect policy deferred');
+    return fetchMerchantPage(new URL(response.headers.location, url).href, hops + 1, allowedOrigin, allowedPath,{},asPdf);
+  }
   return response;
 }
 
@@ -127,20 +134,32 @@ export async function runDiscovery(options = {}) {
   const save = options.save || writeJson;
   const fetchPage = options.fetchPage || fetchMerchantPage;
   const wait = options.wait || (ms => new Promise(resolve => setTimeout(resolve, ms)));
+  const daily=options.daily;
   let directory = read('reviews/vienna-merchant-directory.json', {});
-  if (!directory.merchants?.length || Date.parse(directory.generatedAt) < now.getTime() - 7 * 86400000) {
+  if (!daily && (!directory.merchants?.length || Date.parse(directory.generatedAt) < now.getTime() - 7 * 86400000)) {
     const url = 'https://overpass-api.de/api/interpreter?' + new URLSearchParams({ data: VIENNA_FOOD_QUERY });
     const response = await (options.fetchImpl || fetch)(url, { headers: { 'user-agent': userAgent }, signal: AbortSignal.timeout(115000) });
     if (!response.ok) throw new Error(`Overpass HTTP ${response.status}; existing data preserved`);
     directory = markDirectoryChanges(directory, buildMerchantDirectory(await response.json(), now));
     save('reviews/vienna-merchant-directory.json', directory);
   }
-  const state = read('reviews/vienna-merchant-website-state.json', {});
-  const offerState = read('reviews/vienna-merchant-offer-state.json', {});
+  const homepageFile='reviews/vienna-merchant-website-state.json', offerFile='reviews/vienna-merchant-offer-state.json';
+  const legacyHomes=read(homepageFile,{}), legacyOffers=read(offerFile,{});
+  const state = {...legacyHomes}, offerState = {...legacyOffers};
   const powerReport = read('docs/power-scraper-report.json', {});
   const inputs = options.research ?? readResearchInputs(read);
   if (!options.read && (!Array.isArray(inputs.moderation.blockedUrls) || !Array.isArray(inputs.registry.accounts)))
     throw new Error('Required moderation inputs unavailable');
+  const ledger=daily ? daily.ledger : options.read ? read(dailyPath,null)
+    : fs.existsSync(path.join(root,dailyPath)) ? JSON.parse(fs.readFileSync(path.join(root,dailyPath))) : null;
+  const confirmed=ledger || daily ? mergeDaily(ledger,state,offerState,now) : ()=>true;
+  // The legacy files remain the receipts of their own collector. Persisting a
+  // merged snapshot here would erase the distinction between the two runs.
+  function saveLegacy(task) {
+    const records=task.merchant?legacyOffers:legacyHomes;
+    records[task.url]=(task.merchant?offerState:state)[task.url];
+    save(task.merchant?offerFile:homepageFile,records);
+  }
   const rawDirectory=directory;
   const research = researchLocations(directory, inputs, now);
   directory = research.directory;
@@ -161,92 +180,122 @@ export async function runDiscovery(options = {}) {
   }
   const budget = Math.max(0, Math.min(500, Number(process.env.VIENNA_WEBSITE_BUDGET ?? 200) || 0));
   const sources = options.centreSources ?? (options.read ? [] : centreSources());
-  const centrePlan = centrePagePlan(sources, state, offerState, powerReport, now);
-  centrePlan.rank = rotation.rank;
-  centrePlan.allowPage = (url,merchant) => research.allowed(url,merchant) && rules.available(url)
-    && (!merchant.researchSource || sameResearchProof(merchant, state[merchant.website]));
-  const { homes, managedPath } = centrePlan;
-  const offerTasks = selectMerchantOfferPages(directory, state, offerState, now, budget, powerReport,
-    options.curatedPages ?? CURATED_MERCHANT_PAGES, centrePlan);
-  const centreHosts = new Set(sources.map(row => siteHost(row.website)));
-  const offerHosts = new Set(offerTasks.map(row => siteHost(row.url)));
-  const websiteDueAt = url => {
-    const row = state[url];
-    if (row?.policyVersion !== 2) return 0;
-    return merchantPageDueAt(row, true, now);
-  };
-  const dueSites = [...new Set([...homepageMerchants.keys(), ...homes.keys()])]
-    .filter(url => rules.available(url))
-    .filter(url => !managedPath(url) || homes.has(url))
-    .map(url => ({ url, dueAt: websiteDueAt(url), centre: homes.get(url) }))
-    .filter(({ url, dueAt }) => dueAt <= +now && !(Date.parse(state[url]?.retryAt) > +now))
-    .filter(({ url }) => !merchantOfferHostPaused(url, offerState, now, powerReport)
-      && !merchantOfferHostPaused(url, state, now))
-    .filter(({ url }) => !offerHosts.has(siteHost(url)))
-    .sort((a,b) => a.dueAt - b.dueAt || a.url.localeCompare(b.url));
-  const ranked=rotation.rank(dueSites);
-  const used=new Set([...offerHosts,...centreHosts]);
-  // Keep the entire offer allocation. Research replaces ordinary homepage
-  // slots only, with one request per host and the same robots/DNS guards.
-  let lookups=[];
-  try {
-    lookups=lookupChecks({read,owner:options.checkOwner??process.env.VIENNA_CHECK_OWNER,
-      directory:rawDirectory,now,rules,used,limit:budget-offerTasks.length,managed:managedPath});
-  } catch {
-    console.warn('Vienna research data unavailable. No additional venue checks.');
+  let tasks,sites,offerTasks,lookups=[],reservation;
+  const completed=[], metrics={conditional:0,identical:0};
+  if(daily) {
+    const plan=dailyPlan({ledger,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed});
+    if(daily.preview) return plan;
+    if(plan.duplicate) return ledger;
+    tasks=plan.tasks;
+    reservation=reserveDaily(ledger,plan,now);
+    if(tasks.length) await daily.checkpoint(reservation);
+  } else {
+    const centrePlan = centrePagePlan(sources, state, offerState, powerReport, now);
+    centrePlan.rank = rotation.rank;
+    centrePlan.allowPage = (url,merchant) => research.allowed(url,merchant) && rules.available(url) && confirmed(url)
+      && (!merchant.researchSource || sameResearchProof(merchant, state[merchant.website]));
+    const { homes, managedPath } = centrePlan;
+    offerTasks = selectMerchantOfferPages(directory, state, offerState, now, budget, powerReport,
+      options.curatedPages ?? CURATED_MERCHANT_PAGES, centrePlan);
+    const centreHosts = new Set(sources.map(row => siteHost(row.website)));
+    const offerHosts = new Set(offerTasks.map(row => siteHost(row.url)));
+    const websiteDueAt = url => {
+      const row = state[url];
+      if (row?.policyVersion !== 2) return 0;
+      return merchantPageDueAt(row, true, now);
+    };
+    const dueSites = [...new Set([...homepageMerchants.keys(), ...homes.keys()])]
+      .filter(url => rules.available(url) && confirmed(url))
+      .filter(url => !managedPath(url) || homes.has(url))
+      .map(url => ({ url, dueAt: websiteDueAt(url), centre: homes.get(url) }))
+      .filter(({ url, dueAt }) => dueAt <= +now && !(Date.parse(state[url]?.retryAt) > +now))
+      .filter(({ url }) => !merchantOfferHostPaused(url, offerState, now, powerReport)
+        && !merchantOfferHostPaused(url, state, now))
+      .filter(({ url }) => !offerHosts.has(siteHost(url)))
+      .sort((a,b) => a.dueAt - b.dueAt || a.url.localeCompare(b.url));
+    const ranked=rotation.rank(dueSites);
+    const used=new Set([...offerHosts,...centreHosts]);
+    // Keep the entire offer allocation. Research replaces ordinary homepage
+    // slots only, with one request per host and the same robots/DNS guards.
+
+    try {
+      lookups=lookupChecks({read,owner:options.checkOwner??process.env.VIENNA_CHECK_OWNER,
+        directory:rawDirectory,now,rules:{...rules,available:url=>confirmed(url)&&rules.available(url)},used,limit:budget-offerTasks.length,managed:managedPath});
+    } catch {
+      console.warn('Vienna research data unavailable. No additional venue checks.');
+    }
+    const researchHosts=new Set(lookups.map(t=>siteHost(t.url)));
+    sites = selectDueMerchantPages(ranked.filter(t=>!researchHosts.has(siteHost(t.url))), state, budget - offerTasks.length-lookups.length, true, centreHosts);
+    tasks = [...offerTasks,...lookups,...sites.map(({url, centre}) => ({ url, centre, homepageMerchant: homepageMerchants.get(url) }))];
   }
-  const researchHosts=new Set(lookups.map(t=>siteHost(t.url)));
-  const sites = selectDueMerchantPages(ranked.filter(t=>!researchHosts.has(siteHost(t.url))), state, budget - offerTasks.length-lookups.length, true, centreHosts);
-  const tasks = [...offerTasks,...lookups,...sites.map(({url, centre}) => ({ url, centre, homepageMerchant: homepageMerchants.get(url) }))];
   const homepageCandidatesThisRun = [], offerPageCandidatesThisRun = [];
   let cursor = 0;
   async function worker() {
     while (cursor < tasks.length) {
+      if(daily && !options.now && (Date.now()-startTime>14*60000 || clockDay(new Date())!==clockDay(now))) return;
       const task = tasks[cursor++];
       const { url } = task;
       const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
-      const pinned = task.lookup || task.centre || supplement;
+      const pinned = task.lookup || task.centre || task.pinnedFood || supplement;
+      const clock=()=>daily && !options.now ? new Date() : now;
+      const httpError=response=>Object.assign(sourceHttpError(response.status,response.headers?.['retry-after'],clock()),
+        {hostWait:Boolean(response.headers?.['retry-after'])});
       const targetState = task.merchant ? offerState : state;
       const previous = targetState[url];
       const previousCoverage = coverageHistory(previous, url, now);
       try {
         if(task.lookup && !options.now && clockDay(new Date())!==clockDay(now)) continue;
         const robotsUrl = new URL('/robots.txt', url).href;
-        const robots = pinned
+        const robots = pinned || daily
           ? await fetchPage(robotsUrl, 0, new URL(url).origin, value => value === robotsUrl)
           : await fetchPage(robotsUrl);
-        if ([401, 403, 429].includes(robots.status)) throw sourceHttpError(robots.status, robots.headers['retry-after'], now);
+        if ([401,403,429].includes(robots.status) || (daily && (![200,404].includes(robots.status) || robots.headers?.['retry-after'])))
+          throw httpError(robots);
+        if (daily && (robots.url!==robotsUrl || (robots.status===200 && /<html|<!doctype html/i.test(robots.body))))
+          throw new Error('Robots response deferred');
         if (robots.status !== 404 && (robots.status !== 200 || !robotsAllowsDiscovery(robots.body, url))) throw new Error('Robots policy deferred');
         const delay = robots.status === 200 ? robotsParser(new URL('/robots.txt', url).href, robots.body).getCrawlDelay(userAgent) || 0 : 0;
         if (delay > 15) throw new Error('Long crawl delay deferred');
         await wait(Math.max(500, delay * 1000));
         // Positive candidates need full re-extraction of the current terms and dates.
-        const cachedEmpty = previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
+        const cache=daily && dailyCache({task,supplement,previous,now});
+        const cachedEmpty = !daily && !previous?.dailyCache && previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
           && !task.lookup && (!supplement || sameResearchProof(supplement,previous))
           && !(previous.deals || previous.homepageDeals || []).length && !previous.retailDeals?.length
           && (!task.centre || previous.centrePage === task.centre.kind);
-        const validators = {};
+        const validators = cache ? cache.validators : {};
         if (cachedEmpty && previous.etag) validators['if-none-match'] = previous.etag;
         else if (cachedEmpty && previous.lastModified) validators['if-modified-since'] = previous.lastModified;
         const pageAllowed = value => {
           if (pinned && value !== url) return false;
-          if ((task.merchant || pinned) && robots.status === 200 && !robotsAllowsDiscovery(robots.body, value)) return false;
+          if (daily && (new URL(value).origin!==new URL(url).origin ||
+            merchantCoverageWebsite(value)?.replace(/\/$/,'')!==url.replace(/\/$/,''))) return false;
+          if ((daily || task.merchant || pinned) && robots.status === 200 && !robotsAllowsDiscovery(robots.body, value)) return false;
           if (!task.benefitKind && !task.chainPage) return true;
           // Public benefit pages can redirect to a sign-in or app deep link.
           // Accept only the known path (with optional trailing slash).
           return merchantCoverageWebsite(value)?.replace(/\/$/, '') === url.replace(/\/$/, '');
         };
-        const page = await fetchPage(url, 0, task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf);
-        if (pinned && !pageAllowed(page.url)) throw new Error('Merchant redirect policy deferred');
-        if (page.status === 304 && page.url === url && Object.keys(validators).length) {
+        const page = await fetchPage(url, 0, daily || task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf);
+        if ((daily || pinned) && !pageAllowed(page.url)) throw new Error('Merchant redirect policy deferred');
+        if(daily) {
+          if(page.headers?.['retry-after']) throw httpError(page);
+          const hit=cache.reuse(page);
+          if(hit) {
+            targetState[url]=hit;
+            if(page.status===304) metrics.conditional++; else metrics.identical++;
+            continue;
+          }
+        }
+        if (!daily && page.status === 304 && page.url === url && Object.keys(validators).length) {
           targetState[url] = { ...previous, ...previousCoverage,
             lastSuccessfulAt: previousCoverage.lastSuccessfulAt ? now.toISOString() : null, checkedAt: now.toISOString(),
             ...merchantPageObservation(previous, previous) };
           delete targetState[url].socialLinks;
-          save(task.merchant ? 'reviews/vienna-merchant-offer-state.json' : 'reviews/vienna-merchant-website-state.json', targetState);
+          saveLegacy(task);
           continue;
         }
-        if (page.status !== 200) throw sourceHttpError(page.status, page.headers['retry-after'], now);
+        if (page.status !== 200) throw httpError(page);
         if(task.lookup){
           task.result=inspected(task,page,now);
           continue;
@@ -288,7 +337,10 @@ export async function runDiscovery(options = {}) {
           researchWebsite:supplement.website, researchReference:supplement.researchReference});
         if (retail) Object.assign(targetState[url], { retailDeals: retail.deals, retailHints: retail.hints, retailReview });
         Object.assign(targetState[url], merchantPageObservation(targetState[url], previous));
-        if (page.url === url && (page.headers.etag || page.headers['last-modified'])) {
+        if(daily) {
+          stableDeals(targetState[url],previous,now);
+          targetState[url]=cache.record(page,targetState[url]);
+        } else if (page.url === url && (page.headers.etag || page.headers['last-modified'])) {
           targetState[url].validatorUrl = url;
           if (page.headers.etag) targetState[url].etag = page.headers.etag;
           if (page.headers['last-modified']) targetState[url].lastModified = page.headers['last-modified'];
@@ -298,13 +350,19 @@ export async function runDiscovery(options = {}) {
           task.result=checkFailure(task,error,now);
           continue;
         }
-        targetState[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'deferred', reason: error.message, ...previousCoverage,
-          ...merchantFailureRecovery(error, targetState[url], now, !task.merchant) };
+        const failedAt=clock();
+        const recovery=merchantFailureRecovery(error,previous,failedAt,!task.merchant);
+        targetState[url] = { checkedAt: failedAt.toISOString(), policyVersion: 2, status: 'deferred',
+          reason: daily ? recovery.failureKind : error.message, ...previousCoverage,...recovery,
+          ...(daily && (error.hostWait || error.retryAt || [401,403,429].includes(recovery.httpStatus)) ? {dailyHostUntil:recovery.retryAt} : {}) };
+      } finally {
+        if(daily) completed.push(task);
       }
-      save(task.merchant ? 'reviews/vienna-merchant-offer-state.json' : 'reviews/vienna-merchant-website-state.json', targetState);
+      if(!daily) saveLegacy(task);
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
+  if(daily) return finishDaily(ledger,reservation,completed,state,offerState,metrics);
   saveChecks(lookups,inputs,save,now);
   if(lookups.length){
     const changed=new Set(lookups.map(t=>t.lookup.v.id));
@@ -321,7 +379,9 @@ export async function runDiscovery(options = {}) {
       && sameResearchProof(merchant,site)
       && !rules.paused(url) && research.allowed(url,merchant);
   }));
-  const candidates = currentMerchantCandidates(active(offerState), now, active(state));
+  const ordinary = currentMerchantCandidates(active(legacyOffers), now, active(legacyHomes));
+  const candidates = ledger ? dailyIntake({pending:ordinary,daily:ledger,now,
+    read:(file,otherwise)=>file===homepageFile?legacyHomes:file===offerFile?legacyOffers:read(file,otherwise)}) : ordinary;
   // Only cards read in this run enter the ordinary pending queue. A previous
   // success, an inaccessible page or a 304 cannot confirm a shop promotion.
   candidates.push(...[...homepageCandidatesThisRun, ...offerPageCandidatesThisRun]

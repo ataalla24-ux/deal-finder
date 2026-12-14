@@ -198,11 +198,11 @@ export function matchesMerchantPage(html, merchant) {
     });
 }
 
-export function siteRestrictions(websites,offers,power,now,checks={}) {
+export function siteRestrictions(websites,offers,power,now,checks={},daily=false) {
   const paused=new Set(), held=new Set(), reserved=new Set();
   for (const row of Object.values(checks.entries||{})) {
     if (!merchantCoverageWebsite(row?.url)) continue;
-    if (Date.parse(row.retryAt)>+now) paused.add(host(row.url));
+    if (Date.parse(row.retryAt)>+now || (daily && row.retryAt && !Number.isFinite(Date.parse(row.retryAt)))) paused.add(host(row.url));
     if (Date.parse(row.at)+day>+now) held.add(pathKey(row.url));
   }
   for (const [state,home] of [[websites,true],[offers,false]]) {
@@ -211,17 +211,19 @@ export function siteRestrictions(websites,offers,power,now,checks={}) {
       if ([401,403,429].includes(row.httpStatus) && (Date.parse(row.checkedAt)+14*day>+now || Date.parse(row.retryAt)>+now))
         paused.add(host(url));
       const needsPolicyRefresh=home && row.status==='ok' && row.policyVersion!==2;
-      if (Date.parse(row.retryAt)>+now || (!needsPolicyRefresh && merchantPageDueAt(row,home,now)>+now)) held.add(pathKey(url));
+      if (Date.parse(row.retryAt)>+now || (!(daily && row.status==='ok') && !needsPolicyRefresh && merchantPageDueAt(row,home,now)>+now)) held.add(pathKey(url));
+      if (row.dailyHostUntil && !(Date.parse(row.dailyHostUntil)<=+now)) paused.add(host(url));
     }
   }
   for(const src of power.sources||[]){
     if(merchantCoverageWebsite(src.url,'tracking') && ['access-denied','rate-limited'].includes(src.cooldown?.reason)
-      && Date.parse(src.cooldown.nextRetryAt)>+now) paused.add(host(src.url));
+      && (Date.parse(src.cooldown.nextRetryAt)>+now || (daily && !Number.isFinite(Date.parse(src.cooldown.nextRetryAt))))) paused.add(host(src.url));
     for (const raw of [src.url,...(src.pages||[]).map(r=>r.url)]) {
       if (merchantCoverageWebsite(raw,'tracking')) reserved.add(pathKey(raw));
     }
     for (const [url,row] of Object.entries(src.pageCooldowns||{})) {
-      if (Date.parse(row.nextRetryAt)>+now && merchantCoverageWebsite(url,'tracking')) held.add(pathKey(url));
+      if ((Date.parse(row.nextRetryAt)>+now || (daily && !Number.isFinite(Date.parse(row.nextRetryAt))))
+        && merchantCoverageWebsite(url,'tracking')) held.add(pathKey(url));
     }
   }
   return {

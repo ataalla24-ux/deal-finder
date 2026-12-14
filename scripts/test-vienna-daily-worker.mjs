@@ -1,0 +1,302 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runDiscovery } from './discover-vienna-merchants.mjs';
+
+const day = n => new Date(Date.parse('2026-12-15T22:00:00Z') + n*86400000);
+const home = 'https://elfenhaus.example/';
+const robots = home+'robots.txt';
+const merchant = {id:'node/3',name:'Elfenhaus',kind:'restaurant',address:'Praterstraße 12',postcode:'1020',
+  website:home,sourceUrl:'https://www.openstreetmap.org/node/3',observedAt:day(-1).toISOString()};
+const blank = () => ({version:1,websites:{},offers:{}});
+const plain = '<main><h1>Willkommen im Elfenhaus</h1><p>Restaurant in Wien</p></main>'
+  + '<footer><a href="https://www.instagram.com/elfenhaus/">Instagram</a></footer>';
+const pizza = '<article><h2>20 % Rabatt auf Pizza</h2><p>In Wien bis 24.12.2026. Nur bei Abholung.</p></article>';
+const html = (body=plain,etag='"empty"')=>({body,status:200,headers:{'content-type':'text/html; charset=utf-8',etag}});
+const allow = {status:200,headers:{},body:'User-agent: *\nDisallow: /private'};
+const notModified = {status:304,headers:{},body:''};
+
+function fixture({ledger=blank(),n=0,content=html(),robotsResponse=allow,claimError,
+  merchants=[merchant],files={},patchResearch={}}={}) {
+  const now=day(n);
+  const input={'reviews/vienna-merchant-directory.json':{generatedAt:now.toISOString(),merchants},...files};
+  const trace=[],claims=[],writes=[],requests=[],waits=[];
+  const request = async (url,hops,origin,permit,validators,asPdf)=>{
+    trace.push(url);
+    requests.push({url,validators:validators||{},asPdf:Boolean(asPdf),hops,origin,
+      allowed:permit?.(url),unexpectedOrigin:permit?.('https://unrelated.example/'),unexpectedPath:permit?.(home+'private')});
+    const response=url.endsWith('/robots.txt') ? robotsResponse : typeof content==='function' ? content(url) : content;
+    return structuredClone({url,...response});
+  };
+  const research={moderation:{blockedUrls:[],hiddenDeals:[]},registry:{accounts:[]},index:{},brands:[],
+    checks:{version:1,entries:{}},phones:{},...patchResearch};
+  const execute=()=>runDiscovery({now,centreSources:[],curatedPages:[],research,
+    read:(file,otherwise)=>structuredClone(input[file]??otherwise),
+    save:file=>writes.push(file),log:()=>{},wait:async ms=>waits.push(ms),
+    fetchImpl:async url=>{trace.push('unexpected API or directory read '+url);throw Error('Unexpected non-merchant traffic');},
+    fetchPage:request,
+    daily:{ledger:structuredClone(ledger),checkpoint:async reservation=>{
+      claims.push(structuredClone(reservation));
+      trace.push('claim');
+      // Deliberately yield: a fire-and-forget checkpoint must not pass.
+      await new Promise(resolve=>setImmediate(resolve));
+      if(claimError) throw claimError;
+      trace.push('committed');
+    }}});
+  async function run() {
+    const result=await execute();
+    assert.deepEqual(writes,[],'daily-only work must not touch the live feed, queue, directory or legacy reports');
+    assert.ok(trace.every(entry=>!entry.startsWith('unexpected API')));
+    assert.ok(requests.every(q=>!q.asPdf && q.hops===0 && q.origin===new URL(q.url).origin
+      && q.allowed && !q.unexpectedOrigin && !q.unexpectedPath));
+    if(requests.length) {
+      assert.equal(claims.length,1);
+      assert.deepEqual(trace.slice(0,2),['claim','committed']);
+    }
+    return {result,homeRow:result.websites[home],requests,waits,urls:requests.map(q=>q.url),claims};
+  }
+  return {run,execute,claims,trace,writes,waits,requests};
+}
+
+test('durable preclaim precedes robots and content; claim-only and completed replays are quiet',async()=>{
+  const initial=blank();
+  const first=await fixture({ledger:initial}).run();
+  assert.deepEqual(initial,blank());
+  assert.deepEqual(first.urls,[robots,home]);
+  assert.deepEqual(first.waits,[500]);
+  assert.equal(first.homeRow.status,'ok');
+  assert.equal(first.homeRow.checkedAt,day(0).toISOString());
+  assert.equal(first.claims.length,1);
+  assert.equal(first.claims[0].report.status,'reserved');
+  assert.match(first.claims[0].unconfirmed[0],/^[a-f0-9]{64}$/);
+  assert.equal(first.claims[0].unconfirmed.length,1);
+  assert.deepEqual(first.result.unconfirmed,[]);
+  assert.equal(first.result.report.run.parsed,1);
+  for(const ledger of [first.claims[0],first.result]) {
+    const repeat=await fixture({ledger}).run();
+    assert.deepEqual(repeat.urls,[]);
+    assert.deepEqual(repeat.waits,[]);
+  }
+});
+
+test('rejected reservation stops every merchant request, directory refresh and output write',async()=>{
+  const conflict=new Error('claim rejected by offline fixture');
+  const attempt=fixture({claimError:conflict});
+  await assert.rejects(attempt.execute(),/claim rejected by offline fixture/);
+  assert.deepEqual(attempt.trace,['claim']);
+  assert.deepEqual(attempt.requests,[]);
+  assert.deepEqual(attempt.writes,[]);
+  assert.deepEqual(attempt.waits,[]);
+});
+
+test('conditional 304 and identical 200 each spend exactly one page, but only 200 renews the Instagram proof',async()=>{
+  const first=await fixture().run();
+  assert.ok(first.homeRow.dailyCache);
+  assert.deepEqual(first.requests[1].validators,{});
+  const second=await fixture({ledger:first.result,n:1,content:notModified}).run();
+  assert.deepEqual(second.urls,[robots,home]);
+  assert.deepEqual(second.requests.map(x=>x.validators),[{},{'if-none-match':'"empty"'}]);
+  assert.equal(second.homeRow.checkedAt,day(1).toISOString());
+  assert.equal(second.result.report.run.conditional,1);
+  assert.equal(second.result.report.run.parsed,0);
+  assert.equal(second.homeRow.coverageLinkEvidence.observedAt,day(0).toISOString());
+  assert.deepEqual(second.homeRow.coverageLinkEvidence.socialLinks.instagram,['https://www.instagram.com/elfenhaus/']);
+  const third=await fixture({ledger:second.result,n:2,content:html(plain,'"new"')}).run();
+  assert.deepEqual(third.urls,[robots,home]);
+  assert.deepEqual(third.requests[1].validators,{'if-none-match':'"empty"'});
+  assert.equal(third.homeRow.coverageLinkEvidence.observedAt,day(2).toISOString());
+  assert.equal(third.homeRow.dailyCache.at,day(0).toISOString());
+  assert.equal(third.result.report.run.identical,1);
+  assert.equal(third.result.report.run.parsed,0);
+  assert.equal(third.homeRow.etag,'"new"');
+  assert.deepEqual(third.homeRow.homepageDeals,[]);
+});
+
+test('changed bytes override a repeated tag, fresh positive terms are re-extracted, repeated candidates stay unique',async()=>{
+  const first=await fixture().run();
+  const changed=await fixture({ledger:first.result,n:1,content:html(pizza)}).run();
+  assert.deepEqual(changed.requests[1].validators,{'if-none-match':'"empty"'});
+  assert.equal(changed.homeRow.homepageDeals.length,1);
+  const [deal]=changed.homeRow.homepageDeals;
+  assert.equal(deal.reviewRequired,true);
+  assert.equal(deal.evidence.checkedAt,day(1).toISOString());
+  assert.equal(changed.result.report.run.reviewCandidates,1);
+  assert.ok(!changed.homeRow.dailyCache);
+  const repeated=await fixture({ledger:changed.result,n:2,content:html(pizza)}).run();
+  assert.deepEqual(repeated.urls,[robots,home]);
+  assert.deepEqual(repeated.requests[1].validators,{});
+  assert.deepEqual(repeated.homeRow.homepageDeals.map(x=>x.id),[deal.id]);
+  assert.equal(repeated.homeRow.checkedAt,day(2).toISOString());
+  assert.deepEqual(repeated.homeRow.homepageDeals[0],deal,'unchanged terms keep the original candidate and timestamp');
+  assert.equal(repeated.result.report.run.parsed,1);
+  assert.equal(repeated.result.report.run.reviewCandidates,0);
+  const withdrawn=await fixture({ledger:repeated.result,n:3,content:html()}).run();
+  assert.deepEqual(withdrawn.homeRow.homepageDeals,[]);
+  assert.deepEqual(withdrawn.requests[1].validators,{});
+});
+
+test('conditional retrieval cannot carry a previous merchant identity to a reassigned domain',async()=>{
+  const first=await fixture().run();
+  const changed={...merchant,id:'node/7',name:'Anderes Lokal',address:'Neuer Markt 3',
+    sourceUrl:'https://www.openstreetmap.org/node/7'};
+  const second=await fixture({ledger:first.result,n:1,merchants:[changed],
+    content:html('<main>Willkommen im anderen Lokal</main>')}).run();
+  assert.deepEqual(second.urls,[robots,home]);
+  assert.deepEqual(second.requests[1].validators,{});
+  assert.deepEqual(second.homeRow.coverageLinkEvidence.socialLinks,{});
+});
+
+test('robots veto and 429 stop further access; provider retry deadlines outlive a daily rollover',async()=>{
+  const limited={status:429,headers:{'retry-after':'3456000'},body:''};
+  for(const options of [{robotsResponse:{...allow,body:'User-agent: *\nDisallow: /'}},
+    {robotsResponse:limited},{content:limited}]) {
+    const first=await fixture(options).run();
+    assert.deepEqual(first.urls,options.content?[robots,home]:[robots]);
+    assert.equal(first.homeRow.status,'deferred');
+    assert.ok(!first.homeRow.dailyCache);
+    if(options.robotsResponse===limited || options.content===limited) {
+      assert.equal(first.homeRow.httpStatus,429);
+      assert.ok(Date.parse(first.homeRow.retryAt)>=+day(40));
+    }
+    const tomorrow=await fixture({ledger:first.result,n:1}).run();
+    assert.deepEqual(tomorrow.urls,[]);
+    assert.deepEqual(tomorrow.waits,[]);
+  }
+});
+
+test('blocked sources and shared provider holds remain ineligible before a daily read',async()=>{
+  const cooldown={reason:'rate-limited',nextRetryAt:day(4).toISOString()};
+  for(const opts of [{patchResearch:{moderation:{blockedUrls:[home],hiddenDeals:[]}}},
+    {files:{'docs/power-scraper-report.json':{sources:[{url:home+'news',cooldown}]}}}]) {
+    const blocked=await fixture(opts).run();
+    assert.deepEqual(blocked.urls,[]);
+  }
+});
+
+test('an unfinished reservation keeps its previously contacted host out of later batches',async()=>{
+  const first=await fixture().run();
+  const next=await fixture({ledger:first.claims[0],n:1}).run();
+  assert.deepEqual(next.urls,[]);
+  assert.deepEqual(next.result.unconfirmed,first.claims[0].unconfirmed);
+});
+
+test('one host uses one page slot per batch, including a discovered merchant offer path',async()=>{
+  const offer=home+'angebote';
+  const first=await fixture({content:html(plain+'<a href="/angebote">Angebote</a>')}).run();
+  assert.deepEqual(first.urls,[robots,home]);
+  assert.deepEqual(first.homeRow.offerUrls,[offer]);
+  const second=await fixture({ledger:first.result,n:1,content:html(pizza)}).run();
+  assert.deepEqual(second.urls,[robots,offer]);
+  assert.equal(second.result.report.run.attempted,1);
+  assert.equal(second.result.report.selectedOffers,1);
+  assert.equal(second.result.offers[offer].status,'ok');
+  assert.equal(second.result.offers[offer].deals.length,1);
+  assert.equal(second.result.offers[offer].deals[0].reviewRequired,true);
+  assert.equal(second.result.offers[offer].deals[0].url,offer);
+  assert.deepEqual(second.homeRow,first.homeRow);
+});
+
+test('a same-day receipt from ordinary discovery cannot be billed as another daily check',async()=>{
+  const files={'reviews/vienna-merchant-website-state.json':{
+    [home]:{checkedAt:day(0).toISOString(),status:'ok',policyVersion:2,offerUrls:[],homepageDeals:[]}}};
+  const scan=await fixture({files}).run();
+  assert.deepEqual(scan.urls,[]);
+});
+
+test('unexpected 304 and robots throttling are never treated as fresh successful evidence',async()=>{
+  for(const opts of [{content:notModified},{robotsResponse:{...allow,body:'User-agent: *\nCrawl-delay: 80'}}]) {
+    const attempt=await fixture(opts).run();
+    assert.deepEqual(attempt.urls,opts.content?[robots,home]:[robots]);
+    assert.equal(attempt.homeRow.status,'deferred');
+    assert.ok(!attempt.homeRow.lastSuccessfulAt);
+    assert.ok(!attempt.homeRow.dailyCache);
+    assert.equal(attempt.result.report.run.successful,0);
+    assert.equal(attempt.result.report.run.failed,1);
+  }
+});
+
+test('redirected robots, HTML robot challenges, moved content and forged 304s cannot renew contact evidence',async()=>{
+  const first=await fixture().run();
+  const malformed=[
+    {robotsResponse:{...allow,url:home+'robots-copy'}},
+    {robotsResponse:{...allow,body:'<!doctype html><title>Login</title>'}},
+    {content:{...html(pizza),url:'https://other.example/'}},
+    {content:{...html(pizza),url:home+'private'}},
+    {content:{...notModified,headers:{etag:'"different"'}}},
+    {content:{...notModified,body:'unexpected content'}},
+    {content:{...notModified,headers:{'retry-after':'120'}}}
+  ];
+  for (const opts of malformed) {
+    const attempt=await fixture({ledger:first.result,n:1,...opts}).run();
+    assert.deepEqual(attempt.urls,opts.content?[robots,home]:[robots]);
+    assert.equal(attempt.homeRow.status,'deferred');
+    assert.equal(attempt.homeRow.lastSuccessfulAt,day(0).toISOString());
+    assert.equal(attempt.homeRow.coverageLinkEvidence.observedAt,day(0).toISOString());
+    assert.ok(!attempt.homeRow.dailyCache && !attempt.homeRow.homepageDeals?.length);
+    assert.equal(attempt.result.report.run.conditional,0);
+  }
+});
+
+test('overnight expiry requires a fresh parse and cannot resurrect the retained campaign',async()=>{
+  const campaign=html(pizza.replace('24.12.2026','15.12.2026'));
+  const first=await fixture({content:campaign}).run();
+  assert.equal(first.homeRow.homepageDeals.length,1);
+  const next=await fixture({content:campaign,n:1,ledger:first.result}).run();
+  assert.deepEqual(next.urls,[robots,home]);
+  assert.deepEqual(next.requests[1].validators,{});
+  assert.equal(next.result.report.run.parsed,1);
+  assert.deepEqual(next.homeRow.homepageDeals,[]);
+  assert.equal(next.result.report.run.reviewCandidates,0);
+  assert.ok(!next.homeRow.dailyCache);
+});
+
+test('aliases share a slot without copying receipts, and ambiguous owners cannot inherit an offer',async()=>{
+  const second={...merchant,id:'node/4',sourceUrl:'https://www.openstreetmap.org/node/4'};
+  const alias={...second,website:'https://www.elfenhaus.example/'};
+  const first=await fixture({merchants:[merchant,alias]}).run();
+  assert.deepEqual(first.urls,[robots,home]);
+  assert.deepEqual(Object.keys(first.result.websites),[home]);
+  const ambiguous=await fixture({merchants:[merchant,{...second,name:'Anderes Lokal'}],content:html(pizza)}).run();
+  assert.equal(ambiguous.result.report.ambiguous,1);
+  assert.deepEqual(ambiguous.homeRow.homepageDeals,[]);
+  assert.ok(!ambiguous.homeRow.dailyCache);
+});
+
+test('stale directory and invalid ledger never trigger an Overpass recovery or write',async()=>{
+  const directory='reviews/vienna-merchant-directory.json';
+  const stale={generatedAt:day(-60).toISOString(),merchants:[{...merchant,observedAt:day(-60).toISOString()}]};
+  const scan=await fixture({files:{[directory]:stale}}).run();
+  assert.deepEqual(scan.urls,[]);
+  const broken=fixture({ledger:{...blank(),websites:{[home]:{checkedAt:day(1).toISOString(),status:'ok'}}}});
+  await assert.rejects(broken.execute(),/invalid/i);
+  assert.deepEqual(broken.trace,[]);
+  assert.deepEqual(broken.writes,[]);
+});
+
+test('a repeating weekday menu requires fresh source evidence each week',async()=>{
+  const merchants=[{...merchant,name:'Akakiko',website:'https://akakiko.at/'}];
+  const card = day => '<div class="dow-col" onclick="' + (day === 'Mittwoch' ? 'toMenu();' : '') + '"><div class="dow-foodbox">'
+      + '<div class="dow-foodbox-dow">' + day + '</div><div class="dow-foodbox-name">Cashew Chicken</div>'
+      + '<div class="dow-foodbox-name"><span class="dow-foodbox-oldprice">23,00</span>* 17,80</div></div></div>';
+  const table = '<div class="dow-container">' + ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'].map(card).join('')
+      + '<div class="dow-row-weekend"><div class="dow-weekend-header">Nur Online</div>' + card('Samstag') + card('Sonntag')
+      + '<div class="dow-asterisk">*Preis inklusive Spargel Kimchi und Hauptspeise berechnet.</div></div></div>';
+  const first=await fixture({merchants}).run();
+  const second=await fixture({merchants,ledger:first.result,n:1,content:html(table)}).run();
+  const third=await fixture({merchants,ledger:second.result,n:8,content:html(table)}).run();
+  const offer='https://akakiko.at/angebot';
+  for(const [result,n] of [[second,1],[third,8]]) {
+    assert.equal(result.result.offers[offer].deals[0].evidence.checkedAt,day(n).toISOString());
+    assert.match(result.result.offers[offer].deals[0].evidence.weekdaySourceText,/^Mittwoch /);
+    assert.deepEqual(result.requests[1].validators,{});
+  }
+});
+
+test('malformed provider wait and server retry deadlines pause the host across the next slot',async()=>{
+  for(const value of ['invalid','3456000']) {
+    const first=await fixture({content:{status:503,headers:{'retry-after':value},body:''}}).run();
+    assert.equal(first.homeRow.dailyHostUntil,first.homeRow.retryAt);
+    const sibling={...merchant,website:home+'wien'};
+    const next=await fixture({ledger:first.result,merchants:[sibling],n:1/24}).run();
+    assert.deepEqual(next.urls,[]);
+  }
+});

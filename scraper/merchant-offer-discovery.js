@@ -289,7 +289,7 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
         || merchantOfferHostPaused(url, offerState, now) || merchantOfferHostPaused(url, websiteState, now)
         || blockedHosts.has(new URL(url).hostname.replace(/^www\./, ''))) continue;
       const previous = offerState[url];
-      if (merchantPageDueAt(previous, false, now) > +now) continue;
+      if (!(centrePlan.daily && previous?.status === 'ok') && merchantPageDueAt(previous, false, now) > +now) continue;
       const benefitKind = merchantBenefitKind(url);
       byUrl.set(url, { url, merchant, checkedAt: previous?.checkedAt || '',
         ...(direct.includes(url) ? { chainPage: true } : {}),
@@ -326,6 +326,7 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
   const dueAt = row => merchantPageDueAt(offerState[row.url], false, now);
   const ranked = [...byUrl.values()].sort((a, b) => dueAt(a) - dueAt(b)
     || Number(Boolean(b.curated)) - Number(Boolean(a.curated)) || a.url.localeCompare(b.url));
+  if (centrePlan.daily) return ranked; // The hourly planner enforces its own shared host and path allocation.
   const limit = Math.max(0, Math.min(40, Math.floor(budget / 5)));
   return selectDueMerchantPages(centrePlan.rank ? centrePlan.rank(ranked) : ranked, offerState, limit, true);
 }

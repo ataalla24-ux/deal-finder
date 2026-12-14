@@ -118,6 +118,13 @@ jobs:
           FIRECRAWL_POST_VERIFY_TIMEOUT_MS: "6000"
         run: npm run firecrawl:reverify
 
+      - name: Include verified daily website changes in the normal review queue
+        if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.COMMUNITY_ONLY_DISPATCH != 'true' }}
+        continue-on-error: true
+        env:
+          SENTRY_DISABLED: '1'
+        run: node scripts/vienna-daily.mjs --stage
+
       - name: Build Deal Source Health
         if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.COMMUNITY_ONLY_DISPATCH != 'true' }}
         run: node scraper/build-deal-source-health.js

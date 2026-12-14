@@ -123,6 +123,23 @@ function gitOutput(args, options = {}) {
   return result.stdout;
 }
 
+const VIENNA_DAILY_FILE = 'source-state/vienna-daily.json';
+const VIENNA_DAILY_INPUTS = [
+  'scripts/commit-generated.mjs', 'scripts/discover-vienna-merchants.mjs',
+  'scripts/vienna-daily.mjs', 'scraper/vienna-daily-plan.js', 'scraper/vienna-daily-cache.js',
+  '.github/workflows/vienna-daily-websites.yml',
+  'scraper/vienna-location-research.js', 'scraper/vienna-merchant-discovery.js',
+  'scraper/merchant-offer-discovery.js', 'scraper/merchant-source-recovery.js',
+  'scraper/source-http-policy.js', 'scraper/deal-moderation-utils.js',
+  'scraper/vienna-daily-intake.js', 'scraper/centre-merchant-pages.js', 'scraper/centre-merchant-catalog.js',
+  'scraper/power-food-extraction.js', 'scraper/deal-discovery-policy.js',
+  'reviews/vienna-place-index.json', 'reviews/vienna-brand-websites.json',
+  'reviews/vienna-search-phones.json', 'source-state/vienna-search-checks.json',
+  'reviews/vienna-merchant-directory.json', 'reviews/vienna-merchant-website-state.json',
+  'reviews/vienna-merchant-offer-state.json', 'docs/deal-moderation.json',
+  'docs/power-scraper-report.json', 'package.json', 'package-lock.json',
+];
+
 function parseArgs(argv) {
   const parsed = {
     message: '',
@@ -132,6 +149,7 @@ function parseArgs(argv) {
     skipConflicts: false,
     replaceConflicts: false,
     liveReviewCheckpointOnly: false,
+    viennaDailyOnly: false,
     patterns: [],
   };
 
@@ -156,6 +174,8 @@ function parseArgs(argv) {
       parsed.replaceConflicts = true;
     } else if (arg === '--live-review-checkpoint-only') {
       parsed.liveReviewCheckpointOnly = true;
+    } else if (arg === '--vienna-daily-only') {
+      parsed.viennaDailyOnly = true;
     } else if (arg === '--files') {
       continue;
     } else {
@@ -163,6 +183,13 @@ function parseArgs(argv) {
     }
   }
 
+  // The only permitted invocation is one literal file and a message. Reject
+  // path aliases, repeated flags, retry/branch overrides and mixed modes.
+  if (argv.includes('--vienna-daily-only') && (!parsed.viennaDailyOnly || argv.length !== 5
+      || argv[0] !== '--vienna-daily-only' || argv[1] !== '--message' || argv[3] !== '--files'
+      || argv[4] !== VIENNA_DAILY_FILE || parsed.remote !== 'origin' || parsed.branch !== 'main')) {
+    throw new Error('Vienna daily mode requires only the exact daily state file on origin/main without overrides');
+  }
   if (!parsed.message) {
     throw new Error('Missing --message "Commit message"');
   }
@@ -201,6 +228,28 @@ function assertLiveReviewCheckpointInputs(inputs, headRef) {
     if (remoteInputs.get(file) !== expected) {
       throw new Error(`Live review checkpoint source changed on remote: ${file}; rerun on latest source`);
     }
+  }
+}
+
+function captureViennaDailyInputs(states, baseRef) {
+  const [state] = states;
+  if (states.length !== 1 || state.path !== VIENNA_DAILY_FILE || !state.exists || state.mode !== '100644'
+      || !fs.lstatSync('source-state').isDirectory() || !fs.lstatSync(state.path).isFile()
+      || JSON.parse(state.content.toString('utf8'))?.version !== 1) {
+    throw new Error('Vienna daily mode requires one regular version 1 state file');
+  }
+  const inputs = mapInputHashes(baseRef, [...VIENNA_DAILY_INPUTS, VIENNA_DAILY_FILE]);
+  if (!inputs.get(VIENNA_DAILY_FILE)) throw new Error('Vienna daily state missing from checkout');
+  for (const file of VIENNA_DAILY_INPUTS) {
+    if (localFileHash(file) !== inputs.get(file)) throw new Error(`Vienna daily input changed locally: ${file}`);
+  }
+  return inputs;
+}
+
+function assertViennaDailyInputs(inputs, headRef) {
+  const hashes = mapInputHashes(headRef, [...inputs.keys()]);
+  for (const [file, hash] of inputs) {
+    if (hashes.get(file) !== hash) throw new Error(`Vienna daily input changed on remote: ${file}`);
   }
 }
 
@@ -765,7 +814,7 @@ async function main() {
   // This narrowly allowlisted durability write must never publish a feed that
   // earlier maintenance steps have not finished. Ordinary publications retain
   // the existing opportunistic integrity audit and every feed safety guard.
-  if (!options.liveReviewCheckpointOnly) await includeOverdueIntegrityFeed(options, dealsPath);
+  if (!options.liveReviewCheckpointOnly && !options.viennaDailyOnly) await includeOverdueIntegrityFeed(options, dealsPath);
   const includesDealsFeed = options.patterns
     .map(normalizeRepoPath)
     .includes(dealsPath);
@@ -992,6 +1041,7 @@ async function main() {
   assertNoPrivateCommunityOutput(states);
   const liveReviewInputs = options.liveReviewCheckpointOnly
     ? await captureLiveReviewCheckpointInputs(baseRef) : null;
+  const viennaInputs = options.viennaDailyOnly ? captureViennaDailyInputs(states, baseRef) : null;
   const mapConsistency = captureMapConsistency(states, baseRef, mapReadInputs);
   const blogConsistency = captureBlogConsistency(states, baseRef);
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-generated-'));
@@ -1002,6 +1052,7 @@ async function main() {
       fetchRemote(options.remote, options.branch);
       const headRef = cleanText(gitOutput(['rev-parse', remoteRef(options.remote, options.branch)]));
       if (liveReviewInputs) assertLiveReviewCheckpointInputs(liveReviewInputs, headRef);
+      if (viennaInputs) assertViennaDailyInputs(viennaInputs, headRef);
       // Always compare with the original checkout, including on push retries.
       const mapRemoteHashes = assertMapRemoteInputs(mapConsistency, headRef,
         attempt === 1 && process.env.APPROVAL_REPORT_MAP_CONFLICT === '1');

@@ -1,0 +1,32 @@
+name: Vienna Daily Websites
+on:
+  schedule:
+    - cron: '26 * * * *'
+  workflow_dispatch:
+
+# Serialize with ordinary merchant discovery. No provider or Slack credentials.
+concurrency:
+  group: vienna-merchant-discovery
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+jobs:
+  websites:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SENTRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Verify the website worker offline
+        run: node --test scripts/test-vienna-daily-cache.mjs scripts/test-vienna-daily-worker.mjs
+      - name: Claim, inspect and record this hour's public pages
+        run: node scripts/vienna-daily.mjs --run

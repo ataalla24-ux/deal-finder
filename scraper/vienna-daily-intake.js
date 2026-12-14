@@ -1,0 +1,183 @@
+import { createHash } from 'node:crypto';
+import { currentMerchantCandidates, isMerchantWebsiteReview, merchantPageObservation,
+  selectMerchantOfferPages } from './merchant-offer-discovery.js';
+import { moderationReasonForDeal } from './deal-moderation-utils.js';
+import { merchantCoverageWebsite, sameResearchProof } from './vienna-merchant-discovery.js';
+import { researchLocations, readResearchInputs, researchUrl, siteRestrictions } from './vienna-location-research.js';
+
+const day = 86400000;
+const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
+const weekday=new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna',weekday:'long'});
+function currentDay(deal,now) {
+  const text=deal.evidence?.weekdaySourceText;
+  if (deal.validOn && (typeof deal.validOn!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(deal.validOn)
+    || !Number.isFinite(Date.parse(deal.validOn))
+    || new Date(deal.validOn).toISOString().slice(0,10)!==deal.validOn
+    || deal.validOn<calendar.format(now))) return false;
+  if (text===undefined) return true;
+  return typeof text==='string' && text.startsWith(weekday.format(now)+' ')
+    && (!deal.validOn || deal.validOn===calendar.format(now))
+    && evidenceTime(deal)>0 && calendar.format(evidenceTime(deal))===calendar.format(now);
+}
+function key(raw) {
+  const clean = merchantCoverageWebsite(raw,'tracking');
+  if (!clean) return '';
+  const url = new URL(clean);
+  return url.hostname.replace(/^www\./,'') + url.pathname.replace(/\/$/,'');
+}
+const fresh = (at,now,days) => Date.parse(at)<=+now && Date.parse(at)>=+now-days*day;
+const evidenceTime = deal => Date.parse(deal?.evidence?.checkedAt) || 0;
+const same = (a,b) => a.id===b.id && a.url===b.url && a.brand===b.brand && a.title===b.title && a.evidence?.contentHash===b.evidence?.contentHash
+  && a.validFrom===b.validFrom && a.validUntil===b.validUntil && a.validOn===b.validOn
+  && a.evidence?.weekdaySourceText===b.evidence?.weekdaySourceText
+  && (!a.evidence?.weekdaySourceText || calendar.format(evidenceTime(a))===calendar.format(evidenceTime(b)));
+
+function pages(data, now) {
+  const result = new Map();
+  for (const kind of ['websites','offers']) {
+    for (const [url,row] of Object.entries(data[kind] || {})) {
+      const path=key(url), at=Date.parse(row?.checkedAt);
+      if (!path || !(at<=+now)) continue;
+      const previous=result.get(path);
+      if (!previous || previous.at<at) result.set(path,{kind,url,row,at});
+      else if (previous.at===at) previous.ambiguous=true;
+    }
+  }
+  return result;
+}
+
+function positive(page,now) {
+  const {row,url,kind}=page;
+  const list=kind==='websites' ? row.homepageDeals : row.deals;
+  if (page.ambiguous || researchUrl(url)!==url || row.status!=='ok' || !fresh(row.checkedAt,now,8)
+    || row.retryAt || row.failureKind || row.blocked || row.centrePage || row.retailDeals
+    || (row.httpStatus && row.httpStatus!==200) || row.lastSuccessfulAt!==row.checkedAt
+    || !Array.isArray(list) || !list.length || list.some(d=>!d?.evidence)
+    || (row.offerUrls && !Array.isArray(row.offerUrls))
+    || !row.offerHash || merchantPageObservation(row).offerHash!==row.offerHash) return [];
+  return kind==='websites' ? currentMerchantCandidates({},now,{[url]:row})
+    : currentMerchantCandidates({[url]:row},now);
+}
+
+// Narrow the expensive moderation pass to all possible owners of the relevant
+// paths. The first pass is only an index. It can never authorize a candidate.
+function owners(read,inputs,now,targets) {
+  const raw=read('reviews/vienna-merchant-directory.json',{merchants:[]});
+  const all=researchLocations(raw,{...inputs,moderation:{}},now);
+  const ids=new Set(all.directory.merchants.filter(m=>targets.has(key(m.website))).map(m=>m.id));
+  const checked=researchLocations({merchants:raw.merchants.filter(m=>ids.has(m.id))},inputs,now);
+  const byPath=new Map();
+  for(const merchant of checked.directory.merchants) {
+    const meta=checked.info.get(merchant.id);
+    if (!meta?.website || meta.reason || meta.conflict) continue;
+    const path=key(meta.website);
+    if(!byPath.has(path)) byPath.set(path,[]);
+    byPath.get(path).push(merchant);
+  }
+  return byPath;
+}
+
+function binding(deal,page,home,byPath,now) {
+  const {evidence:e,url}=deal, lead=e.directoryLead;
+  const site=home?.row, website=lead?.website;
+  const homepage=page.kind==='websites';
+  if (!website || home?.url!==website || home.kind!=='websites' || home.ambiguous
+    || site.status!=='ok' || site.policyVersion!==2 || site.centrePage || site.retryAt
+    || site.lastSuccessfulAt!==site.checkedAt || !fresh(site.checkedAt,now,45)
+    || site.coverageLinkEvidence?.pageUrl!==website
+    || site.coverageLinkEvidence?.basis!=='same-merchant-host-response'
+    || !fresh(site.coverageLinkEvidence.observedAt,now,45)
+    || Date.parse(site.coverageLinkEvidence.observedAt)>home.at
+    || homepage!==(e.discoveryPageKind==='homepage') || homepage!==(website===url)
+    || !fresh(lead.observedAt,now,45) || Date.parse(lead.observedAt)>evidenceTime(deal)) return false;
+  const rows=byPath.get(key(website))||[];
+  if(new Set(rows.map(m=>m.name.trim().toLowerCase())).size!==1) return false;
+  const merchant=rows.find(m=>m.sourceUrl===lead.sourceUrl && m.name===lead.name && m.website===website
+    && (m.address||'')===(lead.address||'') && Date.parse(m.observedAt)>=Date.parse(lead.observedAt));
+  if(!merchant || merchant.name!==deal.brand) return false;
+  for (const row of [site,page.row]) {
+    if (merchant.researchSource ? !sameResearchProof(merchant,row)
+      : row.researchLabel || row.researchReference || row.researchWebsite) return false;
+  }
+  if (homepage) return true;
+  // Reuse the normal offer link and chain rules, without queue competition.
+  if (!Array.isArray(site.offerUrls) || !Array.isArray(site.coverageLinkEvidence.offerUrls)) return false;
+  const source={...site,offerUrls:site.offerUrls.filter(u=>site.coverageLinkEvidence.offerUrls.includes(u))};
+  return selectMerchantOfferPages({merchants:[merchant]},{[website]:source},{},now,5,{},[],
+    {allowPage:u=>u===url}).length===1;
+}
+
+// Read-only overlay for the ordinary Slack review queue. Never publish from
+// here. A newer refusal or empty read also supersedes an older positive page.
+export function dailyIntake({pending,daily,now,read}) {
+  if (daily?.version!==1) return pending;
+  const changed=pages(daily,now);
+  if (!changed.size && !daily.unconfirmed?.length) return pending;
+  const legacy={websites:read('reviews/vienna-merchant-website-state.json',{}),
+    offers:read('reviews/vienna-merchant-offer-state.json',{})};
+  const previous=pages(legacy,now);
+  for(const [k,page] of changed) if (previous.get(k)?.at>=page.at) changed.delete(k);
+  if(!changed.size && !daily.unconfirmed?.length) return pending;
+  const inputs=readResearchInputs(read);
+  const power=read('docs/power-scraper-report.json',{});
+  const blocked=[legacy,daily].map(state=>siteRestrictions(state.websites||{},state.offers||{},power,now,inputs.checks));
+  const uncertain=new Set(daily.unconfirmed||[]);
+  const paused=url=>Boolean(key(url)) && (blocked.some(r=>r.paused(url))
+    || uncertain.has(createHash('sha256').update(key(url).split('/')[0]).digest('hex')));
+  const stale=new Map(),output=new Map(),recheck=[];
+  for (const deal of pending) {
+    const lead=deal.evidence?.directoryLead;
+    const ordinary=deal.originSource==='vienna-merchant-website' && !deal.evidence?.merchantLeadSource
+      && lead?.sourceUrl!==lead?.website;
+    if (ordinary && (paused(deal.url) || paused(lead?.website))) continue;
+    const page=changed.get(key(deal.url)), home=changed.get(key(lead?.website));
+    if(ordinary && home && home.row.status!=='ok' && home.at>=evidenceTime(deal)) continue;
+    // A changed homepage can remove the only evidence for an offer link
+    // even if the offer page itself was not visited in this batch.
+    if (ordinary && !page && home && home.at>=evidenceTime(deal) && deal.url!==lead.website) {
+      const prior=previous.get(key(deal.url));
+      if(prior?.kind==='offers') recheck.push({deal,page:prior});
+      continue;
+    }
+    const target=ordinary && page && page.at>=evidenceTime(deal) ? stale : output;
+    if (!target.has(deal.id) || evidenceTime(target.get(deal.id))<evidenceTime(deal)) target.set(deal.id,deal);
+  }
+  const candidates=[],targets=new Set();
+  function consider(deal,page) {
+    const e=deal.evidence, website=e.directoryLead?.website;
+    if (!website || !key(website) || paused(website) || page.url!==deal.url || evidenceTime(deal)>page.at
+      || !/^merchant-web-[0-9a-f]{20}$/.test(deal.id) || !/^[a-f0-9]{64}$/.test(e.contentHash)
+      || deal.reviewRequired!==true || deal.approvedAt || deal.slackTs || e.merchantLeadSource
+      || (deal.validUntil && !Number.isFinite(Date.parse(deal.validUntil)))
+      || !currentDay(deal,now) || !isMerchantWebsiteReview(deal,now) || !Array.isArray(inputs.moderation?.blockedUrls)
+      || moderationReasonForDeal(deal,inputs.moderation)) return;
+    if (key(page.url)==='akakiko.at/angebot' && page.url!=='https://akakiko.at/angebot') return;
+    targets.add(key(website));
+    candidates.push({deal,page});
+  }
+  for(const {deal,page} of recheck) {
+    if (positive(page,now).some(d=>same(deal,d) && evidenceTime(d)===evidenceTime(deal))) consider(deal,page);
+  }
+  for(const page of changed.values()) {
+    if (paused(page.url)) continue;
+    for(const deal of positive(page,now)) consider(deal,page);
+  }
+  if (!targets.size) return [...output.values()];
+  const byPath=owners(read,inputs,now,targets);
+  for(const {deal,page} of candidates) {
+    const path=key(deal.evidence.directoryLead.website);
+    if(!binding(deal,page,changed.get(path)||previous.get(path),byPath,now)) continue;
+    const old=stale.get(deal.id), current=output.get(deal.id);
+    if (current && (current.url!==deal.url || evidenceTime(current)>=evidenceTime(deal))) continue;
+    const before=previous.get(key(deal.url))?.row;
+    const unchanged=(before?.homepageDeals||before?.deals||[]).some(prior=>same(deal,prior));
+    if (!old && unchanged && changed.has(key(deal.url))) continue;
+    if (old && !same(old,deal) && evidenceTime(old)>evidenceTime(deal)) continue;
+    if (old && same(old,deal)) {
+      if(currentDay(old,now) && isMerchantWebsiteReview(old,now) && old.reviewRequired===true && !old.approvedAt && !old.slackTs
+        && !moderationReasonForDeal(old,inputs.moderation)
+        && binding(old,page,changed.get(path)||previous.get(path),byPath,now)) output.set(old.id,old);
+    } else output.set(deal.id,deal);
+  }
+  return [...output.values()];
+}
