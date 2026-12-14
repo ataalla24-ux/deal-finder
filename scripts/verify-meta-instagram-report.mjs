@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DAILY_GUIDE_GOAL } from '../scraper/instagram-food-bloggers.js';
-import { FIXED_VIENNA_TAGS, VIENNA_TAG_COUNT, rotatingHashtags } from '../scraper/instagram-vienna-hashtags.js';
+import { FIXED_VIENNA_TAGS, ROTATING_VIENNA_TAGS, VIENNA_TAG_COUNT, rotatingHashtags, viennaWindow } from '../scraper/instagram-vienna-hashtags.js';
+import { coverageDay } from '../scraper/instagram-daily-coverage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,13 +45,42 @@ if (tags) {
     .filter(row => row.pages > 0 && !row.cacheHit && row.source?.startsWith('#')).map(row => row.source.slice(1));
   const active = rotatingHashtags(Date.parse(report.generatedAt));
   if (tags.cycleDays !== undefined) {
-    const configured = [...(tags.fixed || []), ...(rotating || [])];
+    const now = Date.parse(report.generatedAt);
+    const extra = tags.catchUp ?? [];
+    if (!Array.isArray(extra) || extra.some(tag => {
+      const window = viennaWindow(tag, now);
+      return !window || now < window.end || now >= window.retryEnd;
+    }) || (extra.length && !tags.progress)) fail('invalid Instagram catch-up window');
+    const configured = [...(tags.fixed || []), ...(rotating || []), ...extra];
     const planned = report.sources.instagramGraph.plannedHashtags;
     if (tags.cycleDays !== 16 || !Array.isArray(tags.fixed) || tags.fixed.some(tag => !FIXED_VIENNA_TAGS.includes(tag))
         || new Set(configured).size !== configured.length || configured.length !== report.discoveryBudget.hashtagPoolSize
         || !Array.isArray(planned) || planned.some(tag => !configured.includes(tag))
         || report.selectedHashtags.some(tag => !planned.includes(tag))) fail('invalid Instagram rotation selection');
     tagLines.push(`- Shared rotation — ${tags.cycleDays} days, ${tags.fixed.length} fixed terms, active group ${rotating.map(t => '#' + t).join(', ') || 'closed'}.`);
+    const p = tags.progress;
+    if (p) {
+      const asOf = Date.parse(p.asOf);
+      const catalog = [...FIXED_VIENNA_TAGS, ...ROTATING_VIENNA_TAGS];
+      const subset = (list, allowed) => Array.isArray(list) && list.length === new Set(list).size
+        && list.every(tag => allowed.includes(tag));
+      const partition = [p.complete, p.partial, p.missing, p.notDue];
+      if (!Number.isFinite(asOf) || asOf < now || asOf > now + 65 * 60000 || p.day !== coverageDay(asOf)
+          || tags.fixed.length !== FIXED_VIENNA_TAGS.length || active.length !== rotating.length
+          || !partition.every(list => subset(list, catalog)) || !subset(partition.flat(), catalog)
+          || partition.flat().length !== catalog.length
+          || ROTATING_VIENNA_TAGS.some(tag => p.notDue.includes(tag) !== !viennaWindow(tag, asOf))
+          || p.notDue.some(tag => FIXED_VIENNA_TAGS.includes(tag))
+          || !subset(p.paused, [...p.partial, ...p.missing]) || !subset(p.waitingForRotation, [...p.partial, ...p.missing])
+          || [...p.partial, ...p.missing].some(tag => p.waitingForRotation.includes(tag) !== (asOf >= viennaWindow(tag, asOf)?.retryEnd))
+          || !subset(tags.slotDeferred, planned) || tags.slotDeferred.some(tag => report.selectedHashtags.includes(tag))
+          || !subset(p.today?.complete, catalog) || !subset(p.today?.partial, catalog)
+          || !subset([...p.today.complete, ...p.today.partial], catalog)) fail('invalid Instagram hashtag queue');
+      const pending = [...p.partial, ...p.missing].map(tag => '#' + tag);
+      tagLines.push(`- Hashtag-Stand am ${p.day} (Wien) — ${p.complete.length} vollständig, ${p.partial.length} teilweise, ${p.missing.length} ohne Abruf, ${p.notDue.length} noch nicht fällig. Fixe Begriffe zählen pro Tag, rotierende seit ihrer letzten Öffnung.`,
+        `- Heute gelesen — ${p.today.complete.length} vollständig und ${p.today.partial.length} teilweise. Nachholfenster — ${extra.filter(tag => freshReads.includes(tag)).length} von ${extra.length} frisch gelesen.`,
+        `- Offen — ${pending.join(', ') || 'keine'}. Davon ${p.paused.length} mit Quellensperre und ${p.waitingForRotation.length} bis zur nächsten Rotation vorgemerkt.`);
+    }
   }
   const validCounts = (counts, validKey) => counts && typeof counts === 'object' && !Array.isArray(counts)
     && Object.entries(counts).every(([key, n]) => validKey(key) && Number.isSafeInteger(n) && n > 0 && n <= captions.matched);

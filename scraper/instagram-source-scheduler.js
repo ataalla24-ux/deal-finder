@@ -2,6 +2,7 @@ import { isFoodDrinkSource } from './food-discovery-utils.js';
 import { inferInstagramAccountRole } from './instagram-entity-resolution.js';
 import { isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
 import { isRotatingHashtag } from './instagram-vienna-hashtags.js';
+import { retryOrder } from './instagram-hashtag-recovery.js';
 import { dailyCoverage } from './instagram-daily-coverage.js';
 import { DAILY_GUIDE_GOAL, isViennaFoodGuide } from './instagram-food-bloggers.js';
 
@@ -260,6 +261,10 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
   };
   const due = [...new Set(hashtags)].filter((tag) => {
     const stats = performance[tag] || {};
+    if (config.tagProgress?.cooling.has(tag)) return false;
+    if (config.tagProgress?.retry.has(tag)) {
+      return !time(stats.lastRunAt) || +now - time(stats.lastRunAt) >= 3 * HOUR;
+    }
     const productive = Number(stats.recentNewAccepted || 0) > 0.1;
     const lastNew = time(stats.lastNewAcceptedAt);
     const slow = Number(stats.runs || 0) >= 20 && !productive && !feedback.get(tag)?.approved.size
@@ -267,7 +272,8 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
     const hours = slow ? 72 : productive ? 3 : Number(stats.recentFetched || 0) > 0 ? 12 : 24;
     return !time(stats.lastRunAt) || +now - time(stats.lastRunAt) >= hours * HOUR;
   });
-  const ranked = due.sort((a, b) => score(b) - score(a) || a.localeCompare(b));
+  const recover = (a, b) => retryOrder(config.tagProgress?.retry, a, b);
+  const ranked = due.sort((a, b) => recover(a, b) || score(b) - score(a) || a.localeCompare(b));
   const limit = Math.max(0, Number(config.maxHashtagsPerRun || 0));
   const broad = new Set(['wien', 'vienna']);
   const selected = [];
@@ -288,7 +294,7 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
     // Keep the opening tag, the oldest-due reservation and the food quota.
     if (limit >= 8) {
       const priority = tag => tag === 'neueröffnungwien' ? 2 : Number(isRotatingHashtag(tag));
-      discovery.sort((a, b) => priority(b) - priority(a));
+      discovery.sort((a, b) => recover(a, b) || priority(b) - priority(a));
     }
     const priority = [...foods.slice(0, 6), ...discovery, ...foods.slice(6)];
     for (const tag of priority) {
@@ -296,7 +302,7 @@ export function selectCoverageHashtags(hashtags, config, state = {}, now = new D
       if (!selected.includes(tag) && (isDedicatedFoodHashtag(tag)
         || selected.filter((item) => !isDedicatedFoodHashtag(item)).length < 2)) add(tag);
     }
-    return priority.filter((tag) => selected.includes(tag));
+    return priority.filter((tag) => selected.includes(tag)).sort(recover);
   }
   for (const tag of ranked) {
     if (selected.length >= Math.max(0, limit - 2)) break;

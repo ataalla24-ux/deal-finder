@@ -67,6 +67,51 @@ const rotation = [
   ['liesing', 'lunchdealvienna', 'viennadeals'],
 ];
 const rotating = new Set(rotation.flat());
+const day = 24 * hour;
+const positions = new Map(rotation.flat().map((tag, index) => [tag, index]));
+const reserveFor = 170 * hour; // 7 days plus more than the maximum 65 min job
+const retryEnd = 36 * hour;
+export const ROTATING_VIENNA_TAGS = Object.freeze([...rotating]);
+
+// Derive the latest occurrence from the calendar even after a missing run.
+export function viennaWindow(tag, now) {
+  const index = positions.get(tag);
+  if (index === undefined || !Number.isFinite(+now)) return null;
+  const first = start + Math.floor(index / 3) * day;
+  if (+now < first) return null;
+  const open = first + Math.floor((+now - first) / (rotation.length * day)) * rotation.length * day;
+  return { open, end: open + 21 * hour, retryEnd: open + retryEnd, slot: index % 24 };
+}
+
+// Pair days 0/8, 1/9, ... by position. Only one of each pair may have
+// requests within any rolling week. Six fixed plus 24 pairs is exactly 30.
+// Charge at admission, including failed lookups, retries and cached IDs.
+// A late call can delay its opposite by at most 14 h, leaving >=7 h of
+// normal time. If the record is lost assume the latest possible prior call.
+export function reserveViennaSlot(ledger, tag, now) {
+  const window = viennaWindow(tag, now);
+  if (!window || +now >= window.retryEnd) return false;
+  if (ledger !== undefined && (ledger?.version !== 1 || !Array.isArray(ledger.slots)
+      || ledger.slots.length !== 24)) return false;
+  const slots = ledger?.slots || Array(24).fill(null);
+  const previous = slots[window.slot];
+  if (previous !== null && (!Number.isSafeInteger(previous?.until)
+      || positions.get(previous.tag) % 24 !== window.slot)) return false;
+  const oppositeOpen = window.open - 8 * day;
+  const earliest = oppositeOpen + 21 * hour + reserveFor;
+  const latest = oppositeOpen + retryEnd + reserveFor;
+  const current = previous?.tag === tag && previous.until >= window.end + reserveFor
+    && previous.until <= window.retryEnd + reserveFor;
+  if (!current && oppositeOpen >= start) {
+    const known = previous && previous.tag !== tag && previous.until >= earliest && previous.until <= latest;
+    if (+now < (known ? previous.until : latest)) return false;
+  }
+  const until = Math.max(window.end, Math.ceil(+now / hour) * hour) + reserveFor;
+  if (current && previous.until >= until) return ledger;
+  const next = slots.slice();
+  next[window.slot] = { tag, until };
+  return { version: 1, slots: next };
+}
 export const VIENNA_TAG_COUNT = FIXED_VIENNA_TAGS.length + rotating.size;
 export const isRotatingHashtag = tag => rotating.has(tag);
 export const isViennaRotationActive = now => +now >= start;
@@ -84,13 +129,22 @@ export function rotatingHashtags(now) {
   return [...rotation[Math.floor(age / (24 * hour)) % rotation.length]];
 }
 
-export function viennaGraphHashtags(value, now, { expand = true } = {}) {
+function requestedTags(value) {
   const input = Array.isArray(value) ? value : String(value || '').split(/[\s,;]+/);
-  const requested = new Set(input.map(tag => String(tag).trim().replace(/^#/, '').toLowerCase()).filter(Boolean));
+  return new Set(input.map(tag => String(tag).trim().replace(/^#/, '').toLowerCase()).filter(Boolean));
+}
+
+export function usesFullViennaPlan(value) {
+  const requested = requestedTags(value);
+  return !requested.size || (requested.size === FOOD_GRAPH_HASHTAGS.length
+    && FOOD_GRAPH_HASHTAGS.every(tag => requested.has(tag)));
+}
+
+export function viennaGraphHashtags(value, now, { expand = true } = {}) {
+  const requested = requestedTags(value);
   // The full old 18-tag deployment variable opts into the shared plan.
   // A custom subset must never gain tags, even when none are due.
-  const full = expand && (!requested.size || (requested.size === FOOD_GRAPH_HASHTAGS.length
-    && FOOD_GRAPH_HASHTAGS.every(tag => requested.has(tag))));
+  const full = expand && usesFullViennaPlan(value);
   const available = isViennaRotationActive(now)
     ? [...FIXED_VIENNA_TAGS, ...rotatingHashtags(now)] : FOOD_GRAPH_HASHTAGS;
   return available.filter(tag => full || requested.has(tag));

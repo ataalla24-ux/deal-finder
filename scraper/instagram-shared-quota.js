@@ -10,6 +10,15 @@ const BRANCH = 'automation/instagram-quota';
 const FILE = 'instagram-quota.json';
 const MAX_QUOTA_BLOB_BYTES = 8 * 1024 * 1024;
 const DEFERRED_GRAPH_TIMEOUT = Symbol('deferredGraphRequestTimeout');
+const HASHTAG_ADMISSION = Symbol('hashtagAdmission');
+export const supportsHashtagAdmission = fetchImpl => fetchImpl?.[HASHTAG_ADMISSION] === true;
+
+// Keep the admission callback inside the process. It follows all request
+// decorators, including fallback fields and pagination, never an HTTP header.
+export function withHashtagAdmission(fetchImpl, reserve) {
+  return inheritGraphRequestTimeout((input, init, timeout) =>
+    fetchImpl(input, { ...init, [HASHTAG_ADMISSION]: reserve }, timeout), fetchImpl);
+}
 
 const callerSignal = (input, init) => init && Object.hasOwn(init, 'signal')
   ? init.signal : input?.signal;
@@ -26,6 +35,7 @@ function timedRequestInit(input, init, timeoutMs) {
 // injected transports retain their ordinary two-argument, timed interface.
 export function inheritGraphRequestTimeout(wrapper, inner) {
   if (inner?.[DEFERRED_GRAPH_TIMEOUT]) wrapper[DEFERRED_GRAPH_TIMEOUT] = true;
+  if (supportsHashtagAdmission(inner)) wrapper[HASHTAG_ADMISSION] = true;
   return wrapper;
 }
 
@@ -248,7 +258,7 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
       ? Math.max(0, Math.min(capacity, WIEN_COMBINED_RESERVED_SLOTS) - combinedUsed) : 0;
     return capacity - used - held;
   };
-  const acquire = async (signal) => {
+  const acquire = async (signal, admitHashtag) => {
     for (let attempt = 0; attempt < 8; attempt += 1) {
       signal?.throwIfAborted();
       const { state, revision } = await store.read();
@@ -258,8 +268,18 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
         stats.retryAt = new Date(state.pausedUntil).toISOString();
         throw pause('shared cooldown', 'cooldown');
       }
-      // Even a previously reserved block observes other jobs' cooldowns.
+      // Recheck the weekly name slot even when using a previously leased
+      // block. On a new block commit both reservations with a single CAS.
+      const slots = admitHashtag ? admitHashtag(state.viennaSlots, now) : state.viennaSlots;
+      if (admitHashtag && !slots) throw Object.assign(new Error('Hashtag slot unavailable'), { code: 'HASHTAG_SLOT' });
+      const changed = slots !== state.viennaSlots;
       if (remaining > 0 && now < leaseUntil) {
+        if (changed) {
+          // On success or conflict recheck the committed value, clock and
+          // cooldown. Storage failures never grant access.
+          await store.compareAndSwap(revision, { ...state, viennaSlots: slots });
+          continue;
+        }
         remaining -= 1;
         stats.retryAt = '';
         return;
@@ -310,7 +330,8 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
       // Every call must start before the lease deadline. Keep its reservation
       // for another full hour, so overlapping jobs cannot exceed the ceiling.
       reservations.push({ id: randomUUID(), count, expiresAt: until + HOUR, ...(isWienCombined ? { lane: WIEN_COMBINED } : {}) });
-      if (await store.compareAndSwap(revision, { ...state, ...claim, reservations })) {
+      if (await store.compareAndSwap(revision, { ...state, ...claim, reservations,
+        ...(changed ? { viennaSlots: slots } : {}) })) {
         priorityWindowStarted ||= announcePriority;
         leaseUntil = until;
         remaining = count;
@@ -363,11 +384,12 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
           const delay = Math.max(0, lastRequestAt + interval - clock());
           if (delay) await wait(delay, signal, 'pacingMs');
         }
-        await acquire(signal);
+        await acquire(signal, init?.[HASHTAG_ADMISSION]);
         signal?.throwIfAborted();
         // The provider timeout starts at admission, after quota/storage/pacing
         // waits. Its signal remains live while the caller reads the body.
-        const requestInit = timedRequestInit(input, init, timeoutMs);
+        const requestInit = timedRequestInit(input, init?.[HASHTAG_ADMISSION]
+          ? Object.fromEntries(Object.entries(init)) : init, timeoutMs);
         lastRequestAt = clock();
         stats.requests += 1;
         const response = await fetchImpl(input, requestInit);
@@ -399,6 +421,7 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
         }
         return response;
       } catch (error) {
+        if (error?.code === 'HASHTAG_SLOT') throw error;
         // Storage errors must never cause an unbudgeted Graph request.
         // A caller abort cannot erase a separate in-flight storage refusal.
         const callerCancelled = signal?.aborted && error === signal.reason;
@@ -419,6 +442,7 @@ export function createSharedQuotaFetch(fetchImpl, { store, clock = Date.now, blo
     return abortable(task, signal);
   };
   wrapped.quotaStats = stats;
+  wrapped[HASHTAG_ADMISSION] = true;
   wrapped[DEFERRED_GRAPH_TIMEOUT] = true;
   return wrapped;
 }

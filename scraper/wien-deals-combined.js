@@ -1,4 +1,5 @@
-import { sharedInstagramFetch, fetchWithGraphRequestTimeout } from './instagram-shared-quota.js';
+import { sharedInstagramFetch, fetchWithGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
+import { hashtagFetch, hashtagProgress, retryOrder } from './instagram-hashtag-recovery.js';
 import '../sentry/instrument.mjs';
 
 import { createGraphRequestBudget, createGraphScanStore, scanGraphSource, boundedInteger } from './instagram-graph-scan.js';
@@ -265,8 +266,8 @@ export async function runWienDealsCombined(options = {}) {
   // Combined may search only the intersection of its own list and the same
   // window as the main collector. An empty intersection must not widen it.
   const configuredTags = hashtags;
-  const failures = isViennaRotationActive(now)
-    ? pruneSourceFailures((options.metaState || readJson(META_STATE_PATH))?.sourceFailures, now).hashtags : {};
+  const metaState = isViennaRotationActive(now) ? options.metaState || readJson(META_STATE_PATH) : {};
+  const failures = pruneSourceFailures(metaState?.sourceFailures, now).hashtags;
   hashtags = activeViennaTags(configuredTags, now).filter(tag => !(Date.parse(failures[tag]?.cooldownUntil) > +now));
   const pausedTags = new Set(configuredTags.filter(tag => !hashtags.includes(tag)));
   const maxMediaPerHashtag = Math.max(5, Math.min(50, Number(env.WIEN_COMBINED_MEDIA_PER_HASHTAG || 30)));
@@ -303,8 +304,13 @@ export async function runWienDealsCombined(options = {}) {
     peerPath: options.peerScanStatePath || path.join(DOCS_DIR, 'meta-instagram-scan-state.json'),
     scope: `${graphVersion}:${userId}`, now, write: options.write !== false, state: options.scanState,
   });
-  hashtags = orderCombinedHashtags(hashtags, scanStore);
-  const requestOptions = { accessToken, graphVersion, fetchImpl: budget.fetch, timeoutMs };
+  const progress = isViennaRotationActive(now) && hashtagProgress({ now, scope: `${graphVersion}:${userId}`,
+    scanStore, previous: metaState?.hashtagRecovery, failures });
+  const catchUp = progress && supportsHashtagAdmission(fetchImpl)
+    ? progress.catchUp.filter(tag => configuredTags.includes(tag)) : [];
+  for (const tag of catchUp) pausedTags.delete(tag);
+  hashtags = orderCombinedHashtags([...hashtags, ...catchUp], scanStore)
+    .sort((a, b) => retryOrder(progress?.retry, a, b));
   const sourceResults = [];
   const graphEntries = new Map();
   let fetchedPosts = 0;
@@ -313,14 +319,19 @@ export async function runWienDealsCombined(options = {}) {
   let quotaPause = null;
 
   for (const hashtag of hashtags) {
-    if (!activeViennaTags([hashtag], clock()).length) {
+    const tagFetch = hashtagFetch(budget.fetch, hashtag, clock, catchUp.includes(hashtag));
+    const cached = scanStore.get('hashtag:' + hashtag);
+    const canReplay = Array.isArray(cached.rows) && !cached.report?.incomplete
+      && +now - Date.parse(cached.updatedAt) < collectorConfig.scanCacheMinutes * 60000;
+    if (!tagFetch || (progress?.cooling?.has(hashtag) && !canReplay)) {
       pausedTags.add(hashtag);
       continue;
     }
+    const requestOptions = { accessToken, graphVersion, fetchImpl: tagFetch, timeoutMs };
     try {
       let hashtagId = '';
       const scan = await scanGraphSource({
-        key: `hashtag:${hashtag}`, store: scanStore, now,
+        key: `hashtag:${hashtag}`, store: scanStore, now, observationClock: clock,
         cacheMinutes: collectorConfig.scanCacheMinutes, maxPages: collectorConfig.maxPagesPerSource,
         refreshHours: collectorConfig.scanRefreshHours,
         fetchPage: async (after) => {
@@ -383,6 +394,10 @@ export async function runWienDealsCombined(options = {}) {
         mediaLimit: mediaResponse.appliedLimit,
       });
     } catch (error) {
+      if (error?.code === 'HASHTAG_SLOT') {
+        pausedTags.add(hashtag);
+        continue;
+      }
       const deferred = isQuotaDeferral(error);
       if (deferred) {
         quotaPause = error;

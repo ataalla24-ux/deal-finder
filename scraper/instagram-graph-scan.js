@@ -39,7 +39,7 @@ export function createGraphRequestBudget(fetchImpl, { maxRequests = 120, usageTh
 /** Always read the head. Resume bounded backfill separately so busy feeds cannot
  * starve older unseen pages. Two wholly known pages allow an incremental stop;
  * a periodic sweep ignores this heuristic because Meta does not promise order. */
-export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(), maxPages = 3, refreshHours = 6 }) {
+export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(), maxPages = 3, refreshHours = 6, observationClock }) {
   const limit = boundedInteger(maxPages, 3, 1, 3);
   const previousIds = new Set(Array.isArray(previous.seenIds) ? previous.seenIds : []);
   const sweepAt = Date.parse(previous.lastSweepAt || '');
@@ -55,6 +55,7 @@ export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(
   let nextCursor = '';
   let incomplete = false;
   let lastResponse = {};
+  let observedAt = now;
   let pageError = null;
   while (pages < limit) {
     let response;
@@ -68,6 +69,10 @@ export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(
       break;
     }
     lastResponse = response;
+    if (observationClock) {
+      const received = observationClock();
+      if (+received >= +observedAt && +received <= +now + 65 * 60000) observedAt = new Date(+received);
+    }
     pages += 1;
     const data = Array.isArray(response.data) ? response.data : [];
     let allKnown = data.length > 0;
@@ -110,9 +115,9 @@ export async function scanGraphPages({ fetchPage, previous = {}, now = new Date(
     report: { pages, uniquePosts: values.length, newPosts: values.filter((row) => !previousIds.has(String(row.id || row.permalink))).length, stopReason, incomplete: needsContinuation, resumed: Boolean(resume && pages > 1) },
     checkpoint: {
       seenIds,
-      lastAttemptAt: now.toISOString(),
-      lastSuccessfulAt: needsContinuation ? (previous.lastSuccessfulAt || '') : now.toISOString(),
-      lastSweepAt: !needsContinuation && ['exhausted', 'age-window'].includes(stopReason) ? now.toISOString() : (previous.lastSweepAt || ''),
+      lastAttemptAt: observedAt.toISOString(),
+      lastSuccessfulAt: needsContinuation ? (previous.lastSuccessfulAt || '') : observedAt.toISOString(),
+      lastSweepAt: !needsContinuation && ['exhausted', 'age-window'].includes(stopReason) ? observedAt.toISOString() : (previous.lastSweepAt || ''),
       resumeAfter: needsContinuation ? nextCursor : '',
     },
   };
@@ -130,11 +135,13 @@ export function createGraphScanStore({ ownPath, peerPath, scope, now = new Date(
   const sources = own.scope === scope ? { ...own.sources } : {};
   const peerSources = peer.scope === scope ? (peer.sources || {}) : {};
   return {
-    get(key) {
-      const candidates = [sources[key], peerSources[key]].filter((item) => item && now.getTime() - Date.parse(item.updatedAt) <= 7 * DAY);
-      return candidates.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0] || {};
+    get(key, asOf = now) {
+      const candidates = [sources[key], peerSources[key]].filter((item) => item
+        && Date.parse(item.updatedAt) <= +asOf && +asOf - Date.parse(item.updatedAt) <= 7 * DAY);
+      return candidates.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
+        || Number(!!b.report?.incomplete) - Number(!!a.report?.incomplete))[0] || {};
     },
-    put(key, value) { sources[key] = { ...value, updatedAt: now.toISOString() }; },
+    put(key, value, updatedAt = now.toISOString()) { sources[key] = { ...value, updatedAt }; },
     save() {
       const payload = { version: 1, scope, updatedAt: now.toISOString(), sources: Object.fromEntries(Object.entries(sources).filter(([, item]) => now.getTime() - Date.parse(item.updatedAt) <= 7 * DAY).slice(-5000)) };
       if (write) {
@@ -164,6 +171,7 @@ export async function scanGraphSource({ key, store, now, cacheMinutes = 30, ...o
     if (Array.isArray(row.children?.data)) clean.children = { data: row.children.data.map(cleanMedia) };
     return clean;
   };
-  store.put(key, { rows: result.rows.map(cleanMedia), checkpoint: result.checkpoint, report: result.report, metadata: { fieldMode: result.lastResponse.fieldMode, appliedLimit: result.lastResponse.appliedLimit } });
+  store.put(key, { rows: result.rows.map(cleanMedia), checkpoint: result.checkpoint, report: result.report, metadata: { fieldMode: result.lastResponse.fieldMode, appliedLimit: result.lastResponse.appliedLimit } },
+    options.observationClock ? result.checkpoint.lastAttemptAt : undefined);
   return result;
 }

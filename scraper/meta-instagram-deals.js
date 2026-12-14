@@ -1,4 +1,5 @@
-import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout } from './instagram-shared-quota.js';
+import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
+import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
 import { currentOriginalOffer, graphOriginalRecord } from './current-original-offer.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
@@ -8,7 +9,7 @@ import { dailyCoverage, coverageDay, coverageUsername } from './instagram-daily-
 import { reviewedFoodGuides, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
 import { FIXED_VIENNA_TAGS, VIENNA_TAG_COUNT, activeViennaTags, isRotatingHashtag, isViennaRotationActive,
-  viennaGraphHashtags, scanViennaHashtags } from './instagram-vienna-hashtags.js';
+  viennaGraphHashtags, usesFullViennaPlan, scanViennaHashtags } from './instagram-vienna-hashtags.js';
 import { centreProfiles } from './centre-merchant-catalog.js';
 import '../sentry/instrument.mjs';
 
@@ -290,6 +291,7 @@ export function buildConfig(env = process.env, now = new Date()) {
     instagramUserId: cleanText(env.INSTAGRAM_USER_ID || env.IG_USER_ID || '', 100),
     adSearchTerms,
     foodSourcesOnly: foodOnly,
+    fullViennaPlan: foodOnly && coverageMode && usesFullViennaPlan(env.META_INSTAGRAM_HASHTAGS),
     hashtags: activeViennaTags(tags
       .map((item) => item.replace(/^#/, '').toLowerCase())
       .filter((item) => /^[a-z0-9_.äöüß]+$/i.test(item))
@@ -1451,7 +1453,7 @@ async function fetchMetaJson(url, config, fetchImpl = fetch) {
       await sleep(retryDelayMs(response, attempt));
     } catch (error) {
       lastError = error;
-      if (isAdPayloadTooLarge(error) || error?.code === 'SCAN_BUDGET' || attempt >= config.maxRetries || (error?.status && ![429, 500, 502, 503, 504].includes(error.status))) throw error;
+      if (isAdPayloadTooLarge(error) || error?.code === 'SCAN_BUDGET' || error?.code === 'HASHTAG_SLOT' || attempt >= config.maxRetries || (error?.status && ![429, 500, 502, 503, 504].includes(error.status))) throw error;
       await sleep(Math.min(30000, 1000 * (2 ** attempt)) + Math.floor(Math.random() * 500));
     }
   }
@@ -1817,6 +1819,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   const availableHashtags = config.hashtags.filter((tag) => !sourceOnCooldown(sourceFailures.hashtags[tag], now));
   const plannedHashtags = selectHashtagShard(availableHashtags, config, state, now);
   const selectedHashtags = [];
+  const slotDeferred = [];
   const hashtagRequestReserve = config.coverageMode ? Math.min(40, plannedHashtags.length * (config.maxPagesPerSource + 1)) : 0;
   const accountRequestCeiling = Math.max(0, config.maxGraphRequests - hashtagRequestReserve - Number(config.taggedMediaEnabled));
   const accountFetch = inheritGraphRequestTimeout((...args) => {
@@ -1906,12 +1909,16 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
   for (const tag of plannedHashtags) {
     if (globalError || budget.stats.stopped) break;
     // Recheck the live window even for an old configuration or a cached ID.
-    if (!activeViennaTags([tag], config.profileNow()).length) continue;
+    const tagFetch = hashtagFetch(fetchImpl, tag, config.profileNow, config.catchUp?.includes(tag));
+    if (!tagFetch) {
+      slotDeferred.push(tag);
+      continue;
+    }
     selectedHashtags.push(tag);
     try {
       let hashtagId = cleanText(hashtagIds[tag], 100);
       if (!hashtagId) {
-        const search = await fetchMetaJson(instagramHashtagSearchUrl(config, tag), config, fetchImpl);
+        const search = await fetchMetaJson(instagramHashtagSearchUrl(config, tag), config, tagFetch);
         usage.push(search.usage);
         hashtagId = cleanText(search.payload?.data?.[0]?.id, 100);
         if (hashtagId) hashtagIds[tag] = hashtagId;
@@ -1923,13 +1930,13 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
         continue;
       }
       const response = await scanGraphSource({
-        key: `hashtag:${tag}`, store: config.scanStore, now,
+        key: `hashtag:${tag}`, store: config.scanStore, now, observationClock: config.profileNow,
         cacheMinutes: config.scanCacheMinutes, maxPages: config.maxPagesPerSource,
         refreshHours: config.scanRefreshHours,
         fetchPage: async (after) => {
           const page = await fetchGraphMediaWithFallback(
             instagramHashtagMediaUrl(config, hashtagId, true, after),
-            instagramHashtagMediaUrl(config, hashtagId, false, after), config, fetchImpl,
+            instagramHashtagMediaUrl(config, hashtagId, false, after), config, tagFetch,
           );
           usage.push(page.usage);
           if (!Array.isArray(page.payload?.data)) throw new Error('Meta hashtag returned no media collection');
@@ -1938,14 +1945,23 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       });
       coverage.push({ source: `#${tag}`, ...response.report });
       if (response.pageError) {
-        errors.push({ source: `#${tag}`, message: safeErrorMessage(response.pageError, config) });
+        errors.push({ source: `#${tag}`, code: response.pageError.code || '',
+          status: Number(response.pageError.status || 0), message: safeErrorMessage(response.pageError, config) });
         if (isGlobalMetaGraphError(response.pageError)) globalError = errors.at(-1);
+        if (response.report.stopReason !== 'cursor-rejected') {
+          recordSourceFailure(sourceFailures, 'hashtags', tag, response.pageError, config, config.profileNow());
+        }
       }
       for (const item of response.rows) {
         raw.push({ item, context: { sourceType: 'hashtag', sourceName: `#${tag}`, account: null } });
       }
-      clearSourceFailure(sourceFailures, 'hashtags', tag);
+      if (!response.pageError) clearSourceFailure(sourceFailures, 'hashtags', tag);
     } catch (error) {
+      if (error?.code === 'HASHTAG_SLOT') {
+        selectedHashtags.pop();
+        slotDeferred.push(tag);
+        continue;
+      }
       if (error?.code === 'SCAN_BUDGET') {
         selectedHashtags.pop();
         globalError = { code: error.code, message: safeErrorMessage(error, config) };
@@ -2009,6 +2025,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
     receipts,
     backfillAttempts: Math.max(0, selectedAccounts.length - initialAccounts.length),
     selectedHashtags,
+    slotDeferred,
     plannedHashtags,
     hashtagRequestReserve,
     sourceFailures,
@@ -2443,6 +2460,7 @@ export async function runMetaInstagramCollector(options = {}) {
     accountPerformance: { ...(state?.accountPerformance || {}) },
     ...(state.dailyCoverage ? { dailyCoverage: state.dailyCoverage } : {}),
     hashtagPerformance: { ...(state?.hashtagPerformance || {}) },
+    ...(state.hashtagRecovery ? { hashtagRecovery: state.hashtagRecovery } : {}),
     discoveredAccounts: { ...previousDiscoveredAccounts },
     adLibraryFailure: state?.adLibraryFailure || null,
     adLibraryScan: state?.adLibraryScan || null,
@@ -2504,13 +2522,30 @@ export async function runMetaInstagramCollector(options = {}) {
       peerPath: options.peerScanStatePath || path.join(DOCS_DIR, 'wien-combined-scan-state.json'),
       scope: `${config.graphVersion}:${config.instagramUserId}`, now, write: options.write !== false, state: options.scanState,
     });
+    const regular = config.hashtags;
+    const fullPlan = config.foodSourcesOnly && config.coverageMode && config.fullViennaPlan
+      && isViennaRotationActive(now) && viennaGraphHashtags('', now).every(tag => regular.includes(tag));
+    const progress = (failures, asOf = now) => hashtagProgress({ now: asOf, scope: `${config.graphVersion}:${config.instagramUserId}`,
+      scanStore: config.scanStore, previous: state.hashtagRecovery, failures });
+    config.catchUp = [];
+    if (fullPlan) {
+      config.tagProgress = progress(nextState.sourceFailures.hashtags);
+      if (supportsHashtagAdmission(fetchImpl)) config.catchUp = config.tagProgress.catchUp;
+      config.hashtags = [...regular, ...config.catchUp];
+      report.discoveryBudget.hashtagPoolSize = config.hashtags.length;
+    }
     const result = await collectInstagramGraph(config, accountCatalog, state, now, fetchImpl);
+    const finished = fullPlan && config.profileNow();
+    const after = fullPlan && progress(result.sourceFailures.hashtags,
+      +finished >= +now && +finished <= +now + 65 * 60000 ? finished : now);
+    if (after) nextState.hashtagRecovery = after.state;
     graphObservations = graphSourceObservations(result);
     if (config.foodSourcesOnly && config.coverageMode) {
       report.sources.instagramGraph.viennaHashtags = {
         catalogSize: VIENNA_TAG_COUNT,
         ...(isViennaRotationActive(now) ? { cycleDays: 16, fixed: config.hashtags.filter(tag => FIXED_VIENNA_TAGS.includes(tag)) } : {}),
-        rotating: config.hashtags.filter(isRotatingHashtag),
+        rotating: regular.filter(isRotatingHashtag),
+        ...(after ? { catchUp: config.catchUp, slotDeferred: result.slotDeferred, progress: after.summary } : {}),
         freshReads: result.selectedHashtags.filter(tag => graphObservations.has(`#${tag}`)),
         captions: scanViennaHashtags(result.raw, graphObservations),
       };
@@ -2681,6 +2716,12 @@ export async function runMetaInstagramCollector(options = {}) {
       }
     }
     nextState.hashtagPerformance = updateHashtagPerformance(state?.hashtagPerformance, scannedHashtags, hashtagOutcomes, now);
+    if (config.tagProgress) {
+      for (const tag of scannedHashtags) {
+        const at = nextState.hashtagRecovery.reads[tag]?.at;
+        if (at >= +now) nextState.hashtagPerformance[tag].lastRunAt = new Date(at).toISOString();
+      }
+    }
     const recentYield = (outcomes, performance) => Object.fromEntries([...outcomes.keys()].map((key) => {
       const { recentFetched, recentAccepted, recentNewAccepted } = performance[key] || {};
       return [key, { recentFetched, recentAccepted, recentNewAccepted }];
@@ -2798,7 +2839,9 @@ export async function runMetaInstagramCollector(options = {}) {
     report.preservedDeals = lastGoodPayload?.deals?.length || 0;
     report.message = `All configured Meta sources failed; preserved ${report.preservedDeals} last-good deal(s).`;
     const saveProgress = config.dailyCoverage && receipts.size > 0;
-    const sourceFailuresChanged = saveProgress || JSON.stringify(nextState.mediaBacklog) !== JSON.stringify(state?.mediaBacklog || [])
+    const saveHashtags = Boolean(config.tagProgress)
+      && JSON.stringify(nextState.hashtagRecovery) !== JSON.stringify(state.hashtagRecovery);
+    const sourceFailuresChanged = saveProgress || saveHashtags || JSON.stringify(nextState.mediaBacklog) !== JSON.stringify(state?.mediaBacklog || [])
       || JSON.stringify(nextState.mediaEvidence) !== JSON.stringify(state?.mediaEvidence || {})
       || JSON.stringify(nextState.mediaLlmUsage) !== JSON.stringify(state?.mediaLlmUsage || [])
       || JSON.stringify(nextState.sourceFailures) !== JSON.stringify(pruneSourceFailures(state?.sourceFailures, now))
@@ -2807,11 +2850,13 @@ export async function runMetaInstagramCollector(options = {}) {
     const failedState = sourceFailuresChanged
       ? { ...state, version: 4, updatedAt: now.toISOString(), sourceFailures: nextState.sourceFailures, adLibraryFailure: nextState.adLibraryFailure, adLibraryScan: nextState.adLibraryScan,
         ...(saveProgress ? {dailyCoverage:nextState.dailyCoverage, accountPerformance:nextState.accountPerformance} : {}),
+        ...(saveHashtags ? { hashtagRecovery: nextState.hashtagRecovery } : {}),
         mediaBacklog: nextState.mediaBacklog, mediaEvidence: nextState.mediaEvidence, mediaLlmUsage: nextState.mediaLlmUsage }
       : state;
     if (options.write !== false) {
       writeJsonAtomic(config.reportPath, report);
       if (sourceFailuresChanged) writeJsonAtomic(config.statePath, failedState);
+      if (saveHashtags) config.scanStore?.save();
     }
     return {
       payload: lastGoodPayload || payload,

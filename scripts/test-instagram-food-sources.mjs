@@ -3,6 +3,9 @@ import test from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createSharedQuotaFetch } from '../scraper/instagram-shared-quota.js';
+import { reserveViennaSlot } from '../scraper/instagram-vienna-hashtags.js';
+import { hashtagFetch, hashtagProgress } from '../scraper/instagram-hashtag-recovery.js';
 import { FOOD_GRAPH_HASHTAGS, COMBINED_FOOD_HASHTAGS, foodGraphHashtags, selectInstagramFoodAccounts, isDedicatedFoodHashtag } from '../scraper/instagram-food-source-policy.js';
 
 assert.deepEqual(selectInstagramFoodAccounts([{
@@ -19,6 +22,226 @@ const now = new Date('2026-10-30T14:00:00Z');
 
 const rotationStart = Date.parse('2026-12-14T20:00:00Z');
 const hour = 3600000;
+// A failed or delayed collector must not turn a partial scan into a completed
+// search, or make a second Graph lane spend an unreserved weekly slot.
+function mockTagQuota(clock, transport, { conflicts = 0, ledger } = {}) {
+  let state = { version: 1, reservations: [], pausedUntil: 0, viennaSlots: ledger }, revision = 0;
+  const store = {
+    read: async () => ({ state: structuredClone(state), revision }),
+    compareAndSwap: async (base, next) => {
+      if (base !== revision) return false;
+      if (next.viennaSlots && !state.viennaSlots && conflicts-- > 0) {
+        revision++;
+        state.concurrent = true;
+        return false;
+      }
+      state = structuredClone(next);
+      revision++;
+      return true;
+    },
+  };
+  return { store, fetchImpl: createSharedQuotaFetch(transport, { store, clock: () => +clock() }),
+    get state() { return state; } };
+}
+
+test('rotating slots cover failed and late lookups, including stale, missing and corrupt ledgers', () => {
+  const opening = rotationStart;
+  const previous = '1010wien', opposite = '1100wien';
+  const next = opening + 192 * hour;
+  const regular = reserveViennaSlot(undefined, previous, opening + 2 * hour);
+  const extended = reserveViennaSlot(regular, previous, opening + 36 * hour - 1);
+  assert(regular && extended && regular !== extended);
+  assert(reserveViennaSlot(regular, opposite, next));
+  assert.equal(reserveViennaSlot(extended, previous, opening + 36 * hour), false);
+  for (const ledger of [extended, undefined, { version: 1, slots: Array(24).fill(null) }]) {
+    assert.equal(reserveViennaSlot(ledger, opposite, next + 14 * hour - 1), false);
+    assert(reserveViennaSlot(ledger, opposite, next + 14 * hour));
+  }
+  assert.equal(reserveViennaSlot({version: 1, slots: []}, opposite, next + 15 * hour), false);
+  assert.equal(reserveViennaSlot(regular, 'unknown', next), false);
+  assert.equal(reserveViennaSlot(regular, previous, NaN), false);
+});
+
+test('CAS conflict, cached-ID media and slot wait keep hourly headroom and later fixed requests intact', async () => {
+  let now = new Date(rotationStart + 35 * hour);
+  const sent = [];
+  const quota = mockTagQuota(() => now, async (url, init) => {
+    assert.deepEqual(Object.getOwnPropertySymbols(init || {}), []);
+    sent.push(url);
+    return Response.json({ data: [] });
+  }, { conflicts: 2 });
+  const first = hashtagFetch(quota.fetchImpl, '1010wien', () => now, true);
+  await first('https://graph.facebook.com/123/recent_media', {});
+  assert.equal(quota.state.viennaSlots.slots[0].tag, '1010wien');
+  assert.equal(quota.state.concurrent, true);
+  assert.equal(quota.fetchImpl.quotaStats.requests, 1);
+  now = new Date(rotationStart + 192 * hour);
+  const other = hashtagFetch(quota.fetchImpl, '1100wien', () => now, false);
+  await assert.rejects(other('https://graph.facebook.com/ig_hashtag_search'), { code: 'HASHTAG_SLOT' });
+  assert.equal(quota.fetchImpl.quotaStats.stopped, false);
+  await hashtagFetch(quota.fetchImpl, 'wien', () => now, false)('https://graph.facebook.com/456/recent_media');
+  now = new Date(rotationStart + 205 * hour);
+  await other('https://graph.facebook.com/ig_hashtag_search');
+  assert.equal(sent.length, 3);
+  assert.equal(quota.state.viennaSlots.slots[0].tag, '1100wien');
+  now = new Date(rotationStart + 213 * hour);
+  await assert.rejects(other('https://graph.facebook.com/ig_hashtag_search'), { code: 'HASHTAG_SLOT' });
+  assert.equal(sent.length, 3);
+});
+
+function tagSnapshot(at, partial = false) {
+  const updatedAt = new Date(at).toISOString();
+  return { updatedAt, rows: [],
+    report: { pages: partial ? 3 : 1, incomplete: partial, stopReason: partial ? 'page-limit' : 'exhausted' },
+    checkpoint: { lastAttemptAt: updatedAt, lastSuccessfulAt: partial ? new Date(at - hour).toISOString() : updatedAt,
+      resumeAfter: partial ? 'OLDER' : '' } };
+}
+
+test('reconstruct the bounded queue after skipped jobs, cache eviction and Vienna midnight', () => {
+  const at = rotationStart + hour;
+  const sources = { 'hashtag:1010wien': tagSnapshot(at, true), 'hashtag:newopeningvienna': tagSnapshot(at),
+    'hashtag:wien': tagSnapshot(at), 'hashtag:1020wien': tagSnapshot(at + 48 * hour),
+    'hashtag:wienfood': { ...tagSnapshot(at), report: { pages: 0, cacheHit: true, incomplete: false } } };
+  const get = key => sources[key] || {};
+  const run = (now, previous, scope = 'scope') => hashtagProgress({ now: new Date(now), scope,
+    scanStore: { get }, previous });
+  const early = run(at);
+  assert(early.cooling.has('1010wien'));
+  assert(early.summary.complete.includes('wien'));
+  assert(early.summary.missing.includes('1020wien') && early.summary.missing.includes('wienfood'));
+  delete sources['hashtag:1020wien'];
+  const late = run(at + 21 * hour, early.state);
+  assert(late.summary.missing.includes('wien'));
+  assert.deepEqual(late.catchUp, ['1010wien', '1020wien']);
+  assert.deepEqual(late.summary.partial, ['1010wien']);
+  assert.equal(late.summary.notDue.length, 45);
+  for (const key of Object.keys(sources)) delete sources[key];
+  const later = run(at + 8 * 24 * hour, early.state);
+  assert(later.summary.waitingForRotation.includes('1010wien'));
+  assert(later.summary.complete.includes('newopeningvienna'));
+  assert(later.summary.missing.includes('1030wien'));
+  assert(!run(at + 8 * 24 * hour, early.state, 'other').summary.complete.includes('newopeningvienna'));
+  assert(!run(at + 16 * 24 * hour, early.state).summary.complete.includes('newopeningvienna'));
+  assert(!JSON.stringify(early.state).includes('OLDER'));
+});
+
+test('real main collector resumes a partial before low-yield cooldown, observes bans and closes only fresh results', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-tag-recovery-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = name => path.join(dir, name);
+  fs.writeFileSync(file('empty'), '{"accounts":[]}');
+  const paths = { watchlistPath: file('empty'), registryPath: file('empty'), publishedPath: file('empty'), candidatePaths: [] };
+  const now = new Date(rotationStart + 22 * hour);
+  const prior = +now - 4 * hour;
+  const config = { ...buildConfig(rotationConfig, now), instagramAccessToken: 'FAKE', instagramUserId: '123',
+    statePath: file('state'), reportPath: file('report'), graphEvidencePath: file('evidence'), outputPath: file('output'),
+    mediaOcrEnabled: false, mediaLlmEnabled: false, maxGraphRequests: 8, maxPagesPerSource: 3 };
+  const state = { hashtagIds: { '1010wien': '1234' },
+    hashtagPerformance: { ...Object.fromEntries(FIXED_VIENNA_TAGS.map(tag => [tag, {lastRunAt:new Date(prior).toISOString()}])),
+      '1010wien': { runs: 32, lastRunAt: new Date(prior).toISOString() } },
+    sourceFailures: { hashtags: { '1020wien': { code: '100', count: 1, lastFailedAt: new Date(prior).toISOString(),
+      cooldownUntil: new Date(+now + 72 * hour).toISOString() } } } };
+  fs.writeFileSync(file('state'), JSON.stringify(state));
+  const scope = config.graphVersion + ':123';
+  const sources = Object.fromEntries([...FIXED_VIENNA_TAGS, '1010wien'].map(tag =>
+    ['hashtag:' + tag, tagSnapshot(prior, tag === '1010wien')]));
+  fs.writeFileSync(file('peer'), JSON.stringify({ scope, sources }));
+  const queries = [];
+  const quota = mockTagQuota(() => now, async url => {
+    const { pathname, searchParams } = new URL(url);
+    const q = searchParams.get('q');
+    queries.push(q || searchParams.get('after') || pathname);
+    if (q) return Response.json({ data: [{ id: '5678' }] });
+    const first = pathname.includes('/1234/') && !searchParams.get('after');
+    return Response.json({ data: [], ...(first ? { paging: { next: 'ignored', cursors: { after: 'HEAD' } } } : {}) });
+  });
+  const result = await runMetaInstagramCollector({ env: {}, now, config, paths, write: true,
+    scanStatePath: file('scan'), peerScanStatePath: file('peer'), fetchImpl: quota.fetchImpl });
+  const g = result.report.sources.instagramGraph;
+  assert.equal(g.plannedHashtags[0], '1010wien');
+  assert.match(queries[0], /\/1234\/recent_media$/);
+  assert.equal(queries[1], 'OLDER');
+  assert(queries.includes('newopeningvienna'));
+  assert(!queries.includes('1020wien'));
+  assert.equal(g.coverage.find(row => row.source === '#1010wien').resumed, true);
+  assert.equal(result.state.hashtagRecovery.reads['1010wien'].partial, false);
+  assert.deepEqual(g.viennaHashtags.catchUp, ['1010wien', 'newopeningvienna']);
+  assert.deepEqual(g.viennaHashtags.progress.paused, ['1020wien']);
+  assert(g.viennaHashtags.progress.complete.includes('newopeningvienna'));
+  assert.equal(quota.state.viennaSlots.slots[0].tag, '1010wien');
+  assert.equal(quota.state.viennaSlots.slots[1].tag, 'newopeningvienna');
+  assert.equal(quota.state.viennaSlots.slots[2], null);
+  const saved = JSON.parse(fs.readFileSync(file('state')));
+  assert.deepEqual(saved.hashtagRecovery, result.state.hashtagRecovery);
+  assert.equal(queries.length, 4);
+});
+
+test('simulated quota stop at Vienna midnight keeps partial results pending until headroom returns', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-tag-midnight-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = name => path.join(dir, name);
+  fs.writeFileSync(file('empty'), '{"accounts":[]}');
+  const paths = { watchlistPath: file('empty'), registryPath: file('empty'), publishedPath: file('empty'), candidatePaths: [] };
+  const midnight = Date.parse('2026-12-14T23:00:00Z');
+  const now = new Date(midnight - 1000);
+  let time = now;
+  const config = { ...buildConfig(rotationConfig, now), instagramAccessToken: 'FAKE', instagramUserId: '123',
+    statePath: file('state'), reportPath: file('report'), graphEvidencePath: file('evidence'), outputPath: file('output'),
+    mediaOcrEnabled: false, mediaLlmEnabled: false, maxGraphRequests: 8, maxPagesPerSource: 3 };
+  const clock = () => time;
+  let tag;
+  const quota = mockTagQuota(clock, async url => {
+    const q = new URL(url).searchParams.get('q');
+    if (q) {
+      tag = q;
+      return Response.json({ data: [{ id: '1234' }] });
+    }
+    time = new Date(midnight + 3000);
+    return Response.json({ data: [], paging: { next: 'ignored', cursors: { after: 'MORE' } } },
+      { headers: { 'x-app-usage': '{"call_count":95}' } });
+  });
+  const run = stamp => runMetaInstagramCollector({ env: {}, now: stamp, config, paths, write: true, profileNow: clock,
+    scanStatePath: file('scan'), peerScanStatePath: file('peer'), fetchImpl: quota.fetchImpl });
+  const first = await run(now);
+  const graph = first.report.sources.instagramGraph;
+  assert.equal(first.shouldFail, false);
+  assert.equal(graph.budgetDeferred, true);
+  assert.equal(graph.sharedQuota.stopped, true);
+  assert.equal(graph.sharedQuota.requests, 2);
+  assert.equal(graph.viennaHashtags.progress.day, '2026-12-15');
+  assert.deepEqual(graph.viennaHashtags.progress.today.partial, [tag]);
+  assert.equal(graph.viennaHashtags.progress.missing.length, 8);
+  assert.equal(first.state.hashtagRecovery.reads[tag].at, +time);
+  assert.equal(first.state.hashtagPerformance[tag].lastRunAt, time.toISOString());
+  time = new Date(+time + 5 * 60000);
+  const held = await run(time);
+  assert.equal(quota.fetchImpl.quotaStats.requests, 2);
+  assert.equal(held.report.sources.instagramGraph.plannedHashtags.includes(tag), false);
+  assert.deepEqual(held.report.sources.instagramGraph.viennaHashtags.progress.partial, [tag]);
+  assert.deepEqual(held.report.sources.instagramGraph.viennaHashtags.freshReads, []);
+});
+
+test('Combined catches up its configured food subset only, refuses after 36 h and uses the same slot store', async () => {
+  const now = new Date(rotationStart + 46 * hour);
+  const searches = [];
+  const quota = mockTagQuota(() => now, async url => {
+    const q = new URL(url).searchParams.get('q');
+    if (q) searches.push(q);
+    return Response.json({ data: q ? [{ id: '5678' }] : [] });
+  });
+  const options = { now, write: false, env: { INSTAGRAM_ACCESS_TOKEN: 'FAKE', INSTAGRAM_USER_ID: '123',
+    META_INSTAGRAM_FOOD_SOURCES_ONLY: '1', WIEN_COMBINED_GRAPH_HASHTAGS: 'viennaeats,viennarestaurants' },
+    metaState: {}, fetchImpl: quota.fetchImpl };
+  const first = await runWienDealsCombined(options);
+  assert.deepEqual(first.report.hashtags, ['viennaeats']);
+  assert.deepEqual(searches, ['viennaeats']);
+  assert.equal(quota.state.viennaSlots.slots[4].tag, 'viennaeats');
+  const later = await runWienDealsCombined({ ...options, env: { ...options.env, WIEN_COMBINED_GRAPH_HASHTAGS: 'viennaeats' },
+    now: new Date(rotationStart + 60 * hour) });
+  assert.equal(later.report.hashtags.length, 0);
+  assert.equal(searches.length, 1);
+});
+
 const rotationConfig = {
   META_INSTAGRAM_FOOD_SOURCES_ONLY: '1', META_INSTAGRAM_MAX_COVERAGE: '1',
   META_INSTAGRAM_MAX_HASHTAGS_PER_RUN: '8', META_INSTAGRAM_HASHTAGS: FOOD_GRAPH_HASHTAGS.join(','),
