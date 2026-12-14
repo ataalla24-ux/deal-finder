@@ -94,15 +94,18 @@ test('failed review still persists a provider pause, and corrupted state prevent
   assert.equal(calls, 1);
 });
 
-test('workflow isolates credentials, commits only pending data and state, uses no browser login', () => {
+test('workflow isolates credentials, commits only encrypted review state and statistics, uses no browser login', () => {
   const code = fs.readFileSync(new URL('../.github/workflows/tiktok-api.yml', import.meta.url), 'utf8');
   assert.match(code, /cron: '45 5,17 \* \* \*'/);
   assert.doesNotMatch(code, /TIKTOK_(?:USERNAME|PASSWORD|SESSION)|playwright|OPENAI_API_KEY|SLACK_/);
   const [before, collect] = code.split('      - name: Read authorized public TikTok data');
   const [auth, rest] = collect.split('      - name: Validate dated posts');
-  assert.doesNotMatch(before + rest, /secrets\./);
-  assert.equal(auth.match(/secrets\.TIKTOK_/g).length,8);
-  assert.match(rest,/--files source-state\/tiktok-api\.json docs\/deals-pending-tiktok-api\.json\s*$/);
+  assert.doesNotMatch(before, /secrets\./);
+  assert.match(before,/environment: tiktok-official/);
+  assert.equal(auth.match(/secrets\.TIKTOK_/g).length,10);
+  assert.deepEqual(rest.match(/secrets\.\w+/g),['secrets.TIKTOK_API_REVIEW_KEY']);
+  assert.doesNotMatch(rest,/deals-pending|upload-artifact/);
+  assert.match(rest,/--files source-state\/tiktok-api\.json\s*$/);
 });
 
 test('real workflow verifies a Discovery original and preserves the exact Vienna offer deadline',async t=>{
@@ -144,4 +147,56 @@ test('review does not promote an offer that expired between collection and hando
   assert.equal(result.newCandidates,0);
   assert.equal(result.counts.rejected,1);
   assert.equal(fs.existsSync(out),false);
+});
+
+test('private cloud stores only sealed candidates and resumes the 23 missing originals without re-querying APIs',async t=>{
+  const {createHash}=await import('node:crypto');
+  const {openReview}=await import('../scraper/tiktok-official-vault.js');
+  const {params,state,out}=fixture(t);
+  const video=n=>String(BigInt(id)+BigInt(n));
+  const link=n=>url.replace(id,video(n));
+  const seed={};
+  for(let n=0;n<14;n++)seed[createHash('sha256').update(video(n)).digest('hex').slice(0,32)]={at:+now-1000,until:+now+3600000};
+  const key='aa'.repeat(32);
+  fs.writeFileSync(state,JSON.stringify({version:1,holds:{},checked:{},lastUpdated:now.toISOString()}));
+  const inputs={discovery:'test-discovery',advertiserId:'451',key:'test-key',secret:'test-secret'};
+  const seen=new Set();
+  for(let turn=0;turn<4;turn++){
+    const cloud={key,seed:JSON.stringify(seed),resume:turn>0};
+    const fetchImpl=async (target,init)=>{
+      if(turn>0)assert.equal(target.origin,'https://www.tiktok.com');
+      if(target.pathname.endsWith('/trending_list/')) return Response.json({code:0,data:{list:
+        ['41','42'].map(hashtag_id=>({hashtag_id,hashtag_name:'wien',top_country_list:['AT']}))}});
+      if(target.pathname.endsWith('/video_list/'))return Response.json({code:0,data:{list:['41','42'].map((hashtag_id,k)=>({
+        hashtag_id,top_video_list:Array.from({length:20},(_,i)=>({video_id:video(i+k*17),share_url:link(i+k*17)}))
+      }))}});
+      if(target.pathname.endsWith('/oauth/token/'))return Response.json({access_token:'mock-credential'});
+      if(target.pathname.includes('adlib/'))return Response.json({error:{code:'ok'},data:{commercial_contents:[],
+        ads:[{ad:{id:'sensitive-id',videos:[{url:'https://example.com/not-an-original'}]}}]}});
+      if(target.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /');
+      const currentId=target.pathname.split('/').pop();
+      assert.ok(BigInt(currentId)>=BigInt(video(14)));
+      assert.ok(!seen.has(currentId));seen.add(currentId);
+      assert.equal(init.credentials,'omit');
+      const data={__DEFAULT_SCOPE__:{'webapp.video-detail':{statusCode:0,itemInfo:{itemStruct:{
+        id:currentId,author:'cafemilano',privateItem:false,desc:currentId===video(14)?text:'Nur Wien',createTime:seconds,
+      }}}}};
+      return new Response('<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">'+JSON.stringify(data)+'</script>',{headers:{'Content-Type':'text/html'}});
+    };
+    const plan={...params,now:new Date(+now+turn*60000),inputs,cloud,fetchImpl,wait:async()=>{}};
+    const pending=await collectStep(plan);
+    assert.ok(pending.vault);
+    const report=await reviewStep(plan);
+    assert.equal(report.originalBatch.remaining,[16,9,2,0][turn]);
+    assert.equal(report.originalBatch.known,turn===0?14:0);
+    assert.equal(report.requests.original,[7,7,7,2][turn]);
+    assert.equal(report.newCandidates,turn===0?1:0);
+    assert.equal(openReview(report.vault,key,report.lastUpdated).deals.length,1);
+    assert.equal(fs.existsSync(out),false);
+    assert.doesNotMatch(fs.readFileSync(state,'utf8'),/cafemilano|Kaiserstraße|mock-credential|test-secret|sensitive-id|tiktok\.com\/@/);
+    assert.deepEqual(fs.readdirSync(params.temp),[]);
+  }
+  assert.equal(seen.size,23);
+  await assert.rejects(collectStep({...params,inputs,cloud:{key:'ab'.repeat(32)},fetchImpl:()=>assert.fail()}),/invalid-tiktok-review/);
+  await assert.rejects(collectStep({...params,inputs}),/private-key-required/);
 });

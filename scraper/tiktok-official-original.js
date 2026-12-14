@@ -113,6 +113,9 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
       const html = await client.publicDocument(row.url,userAgent);
       const result = html === null ? {status:'unavailable'} : parseOfficialOriginal(html,row.url,now);
       let outcome = result.status;
+      // Only a dated original counts as processed. Keep failed attempts
+      // distinct from verified, expired and non-offer records.
+      row.inspected = outcome === 'old';
       if (outcome === 'access-denied') client.stopPublic();
       if (result.post) {
         if (row.createTime && row.createTime !== result.post.createTime) {
@@ -121,6 +124,7 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
         } else {
           const checked = assessOriginalOffer(result.post,now);
           stats.records++;
+          row.inspected = true;
           if (checked.offer) stats.offers++;
           increment('location',checked.location);
           increment('validity',checked.validity);
