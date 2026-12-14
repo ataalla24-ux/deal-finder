@@ -216,12 +216,43 @@ function namedVenueMatches(deal, locations) {
   return addresses.size === 1 ? matches.slice(0, 1) : [];
 }
 
+// A Westfield offer number can be shared by the Donau Zentrum and SCS.
+// Neither a Vienna address override nor a chain-wide rule proves participation
+// at a named SCS tenant. Reuse only an exact, existing store-finder record.
+function scsBranch(deal, map, catalog, today) {
+  const { evidence = {} } = deal;
+  const offer = /^https:\/\/www\.westfield\.com\/(en|de)\/austria\/scs\/restaurants\/offers\/[a-z0-9-]{1,160}\/([1-9]\d{2,9})$/.exec(deal.url);
+  if (!offer || deal.id !== 'benefit-centre-scs-' + offer[2] || deal.originSource !== 'member-benefits-scraper'
+    || evidence?.type !== 'official-centre-offer' || evidence.sourceUrl !== deal.url
+    || evidence.branchUrl !== (offer[1] === 'de'
+      ? 'https://www.westfield.com/de/austria/scs/geschafte/nordsee-restaurant/72069'
+      : 'https://www.westfield.com/en/austria/scs/shops/nordsee-restaurant/72069')
+    || evidence.catalogLocationId !== 'nordsee-at-1438' || deal.brand !== 'Nordsee Restaurant'
+    || deal.address !== 'Shopping City Süd, 2334 Vösendorf' || deal.city !== 'Vösendorf'
+    || deal.distance !== 'Westfield Shopping City Süd (SCS), Vösendorf'
+    || [deal.postalCode, deal.postcode, deal.zip, deal.zipCode].some(value => value && String(value) !== '2334')
+    || [deal.location, deal.ort, deal.addressLocality, deal.streetAddress, deal.venueAddress].some(Boolean)
+    || [deal.latitude, deal.longitude, deal.coordinates, deal.lat, deal.lon, deal.lng].some(value => value != null && value !== '')
+    || !deal.validUntil || !validDay(deal.validUntil) || deal.validUntil < today
+    || !validDay(deal.validFrom) || deal.validFrom > today) return null;
+  return catalogLocations(map, catalog).find(row => row.id === evidence.catalogLocationId
+    && !row.campaignRuleId && row.source === 'official_nordsee_store_finder' && row.officialLocationId === '1438'
+    && row.name === 'NORDSEE Vösendorf SCS' && row.address === deal.address && verifiedLocation(row, today));
+}
+
 export function inspectDealLocation(deal, { map = {}, catalog = {}, reviewed = {}, today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date()) } = {}) {
   const candidates = candidatesFor(deal, reviewed, today);
   const incomplete = reviewed[deal.id]?.incomplete === true;
   const base = { locationIds: [], addresses: candidates.addresses, reason: candidates.reason, channel: 'onsite-or-unknown',
     ...(incomplete ? { incomplete: true } : {}) };
   if (candidates.reason === 'online-only') return { ...base, status: 'online-only', channel: 'online' };
+  if (String(deal.id || '').startsWith('benefit-centre-scs-') || (deal.evidence?.type === 'official-centre-offer'
+    && /^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/scs\//.test(deal.url))) {
+    const branch = !reviewed[deal.id] && scsBranch(deal, map, catalog, today);
+    if (branch) return { ...base, addresses: [], status: 'mapped', reason: 'verified-scs-branch', locationIds: [branch.id] };
+    return { ...base, addresses: [], status: 'needs-review', reason: reviewed[deal.id]
+      ? 'reviewed-offer-location-conflict' : 'outside-vienna-needs-review' };
+  }
   const chain=matchChainRule(deal,catalog.chainRules,today);
   // Manual choices, concrete addresses and named branches take precedence.
   if(chain&&!reviewed[deal.id]&&candidates.reason==='missing-exact-address'

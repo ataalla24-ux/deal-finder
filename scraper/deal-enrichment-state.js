@@ -24,6 +24,16 @@ export function captureMapEnrichmentInput(deal) {
   return { id: deal.id, url: deal.url, fields: Object.fromEntries(MAP_INPUT_FIELDS.filter(field => Object.hasOwn(deal, field)).map(field => [field, deal[field]])) };
 }
 
+// For display and comparison only. Eligibility requires a new detail-page read.
+export function isScsOfferIdentity(deal) {
+  const offer=/^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/scs\/(?:restaurants|geschafte|shops|unterhaltung|entertainment)\/offers\/[a-z0-9-]{1,160}\/([1-9]\d{2,9})$/.exec(deal.url);
+  return Boolean(offer && deal.id==='benefit-centre-scs-'+offer[1]);
+}
+
+function pendingMapLabel(deal) {
+  return isScsOfferIdentity(deal) ? 'SCS Vösendorf · Standort folgt' : 'Wien · Standort folgt';
+}
+
 export function restoreMapEnrichmentInput(deal, store = {}) {
   const entry = store.entries?.[deal.id];
   if (deal.approvalPublicationMode !== ENRICHMENT_MODE || !fieldsOf(deal).includes('map')
@@ -31,7 +41,7 @@ export function restoreMapEnrichmentInput(deal, store = {}) {
   const edited = [...(deal.slackEditedFields || []), ...(deal.liveEditedFields || [])];
   if (edited.some(field => MAP_INPUT_FIELDS.includes(field))
     || MAP_INPUT_FIELDS.some(field => Object.hasOwn(deal, field) && deal[field] !== '' && deal[field] != null
-      && !(field === 'distance' && deal[field] === 'Wien · Standort folgt'))) return { ...deal };
+      && !(field === 'distance' && deal[field] === pendingMapLabel(deal)))) return { ...deal };
   return { ...deal, ...Object.fromEntries(MAP_INPUT_FIELDS.filter(field => Object.hasOwn(entry.fields || {}, field)).map(field => [field, entry.fields[field]])) };
 }
 
@@ -44,7 +54,7 @@ export function projectEnrichmentDeal(deal) {
   const result = { ...deal, description: fields.includes('description') ? ENRICHMENT_NOTICE + description : description };
   if (fields.includes('map')) {
     for (const field of MAP_INPUT_FIELDS) delete result[field];
-    result.distance = 'Wien · Standort folgt';
+    result.distance = pendingMapLabel(deal);
   }
   // Native detail view prefers these verified details over description. Keep
   // the verified object untouched and add the same notice to its display only.

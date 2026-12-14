@@ -1376,7 +1376,8 @@ async function validateDeal(deal, context) {
     warnings.push('Wiener Filialnetz auf offizieller Seite bestätigt; Teilnahme der gewünschten Filiale prüfen');
     deal = { ...deal, distance: 'Wien – teilnehmende Filialen laut Anbieter', merchantLocationEvidence: { url: officialFood.branchEvidenceUrl, text: officialFood.viennaBranchEvidence }, missingFields: [...new Set([...(deal.missingFields || []).filter(field => field !== 'Ort'), 'Filialteilnahme'])] };
   }
-  if (context.requireVienna && !viennaConfirmed) {
+  const scsConfirmed=verifiedBenefit?.ok===true && verifiedBenefit.verifiedScs===true;
+  if (context.requireVienna && !viennaConfirmed && !scsConfirmed) {
     reasons.push('nicht eindeutig in Wien');
   }
 

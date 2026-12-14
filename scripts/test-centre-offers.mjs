@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { isCentreUrl, offerKey, offerLinks, parseWestfieldDirectory, parseWestfieldOffer,
   parseRegionalOffers, parseRegionalDetail, collectCentreOffers } from '../scraper/centre-offers.js';
 import { createCarrierFetcher, verifyCarrierBenefit, CARRIER_SOURCES, carrierBenefitPostKey } from '../scraper/carrier-benefits.js';
-import { normalizeDeal as slack, buildSlackMessage } from '../scraper/slack-notify.js';
+import { normalizeDeal as slack, buildSlackMessage, filterDuplicateDealsInRun,
+  filterAlreadyQueuedDeals, loadLiveDealDuplicateKeys } from '../scraper/slack-notify.js';
+import { dedupeDeals } from '../scraper/member-benefits-scraper.js';
+import { captureMapEnrichmentInput, restoreMapEnrichmentInput, projectEnrichmentDeal } from '../scraper/deal-enrichment-state.js';
 import { normalizeDeal as approved, validateApprovalCandidates } from '../scraper/slack-approve.js';
 import { readFileSync } from 'node:fs';
 import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
@@ -28,6 +31,15 @@ const fake=(html=offer)=>async url=>({html,finalUrl:url});
 const noSleep=async()=>{};
 const ok=html=>new Response(html,{headers:{'content-type':'text/html'}});
 const pause='https://www.westfield.com';
+const scsBase='https://www.westfield.com/de/austria/scs';
+const scsOffer=nord.replace(dz,scsBase);
+const scsShop='/de/austria/scs/geschafte/nordsee-restaurant/72069';
+const scsFooter='<footer><div class="MainFooter_centerAddress__abc"><div role="heading">Westfield Shopping City Süd</div>'+
+  '<address>Bürocenter B4<br>2334 Vösendorf-Süd</address></div></footer>';
+const scsHtml=offer.replace(shop,scsShop).replace('ÜBER NORDSEE','ÜBER Nordsee Restaurant')+scsFooter;
+const scsListing=listing.replace(shop.replace('geschafte','restaurants'),scsShop.replace('geschafte','restaurants'))
+  .replace('NORDSEE','Nordsee Restaurant');
+const scsDeal=parseWestfieldOffer(scsHtml,scsOffer,now).deal;
 
 test('strict HTTPS routes and centre identity, language aliases collapse within one centre only',()=>{
   for (const url of [nord+'#x',nord+'?p=1',nord+'/',nord.replace('www.','www.x@'),nord.replace('https','http'),
@@ -37,8 +49,79 @@ test('strict HTTPS routes and centre identity, language aliases collapse within 
   assert.deepEqual(offerLinks([en,nord,scs,nord+'#fragment']),[nord,scs]);
   assert.notEqual(offerKey(scs),offerKey(nord));
   assert.equal(parseWestfieldOffer(offer,scs,now).reason,'unclear-store');
-  assert.equal(parseWestfieldOffer(offer.replace('donauzentrum','scs'),scs,now).reason,'outside-vienna');
+  assert.equal(parseWestfieldOffer(offer.replace('donauzentrum','scs'),scs,now).reason,'unconfirmed-scs-location');
   assert.equal(parseWestfieldDirectory(listing+listing.replace('donauzentrum','scs'),dz+'/restaurants').length,1);
+});
+
+test('SCS needs a current official offer, matching shop, centre and town, never a Vienna default',async()=>{
+  assert.equal(scsDeal.id,'benefit-centre-scs-192033');
+  assert.equal(scsDeal.city,'Vösendorf');
+  assert.equal(scsDeal.address,'Shopping City Süd, 2334 Vösendorf');
+  assert.equal(scsDeal.evidence.catalogLocationId,'nordsee-at-1438');
+  assert.match(scsDeal.title,/SCS Vösendorf/);
+  assert.doesNotMatch(scsDeal.description+scsDeal.distance,/Wien|Donau Zentrum/);
+  const options={now,requireVienna:true,fetchCarrierBenefitPage:fake(scsHtml),
+    inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url})};
+  const draft=slack(scsDeal,'member-benefits');
+  assert.notEqual(draft.viennaEvidence?.verified,true);
+  const validation=await validateDealsForSlack([draft],options);
+  assert.equal(validation.allowedDeals.length,1,JSON.stringify(validation.summary));
+  assert.match(JSON.stringify(buildSlackMessage(draft,1)),/Vösendorf/);
+  const approval=await validateApprovalCandidates([approved({...draft,pipelineLifecycle:{manualDecision:'approved'}})],
+    {...options,preflight:true,existingDeals:[],requireMap:true});
+  assert.equal(approval.allowedDeals.length,1,JSON.stringify(approval.summary));
+  assert.ok(!approval.allowedDeals[0].enrichmentFields?.includes('map'));
+  for (const patch of [{city:'Wien'},{distance:'Donau Zentrum'},{address:'Wagramer Straße 94, 1220 Wien'},
+    {zip:'1220'},{verifiedScs:true,evidence:{}},{viennaEvidence:{verified:true}},{validUntil:'2030-01-01'},
+    {url:nord},{id:deal.id},{originSource:'another-scraper'}]){
+    const invalid=await validateDealsForSlack([{...draft,...patch}],options);
+    assert.equal(invalid.allowedDeals.length,0,JSON.stringify(patch));
+  }
+  const arbitrary={...draft,id:'generic',url:'https://example.org/scs',evidence:undefined,verifiedScs:true,originSource:'other',source:'other'};
+  assert.equal((await validateDealsForSlack([arbitrary],options)).allowedDeals.length,0);
+  for (const html of [scsHtml.replace('Vösendorf','Wien'),scsHtml.replace('2334','1220'),scsHtml.replace(scsShop,shop),
+    scsHtml.replace('City Süd','Donau Zentrum'),scsHtml.replace('Frischfisch','SCS'),scsHtml.replace('Fisch','Sekt plus ein Glas Sekt gratis'),
+    scsHtml.replace('Frischfisch','nur gültig im Donau Zentrum'),scsHtml.replace('2027','2025')])
+    assert.equal(parseWestfieldOffer(html,scsOffer,now).deal,undefined);
+  for (const html of [scsHtml.replace('72069','72333'),scsHtml.replace('Wertgutscheine','andere Aktionen'),offer])
+    assert.equal((await verifyCarrierBenefit(scsDeal,{now,fetchPage:fake(html)})).ok,false);
+});
+
+test('same chain and discount at two centres survive duplicate filters, language duplicates do not',()=>{
+  const coffee=offer.replace('10% auf Fisch','10% auf Kaffee').replace('ÜBER NORDSEE','ÜBER Der Mann');
+  const vienna=parseWestfieldOffer(coffee.replace(shop,'/de/austria/donauzentrum/geschafte/der-mann/72881'),nord,now).deal;
+  const south=parseWestfieldOffer(coffee.replace(shop,'/de/austria/scs/geschafte/der-mann/79231')+scsFooter,scsOffer,now).deal;
+  const alias={...south,url:south.url.replace('/de/','/en/')};
+  assert.equal(dedupeDeals([vienna,{...south,title:vienna.title},alias]).length,2);
+  assert.equal(filterDuplicateDealsInRun([vienna,south]).deals.length,2);
+  assert.equal(filterAlreadyQueuedDeals([south],loadLiveDealDuplicateKeys([vienna])).deals.length,1);
+  assert.equal(filterAlreadyQueuedDeals([alias],loadLiveDealDuplicateKeys([south])).deals.length,0);
+  const pending={...south,approvalPublicationMode:'two-stage-v1',enrichmentFields:['map']};
+  const view=projectEnrichmentDeal(pending);
+  assert.equal(view.distance,'SCS Vösendorf · Standort folgt');
+  assert.equal(view.city,undefined);
+  const store={entries:{[pending.id]:captureMapEnrichmentInput(pending)}};
+  assert.equal(restoreMapEnrichmentInput(view,store).city,'Vösendorf');
+  assert.equal(restoreMapEnrichmentInput({...view,distance:'Bearbeitet'},store).distance,'Bearbeitet');
+});
+
+test('limited rotation reaches SCS, a Vienna directory or old SCS directory cannot confirm its branch',async()=>{
+  for (const dir of [scsListing,listing,'<main></main>']){
+    const client=createCarrierFetcher({now,maxRequests:5,sleep:noSleep,fetchImpl:async url=>{
+      if(url===scsBase+'/restaurants') return ok(dir);
+      if(url===dz+'/restaurants') return ok(listing);
+      return ok(url.endsWith('robots.txt')?'':url===scsOffer?scsHtml:offer);
+    }});
+    const previous={centreReport:{directories:{scs:{checkedAt:now.toISOString(),entries:parseWestfieldDirectory(scsListing,scsBase+'/restaurants')}}}};
+    const result=await collectCentreOffers({client,previous,now,indexed:[scsOffer]});
+    assert.equal(client.requests,5);
+    assert.ok(result.deals.some(d=>d.id===deal.id));
+    assert.equal(result.deals.some(d=>d.id===scsDeal.id),dir===scsListing);
+  }
+  const client=createCarrierFetcher({now,maxRequests:3,sleep:noSleep,fetchImpl:async url=>ok(url.endsWith('robots.txt')?'':url===scsOffer?scsHtml:scsListing)});
+  const previous={centreReport:{pages:[{url:dz+'/restaurants'}],attempts:{[dz+'/restaurants']:now.toISOString(),[scsBase+'/restaurants']:now.toISOString()}}};
+  const result=await collectCentreOffers({client,previous,now,live:[deal],indexed:[scsOffer]});
+  assert.deepEqual(result.deals.map(d=>d.id),[scsDeal.id]);
 });
 
 test('one current detail, labelled membership, complete conditions, explicit Austrian end of day',()=>{

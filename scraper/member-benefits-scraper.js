@@ -5,7 +5,7 @@ import path from 'path';
 import { pathToFileURL } from 'node:url';
 import { disabledViennaFoodReport } from './vienna-food-benefits.js';
 import { CARRIER_SOURCES, collectCarrierBenefits, createCarrierFetcher, readCarrierPauses, recordCarrierPauses } from './carrier-benefits.js';
-import { collectCentreOffers } from './centre-offers.js';
+import { collectCentreOffers, offerKey } from './centre-offers.js';
 import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 const ROOT = process.cwd();
@@ -372,10 +372,11 @@ function normalizeCandidate(candidate, source) {
   };
 }
 
-function dedupeDeals(deals) {
+export function dedupeDeals(deals) {
   const byKey = new Map();
   for (const deal of deals) {
-    const key = `${deal.source}|${deal.brand}|${deal.title}`.toLowerCase();
+    const centreKey=deal.evidence?.type==='official-centre-offer' && offerKey(deal.url);
+    const key = centreKey ? 'westfield:'+centreKey : `${deal.source}|${deal.brand}|${deal.title}`.toLowerCase();
     const existing = byKey.get(key);
     if (!existing || deal.qualityScore > existing.qualityScore) byKey.set(key, deal);
   }

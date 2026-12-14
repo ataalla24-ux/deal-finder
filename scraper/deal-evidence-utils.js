@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { explicitBogoProduct } from './offer-title-utils.js';
 import { locationConflictReason, normalizeDealFacts } from './deal-factual-guards.js';
+import { isScsOfferIdentity } from './deal-enrichment-state.js';
 import { parseExpiryShape } from './expiry-utils.js';
 import { copyOfferPeriod, hasReviewedOfferPeriod } from './offer-period-fields.js';
 
@@ -112,6 +113,11 @@ function uniqueMatches(text, pattern, mapper = (match) => match[0]) {
 }
 
 function offerBranchKey(deal) {
+  if (deal.originSource==='member-benefits-scraper' && deal.evidence?.type==='official-centre-offer'
+    && deal.evidence.sourceUrl===deal.url && isScsOfferIdentity(deal)) {
+    const branch=/^https:\/\/www\.westfield\.com\/(?:de|en)\/austria\/scs\/(?:restaurants|geschafte|shops|unterhaltung|entertainment)\/[a-z0-9-]{1,100}\/([1-9]\d{2,9})$/.exec(deal.evidence.branchUrl);
+    if (branch) return 'scs-'+branch[1];
+  }
   const text = normalizeFingerprintText([deal.address, deal.location, deal.distance, deal.description].filter(v => typeof v === 'string').join(' '));
   const branches = uniqueMatches(text, /\b([a-z.-]*(?:strasse|str\.?|gasse|platz|weg|ring|allee))\s*(\d+[a-z]?(?:\/\d+)?)\b/g,
     m => `${m[1].replace(/str(?:asse|\.)?$/, 'str')}${m[2]}`);

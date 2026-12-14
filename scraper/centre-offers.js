@@ -8,6 +8,8 @@ import { sourceFailureFields } from './source-http-policy.js';
 const west = 'https://www.westfield.com';
 const dz = west + '/de/austria/donauzentrum';
 const scs = west + '/de/austria/scs';
+const scsName = 'Westfield Shopping City Süd';
+const scsDistance = scsName + ' (SCS), Vösendorf';
 const regional = new Map([
   ['https://wienmitte-themall.at/angebote/', ['Wien Mitte The Mall', 'article a[href*="/angebot/"]']],
   ['https://www.huma-eleven.at/de/aktuelles/angebote/', ['HUMA ELEVEN', '.double-teaser-item']],
@@ -96,6 +98,7 @@ const seeds = [
   dz+'/restaurants/offers/westfield-club-bis-40percent/174849',
   west+'/en/austria/donauzentrum/shops/offers/westfield-club-10-percent-auf-alle-produkte/128977',
   west+'/en/austria/scs/restaurants/offers/westfield-club-10percent-rabatt-auf-das-gesamte-sortiment/192033',
+  scs+'/restaurants/offers/westfield-club-bis-40percent/174850',
   scs+'/restaurants/offers/westfield-club-10percent-auf-alles/197643',
   scs+'/geschafte/offers/westfield-club-10percent-auf-alles/177195',
 ];
@@ -145,12 +148,13 @@ function westfieldTitle(headline) {
     .replace(/\bKaffee Kuchen Angebot\b/i,'Kaffee-Kuchen-Angebot').replace(/\bKaffee \+ Mehlspeise\b/i,'Kaffee und Mehlspeise'));
 }
 function candidate({id,url,brand,title,description,source,category,dates,now,proof,membershipRequired='',branchUrl=''}) {
+  const isScs=matchWest(url,offerPattern)?.[2]==='scs';
   const deal={
     id,brand,title,description,source,category,url,originSource:'member-benefits-scraper',
     type:/\b1\s*\+\s*1\b/.test(title)?'bogo':/gratis|kostenlos/i.test(title)?'gratis':'rabatt',
     ...(membershipRequired ? {membershipRequired}:{}), ...dates,
-    expires:'Gültig bis '+dates.validUntil.split('-').reverse().join('.'),city:'Wien',
-    distance:branchUrl ? 'Westfield Donau Zentrum, 1220 Wien' : source+', Wien',
+    expires:'Gültig bis '+dates.validUntil.split('-').reverse().join('.'),city:isScs?'Vösendorf':'Wien',
+    distance:isScs ? scsDistance : branchUrl ? 'Westfield Donau Zentrum, 1220 Wien' : source+', Wien',
     votes:0,hot:false,isNew:true,priority:4,qualityScore:65,needsReview:true,lastCheckedAt:now.toISOString(),
     evidence:{type:'official-centre-offer',sourceUrl:url,branchUrl,checkedAt:now.toISOString(),
       contentHash:hash(JSON.stringify([id,brand,proof,dates,branchUrl]))},
@@ -177,20 +181,35 @@ export function parseWestfieldOffer(html,url,now=new Date()) {
   const club=/westfield[\s-]+club/i.test(headline+' '+terms);
   if (!terms || !brand || brand.length>80 || headline.length>115 || terms.length>880 || !benefit.test(headline)
       || /gewinnspiel|verlosung|teilnahmebedingungen unter/i.test(headline+' '+terms)) return {reason:'unclear-terms'};
-  if (route[2]!=='donauzentrum') return {reason:'outside-vienna',brand,validUntil:dates.validUntil};
+  const isScs=route[2]==='scs';
+  if (isScs) {
+    // The exact offer route and the linked store must both identify SCS.
+    // The centre office in the footer confirms the town, never the shop pin.
+    const footer=$('footer [class*="MainFooter_centerAddress__"]');
+    const termsText=clean(headline+' '+terms);
+    if (anchor[1]!==route[1] || footer.length!==1 || nodeText(footer.find('[role="heading"]'))!==scsName
+        || !/\b2334\s+Vösendorf(?:-Süd)?\b/iu.test(nodeText(footer.find('address')))
+        || /\b(?:nur|ausschlie(?:ß|ss)lich|exklusiv)\s+(?:gültig\s+)?(?:im|in|am|beim)\s+(?:westfield\s+)?(?:donau\s?zentrum|wien|vienna)\b/i.test(termsText)
+        || /(?:nicht (?:gültig |einlösbar )?(?:in|im|bei)|ausgenommen|außer)\s+(?:der |die |dem )?(?:westfield )?(?:scs|shopping city s[üu]d|vösendorf)\b/i.test(termsText)
+        || /\b(?:scs|shopping city süd|vösendorf)\b\s+(?:(?:ist |sind )?(?:ausgeschlossen|ausgenommen)|nicht (?:gültig|einlösbar))/i.test(termsText))
+      return {reason:'unconfirmed-scs-location'};
+  }
   if (inconsistent(headline,terms,dates) || /\b(?:bis|ab|nur am)\s+(?:zum\s+)?\d{1,2}\.(?!\d{1,2}\.\d{4})/i.test(terms))
     return {reason:'conflicting-details'};
-  const action=westfieldTitle(headline);
-  const prefix=club ? 'Mit Westfield Club' : 'Im Westfield Donau Zentrum';
+  const action=isScs ? westfieldTitle(headline).replace(/\.$/,'').replace(/^Bis\s*[-–−]\s*(\d+)\s*%$/i,'bis zu $1 % Rabatt') : westfieldTitle(headline);
+  const centreName=isScs ? scsName : 'Westfield Donau Zentrum';
+  const prefix=club ? 'Mit Westfield Club' : 'Im '+centreName;
   const suffix=/ausgenommen|ausnahme/i.test(terms) ? ' (Ausnahmen gelten)' : '';
   const result=candidate({id:'benefit-centre-'+offerKey(url),url,brand,branchUrl,now,dates,proof:[headline,terms],
-    title:brand+': '+action+(club?' mit Westfield Club':'')+suffix,
-    description:prefix+' bei '+brand+(club?' im Westfield Donau Zentrum':'')+' in Wien. '+action.replace(/[.]$/,'')+'. '+terms,
+    title:brand+(isScs?' (SCS Vösendorf)':'')+': '+action+(club?' mit Westfield Club':'')+suffix,
+    description:prefix+' bei '+brand+(club?' im '+centreName:'')+(isScs?' in Vösendorf. ':' in Wien. ')+action.replace(/[.]$/,'')+'. '+terms,
     category:route[3]==='restaurants'?'essen':/unterhaltung|entertainment/.test(route[3])?'freizeit':'shopping',
-    source:club?'Westfield Club':'Westfield Donau Zentrum',membershipRequired:club?'Westfield Club':''});
+    source:club?'Westfield Club':centreName,membershipRequired:club?'Westfield Club':''});
   // Official store locators in reviews/map-location-catalog.json. Entries
   // in different wings have different numbers. Never use a mall-wide pin.
-  const venues={
+  const venues=isScs ? {
+    '72069':['Nordsee Restaurant','nordsee-at-1438','Shopping City Süd, 2334 Vösendorf'],
+  } : {
     '72333':['NORDSEE','nordsee-at-1427','Wagramer Straße 94, Top 710, 1220 Wien'],
     '72305':['Aida Café-Konditorei','aida-official-1227','Wagramer Straße 81, 1220 Wien'],
   };
@@ -256,6 +275,14 @@ export async function verifyCentreOffer(deal,{now,fetchPage,cache}) {
         clean(fresh.address)!==clean(deal.address) || fresh.evidence.catalogLocationId!==evidence.catalogLocationId ||
         ['id','brand','type','category','source','originSource','title','description','membershipRequired','validFrom','validUntil','validOn'].some(k=>clean(deal[k])!==clean(fresh[k])))
       return {ok:false,reason:'centre-offer-changed-or-inactive'};
+    // This result only exists after a successful same-run fetch, including
+    // store, centre and terms verification. Never trust a saved eligibility flag.
+    if (matchWest(url,offerPattern)?.[2]==='scs') {
+      if (deal.city!==fresh.city || deal.distance!==fresh.distance || deal.viennaEvidence?.verified===true ||
+          ['postcode','zip','zipCode','addressLocality','venueAddress','streetAddress','lat','lng','lon'].some(k=>clean(deal[k])))
+        return {ok:false,reason:'conflicting-scs-location'};
+      return {ok:true,current:true,deal:fresh,verifiedScs:true};
+    }
     return {ok:true,current:true,deal:fresh};
   } catch(error) {return {ok:false,reason:'centre-source-unavailable',...sourceFailureFields(error)};}
 }
@@ -278,7 +305,7 @@ function historicalKey(e) {
 export async function collectCentreOffers({client,previous={},live=[],moderation={},indexed=[],now=new Date(),maxDeals=80}) {
   const at=now.toISOString(), start=client.requests, pending=previous.deals || [], prior=previous.centreReport || {};
   const report={checkedAt:at,complete:false,pages:[],directories:{},held:[],knownLive:0,moderated:0};
-  const known=new Set(live.map(historicalKey).filter(Boolean));
+  const known=new Set(live.map(historicalKey).filter(Boolean)), freshDirectories=new Set();
   const blocked=new Set([...(moderation.hiddenDeals||[]),...(moderation.blockedUrls||[])].map(historicalKey).filter(Boolean));
   const old=prior.attempts || {}, attempts=Object.fromEntries(Object.entries(old).filter(([url,time])=>regionalDetail(url)&&Date.parse(time)>+now-30*86400000).slice(-80)), deals=[], touched=new Set(), hints=[];
   const age=url=>Date.parse(old[url])||0;
@@ -305,9 +332,11 @@ export async function collectCentreOffers({client,previous={},live=[],moderation
       } else if (offerKey(url) || regionalDetail(url)) {
         const result=regionalDetail(url)?parseRegionalDetail(html,url,now):parseWestfieldOffer(html,url,now);
         if (result.deal && matchWest(url,offerPattern)?.[3]==='restaurants') {
-          const directory=report.directories.donauzentrum;
+          const center=matchWest(url,offerPattern)[2];
+          const directory=report.directories[center];
           const id=matchWest(result.deal.evidence.branchUrl,storePattern)?.[5];
-          if (directory?.checkedAt!==at || !directory.entries.some(entry=>matchWest(entry.url,storePattern)?.[5]===id &&
+          if (!freshDirectories.has(center) || !directory.entries.some(entry=>matchWest(entry.url,storePattern)?.[2]===center &&
+             matchWest(entry.url,storePattern)?.[5]===id &&
              clean(entry.name).toLowerCase()===clean(result.deal.brand).toLowerCase())) {
             row.status='branch-unconfirmed';report.held.push({url,reason:row.status});return;
           }
@@ -322,6 +351,7 @@ export async function collectCentreOffers({client,previous={},live=[],moderation
           const center=matchWest(url,indexPattern)[1];
           const entries=parseWestfieldDirectory(html,url);
           if (!entries.length) throw Error('Empty directory');
+          freshDirectories.add(center);
           report.directories[center]={checkedAt:at,entries}; row.status='directory';row.entries=entries.length;
         }
       }
@@ -334,33 +364,39 @@ export async function collectCentreOffers({client,previous={},live=[],moderation
     const prev=prior.directories?.[center];
     if (prev?.entries?.length) report.directories[center]=prev;
   }
-  await visit(dz+'/restaurants');
+  // Give the less recently read directory the first slot on a tight day.
+  const directories=[dz+'/restaurants',scs+'/restaurants'];
+  // Both attempts usually carry the same run timestamp. Alternate ties.
+  if(prior.pages?.[0]?.url===directories[0]) directories.reverse();
+  const [first,second]=oldest(directories);
+  await visit(first);
   const queue=offerLinks([...hints,...indexed,...seeds,...(prior.links||[]),...pending.map(d=>d.url)]).slice(0,240);
   const todo=oldest(queue.filter(url=>{
     if (known.has(offerKey(url))) {report.knownLive++;return false;}
     if (blocked.has(offerKey(url))) {report.moderated++;return false;}
     return true;
   }));
-  const vienna=todo.filter(url=>offerKey(url).startsWith('donauzentrum-'));
-  const other=todo.filter(url=>offerKey(url).startsWith('scs-'));
-  for(const url of vienna.slice(0,5)) await visit(url);
-  await visit(scs+'/restaurants');
+  const offersFor=directory=>todo.filter(url=>matchWest(url,offerPattern)[2]===matchWest(directory,indexPattern)[1]);
+  const firstOffers=offersFor(first), secondOffers=offersFor(second);
+  const ordered=Array.from({length:Math.max(firstOffers.length,secondOffers.length)},(_,i)=>[firstOffers[i],secondOffers[i]]).flat().filter(Boolean);
+  if (firstOffers.length) await visit(firstOffers[0]);
+  await visit(second);
+  for(const url of ordered.slice(0,8)) await visit(url);
   const indexes=oldest([dz+'/angebote',scs+'/angebote',dz+'/club',scs+'/club']);
   const regionalSites=oldest(regional.keys());
   await visit(indexes[0]);
   await visit(regionalSites[0]);
-  if (other.length) await visit(other[0]);
   const branches=center=>oldest((report.directories[center]?.entries||[]).map(d=>d.url)
     .filter(url=>matchWest(url,storePattern)?.[2]===center));
   const local=branches('donauzentrum'), nearby=branches('scs');
   if (local.length) await visit(local[0]);
   if (nearby.length) await visit(nearby[0]);
-  for(const url of [...vienna.slice(5),...regionalSites.slice(1),...indexes.slice(1),...local.slice(1),...other.slice(1),...nearby.slice(1)]) {
+  for(const url of [...ordered.slice(8),...regionalSites.slice(1),...indexes.slice(1),...local.slice(1),...nearby.slice(1)]) {
     if (!client.remaining) break;
     await visit(url);
   }
   report.links=offerLinks([...hints,...queue]).slice(0,240);
-  for (const url of [...report.links,...regionalSites,...indexes,...local,...nearby]) {
+  for (const url of [...directories,...report.links,...regionalSites,...indexes,...local,...nearby]) {
     if (!attempts[url] && Number.isFinite(Date.parse(old[url]))) attempts[url]=old[url];
   }
   report.attempts=attempts;
