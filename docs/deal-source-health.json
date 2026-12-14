@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T20:03:04.109Z",
+  "generatedAt": "2026-12-14T20:28:15.781Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,19 +54,19 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T19:56:36.067Z",
-      "lastPublicCheck": "2026-12-14T19:50:24.281Z",
+      "feedbackUpdatedAt": "2026-12-14T20:26:59.860Z",
+      "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 16,
+        "confirmedSlack": 20,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 659,
-    "uniqueCandidates": 632,
-    "distinctCandidates": 644,
+    "totalCandidates": 661,
+    "uniqueCandidates": 634,
+    "distinctCandidates": 646,
     "duplicateClusters": 12,
     "topHealthySources": [
       {
@@ -76,16 +76,16 @@
         "totalDeals": 35
       },
       {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 55,
-        "totalDeals": 3
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 100
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 51,
+        "totalDeals": 3
       }
     ],
     "topMissionSources": [
@@ -117,7 +117,7 @@
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 53,
-        "totalDeals": 22
+        "totalDeals": 24
       }
     ],
     "topCoverageSources": [
@@ -138,9 +138,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 49,
+        "coverageScore": 48,
         "totalDeals": 76,
-        "fresh1dCount": 10
+        "fresh1dCount": 8
       },
       {
         "sourceKey": "gutscheine",
@@ -409,99 +409,6 @@
       "sourceWeightScore": 47
     },
     {
-      "sourceKey": "firecrawl2",
-      "file": "deals-pending-firecrawl2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 3 - Consumables",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 1,
-      "fresh7dCount": 3,
-      "viennaCount": 1,
-      "foodDrinkCount": 0,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
-        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
-        "Manner: The iconic pink Manner Christmas Tram is spreading Christmas magic around Vienna's Ringstrasse - and it's completely F"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-14T10:39:41.061Z",
-        "finishedAt": "2026-12-14T10:41:57.510Z",
-        "observedAt": "2026-12-14T10:41:57.510Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
-        "counts": {
-          "rawCandidates": 6,
-          "normalizedCandidates": 5,
-          "verifiedCandidates": 4,
-          "previousDeals": 2,
-          "acceptedDeals": 4,
-          "rejectedDeals": 4,
-          "retained": 2
-        },
-        "durationMs": 136449,
-        "rejectedByReason": {
-          "missing-concrete-offer": 1,
-          "post-verification-rejected": 3
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-14T10:41:57.510Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 55,
-      "missionFitScore": 39,
-      "coverageScore": 9,
-      "precisionScore": 48,
-      "sourceWeightScore": 39
-    },
-    {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
@@ -618,6 +525,100 @@
       "sourceWeightScore": 49
     },
     {
+      "sourceKey": "firecrawl2",
+      "file": "deals-pending-firecrawl2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 3 - Consumables",
+      "totalDeals": 3,
+      "uniqueDeals": 3,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 3,
+      "viennaCount": 1,
+      "foodDrinkCount": 0,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "WIENXTRA: Dein Wochenende in Wien muss nicht teuer sein! Wir haben für euch die besten gratis & budgetfriendly Wochenendtipps von 10. bis 1",
+        "Moventwien: Heute in Wien für 0 € unterwegs? ✨ Entdecke gratis Events, Galerien, Parks & Student-Spots, die heute offen sind – live in dein",
+        "Manner: The iconic pink Manner Christmas Tram is spreading Christmas magic around Vienna's Ringstrasse - and it's completely F"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-14T10:39:41.061Z",
+        "finishedAt": "2026-12-14T10:41:57.510Z",
+        "observedAt": "2026-12-14T10:41:57.510Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl2.json",
+        "counts": {
+          "rawCandidates": 6,
+          "normalizedCandidates": 5,
+          "verifiedCandidates": 4,
+          "previousDeals": 2,
+          "acceptedDeals": 4,
+          "rejectedDeals": 4,
+          "retained": 2
+        },
+        "durationMs": 136449,
+        "rejectedByReason": {
+          "missing-concrete-offer": 1,
+          "post-verification-rejected": 3
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-14T10:41:57.510Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.3,
+      "foodDrinkRate": 0,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 51,
+      "missionFitScore": 33,
+      "coverageScore": 8,
+      "precisionScore": 44,
+      "sourceWeightScore": 35
+    },
+    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
@@ -626,7 +627,7 @@
       "uniqueDeals": 68,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 8,
-      "fresh1dCount": 10,
+      "fresh1dCount": 8,
       "fresh7dCount": 64,
       "viennaCount": 67,
       "foodDrinkCount": 46,
@@ -657,12 +658,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 5,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 5,
         "confirmedApproved": 0,
-        "observedPublic": null
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 79,
+        "confirmedSlack": 84,
         "confirmedApproved": 6,
         "observedPublic": 3
       },
@@ -725,7 +726,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 51,
-      "coverageScore": 49,
+      "coverageScore": 48,
       "precisionScore": 65,
       "sourceWeightScore": 53
     },
@@ -1730,7 +1731,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 47,
+        "confirmedSlack": 33,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -1864,15 +1865,15 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 22,
-      "uniqueDeals": 22,
+      "totalDeals": 24,
+      "uniqueDeals": 24,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 20,
-      "promoCount": 16,
+      "foodDrinkCount": 22,
+      "promoCount": 17,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
@@ -1917,11 +1918,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 50.7,
+      "averageQualityScore": 50.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 16
+          "count": 18
         },
         {
           "value": "kaffee",
@@ -1935,11 +1936,11 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 14
+          "count": 15
         },
         {
           "value": "rabatt",
-          "count": 6
+          "count": 7
         },
         {
           "value": "freebie",
@@ -1954,9 +1955,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 53,
-      "coverageScore": 18,
+      "coverageScore": 19,
       "precisionScore": 54,
-      "sourceWeightScore": 38
+      "sourceWeightScore": 39
     },
     {
       "sourceKey": "flights",
@@ -1968,7 +1969,7 @@
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 7,
+      "fresh7dCount": 0,
       "viennaCount": 0,
       "foodDrinkCount": 0,
       "promoCount": 0,
@@ -1988,14 +1989,14 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 7,
-        "confirmedApproved": 5,
-        "observedPublic": 5
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0,
       "viennaRate": 0,
       "foodDrinkRate": 0,
       "promoRate": 0,
@@ -2015,6 +2016,7 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale",
@@ -2115,7 +2117,7 @@
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 3,
+      "fresh7dCount": 0,
       "viennaCount": 3,
       "foodDrinkCount": 0,
       "promoCount": 0,
@@ -2142,7 +2144,7 @@
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0,
       "viennaRate": 1,
       "foodDrinkRate": 0,
       "promoRate": 0,
@@ -2162,6 +2164,7 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
@@ -2342,7 +2345,7 @@
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 1,
+      "fresh7dCount": 0,
       "viennaCount": 1,
       "foodDrinkCount": 0,
       "promoCount": 0,
@@ -2367,7 +2370,7 @@
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0,
       "viennaRate": 1,
       "foodDrinkRate": 0,
       "promoRate": 0,
@@ -2387,6 +2390,7 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
