@@ -8,6 +8,15 @@ export const TIKTOK_OBSERVED_AUTH_ORIGINS = Object.freeze([
 const MAIN_ORIGIN = 'https://www.tiktok.com';
 const MAX_BODY_BYTES = 32768;
 
+// The provider also reports throttling on other Passport calls. A block
+// applies to the whole sign-in, even when the form endpoint was not recognized.
+export function recordTikTokAuthStop(block, { errorCategory, httpStatus, retryAfterProvided }) {
+  if (retryAfterProvided) block.retryAfter = true;
+  if (httpStatus === 429 || errorCategory === 'rate-limited') block.rateLimited = true;
+  if (errorCategory === 'challenge-required') block.challenge = true;
+  if (errorCategory === 'otp-required') block.otp = true;
+}
+
 export function recognizedTikTokAuthOrigin(value) {
   try {
     const url = new URL(value);

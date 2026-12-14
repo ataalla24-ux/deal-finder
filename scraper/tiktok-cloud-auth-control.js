@@ -18,6 +18,11 @@ export function cloudLoginAdmission(state, { now = new Date(), env = process.env
   if (!state || state.version !== 1 || state.bootstrapId !== TIKTOK_AUTH_BOOTSTRAP_ID
       || state.attempt !== null || !Number.isFinite(Date.parse(state.notBefore))) return 'bootstrap-not-armed';
   if (!Number.isFinite(+now) || +now < Math.max(Date.parse(state.notBefore), Date.parse(TIKTOK_AUTH_NOT_BEFORE))) return 'local-login-pause';
+  if ('expiresAt' in state && (!Number.isFinite(Date.parse(state.expiresAt)) || +now >= Date.parse(state.expiresAt))) return 'bootstrap-expired';
+  if (state.previousAttempt && (state.previousAttempt.outcome !== 'rate-limited'
+      || state.previousAttempt.retryAfterProvided !== false
+      || !Number.isFinite(Date.parse(state.previousAttempt.completedAt))
+      || +now < Date.parse(state.previousAttempt.completedAt) + 86400000)) return 'previous-login-hold';
   if (!keyAvailable) return 'session-key-unavailable';
   if (!credentialsAvailable) return 'missing-credentials';
   return 'eligible-once';
@@ -26,6 +31,8 @@ export function cloudLoginAdmission(state, { now = new Date(), env = process.env
 export function claimCloudLogin(state, options) {
   if (cloudLoginAdmission(state, options) !== 'eligible-once') throw new Error('cloud-login-not-admitted');
   return { version: 1, bootstrapId: state.bootstrapId, notBefore: state.notBefore,
+    ...(state.previousAttempt ? { previousAttempt: state.previousAttempt } : {}),
+    ...(state.expiresAt ? { expiresAt: state.expiresAt } : {}),
     attempt: { runId: options.env.GITHUB_RUN_ID, claimedAt: options.now.toISOString(), outcome: 'claimed', completedAt: null } };
 }
 export function completeCloudLogin(state, { runId, outcome, now = new Date() }) {

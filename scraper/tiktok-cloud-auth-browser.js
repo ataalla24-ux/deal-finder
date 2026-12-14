@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { runBoundedTikTokLogin } from './tiktok-cloud-login-guard.js';
 import { createTikTokLoginAdapter } from './tiktok-cloud-login-browser.js';
-import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, sanitizeTikTokPassportResponse, classifyTikTokLoginErrorText } from './tiktok-cloud-login-diagnostics.js';
+import { TIKTOK_OBSERVED_AUTH_ORIGINS, recognizedTikTokAuthOrigin, sanitizeTikTokPassportResponse, classifyTikTokLoginErrorText, recordTikTokAuthStop } from './tiktok-cloud-login-diagnostics.js';
 
 import { cloudBrowserEnvironment } from './tiktok-cloud-session-runtime.js';
 import { captureTikTokStorageState, encryptTikTokSession } from './tiktok-cloud-session.js';
@@ -74,11 +74,7 @@ try {
           const body = length > 32768 ? '' : await response.text();
           const safe = sanitizeTikTokPassportResponse({ url: u.href, status: response.status(), body });
           report.passportResponses.push({ endpoint, afterSubmit, retryAfterProvided, ...safe });
-          if (endpoint === 'credential-login' && afterSubmit) {
-            if (safe.errorCategory === 'rate-limited') providerBlock.rateLimited = true;
-            if (safe.errorCategory === 'challenge-required') providerBlock.challenge = true;
-            if (safe.errorCategory === 'otp-required') providerBlock.otp = true;
-          }
+          recordTikTokAuthStop(providerBlock, safe);
         } catch { report.passportResponses.push({ endpoint, afterSubmit, httpStatus: response.status(), errorCode: null, errorCategory: 'unreadable-response' }); }
       })());
     });
@@ -135,6 +131,11 @@ try {
       } catch { report.visibleErrorCategory = 'unavailable'; }
       report.providerBlock = providerBlock;
       const final = report.finalUi;
+      if (providerBlock.rateLimited || providerBlock.retryAfter || providerBlock.challenge || providerBlock.otp) {
+        report.authenticated = false;
+        report.outcome = providerBlock.rateLimited || providerBlock.retryAfter ? 'rate-limited'
+          : providerBlock.challenge ? 'challenge-required' : 'otp-required';
+      }
       if (report.authenticated && (!final?.authenticated || !final.trustedOrigin || final.challenge || final.otp || final.rateLimited)) {
         report.authenticated = false;
         report.outcome = 'authentication-no-longer-verified';

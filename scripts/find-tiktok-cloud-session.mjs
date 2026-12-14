@@ -17,4 +17,12 @@ try {
   }
 } catch { status = 'unavailable'; }
 fs.appendFileSync(process.env.GITHUB_OUTPUT, `status=${status}\n`);
+try {
+  const previous = JSON.parse(fs.readFileSync('docs/tiktok-scanner-report.json', 'utf8'));
+  const id = String(previous.runProvenance?.runId || '');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date());
+  if (previous.dailyCoverage?.day === today && /^\d+$/.test(id) && id !== process.env.GITHUB_RUN_ID) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, 'volume_run_id=' + id + '\n');
+  }
+} catch { /* An absent report cannot prove previous coverage. */ }
 console.log(`TikTok encrypted-session lookup: ${status}`);

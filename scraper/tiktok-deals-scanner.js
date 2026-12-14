@@ -1,4 +1,5 @@
 import { readVerifiedTikTokFocusOriginals } from './tiktok-public-index-queries.js';
+import { startDailyTikTokCounter } from './tiktok-daily-coverage.js';
 import { restoreVerifiedTikTokSession, cloudBrowserEnvironment, mergeTikTokPublicCandidateLinks } from './tiktok-cloud-session-runtime.js';
 import { authenticatedTikTokSearchPrevious, tikTokPublicPostRetryAt } from './tiktok-search-discovery.js';
 import '../sentry/instrument.mjs';
@@ -1676,6 +1677,7 @@ async function main() {
   let previousReport = {};
   try { previousReport = JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8')); } catch {}
   const started = new Date(scannerStartedAt);
+  const dayCounter = startDailyTikTokCounter(previousReport, started);
   const originalInspections = createTikTokOriginalInspections(previousReport.originalInspections, {
     now: started, maxAgeDays: CONFIG.maxAgeDays,
   });
@@ -1749,6 +1751,7 @@ async function main() {
     console.log(`🔎 TikTok API candidates: ${apiDiscovery.rows.length}`);
     for (const item of apiDiscovery.rows) {
       const { deal, reason } = buildDealFromPost(item.data.url, item.data);
+      if (item.data.timeDateTime && item.data.description?.trim()) dayCounter.observe(item.data.url);
       if (cloudSession.authenticated) {
         // Search metadata only selects links. A separate anonymous browser must
         // verify the exact public original before a deal or caption is exported.
@@ -1874,6 +1877,7 @@ async function main() {
           visit.originalUrl = data.url;
           const published = parseDateFromPost(data)?.date;
           visit.dated = Boolean(published);
+          if (published && canonicalSocialPostKey(data.url) === canonicalSocialPostKey(url)) dayCounter.observe(data.url);
           visit.currentVienna = published && isCurrentPost(published)
             && Boolean(extractViennaEvidence([data.title, data.description].filter(Boolean).join(' ')));
         }
@@ -2028,6 +2032,14 @@ async function main() {
     rejected: finalRejected.slice(0, 250),
   };
 
+  const volume = dayCounter.finish(new Date(payload.lastUpdated));
+  report.dailyCoverage = volume.summary;
+  if (volume.receipt && process.env.RUNNER_TEMP) {
+    const destination = path.join(process.env.RUNNER_TEMP, 'tiktok-volume-output');
+    fs.mkdirSync(destination, { mode: 0o700, recursive: true });
+    writeJsonAtomic(path.join(destination, 'volume.json'), volume.receipt);
+  }
+  console.log('TikTok Vienna day coverage:', JSON.stringify(volume.summary));
   if (!report.outputPreserved) writeJsonAtomic(OUTPUT_PATH, payload);
   writeJsonAtomic(REPORT_PATH, report);
   writeJsonAtomic(MEDIA_CACHE_PATH, {
