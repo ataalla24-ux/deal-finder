@@ -8,6 +8,7 @@ import { parseExpiryShape } from '../scraper/expiry-utils.js';
 import { resolveCommunityYearlessDate } from '../scraper/community-review-utils.js';
 import { assessLiveDealDuplicates } from './live-deal-duplicates.mjs';
 import { auditLiveDealSourceConsistency } from './live-deal-source-consistency.mjs';
+import { assessPublishedSources, proofCounts } from './live-offer-proof.mjs';
 import { computeDealsFeedVersion } from './deals-feed-contract.mjs';
 import { redactPublishedCommunityDraft } from './community-public-boundary.mjs';
 import { stripEnrichmentNotice } from '../scraper/deal-enrichment-state.js';
@@ -58,7 +59,9 @@ const assessedCoreFields = ['id','url','sourceUrl','evidencePostUrl','brand','ti
   'expiresOriginal','expiryDisplayText','flight','metaGraphCaption','metaGraphOcrText','postCaption',
   'sourcePublishedAt','sourcePublishedAtSource','approvedAt','approvedExpiryEvidence',
   'forceKeep','liveForceKeep','campaignId','liveEditedFields','slackEditedFields',
-  'discount','discountPercent','price','originalPrice','minimumSpend','conditions','promotionEvidence'];
+  'discount','discountPercent','price','originalPrice','minimumSpend','conditions','promotionEvidence',
+  'couponCode','metaGraphMediaId','metaGraphIsRepost','metaGraphBlockingReason','metaGraphVerifiedAt',
+  'metaGraphVerified','metaGraphAccepted','ownerUsername','merchantUsername','sourceAccountType','evidence'];
 function assessedCoreHash(deals) {
   return hash(deals.map(original => {
     const deal = sanitizePublicDealText({ ...original });
@@ -405,7 +408,16 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     recovery.previous.recoveryProvenance = recovery.provenance;
     restored.push({ id: recovery.id, kind: recovery.previous.kind, provenance: recovery.provenance });
   }
-  const report = { version: 1, checkedAt: now.toISOString(), inputFeedVersion: computeDealsFeedVersion(input),
+  // Advisory only. Run after all approval, recovery, expiry, copy and duplicate
+  // decisions so no new evidence classification can relax a publication gate.
+  const sourceAssessment = assessPublishedSources(deals, { now, root, sourceRows, sourceEvidence, state, delivery,
+    expiry:afterCorrections.report.expiry,
+    pendingFlights:read(root, 'docs/deals-pending-flights.json', {}),
+    archivedFlights:read(root, 'reviews/flight-offer-observations.json', {}),
+    binding:deal => hash([recoveryFingerprint(deal), editFingerprint(deal,edits),
+      deal.pipelineLifecycle?.manualDecisionAt, deal.pipelineLifecycle?.publishedAt, deal.sourcePublishedAt]) });
+  assertCoverage(sourceAssessment.rows, deals, 'Source assessment');
+  const report = { version: 1, checkedAt: now.toISOString(), sourceAssessment, inputFeedVersion: computeDealsFeedVersion(input),
     assessedCount: input.length, finalCount: deals.length, assessedIds: input.map(deal => deal.id),
     finalIds: deals.map(deal => deal.id), finalAssessedCoreHash: assessedCoreHash(deals), source: sourceRows, duplicates,
     expiry: { initial: maintenance.report.expiry, afterCorrections: afterCorrections.report.expiry }, expired: maintenance.report.hidden,
@@ -435,6 +447,10 @@ export function finalizeIntegrityStatus({ root = process.cwd(), now = new Date()
   if (!Array.isArray(deals) || hash(deals.map(deal => deal.id).sort()) !== hash([...report.finalIds].sort()))
     throw Error('Integrity assessment does not cover the final feed');
   if (assessedCoreHash(deals) !== report.finalAssessedCoreHash) throw Error('Integrity assessment no longer matches final offer content');
+  assertCoverage(report.sourceAssessment?.rows, deals, 'Source assessment');
+  const sourceAssessment = proofCounts(report.sourceAssessment.rows);
+  if (Object.entries(sourceAssessment).some(([key,value]) => report.sourceAssessment[key] !== value))
+    throw Error('Source assessment counts no longer match the final feed');
   const policy = read(root, INTEGRITY_POLICY, {});
   const status = { version: 1, checkedAt: report.checkedAt, publishedFeedVersion: computeDealsFeedVersion(deals),
     assessmentInputFeedVersion: report.inputFeedVersion, assessedCount: report.assessedCount, liveCount: deals.length,
@@ -446,7 +462,9 @@ export function finalizeIntegrityStatus({ root = process.cwd(), now = new Date()
     lieferandoEndedQuarantined: report.quarantined.filter(row => row.kind === 'lieferando-current-offer-ended').length,
     lieferandoRestored: report.lieferando?.restored?.length || 0,
     corrected: new Set(report.corrections.map(row => row.id)).size,
-    reviewRequired: report.reviewIds.length,
+    // Keep the existing safety queue separate. This may also include protected
+    // edits or duplicate reviews and is not a count of missing evidence.
+    reviewRequired: report.reviewIds.length, sourceAssessment,
     expectedCheckIntervalMinutes: policy.expectedCheckIntervalMinutes,
     staleAfter: new Date(Date.parse(report.checkedAt) + 2 * policy.expectedCheckIntervalMinutes * 60000).toISOString(),
     sourceVerification: policy.lieferandoFreshness?.enabled === true

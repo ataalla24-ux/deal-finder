@@ -795,7 +795,7 @@ async function main() {
     if (integrity.enabled) {
       options.patterns.push(...INTEGRITY_OUTPUTS, 'reviews/automatic-deal-maintenance-state.json');
       if (statusChanged('reviews/maintenance-source-evidence.json')) options.patterns.push('reviews/maintenance-source-evidence.json');
-      console.log(`Live integrity: ${integrity.report.assessedCount} checked, ${integrity.report.expired.length} expired, ${integrity.report.quarantined.length} quarantined, ${integrity.report.reviewIds.length} need source review`);
+      console.log(`Live integrity: ${integrity.report.assessedCount} checked, ${integrity.report.expired.length} expired, ${integrity.report.quarantined.length} quarantined, ${integrity.report.reviewIds.length} safety reviews, ${integrity.report.sourceAssessment.partial} incomplete source receipts`);
     }
   }
   if (includesDealsFeed && !integrity?.enabled && !statusChanged(dealsPath)) {
@@ -948,6 +948,12 @@ async function main() {
     // Even a report-only sweep must not publish a clean status over a newer
     // feed, source observation, policy, owner edit, or recovery decision.
     const integrityPaths = [...new Set([...MAP_INPUT_FILES, ...INTEGRITY_OUTPUTS,
+      'scripts/live-offer-proof.mjs', 'scripts/offer-proof-normalization.mjs', 'scripts/flight-offer-proof.mjs',
+      'scripts/provider-offer-proof.mjs', 'scripts/social-offer-proof.mjs', 'scripts/community-public-boundary.mjs',
+      'docs/deals-pending-flights.json', 'docs/deals-pending-member-benefits.json',
+      'reviews/flight-offer-observations.json', 'reviews/historical-offer-facts.json',
+      'reviews/2026-12-13-daily-blog.json', 'reviews/2026-12-14-daily-blog.json',
+      'reviews/public-shopping-coupons-2026-11-06.json', 'reviews/deal-redemptions.json',
       'scripts/live-deal-edits-lib.mjs', 'scraper/source-backed-quality.js',
       'scraper/approval-two-stage.js', 'scraper/approval-reviewed-source-copy.js',
       'scraper/pre-publication-title.js', 'scraper/deal-card-editor.js'])];

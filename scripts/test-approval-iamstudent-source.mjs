@@ -411,6 +411,10 @@ test('targeted and ordinary approval runners prepare source copy before publishi
           assert.equal(live.pipelineLifecycle.stage, 'published');
           assert.ok(live.pipelineLifecycle.publishedAt);
           assert.ok(live.approvedAt);
+          const cache = JSON.parse(readFileSync(join(temp, 'reviews/maintenance-source-evidence.json'), 'utf8'));
+          assert.equal(cache.entries[url].text, extract().caption);
+          assert.equal(cache.entries[url].brand, live.brand);
+          assert.equal(live.approvalSourceEvidence, undefined);
           assert.equal(read('deals-pending-all.json').deals.length, 0);
         }
       }

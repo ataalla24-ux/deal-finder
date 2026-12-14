@@ -1051,6 +1051,13 @@ async function validateApprovalCandidates(deals, options = {}) {
     });
     if (receipt) deal.approvedExpiryEvidence = receipt;
   }
+  // Keep the already inspected source through the moderation and photo gates.
+  // This map is process-local, never part of a public deal or pending draft.
+  if (!options.preflight && options.approvalSources instanceof Map) for (const deal of validation.allowedDeals) {
+    if (!existingIds.has(deal.id) && humanApproved(deal) && !isCommunitySubmission(deal)
+      && sourceEvidence.has(deal.id) && !deal.enrichmentFields?.includes('description'))
+      options.approvalSources.set(deal.id, { observedAt:now, evidence:sourceEvidence.get(deal.id), brand:deal.brand });
+  }
   const cacheCandidates = validation.allowedDeals.filter(deal => deal.enrichmentFields?.includes('description') && sourceEvidence.has(deal.id));
   if (!options.preflight && cacheCandidates.length) {
     const { createMaintenanceSourceEntry } = await import('../scripts/refresh-maintenance-evidence.mjs');
@@ -1101,6 +1108,29 @@ async function validateApprovalCandidates(deals, options = {}) {
   }
   if (inputsChanged) fs.writeFileSync(path.join(ROOT, 'reviews/enrichment-inputs.json'), JSON.stringify(enrichmentInputs, null, 2) + '\n');
   return restorePending(readiness.validation);
+}
+
+// Complete cards also need an original source at publication. Reuse the
+// existing checked URL, parser and clock. Do not retry or renew a hold.
+async function retainPublishedSources(deals, observations) {
+  if (!observations.size) return;
+  const { createMaintenanceSourceEntry } = await import('../scripts/refresh-maintenance-evidence.mjs');
+  const file = path.join(ROOT, 'reviews/maintenance-source-evidence.json');
+  const cache = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { version:1, entries:{} };
+  let changed = false;
+  for (const deal of deals) {
+    const observed = observations.get(deal.id);
+    if (!observed || observed.brand !== deal.brand || deal.pipelineLifecycle?.stage !== 'published'
+      || deal.pipelineLifecycle.manualDecision !== 'approved' || isCommunitySubmission(deal)) continue;
+    const entry = createMaintenanceSourceEntry(deal, observed.evidence, observed.observedAt);
+    if (!entry) continue;
+    const previous = cache.entries[deal.url];
+    if (previous && (!(Date.parse(previous.checkedAt) < +observed.observedAt)
+      || previous.nextAttemptAt && !(Date.parse(previous.nextAttemptAt) <= +observed.observedAt))) continue;
+    cache.entries[deal.url] = entry;
+    changed = true;
+  }
+  if (changed) fs.writeFileSync(file, JSON.stringify(cache, null, 2) + '\n');
 }
 
 function recoverTargetedCommunityDeal(message, event, sourceDeals, botUserId) {
@@ -1606,7 +1636,8 @@ async function runTargetedApproval({ moderation, botUserId }) {
     return true;
   }
 
-  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal]);
+  const approvalSources = new Map();
+  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal], { approvalSources });
   if (approvalValidation.allowedDeals.length === 0) {
     const reasons = ensureArray(approvalValidation.results[0]?.decision?.reasons);
     persistReviewDecision(reviewFeedback, manuallyApprovedDeal, 'approved', {
@@ -1664,6 +1695,7 @@ async function runTargetedApproval({ moderation, botUserId }) {
     });
   }
   const mergedApproved = mergeApprovedDeals(existingApprovedDeals, publishedDeals);
+  await retainPublishedSources(mergedApproved, approvalSources);
   saveDealsJson(mergedApproved);
   savePendingRemaining(remainingPending);
   for (const deal of publishedDeals) {
@@ -1910,7 +1942,8 @@ async function main() {
     return;
   }
 
-  const approvalValidation = await validateApprovalCandidates(approved);
+  const approvalSources = new Map();
+  const approvalValidation = await validateApprovalCandidates(approved, { approvalSources });
   const validationBlockedReasons = formatApprovalValidationReasons(approvalValidation);
   for (const result of ensureArray(approvalValidation.results).filter((entry) => !entry?.decision?.allowed)) {
     const blockedDeal = result.deal;
@@ -1976,7 +2009,7 @@ async function main() {
     });
   }
   const mergedApproved = mergeApprovedDeals(existingApprovedDeals, publishedDeals);
-
+  await retainPublishedSources(mergedApproved, approvalSources);
   saveDealsJson(mergedApproved);
   const remainingPending = mergeRemainingPendingQueue([...queuedDeals, ...deferredPendingDeals], approvalCheckDeals, unapproved);
   savePendingRemaining(remainingPending);

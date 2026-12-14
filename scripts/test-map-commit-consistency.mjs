@@ -303,7 +303,9 @@ test('metadata integrity fallback rejects a dirty live feed that the writer did 
 });
 
 test('metadata integrity fallback cannot publish over a concurrent source observation or feed change', t => {
-  for (const file of ['docs/instagram-graph-post-evidence.json', FEED]) {
+  for (const file of ['docs/instagram-graph-post-evidence.json', FEED, 'docs/deals-pending-flights.json',
+    'docs/deals-pending-member-benefits.json', 'reviews/historical-offer-facts.json',
+    'reviews/flight-offer-observations.json', 'scripts/live-offer-proof.mjs', 'scripts/provider-offer-proof.mjs']) {
     const f = fixture(t, { integrity: true }); denyNetwork(f);
     write(f.local, 'reviews/slack-live-deal-list-state.json', { fixture: true });
     publishRemote(f, file, file === FEED ? { deals: [{ id: 'base', title: 'Newer offer' }] } : { posts: [], padding: 'new proof' });

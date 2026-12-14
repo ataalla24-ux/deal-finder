@@ -33,6 +33,16 @@ const reviewablePublicCopy = (deal, now) => {
     || !fields.some(key => key.startsWith('valid') || key.startsWith('expir'))
       && ![deal.expires, deal.validOn, deal.validUntil, deal.expiresOriginal].some(clean);
 };
+// An already complete card can lose its source when the 24-hour cache expires.
+// Only extend the existing quality rotation to exact approved public URLs and
+// reviewed Wolt menus. Never fall back to menu HTML for Lieferando discovery.
+const reviewableProof = (deal, now) => (publicSupported(deal.url)
+    || /^https:\/\/wolt\.com\//.test(deal.url) && isReviewedDeliveryMenu(deal))
+  && editableSource(deal) && !deal.liveForceKeep && !editedCopyFields(deal).length
+  && !pendingDescription(deal) && clean(deal.brand) && clean(deal.title)
+  && typeof deal.approvedAt === 'string' && Date.parse(deal.approvedAt) <= +now
+  && (!deal.pipelineLifecycle || deal.pipelineLifecycle.stage === 'published'
+    && deal.pipelineLifecycle.manualDecision === 'approved');
 const sameMerchant = (left, right, url) => identity(left) === identity(right)
   || url === 'https://www.drei.at/de/dreiplus/ersparnisse/madame-tussauds/'
     && [left, right].every(value => ['madametussauds', 'madametussaudswien'].includes(identity(value)));
@@ -93,6 +103,9 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   const dynamicDelivery = deal => freshnessEnabled && isLieferandoOfferDeal(deal) && Boolean(lieferandoMenuUrlFor(deal));
   const cache = read(root, 'reviews/maintenance-source-evidence.json', { version: 1, entries: {} });
   cache.entries ||= {};
+  const rotate = renewRedemptions && !offline && !requireSameDay && integrityPolicy.enabled === true;
+  const proofOnly = new Set(rotate ? live.filter(d => reviewableProof(d, now)
+    && !(publicSupported(d.url) && reviewablePublicCopy(d, now))) : []);
   // Cached readers and lightweight Slack state commits do not install parsers.
   const { createCarrierFetcher, parseDreiDetail } = offline
     ? {} : await import('../scraper/carrier-benefits.js');
@@ -103,8 +116,13 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     return fetchImpl(...args);
   };
   const pauseState = offline ? {} : read(root, 'docs/carrier-benefit-pause.json', {});
+  const carrierOrigins = new Set();
   const client = fetchPage || offline ? null : createCarrierFetcher({ now, state: pauseState, maxRequests: 5,
-    fetchImpl: boundedFetch, recordPause: state => {
+    fetchImpl: (url, init) => {
+      // Reaching the detail request proves the fetcher's robots cache is warm.
+      if (carrierSupported(url)) carrierOrigins.add(new URL(url).origin);
+      return boundedFetch(url, init);
+    }, recordPause: state => {
       if (apply) fs.writeFileSync(path.join(root, 'docs/carrier-benefit-pause.json'), JSON.stringify(state, null, 2) + '\n');
     } });
   const get = async url => {
@@ -187,21 +205,42 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
       return text;
     };
     cache.foodRedemptions ||= {};
-    const deliveryUrls = deals.filter(d => isReviewedDeliveryMenu(d) || dynamicDelivery(d)).map(d => dynamicDelivery(d) ? lieferandoMenuUrlFor(d) : d.url);
+    const deliveryUrls = deals.filter(d => isReviewedDeliveryMenu(d) || dynamicDelivery(d) || proofOnly.has(d))
+      .map(d => dynamicDelivery(d) ? lieferandoMenuUrlFor(d) : d.url);
     allowDeliveryPage = url => !paused(url) && allowFoodOfferPage({ url, state: cache.foodRedemptions, now,
       getRobots, remaining: () => 5 - sourceRequests, deliveryUrls });
     const manifest = read(root, 'reviews/deal-redemptions.json', { reviews: [] });
     for (const row of manifest.reviews) if (row.recheck?.kind === 'official-food-page') readRouteUrls.add(row.recheck.url);
-    refreshRoutes = usedOfferSlots => checkDueRedemptionPages({ manifest, usedOfferSlots,
-      live: deals, state: cache.foodRedemptions, now, getPage: get, getRobots, remaining: () => 5 - sourceRequests, paused });
+    refreshRoutes = async usedOfferSlots => {
+      // The exact reviewed voucher is both an offer and a redemption route.
+      // Reuse a successful route response instead of scheduling a second GET.
+      let voucher;
+      const seen = await checkDueRedemptionPages({ manifest, usedOfferSlots,
+        live: deals, state: cache.foodRedemptions, now, getRobots, remaining: () => 5 - sourceRequests, paused,
+        getPage: async url => {
+          const page = await get(url);
+          if (rotate && isSupportedIamstudentApprovalUrl(url)) voucher = page;
+          return page;
+        } });
+      if (voucher) for (const deal of deals) {
+        const row = cache.foodRedemptions.pages?.[deal.id];
+        if (row?.status !== 'matched' || row.checkedAt !== now.toISOString() || row.url !== deal.url
+          || deal.url !== voucher.finalUrl || !seen.includes(deal.url) || !isSupportedIamstudentApprovalUrl(deal.url)
+          || Date.parse(cache.entries[deal.url]?.nextAttemptAt) > +now) continue;
+        const evidence = extractIamstudentApprovalSourceEvidence(voucher.html, deal.url, voucher.finalUrl);
+        const entry = createMaintenanceSourceEntry(deal, evidence, now);
+        if (entry && entry.hash === row.contentHash) cache.entries[deal.url] = entry;
+      }
+      return seen;
+    };
   }
   const missing = deals.filter(d => hasOnlyPreviewDescription(d) || pendingDescription(d));
-  const candidates = deals.filter(d => carrierSupported(d.url) || publicSupported(d.url) && reviewablePublicCopy(d, now)
+  const candidates = deals.filter(d => carrierSupported(d.url) || proofOnly.has(d) || publicSupported(d.url) && reviewablePublicCopy(d, now)
     || allowDeliveryPage && dynamicDelivery(d)
     || allowDeliveryPage && isReviewedDeliveryMenu(d) && dueDescription(d, now)
       && editableSource(d) && !editedCopyFields(d).includes('description'));
   const selected = [...new Map(candidates.map(d => [dynamicDelivery(d) ? `lieferando:${d.id}` : d.url, d])).values()]
-    .sort((a, b) => (freshnessEnabled ?
+    .sort((a, b) => (freshnessEnabled || rotate ?
       (Date.parse((dynamicDelivery(a) ? cache.lieferandoOffers?.[a.id] : cache.entries[a.url])?.checkedAt) || 0)
         - (Date.parse((dynamicDelivery(b) ? cache.lieferandoOffers?.[b.id] : cache.entries[b.url])?.checkedAt) || 0) : 0)
       || Number(dueDescription(b, now)) - Number(dueDescription(a, now))
@@ -237,7 +276,7 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     const routeBlocked = Date.parse(routePause) > +now || knownRoute && Date.parse(routeRobots?.expiresAt) > +now
       && !routeRobots.paths.includes(sourceUrl);
     const originPause = pauseState[origin]?.retryAt;
-    const externalPause = lieferando ? hostPause?.(sourceUrl) : null;
+    const externalPause = lieferando || rotate && !delivery ? hostPause?.(sourceUrl) : null;
     if (offline) { note(deal, 'offline'); return; }
     if (hostPauses.length || externalPause || originPause && (!Number.isFinite(Date.parse(originPause)) || Date.parse(originPause) > +now)) {
       note(deal, 'host-pause', [...hostPauses.map(row => row.nextAttemptAt), originPause, externalPause?.nextAttemptAt]); return;
@@ -245,15 +284,22 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     if (routeBlocked) { note(deal, 'source-access-pause', [routePause, routeRobots?.expiresAt]); return; }
     if (checkedRouteUrls.includes(sourceUrl)) { note(deal, 'checked-by-redemption-refresh'); return; }
     const sameTransport = lieferando ? previous?.sourceKind === 'lieferando-discovery-offer-v1' : previous?.parserVersion === parserVersion;
-    if (sameTransport && Date.parse(previous?.nextAttemptAt) > +now && !freshDayNeeded) {
+    if ((sameTransport || proofOnly.has(deal)) && Date.parse(previous?.nextAttemptAt) > +now && !freshDayNeeded) {
       note(deal, 'source-cooldown', [previous.nextAttemptAt]); return;
+    }
+    const route = cache.foodRedemptions?.pages?.[deal.id];
+    if (rotate && !lieferando && route?.url === sourceUrl && Date.parse(route.retryAt) > +now) {
+      note(deal, 'redemption-cooldown', [route.retryAt]); return;
     }
     const reuseDiscovery = lieferando && discoveryPages.has(sourceUrl);
     if (lieferando && !reuseDiscovery && Date.parse(cache.entries[sourceUrl]?.nextAttemptAt) > +now) {
       note(deal, 'source-cooldown', [cache.entries[sourceUrl].nextAttemptAt]); return;
     }
-    if (!reuseDiscovery && (requests >= 4 || sourceRequests >= 5)) { note(deal, 'run-request-budget'); return; }
-    if (delivery && !lieferando && !await allowDeliveryPage(sourceUrl)) {
+    // A cold carrier needs both robots.txt and its page. One remaining HTTP
+    // slot used to cause a failed "attempt" and a spurious 24-hour cooldown.
+    const httpNeeded = client && carrierSupported(sourceUrl) && !carrierOrigins.has(origin) ? 2 : 1;
+    if (!reuseDiscovery && (requests >= 4 || sourceRequests + httpNeeded > 5)) { note(deal, 'run-request-budget'); return; }
+    if ((delivery || proofOnly.has(deal)) && !lieferando && !await allowDeliveryPage(sourceUrl)) {
       const external = hostPause(sourceUrl);
       const gate = cache.foodRedemptions?.robots?.[origin];
       const until = cache.foodRedemptions?.pauses?.[origin];
@@ -335,6 +381,20 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   }
   const priorityRequests = requests;
   if (deliveryQueue.length) cache.lieferandoPriorityNext = priorityRequests === 0;
+  // The redemption reader already reserves one offer slot for maintenance,
+  // but it cannot know whether that slot needs an additional robots request.
+  // On ordinary turns use the reservation up front for the oldest missing or
+  // stale approved page. Skip holds without spending it. Leave the established
+  // restaurant head start and every signed redemption URL in their own lanes.
+  const rotation = rotate ? selected.filter(d => !dynamicDelivery(d) && !readRouteUrls.has(d.url)
+    && typeof d.approvedAt === 'string' && Date.parse(d.approvedAt) <= +now) : [];
+  const current = maintenanceEvidenceFor(rotation, cache, now);
+  const due = rotation.filter(d => !current.get(d.id)?.officialText);
+  if (!priorityRequests) for (const deal of due) {
+    await refreshOffer(deal);
+    served.add(deal.id);
+    if (sourceRequests) break;
+  }
   if (refreshRoutes) {
     checkedRouteUrls = await refreshRoutes(requests);
     requests += checkedRouteUrls.length;
@@ -357,6 +417,14 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     ...(deferred.has(deal.id) ? { deferred: deferred.get(deal.id) } : {}) })) : [];
   const report = { ...(freshnessEnabled ? { lieferando: lieferandoReport, lieferandoPriorityRequests: priorityRequests } : {}), checkedAt: now.toISOString(), missingDescriptions: missing.length, offerPageAttempts: requests,
     sourceRequests,
+    ...(rotate ? { sourceRotation: {
+      due: due.map(d => d.id),
+      refreshed: due.filter(d => verified.get(d.id)?.officialText).map(d => d.id),
+      waiting: due.filter(d => !verified.get(d.id)?.officialText).map(d => {
+        const row = cache.entries[d.url];
+        return { id: d.id, ...(deferred.get(d.id) || { reason: row?.reason || 'unconfirmed', nextAttemptAt: row?.nextAttemptAt || null }) };
+      }),
+    } } : {}),
     verified: missing.filter(d => verified.get(d.id)?.officialText).map(d => d.id),
     unresolved: missing.filter(d => !verified.get(d.id)?.officialText).map(d => {
       const entry = cache.entries[d.url], at = Date.parse(entry?.checkedAt);

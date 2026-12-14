@@ -274,3 +274,65 @@ test('priority skips cooling postcodes, honors a new host pause and immediately 
   assert.equal(cache.entries[urlFor(deals[1])].nextAttemptAt, new Date(+now + 48 * hour).toISOString());
   assert.equal(cache.entries[urlFor(deals[0])].nextAttemptAt, until);
 }));
+
+test('ordinary turns make room for a cold carrier and advance the oldest stale source without stealing the restaurant turn', () => fixture(async ({ root, put }) => {
+  const food = putFoodRoutes(put), restaurant = makeDeal();
+  const carriers = [0, 1, 2].map(i => ({ id: 'carrier-' + i, brand: 'Fixture', title: '10 % auf alle Getränke',
+    description: 'Kundinnen und Kunden von Drei erhalten mit persönlichem Code zehn Prozent Rabatt.',
+    liveEditedFields: ['title', 'description'], approvedAt: '2026-11-18T12:00:00Z',
+    url: 'https://www.drei.at/de/dreiplus/ersparnisse/fixture-' + i + '/' }));
+  const old = Object.fromEntries(carriers.map((d, i) => [d.url, { url: d.url, parserVersion: 3,
+    checkedAt: new Date(+now - (30 + i) * hour).toISOString(), nextAttemptAt: new Date(+now - hour).toISOString() }]));
+  const all = [...food, restaurant, ...carriers];
+  put('docs/deals.json', { deals: all });
+  put('reviews/maintenance-source-evidence.json', { entries: old, lieferandoPriorityNext: true });
+  const calls = [];
+  const run = async at => {
+    calls.length = 0;
+    const result = await refreshMaintenanceEvidence({ root, now: at, renewRedemptions: true, fetchImpl: async (url, init) => {
+      if (url.startsWith(LIEFERANDO_DISCOVERY_ORIGIN)) return apiFetch([restaurant], calls)(url, init);
+      calls.push(url);
+      const robots = url.endsWith('/robots.txt');
+      const detail = '<main><div class="text-element"><p>/ Fixture</p><h1>Dein Vorteil</h1><ul><li>10 % auf alle Getränke</li></ul></div>'
+        + '<div class="text-element"><p>Einlösen mit dem persönlichen SMS Code.</p></div></main>';
+      return new Response(robots ? 'User-agent: *\nAllow: /' : detail, { headers: { 'content-type': robots ? 'text/plain' : 'text/html' } });
+    } });
+    assert.equal(result.report.sourceRequests, calls.length);
+    assert.ok(calls.length <= 5 && result.report.offerPageAttempts <= 4);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'docs/deals.json'))), { deals: all });
+    return result;
+  };
+  const first = await run(now);
+  assert.equal(first.report.lieferandoPriorityRequests, 1);
+  assert.deepEqual(calls, [urlFor(restaurant), 'https://www.ikea.com/robots.txt', ...food.map(d => d.url)]);
+  assert.ok(first.report.sourceRotation.waiting.every(row => row.reason === 'run-request-budget'));
+  for (const d of carriers) assert.deepEqual(first.cache.entries[d.url], old[d.url]);
+  // All three redemption pages are due again on an ordinary turn.
+  const next = await run(new Date(+now + 25 * hour));
+  assert.deepEqual(calls, ['https://www.drei.at/robots.txt', carriers[2].url, 'https://www.ikea.com/robots.txt', food[0].url, food[1].url]);
+  assert.deepEqual(next.report.sourceRotation.refreshed, [carriers[2].id]);
+  assert.equal(next.report.lieferandoPriorityRequests, 0);
+  assert.equal(next.cache.lieferandoPriorityNext, true);
+  const third = await run(new Date(+now + 26 * hour));
+  assert.equal(third.report.lieferandoPriorityRequests, 1);
+  assert.equal(calls[0], urlFor(restaurant));
+  assert.deepEqual(calls.slice(-3), ['https://www.drei.at/robots.txt', carriers[1].url, carriers[0].url]);
+  assert.ok(!calls.includes(carriers[2].url));
+}));
+
+test('a lone HTTP slot cannot trigger a cold carrier robots read, false failure, or new cooldown', () => fixture(async ({ root, put }) => {
+  const food = putFoodRoutes(put);
+  const carrier = { id: 'legacy', brand: 'Fixture', title: '10 % auf Getränke', url: 'https://www.drei.at/de/dreiplus/ersparnisse/fixture/' };
+  put('docs/deals.json', { deals: [...food, carrier] });
+  const calls = [];
+  const { report, cache } = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: async url => {
+    calls.push(url);
+    const robots = url.endsWith('/robots.txt');
+    return new Response(robots ? 'User-agent: *\nAllow: /' : '<html></html>', { headers: { 'content-type': robots ? 'text/plain' : 'text/html' } });
+  } });
+  assert.deepEqual(calls, ['https://www.ikea.com/robots.txt', ...food.map(d => d.url)]);
+  assert.equal(report.sourceRequests, 4);
+  assert.equal(report.offerPageAttempts, 3);
+  assert.equal(report.unresolved.find(r => r.id === carrier.id).reason, 'run-request-budget');
+  assert.equal(cache.entries[carrier.url], undefined);
+}));

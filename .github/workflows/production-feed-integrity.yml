@@ -21,6 +21,9 @@ on:
       - "scripts/test-slack-business-map-review.mjs"
       - "scripts/commit-generated.mjs"
       - "scripts/live-deal-integrity.mjs"
+      - "scripts/*offer-proof*.mjs"
+      - "reviews/flight-offer-observations.json"
+      - "reviews/historical-offer-facts.json"
       - "scripts/live-deal-duplicates.mjs"
       - "scripts/live-deal-source-consistency.mjs"
       - "scripts/test-live-deal-integrity.mjs"
@@ -211,7 +214,7 @@ jobs:
           node scripts/test-firecrawl-post-verifier.mjs
 
       - name: Verify complete API evidence audit and publication safeguards
-        run: node --test scripts/test-live-deal-integrity.mjs scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-confirmed-expiry-sweep.mjs scripts/test-repair-approved-social-start.mjs
+        run: node --test scripts/test-live-deal-integrity.mjs scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-confirmed-expiry-sweep.mjs scripts/test-repair-approved-social-start.mjs scripts/test-*offer-proof*.mjs
 
       - name: Validate production feed and derived data
         run: npm run test:production-feed

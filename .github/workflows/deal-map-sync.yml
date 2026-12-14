@@ -13,6 +13,9 @@ on:
       - 'reviews/map-chain-rules.json'
       - 'scripts/automatic-deal-maintenance.mjs'
       - 'scripts/live-deal-integrity.mjs'
+      - 'scripts/*offer-proof*.mjs'
+      - 'reviews/flight-offer-observations.json'
+      - 'reviews/historical-offer-facts.json'
       - 'scripts/live-deal-duplicates.mjs'
       - 'scripts/live-deal-source-consistency.mjs'
       - 'scripts/test-live-deal-integrity.mjs'
@@ -58,6 +61,7 @@ jobs:
       - name: Verify map safeguards
         run: |
           node --test scripts/test-live-deal-integrity.mjs scripts/test-live-deal-duplicates.mjs scripts/test-live-deal-source-consistency.mjs scripts/test-confirmed-expiry-sweep.mjs
+          node --test scripts/test-*offer-proof*.mjs
           node --test scripts/test-automatic-maintenance.mjs
           node --test scripts/test-approved-expiry-evidence.mjs scripts/test-expiry-embedded-clock-range.mjs scripts/test-expiry-original-today.mjs scripts/test-expiry-reliability.mjs
           node scripts/test-deal-map-enrichment.mjs

@@ -485,6 +485,86 @@ const transport = (handler, calls) => async (url, init) => {
 };
 const htmlReply = text => new Response(text,{headers:{'content-type':'text/html'}});
 
+const completeVoucher = { id: 'g2-15kbyb4', url, brand: 'VAPIANO', approvedAt: '2026-11-12T10:00:00Z',
+  title: '50 % auf Pasta bei Vapiano', description: 'Studierende erhalten mit diesem Gutschein einen Rabatt auf ihre Pasta.',
+  validUntil: '2026-11-30', pipelineLifecycle: { stage: 'published', manualDecision: 'approved' } };
+
+test('complete approved copies rotate only in the enabled quality run, with robots and a 24-hour source cooldown', () => fixture(async ({ root, put }) => {
+  const calls = [];
+  const run = (options = {}) => refreshMaintenanceEvidence({ root, now, renewRedemptions: true,
+    fetchImpl: transport(() => htmlReply(html), calls), ...options });
+  put('docs/deals.json', { deals: [completeVoucher] });
+  await run();
+  put('reviews/live-deal-integrity-policy.json', { enabled: true });
+  await run({ renewRedemptions: false, requireSameDay: true });
+  await run({ offline: true });
+  assert.deepEqual(calls, []);
+  const first = await run();
+  assert.deepEqual(calls, ['https://www.iamstudent.at/robots.txt', url]);
+  assert.deepEqual(first.report.sourceRotation, { due: [completeVoucher.id], refreshed: [completeVoucher.id], waiting: [] });
+  assert.equal(first.report.offerPageAttempts, 1);
+  assert.equal(first.cache.entries[url].hash, evidence.contentHash);
+  calls.length = 0;
+  await run({ now: new Date(+now + 23 * 3600000) });
+  assert.deepEqual(calls, []);
+  await run({ now: new Date(+now + 25 * 3600000) });
+  assert.deepEqual(calls, ['https://www.iamstudent.at/robots.txt', url]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'docs/deals.json'))), { deals: [completeVoucher] });
+}));
+
+test('the proof rotation cannot expand to edited or unknown pages, bypass holds, or treat disallowed robots as an offer attempt', () => fixture(async ({ root, put }) => {
+  const calls = [];
+  const run = () => refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: async requested => {
+    calls.push(requested);
+    return new Response('User-agent: *\nDisallow: /', { headers: { 'content-type': 'text/plain' } });
+  } });
+  put('reviews/live-deal-integrity-policy.json', { enabled: true });
+  const other = { ...completeVoucher, url: 'https://not-reviewed.example/offer' };
+  put('docs/deals.json', { deals: [completeVoucher, other, ...[
+    { liveEditedFields: ['title'] }, { slackEditedFields: ['description'] }, { forceKeep: true },
+    { isBusiness: true }, { approvedAt: '2028-01-01' }, { approvedAt: null },
+    { pipelineLifecycle: { stage: 'review' } }, { url: 'https://www.preisjaeger.at/deals/example-123?tracking=1' },
+  ].map((fields, i) => ({ ...completeVoucher, id: 'guarded-' + i, ...fields }))] });
+  await run();
+  assert.deepEqual(calls, []);
+  put('docs/deals.json', { deals: [completeVoucher] });
+  const until = new Date(+now + 36 * 3600000).toISOString();
+  put('docs/reviewed-social-source-pause.json', { 'https://www.iamstudent.at': { retryAt: until } });
+  const paused = await run();
+  assert.deepEqual(paused.report.sourceRotation.waiting, [{ id: completeVoucher.id, reason: 'host-pause', nextAttemptAt: until }]);
+  assert.deepEqual(calls, []);
+  put('docs/reviewed-social-source-pause.json', {});
+  const denied = await run();
+  assert.deepEqual(calls, ['https://www.iamstudent.at/robots.txt']);
+  assert.equal(denied.report.offerPageAttempts, 0);
+  assert.equal(denied.cache.entries[url], undefined);
+  assert.equal(denied.report.sourceRotation.waiting[0].reason, 'source-access-pause');
+  await run();
+  assert.equal(calls.length, 1);
+}));
+
+test('one signed voucher refresh also supplies the matching caption, without a second request or a stale-cache fallback', () => fixture(async ({ root, put }) => {
+  const calls = [];
+  put('reviews/live-deal-integrity-policy.json', { enabled: true });
+  put('docs/deals.json', { deals: [completeVoucher] });
+  const run = async hash => {
+    put('reviews/maintenance-source-evidence.json', { entries: {} });
+    put('reviews/deal-redemptions.json', { reviews: [{ dealId: completeVoucher.id, sourceUrl: url,
+      expectedTitle: completeVoucher.title, expectedDescription: completeVoucher.description, reviewUntil: now.toISOString(),
+      recheck: { kind: 'official-food-page', url, contentHash: hash } }] });
+    calls.length = 0;
+    const result = await refreshMaintenanceEvidence({ root, now, renewRedemptions: true, fetchImpl: transport(() => htmlReply(html), calls) });
+    assert.deepEqual(calls, ['https://www.iamstudent.at/robots.txt', url]);
+    assert.equal(result.report.offerPageAttempts, 1);
+    const again = await refreshMaintenanceEvidence({ root, now: new Date(+now + 3600000), renewRedemptions: true,
+      fetchImpl: transport(() => htmlReply(html), calls) });
+    assert.equal(again.report.sourceRequests, 0);
+    return result.cache.entries[url];
+  };
+  assert.equal((await run(evidence.contentHash)).hash, evidence.contentHash);
+  assert.equal(await run('different-hash'), undefined);
+}));
+
 test('restaurant menus share the normal HTTP cap, actual provider refusal blocks the other venue, stale copy is suppressed', () => fixture(async ({ root, put }) => {
   const ds=[deliveryKitchen,deliveryBurger,deliveryPizza]; put('docs/deals.json',{deals:ds}); const calls=[];
   const result=await refreshMaintenanceEvidence({ root,now,renewRedemptions:true,fetchImpl:transport(url =>
