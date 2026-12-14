@@ -200,7 +200,8 @@ export async function runDiscoveryWatchdog(env, { fetchImpl = fetch, now = new D
         body: JSON.stringify({ ref, ...(inputs ? { inputs } : {}) }), signal: AbortSignal.timeout(20000),
       });
       if (response.status !== 204) throw Error(`Watchdog GitHub dispatch failed (${response.status})`);
-      await env.REFERRAL_KV.put(key, JSON.stringify({ requestedAt, status: 'requested' }));
+      // The verified intent already owns the cooldown, even on a lost response.
+      // Keep the 204 outcome in the shared report to conserve KV writes for claims.
       results.push({ workflow, action: 'requested', ...(ignoredQueuedRunIds.length ? { ignoredQueuedRunIds } : {}) });
     } catch (error) {
       results.push({ workflow, action: 'failed', error: String(error.message).slice(0, 200) });

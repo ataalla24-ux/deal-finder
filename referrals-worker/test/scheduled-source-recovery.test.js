@@ -5,10 +5,10 @@ import { SOURCE_RECOVERY_LANES as lanes, latestSourceSlot, recoverScheduledSourc
 
 const now = new Date('2026-12-03T19:00:00Z');
 function fixture({ runs = [], state = 'active', enabled = 'true', loseResponse = false, corruptReadback = false, failWrite = false } = {}) {
-  const data = new Map(), posts = [], calls = [];
+  const data = new Map(), posts = [], calls = [], writes = [];
   const env = { GITHUB_WORKFLOW_TOKEN: 'test-secret', REFERRAL_KV: {
     async get(key) { const result = data.get(key); return corruptReadback && result?.status === 'requesting' ? null : result || null; },
-    async put(key, value) { if (failWrite && !key.endsWith('cursor')) throw new Error('KV write failed'); data.set(key, JSON.parse(value)); },
+    async put(key, value) { writes.push(key); if (failWrite && !key.endsWith('cursor')) throw new Error('KV write failed'); data.set(key, JSON.parse(value)); },
   } };
   const fetchImpl = async (url, init) => {
     calls.push(url); assert.ok(url.startsWith('https://api.github.com/repos/ataalla24-ux/deal-finder/'));
@@ -22,7 +22,7 @@ function fixture({ runs = [], state = 'active', enabled = 'true', loseResponse =
     if (url.includes('/runs?')) return Response.json({ workflow_runs: runs });
     return Response.json({ state });
   };
-  return { data, posts, calls, run: (time = now, maxChecks = 4) => recoverScheduledSources(env, { fetchImpl, now: time, maxChecks }) };
+  return { data, posts, calls, writes, run: (time = now, maxChecks = 4) => recoverScheduledSources(env, { fetchImpl, now: time, maxChecks }) };
 }
 const runAt = at => ({ status: 'completed', conclusion: 'success', created_at: at, event: 'schedule' });
 
@@ -33,6 +33,10 @@ test('bounded latest-slot catch-up and fair cursor never replay all missed days'
   assert.deepEqual(f.posts[0].inputs, { text_only: 'true' });
   assert.deepEqual(f.posts[1].inputs, { mode: 'scan' });
   assert.equal(f.posts[0].ref, 'main');
+  for (const { workflow } of f.posts) {
+    assert.equal(f.writes.filter(key => key === 'watchdog:scheduled-source:' + workflow).length, 1);
+    assert.equal(report.find(row => row.workflow === workflow).action, 'requested');
+  }
   assert.equal(report[0].slotAt, '2026-12-03T17:15:00.000Z');
   assert(f.calls.length <= 12, 'bounded additional GitHub requests');
   const next = await f.run(new Date(+now + 15 * 60_000));

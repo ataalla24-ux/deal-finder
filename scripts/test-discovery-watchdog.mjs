@@ -66,6 +66,25 @@ assert.deepEqual(paused.dispatched, [
   [intake, { ref: 'main', inputs: { watchdog_recovery: 'true' } }],
   [approval, { ref: 'main', inputs: { cached_review_only: 'true' } }],
 ]);
+// A healthy four-lane dispatch must never consume another KV write on the
+// same cooldown key. Preserve the confirmed outcome in the health record.
+const constrained = watchdogFixture();
+const put = constrained.env.REFERRAL_KV.put.bind(constrained.env.REFERRAL_KV);
+const intents = new Set();
+constrained.env.REFERRAL_KV.put = async (key, value) => {
+  if (jobs.some(job => key === 'watchdog:discovery:' + job)) {
+    if (intents.has(key)) throw Error('redundant KV write');
+    intents.add(key);
+  }
+  await put(key, value);
+};
+const constrainedResult = await constrained.run();
+assert(regularResults(constrainedResult).every(row => row.action === 'requested'));
+assert.equal(intents.size, 4);
+assert.deepEqual(await constrained.env.REFERRAL_KV.get('watchdog:discovery:health', 'json'), constrainedResult);
+assert(regularResults(await constrained.run(new Date(+now + 60000))).every(row => row.action === 'cooldown'));
+assert.equal(constrained.dispatched.length, 4);
+
 const disabled = watchdogFixture({ state: 'disabled_manually' });
 assert(regularResults(await disabled.run()).every(row => row.action === 'disabled'));
 assert.equal(disabled.dispatched.length, 0);

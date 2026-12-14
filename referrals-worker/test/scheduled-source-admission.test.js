@@ -212,3 +212,43 @@ test('admission POST reports only HTTP status on failure and never retries', asy
     } }), { message: 'Source admission unavailable (HTTP 503)' });
   assert.equal(posts, 1);
 });
+
+test('Apify 2 failures identify only a fixed phase and never replay or authorize a scan', async () => {
+  const savedFetch = globalThis.fetch;
+  try {
+    for (const phase of ['storage-read', 'github-check', 'claim-write', 'claim-readback']) {
+      const f = fixture();
+      const runId = '49178463133';
+      f.current = { id: runId, status: 'in_progress', run_attempt: 1 };
+      globalThis.fetch = f.fetchImpl;
+      if (phase === 'storage-read') f.env.REFERRAL_KV.get = async () => { throw Error('private storage message'); };
+      if (phase === 'github-check') globalThis.fetch = async () => new Response('private response', { status: 503 });
+      if (phase === 'claim-write') f.breakWrite = true;
+      if (phase === 'claim-readback') f.breakReadback = true;
+      let claims = 0;
+      const config = { workflow: 'apify-discovery.yml', runId, apiBase: 'https://worker.example', token: 'fixture-sync' };
+      await assert.rejects(claimSourceAdmission({ ...config, fetchImpl: async (url, init) => {
+        claims++;
+        const response = await worker.fetch(new Request(url, init), f.env);
+        assert.equal(response.status, 503);
+        assert.equal(response.headers.get('X-Source-Admission-Phase'), phase);
+        assert.deepEqual(await response.clone().json(), { ok: false, error: 'Source admission unavailable' });
+        return response;
+      }}), { message: `Source admission unavailable (HTTP 503) [${phase}]` });
+      assert.equal(claims, 1);
+      const saved = f.data.get('watchdog:scheduled-source:admission:apify-discovery.yml');
+      assert.equal(saved?.runId, phase === 'claim-readback' ? runId : undefined);
+      if (saved) {
+        f.breakReadback = false;
+        assert.equal((await f.claim(runId, new Date(), config.workflow)).reason, 'run-already-consumed');
+      }
+    }
+  } finally { globalThis.fetch = savedFetch; }
+});
+
+test('unrecognized diagnostics are neither logged nor used as authorization', async () => {
+  await assert.rejects(claimSourceAdmission({ workflow: lanes[1].workflow, runId: '101',
+    apiBase: 'https://worker.example', token: 'test', fetchImpl: async () => new Response('private failure details',
+      { status: 503, headers: { 'X-Source-Admission-Phase': 'claim-write private message' } }),
+  }), { message: 'Source admission unavailable (HTTP 503)' });
+});

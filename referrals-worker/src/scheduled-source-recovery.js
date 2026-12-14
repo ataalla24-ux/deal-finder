@@ -136,7 +136,7 @@ function sourceClient(env, fetchImpl, deadline = Infinity) {
 // Every source workflow holds its existing branch-independent concurrency group
 // while claiming and running. KV readback is not a distributed CAS or lease.
 // A lost response consumes the admission; no provider step may then proceed.
-export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { fetchImpl = fetch, now = new Date() } = {}) {
+export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { fetchImpl = fetch, now = new Date(), onPhase = () => {} } = {}) {
   const lane = SOURCE_RECOVERY_LANES.find(row => row.workflow === workflow);
   if (!lane || typeof runId !== 'string' || !/^[1-9]\d{0,19}$/.test(runId) || !Number.isFinite(+now)) throw new Error('Invalid source run claim');
   // Keep the entire sequence within the caller's timeout, with room for
@@ -144,6 +144,7 @@ export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { f
   const deadline = Date.now() + 25000;
   const { read } = sourceClient(env, fetchImpl, deadline);
   const key = PREFIX + 'admission:' + workflow;
+  onPhase('storage-read');
   const deniedRuns = await sourceDeniedRuns(env, workflow, now);
   const previous = await sourceAdmission(env, workflow, now);
   const deny = async reason => {
@@ -162,6 +163,7 @@ export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { f
   if (previous && BigInt(runId) <= BigInt(previous.runId)) return { allowed: false, reason: 'run-already-consumed' };
   if (Object.hasOwn(deniedRuns, runId)) return { allowed: false, reason: 'run-already-withheld' };
   if (previous && +now - timestamp(previous.claimedAt) < lane.interval * 60_000) return deny('source-cadence');
+  onPhase('github-check');
   if (lane.enabled && (await read(`/actions/variables/${lane.enabled[0]}`)).value !== lane.enabled[1]) return deny('source-paused');
   if ((await read(`/actions/workflows/${workflow}`)).state !== 'active') return deny('workflow-disabled');
   // All branches matter: old diagnostic branches may predate the admission job.
@@ -174,7 +176,9 @@ export async function claimScheduledSourceRun(env, { workflow, runId } = {}, { f
   if (+now - history.newest < lane.interval * 60_000) return deny('recent-source-attempt');
   if (Date.now() >= deadline) throw new Error('Source admission deadline');
   const record = { runId, claimedAt: now.toISOString() };
+  onPhase('claim-write');
   await env.REFERRAL_KV.put(key, JSON.stringify(record));
+  onPhase('claim-readback');
   const saved = await env.REFERRAL_KV.get(key, 'json');
   if (saved?.runId !== runId || saved?.claimedAt !== record.claimedAt) throw new Error('Source admission readback failed');
   return { allowed: true, reason: 'source-run-admitted', workflow, runId };
@@ -270,7 +274,8 @@ export async function recoverScheduledSources(env, { fetchImpl = fetch, now = ne
         body: JSON.stringify({ ref, ...(lane.inputs ? { inputs: lane.inputs } : {}) }), signal: AbortSignal.timeout(10000),
       });
       if (response.status !== 204) throw new Error(`Source recovery dispatch failed (${response.status})`);
-      await env.REFERRAL_KV.put(key, JSON.stringify({ ...intent, status: 'requested' }));
+      // The confirmed intent already protects this slot. Record the outcome in
+      // the watchdog report without a second same-key write after dispatch.
       results.push({ workflow, action: 'requested', slotAt: intent.slotAt });
     } catch (error) {
       results.push({ workflow, action: 'failed', error: String(error.message).slice(0, 180) });

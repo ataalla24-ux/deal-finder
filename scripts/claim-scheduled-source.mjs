@@ -12,7 +12,13 @@ export async function claimSourceAdmission({ workflow, runId, apiBase, token, fe
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ workflow, runId }),
   });
-  if (!response.ok) throw new Error(`Source admission unavailable (HTTP ${response.status})`);
+  if (!response.ok) {
+    // Even HTTP 503 may follow an accepted write. Never replay a claim.
+    const phase = response.status === 503 && response.headers?.get('X-Source-Admission-Phase');
+    const diagnostic = ['validation', 'storage-read', 'github-check', 'claim-write', 'claim-readback'].includes(phase)
+      ? ` [${phase}]` : '';
+    throw new Error(`Source admission unavailable (HTTP ${response.status})${diagnostic}`);
+  }
   const raw = await response.text();
   if (raw.length > 8192) throw new Error('Invalid source admission response');
   const result = JSON.parse(raw);
@@ -33,7 +39,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `allowed=${allowed}\n`);
     console.log(allowed ? 'Source run admitted before provider work.' : 'Source run withheld by existing cadence or source pause.');
   } catch (error) {
-    const reason = /^Source admission unavailable \(HTTP \d{3}\)$/.test(error?.message) ? error.message
+    const reason = /^Source admission unavailable \(HTTP \d{3}\)(?: \[(?:validation|storage-read|github-check|claim-write|claim-readback)\])?$/.test(error?.message) ? error.message
       : error?.name === 'TimeoutError' ? 'Source admission timed out' : 'Source admission could not be confirmed';
     console.error(`${reason}. Provider work is withheld.`);
     process.exitCode = 1;

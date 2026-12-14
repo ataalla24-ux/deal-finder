@@ -4262,8 +4262,15 @@ export default {
       if (raw.length > 1024) return invalid('Payload too large', 413);
       let body;
       try { body = JSON.parse(raw); } catch { return invalid('Invalid JSON'); }
-      try { return json({ ok: true, ...await claimScheduledSourceRun(env, body) }); }
-      catch { return invalid('Source admission unavailable', 503); }
+      // Only server-defined phases leave the worker. Never expose KV errors or GitHub bodies.
+      let phase = 'validation';
+      try {
+        return json({ ok: true, ...await claimScheduledSourceRun(env, body, { onPhase: value => { phase = value; } }) });
+      } catch {
+        const response = invalid('Source admission unavailable', 503);
+        response.headers.set('X-Source-Admission-Phase', phase);
+        return response;
+      }
     }
 
     if (request.method === 'GET' && path.startsWith('/d/')) {
