@@ -84,6 +84,17 @@ test('a late refusal prevents sending partial originals or another query before 
   assert.equal(calls.length, 0);
 });
 
+test('reports the skipped search separately from the verified pending batch', async t => {
+  const { options, file, result, calls } = fixture(t);
+  Object.assign(result, { previewCount: 1148, queryCount: 31, errors: [{ reason: 'normal-search-controls-unavailable' }] });
+  await runSignedIn('run', options);
+  const saved = JSON.parse(fs.readFileSync(file('run-state.json')));
+  assert.equal(saved.status, 'completed-with-skipped-search');
+  assert.equal(saved.skippedSearches, 1);
+  assert.equal(saved.previewCursor, 31);
+  assert.equal(calls.length, 1);
+});
+
 test('non-public fields in a persisted batch cannot reach the workflow', async t => {
   const { options, file, calls, post } = fixture(t);
   const batch = { version: 1, posts: [{ ...post, createTime: Date.parse(post.createTime) / 1000, extra: true }] };

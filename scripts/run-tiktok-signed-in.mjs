@@ -205,7 +205,8 @@ export async function runSignedIn(mode, {
   }
 
   const { offers, counts } = result.stop ? { offers: [] } : publicOfferPosts(result.posts, new Date());
-  const skippedSearches = result.errors.filter(error => error.reason === 'search-page-mismatch').length;
+  const skippedSearches = result.errors.filter(error => error.reason === 'search-page-mismatch'
+    || (!result.stop && error.reason === 'normal-search-controls-unavailable')).length;
   const summary = {
     status: result.stop?.reason || (result.videoCount && !result.posts.length ? 'no-public-evidence'
       : skippedSearches ? 'completed-with-skipped-search' : 'completed'),

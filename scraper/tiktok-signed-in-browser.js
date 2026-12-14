@@ -283,10 +283,22 @@ export async function collectTikTokBrowserEvidence(page, {
   const searchResults = [];
   const monitor = watchBrowserRefusals(page, clock);
   let stage = 'session';
+  let interruptedGrid = null;
+
+  async function gridRefusal(failure) {
+    const refusal = await pageRefusal();
+    if (refusal) return refusal;
+    if (!await page.evaluate(visibleAccountNavigation)) return { stage, reason: 'session-unverified' };
+    if (!hasExactSearch(page.url(), selected[result.queryCount - 1], true)
+      || await page.locator('dialog[open], [role="dialog"], [aria-modal="true"], iframe[src*="captcha" i]')
+        .filter({ visible: true }).count()) return failure;
+    return monitor.current();
+  }
 
   async function navigate(url) {
     if (result.queryCount + result.videoCount) await page.waitForTimeout(REQUEST_SPACING_MS);
-    const before = await monitor.current();
+    const before = interruptedGrid && stage === 'video' && !result.videoCount
+      ? await gridRefusal(interruptedGrid) : await monitor.current();
     if (before) return before;
     if (stage === 'video') result.videoCount++;
     const document = await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
@@ -353,15 +365,24 @@ export async function collectTikTokBrowserEvidence(page, {
     for (const keyword of selected) {
       stage = 'search';
       const refused = await searchFromPage(keyword);
-      if (refused && refused.reason !== 'search-page-mismatch') return stop(refused);
+      // The next input can disappear before Enter. Only finish the already
+      // verified grid, never submit another query or guess a search URL.
+      const missingControl = refused?.reason === 'normal-search-controls-unavailable';
+      const canFinishGrid = missingControl && previewFirst && previews.size > 0 && result.queryCount > 0;
+      if (refused && refused.reason !== 'search-page-mismatch' && !canFinishGrid) return stop(refused);
       if (refused || !hasExactSearch(page.url(), keyword, previewFirst)) {
-        const failure = { stage, reason: 'search-page-mismatch' };
+        const failure = refused || { stage, reason: 'search-page-mismatch' };
         if (!searchResults.length && !previews.size) return stop(failure);
         if (previewFirst) {
           const ready = await waitForAccount();
           const late = await pageRefusal();
           if (late) return stop(late);
           if (!ready) return stop({ stage, reason: 'session-unverified' });
+          if (missingControl) {
+            const blocked = await gridRefusal(failure);
+            if (blocked) return stop(blocked);
+            interruptedGrid = failure;
+          }
         }
         result.errors.push(failure);
         break;

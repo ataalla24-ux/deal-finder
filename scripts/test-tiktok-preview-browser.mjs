@@ -45,7 +45,7 @@ async function scan(t, grid, options = {}, handlers = {}) {
       return route.fulfill({ contentType: 'text/html; charset=utf-8', body });
     });
     const page = await context.newPage();
-    t.mock.method(page, 'waitForTimeout', async () => {});
+    t.mock.method(page, 'waitForTimeout', async () => options.duringWait?.(page));
     const result = await collectTikTokBrowserEvidence(page, {
       keywords: ['kaffee'], now, maxPosts: 99, maxQueries: 99, timeoutMs: 2000, settleMs: 0,
       previewFirst: true, onProgress: counts => progress.push(counts), ...options,
@@ -109,6 +109,53 @@ for (const kind of ['429', 'login']) {
     assert.deepEqual(calls, ['/foryou', '/search', ...(kind === '429' ? [endpoint] : [])]);
     assert.equal(result.stop.reason, kind === '429' ? 'search-response-refused' : 'login-wall');
     if (kind === '429') assert.equal(result.stop.nextRetryAt, '2026-12-16T12:00:00.000Z');
+    assert.deepEqual(result.posts, []);
+  });
+}
+
+test('a missing next control finishes only the confirmed grid with no further search', async t => {
+  const { result, calls } = await scan(t, () => cards(48, i => card(i))
+    + '<script>document.querySelector("input[type=search]").remove()</script>',
+  { keywords: ['kaffee', 'pizza', 'tee'], maxPosts: 1, timeoutMs: 650 });
+  assert.equal(result.stop, null);
+  assert.equal(result.previewCount, 48);
+  assert.equal(result.queryCount, 1);
+  assert.deepEqual(result.errors.map(row => row.reason), ['normal-search-controls-unavailable']);
+  assert.equal(result.posts.length, 1);
+  assert.deepEqual(calls, ['/foryou','/search',path(0)]);
+});
+
+test('a late login wall during spacing blocks the first original after a lost control', async t => {
+  const { result, calls } = await scan(t, () => cards(48, i => card(i))
+    + '<script>document.querySelector("input[type=search]").onclick=()=>{window.lostControl=true}</script>', {
+    keywords: ['kaffee','pizza'], maxPosts: 1, timeoutMs: 650,
+    duringWait: page => page.evaluate(() => {
+      if (window.lostControl) document.body.insertAdjacentHTML('beforeend', '<form><input type="password"></form>');
+    }),
+  });
+  assert.equal(result.stop?.reason, 'login-wall');
+  assert.deepEqual(calls, ['/foryou','/search']);
+});
+
+for (const kind of ['login','changed-url','modal','lost-account','429']) {
+  test('a missing search control must not continue through ' + kind, async t => {
+    const endpoint = '/api/search/general/full/';
+    const events = {
+      login: 'document.querySelector("form").hidden=false;document.querySelector("form input").type="password"',
+      'changed-url': 'history.replaceState({},"","/search?q=other")',
+      modal: 'document.body.insertAdjacentHTML("beforeend","<dialog open>Wait</dialog>")',
+      'lost-account': 'document.querySelector("nav").remove()',
+      '429': 'fetch("' + endpoint + '")',
+    };
+    const { result, calls } = await scan(t, () => cards(48, i => card(i))
+      + '<script>document.querySelector("input[type=search]").onclick=()=>{' + events[kind] + '}</script>',
+    { keywords: ['kaffee','pizza'], maxPosts: 1, timeoutMs: 650 },
+    { [endpoint]: { status: 429, headers: { 'Retry-After': '172800' }, body: 'Wait' } });
+    assert.ok(result.stop);
+    if (kind === '429') assert.equal(result.stop.nextRetryAt, '2026-12-16T12:00:00.000Z');
+    assert.equal(result.queryCount, 1);
+    assert.deepEqual(calls, ['/foryou','/search', ...(kind === '429' ? [endpoint] : [])]);
+    assert.equal(result.videoCount, 0);
     assert.deepEqual(result.posts, []);
   });
 }
