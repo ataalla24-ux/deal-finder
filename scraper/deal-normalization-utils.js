@@ -524,7 +524,7 @@ function extractRepeatedBrandHashtag(value) {
   for (const match of text.matchAll(/#([\p{L}\p{N}_.-]{3,50})/gu)) {
     const raw = match[1];
     const key = normalizeAscii(raw).replace(/[^a-z0-9]+/g, '');
-    if (!key || /^(?:wien|vienna|food|foodie|foodlover|viennafood|wienisst|wienevent|wienevents|viennaevent|viennaevents|viennaeats|wienergastro|essenwien|restaurantwoche|culinarius|schulstart|aktion|angebot|rabatt|deal|special|fyp|viral|reel|reels)$/.test(key)) continue;
+    if (!key || /^(?:wien|vienna|food|foodie|foodlover|viennafood|wienisst|wienevent|wienevents|viennaevent|viennaevents|viennaeats|wienergastro|essenwien|wochenmenu|wochenmenue|mittagsmenu|mittagsmenue|tagesmenu|tagesmenue|mittagstisch|restaurantwoche|culinarius|schulstart|aktion|angebot|rabatt|deal|special|fyp|viral|reel|reels)$/.test(key)) continue;
     if (!proseKey.includes(key)) continue;
     const candidate = prettifyBrandHashtag(raw);
     if (isPlausibleCaptionBrand(candidate)) return candidate;
@@ -661,6 +661,15 @@ function reviewedGraphOfferMerchant(deal, graphOriginal, explicitBrand) {
   // preceded by the original local introduction.
   const offer = cleanText(original.metaGraphCaption)
     .replace(/^Am Naschmarkt gibt[’']s auch Schnäppchen Essen[\s\p{Extended_Pictographic}!.]*/iu, '');
+  // The Graph hashtag search omitted the account. The exact address and
+  // reservation number agree with https://www.falstaff.com/at/restaurants/nuje
+  // and https://servusinwien.at/eintraege/nuje-wiener-beisl-mit-italienischer-kueche/.
+  // Do not infer the current occupant from just the street or from hashtags.
+  if (mediaId === '18106761872167127' && deal.url === 'https://www.instagram.com/p/Dg5uXzcCKkG/'
+    && !deal.ownerUsername && !original.ownerUsername
+    && /📍\s*Märzstraße 138, 1140 Wien\b/u.test(offer)
+    && /\bTischreservierung:\s*06644516792\b/u.test(offer)
+    && /\bWochenmenü vom 14\.12\. bis 18\.12\./u.test(offer) && /\bEspresso:\s*1,00\s*€/u.test(offer)) return 'Nuje';
   return /^Das Hitomi Naschmarkt hat (?:im (?:Jänner|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) )?(?:diese|folgende) (?:Aktionen|Angebote)[\s\p{Extended_Pictographic}\uFE0F]*:[\s\p{Extended_Pictographic}\uFE0F]*1\s*\+\s*1 Lachsmaki\b/iu.test(offer)
     ? 'Hitomi Naschmarkt' : '';
 }

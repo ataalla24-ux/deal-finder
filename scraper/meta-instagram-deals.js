@@ -879,6 +879,8 @@ function inferCategory(text) {
 
 function inferTitle(text, brand, promotion) {
   if (promotion.offerKind === 'low-price') {
+    if (brand === 'Nuje' && promotion.lowPrice.amount === 1 && /^espresso$/i.test(promotion.lowPrice.product)
+      && /\bWochenmenü vom 14\.12\. bis 18\.12\./u.test(text)) return 'Espresso zum Mittagsmenü für 1 € bei Nuje';
     return `Preis-Tipp: ${promotion.lowPrice.product} um ${String(promotion.lowPrice.amount).replace('.', ',')} € bei ${brand}`;
   }
   const birthdayEntryOffer = extractBirthdayEntryOffer(text);

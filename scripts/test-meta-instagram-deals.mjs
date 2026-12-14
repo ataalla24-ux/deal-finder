@@ -12,6 +12,7 @@ import {
   normalizeAdLibraryItem,
   normalizeGraphMediaItem,
   runMetaInstagramCollector,
+  retainMetaOutbox,
   selectAccountShard,
   selectHashtagShard,
 } from '../scraper/meta-instagram-deals.js';
@@ -38,6 +39,35 @@ assert.equal(boundedHashtagConfig.maxHashtagsPerRun, 30, 'Meta hashtag selection
 
 assert.equal(classifyPromotion('Heute 1+1 gratis auf alle Kaffees').accepted, true);
 assert.equal(classifyPromotion('20 % Rabatt auf alle Burger').type, 'rabatt');
+{
+  const sample = [
+    'Fenstertausch in Wien. Alle Beträge sind Richtwerte inklusive 20 % USt.',
+    'Die Vorsorgeuntersuchung können alle ab 18 mit Wohnsitz in Österreich einmal im Jahr kostenlos machen. In Wien findet die Messe statt.',
+    'The crisis helpline Telefonseelsorge 142 is free and open day and night. Wien',
+    'Train in Vienna. Claim your free page to get your own Reel with a Collab invite.',
+  ];
+  for (const description of sample) {
+    assert.equal(classifyPromotion(description).reason, 'incidental-non-offer', description);
+    assert.equal(classifyPromotion(description + ' Heute 20 % Rabatt auf Burger.').type, 'rabatt');
+    assert.equal(classifyPromotion(description + ' Heute 1+1 gratis bei Kaffee.').type, 'bogo');
+    assert.deepEqual(retainMetaOutbox([], [{ id: 'meta-ig-10', description, pubDate: now.toISOString() }], now), []);
+  }
+  const time = new Date('2026-12-14T07:25:03Z');
+  const menu = { id: '18106761872167127', permalink: 'https://www.instagram.com/p/Dg5uXzcCKkG/',
+    timestamp: '2026-12-13T20:21:13Z', media_type: 'CAROUSEL_ALBUM',
+    caption: 'Unser neues Wochenmenü vom 14.12. bis 18.12. ist da. Menüpreis: 11,90 € Freitag: 12,90 € ☕ Espresso: 1,00 € 📍 Märzstraße 138, 1140 Wien 🕦 Mo–Fr, 11:30–14:00 Uhr 📞 Tischreservierung: 06644516792 #Wochenmenü #wien' };
+  const lookup = (changes) => normalizeGraphMediaItem({ ...menu, ...changes }, { sourceType: 'hashtag', sourceName: '#wien' }, config, time).deal;
+  assert.equal(lookup({})?.brand, 'Nuje');
+  assert.equal(lookup({})?.title, 'Espresso zum Mittagsmenü für 1 € bei Nuje');
+  for (const changes of [{ id: '9999' },{ permalink:'https://www.instagram.com/p/Different/' },
+    { caption: menu.caption.replace('06644516792', '06644516791') }, { caption:menu.caption.replace('138','137') },
+    { is_repost:true }, { name:'Expliziter Anbieter' }]) {
+    const row = lookup(changes);
+    assert.notEqual(row?.brand, 'Nuje');
+    assert.notEqual(row?.brand, 'Wochenmenü');
+  }
+}
+
 {
   const checkedAt = new Date('2026-11-23T13:02:00Z');
   const captionAt = '2026-11-23T10:59:40Z';

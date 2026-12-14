@@ -28,6 +28,23 @@ import {
 } from '../scraper/slack-notify.js';
 
 const now = new Date('2026-07-20T12:00:00.000Z');
+{
+  const caption = 'Anzeige 10 % RABATT mit dem Code LISAMARIA10 🤩 Golfrausch 📍Auhof Center Wien. Gutscheine für Golfrausch erhältlich. Rabattcode LISAMARIA10 gilt nicht auf Gutscheine';
+  const original = { id:'meta-ig-17981621379159243', url:'https://www.instagram.com/reel/Dg4-GIWNWZq/', ownerUsername:'lisa.maria.b',
+    title:'Rabatt mit dem Code LISAMARIA10 bei Golfrausch', sourceAccountType:'creator', sourcePublishedAtSource:'instagram-graph-timestamp',
+    sourcePublishedAt:'2026-12-13T13:20:59Z', expiryKind:'review-ttl', caption };
+  const repeat = { ...original, id:'meta-ig-18082195274737533', url:'https://www.instagram.com/reel/Dg4-da0NuNy/',
+    title:'10 % Rabatt mit dem Code LISAMARIA10 bei golfrauschvienna', caption:caption.replace('Golfrausch 📍','golfrauschvienna 📍'), sourcePublishedAt:'2026-12-13T13:23:55Z' };
+  const queued = loadQueuedDealDuplicateKeys([{ ...original, slackTs:'1797155938.316269' }]);
+  assert.equal(filterAlreadyQueuedDeals([repeat], queued).removed, 1);
+  assert.equal(filterDuplicateDealsInRun([original,repeat]).deals.length, 1);
+  for (const patch of [{ ownerUsername:'others' }, {sourcePublishedAt:'2026-12-14T13:23:55Z'}, { expiryKind:'range' },
+    { caption:repeat.caption.replace('nicht auf', 'auch auf') }, { caption:repeat.caption.replace('10 %','15 %') },
+    { caption:repeat.caption.replace('Auhof','anderes') }, { metaGraphOcrText:'nur vor Ort' }]) {
+    assert.equal(filterAlreadyQueuedDeals([{...repeat,...patch}],queued).removed,0);
+  }
+}
+
 
 assert.deepEqual(
   splitModerationTargets('deal-a, deal-b\ndeal-a'),

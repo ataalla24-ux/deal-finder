@@ -68,15 +68,29 @@ export function getAdFoodBenefitRejection(value) {
 const META_SPOT_DESCRIPTION = /\bwhat makes (?:this|the) (?:spot|place|restaurant) special\??/giu;
 const META_CHANCE_FOOD_BENEFIT = /\b(?:wenn (?:du|ihr|sie) glück (?:hast|habt|haben)|mit etwas glück|if (?:you['’]re|you are) lucky)\b[^.!?;]{0,100}?\b(?:gratis|kostenlos\w*|free|\d{1,2}\s*%\s*(?:rabatt|off|discount))\b/giu;
 
+// Remove the misleading cue only, preserving independent discounts in the same caption.
+function withoutIncidentalBenefits(text) {
+  return text.replace(/\b\d{1,2}(?:[.,]\d+)?\s*%\s*(?:ust|mwst|umsatzsteuer|mehrwertsteuer|vat)\b/giu, ' ')
+    .replace(/\b(?:ust|mwst|umsatzsteuer|mehrwertsteuer|vat)\.?\s*:?\s*\d{1,2}(?:[.,]\d+)?\s*%/giu, ' ')
+    .replace(/\b(?:krisentelefon|telefonseelsorge|crisis helpline)\b(?:\s+Telefonseelsorge)?(?:\s+\d{3})?\s+(?:(?:ist|is)\s+)?(?:free|gratis|kostenlos)\b/giu, ' ')
+    .replace(/\bVorsorgeuntersuchung\b[^.!?;]{0,80}\bab 18\b[^.!?;]{0,60}\beinmal im Jahr\s+(?:gratis|kostenlos)\b/giu, ' ')
+    .replace(/\bclaim your free (?:page|profile|listing)\b/giu, ' ');
+}
+
 export function metaPromotionEvidenceText(value) {
-  return String(value || '').replace(META_SPOT_DESCRIPTION, ' ').replace(META_CHANCE_FOOD_BENEFIT, ' ');
+  return withoutIncidentalBenefits(String(value || '')).replace(META_SPOT_DESCRIPTION, ' ').replace(META_CHANCE_FOOD_BENEFIT, ' ');
 }
 
 export function getMetaNonOfferRejection(value) {
   const text = String(value || '').replace(/\b(?:animal|gluten|sugar|lactose|dairy|alcohol|caffeine|cruelty|plastic|smoke|tax|risk|fat|nut|gmo)[- ]free\b/gi, '')
     .replace(/\bfree[- ]entry\s+food\s+stalls?\b/gi, 'food stalls');
-  const offerText = metaPromotionEvidenceText(text);
-  if (offerText !== text && AD_FOOD_PRODUCT_PATTERN.test(text) && getAdFoodBenefitRejection(offerText)) {
+  const commercialText = withoutIncidentalBenefits(text);
+  // A tax rate, public service or request to claim a business listing cannot
+  // supply the only benefit. A second concrete offer is still evaluated.
+  if (commercialText !== text && !/\b(?:gratis|kostenlos\w*|free|rabatt\w*|discount|gutschein|coupon|voucher|bogo|happy\s*hour)\b|\b(?:statt|instead of)\s*€?\s*\d|\b[12]\s*\+\s*1\b|\d\s*%/i.test(commercialText)
+    && !extractLowFoodPrice(commercialText)) return 'incidental-non-offer';
+  const offerText = metaPromotionEvidenceText(commercialText);
+  if (offerText !== commercialText && AD_FOOD_PRODUCT_PATTERN.test(text) && getAdFoodBenefitRejection(offerText)) {
     return 'food-recommendation-without-guaranteed-benefit';
   }
   const explicitBenefit = /\b(?:gratis|kostenlos\w*|free|rabatt\w*|discount|gutschein|coupon|voucher|bogo|happy\s*hour)\b|\b[12]\s*\+\s*1\b|\d{1,2}\s*%\s*(?:off|rabatt|discount|auf)\b|\b(?:statt|instead\s+of)\s*(?:\u20ac\s*)?\d/i.test(text);

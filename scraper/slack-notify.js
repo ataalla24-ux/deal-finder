@@ -1453,6 +1453,25 @@ function isSocialPostKey(key) {
   return /^instagram:|^tiktok:/i.test(cleanText(key));
 }
 
+// A creator may post the same discount twice, tagging a local handle in
+// one caption. Only fold that handle before the location marker when its
+// base name is repeated in the prose. All benefits and exclusions must match.
+function creatorCouponKey(deal) {
+  if (deal.sourceAccountType !== 'creator' || deal.sourcePublishedAtSource !== 'instagram-graph-timestamp'
+    || !canonicalInstagramPostKey(deal.url) || !/^[a-z0-9._]{1,30}$/i.test(deal.ownerUsername || '')
+    || deal.metaGraphOcrText || deal.evidence?.mediaEvidence?.ocrText || deal.evidence?.mediaEvidence?.ai?.offerText
+    || !/^meta-ig-\d+$/.test(deal.id)
+    || deal.expiryKind !== 'review-ttl' || !Number.isFinite(Date.parse(deal.sourcePublishedAt))) return '';
+  const caption = String(deal.caption || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!/\b\d{1,2}\s*%\s*rabatt\b/iu.test(caption) || !/\b(?:rabatt)?code\s+[A-Za-z0-9]{5,24}\b/iu.test(caption)) return '';
+  const alias = caption.match(/(?:^|\s)@?([a-z0-9]{5,40}?)(?:vienna|wien)?\s+📍(.+)$/iu);
+  if (!alias || !alias[2].toLowerCase().includes(alias[1].toLowerCase())) return '';
+  const canonical = caption.slice(0, alias.index) + ' ' + alias[1].toLowerCase() + ' 📍' + alias[2];
+  return 'creator-coupon:' + crypto.createHash('sha256').update(JSON.stringify([
+    deal.ownerUsername.toLowerCase(), new Date(deal.sourcePublishedAt).toISOString().slice(0, 10), canonical,
+  ])).digest('hex');
+}
+
 function buildDealDuplicateKeys(deal) {
   const keys = [];
   const socialPostKey = canonicalSocialPostKey(deal.url);
@@ -1472,6 +1491,8 @@ function buildDealDuplicateKeys(deal) {
   // are shown to the reviewer alongside the already published offer.
   const campaign = merchantInstructionCampaign(deal);
   if (campaign) return [...keys, `merchant-campaign:${campaign.exact}`];
+  const coupon = creatorCouponKey(deal);
+  if (coupon) keys.push(coupon);
   const semanticOfferKey = semanticCrossPlatformOfferKey(deal);
   if (semanticOfferKey) keys.push(semanticOfferKey);
   const venueCampaign = semanticVenueCampaignKey(deal);
