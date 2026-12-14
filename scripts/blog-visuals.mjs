@@ -8,6 +8,7 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'stroeck-newsletter-kaffee-1-euro-wien': { lines: ['Ströck Newsletter-Kaffee'], topic: 'Kleiner Kaffee um 1 Euro', tone: 'yellow' },
   'burgerista-westfield-club-menue-wien-donauzentrum': { lines: ['BURGERISTA Clubmenüs'], topic: 'Burger im Donau Zentrum', tone: 'yellow' },
   'haveli-express-20-prozent-abholung-wien-floridsdorf': { lines: ['Haveli Express'], topic: 'Indisch zum Abholen in Floridsdorf', tone: 'yellow' },
   ...Object.fromEntries(newDistrictGuides.map(({code, slug, short}) => [

@@ -15,6 +15,87 @@ import { applyBlogPublication, applyBlogIndexPublication, updateBlogSitemap } fr
 const dailyGuides = [
   {
   "ids": [
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610"
+  ],
+  "slug": "stroeck-newsletter-kaffee-1-euro-wien",
+  "topic": "kaffee",
+  "title": "Ströck Kaffee um 1 € in Wien: Newsletter-Gutschein",
+  "meta": "Ströck: kleiner Kaffee um 1 € bei erster Newsletter-Anmeldung. So kommen Bestätigung und persönlicher Gutschein an; Einlösung und Wiener Filialwahl erklärt.",
+  "eyebrow": "Kaffee um 1 Euro · Newsletter-Erstanmeldung",
+  "headline": "Ströck: So bekommst du den Kaffee um 1 Euro",
+  "intro": "Wer sich erstmals zum Ströck-Newsletter anmeldet, bekommt einen persönlichen Gutschein für ein kleines Kaffeegetränk um 1 Euro. Hier erfährst du, welche E-Mail du an der Kassa brauchst und was du vor dem Weg in eine Wiener Filiale prüfen solltest.",
+  "published": "2026-12-14",
+  "publishedLabel": "14. Dezember 2026",
+  "modified": "2026-12-14",
+  "modifiedLabel": "14. Dezember 2026",
+  "dealPage": true,
+  "expires": "",
+  "image": "/assets/blog/photos/coffee.jpg",
+  "imageWidth": 1200,
+  "imageHeight": 630,
+  "imageAlt": "Symbolfoto: Tasse Kaffee im Café, kein dokumentiertes Ströck-Aktionsgetränk",
+  "sections": [
+    [
+      "angebot",
+      "Welcher Kaffee kostet mit dem Gutschein 1 Euro?",
+      "<p>Die <a href=\"https://stroeck.at/neuigkeiten/newsletter-abonnentinnen/\" rel=\"noopener\" data-track=\"deal_outbound\">offizielle Ströck-Ankündigung</a> nennt ein <strong>kleines Kaffeegetränk um 1 Euro</strong>. Als Beispiele stehen dort Melange, Verlängerter und Espresso Macchiato. Der Gutschein macht den Kaffee günstiger; er ist keine Gutschrift über einen Euro.</p><p>Ein großes Getränk, Gebäck oder ein ganzes Frühstück sind damit nicht zugesagt. Wenn du noch eine Semmel oder ein Croissant möchtest, rechne den bestätigten Einzelpreis dazu.</p>"
+    ],
+    [
+      "anmelden",
+      "Von der Anmeldung zum persönlichen Gutscheincode",
+      "<p>Auf der <a href=\"https://stroeck.at/newsletter/\" rel=\"noopener\">offiziellen Newsletter-Seite</a> sind Vorname, Nachname, E-Mail und die Zustimmung zum Newsletter als Pflichtfelder markiert. Der Newsletter ist kostenlos. Du stimmst dabei Werbe-E-Mails und der dort beschriebenen personalisierten Datenverwendung zu; lies den Text vor dem Absenden.</p><ol><li><strong>Erstmals anmelden:</strong> Verwende das Ströck-Formular und eine E-Mail-Adresse, auf deren Postfach du zugreifen kannst.</li><li><strong>Bestätigung öffnen:</strong> Schließe die Anmeldung über die Bestätigungsmail ab. Diese Nachricht ist noch nicht der Kaffee-Gutschein.</li><li><strong>Willkommensmail abwarten:</strong> Ströck beschreibt eine weitere E-Mail mit deinem persönlichen Gutschein. Halte den darin enthaltenen Code bereit.</li></ol><p>Wenn nur die erste Nachricht da ist, sieh auch im Spam- oder Werbeordner nach. Für eine bestimmte Zustellzeit gibt die Ankündigung keine Zusage. Melde dich deshalb mit etwas Vorlauf an, statt erst an der Kassa auf die Nachricht zu warten. Ströck nennt eine jederzeitige Abmeldung mit einem Klick; was danach mit einem noch offenen Gutschein geschieht, ist öffentlich nicht erläutert.</p>"
+    ],
+    [
+      "einloesen",
+      "An der Kassa: E-Mail oder PDF mit Code vorzeigen",
+      "<p>Du kannst den Gutschein laut Ströck direkt in der E-Mail am Handy oder als PDF vorzeigen. Das Team scannt den Code an der Kassa. Ein allgemeiner Rabattcode zum Abtippen wird nicht veröffentlicht.</p><p>Öffne vor der Bestellung die vollständige Gutscheinnachricht und prüfe eine eventuell darin genannte persönliche Frist. Zeige den Code rechtzeitig vor dem Bezahlen und lass bestätigen, welches kleine Getränk damit 1 Euro kostet. Bei Extras oder einer größeren Variante zählt der für deine Auswahl bestätigte Gesamtbetrag.</p><p>Die Aktion richtet sich an <strong>Erstanmeldungen</strong>. Für bestehende Abonnenten ist kein neuer Willkommensgutschein zugesagt. Auch ein Anspruch auf einen täglichen Kaffee oder auf weitere Gutscheine nach Ab- und Wiederanmeldung ist nicht belegt.</p>"
+    ],
+    [
+      "wien",
+      "Wiener Filiale und Besuchszeit auswählen",
+      "<p>Nutze für deinen Weg den <a href=\"https://stroeck.at/filialfinder/\" rel=\"noopener\">offiziellen Ströck-Filialfinder</a>: Suche die gewünschte Wiener Adresse und kontrolliere deren Öffnungszeit. Die öffentliche Kaffeeankündigung enthält keine ausdrückliche Liste teilnehmender Filialen. Prüfe deshalb zusätzlich die Hinweise in deinem Gutschein und frage bei unklarer Teilnahme vor der Bestellung nach.</p><p>Für Weihnachten und Neujahr hat Ströck am 14. Dezember eine eigene <a href=\"https://stroeck.at/neuigkeiten/unsere-feiertagsoeffnungzeiten-zu-weihnachten-neujahr/\" rel=\"noopener\">Feiertagsübersicht</a> veröffentlicht. Eine reguläre Öffnungszeit ist keine Feiertagszusage. Ohne konkrete Filialprüfung empfiehlt dieser Guide keine bestimmte geöffnete Adresse.</p><p>Falls du auch essen möchtest, findest du im <a href=\"guenstig-fruehstuecken-wien.html\">Wiener Frühstücksvergleich</a> kleine Kombis und Hinweise zu Getränkekosten. Der Ströck-Kaffee ist ein eigenständiger Anmeldevorteil, kein zusätzlicher Rabatt auf diese Frühstücke.</p>"
+    ],
+    [
+      "quelle",
+      "Quellenstand, Gültigkeit und Bild",
+      "<p>Offizielle Ströck-Aktionsseite, Anmeldeformular und Feiertagshinweis am <time datetime=\"2026-12-14\">14. Dezember 2026</time> gelesen. Die öffentlichen Seiten nennen <strong>kein festes Kalenderende</strong> für den Willkommenskaffee. Eine Frist im persönlichen Gutschein und die aktuellen Händlerbedingungen bleiben maßgeblich.</p><p>Es wurde kein Newsletter abonniert und kein Kaffee eingelöst. Das vorhandene FreeFinder-Kaffeefoto ist ein Symbolbild; es zeigt weder eine bestätigte Ströck-Tasse noch eine verbindliche Portionsgröße.</p>"
+    ]
+  ],
+  "faqs": [
+    [
+      "Wie bekomme ich bei Ströck einen Kaffee um 1 Euro?",
+      "Bei der ersten Newsletter-Anmeldung: Formular ausfüllen, Bestätigungsmail öffnen und die Anmeldung abschließen. Danach kommt laut Ströck eine Willkommensmail mit persönlichem Gutschein."
+    ],
+    [
+      "Welche Kaffeegetränke nennt Ströck für den Gutschein?",
+      "Ein kleines Kaffeegetränk; als Beispiele nennt Ströck Melange, Verlängerter und Espresso Macchiato. Größere Getränke oder Extras sind damit nicht automatisch eingeschlossen."
+    ],
+    [
+      "Muss ich den Ströck-Gutschein ausdrucken?",
+      "Ströck beschreibt das Vorzeigen am Handy direkt in der E-Mail oder als PDF. Der persönliche Code wird an der Kassa gescannt."
+    ],
+    [
+      "Bis wann gilt der Ströck-Newsletter-Gutschein?",
+      "Die am 14. Dezember 2026 gelesenen öffentlichen Seiten nennen kein festes Kalenderende. Prüfe die persönliche Frist und weitere Bedingungen in deiner Gutscheinnachricht."
+    ]
+  ],
+  "related": [
+    [
+      "Günstig frühstücken in Wien",
+      "guenstig-fruehstuecken-wien.html"
+    ],
+    [
+      "Kaffeevorteile in Wien",
+      "gratis-kaffee-wien.html"
+    ],
+    [
+      "Gutscheine in Wien prüfen",
+      "gutscheine-wien.html"
+    ]
+  ]
+},
+  {
+  "ids": [
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94"
   ],
   "slug": "burgerista-westfield-club-menue-wien-donauzentrum",
@@ -426,7 +507,7 @@ const dailyGuides = [
       ['Wo gibt es Kaffee mit Croissant unter 5 € in Wien?', 'PANDA EIS in der Seilerstätte 16 nennt 4,90 € für Kaffee und Croissant zum Mitnehmen von 07:30 bis 10:00 Uhr. Ein fixes Ende ist nicht angegeben.'],
       ['Gibt es sonntags günstiges Frühstück in Wien?', 'Die Pergola nennt täglich Frühstück von 07:00 bis 12:00 Uhr. Das Café Naschsalon nennt Sonntag von 09:00 bis 17:00 Uhr, ausgenommen Feiertage. Das 1-Euro-Angebot bei IKEA Wien Nord ist nicht für Sonntag vorgesehen.'],
     ],
-    related: [['Frühstück bei PANDA EIS am Ronacher', 'panda-eis-fruehstueck-kaffee-wien-ronacher.html'], ['IKEA Wien Nord: 1-Euro-Frühstück', 'ikea-1-euro-fruehstueck-wien.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10']],
+    related: [['Ströck: kleiner Kaffee um 1 Euro nach Newsletter-Anmeldung', 'stroeck-newsletter-kaffee-1-euro-wien.html'], ['Frühstück bei PANDA EIS am Ronacher', 'panda-eis-fruehstueck-kaffee-wien-ronacher.html'], ['IKEA Wien Nord: 1-Euro-Frühstück', 'ikea-1-euro-fruehstueck-wien.html'], ['Mittagessen unter 10 € in Wien', 'guenstig-essen-wien.html#mittagessen-unter-10']],
   },
   {
   "ids": [
