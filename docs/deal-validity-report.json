@@ -1,24 +1,23 @@
 {
-  "generatedAt": "2026-12-14T14:55:00.488Z",
+  "generatedAt": "2026-12-14T15:17:25.729Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 342,
-    "allowed": 0,
-    "blocked": 342,
+    "total": 343,
+    "allowed": 2,
+    "blocked": 341,
     "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 259,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 79,
+      "älter als 7 Tage (2026-02-22)": 81,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 10,
+      "URL ungültig (HTTP 404)": 13,
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 1,
       "älter als 7 Tage (2026-11-29)": 4,
       "relative Kurz-Aktion abgelaufen (2026-12-09)": 1,
-      "älter als 7 Tage (2026-04-19)": 27,
-      "älter als 7 Tage (2026-09-23)": 3,
+      "älter als 7 Tage (2026-04-19)": 28,
       "älter als 7 Tage (2016-10-30)": 3,
       "älter als 7 Tage (2023-09-21)": 3,
       "kostenlose Infrastruktur statt Deal": 3,
@@ -54,7 +53,7 @@
     "reasonCategoryCounts": {
       "kein konkreter Deal": 261,
       "älter als 7 Tage": 150,
-      "ungültige URL": 16,
+      "ungültige URL": 19,
       "sonstiges": 11,
       "abgelaufen": 16,
       "ausgeschlossene Quelle": 59,
@@ -130,7 +129,7 @@
         "reasonCategoryCounts": {
           "kein konkreter Deal": 34,
           "älter als 7 Tage": 32,
-          "ungültige URL": 1,
+          "ungültige URL": 2,
           "sonstiges": 1
         }
       },
@@ -186,9 +185,9 @@
         "blocked": 97,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 94,
+          "kein konkreter Deal": 95,
           "älter als 7 Tage": 92,
-          "ungültige URL": 5,
+          "ungültige URL": 7,
           "sonstiges": 2,
           "nicht Wien": 1
         }
@@ -223,12 +222,12 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 7,
+        "total": 6,
         "allowed": 0,
-        "blocked": 7,
+        "blocked": 6,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 4,
+          "kein konkreter Deal": 3,
           "sonstiges": 3
         }
       },
@@ -242,6 +241,13 @@
           "älter als 7 Tage": 1,
           "abgelaufen": 1
         }
+      },
+      "tiktok-deals-scanner": {
+        "total": 2,
+        "allowed": 2,
+        "blocked": 0,
+        "warnings": 0,
+        "reasonCategoryCounts": {}
       },
       "vienna-merchant-website": {
         "total": 2,
@@ -266,7 +272,38 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "tiktok-upp55t",
+      "title": "30 Minuten gratis Eisstockschießen für Kund:innen der Raiffeisen Stadtbank Wien",
+      "brand": "Raiffeisen Stadtbank Wien",
+      "source": "tiktok-deals-scanner",
+      "url": "https://www.tiktok.com/@raiffeisennoewien/video/7717651401060502806",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-10T12:29:03.000Z",
+      "sourceDateSource": "url.tiktokVideoId",
+      "sourceAgeDays": 4,
+      "expiryDate": "2027-01-06",
+      "expirySource": "deal.caption.offer-window",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "tiktok-ttxtf5",
+      "title": "Gratis Eintritt und kostenlose Führung im Wiener Parlament",
+      "brand": "Österreichisches Parlament",
+      "source": "tiktok-deals-scanner",
+      "url": "https://www.tiktok.com/@yannickshetty/video/7717219438965165334",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-09T08:32:49.000Z",
+      "sourceDateSource": "url.tiktokVideoId",
+      "sourceAgeDays": 5,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -373,15 +410,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.donauinselfest.at",
       "reasons": [
+        "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 295,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "events-3-20260222",
@@ -473,13 +513,15 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 295,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "events-8-20260222",
@@ -904,7 +946,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-14T14:53:39.847Z",
+      "sourceDate": "2026-12-14T15:15:37.281Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1121,15 +1163,17 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-09-23)"
+        "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 82,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-04-19T08:59:47.145Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 239,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-4-20260419",
@@ -1176,18 +1220,17 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 239,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "ungültig: HTTP 404"
     },
     {
       "id": "freikirche-7-20260419",
@@ -1525,15 +1568,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
       "sourceAgeDays": 239,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "freikirche-25-20260419",
@@ -2224,6 +2265,25 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
+        "kein konkretes Angebot erkennbar",
+        "älter als 7 Tage (2026-02-22)"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 295,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "ungültig: HTTP 404"
+    },
+    {
+      "id": "gemeinde-9-20260222",
+      "title": "⭐ Gemeinde",
+      "brand": "Freie Christliche Gemeinde Wie",
+      "source": "Kirchen Verzeichnis",
+      "url": "https://www.fcgwien.at",
+      "reasons": [
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
@@ -2236,24 +2296,6 @@
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
-    },
-    {
-      "id": "gemeinde-9-20260222",
-      "title": "⭐ Gemeinde",
-      "brand": "Freie Christliche Gemeinde Wie",
-      "source": "Kirchen Verzeichnis",
-      "url": "https://www.fcgwien.at",
-      "reasons": [
-        "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-09-23)"
-      ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 82,
-      "expiryDate": "",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
     },
     {
       "id": "gemeinde-10-20260222",
@@ -3023,6 +3065,25 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
+        "URL ungültig (HTTP 404)",
+        "kein konkretes Angebot erkennbar",
+        "älter als 7 Tage (2026-02-22)"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 295,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "ungültig: HTTP 404"
+    },
+    {
+      "id": "gottesdienste-17-20260222",
+      "title": "⏰ So 10:00 & 18:00 Uhr",
+      "brand": "Freie Christliche Gemeinde Wie",
+      "source": "Kirchen Verzeichnis",
+      "url": "https://www.fcgwien.at",
+      "reasons": [
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
@@ -3035,24 +3096,6 @@
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
-    },
-    {
-      "id": "gottesdienste-17-20260222",
-      "title": "⏰ So 10:00 & 18:00 Uhr",
-      "brand": "Freie Christliche Gemeinde Wie",
-      "source": "Kirchen Verzeichnis",
-      "url": "https://www.fcgwien.at",
-      "reasons": [
-        "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-09-23)"
-      ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 82,
-      "expiryDate": "",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
     },
     {
       "id": "gottesdienste-18-20260222",
@@ -3831,8 +3874,8 @@
     {
       "id": "meta-ig-18127358572937778",
       "title": "🛍️ Unsere Schnitzel Box um 7,50 €: Peri Peri oder Classic, mit Reis oder Pommes",
-      "brand": "Schnitzelbox",
-      "source": "Meta Instagram Hashtag API",
+      "brand": "Munchos - Peri Peri Chicken",
+      "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/p/Dg44d9KCaLn/",
       "reasons": [
         "kein konkretes Angebot erkennbar"
@@ -3846,26 +3889,6 @@
       "sourceAgeDays": 1,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "meta-ig-17985548127124412",
-      "title": "🤍 📅 Freitag, 25. Dezember 2026 · 12:00–14:30 Uhr 🍽️ Erwachsene 52 € · Kinder unter 12 Jahren 15 € 🥩 Extra für Filet-Fans: 120 g Augenwei",
-      "brand": "STEAK | PASTA | SUSHI",
-      "source": "Meta Instagram Business Discovery",
-      "url": "https://www.instagram.com/p/DgzigHZiD31/",
-      "reasons": [
-        "kein konkretes Angebot erkennbar"
-      ],
-      "warnings": [
-        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text",
-        "startet am 2026-12-25T00:00:00.000Z"
-      ],
-      "sourceDate": "2026-12-11T10:42:03.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
-      "expiryDate": "2026-12-25T23:59:59.999Z",
-      "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
     {
@@ -4070,6 +4093,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4077,7 +4101,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1tjs3if",
@@ -4281,6 +4305,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4288,7 +4313,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1jnj7tw",
@@ -4454,6 +4479,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4461,7 +4487,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-gicwnp",
@@ -4551,6 +4577,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4558,7 +4585,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-43inlt",
@@ -4730,6 +4757,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4737,7 +4765,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-2q2ey8",
@@ -5217,6 +5245,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5224,7 +5253,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1dyqr8c",
@@ -5401,6 +5430,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5408,7 +5438,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-6lnjh9",
@@ -5481,6 +5511,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5488,7 +5519,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1lmeggc",
@@ -5624,6 +5655,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5631,7 +5663,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1ozstoh",
@@ -6017,6 +6049,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6024,7 +6057,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-i4rnr5",
@@ -6098,6 +6131,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6105,7 +6139,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1w12amd",
@@ -6404,6 +6438,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6411,7 +6446,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-8zvn4w",
@@ -6446,6 +6481,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6453,7 +6489,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-bm4puc",
@@ -6488,7 +6524,6 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
-        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6496,7 +6531,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "unklar: HTTP 429"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "vpr-r0cbwn",
@@ -6824,6 +6859,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6831,7 +6867,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-fseyvc",
@@ -6844,6 +6880,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6851,7 +6888,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-nm2fjj",
@@ -6864,6 +6901,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6871,7 +6909,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-nm2fjj",
@@ -6884,6 +6922,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6891,7 +6930,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-bjrhhf",
@@ -7011,23 +7050,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49314450823",
-    "headSha": "e407dea82b875031d0f2a6d3f9c1795e2ca80699",
-    "checkoutSha": "e407dea82b875031d0f2a6d3f9c1795e2ca80699",
+    "runId": "49319289265",
+    "headSha": "fb2daffde8b1d7e575c6ad52291298f9ab6188d8",
+    "checkoutSha": "fb2daffde8b1d7e575c6ad52291298f9ab6188d8",
     "triggeringRun": {
-      "runId": "49314348031",
-      "headSha": "e407dea82b875031d0f2a6d3f9c1795e2ca80699",
-      "event": "schedule",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-14T14:52:42.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49314348031"
+      "runId": "49317824920",
+      "headSha": "858c88f6b2654e5749189a4a290fdbee606d7f28",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-14T15:08:55.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49317824920"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49314450823"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49319289265"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-14T14:55:00.523Z",
+    "checkedAt": "2026-12-14T15:17:27.722Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -7112,25 +7151,39 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-14T14:55:00.525Z",
+    "checkedAt": "2026-12-14T15:17:27.724Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
-    "extractedCandidates": 2,
+    "extractedCandidates": 3,
     "counts": {
-      "already-seen-post": 2
+      "slack-confirmed": 2,
+      "already-seen-post": 1
     },
     "rows": [
       {
-        "id": "tiktok-1h9pwk",
-        "url": "https://www.tiktok.com/@goodnight.at_wien/video/7709139846413012246",
-        "title": "Gratis Eintritt: Museum of Change",
-        "brand": "Museum of Change",
-        "status": "already-seen-post",
+        "id": "tiktok-upp55t",
+        "url": "https://www.tiktok.com/@raiffeisennoewien/video/7717651401060502806",
+        "title": "30 Minuten gratis Eisstockschießen für Kund:innen der Raiffeisen Stadtbank Wien",
+        "brand": "Raiffeisen Stadtbank Wien",
+        "status": "slack-confirmed",
         "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
-        "declaredSourceDate": "2026-11-17T18:00:00.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
+        "sourceDate": "2026-12-10T12:29:03.000Z",
+        "sourceDateSource": "url.tiktokVideoId",
+        "declaredSourceDate": "2026-12-10T12:29:12.000Z",
+        "slackTs": "1797261446.793549",
+        "slackThreadTs": "1797261446.450209"
+      },
+      {
+        "id": "tiktok-ttxtf5",
+        "url": "https://www.tiktok.com/@yannickshetty/video/7717219438965165334",
+        "title": "Gratis Eintritt und kostenlose Führung im Wiener Parlament",
+        "brand": "Österreichisches Parlament",
+        "status": "slack-confirmed",
+        "reasons": [],
+        "sourceDate": "2026-12-09T08:32:49.000Z",
+        "sourceDateSource": "url.tiktokVideoId",
+        "declaredSourceDate": "2026-12-09T08:33:01.000Z",
+        "slackTs": "1797261447.601149",
+        "slackThreadTs": "1797261446.450209"
       },
       {
         "id": "tiktok-cspg6p",
