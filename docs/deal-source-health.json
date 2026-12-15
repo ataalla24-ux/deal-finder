@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T07:10:54.576Z",
+  "generatedAt": "2026-12-15T07:36:32.599Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T06:58:38.671Z",
+      "feedbackUpdatedAt": "2026-12-15T07:26:23.014Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -74,6 +74,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 71,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 85
       },
       {
         "sourceKey": "gastro2",
@@ -203,16 +209,16 @@
         "totalDeals": 4
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 60,
+        "totalDeals": 85
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
-        "totalDeals": 85
       },
       {
         "sourceKey": "instagram-ai",
@@ -297,7 +303,6 @@
         "joe",
         "power",
         "wien-combined",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -400,6 +405,111 @@
       "coverageScore": 15,
       "precisionScore": 78,
       "sourceWeightScore": 62
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 85,
+      "uniqueDeals": 75,
+      "duplicateDeals": 10,
+      "duplicateAcrossSources": 8,
+      "fresh1dCount": 16,
+      "fresh7dCount": 73,
+      "viennaCount": 75,
+      "foodDrinkCount": 51,
+      "promoCount": 41,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Special Edition 6 bags",
+        "Ich freue mich riesig, Teil dieser schönen Aktion zu sein",
+        "Comes with rice, soup and the salad of the day, all for €11.50. If you love the combination of flavours, this one's for you Reserve your tab"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-15T07:25:02.967Z",
+        "finishedAt": "2026-12-15T07:35:43.187Z",
+        "observedAt": "2026-12-15T07:35:43.187Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3188,
+          "freshlyVerified": 10,
+          "retained": 75,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-15T07:35:43.187Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 89,
+        "confirmedApproved": 4,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 41
+        },
+        {
+          "value": "shopping",
+          "count": 22
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 53
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 56,
+      "precisionScore": 66,
+      "sourceWeightScore": 60
     },
     {
       "sourceKey": "gastro2",
@@ -620,113 +730,6 @@
       "coverageScore": 22,
       "precisionScore": 48,
       "sourceWeightScore": 45
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 85,
-      "uniqueDeals": 75,
-      "duplicateDeals": 10,
-      "duplicateAcrossSources": 8,
-      "fresh1dCount": 16,
-      "fresh7dCount": 73,
-      "viennaCount": 75,
-      "foodDrinkCount": 51,
-      "promoCount": 41,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Ich freue mich riesig, Teil dieser schönen Aktion zu sein",
-        "Comes with rice, soup and the salad of the day, all for €11.50. If you love the combination of flavours, this one's for you Reserve your tab",
-        "🧺 Große Wäsche Waschmittel im Angebot 113 Wäschen 1 Stück 6,99 € 3 Stück 17,99 € Gültig von Dienstag, 15.12. bis Samstag, 19.12.2026 in all"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-15T06:10:18.107Z",
-        "finishedAt": "2026-12-15T06:22:04.983Z",
-        "observedAt": "2026-12-15T06:22:04.983Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2477,
-          "freshlyVerified": 5,
-          "retained": 80,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-15T05:18:36.322Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": 0,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 89,
-        "confirmedApproved": 4,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 41
-        },
-        {
-          "value": "shopping",
-          "count": 22
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 53
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 56,
-      "precisionScore": 66,
-      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
