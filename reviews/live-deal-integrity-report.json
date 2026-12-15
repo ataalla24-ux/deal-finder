@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T08:05:42.591Z",
+  "checkedAt": "2026-12-15T08:06:25.213Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
@@ -11,11 +11,19 @@
     "missingEvidence": 17,
     "rows": [
       {
+        "id": "flight-nb7oc3",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "c3e6d0ce3ac68f013cb695ce3b530ba1c18a84c0542a730e11e84ef1a36440d8",
+        "verifiedAt": "2026-12-15T03:02:06.051Z"
+      },
+      {
         "id": "flight-14wv8or",
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "3c081e61f2de7aa03d0bb8d83a9ed7b85952e4ea19929bcab9af4cc12bc782e3",
+        "receipt": "e287a2608325e7a167464d027d8f87f9b353f80bbeb0548cd4726dd2a65bfabb",
         "verifiedAt": "2026-12-15T03:02:06.051Z"
       },
       {
@@ -233,14 +241,6 @@
         "reason": "flight-historical-fare",
         "receipt": "5616c0ba1f71d1cd9a057ebcd960aa40ef80631a0e28d2eda6993921fc8f4880",
         "verifiedAt": "2026-11-28T08:32:26.425Z"
-      },
-      {
-        "id": "flight-iuo7cg",
-        "level": "original",
-        "kind": "ryanair-roundtrip",
-        "reason": "flight-historical-fare",
-        "receipt": "b3694928c463bee3d4fe7ea848553f9f7ae0a78fd76bd980f5a3db3fa136d0b4",
-        "verifiedAt": "2026-11-28T08:32:26.299Z"
       },
       {
         "id": "flight-npa749",
@@ -588,10 +588,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-d2a9740506cb11d07dd0",
+  "inputFeedVersion": "ff1-cb11f97efe5306068509",
   "assessedCount": 72,
   "finalCount": 72,
   "assessedIds": [
+    "flight-nb7oc3",
     "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
@@ -620,7 +621,6 @@
     "flight-138vxgk",
     "flight-132eet5",
     "flight-wyj1bp",
-    "flight-iuo7cg",
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
@@ -666,6 +666,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "flight-nb7oc3",
     "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
@@ -694,7 +695,6 @@
     "flight-138vxgk",
     "flight-132eet5",
     "flight-wyj1bp",
-    "flight-iuo7cg",
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
@@ -739,8 +739,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "dc804794feafe75495cc9fd9a926a50b799c63f24b1dbedcf27b6a22d5bf9924",
+  "finalAssessedCoreHash": "dd991ee9a595398bd5ec3a92cf76a7fc51bd063f62c8f029eb5f0e49e125a251",
   "source": [
+    {
+      "id": "flight-nb7oc3",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "flight-14wv8or",
       "status": "review",
@@ -1155,21 +1170,6 @@
     },
     {
       "id": "flight-wyj1bp",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-iuo7cg",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1867,6 +1867,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-nb7oc3",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-14wv8or",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2003,11 +2008,6 @@
       },
       {
         "id": "flight-wyj1bp",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "flight-iuo7cg",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2286,6 +2286,12 @@
       "keptCount": 72,
       "assessments": [
         {
+          "id": "flight-nb7oc3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "flight-14wv8or",
           "eligible": false,
           "action": "retained",
@@ -2449,12 +2455,6 @@
         },
         {
           "id": "flight-wyj1bp",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-iuo7cg",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2728,6 +2728,12 @@
       "keptCount": 72,
       "assessments": [
         {
+          "id": "flight-nb7oc3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "flight-14wv8or",
           "eligible": false,
           "action": "retained",
@@ -2891,12 +2897,6 @@
         },
         {
           "id": "flight-wyj1bp",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-iuo7cg",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3171,6 +3171,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "flight-nb7oc3",
     "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
@@ -3198,7 +3199,6 @@
     "flight-138vxgk",
     "flight-132eet5",
     "flight-wyj1bp",
-    "flight-iuo7cg",
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
