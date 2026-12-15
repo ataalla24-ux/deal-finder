@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T22:56:12.052Z",
+  "checkedAt": "2026-12-15T23:27:39.541Z",
   "sourceAssessment": {
     "version": 1,
     "current": 3,
@@ -211,6 +211,14 @@
         "verifiedAt": "2026-11-26T11:09:44.812Z"
       },
       {
+        "id": "meta-ig-17985483531004896",
+        "level": "original",
+        "kind": "instagram-merchant-caption",
+        "reason": "instagram-discovery-age-only",
+        "receipt": "0788f5ab6926b84bcec2171d9fb4ccb5145a1906fbe0a05b7fb5237abce5b1f4",
+        "verifiedAt": "2026-12-08T16:25:19.331Z"
+      },
+      {
         "id": "meta-ig-18059054681584811",
         "level": "partial",
         "kind": "instagram-graph",
@@ -289,14 +297,6 @@
         "reason": "source-older-than-24h",
         "receipt": "60d77ae14a7b142cfd0a83eec4e0edd35a4464b7d1fde6866bec63fa834d86b6",
         "verifiedAt": "2026-12-14T20:06:58.679Z"
-      },
-      {
-        "id": "meta-ig-17985483531004896",
-        "level": "original",
-        "kind": "instagram-merchant-caption",
-        "reason": "instagram-discovery-age-only",
-        "receipt": "0788f5ab6926b84bcec2171d9fb4ccb5145a1906fbe0a05b7fb5237abce5b1f4",
-        "verifiedAt": "2026-12-08T16:25:19.331Z"
       },
       {
         "id": "g2-1hlgnly",
@@ -612,7 +612,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-dd4502ff2a22ddfdfcbd",
+  "inputFeedVersion": "ff1-c12ca58deb3d3ec222e3",
   "assessedCount": 75,
   "finalCount": 75,
   "assessedIds": [
@@ -641,6 +641,7 @@
     "meta-ig-18135640468834453",
     "fc4g-lz0vhn",
     "meta-ig-18379885654240780",
+    "meta-ig-17985483531004896",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -651,7 +652,6 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "meta-ig-17985483531004896",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
@@ -718,6 +718,7 @@
     "meta-ig-18135640468834453",
     "fc4g-lz0vhn",
     "meta-ig-18379885654240780",
+    "meta-ig-17985483531004896",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -728,7 +729,6 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "meta-ig-17985483531004896",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
@@ -769,7 +769,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "719d16f33a316d099fd6af23aadf73a266275c2e2e88e3985decebf7faa9d7d9",
+  "finalAssessedCoreHash": "955a7dc0a5694de8fde918a18c908b641ea9aa804611e19c5232faa660d68f6f",
   "source": [
     {
       "id": "merchant-web-c56b9973b478dae84a34",
@@ -1167,6 +1167,21 @@
       "reason": "no-conflict-in-bounded-checks"
     },
     {
+      "id": "meta-ig-17985483531004896",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "source-blocked-or-repost"
+    },
+    {
       "id": "meta-ig-18059054681584811",
       "status": "review",
       "quarantineEligible": false,
@@ -1315,21 +1330,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-17985483531004896",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
     },
     {
       "id": "g2-1hlgnly",
@@ -2080,6 +2080,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "meta-ig-17985483531004896",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18059054681584811",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2128,11 +2133,6 @@
         "id": "fc4g-vqsqje",
         "action": "review",
         "reason": "manual-protection"
-      },
-      {
-        "id": "meta-ig-17985483531004896",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
       },
       {
         "id": "g2-1hlgnly",
@@ -2539,6 +2539,12 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
+          "id": "meta-ig-17985483531004896",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18059054681584811",
           "eligible": false,
           "action": "retained",
@@ -2597,12 +2603,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "manual-period-cleared"
-        },
-        {
-          "id": "meta-ig-17985483531004896",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "g2-1hlgnly",
@@ -2999,6 +2999,12 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
+          "id": "meta-ig-17985483531004896",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18059054681584811",
           "eligible": false,
           "action": "retained",
@@ -3057,12 +3063,6 @@
           "eligible": false,
           "action": "retained",
           "reason": "manual-period-cleared"
-        },
-        {
-          "id": "meta-ig-17985483531004896",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
         },
         {
           "id": "g2-1hlgnly",
@@ -3334,6 +3334,7 @@
     "flight-1sbfgzq",
     "meta-ig-18135640468834453",
     "fc4g-lz0vhn",
+    "meta-ig-17985483531004896",
     "meta-ig-18059054681584811",
     "meta-ig-17951877888349508",
     "merchant-web-ffa1ce705e966323ca5d",
@@ -3344,7 +3345,6 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
-    "meta-ig-17985483531004896",
     "g2-1gkjf0g",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
