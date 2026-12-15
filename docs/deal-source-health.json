@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T02:09:28.356Z",
+  "generatedAt": "2026-12-15T02:18:30.877Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -65,21 +65,21 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 664,
-    "uniqueCandidates": 639,
-    "distinctCandidates": 650,
-    "duplicateClusters": 11,
+    "uniqueCandidates": 641,
+    "distinctCandidates": 651,
+    "duplicateClusters": 10,
     "topHealthySources": [
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 55,
-        "totalDeals": 35
-      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 100
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 54,
+        "totalDeals": 35
       },
       {
         "sourceKey": "firecrawl2",
@@ -301,122 +301,14 @@
   },
   "sources": [
     {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 35,
-      "uniqueDeals": 32,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 1,
-      "foodDrinkCount": 35,
-      "promoCount": 21,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "BILLA",
-        "Mode -50% bei Scotch & Soda, 1140 Wien",
-        "1+1 gratis: Beim Kauf von zwei ausgewählten Hauptspeisen und zwei ausgewählten Getränken ist eine Hauptspeise und ein Getränk gratis (Thai Klassik Duo; rechnerisch 50 % Rabatt auf das Duo). Der passende Magenta-Moments-Gutschein muss in der App aktiviert werden."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-14T01:24:29.352Z",
-        "finishedAt": "2026-12-14T01:31:08.655Z",
-        "observedAt": "2026-12-14T01:31:08.655Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 14,
-          "normalizedCandidates": 14,
-          "verifiedCandidates": 37,
-          "previousDeals": 37,
-          "acceptedDeals": 37,
-          "rejectedDeals": 8,
-          "retained": 32
-        },
-        "durationMs": 399303,
-        "rejectedByReason": {
-          "post-verification-rejected": 8
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-14T01:31:08.655Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 10,
-        "confirmedApproved": 3,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 34
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 15
-        },
-        {
-          "value": "bogo",
-          "count": 11
-        },
-        {
-          "value": "gratis",
-          "count": 7
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 55,
-      "missionFitScore": 52,
-      "coverageScore": 23,
-      "precisionScore": 50,
-      "sourceWeightScore": 47
-    },
-    {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 100,
-      "uniqueDeals": 96,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
+      "uniqueDeals": 97,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 2,
@@ -523,6 +415,110 @@
       "coverageScore": 50,
       "precisionScore": 47,
       "sourceWeightScore": 49
+    },
+    {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 35,
+      "uniqueDeals": 33,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 0,
+      "fresh7dCount": 5,
+      "viennaCount": 1,
+      "foodDrinkCount": 35,
+      "promoCount": 19,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "BILLA",
+        "Mode -50% bei Scotch & Soda, 1140 Wien",
+        "1+1 gratis: Beim Kauf von zwei ausgewählten Hauptspeisen und zwei ausgewählten Getränken ist eine Hauptspeise und ein Getränk gratis (Thai Klassik Duo; rechnerisch 50 % Rabatt auf das Duo). Der passende Magenta-Moments-Gutschein muss in der App aktiviert werden."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-15T02:09:36.956Z",
+        "finishedAt": "2026-12-15T02:18:02.310Z",
+        "observedAt": "2026-12-15T02:18:02.310Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 22,
+          "normalizedCandidates": 22,
+          "verifiedCandidates": 35,
+          "previousDeals": 35,
+          "acceptedDeals": 35,
+          "rejectedDeals": 14,
+          "retained": 28
+        },
+        "durationMs": 505354,
+        "rejectedByReason": {
+          "post-verification-rejected": 14
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-15T02:18:02.310Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 10,
+        "confirmedApproved": 3,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 34
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 18
+        },
+        {
+          "value": "bogo",
+          "count": 9
+        },
+        {
+          "value": "gratis",
+          "count": 7
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 49,
+      "coverageScore": 22,
+      "precisionScore": 48,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "firecrawl2",
