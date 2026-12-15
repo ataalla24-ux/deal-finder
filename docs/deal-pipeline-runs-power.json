@@ -2,9 +2,65 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-15T06:40:54.923Z",
+  "updatedAt": "2026-12-15T14:56:02.061Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "49568717712",
+        "headSha": "de129de470ede060c529c0e595478b7eebf4aad3",
+        "checkoutSha": "de129de470ede060c529c0e595478b7eebf4aad3",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49568717712"
+      },
+      "runId": "power-2026-12-15T14:56:02.061Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-15T14:55:26.207Z",
+      "finishedAt": "2026-12-15T14:56:02.061Z",
+      "durationMs": 35854,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 37,
+        "normalizedCandidates": 37,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 37,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 42,
+        "failedSources": 15,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: deferred until 2026-12-18T06:10:15.981Z",
+        "Mömax Restaurant: deferred until 2026-12-19T15:25:57.618Z",
+        "BILLA Plus: deferred until 2026-12-17T05:55:46.665Z",
+        "Spar: deferred until 2026-12-19T06:55:46.742Z",
+        "dm: deferred until 2026-12-17T05:55:48.365Z",
+        "Müller: deferred until 2026-12-19T06:55:47.326Z",
+        "Conrad: deferred until 2026-12-18T06:10:30.319Z",
+        "Decathlon: deferred until 2026-12-18T06:10:30.948Z",
+        "XXXLutz: deferred until 2026-12-18T06:10:32.483Z",
+        "Möbelix: deferred until 2026-12-18T06:10:32.609Z",
+        "Lego Store: deferred until 2026-12-18T06:10:32.747Z",
+        "Thalia: deferred until 2026-12-18T06:10:32.776Z",
+        "Libro: deferred until 2026-12-16T06:10:34.946Z",
+        "WienMobil: deferred until 2026-12-18T06:40:45.497Z",
+        "Schloss Schönbrunn: page.goto: Timeout 8000ms exceeded. Call log: - navigating to \"https://www.schoenbrunn.at/\", waiting until \"domcontentloaded\""
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4406,49 +4462,6 @@
         "healthySources": 44,
         "failedSources": 12,
         "sourceCount": 56,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-10-23T10:23:32.049Z",
-        "Vapiano: deferred until 2026-10-23T18:03:25.645Z",
-        "MediaMarkt: deferred until 2026-10-23T10:15:02.979Z",
-        "Saturn: deferred until 2026-10-23T18:03:36.392Z",
-        "Spar: deferred until 2026-10-23T18:03:37.303Z",
-        "Conrad: deferred until 2026-10-23T10:15:02.979Z",
-        "Decathlon: deferred until 2026-10-23T10:15:02.979Z",
-        "XXXLutz: deferred until 2026-10-23T10:15:02.979Z",
-        "Möbelix: deferred until 2026-10-23T10:15:02.979Z",
-        "Lego Store: deferred until 2026-10-23T10:15:02.979Z",
-        "Thalia: deferred until 2026-10-23T10:15:02.979Z",
-        "Libro: deferred until 2026-10-26T18:03:39.312Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-10-22T18:15:07.131Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-22T18:14:44.047Z",
-      "finishedAt": "2026-10-22T18:15:07.131Z",
-      "durationMs": 23084,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 27,
-        "normalizedCandidates": 27,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 27,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 41,
-        "failedSources": 12,
-        "sourceCount": 53,
         "concurrency": 4,
         "timeoutMs": 8000
       },
