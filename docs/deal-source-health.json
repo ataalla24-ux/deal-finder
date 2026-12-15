@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T00:22:49.633Z",
+  "generatedAt": "2026-12-15T00:54:38.528Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T23:56:40.213Z",
+      "feedbackUpdatedAt": "2026-12-15T00:26:17.437Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 663,
-    "uniqueCandidates": 640,
-    "distinctCandidates": 650,
+    "totalCandidates": 662,
+    "uniqueCandidates": 639,
+    "distinctCandidates": 649,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -345,12 +345,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 86,
+        "confirmedSlack": 87,
         "confirmedApproved": 4,
         "observedPublic": 2
       },
@@ -1859,20 +1859,20 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 24,
-      "uniqueDeals": 24,
+      "totalDeals": 23,
+      "uniqueDeals": 23,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 22,
-      "promoCount": 17,
+      "foodDrinkCount": 21,
+      "promoCount": 16,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
         "Kostenlose Verkostung täglich",
-        "🍰 Gratis-Dessert zum Start Das Menü jeden Vormittag in deiner Inbox Wissen, was heute im Topf ist – bevor der Hunger kommt."
+        "Komm vorbei und hol dir dein Gratis-Eis!"
       ],
       "lastRun": {
         "status": "completed-with-errors",
@@ -1912,11 +1912,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 50.5,
+      "averageQualityScore": 50.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 18
+          "count": 17
         },
         {
           "value": "kaffee",
@@ -1930,7 +1930,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 15
+          "count": 14
         },
         {
           "value": "rabatt",
