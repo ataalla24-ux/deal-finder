@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T11:41:32.679Z",
+  "generatedAt": "2026-12-15T12:24:38.994Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -44,7 +44,7 @@
       {
         "name": "tiktok-web-search",
         "observedAt": "2026-12-14T16:43:06.678Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-15T12:11:41.329Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T11:26:24.130Z",
+      "feedbackUpdatedAt": "2026-12-15T11:56:36.585Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -78,7 +78,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 68,
+        "healthScore": 67,
         "totalDeals": 82
       },
       {
@@ -116,7 +116,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 67,
+        "missionFitScore": 58,
         "totalDeals": 5
       },
       {
@@ -126,10 +126,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 53,
-        "totalDeals": 82
+        "totalDeals": 24
       }
     ],
     "topCoverageSources": [
@@ -141,18 +141,18 @@
         "fresh1dCount": 0
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 55,
-        "totalDeals": 82,
-        "fresh1dCount": 14
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 54,
         "totalDeals": 107,
         "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 53,
+        "totalDeals": 82,
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gutscheine",
@@ -185,13 +185,13 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 76,
+        "precisionScore": 71,
         "totalDeals": 5
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 66,
+        "precisionScore": 65,
         "totalDeals": 82
       },
       {
@@ -209,28 +209,28 @@
         "totalDeals": 4
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 82
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 54,
-        "totalDeals": 5
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 59,
+        "totalDeals": 82
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 50,
         "totalDeals": 107
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 50,
+        "totalDeals": 5
       }
     ],
     "topSourcesToFix": [
@@ -417,7 +417,7 @@
       "uniqueDeals": 73,
       "duplicateDeals": 9,
       "duplicateAcrossSources": 7,
-      "fresh1dCount": 14,
+      "fresh1dCount": 11,
       "fresh7dCount": 69,
       "viennaCount": 72,
       "foodDrinkCount": 50,
@@ -459,7 +459,7 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
+      "fresh1dRate": 0.1,
       "fresh7dRate": 0.8,
       "viennaRate": 0.9,
       "foodDrinkRate": 0.6,
@@ -506,12 +506,14 @@
           "count": 4
         }
       ],
-      "issues": [],
-      "healthScore": 68,
-      "missionFitScore": 53,
-      "coverageScore": 55,
-      "precisionScore": 66,
-      "sourceWeightScore": 60
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 51,
+      "coverageScore": 53,
+      "precisionScore": 65,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "gastro2",
@@ -841,7 +843,7 @@
       "uniqueDeals": 3,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
-      "fresh1dCount": 2,
+      "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 5,
       "foodDrinkCount": 3,
@@ -881,7 +883,7 @@
       },
       "uniqueRate": 0.6,
       "duplicateRate": 0.4,
-      "fresh1dRate": 0.4,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.6,
@@ -918,13 +920,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 67,
-      "coverageScore": 15,
-      "precisionScore": 76,
-      "sourceWeightScore": 54
+      "missionFitScore": 58,
+      "coverageScore": 14,
+      "precisionScore": 71,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "tiktok",
@@ -2757,25 +2760,25 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-14T10:55:13.251Z",
-        "finishedAt": "2026-12-14T10:56:38.355Z",
-        "observedAt": "2026-12-14T10:56:38.355Z",
+        "startedAt": "2026-12-15T11:40:12.649Z",
+        "finishedAt": "2026-12-15T11:41:57.328Z",
+        "observedAt": "2026-12-15T11:41:57.328Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
           "rawCandidates": 26,
-          "normalizedCandidates": 14,
+          "normalizedCandidates": 18,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 14
+          "rejectedDeals": 18
         },
-        "durationMs": 85104,
+        "durationMs": 104679,
         "rejectedByReason": {
-          "non-food-ad": 8,
-          "giveaway": 1,
-          "post-older-than-seven-days": 2,
-          "alcohol-offer": 3
+          "giveaway": 6,
+          "non-food-ad": 6,
+          "no-consumer-food-benefit": 5,
+          "non-offer-content": 1
         },
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-12T21:56:22.767Z"
