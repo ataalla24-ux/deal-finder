@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T12:24:38.994Z",
+  "generatedAt": "2026-12-15T12:39:17.916Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T11:56:36.585Z",
+      "feedbackUpdatedAt": "2026-12-15T12:27:07.228Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 71,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 82
       },
       {
         "sourceKey": "gastro2",
@@ -215,12 +209,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 82
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 50,
@@ -231,6 +219,12 @@
         "sourceLabel": "Instagram AI Agent",
         "sourceWeightScore": 50,
         "totalDeals": 5
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 47,
+        "totalDeals": 82
       }
     ],
     "topSourcesToFix": [
@@ -305,6 +299,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -407,113 +402,6 @@
       "coverageScore": 15,
       "precisionScore": 78,
       "sourceWeightScore": 62
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 82,
-      "uniqueDeals": 73,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 7,
-      "fresh1dCount": 11,
-      "fresh7dCount": 69,
-      "viennaCount": 72,
-      "foodDrinkCount": 50,
-      "promoCount": 39,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "20% off all food on your birthday",
-        "Special Edition 6 bags",
-        "Ich freue mich riesig, Teil dieser schönen Aktion zu sein"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-15T11:10:16.396Z",
-        "finishedAt": "2026-12-15T11:17:31.533Z",
-        "observedAt": "2026-12-15T11:17:31.533Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 53,
-          "freshlyVerified": 3,
-          "retained": 79,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-15T11:17:31.533Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 88,
-        "confirmedApproved": 4,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 40
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 51
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 67,
-      "missionFitScore": 51,
-      "coverageScore": 53,
-      "precisionScore": 65,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "gastro2",
@@ -1288,6 +1176,115 @@
       "coverageScore": 66,
       "precisionScore": 30,
       "sourceWeightScore": 34
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 82,
+      "uniqueDeals": 73,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 7,
+      "fresh1dCount": 11,
+      "fresh7dCount": 69,
+      "viennaCount": 72,
+      "foodDrinkCount": 50,
+      "promoCount": 39,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "20% off all food on your birthday",
+        "Special Edition 6 bags",
+        "Ich freue mich riesig, Teil dieser schönen Aktion zu sein"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-15T12:25:14.716Z",
+        "finishedAt": "2026-12-15T12:38:37.057Z",
+        "observedAt": "2026-12-15T12:38:37.057Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3553,
+          "freshlyVerified": 0,
+          "retained": 82,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-15T11:17:31.533Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 88,
+        "confirmedApproved": 4,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.8,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 40
+        },
+        {
+          "value": "shopping",
+          "count": 20
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 27
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 51,
+      "coverageScore": 53,
+      "precisionScore": 65,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "member-benefits",
