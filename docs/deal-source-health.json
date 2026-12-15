@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T13:50:38.542Z",
+  "generatedAt": "2026-12-15T14:22:39.620Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T13:28:09.525Z",
+      "feedbackUpdatedAt": "2026-12-15T13:56:27.984Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 677,
+    "totalCandidates": 675,
     "uniqueCandidates": 653,
-    "distinctCandidates": 663,
-    "duplicateClusters": 10,
+    "distinctCandidates": 662,
+    "duplicateClusters": 9,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -304,7 +304,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "wien-combined",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -414,9 +413,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 84,
-      "uniqueDeals": 76,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 6,
+      "uniqueDeals": 77,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 11,
       "fresh7dCount": 71,
       "viennaCount": 74,
@@ -448,12 +447,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": 0,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 88,
+        "confirmedSlack": 89,
         "confirmedApproved": 4,
         "observedPublic": 2
       },
@@ -993,103 +992,6 @@
       "sourceWeightScore": 60
     },
     {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 4,
-      "uniqueDeals": 1,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🤍 Mit einem Gutschein fürs sophie7 verschenkt ihr nicht nur Genuss, sondern auch besondere Momente an einem Ort, an dem neue Geschichten en",
-        "👑 MONDAY SPECIAL عند AL King!",
-        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-14T14:48:15.072Z",
-        "finishedAt": "2026-12-14T14:50:01.748Z",
-        "observedAt": "2026-12-14T14:50:01.748Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 44,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 2,
-          "previousDeals": 0,
-          "acceptedDeals": 2,
-          "rejectedDeals": 41,
-          "retained": 2
-        },
-        "durationMs": 106676,
-        "rejectedByReason": {
-          "no-concrete-offer": 35,
-          "general-recommendation": 2,
-          "non-offer-content": 2,
-          "excluded-promotion-type": 1,
-          "weak-food-offer": 1
-        },
-        "errorCount": 3,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.8,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.5,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 88,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 48,
-      "missionFitScore": 44,
-      "coverageScore": 10,
-      "precisionScore": 53,
-      "sourceWeightScore": 40
-    },
-    {
       "sourceKey": "firecrawl2",
       "file": "deals-pending-firecrawl2.json",
       "inventoryAvailable": true,
@@ -1180,6 +1082,103 @@
       "coverageScore": 6,
       "precisionScore": 36,
       "sourceWeightScore": 30
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 2,
+      "uniqueDeals": 0,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 1,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "👑 MONDAY SPECIAL عند AL King!",
+        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-15T14:21:06.897Z",
+        "finishedAt": "2026-12-15T14:21:57.252Z",
+        "observedAt": "2026-12-15T14:21:57.252Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 29,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 29,
+          "retained": 2
+        },
+        "durationMs": 50355,
+        "rejectedByReason": {
+          "no-concrete-offer": 14,
+          "general-recommendation": 7,
+          "excluded-promotion-type": 3,
+          "non-offer-content": 2,
+          "missing-text": 3
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-15T14:21:57.252Z"
+      },
+      "latestRunYield": {
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.5,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 88,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 38,
+      "missionFitScore": 33,
+      "coverageScore": 8,
+      "precisionScore": 46,
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "vienna-promo-radar",
