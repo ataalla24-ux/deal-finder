@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T06:50:34.179Z",
+  "generatedAt": "2026-12-15T06:56:31.399Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T06:26:03.785Z",
+      "feedbackUpdatedAt": "2026-12-15T06:51:46.932Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 680,
-    "uniqueCandidates": 653,
-    "distinctCandidates": 665,
+    "totalCandidates": 682,
+    "uniqueCandidates": 654,
+    "distinctCandidates": 666,
     "duplicateClusters": 12,
     "topHealthySources": [
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "healthScore": 71,
+        "totalDeals": 4
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -90,16 +96,16 @@
     ],
     "topMissionSources": [
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 78,
-        "totalDeals": 2
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 75,
+        "totalDeals": 4
       },
       {
         "sourceKey": "instagram-ai",
@@ -167,8 +173,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 84,
-        "totalDeals": 2
+        "precisionScore": 78,
+        "totalDeals": 4
       },
       {
         "sourceKey": "instagram-ai",
@@ -191,16 +197,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "sourceWeightScore": 62,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 59,
-        "totalDeals": 2
       },
       {
         "sourceKey": "meta-instagram",
@@ -287,7 +293,6 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
-        "food3",
         "instagram-apify2",
         "joe",
         "power",
@@ -300,6 +305,102 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 4,
+      "uniqueDeals": 2,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 0,
+      "fresh7dCount": 4,
+      "viennaCount": 3,
+      "foodDrinkCount": 4,
+      "promoCount": 4,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Onlypizza: pizza and pepsi",
+        "Ort unklar: YOUR HOOD. YOUR STYLE. YOUR FREE FOOD. 🔥⁠ ⁠ ...",
+        "Ort unklar: Happy Hour auf Getränke in der Vilveta Bar (15–20 Uhr) ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-15T06:54:40.851Z",
+        "finishedAt": "2026-12-15T06:55:01.840Z",
+        "observedAt": "2026-12-15T06:55:01.840Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 7,
+          "normalizedCandidates": 7,
+          "verifiedCandidates": 4,
+          "previousDeals": 2,
+          "acceptedDeals": 4,
+          "rejectedDeals": 5,
+          "retained": 2
+        },
+        "durationMs": 20989,
+        "rejectedByReason": {
+          "post-verification-rejected": 5
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-15T06:55:01.840Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 68.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 71,
+      "missionFitScore": 75,
+      "coverageScore": 15,
+      "precisionScore": 78,
+      "sourceWeightScore": 62
+    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -769,7 +870,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 10,
+        "confirmedSlack": 12,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
@@ -819,98 +920,6 @@
       "coverageScore": 15,
       "precisionScore": 76,
       "sourceWeightScore": 54
-    },
-    {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 2,
-      "uniqueDeals": 1,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 2,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Ort unklar: Happy Hour auf Getränke in der Vilveta Bar (15–20 Uhr) ...",
-        "Ort unklar: Das sind die Gesichter hinter deiner Pizza. 👋 Frischer Teig ..."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-14T06:09:46.318Z",
-        "finishedAt": "2026-12-14T06:12:37.997Z",
-        "observedAt": "2026-12-14T06:12:37.997Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 2,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 1,
-          "retained": 2
-        },
-        "durationMs": 171679,
-        "rejectedByReason": {
-          "post-verification-rejected": 1
-        },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-13T05:40:12.672Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 72,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 78,
-      "coverageScore": 16,
-      "precisionScore": 84,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "tiktok",
