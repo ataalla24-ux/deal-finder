@@ -1,19 +1,21 @@
 {
-  "generatedAt": "2026-12-14T23:40:31.743Z",
+  "generatedAt": "2026-12-15T00:15:11.791Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 340,
-    "allowed": 1,
-    "blocked": 339,
+    "total": 338,
+    "allowed": 0,
+    "blocked": 338,
     "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 255,
+      "Gottesdienste nur im Wochenlauf": 36,
+      "älter als 7 Tage (2026-12-07)": 3,
       "älter als 7 Tage (2020-04-25)": 1,
       "älter als 7 Tage (2026-02-22)": 79,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
-      "URL ungültig (HTTP 404)": 13,
+      "URL ungültig (HTTP 404)": 10,
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 1,
       "älter als 7 Tage (2026-11-29)": 4,
       "relative Kurz-Aktion abgelaufen (2026-12-09)": 1,
@@ -38,11 +40,11 @@
       "nicht eindeutig in Wien": 25,
       "älter als 7 Tage (2009-05-01)": 1,
       "älter als 7 Tage (2025-12-30)": 1,
-      "Engagement-Aktion ohne garantierte Gegenleistung": 6,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "älter als 7 Tage (2026-12-04)": 3,
       "älter als 7 Tage (2026-12-03)": 2,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 5,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 2,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
@@ -53,9 +55,10 @@
     },
     "reasonCategoryCounts": {
       "kein konkreter Deal": 257,
-      "älter als 7 Tage": 150,
-      "ungültige URL": 19,
-      "sonstiges": 12,
+      "Gottesdienste außerhalb Wochenlauf": 36,
+      "älter als 7 Tage": 153,
+      "ungültige URL": 16,
+      "sonstiges": 11,
       "abgelaufen": 16,
       "ausgeschlossene Quelle": 59,
       "nicht Wien": 25,
@@ -129,8 +132,9 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 34,
-          "älter als 7 Tage": 32,
-          "ungültige URL": 2,
+          "Gottesdienste außerhalb Wochenlauf": 35,
+          "älter als 7 Tage": 34,
+          "ungültige URL": 1,
           "sonstiges": 1
         }
       },
@@ -170,13 +174,12 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 3,
+        "total": 2,
         "allowed": 0,
-        "blocked": 3,
+        "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
-          "sonstiges": 1,
           "kein konkreter Deal": 1
         }
       },
@@ -187,8 +190,9 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 94,
-          "älter als 7 Tage": 92,
-          "ungültige URL": 7,
+          "älter als 7 Tage": 93,
+          "ungültige URL": 5,
+          "Gottesdienste außerhalb Wochenlauf": 1,
           "sonstiges": 2,
           "nicht Wien": 1
         }
@@ -244,8 +248,8 @@
         }
       },
       "vienna-merchant-website": {
-        "total": 3,
-        "allowed": 1,
+        "total": 2,
+        "allowed": 0,
         "blocked": 2,
         "warnings": 0,
         "reasonCategoryCounts": {
@@ -266,23 +270,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "merchant-web-70253a7ace31befc739f",
-      "title": "Dienstag – Gericht „Crunchy Cali Maki“ um 18,10 statt 23,80",
-      "brand": "Akakiko",
-      "source": "vienna-merchant-website",
-      "url": "https://akakiko.at/angebot",
-      "reasons": [],
-      "warnings": [],
-      "sourceDate": "2026-12-14T23:25:27.734Z",
-      "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 0,
-      "expiryDate": "",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261207",
@@ -291,14 +279,16 @@
       "source": "Freikirchen Wien",
       "url": "https://www.jesuszentrum.at/events",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
+        "älter als 7 Tage (2026-12-07)"
       ],
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-07T20:24:15.459Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 7,
+      "sourceAgeDays": 8,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -310,14 +300,16 @@
       "source": "Freikirchen Wien",
       "url": "https://www.icf-wien.at",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
+        "älter als 7 Tage (2026-12-07)"
       ],
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-07T20:24:21.735Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 7,
+      "sourceAgeDays": 8,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -330,6 +322,7 @@
       "url": "https://www.cigwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2020-04-25)"
       ],
       "warnings": [
@@ -337,7 +330,7 @@
       ],
       "sourceDate": "2020-04-25T13:55:42.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 2424,
+      "sourceAgeDays": 2425,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -357,7 +350,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -377,7 +370,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: www.karlskirche.at"
@@ -394,7 +387,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -414,7 +407,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -434,7 +427,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -454,7 +447,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -474,7 +467,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -492,7 +485,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -510,7 +503,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -530,7 +523,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -548,7 +541,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -568,7 +561,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -588,7 +581,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -607,7 +600,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: fehlende Ziel-URL"
@@ -625,7 +618,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -643,7 +636,7 @@
       "warnings": [],
       "sourceDate": "2017-04-20T11:03:34.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 3525,
+      "sourceAgeDays": 3526,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -655,12 +648,13 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.johanniter.at",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "kein konkretes Angebot erkennbar",
+        "älter als 7 Tage (2026-12-07)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-07T00:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 7,
+      "sourceAgeDays": 8,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -680,7 +674,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -698,7 +692,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -715,7 +709,7 @@
       "warnings": [],
       "sourceDate": "2026-12-09T09:27:45.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 5,
+      "sourceAgeDays": 6,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -728,6 +722,7 @@
       "url": "https://www.freikirchen.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2025-07-30)"
       ],
       "warnings": [
@@ -735,7 +730,7 @@
       ],
       "sourceDate": "2025-07-30T05:18:47.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 502,
+      "sourceAgeDays": 503,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -756,7 +751,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -777,7 +772,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "ungültig: fehlende Ziel-URL"
@@ -798,7 +793,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -819,7 +814,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -840,7 +835,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -861,7 +856,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -882,7 +877,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -903,7 +898,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -920,7 +915,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-14T23:39:00.900Z",
+      "sourceDate": "2026-12-15T00:13:01.544Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -943,7 +938,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -963,7 +958,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -983,7 +978,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1004,7 +999,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1025,7 +1020,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.698Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "ungültig: HTTP 404"
@@ -1040,11 +1035,11 @@
         "kostenlose Mitgliedschaft/Registrierung statt Deal"
       ],
       "warnings": [
-        "Post ist 16 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
+        "Post ist 17 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
       ],
       "sourceDate": "2026-11-28T11:53:27.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 16,
+      "sourceAgeDays": 17,
       "expiryDate": "2027-01-01",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -1064,7 +1059,7 @@
       ],
       "sourceDate": "2026-11-29T18:47:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 15,
+      "sourceAgeDays": 16,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1084,7 +1079,7 @@
       ],
       "sourceDate": "2026-12-09T12:48:29.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 5,
+      "sourceAgeDays": 6,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1097,6 +1092,7 @@
       "url": "https://www.hillsong.com/wien",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1104,7 +1100,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1117,6 +1113,7 @@
       "url": "https://www.citychurch.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1124,7 +1121,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1137,12 +1134,13 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-09-23)"
       ],
       "warnings": [],
       "sourceDate": "2026-09-23T00:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 82,
+      "sourceAgeDays": 83,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1155,12 +1153,13 @@
       "url": "https://www.feg.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2016-10-30)"
       ],
       "warnings": [],
       "sourceDate": "2016-10-30T12:40:41.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 3697,
+      "sourceAgeDays": 3698,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1173,6 +1172,7 @@
       "url": "https://www.lebensquelle.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1180,7 +1180,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1192,17 +1192,19 @@
       "source": "Freikirchen Wien",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-7-20260419",
@@ -1213,12 +1215,13 @@
       "reasons": [
         "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -1231,6 +1234,7 @@
       "url": "https://www.echo-gemeinde.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1238,7 +1242,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1251,12 +1255,13 @@
       "url": "https://cgw.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1269,6 +1274,7 @@
       "url": "https://www.hopechurch.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1276,7 +1282,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1289,6 +1295,7 @@
       "url": "https://www.vinechurch.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1296,7 +1303,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1309,6 +1316,7 @@
       "url": "https://www.thebase.wien",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1316,7 +1324,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1329,6 +1337,7 @@
       "url": "https://www.ehc.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1336,7 +1345,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1349,6 +1358,7 @@
       "url": "https://www.methodisten.at/wien",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1356,7 +1366,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1369,12 +1379,13 @@
       "url": "https://www.mennoniten.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2023-09-21)"
       ],
       "warnings": [],
       "sourceDate": "2023-09-21T15:18:49.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 1180,
+      "sourceAgeDays": 1181,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1386,12 +1397,13 @@
       "source": "Freikirchen Wien",
       "url": "https://www.kreuzkirche.at",
       "reasons": [
-        "kein konkretes Angebot erkennbar"
+        "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf"
       ],
       "warnings": [],
       "sourceDate": "2026-12-14T17:30:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 0,
+      "sourceAgeDays": 1,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1404,6 +1416,7 @@
       "url": "https://www.friedenskirche.wien",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1411,7 +1424,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1424,12 +1437,13 @@
       "url": "https://www.erloeserkirche.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1442,6 +1456,7 @@
       "url": "https://www.gustav-adolf-kirche.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1449,7 +1464,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1462,6 +1477,7 @@
       "url": "https://www.johanneskirche.wien",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1469,7 +1485,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1482,12 +1498,13 @@
       "url": "https://www.lutherkirche.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1500,12 +1517,13 @@
       "url": "https://www.gasometer.at",
       "reasons": [
         "kostenlose Infrastruktur statt Deal",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2024-03-18)"
       ],
       "warnings": [],
       "sourceDate": "2024-03-18T10:02:56.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 1001,
+      "sourceAgeDays": 1002,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1518,6 +1536,7 @@
       "url": "https://www.cig.wien",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1525,7 +1544,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1538,12 +1557,13 @@
       "url": "https://www.4corners.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1556,12 +1576,13 @@
       "url": "https://www.wunderwerk.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1574,6 +1595,7 @@
       "url": "https://www.carolus.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1581,7 +1603,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1594,6 +1616,7 @@
       "url": "https://www.blessed.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1601,7 +1624,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1614,6 +1637,7 @@
       "url": "https://www.mosescommunity.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1621,7 +1645,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1634,6 +1658,7 @@
       "url": "https://www.kaffeehausgemeinde.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1641,7 +1666,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1654,6 +1679,7 @@
       "url": "https://www.liebesbrief.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1661,7 +1687,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1674,6 +1700,7 @@
       "url": "https://www.icfwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1681,7 +1708,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1694,6 +1721,7 @@
       "url": "https://www.northsidechurch.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
+        "Gottesdienste nur im Wochenlauf",
         "älter als 7 Tage (2026-04-19)"
       ],
       "warnings": [
@@ -1701,7 +1729,7 @@
       ],
       "sourceDate": "2026-04-19T08:59:47.145Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 239,
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -1721,7 +1749,7 @@
       ],
       "sourceDate": "2026-12-08T21:42:31.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 6,
+      "sourceAgeDays": 7,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1782,7 +1810,7 @@
       ],
       "sourceDate": "2026-11-29T18:47:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 15,
+      "sourceAgeDays": 16,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1802,7 +1830,7 @@
       ],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1822,7 +1850,7 @@
       ],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1842,7 +1870,7 @@
       ],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1862,7 +1890,7 @@
       ],
       "sourceDate": "2026-11-02T23:59:59.999Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 42,
+      "sourceAgeDays": 43,
       "expiryDate": "2026-11-02",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1881,7 +1909,7 @@
       "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "2026-12-12",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1900,7 +1928,7 @@
       "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "2026-12-12",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1961,7 +1989,7 @@
       ],
       "sourceDate": "2026-03-01T18:39:31.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 288,
+      "sourceAgeDays": 289,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1980,7 +2008,7 @@
       "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "2026-11-22",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -1999,7 +2027,7 @@
       "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "2026-11-22",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2018,7 +2046,7 @@
       "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "2026-11-22",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2038,7 +2066,7 @@
       ],
       "sourceDate": "2026-11-02T23:59:59.999Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 42,
+      "sourceAgeDays": 43,
       "expiryDate": "2026-11-02",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2056,7 +2084,7 @@
       "warnings": [],
       "sourceDate": "2026-11-02T23:59:59.999Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 42,
+      "sourceAgeDays": 43,
       "expiryDate": "2026-11-02",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2075,7 +2103,7 @@
       "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "2026-12-09",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2094,7 +2122,7 @@
       "warnings": [],
       "sourceDate": "2026-11-21T23:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 23,
+      "sourceAgeDays": 24,
       "expiryDate": "2026-12-09",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2112,7 +2140,7 @@
       "warnings": [],
       "sourceDate": "2024-03-18T10:02:56.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 1001,
+      "sourceAgeDays": 1002,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2129,7 +2157,7 @@
       "warnings": [],
       "sourceDate": "2026-12-14T17:30:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 0,
+      "sourceAgeDays": 1,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2149,7 +2177,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2169,7 +2197,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2187,7 +2215,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2207,7 +2235,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2225,7 +2253,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2237,17 +2265,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-9-20260222",
@@ -2262,7 +2291,7 @@
       "warnings": [],
       "sourceDate": "2026-09-23T00:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 82,
+      "sourceAgeDays": 83,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2281,7 +2310,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -2299,7 +2328,7 @@
       "warnings": [],
       "sourceDate": "2023-09-21T15:18:49.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 1180,
+      "sourceAgeDays": 1181,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2319,7 +2348,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2339,7 +2368,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2359,7 +2388,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2379,7 +2408,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2397,7 +2426,7 @@
       "warnings": [],
       "sourceDate": "2016-10-30T12:40:41.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 3697,
+      "sourceAgeDays": 3698,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2417,7 +2446,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2435,7 +2464,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2455,7 +2484,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2475,7 +2504,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2495,7 +2524,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2515,7 +2544,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2535,7 +2564,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2556,7 +2585,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: evang.at"
@@ -2577,7 +2606,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2598,7 +2627,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2618,7 +2647,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -2639,7 +2668,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2659,7 +2688,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -2680,7 +2709,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2701,7 +2730,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2722,7 +2751,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2743,7 +2772,7 @@
       ],
       "sourceDate": "2026-02-22T21:13:07.696Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2761,7 +2790,7 @@
       "warnings": [],
       "sourceDate": "2024-03-18T10:02:56.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 1001,
+      "sourceAgeDays": 1002,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2779,7 +2808,7 @@
       "warnings": [],
       "sourceDate": "2023-07-18T09:23:42.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 1245,
+      "sourceAgeDays": 1246,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2799,7 +2828,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: www.karlskirche.at"
@@ -2817,7 +2846,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2835,7 +2864,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2854,7 +2883,7 @@
       "warnings": [],
       "sourceDate": "2009-05-01T09:33:07.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 6436,
+      "sourceAgeDays": 6437,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2869,15 +2898,13 @@
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [
-        "URL nicht eindeutig prüfbar (temporärer Fehler)"
-      ],
+      "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "unklar: temporärer URL-Fehler"
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "gottesdienste-8-20260222",
@@ -2892,7 +2919,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2909,7 +2936,7 @@
       "warnings": [],
       "sourceDate": "2026-12-14T17:30:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 0,
+      "sourceAgeDays": 1,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2929,7 +2956,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2949,7 +2976,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -2967,7 +2994,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -2987,7 +3014,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3007,7 +3034,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3025,7 +3052,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -3037,17 +3064,18 @@
       "source": "Kirchen Verzeichnis",
       "url": "https://www.baptisten.at/wien",
       "reasons": [
-        "URL ungültig (HTTP 404)",
         "kein konkretes Angebot erkennbar",
         "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "ungültig: HTTP 404"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-17-20260222",
@@ -3062,7 +3090,7 @@
       "warnings": [],
       "sourceDate": "2026-09-23T00:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 82,
+      "sourceAgeDays": 83,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -3081,7 +3109,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -3099,7 +3127,7 @@
       "warnings": [],
       "sourceDate": "2023-09-21T15:18:49.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 1180,
+      "sourceAgeDays": 1181,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -3119,7 +3147,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3137,7 +3165,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -3157,7 +3185,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3175,7 +3203,7 @@
       "warnings": [],
       "sourceDate": "2025-12-30T14:00:40.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 349,
+      "sourceAgeDays": 350,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -3195,7 +3223,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3215,7 +3243,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3235,7 +3263,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3253,7 +3281,7 @@
       "warnings": [],
       "sourceDate": "2016-10-30T12:40:41.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 3697,
+      "sourceAgeDays": 3698,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -3273,7 +3301,7 @@
       ],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "unklar: temporärer URL-Fehler"
@@ -3291,7 +3319,7 @@
       "warnings": [],
       "sourceDate": "2026-02-22T21:12:35.964Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 295,
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -3309,7 +3337,7 @@
       "warnings": [],
       "sourceDate": "2026-12-13T22:05:35.729Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -3326,7 +3354,7 @@
       "warnings": [],
       "sourceDate": "2026-12-13T22:05:35.729Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -3343,7 +3371,7 @@
       "warnings": [],
       "sourceDate": "2026-12-13T22:05:34.760Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "2026-12-31",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -3361,7 +3389,7 @@
       "warnings": [],
       "sourceDate": "2026-12-13T22:05:35.729Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -3378,7 +3406,7 @@
       "warnings": [],
       "sourceDate": "2026-12-13T22:05:36.408Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
@@ -3395,14 +3423,14 @@
       "warnings": [],
       "sourceDate": "2026-12-13T22:05:34.760Z",
       "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "2026-12-16",
       "expirySource": "deal.expires",
       "urlStatus": "ungültig: HTTP 404"
     },
     {
-      "id": "instagram-ai-22b2df3e71ab",
-      "title": "Eine Pepsi gratis bei telefonischer Bestellung",
+      "id": "instagram-ai-f26eb73b374d",
+      "title": "Eine Pepsi gratis bei direkter telefonischer Bestellung",
       "brand": "ONLY PIZZA",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DgVghhjROlL/",
@@ -3415,26 +3443,9 @@
       ],
       "sourceDate": "2026-11-29T18:47:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 15,
+      "sourceAgeDays": 16,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "instagram-ai-b74bb0e96351",
-      "title": "Kostenloser KI-Einstiegsworkshop mit Levi",
-      "brand": "No Crastination",
-      "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/reel/Dg2DweKzUXS/",
-      "reasons": [
-        "Engagement-Aktion ohne garantierte Gegenleistung"
-      ],
-      "warnings": [],
-      "sourceDate": "2026-12-12T10:11:07.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 2,
-      "expiryDate": "2026-12-15",
-      "expirySource": "deal.evidence.offerTiming",
       "urlStatus": "HTTP 200"
     },
     {
@@ -3451,7 +3462,7 @@
       ],
       "sourceDate": "2026-12-11T23:55:41.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
+      "sourceAgeDays": 4,
       "expiryDate": "2026-12-18",
       "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
@@ -3468,7 +3479,7 @@
       "warnings": [],
       "sourceDate": "2026-12-13T09:01:34.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "2026-12-16T16:10:17.258Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
@@ -3487,7 +3498,7 @@
       "warnings": [],
       "sourceDate": "2026-12-06T13:49:56.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 8,
+      "sourceAgeDays": 9,
       "expiryDate": "2026-12-23",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -3506,7 +3517,7 @@
       "warnings": [],
       "sourceDate": "2026-12-04T08:22:07.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 10,
+      "sourceAgeDays": 11,
       "expiryDate": "2026-12-23",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -3525,7 +3536,7 @@
       "warnings": [],
       "sourceDate": "2026-12-03T08:02:32.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 11,
+      "sourceAgeDays": 12,
       "expiryDate": "2026-12-23",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -3544,7 +3555,7 @@
       "warnings": [],
       "sourceDate": "2026-12-06T13:49:56.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 8,
+      "sourceAgeDays": 9,
       "expiryDate": "2026-12-23",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -3563,7 +3574,7 @@
       "warnings": [],
       "sourceDate": "2026-12-04T08:22:07.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 10,
+      "sourceAgeDays": 11,
       "expiryDate": "2026-12-23",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -3582,7 +3593,7 @@
       "warnings": [],
       "sourceDate": "2026-12-03T08:02:32.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 11,
+      "sourceAgeDays": 12,
       "expiryDate": "2026-12-23",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -3776,7 +3787,7 @@
       ],
       "sourceDate": "2026-12-14T22:37:42.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
+      "sourceAgeDays": 1,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -3795,7 +3806,7 @@
       ],
       "sourceDate": "2026-12-14T07:18:31.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
+      "sourceAgeDays": 1,
       "expiryDate": "2026-12-17T07:25:03.449Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
@@ -3815,7 +3826,7 @@
       ],
       "sourceDate": "2026-12-13T18:00:09.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -3834,7 +3845,7 @@
       ],
       "sourceDate": "2026-12-13T09:01:34.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "2026-12-17T23:59:59.999Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
@@ -3853,7 +3864,7 @@
       ],
       "sourceDate": "2026-12-12T10:11:07.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 2,
+      "sourceAgeDays": 3,
       "expiryDate": "2026-12-15T23:59:59.999Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
@@ -3872,7 +3883,7 @@
       ],
       "sourceDate": "2026-12-11T23:55:41.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
+      "sourceAgeDays": 4,
       "expiryDate": "2026-12-18",
       "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
@@ -3891,7 +3902,7 @@
       ],
       "sourceDate": "2026-12-11T19:24:46.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
+      "sourceAgeDays": 4,
       "expiryDate": "2026-12-15T10:25:11.243Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
@@ -3911,7 +3922,7 @@
       ],
       "sourceDate": "2026-11-29T18:47:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 15,
+      "sourceAgeDays": 16,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -3930,7 +3941,7 @@
       ],
       "sourceDate": "2026-12-10T19:31:50.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 4,
+      "sourceAgeDays": 5,
       "expiryDate": "2026-12-20",
       "expirySource": "url.dateHints",
       "urlStatus": "HTTP 200"
@@ -3947,7 +3958,7 @@
       "warnings": [],
       "sourceDate": "2026-12-08T07:15:07.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 6,
+      "sourceAgeDays": 7,
       "expiryDate": "2026-12-30",
       "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
@@ -3964,11 +3975,11 @@
       "warnings": [
         "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
         "Älterer Originalpost: konkretes Aktionsende mit Jahr frisch über Graph bestätigt; keine automatische Freigabe",
-        "Post ist 34 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
+        "Post ist 35 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
       ],
       "sourceDate": "2026-11-10T08:01:43.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 34,
+      "sourceAgeDays": 35,
       "expiryDate": "2026-12-23",
       "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
@@ -3987,7 +3998,7 @@
       "warnings": [],
       "sourceDate": "2026-11-30T23:45:17.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 14,
+      "sourceAgeDays": 15,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -4006,7 +4017,7 @@
       ],
       "sourceDate": "2026-12-14T14:25:48.571Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 0,
+      "sourceAgeDays": 1,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -6896,7 +6907,7 @@
       "warnings": [],
       "sourceDate": "2026-12-04T11:00:00.000Z",
       "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 10,
+      "sourceAgeDays": 11,
       "expiryDate": "",
       "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
@@ -6914,7 +6925,7 @@
       "warnings": [],
       "sourceDate": "2026-12-13T09:54:52.177Z",
       "sourceDateSource": "deal.discoveredAt",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "deal.evidence.offerTiming",
       "urlStatus": "HTTP 200"
@@ -6934,7 +6945,7 @@
       ],
       "sourceDate": "2026-12-13T18:00:09.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -6953,7 +6964,7 @@
       ],
       "sourceDate": "2026-12-13T09:01:34.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
+      "sourceAgeDays": 2,
       "expiryDate": "2026-12-17T23:59:59.999Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
@@ -6961,27 +6972,33 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49421421521",
-    "headSha": "c6e1868d8403648c5a93f5a013371b1881c41398",
-    "checkoutSha": "c6e1868d8403648c5a93f5a013371b1881c41398",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49427039255",
+    "headSha": "7466213b5866531968f82e540113301c0e17dc37",
+    "checkoutSha": "7466213b5866531968f82e540113301c0e17dc37",
+    "triggeringRun": {
+      "runId": "49426306083",
+      "headSha": "f599f741eb697d59f357a002cf2c09a5dafe4e32",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-15T00:08:58.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49426306083"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49421421521"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49427039255"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-14T23:40:31.988Z",
+    "checkedAt": "2026-12-15T00:15:11.827Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 4,
+    "extractedCandidates": 2,
     "counts": {
-      "validator-blocked": 3,
-      "already-seen-post": 1
+      "validator-blocked": 2
     },
     "rows": [
       {
-        "id": "instagram-ai-22b2df3e71ab",
+        "id": "instagram-ai-f26eb73b374d",
         "url": "https://www.instagram.com/p/DgVghhjROlL/",
-        "title": "Eine Pepsi gratis bei telefonischer Bestellung",
+        "title": "Eine Pepsi gratis bei direkter telefonischer Bestellung",
         "brand": "ONLY PIZZA",
         "status": "validator-blocked",
         "reasons": [
@@ -6990,21 +7007,6 @@
         "sourceDate": "2026-11-29T18:47:33.000Z",
         "sourceDateSource": "url.instagramShortcode",
         "declaredSourceDate": "2026-12-10T15:10:02.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
-      },
-      {
-        "id": "instagram-ai-b74bb0e96351",
-        "url": "https://www.instagram.com/reel/Dg2DweKzUXS/",
-        "title": "Kostenloser KI-Einstiegsworkshop mit Levi",
-        "brand": "No Crastination",
-        "status": "validator-blocked",
-        "reasons": [
-          "Engagement-Aktion ohne garantierte Gegenleistung"
-        ],
-        "sourceDate": "2026-12-12T10:11:07.000Z",
-        "sourceDateSource": "url.instagramShortcode",
-        "declaredSourceDate": "2026-12-12T10:11:19.000Z",
         "slackTs": "",
         "slackThreadTs": ""
       },
@@ -7022,24 +7024,11 @@
         "declaredSourceDate": "2026-12-11T23:56:03.000Z",
         "slackTs": "",
         "slackThreadTs": ""
-      },
-      {
-        "id": "instagram-ai-63a9e99b112b",
-        "url": "https://www.instagram.com/p/Dg44d9KCaLn/",
-        "title": "Schnitzelbox mit Reis oder Pommes um 7,50 €",
-        "brand": "Munchos",
-        "status": "already-seen-post",
-        "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
-        "declaredSourceDate": "2026-12-13T12:30:15.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
       }
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-14T23:40:31.990Z",
+    "checkedAt": "2026-12-15T00:15:11.829Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

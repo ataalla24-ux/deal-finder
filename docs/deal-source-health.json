@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-14T23:39:24.734Z",
+  "generatedAt": "2026-12-15T00:14:01.246Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-14T17:43:16.673Z",
+        "observedAt": "2026-12-15T00:13:24.318Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-15T10:55:30.911Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-14T17:43:16.673Z",
+        "observedAt": "2026-12-15T00:13:24.318Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-14T17:43:16.673Z",
+        "observedAt": "2026-12-15T00:13:24.318Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-14T23:26:57.412Z",
+      "feedbackUpdatedAt": "2026-12-14T23:56:40.213Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 667,
-    "uniqueCandidates": 640,
+    "totalCandidates": 665,
+    "uniqueCandidates": 642,
     "distinctCandidates": 652,
-    "duplicateClusters": 12,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -110,8 +110,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 57,
-        "totalDeals": 4
+        "missionFitScore": 64,
+        "totalDeals": 2
       },
       {
         "sourceKey": "joe",
@@ -137,9 +137,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 66,
+        "coverageScore": 64,
         "totalDeals": 82,
-        "fresh1dCount": 12
+        "fresh1dCount": 11
       },
       {
         "sourceKey": "gastro2",
@@ -179,8 +179,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 66,
-        "totalDeals": 4
+        "precisionScore": 73,
+        "totalDeals": 2
       },
       {
         "sourceKey": "meta-instagram",
@@ -215,16 +215,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 52,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 49,
         "totalDeals": 100
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 48,
-        "totalDeals": 4
       }
     ],
     "topSourcesToFix": [
@@ -311,10 +311,10 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 82,
-      "uniqueDeals": 74,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 8,
-      "fresh1dCount": 12,
+      "uniqueDeals": 76,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 11,
       "fresh7dCount": 70,
       "viennaCount": 71,
       "foodDrinkCount": 48,
@@ -412,7 +412,7 @@
       ],
       "healthScore": 67,
       "missionFitScore": 51,
-      "coverageScore": 66,
+      "coverageScore": 64,
       "precisionScore": 65,
       "sourceWeightScore": 61
     },
@@ -834,93 +834,6 @@
       "sourceWeightScore": 45
     },
     {
-      "sourceKey": "instagram-ai",
-      "file": "deals-pending-instagram-ai.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 4,
-      "uniqueDeals": 1,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 3,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Eine Pepsi gratis bei telefonischer Bestellung",
-        "Kostenloser KI-Einstiegsworkshop mit Levi",
-        "Mittagsmenü mit Tagessuppe um 12,90 €"
-      ],
-      "lastRun": {
-        "status": "partial",
-        "outcome": "partial",
-        "startedAt": null,
-        "finishedAt": "2026-12-14T17:43:16.673Z",
-        "observedAt": "2026-12-14T17:43:16.673Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "instagram-ai-report.json",
-        "counts": {
-          "discoveredCandidates": 14,
-          "acceptedDeals": 4
-        },
-        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 10,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.8,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 96.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "workshop",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 2
-        },
-        {
-          "value": "rabatt",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 57,
-      "coverageScore": 13,
-      "precisionScore": 66,
-      "sourceWeightScore": 48
-    },
-    {
       "sourceKey": "food3",
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
@@ -1011,6 +924,88 @@
       "coverageScore": 16,
       "precisionScore": 84,
       "sourceWeightScore": 59
+    },
+    {
+      "sourceKey": "instagram-ai",
+      "file": "deals-pending-instagram-ai.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Instagram AI Agent",
+      "totalDeals": 2,
+      "uniqueDeals": 1,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Eine Pepsi gratis bei direkter telefonischer Bestellung",
+        "Mittagsmenü mit Tagessuppe um 12,90 €"
+      ],
+      "lastRun": {
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": null,
+        "finishedAt": "2026-12-15T00:13:24.318Z",
+        "observedAt": "2026-12-15T00:13:24.318Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "instagram-ai-report.json",
+        "counts": {
+          "discoveredCandidates": 13,
+          "acceptedDeals": 2
+        },
+        "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 10,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 98.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 64,
+      "coverageScore": 13,
+      "precisionScore": 73,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "tiktok",
@@ -1911,7 +1906,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 17,
+        "confirmedSlack": 18,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
