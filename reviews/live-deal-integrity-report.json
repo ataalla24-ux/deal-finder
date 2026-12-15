@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T16:27:43.740Z",
+  "checkedAt": "2026-12-15T16:57:51.863Z",
   "sourceAssessment": {
     "version": 1,
     "current": 14,
-    "original": 43,
-    "partial": 18,
+    "original": 42,
+    "partial": 19,
     "conflict": 0,
     "open": 61,
-    "missingEvidence": 18,
+    "missingEvidence": 19,
     "rows": [
       {
         "id": "merchant-web-c56b9973b478dae84a34",
@@ -172,11 +172,11 @@
       },
       {
         "id": "instagram-ai-d0f02774b0df",
-        "level": "original",
-        "kind": "instagram-merchant-caption",
-        "reason": "instagram-discovery-age-only",
-        "receipt": "1e23ae1408a43136f0c097b1c993b09b36e1e55e3552e8c9a21949d2c8ca0c98",
-        "verifiedAt": "2026-12-01T19:09:55.809Z"
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-merchant-unresolved",
+        "receipt": "f30b8ab730da58479e6af8774cfc0a21bc902955206c2f8ee2fdeb60590109fc",
+        "verifiedAt": null
       },
       {
         "id": "flight-1sbfgzq",
@@ -1075,7 +1075,13 @@
       "id": "instagram-ai-d0f02774b0df",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Titelbehauptungen nicht vollständig durch diesen Beleg gedeckt."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -1084,7 +1090,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
+      "provenance": {
+        "kind": "approved-original-receipt",
+        "sourceUrl": "https://www.instagram.com/p/DgaaIoeiAls/",
+        "sourceHash": "1584ca3f5971d330eda8a61149975d246c897f7779d7702377144107cef50b12",
+        "verifiedAt": "2026-12-02T19:23:15.625Z",
+        "currentRead": false
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "flight-1sbfgzq",
