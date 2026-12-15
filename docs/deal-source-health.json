@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T00:57:59.031Z",
+  "generatedAt": "2026-12-15T01:37:40.275Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T00:57:07.647Z",
+      "feedbackUpdatedAt": "2026-12-15T01:26:24.347Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -64,17 +64,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 662,
+    "totalCandidates": 664,
     "uniqueCandidates": 639,
-    "distinctCandidates": 649,
-    "duplicateClusters": 10,
+    "distinctCandidates": 650,
+    "duplicateClusters": 11,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 68,
-        "totalDeals": 80
-      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -123,23 +117,23 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 80
+        "totalDeals": 84
       }
     ],
     "topCoverageSources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 68,
+        "totalDeals": 84,
+        "fresh1dCount": 16
+      },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
         "totalDeals": 143,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 65,
-        "totalDeals": 80,
-        "fresh1dCount": 12
       },
       {
         "sourceKey": "gastro2",
@@ -151,7 +145,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 45,
+        "coverageScore": 41,
         "totalDeals": 39,
         "fresh1dCount": 13
       },
@@ -186,7 +180,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
-        "totalDeals": 80
+        "totalDeals": 84
       },
       {
         "sourceKey": "tiktok-browser",
@@ -196,12 +190,6 @@
       }
     ],
     "topWeightedSources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 80
-      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
@@ -213,6 +201,12 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 59,
         "totalDeals": 2
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 58,
+        "totalDeals": 84
       },
       {
         "sourceKey": "instagram-ai",
@@ -298,6 +292,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -305,111 +300,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 80,
-      "uniqueDeals": 74,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 12,
-      "fresh7dCount": 68,
-      "viennaCount": 70,
-      "foodDrinkCount": 47,
-      "promoCount": 39,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "anzeige🍣 All You Can Eat & Drink ab nur 20,90 €!",
-        "Feel free to contact us for reservations and individual enquiries",
-        "So läuft's: 1. Persönlicher Entwurf in 24 h – gratis und unverbindlich 2. Druckfreigabe zum Prüfen 3. Druck & Lieferung – Design + Druck ab"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-15T00:09:57.085Z",
-        "finishedAt": "2026-12-15T00:21:53.425Z",
-        "observedAt": "2026-12-15T00:21:53.425Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3094,
-          "freshlyVerified": 15,
-          "retained": 65,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-15T00:21:53.425Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 87,
-        "confirmedApproved": 4,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 38
-        },
-        {
-          "value": "shopping",
-          "count": 21
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 48
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        }
-      ],
-      "issues": [],
-      "healthScore": 68,
-      "missionFitScore": 53,
-      "coverageScore": 65,
-      "precisionScore": 66,
-      "sourceWeightScore": 62
-    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -571,8 +461,8 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 25,
-        "confirmedApproved": 5,
+        "confirmedSlack": 21,
+        "confirmedApproved": 4,
         "observedPublic": 0
       },
       "uniqueRate": 1,
@@ -727,6 +617,113 @@
       "coverageScore": 8,
       "precisionScore": 44,
       "sourceWeightScore": 35
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 84,
+      "uniqueDeals": 76,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 16,
+      "fresh7dCount": 72,
+      "viennaCount": 74,
+      "foodDrinkCount": 51,
+      "promoCount": 40,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🧺 Große Wäsche Waschmittel im Angebot 113 Wäschen 1 Stück 6,99 € 3 Stück 17,99 € Gültig von Dienstag, 15.12. bis Samstag, 19.12.2026 in all",
+        "Wos gibt’s heit?",
+        "Wos gibt’s heit?"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-15T01:25:07.690Z",
+        "finishedAt": "2026-12-15T01:36:55.517Z",
+        "observedAt": "2026-12-15T01:36:55.517Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2484,
+          "freshlyVerified": 10,
+          "retained": 74,
+          "newCollectorIds": 4
+        },
+        "lastSuccessfulAt": "2026-12-15T00:21:53.425Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 4,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 87,
+        "confirmedApproved": 4,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 41
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 52
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 53,
+      "coverageScore": 68,
+      "precisionScore": 66,
+      "sourceWeightScore": 58
     },
     {
       "sourceKey": "joe",
@@ -1367,9 +1364,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 34,
-      "coverageScore": 45,
+      "coverageScore": 41,
       "precisionScore": 41,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "power",
@@ -1859,20 +1856,20 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 23,
-      "uniqueDeals": 23,
+      "totalDeals": 21,
+      "uniqueDeals": 21,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 21,
-      "promoCount": 16,
+      "foodDrinkCount": 19,
+      "promoCount": 15,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
         "Kostenlose Verkostung täglich",
-        "Komm vorbei und hol dir dein Gratis-Eis!"
+        "Menü gratis"
       ],
       "lastRun": {
         "status": "completed-with-errors",
@@ -1912,11 +1909,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 50.6,
+      "averageQualityScore": 50.9,
       "topCategories": [
         {
           "value": "essen",
-          "count": 17
+          "count": 15
         },
         {
           "value": "kaffee",
@@ -1930,11 +1927,11 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 14
+          "count": 13
         },
         {
           "value": "rabatt",
-          "count": 7
+          "count": 6
         },
         {
           "value": "freebie",
@@ -1949,9 +1946,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 53,
-      "coverageScore": 19,
+      "coverageScore": 18,
       "precisionScore": 54,
-      "sourceWeightScore": 39
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "flights",
