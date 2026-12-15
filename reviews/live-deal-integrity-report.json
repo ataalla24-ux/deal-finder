@@ -1,21 +1,29 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T08:04:55.573Z",
+  "checkedAt": "2026-12-15T08:05:42.591Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
-    "original": 39,
+    "original": 40,
     "partial": 17,
     "conflict": 0,
-    "open": 56,
+    "open": 57,
     "missingEvidence": 17,
     "rows": [
+      {
+        "id": "flight-14wv8or",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "3c081e61f2de7aa03d0bb8d83a9ed7b85952e4ea19929bcab9af4cc12bc782e3",
+        "verifiedAt": "2026-12-15T03:02:06.051Z"
+      },
       {
         "id": "flight-lrv9km",
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "07f2bcefa5083c8528df18a2d693e27f5ffbffd442fcbfb0f4d6e0907bdce786",
+        "receipt": "24299f46d777474a188bf30b5a9aa81b192d6246c38643b4772d9bb8d9df57d2",
         "verifiedAt": "2026-12-15T03:02:06.051Z"
       },
       {
@@ -580,10 +588,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-9117fbce47dd2fbfdb07",
-  "assessedCount": 71,
-  "finalCount": 71,
+  "inputFeedVersion": "ff1-d2a9740506cb11d07dd0",
+  "assessedCount": 72,
+  "finalCount": 72,
   "assessedIds": [
+    "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
     "meta-ig-18106761872167127",
@@ -657,6 +666,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
     "meta-ig-18106761872167127",
@@ -729,8 +739,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "03944e9d4467fd906df2c2cdf0ae0475920cb43dff54e9ddf2052f3a34f849b0",
+  "finalAssessedCoreHash": "dc804794feafe75495cc9fd9a926a50b799c63f24b1dbedcf27b6a22d5bf9924",
   "source": [
+    {
+      "id": "flight-14wv8or",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "flight-lrv9km",
       "status": "review",
@@ -1842,6 +1867,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-14wv8or",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-lrv9km",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2249,12 +2279,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 71,
+      "assessedCount": 72,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 71,
+      "keptCount": 72,
       "assessments": [
+        {
+          "id": "flight-14wv8or",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "flight-lrv9km",
           "eligible": false,
@@ -2685,12 +2721,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 71,
+      "assessedCount": 72,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 71,
+      "keptCount": 72,
       "assessments": [
+        {
+          "id": "flight-14wv8or",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "flight-lrv9km",
           "eligible": false,
@@ -3129,6 +3171,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
     "meta-ig-18106761872167127",
