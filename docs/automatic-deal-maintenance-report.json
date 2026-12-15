@@ -1,10 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-14T20:07:01.113Z",
+  "checkedAt": "2026-12-15T05:33:17.172Z",
   "beforeCount": 71,
   "afterCount": 71,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-18102211919690934",
@@ -19,6 +27,13 @@
       "fields": [
         "description",
         "dates"
+      ]
+    },
+    {
+      "id": "g2-1hlgnly",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
       ]
     }
   ],
@@ -150,7 +165,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -231,12 +246,6 @@
         "reason": "missing-or-conflicting-explicit-end"
       },
       {
-        "id": "meta-ig-17985483531004896",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "g2-1gkjf0g",
         "eligible": false,
         "action": "retained",
@@ -250,6 +259,12 @@
       },
       {
         "id": "meta-ig-18190492012418024",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "meta-ig-17985483531004896",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
@@ -461,9 +476,9 @@
     ]
   },
   "ai": {
-    "attempted": 0,
+    "attempted": 1,
     "corrected": 0,
-    "deferred": 0,
+    "deferred": 1,
     "readyForModel": 1,
     "models": {
       "editor": "gpt-6.2-sol",
@@ -488,9 +503,18 @@
         "description",
         "dates"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "model-deferred",
+      "nextAttemptAt": "2026-12-16T05:33:17.172Z",
+      "lastAttemptAt": "2026-12-15T05:33:17.172Z"
+    },
+    {
+      "id": "g2-1hlgnly",
+      "fields": [
+        "title"
+      ],
+      "reason": "source-unavailable",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-13T00:27:10.033Z"
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ]
 }
