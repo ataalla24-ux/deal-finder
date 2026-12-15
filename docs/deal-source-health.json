@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T22:25:02.496Z",
+  "generatedAt": "2026-12-15T22:30:01.059Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T21:57:54.187Z",
+      "feedbackUpdatedAt": "2026-12-15T22:27:51.671Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 678,
-    "uniqueCandidates": 661,
-    "distinctCandidates": 668,
+    "totalCandidates": 680,
+    "uniqueCandidates": 663,
+    "distinctCandidates": 670,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -78,8 +78,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 84
+        "healthScore": 68,
+        "totalDeals": 86
       },
       {
         "sourceKey": "gastro2",
@@ -120,16 +120,16 @@
         "totalDeals": 9
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "missionFitScore": 53,
+        "totalDeals": 86
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 53,
         "totalDeals": 24
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 51,
-        "totalDeals": 84
       }
     ],
     "topCoverageSources": [
@@ -143,9 +143,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 54,
-        "totalDeals": 84,
-        "fresh1dCount": 10
+        "coverageScore": 57,
+        "totalDeals": 86,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
@@ -185,8 +185,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 66,
-        "totalDeals": 84
+        "precisionScore": 67,
+        "totalDeals": 86
       },
       {
         "sourceKey": "tiktok-browser",
@@ -209,16 +209,16 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 86
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 60,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 84
       },
       {
         "sourceKey": "gastro2",
@@ -412,42 +412,42 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 84,
-      "uniqueDeals": 79,
+      "totalDeals": 86,
+      "uniqueDeals": 81,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 10,
-      "fresh7dCount": 72,
-      "viennaCount": 74,
-      "foodDrinkCount": 51,
-      "promoCount": 39,
+      "fresh1dCount": 14,
+      "fresh7dCount": 74,
+      "viennaCount": 77,
+      "foodDrinkCount": 54,
+      "promoCount": 42,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Tuesday 22.12 20:00–22:00 Free Villa Vida Café, Linke Wienzeile 102, Wien In English with English or German subtitles Content note: adult hu",
-        "Markier's in den Kommentaren 👇 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!",
-        "Grillhähnchen in Wien für nur 10 €!"
+        "Gratis in Wien finden — jeden Tag live auf 1 Karte",
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-15T21:10:02.255Z",
-        "finishedAt": "2026-12-15T21:20:16.771Z",
-        "observedAt": "2026-12-15T21:20:16.771Z",
+        "startedAt": "2026-12-15T22:25:01.127Z",
+        "finishedAt": "2026-12-15T22:28:34.964Z",
+        "observedAt": "2026-12-15T22:28:34.964Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 760,
-          "freshlyVerified": 13,
-          "retained": 71,
-          "newCollectorIds": 3
+          "freshPostsFetched": 252,
+          "freshlyVerified": 9,
+          "retained": 77,
+          "newCollectorIds": 4
         },
-        "lastSuccessfulAt": "2026-12-15T21:20:16.771Z"
+        "lastSuccessfulAt": "2026-12-15T22:28:34.964Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
+        "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": 3,
+        "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": null
       },
@@ -458,21 +458,21 @@
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 0.9,
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
+      "averageQualityScore": 86.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 40
+          "count": 43
         },
         {
           "value": "shopping",
-          "count": 21
+          "count": 19
         },
         {
           "value": "kaffee",
@@ -480,7 +480,7 @@
         },
         {
           "value": "fitness",
-          "count": 3
+          "count": 4
         },
         {
           "value": "technik",
@@ -494,7 +494,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 53
+          "count": 55
         },
         {
           "value": "gratis",
@@ -505,14 +505,12 @@
           "count": 3
         }
       ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 67,
-      "missionFitScore": 51,
-      "coverageScore": 54,
-      "precisionScore": 66,
-      "sourceWeightScore": 59
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 57,
+      "precisionScore": 67,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "gastro2",
