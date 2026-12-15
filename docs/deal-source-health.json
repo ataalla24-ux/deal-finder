@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T23:40:12.551Z",
+  "generatedAt": "2026-12-15T23:53:09.499Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T23:27:30.322Z",
+      "feedbackUpdatedAt": "2026-12-15T23:41:19.967Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 680,
-    "uniqueCandidates": 663,
-    "distinctCandidates": 670,
+    "totalCandidates": 678,
+    "uniqueCandidates": 661,
+    "distinctCandidates": 668,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -74,12 +74,6 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 73,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 86
       },
       {
         "sourceKey": "gastro2",
@@ -97,6 +91,12 @@
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 44,
+        "totalDeals": 2
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 38,
         "totalDeals": 2
       }
     ],
@@ -129,7 +129,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 51,
-        "totalDeals": 86
+        "totalDeals": 84
       }
     ],
     "topCoverageSources": [
@@ -143,8 +143,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 55,
-        "totalDeals": 86,
+        "coverageScore": 54,
+        "totalDeals": 84,
         "fresh1dCount": 11
       },
       {
@@ -186,7 +186,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
-        "totalDeals": 86
+        "totalDeals": 84
       },
       {
         "sourceKey": "tiktok-browser",
@@ -217,8 +217,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 86
+        "sourceWeightScore": 54,
+        "totalDeals": 84
       },
       {
         "sourceKey": "gastro2",
@@ -304,6 +304,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -406,113 +407,6 @@
       "coverageScore": 15,
       "precisionScore": 77,
       "sourceWeightScore": 63
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 86,
-      "uniqueDeals": 81,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 11,
-      "fresh7dCount": 74,
-      "viennaCount": 77,
-      "foodDrinkCount": 54,
-      "promoCount": 42,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gratis in Wien finden — jeden Tag live auf 1 Karte",
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-15T22:25:01.127Z",
-        "finishedAt": "2026-12-15T22:28:34.964Z",
-        "observedAt": "2026-12-15T22:28:34.964Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 252,
-          "freshlyVerified": 9,
-          "retained": 77,
-          "newCollectorIds": 4
-        },
-        "lastSuccessfulAt": "2026-12-15T22:28:34.964Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 89,
-        "confirmedApproved": 3,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 43
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 10
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 55
-        },
-        {
-          "value": "gratis",
-          "count": 28
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 67,
-      "missionFitScore": 51,
-      "coverageScore": 55,
-      "precisionScore": 66,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "gastro2",
@@ -733,6 +627,114 @@
       "coverageScore": 23,
       "precisionScore": 48,
       "sourceWeightScore": 45
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 84,
+      "uniqueDeals": 79,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 11,
+      "fresh7dCount": 73,
+      "viennaCount": 75,
+      "foodDrinkCount": 53,
+      "promoCount": 42,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Gratis in Wien finden — jeden Tag live auf 1 Karte",
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-15T23:39:58.455Z",
+        "finishedAt": "2026-12-15T23:52:14.615Z",
+        "observedAt": "2026-12-15T23:52:14.615Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2230,
+          "freshlyVerified": 7,
+          "retained": 77,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-15T22:28:34.964Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 89,
+        "confirmedApproved": 3,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 43
+        },
+        {
+          "value": "shopping",
+          "count": 18
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 53
+        },
+        {
+          "value": "gratis",
+          "count": 28
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 51,
+      "coverageScore": 54,
+      "precisionScore": 66,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "joe",
@@ -1908,7 +1910,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 19,
+        "confirmedSlack": 20,
         "confirmedApproved": 2,
         "observedPublic": 1
       },
