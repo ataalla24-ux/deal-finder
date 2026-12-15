@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-15T13:29:08.294Z",
+  "generatedAt": "2026-12-15T13:44:10.163Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-15T06:49:51.288Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-15T10:55:30.911Z",
-        "attempted": 0,
+        "observedAt": "2026-12-15T13:43:28.785Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-16T13:40:14.021Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-15T06:49:51.288Z",
+        "observedAt": "2026-12-15T13:43:28.785Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-15T06:49:51.288Z",
+        "observedAt": "2026-12-15T13:43:28.785Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -64,10 +64,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 678,
-    "uniqueCandidates": 652,
-    "distinctCandidates": 663,
-    "duplicateClusters": 11,
+    "totalCandidates": 675,
+    "uniqueCandidates": 651,
+    "distinctCandidates": 661,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "food3",
@@ -110,8 +110,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 58,
-        "totalDeals": 5
+        "missionFitScore": 64,
+        "totalDeals": 2
       },
       {
         "sourceKey": "joe",
@@ -179,8 +179,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 71,
-        "totalDeals": 5
+        "precisionScore": 73,
+        "totalDeals": 2
       },
       {
         "sourceKey": "meta-instagram",
@@ -209,16 +209,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 52,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 50,
         "totalDeals": 107
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 50,
-        "totalDeals": 5
       },
       {
         "sourceKey": "meta-instagram",
@@ -727,32 +727,31 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 5,
-      "uniqueDeals": 3,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "totalDeals": 2,
+      "uniqueDeals": 1,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 5,
-      "foodDrinkCount": 3,
-      "promoCount": 4,
+      "fresh7dCount": 2,
+      "viennaCount": 2,
+      "foodDrinkCount": 2,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Eine Pepsi gratis bei telefonischer Bestellung",
-        "Lercherl von Hernals: Instagram-Deal in Wien",
-        "Lercherl von Hernals: Instagram-Deal in Wien"
+        "Mittagsmenü mit Tagessuppe um 12,90 €",
+        "Eine Pepsi gratis bei direkter Telefonbestellung"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-15T06:49:51.288Z",
-        "observedAt": "2026-12-15T06:49:51.288Z",
+        "finishedAt": "2026-12-15T13:43:28.785Z",
+        "observedAt": "2026-12-15T13:43:28.785Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 17,
-          "acceptedDeals": 5
+          "discoveredCandidates": 14,
+          "acceptedDeals": 2
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -769,40 +768,28 @@
         "confirmedApproved": 1,
         "observedPublic": 0
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.8,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 78.8,
+      "averageQualityScore": 98.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        },
-        {
-          "value": "technik",
-          "count": 1
+          "count": 2
         }
       ],
       "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        },
         {
           "value": "freebie",
           "count": 1
         },
         {
-          "value": "gratis",
+          "value": "rabatt",
           "count": 1
         }
       ],
@@ -812,10 +799,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 58,
-      "coverageScore": 14,
-      "precisionScore": 71,
-      "sourceWeightScore": 50
+      "missionFitScore": 64,
+      "coverageScore": 13,
+      "precisionScore": 73,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "tiktok",
@@ -1183,9 +1170,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 82,
-      "uniqueDeals": 73,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 7,
+      "uniqueDeals": 74,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 6,
       "fresh1dCount": 10,
       "fresh7dCount": 69,
       "viennaCount": 72,

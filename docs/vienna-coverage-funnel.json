@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T13:30:13.872Z",
+  "checkedAt": "2026-12-15T13:45:15.382Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-15T13:29:08.294Z",
-    "inventoryCandidates": 678,
-    "inventoryDistinct": 663,
+    "observedAt": "2026-12-15T13:44:10.163Z",
+    "inventoryCandidates": 675,
+    "inventoryDistinct": 661,
     "sources": [
       {
         "source": "food3",
@@ -112,14 +112,14 @@
       {
         "source": "instagram-ai",
         "label": "Instagram AI Agent",
-        "observedAt": "2026-12-15T06:49:51.288Z",
+        "observedAt": "2026-12-15T13:43:28.785Z",
         "startedAt": null,
-        "finishedAt": "2026-12-15T06:49:51.288Z",
+        "finishedAt": "2026-12-15T13:43:28.785Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
-          "discoveredCandidates": 17,
-          "acceptedDeals": 5
+          "discoveredCandidates": 14,
+          "acceptedDeals": 2
         },
         "matched": {
           "scope": null,
@@ -700,17 +700,17 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-15T13:30:11.875Z",
-    "runId": "49550613593",
-    "checked": 345,
+    "observedAt": "2026-12-15T13:45:12.792Z",
+    "runId": "49554128548",
+    "checked": 344,
     "sourceValid": 0,
-    "blocked": 345,
+    "blocked": 344,
     "reasonOccurrences": {
       "offer-not-proven": 253,
       "weekly-directory": 36,
       "outside-source-age": 156,
       "source-url-invalid": 22,
-      "other": 12,
+      "other": 11,
       "excluded-source": 60,
       "expired": 16,
       "vienna-unproven": 24,
@@ -720,8 +720,7 @@
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "validator-blocked": 3,
-      "already-seen-post": 2
+      "validator-blocked": 2
     },
     "tiktokDispositions": {
       "already-seen-post": 3
@@ -1016,15 +1015,21 @@
   },
   "activeAccessPauses": [
     {
+      "lane": "instagram-search",
+      "reason": "search-unavailable",
+      "observedAt": "2026-12-15T13:43:28.785Z",
+      "retryAt": "2026-12-16T13:40:14.021Z"
+    },
+    {
       "lane": "instagram-profiles",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-15T06:49:51.288Z",
+      "observedAt": "2026-12-15T13:43:28.785Z",
       "retryAt": "2026-12-16T13:10:15.144Z"
     },
     {
       "lane": "instagram-previews",
       "reason": "web-access-cooldown",
-      "observedAt": "2026-12-15T06:49:51.288Z",
+      "observedAt": "2026-12-15T13:43:28.785Z",
       "retryAt": "2026-12-16T13:10:15.144Z"
     },
     {
@@ -1036,7 +1041,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-15T13:25:03.070Z",
+      "observedAt": "2026-12-15T13:44:47.243Z",
       "knownKeys": 975
     },
     "repositoryFeed": {
