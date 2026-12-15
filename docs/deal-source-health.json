@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T02:49:26.550Z",
+  "generatedAt": "2026-12-15T03:02:19.672Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T02:31:10.333Z",
+      "feedbackUpdatedAt": "2026-12-15T02:56:35.162Z",
       "lastPublicCheck": "2026-12-14T20:07:04.770Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 665,
-    "uniqueCandidates": 642,
-    "distinctCandidates": 652,
+    "totalCandidates": 673,
+    "uniqueCandidates": 650,
+    "distinctCandidates": 660,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -223,16 +223,6 @@
     ],
     "topSourcesToFix": [
       {
-        "sourceKey": "church-gottesdienste",
-        "sourceLabel": "church-gottesdienste",
-        "healthScore": 0,
-        "issues": [
-          "kein datierter Collector-Lauf belegt",
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
         "sourceKey": "firecrawl5",
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 0,
@@ -278,6 +268,16 @@
         "healthScore": 0,
         "issues": [
           "Collector-Bericht älter als 36 Stunden",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
+      {
+        "sourceKey": "telegram",
+        "sourceLabel": "telegram",
+        "healthScore": 0,
+        "issues": [
+          "kein datierter Collector-Lauf belegt",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -2094,24 +2094,24 @@
       "sourceWeightScore": 37
     },
     {
-      "sourceKey": "church-gemeinde",
-      "file": "deals-pending-church-gemeinde.json",
+      "sourceKey": "church-events",
+      "file": "deals-pending-church-events.json",
       "inventoryAvailable": true,
       "sourceLabel": "Freikirchen Wien",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
+      "totalDeals": 4,
+      "uniqueDeals": 4,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 3,
+      "fresh1dCount": 4,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
       "foodDrinkCount": 0,
       "promoCount": 0,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "ICF Wien",
-        "CIG Wien",
-        "Hillsong Vienna"
+        "VCC JesusZentrum Events",
+        "ICF Wien Events",
+        "CIG Wien Events"
       ],
       "lastRun": null,
       "latestRunYield": {
@@ -2129,8 +2129,74 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 74,
+      "topCategories": [
+        {
+          "value": "events",
+          "count": 4
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "event",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 37,
+      "coverageScore": 9,
+      "precisionScore": 54,
+      "sourceWeightScore": 31
+    },
+    {
+      "sourceKey": "church-gemeinde",
+      "file": "deals-pending-church-gemeinde.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Freikirchen Wien",
+      "totalDeals": 4,
+      "uniqueDeals": 4,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 4,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 0,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "VCC JesusZentrum",
+        "ICF Wien",
+        "CIG Wien"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0,
       "promoRate": 0,
@@ -2139,27 +2205,91 @@
       "topCategories": [
         {
           "value": "kirche",
-          "count": 3
+          "count": 4
         }
       ],
       "topTypes": [
         {
           "value": "info",
-          "count": 3
+          "count": 4
         }
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 25,
-      "missionFitScore": 15,
-      "coverageScore": 6,
-      "precisionScore": 42,
-      "sourceWeightScore": 21
+      "missionFitScore": 37,
+      "coverageScore": 9,
+      "precisionScore": 54,
+      "sourceWeightScore": 31
+    },
+    {
+      "sourceKey": "church-gottesdienste",
+      "file": "deals-pending-church-gottesdienste.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Freikirchen Wien",
+      "totalDeals": 4,
+      "uniqueDeals": 4,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 4,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 0,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "VCC JesusZentrum Gottesdienste",
+        "ICF Wien Gottesdienste",
+        "CIG Wien Gottesdienste"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 78,
+      "topCategories": [
+        {
+          "value": "kirche",
+          "count": 4
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "info",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 37,
+      "coverageScore": 9,
+      "precisionScore": 54,
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "instagram-discovery",
@@ -2322,72 +2452,6 @@
       "sourceWeightScore": 36
     },
     {
-      "sourceKey": "church-events",
-      "file": "deals-pending-church-events.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Freikirchen Wien",
-      "totalDeals": 1,
-      "uniqueDeals": 1,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 1,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "VCC JesusZentrum Events"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 1,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 74,
-      "topCategories": [
-        {
-          "value": "events",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "event",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 15,
-      "coverageScore": 5,
-      "precisionScore": 42,
-      "sourceWeightScore": 21
-    },
-    {
       "sourceKey": "instagram-apify",
       "file": "deals-pending-instagram-apify.json",
       "inventoryAvailable": true,
@@ -2465,57 +2529,6 @@
       "coverageScore": 5,
       "precisionScore": 38,
       "sourceWeightScore": 27
-    },
-    {
-      "sourceKey": "church-gottesdienste",
-      "file": "deals-pending-church-gottesdienste.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "church-gottesdienste",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
     },
     {
       "sourceKey": "firecrawl5",
