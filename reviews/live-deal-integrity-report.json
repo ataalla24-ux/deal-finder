@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T08:02:47.458Z",
+  "checkedAt": "2026-12-15T08:04:05.017Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
@@ -10,6 +10,14 @@
     "open": 56,
     "missingEvidence": 17,
     "rows": [
+      {
+        "id": "flight-1r30hsh",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "8208bc16c9a29b86251c39e0ec8e4f676028f8363046a6fa5f73f19e321b0b84",
+        "verifiedAt": "2026-12-15T03:02:06.051Z"
+      },
       {
         "id": "meta-ig-18106761872167127",
         "level": "original",
@@ -56,14 +64,6 @@
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
         "receipt": "f0a94bb610a6387ca9f82286b0ccd6e76e59c8f3294c9dd077e8e97a08e6fdc7",
-        "verifiedAt": "2026-12-07T20:25:05.723Z"
-      },
-      {
-        "id": "flight-186lmc9",
-        "level": "original",
-        "kind": "ryanair-roundtrip",
-        "reason": "flight-historical-fare",
-        "receipt": "5a4238bcaba9b704f998d7c0d3cb240e06a8d6e991b170262684a68ef93463f3",
         "verifiedAt": "2026-12-07T20:25:05.723Z"
       },
       {
@@ -580,17 +580,17 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-ccd36ab036e55f4ed852",
+  "inputFeedVersion": "ff1-c95dac40facb13e1dc1d",
   "assessedCount": 71,
   "finalCount": 71,
   "assessedIds": [
+    "flight-1r30hsh",
     "meta-ig-18106761872167127",
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "meta-ig-18102211919690934",
     "flight-1f0nx10",
     "flight-1khuw79",
     "flight-1kh7xkq",
-    "flight-186lmc9",
     "flight-137zini",
     "g2-105k1g7",
     "instagram-ai-611b93513908",
@@ -657,13 +657,13 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "flight-1r30hsh",
     "meta-ig-18106761872167127",
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "meta-ig-18102211919690934",
     "flight-1f0nx10",
     "flight-1khuw79",
     "flight-1kh7xkq",
-    "flight-186lmc9",
     "flight-137zini",
     "g2-105k1g7",
     "instagram-ai-611b93513908",
@@ -729,8 +729,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "92082c4710071f453179e53b4f4dce5a1ba8b9b0e918895d38593b7ee679b2fb",
+  "finalAssessedCoreHash": "9e754de0697cc09cf5af455f8892d99a554483c82619d6fb0ce01f12e1aebb28",
   "source": [
+    {
+      "id": "flight-1r30hsh",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "meta-ig-18106761872167127",
       "status": "review",
@@ -808,21 +823,6 @@
     },
     {
       "id": "flight-1kh7xkq",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-186lmc9",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1842,6 +1842,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-1r30hsh",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18106761872167127",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -1868,11 +1873,6 @@
       },
       {
         "id": "flight-1kh7xkq",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "flight-186lmc9",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2256,6 +2256,12 @@
       "keptCount": 71,
       "assessments": [
         {
+          "id": "flight-1r30hsh",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18106761872167127",
           "eligible": false,
           "action": "retained",
@@ -2287,12 +2293,6 @@
         },
         {
           "id": "flight-1kh7xkq",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-186lmc9",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2692,6 +2692,12 @@
       "keptCount": 71,
       "assessments": [
         {
+          "id": "flight-1r30hsh",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "meta-ig-18106761872167127",
           "eligible": false,
           "action": "retained",
@@ -2723,12 +2729,6 @@
         },
         {
           "id": "flight-1kh7xkq",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-186lmc9",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3129,13 +3129,13 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "flight-1r30hsh",
     "meta-ig-18106761872167127",
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "meta-ig-18102211919690934",
     "flight-1f0nx10",
     "flight-1khuw79",
     "flight-1kh7xkq",
-    "flight-186lmc9",
     "flight-137zini",
     "g2-105k1g7",
     "instagram-ai-611b93513908",
