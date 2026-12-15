@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T08:06:25.213Z",
+  "checkedAt": "2026-12-15T08:07:12.007Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
-    "original": 40,
+    "original": 41,
     "partial": 17,
     "conflict": 0,
-    "open": 57,
+    "open": 58,
     "missingEvidence": 17,
     "rows": [
       {
@@ -15,7 +15,15 @@
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "c3e6d0ce3ac68f013cb695ce3b530ba1c18a84c0542a730e11e84ef1a36440d8",
+        "receipt": "15d928d1e7c5a107df2eb24ed2ea8dac8cc2d85cb7cc49b7869c9d613a70c1bd",
+        "verifiedAt": "2026-12-15T03:02:06.051Z"
+      },
+      {
+        "id": "flight-1m15q8a",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "f7c33a628f344d4cd29ea2804cb9031b710133f2a4d7a36c4be9a41cc2d2f17a",
         "verifiedAt": "2026-12-15T03:02:06.051Z"
       },
       {
@@ -588,11 +596,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-cb11f97efe5306068509",
-  "assessedCount": 72,
-  "finalCount": 72,
+  "inputFeedVersion": "ff1-ded05a78bb836753dad2",
+  "assessedCount": 73,
+  "finalCount": 73,
   "assessedIds": [
     "flight-nb7oc3",
+    "flight-1m15q8a",
     "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
@@ -667,6 +676,7 @@
   ],
   "finalIds": [
     "flight-nb7oc3",
+    "flight-1m15q8a",
     "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
@@ -739,10 +749,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "dd991ee9a595398bd5ec3a92cf76a7fc51bd063f62c8f029eb5f0e49e125a251",
+  "finalAssessedCoreHash": "84c8678c7056ff49db8202f79d5ec5ad792aa64f0b67507db274615526c98050",
   "source": [
     {
       "id": "flight-nb7oc3",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-1m15q8a",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1872,6 +1897,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-1m15q8a",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-14wv8or",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2279,14 +2309,20 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 72,
+      "assessedCount": 73,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 72,
+      "keptCount": 73,
       "assessments": [
         {
           "id": "flight-nb7oc3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-1m15q8a",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2721,14 +2757,20 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 72,
+      "assessedCount": 73,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 72,
+      "keptCount": 73,
       "assessments": [
         {
           "id": "flight-nb7oc3",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-1m15q8a",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3172,6 +3214,7 @@
   },
   "reviewIds": [
     "flight-nb7oc3",
+    "flight-1m15q8a",
     "flight-14wv8or",
     "flight-lrv9km",
     "flight-1r30hsh",
