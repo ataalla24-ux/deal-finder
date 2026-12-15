@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-15T10:39:34.533Z",
+  "generatedAt": "2026-12-15T11:12:52.819Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-15T06:49:51.288Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-15T10:55:30.911Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T10:26:57.706Z",
+      "feedbackUpdatedAt": "2026-12-15T10:56:44.572Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 682,
-    "uniqueCandidates": 656,
-    "distinctCandidates": 667,
+    "totalCandidates": 683,
+    "uniqueCandidates": 657,
+    "distinctCandidates": 668,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -150,9 +150,9 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 54,
+        "coverageScore": 53,
         "totalDeals": 107,
-        "fresh1dCount": 1
+        "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
@@ -520,7 +520,7 @@
       "uniqueDeals": 103,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 7,
       "viennaCount": 3,
       "foodDrinkCount": 103,
@@ -623,7 +623,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 54,
+      "coverageScore": 53,
       "precisionScore": 47,
       "sourceWeightScore": 50
     },
@@ -1874,35 +1874,35 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 23,
-      "uniqueDeals": 23,
+      "totalDeals": 24,
+      "uniqueDeals": 24,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 21,
-      "promoCount": 16,
+      "foodDrinkCount": 22,
+      "promoCount": 17,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
         "Kostenlose Verkostung täglich",
-        "Menü gratis"
+        "Kostenlos Jederzeit abmeldbar Gratis-Dessert zum Start Jetzt anmelden Nur deine E-Mail-Adresse – Zum Start geht dein Dessert auf uns."
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-14T10:39:38.743Z",
-        "finishedAt": "2026-12-14T10:42:23.398Z",
-        "observedAt": "2026-12-14T10:42:23.398Z",
+        "startedAt": "2026-12-15T11:10:24.445Z",
+        "finishedAt": "2026-12-15T11:12:00.324Z",
+        "observedAt": "2026-12-15T11:12:00.324Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
           "attemptedPages": 200,
-          "successfulPages": 196,
-          "homepageCandidates": 8,
-          "offerPageCandidates": 0,
-          "retained": 17
+          "successfulPages": 67,
+          "homepageCandidates": 0,
+          "offerPageCandidates": 1,
+          "retained": 23
         },
         "lastSuccessfulAt": null
       },
@@ -1927,11 +1927,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 50.6,
+      "averageQualityScore": 50.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 17
+          "count": 18
         },
         {
           "value": "kaffee",
@@ -1945,7 +1945,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 14
+          "count": 15
         },
         {
           "value": "rabatt",
