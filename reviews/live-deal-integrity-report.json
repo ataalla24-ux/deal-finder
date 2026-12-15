@@ -1,15 +1,23 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T08:07:50.292Z",
+  "checkedAt": "2026-12-15T08:08:34.420Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
     "original": 42,
-    "partial": 17,
+    "partial": 18,
     "conflict": 0,
-    "open": 59,
-    "missingEvidence": 17,
+    "open": 60,
+    "missingEvidence": 18,
     "rows": [
+      {
+        "id": "merchant-web-c56b9973b478dae84a34",
+        "level": "partial",
+        "kind": "unbound",
+        "reason": "independent-bound-source-unavailable",
+        "receipt": "6c9a782efc666ffef454bc0d5fccccc55a55062134573e6701f592888867ba01",
+        "verifiedAt": null
+      },
       {
         "id": "flight-nb7oc3",
         "level": "original",
@@ -47,7 +55,7 @@
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "0e53988d870900e1a561fc318e382813954b5714ff1834e4ccb00b08b55d69ea",
+        "receipt": "73f34027c58d7b03da4e201cebd1f6ad324550f10c220e4576f5940b22c959ec",
         "verifiedAt": "2026-12-15T03:02:06.051Z"
       },
       {
@@ -283,6 +291,14 @@
         "verifiedAt": "2026-12-14T20:06:58.679Z"
       },
       {
+        "id": "meta-ig-17985483531004896",
+        "level": "original",
+        "kind": "instagram-merchant-caption",
+        "reason": "instagram-discovery-age-only",
+        "receipt": "0788f5ab6926b84bcec2171d9fb4ccb5145a1906fbe0a05b7fb5237abce5b1f4",
+        "verifiedAt": "2026-12-08T16:25:19.331Z"
+      },
+      {
         "id": "g2-1hlgnly",
         "level": "original",
         "kind": "current-approved-source-page",
@@ -321,14 +337,6 @@
         "reason": "instagram-blocked-or-repost",
         "receipt": "6ee3d3934bc125acae3a494c912360e5a79f4f3f22ec8943115867f6ff785d0e",
         "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-17985483531004896",
-        "level": "original",
-        "kind": "instagram-merchant-caption",
-        "reason": "instagram-discovery-age-only",
-        "receipt": "0788f5ab6926b84bcec2171d9fb4ccb5145a1906fbe0a05b7fb5237abce5b1f4",
-        "verifiedAt": "2026-12-08T16:25:19.331Z"
       },
       {
         "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -604,10 +612,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-1ed566bd8d020910930b",
-  "assessedCount": 74,
-  "finalCount": 74,
+  "inputFeedVersion": "ff1-16e14ec7e8ea2264e75f",
+  "assessedCount": 75,
+  "finalCount": 75,
   "assessedIds": [
+    "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
@@ -642,12 +651,12 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
+    "meta-ig-17985483531004896",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
-    "meta-ig-17985483531004896",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
@@ -684,6 +693,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
@@ -718,12 +728,12 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
+    "meta-ig-17985483531004896",
     "g2-1hlgnly",
     "meta-ig-18101671448672416",
     "g2-1gkjf0g",
     "power-food-18b3d86d8172",
     "meta-ig-18190492012418024",
-    "meta-ig-17985483531004896",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
@@ -759,8 +769,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "1167621d808554712c27309e7343f19f6b98d0a530a2cfd7f4a45b35b9f484e2",
+  "finalAssessedCoreHash": "d3c9950123eaf03d8f74d5623f1aa825913bb562d9814bdb18f543a39debad30",
   "source": [
+    {
+      "id": "merchant-web-c56b9973b478dae84a34",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "flight-nb7oc3",
       "status": "review",
@@ -1279,6 +1304,21 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "meta-ig-17985483531004896",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "source-blocked-or-repost"
+    },
+    {
       "id": "g2-1hlgnly",
       "status": "review",
       "quarantineEligible": false,
@@ -1366,21 +1406,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "current-source-not-bound-or-not-fresh"
-    },
-    {
-      "id": "meta-ig-17985483531004896",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
     },
     {
       "id": "joe-omv-current-5044fa7c7e98-299871f8c80c",
@@ -1917,6 +1942,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "merchant-web-c56b9973b478dae84a34",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-nb7oc3",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2087,6 +2117,11 @@
         "reason": "manual-protection"
       },
       {
+        "id": "meta-ig-17985483531004896",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "g2-1hlgnly",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2108,11 +2143,6 @@
       },
       {
         "id": "meta-ig-18190492012418024",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "meta-ig-17985483531004896",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2339,12 +2369,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 74,
+      "assessedCount": 75,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 74,
+      "keptCount": 75,
       "assessments": [
+        {
+          "id": "merchant-web-c56b9973b478dae84a34",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "flight-nb7oc3",
           "eligible": false,
@@ -2550,6 +2586,12 @@
           "reason": "manual-period-cleared"
         },
         {
+          "id": "meta-ig-17985483531004896",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -2575,12 +2617,6 @@
         },
         {
           "id": "meta-ig-18190492012418024",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "meta-ig-17985483531004896",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -2793,12 +2829,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 74,
+      "assessedCount": 75,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 74,
+      "keptCount": 75,
       "assessments": [
+        {
+          "id": "merchant-web-c56b9973b478dae84a34",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "flight-nb7oc3",
           "eligible": false,
@@ -3004,6 +3046,12 @@
           "reason": "manual-period-cleared"
         },
         {
+          "id": "meta-ig-17985483531004896",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "g2-1hlgnly",
           "eligible": false,
           "action": "retained",
@@ -3029,12 +3077,6 @@
         },
         {
           "id": "meta-ig-18190492012418024",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "meta-ig-17985483531004896",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3255,6 +3297,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
@@ -3288,10 +3331,10 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
+    "meta-ig-17985483531004896",
     "g2-1hlgnly",
     "g2-1gkjf0g",
     "meta-ig-18190492012418024",
-    "meta-ig-17985483531004896",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
     "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
