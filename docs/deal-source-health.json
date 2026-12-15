@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T16:18:50.150Z",
+  "generatedAt": "2026-12-15T16:54:42.699Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -34,7 +34,7 @@
       {
         "name": "tiktok-public-search",
         "observedAt": "2026-12-14T16:43:06.678Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "provider-error",
         "retryAt": "2026-12-15T16:42:00.495Z",
         "attempted": 1,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-15T15:56:48.287Z",
+      "feedbackUpdatedAt": "2026-12-15T16:27:34.617Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 677,
-    "uniqueCandidates": 657,
+    "totalCandidates": 675,
+    "uniqueCandidates": 658,
     "distinctCandidates": 665,
-    "duplicateClusters": 8,
+    "duplicateClusters": 7,
     "topHealthySources": [
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 71,
-        "totalDeals": 4
+        "healthScore": 73,
+        "totalDeals": 3
       },
       {
         "sourceKey": "meta-instagram",
@@ -85,7 +85,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
-        "totalDeals": 106
+        "totalDeals": 105
       },
       {
         "sourceKey": "firecrawl4",
@@ -110,8 +110,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 75,
-        "totalDeals": 4
+        "missionFitScore": 74,
+        "totalDeals": 3
       },
       {
         "sourceKey": "instagram-ai",
@@ -144,7 +144,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 54,
-        "totalDeals": 106,
+        "totalDeals": 105,
         "fresh1dCount": 0
       },
       {
@@ -152,7 +152,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 50,
         "totalDeals": 81,
-        "fresh1dCount": 8
+        "fresh1dCount": 7
       },
       {
         "sourceKey": "gutscheine",
@@ -179,8 +179,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 78,
-        "totalDeals": 4
+        "precisionScore": 77,
+        "totalDeals": 3
       },
       {
         "sourceKey": "instagram-ai",
@@ -205,8 +205,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 62,
-        "totalDeals": 4
+        "sourceWeightScore": 63,
+        "totalDeals": 3
       },
       {
         "sourceKey": "tiktok",
@@ -230,7 +230,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 50,
-        "totalDeals": 106
+        "totalDeals": 105
       }
     ],
     "topSourcesToFix": [
@@ -316,15 +316,15 @@
       "file": "deals-pending-food3.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 4,
+      "totalDeals": 3,
       "uniqueDeals": 2,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 3,
-      "foodDrinkCount": 4,
-      "promoCount": 4,
+      "fresh7dCount": 3,
+      "viennaCount": 2,
+      "foodDrinkCount": 3,
+      "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Onlypizza: pizza and pepsi",
@@ -368,25 +368,25 @@
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
+      "uniqueRate": 0.7,
+      "duplicateRate": 0.3,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
-      "viennaRate": 0.8,
+      "viennaRate": 0.7,
       "foodDrinkRate": 1,
       "promoRate": 1,
       "missingUrlRate": 0,
-      "averageQualityScore": 68.5,
+      "averageQualityScore": 67.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         }
       ],
       "topTypes": [
         {
           "value": "freebie",
-          "count": 2
+          "count": 1
         },
         {
           "value": "gratis",
@@ -399,13 +399,13 @@
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
+        "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 71,
-      "missionFitScore": 75,
+      "healthScore": 73,
+      "missionFitScore": 74,
       "coverageScore": 15,
-      "precisionScore": 78,
-      "sourceWeightScore": 62
+      "precisionScore": 77,
+      "sourceWeightScore": 63
     },
     {
       "sourceKey": "meta-instagram",
@@ -413,11 +413,11 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 81,
-      "uniqueDeals": 75,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 8,
-      "fresh7dCount": 70,
+      "uniqueDeals": 76,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 7,
+      "fresh7dCount": 69,
       "viennaCount": 71,
       "foodDrinkCount": 48,
       "promoCount": 36,
@@ -447,14 +447,14 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 88,
-        "confirmedApproved": 4,
-        "observedPublic": 2
+        "confirmedApproved": 3,
+        "observedPublic": 1
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0,
@@ -519,15 +519,15 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 106,
+      "totalDeals": 105,
       "uniqueDeals": 103,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 2,
-      "foodDrinkCount": 102,
-      "promoCount": 41,
+      "fresh7dCount": 5,
+      "viennaCount": 1,
+      "foodDrinkCount": 101,
+      "promoCount": 40,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Malva: Noch kein Geschenk? Verschenkt einen Abend bei uns. 🍷 ...",
@@ -574,7 +574,7 @@
       "uniqueRate": 1,
       "duplicateRate": 0,
       "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
+      "fresh7dRate": 0,
       "viennaRate": 0,
       "foodDrinkRate": 1,
       "promoRate": 0.4,
@@ -583,7 +583,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 98
+          "count": 97
         },
         {
           "value": "kaffee",
@@ -617,7 +617,7 @@
         },
         {
           "value": "freebie",
-          "count": 3
+          "count": 2
         }
       ],
       "issues": [
@@ -875,7 +875,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 12,
+        "confirmedSlack": 11,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
