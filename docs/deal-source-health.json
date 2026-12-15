@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T00:14:01.246Z",
+  "generatedAt": "2026-12-15T00:22:49.633Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 665,
-    "uniqueCandidates": 642,
-    "distinctCandidates": 652,
+    "totalCandidates": 663,
+    "uniqueCandidates": 640,
+    "distinctCandidates": 650,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 82
+        "healthScore": 68,
+        "totalDeals": 80
       },
       {
         "sourceKey": "firecrawl4",
@@ -120,10 +120,10 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 24
+        "totalDeals": 80
       }
     ],
     "topCoverageSources": [
@@ -137,9 +137,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 64,
-        "totalDeals": 82,
-        "fresh1dCount": 11
+        "coverageScore": 65,
+        "totalDeals": 80,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gastro2",
@@ -185,8 +185,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 65,
-        "totalDeals": 82
+        "precisionScore": 66,
+        "totalDeals": 80
       },
       {
         "sourceKey": "tiktok-browser",
@@ -199,8 +199,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 82
+        "sourceWeightScore": 62,
+        "totalDeals": 80
       },
       {
         "sourceKey": "tiktok",
@@ -310,59 +310,59 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 82,
-      "uniqueDeals": 76,
+      "totalDeals": 80,
+      "uniqueDeals": 74,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 11,
-      "fresh7dCount": 70,
-      "viennaCount": 71,
-      "foodDrinkCount": 48,
-      "promoCount": 40,
+      "fresh1dCount": 12,
+      "fresh7dCount": 68,
+      "viennaCount": 70,
+      "foodDrinkCount": 47,
+      "promoCount": 39,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "anzeige🍣 All You Can Eat & Drink ab nur 20,90 €!",
         "Feel free to contact us for reservations and individual enquiries",
-        "So läuft's: 1. Persönlicher Entwurf in 24 h – gratis und unverbindlich 2. Druckfreigabe zum Prüfen 3. Druck & Lieferung – Design + Druck ab",
-        "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!"
+        "So läuft's: 1. Persönlicher Entwurf in 24 h – gratis und unverbindlich 2. Druckfreigabe zum Prüfen 3. Druck & Lieferung – Design + Druck ab"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-14T22:55:13.784Z",
-        "finishedAt": "2026-12-14T23:06:25.342Z",
-        "observedAt": "2026-12-14T23:06:25.342Z",
+        "startedAt": "2026-12-15T00:09:57.085Z",
+        "finishedAt": "2026-12-15T00:21:53.425Z",
+        "observedAt": "2026-12-15T00:21:53.425Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 1763,
-          "freshlyVerified": 11,
-          "retained": 71,
-          "newCollectorIds": 4
+          "freshPostsFetched": 3094,
+          "freshlyVerified": 15,
+          "retained": 65,
+          "newCollectorIds": 1
         },
-        "lastSuccessfulAt": "2026-12-14T23:06:25.342Z"
+        "lastSuccessfulAt": "2026-12-15T00:21:53.425Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
+        "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 87,
-        "confirmedApproved": 5,
-        "observedPublic": 3
+        "confirmedSlack": 86,
+        "confirmedApproved": 4,
+        "observedPublic": 2
       },
       "uniqueRate": 0.9,
       "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 0.9,
       "viennaRate": 0.9,
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
+      "averageQualityScore": 86.2,
       "topCategories": [
         {
           "value": "essen",
@@ -370,11 +370,11 @@
         },
         {
           "value": "shopping",
-          "count": 22
+          "count": 21
         },
         {
           "value": "kaffee",
-          "count": 10
+          "count": 9
         },
         {
           "value": "fitness",
@@ -392,7 +392,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 49
+          "count": 48
         },
         {
           "value": "gratis",
@@ -401,20 +401,14 @@
         {
           "value": "freebie",
           "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
         }
       ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 67,
-      "missionFitScore": 51,
-      "coverageScore": 64,
-      "precisionScore": 65,
-      "sourceWeightScore": 61
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 65,
+      "precisionScore": 66,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "firecrawl4",
