@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-15T06:42:45.405Z",
+  "generatedAt": "2026-12-15T06:51:45.917Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 351,
-    "allowed": 0,
-    "blocked": 351,
+    "total": 354,
+    "allowed": 2,
+    "blocked": 352,
     "warnings": 0,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 257,
       "Gottesdienste nur im Wochenlauf": 36,
       "älter als 7 Tage (2020-04-25)": 1,
-      "älter als 7 Tage (2026-02-22)": 79,
+      "älter als 7 Tage (2026-02-22)": 81,
       "URL ungültig (fehlende Ziel-URL)": 2,
       "älter als 7 Tage (2017-04-20)": 1,
       "älter als 7 Tage (2026-12-07)": 1,
@@ -21,8 +21,7 @@
       "ausgeschlossene Quelle (DieRestaurantWoche)": 14,
       "älter als 7 Tage (2026-11-21)": 13,
       "relative Kurz-Aktion abgelaufen (2026-12-09)": 1,
-      "älter als 7 Tage (2026-04-19)": 27,
-      "älter als 7 Tage (2026-09-23)": 3,
+      "älter als 7 Tage (2026-04-19)": 28,
       "älter als 7 Tage (2016-10-30)": 3,
       "älter als 7 Tage (2023-09-21)": 3,
       "kostenlose Infrastruktur statt Deal": 3,
@@ -42,11 +41,11 @@
       "nicht eindeutig in Wien": 24,
       "älter als 7 Tage (2009-05-01)": 1,
       "älter als 7 Tage (2025-12-30)": 1,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 6,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "älter als 7 Tage (2026-12-04)": 3,
       "älter als 7 Tage (2026-12-03)": 2,
-      "Engagement-Aktion ohne garantierte Gegenleistung": 5,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
       "kein verlässliches Quell-/Post-Datum gefunden": 142,
@@ -59,7 +58,7 @@
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 155,
       "ungültige URL": 25,
-      "sonstiges": 11,
+      "sonstiges": 12,
       "ausgeschlossene Quelle": 62,
       "abgelaufen": 16,
       "nicht Wien": 24,
@@ -175,12 +174,13 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 2,
-        "allowed": 0,
-        "blocked": 2,
+        "total": 5,
+        "allowed": 2,
+        "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
+          "sonstiges": 1,
           "kein konkreter Deal": 1
         }
       },
@@ -271,7 +271,38 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "instagram-ai-43f6d05b0a58",
+      "title": "Lercherl von Hernals: Instagram-Deal in Wien",
+      "brand": "Lercherl von Hernals",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/Dg7bbJpxLOx/",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-14T12:14:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "instagram-ai-15ad174b3d97",
+      "title": "Lercherl von Hernals: Instagram-Deal in Wien",
+      "brand": "Lercherl von Hernals",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/reel/Dg7bCdoRptU/",
+      "reasons": [],
+      "warnings": [],
+      "sourceDate": "2026-12-14T12:10:45.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261215",
@@ -914,7 +945,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-15T06:41:39.834Z",
+      "sourceDate": "2026-12-15T06:50:34.983Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1188,15 +1219,17 @@
       "reasons": [
         "kein konkretes Angebot erkennbar",
         "Gottesdienste nur im Wochenlauf",
-        "älter als 7 Tage (2026-09-23)"
+        "älter als 7 Tage (2026-04-19)"
       ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 83,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-04-19T08:59:47.145Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 240,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "freikirche-4-20260419",
@@ -2357,15 +2390,17 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-09-23)"
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 83,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gemeinde-10-20260222",
@@ -3157,15 +3192,17 @@
       "url": "https://www.fcgwien.at",
       "reasons": [
         "kein konkretes Angebot erkennbar",
-        "älter als 7 Tage (2026-09-23)"
+        "älter als 7 Tage (2026-02-22)"
       ],
-      "warnings": [],
-      "sourceDate": "2026-09-23T00:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 83,
+      "warnings": [
+        "URL nicht eindeutig prüfbar (temporärer Fehler)"
+      ],
+      "sourceDate": "2026-02-22T21:12:35.964Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 296,
       "expiryDate": "",
       "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
       "id": "gottesdienste-18-20260222",
@@ -3601,8 +3638,8 @@
       "urlStatus": "ungültig: HTTP 404"
     },
     {
-      "id": "instagram-ai-f26eb73b374d",
-      "title": "Eine Pepsi gratis bei direkter telefonischer Bestellung",
+      "id": "instagram-ai-22b2df3e71ab",
+      "title": "Eine Pepsi gratis bei telefonischer Bestellung",
       "brand": "ONLY PIZZA",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DgVghhjROlL/",
@@ -3621,8 +3658,28 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "instagram-ai-87f9c524d364",
-      "title": "Mittagsmenü mit Tagessuppe um 12,90 €",
+      "id": "instagram-ai-fcacf080d177",
+      "title": "Tuesday 15 December, 18:00, Vienna 1060: Levi's free evening for complete beginners",
+      "brand": "No Crastination",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/reel/Dg2DweKzUXS/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-12T10:11:07.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 3,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "instagram-ai-e46b916217ea",
+      "title": "Mittagsmenü mit Tagessuppe um 12,90 € Bestelle beim Bierteufl in Wien von Montag, 14",
       "brand": "Bierteufl",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/Dg09U5rtsJ_/",
@@ -3630,7 +3687,7 @@
         "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
       ],
       "sourceDate": "2026-12-11T23:55:41.000Z",
       "sourceDateSource": "url.instagramShortcode",
@@ -7204,33 +7261,34 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49481321837",
-    "headSha": "f4f0d2028aa41a3ce2eebb5693521504f9f651ce",
-    "checkoutSha": "f4f0d2028aa41a3ce2eebb5693521504f9f651ce",
+    "runId": "49482591151",
+    "headSha": "4c70ecd4dab2a3d85e4a339534e540ef004da91c",
+    "checkoutSha": "4c70ecd4dab2a3d85e4a339534e540ef004da91c",
     "triggeringRun": {
-      "runId": "49481027795",
+      "runId": "49481034041",
       "headSha": "e5602a696d93c4472aa570dd0db6caa91843d40f",
       "event": "workflow_dispatch",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-15T06:38:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49481027795"
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-15T06:39:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49481034041"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49481321837"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49482591151"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-15T06:42:45.443Z",
+    "checkedAt": "2026-12-15T06:51:46.985Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 2,
+    "extractedCandidates": 5,
     "counts": {
-      "validator-blocked": 2
+      "validator-blocked": 3,
+      "slack-confirmed": 2
     },
     "rows": [
       {
-        "id": "instagram-ai-f26eb73b374d",
+        "id": "instagram-ai-22b2df3e71ab",
         "url": "https://www.instagram.com/p/DgVghhjROlL/",
-        "title": "Eine Pepsi gratis bei direkter telefonischer Bestellung",
+        "title": "Eine Pepsi gratis bei telefonischer Bestellung",
         "brand": "ONLY PIZZA",
         "status": "validator-blocked",
         "reasons": [
@@ -7243,9 +7301,50 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-87f9c524d364",
+        "id": "instagram-ai-43f6d05b0a58",
+        "url": "https://www.instagram.com/p/Dg7bbJpxLOx/",
+        "title": "Lercherl von Hernals: Instagram-Deal in Wien",
+        "brand": "Lercherl von Hernals",
+        "status": "slack-confirmed",
+        "reasons": [],
+        "sourceDate": "2026-12-14T12:14:08.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-14T12:14:35.000Z",
+        "slackTs": "1797317506.113029",
+        "slackThreadTs": "1797317506.026889"
+      },
+      {
+        "id": "instagram-ai-15ad174b3d97",
+        "url": "https://www.instagram.com/reel/Dg7bCdoRptU/",
+        "title": "Lercherl von Hernals: Instagram-Deal in Wien",
+        "brand": "Lercherl von Hernals",
+        "status": "slack-confirmed",
+        "reasons": [],
+        "sourceDate": "2026-12-14T12:10:45.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-14T12:11:51.000Z",
+        "slackTs": "1797317506.879879",
+        "slackThreadTs": "1797317506.026889"
+      },
+      {
+        "id": "instagram-ai-fcacf080d177",
+        "url": "https://www.instagram.com/reel/Dg2DweKzUXS/",
+        "title": "Tuesday 15 December, 18:00, Vienna 1060: Levi's free evening for complete beginners",
+        "brand": "No Crastination",
+        "status": "validator-blocked",
+        "reasons": [
+          "Engagement-Aktion ohne garantierte Gegenleistung"
+        ],
+        "sourceDate": "2026-12-12T10:11:07.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-12T10:11:19.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-e46b916217ea",
         "url": "https://www.instagram.com/p/Dg09U5rtsJ_/",
-        "title": "Mittagsmenü mit Tagessuppe um 12,90 €",
+        "title": "Mittagsmenü mit Tagessuppe um 12,90 € Bestelle beim Bierteufl in Wien von Montag, 14",
         "brand": "Bierteufl",
         "status": "validator-blocked",
         "reasons": [
@@ -7260,7 +7359,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-15T06:42:45.445Z",
+    "checkedAt": "2026-12-15T06:51:46.987Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
