@@ -2,9 +2,67 @@
   "schemaVersion": 1,
   "sourceKey": "wien-combined",
   "sourceLabel": "Wien Deals Combined",
-  "updatedAt": "2026-12-15T14:21:57.252Z",
+  "updatedAt": "2026-12-16T08:47:30.712Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "49756713381",
+        "headSha": "2dfbac3f5c08474fa493704566b3e726e5e38ceb",
+        "checkoutSha": "2dfbac3f5c08474fa493704566b3e726e5e38ceb",
+        "triggeringRun": null,
+        "event": "schedule",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49756713381"
+      },
+      "runId": "wien-combined-2026-12-16T08:47:30.712Z",
+      "sourceKey": "wien-combined",
+      "sourceLabel": "Wien Deals Combined",
+      "status": "deferred",
+      "startedAt": "2026-12-16T08:47:22.572Z",
+      "finishedAt": "2026-12-16T08:47:30.712Z",
+      "durationMs": 8140,
+      "outputFile": "docs/deals-pending-wien-combined.json",
+      "counts": {
+        "rawCandidates": 0,
+        "normalizedCandidates": 0,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "hashtags": 4,
+        "successfulSources": 0,
+        "failedSources": 0,
+        "uniquePosts": 0,
+        "budgetDeferred": true,
+        "quotaRetryAt": "",
+        "cachedGraphPosts": 0,
+        "retainedPreviousDeals": 2,
+        "skipImmediateDispatch": true,
+        "rescueEligible": 0,
+        "rescuedDeals": 0,
+        "mediaAnalyzed": 0,
+        "mediaAiCalls": 0,
+        "mediaVisionCalls": 0,
+        "mediaTokens": 0,
+        "graphVersion": "v26.0"
+      },
+      "constraints": {
+        "maxSocialPostAgeDays": 7
+      },
+      "errors": [
+        "#viennafood: Instagram scan paused: api-usage",
+        "#wienfood: Instagram scan paused: api-usage",
+        "#viennaeats: Instagram scan paused: api-usage",
+        "#wienisst: Instagram scan paused: api-usage"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -28709,32 +28767,6 @@
       },
       "errors": [
         "#wien: Instagram scan paused: request-budget"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "wien-combined-2026-10-29T22:56:46.744Z",
-      "sourceKey": "wien-combined",
-      "sourceLabel": "Wien Deals Combined",
-      "status": "failed",
-      "startedAt": "2026-10-29T22:56:45.381Z",
-      "finishedAt": "2026-10-29T22:56:46.744Z",
-      "durationMs": 1363,
-      "outputFile": "docs/deals-pending-wien-combined.json",
-      "counts": {
-        "rawCandidates": 0,
-        "normalizedCandidates": 0,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 0,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {},
-      "constraints": {},
-      "errors": [
-        "No Graph hashtag source completed successfully; last-good output was preserved. #wienergastro: Instagram shared quota paused: shared cooldown"
       ]
     }
   ]
