@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-16T13:19:22.384Z",
+  "generatedAt": "2026-12-16T13:45:06.686Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-16T09:01:28.989Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-16T13:40:14.021Z",
         "attempted": 0,
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T13:11:07.494Z",
+      "feedbackUpdatedAt": "2026-12-16T13:41:40.311Z",
       "lastPublicCheck": "2026-12-16T11:43:10.192Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 17,
@@ -64,11 +64,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 687,
-    "uniqueCandidates": 668,
-    "distinctCandidates": 676,
+    "totalCandidates": 685,
+    "uniqueCandidates": 666,
+    "distinctCandidates": 674,
     "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 72,
+        "totalDeals": 97
+      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -102,16 +108,16 @@
         "totalDeals": 2
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "missionFitScore": 59,
+        "totalDeals": 97
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "missionFitScore": 59,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 56,
-        "totalDeals": 99
       },
       {
         "sourceKey": "joe",
@@ -124,9 +130,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 67,
-        "totalDeals": 99,
-        "fresh1dCount": 18
+        "coverageScore": 68,
+        "totalDeals": 97,
+        "fresh1dCount": 19
       },
       {
         "sourceKey": "vienna-promo-radar",
@@ -165,16 +171,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 72,
+        "totalDeals": 97
+      },
+      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "precisionScore": 72,
         "totalDeals": 3
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 69,
-        "totalDeals": 99
       },
       {
         "sourceKey": "food3",
@@ -191,6 +197,12 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 67,
+        "totalDeals": 97
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "sourceWeightScore": 53,
@@ -201,12 +213,6 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 52,
-        "totalDeals": 99
       },
       {
         "sourceKey": "gastro2",
@@ -291,7 +297,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -299,6 +304,111 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 97,
+      "uniqueDeals": 92,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 19,
+      "fresh7dCount": 86,
+      "viennaCount": 90,
+      "foodDrinkCount": 66,
+      "promoCount": 54,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "☀️⛳ Perfektes Wetter für eine Runde Minigolf bei STROKE: 18 Bahnen, so viele Runden ihr wollt, und Kaffee oder Tee im Dome gibt's gratis daz",
+        "Hühner Döner nur 4,95 € Steak Döner nur 5,95 € Ab 14:00 Währinger Str",
+        "🍽️ 5 Gerichte zur Auswahl – inklusive Suppe für nur € 14,90!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-16T13:40:06.704Z",
+        "finishedAt": "2026-12-16T13:43:53.898Z",
+        "observedAt": "2026-12-16T13:43:53.898Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 97,
+          "freshlyVerified": 3,
+          "retained": 94,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-16T13:43:53.898Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 96,
+        "confirmedApproved": 5,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 55
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "fitness",
+          "count": 5
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 67
+        },
+        {
+          "value": "gratis",
+          "count": 26
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [],
+      "healthScore": 72,
+      "missionFitScore": 59,
+      "coverageScore": 68,
+      "precisionScore": 72,
+      "sourceWeightScore": 67
+    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -988,114 +1098,6 @@
       "coverageScore": 66,
       "precisionScore": 30,
       "sourceWeightScore": 34
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 99,
-      "uniqueDeals": 94,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 18,
-      "fresh7dCount": 87,
-      "viennaCount": 92,
-      "foodDrinkCount": 66,
-      "promoCount": 54,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Hühner Döner nur 4,95 € Steak Döner nur 5,95 € Ab 14:00 Währinger Str",
-        "🍽️ 5 Gerichte zur Auswahl – inklusive Suppe für nur € 14,90!",
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-16T12:36:45.419Z",
-        "finishedAt": "2026-12-16T12:39:55.469Z",
-        "observedAt": "2026-12-16T12:39:55.469Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 0,
-          "retained": 99,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-16T11:15:24.971Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 96,
-        "confirmedApproved": 5,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 56
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "fitness",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "freizeit",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 69
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 56,
-      "coverageScore": 67,
-      "precisionScore": 69,
-      "sourceWeightScore": 52
     },
     {
       "sourceKey": "member-benefits",
@@ -2633,9 +2635,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-16T08:24:37.558Z",
+        "startedAt": "2026-12-16T13:24:46.512Z",
         "finishedAt": null,
-        "observedAt": "2026-12-16T08:24:37.558Z",
+        "observedAt": "2026-12-16T13:24:46.512Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
