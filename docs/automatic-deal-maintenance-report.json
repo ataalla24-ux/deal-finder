@@ -1,10 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-15T08:39:37.617Z",
+  "checkedAt": "2026-12-16T03:54:57.348Z",
   "beforeCount": 75,
   "afterCount": 75,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-18102211919690934",
@@ -180,7 +188,13 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
+      },
+      {
+        "id": "meta-ig-17985483531004896",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -243,12 +257,6 @@
         "reason": "manual-period-cleared"
       },
       {
-        "id": "meta-ig-17985483531004896",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "g2-1hlgnly",
         "eligible": false,
         "action": "retained",
@@ -306,7 +314,7 @@
         "id": "benefit-drei-plus-bc992fd55c290e1f",
         "eligible": false,
         "action": "retained",
-        "reason": "not-expired-or-safety-grace"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -420,7 +428,7 @@
         "id": "benefit-drei-plus-aekytk",
         "eligible": false,
         "action": "retained",
-        "reason": "not-expired-or-safety-grace"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
@@ -485,13 +493,13 @@
     ]
   },
   "ai": {
-    "attempted": 1,
+    "attempted": 0,
     "corrected": 0,
-    "deferred": 1,
-    "readyForModel": 1,
+    "deferred": 0,
+    "readyForModel": 0,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -512,9 +520,9 @@
         "description",
         "dates"
       ],
-      "reason": "model-deferred",
-      "nextAttemptAt": "2026-12-16T08:39:37.617Z",
-      "lastAttemptAt": "2026-12-15T08:39:37.617Z"
+      "reason": "model-cooldown",
+      "nextAttemptAt": "2026-12-16T05:33:17.172Z",
+      "lastAttemptAt": "2026-12-15T05:33:17.172Z"
     }
   ]
 }
