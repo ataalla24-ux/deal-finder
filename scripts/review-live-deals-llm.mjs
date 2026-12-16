@@ -867,11 +867,28 @@ export function duplicateIndex(deals) {
     .filter(other => other.id !== entry.id && related(entry, other)).map(other => other.summary)]));
 }
 
+// Ordering only. Neither a queue entry nor a previous report is evidence for
+// a review. All source, clock, peer, retry and admission checks run afresh.
+export function pendingReviewOrder(report, now) {
+  const at = Date.parse(report?.generatedAt);
+  if (report?.source !== 'github-live-deal-llm-review' || report.mode !== 'cache-reconcile'
+      || report.apply !== false || report.inProgress !== false || !report.reconciliation
+      || !Number.isFinite(at) || at > +now || +now - at > 7 * 86400000
+      || !Array.isArray(report.reviews) || !Array.isArray(report.targetEvidence)) return [];
+  const covered = new Set(report.reviews.map(row => row?.dealID));
+  // Recover the missing set on first rollout from the last reconciled snapshot.
+  const pending = Array.isArray(report.reviewCache?.pendingDealIDs) ? report.reviewCache.pendingDealIDs :
+    [...report.targetEvidence.map(row => row?.dealID),
+      ...(Array.isArray(report.reconciliation.excludedDealIds) ? report.reconciliation.excludedDealIds : [])];
+  return [...new Set(pending.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 120
+    && !covered.has(id)))].slice(0, 160);
+}
+
 export async function reviewLiveDealBatches(compactDeals, { cache, originals = compactDeals,
   now = new Date(), model = MODEL, chunkSize = CHUNK_SIZE, classify = requestLiveDealChunk,
   retryState: savedRetries, checkpoint = async () => {}, maxBatches = Infinity,
   maxRunMs = Infinity, clock = Date.now, background = BACKGROUND_REVIEW,
-  refreshCached = false, excludedDealIds = [] } = {}) {
+  refreshCached = false, excludedDealIds = [], pendingDealIDs = [] } = {}) {
   const store = cache || { version: 1, entries: {} };
   const retryState = liveReviewRetryState(savedRetries, now);
   const startedAt = clock();
@@ -1007,7 +1024,22 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
   }
   // An old failing first group must not starve untouched offers on every
   // daily run. Retry the previously failed evidence after unattempted work.
-  pending.sort((a, b) => Number(Boolean(a.retry)) - Number(Boolean(b.retry)));
+  // Daily evidence changes can otherwise keep the first 48 offers ahead
+  // of untouched work indefinitely. Preserve FIFO even if the feed reorders.
+  const position = new Map(pendingDealIDs.map((id, i) => [id, i]));
+  const priority = id => position.get(id) ?? position.size;
+  pending.sort((a, b) => Number(Boolean(a.retry)) - Number(Boolean(b.retry))
+    || priority(a.input.id) - priority(b.input.id));
+  stats.priorPendingEligible = pending.filter(row => position.has(row.input.id)).length;
+  // When fresh work would take every slot again, make room for a single
+  // small group of previously deferred retries *after* the first new batch.
+  // Active failure holds were filtered above. Never mix the two group types.
+  const firstRetry = pending.findIndex(row => row.retry);
+  if (maxBatches > 1 && firstRetry > (maxBatches - 1) * maxBatch) {
+    const due = pending.slice(firstRetry, firstRetry + Math.min(3, maxBatch))
+      .filter(row => position.has(row.input.id));
+    if (due.length) pending.splice(maxBatch, 0, ...pending.splice(firstRetry, due.length));
+  }
   refresh.sort((a, b) => Date.parse(a.previousReviewedAt) - Date.parse(b.previousReviewedAt)
     || Number(Number.isFinite(a.nextClockBoundaryMs)) - Number(Number.isFinite(b.nextClockBoundaryMs))
     || a.input.id.localeCompare(b.input.id));
@@ -1171,6 +1203,9 @@ export async function reviewLiveDealBatches(compactDeals, { cache, originals = c
     if (row && Date.parse(row.nextRetryAt) > +now
       && (!stats.nextRetryAt || row.nextRetryAt < stats.nextRetryAt)) stats.nextRetryAt = row.nextRetryAt;
   }
+  const unresolved = new Set(stats.deferredDuplicateDealIDs);
+  stats.pendingDealIDs = compactDeals.map(row => row.id).filter(id => !reviews.has(id) || unresolved.has(id))
+    .sort((a, b) => priority(a) - priority(b));
   await snapshot();
   return { reviews: compactDeals.map(deal => reviews.get(deal.id)).filter(Boolean), usage, errors,
     stats: finishReviewStats(stats, compactDeals.length), cache: store, retryState };
@@ -1239,8 +1274,11 @@ async function main() {
   } else {
     let retryState;
     try { retryState = JSON.parse(await readFile(CHECKPOINT_PATH, 'utf8')); } catch {}
+    let previousReport;
+    try { previousReport = JSON.parse(await readFile(REPORT_PATH, 'utf8')); } catch {}
     const result = await reviewLiveDealBatches(compactDeals, { cache: loadSourceReviewCache(CACHE_PATH),
       originals: selectedDeals, now: new Date(generatedAt), retryState,
+      pendingDealIDs: pendingReviewOrder(previousReport, new Date(generatedAt)),
       maxBatches: RECONCILE_ONLY ? 0 : MAX_BATCHES, maxRunMs: MAX_RUN_MS,
       refreshCached: !RECONCILE_ONLY && process.env.DEAL_REVIEW_REFRESH_CACHED === '1',
       excludedDealIds: targetEvidence.excludedDealIds || [],

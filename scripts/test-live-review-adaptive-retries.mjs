@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { AiCreditDeferred, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS } from '../scraper/ai-credit-budget.js';
 
 process.env.DEAL_REVIEW_CHUNK_SIZE = '8';
-const { reviewLiveDealBatches } = await import('./review-live-deals-llm.mjs');
+const { reviewLiveDealBatches, pendingReviewOrder } = await import('./review-live-deals-llm.mjs');
 const now = new Date('2026-12-03T19:00:00Z');
 const offers = count => Array.from({ length: count }, (_, n) => ({ id: `adaptive-${n}`,
   title: `Fixture${n}`, brand: `Merchant${n}`, url: `https://example.invalid/${n}`, validUntil: '2027-01-31' }));
@@ -14,6 +14,67 @@ const run = (rows, options) => reviewLiveDealBatches(rows, { now, clock: () => 0
 const incomplete = () => Object.assign(new AiCreditDeferred('background-output-budget-exhausted', 'provider-response'),
   { haltBatch: false, backgroundDiagnostics: { status: 'incomplete', incompleteReason: 'max_output_tokens', errorCode: null } });
 const failedSeven = async () => run(offers(7), { classify: async () => { throw incomplete(); } });
+
+test('carry the 18 missing reviews in a 57/75 checkpoint into the next bounded run', async () => {
+  const rows = offers(75);
+  const nine = await run(rows.slice(0, 9), { classify: async batch => success(batch) });
+  const first = await run(rows, { cache: nine.cache, classify: async batch => success(batch) });
+  assert.equal(first.stats.cachedDeals, 9);
+  assert.equal(first.stats.aiCalls, 6);
+  assert.equal(first.stats.freshnessMet, false);
+  const pending = rows.slice(57).map(row => row.id);
+  assert.deepEqual(first.stats.pendingDealIDs, pending);
+  const previous = { source: 'github-live-deal-llm-review', mode: 'cache-reconcile',
+    apply: false, inProgress: false, generatedAt: now.toISOString(), reviews: first.reviews,
+    reconciliation: { excludedDealIds: [pending.at(-1)] },
+    targetEvidence: rows.slice(0, -1).map(row => ({ dealID: row.id })) };
+  assert.deepEqual(pendingReviewOrder(previous, now), pending);
+  for (const patch of [{ inProgress: true }, { apply: true }, { reconciliation: null },
+    { generatedAt: new Date(+now + 1).toISOString() }, { targetEvidence: null }]) {
+    assert.deepEqual(pendingReviewOrder({ ...previous, ...patch }, now), []);
+  }
+  const sent = [];
+  const continuation = await run([...rows].reverse(), { cache: structuredClone(first.cache),
+    pendingDealIDs: pendingReviewOrder({ ...previous, reviewCache: first.stats }, now),
+    classify: async batch => { sent.push(batch.map(row => row.id)); return success(batch); } });
+  assert.deepEqual(sent.flat(), pending);
+  assert.deepEqual(sent.map(row => row.length), [8, 8, 2]);
+  assert.equal(continuation.stats.freshnessMet, true);
+  assert.deepEqual(continuation.stats.pendingDealIDs, []);
+  // Every source changed. Preserve all old queue positions, never accept
+  // a review by ID, and still stop exactly at the six-call limit.
+  const changed = await run(rows.map(row => ({ ...row, title: 'Updated ' + row.title })), {
+    cache: first.cache, pendingDealIDs: pending, classify: async batch => success(batch) });
+  assert.deepEqual(changed.stats.completedReviewExecutions.flatMap(x => x.dealIDs).slice(0, 18), pending);
+  assert.equal(changed.stats.cachedDeals, 0);
+  assert.equal(changed.stats.aiCalls, 6);
+  assert.equal(changed.stats.pendingDealIDs.length, 27);
+});
+
+test('old positions cannot bypass failure holds, missing proof or disappeared deals', async () => {
+  const failed = await failedSeven();
+  const waiting = await run(offers(9), { now: new Date(+now + 60000), retryState: failed.retryState,
+    pendingDealIDs: ['removed', 'adaptive-8', 'adaptive-0'], excludedDealIds: ['adaptive-8'],
+    classify: async group => { assert.deepEqual(group.map(r => r.id), ['adaptive-7']); return success(group); } });
+  assert.equal(waiting.stats.retryDeferredDeals, 7);
+  assert.equal(waiting.stats.pendingDealIDs.length, 8);
+  assert.deepEqual(waiting.stats.pendingDealIDs.slice(0, 2), ['adaptive-8', 'adaptive-0']);
+  assert.equal(waiting.stats.freshnessMet, false);
+});
+
+test('a persistent full queue cannot permanently starve previously deferred eligible retries', async () => {
+  const failed = await failedSeven();
+  const calls = [];
+  const result = await run(offers(75), { now: new Date(+now + 3600001), retryState: failed.retryState,
+    pendingDealIDs: ['adaptive-4','adaptive-3','adaptive-2','adaptive-1'],
+    classify: async group => { calls.push(group.map(row => row.id)); return success(group); } });
+  assert.deepEqual(calls.map(call => call.length), [8,3,8,8,8,8]);
+  assert.deepEqual(calls[1], ['adaptive-4','adaptive-3','adaptive-2']);
+  assert.equal(result.stats.failedDeals, 0);
+  assert.equal(result.stats.requestLimitReached, true);
+  assert.equal(result.stats.pendingDealIDs[0], 'adaptive-1');
+  assert.equal(Object.keys(result.retryState.retries).length, 4);
+});
 
 test('seven prior failures respect their hold, then recover in3+3+1 without inline retries', async () => {
   const first = await failedSeven();
