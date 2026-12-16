@@ -240,11 +240,19 @@ export const PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS = [
   {key:'mcflurry-tree-ornament',subject:'McFlurry-Baumschmuck mit roter Schleife'},
   {key:'fruit-punch',subject:'Heißer alkoholfreier Punsch im Becher'},
 ];
+const SPECIFIC_DISH_ASSETS = [
+  {key:'schnitzel-box-fries',subject:'Schnitzelbox mit Pommes'},
+  {key:'spare-ribs',subject:'Gebratene Spareribs'},
+  {key:'clubhouse-beef',subject:'Clubhouse-Rindfleischburger mit Käse, Tomate und Salat'},
+  {key:'pizza-marinara',subject:'Pizza Marinara mit Tomatensauce ohne Käse'},
+  {key:'pizza-salami',subject:'Pizza mit Salami und Käse'},
+  {key:'schnitzel-bowl-fries',subject:'Schnitzel-Bowl mit Pommes, Käse, Sauce, Gurken und Zwiebeln'},
+];
 const OWNER_GALLERY_ASSETS = [
   {key:'nascheck-bubble-waffle',subject:'Bubble Waffel mit Eis, Erdbeeren und Schokoladensauce'},
   {key:'topfen-nougat-baellchen',subject:'Kleine Topfen- und Nougatbällchen'},
 ];
-export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS,...OWNER_GALLERY_ASSETS];
+export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS,...OWNER_GALLERY_ASSETS,...SPECIFIC_DISH_ASSETS];
 const assetKeys = new Set(ALL_DEAL_IMAGE_ASSETS.map(asset => asset.key));
 
 export function dealImageAssetKey(deal) {
@@ -407,7 +415,42 @@ function compoundProductImage(deal) {
   return '';
 }
 
+// Version 7. A menu category, a restaurant name or an order-wide percentage
+// cannot identify a dish. Keep older review receipts on their original rules.
+const specificDish = /\b(?:schnitzel[ -]?(?:box|bowl)|clubhouse[ -]king|spare[ -]?ribs|pizza (?:marinara|salami)|salami[ -]?pizza)\b/g;
+function namedProductPhoto(deal) {
+  if (!['essen','food','gastronomie'].includes(normalized(deal?.category))) return '';
+  const texts = [deal.title,deal.description,...(deal.metaGraphCaption ? [deal.metaGraphCaption] : [])]
+    .map(t=>normalized(t).replace(/[\u2010-\u2015]/g,'-'));
+  const all = texts.join(' ');
+  // Ignore a negation about the absence of an *end date*, never a product exclusion.
+  const relevant = all.replace(/die seite nennt keine einzelne filiale\.?/g,'').replace(/ein eigener gultigkeitszeitraum fur das angebot ist nicht angegeben\.?/g,'');
+  if (/\b(?:keine?[rnms]?|ohne|statt|nicht|ausser|ausgenommen|exklusive|ausverkauft|nur mit reis|vegan\w*|vegetar\w*|fleischlos\w*|plant[ -]based|fleischersatz|glutenfrei\w*|ersatz\w*|abgelaufen)\b/.test(relevant)) return '';
+  const has = pattern => texts.every(text=>pattern.test(text));
+  const subjects = new Set([...all.matchAll(specificDish)].map(m=>m[0].replace(/[ -]/g,'')));
+  if (subjects.size !== 1) return '';
+  if (has(/\bschnitzel[ -]?box\b/) && has(/\bpommes\b/)
+    && !/\b(?:cordon|unpanier\w*|natur\w*|wrap|semmel|burger|kartoffelsalat|sweet potato|susskartoffel\w*)\b/.test(all)
+    && (!/\breis\b/.test(all) || texts.every(t=>!/\breis\b/.test(t) || /\b(?:reis oder pommes|pommes oder reis|zwischen reis und pommes|zwischen pommes und reis)\b/.test(t)))
+    && (!/\bperi[ -]peri\b/.test(all) || /\b(?:peri[ -]peri oder classic|classic oder peri[ -]peri)\b/.test(all)))
+    return 'schnitzel-box-fries';
+  if (has(/\bspare[ -]?ribs\b/) && !/\b(?:beef|rind\w*|lamm\w*|geflugel\w*|chicken|kalb\w*|halal|burger|wrap|pizza|sandwich|chips|marinade|sauce|gewurz\w*)\b/.test(all))
+    return 'spare-ribs';
+  if (normalized(deal.brand).replace(/®/g,'') === 'burger king' && has(/\bclubhouse[ -]king\b/)
+    && !/\b(?:chicken|huhn\w*|hahnchen\w*|bacon|speck|double|doppel\w*|triple|extra|xxl|long|jr|junior|spicy|jalapeno\w*|mini)\b/.test(all))
+    return 'clubhouse-beef';
+  if (has(/\bpizza marinara\b/) && !/\b(?:meeresfruchte\w*|seafood|kase\w*|mozzarella|muschel\w*|fisch|thunfisch|sardellen|garnelen)\b/.test(all))
+    return 'pizza-marinara';
+  if (has(/\b(?:pizza salami|salami[ -]?pizza)\b/) && !/\b(?:scharf\w*|pikant\w*|funghi|pilz\w*|pepperoni|peperoni|spicy|zwiebel\w*|gemuse|mais|oliven|diavola|calzone)\b/.test(all))
+    return 'pizza-salami';
+  if (has(/\bschnitzel[ -]?bowl\b/) && has(/\bpommes\b/) && !/\breis\b/.test(all)
+    && [/kase/,/sauce/,/gurke/,/zwiebel/].every(re=>re.test(texts[1]))) return 'schnitzel-bowl-fries';
+  return '';
+}
+
 export function previewSelectionVersion(deal) {
+  // A named variation must not silently fall back to a plain pizza, plate or burger.
+  if (normalized(deal?.title).match(specificDish)) return 7;
   return !productFocusedDealImageAssetKey(deal) && compoundProductImage(deal) ? 6 : 4;
 }
 
@@ -425,7 +468,8 @@ export function missingPhotoGuidance(deal) {
 export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion}={}) {
   if (selectionVersion !== undefined) {
     if (catalogVersion !== 2) return '';
-    return selectionVersion === 6 ? compoundProductImage(deal)
+    return selectionVersion === 7 ? namedProductPhoto(deal)
+      : selectionVersion === 6 ? compoundProductImage(deal)
       : selectionVersion === 5 ? (ownerGalleryOffer(deal)?.key || '')
       : selectionVersion === 4 ? productFocusedDealImageAssetKey(deal)
       : selectionVersion === 3 ? foodFocusedDealImageAssetKey(deal) : '';

@@ -356,6 +356,24 @@ function hasNonViennaPostalCode(value) {
   });
 }
 
+// An address "bei Wien" can include a collector's default city. Check the
+// actual postcode before either label can be used as evidence for Vienna.
+export function hasViennaAreaConflict(deal) {
+  const location = [deal.address, locationValueToText(deal.location), deal.ort, deal.postalCode,
+    deal.zip, deal.city, deal.distance].map(cleanText).filter(Boolean).join(' ');
+  const nearby = /\b(?:bei|nahe|n(?:ä|ae)he(?: von)?|gro(?:ß|ss)raum|umgebung(?: von)?|near) (?:wien|vienna)\b|\bwien[ -]umgebung\b/i;
+  const copy = [deal.title, deal.description].map(cleanText).join(' ');
+  if (!nearby.test(location) && !nearby.test(copy)) return false;
+  // Also catch a venue quoted only in the offer. Do not treat arbitrary
+  // numbers in its terms (years, prices, coupon codes) as postcodes.
+  const quotedPlace = copy.match(/\b[2-9]\d{3} \p{Lu}[\p{L}-]{1,40}[^.!?\n]{0,40}/gu) || [];
+  if (!hasNonViennaPostalCode(location)
+    && !(hasNonViennaPostalCode(copy) && quotedPlace.some(place => nearby.test(place)))) return false;
+  if (/\b1(?:0[1-9]|1\d|2[0-3])0 (?:wien|vienna)\b/i.test(location)) return false;
+  const scope = [copy, deal.distance].map(cleanText).join(' ');
+  return !(ONLINE_SCOPE_PATTERN.test(scope) && /(?:österreichweit|oesterreichweit|bundesweit|austria[- ]wide)\b/i.test(scope));
+}
+
 function isVerifiedViennaMemberBenefit(deal) {
   const source = [deal.source, deal.originSource].map(cleanText).join(' ');
   const partner = [deal.brand, deal.title].map(cleanText).join(' ');
@@ -410,6 +428,7 @@ function isExplicitlyUsableInVienna(deal, health = null, now = new Date()) {
 
   if (VIENNA_NEGATION_PATTERN.test(allText)) return false;
   if (isViennaOriginFlight(deal)) return true;
+  if (hasViennaAreaConflict(deal)) return false;
   if (hasViennaSignalInText(verifiedLocationText)) return true;
   if (NON_VIENNA_PLACE_PATTERN.test(contextText) && !hasViennaSignalInText(contextText)) return false;
   if (hasViennaSignalInText(strongLocationText)) return true;
@@ -666,6 +685,7 @@ function hasExactGraphViennaHashtag(deal, graphEvidence, now) {
 }
 
 function hasSocialViennaEvidence(deal, context = {}) {
+  if (hasViennaAreaConflict(deal)) return false;
   const structured = getStructuredViennaEvidence(deal, {
     registryUsernames: context.registryUsernames,
   });

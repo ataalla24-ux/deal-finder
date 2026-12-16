@@ -209,3 +209,58 @@ test('corroborated compound product uses an owned preview only on a newly review
   assert.equal((await validateOriginalDealPhotos([lock],{root})).errors,0);
   assert.equal((await validateOriginalDealPhotos([{...lock,title:'Nur Hühnerdöner'}],{root})).errors,1);
 });
+
+test('specific dishes need the actual variant and cannot be inferred from a discount or an account', async () => {
+  const {previewSelectionVersion,dealImageAssetKeyForSelection} = await import('../scraper/deal-image-subject.js');
+  const select = d => dealImageAssetKeyForSelection(d,{catalogVersion:2,selectionVersion:previewSelectionVersion(d)});
+  const box = {brand:'Imbiss',category:'essen',title:'Schnitzelbox mit Reis oder Pommes um 7,50 €',
+    description:'Schnitzelbox. Wähle zwischen Reis und Pommes als Beilage. Ein eigener Gültigkeitszeitraum für das Angebot ist nicht angegeben.',
+    metaGraphCaption:'Schnitzel Box, Peri Peri oder Classic, mit Reis oder Pommes.'};
+  assert.equal(select(box),'schnitzel-box-fries');
+  for(const patch of [{description:'Schnitzelbox nur mit Reis'}, {title:'Schnitzelbox ohne Pommes'},
+    {title:'Vegane Schnitzelbox und Pommes'}, {title:'Schnitzelbox mit Pommes ausgenommen'},
+    {metaGraphCaption:'Schnitzelbox mit Reis'}, {category:'shopping'}]) assert.equal(select({...box,...patch}),'');
+  const ribs = {brand:'Gaststätte',category:'essen',title:'1+1 Spareribs gratis',description:'1+1 Spare Ribs im Lokal.'};
+  assert.equal(select(ribs),'spare-ribs');
+  for(const d of ['Beef Spareribs','Spareribs Burger','Spareribs ausverkauft','Spareribs Gewürz'])
+    assert.equal(select({...ribs,description:d}),'');
+  const club={brand:'Burger King',category:'essen',title:'Clubhouse King für 3 €',description:'Clubhouse King für 3 € in Wien.'};
+  assert.equal(select(club),'clubhouse-beef');
+  for (const patch of [{brand:'Anderer Laden'},{title:'Double Clubhouse King'},{description:'Clubhouse King Chicken'},
+    {description:'Clubhouse King ist nicht dabei'}]) assert.equal(select({...club,...patch}),'');
+  for (const [title,key] of [['Pizza Marinara','pizza-marinara'],['Pizza Salami','pizza-salami'],
+    ['Schnitzel Bowl mit Pommes, Käse, Sauce, Essiggurke und Zwiebel','schnitzel-bowl-fries']])
+    assert.equal(select({category:'essen',title,description:title}),key);
+  for(const title of ['40 % auf ausgewählte Produkte','30 % auf die Bestellung','Bis zu 50 %'])
+    assert.equal(select({title,category:'essen',brand:'Pizza & Burger',description:title}),'');
+});
+
+test('named food photos are immutable, separately approved and survive a real receipt replay', async t => {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const {prepareDealImagePreview,prepareApprovedDealImage,dealImagePreviewBlock} = await import('../scraper/deal-image-pilot.js');
+  const {validateOriginalDealPhotos} = await import('./validate-original-deal-photos.mjs');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ff-dish-v7-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'docs/assets'),{recursive:true});
+  for (const dir of ['deal-image-pilot','blog']) fs.symlinkSync(path.resolve('docs/assets',dir),path.join(root,'docs/assets',dir),'dir');
+  const opts={root,now,enabled:true,checkPreview:async()=>true};
+  for (const [index,title] of ['Schnitzelbox mit Pommes','Spareribs 1+1','Clubhouse King für 3 €'].entries()) {
+    const offer={id:'dish-'+index,title,description:title+' in Wien',brand:'Burger King',category:'essen',url:base.url};
+    const staged=await prepareDealImagePreview(offer,opts);
+    const image=staged.pendingDealImage;
+    assert.equal(image.selectionVersion,7);
+    assert.ok(dealImagePreviewBlock(staged,opts));
+    assert.equal(dealImagePreviewBlock({...staged,pendingDealImage:{...image,selectionVersion:4}},opts),null);
+    const d={...staged,slackTs:'122.34',pendingDealImage:{...image,slackMessageTs:'122.34'},pipelineLifecycle:{manualDecision:'approved'}};
+    for (const patch of [{slackTs:'111.11'},{pipelineLifecycle:{}},{url:'https://other.invalid'},
+      {title:'Anderes Angebot'},{description:'Völlig anderes Produkt'},{pendingDealImage:{...d.pendingDealImage,sha256:'f'.repeat(64)}}])
+      assert.equal((await prepareApprovedDealImage({...d,...patch},opts)).photoUrl,undefined);
+    const result=await prepareApprovedDealImage(d,opts);
+    assert.equal(result.approvedDealImage.selectionVersion,7);
+    const {normalizeDealRecord}=await import('../scraper/deal-normalization-utils.js');
+    assert.equal((await validateOriginalDealPhotos([normalizeDealRecord(result)],{root})).errors,0);
+    assert.equal(result.approvedDealImage.sha256,image.sha256);
+    assert.equal((await validateOriginalDealPhotos([result],{root})).errors,0);
+    assert.equal((await validateOriginalDealPhotos([{...result,title:'Neue Aktion'}],{root})).errors,1);
+  }
+});

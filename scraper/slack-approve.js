@@ -29,7 +29,7 @@ import { hasOnlyPreviewDescription, preisjaegerThreadId } from './approval-sourc
 import { isSupportedIamstudentApprovalUrl, isReviewedIamstudentApprovalEvidence, iamstudentApprovalDateHold, prepareIamstudentApprovalCopy, prepareIamstudentApprovalPeriod } from './approval-iamstudent-source-evidence.js';
 import { isRestoredIamstudentApprovalRetry, MISSING_PRODUCT_PHOTO, productPhotoRecovery, isolatedPhotoRecovery } from './approval-restored-source-retry.js';
 import { isDealNewByDate } from './deal-freshness-utils.js';
-import { buildReport, buildSummary, validateDealsForSlack } from './deal-validity-agent.js';
+import { buildReport, buildSummary, hasViennaAreaConflict, validateDealsForSlack } from './deal-validity-agent.js';
 import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 import { canonicalSocialPostKey, mergeDealEvidence, officialOmvVariantKey } from './deal-evidence-utils.js';
 import { advanceDealLifecycle } from './deal-lifecycle.js';
@@ -2136,6 +2136,11 @@ async function main() {
 }
 
 async function refreshChangedApprovalImage(deal,now) {
+  // A newly available asset must not ask for another human decision about
+  // a local offer already known to be outside the city. Fall through to the
+  // ordinary validator, which records the reason on the existing card.
+  if (!deal.pendingDealImage && deal.approvalBlock?.reasons?.includes(MISSING_PRODUCT_PHOTO)
+    && !isCommunitySubmission(deal) && hasViennaAreaConflict(deal)) return {deal,status:'deferred'};
   if (!deal.imageApprovalRequired
     || !requiresUnlabelledPhotoReview(deal)
       && dealImagePreviewBlock({...deal,imageApprovalContextHash:undefined},{enabled:true,now})) return {deal,status:'unchanged'};

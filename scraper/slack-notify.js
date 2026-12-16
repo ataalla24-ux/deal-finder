@@ -23,7 +23,7 @@ import crypto from 'node:crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {createDealImagePreviewCheck,prepareDealImagePreview,dealImagePreviewBlock,markDealImagePreviewSent} from './deal-image-pilot.js';
-import {productFocusedDealImageAssetKey,previewSelectionVersion,missingPhotoGuidance} from './deal-image-subject.js';
+import {dealImageAssetKeyForSelection,previewSelectionVersion,missingPhotoGuidance} from './deal-image-subject.js';
 import {communityApprovalVersionMatches,prepareSingleCommunityCard} from './community-single-approval.js';
 
 import {
@@ -1082,7 +1082,8 @@ function prepareCommunityTextIntake(deal) {
 function isNewProductTextReview(deal) {
   if (!deal?.id || !deal.title || !deal.category || deal.imageApprovalRequired !== true
     || deal.imagePreparationState !== 'product-image-missing' || communityHasHumanDecision(deal)
-    || productFocusedDealImageAssetKey(deal) !== '' || previewSelectionVersion(deal) !== 4) return false;
+    || ![4,7].includes(previewSelectionVersion(deal))
+    || dealImageAssetKeyForSelection(deal,{catalogVersion:2,selectionVersion:previewSelectionVersion(deal)}) !== '') return false;
   const lifecycle=deal.pipelineLifecycle;
   return !deal.slackTs && !deal.slackThreadTs && !deal.slackSentAt && !deal.publishedAt
     && !lifecycle?.slackSentAt && !lifecycle?.publishedAt && !lifecycle?.manualDecisionAt && !lifecycle?.manualDecisionUser

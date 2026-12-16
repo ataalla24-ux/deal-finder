@@ -64,11 +64,11 @@ export function normalizeApprovedDealImage(raw, dealId, photoUrl) {
     || !validGeneratedHash(raw.generationKey) || !validGeneratedHash(raw.draftContextHash)
     || typeof raw.visualSubject !== 'string' || !raw.visualSubject.trim() || raw.visualSubject.length > 1200)) return null;
   if (raw.catalogVersion !== undefined && (raw.catalogVersion !== 2 || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
-  if (raw.selectionVersion !== undefined && (![3,4,5,6].includes(raw.selectionVersion) || raw.catalogVersion !== 2
+  if (raw.selectionVersion !== undefined && (![3,4,5,6,7].includes(raw.selectionVersion) || raw.catalogVersion !== 2
     || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
   return {version:raw.version,status:'locked',photoUrl:raw.photoUrl,sha256:raw.sha256,assetKey:raw.assetKey,
     kind:raw.kind,approvedAt:raw.approvedAt,...(raw.catalogVersion === 2 ? {catalogVersion:2} : {}),
-    ...([3,4,5,6].includes(raw.selectionVersion) ? {selectionVersion:raw.selectionVersion} : {}),...(raw.version === 2 ? {sourceKind:'generated-owned',
+    ...([3,4,5,6,7].includes(raw.selectionVersion) ? {selectionVersion:raw.selectionVersion} : {}),...(raw.version === 2 ? {sourceKind:'generated-owned',
       generationKey:raw.generationKey,draftContextHash:raw.draftContextHash,visualSubject:cleanGeneratedPhotoText(raw.visualSubject)} : {})};
 }
 

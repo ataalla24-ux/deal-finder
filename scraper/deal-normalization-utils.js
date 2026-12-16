@@ -1195,7 +1195,13 @@ function isFalsePositiveFreeDeal(deal = {}) {
 function normalizeDealRecord(deal = {}) {
   deal = sanitizePublicDealText(deal);
   const editedFields = new Set(Array.isArray(deal.liveEditedFields) ? deal.liveEditedFields : []);
-  const descriptionIsProtected = editedFields.has('description') || (deal.slackEditedFields || []).includes('description');
+  // A v7 subject requires both the title and the reviewed description.
+  // Removing the latter as redundant severs the confirmation at publication.
+  const protectedPhotoCopy = deal.approvedDealImage?.selectionVersion === 7
+    && deal.approvedDealImage.status === 'locked' && deal.photoUrl
+    && deal.photoUrl === deal.approvedDealImage.photoUrl
+    && deal.pipelineLifecycle?.manualDecision === 'approved';
+  const descriptionIsProtected = protectedPhotoCopy || editedFields.has('description') || (deal.slackEditedFields || []).includes('description');
   let title = cleanTitleForDisplay(deal.title || '');
   let description = cleanUiNoiseText(deal.description || '');
   if (!editedFields.has('title') && isPromotionalIntro(title)) {

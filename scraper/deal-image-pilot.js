@@ -132,21 +132,21 @@ export async function prepareDealImagePreview(deal,{root=process.cwd(),now=new D
       // Applying today's catalogue key to a legacy merchant photo would make
       // its otherwise valid Slack preview fail its own identity check.
       const boundPolicy = bound.review.ownedCatalog?.version === 2
-        ? {catalogVersion:2,...([3,4,6].includes(bound.review.ownedCatalog.selectionVersion) ? {selectionVersion:bound.review.ownedCatalog.selectionVersion} : {})} : {};
+        ? {catalogVersion:2,...([3,4,6,7].includes(bound.review.ownedCatalog.selectionVersion) ? {selectionVersion:bound.review.ownedCatalog.selectionVersion} : {})} : {};
       key = dealImageAssetKeyForSelection(withoutPreview,boundPolicy);
       asset = {key,sha256:bound.review.sha256,previewURL:withoutPreview.photoUrl,bytes:bound.bytes,
         ...boundPolicy,
         sourceKind:'bound-photo',kind:bound.review.kind || 'merchant-photo'};
     } else {
-      if (!key && [4,6].includes(selectionVersion)) return {...withoutPreview,imagePreparationState:'product-image-missing'};
+      if (!key && [4,6,7].includes(selectionVersion)) return {...withoutPreview,imagePreparationState:'product-image-missing'};
       asset = ownedAsset(root,key,catalogVersion);
-      if (asset) asset = {...asset,...([3,4,6].includes(selectionVersion) ? {selectionVersion} : {}),sourceKind:'owned-catalog',kind:'editorial-illustration'};
+      if (asset) asset = {...asset,...([3,4,6,7].includes(selectionVersion) ? {selectionVersion} : {}),sourceKind:'owned-catalog',kind:'editorial-illustration'};
     }
     if (!asset || !checkPreview || !await checkPreview(asset)) return withoutPreview;
     return {...withoutPreview,pendingDealImage:{version:2,key,sha256:asset.sha256,previewURL:asset.previewURL,
       sourceKind:asset.sourceKind,kind:asset.kind,offerId:deal.id,sourceURL:deal.url,
       ...(asset.catalogVersion === 2 ? {catalogVersion:2} : {}),
-      ...([3,4,6].includes(asset.selectionVersion) ? {selectionVersion:asset.selectionVersion} : {}),
+      ...([3,4,6,7].includes(asset.selectionVersion) ? {selectionVersion:asset.selectionVersion} : {}),
       subjectHash:dealImageSubjectHash(deal,key),preparedAt:now.toISOString()}};
   } catch {return withoutPreview;}
 }
@@ -177,7 +177,7 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
     const approvedAt = now.toISOString();
     const lock = (photoUrl,kind) => ({version:1,status:'locked',photoUrl,sha256:staged.sha256,
       assetKey:staged.key,kind,approvedAt,...(staged.catalogVersion === 2 ? {catalogVersion:2} : {}),
-      ...([3,4,6].includes(staged.selectionVersion) ? {selectionVersion:staged.selectionVersion} : {})});
+      ...([3,4,6,7].includes(staged.selectionVersion) ? {selectionVersion:staged.selectionVersion} : {})});
     if (['bound-photo','generated-owned'].includes(staged.sourceKind)) {
       const {readBoundPhotoSnapshot} = await import('../scripts/original-deal-photo.mjs');
       const generatedLock = staged.sourceKind === 'generated-owned' ? approvedGeneratedDraft(deal,staged,now) : null;
@@ -219,7 +219,7 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
     if (digest(prepared.bytes) !== staged.sha256 || prepared.review.photoUrl !== photoUrl) return output;
     if (asset.catalogVersion === 2) {
       prepared.review.ownedCatalog = {version:2,assetKey:asset.key,imageSha256:asset.sha256,sourceSha256:asset.sourceSha256,
-        ...([3,4,6].includes(staged.selectionVersion) ? {selectionVersion:staged.selectionVersion} : {})};
+        ...([3,4,6,7].includes(staged.selectionVersion) ? {selectionVersion:staged.selectionVersion} : {})};
     } else {
       prepared.review.renderedDisclosure = {label:'Symbolbild',assetKey:asset.key,imageSha256:asset.sha256,bounds:asset.labelBounds};
     }

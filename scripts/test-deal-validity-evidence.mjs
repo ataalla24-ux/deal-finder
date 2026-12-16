@@ -481,4 +481,46 @@ const nonSocialCompatibility = await validate({
 });
 assert.equal(nonSocialCompatibility.decision.allowed, true, 'non-social discovery timestamps and distance keep their prior behavior');
 
+const regionalDeal = {
+  id: 'regional-coupon', brand: 'Gasthaus', source: 'Firecrawl Gastro #2', originSource: 'Firecrawl Gastro #2',
+  title: 'Spareribs 1+1 gratis', description: 'Beim Kauf einer Portion gibt es die zweite Portion gratis.',
+  category: 'essen', type: 'bogo', url: 'https://example.com/angebot',
+  discoveredAt: '2026-07-16T08:00:00.000Z', validUntil: '2026-07-31',
+};
+const nearby = 'Linke Dorfstraße 39, 2201 Seyring (bei Wien)';
+for (const patch of [
+  { distance: nearby },
+  { distance: nearby, city: 'Wien', missingFields: ['Ort'] },
+  { distance: 'Wien', description: 'Spareribs 1+1 gratis in 2201 Seyring (bei Wien).' },
+  { distance: 'Wien', address: '2201 Seyring', description: 'Spareribs 1+1 gratis bei Wien.' },
+  { address: '2201 Seyring (Großraum Wien)', distance: 'Wien' },
+  { location: { postalCode: '2331', city: 'Vösendorf bei Wien' } },
+  { postalCode: '3002', ort: 'Purkersdorf, Nähe Wien' },
+  { distance: '2100 Korneuburg, Wien-Umgebung' },
+  { distance: '2201 Seyring (near Vienna)' },
+]) {
+  const result = await validate({ ...regionalDeal, ...patch }, { requireVienna: true, communityApproval: true });
+  assert.equal(result.decision.allowed, false, JSON.stringify(patch));
+  assert.ok(result.decision.reasons.includes('nicht eindeutig in Wien'), JSON.stringify(patch));
+}
+const regionalSocial = await validate({
+  ...baseSocialDeal, title: 'Gratis Kaffee in Wien', distance: nearby,
+  sourcePublishedAt: '2026-07-16T08:00:00.000Z', sourcePublishedAtSource: 'instagram-graph-timestamp',
+});
+assert.ok(regionalSocial.decision.reasons.includes('nicht eindeutig in Wien'));
+for (const patch of [
+  { distance: 'Wien' },
+  { distance: 'Großraum Wien, Filiale Musterweg 1, 1010 Wien' },
+  { distance: 'Wien', description: '1+1 gratis im Großraum Wien bis 31. Juli 2026.' },
+  { distance: 'Wien', description: 'Aktion bis 31. Juli 2026 Großraum Wien, 1+1 gratis.' },
+  { distance: nearby, address: 'Musterweg 1, 1010 Wien' },
+  { distance: nearby, description: 'Im Onlineshop österreichweit 1+1 gratis.' },
+  { distance: '1300 Schwechat bei Wien', title: 'Wien–Madrid hin und zurück um 30 % günstiger',
+    description: 'Wien–Madrid retour 30 % Rabatt', category: 'reisen', type: 'rabatt',
+    originSource: 'Flights Vienna', url: 'https://example.com/flight?originIata=VIE' },
+]) {
+  const result = await validate({ ...regionalDeal, ...patch }, { requireVienna: true });
+  assert.equal(result.decision.allowed, true, result.decision.reasons.join(' '));
+}
+
 console.log('Deal validity evidence tests passed.');
