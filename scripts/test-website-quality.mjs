@@ -14,6 +14,10 @@ const now = Date.parse('2026-10-07T12:00:00+02:00');
 const imprint = load(read('docs/impressum.html'));
 const operator = imprint('address strong').text();
 let pages = 0;
+// Check the last editorial review without making future expirations break unrelated builds.
+const archiveReview = Date.parse('2026-12-16T00:00:00+01:00');
+const archivedPaths = new Set();
+const recommendations = [];
 for (const file of fs.readdirSync(path.join(root, 'docs'), { recursive: true }).filter(file => file.endsWith('.html'))) {
   const html = read(`docs/${file}`);
   assert.equal(polishHtml(html, file, now), html, `${file}: normalization must be idempotent`);
@@ -38,11 +42,21 @@ for (const file of fs.readdirSync(path.join(root, 'docs'), { recursive: true }).
   assert.equal($('.skip-link').length, 1, `${file}: keyboard skip link`);
   assert.equal($('main').attr('tabindex'), '-1');
   const expiry = $('main').attr('data-deal-expires');
-  if (expiry && Date.parse(expiry) < now) {
+  if (expiry && Date.parse(expiry) < archiveReview) {
+    archivedPaths.add('/' + file.split(path.sep).join('/'));
     assert.match($('title').text(), /Archiv/);
     assert.match($('meta[name="description"]').attr('content'), /Aktion beendet/);
     assert.equal($('[data-deal-status-banner][hidden]').length, 0);
+  } else if (file !== path.join('blog', 'index.html')) {
+    const source = new URL(file.split(path.sep).join('/'), 'https://freefinder.at/');
+    $('main a[href]').each((_, link) => {
+      const target = new URL($(link).attr('href'), source);
+      if (target.origin === source.origin) recommendations.push([file, target.pathname]);
+    });
   }
+}
+for (const [file, target] of recommendations) {
+  assert.ok(!archivedPaths.has(target), `${file}: replace expired recommendation ${target}`);
 }
 assert.equal(operator, 'Lili Dóra Ataalla');
 assert.match(imprint('address').text(), /Lotte-Hass-Weg 2\/23[\s\S]*1220 Wien/);

@@ -242,7 +242,7 @@ export const backfillGuides = [
       ['Gilt NEU12 am Silvesterabend 2026?', 'Die aktuelle Aktionsseite nennt den 31. Dezember 2026, aber keine gesicherte Uhrzeit. Verlass dich nicht auf Silvesterabend und prüfe den Rabatt im Warenkorb.'],
       ['Kann ich NEU12 mit einem persönlichen Gutschein kombinieren?', 'Die Aktionsbedingungen schließen eine Kombination mit anderen Rabatten aus. Vergleiche den Endpreis mit jeweils einem gültigen Gutschein.'],
     ],
-    related: [['foodora, Wolt und Lieferando vergleichen', 'app-gutscheine-wien.html#lieferservice-vergleich'], ['Wolt: 7 € ab 16 € in Wien', 'wolt-7-euro-neukunden-wien-aida-honu.html'], ['foodora: Code GENUSS prüfen', 'foodora-60-prozent-rabatt-genuss-wien.html'], ['Lieferando+ mit Drei', 'lieferando-plus-drei-wien.html'], ...foodLinks.slice(0, 1)],
+    related: [['foodora, Wolt und Lieferando vergleichen', 'app-gutscheine-wien.html#lieferservice-vergleich'], ['Wolt: 7 € ab 16 € in Wien', 'wolt-7-euro-neukunden-wien-aida-honu.html'], ['foodora: Gutscheine vergleichen', 'foodora-60-prozent-rabatt-genuss-wien.html'], ...foodLinks.slice(0, 1)],
   }),
   guide({
     "ids": [
@@ -432,16 +432,18 @@ export const backfillGuides = [
   guide({
     ids: ['benefit-drei-plus-aekytk'], slug: 'nordsee-wrap-1plus1-wien', topic: 'essen', updateExisting: true,
     published: '2026-08-17', publishedLabel: '17. August 2026',
+    modified: '2026-12-16', modifiedLabel: '16. Dezember 2026',
     title: 'NORDSEE Wien: 1+1 Thunfisch-Wrap mit Drei Plus',
     meta: 'Zwei Thunfisch-Wraps zum Preis von einem: NORDSEE mit Drei Plus bis 3. Januar 2027. QR-Gutschein, teilnehmende Filialen und Sortenwechsel erklärt.',
     eyebrow: 'Drei Plus · NORDSEE', expires: '2027-01-03T23:59:59+01:00',
-    intro: 'Die Aktionssorte hat gewechselt: Drei nennt jetzt Thunfisch statt Garnelen. Dieser bestehende Guide wurde anhand der aktuellen Anbieterinformation aktualisiert.',
+    intro: 'Mit dem QR-Gutschein von Drei Plus bezahlst du bei teilnehmenden NORDSEE-Filialen nur einen von zwei Thunfisch-Wraps. Die Aktion gilt bis 3. Januar 2027.',
     cover: { lines: ['NORDSEE', 'Wrap mit Drei.'], topic: 'Aktionssorte & QR-Gutschein', brand: 'nordsee', tone: 'blue' },
     offer: '<p>Mit dem Drei-Plus-Gutschein erhältst du <strong>zwei Thunfisch-Wraps zum Preis von einem, bis 3. Januar 2027</strong>. Einlösbar pro Person und Einkauf in teilnehmenden österreichischen NORDSEE-Filialen; Autobahn-Raststätten sind ausgenommen. Die Sorte wechselt laut Drei ungefähr vierteljährlich.</p>',
     redeem: '<ol><li>Die offizielle Drei-Seite öffnen und „Zum Gutschein“ wählen.</li><li>Den dort angezeigten QR-Code beim Kauf vorzeigen.</li><li>Zwei Wraps der aktuellen Aktionssorte auswählen und den Abzug kontrollieren.</li></ol><p>Ein alter Screenshot mit Garnelen-Wrap ist keine verlässliche Grundlage für den heutigen Kauf. Maßgeblich ist die frisch geöffnete Gutscheinanzeige.</p>',
     calculation: '<p>Für zwei gleich teure Aktions-Wraps bedeutet 1+1 rechnerisch die Hälfte ihres gemeinsamen Normalpreises. Getränke oder weitere Speisen sind dadurch nicht automatisch rabattiert. Einen festen Europreis nennt die ausgewertete Drei-Seite nicht.</p>',
-    caution: '<p>Die frühere Garnelen-Aktion endete am 30. September 2026. Im App-Feed stehen derzeit noch alte Sortenangaben neben einer neueren Frist; dieser Artikel folgt ausdrücklich der am 18. Oktober überprüften Originalquelle. Der Feed wird durch diesen Website-Beitrag nicht verändert.</p><p>Weitere NORDSEE-Coupons haben eigene Bedingungen und sind im <a href="nordsee-coupons-wien.html">Coupon-Guide</a> getrennt erklärt.</p>',
+    caution: '<p>Der Gutschein gilt nur für die angegebene Sorte. Wenn du verschiedene Wraps kombinieren möchtest, frag vor der Bestellung nach. An Autobahn-Raststätten gilt die Aktion nicht.</p>',
     source: 'https://www.drei.at/de/dreiplus/ersparnisse/nordsee/', sourceLabel: 'Aktueller NORDSEE-Vorteil bei Drei Plus',
+    evidence: 'Sorte, Laufzeit und Filialausnahmen am 16. Dezember 2026 bei Drei geprüft. Keine persönliche Einlösung.',
     faqs: [['Welche Wrap-Sorte gilt jetzt?', 'Thunfisch, laut Drei bis 3. Januar 2027.'], ['Gilt der Vorteil an Autobahn-Raststätten?', 'Nein. Diese sind ausdrücklich ausgenommen.']],
   }),
 ];

@@ -14,16 +14,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
-  'guenstig-essen-wien': '2026-12-03',
+  'guenstig-essen-wien': '2026-12-16',
   'geburtstag-gratis-wien': '2026-12-16',
-  'kinodonnerstag-wien-drei': '2026-11-28',
+  'kinodonnerstag-wien-drei': '2026-12-16',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
   'silvester-wien-gratis': '2026-12-16',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
   'foodora-60-prozent-rabatt-genuss-wien': '2026-12-16',
-  'restaurant-gutscheine-wien': '2026-12-03',
+  'restaurant-gutscheine-wien': '2026-12-16',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
   'rudolfsheim-fuenfhaus-1150-wien-angebote': '2026-12-14',
   ...Object.fromEntries(newDistrictGuides.map(({ slug, reviewedOn = districtReviewDay }) => [slug, reviewedOn])),
@@ -77,7 +77,7 @@ assert.deepEqual(venues.map((_, item) => {
   const [postcode] = lunch(item).find('strong').text().split(' ');
   const price = lunch(item).find('strong').text().match(/\d+,\d{2} €/u)?.[0];
   return `${postcode}: ${price}`;
-}).get(), ['1010: 9,50 €', '1040: 8,50 €', '1050: 7,90 €', '1100: 9,20 €', '1160: 7,50 €', '1190: 9,90 €']);
+}).get(), ['1010: 9,50 €', '1040: 8,50 €', '1050: 9,90 €', '1100: 9,20 €', '1160: 7,50 €', '1190: 9,90 €']);
 assert.equal(venues.has('a[href^="https://"]').length, venues.length);
 assert.equal(lunch('#bezirke').length, 1);
 assert.equal(lunch('[id="1220"]').length, 1);
@@ -111,6 +111,9 @@ for (const [slug, dealFacts, freeTips] of newDistrictChecks) {
 
 const kino = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[2]}.html`), 'utf8'));
 assert.equal(kino('#wien').nextUntil('h2').find('li').length, 9);
+assert.match(kino('title').text(), /Drei KinoDonnerstag Wien: 2 Tickets zum Preis von 1/);
+assert.match(kino('.hero-copy').text(), /Zuschlag.*SMS an 2121.*Mittwoch.*Kinokassa/);
+assert.equal(kino('#wien').nextUntil('h2').find('a[href^="tel:"]').length, 9);
 const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`), 'utf8'));
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));

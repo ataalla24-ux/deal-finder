@@ -464,7 +464,7 @@ function renderPage(feed, deals, now) {
           <a href="/blog/guenstig-essen-wien.html"><span>Wiener Bezirke<strong>Mittagessen unter 10 €</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/geburtstag-gratis-wien.html#adressen"><span>Geburtstag<strong>Gratis-Geburtstagsgeschenke in Wien</strong></span>${icon('chevron-right')}</a>
           <a href="/blog/eins-plus-eins-wien.html"><span>Essen zu zweit<strong>1+1-Angebote in Wien</strong></span>${icon('chevron-right')}</a>
-          <a href="/blog/kinodonnerstag-wien-drei.html"><span>KinoDonnerstag<strong>Zwei Tickets, ein Preis</strong></span>${icon('chevron-right')}</a>
+          <a href="/blog/kinodonnerstag-wien-drei.html"><span>Drei KinoDonnerstag<strong>2 für 1 plus Zuschlag</strong></span>${icon('chevron-right')}</a>
         </nav>
       </div>
     </section>

@@ -1,7 +1,6 @@
 export const districtReviewDay = '2026-12-03';
 const museum = 'https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/';
 const parks = code => `https://www.wien.gv.at/freizeit/parks-${code}`;
-const lutz = 'https://catalog.xxxlutz.at/frontend/catalogs/1420952/1/pdf/complete.pdf#page=1';
 const zoocard = 'https://www.zoovienna.at/besuch-und-tickets/zoocard/';
 const instagram = id => `https://www.instagram.com/p/${id}/`;
 const districtMuseum = (name, address, description) => [`Bezirksmuseum ${name}`, address, description, museum];
@@ -51,18 +50,19 @@ export const newDistrictGuides = [
     faq: ['Was ist am Karlsplatz kostenlos?', 'Die Dauerausstellung des Wien Museums ist gratis. Die beiden Sonderausstellungen im Kombiticket und die touristische Karlskirchen-Besichtigung sind kostenpflichtig.'],
   },
   {
-    code: 1050, name: 'Margareten', key: 'margareten', photo: 'biang-noodles', short: 'Döner, Nudeln und Gratis-Ziele',
-    intro: 'Zeitlich begrenzte Essensaktionen auf der Schönbrunner Straße und zwei kostenlose Ziele in Margareten – ohne die beiden Gastgeber oder ihre Bedingungen zu verwechseln.',
+    code: 1050, name: 'Margareten', key: 'margareten', photo: 'kebab', short: 'Kebap, Pasta und Gratis-Ziele',
+    reviewedOn: '2026-12-16',
+    intro: 'Auf der Wiedner Hauptstraße bekommst du ein Hühner-Kebap mit Getränk online für unter fünf Euro oder Spaghetti Bolognese für unter zehn. Dazu zwei kostenlose Ausflugsziele in Margareten.',
     deals: [
-      ['Dancing Noodles: 20-€-Gutschein ab 100 € Konsumation', 'Schönbrunner Straße 40', 'Vom 1. bis 13. Dezember 2026 erhältst du bei mindestens 100 € Konsumation im Restaurant einen Gutschein im Wert von 20 €. Das ist kein Sofortrabatt. Frag bei der Reservierung, wann und wofür er eingelöst werden kann.', instagram('Dfm29sfOd1X')],
-      ['Dahab Döner: 1+1 am 5. Dezember 2026', 'Schönbrunner Straße 149', 'Der Betreiber kündigt die Aktion am Samstag für alle Dönersorten an. Weitere Einlösebedingungen und das verfügbare Kontingent sind in der Kurzankündigung nicht ausgewiesen; frag vor dem Bezahlen nach.', instagram('DgXugzCtjvW')],
+      ['Nur Kebap: Menü mit Getränk', 'Wiedner Hauptstraße 144', 'Im Onlineshop kostet das Menü M7 mit Hühner-Kebap und Getränk nach Wahl 4,68 € statt 5,50 €. Schau vor dem Bestellen auf mögliche Lieferkosten. Der Onlinepreis ist keine Zusage für die Bestellung an der Theke.', 'https://nur-kebap05.at/', ['/blog/guenstig-doener-wien.html', 'Dönerpreise in Wien vergleichen']],
+      ['Bäckerei Martini: Spaghetti Bolognese', 'Wiedner Hauptstraße 116', 'Auf der Speisekarte stehen Spaghetti Bolognese um 9,90 €. Das ist ein regulärer Kartenpreis, kein Gutschein. Frag vor Ort, ob die Küche die Pasta noch anbietet.', 'https://martinibackerei.online/', ['/blog/guenstig-essen-wien.html', 'Mehr Gerichte unter 10 €']],
     ],
     free: [
       districtMuseum('Margareten', 'Schönbrunner Straße 54', 'Der Besuch ist kostenlos. Für einen Abstecher nach dem Essen prüfe zuerst die Besuchszeiten; der normale Öffnungstag ist Donnerstag.'),
       ['Bruno-Kreisky-Park', 'Am Margaretengürtel', 'Die öffentliche Grünfläche ist ein Gratis-Stopp beim Margaretengürtel, auch wenn gerade keine Restaurantaktion läuft.', parks(1050)],
     ],
-    route: 'Dancing Noodles und das Bezirksmuseum liegen im selben Straßenabschnitt. Dahab liegt weiter Richtung Margaretengürtel: Dort passt der Kreisky-Park besser dazu. Für die Döneraktion brauchst du konkret den 5. Dezember, für den Park nicht.',
-    faq: ['Sind die 20 € bei Dancing Noodles ein Rabatt auf die Rechnung?', 'Nein. Die Aktion verspricht bei 100 € Konsumation im Restaurant einen Gutschein. Die Bedingungen für dessen spätere Einlösung bitte beim Lokal erfragen.'],
+    route: 'Beide Lokale liegen an der Wiedner Hauptstraße. Von der Nummer 144 ist es näher zum Gürtel und zum Bruno-Kreisky-Park. Für einen Besuch im Bezirksmuseum plane dagegen Zeit für den Weg zur Schönbrunner Straße ein.',
+    faq: ['Bekomme ich das Kebap-Menü auch vor Ort für 4,68 €?', 'Der Preis steht im Onlineshop von Nur Kebap für das Menü M7. Bei einer Bestellung vor Ort frag zuerst nach dem aktuellen Menüpreis.'],
   },
   {
     code: 1060, name: 'Mariahilf', key: 'mariahilf', photo: 'pizza', short: '1+1-Pizza und Esterházypark',
@@ -205,31 +205,33 @@ export const newDistrictGuides = [
     faq: ['Wann ist das Beethoven Museum gratis?', 'Laut Museum zahlen unter 19-Jährige und Besucher:innen am ersten Sonntag im Monat keinen Eintritt. An anderen Tagen gilt der reguläre oder ermäßigte Preis.'],
   },
   {
-    code: 1200, name: 'Brigittenau', key: 'brigittenau', photo: 'cafe-breakfast', short: 'Kaffee am Handelskai und Minigolf',
-    intro: 'Ein kurzer Eröffnungsdeal am Handelskai, ein Vorteil für Familien mit Kids Club Karte und zwei kostenlose Grünflächen in der Brigittenau.',
+    code: 1200, name: 'Brigittenau', key: 'brigittenau', photo: 'cinema', short: 'Kino und Minigolf am Handelskai',
+    reviewedOn: '2026-12-16',
+    intro: 'In der Millennium City gibt es donnerstags einen Kinovorteil mit Drei und für Kinder mit Clubkarte eine Gratisrunde Minigolf. Zwei Parks am Handelskai kannst du ohne Mitgliedschaft besuchen.',
     deals: [
-      ['Mokka Millennium City: Kaffee und Mini-Törtchen um 4,90 €', 'Millennium City, Handelskai 94–96, Kinoebene', 'Am 5. und 6. Dezember angekündigt: Kaffee plus Mini-Törtchen um 4,90 €. Samstag 9–18 Uhr laut Center; Sonntagsöffnung nicht bestätigt. Das Croissant-Angebot um 2,50 € endete am 4. Dezember.', instagram('DgcjRUoiKxl'), ['/blog/mokka-millennium-city-eroeffnung-wien.html', 'Mokka-Guide']],
+      ['Cineplexx Millennium City: Drei KinoDonnerstag', 'Wehlistraße 66', 'Mit berechtigtem Drei Handyvertrag bekommst du donnerstags zwei Tickets zum Preis von einem plus Zuschlag für die zweite Karte. Ab Mittwoch Plätze reservieren, den SMS-Code an der Kinokassa zeigen und dort bezahlen.', 'https://www.drei.at/de/dreiplus/ersparnisse/kinodonnerstag/liste-der-kinos.html', ['/blog/kinodonnerstag-wien-drei.html', 'SMS-Code, Zuschläge und Reservierung']],
       ['CUBE: eine Gratisrunde Indoor-Minigolf für Clubkinder', 'Millennium City, Handelskai 94–96', 'Für Kinder mit LENNI Kids Club Karte. Unter zehn Jahren nur in Begleitung eines Erwachsenen. Der Flyer verspricht das Spiel für das Kind, nicht für die Begleitung; Bedingungen und freie Bahnen vor Ort prüfen.', 'https://millennium-city.at/wp-content/uploads/2025/12/MC25_Lenni-Kids-Club_Flyer-A4_RZ-Web.pdf#page=2'],
     ],
     free: [
       ['Allerheiligenpark', 'Bei der Allerheiligengasse', 'Die öffentliche Grünanlage liegt unweit vom Handelskai und ist ein Ziel ohne Einkaufs- oder Clubkarte.', parks(1200)],
       ['Parkanlage Friedrich-Engels-Platz', 'Friedrich-Engels-Platz', 'Ein zweiter öffentlicher Park im 20. Bezirk, unabhängig von Shoppingcenter und Kino. Aktuelle örtliche Hinweise beachten.', parks(1200)],
     ],
-    route: 'Für Kaffee und Minigolf ist der Handelskai der gemeinsame Ausgangspunkt. Eine Runde im Allerheiligenpark funktioniert auch dann, wenn die Eröffnung vorbei ist oder die Minigolfbahnen belegt sind.',
+    route: 'Vom Bahnhof Handelskai kommst du direkt zur Millennium City. Für einen Spaziergang vor dem Film bietet sich der Allerheiligenpark an. Plane für den Rückweg genug Zeit ein, damit deine Reservierung an der Kassa noch gilt.',
     faq: ['Ist Minigolf auch für Erwachsene gratis?', 'Der ausgewiesene Vorteil gilt für Kinder mit LENNI Kids Club Karte. Eine kostenlose Runde für Erwachsene ist nicht in den Bedingungen zugesagt.'],
   },
   {
-    code: 1210, name: 'Floridsdorf', key: 'floridsdorf', photo: 'schnitzel', short: 'Schnitzel, Geburtstag und Wasserpark',
-    intro: 'Mitnahmeschnitzel an der Brünner Straße, ein Geburtstagsvorteil beim Gasthaus und zwei Ziele ohne Eintritt in Floridsdorf.',
+    code: 1210, name: 'Floridsdorf', key: 'floridsdorf', photo: 'indian-meal', short: 'Abholrabatt, Geburtstag und Wasserpark',
+    reviewedOn: '2026-12-16',
+    intro: 'Indisches Essen zum Abholen, eine Geburtstagstorte für die Feier im Gasthaus und zwei Ziele ohne Eintritt in Floridsdorf.',
     deals: [
-      ['XXXLutz Wien 21: zwei Schweinsschnitzel um 8 €', 'Brünner Straße 57A', 'Die Happy Hour zur Mitnahme läuft laut Prospekt bis 8. Dezember 2026 jeweils ab 16 Uhr. Der Preis gilt für zwei Portionen der beworbenen Variante, solange verfügbar; nicht mit einem Menü im Lokal verwechseln.', lutz, ['/blog/xxxlutz-schnitzel-happy-hour-wien.html', 'Filialen und Happy Hour']],
-      ['XXL Brünner Stadl: Kuchen oder Sekt zur Geburtstagsfeier', 'Brünner Straße 44', 'Ab vier Personen nennt das Lokal Torte oder Sekt, Tischdeko und Wunderkerzen als Gratis-Zugabe zur Geburtstagsfeier. Beim Reservieren absprechen. Das Essen für die Gäste ist nicht in der Zugabe enthalten.', 'https://www.derstadl.at/feste-feiern'],
+      ['Haveli Express: 20 % auf Speisen bei Abholung', 'Brünner Straße 76/3', 'Bis 31. Dezember 2026 gibt es bei Selbstabholung 20 % auf Speisen. Getränke, Mittagsaktionen und andere Angebote sind ausgenommen. Der Nachlass gilt nicht für Lieferungen.', 'https://www.haveli-express.at/', ['/blog/haveli-express-20-prozent-abholung-wien-floridsdorf.html', 'Abholrabatt und Ausnahmen']],
+      ['XXL Brünner Stadl: Geburtstagstorte ab vier Personen', 'Brünner Straße 44', 'Wer hier ab vier Personen Geburtstag feiert, bekommt eine Torte mit Wunderkerzen und die Tischdekoration gratis dazu. Melde die Feier bei der Reservierung an. Das Essen für die Gäste ist nicht in der Zugabe enthalten.', 'https://www.derstadl.at/'],
     ],
     free: [
       ['Floridsdorfer Wasserpark', 'Bei der Oberen Alten Donau', 'Öffentlicher Park mit Brücken und Wegen am Wasser. Für den Spaziergang sind weder Eintritt noch Ausrüstung erforderlich.', 'https://www.wien.gv.at/freizeit/floridsdorf-wasserpark'],
       districtMuseum('Floridsdorf', 'Prager Straße 33', 'Gratis zur Bezirksgeschichte. Vor dem Besuch am Dienstag oder Sonntag die Öffnungszeiten und möglichen Pausen kontrollieren.'),
     ],
-    route: 'Museum und Wasserpark eignen sich für eine eigene Runde rund um Floridsdorf. An der Brünner Straße liegen Gasthaus und XXXLutz nahe beieinander, haben aber keine gemeinsame Gutscheinaktion.',
+    route: 'Museum und Wasserpark eignen sich für eine eigene Runde rund um Floridsdorf. An der Brünner Straße kannst du danach bei Haveli Express Essen abholen. Für eine Geburtstagsrunde im Stadl reservierst du am besten vorab.',
     faq: ['Ist das Geburtstagsessen im Brünner Stadl gratis?', 'Nein. Gratis sind die angegebenen Zugaben zur Geburtstagsfeier ab vier Personen. Essen und Getränke darüber hinaus werden normal verrechnet.'],
   },
   {
