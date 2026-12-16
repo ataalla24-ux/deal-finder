@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T02:34:36.889Z",
+  "generatedAt": "2026-12-16T02:39:57.459Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T02:26:13.044Z",
+      "feedbackUpdatedAt": "2026-12-16T02:35:45.595Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -76,6 +76,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 84
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
@@ -91,12 +97,6 @@
         "sourceKey": "firecrawl2",
         "sourceLabel": "Firecrawl Key 3 - Consumables",
         "healthScore": 44,
-        "totalDeals": 2
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 38,
         "totalDeals": 2
       }
     ],
@@ -217,7 +217,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 55,
+        "sourceWeightScore": 59,
         "totalDeals": 84
       },
       {
@@ -302,7 +302,6 @@
         "firecrawl5",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -405,6 +404,113 @@
       "coverageScore": 15,
       "precisionScore": 77,
       "sourceWeightScore": 63
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 84,
+      "uniqueDeals": 79,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 11,
+      "fresh7dCount": 73,
+      "viennaCount": 77,
+      "foodDrinkCount": 54,
+      "promoCount": 40,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
+        "Special Edition 6 bags",
+        "😍🎁 8 Beauty-Angebote ab nur 40 € bei FENUE BEAUTY!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-16T02:24:52.617Z",
+        "finishedAt": "2026-12-16T02:39:02.299Z",
+        "observedAt": "2026-12-16T02:39:02.299Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3403,
+          "freshlyVerified": 10,
+          "retained": 74,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-16T02:39:02.299Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 91,
+        "confirmedApproved": 3,
+        "observedPublic": 1
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 44
+        },
+        {
+          "value": "shopping",
+          "count": 17
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "freizeit",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 55
+        },
+        {
+          "value": "gratis",
+          "count": 26
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 51,
+      "coverageScore": 55,
+      "precisionScore": 66,
+      "sourceWeightScore": 59
     },
     {
       "sourceKey": "gastro2",
@@ -625,114 +731,6 @@
       "coverageScore": 23,
       "precisionScore": 48,
       "sourceWeightScore": 45
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 84,
-      "uniqueDeals": 79,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 11,
-      "fresh7dCount": 73,
-      "viennaCount": 76,
-      "foodDrinkCount": 53,
-      "promoCount": 39,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Special Edition 6 bags",
-        "😍🎁 8 Beauty-Angebote ab nur 40 € bei FENUE BEAUTY!",
-        "Jeden Freitag: 30 % auf den gesamten Konsum für jede reservierte Gruppe – Mädels, Jungs, gemis"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-16T01:11:59.837Z",
-        "finishedAt": "2026-12-16T01:16:40.855Z",
-        "observedAt": "2026-12-16T01:16:40.855Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1199,
-          "freshlyVerified": 1,
-          "retained": 83,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-15T22:28:34.964Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 91,
-        "confirmedApproved": 3,
-        "observedPublic": 1
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 43
-        },
-        {
-          "value": "shopping",
-          "count": 18
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "freizeit",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 55
-        },
-        {
-          "value": "gratis",
-          "count": 26
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 55,
-      "precisionScore": 66,
-      "sourceWeightScore": 55
     },
     {
       "sourceKey": "joe",
@@ -1617,7 +1615,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 30,
+        "confirmedSlack": 36,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
