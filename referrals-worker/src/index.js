@@ -397,6 +397,7 @@ function buildApnsBody(body) {
     type: String(body?.type || 'deal').trim(),
     day: body?.day,
     expiresAt: body?.expiresAt,
+    profileId: body?.profileId,
     eventId: body?.eventId,
     accountId: body?.accountId,
     data: body?.data && typeof body.data === 'object' ? body.data : undefined,
@@ -4208,9 +4209,9 @@ export class DailyDealPush extends DailyPushService {
   async sendApple(device, campaign, message) {
     return sendApnsPush(this.env, { ...message, token: device.token, environment: device.environment,
       dealId: campaign.deal?.id, type: campaign.type || 'daily_deal', day: campaign.day, expiresAt: campaign.expires,
-      eventId: campaign.eventId, accountId: campaign.accountId,
+      eventId: campaign.eventId, accountId: campaign.accountId, profileId: campaign.profileId,
       expiration: Math.floor(campaign.expires / 1000), collapseId: campaign.eventId ||
-        `${campaign.type?.endsWith('_digest') ? 'digest' : 'daily'}-${campaign.day}` });
+        `${campaign.type === 'personal_alert' ? 'extra' : campaign.type?.endsWith('_digest') ? 'digest' : 'daily'}-${campaign.day}` });
   }
 }
 
@@ -4498,7 +4499,7 @@ export default {
         if (provider === 'apns') await env.REFERRAL_KV.delete(apnsTokenKey(token));
         return json({ ok: true, registered: false });
       }
-      if ([1, 2, 3, 4].includes(body.policyVersion) || action === 'unregister') {
+      if ([1, 2, 3, 4, 5].includes(body.policyVersion) || action === 'unregister') {
         if (!env.DAILY_DEAL_PUSH) return invalid('Push registration temporarily unavailable', 503);
         const response = await dailyPushStub(env).fetch(`https://push.internal/${action}`, {
           method: 'POST', body: JSON.stringify({ provider, body }),

@@ -44,6 +44,16 @@ test('APNs uses the device environment, collapse key and real expiration', async
   assert.equal(weekly.dealId, tip.deal.id);
   assert.equal(weekly.expiresAt, tip.expires);
   assert.equal(calls[5].init.headers['apns-collapse-id'], 'daily-2026-10-08');
+  for (const type of ['personal_tip', 'personal_alert']) {
+    const profileId = '95530e99-53dd-4a43-8b9b-99d9897c7698';
+    await sender.sendApple(device, { ...tip, type, profileId }, { title: 'Dein Tipp', body: 'Test' });
+    const data = JSON.parse(calls.at(-1).init.body);
+    assert.equal(data.type, type);
+    assert.equal(data.profileId, profileId);
+    assert.equal(data.dealId, tip.deal.id);
+    assert.equal(data.expiresAt, tip.expires);
+    assert.equal(calls.at(-1).init.headers['apns-collapse-id'], type === 'personal_alert' ? 'extra-2026-10-08' : 'daily-2026-10-08');
+  }
 });
 test('FCM sends data-only, scoped OAuth, bounded TTL and handles unregistered tokens', async t => {
   const key = await pem({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' });
@@ -84,6 +94,17 @@ test('FCM sends data-only, scoped OAuth, bounded TTL and handles unregistered to
   assert.equal(weekly.data.expiresAt, String(tip.expires));
   assert.equal(weekly.notification, undefined);
   assert.equal(weekly.android.collapse_key, 'daily-2026-10-08');
+  for (const type of ['personal_tip', 'personal_alert']) {
+    const profileId = '95530e99-53dd-4a43-8b9b-99d9897c7698';
+    await sendFcmPush(env, {token:'mock-fcm'}, { ...tip, type, profileId }, {title:'Dein Tipp',body:'Test'});
+    const { notification, data, android } = JSON.parse(calls.at(-1).init.body).message;
+    assert.equal(notification, undefined);
+    assert.equal(data.type, type);
+    assert.equal(data.profileId, profileId);
+    assert.equal(data.dealId, tip.deal.id);
+    assert.equal(data.expiresAt, String(tip.expires));
+    assert.equal(android.collapse_key, type === 'personal_alert' ? 'extra-2026-10-08' : 'daily-2026-10-08');
+  }
 });
 
 test('invitation QA permits one owner sandbox send only; real campaigns keep production restriction', async () => {

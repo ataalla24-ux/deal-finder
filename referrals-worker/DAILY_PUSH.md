@@ -8,23 +8,69 @@ No new scheduler, API key, paid generation or broadcast endpoint is required.
 
 | Client and choice | Eligible plans | Window in Vienna | Content |
 | --- | --- | --- | --- |
+| Policy 5, daily consent 3, no profile | Free, Pro, Plus | Daily 09:00–10:00 | One public highlight, preferred district if available, or eligible Pro daily deal |
+| Policy 5, daily consent 3, enabled profile | Pro, Plus | Within the chosen Vienna hours | One matching deal or event replaces both morning paths |
+| Same profile with extra enabled | Pro, Plus | Same hours | At most one additional, newly published match after an accepted regular send |
 | Policy 4, explicit marketing consent 3 | Free, Pro, Plus | Daily 09:00–10:00 | Up to one daily tip, including an eligible Pro daily deal |
-| Policy 3 or 4, marketing consent 2 | Free, Pro, Plus | Wed and Sun 18:00–19:00 | Weekly selection, discoveries or recap |
-| Policy 3 or 4, marketing consent 1 | Free | Wed and Sun 18:00–19:00 | Existing digest choice |
+| Policy 3 to 5, marketing consent 2 | Free, Pro, Plus | Wed and Sun 18:00–19:00 | Weekly selection, discoveries or recap |
+| Policy 3 to 5, marketing consent 1 | Free | Wed and Sun 18:00–19:00 | Existing digest choice |
 | Policy 2, marketing consent 1 | Free | Mon, Wed and Fri 09:00–10:00 | Legacy marketing tip |
 | Pro daily enabled, outside the daily tips cohort | Pro, Plus | Daily 09:00–10:00 | Only the published deal of the day |
 
 The native apps send their current choice on registration. An OS permission
-alone never enables marketing. Daily tips require policy 4, marketingEnabled,
+alone never enables marketing. Daily tips require policy 4 or 5, marketingEnabled,
 marketingConsentVersion 3 and a valid marketingConsentAt timestamp in ms.
-Existing choices retain their frequency. An older client cannot receive
-daily_tip. The Pro switch remains independent of the marketing setting.
+Existing choices retain their frequency. Pre-v4 clients cannot receive
+daily_tip. The Pro switch is independent of marketing. An active personal
+profile replaces both ordinary paths, even if the personal filters find no match.
 Both morning paths share one installation and calendar day claim. An actual
 or uncertain morning send blocks the evening slot. Two digest or one-time
 concert sends since Monday also block an evening send. Saved deal reminders,
 trial reminders, email and referral events have separate controls.
 
-## Editorial selection
+## Policy 5 preferences and selection
+
+Release the compatible worker before distributing policy 5 binaries. Older
+servers reject the new registration version. A separate rollout of the apps
+is required. No schedule, service, binding, API key or model change is needed.
+
+Registration adds an optional highlightDistrict integer from 1 to 23 to
+prioritize a public tip. If no verified match is available there, an eligible
+citywide offer may be used. The Pro alternative is personalAlerts version 1.
+The profile has a random id, consentAt, categories, freeOnly, radiusMeters,
+places, startHour, endHour and extra. All fields are required for an active
+profile. It is replaced on changes. Existing devices never acquire a profile
+from an earlier consent. A malformed Pro replacement disables delivery.
+
+- Categories are food, events, shopping and travel. The unfiltered public
+  highlight draws from food and events. Require valid dates and moderation.
+  Reserved IDs remain unavailable to Free. An event must be available today
+  and a stated start must follow the delivery hour. A giveaway linked to a
+  purchase, 1+1 or minimum spend does not qualify as a free-only match.
+- The district and radius are evaluated using published, linked, current map
+  points. The personal radius (500, 2000 or 5000 metres) is a hard constraint
+  around any of up to three stops. No stop means all Vienna. Missing map
+  evidence never expands a requested radius. No GPS, location history, street
+  addresses or home/work labels are needed. The 58 selected public stops
+  use [Wiener Linien data](https://www.data.gv.at/katalog/dataset/cfba4373-a654-3e0b-80f8-348738169f95)
+  rounded to three decimals under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The profile window defaults to 09:00 through 19:59, with endHour exclusive.
+  The existing quarter-hour ticks check waiting profiles. With no eligible
+  devices outside normal windows no feed read is needed. A matching primary
+  alert is personal_tip. An additional personal_alert requires explicit extra,
+  an accepted earlier daily send at least 15 minutes ago, and a distinct
+  publication after that send and the profile consent, at most 45 minutes old.
+  SQLite claims precede delivery. An ambiguous outcome stops retries.
+  Seven-day per-installation deal history spans both slots. Personal delivery
+  ignores stale settings if the registration changed during the feed read.
+- APNs and FCM receive the opaque profileId, exact dealId, day and expiresAt
+  in milliseconds. Delivery expiry is at the next Vienna hour. Coordinates
+  and filters remain with the registration only. Disable, revoke, downgrade
+  or replace the profile through registration. APNs can show an in-flight
+  background alert before a changed preference reaches the server. The
+  sender does not independently verify App Store / Play entitlements.
+
+## Editorial selection for previous versions and digest subscribers
 
 - The first eligible daily slot prioritizes the current published weekly
   food or drink offer. Its Vienna week, ID, eligibility, title, brand, URL

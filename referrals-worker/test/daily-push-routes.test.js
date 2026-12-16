@@ -11,7 +11,7 @@ function environment() {
     } }) } };
 }
 test('register routes preserve metadata and forward only to the private registry', async () => {
-  for (const provider of ['apns', 'fcm']) for (const policyVersion of [1, 2, 3]) {
+  for (const provider of ['apns', 'fcm']) for (const policyVersion of [1, 2, 3, 4, 5]) {
     const env = environment();
     const body = { token: 'test-token', policyVersion, notificationsEnabled: true, language: 'en', subscriptionPlan: 'pro', revision: Date.now() };
     const response = await worker.fetch(new Request(`https://test/api/push/${provider}/register`, {
@@ -38,7 +38,7 @@ test('v3 consent and both audiences survive registration even while digest deliv
   }
 });
 test('unknown explicit policy versions never downgrade to the legacy registry', async () => {
-  for (const provider of ['apns', 'fcm']) for (const policyVersion of [0, 5, '4', '3', null]) {
+  for (const provider of ['apns', 'fcm']) for (const policyVersion of [0, 6, '5', '4', '3', null]) {
     const env = environment();
     const body = { token: 'ab'.repeat(32), platform: 'ios', bundleId: 'com.stefanataalla.freefinderwien', policyVersion };
     const response = await worker.fetch(new Request(`https://test/api/push/${provider}/register`, {
@@ -80,4 +80,20 @@ test('malformed, excessive or unconfigured registrations never report success', 
     method: 'POST', body: JSON.stringify({ policyVersion: 1 }),
   }), unconfigured);
   assert.equal(response.status, 503);
+});
+
+test('personal-only outages wait for the next scheduled tick without a minute retry loop', async () => {
+  const { DailyPushService } = await import('../src/daily-push.js');
+  const service = Object.create(DailyPushService.prototype);
+  const alarms = [];
+  service.env = { MARKETING_PUSH_ENABLED: '1' };
+  service.ctx = { storage: { setAlarm: async t => alarms.push(t) } };
+  service.personalPage = () => [{}];
+  service.deliverBatch = async () => { throw Error('offline'); };
+  service.now = () => Date.parse('2026-12-16T12:15:00Z');
+  await service.alarm();
+  assert.deepEqual(alarms, []);
+  service.now = () => Date.parse('2026-12-16T08:15:00Z');
+  await service.alarm();
+  assert.deepEqual(alarms, [service.now() + 60000]);
 });

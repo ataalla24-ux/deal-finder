@@ -1,8 +1,13 @@
+import { alertChoices, chooseAlert } from './alert-selection.js';
+import { acceptsPersonal } from './alert-preferences.js';
 import { campaignMessage, dailyMessage, dailyPushDecision, digestTypes, eligiblePushDeals, normalizePushRegistration, pickDailyPush, pushAudience, pushSlot, viennaClock } from './daily-push-policy.js';
 import { editorialAudience, editorialSource, selectEditorial, refreshEditorial } from './editorial-push.js';
 import { sendFcmPush } from './fcm-push.js';
 
 const DAY = 86400000;
+// A saved 'no send' outcome is safe to replace if someone enables a profile
+// later that same day. Never reopen an attempted or uncertain delivery.
+const skipped = "('not_scheduled','test_environment','transport_not_ready','no_current_deal','stale_selection','repeat_suppressed','missing_current_selection')";
 const json = value => Response.json(value, { headers: { 'cache-control': 'no-store' } });
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), b => b.toString(16).padStart(2, '0')).join('');
 
@@ -13,6 +18,9 @@ export class DailyPushService {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, provider TEXT, tokenHash TEXT, enabled INTEGER, revision REAL, updated REAL, record TEXT)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS device_token ON devices(tokenHash)');
+    this.sql.exec("CREATE INDEX IF NOT EXISTS alert_devices ON devices(id) WHERE enabled=1 AND json_extract(record, '$.personalAlerts') IS NOT NULL");
+    this.sql.exec('CREATE TABLE IF NOT EXISTS alert_history (device TEXT, slot TEXT, deal TEXT, attempted REAL, PRIMARY KEY(device, slot, deal))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS alert_page (singleton INTEGER PRIMARY KEY, slot INTEGER, lastID TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS campaigns (day TEXT PRIMARY KEY, created REAL, record TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS deliveries (day TEXT, device TEXT, state TEXT, status INTEGER, PRIMARY KEY(day, device))');
   }
@@ -22,20 +30,21 @@ export class DailyPushService {
     return provider === 'apns' ? Boolean(this.env.APNS_TEAM_ID && this.env.APNS_KEY_ID && this.env.APNS_PRIVATE_KEY && this.env.APNS_BUNDLE_ID)
       : Boolean(this.env.FCM_SERVICE_ACCOUNT_JSON);
   }
-  async loadSource() {
+  async loadSource(includeLocations = false, includeWeekly = true) {
     const get = async url => {
       const response = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { 'cache-control': 'no-cache' } });
       if (!response.ok) throw new Error('Daily push source unavailable');
       return response.json();
     };
     const snapshot = Math.floor(this.now() / 60000);
-    const [feed, state, featured, weekly] = await Promise.all([
+    const [feed, state, featured, weekly, locations] = await Promise.all([
       get(`https://freefinder.at/deals.json?push=${snapshot}`),
       get('https://freefinder-referrals.freefinder-stefan.workers.dev/api/deals/state'),
       get(`https://freefinder.at/deal-of-the-day.json?push=${snapshot}`),
-      get(`https://freefinder.at/deal-of-the-week.json?push=${snapshot}`).catch(() => null),
+      includeWeekly ? get(`https://freefinder.at/deal-of-the-week.json?push=${snapshot}`).catch(() => null) : null,
+      includeLocations ? get(`https://freefinder.at/deal-map-locations.json?push=${snapshot}`).catch(() => null) : null,
     ]);
-    return { feed, state, featured, weekly };
+    return { feed, state, featured, weekly, locations };
   }
   async send(device, campaign) {
     const message = campaignMessage(campaign, device.language);
@@ -89,7 +98,7 @@ export class DailyPushService {
     if (path === '/revoke-token') {
       const { provider, token } = await request.json();
       const tokenHash = await hash(`${provider}:${token}`);
-      this.sql.exec('UPDATE devices SET enabled = 0, revision = ? WHERE tokenHash = ?', this.now(), tokenHash);
+      this.sql.exec("UPDATE devices SET enabled=0, revision=MAX(revision,?), record=json_remove(record, '$.personalAlerts', '$.highlightDistrict') WHERE tokenHash=?", this.now(), tokenHash);
       return json({ ok: true });
     }
     if (path === '/register' || path === '/unregister') {
@@ -99,27 +108,35 @@ export class DailyPushService {
       catch { return Response.json({ ok: false, error: 'Invalid device registration' }, { status: 400 }); }
       const id = await hash(`${provider}:${device.installation}`);
       const tokenHash = await hash(`${provider}:${device.token}`);
-      const existing = this.rows('SELECT revision FROM devices WHERE id = ?', id)[0];
-      if (!existing || existing.revision <= device.revision) {
-        device.enabled = path === '/register' && device.enabled;
-        // Token rotation cannot leave an older installation subscribed to the same provider token.
-        this.sql.exec('UPDATE devices SET enabled = 0 WHERE tokenHash = ? AND id != ?', tokenHash, id);
-        this.sql.exec('INSERT OR REPLACE INTO devices VALUES (?, ?, ?, ?, ?, ?, ?)', id, provider, tokenHash,
-          device.enabled ? 1 : 0, device.revision, this.now(), JSON.stringify(device));
+      device.enabled = path === '/register' && device.enabled;
+      // Do not acknowledge an ignored opt-out as synced after a clock change.
+      // Compare both identities so an older installation cannot reclaim a
+      // rotated token. Revocation wins ties, including delayed replays.
+      const prior = this.rows('SELECT id,tokenHash,revision,enabled FROM devices WHERE id=? OR tokenHash=?', id, tokenHash);
+      if (prior.some(old => old.revision > device.revision ||
+          (old.revision === device.revision && device.enabled && (!old.enabled || old.id !== id || old.tokenHash !== tokenHash)))) {
+        return Response.json({ ok: false, error: 'Registration out of date' }, { status: 409 });
       }
+      if (!device.enabled) {
+        delete device.personalAlerts;
+        delete device.highlightDistrict;
+      }
+      this.sql.exec("UPDATE devices SET enabled=0, record=json_remove(record, '$.personalAlerts', '$.highlightDistrict') WHERE tokenHash=? AND id!=?", tokenHash, id);
+      this.sql.exec('INSERT OR REPLACE INTO devices VALUES (?, ?, ?, ?, ?, ?, ?)', id, provider, tokenHash,
+        device.enabled ? 1 : 0, device.revision, this.now(), JSON.stringify(device));
       return json({ ok: true, registered: path === '/register', transportReady: this.ready(provider) });
     }
     if (path === '/status') {
       return json({ ok: true, enabled: this.env.DAILY_PUSH_ENABLED === '1', marketingEnabled: this.env.MARKETING_PUSH_ENABLED === '1',
         digestEnabled: this.env.DIGEST_PUSH_ENABLED === '1', digestDays: ['Wednesday', 'Sunday'], digestHour: 18,
-        dailyTips: { policyVersion: 4, consentVersion: 3, hour: 9, maxPerDay: 1 },
+        dailyTips: { policyVersion: 5, consentVersion: 3, hour: 9, maxPerDay: 1 },
         marketingDays: ['Monday', 'Wednesday', 'Friday'], timeZone: 'Europe/Vienna', hour: 9,
         apnsReady: this.ready('apns'), fcmReady: this.ready('fcm'),
         devices: this.rows('SELECT provider, enabled, COUNT(*) AS count FROM devices GROUP BY provider, enabled'),
         audiences: this.rows(`SELECT provider, enabled,
           CASE WHEN json_extract(record, '$.plan') IN ('free', 'pro', 'plus') THEN json_extract(record, '$.plan') ELSE 'unknown' END AS plan,
           CASE WHEN json_extract(record, '$.environment') IN ('production', 'sandbox', 'development') THEN json_extract(record, '$.environment') ELSE 'unknown' END AS environment,
-          CASE WHEN json_extract(record, '$.policyVersion') IN (1, 2, 3, 4) THEN json_extract(record, '$.policyVersion') ELSE 0 END AS policyVersion,
+          CASE WHEN json_extract(record, '$.policyVersion') IN (1, 2, 3, 4, 5) THEN json_extract(record, '$.policyVersion') ELSE 0 END AS policyVersion,
           COUNT(*) AS count FROM devices GROUP BY provider, enabled, plan, environment, policyVersion`),
         deliveries: this.rows('SELECT day, state, status, COUNT(*) AS count FROM deliveries GROUP BY day, state, status ORDER BY day DESC LIMIT 40') });
     }
@@ -150,17 +167,21 @@ export class DailyPushService {
     return new Response('Not found', { status: 404 });
   }
   enabled() { return this.env.DAILY_PUSH_ENABLED === '1' || this.env.MARKETING_PUSH_ENABLED === '1'; }
-  activeWindow() {
+  ordinaryWindow() {
     const slot = pushSlot(this.now());
-    return slot === 'daily' ? this.enabled() : slot === 'digest' &&
-      this.env.DIGEST_PUSH_ENABLED === '1' && this.env.MARKETING_PUSH_ENABLED === '1';
+    if (slot === 'daily' && this.enabled()) return true;
+    return slot === 'digest' && this.env.DIGEST_PUSH_ENABLED === '1' && this.env.MARKETING_PUSH_ENABLED === '1';
+  }
+  activeWindow() {
+    return this.ordinaryWindow() || this.personalPage(this.now(), 1).length > 0;
   }
   async alarm() {
     if (!this.activeWindow()) return;
     try { await this.deliverBatch(); }
     catch {
       // A failed source fetch never turns into a notification using stale cached content.
-      await this.ctx.storage.setAlarm(this.now() + 60000);
+      // Personal-only hours wait for the next regular quarter-hour tick.
+      if (this.ordinaryWindow()) await this.ctx.storage.setAlarm(this.now() + 60000);
       console.warn('daily_push_batch_failed');
     }
   }
@@ -169,22 +190,121 @@ export class DailyPushService {
     return this.rows('SELECT record FROM campaigns WHERE created > ?', now - 7 * DAY)
       .map(x => JSON.parse(x.record)).filter(c => c.day !== day);
   }
+  // Only installations waiting for a filtered result may cause an off-hour
+  // read. Use the existing scheduler. An empty page never hits the network.
+  personalPage(now, capacity) {
+    const { day, hour } = viennaClock(now);
+    if (!this.sql || capacity < 1 || hour < 9 || hour >= 21 || this.env.MARKETING_PUSH_ENABLED !== '1') return [];
+    const slot = Math.floor(now / 900000);
+    return this.rows(`SELECT d.id,d.record FROM devices d
+      LEFT JOIN deliveries first ON first.device=d.id AND first.day=?
+      WHERE d.enabled=1 AND d.updated>? AND json_extract(d.record, '$.personalAlerts') IS NOT NULL
+      AND d.id > COALESCE((SELECT lastID FROM alert_page WHERE slot=?), '')
+      AND json_extract(d.record, '$.environment')='production'
+      AND json_extract(d.record, '$.personalAlerts.startHour')<=?
+      AND json_extract(d.record, '$.personalAlerts.endHour')>?
+      AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.device=d.id AND x.day IN (?,?) AND x.state IN ('attempting','unknown','accepted'))
+      AND (first.device IS NULL OR first.state IN ${skipped} OR (first.state='accepted' AND json_extract(d.record, '$.personalAlerts.extra')=1
+        AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.day=? AND x.device=d.id)
+        AND EXISTS (SELECT 1 FROM alert_history h WHERE h.device=d.id AND h.slot=? AND h.attempted<=?)))
+      ORDER BY d.id LIMIT ?`, day, now - 30 * DAY, slot, hour, hour, day + ':digest', day + ':one-time-concert',
+      day + ':extra', day, now - 900000, capacity);
+  }
+
+  async deliverChoice(row, device, choices, raw, now, personal) {
+    const { day, hour } = viennaClock(now);
+    const prefs = device.personalAlerts;
+    if (personal && (!acceptsPersonal(device, hour, now) || this.env.MARKETING_PUSH_ENABLED !== '1')) return;
+    if (device.environment !== 'production' || !this.ready(device.provider)) return;
+    const history = this.rows('SELECT slot,deal,attempted FROM alert_history WHERE device=? AND attempted>?', row.id, now - 7 * DAY);
+    const first = history.find(h => h.slot === day);
+    if (first && (!personal || !prefs.extra || now - first.attempted < 900000 ||
+      this.rows('SELECT state FROM deliveries WHERE day=? AND device=?', day, row.id)[0]?.state !== 'accepted')) return;
+    const since = first ? Math.max(first.attempted, prefs.consentAt, now - 45 * 60000) : null;
+    const allowed = this.env.DAILY_PUSH_ENABLED === '1' ? device : { ...device, dailyEnabled: false };
+    const choice = chooseAlert(choices, allowed, history.map(h => h.deal), now, since);
+    if (!choice) {
+      // Filtered profiles keep looking until endHour. No generic fallback.
+      if (!personal) this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', day, row.id, 'no_current_deal', 0);
+      return;
+    }
+    const daily = !personal && allowed.dailyEnabled && raw.featured?.dealId === choice.deal.id;
+    const campaign = {
+      ...choice, day, expires: (Math.floor(now / 3600000) + 1) * 3600000,
+      type: personal ? (first ? 'personal_alert' : 'personal_tip') : (daily ? 'daily_deal' : 'daily_tip'),
+      kind: personal ? 'personal' : (daily ? 'daily' : 'highlight'),
+      ...(personal ? { profileId: prefs.id } : {}),
+    };
+    await this.claimAndSend(row, device, campaign, first ? day + ':extra' : day);
+  }
+
+  async claimAndSend(row, device, campaign, deliveryKey) {
+    // All choices, including the former Pro-only morning path, contend for
+    // the same installation/day claim. Never retry an uncertain provider send.
+    const now = this.now();
+    if (now >= campaign.expires || campaign.day !== viennaClock(now).day) return;
+    const replaceSkipped = campaign.type === 'personal_tip'
+      ? `DO UPDATE SET state='attempting', status=0 WHERE deliveries.state IN ${skipped}` : 'DO NOTHING';
+    const claim = this.rows(`INSERT INTO deliveries VALUES (?, ?, 'attempting', 0)
+      ON CONFLICT(day,device) ${replaceSkipped} RETURNING device`, deliveryKey, row.id);
+    if (!claim.length) return;
+    for (const deal of campaign.deals || [campaign.deal]) {
+      this.sql.exec('INSERT OR IGNORE INTO alert_history VALUES (?, ?, ?, ?)', row.id, deliveryKey, deal.id, now);
+    }
+    let result;
+    try { result = await this.send(device, campaign); }
+    catch { result = { ok: false, status: 0 }; }
+    this.sql.exec('UPDATE deliveries SET state = ?, status = ? WHERE day = ? AND device = ?',
+      result.ok ? 'accepted' : result.status ? 'rejected' : 'unknown', result.status || 0, deliveryKey, row.id);
+    if (result.invalidToken || result.status === 410 || result.reason === 'BadDeviceToken') {
+      this.sql.exec(`UPDATE devices SET enabled=0, record=json_remove(record, '$.personalAlerts', '$.highlightDistrict')
+        WHERE id=? AND tokenHash=? AND revision=?`, row.id, row.tokenHash, row.revision);
+    }
+  }
+
   async deliverBatch() {
     const now = this.now();
     const { day } = viennaClock(now);
     const slot = pushSlot(now);
-    if (!slot) return;
+    const ordinary = Boolean(slot); // Even a disabled ordinary delivery records 'not_scheduled'.
     // Keep legacy claim keys. A previous real attempt also blocks the evening slot.
     const deliveryKey = slot === 'daily' ? day : `${day}:digest`;
-    this.sql.exec('DELETE FROM deliveries WHERE day < ?', viennaClock(now - 35 * DAY).day);
-    this.sql.exec('DELETE FROM campaigns WHERE created < ?', now - 35 * DAY);
-    this.sql.exec('DELETE FROM devices WHERE updated < ?', now - 60 * DAY);
-    const devices = this.rows(`SELECT * FROM devices d WHERE enabled = 1 AND updated > ?
+    if (ordinary) {
+      this.sql.exec('DELETE FROM deliveries WHERE day < ?', viennaClock(now - 35 * DAY).day);
+      this.sql.exec('DELETE FROM alert_history WHERE attempted <= ?', now - 7 * DAY);
+      this.sql.exec('DELETE FROM campaigns WHERE created < ?', now - 35 * DAY);
+      this.sql.exec('DELETE FROM devices WHERE updated < ?', now - 60 * DAY);
+    }
+    const devices = ordinary ? this.rows(`SELECT id,record FROM devices d WHERE enabled = 1 AND updated > ?
+      AND json_extract(record, '$.personalAlerts') IS NULL
       AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.device = d.id AND x.day = ?)
-      ORDER BY id LIMIT 20`, now - 30 * DAY, deliveryKey);
-    if (!devices.length) return;
-    const raw = await this.loadSource();
-    let snapshot = editorialSource(raw, this.now());
+      ORDER BY id LIMIT 20`, now - 30 * DAY, deliveryKey) : [];
+    const personal = this.personalPage(now, 20 - devices.length);
+    if (!devices.length && !personal.length) return;
+    const needsMap = [...personal, ...devices].some(row => {
+      const d = JSON.parse(row.record);
+      return d.personalAlerts?.places.length || (slot === 'daily' && d.highlightDistrict);
+    });
+    const raw = await this.loadSource(needsMap, devices.length > 0);
+    if (Math.floor(now / 3600000) !== Math.floor(this.now() / 3600000)) return;
+    let snapshot = devices.length ? editorialSource(raw, this.now()) : null;
+    let choices;
+    for (const row of personal) {
+      const when = this.now();
+      if (Math.floor(when / 3600000) !== Math.floor(now / 3600000)) return;
+      const latest = this.rows('SELECT * FROM devices WHERE id = ?', row.id)[0];
+      if (!latest?.enabled || latest.updated <= when - 30 * DAY || latest.record !== row.record) continue;
+      choices ??= alertChoices(raw, when);
+      await this.deliverChoice(latest, JSON.parse(latest.record), choices, raw, when, true);
+    }
+    if (personal.length && devices.length + personal.length === 20) {
+      // Page past profiles with no match without consuming a delivery claim.
+      this.sql.exec('INSERT OR REPLACE INTO alert_page VALUES (1, ?, ?)', Math.floor(now / 900000), personal.at(-1).id);
+    }
+    if (!devices.length) {
+      if (personal.length === 20) await this.ctx.storage.setAlarm(this.now() + 1000);
+      return;
+    }
     let minute = Math.floor(this.now() / 60000);
     const history = this.recentCampaigns(now);
     const proposals = new Map();
@@ -197,6 +317,7 @@ export class DailyPushService {
       const latest = this.rows('SELECT * FROM devices WHERE id = ?', row.id)[0];
       if (!latest?.enabled || latest.updated <= this.now() - 30 * DAY) continue;
       const device = JSON.parse(latest.record);
+      if (device.personalAlerts) continue;
       const type = pushAudience(device, this.env, this.now());
       if (!type) {
         this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, 'not_scheduled', 0);
@@ -224,6 +345,12 @@ export class DailyPushService {
         minute = Math.floor(when / 60000);
         snapshot = editorialSource(raw, when);
         proposals.clear();
+        choices = null;
+      }
+      if (device.policyVersion === 5 && type === 'daily_tip') {
+        choices ??= alertChoices(raw, when);
+        await this.deliverChoice(latest, device, choices, raw, when, false);
+        continue;
       }
       const audience = editorialAudience(type, device, this.env);
       const campaignKey = `${day}:${audience}`;
@@ -251,18 +378,16 @@ export class DailyPushService {
         this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, 'stale_selection', 0);
         continue;
       }
-      // Claim before network I/O. Unknown outcomes are deliberately not retried: providers offer no exactly-once guarantee.
-      const claim = this.rows('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?) RETURNING device', deliveryKey, row.id, 'attempting', 0);
-      if (!claim.length) continue;
-      let result;
-      try { result = await this.send(device, campaign); }
-      catch { result = { ok: false, status: 0 }; }
-      this.sql.exec('UPDATE deliveries SET state = ?, status = ? WHERE day = ? AND device = ?',
-        result.ok ? 'accepted' : result.status ? 'rejected' : 'unknown', result.status || 0, deliveryKey, row.id);
-      if (result.invalidToken || result.status === 410 || result.reason === 'BadDeviceToken') {
-        this.sql.exec('UPDATE devices SET enabled = 0 WHERE id = ? AND tokenHash = ?', row.id, latest.tokenHash);
+      // A shared campaign can contain a deal previously sent only to this
+      // installation while a personal profile or district was active.
+      const ids = (campaign.deals || [campaign.deal]).map(d => d.id);
+      if (ids.length && this.rows(`SELECT 1 FROM alert_history WHERE device=? AND attempted>?
+        AND deal IN (${ids.map(() => '?').join(',')}) LIMIT 1`, row.id, when - 7 * DAY, ...ids).length) {
+        this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, 'repeat_suppressed', 0);
+        continue;
       }
+      await this.claimAndSend(latest, device, campaign, deliveryKey);
     }
-    if (devices.length === 20) await this.ctx.storage.setAlarm(this.now() + 1000);
+    if (devices.length + personal.length === 20) await this.ctx.storage.setAlarm(this.now() + 1000);
   }
 }

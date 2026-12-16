@@ -63,7 +63,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     'referrals-worker/src/scheduled-source-recovery.js',
     'referrals-worker/src/pending-deal-editor.js', 'referrals-worker/src/community-review-state.js',
     'referrals-worker/src/daily-push.js', 'referrals-worker/src/daily-push-policy.js', 'referrals-worker/src/fcm-push.js',
-    'referrals-worker/src/editorial-push.js',
+    'referrals-worker/src/editorial-push.js', 'referrals-worker/src/alert-selection.js', 'referrals-worker/src/alert-preferences.js',
     'scraper/deal-discovery-policy.js', 'scraper/deal-factual-guards.js', 'scraper/category-utils.js',
     'scraper/promotion-quality-utils.js', 'scraper/native-weekly-utils.js', 'scraper/manual-weekly-event.js',
     'scraper/explicit-offer-period.js', 'scraper/daily-featured-policy.js',
@@ -74,9 +74,9 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     kvNamespaces: { REFERRAL_KV: 'local-referral-test' },
     durableObjects: { PUSH: { className: 'TestDailyPush', useSQLite: true } }, bindings: flags, log: new Log(LogLevel.NONE) }));
   t.after(() => mf.dispose());
-  const call = async (path, body) => {
+  const call = async (path, body, expectedStatus = 200) => {
     const response = await mf.dispatchFetch(`https://test${path}`, body ? { method: 'POST', body: JSON.stringify(body) } : {});
-    assert.equal(response.status, 200, await response.clone().text());
+    assert.equal(response.status, expectedStatus, await response.clone().text());
     return response.json();
   };
   await call('/fixture', { now, source });
@@ -122,7 +122,7 @@ test('token rotation, out-of-order requests and opt-out do not re-enable deliver
   const call = await runtime(t);
   await call('/register', device(1));
   await call('/unregister', { ...device(1), body: { ...device(1).body, revision: now + 1 } });
-  await call('/register', device(1));
+  await call('/register', device(1), 409);
   await call('/batch');
   assert.equal((await call('/status')).devices[0].enabled, 0);
   const rotated = { ...device(1), body: { ...device(1).body, token: device(2).body.token, revision: now + 2 } };
@@ -521,4 +521,208 @@ test('existing v3 and v4 digest consents receive the weekly offer on Wednesday e
       }
     }
   }
+});
+
+const preferences = {
+  version: 1, id: '95530e99-53dd-4a43-8b9b-99d9897c7698', categories: ['events'],
+  places: [{ lat: 48.214, lon: 16.362 }], radiusMeters: 500,
+  extra: false, freeOnly: true, startHour: 9, endHour: 20, consentAt: now - 1000,
+};
+const alertAt = (minute) => now + minute * 60000;
+const alertSettings = (at = now, edits = {}) => ({ policyVersion: 5, revision: at,
+  marketingConsentAt: now - 1000, personalAlerts: preferences, ...edits });
+const alertOffer = (id, when = now - 300000) => ({
+  ...deal, id, type: 'gratis', title: 'Gratis Konzert im Hof', brand: 'Musikverein',
+  category: 'events', url: 'https://concert.example/free', description: 'Heute um 19:00 Uhr. Eintritt frei.',
+  validOn: '2026-10-08', validFrom: '2026-10-08', validUntil: '2026-10-08', expiryKind: 'single',
+  pipelineLifecycle: { manualDecision: 'approved', stage: 'published', publishedAt: new Date(when).toISOString() },
+});
+const publicOffer = { ...deal, id: 'public-pizza', url: 'https://test.example/pizza',
+  pipelineLifecycle: { ...deal.pipelineLifecycle, publishedAt: new Date(now - 30000).toISOString() } };
+function alertSource(events = [alertOffer('concert')], at = now) {
+  return { ...source, feed: { ...source.feed, lastUpdated: new Date(at).toISOString(), deals: [deal, publicOffer, ...events] },
+    locations: { schemaVersion: 1, lastUpdated: new Date(at).toISOString(), locations: [{
+      latitude: 48.214, longitude: 16.362, address: 'Schottentor 1, 1010 Wien',
+      source: 'live_feed_exact_address', confidence: 1, dealIds: events.map(d => d.id),
+    }] } };
+}
+test('v5 Free district highlights and Pro filters choose exactly one eligible target across concurrent APNs/FCM batches', async t => {
+  const call = await runtime(t, digestFlags);
+  await call('/fixture', { now, source: alertSource() });
+  for (const [i, provider] of ['apns', 'fcm'].entries()) {
+    await registerEditorial(call, i + 1, provider, 'pro', true, alertSettings());
+    await registerEditorial(call, i + 3, provider, 'free', false, alertSettings(now, { personalAlerts: undefined, highlightDistrict: 1 }));
+    await registerEditorial(call, i + 5, provider, 'plus', true, alertSettings(now, { personalAlerts: undefined }));
+  }
+  await Promise.all([call('/batch'), call('/batch'), call('/batch')]);
+  const all = await call('/sentCampaigns');
+  assert.equal(all.length, 6);
+  for (const [type,id] of [['personal_tip', 'concert'], ['daily_tip', 'concert'], ['daily_deal', deal.id]]) {
+    const group = all.filter(c => c.type === type);
+    assert.equal(group.length, 2, JSON.stringify(all.map(c => [c.type, c.deal.id])));
+    for (const c of group) {
+      assert.equal(c.deal.id, id);
+      assert.equal(c.profileId, type === 'personal_tip' ? preferences.id : undefined);
+      assert.equal(c.expires, Date.parse('2026-10-08T08:00:00Z'));
+      assert.equal(c.places, undefined);
+    }
+  }
+  const status = JSON.stringify(await call('/status'));
+  for (const privateField of [preferences.id, 'places', '48.214', 'personalAlerts', 'appDeviceId']) assert.ok(!status.includes(privateField));
+});
+test('v5 quiet hours, missing location and disabled marketing never fall back to the Pro daily deal', async t => {
+  const call = await runtime(t, digestFlags);
+  await call('/fixture', { now, source: alertSource() });
+  await registerEditorial(call, 1, 'fcm', 'pro', true, alertSettings(now, {
+    personalAlerts: { ...preferences, startHour: 11, endHour: 12 },
+  }));
+  await call('/batch');
+  await call('/fixture', { now: alertAt(120), source: { ...alertSource(), locations: null } });
+  await call('/batch');
+  await call('/fixture', { now: alertAt(135), source: { ...alertSource(),
+    state: { ok: true, overrides: [{ dealId: 'concert', hidden: true }] } } });
+  await call('/batch');
+  await call('/fixture', { now: alertAt(180), source: alertSource() });
+  await call('/batch');
+  assert.equal((await call('/status')).deliveries.length, 0);
+  const disabled = await runtime(t, { ...digestFlags, MARKETING_PUSH_ENABLED: '0' });
+  await disabled('/fixture', { now, source: alertSource() });
+  await registerEditorial(disabled, 1, 'apns', 'pro', true, alertSettings());
+  await disabled('/batch');
+  assert.equal((await disabled('/status')).deliveries.length, 0);
+});
+test('v5 opt-in adds one distinct newly published match only, never on a lost response or after opt-out', async t => {
+  for (const [i, behavior] of ['success','unknown','unregister','downgrade','extraOff','twoWeekly'].entries()) {
+    const call = await runtime(t, digestFlags);
+    const provider = i % 2 ? 'apns' : 'fcm';
+    const opts = alertSettings(now, { personalAlerts: { ...preferences, extra: behavior !== 'extraOff' } });
+    await call('/fixture', { now, source: alertSource(), unknown: behavior === 'unknown' });
+    await registerEditorial(call, 1, provider, 'plus', false, opts);
+    await call('/batch');
+    const before = await call('/sentCampaigns');
+    assert.equal(before.length, 1);
+    assert.equal(before[0].type, 'personal_tip');
+    const beforeEdit = alertAt(15);
+    await call('/fixture', { now: beforeEdit, source: alertSource([alertOffer('old'), alertOffer('concert')]) });
+    await call('/batch');
+    assert.equal((await call('/sent')).length, 1);
+    if (behavior === 'unregister') {
+      const row = { ...device(1).body, ...opts, subscriptionPlan: 'plus', revision: beforeEdit,
+        packageName: 'com.stefanataalla.freefinderwien', token: 'fcm-editorial-token-1-'.repeat(3) };
+      await call('/api/push/fcm/unregister', row);
+    }
+    if (behavior === 'downgrade') await registerEditorial(call, 1, provider, 'free', false, { ...opts, revision: beforeEdit });
+    if (behavior === 'twoWeekly') await registerEditorial(call, 1, provider, 'pro', false,
+      { ...opts, revision: beforeEdit, marketingConsentVersion: 2 });
+    for (const m of [30, 60, 90]) {
+      const at = alertAt(m);
+      await call('/fixture', { now: at, source: alertSource([alertOffer('new-' + m, at - 30000)], at) });
+      await Promise.all([call('/batch'), call('/batch')]);
+    }
+    const sends = await call('/sentCampaigns');
+    assert.equal(sends.length, behavior === 'success' ? 2 : 1, behavior);
+    if (behavior === 'success') {
+      assert.equal(sends[1].type, 'personal_alert');
+      assert.equal(sends[1].deal.id, 'new-30');
+    }
+  }
+});
+test('v5 pages past unmatched profiles and checks them again on a later tick; no in-memory-only claims', async t => {
+  const call = await runtime(t, digestFlags);
+  await call('/fixture', { now, source: alertSource([]) });
+  for (let n = 1; n <= 24; n++) await registerEditorial(call, n, 'apns', 'pro', true, alertSettings());
+  await call('/batch'); await call('/batch');
+  assert.equal((await call('/status')).deliveries.length, 0);
+  await call('/resetMemory');
+  await call('/fixture', { now: alertAt(20), source: alertSource() });
+  await call('/batch'); await call('/batch'); await call('/batch');
+  assert.equal(new Set((await call('/sent')).map(x => x.id)).size, 24);
+  await call('/resetMemory');
+  await call('/fixture', { now: alertAt(90), source: alertSource() });
+  await call('/batch');
+  assert.equal((await call('/sent')).length, 24);
+});
+
+test('v5 enabling after a skipped morning can deliver, switching back after a send cannot double send', async t => {
+  const call = await runtime(t, digestFlags);
+  const none = { ...alertSource([]), feed: { ...source.feed, deals: [] } };
+  await call('/fixture', { now, source: none });
+  await registerEditorial(call, 1, 'fcm', 'free', false, alertSettings(now, { personalAlerts: undefined }));
+  await call('/batch');
+  assert.equal((await call('/status')).deliveries[0].state, 'no_current_deal');
+  await call('/fixture', { now: alertAt(10), source: alertSource() });
+  await registerEditorial(call, 1, 'fcm', 'pro', false, alertSettings(alertAt(10)));
+  await Promise.all([call('/batch'),call('/batch')]);
+  assert.equal((await call('/sentCampaigns'))[0].type, 'personal_tip');
+  await registerEditorial(call, 1, 'fcm', 'free', false, alertSettings(alertAt(10) + 1, { personalAlerts: undefined }));
+  await call('/batch');
+  assert.equal((await call('/sent')).length, 1);
+});
+
+test('v5 a full week of eligible daily tips stays unique for Free and filtered Pro on both platforms', async t => {
+  const call = await runtime(t, digestFlags);
+  const installs = [];
+  for (const [i, provider] of ['apns', 'fcm'].entries()) {
+    installs.push(await registerEditorial(call, i + 1, provider, 'free', false, alertSettings(now, { personalAlerts: undefined })));
+    installs.push(await registerEditorial(call, i + 3, provider, 'pro', true, alertSettings(now, {
+      personalAlerts: { ...preferences, categories: ['food'], places: [], freeOnly: false },
+    })));
+  }
+  for (let d=0;d<7;d++) {
+    const clock = now + d * 86400000;
+    const offers = Array.from({ length: 7 }, (_, index) => ({ ...publicOffer, id: 'public-' + index }));
+    const current = { ...source, featured: { date: new Date(clock).toISOString().slice(0,10), dealId: null },
+      feed: { lastUpdated: new Date(clock).toISOString(), deals: offers } };
+    for (const offset of [0, 900000, 3600000, 9 * 3600000]) {
+      await call('/fixture', { now: clock + offset, source: current });
+      await call('/batch');
+    }
+    await call('/resetMemory');
+  }
+  const log = await call('/campaignLog');
+  assert.equal(log.length, 28);
+  for (const [index, installation] of installs.entries()) {
+    const deliveries = log.filter(entry => entry.installation === installation);
+    assert.equal(new Set(deliveries.map(entry => entry.day)).size, 7);
+    assert.equal(new Set(deliveries.map(entry => entry.deal.id)).size, 7);
+    assert.ok(deliveries.every(c => c.type === (index % 2 ? 'personal_tip' : 'daily_tip')));
+  }
+});
+
+
+test('registration conflicts are explicit after clock corrections and token rotation, revocation wins ties', async t => {
+  const call = await runtime(t);
+  const a = { ...device(1).body, revision: now + 240000 };
+  await call('/api/push/apns/register', a);
+  assert.equal((await call('/api/push/apns/unregister', { ...a, revision: now + 60000 }, 409)).ok, false);
+  await call('/api/push/apns/unregister', a);
+  await call('/api/push/apns/register', a, 409);
+  await call('/batch');
+  assert.equal((await call('/status')).devices[0].enabled, 0);
+  const b = { ...a, appDeviceId: device(2).body.appDeviceId, revision: now + 240010 };
+  await call('/api/push/apns/register', b);
+  await call('/api/push/apns/register', { ...a, revision: b.revision - 1 }, 409);
+  await call('/batch');
+  assert.deepEqual((await call('/sent')).map(x => x.id), [b.appDeviceId]);
+});
+
+test('returning to Pro daily does not repeat a prior personal alert for the same installation', async t => {
+  const call = await runtime(t);
+  await call('/fixture', { now, source: alertSource([]) });
+  await registerEditorial(call, 1, 'apns', 'pro', true, alertSettings(now, {
+    personalAlerts: { ...preferences, categories: ['food'], places: [], freeOnly: false },
+  }));
+  await call('/batch');
+  const first = (await call('/sentCampaigns'))[0];
+  assert.equal(first.type, 'personal_tip');
+  const tomorrow = now + 86400000;
+  await call('/fixture', { now: tomorrow, source: {
+    ...source, featured: { date: '2026-10-09', dealId: first.deal.id },
+    feed: { lastUpdated: new Date(tomorrow).toISOString(), deals: [first.deal] },
+  } });
+  for (const n of [1,2]) await call('/register', { ...device(n), body: { ...device(n).body, revision: tomorrow } });
+  await call('/batch');
+  const log = await call('/campaignLog');
+  assert.deepEqual(log.map(c => c.installation), [device(1).body.appDeviceId, device(2).body.appDeviceId]);
+  assert.ok((await call('/status')).deliveries.some(d => d.day === '2026-10-09' && d.state === 'repeat_suppressed'));
 });

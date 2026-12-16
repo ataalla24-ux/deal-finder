@@ -1,3 +1,4 @@
+import { withAlertPreferences } from './alert-preferences.js';
 import { selectNativeDailyDeal } from '../../scraper/native-weekly-utils.js';
 import { discoveryRejection, foodDiscoveryPriority } from '../../scraper/deal-discovery-policy.js';
 import { dailyAvailabilityReason, weeklyRedeemableDays } from '../../scraper/daily-featured-policy.js';
@@ -21,7 +22,7 @@ const isoDay = value => {
 const plainId = /^[\w-]{1,160}$/;
 const communityId = /^community:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const hours = /\b(?:[01]?\d|2[0-3]):[0-5]\d\s*(?:[-–—]|bis)\s*(?:[01]?\d|2[0-3]):[0-5]\d\b/i;
-export function pushDealExclusionReason(deal, now = Date.now(), weekly = false) {
+export function pushDealExclusionReason(deal, now = Date.now(), weekly = false, category = 'food') {
   const { day } = viennaClock(now);
   if (deal.hidden || ['removed', 'expired', 'invalid'].includes(deal.status) || ['removed', 'expired', 'invalid'].includes(deal.validity?.status)) return 'removed_or_expired';
   if (deal.campaignId || deal.isBusinessAdvertisement || deal.proOnly || deal.isProOnly || deal.requiresPro) return 'restricted';
@@ -34,7 +35,7 @@ export function pushDealExclusionReason(deal, now = Date.now(), weekly = false) 
       internal.test([deal.title, deal.brand, deal.description, deal.distance].join(' '))) return 'unsafe_copy';
   const rejection = discoveryRejection(deal);
   if (rejection) return rejection;
-  if (!foodDiscoveryPriority(deal)) return 'not_food_or_drink';
+  if (!['events', 'shopping', 'travel'].includes(category) && !foodDiscoveryPriority(deal)) return 'not_food_or_drink';
   const start = isoDay(deal.validFrom || deal.validOn);
   const end = isoDay(deal.validUntil || deal.validOn || deal.expires);
   if ((deal.validFrom || deal.validOn) && !start) return 'unverified_dates';
@@ -43,7 +44,8 @@ export function pushDealExclusionReason(deal, now = Date.now(), weekly = false) 
   if (start && (start > day || start > end)) return 'not_started';
   const timing = [deal.expiryDisplayText, deal.description, deal.title].join(' ');
   const restricted = /\b\d{1,2}[:.]\d{2}\s*(?:uhr|[-–]|bis)|\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|happy hour)\b/i;
-  if (restricted.test(timing)) {
+  // The v5 event selector checks the *start* of a concert, even without an end time.
+  if (category !== 'events' && restricted.test(timing)) {
     const range = timing.match(hours)?.[0];
     if (!range) return 'restricted_hours';
     const [opening, closing] = range.match(/\d{1,2}:\d{2}/g).map(t => t.padStart(5, '0'));
@@ -63,7 +65,7 @@ export function pushDealExclusionReason(deal, now = Date.now(), weekly = false) 
   return '';
 }
 
-export function eligiblePushDeals(feed, state, now = Date.now(), weeklyId = null) {
+export function eligiblePushDeals(feed, state, now = Date.now(), weeklyId = null, alertCategory = null) {
   const updated = Date.parse(feed?.lastUpdated);
   if (!Number.isFinite(updated) || now - updated > 36 * 3600000 || updated > now + 300000 ||
       state?.ok !== true || !Array.isArray(state.overrides) || !Array.isArray(feed?.deals)) return [];
@@ -73,7 +75,8 @@ export function eligiblePushDeals(feed, state, now = Date.now(), weeklyId = null
     const override = overrides.get(original.id);
     const deal = { ...original, ...Object.fromEntries(Object.entries(override || {}).filter(([, v]) => v !== '')),
       id: original.id, pipelineLifecycle: original.pipelineLifecycle, hidden: original.hidden || override?.hidden };
-    return pushDealExclusionReason(deal, now, weeklyId !== null) ? [] : [deal];
+    const category = alertCategory ? alertCategory(deal) : 'food';
+    return !category || pushDealExclusionReason(deal, now, weeklyId !== null, category) ? [] : [deal];
   });
 }
 
@@ -131,6 +134,21 @@ export function pickDigestDeals(feed, state, recentIds, now = Date.now(), type =
 
 export function campaignMessage(campaign, language = 'de') {
   const english = language === 'en';
+  if (campaign.kind === 'highlight' || campaign.profileId) {
+    // Keep even the proximity variant compact enough for a phone banner.
+    let title = english ? 'Your Vienna highlight' : 'Dein Wien-Highlight';
+    if (campaign.profileId) {
+      const nearby = campaign.nearby;
+      if (campaign.category === 'events') {
+        title = english ? (nearby ? 'Events nearby' : 'Your event tip')
+          : (nearby ? 'Event-Tipp im Umkreis' : 'Dein Event-Tipp');
+      } else {
+        title = english ? (nearby ? 'Deal nearby' : 'A deal for you')
+          : (nearby ? 'Deal im Umkreis' : 'Ein Deal für dich');
+      }
+    }
+    return { title, body: dailyMessage(campaign.deal, language, 'marketing_deal').body };
+  }
   if (campaign.kind === 'weekly') {
     const later = campaign.redeemDay > campaign.day;
     const label = later ? new Intl.DateTimeFormat(english ? 'en-GB' : 'de-AT', { weekday: 'long', timeZone: 'Europe/Vienna' })
@@ -163,14 +181,15 @@ export function campaignMessage(campaign, language = 'de') {
 }
 
 export function pushAudience(device, env, now = Date.now()) {
+  if (device.personalAlerts) return null; // Only the independent filtered path may send.
   if (viennaClock(now).hour === 18) {
-    return [3, 4].includes(device.policyVersion) && device.enabled && device.marketingEnabled === true &&
+    return [3, 4, 5].includes(device.policyVersion) && device.enabled && device.marketingEnabled === true &&
       ['free', 'pro', 'plus'].includes(device.plan) &&
       (device.plan === 'free' ? [1, 2].includes(device.consentVersion) : device.consentVersion === 2) &&
       env.MARKETING_PUSH_ENABLED === '1' && env.DIGEST_PUSH_ENABLED === '1' ? digestType(now) : null;
   }
   if (viennaClock(now).hour !== 9) return null;
-  if (device.policyVersion === 4 && device.enabled && device.marketingEnabled === true &&
+  if ([4, 5].includes(device.policyVersion) && device.enabled && device.marketingEnabled === true &&
       device.consentVersion === 3 && Number.isFinite(device.consentAt) && device.consentAt > 0 &&
       device.consentAt <= now + 300000 && ['free', 'pro', 'plus'].includes(device.plan) &&
       env.MARKETING_PUSH_ENABLED === '1') return 'daily_tip';
@@ -197,24 +216,27 @@ export function normalizePushRegistration(body, provider, now = Date.now()) {
   const app = provider === 'apns' ? body.bundleId : body.packageName;
   const token = String(body.token || '').trim();
   const installation = String(body.appDeviceId || '').trim();
+  // Simulator APNs tokens can be longer than the 32-byte hardware token.
+  // Use byte pairs within the transport limit for sandbox registrations only.
+  const apnsToken = body.pushEnvironment === 'sandbox' ? /^(?:[a-f0-9]{2}){32,128}$/i : /^[a-f0-9]{64}$/i;
   if (app !== PUSH_APP_ID || !/^[a-zA-Z0-9_-]{16,128}$/.test(installation) ||
-      !(provider === 'apns' ? /^[a-f0-9]{64}$/i : /^[a-zA-Z0-9_:\-]{32,4096}$/).test(token)) throw new Error('Invalid device registration');
+      !(provider === 'apns' ? apnsToken : /^[a-zA-Z0-9_:\-]{32,4096}$/).test(token)) throw new Error('Invalid device registration');
   const revision = Number(body.revision);
   if (!Number.isFinite(revision) || Math.abs(revision - now) > 10 * 60000) throw new Error('Invalid registration timestamp');
   const environments = provider === 'apns' ? ['sandbox', 'production'] : ['development', 'production'];
-  const compatible = [1, 2, 3, 4].includes(body.policyVersion) && environments.includes(body.pushEnvironment);
+  const compatible = [1, 2, 3, 4, 5].includes(body.policyVersion) && environments.includes(body.pushEnvironment);
   const dailyEnabled = compatible && body.notificationsEnabled === true && ['pro', 'plus'].includes(body.subscriptionPlan);
   // Missing fields, legacy registrations and OS permission alone never count as marketing consent.
-  const allowedConsents = { 2: [1], 3: [1, 2], 4: [1, 2, 3] };
+  const allowedConsents = { 2: [1], 3: [1, 2], 4: [1, 2, 3], 5: [1, 2, 3] };
   const marketingEnabled = compatible && body.marketingEnabled === true &&
     Boolean(allowedConsents[body.policyVersion]?.includes(body.marketingConsentVersion)) && Number.isFinite(body.marketingConsentAt) &&
     body.marketingConsentAt > 0 && body.marketingConsentAt <= now + 300000;
   const enabled = dailyEnabled || (marketingEnabled && (body.subscriptionPlan === 'free' ||
     ([2, 3].includes(body.marketingConsentVersion) && ['pro', 'plus'].includes(body.subscriptionPlan))));
-  return { provider, installation, token: provider === 'apns' ? token.toLowerCase() : token,
+  return withAlertPreferences({ provider, installation, token: provider === 'apns' ? token.toLowerCase() : token,
     plan: body.subscriptionPlan, enabled, dailyEnabled, marketingEnabled,
     policyVersion: body.policyVersion,
     consentVersion: marketingEnabled ? body.marketingConsentVersion : 0, consentAt: marketingEnabled ? body.marketingConsentAt : null,
     revision, language: body.language === 'en' ? 'en' : 'de',
-    environment: body.pushEnvironment, updated: now };
+    environment: body.pushEnvironment, updated: now }, body, now);
 }
