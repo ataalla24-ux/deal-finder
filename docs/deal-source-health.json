@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T16:16:28.400Z",
+  "generatedAt": "2026-12-16T16:20:03.460Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,16 +64,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 673,
-    "uniqueCandidates": 654,
-    "distinctCandidates": 662,
+    "totalCandidates": 675,
+    "uniqueCandidates": 656,
+    "distinctCandidates": 664,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 72,
-        "totalDeals": 97
+        "totalDeals": 99
       },
       {
         "sourceKey": "firecrawl4",
@@ -111,7 +111,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 59,
-        "totalDeals": 97
+        "totalDeals": 99
       },
       {
         "sourceKey": "joe",
@@ -128,18 +128,18 @@
     ],
     "topCoverageSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 68,
+        "totalDeals": 99,
+        "fresh1dCount": 19
+      },
+      {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
         "totalDeals": 139,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 65,
-        "totalDeals": 97,
-        "fresh1dCount": 16
       },
       {
         "sourceKey": "gastro2",
@@ -174,7 +174,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 72,
-        "totalDeals": 97
+        "totalDeals": 99
       },
       {
         "sourceKey": "food3",
@@ -199,8 +199,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 66,
-        "totalDeals": 97
+        "sourceWeightScore": 67,
+        "totalDeals": 99
       },
       {
         "sourceKey": "food3",
@@ -311,44 +311,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 97,
-      "uniqueDeals": 92,
+      "totalDeals": 99,
+      "uniqueDeals": 94,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 16,
-      "fresh7dCount": 85,
-      "viennaCount": 90,
-      "foodDrinkCount": 66,
-      "promoCount": 54,
+      "fresh1dCount": 19,
+      "fresh7dCount": 88,
+      "viennaCount": 92,
+      "foodDrinkCount": 67,
+      "promoCount": 55,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "☀️⛳ Perfektes Wetter für eine Runde Minigolf bei STROKE: 18 Bahnen, so viele Runden ihr wollt, und Kaffee oder Tee im Dome gibt's gratis daz",
-        "Hühner Döner nur 4,95 € Steak Döner nur 5,95 € Ab 14:00 Währinger Str",
-        "🍽️ 5 Gerichte zur Auswahl – inklusive Suppe für nur € 14,90!"
+        "20 % Rabatt auf Speisen & Getränke: gilt bei Online-Reservierungen für 28",
+        "Gratis-Entwurf in 48 h",
+        "Österreichs erster Grießbrei Spot - griessinger.official *Empfehlung 📍Heinestraße 3, 1020 Wien Tasting Special: 3 Mini Bowls für 9,90 Schül"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-16T14:55:24.305Z",
-        "finishedAt": "2026-12-16T15:02:08.627Z",
-        "observedAt": "2026-12-16T15:02:08.627Z",
+        "startedAt": "2026-12-16T16:10:18.140Z",
+        "finishedAt": "2026-12-16T16:17:11.688Z",
+        "observedAt": "2026-12-16T16:17:11.688Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 275,
-          "freshlyVerified": 10,
-          "retained": 87,
-          "newCollectorIds": 0
+          "freshPostsFetched": 821,
+          "freshlyVerified": 16,
+          "retained": 83,
+          "newCollectorIds": 3
         },
-        "lastSuccessfulAt": "2026-12-16T15:02:08.627Z"
+        "lastSuccessfulAt": "2026-12-16T16:17:11.688Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 3,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 96,
@@ -363,15 +363,15 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.6,
+      "averageQualityScore": 86.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 55
+          "count": 56
         },
         {
           "value": "shopping",
-          "count": 19
+          "count": 20
         },
         {
           "value": "kaffee",
@@ -393,11 +393,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 67
+          "count": 68
         },
         {
           "value": "gratis",
-          "count": 26
+          "count": 27
         },
         {
           "value": "freebie",
@@ -407,9 +407,9 @@
       "issues": [],
       "healthScore": 72,
       "missionFitScore": 59,
-      "coverageScore": 65,
+      "coverageScore": 68,
       "precisionScore": 72,
-      "sourceWeightScore": 66
+      "sourceWeightScore": 67
     },
     {
       "sourceKey": "firecrawl4",
