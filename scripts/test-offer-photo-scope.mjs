@@ -72,6 +72,9 @@ test('one replaced message waits for its own reaction, without posting twice',as
   const recovered=await refreshPendingDealPhoto(draft,{...options,readThread});
   assert.equal(recovered.deal.slackTs,'23.01');
   assert.equal(recovered.deal.pendingDealImage.supersedesSlackMessageTs,draft.slackTs);
+  const partial={botUserId:'bot',messages:[{...readThread.messages[0],
+    text:'Bildvorschau nach Bearbeitung erneuert. Bitte die neue Deal-Nachricht prüfen.'}]};
+  assert.equal((await refreshPendingDealPhoto(draft,{...options,readThread:partial})).reason,'photo-thread-ambiguous');
   current.edited={ts:'24.0'};
   assert.equal((await refreshPendingDealPhoto(draft,{...options,readThread})).status,'unavailable');
   assert.deepEqual(calls,['chat.update','chat.postMessage']);

@@ -139,6 +139,10 @@ export async function refreshPendingDealPhoto(deal,{
       if (replies.length>1 || replies.some(m=>m.edited || !m.text?.includes('Bitte Foto und Angebot prüfen')))
         return unavailable('photo-thread-ambiguous');
       reconciled=replies[0] || null;
+      // An updated original without a verifiable replacement can indicate
+      // incomplete history or a lost response. Never send a second copy.
+      if (!reconciled && original.text?.startsWith('Bildvorschau nach Bearbeitung erneuert.'))
+        return unavailable('photo-thread-ambiguous');
     }
   }
   if (!checkpoint && !reconciled && !await supersede()) return unavailable('slack-update-failed');
