@@ -114,6 +114,42 @@ export function dailyAccountTarget(accounts, config, state, now) {
   return Math.min(cap, Math.max(64, Math.ceil(accounts.length / 7), Math.ceil(summary.remaining / slots)));
 }
 
+// Only re-order already selected, as yet unattempted merchants. Lift at most
+// one per ten ordinary positions, leaving the first three and every reserved
+// position in place. No extra admissions, changed identities or retry slots.
+function preferWebsiteAlternatives(selected, usernames, attemptedAt, now) {
+  if (!usernames?.size) return selected;
+  const slots = [];
+  selected.forEach((row, index) => {
+    if (['first-check','food-rotation'].includes(row.selectionLane)
+        && !Object.hasOwn(attemptedAt, row.username) && !isViennaFoodGuide(row)
+        && inferInstagramAccountRole(row) === 'merchant' && !row.graphRotationReplacement
+        && !merchantFocus(row, now)) slots.push(index);
+  });
+  for (let block = 0; block + 10 <= slots.length; block += 10) {
+    const target = slots[block + 3];
+    if (usernames.has(selected[target].username)) continue;
+    for (let next = block + 4; next < slots.length; next++) {
+      const source = slots[next], candidate = selected[source];
+      if (candidate.selectionLane !== selected[target].selectionLane || !usernames.has(candidate.username)
+          || !candidate.origins?.includes('vienna-directory')
+          || (manual(candidate).rejected >= 3 && !manual(candidate).approved)) continue;
+      // Keep all other merchants in their original relative order in this
+      // lane, so a truncated provider window cannot push one to the tail.
+      let destination = source;
+      for (let before = next - 1; before >= block + 3; before--) {
+        const index = slots[before];
+        if (selected[index].selectionLane !== candidate.selectionLane) continue;
+        selected[destination] = selected[index];
+        destination = index;
+      }
+      selected[target] = candidate;
+      break;
+    }
+  }
+  return selected;
+}
+
 export function selectCoverageAccounts(accounts, config, state = {}, now = new Date()) {
   if (config.dailyCoverage && config.coverageMode && config.foodSourcesOnly) {
     const { summary, details, attemptedAt } = dailyCoverage({ accounts, performance:state.accountPerformance,
@@ -164,7 +200,7 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
       const pool = group.filter(row => !admitted.has(row.username));
       if (pool.length) regular.push(...rankCoverageAccounts(pool, { ...config, maxAccountsPerRun:slots }, state, now, group !== repeat));
     }
-    if (!priority.length) return regular;
+    if (!priority.length) return preferWebsiteAlternatives(regular, config.websiteAlternatives, attemptedAt, now);
     const result = [];
     for (const account of priority) {
       if (result.length >= limit) break;
@@ -175,7 +211,7 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
       }
       if (result.length < limit) result.push({ ...account, selectionLane:'vienna-food-guide' });
     }
-    return [...result, ...regular].slice(0,limit);
+    return preferWebsiteAlternatives([...result, ...regular].slice(0, limit), config.websiteAlternatives, attemptedAt, now);
   }
   return rankCoverageAccounts(accounts, config, state, now, false);
 }

@@ -94,13 +94,23 @@ const conditionText = {
   'happy-hour': /\bhappy[-\s]?hours?\b/i,
 };
 
+// A previously observed final URL can be deeper than the normal offer links.
+// Check the leaf for qualifications without treating it as a new crawl target.
+function recoveredBenefitKind(value) {
+  const url = new URL(value);
+  const leaf = url.pathname.split('/').filter(Boolean).at(-1) || '';
+  return merchantBenefitKind(value) || merchantBenefitKind(url.origin + '/' + leaf)
+    || (/^treue$/i.test(leaf) ? 'loyalty' : '');
+}
+
 // For time-limited promotions keep the title, prices, hours and expiry in one
 // visible card. Don't climb to a parent that might contain another promotion.
+const promotionCards = 'article,.offer,.offer-card,.promotion-card,.deal-card,.lunch-card,.happy-hour-card,.aktion';
 function promotionCardSelector($) {
   const marker = 'data-ff-offer-block';
   $('[' + marker + ']').removeAttr(marker);
   $('nav,footer,header').remove();
-  const cards = 'article,.offer,.offer-card,.promotion-card,.deal-card,.lunch-card,.happy-hour-card,.aktion';
+  const cards = promotionCards;
   const headings = 'h1,h2,h3,h4,h5,h6';
   const explicit = $(cards);
   // Keep the surrounding block even for a standalone paragraph. A sibling
@@ -341,6 +351,8 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
 
 export function extractMerchantOfferCandidates(html, task, now) {
   const homepage = task.pageKind === 'homepage';
+  const recovered = task.recoveredHomepage === true;
+  if (recovered && (!homepage || task.url !== task.merchant?.website || merchantCoverageWebsite(task.url) !== task.url)) return [];
   if (homepage && (!canonicalHomepageUrl(task.url, task.merchant?.website)
     || !(Date.parse(task.merchant?.observedAt) >= +now - 45 * DAY)
     || Date.parse(task.merchant.observedAt) > +now)) return [];
@@ -349,16 +361,30 @@ export function extractMerchantOfferCandidates(html, task, now) {
     url: task.url, allowedHosts: [new URL(task.url).hostname], category: 'essen' };
   const url = new URL(task.url);
   if (task.curated && !curatedMerchantTask(task.url)) return [];
-  const benefitKind = !homepage && merchantBenefitKind(task.url);
-  const promotion = ['lunch', 'happy-hour', 'promotion'].includes(benefitKind)
+  // An alternate address is read in a homepage slot, but may point directly
+  // at an offer. Apply both the homepage and promotion checks in that case.
+  const benefitKind = recovered ? recoveredBenefitKind(task.url) : !homepage && merchantBenefitKind(task.url);
+  const promotion = recovered || ['lunch', 'happy-hour', 'promotion'].includes(benefitKind)
     || (!homepage && !benefitKind && /\/(?:aktionen|(?:tages|wochen)?angebote?)(?:\.html?)?\/?$/i.test(url.pathname));
   if ((task.benefitKind && task.benefitKind !== benefitKind)
     || (task.chainPage && !directChainPages(task.merchant).includes(task.url))) return [];
   let weekdayOffer;
   if (benefitKind || promotion) {
     const $ = load(html);
+    if (recovered) {
+      // Discard the whole card when a child marks it as withdrawn. Removing
+      // only an expired badge could leave a seemingly current headline.
+      const inactive = $('.expired,.inactive,.sold-out,[data-status="expired" i],[data-status="inactive" i],[data-status="sold-out" i]');
+      inactive.parents(promotionCards).remove();
+      $('[style]').filter((_, el) => /(?:^|;)\s*opacity\s*:\s*0(?:\.0+)?\s*(?:!important\s*)?(?:;|$)/i.test($(el).attr('style'))).remove();
+    }
     $('script,style,template,noscript,[hidden],[inert],[aria-hidden="true" i],.hidden,.d-none,.expired,.inactive,.sold-out,[data-status="expired" i],[data-status="inactive" i],[data-status="sold-out" i]').remove();
     $('[style]').filter((_, el) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(el).attr('style'))).remove();
+    if (recovered) {
+      const notices = $('body').clone();
+      notices.find(promotionCards).remove();
+      if (unavailableOffer.test(foodText(notices.text()))) return [];
+    }
     if (task.url === 'https://akakiko.at/angebot') {
       weekdayOffer = akakikoDayOffer($, now);
       if (!weekdayOffer) return [];
@@ -439,6 +465,7 @@ export function extractMerchantOfferCandidates(html, task, now) {
         website: task.merchant.website, address: task.merchant.address, sourceUrl: task.merchant.sourceUrl,
         observedAt: task.merchant.observedAt }, candidateLane: 'merchant-website-review',
         ...(task.curated ? { merchantLeadSource: 'official-offer-page' } : {}),
+        ...(recovered ? { recoveredHomepage: true } : {}),
         ...(benefitKind ? { benefitKind } : {}),
         ...(weekdayOffer ? { weekdaySourceText: weekdayOffer.original } : {}),
         ...(homepage ? { discoveryPageKind: 'homepage' } : {}) },
@@ -470,11 +497,27 @@ export function currentMerchantCandidates(state, now, websiteState = {}) {
       : !Number.isFinite(Date.parse(deal.validUntil)) || Date.parse(deal.validUntil) >= +now);
 }
 
+function currentRecoveryEvidence(deal, now) {
+  const e = deal.evidence;
+  const text = e.textSample;
+  if (e.recoveredHomepage !== true || e.discoveryPageKind !== 'homepage' || deal.reviewRequired !== true
+    || !deal.url || deal.url !== e.directoryLead?.website || merchantCoverageWebsite(deal.url) !== deal.url
+    || typeof text !== 'string' || text !== deal.description || e.contentHash !== createHash('sha256').update(text).digest('hex')
+    || (e.offerTiming?.validUntil || '') !== (deal.validUntil || '') || (e.offerTiming?.validFrom || '') !== (deal.validFrom || '')
+    || unavailableOffer.test(text) || misleadingPromotion(deal)) return false;
+  const kind = recoveredBenefitKind(deal.url);
+  if ((e.benefitKind || '') !== kind || (conditionText[kind] && !conditionText[kind].test(text))) return false;
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(now);
+  return [deal.validUntil, deal.validOn].every(value => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value) && value >= today));
+}
+
 export function isMerchantWebsiteReview(deal, now = new Date()) {
   const evidence = deal?.evidence;
   const checked = Date.parse(evidence?.checkedAt);
   return deal?.originSource === 'vienna-merchant-website'
     && evidence?.source === 'official-merchant-page'
+    && (!Object.hasOwn(evidence, 'recoveredHomepage') || currentRecoveryEvidence(deal, now))
     && evidence?.candidateLane === 'merchant-website-review' && Boolean(merchantOfferTitle(deal)) && currentDayOffer(deal, now)
     && Number.isFinite(checked) && checked <= +now && checked >= +now - 8 * DAY
     && Boolean(evidence?.discoveryPageKind === 'homepage'

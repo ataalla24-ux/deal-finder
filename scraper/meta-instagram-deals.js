@@ -4,6 +4,9 @@ import { currentOriginalOffer, graphOriginalRecord } from './current-original-of
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
 import { selectDiscoveryAccounts } from './vienna-merchant-discovery.js';
+import { dailyPath, mergeDaily } from './vienna-daily-plan.js';
+import { readResearchInputs, researchLocations } from './vienna-location-research.js';
+import { instagramRecovery } from './vienna-recovery-instagram.js';
 import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary, dailyAccountTarget } from './instagram-source-scheduler.js';
 import { dailyCoverage, coverageDay, coverageUsername } from './instagram-daily-coverage.js';
 import { reviewedFoodGuides, moderatedFoodBloggers } from './instagram-food-bloggers.js';
@@ -2296,6 +2299,23 @@ export function retainMetaOutbox(current, previous, now = new Date(), rejectedId
   return [...byId.values()];
 }
 
+// Optional local-only order hints. An unavailable or malformed snapshot must
+// leave the original rotation intact, never create a new discovery source.
+export function loadWebsiteAlternatives(read, now) {
+  try {
+    const homes = read('reviews/vienna-merchant-website-state.json');
+    if (!homes || typeof homes !== 'object' || Array.isArray(homes)) return null;
+    const state = { ...homes };
+    const inputs = readResearchInputs(read);
+    if (!Array.isArray(inputs.moderation.blockedUrls) || !Array.isArray(inputs.registry.accounts)) return null;
+    mergeDaily(read(dailyPath), state, {}, now);
+    const research = researchLocations(read('reviews/vienna-merchant-directory.json'), inputs, now);
+    return instagramRecovery({ ...research, state, discovery:read('docs/vienna-discovery-accounts.json'), now });
+  } catch {
+    return null;
+  }
+}
+
 export function graphAccountCatalog(config, paths, state) {
   const loadedAccounts = loadAccountCatalog(config, paths, {
     ...state,
@@ -2360,6 +2380,9 @@ export async function runMetaInstagramCollector(options = {}) {
     : null;
   const { loadedAccounts, sourceSelection } = graphAccountCatalog(config, options.paths || {}, state);
   const accountCatalog = sourceSelection.accounts;
+  const localAlternatives = config.dailyCoverage && config.instagramAccessToken && !options.paths
+    ? loadWebsiteAlternatives(file => readJson(path.join(ROOT, file), null), now) : null;
+  if (localAlternatives) config.websiteAlternatives = localAlternatives.usernames;
   config.accountRoleIndex = buildInstagramRoleIndex(accountCatalog);
   const configured = {
     adLibrary: Boolean(config.adLibraryToken),
@@ -2792,6 +2815,14 @@ export async function runMetaInstagramCollector(options = {}) {
       const {day,summary,previousDay,attemptedAt} = dailyCoverage({accounts:accountCatalog,
         performance, failures, now:at, previous:nextState.dailyCoverage, attempts, successes, receipts});
       report.accountCoverage.daily = {day,summary,previousDay};
+      if (localAlternatives) {
+        const accounts = accountCatalog.filter(row => config.websiteAlternatives.has(row.username)
+          && row.origins?.includes('vienna-directory') && inferInstagramAccountRole(row) === 'merchant');
+        const {summary:coverage} = dailyCoverage({accounts, performance, failures, now:at,
+          previous:nextState.dailyCoverage, attempts, successes, receipts});
+        report.accountCoverage.websiteAlternatives = {day, profiles:coverage.total, checked:coverage.checked,
+          paused:coverage.paused, remaining:coverage.remaining, run:coverage.run};
+      }
       nextState.dailyCoverage = {day,summary,previousDay,attemptedAt};
     }
   }

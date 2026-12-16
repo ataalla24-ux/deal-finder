@@ -252,7 +252,7 @@ function linkedInstagramProfiles($, pageUrl, profiles) {
   });
 }
 
-export function extractMerchantLinks(html, pageUrl) {
+export function extractMerchantLinks(html, pageUrl, menuLink) {
   const $ = load(html);
   // parse5 places template children in a detached fragment, outside closest().
   $('template').remove();
@@ -285,7 +285,12 @@ export function extractMerchantLinks(html, pageUrl) {
         if (profile && links.size < 10 && isProfileLink(platform)) links.add(profile);
       }
       if (url.origin !== new URL(pageUrl).origin) return;
-      if (offers.size >= 10 || link.is('[download],[rel~="nofollow" i]') || link.closest('[hidden],[inert],template').length) return;
+      if (link.is('[download],[rel~="nofollow" i]') || link.closest('[hidden],[inert],template').length) return;
+      if (menuLink && !link.closest('article,blockquote,[aria-hidden="true"]').length
+        && !link.parents().addBack().filter('[style]').toArray().some(el =>
+          /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')))
+        && !/(?:^|\/)(?:\.|%2e){1,2}\//i.test(link.attr('href'))) menuLink(url.href);
+      if (offers.size >= 10) return;
       const offer = canonicalOfferUrl(url.href, pageUrl);
       if (offer && offer.replace(/\/$/, '') !== pageUrl.replace(/\/$/, '')
         && !offers.has(offer.endsWith('/') ? offer.slice(0, -1) : offer + '/')) offers.add(offer);

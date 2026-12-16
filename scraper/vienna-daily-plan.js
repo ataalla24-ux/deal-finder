@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { merchantBenefitKind, sameResearchProof } from './vienna-merchant-discovery.js';
 import { selectMerchantOfferPages, merchantPageDueAt } from './merchant-offer-discovery.js';
-import { merchantFailureRecovery } from './merchant-source-recovery.js';
+import { merchantFailureRecovery, merchantFailureDiagnostics } from './merchant-source-recovery.js';
+import { recoveryRoutes } from './vienna-recovery.js';
+import { instagramRecovery } from './vienna-recovery-instagram.js';
 import { researchUrl, siteRestrictions } from './vienna-location-research.js';
 import { siteHost, centrePagePlan } from './centre-merchant-pages.js';
 
@@ -27,8 +29,11 @@ function deferral(row,home,now) {
   if(!(until>+now)) return;
   const reason=row.failureKind || merchantFailureRecovery({message:row.reason,httpStatus:row.httpStatus},
     undefined,new Date(row.checkedAt),home).failureKind;
-  return {until,reason:failureKinds.has(reason)?reason:'source-unavailable'};
+  return {until,reason:failureKinds.has(reason)?reason:'source-unavailable',...merchantFailureDiagnostics(row)};
 }
+
+const increment=(counts,k)=>{ counts[k]=(counts[k]||0)+1; };
+const detailKey=r=>r.failurePhase+'/'+r.failureDetail;
 
 // Only a daily worker's own first failed read on the exact URL is eligible
 // for one more try today. Failed ordinary scans and aliases are never replayed.
@@ -116,10 +121,15 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   const centre=centrePagePlan(sources,state,offerState,powerReport,now);
   const homeSources=new Map(sources.filter(s=>s.kind==='food').map(s=>[s.website,s]));
   const pinnedPaths=new Map([...homeSources.values()].map(s=>[pathKey(s.website),s]));
-  const owners=new Set(), homes=[], retries=[];
+  const owners=new Set(), homes=[], retries=[], menus=[];
+  const routes=recoveryRoutes({directory,state,offerState,inputs,now,allowed:research.allowed});
+  const ig=instagramRecovery({directory,state,discovery:inputs.discovery||{},now,
+    allowed:research.allowed,blocked:research.blocked||new Set()});
+  const alternate={heldWithTarget:0,heldWithProfile:0,heldWithEither:0,proposed:{},
+    planned:{},attempted:{},successful:{},menuPagesDue:0};
   const report={day:localDay,slot,urls:homepageMerchants.size,paths:groups.size,excluded,
     aliases:homepageMerchants.size-excluded-groups.size,ambiguous:0,otherCollector:0,held:0,
-    checked:0,readable:0,remaining:0,offersDue:0,heldReasons:{},
+    checked:0,readable:0,remaining:0,offersDue:0,heldReasons:{},heldDetails:{},alternate,
     holdsExpiringToday:0,earliestHoldExpiry:null,recovery:{due:0,selected:0,attempted:0,successful:0}};
   for(const [key,entries] of groups) {
     const ambiguous=entries.some(([,m])=>!m) || new Set(entries.map(([,m])=>m?.name.trim().toLowerCase())).size>1;
@@ -133,10 +143,27 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     if(owner) owners.add(url);
     const managed=power.has(key) || (centre.managedPath(url) && !pinned);
     const task={url,homepageMerchant:owner,...(pinned?{pinnedFood:true}:{})};
-    if(touched.has(key)) {
+    // Both endpoints must be eligible. Never change host/path in the middle
+    // of a read or use an alternate to escape a refusal, cooldown or lock.
+    const choices=owner && !managed && !pinned ? (routes.get(url)||[]).filter(r=>
+      !power.has(pathKey(r.url)) && !centre.managedPath(r.url) && !pinnedPaths.has(pathKey(r.url))) : [];
+    const secondary=choices.length>0 && state[url]?.status==='ok';
+    const route=secondary ? choices.filter(r=>r.kind==='menu' && !touched.has(pathKey(r.url)) && eligible(r.url))
+      .sort((a,b)=>(Date.parse(state[a.url]?.checkedAt)||0)-(Date.parse(state[b.url]?.checkedAt)||0))[0] : choices[0];
+    const targetKey=route && pathKey(route.url);
+    const routed=route && {url:route.url,route,homepageMerchant:{...owner,website:route.url}};
+    if(secondary && route && eligible(url))
+      menus.push({...routed,extraMenu:true});
+    const visitedAlternate=route && !secondary && touched.has(targetKey)
+      && state[route.url]===touched.get(targetKey);
+    if(touched.has(key) || visitedAlternate) {
       report.checked++;
-      const row=touched.get(key);
+      const row=touched.get(key) || touched.get(targetKey);
       if(row.status==='ok') report.readable++;
+      else if(visitedAlternate && row===state[route.url] && !multipleToday.has(targetKey)
+        && retryDue(row,route.url,ledger,now) && eligible(url) && eligible(route.url)) {
+        retries.push({...routed,dailyRetry:true});
+      }
       else if(!managed && !multipleToday.has(key) && row===state[url] && retryDue(row,url,ledger,now)
         && eligible(url) && (!pinned || research.allowed(url,pinned))) {
         retries.push({...task,dailyRetry:true});
@@ -144,13 +171,23 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
       continue;
     }
     if(managed) { report.otherCollector++; continue; }
-    if(!eligible(url) || (pinned && !research.allowed(url,pinned))) {
+    const blockedTarget=route && !secondary && (!eligible(route.url) || touched.has(targetKey));
+    if(!eligible(url) || blockedTarget || (pinned && !research.allowed(url,pinned))) {
       report.held++;
-      const delay=delays.get(key);
+      const delay=[delays.get(key),blockedTarget && delays.get(targetKey)]
+        .filter(Boolean).sort((a,b)=>b.until-a.until)[0];
+      const profile=owner && ig.websites.has(url);
+      if(route) {
+        alternate.heldWithTarget++;
+        increment(alternate.proposed,route.kind);
+      }
+      if(profile) alternate.heldWithProfile++;
+      if(route || profile) alternate.heldWithEither++;
       const reason=delay?.reason || (unsafeHosts.has(siteHost(url))?'invalid-state':
         !confirmed(url) || rules.paused(url)?'host-or-reservation':'other-source-rule');
       report.heldReasons[reason]=(report.heldReasons[reason]||0)+1;
       if(delay) {
+        increment(report.heldDetails,detailKey(delay));
         if(day(delay.until)===localDay) report.holdsExpiringToday++;
         if(!report.earliestHoldExpiry || delay.until<Date.parse(report.earliestHoldExpiry))
           report.earliestHoldExpiry=new Date(delay.until).toISOString();
@@ -159,7 +196,7 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     }
     // Pin the reviewed tenant URL even for directory aliases. Never use an
     // alias or the centre catalogue to supply a different venue's identity.
-    homes.push(task);
+    homes.push(route && !secondary ? routed : task);
   }
   const offers=selectMerchantOfferPages(directory,state,offerState,now,0,powerReport,[],{
     daily:true,allowPage:(url,m)=>owners.has(m.website) && eligible(url) && research.allowed(url,m)
@@ -208,6 +245,21 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     used.add(host);
     report.recovery.selected++;
   }
+  // Extra HTML menus use the same spare share as retries, after ordinary
+  // homepages, offers and due retries. A menu is not another merchant.
+  alternate.menuPagesDue=menus.length;
+  menus.sort((a,b)=>(Date.parse(state[a.url]?.checkedAt)||0)-(Date.parse(state[b.url]?.checkedAt)||0)
+    || a.url.localeCompare(b.url));
+  let spare=Math.floor(cap/20)-report.recovery.selected;
+  for(const menu of menus) {
+    if(spare<=0 || tasks.length>=cap) break;
+    const host=siteHost(menu.url);
+    if(used.has(host)) continue;
+    tasks.push(menu);
+    used.add(host);
+    spare--;
+  }
+  for(const task of tasks) if(task.route) increment(alternate.planned,task.route.kind);
   report.selectedHomes=count(tasks);
   report.selectedOffers=tasks.length-report.selectedHomes;
   return {tasks,report,slot,localDay};
@@ -228,32 +280,45 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
   const report=out.report={...reservation.report,status:'completed',recovery:{...reservation.report.recovery}};
   const run={runs:1,attempted:completed.length,successful:0,failed:0,blocked:0,conditional:metrics.conditional,
     identical:metrics.identical,parsed:0,offerChanges:0,reviewCandidates:0};
-  for (const {url,merchant,dailyRetry} of completed) {
+  const failures={};
+  if(report.alternate) report.alternate=structuredClone(report.alternate);
+  for (const {url,merchant,dailyRetry,route,extraMenu} of completed) {
     const row=(merchant?offerState:state)[url];
     (merchant?out.offers:out.websites)[url]=row;
+    if(route) {
+      increment(report.alternate.attempted,route.kind);
+      if(row.status==='ok') increment(report.alternate.successful,route.kind);
+    }
     if(dailyRetry) {
       // The first attempt already counted this path. Only a new success can
       // increase readability. Keep the retry marker off cacheable successes.
       report.recovery.attempted++;
       if(row.status==='ok') report.recovery.successful++;
       else out.websites[url]={...row,dailyRetryDay:report.day};
-    } else if(!merchant) { report.checked++; report.remaining--; }
-    else report.offersDue--;
+    } else if(merchant) report.offersDue--;
+    else if(!extraMenu) { report.checked++; report.remaining--; }
     if(row.status==='ok') {
       run.successful++;
-      if(!merchant) report.readable++;
+      if(!merchant && !extraMenu) report.readable++;
       if(!row.unchangedChecks && (row.deals||row.homepageDeals||[]).length) {
         run.offerChanges++;
         run.reviewCandidates+=(row.deals||row.homepageDeals).length;
       }
     } else {
       run.failed++;
+      increment(failures,detailKey(merchantFailureDiagnostics(row)));
       if(['access-paused','policy-deferred'].includes(row.failureKind)) run.blocked++;
     }
   }
   run.parsed=run.successful-run.conditional-run.identical;
   run.notStarted=report.selectedHomes+report.selectedOffers-run.attempted;
   report.run=run;
+  report.failureDetails=failures;
+  report.unreadable=report.checked-report.readable;
+  report.open=report.held+report.remaining+report.unreadable;
+  report.failureTotals={...(ledger.report?.day===report.day?ledger.report.failureTotals:{})};
+  for(const [code,n] of Object.entries(failures))
+    report.failureTotals[code]=(report.failureTotals[code]||0)+n;
   report.unconfirmedHosts=out.unconfirmed.length;
   report.totals=Object.fromEntries(Object.entries(run).map(([k,n])=>[k,n+(report.totals?.[k]||0)]));
   report.recoveryTotals=Object.fromEntries(['attempted','successful'].map(k=>[k,report.recovery[k]+(report.recoveryTotals?.[k]||0)]));
@@ -270,6 +335,8 @@ export function stableDeals(row,previous,at) {
       && d.evidence?.contentHash && d.evidence.contentHash===deal.evidence?.contentHash
       && d.title===deal.title && d.validUntil===deal.validUntil && d.validFrom===deal.validFrom && d.validOn===deal.validOn
       && d.evidence.weekdaySourceText===deal.evidence.weekdaySourceText
+      && d.evidence.recoveredHomepage===deal.evidence.recoveredHomepage
+      && d.evidence.benefitKind===deal.evidence.benefitKind
       && (!d.evidence.weekdaySourceText || today(d.evidence.checkedAt,at))
       && JSON.stringify(d.evidence.directoryLead)===JSON.stringify(deal.evidence.directoryLead));
     return old && Date.parse(old.evidence.checkedAt)>=+at-7*86400000 && Date.parse(old.evidence.checkedAt)<=+at ? old : deal;

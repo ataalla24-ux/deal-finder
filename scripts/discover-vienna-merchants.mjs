@@ -1,4 +1,5 @@
 import { dailyCache } from '../scraper/vienna-daily-cache.js';
+import { recoveryMenuUrl } from '../scraper/vienna-recovery-targets.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
 import { dailyPath, mergeDaily, dailyPlan, reserveDaily, finishDaily, stableDeals } from '../scraper/vienna-daily-plan.js';
 import fs from 'node:fs';
@@ -38,14 +39,27 @@ export function publicIPv4(address) {
   return !(a === 0 || a === 10 || a === 127 || a >= 224 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31 || a === 192 && [0,168].includes(b) || a === 100 && b >= 64 && b <= 127 || a === 198 && [18,19,51].includes(b) || a === 203 && b === 0);
 }
 
+// Explain a rejected redirect without retaining the destination in the receipt.
+function redirectError(from, destination) {
+  try {
+    const source = new URL(from), target = new URL(destination);
+    if (source.origin !== target.origin) {
+      const www = source.protocol === target.protocol && source.port === target.port
+        && coverageHostname(source) === coverageHostname(target);
+      return new Error(www ? 'WWW redirect deferred' : 'Cross-origin offer redirect deferred');
+    }
+    return new Error('Redirect path deferred');
+  } catch { return new Error('Merchant redirect policy deferred'); }
+}
+
 // Pin a public DNS result for the connection; validate each redirect separately.
 export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}, asPdf = false) {
   const normalized = merchantWebsite(value);
   if (!normalized || hops > 3 || /(^|\.)westfield\./i.test(new URL(normalized).hostname))
-    throw new Error('Blocked URL or redirect limit');
+    throw new Error(hops > 3 ? 'Redirect limit deferred' : 'Blocked URL');
   const url = new URL(normalized);
-  if (allowedOrigin && url.origin !== allowedOrigin) throw new Error('Cross-origin offer redirect deferred');
-  if (!allowedPath(url.href)) throw new Error('Robots redirect policy deferred');
+  if (allowedOrigin && url.origin !== allowedOrigin) throw redirectError(allowedOrigin, url);
+  if (!allowedPath(url.href)) throw new Error(hops ? 'Redirect path deferred' : 'Robots redirect policy deferred');
   const addresses = await Promise.race([resolve4(url.hostname), new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('DNS timeout')), 5000); timer.unref(); })]);
   if (!addresses.length || !addresses.every(publicIPv4)) throw new Error('Non-public destination');
   const response = await new Promise((resolve, reject) => {
@@ -65,7 +79,16 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
   if ([301,302,303,307,308].includes(response.status)) {
     if (response.headers['retry-after']) return response;
     if (!response.headers.location) throw new Error('Redirect policy deferred');
-    return fetchMerchantPage(new URL(response.headers.location, url).href, hops + 1, allowedOrigin, allowedPath,{},asPdf);
+    const next=new URL(response.headers.location,url);
+    if(!hops && allowedOrigin && next.origin!==allowedOrigin && [301,308].includes(response.status)
+      && !url.search && !url.hash && !next.username && !next.password && !next.port
+      && next.protocol==='https:' && next.pathname===url.pathname && !next.search && !next.hash
+      && (url.hostname==='www.'+next.hostname || next.hostname==='www.'+url.hostname)) {
+      // Reject this redirect. Retain one bit about an exact permanent www
+      // change, never its raw Location or a license to follow it.
+      throw Object.assign(redirectError(url,next),{permanentWww:true});
+    }
+    return fetchMerchantPage(next.href, hops + 1, allowedOrigin, allowedPath,{},asPdf);
   }
   return response;
 }
@@ -106,7 +129,8 @@ function coverageLinks(links, pageUrl, observedAt, basis) {
     const profiles = boundedLinks(links.socialLinks?.[platform], 10, value => merchantCoverageProfile(value, platform));
     return profiles.length ? [[platform, profiles]] : [];
   }));
-  return { pageUrl, observedAt, handles, offerUrls, socialLinks, basis };
+  const menuUrls=boundedLinks(links.menuUrls,3,u=>recoveryMenuUrl(u,pageUrl));
+  return { pageUrl, observedAt, handles, offerUrls, socialLinks, basis, ...(menuUrls.length?{menuUrls}:{}) };
 }
 
 function coverageHistory(row, url, now) {
@@ -147,7 +171,11 @@ export async function runDiscovery(options = {}) {
   const legacyHomes=read(homepageFile,{}), legacyOffers=read(offerFile,{});
   const state = {...legacyHomes}, offerState = {...legacyOffers};
   const powerReport = read('docs/power-scraper-report.json', {});
-  const inputs = options.research ?? readResearchInputs(read);
+  const inputs = {...(options.research ?? readResearchInputs(read))};
+  if(daily) {
+    inputs.hints ??= read('reviews/vienna-search-hints.json',{});
+    inputs.discovery ??= read('docs/vienna-discovery-accounts.json',{});
+  }
   if (!options.read && (!Array.isArray(inputs.moderation.blockedUrls) || !Array.isArray(inputs.registry.accounts)))
     throw new Error('Required moderation inputs unavailable');
   const ledger=daily ? daily.ledger : options.read ? read(dailyPath,null)
@@ -236,13 +264,14 @@ export async function runDiscovery(options = {}) {
       const task = tasks[cursor++];
       const { url } = task;
       const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
-      const pinned = task.lookup || task.centre || task.pinnedFood || supplement;
+      const pinned = task.lookup || task.centre || task.pinnedFood || supplement || task.route;
       const clock=()=>daily && !options.now ? new Date() : now;
       const httpError=response=>Object.assign(sourceHttpError(response.status,response.headers?.['retry-after'],clock()),
         {hostWait:Boolean(response.headers?.['retry-after'])});
       const targetState = task.merchant ? offerState : state;
       const previous = targetState[url];
       const previousCoverage = coverageHistory(previous, url, now);
+      let failurePhase='robots';
       try {
         if(task.lookup && !options.now && clockDay(new Date())!==clockDay(now)) continue;
         const robotsUrl = new URL('/robots.txt', url).href;
@@ -252,13 +281,14 @@ export async function runDiscovery(options = {}) {
         if ([401,403,429].includes(robots.status) || (daily && (![200,404].includes(robots.status) || robots.headers?.['retry-after'])))
           throw httpError(robots);
         if (daily && (robots.url!==robotsUrl || (robots.status===200 && /<html|<!doctype html/i.test(robots.body))))
-          throw new Error('Robots response deferred');
+          throw robots.url!==robotsUrl ? redirectError(robotsUrl,robots.url) : new Error('Robots HTML deferred');
         if (robots.status !== 404 && (robots.status !== 200 || !robotsAllowsDiscovery(robots.body, url))) throw new Error('Robots policy deferred');
         const delay = robots.status === 200 ? robotsParser(new URL('/robots.txt', url).href, robots.body).getCrawlDelay(userAgent) || 0 : 0;
         if (delay > 15) throw new Error('Long crawl delay deferred');
         await wait(Math.max(500, delay * 1000));
+        failurePhase='page';
         // Positive candidates need full re-extraction of the current terms and dates.
-        const cache=daily && dailyCache({task,supplement,previous,now});
+        const cache=daily && !task.route && dailyCache({task,supplement,previous,now});
         const cachedEmpty = !daily && !previous?.dailyCache && previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
           && !task.lookup && (!supplement || sameResearchProof(supplement,previous))
           && !(previous.deals || previous.homepageDeals || []).length && !previous.retailDeals?.length
@@ -277,10 +307,10 @@ export async function runDiscovery(options = {}) {
           return merchantCoverageWebsite(value)?.replace(/\/$/, '') === url.replace(/\/$/, '');
         };
         const page = await fetchPage(url, 0, daily || task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf);
-        if ((daily || pinned) && !pageAllowed(page.url)) throw new Error('Merchant redirect policy deferred');
+        if ((daily || pinned) && !pageAllowed(page.url)) throw redirectError(url, page.url);
         if(daily) {
           if(page.headers?.['retry-after']) throw httpError(page);
-          const hit=cache.reuse(page);
+          const hit=cache && cache.reuse(page);
           if(hit) {
             targetState[url]=hit;
             if(page.status===304) metrics.conditional++; else metrics.identical++;
@@ -301,7 +331,11 @@ export async function runDiscovery(options = {}) {
           continue;
         }
         if (page.status !== 200 || !/text\/html/i.test(page.headers['content-type'] || '')) throw new Error(`HTML unavailable (${page.status})`);
+        failurePhase='parse';
         const coveragePage = safeCoveragePage(url, page.url);
+        if (task.route && (coveragePage!==url || !matchesMerchantPage(page.body,task.homepageMerchant))) {
+          throw new Error('Merchant identity unconfirmed');
+        }
         if (supplement && (!coveragePage || !matchesMerchantPage(page.body,supplement))) {
           throw new Error('Merchant identity unconfirmed');
         }
@@ -319,13 +353,18 @@ export async function runDiscovery(options = {}) {
           const merchant = task.centre ? { name: task.centre.name, website: url,
             sourceUrl: url, observedAt: now.toISOString() } : task.homepageMerchant;
           const homepageDeals = !retail && merchant
-            ? extractMerchantOfferCandidates(page.body, { url: page.url, merchant, pageKind: 'homepage' }, now)
+            ? extractMerchantOfferCandidates(page.body, { url: page.url, merchant, pageKind: 'homepage', recoveredHomepage:Boolean(task.route) }, now)
             : [];
           // Replace the previous proof with this response. Empty pages must not
           // renew old offers; failed reads also replace the row below.
-          const { handles, offerUrls, socialLinks } = extractMerchantLinks(page.body, page.url);
+          const menuUrls=new Set();
+          const { handles, offerUrls, socialLinks } = extractMerchantLinks(page.body, page.url, daily ? link=>{
+            if(menuUrls.size>=3) return;
+            const menu=recoveryMenuUrl(link,page.url);
+            if(menu && menu!==url) menuUrls.add(menu);
+          } : undefined);
           const currentCoverage = coveragePage ? {
-            lastSuccessfulAt: now.toISOString(), coverageLinkEvidence: coverageLinks({ handles, offerUrls, socialLinks },
+            lastSuccessfulAt: now.toISOString(), coverageLinkEvidence: coverageLinks({ handles, offerUrls, socialLinks,menuUrls:[...menuUrls] },
               coveragePage, now.toISOString(), 'same-merchant-host-response'),
           } : previousCoverage;
           state[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'ok',
@@ -339,7 +378,9 @@ export async function runDiscovery(options = {}) {
         Object.assign(targetState[url], merchantPageObservation(targetState[url], previous));
         if(daily) {
           stableDeals(targetState[url],previous,now);
-          targetState[url]=cache.record(page,targetState[url]);
+          if(task.route) {
+            targetState[url].recoveryProof={...task.route,at:now.toISOString(),httpStatus:200,identity:true};
+          } else targetState[url]=cache.record(page,targetState[url]);
         } else if (page.url === url && (page.headers.etag || page.headers['last-modified'])) {
           targetState[url].validatorUrl = url;
           if (page.headers.etag) targetState[url].etag = page.headers.etag;
@@ -351,10 +392,14 @@ export async function runDiscovery(options = {}) {
           continue;
         }
         const failedAt=clock();
-        const recovery=merchantFailureRecovery(error,previous,failedAt,!task.merchant);
+        const recovery=merchantFailureRecovery(error,previous,failedAt,!task.merchant,daily ? failurePhase : undefined);
         targetState[url] = { checkedAt: failedAt.toISOString(), policyVersion: 2, status: 'deferred',
           reason: daily ? recovery.failureKind : error.message, ...previousCoverage,...recovery,
+          ...(daily && !task.merchant && !task.route && error.permanentWww===true
+            && recovery.failureDetail==='redirect-www' ? {permanentWww:true} : {}),
           ...(daily && (error.hostWait || error.retryAt || [401,403,429].includes(recovery.httpStatus)) ? {dailyHostUntil:recovery.retryAt} : {}) };
+        if(task.route && previous?.recoveryProof && recovery.failureKind==='transient-source-error')
+          targetState[url].recoveryProof=previous.recoveryProof;
       } finally {
         if(daily) completed.push(task);
       }

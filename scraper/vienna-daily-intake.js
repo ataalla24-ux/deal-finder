@@ -4,6 +4,8 @@ import { canonicalHomepageUrl, currentMerchantCandidates, isMerchantWebsiteRevie
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
 import { merchantCoverageWebsite, sameResearchProof } from './vienna-merchant-discovery.js';
 import { researchLocations, readResearchInputs, researchUrl, siteRestrictions } from './vienna-location-research.js';
+import { mergeDaily } from './vienna-daily-plan.js';
+import { recoveryRoutes, verifiedRoute } from './vienna-recovery.js';
 
 const day = 86400000;
 const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
@@ -30,6 +32,8 @@ const evidenceTime = deal => Date.parse(deal?.evidence?.checkedAt) || 0;
 const same = (a,b) => a.id===b.id && a.url===b.url && a.brand===b.brand && a.title===b.title && a.evidence?.contentHash===b.evidence?.contentHash
   && a.validFrom===b.validFrom && a.validUntil===b.validUntil && a.validOn===b.validOn
   && a.evidence?.weekdaySourceText===b.evidence?.weekdaySourceText
+  && a.evidence?.recoveredHomepage===b.evidence?.recoveredHomepage
+  && a.evidence?.benefitKind===b.evidence?.benefitKind
   && (!a.evidence?.weekdaySourceText || calendar.format(evidenceTime(a))===calendar.format(evidenceTime(b)));
 
 function pages(data, now) {
@@ -61,7 +65,7 @@ function positive(page,now) {
 
 // Narrow the expensive moderation pass to all possible owners of the relevant
 // paths. The first pass is only an index. It can never authorize a candidate.
-function owners(read,inputs,now,targets) {
+function owners(read,inputs,now,targets,daily,legacy,power) {
   const raw=read('reviews/vienna-merchant-directory.json',{merchants:[]});
   const all=researchLocations(raw,{...inputs,moderation:{}},now);
   const ids=new Set(all.directory.merchants.filter(m=>targets.has(key(m.website))).map(m=>m.id));
@@ -74,6 +78,27 @@ function owners(read,inputs,now,targets) {
     if(!byPath.has(path)) byPath.set(path,[]);
     byPath.get(path).push(merchant);
   }
+  const proofs=Object.entries(daily.websites||{}).filter(([url,row])=>row?.recoveryProof && targets.has(key(url)));
+  if(!proofs.length) return byPath;
+  // Rebuild any alternate association from the current directory and source
+  // evidence. A URL written to a receipt alone cannot establish ownership.
+  for(const [url] of proofs) byPath.delete(key(url));
+  const state={...legacy.websites},offerState={...legacy.offers};
+  const confirmed=mergeDaily(daily,state,offerState,now);
+  const rules=siteRestrictions(state,offerState,power,now,inputs.checks,true);
+  const current=researchLocations(raw,inputs,now);
+  const routes=recoveryRoutes({directory:current.directory,state,offerState,now,
+    inputs:{...inputs,hints:read('reviews/vienna-search-hints.json',{})},allowed:current.allowed});
+  const indexed=new Map(current.directory.merchants.map(m=>[m.website,m]));
+  for(const [url,row] of proofs) {
+    const from=row.recoveryProof.from;
+    const route=routes.get(from)?.find(t=>t.url===url);
+    const merchant=indexed.get(from);
+    if(!route || !merchant || state[url]!==row || !verifiedRoute(route,row,merchant,now)
+      || !confirmed(from) || !confirmed(url) || !rules.available(from) || !rules.available(url)
+      || (state[from]?.status!=='ok' && Date.parse(state[from]?.checkedAt)>=Date.parse(row.checkedAt))) continue;
+    byPath.set(key(url),[{...merchant,website:url}]);
+  }
   return byPath;
 }
 
@@ -81,6 +106,7 @@ function binding(deal,page,home,byPath,now) {
   const {evidence:e,url}=deal, lead=e.directoryLead;
   const site=home?.row, website=lead?.website;
   const homepage=page.kind==='websites';
+  if(Boolean(site?.recoveryProof)!==(e.recoveredHomepage===true)) return false;
   if (!website || home?.url!==website || home.kind!=='websites' || home.ambiguous
     || site.status!=='ok' || site.policyVersion!==2 || site.centrePage || site.retryAt
     || site.lastSuccessfulAt!==site.checkedAt || !fresh(site.checkedAt,now,45)
@@ -163,7 +189,7 @@ export function dailyIntake({pending,daily,now,read}) {
     for(const deal of positive(page,now)) consider(deal,page);
   }
   if (!targets.size) return [...output.values()];
-  const byPath=owners(read,inputs,now,targets);
+  const byPath=owners(read,inputs,now,targets,daily,legacy,power);
   for(const {deal,page} of candidates) {
     const path=key(deal.evidence.directoryLead.website);
     if(!binding(deal,page,changed.get(path)||previous.get(path),byPath,now)) continue;

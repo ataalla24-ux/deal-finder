@@ -127,6 +127,9 @@ const VIENNA_DAILY_FILE = 'source-state/vienna-daily.json';
 const VIENNA_DAILY_INPUTS = [
   'scripts/commit-generated.mjs', 'scripts/discover-vienna-merchants.mjs',
   'scripts/vienna-daily.mjs', 'scraper/vienna-daily-plan.js', 'scraper/vienna-daily-cache.js',
+  'scraper/vienna-recovery.js', 'scraper/vienna-recovery-targets.js', 'scraper/vienna-recovery-instagram.js',
+  'scraper/vienna-search-plan.js', 'scraper/vienna-search-catalog.js', 'scraper/vienna-search-addresses.js',
+  'reviews/vienna-search-hints.json', 'docs/vienna-discovery-accounts.json', 'docs/instagram-merchant-registry.json',
   '.github/workflows/vienna-daily-websites.yml', 'scripts/vienna-daily-trigger.mjs',
   'scraper/vienna-location-research.js', 'scraper/vienna-merchant-discovery.js',
   'scraper/merchant-offer-discovery.js', 'scraper/merchant-source-recovery.js',
