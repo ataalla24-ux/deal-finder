@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-16T21:25:12.430Z",
+  "generatedAt": "2026-12-16T21:31:08.572Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 62,
+    "total": 63,
     "allowed": 0,
-    "blocked": 62,
+    "blocked": 63,
     "warnings": 0,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
@@ -22,19 +22,19 @@
       "älter als 7 Tage (2026-03-01)": 1,
       "abgelaufen (2026-11-22)": 3,
       "URL ungültig (HTTP 404)": 11,
+      "Engagement-Aktion ohne garantierte Gegenleistung": 6,
       "nicht eindeutig in Wien": 9,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "älter als 7 Tage (2026-12-04)": 3,
       "älter als 7 Tage (2026-12-03)": 2,
-      "Engagement-Aktion ohne garantierte Gegenleistung": 5,
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
-      "sonstiges": 8,
+      "sonstiges": 9,
       "älter als 7 Tage": 28,
       "ausgeschlossene Quelle": 12,
       "kein konkreter Deal": 11,
@@ -116,13 +116,14 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 2,
+        "total": 3,
         "allowed": 0,
-        "blocked": 2,
+        "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 1,
-          "älter als 7 Tage": 1
+          "älter als 7 Tage": 1,
+          "sonstiges": 1
         }
       },
       "member-benefits-scraper": {
@@ -868,8 +869,8 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "instagram-ai-f557bde2f96d",
-      "title": "Eine Pepsi gratis zur telefonischen Bestellung",
+      "id": "instagram-ai-22b2df3e71ab",
+      "title": "Eine Pepsi gratis bei telefonischer Bestellung",
       "brand": "Onlypizza",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DgVghhjROlL/",
@@ -883,6 +884,26 @@
       "sourceDate": "2026-11-29T18:47:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 17,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "instagram-ai-bd1cbfd0fb4e",
+      "title": "Freiherz-Geschenkgutschein per E-Mail",
+      "brand": "Freiherz",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/reel/DhAXI3Kxm5g/",
+      "reasons": [
+        "Engagement-Aktion ohne garantierte Gegenleistung"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-16T10:12:53.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1373,8 +1394,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-16",
-    "input": 331,
-    "selected": 62,
+    "input": 332,
+    "selected": 63,
     "skipped": 269,
     "counts": {
       "directoryOnly": 132,
@@ -1390,27 +1411,27 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49908224552",
-    "headSha": "3793f52bb58d7c01c84cbc7e1a42f966db999815",
-    "checkoutSha": "d17846f5accec3f1f1bcb1cc798fa43a1340e490",
+    "runId": "49909460091",
+    "headSha": "be0d759f4c0d72bc8d54c41b7952822083ccacf7",
+    "checkoutSha": "be0d759f4c0d72bc8d54c41b7952822083ccacf7",
     "triggeringRun": {
-      "runId": "49908126967",
-      "headSha": "3793f52bb58d7c01c84cbc7e1a42f966db999815",
-      "event": "schedule",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-16T21:22:33.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49908126967"
+      "runId": "49908412290",
+      "headSha": "d17846f5accec3f1f1bcb1cc798fa43a1340e490",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-16T21:24:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49908412290"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49908224552"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49909460091"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-16T21:25:12.456Z",
+    "checkedAt": "2026-12-16T21:31:08.598Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 2,
+    "extractedCandidates": 3,
     "counts": {
-      "validator-blocked": 2
+      "validator-blocked": 3
     },
     "rows": [
       {
@@ -1429,9 +1450,9 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-f557bde2f96d",
+        "id": "instagram-ai-22b2df3e71ab",
         "url": "https://www.instagram.com/p/DgVghhjROlL/",
-        "title": "Eine Pepsi gratis zur telefonischen Bestellung",
+        "title": "Eine Pepsi gratis bei telefonischer Bestellung",
         "brand": "Onlypizza",
         "status": "validator-blocked",
         "reasons": [
@@ -1442,11 +1463,26 @@
         "declaredSourceDate": "2026-12-10T15:10:02.000Z",
         "slackTs": "",
         "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-bd1cbfd0fb4e",
+        "url": "https://www.instagram.com/reel/DhAXI3Kxm5g/",
+        "title": "Freiherz-Geschenkgutschein per E-Mail",
+        "brand": "Freiherz",
+        "status": "validator-blocked",
+        "reasons": [
+          "Engagement-Aktion ohne garantierte Gegenleistung"
+        ],
+        "sourceDate": "2026-12-16T10:12:53.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-16T10:13:51.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
       }
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-16T21:25:12.458Z",
+    "checkedAt": "2026-12-16T21:31:08.600Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
