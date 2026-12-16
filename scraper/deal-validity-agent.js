@@ -3,6 +3,7 @@ import { currentReviewedCampaign } from './reviewed-pending-campaigns.js';
 import { verifyOfficialFoodDeal } from './power-food-verification.js';
 import { verifyViennaFoodBenefit } from './vienna-food-benefits.js';
 import { verifyCarrierBenefit } from './carrier-benefits.js';
+import { isPendingScsOffer, WESTFIELD_SOURCE_REQUIRED } from './centre-offers.js';
 import { hasFreshActiveAdEvidence } from './meta-ad-library-coverage.js';
 import { currentOriginalOffer } from './current-original-offer.js';
 import { currentPublicVoucherEvidence } from './current-public-voucher-evidence.js';
@@ -1377,7 +1378,9 @@ async function validateDeal(deal, context) {
   if (freshlyActiveAd) warnings.push('Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft');
   if (reviewedCommunity && deal.communityApprovalIssue && !communityCurrentOffer) reasons.push(deal.communityApprovalIssue);
   if (communityCurrentOffer) warnings.push('Identisches Newsletter-Angebot auf offizieller Quelle aktuell bestätigt; kein öffentliches Ablaufdatum genannt. Persönliche Gutscheinbedingungen beachten.');
-  if (officialFood && !officialFood.ok) reasons.push(`Offizielle Aktion nicht erneut bestätigt (${officialFood.reason})`);
+  if (officialFood && !officialFood.ok) reasons.push(officialFood.reason===WESTFIELD_SOURCE_REQUIRED
+    ? `Offizielle Aktion nicht erneut bestätigt (${officialFood.reason}) – aktueller autorisierter Westfield-Angebotsbeleg fehlt`
+    : `Offizielle Aktion nicht erneut bestätigt (${officialFood.reason})`);
   if (officialFood?.current) warnings.push('Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum');
   if (officialFood?.ok && deal.evidence?.media) warnings.push('Lokale Coupon-OCR: Produkt, Mengen, Bedingungen und Wiener Filialteilnahme am verlinkten Original vor Freigabe prüfen; kein garantierter OCR-Preis');
 
@@ -1410,7 +1413,9 @@ async function validateDeal(deal, context) {
   }
   const scsConfirmed=verifiedBenefit?.ok===true && verifiedBenefit.verifiedScs===true;
   if (context.requireVienna && !viennaConfirmed && !scsConfirmed) {
-    reasons.push('nicht eindeutig in Wien');
+    reasons.push(verifiedBenefit?.ok===false && isPendingScsOffer(deal)
+      ? 'Teilnahme der SCS-Filiale in Vösendorf nicht aktuell bestätigt'
+      : 'nicht eindeutig in Wien');
   }
 
   if (!offer.concrete) {

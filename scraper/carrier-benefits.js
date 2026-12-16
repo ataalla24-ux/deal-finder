@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { discoveryRejection } from './deal-discovery-policy.js';
 import { sourceHttpError, sourceFailureFields } from './source-http-policy.js';
-import { centreOrigins, isCentreUrl, verifyCentreOffer } from './centre-offers.js';
+import { centreOrigins, isCentreUrl, isWestfieldOrigin, offerKey, verifyCentreOffer, WESTFIELD_SOURCE_REQUIRED } from './centre-offers.js';
 
 export const CARRIER_SOURCES = [
   { key:'drei-plus', source:'Drei Plus', membership:'Drei Kund:innen; angebotsspezifische Tarifvoraussetzungen', url:'https://www.drei.at/de/dreiplus/', distance:'Österreich' },
@@ -311,6 +311,7 @@ export function parseCarrierTeasers(html, source, { previous = [], now = new Dat
 
 export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch,
   sleep=ms=>new Promise(r=>setTimeout(r,ms)), maxRequests=48, recordPause=()=>{} } = {}) {
+  const publicNetwork=fetchImpl===globalThis.fetch;
   let requests=0, queue=Promise.resolve(); const robots=new Map(), started=Date.now();
   async function request(url) {
     if (requests >= maxRequests) throw new Error('Carrier request limit');
@@ -345,6 +346,10 @@ export function createCarrierFetcher({ state={}, now=new Date(), fetchImpl=fetch
       if (!allowed(url)) throw new Error('Untrusted carrier URL');
       const origin=new URL(url).origin, retry=state[origin]?.retryAt;
       if (retry && !Number.isFinite(Date.parse(retry))) throw new Error('Invalid carrier source pause');
+      // The public transport must never probe Westfield, including robots,
+      // directories and offer detail pages. Preserve any active pause.
+      if (publicNetwork && isWestfieldOrigin(origin)) throw Object.assign(new Error(WESTFIELD_SOURCE_REQUIRED),
+        Date.parse(retry)>+now ? state[origin] : {}, {code:WESTFIELD_SOURCE_REQUIRED});
       if (Date.parse(retry)>+now) throw Object.assign(new Error('Carrier source cooldown'),{...state[origin]});
       if (!robots.has(origin)) robots.set(origin,robotsParser(origin+'/robots.txt',await request(origin+'/robots.txt')));
       if (robots.get(origin).isAllowed(url,USER_AGENT) === false) throw new Error('Carrier robots disallow');
@@ -420,7 +425,8 @@ let defaultClient;
 export async function verifyCarrierBenefit(deal, {now=new Date(),fetchPage,cache=new Map()} = {}) {
   if (deal.evidence?.type==='official-centre-offer' || String(deal.id||'').startsWith('benefit-centre-')) {
     const get=fetchPage || (defaultClient ||= createCarrierFetcher({now,state:readCarrierPauses(),recordPause:recordCarrierPauses})).fetchCentrePage;
-    return verifyCentreOffer(deal,{now,fetchPage:get,cache});
+    // A caller-supplied cache must not stand in for an authorized detail.
+    return verifyCentreOffer(deal,{now,fetchPage:get,cache:!fetchPage && offerKey(deal.url) ? new Map() : cache});
   }
   if (deal.evidence?.type !== 'official-carrier-benefit' && !deal.carrierProvider) return null;
   const source=CARRIER_SOURCES.find(s=>s.key===deal.carrierProvider);

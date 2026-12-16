@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { importWestfieldWeb } from './import-westfield-web.mjs';
+import { compareWestfieldDetail, importWestfieldWeb } from './import-westfield-web.mjs';
+import { parseWestfieldOffer } from '../scraper/centre-offers.js';
 
 const script = fileURLToPath(new URL('./import-westfield-web.mjs', import.meta.url));
 const at = '2026-01-02T10:00:00Z', now = new Date(at);
@@ -26,6 +27,39 @@ function fixture(t) {
     return file;
   };
 }
+
+test('authorized local detail only compares a newer complete same-branch capture, never approves or renews', async t=>{
+  const write=fixture(t);
+  const url=host+offer;
+  const html='<head><link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'"></head>'+
+    '<main><div class="OfferDetail_info__a"><h1>Westfield Club: -10% auf Kaffee</h1>'+
+    '<p class="OfferDetail_date__b">18 Mär 2024 — 31 Dez 2027</p>'+
+    '<div class="OfferDetail_branded-description__c">Nur für Westfield Club Mitglieder.</div></div>'+
+    '<div class="OfferDetail_terms_and_conditions__c">Ausgenommen Gutscheine.</div>'+
+    '<div class="OfferDetail_shop__c"><h1>ÜBER Muster</h1>'+
+    '<a class="OfferDetail_shopCta__t" href="/de/austria/scs/geschafte/muster/73101">Mehr</a></div></main>'+
+    '<footer><div class="MainFooter_centerAddress__abc"><div role="heading">Westfield Shopping City Süd</div>'+
+    '<address>2334 Vösendorf</address></div></footer>';
+  const row=parseWestfieldOffer(html,url,new Date(+now-86400000)).deal;
+  assert.ok(row);
+  const snapshot=structuredClone(row);
+  const file=write(html);
+  const compare=(input=file,time=at,rows=[row])=>compareWestfieldDetail(time,input,rows,now);
+  assert.deepEqual(await compare(),{id:row.id,observedAt:now.toISOString(),comparisonOnly:true,status:'exact-content-match'});
+  for(const changed of [html.replace('10%','20%'),html.replace('73101','73102'),html.replace('2027','2025'),
+    html.replace('Ausgenommen Gutscheine','Ausgenommen Essen'),html.replace('2334 Vösendorf','1220 Wien'),
+    html.replace('<main>', '<main style="display:none">'),html.replace('class="OfferDetail_terms','hidden class="OfferDetail_terms')])
+    assert.equal((await compare(write(changed))).status,'centre-offer-changed-or-inactive');
+  for(const invalid of [html.replace('scs','donauzentrum'),html.replace(/<meta.*?>/,''),html+html,
+    html.replace('<head>', '<head><base href="https://invalid.test">'),page(link(offer))])
+    await assert.rejects(compare(write(invalid)));
+  await assert.rejects(compare(file,'2026-01-02T10:00:01Z'));
+  await assert.rejects(compare(file,'2026-01-01T10:00:00Z'));
+  await assert.rejects(compare(file,at,[row,row]));
+  await assert.rejects(compare(file,at,[{...row,evidence:{...row.evidence,checkedAt:at}}]));
+  await assert.rejects(compare(file,at,[{...row,officialFoodReverifiedAt:at}]));
+  assert.deepEqual(row,snapshot);
+});
 
 test('offline CLI projects only public offer links and separates centres with shared IDs', t => {
   const write = fixture(t);

@@ -104,6 +104,18 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
   const cache = read(root, 'reviews/maintenance-source-evidence.json', { version: 1, entries: {} });
   cache.entries ||= {};
   const rotate = renewRedemptions && !offline && !requireSameDay && integrityPolicy.enabled === true;
+  // These unpublished drafts participate only in the same bounded discovery
+  // reader. Never add them to live, quarantine, redemption or copy maintenance.
+  let pendingDelivery = [];
+  if (rotate && freshnessEnabled && cache.lieferandoOffers) {
+    const drafts = read(root, 'docs/deals-pending-all.json', {}).deals;
+    if (Array.isArray(drafts) && drafts.some(d => d?.pendingDealImage?.supersedesSlackMessageTs
+      && d.url?.startsWith?.('https://www.lieferando.at/'))) {
+      const { pendingLieferandoProofs } = await import('../scraper/lieferando-pending-proof.js');
+      pendingDelivery = pendingLieferandoProofs({ drafts, events: read(root, 'docs/deal-review-feedback.json', {}).events,
+        moderation: read(root, 'docs/deal-moderation.json', null), active: deals, recovery, edits, cache, now });
+    }
+  }
   const proofOnly = new Set(rotate ? live.filter(d => reviewableProof(d, now)
     && !(publicSupported(d.url) && reviewablePublicCopy(d, now))) : []);
   // Cached readers and lightweight Slack state commits do not install parsers.
@@ -239,6 +251,7 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     || allowDeliveryPage && dynamicDelivery(d)
     || allowDeliveryPage && isReviewedDeliveryMenu(d) && dueDescription(d, now)
       && editableSource(d) && !editedCopyFields(d).includes('description'));
+  candidates.push(...pendingDelivery);
   const selected = [...new Map(candidates.map(d => [dynamicDelivery(d) ? `lieferando:${d.id}` : d.url, d])).values()]
     .sort((a, b) => (freshnessEnabled || rotate ?
       (Date.parse((dynamicDelivery(a) ? cache.lieferandoOffers?.[a.id] : cache.entries[a.url])?.checkedAt) || 0)
@@ -416,6 +429,8 @@ export async function refreshMaintenanceEvidence({ root = process.cwd(), now = n
     ...assessLieferandoOfferValidity(deal, { now: lieferandoNow, cache, edits, policy: integrityPolicy }),
     ...(deferred.has(deal.id) ? { deferred: deferred.get(deal.id) } : {}) })) : [];
   const report = { ...(freshnessEnabled ? { lieferando: lieferandoReport, lieferandoPriorityRequests: priorityRequests } : {}), checkedAt: now.toISOString(), missingDescriptions: missing.length, offerPageAttempts: requests,
+    ...(pendingDelivery.length ? { pendingLieferando: pendingDelivery.map(({ id }) => ({ id,
+      ...(deferred.has(id) ? { deferred: deferred.get(id) } : { observation: cache.lieferandoOffers[id].status }) })) } : {}),
     sourceRequests,
     ...(rotate ? { sourceRotation: {
       due: due.map(d => d.id),

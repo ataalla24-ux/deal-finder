@@ -122,7 +122,13 @@ export function offerPhotoScope(d) {
   if (!prefix) return null;
   const order=prefix[1].toLowerCase()==='die bestellung';
   const base=text.endsWith(' – '+clean(d.distance)) ? text.slice(0,-(' – '+clean(d.distance)).length) : text;
-  if (base.replace(/% Rabatt auf /i,'% auf ')!==title.replace(/% Rabatt auf /i,'% auf ')
+  // A shorter minimum-spend clause must reproduce the exact amount, cap,
+  // percentage and order scope. Check the full original terms as well.
+  const source=base.replace(/% Rabatt auf /i,'% auf ');
+  const headline=title.replace(/% Rabatt auf /i,'% auf ');
+  const compactOrder=order && source.replace(', ab einem Bestellwert von ', ', ab ')===headline
+    && verifiedTerms(source.slice(prefix[0].length),parseInt(title,10),true);
+  if ((!compactOrder && source!==headline)
     || !verifiedTerms(title.slice(prefix[0].length),parseInt(title,10),order)) return null;
   if (order) return {type:'order',key:'delivery'};
   // Stable choice among equivalent sealed containers. This list is frozen

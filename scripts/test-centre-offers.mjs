@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isCentreUrl, offerKey, offerLinks, parseWestfieldDirectory, parseWestfieldOffer,
+import { isCentreUrl, offerKey, offerLinks, parseWestfieldDirectory, parseWestfieldOffer, WESTFIELD_SOURCE_REQUIRED,
   parseRegionalOffers, parseRegionalDetail, collectCentreOffers } from '../scraper/centre-offers.js';
 import { createCarrierFetcher, verifyCarrierBenefit, CARRIER_SOURCES, carrierBenefitPostKey } from '../scraper/carrier-benefits.js';
 import { normalizeDeal as slack, buildSlackMessage, filterDuplicateDealsInRun,
@@ -40,6 +40,59 @@ const scsHtml=offer.replace(shop,scsShop).replace('ÜBER NORDSEE','ÜBER Nordsee
 const scsListing=listing.replace(shop.replace('geschafte','restaurants'),scsShop.replace('geschafte','restaurants'))
   .replace('NORDSEE','Nordsee Restaurant');
 const scsDeal=parseWestfieldOffer(scsHtml,scsOffer,now).deal;
+
+test('public transport holds restricted centres before robots, preserving pauses, approvals and other sites',async t=>{
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    requests.push(url);
+    return ok(url.endsWith('/robots.txt') ? 'User-agent: *\nAllow: /' : body);
+  });
+  const retryAt=new Date(+now+86400000).toISOString();
+  for (const state of [{},{[pause]:{httpStatus:429,retryAt}}]) {
+    const snapshot=structuredClone(state);
+    const client=createCarrierFetcher({now,state,sleep:noSleep});
+    for (const target of [nord,scsOffer,scsBase+'/restaurants',dz+'/angebote',pause+scsShop]) {
+      await assert.rejects(client.fetchCentrePage(target), error => error.code===WESTFIELD_SOURCE_REQUIRED
+        && error.retryAt===state[pause]?.retryAt);
+    }
+    assert.equal(client.requests,0);
+    assert.deepEqual(state,snapshot);
+  }
+  const cache=new Map([['centre:'+scsOffer,Promise.resolve({html:scsHtml,finalUrl:scsOffer})]]);
+  const saved={...scsDeal,verifiedScs:true,authorized:true};
+  assert.equal((await verifyCarrierBenefit(saved,{now,cache})).reason,WESTFIELD_SOURCE_REQUIRED);
+  const drafts=[deal,scsDeal].map(row=>approved({...slack(row,'member-benefits'),pipelineLifecycle:{manualDecision:'approved'}}));
+  const options={now,preflight:true,existingDeals:[],requireVienna:true,requireMap:true,
+    inspectDealUrlHealth:async()=>{throw Error('generic probe');}};
+  const blocked=await validateApprovalCandidates(drafts,options);
+  assert.equal(blocked.allowedDeals.length,0);
+  assert.equal(blocked.blockedDeals.length,2);
+  for(const {deal:d,decision} of blocked.results){
+    assert.ok(decision.reasons.some(reason=>reason.includes(WESTFIELD_SOURCE_REQUIRED)));
+    assert.equal(decision.reasons.some(reason=>reason.includes('SCS-Filiale in Vösendorf')),d.id===scsDeal.id);
+    assert.ok(!decision.reasons.includes('nicht eindeutig in Wien'));
+    assert.equal(d.pipelineLifecycle.manualDecision,'approved');
+    assert.ok(!d.officialFoodReverifiedAt);
+  }
+  // Only fresh full details supplied by the existing source adapter pass
+  // the normal source and geographic checks. Old failure is not expiry.
+  const resumed=await validateApprovalCandidates(drafts,{...options,
+    inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url}),
+    fetchCarrierBenefitPage:async url=>({html:url===nord ? offer : scsHtml, finalUrl:url})});
+  assert.deepEqual(resumed.allowedDeals.map(d=>[d.id,d.city,d.pipelineLifecycle.manualDecision]),[
+    [deal.id,'Wien','approved'],[scsDeal.id,'Vösendorf','approved']],JSON.stringify(resumed.results.map(r=>r.decision.reasons)));
+  assert.deepEqual(requests,[]);
+  const client=createCarrierFetcher({now,sleep:noSleep});
+  const prior=new Date(+now-86400000).toISOString();
+  const r=await collectCentreOffers({client,now,previous:{centreReport:{attempts:{[nord]:prior}}}});
+  const restricted=r.report.pages.filter(p=>p.url.startsWith(pause+'/'));
+  assert.ok(restricted.length && restricted.every(p=>p.status==='unavailable' && p.reason===WESTFIELD_SOURCE_REQUIRED));
+  assert.equal(r.report.attempts[nord],prior);
+  assert.ok(!r.report.attempts[scsOffer]);
+  assert.ok(requests.length && requests.every(url=>!url.startsWith(pause+'/')));
+  const regional=parseRegionalDetail(body,deich,now).deal;
+  assert.ok((await verifyCarrierBenefit(regional,{now,fetchPage:client.fetchCentrePage})).ok);
+});
 
 test('strict HTTPS routes and centre identity, language aliases collapse within one centre only',()=>{
   for (const url of [nord+'#x',nord+'?p=1',nord+'/',nord.replace('www.','www.x@'),nord.replace('https','http'),

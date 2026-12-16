@@ -6,6 +6,10 @@ import { sourceFailureFields } from './source-http-policy.js';
 
 // Public HTML only. No account, app endpoint, arbitrary retailer host or query string.
 const west = 'https://www.westfield.com';
+// Westfield listing links and previously extracted offers are references
+// only. They are not permission to collect a fresh copy from the website.
+export const WESTFIELD_SOURCE_REQUIRED = 'westfield-authorized-source-required';
+export const isWestfieldOrigin = origin => origin === west;
 const dz = west + '/de/austria/donauzentrum';
 const scs = west + '/de/austria/scs';
 const scsName = 'Westfield Shopping City Süd';
@@ -80,6 +84,15 @@ export function isCentreUrl(url) {
 export function offerKey(url) {
   const match=matchWest(url,offerPattern);
   return match ? match[2]+'-'+match[4] : '';
+}
+// Diagnostic only. Neither an exact URL nor a saved shop ID proves that an
+// offer remains available in Vösendorf. Only verifyCentreOffer can do that.
+export function isPendingScsOffer(deal) {
+  const route=matchWest(deal.url,offerPattern), shop=matchWest(deal.evidence?.branchUrl,storePattern);
+  return route?.[2]==='scs' && shop?.[2]==='scs' && route[1]===shop[1]
+    && deal.id==='benefit-centre-'+offerKey(deal.url) && deal.originSource==='member-benefits-scraper'
+    && deal.evidence?.type==='official-centre-offer' && deal.evidence.sourceUrl===deal.url
+    && deal.city==='Vösendorf' && deal.distance===scsDistance;
 }
 export function offerLinks(urls) {
   const byKey=new Map();
@@ -284,7 +297,11 @@ export async function verifyCentreOffer(deal,{now,fetchPage,cache}) {
       return {ok:true,current:true,deal:fresh,verifiedScs:true};
     }
     return {ok:true,current:true,deal:fresh};
-  } catch(error) {return {ok:false,reason:'centre-source-unavailable',...sourceFailureFields(error)};}
+  } catch(error) {
+    const reason=offerKey(url) && error?.code===WESTFIELD_SOURCE_REQUIRED
+      ? WESTFIELD_SOURCE_REQUIRED : 'centre-source-unavailable';
+    return {ok:false,reason,...sourceFailureFields(error)};
+  }
 }
 
 function links(html) {
@@ -362,6 +379,11 @@ export async function collectCentreOffers({client,previous={},live=[],moderation
       }
     } catch(error) {
       row.status='unavailable';Object.assign(row,sourceFailureFields(error));
+      if (error?.code===WESTFIELD_SOURCE_REQUIRED) {
+        row.reason=WESTFIELD_SOURCE_REQUIRED;
+        // There was no request. Do not refresh the last-attempt timestamp.
+        delete attempts[url];
+      }
       if (client.remaining===0 && error.message==='Carrier request limit') row.status='budget';
     }
   }

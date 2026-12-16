@@ -198,6 +198,8 @@ export async function prepareDelegatedImage(deal,{grant,root,now,checkPreview}) 
   if (!staged || !(staged.sourceKind==='owned-catalog' && staged.catalogVersion===2
       || staged.sourceKind==='generated-owned' && staged.generatedDealImage?.version===2)
     || staged.slackMessageTs || !dealImagePreviewBlock({...deal,pendingDealImage:staged},{enabled:true,now})) return deal;
+  if (grant.expectedImage && (staged.sourceKind!=='owned-catalog'
+    || ['key','sha256','previewURL'].some(k=>staged[k]!==grant.expectedImage[k]))) return deal;
   return storeApprovedImage(deal,staged,deal,root,now,true);
 }
 

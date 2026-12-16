@@ -63,6 +63,18 @@ export async function refreshPendingDealPhoto(deal,{
   token=process.env.SLACK_BOT_TOKEN,channel=process.env.SLACK_CHANNEL_ID,prepareImage=prepareDealImagePreview,privateState,beforeSlackWrite,readThread,
 }={}) {
   const result = {deal,status:'unchanged'};
+  // A background catalogue update must never erase the checked text card.
+  // The approval reader will re-read the human reaction and check the asset.
+  // Edited offers, private transitions and actual photo replacements keep
+  // their existing review path.
+  if (deal?.imageApprovalRequired && deal.imagePreparationState==='product-image-missing'
+    && !deal.pendingDealImage && !deal.photoUrl && !deal.generatedDealImage && !deal.approvedDealImage
+    && !deal.communityPhotoRefresh && !isCommunitySubmission(deal)
+    && !deal.slackFormEditTs && !deal.editedInSlack && !deal.slackEditedAt && !deal.lastSlackEditTs
+    && !deal.liveEditedAt && !deal.slackEditedFields?.length && !deal.liveEditedFields?.length
+    && deal.pipelineLifecycle?.manualDecision==='approved' && deal.pipelineLifecycle?.manualDecisionUser
+    && deal.approvalBlock?.reasons?.length===1
+    && deal.approvalBlock.reasons[0]==='Bildfreigabe ausstehend: Ein passendes Produktfoto fehlt.') return result;
   if (!enabled || !deal?.imageApprovalRequired || !deal.slackTs
     || deal.approvedDealImage?.status === 'locked' || deal.pipelineLifecycle?.publishedAt
     || !requiresUnlabelledPhotoReview(deal) && !deal.communityPhotoRefresh

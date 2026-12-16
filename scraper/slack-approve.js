@@ -887,10 +887,19 @@ async function validateApprovalCandidates(deals, options = {}) {
   });
   let candidates = inputs.map(deal => prepareCommunityApproval(deal, now));
   const humanApproved = deal => deal.pipelineLifecycle?.manualDecision === 'approved' && !isVorteilsclubDeal(deal);
+  if (options.instagramChecks?.size && candidates.some(d=>d.brand==='Instagram' && d.metaGraphVerified)) {
+    const {resolveApprovedInstagramMerchant}=await import('./approved-instagram-merchant.js');
+    candidates=candidates.map(d=>humanApproved(d) && !existingIds.has(d.id) && !isCommunitySubmission(d)
+      && options.instagramChecks.has(d.slackTs)
+      ? resolveApprovedInstagramMerchant(d,{...options.instagramChecks.get(d.slackTs),now}) : d);
+  }
   // Reuse exactly the URL check validation already performs. No second source
   // request, crawler, OCR or model call is needed to read this thread's text.
   const healthCache = new Map();
   const menus = new Map();
+  const recoveredOrder = candidates.find(d=>d.id==='g2-xcz4i0' && options.photoGrants?.get(d.slackTs)?.expectedImage);
+  let currentOrder = false;
+  const orderReader = recoveredOrder && (await import('./delivery-menu-evidence.js')).extractDeliveryOffer;
   const photoMenus = new Set(candidates.filter(d=>humanApproved(d) && !isCommunitySubmission(d)
     && (d.pendingDealImage?.selectionVersion===10 || d.imagePreparationState === 'product-image-missing' && !d.pendingDealImage)
     && !existingIds.has(d.id) && typeof d.url==='string' && d.url.startsWith('https://www.lieferando.at/')).map(d=>d.url));
@@ -900,7 +909,13 @@ async function validateApprovalCandidates(deals, options = {}) {
         const observed=readMenuPhotoEvidence(html,meta);
         if (observed) menus.set(url,observed);
       }} : settings;
-      healthCache.set(url, (options.inspectDealUrlHealth || inspectDealUrlHealth)(url, current));
+      const optionsForUrl = recoveredOrder && recoveredOrder.url===url ? {...current,
+        readCurrentMerchantOffers(html,finalUrl) {
+          const title=options.photoGrants.get(recoveredOrder.slackTs).shortTitle;
+          currentOrder=!!orderReader({...recoveredOrder,title},html,finalUrl,now);
+          return current?.readCurrentMerchantOffers?.(html,finalUrl);
+        }} : current;
+      healthCache.set(url, (options.inspectDealUrlHealth || inspectDealUrlHealth)(url, optionsForUrl));
     }
     return healthCache.get(url);
   };
@@ -925,7 +940,9 @@ async function validateApprovalCandidates(deals, options = {}) {
       fields: prepared.reviewedSourceCopy.fields, method: prepared.reviewedSourceCopy.method }));
     return prepared;
   });
-  const sourceLookup = mapOptions ? await findApprovalAddresses(candidates.filter(humanApproved), mapOptions) : null;
+  const {offerKey} = await import('./centre-offers.js');
+  const mayInspect = d => humanApproved(d) && (!offerKey(d.url) || !!options.fetchCarrierBenefitPage);
+  const sourceLookup = mapOptions ? await findApprovalAddresses(candidates.filter(mayInspect), mapOptions) : null;
   const officialSourceCopy = new Map(candidates.filter(deal => deal.originSource === 'power-official-food'
     || deal.evidence?.type === 'official-centre-offer' && String(deal.id).startsWith('benefit-centre-')
     || isReviewedMerchantHome(deal) || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
@@ -933,7 +950,7 @@ async function validateApprovalCandidates(deals, options = {}) {
   candidates = candidates.map(deal => preparePublicationTitle(deal, { existingIds, approval: true }));
   if (process.env.APPROVAL_SOURCE_COPY_REVIEW === '1' && (options.approvalModelRequest || process.env.OPENAI_API_KEY || process.env.APPROVAL_COPY_CACHE_ONLY === '1')) {
     const { reviewApprovedCopy } = await import('../scripts/automatic-deal-maintenance.mjs');
-    const reviewed = await reviewApprovedCopy(candidates.filter(deal => humanApproved(deal) && !isCommunitySubmission(deal)
+    const reviewed = await reviewApprovedCopy(candidates.filter(deal => mayInspect(deal) && !isCommunitySubmission(deal)
       && !(deal.reviewedSourceCopy?.rule === deal.id && sourceEvidence.get(deal.id)?.campaignId === deal.id)), {
       cwd: ROOT, now, existingIds, request: options.approvalModelRequest, sourceEvidence,
       ...(options.approvalCachedReviewOnly || process.env.APPROVAL_COPY_CACHE_ONLY === '1' ? { maxCandidates: 0 } : {}),
@@ -1076,6 +1093,16 @@ async function validateApprovalCandidates(deals, options = {}) {
       addedBlock = true;
     }
   }
+  if (recoveredOrder) {
+    const row=validation.results.find(x=>x.deal.id===recoveredOrder.id);
+    const health=await healthCache.get(recoveredOrder.url);
+    if (row?.decision.allowed && (!currentOrder || health?.status!==200 || health.invalid
+      || health.transientError || health.blockedByProtection || health.finalUrl!==recoveredOrder.url)) {
+      row.decision.allowed=false;
+      row.decision.reasons.push('Angebotsbeleg ausstehend: Wolt bestätigt Rabatt, Höchstbetrag und Mindestbestellwert nicht gemeinsam.');
+      addedBlock=true;
+    }
+  }
   // A named menu illustration is eligible only with an independent, current
   // match for the exact item and both prices on the reviewed delivery menu.
   for (const row of validation.results) {
@@ -1096,6 +1123,13 @@ async function validateApprovalCandidates(deals, options = {}) {
   // existing feed entry when replaying an older Slack decision.
   if (!options.preflight) for (const { deal, decision } of validation.results) {
     if (!decision.allowed || !humanApproved(deal) || existingIds.has(deal.id)) continue;
+    const grant = options.photoGrants?.get(deal.slackTs);
+    if (grant?.expectedImage && grant.shortTitle && !existingIds.has(deal.id)
+      && deal.id===grant.id && deal.title===grant.originalTitle && publicationTitleIssue(deal)==='title-too-long'
+      && !deal.pendingDealImage && !deal.approvedDealImage && !deal.photoUrl && !deal.editedInSlack && !deal.liveEditedAt) {
+      deal.prePublicationTitleEdit={version:1,method:'verified-text-recovery',originalTitle:deal.title,title:grant.shortTitle};
+      deal.title=grant.shortTitle;
+    }
     const issue = publicationTitleIssue(deal);
     if (!issue || issue === 'title-too-long' && verifiedSelectionList(deal, officialSourceCopy.get(deal.id), now)) continue;
     decision.allowed = false;
@@ -1310,6 +1344,7 @@ async function retainImageBlockedApproval(deal, previous, suggestions, grant) {
   // The publishable candidate deliberately omits private Slack reminder state.
   // Restore it only on a hold for the same offer and exact Slack card.
   const sameCard = previous?.id === deal.id && previous?.slackTs && previous.slackTs === deal.slackTs;
+  if (sameCard && previous.brand==='Instagram' && deal.brand!==previous.brand) deal={...deal,brand:previous.brand};
   const reason = deal.imagePreparationState === 'product-image-missing' && !deal.pendingDealImage
     ? MISSING_PRODUCT_PHOTO
     : 'Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.';
@@ -1757,7 +1792,11 @@ async function runTargetedApproval({ moderation, botUserId }) {
 
   const approvalSources = new Map();
   const photoSuggestions = new Map();
-  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal], { approvalSources, photoSuggestions });
+  const instagramChecks=new Map();
+  const msg=readThread?.messages.find(m=>m.ts===dealToApprove.slackTs);
+  if (msg && !readThread.incomplete && reactions)
+    instagramChecks.set(msg.ts,{message:{...msg,reactions},botUserId});
+  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal], { approvalSources, photoSuggestions, instagramChecks });
   if (approvalValidation.allowedDeals.length === 0) {
     const reasons = ensureArray(approvalValidation.results[0]?.decision?.reasons);
     persistReviewDecision(reviewFeedback, manuallyApprovedDeal, 'approved', {
@@ -1835,10 +1874,10 @@ async function runTargetedApproval({ moderation, botUserId }) {
 }
 
 export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT, automaticCandidates,
-  maxThreads = APPROVE_FULL_SCAN_MAX_THREADS, maxDeals = APPROVE_FULL_SCAN_MAX_DEALS,
+  recoverable = new Set(), maxThreads = APPROVE_FULL_SCAN_MAX_THREADS, maxDeals = APPROVE_FULL_SCAN_MAX_DEALS,
   runNumber = Number(process.env.GITHUB_RUN_NUMBER || 0) } = {}) {
   const candidates = queuedDeals.filter(deal => cleanText(deal.slackTs) && cleanText(deal.slackThreadTs)
-    && (ensureArray(deal.approvalBlock?.reasons).some(isApprovalRetryReason)
+    && (recoverable.has(deal.slackTs) || ensureArray(deal.approvalBlock?.reasons).some(isApprovalRetryReason)
       || isRestoredIamstudentApprovalRetry(deal, now) || isReviewedCampaignRetry(deal, now)));
   const lastAttempt = deal => Math.max(...[deal.approvalBlock?.checkedAt, deal.approvalBlock?.lastRetryAttemptAt]
     .map(value => Date.parse(value)).map(time => time <= +now ? time : 0));
@@ -1904,7 +1943,21 @@ async function main() {
       automaticCandidates=await automaticPhotoCandidates(queuedDeals,ROOT);
     } catch { console.warn('Automatic image index unavailable, retaining regular photo recovery'); }
   }
-  const { approvalRetries, photoHolds } = planApprovalRetries(queuedDeals,{automaticCandidates});
+  const recovery = process.env.FREEFINDER_AUTOMATIC_DEAL_PHOTOS==='1'
+    ? await import('./recover-text-photo-approval.js') : null;
+  const eligible = queuedDeals.filter(d=>recovery?.needsTextRecovery(d));
+  const delivery = eligible.some(d=>d.url.startsWith('https://www.lieferando.at/'))
+    ? await recovery.currentDeliveryClaims(queuedDeals, {
+        events:loadReviewFeedback(REVIEW_FEEDBACK_PATH).events, moderation,
+        active:loadExistingApprovedDeals(),
+        recovery:loadJson(path.join(ROOT,'reviews/live-deal-integrity-state.json'),{}).quarantined,
+        edits:loadJson(path.join(ROOT,'docs/live-deal-edits.json'),{}).edits,
+        cache:loadJson(path.join(ROOT,'reviews/maintenance-source-evidence.json'),{}),
+        policy:loadJson(path.join(ROOT,'reviews/live-deal-integrity-policy.json'),{}),
+      }) : new Map();
+  const recoverable = new Set(eligible.filter(d=>!d.url.startsWith('https://www.lieferando.at/')
+    || delivery.has(d.id)).map(d=>d.slackTs));
+  const { approvalRetries, photoHolds } = planApprovalRetries(queuedDeals,{automaticCandidates,recoverable});
   if (photoHolds.size) {
     const holds = [...photoHolds.values()];
     console.log(`📷 Product photo holds: ${holds.length} checked locally, ` +
@@ -1940,7 +1993,7 @@ async function main() {
     console.log(`🧭 using recent digest discovery fallback: ${threadCandidates.length} thread(s)`);
   }
 
-  const photoGrants=new Map(), incompleteThreads=new Set();
+  const photoGrants=new Map(), incompleteThreads=new Set(), instagramChecks=new Map();
   const messageByTs = new Map();
   const pendingDeals = [];
   let appliedEditCount = 0;
@@ -2028,17 +2081,40 @@ async function main() {
 
   const approved = [];
   const unapproved = [];
+  const replacedCards = new Map();
+  // Never leave an obsolete Slack timestamp in the queue on a source, map,
+  // title or photo failure. The next attempt needs *both* original cards.
+  const asPending = d => {
+    const card = replacedCards.get(d.slackTs);
+    return card ? {...card,approvalBlock:d.approvalBlock,approvalCopyReview:d.approvalCopyReview} : d;
+  };
   const rejected = [];
   let reviewFeedback = loadReviewFeedback(REVIEW_FEEDBACK_PATH);
 
   for (let i = 0; i < approvalCheckDeals.length; i += 1) {
-    const deal = approvalCheckDeals[i];
+    let deal = approvalCheckDeals[i];
     const key = pendingApprovalKey(deal);
     const isRetry = retryKeys.has(key);
     const msg = messageByTs.get(deal.slackTs);
     let reactions = msg && Array.isArray(msg.reactions) ? msg.reactions : [];
+    const proof = isRetry && recoverable.has(deal.slackTs) && !reactions.length
+      && !existingApprovedDeals.some(row=>row.id===deal.id)
+      && recovery.recoverableTextCard(deal,{messages:[...messageByTs.values()],botUserId,
+        incomplete:incompleteThreads.has(deal.slackThreadTs),events:reviewFeedback.events});
     if ((isRetry || reactions.length === 0) && deal.slackTs) {
-      reactions = await getReactions(deal.slackTs);
+      reactions = await getReactions(proof?.ts || deal.slackTs);
+    }
+    const restored = proof ? recovery.confirmTextRecovery(deal,proof,reactions,botUserId) : null;
+    if (proof && !restored) reactions=[];
+    if (restored) {
+      if (delivery.has(deal.id)) {
+        const {approvedAt, address, title, description} = delivery.get(deal.id);
+        Object.assign(restored.input,{title,description,...(address ? {address} : {})});
+        restored.grant.deliveryApprovedAt=approvedAt;
+      }
+      replacedCards.set(proof.ts,deal);
+      photoGrants.set(proof.ts,restored.grant);
+      deal=restored.input;
     }
     const reviewDecision = resolveHumanReviewDecision({ reactions, botUserId });
     const decisionAt = new Date();
@@ -2064,7 +2140,9 @@ async function main() {
         await sleep(200);
         continue;
       }
-      const refreshedImage = await refreshChangedApprovalImage(deal,decisionAt,{messages:[...messageByTs.values()],botUserId,
+      if (!restored && !proof && msg && !incompleteThreads.has(deal.slackThreadTs))
+        instagramChecks.set(deal.slackTs,{message:{...msg,reactions},botUserId});
+      const refreshedImage = restored ? {status:'delegated',deal} : await refreshChangedApprovalImage(deal,decisionAt,{messages:[...messageByTs.values()],botUserId,
         incomplete:incompleteThreads.has(deal.slackThreadTs)},reviewDecision,photoGrants);
       if (refreshedImage.status === 'refreshed') {
         unapproved.push(refreshedImage.deal);
@@ -2102,9 +2180,9 @@ async function main() {
           at: decisionAt,
         });
         console.log('  🚫 blocked expired/invalid Slack deal');
-        unapproved.push(await retainBlockedApproval(approvedDeal, reasons));
+        unapproved.push(asPending(await retainBlockedApproval(approvedDeal, reasons)));
       } else {
-        approved.push({ ...approvedDeal, approvedAt: decisionAt.toISOString() });
+        approved.push({ ...approvedDeal, approvedAt: restored?.grant.deliveryApprovedAt || decisionAt.toISOString() });
       }
     } else if (isBlockedApprovalDeal(deal)) {
       console.log('  🚫 blocked expired/invalid Slack deal');
@@ -2135,11 +2213,11 @@ async function main() {
 
   const approvalSources = new Map();
   const photoSuggestions = new Map();
-  const approvalValidation = await validateApprovalCandidates(approved, { approvalSources, photoSuggestions });
+  const approvalValidation = await validateApprovalCandidates(approved, { approvalSources, photoSuggestions, photoGrants, instagramChecks });
   const validationBlockedReasons = formatApprovalValidationReasons(approvalValidation);
   for (const result of ensureArray(approvalValidation.results).filter((entry) => !entry?.decision?.allowed)) {
     const blockedDeal = result.deal;
-    unapproved.push(await retainBlockedApproval(blockedDeal, ensureArray(result.decision.reasons)));
+    unapproved.push(asPending(await retainBlockedApproval(blockedDeal, ensureArray(result.decision.reasons))));
     reviewFeedback = persistReviewDecision(reviewFeedback, blockedDeal, 'approved', {
       user: blockedDeal?.pipelineLifecycle?.manualDecisionUser,
       source: 'reaction-scan',
@@ -2194,7 +2272,7 @@ async function main() {
   for (const deal of imageBlockedDeals) {
     const blocked = await retainImageBlockedApproval(deal, approvedByKey.get(pendingApprovalKey(deal)), photoSuggestions, photoGrants.get(deal.slackTs));
     const reasons = blocked.approvalBlock.reasons;
-    unapproved.push(blocked);
+    unapproved.push(asPending(blocked));
     reviewFeedback = persistReviewDecision(reviewFeedback,deal,'approved',{
       user:deal.pipelineLifecycle?.manualDecisionUser,source:'reaction-scan',
       publicationStatus:'validator-blocked',validationReasons:reasons,at:publishedAt,

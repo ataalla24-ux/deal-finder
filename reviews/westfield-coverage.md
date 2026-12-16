@@ -4,7 +4,7 @@ Der tägliche Member-Benefits-Lauf schreibt die Auswertung nach `centreReport.we
 
 ## Datenquellen
 
-Die Datei `reviews/westfield-reference-links.json` enthält am 14. Dezember 2026 in öffentlichen Suchergebnissen gefundene Detailadressen. Die Zahl der bekannten Links umfasst auch frühere und ungeprüfte Angebote. Der Referenzbestand allein löst keine Abrufe aus.
+Die Datei `reviews/westfield-reference-links.json` enthält am 14. Dezember 2026 in öffentlichen Suchergebnissen gefundene Detailadressen. Die Zahl der bekannten Links umfasst auch frühere und ungeprüfte Angebote. Für Westfield liegt kein freigegebener Datenfeed vor. Der Center-Abrufdienst ruft auf der Westfield-Website weder Verzeichnisse noch Angebotsseiten oder robots.txt ab.
 
 Der Import liest optional `reviews/westfield-feed.json`. Das ist das interne Austauschformat für einen freigegebenen Export. Ein vorgelagerter Konverter muss das Originalformat des Lieferanten abbilden. Die Datei enthält ausschließlich zur Weitergabe freigegebene öffentliche Links und anonyme Angebotsnummern. Zugangsdaten, ungekürzte Exporte, persönliche Coupons, Mitgliedsdaten und private Links gehören weder in diese Datei noch ins Repository.
 
@@ -38,9 +38,13 @@ Der zweite Schlüssel heißt `donauzentrum`. Nicht beobachtete Quellen bleiben w
 ## Vergleich und Freigabe
 
 - Web- und App-Stände müssen jünger als 24 Stunden sein. Ein direkter Vergleich erfordert zwei vollständige Listen, deren Aufnahmezeiten höchstens eine Stunde auseinanderliegen. Vollständigkeit bezieht sich ausschließlich auf die gelieferte ungefilterte Liste. Ein alleiniger Web-Export belegt keine App-Abdeckung.
-- Jede Kombination aus Center und Angebotsnummer wird separat behandelt. Deutsche und englische URLs im selben Center werden zusammengefasst. Nur öffentliche Web-Links gehen in die reguläre Prüfung. Reine App-Funde werden ausschließlich gezählt.
+- Jede Kombination aus Center und Angebotsnummer wird separat behandelt. Deutsche und englische URLs im selben Center werden zusammengefasst. Öffentliche Web-Links dienen als Referenz. Reine App-Funde werden ausschließlich gezählt.
 - Änderungen werden an gleichsprachigen Detailadressen mit vergleichbarem früherem Quellenbeleg und identischer Filiale erkannt. Ausfälle und fehlende Listeneinträge gelten nicht als Ablauf. Ein Bericht verändert keine Live-Deals und ersetzt keine Slack- oder Bildfreigabe.
-- Die Suchroutine überprüft neue Kandidaten im Rahmen der vorhandenen Rotation. Im Bericht sind die tatsächlich geprüften Detailseiten gesondert ausgewiesen. Nicht jeder bekannte Link wird täglich überprüft. Bei mehr als 30 Stunden ohne neuen Centerbericht ist der alte Stand als veraltet markiert.
+- Solange ein aktueller autorisierter Beleg fehlt, bleibt ein freigegebener Westfield-Deal in der Prüfung. Die Meldung `westfield-authorized-source-required` zählt im Bericht als nicht erreichbare Quelle. Für die SCS muss die Teilnahme der Filiale in Vösendorf erneut belegt sein. Eine gespeicherte Filialadresse reicht dafür nicht aus. Bei mehr als 30 Stunden ohne neuen Centerbericht ist der alte Stand als veraltet markiert.
+
+## Einzelnen Angebotsbeleg vergleichen
+
+`node scripts/import-westfield-web.mjs --compare-detail <UTC-Zeit> <HTML-Datei>` vergleicht eine lokal vorliegende, autorisierte Detailansicht mit einem bestehenden Eintrag in der Warteschlange. Die tatsächliche Erhebung muss jünger als 24 Stunden und neuer als der letzte Beleg sein. Der Vergleich prüft unter anderem die genaue URL, Filiale, Aktionsbedingungen und Gültigkeit. Er kann die Herkunft einer lokal gespeicherten Datei nicht authentifizieren. Auch bei einer inhaltlichen Übereinstimmung bleiben Freigabe und Belegzeit unverändert. Die Datei bleibt außerhalb des Repositorys.
 
 ## Gerenderte Web-Exporte
 

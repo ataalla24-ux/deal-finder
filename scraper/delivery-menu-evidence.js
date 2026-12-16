@@ -5,6 +5,10 @@ import { stripEnrichmentNotice } from './deal-enrichment-state.js';
 // Deliberately bind each restaurant, ordering channel and approved benefit.
 // A restaurant menu or a section called "Deals" does not confirm the promotion.
 const offers = {
+  'g2-xcz4i0': {url:'https://wolt.com/en/aut/vienna/restaurant/bella-compagnia-erdberg',
+    brand:'Bella Compagnia Erdberg',title:'30 % auf die Bestellung, maximal 10 €, ab 16 €',venue:/^Bella Compagnia Erdberg$/i,
+    benefit: /^(?:(?:Promotion|Angebot|Rabatt|Deal) )?30\s*% (?:off (?:your )?order|(?:Rabatt )?auf die Bestellung)\b/i,
+    terms: /^(?:(?:Promotion|Angebot|Rabatt|Deal) )?30\s*% (?:off (?:your )?order,? (?:up to|max\.?) €10(?:\.00)?,? (?:on orders |for orders )?(?:from|of at least) €16(?:\.00)?|(?:Rabatt )?auf die Bestellung,? (?:maximal|bis zu) 10(?:,00)?\s*€,? ab (?:einem Bestellwert von )?16(?:,00)?\s*€)[.!]?$/i },
   'g2-acp99i': { url: 'https://wolt.com/de-at/aut/vienna/restaurant/dont-call-it-pizza',
     brand: 'Don’t Call It Pizza', title: '7 EUR Rabatt auf Bestellungen über 16 EUR', venue: /^don.t call it pizza 1120$/i,
     benefit: /(?<![\d.,])(?:7(?:[,.]00)?\s*(?:€|EUR)|€\s*7(?:[,.]00)?)\s*(?:Rabatt|off)|(?:spare|save)\s*(?:€\s*7|7\s*(?:€|EUR))/i,

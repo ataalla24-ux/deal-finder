@@ -50,7 +50,7 @@ jobs:
         run: node scripts/workflow-preflight-source.mjs capture
       - name: Test immediate approval safeguards
         run: |
-          SENTRY_DISABLED=1 node --test scripts/test-automatic-photo-approval.mjs scripts/test-automatic-photo-entrypoint.mjs scripts/test-generated-photo-budget.mjs scripts/test-generated-deal-images.mjs
+          SENTRY_DISABLED=1 node --test scripts/test-recover-text-photo-approval.mjs scripts/test-lieferando-pending-proof.mjs scripts/test-approved-instagram-merchant.mjs scripts/test-automatic-photo-approval.mjs scripts/test-automatic-photo-entrypoint.mjs scripts/test-generated-photo-budget.mjs scripts/test-generated-deal-images.mjs
           node --test scripts/test-workflow-preflight-source.mjs scripts/test-slack-approval-pages-dispatch.mjs
           node scripts/test-generated-state-merge.mjs
           SENTRY_DISABLED=1 node --test scripts/test-isolate-new-approval-photo-failures.mjs scripts/test-community-single-approval.mjs scripts/test-verify-slack-approval-public.mjs

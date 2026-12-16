@@ -72,6 +72,7 @@ const MAP_INPUT_FILES = [
   'scraper/delivery-menu-evidence.js',
   'scraper/lieferando-offer-validity.js',
   'scraper/lieferando-discovery-evidence.js',
+  'scraper/lieferando-pending-proof.js', 'scraper/recover-text-photo-approval.js',
   'scripts/live-deal-edits-lib.mjs',
   'scripts/deal-photo-contract.mjs',
   'scraper/deal-image-subject.js',
@@ -914,6 +915,7 @@ async function main() {
       if(validation.errors)throw Error(`Original photo verification failed: ${validation.results.filter(r=>r.status==='invalid').map(r=>`${r.id}:${r.reason}`).join(', ')}`);
       const inputs=new Set(['docs/deals.json','docs/live-deal-edits.json','scripts/original-deal-photo.mjs','scripts/deal-photo-contract.mjs','scripts/validate-original-deal-photos.mjs',
         'scraper/deal-image-subject.js','scraper/deal-image-pilot.js','scraper/owned-catalog-photos.js',
+        'scraper/automatic-photo-approval.js','scraper/recover-text-photo-approval.js','scraper/offer-photo-scope.js',
         'scripts/owner-photo-replacements.mjs','reviews/owner-photo-replacements.json',
         'scripts/isolate-new-approval-photo-failures.mjs','scraper/community-single-approval.js']);
       const ownerReplacements=validation.results.filter(result=>result.ownerReplacementDecisionSha256);
