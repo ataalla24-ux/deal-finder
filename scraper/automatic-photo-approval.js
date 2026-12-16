@@ -108,7 +108,7 @@ export function loadPhotoRows(root) {
 
 // Schedules verification only. The actual reaction, validation, approved input
 // and public bytes are all read again before publication.
-export async function automaticPhotoCandidates(deals,root) {
+export async function automaticPhotoCandidates(deals,root,now=new Date()) {
   const keys=new Set();
   if (!automaticPhotosEnabled()) return keys;
   const {generatedDealImageKey}=await import('./generated-deal-images.js');
@@ -116,7 +116,16 @@ export async function automaticPhotoCandidates(deals,root) {
   for (const d of deals) {
     if (!d.approvalBlock || !mayGenerate(d)) continue;
     const row=rows[generatedDealImageKey(d,{unlabelled:true})];
-    if (row?.status==='ready' || !row && d.approvalBlock.notifiedSignature===JSON.stringify([2,missing])) keys.add(d.slackTs);
+    const block=d.approvalBlock;
+    const wasChecked=Math.max(Date.parse(block.checkedAt)||0,Date.parse(block.lastRetryAttemptAt)||0);
+    // A validated job outside the first two slots, or interrupted before
+    // checkpointing, should not wait the full six hours. Leave a running
+    // image job its complete timeout. Never re-purchase a disputed image.
+    const queued=block.automaticPhoto && !row && +now-wasChecked>=22*60000;
+    const due=block.automaticPhoto && ['new','brief-ready','generated'].includes(row?.status)
+      && Date.parse(row.nextAttemptAt)<=+now && +now-wasChecked>=22*60000;
+    if (row?.status==='ready' || queued || due
+      || !row && block.notifiedSignature===JSON.stringify([2,missing])) keys.add(d.slackTs);
   }
   return keys;
 }

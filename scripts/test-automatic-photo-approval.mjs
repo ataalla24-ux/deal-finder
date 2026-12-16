@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {AUTOMATIC_PHOTO_NOTICE} from '../scraper/slack-digest-utils.js';
-import {textPhotoGrant, acceptsTextPhotoGrant, mayGenerate, jobFingerprint,jobMatches} from '../scraper/automatic-photo-approval.js';
+import {automaticPhotoCandidates, textPhotoGrant, acceptsTextPhotoGrant, mayGenerate, jobFingerprint,jobMatches} from '../scraper/automatic-photo-approval.js';
 import {prepareDelegatedImage} from '../scraper/deal-image-pilot.js';
 import {planPhotos} from './automatic-photo-jobs.mjs';
 import {inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
@@ -90,4 +90,23 @@ test('generation is outside the Slack writer and cannot write approvals, feeds o
   assert.match(job,/cached_review_only != true/);
   assert.doesNotMatch(job,/deal-state-writer|SLACK_BOT_TOKEN|--files.*(?:docs\/deals|live-deal-edits)/);
   assert.match(job,/generated-deal-images.json/);
+});
+
+
+test('overflow and interrupted jobs recover automatically without crowding active jobs or retrying rejects',async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pending-auto-photo-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const held=job(base), [work]=planPhotos([held],{now});
+  const candidate=async (minutes)=> (await automaticPhotoCandidates([held],root,new Date(+now+minutes*60000))).has(held.slackTs);
+  assert.equal(await candidate(0),false);
+  assert.equal(await candidate(22),true);
+  fs.mkdirSync(path.join(root,'reviews'));
+  const save=row=>fs.writeFileSync(path.join(root,'reviews/generated-deal-images.json'),JSON.stringify({version:1,entries:{[work.key]:row}}));
+  save({status:'held'});
+  assert.equal(await candidate(65),false);
+  save({status:'generated',nextAttemptAt:new Date(+now+60*60000).toISOString()});
+  assert.equal(await candidate(22),false);
+  assert.equal(await candidate(60),true);
+  save({status:'ready'});
+  assert.equal(await candidate(1),true);
 });
