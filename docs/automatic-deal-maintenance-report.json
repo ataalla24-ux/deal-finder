@@ -1,11 +1,26 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-16T11:43:06.952Z",
-  "beforeCount": 76,
-  "afterCount": 76,
+  "checkedAt": "2026-12-16T17:36:09.315Z",
+  "beforeCount": 78,
+  "afterCount": 78,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "meta-ig-18100814795657882",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
+    {
+      "id": "meta-ig-18026012570956740",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
+      ]
+    },
     {
       "id": "meta-ig-18103923725423977",
       "reason": "copy-needs-grounded-review",
@@ -40,12 +55,24 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 76,
+    "assessedCount": 78,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 76,
+    "keptCount": 78,
     "assessments": [
+      {
+        "id": "meta-ig-18100814795657882",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "meta-ig-18026012570956740",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
       {
         "id": "meta-ig-18103923725423977",
         "eligible": false,
@@ -155,6 +182,12 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
+        "id": "meta-ig-17985483531004896",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
         "id": "community:c359a875-171a-4284-935b-232e4071fa9b",
         "eligible": false,
         "action": "retained",
@@ -201,12 +234,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "meta-ig-17985483531004896",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -440,7 +467,7 @@
         "id": "benefit-drei-plus-aekytk",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "not-expired-or-safety-grace"
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
@@ -508,7 +535,7 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 2,
+    "readyForModel": 4,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -521,6 +548,25 @@
       "id": "meta-ig-18103923725423977",
       "fields": [
         "description"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
+      "id": "meta-ig-18100814795657882",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
+    {
+      "id": "meta-ig-18026012570956740",
+      "fields": [
+        "title"
       ],
       "reason": "model-disabled-for-this-run",
       "nextAttemptAt": null,
