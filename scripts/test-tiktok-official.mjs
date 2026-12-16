@@ -191,6 +191,40 @@ test('scheduled runs prefer renewable credentials over a stale one-off token and
   assert.equal((await run({ inputs, previous: denied.report })).calls.length, 0);
 });
 
+test('country cursor replaces the failed optional username call without losing Vienna priority or ads', async () => {
+  const media = [];
+  const result = await run({ inputs: { library: 'fixture-private-test' }, privateMode: true,
+    onMedia: item => media.push(item.hit.id), focusHandles: ['lokalwien'] }, request => {
+    const body = JSON.parse(request.body);
+    if (body.filters.creator_usernames) return new Response('fixture-private-refusal', {status: 400});
+    if (request.url.pathname.endsWith('/ad/query/')) return open({ ads: [] });
+    if (body.search_id) return open({ commercial_contents: [{id:2,creator:{username:'lokalwien'}}] });
+    return open({ commercial_contents: [{id:1}],has_more:true,search_id:'fixture-private-page' });
+  });
+  assert.deepEqual(result.report.requests, { commercial: 2, ads: 2 });
+  assert.equal(result.report.lanes.commercial.status, 'completed');
+  assert.equal(result.report.lanes.commercial.focus.matchedRecords, 1);
+  assert.equal(result.report.lanes.ads.status, 'completed');
+  assert.deepEqual(media,['1','2']);
+  assert.doesNotMatch(JSON.stringify(result.report),/lokalwien/);
+});
+
+test('failed continuation reports only numeric status and stage, stops the shared library and discards buffered media', async () => {
+  for (const [status, reason] of [[400,'http-error'], [503,'http-error'], [403,'access-denied'], [429,'rate-limited']]) {
+    const result = await run({ inputs: {library:'fixture-private-test'}, privateMode: true,
+      onMedia: assert.fail, focusHandles:['lokalwien'] }, (_,n) => n===1 ?
+      open({commercial_contents:[{id:1}],has_more:true,search_id:'fixture-private-page'}) :
+      new Response('fixture-private-body',{status}));
+    assert.equal(result.calls.length,2);
+    assert.equal(result.report.lanes.commercial.status,reason);
+    assert.equal(result.report.lanes.ads.status,'paused');
+    assert.equal(result.report.lanes.commercial.records,0);
+    if (reason === 'http-error') assert.deepEqual(result.report.lanes.commercial.failure,
+      {httpStatus:status,request:2,stage:'continuation'});
+    else assert.equal(result.report.holds.library,new Date(+now + day).toISOString());
+  }
+});
+
 test('a standalone library token still works without a configured key pair', async () => {
   const inputs = { library: 'fixture-private-test' };
   const { calls, report } = await run({ inputs }, request =>

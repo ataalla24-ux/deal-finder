@@ -138,15 +138,59 @@ async function openProfile(profileDir) {
   });
 }
 
+// launchd runs the same command at login and at 06:15/18:15. Its lockf
+// covers this entire process. Claim at most the current Vienna slot before
+// any browser or GitHub work, even if a run is subsequently interrupted.
+const viennaTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+function viennaMinute(at) {
+  const { year, month, day, hour, minute } = Object.fromEntries(
+    viennaTime.formatToParts(at).map(({ type, value }) => [type, value]));
+  return `${year}-${month}-${day} ${hour}:${minute}`;
+}
+
+function scheduledAdmission(workDir, state, now, since) {
+  const timestamp = value => {
+    if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))
+      || new Date(value).toISOString() !== value) throw new Error('invalid-browser-schedule-time');
+    return Date.parse(value);
+  };
+  const start = timestamp(since);
+  if (!Number.isFinite(+now) || +now < start) return { status: 'schedule-not-due' };
+  const local = viennaMinute(now);
+  const day = local.slice(0, 10);
+  const time = local.slice(-5);
+  const slot = day + (time >= '18:15' ? ' 18:15' : ' 06:15');
+  // Never replay yesterday, a pre-installation slot or a late morning
+  // attempt close to the evening scan. No new periodic timer is required.
+  if (local < slot || (time >= '12:15' && time < '18:15') || viennaMinute(start) >= slot)
+    return { status: 'schedule-not-due' };
+  const file = path.join(workDir, 'scheduled-slot.json');
+  const receipt = readJson(file, {});
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)
+    || !state || typeof state !== 'object' || Array.isArray(state)) throw new Error('invalid-browser-schedule-state');
+  const attempted = [receipt.at, state.checkedAt, state.finishedAt];
+  if (Object.keys(receipt).length && !receipt.at) throw new Error('invalid-browser-schedule-state');
+  if (attempted.some(value => value !== undefined && viennaMinute(timestamp(value)) >= slot))
+    return { status: 'schedule-already-attempted', slot };
+  if (state.nextRetryAt || state.status === 'access-challenge') {
+    if (timestamp(state.nextRetryAt) > +now) return { status: 'browser-cooldown', nextRetryAt: state.nextRetryAt };
+  }
+  writeLocalJson(file, { at: now.toISOString() });
+}
+
 export async function runSignedIn(mode, {
   workDir = defaultDir, api = githubApi, open = openProfile, collect = collectTikTokBrowserEvidence,
-  log = value => console.log(JSON.stringify(value)),
+  log = value => console.log(JSON.stringify(value)), clock = () => new Date(),
+  scheduleFrom = process.env.FREEFINDER_TIKTOK_SCHEDULE_FROM,
 } = {}) {
   const profileDir = path.join(workDir, 'Browser');
   const stateFile = path.join(workDir, 'run-state.json');
   const pendingFile = path.join(workDir, 'pending-posts.json');
-  if (!['login', 'preflight', 'probe', 'audit', 'run'].includes(mode)) {
-    throw new Error('use-login-preflight-probe-audit-or-run');
+  if (!['login', 'preflight', 'probe', 'audit', 'run', 'scheduled'].includes(mode)) {
+    throw new Error('use-login-preflight-probe-audit-run-or-scheduled');
   }
   checkDirectory(workDir, mode === 'login');
   checkDirectory(profileDir, mode === 'login');
@@ -173,6 +217,11 @@ export async function runSignedIn(mode, {
     return;
   }
 
+  if (mode === 'scheduled') {
+    const skipped = scheduledAdmission(workDir, readJson(stateFile, {}), clock(), scheduleFrom);
+    if (skipped) { log(skipped); return; }
+    mode = 'run';
+  }
   if (mode === 'run') {
     const delivery = deliveryStatus(pendingFile, api);
     if (delivery) {
@@ -181,7 +230,7 @@ export async function runSignedIn(mode, {
     }
   }
   const state = readJson(stateFile, {});
-  const now = new Date();
+  const now = clock();
   if (state.nextRetryAt && !Number.isFinite(Date.parse(state.nextRetryAt))) throw new Error('invalid-browser-hold');
   if (Date.parse(state.nextRetryAt) > +now) {
     log({ status: 'browser-cooldown', nextRetryAt: state.nextRetryAt });
@@ -225,7 +274,7 @@ export async function runSignedIn(mode, {
     ...(controls && { searchControl: controls.control, searchInterruption: controls.detail || 'input-unavailable' }),
     ...(pendingOriginals.length && { deferredOriginalCount: pendingOriginals.length }),
     ...(result.resumedOriginals && { prioritizedOriginalCount: result.resumedOriginals }),
-    finishedAt: new Date().toISOString(),
+    finishedAt: clock().toISOString(),
     nextRetryAt: result.stop?.nextRetryAt || '',
   };
   if (mode === 'run' && offers.length) {

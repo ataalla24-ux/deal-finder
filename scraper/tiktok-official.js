@@ -111,6 +111,7 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
       stats.status = 'completed';
     } catch (e) {
       stats.status = e instanceof TikTokApiError ? e.reason : 'invalid-data';
+      if (stats.status === 'http-error' && e.library) stats.failure = e.library;
     }
   }
   await lane('display', display, () => collectDisplay({ call: client.bind('display', display), now }));
@@ -127,10 +128,7 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
         body: { client_key: key, client_secret: secret, grant_type: 'client_credentials' } });
       return collectCommercial({ kind, now, call: client.bind(kind, library), keywords, focusHandles, focusStats, onMedia: privateMode ? onMedia : undefined });
     });
-    if (focusStats.calls) {
-      lanes[kind].focus = focusStats;
-      if (focusStats.invalid && lanes[kind].status === 'completed') lanes[kind].status = 'partial';
-    }
+    if (focusStats.mode === 'local') lanes[kind].focus = focusStats;
   }
   // Only previously authenticated, encrypted Discovery originals may be
   // resumed without another trend search. Never infer a new publication date.

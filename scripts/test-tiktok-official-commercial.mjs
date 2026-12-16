@@ -121,32 +121,41 @@ test('private Vienna ad search pages both city terms and commits no search hints
   assert.doesNotMatch(JSON.stringify(data),/Wien|Vienna/);
 });
 
-test('public Vienna creator filters rotate without losing generic coverage or adding requests',async()=>{
-  const handles=Array.from({length:40},(_,i)=>'lokal'+i);
-  const all=[];
-  for(const time of [now,new Date(+now+43200000)]){
-    const calls=[];
-    await collectCommercial({kind:'commercial',now:time,focusHandles:[...handles,'lokal0','@private','bad..name',null],
-      onMedia:assert.fail,call:async({body})=>{
-        calls.push(body);return {commercial_contents:[],has_more:true,search_id:'cursor'+calls.length};
-      }});
-    assert.equal(calls.length,4);
-    assert.ok(calls.every(c=>c.filters.creator_country_code==='AT' && !c.search_term));
-    assert.deepEqual(calls.map(c=>c.filters.creator_usernames?.length),[undefined,10,10,undefined]);
-    assert.equal(calls[3].search_id,'cursor1');
-    all.push(...calls.flatMap(c=>c.filters.creator_usernames||[]));
-  }
-  assert.deepEqual(all.sort(),handles.sort());
+test('all Vienna creator priorities are matched locally across up to four AT pages',async()=>{
+  const handles=Array.from({length:64},(_,i)=>'lokal'+i);
+  const focusStats={}, calls=[], seen=[];
+  const data=await collectCommercial({kind:'commercial',now,focusHandles:handles,focusStats,
+    onMedia:input=>seen.push(input.hit.id),call:async({body,query})=>{
+      calls.push(body);
+      assert(query.fields.includes('creator'));
+      assert.deepEqual(body.filters,{creator_country_code:'AT',content_published_date_range:range});
+      assert.equal(body.max_count,50);
+      const commercial_contents=Array.from({length:50},(_,i)=>({
+        id:calls.length*100+i,creator:{username:handles[(calls.length-1)*50+i]?.toUpperCase() || 'unknown'},
+      }));
+      return {commercial_contents,has_more:true,search_id:'cursor'+calls.length};
+    }});
+  assert.deepEqual(calls.map(c=>c.search_id),[undefined,'cursor1','cursor2','cursor3']);
+  assert.deepEqual(focusStats,{mode:'local',handles:64,matchedRecords:64});
+  assert.equal(data.length,200);
+  assert.deepEqual(seen,data.map(row=>row.id));
+  assert.doesNotMatch(JSON.stringify({data,calls,focusStats}),/lokal|username|unknown/i);
 });
 
-test('empty and malformed optional creator pages never erase validated commercial content',async()=>{
+test('a complete first page needs no creator calls and an invalid continuation releases no media',async()=>{
   const focusStats={},seen=[];
-  const data=await collectCommercial({kind:'commercial',now,focusStats,onMedia:input=>seen.push(input.hit.id),
-    focusHandles:Array.from({length:20},(_,i)=>'cafe'+i),call:async({body})=>{
-      if(!body.filters.creator_usernames) return {commercial_contents:[{id:7}]};
-      return !focusStats.calls?{has_more:false}:{commercial_contents:{}};
-    }});
-  assert.deepEqual(focusStats,{calls:2,empty:1,invalid:1});
+  const options={kind:'commercial',now,focusStats,onMedia:input=>seen.push(input.hit.id),
+    focusHandles:Array.from({length:20},(_,i)=>'cafe'+i)};
+  let calls=0;
+  const data=await collectCommercial({...options,call:async()=>{
+    calls++;
+    return {commercial_contents:[{id:7}]};
+  }});
+  assert.equal(calls,1);
   assert.deepEqual(data,[{id:'7'}]);
+  assert.deepEqual(seen,['7']);
+  await assert.rejects(collectCommercial({...options,call:async({body})=>
+    body.search_id ? {commercial_contents:{}} : {commercial_contents:[{id:8}],has_more:true,search_id:'next'}
+  }), /Invalid TikTok commercial response/);
   assert.deepEqual(seen,['7']);
 });

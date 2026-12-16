@@ -29,6 +29,60 @@ function fixture(t) {
   return { options, file, result, post, log, calls, configs };
 }
 
+test('scheduled mode catches up only the current Vienna slot once with no run during installation', async t => {
+  const { options, file, result, calls, configs, log } = fixture(t);
+  result.posts = [];
+  options.scheduleFrom = '2026-12-16T09:00:00.000Z';
+  const run = date => runSignedIn('scheduled', { ...options, clock: () => new Date(date) });
+  await run('2026-12-16T09:01Z');
+  await run('2026-12-16T17:14Z');
+  assert.equal(configs.length, 0);
+  assert(!fs.existsSync(file('scheduled-slot.json')));
+  await run('2026-12-16T17:15Z');
+  await run('2026-12-16T17:16Z');
+  assert.equal(log.at(-1).status, 'schedule-already-attempted');
+  await run('2026-12-17T03:00Z');
+  assert.equal(configs.length, 1);
+  await run('2026-12-17T09:13Z');
+  await run('2026-12-17T09:14Z');
+  assert.equal(configs.length, 2);
+  assert.equal(fs.statSync(file('scheduled-slot.json')).mode & 0o077, 0);
+  await run('2026-12-18T11:15Z');
+  assert.equal(configs.length, 2);
+  await run('2027-07-01T04:14Z');
+  assert.equal(configs.length, 2);
+  await run('2027-07-01T04:15Z');
+  await run('2027-07-01T16:15Z');
+  assert.equal(configs.length, 4);
+  assert.equal(calls.length, 0);
+});
+
+test('scheduled mode respects holds and failed attempts across restarts without a second browser or delivery', async t => {
+  const {options, file, log, calls} = fixture(t);
+  let visits = 0;
+  options.open = async () => { visits++; throw Error('interrupted'); };
+  options.clock = () => new Date('2026-12-16T09:13:00.000Z');
+  options.scheduleFrom = '2026-12-15T17:00:00.000Z';
+  const run = () => runSignedIn('scheduled', options);
+  const write = data => fs.writeFileSync(file('run-state.json'), JSON.stringify(data), {mode:0o600});
+  write({status:'access-challenge', nextRetryAt:'2026-12-16T09:14:00.000Z'});
+  await run();
+  assert.equal(log.at(-1).status, 'browser-cooldown');
+  assert.equal(fs.existsSync(file('scheduled-slot.json')), false);
+  write({status:'access-challenge', nextRetryAt:'bad'});
+  await assert.rejects(run(), /invalid-browser-schedule-time/);
+  write({checkedAt:'2026-12-16T05:15:00.000Z'});
+  await run();
+  assert.equal(log.at(-1).status, 'schedule-already-attempted');
+  assert.equal(visits, 0);
+  write({checkedAt:'2026-12-15T17:15:00.000Z'});
+  await assert.rejects(run(), /interrupted/);
+  await run();
+  assert.equal(log.at(-1).status, 'schedule-already-attempted');
+  assert.equal(calls.length, 0);
+  assert.equal(visits, 1);
+});
+
 test('probe stays small and audit exercises the full scan without dispatch, cursor change or preview persistence', async t => {
   const { options, calls, file, configs, log } = fixture(t);
   await runSignedIn('probe', options);

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { merchantBenefitKind, sameResearchProof } from './vienna-merchant-discovery.js';
-import { selectMerchantOfferPages } from './merchant-offer-discovery.js';
+import { selectMerchantOfferPages, merchantPageDueAt } from './merchant-offer-discovery.js';
+import { merchantFailureRecovery } from './merchant-source-recovery.js';
 import { researchUrl, siteRestrictions } from './vienna-location-research.js';
 import { siteHost, centrePagePlan } from './centre-merchant-pages.js';
 
@@ -16,6 +17,30 @@ const today=(time,now)=>Date.parse(time)<=+now && day(new Date(time))===day(now)
 const byNewest=([a,x],[b,y])=>Date.parse(y?.checkedAt||0)-Date.parse(x?.checkedAt||0)||a.localeCompare(b);
 const signal=row=>row?.homepageDeals?.length || row?.deals?.length || row?.offerUrls?.length;
 const count=tasks=>tasks.filter(t=>!t.merchant).length;
+const failureKinds=new Set(['policy-deferred','access-paused','page-unavailable','source-unavailable','transient-source-error']);
+
+// Only report fixed categories. Never expose the host, raw error or provider
+// response in the workflow summary. Older receipts lack a classified failure.
+function deferral(row,home,now) {
+  if(row?.status!=='deferred' || !(Date.parse(row.checkedAt)<=+now)) return;
+  const until=merchantPageDueAt(row,home,now);
+  if(!(until>+now)) return;
+  const reason=row.failureKind || merchantFailureRecovery({message:row.reason,httpStatus:row.httpStatus},
+    undefined,new Date(row.checkedAt),home).failureKind;
+  return {until,reason:failureKinds.has(reason)?reason:'source-unavailable'};
+}
+
+// Only a daily worker's own first failed read on the exact URL is eligible
+// for one more try today. Failed ordinary scans and aliases are never replayed.
+function retryDue(row,url,ledger,now) {
+  if(!row || row!==ledger.websites[url] || row.status!=='deferred' || row.recoveryVersion!==1
+    || row.failureKind!=='transient-source-error' || row.dailyRetryDay===day(now)
+    || today(row.lastSuccessfulAt,now) || ![1,2].includes(row.consecutiveFailures)
+    || !Number.isInteger(row.httpStatus)
+    || (![0,408,425].includes(row.httpStatus) && !(row.httpStatus>=500 && row.httpStatus<=599))) return false;
+  const due=Date.parse(row.retryAt);
+  return due<=+now && due>=Date.parse(row.checkedAt)+6*hourMs*row.consecutiveFailures;
+}
 
 export function mergeDaily(ledger,state,offerState,now) {
   if (ledger?.version!==1 || !object(ledger.websites) || !object(ledger.offers)
@@ -52,13 +77,27 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   if (slot===ledger.lastSlot) return {duplicate:true,tasks:[],report:ledger.report};
   const checks=inputs.checks||{};
   const rules=siteRestrictions(state,offerState,powerReport,now,checks,true);
-  const recent=new Set(), touched=new Map(), unsafeHosts=new Set();
+  const recent=new Set(), touched=new Map(), unsafeHosts=new Set(), multipleToday=new Set();
   for(const [url,row] of [...Object.entries(state),...Object.entries(offerState)].sort(byNewest)) {
     if(!researchUrl(url)) continue;
     if(!Number.isFinite(Date.parse(row?.checkedAt)) || Date.parse(row.checkedAt)>+now
       || (row.retryAt && !Number.isFinite(Date.parse(row.retryAt)))) unsafeHosts.add(siteHost(url));
     if(Date.parse(row.checkedAt)>+now-30*60000) recent.add(siteHost(url));
-    if(today(row.checkedAt,now) && !touched.has(pathKey(url))) touched.set(pathKey(url),row);
+    if(today(row.checkedAt,now)) {
+      if(touched.has(pathKey(url))) multipleToday.add(pathKey(url));
+      else touched.set(pathKey(url),row);
+    }
+  }
+  // The merged snapshot can contain a newer result while the independent
+  // daily receipt still has a pause. The admission checks remain authoritative.
+  const delays=new Map();
+  for(const [data,home] of [[state,true],[offerState,false],[ledger.websites,true],[ledger.offers,false]]) {
+    for(const [url,row] of Object.entries(data)) {
+      const delay=deferral(row,home,now);
+      if(!delay || !researchUrl(url)) continue;
+      const key=pathKey(url);
+      if(!delays.has(key) || delay.until>delays.get(key).until) delays.set(key,delay);
+    }
   }
   const eligible=url=>researchUrl(url)===url && confirmed(url) && !unsafeHosts.has(siteHost(url)) && rules.available(url);
   const groups=new Map();
@@ -77,10 +116,11 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   const centre=centrePagePlan(sources,state,offerState,powerReport,now);
   const homeSources=new Map(sources.filter(s=>s.kind==='food').map(s=>[s.website,s]));
   const pinnedPaths=new Map([...homeSources.values()].map(s=>[pathKey(s.website),s]));
-  const owners=new Set(), homes=[];
+  const owners=new Set(), homes=[], retries=[];
   const report={day:localDay,slot,urls:homepageMerchants.size,paths:groups.size,excluded,
     aliases:homepageMerchants.size-excluded-groups.size,ambiguous:0,otherCollector:0,held:0,
-    checked:0,readable:0,remaining:0,offersDue:0};
+    checked:0,readable:0,remaining:0,offersDue:0,heldReasons:{},
+    holdsExpiringToday:0,earliestHoldExpiry:null,recovery:{due:0,selected:0,attempted:0,successful:0}};
   for(const [key,entries] of groups) {
     const ambiguous=entries.some(([,m])=>!m) || new Set(entries.map(([,m])=>m?.name.trim().toLowerCase())).size>1;
     if(ambiguous) report.ambiguous++;
@@ -91,16 +131,35 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     const url=pinned?.website||address;
     const owner=ambiguous || address!==url ? null : m;
     if(owner) owners.add(url);
+    const managed=power.has(key) || (centre.managedPath(url) && !pinned);
+    const task={url,homepageMerchant:owner,...(pinned?{pinnedFood:true}:{})};
     if(touched.has(key)) {
       report.checked++;
-      if(touched.get(key).status==='ok') report.readable++;
+      const row=touched.get(key);
+      if(row.status==='ok') report.readable++;
+      else if(!managed && !multipleToday.has(key) && row===state[url] && retryDue(row,url,ledger,now)
+        && eligible(url) && (!pinned || research.allowed(url,pinned))) {
+        retries.push({...task,dailyRetry:true});
+      }
       continue;
     }
-    if(power.has(key) || (centre.managedPath(url) && !pinned)) { report.otherCollector++; continue; }
-    if(!eligible(url) || (pinned && !research.allowed(url,pinned))) { report.held++; continue; }
+    if(managed) { report.otherCollector++; continue; }
+    if(!eligible(url) || (pinned && !research.allowed(url,pinned))) {
+      report.held++;
+      const delay=delays.get(key);
+      const reason=delay?.reason || (unsafeHosts.has(siteHost(url))?'invalid-state':
+        !confirmed(url) || rules.paused(url)?'host-or-reservation':'other-source-rule');
+      report.heldReasons[reason]=(report.heldReasons[reason]||0)+1;
+      if(delay) {
+        if(day(delay.until)===localDay) report.holdsExpiringToday++;
+        if(!report.earliestHoldExpiry || delay.until<Date.parse(report.earliestHoldExpiry))
+          report.earliestHoldExpiry=new Date(delay.until).toISOString();
+      }
+      continue;
+    }
     // Pin the reviewed tenant URL even for directory aliases. Never use an
     // alias or the centre catalogue to supply a different venue's identity.
-    homes.push({url,homepageMerchant:owner,...(pinned?{pinnedFood:true}:{})});
+    homes.push(task);
   }
   const offers=selectMerchantOfferPages(directory,state,offerState,now,0,powerReport,[],{
     daily:true,allowPage:(url,m)=>owners.has(m.website) && eligible(url) && research.allowed(url,m)
@@ -137,6 +196,18 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     tasks.push(task);
     used.add(host);
   }
+  // Let all ordinary work retain its share. Spend at most 5% of the existing
+  // hourly ceiling on due recoveries, strictly within that ceiling.
+  report.recovery.due=retries.length;
+  retries.sort((a,b)=>Date.parse(state[a.url].retryAt)-Date.parse(state[b.url].retryAt)||a.url.localeCompare(b.url));
+  for(const task of retries) {
+    if(tasks.length>=cap || report.recovery.selected>=Math.floor(cap/20)) break;
+    const host=siteHost(task.url);
+    if(used.has(host)) continue;
+    tasks.push(task);
+    used.add(host);
+    report.recovery.selected++;
+  }
   report.selectedHomes=count(tasks);
   report.selectedOffers=tasks.length-report.selectedHomes;
   return {tasks,report,slot,localDay};
@@ -146,20 +217,27 @@ export function reserveDaily(ledger,plan,now) {
   const {slot,tasks,report,localDay}=plan;
   const history=ledger.report?.day===localDay ? ledger.previousDay : ledger.report;
   const totals=ledger.report?.day===localDay ? ledger.report.totals : {};
+  const recoveryTotals=ledger.report?.day===localDay ? ledger.report.recoveryTotals : undefined;
   return {...ledger,lastSlot:slot,reservedAt:now.toISOString(),previousDay:history,
     unconfirmed:[...(ledger.unconfirmed||[]),...tasks.map(task=>hash(siteHost(task.url)))],
-    report:{...report,status:'reserved',totals}};
+    report:{...report,status:'reserved',totals,recoveryTotals:recoveryTotals||{attempted:0,successful:0}}};
 }
 
 export function finishDaily(ledger,reservation,completed,state,offerState,metrics) {
   const out={...reservation,websites:{...ledger.websites},offers:{...ledger.offers},unconfirmed:ledger.unconfirmed||[]};
-  const report=out.report={...reservation.report,status:'completed'};
+  const report=out.report={...reservation.report,status:'completed',recovery:{...reservation.report.recovery}};
   const run={runs:1,attempted:completed.length,successful:0,failed:0,blocked:0,conditional:metrics.conditional,
     identical:metrics.identical,parsed:0,offerChanges:0,reviewCandidates:0};
-  for (const {url,merchant} of completed) {
+  for (const {url,merchant,dailyRetry} of completed) {
     const row=(merchant?offerState:state)[url];
     (merchant?out.offers:out.websites)[url]=row;
-    if(!merchant) { report.checked++; report.remaining--; }
+    if(dailyRetry) {
+      // The first attempt already counted this path. Only a new success can
+      // increase readability. Keep the retry marker off cacheable successes.
+      report.recovery.attempted++;
+      if(row.status==='ok') report.recovery.successful++;
+      else out.websites[url]={...row,dailyRetryDay:report.day};
+    } else if(!merchant) { report.checked++; report.remaining--; }
     else report.offersDue--;
     if(row.status==='ok') {
       run.successful++;
@@ -178,6 +256,7 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
   report.run=run;
   report.unconfirmedHosts=out.unconfirmed.length;
   report.totals=Object.fromEntries(Object.entries(run).map(([k,n])=>[k,n+(report.totals?.[k]||0)]));
+  report.recoveryTotals=Object.fromEntries(['attempted','successful'].map(k=>[k,report.recovery[k]+(report.recoveryTotals?.[k]||0)]));
   return out;
 }
 

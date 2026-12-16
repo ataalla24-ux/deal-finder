@@ -107,7 +107,17 @@ export function officialClient({ fetchImpl = fetch, clock = () => new Date(), ho
         if (response.status === 429 || retry !== null) hold(kind, 'rate-limited', retry);
         if ([401,403].includes(response.status)) hold(kind, 'access-denied', null);
         if (kind === 'embed' && [404,410].includes(response.status)) return null;
-        if (!response.ok || response.status !== 200 || response.redirected) fail('http-error');
+        if (!response.ok || response.status !== 200 || response.redirected) {
+          // A library error halts the shared group. Preserve only a numeric
+          // status and a fixed stage, never response bodies or search IDs.
+          const error = new TikTokApiError('http-error');
+          if (groups[kind] === 'library' && Number.isInteger(response.status)
+              && response.status >= 100 && response.status <= 599) {
+            error.library = { httpStatus: response.status, request: requests[kind],
+              stage: kind === 'token' ? 'authorization' : body?.search_id ? 'continuation' : 'query' };
+          }
+          throw error;
+        }
         const result = await parseReply(response);
         if (!object(result)) fail('invalid-reply');
         if (kind === 'embed') return result;

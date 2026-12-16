@@ -81,40 +81,15 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
     body: { filters, max_count, ...(term ? { search_term: term, search_type: 'exact_phrase' } : {}) },
     cursors: new Set(),
   }));
-  if (!ads && onMedia) {
-    // Always retain a country-wide first page. Rotate local public business
-    // names twice daily. The filters never become evidence of location.
-    const names = [...new Set(focusHandles.filter(name => typeof name === 'string'
-      && /^[a-z0-9._]{2,24}$/.test(name) && !name.includes('..') && !name.endsWith('.')))].slice(0,64);
-    if (names.length) {
-      const offset = (Math.floor(+now / (DAY/2)) * 20) % names.length;
-      const rotated = [...names.slice(offset), ...names.slice(0,offset)].slice(0,20);
-      for (let i=0; i<rotated.length; i+=10) {
-        queue.push({ body: { filters: { ...filters, creator_usernames: rotated.slice(i,i+10) }, max_count },
-          cursors: new Set() });
-      }
-    }
-  }
+  // The AT request already includes creator.username. Use its own cursor
+  // for all four slots instead of interleaving optional username batches
+  // that can stop both library endpoints. The media selector prioritizes
+  // known Vienna creators locally, with no change to its validation rules.
   const results = new Map(), media = new Map();
   for (let count = 0; count < MAX_CALLS && queue.length; count++) {
     const { body, cursors } = queue.shift();
     const data = await call({ path, method: 'POST', query: { fields: onMedia ? mediaFields : fields }, body });
     const rows = ads ? data?.ads : data?.commercial_contents;
-    if (body.filters.creator_usernames) {
-      focusStats.calls = (focusStats.calls || 0) + 1;
-      // The authenticated API can omit an empty result list. Only treat
-      // an explicit terminal page as empty. A malformed optional page is
-      // counted separately and cannot invalidate independent AT pages.
-      if (rows == null && (data?.has_more === false || data?.has_more === 'false')) {
-        focusStats.empty = (focusStats.empty || 0) + 1;
-        continue;
-      }
-      if (!Array.isArray(rows)) {
-        focusStats.invalid = (focusStats.invalid || 0) + 1;
-        continue;
-      }
-      focusStats.rows = (focusStats.rows || 0) + Math.min(rows.length,max_count);
-    }
     if (!Array.isArray(rows)) throw new Error('Invalid TikTok commercial response');
     for (const row of rows.slice(0, max_count)) {
       const hit = readHit(row, ads, start, end);
@@ -130,6 +105,12 @@ export async function collectCommercial({ kind, call, now = new Date(), keywords
   }
   // The opt-in callback runs only after a successful lane. Direct CDN URLs
   // are temporary capabilities, never fields on normal API hits or reports.
+  if (!ads && onMedia && focusHandles.length) {
+    const names = new Set(focusHandles.slice(0, 64));
+    const matches = [...media.values()].filter(({ item }) => typeof item.creator?.username === 'string'
+      && names.has(item.creator.username.toLowerCase()));
+    Object.assign(focusStats, { mode: 'local', handles: names.size, matchedRecords: matches.length });
+  }
   for (const entry of media.values()) onMedia(entry);
   return [...results.values()];
 }

@@ -162,6 +162,67 @@ test('deferred sites, Power and research holds prevail across aliases, with a di
   assert.equal(plan.report.excluded,1);
 });
 
+test('deferred reasons partition unique paths and expose upcoming deadlines without host or raw error data',()=>{
+  const data=base(sites(6)),ledger=blank();
+  for(const [i,kind] of ['policy-deferred','access-paused','source-unavailable','page-unavailable','transient-source-error'].entries()) {
+    ledger.websites[home(i+1)]={checkedAt:stamp(-12),status:'deferred',recoveryVersion:1,
+      retryAt:stamp(i===4?15:50),failureKind:kind,reason:'private response detail',httpStatus:i===1?403:0};
+  }
+  data.inputs={checks:{entries:{abc:{url:home(6),at:stamp(-7)}}}};
+  const {plan}=prepare(data,ledger,at(10));
+  assert.equal(plan.report.held,6);
+  assert.deepEqual(plan.report.heldReasons,{'policy-deferred':1,'access-paused':1,'source-unavailable':1,
+    'page-unavailable':1,'transient-source-error':1,'other-source-rule':1});
+  assert.equal(plan.report.holdsExpiringToday,1);
+  assert.equal(plan.report.earliestHoldExpiry,stamp(15));
+  assert.doesNotMatch(JSON.stringify(plan.report),/restaurant-|private response detail/);
+  const expired=prepare(data,ledger,at(15)).plan;
+  assert.equal(expired.report.held,5);
+  assert.equal(expired.report.holdsExpiringToday,0);
+  assert.equal(expired.report.recovery.selected,0);
+  assert.deepEqual(expired.tasks.map(t=>t.url),[home(5)]);
+});
+
+const temporary=()=>({status:'deferred',recoveryVersion:1,failureKind:'transient-source-error',
+  consecutiveFailures:1,httpStatus:503,checkedAt:stamp(1),retryAt:stamp(7)});
+
+test('same-day recovery requires a genuine elapsed daily receipt and all active constraints',()=>{
+  const data=base(sites(11)),ledger=blank(),state={};
+  for(let i=1;i<=10;i++)ledger.websites[home(i)]=temporary();
+  state[home(11)]=temporary();
+  ledger.websites[home(1)].lastSuccessfulAt=stamp(0);
+  ledger.websites[home(2)].consecutiveFailures=2;
+  ledger.websites[home(3)].failureKind='access-paused';
+  ledger.websites[home(4)].httpStatus=429;
+  ledger.websites[home(5)].dailyHostUntil=stamp(15);
+  ledger.websites[home(6)].retryAt=stamp(2);
+  ledger.websites[home(7)].recoveryVersion=0;
+  ledger.websites['https://www.'+host(home(8))+'/']=temporary();
+  data.powerReport={sources:[{url:home(9)}]};
+  const {plan}=prepare(data,ledger,at(8),state);
+  assert.deepEqual(plan.tasks.map(t=>t.url),[home(10)]);
+  assert.equal(plan.report.checked,11);
+  assert.equal(plan.report.remaining,0);
+  assert.equal(plan.report.recovery.selected,1);
+});
+
+test('retries leave ordinary work intact and retain the shared hourly host and path ceilings',()=>{
+  const data=base(sites(390)),ledger={...blank(),lastSlot:Math.floor(+at(12)/hour)};
+  for(let i=1;i<=32;i++)ledger.websites[home(i)]=temporary();
+  const earlier=prepare(data,ledger,at(16)).plan;
+  assert.equal(earlier.tasks.filter(t=>!t.dailyRetry).length,Math.ceil(358/8));
+  assert.equal(earlier.report.recovery.selected,18);
+  const late=prepare(data,ledger,at(23)).plan;
+  assert.equal(late.tasks.length,360);
+  assert.equal(late.report.recovery.selected,2);
+  assert.equal(late.report.remaining,358);
+  const other=home(1)+'district';
+  const shared=prepare(base([home(1),other]),ledger,at(23)).plan;
+  assert.deepEqual(shared.tasks.map(t=>t.url),[other]);
+  assert.equal(shared.report.recovery.due,1);
+  assert.equal(shared.report.recovery.selected,0);
+});
+
 test('daily receipts respect newer observations and reject invalid URLs, times, states and broken reservations',()=>{
   const url=home(1),offer=url+'aktionen';
   const ledger={...blank(),websites:{[url]:ok(stamp(-2))},offers:{[offer]:ok(stamp(-1))}};

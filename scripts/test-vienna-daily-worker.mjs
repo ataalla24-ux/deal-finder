@@ -163,6 +163,49 @@ test('robots veto and 429 stop further access; provider retry deadlines outlive 
   }
 });
 
+test('a same-day timeout is retried once after the full pause and its path counts only once',async()=>{
+  const first=await fixture({n:2/24,content:{status:503,headers:{},body:''}}).run();
+  assert.equal(first.homeRow.failureKind,'transient-source-error');
+  assert.equal(first.homeRow.retryAt,day(8/24).toISOString());
+  const early=await fixture({ledger:first.result,n:7/24}).run();
+  assert.deepEqual(early.urls,[]);
+  const recovered=await fixture({ledger:early.result,n:8/24}).run();
+  assert.deepEqual(recovered.urls,[robots,home]);
+  const report=recovered.result.report;
+  assert.deepEqual(report.recovery,{due:1,selected:1,attempted:1,successful:1});
+  assert.equal(report.checked,1);
+  assert.equal(report.remaining,0);
+  assert.equal(report.readable,1);
+  assert.equal(report.totals.attempted,2);
+  assert.equal(report.totals.failed,1);
+  assert.equal(report.totals.successful,1);
+  assert.equal(recovered.claims[0].report.recovery.attempted,0);
+  const sameDay=await fixture({ledger:recovered.result,n:21/24}).run();
+  assert.deepEqual(sameDay.urls,[]);
+  assert.deepEqual(sameDay.result.report.recoveryTotals,{attempted:1,successful:1});
+  const tomorrow=await fixture({ledger:sameDay.result,n:26/24}).run();
+  assert.deepEqual(tomorrow.result.report.recoveryTotals,{attempted:0,successful:0});
+});
+
+test('a failed retry does not loop, and still has to pass fresh robots and longer provider pauses',async()=>{
+  const failed={status:503,headers:{},body:''};
+  const first=await fixture({n:2/24,content:failed}).run();
+  const again=await fixture({ledger:first.result,n:8/24,content:failed}).run();
+  assert.equal(again.homeRow.dailyRetryDay,'2026-12-16');
+  assert.equal(again.homeRow.retryAt,day(20/24).toISOString());
+  assert.deepEqual(again.result.report.recoveryTotals,{attempted:1,successful:0});
+  assert.equal(again.result.report.checked,1);
+  assert.equal(again.result.report.readable,0);
+  const noLoop=await fixture({ledger:again.result,n:21/24}).run();
+  assert.deepEqual(noLoop.urls,[]);
+  const blocked=await fixture({ledger:first.result,n:8/24,robotsResponse:{...allow,body:'User-agent: *\nDisallow: /'}}).run();
+  assert.deepEqual(blocked.urls,[robots]);
+  assert.equal(blocked.homeRow.failureKind,'policy-deferred');
+  const held=await fixture({n:2/24,content:{...failed,headers:{'retry-after':'43200'}}}).run();
+  assert.deepEqual((await fixture({ledger:held.result,n:8/24}).run()).urls,[]);
+  assert.deepEqual((await fixture({ledger:held.result,n:14/24}).run()).urls,[robots,home]);
+});
+
 test('blocked sources and shared provider holds remain ineligible before a daily read',async()=>{
   const cooldown={reason:'rate-limited',nextRetryAt:day(4).toISOString()};
   for(const opts of [{patchResearch:{moderation:{blockedUrls:[home],hiddenDeals:[]}}},
