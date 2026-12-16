@@ -167,3 +167,26 @@ test('no URL admission for generic, irrelevant, incomplete or forged sources',()
     assert.deepEqual(result.urls,[],title);
   }
 });
+
+test('district deficits, changes and rotation share 50 slots and the same twelve web leads',()=>{
+  const locations=Array.from({length:300},(_,i)=>row(1+i,{postcode:i<195?'1100':String(1010+10*(i%23)),
+    ...(i<12?{directoryChange:'new-entry',firstObservedAt:at(-1)}:{})}));
+  const data=fixture(locations);
+  const a=reserve(data);
+  assert.deepEqual(a,reserve(data));
+  assert.equal(a.items.length,50);
+  assert.equal(a.items.filter(r=>r.web).length,12);
+  const slices=Object.groupBy(a.items,i=>i.allocation);
+  assert.equal(slices.change.length,10);
+  assert.equal(slices.change.filter(r=>r.web).length,3);
+  assert.equal(slices.rotation.length,10);
+  assert.equal(new Set(slices.rotation.map(i=>i.district)).size,10);
+  assert.equal(slices.gap.length,30);
+  assert.ok(slices.gap.filter(r=>r.district===10).length>=19);
+  assert.ok(validPlan(a,now));
+  const later=reserve({...data,plan:a},next);
+  assert.ok(later.items.filter(i=>i.allocation==='change').every(i=>!a.history[i.key]));
+  const empty=reserve(fixture());
+  assert.equal(empty.items.filter(i=>i.allocation==='gap').length,40);
+  assert.equal(empty.items.filter(i=>i.allocation==='rotation').length,10);
+});

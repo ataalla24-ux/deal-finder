@@ -21,7 +21,7 @@ const captionTerms = {
   discount: ['rabatt', 'rabatte', 'rabattaktion', 'rabattwien', 'wienrabatte', 'discount', 'gutschein', 'wiengutschein',
     'gutscheine', 'gutscheinaktion', '1plus1', '2for1'],
   offer: ['aktion', 'aktionen', 'wienaktion', 'angebot', 'angebote', 'wienangebot', 'angebotewien', 'deal', 'deals',
-    'mittagsangebot', 'lunchdeal', 'happyhour', 'happyhourwien'],
+    'mittagsangebot', 'lunchdeal', 'frühstücksdeal', 'fruehstuecksdealwien'],
   free: ['free', 'freefood', 'freewien', 'viennafree', 'freefoodvienna', 'freebiesalert'],
   kostenlos: ['kostenlos', 'wienkostenlos', 'kostenlosinwien', 'kostenfrei', 'kostenlosessen'],
   gratis: ['gratis', 'gratisessen', 'gratiswien', 'gratisinwien', 'wiengratis'],

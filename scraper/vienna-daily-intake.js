@@ -1,3 +1,4 @@
+import { cityPages, currentCityCards } from './vienna-official-categories.js';
 import { isMap, mapRefused, sitemapPlan, robotsWithdrew } from './vienna-yield-map-state.js';
 import { extendedLinks } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
@@ -159,6 +160,9 @@ function binding(deal,page,home,byPath,now,proof) {
 // Read-only overlay for the ordinary Slack review queue. Never publish from
 // here. A newer refusal or empty read also supersedes an older positive page.
 export function dailyIntake({pending,daily,now,read}) {
+  // Never replay an official card from an older pending snapshot.
+  pending=pending.filter(d=>d.evidence?.extractionMethod!=='vienna-official-card'
+    && !String(d.id).startsWith('vienna-official-') && !String(d.originSource).startsWith('vienna-official-'));
   if (daily?.version!==1) return pending.filter(d=>!d.evidence?.linkPath);
   const changed=pages(daily,now);
   const mapHolds=new Set(Object.entries(daily.sitemaps||{}).filter(([,row])=>mapRefused(row,now)).map(([u])=>key(u).split('/')[0]));
@@ -229,6 +233,15 @@ export function dailyIntake({pending,daily,now,read}) {
   for(const page of changed.values()) {
     if (paused(page.url)) continue;
     for(const deal of positive(page,now)) consider(deal,page);
+  }
+  if(Array.isArray(inputs.moderation?.blockedUrls) && Array.isArray(inputs.moderation?.hiddenDeals)) {
+    for(const source of cityPages) {
+      const page=changed.get(key(source.url));
+      if(page?.kind!=='websites' || page.url!==source.url || page.ambiguous || !proof.available(source.url,source)) continue;
+      for(const d of currentCityCards(source,page.row,now)) {
+        if(!moderationReasonForDeal(d,inputs.moderation)) output.set(d.id,d);
+      }
+    }
   }
   if (!targets.size) return [...output.values()];
   const byPath=owners(read,inputs,now,targets,daily,legacy,power,proof);

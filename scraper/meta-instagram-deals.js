@@ -8,7 +8,7 @@ import { dailyPath, mergeDaily } from './vienna-daily-plan.js';
 import { readResearchInputs, researchLocations } from './vienna-location-research.js';
 import { instagramRecovery } from './vienna-recovery-instagram.js';
 import { selectCoverageAccounts, selectCoverageHashtags, accountCoverageSummary, dailyAccountTarget } from './instagram-source-scheduler.js';
-import { dailyCoverage, coverageDay, coverageUsername } from './instagram-daily-coverage.js';
+import { dailyCoverage, coverageDay, coverageUsername, accountRecovery } from './instagram-daily-coverage.js';
 import { reviewedFoodGuides, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { FOOD_GRAPH_HASHTAGS, foodGraphHashtags, hasConsumerFoodOffer, selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
 import { FIXED_VIENNA_TAGS, VIENNA_TAG_COUNT, activeViennaTags, isRotatingHashtag, isViennaRotationActive,
@@ -107,7 +107,7 @@ const DEFAULT_AD_SEARCH_TERMS = [
   'Wien Pizza Angebot',
   'Wien Kaffee 1+1',
   'Wien Restaurant Eröffnung',
-  'Wien Pizza Happy Hour',
+  'Wien Pizza Abholaktion',
   'Vienna free coffee',
   'Wien gratis Kebab', 'Wien gratis Döner', 'Wien gratis Pizza', 'Wien gratis Burger',
   'Wien kostenlos Essen', 'Wien kostenlos Kaffee', 'Wien gratis Frühstück', 'Wien gratis Eis',
@@ -2482,6 +2482,7 @@ export async function runMetaInstagramCollector(options = {}) {
     sourceFailures: pruneSourceFailures(state?.sourceFailures, now),
     accountPerformance: { ...(state?.accountPerformance || {}) },
     ...(state.dailyCoverage ? { dailyCoverage: state.dailyCoverage } : {}),
+    ...(state.accountRetryAfter ? {accountRetryAfter:state.accountRetryAfter} : {}),
     hashtagPerformance: { ...(state?.hashtagPerformance || {}) },
     ...(state.hashtagRecovery ? { hashtagRecovery: state.hashtagRecovery } : {}),
     discoveredAccounts: { ...previousDiscoveredAccounts },
@@ -2812,9 +2813,11 @@ export async function runMetaInstagramCollector(options = {}) {
     for (const {at, attempts, successes} of groups.values()) {
       for (const name of attempts) failures[name] = nextState.sourceFailures.accounts[name];
       for (const name of successes) performance[name] = nextState.accountPerformance[name];
-      const {day,summary,previousDay,attemptedAt} = dailyCoverage({accounts:accountCatalog,
+      const {day,summary,previousDay,attemptedAt,details} = dailyCoverage({accounts:accountCatalog,
         performance, failures, now:at, previous:nextState.dailyCoverage, attempts, successes, receipts});
+      const recovery=accountRecovery({accounts:accountCatalog,details,failures,previous:{retryAfter:nextState.accountRetryAfter},now:at});
       report.accountCoverage.daily = {day,summary,previousDay};
+      report.accountCoverage.recovery = recovery.audit;
       if (localAlternatives) {
         const accounts = accountCatalog.filter(row => config.websiteAlternatives.has(row.username)
           && row.origins?.includes('vienna-directory') && inferInstagramAccountRole(row) === 'merchant');
@@ -2824,6 +2827,7 @@ export async function runMetaInstagramCollector(options = {}) {
           paused:coverage.paused, remaining:coverage.remaining, run:coverage.run};
       }
       nextState.dailyCoverage = {day,summary,previousDay,attemptedAt};
+      nextState.accountRetryAfter = {...recovery.retryAfter};
     }
   }
   report.accountCoverage.mode = config.coverageMode ? 'breadth-first-fair-rotation' : 'legacy-weighted-shards';
@@ -2880,7 +2884,7 @@ export async function runMetaInstagramCollector(options = {}) {
       || JSON.stringify(nextState.adLibraryScan) !== JSON.stringify(state?.adLibraryScan || null);
     const failedState = sourceFailuresChanged
       ? { ...state, version: 4, updatedAt: now.toISOString(), sourceFailures: nextState.sourceFailures, adLibraryFailure: nextState.adLibraryFailure, adLibraryScan: nextState.adLibraryScan,
-        ...(saveProgress ? {dailyCoverage:nextState.dailyCoverage, accountPerformance:nextState.accountPerformance} : {}),
+        ...(saveProgress ? {dailyCoverage:nextState.dailyCoverage, accountRetryAfter:nextState.accountRetryAfter, accountPerformance:nextState.accountPerformance} : {}),
         ...(saveHashtags ? { hashtagRecovery: nextState.hashtagRecovery } : {}),
         mediaBacklog: nextState.mediaBacklog, mediaEvidence: nextState.mediaEvidence, mediaLlmUsage: nextState.mediaLlmUsage }
       : state;

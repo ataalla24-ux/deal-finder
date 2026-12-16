@@ -4,6 +4,7 @@ import { viennaYieldOutcomes } from '../scraper/vienna-yield-outcomes.js';
 import { measureYield } from '../scraper/vienna-yield-study.js';
 import { dailyCache } from '../scraper/vienna-daily-cache.js';
 import { recoveryMenuUrl } from '../scraper/vienna-recovery-targets.js';
+import { cityPages, officialCards } from '../scraper/vienna-official-categories.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
 import { dailyPath, mergeDaily, dailyPlan, reserveDaily, finishDaily, stableDeals } from '../scraper/vienna-daily-plan.js';
 import fs from 'node:fs';
@@ -216,7 +217,7 @@ export async function runDiscovery(options = {}) {
   let tasks,sites,offerTasks,lookups=[],reservation;
   const completed=[], metrics={conditional:0,identical:0,maps:{...ledger?.sitemaps}};
   if(daily) {
-    const plan=dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed});
+    const plan=dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed,city:daily.city===true});
     if(daily.preview) return plan;
     if(plan.duplicate) return ledger;
     metrics.robots=currentRobots(ledger,state,offerState);
@@ -270,7 +271,7 @@ export async function runDiscovery(options = {}) {
       const task = tasks[cursor++];
       const { url } = task;
       const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
-      const pinned = task.sitemap || task.linkPath || task.lookup || task.centre || task.pinnedFood || supplement || task.route;
+      const pinned = task.cityPage || task.sitemap || task.linkPath || task.lookup || task.centre || task.pinnedFood || supplement || task.route;
       const clock=()=>daily && !options.now ? new Date() : now;
       const httpError=response=>Object.assign(sourceHttpError(response.status,response.headers?.['retry-after'],clock()),
         {hostWait:Boolean(response.headers?.['retry-after'])});
@@ -307,7 +308,7 @@ export async function runDiscovery(options = {}) {
         await wait(Math.max(500, delay * 1000));
         failurePhase='page';
         // Positive candidates need full re-extraction of the current terms and dates.
-        const cache=daily && !task.route && !task.sitemap && dailyCache({task,supplement,previous,now});
+        const cache=daily && !task.cityPage && !task.route && !task.sitemap && dailyCache({task,supplement,previous,now});
         const cachedEmpty = !daily && !previous?.dailyCache && previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
           && !task.lookup && (!supplement || sameResearchProof(supplement,previous))
           && !(previous.deals || previous.homepageDeals || []).length && !previous.retailDeals?.length
@@ -359,6 +360,17 @@ export async function runDiscovery(options = {}) {
         if (page.status !== 200 || !/text\/html/i.test(page.headers['content-type'] || '')) throw new Error(`HTML unavailable (${page.status})`);
         failurePhase='parse';
         const coveragePage = safeCoveragePage(url, page.url);
+        if(task.cityPage) {
+          const source=cityPages.find(s=>s.url===url);
+          if(!daily || !source || coveragePage!==url || !matchesMerchantPage(page.body,source)
+            || /(?:^|[:,\s])(?:none|nofollow)(?=$|[,\s])/i.test(page.headers['x-robots-tag']||'')
+            || /<meta\b[^>]*\b(?:nofollow|none)\b/i.test(page.body)) throw Error('Merchant identity unconfirmed');
+          const cityCards=officialCards(page.body,source,url,now);
+          const checkedAt=now.toISOString();
+          targetState[url]={checkedAt,lastSuccessfulAt:checkedAt,status:'ok',policyVersion:2,httpStatus:200,
+            cityPage:url,cityCards,homepageDeals:[],handles:[],offerUrls:[]};
+          continue;
+        }
         if (task.route && (coveragePage!==url || !matchesMerchantPage(page.body,task.homepageMerchant))) {
           throw new Error('Merchant identity unconfirmed');
         }

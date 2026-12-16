@@ -75,7 +75,7 @@ export function previewKeywords(now = new Date(), cursor = 0) {
     'wien gratis workshops',
     'wien gratis eintritt heute',
     'wien neueröffnung café',
-    'wien happy hour',
+    'wien eröffnung gratis kaffee',
     'wien gratis proben',
     'wien eröffnung fitness',
     'wien gratis tickets',

@@ -164,7 +164,7 @@ const origins = new Map(Object.entries({
   joe: ['jö Bonus Club', 'OMV official public promotion'], flights: ['Flights Vienna'], gutscheine: ['Gutscheine.at'],
 }).flatMap(([key, labels]) => labels.map(label => [label, key])));
 
-function receiptSource(e) {
+export function receiptSource(e) {
   // The browser importer deliberately retains the scanner's origin label.
   if (e.originSource === 'tiktok-deals-scanner' && e.source === 'TikTok Scanner') return 'tiktok';
   // Generic TikTok and review labels can also come from a rewritten scanner card.
@@ -172,6 +172,7 @@ function receiptSource(e) {
 }
 
 const mappedSources = new Set([...origins.values(), 'tiktok']);
+export const hasReceiptMapping = key => mappedSources.has(key);
 export function deliveryStages(sourceKey, evidence, cohort, startedAt) {
   const unknown = { confirmedSlack: null, confirmedApproved: null, observedPublic: null };
   const sevenDay = mappedSources.has(sourceKey)

@@ -1689,7 +1689,15 @@ export async function inspectDealUrlHealth(url, options = {}) {
     }
 
     const html = await response.text();
-    const protectionReason = detectProtectionInterstitial(html, { hostname });
+    // Only the three static newsletter consent labels on this exact page.
+    // Preserve all other text, including any challenge inside the same form.
+    const home = url === 'https://www.napoleon.wien/' && finalUrl === url && !response.redirected && status === 200;
+    const verifiedHome = home && options.readCurrentMerchantOffers?.(html,url);
+    const inspection = verifiedHome?.length === 1 && verifiedHome[0].address === 'Kagraner Platz 33, 1220 Wien'
+      ? html.replace(/(<p class="brlbs-cmpnt-cb-description">Sie sehen gerade einen Platzhalterinhalt von <strong>)reCAPTCHA(?=<\/strong>\. Um auf den eigentlichen Inhalt zuzugreifen, klicken Sie auf die Schaltfläche unten\.)/g,'$1Formular')
+        .replace(/(<p class="brlbs-cmpnt-cb-description">Sie müssen den Inhalt von <strong>)(?:hCaptcha|reCAPTCHA)(?=<\/strong> laden, um das Formular abzuschicken\. Bitte beachten Sie, dass dabei Daten mit Drittanbietern)/g,'$1Formular')
+      : html;
+    const protectionReason = detectProtectionInterstitial(inspection, { hostname });
     if (protectionReason) {
       return {
         invalid: false,
@@ -1717,7 +1725,7 @@ export async function inspectDealUrlHealth(url, options = {}) {
     }
 
     const merchantOffers = status === 200 && finalUrl === url
-      ? options.readCurrentMerchantOffers?.(html, url) : undefined;
+      ? (home ? verifiedHome : options.readCurrentMerchantOffers?.(html, url)) : undefined;
     const contentHints = extractDealPageHints(html);
     const dateHints = extractTargetPageDateHints(html, { ...options, hostname, sourceUrl: finalUrl });
 

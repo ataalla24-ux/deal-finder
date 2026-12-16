@@ -4,6 +4,7 @@ import '../sentry/instrument.mjs';
 // Für aktuelle Deals in Wien
 // ============================================
 
+import { powerPages, officialCards } from './vienna-official-categories.js';
 import { POWER_FOOD_SOURCES } from './power-food-sources.js';
 import { crawlFoodSource } from './power-food-crawler.js';
 import { fetchOfficialFoodPage } from './power-food-verification.js';
@@ -599,7 +600,11 @@ function hasConcretePowerDealSignal(value, source = {}) {
 // ============================================
 // HELFER: Extract Deals from HTML (simplified)
 // ============================================
-function extractDealsFromHTML(html, source) {
+function extractDealsFromHTML(html, source, finalUrl=source.url, now=new Date()) {
+  const local=powerPages.find(s=>s.name===source.name && s.url===source.url);
+  // A scoped source needs a dated, visible offer explicitly valid in Vienna.
+  // Do not reinterpret a failed card as an unrestricted link.
+  if(local) return officialCards(html,local,finalUrl,now).filter(d=>!isGenericJunkDeal(d)).slice(0,MAX_DEALS_PER_SOURCE);
   const deals = [];
   
   // Simple extraction - look for links with deal-like text
@@ -734,12 +739,15 @@ async function main() {
         response = await fetchHTMLWithBrowser(powerRequestUrl(source.url));
       }
       const html = response.html;
-      const deals = extractDealsFromHTML(html, source);
+      const deals = extractDealsFromHTML(html, source, response.finalUrl);
+      const local=powerPages.find(s=>s.url===source.url && s.name===source.name);
+      const scoped=local && response.finalUrl && [local.url,local.canonical].includes(response.finalUrl);
       console.log(`   → ${deals.length} Deals gefunden`);
       return {
         source: source.name,
         url: source.url,
         finalUrl: response.finalUrl,
+        ...(scoped?{cityGroup:local.group}:{}),
         status: 'ok',
         deals: deals.length,
         bytes: response.bytes,

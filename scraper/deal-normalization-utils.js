@@ -1211,7 +1211,16 @@ function normalizeDealRecord(deal = {}) {
     deal.metaGraphCaption,
   ].filter(Boolean).join(' '));
   const explicitBrand = cleanUiNoiseText(deal.brand || '');
-  const brand = editedFields.has('brand') ? cleanText(deal.brand) : inferPreferredBrand({ ...deal, title, description });
+  // A centre verifies its tenant's exact trading name. Replacing it with
+  // a chain alias after photo approval would invalidate the reviewed subject.
+  // Never write a new approval or rewrite the stored image binding here.
+  const centreTenant = /^benefit-centre-/.test(deal.id || '') && explicitBrand
+    && deal.evidence?.type === 'official-centre-offer' && deal.evidence.sourceUrl === deal.url
+    && Boolean(deal.url) && /^[a-f0-9]{64}$/.test(deal.evidence.contentHash || '')
+    && deal.approvedDealImage?.status === 'locked' && deal.photoUrl
+    && deal.photoUrl === deal.approvedDealImage.photoUrl
+    && deal.pipelineLifecycle?.manualDecision === 'approved';
+  const brand = editedFields.has('brand') || centreTenant ? cleanText(deal.brand) : inferPreferredBrand({ ...deal, title, description });
   title = polishKnownDealTitle(title, brand, [title, description, auxiliaryEvidenceSignal].filter(Boolean).join(' '));
   const type = editedFields.has('type') ? deal.type : inferPreferredType({ ...deal, title, description, brand });
   const known = findBrandRule([brand, title, description, deal.distance, deal.url, deal.post_url].filter(Boolean).join(' '));

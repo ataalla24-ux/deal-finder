@@ -1,5 +1,7 @@
 import '../sentry/instrument.mjs';
 import fs from 'fs';
+import {pathToFileURL} from 'node:url';
+import {newsExclusion} from './discovery-admission.js';
 import {
   cleanText,
   cleanUiNoiseText,
@@ -316,9 +318,9 @@ function isTrustedSource(host) {
 }
 
 function inferType(signal) {
-  if (/\b(1\s*\+\s*1|2\s*f(?:u|ue)?r\s*1|2 for 1|bogo)\b/i.test(signal)) return 'bogo';
+  if (/\b(1\s*\+\s*1|2\s*f(?:u|ü|ue)?r\s*1|2 for 1|bogo)\b/i.test(signal)) return 'bogo';
   if (/\b(probetraining|goodie(?:-|\s)?bag|freebie|willkommensgeschenk|welcome gift|gratis[-\s]?zugabe)\b/i.test(signal)) return 'freebie';
-  if (/\b(gratis|kostenlos|free)\b/i.test(signal)) return 'gratis';
+  if (/\b(gratis\p{L}*|kostenlos\p{L}*|kostenfrei\p{L}*|free|eintritt frei|freier eintritt)\b/iu.test(signal)) return 'gratis';
   if (/\b(rabatt|discount|gutschein|voucher|angebot(?:e|en)?|deal|bonus)\b/i.test(signal) || /(^|[^0-9])\d{1,2}\s?%/i.test(signal)) return 'rabatt';
   return '';
 }
@@ -363,20 +365,10 @@ function extractExpiryText(signal) {
   return '';
 }
 
-function ageDays(pubDate) {
+function ageDays(pubDate,now) {
   const ts = Date.parse(pubDate);
   if (Number.isNaN(ts)) return null;
-  return Math.max(0, Math.floor((Date.now() - ts) / DAY_MS));
-}
-
-function maxAgeForCandidate(signal, type, category) {
-  if (/\b(probetraining|free trial|testmonat|schnuppertraining)\b/i.test(signal)) return 120;
-  if (category === 'reisen') return 75;
-  if (/\b(eroeffnet|oeffnet|eroeffnung|opening|heute|wochenende|goodie|gratis[-\s]?getraenk|gratis[-\s]?kaffee)\b/i.test(signal)) return 21;
-  if (type === 'bogo') return 30;
-  if (type === 'freebie') return 60;
-  if (type === 'rabatt') return 45;
-  return 35;
+  return Math.max(0, Math.floor((+now - ts) / DAY_MS));
 }
 
 function buildDescription(title, sourceName, expires) {
@@ -433,37 +425,37 @@ function normalizeDealTitle(title, type) {
   return cleanTitle;
 }
 
-function createCandidate(item, pack) {
+export function createCandidate(item, pack, now = new Date()) {
   const titleCore = stripPublisherSuffix(item.title, item.sourceName);
   const sourceName = cleanSignal(item.sourceName || '');
   const sourceUrl = cleanSignal(item.sourceUrl || '');
   const host = getHost(sourceUrl);
-  const signal = [titleCore, item.description, sourceName].filter(Boolean).join(' ');
+  // The aggregator description may list other outlets, unrelated articles
+  // and publisher names. Only the headline we preserve can support a benefit.
+  const signal = titleCore;
   const normalizedSignal = cleanSignal(signal);
   const type = inferType(normalizedSignal);
-  const articleAgeDays = ageDays(item.pubDate);
+  const articleAgeDays = ageDays(item.pubDate,now);
   const category = normalizeCategoryForScraper(pack.category, [titleCore, item.description, sourceName]);
-  const maxAgeDays = maxAgeForCandidate(normalizedSignal, type, category);
+  if (newsExclusion({signal:normalizedSignal,type,category,pubDate:item.pubDate},now)) return null;
   const strongPromo = STRONG_PROMO_PATTERNS.some((pattern) => pattern.test(normalizedSignal));
   const softPromo = strongPromo || SOFT_PROMO_PATTERNS.some((pattern) => pattern.test(normalizedSignal));
   const categoryMatch = pack.required.some((pattern) => pattern.test(normalizedSignal));
   const currentSignal = CURRENT_SIGNAL_PATTERNS.some((pattern) => pattern.test(normalizedSignal));
 
   const hasLocationSignal = hasLocationConfidence(normalizedSignal, pack);
-  const resolvedType = type || 'rabatt';
-  const effectiveAgeDays = articleAgeDays === null ? 0 : articleAgeDays;
 
   const expiryText = extractExpiryText(normalizedSignal);
   const brand = extractBrandCandidate(titleCore);
   const qualityScore = buildQualityScore({
-    type: resolvedType,
+    type,
     trustedSource: isTrustedSource(host),
     strongPromo,
     softPromo,
     currentSignal,
     categoryMatch,
     brandFound: Boolean(brand),
-    articleAgeDays: effectiveAgeDays,
+    articleAgeDays,
     explicitExpiry: Boolean(expiryText),
   });
 
@@ -472,17 +464,17 @@ function createCandidate(item, pack) {
     brand,
     logo: pack.logo,
     logoUrl: buildLogoUrl(sourceUrl),
-    title: normalizeDealTitle(titleCore, resolvedType),
+    title: normalizeDealTitle(titleCore, type),
     description: buildDescription(titleCore, sourceName, expiryText),
-    type: resolvedType,
-    badge: badgeForType(resolvedType),
+    type,
+    badge: badgeForType(type),
     category,
     source: 'Vienna Promo Radar',
     originSource: 'Google News RSS',
     url: item.link || sourceUrl,
     expires: expiryText,
     distance: sourceName ? `${hasLocationSignal ? 'Wien' : 'Ort unklar'} • ${sourceName}` : (hasLocationSignal ? 'Wien' : 'Ort unklar'),
-    hot: resolvedType === 'gratis' || resolvedType === 'bogo',
+    hot: type === 'gratis' || type === 'bogo',
     isNew: true,
     qualityScore,
     pubDate: new Date(Date.parse(item.pubDate)).toISOString(),
@@ -557,7 +549,7 @@ async function main() {
   console.log('Done.');
 }
 
-main().catch((error) => {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((error) => {
   console.error(`Fatal: ${error.message}`);
   process.exit(0);
 });

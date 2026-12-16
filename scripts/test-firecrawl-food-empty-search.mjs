@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 if (process.argv[2] === '--replay') {
   const scenario = process.argv[3];
-  // 23 November selects #fooddealsvienna with one slot; 24 November selects #happyhourwien.
+  // 23 November selects #fooddealsvienna with one slot; 24 November selects #fruehstuecksdealwien.
   const now = scenario === 'other-hashtag' ? '2026-11-24T12:00:00Z' : '2026-11-23T12:00:00Z';
   mock.timers.enable({ apis: ['Date'], now: new Date(now) });
   const server = createServer((request, response) => {
@@ -80,7 +80,7 @@ if (process.argv[2] === '--replay') {
     assert.match(malformed.diagnostics.sourceStats[0].searchError, /Web-Ergebnisliste/);
     assert.equal(malformed.status, 'completed-with-errors');
     const other = replay('other-hashtag', 1);
-    assert.match(other.diagnostics.sourceStats[0].url, /happyhourwien/);
+    assert.match(other.diagnostics.sourceStats[0].url, /fruehstuecksdealwien/);
     assert.equal(other.diagnostics.sourceStats[0].status, 'completed');
   } finally {
     rmSync(dir, { recursive: true, force: true });

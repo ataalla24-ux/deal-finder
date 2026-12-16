@@ -41,6 +41,37 @@ export function curatedMerchantTask(url) {
     merchant: { name: page.name, website: new URL(url).origin + '/', sourceUrl: url } } : null;
 }
 
+// Bind the approved bonus-club benefit to the current original card AND
+// the single operator contact. Never use an OSM lead as a premises receipt.
+const coffeeHome = 'https://www.napoleon.wien/';
+const coffeeId = 'merchant-web-fdedf59144b1a8e65648';
+const coffeeProof = 'd7410cd18673e208bf74894ef9a44c33f7690d5fe6186c47682adf44f46dc53d';
+
+export function isReviewedMerchantHome(deal) {
+  return deal.id === coffeeId && deal.originSource === 'vienna-merchant-website'
+    && deal.url === coffeeHome && deal.brand === 'Napoleon'
+    && deal.pipelineLifecycle?.manualDecision === 'approved';
+}
+
+export function readMerchantHomeOffer(html, url, now) {
+  if (url !== coffeeHome || typeof html !== 'string' || Buffer.byteLength(html) > 2500000) return;
+  const $ = load(html);
+  $('script,style,noscript,svg,template,[hidden],[inert],[aria-hidden="true"],.hidden,.d-none,.inactive,.expired').remove();
+  $('[style]').filter((_, el) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(el).attr('style'))).remove();
+  const address = 'Kagraner Platz 33, 1220 Wien';
+  const contact = $('footer a[href="mailto:info@napoleon.wien"]');
+  if (contact.length !== 1 || !spacedText(contact.parent('p')).startsWith(address)
+    || (spacedText($('footer')).match(/\b\d{4}\s+Wien\b/g) || []).length !== 1) return [];
+  const task = {url, pageKind:'homepage', merchant:{name:'Napoleon', website:url, sourceUrl:url, observedAt:now.toISOString()}};
+  const rows = extractMerchantOfferCandidates($.html(), task, now).filter(d =>
+    d.id === coffeeId && d.evidence.contentHash === coffeeProof);
+  if (rows.length !== 1) return [];
+  const [offer] = rows;
+  const cards = $('p').filter((_, el) => spacedText($(el)) === offer.description);
+  if (cards.length !== 1 || /\b(?:abgelaufen|ausgelaufen|beendet|ausgesetzt|nicht mehr|vorbei|pausiert|ausgenommen|derzeit nicht)\b/i.test(spacedText(cards.parent()))) return [];
+  return [{...offer,address}];
+}
+
 const genericTitle = /Angebot\s*[–—-]\s*Details ansehen/i;
 const nonProductBenefit = /(?:nicht|kein(?:e[rmns]?)?)\s+(?:mehr\s+)?(?:gratis|kostenlos|geschenkt|rabatt)|lächeln|nette[nr]? worte|von herzen geschenkt|early[ -]check[ -]in|late[ -]check[ -]out|(?:gratis|kostenlos\w*)\s*(?:wlan|wi-fi|newsletter|versand|parkplatz)|(?:newsletter|wlan|versand)\s+(?:gratis|kostenlos\w*)/i;
 const tangibleBenefit = /\b(?:gratis|kostenlos(?:e[rmns]?)?|geschenkt)\b|\b\d+\s*\+\s*\d+|\b2\s*(?:für|fuer|for)\s*1|\b\d+(?:[.,]\d+)?\s*%\s*(?:rabatt|sparen|ersparnis|günstiger|billiger|discount|off|auf)\b|\b(?:rabatt|ersparnis)\s+(?:von\s+)?\d+\s*%|\d+[.,]?\d*\s*(?:euro|eur|€)?\s*statt\s*(?:€\s*)?\d+|(?:€\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*(?:euro|€))\s*(?:rabatt|günstiger)|\b(?:aktionspreis|vorteilspreis|sonderpreis)\b.{0,20}(?:\d|€)/i;

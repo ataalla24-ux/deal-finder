@@ -1,3 +1,4 @@
+import { cityPages } from './vienna-official-categories.js';
 import { fillSpare,completeQueue } from './vienna-subpage-queue.js';
 import { sitemapPlan,isMap,mapRefused } from './vienna-yield-map-state.js';
 import { extendedLinks, linkRank } from './vienna-yield-links.js';
@@ -85,7 +86,7 @@ export function mergeDaily(ledger,state,offerState,now) {
   return url=>!denied.has(siteHost(url)) && !held.has(pathKey(url)) && !uncertain.has(hash(siteHost(url)));
 }
 
-export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed}) {
+export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed,city=false}) {
   const localDay=day(now), slot=Math.floor(+now/hourMs);
   const localHour=Number(hour.format(now));
   if (slot===ledger.lastSlot) return {duplicate:true,tasks:[],report:ledger.report};
@@ -325,8 +326,26 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
   report.reopened={eligible:freed.length,selected:tasks.filter(t=>t.reopenedAt).length,
     sinceLastPlan:freed.filter(r=>justReleased(r.task)).length,selectedSinceLastPlan:tasks.filter(justReleased).length,
     attempted:0,successful:0};
-  report.selectedHomes=count(tasks);
-  report.selectedOffers=tasks.length-report.selectedHomes-report.xml.selected;
+  // A separate inventory of official city pages can only use spare slots.
+  // Never compete with a merchant, centre page or provider on the same host.
+  if(city) {
+    const stats=report.city={selected:0,attempted:0,successful:0,candidates:0};
+    const reserved=new Set([...sources.map(s=>s.website),...homepageMerchants.keys(),
+      ...(powerReport.sources||[]).flatMap(s=>[s.url,s.finalUrl,...(s.pages||[]).map(p=>p.url)])]
+      .filter(u=>researchUrl(u)).map(siteHost));
+    for (const source of cityPages) {
+      const {url}=source, host=siteHost(url);
+      if(tasks.length>=cap || used.has(host) || reserved.has(host) || centre.managedPath(url)
+        || !eligible(url) || !research.allowed(url,source) || touched.has(pathKey(url))
+        || (state[url]?.checkedAt && Date.parse(state[url].checkedAt)>+now-24*hourMs)) continue;
+      tasks.push({url,cityPage:true});
+      used.add(host);
+      stats.selected++;
+    }
+    report.queue.unused=cap-tasks.length;
+  }
+  report.selectedHomes=count(tasks)-(report.city?.selected||0);
+  report.selectedOffers=tasks.length-report.selectedHomes-report.xml.selected-(report.city?.selected||0);
   return {tasks,report,slot,localDay,subpageQueue};
 }
 
@@ -348,7 +367,8 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
   const failures={};
   if(report.alternate) report.alternate=structuredClone(report.alternate);
   if(report.reopened) report.reopened={...report.reopened};
-  for (const {url,merchant,dailyRetry,route,extraMenu,reopenedAt,sitemap} of completed) {
+  if(report.city) report.city={...report.city};
+  for (const {url,merchant,dailyRetry,route,extraMenu,reopenedAt,sitemap,cityPage} of completed) {
     const row=(sitemap?metrics.maps:merchant?offerState:state)[url];
     (sitemap?out.sitemaps:merchant?out.offers:out.websites)[url]=row;
     if(sitemap) {
@@ -363,7 +383,19 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
       increment(report.alternate.attempted,route.kind);
       if(row.status==='ok') increment(report.alternate.successful,route.kind);
     }
-    if(dailyRetry) {
+    if(cityPage) {
+      report.city.attempted++;
+      if(row.status==='ok') {
+        report.city.successful++;
+        report.city.candidates+=row.cityCards.length;
+        const prior=ledger.websites[url];
+        const seen=new Set(prior?.status==='ok' && prior.cityPage===url && Array.isArray(prior.cityCards)
+          ? prior.cityCards.map(d=>d?.id):[]);
+        const fresh=row.cityCards.filter(d=>!seen.has(d.id)).length;
+        run.reviewCandidates+=fresh;
+        if(fresh) run.offerChanges++;
+      }
+    } else if(dailyRetry) {
       // The first attempt already counted this path. Only a new success can
       // increase readability. Keep the retry marker off cacheable successes.
       report.recovery.attempted++;
@@ -374,7 +406,7 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
     else if(!extraMenu) { report.checked++; report.remaining--; }
     if(row.status==='ok') {
       run.successful++;
-      if(!merchant && !extraMenu) report.readable++;
+      if(!merchant && !extraMenu && !cityPage) report.readable++;
       if(!row.unchangedChecks && (row.deals||row.homepageDeals||[]).length) {
         run.offerChanges++;
         run.reviewCandidates+=(row.deals||row.homepageDeals).length;
@@ -393,7 +425,7 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
     successful:(old?.successful||0)+(report.xml?.successful||0)};
   report.html={attempted:run.attempted-(report.xml?.attempted||0),
     successful:run.successful-(report.xml?.successful||0)};
-  run.notStarted=report.selectedHomes+report.selectedOffers+(report.xml?.selected||0)-run.attempted;
+  run.notStarted=report.selectedHomes+report.selectedOffers+(report.xml?.selected||0)+(report.city?.selected||0)-run.attempted;
   report.run=run;
   report.failureDetails=failures;
   report.unreadable=report.checked-report.readable;

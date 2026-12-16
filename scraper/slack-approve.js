@@ -3,7 +3,7 @@ import {communityApprovalVersionMatches} from './community-single-approval.js';
 import { mcflurryApprovalHold, mcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
 import { prepareReviewedApprovalCopy } from './approval-reviewed-source-copy.js';
-import { curatedMerchantTask } from './merchant-offer-discovery.js';
+import { curatedMerchantTask, isReviewedMerchantHome } from './merchant-offer-discovery.js';
 import { originalDailyCampaignWindow, originalDailyClockMismatch } from '../scripts/expiry-embedded-clock-range.mjs';
 import { bogoTitleMismatch } from './offer-title-utils.js';
 import { basicCopyHold, contradictedOfferPriceHold, prepareTwoStagePublication } from './approval-two-stage.js';
@@ -27,7 +27,7 @@ import { copyOfferPeriod, hasReviewedOfferPeriod, offerPeriodFields } from './of
 import { matchingScheduledOffer } from './explicit-offer-period.js';
 import { hasOnlyPreviewDescription, preisjaegerThreadId } from './approval-source-evidence.js';
 import { isSupportedIamstudentApprovalUrl, isReviewedIamstudentApprovalEvidence, iamstudentApprovalDateHold, prepareIamstudentApprovalCopy, prepareIamstudentApprovalPeriod } from './approval-iamstudent-source-evidence.js';
-import { isRestoredIamstudentApprovalRetry, MISSING_PRODUCT_PHOTO, productPhotoRecovery } from './approval-restored-source-retry.js';
+import { isRestoredIamstudentApprovalRetry, MISSING_PRODUCT_PHOTO, productPhotoRecovery, isolatedPhotoRecovery } from './approval-restored-source-retry.js';
 import { isDealNewByDate } from './deal-freshness-utils.js';
 import { buildReport, buildSummary, validateDealsForSlack } from './deal-validity-agent.js';
 import { isVorteilsclubDeal } from './deal-discovery-policy.js';
@@ -917,7 +917,7 @@ async function validateApprovalCandidates(deals, options = {}) {
   const sourceLookup = mapOptions ? await findApprovalAddresses(candidates.filter(humanApproved), mapOptions) : null;
   const officialSourceCopy = new Map(candidates.filter(deal => deal.originSource === 'power-official-food'
     || deal.evidence?.type === 'official-centre-offer' && String(deal.id).startsWith('benefit-centre-')
-    || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
+    || isReviewedMerchantHome(deal) || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
     .map(deal => [deal.id, { title: deal.title, description: deal.description }]));
   candidates = candidates.map(deal => preparePublicationTitle(deal, { existingIds }));
   if (process.env.APPROVAL_SOURCE_COPY_REVIEW === '1' && (options.approvalModelRequest || process.env.OPENAI_API_KEY || process.env.APPROVAL_COPY_CACHE_ONLY === '1')) {
@@ -1208,6 +1208,10 @@ async function retainBlockedApproval(deal, reasons) {
   const blocked = { ...deal, approvedAt: '', approvalBlock: {
     ...deal.approvalBlock, reasons, checkedAt: new Date().toISOString(),
   } };
+  if (blocked.approvalBlock.photoFailureKey) {
+    delete blocked.approvalBlock.photoFailureKey;
+    delete blocked.approvalBlock.retryAt;
+  }
   const retryable = reasons.some(isApprovalRetryReason);
   const signature = JSON.stringify(retryable ? [2, ...reasons] : reasons);
   if (blocked.approvalBlock.notifiedSignature === signature) return blocked;
@@ -1765,10 +1769,9 @@ export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT
   const lastAttempt = deal => Math.max(...[deal.approvalBlock?.checkedAt, deal.approvalBlock?.lastRetryAttemptAt]
     .map(value => Date.parse(value)).map(time => time <= +now ? time : 0));
   candidates.sort((a, b) => lastAttempt(a) - lastAttempt(b));
-  const gallery = candidates.filter(deal => needsOwnerGalleryRetry(deal, now)).slice(0, 2);
   const photoHolds = new Map();
   for (const deal of candidates) {
-    const recovery = productPhotoRecovery(deal, { now, root });
+    const recovery = isolatedPhotoRecovery(deal, now) || productPhotoRecovery(deal, { now, root });
     if (recovery) photoHolds.set(pendingApprovalKey(deal), recovery);
   }
   // Keep the existing gallery priority and give one recovered preview a
@@ -1776,6 +1779,7 @@ export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT
   const ready = candidates.find(deal => photoHolds.get(pendingApprovalKey(deal))?.status === 'preview-candidate'
     && !(Date.parse(deal.approvalBlock.lastRetryAttemptAt) > Date.parse(deal.approvalBlock.checkedAt)));
   const due = candidates.filter(deal => !photoHolds.get(pendingApprovalKey(deal))?.retryNotBefore);
+  const gallery = due.filter(deal => needsOwnerGalleryRetry(deal, now)).slice(0, 2);
   const limit = Math.min(4, maxThreads > 0 ? maxThreads : 4, maxDeals > 0 ? maxDeals : 4);
   const priority = [...new Set([...gallery, ...(ready ? [ready] : [])])];
   // Private rechecks do not advance the stored approval clock. Rotate

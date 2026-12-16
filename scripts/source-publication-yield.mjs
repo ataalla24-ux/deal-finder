@@ -66,7 +66,7 @@ function merchantCouponPilot(deals, asOf, publicNow, prior) {
 
 // Cohorts use the first retained confirmed message per deal ID. A retry cannot
 // earn a second discovery. The public stage requires the approved message itself.
-export function sourcePublicationYield(feedback, snapshot, previous, now = new Date(), baseline = null) {
+export function sourcePublicationYield(feedback, snapshot, previous, now = new Date(), baseline = null, onPublicReceipt = null) {
   const asOf = +now;
   const publicNow = snapshot.status === 'ok';
   const observations = {};
@@ -130,7 +130,14 @@ export function sourcePublicationYield(feedback, snapshot, previous, now = new D
     if (approvedReceipts[key] === undefined) continue;
     const deal = deals.get(event.dealId);
     deal.hasApproval = true;
-    if (observations[key] >= approvedReceipts[key] - 1000) deal.isPublic = true;
+    if (observations[key] >= approvedReceipts[key] - 1000) {
+      deal.isPublic = true;
+      // Analytics only. Share the already verified, unambiguous ID/message pair.
+      if (typeof onPublicReceipt === 'function' && Number.isFinite(observations[key])
+        && approvedReceipts[key] >= time - 1000 && observations[key] >= time - 1000) {
+        onPublicReceipt(event, deal.time);
+      }
+    }
   }
   for (const days of [7, 30]) {
     const totals = breakdown(), bySource = new Map();

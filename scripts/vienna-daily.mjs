@@ -78,7 +78,7 @@ async function main(mode) {
   preflight(read,now);
   const ledger=read(dailyPath);
   const result=await runDiscovery({read,centreSources:centreSources(),
-    daily:{ledger,preview:mode==='--plan',checkpoint:data=>publish(data,true)}});
+    daily:{ledger,city:true,preview:mode==='--plan',checkpoint:data=>publish(data,true)}});
   if(mode==='--run' && result!==ledger) publish(result);
   console.log('Vienna daily summary',JSON.stringify(result.report));
   if(mode==='--run' && env.GITHUB_STEP_SUMMARY)

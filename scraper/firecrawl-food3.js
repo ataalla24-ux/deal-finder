@@ -42,7 +42,7 @@ const DISCOVERY_URLS = [
   'https://www.instagram.com/explore/tags/wienessen/',
   'https://www.instagram.com/explore/tags/viennafood/',
   FOOD_DEALS_HASHTAG,
-  'https://www.instagram.com/explore/tags/happyhourwien/',
+  'https://www.instagram.com/explore/tags/fruehstuecksdealwien/',
   'https://www.instagram.com/explore/tags/lunchdealwien/',
   'https://www.instagram.com/explore/tags/neueröffnungwien/',
 ];

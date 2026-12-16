@@ -34,7 +34,7 @@ const expectedHashtags = [
   'kostenlosessenwien', 'angebotwien', 'angebotewien', 'wienangebot',
   'dealswien', 'wienerdeals', 'rabattwien', 'wienrabatt', 'sparenwien',
   'fooddealwien', 'fooddealsvienna', 'freefoodvienna', 'viennadeals',
-  'viennaoffers', 'viennafreebies', 'happyhourwien', 'lunchdealwien',
+  'viennaoffers', 'viennafreebies', 'gratisprobewien', 'lunchdealwien',
   'gastroaktionwien', 'neueröffnungwien', 'eröffnungwien',
 ];
 const expectedAccounts = [

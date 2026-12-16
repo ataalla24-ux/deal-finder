@@ -391,10 +391,42 @@ export function productFocusedDealImageAssetKey(deal) {
   return GENERIC_PRODUCT_SCENE_KEYS.has(legacy) ? '' : legacy;
 }
 
+// Version 6 is used only for new previews that have no matching v4 asset.
+// Compound German names such as Steakdöner lack the word boundary that
+// the older kebab selector required. A plain chicken or other variant cannot
+// borrow the steak illustration. Require an explicit, corroborated choice.
+function compoundProductImage(deal) {
+  const title = normalized(deal?.title);
+  const detail = normalized(deal?.description);
+  const text = [title, detail, normalized(deal?.metaGraphCaption)].join(' ');
+  if (!['essen','food','gastronomie'].includes(normalized(deal?.category))
+    || /\b(?:vegan\w*|vegetar\w*|fleischlos\w*|plant[ -]based|durum|box|teller|wrap|kein\w*|ohne|statt|ausser|ausgenommen|ausverkauft|nicht)\b/.test(text)) return '';
+  const steak = /\bsteak(?:doner|doener|kebap|kebab)\b/;
+  if ((steak.test(title) || /\bsteak- (?:oder|und) (?:huhner|hahnchen)(?:doner|doener|kebab|kebap)\b/.test(title))
+    && steak.test(detail) && (!deal.metaGraphCaption || steak.test(normalized(deal.metaGraphCaption)))) return 'steak-kebab';
+  return '';
+}
+
+export function previewSelectionVersion(deal) {
+  return !productFocusedDealImageAssetKey(deal) && compoundProductImage(deal) ? 6 : 4;
+}
+
+export function missingPhotoGuidance(deal) {
+  const title = normalized(deal?.title);
+  if (/\b(?:ausgewahlte\w* (?:produkte|artikel|gerichte)|auf die bestellung|auf alles|bis zu \d+\s*%)/.test(title)) {
+    return 'Bitte ein teilnehmendes Produkt mit der Originalquelle belegen. Ein allgemeiner Rabatt reicht für ein Produktfoto nicht aus.';
+  }
+  if (/\b(?:schnitzel|garnelen)[ -]?box\b/.test(title))
+    return 'Bitte ein freigegebenes Motiv der angebotenen Box verwenden. Ein Tellergericht wäre irreführend.';
+  if (/\bspare[ -]?ribs\b/.test(title)) return 'Bitte ein freigegebenes Foto der angebotenen Spareribs ergänzen.';
+  return 'Bitte Produkt und Variante mit der Originalquelle abgleichen. Das Bild benötigt eine eigene Freigabe.';
+}
+
 export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion}={}) {
   if (selectionVersion !== undefined) {
     if (catalogVersion !== 2) return '';
-    return selectionVersion === 5 ? (ownerGalleryOffer(deal)?.key || '')
+    return selectionVersion === 6 ? compoundProductImage(deal)
+      : selectionVersion === 5 ? (ownerGalleryOffer(deal)?.key || '')
       : selectionVersion === 4 ? productFocusedDealImageAssetKey(deal)
       : selectionVersion === 3 ? foodFocusedDealImageAssetKey(deal) : '';
   }

@@ -1,4 +1,4 @@
-import { curatedMerchantTask, extractMerchantOfferCandidates } from './merchant-offer-discovery.js';
+import { curatedMerchantTask, extractMerchantOfferCandidates, isReviewedMerchantHome, readMerchantHomeOffer } from './merchant-offer-discovery.js';
 import { currentReviewedCampaign } from './reviewed-pending-campaigns.js';
 import { verifyOfficialFoodDeal } from './power-food-verification.js';
 import { verifyViennaFoodBenefit } from './vienna-food-benefits.js';
@@ -1230,10 +1230,22 @@ async function validateDeal(deal, context) {
     : verifiedBenefit ? { finalUrl:url,dateHints:{},contentHints:{},...(verifiedBenefit.ok ? {ok:true,status:200} : {}) } : reviewedWithoutLink
     ? { reason: 'Community-Angebot ohne Link manuell freigegeben', dateHints: {}, contentHints: {} }
     : await inspectUrlWithCache(url, context.urlCache, context.urlOptions);
-  const curatedMerchant = deal.originSource === 'vienna-merchant-website'
+  const reviewedHome = context.communityApproval && isReviewedMerchantHome(deal);
+  const curatedMerchant = reviewedHome || deal.originSource === 'vienna-merchant-website'
     && (curatedMerchantTask(url) || curatedMerchantTask(deal.evidence?.sourceUrl));
   // Proof must come from this run's exact offer card on the reviewed merchant page.
   // Neither a saved candidate nor a date elsewhere on the page confirms availability.
+  const homeRow = reviewedHome && health.merchantOffers?.find(row => row.id === deal.id);
+  if (homeRow && !deal.editedInSlack && !deal.slackFormEditTs && !deal.liveEditedAt
+    && !deal.slackEditedFields?.length && !deal.liveEditedFields?.length && !deal.address
+    && !deal.postalCode && !deal.city && !deal.ort && !deal.location && !deal.coordinates
+    && !deal.latitude && !deal.longitude && (!deal.distance || deal.distance === 'Ort prüfen')
+    && health.checkedAt === now.toISOString() && !health.invalid && !health.blockedByProtection
+    && !health.transientError && health.status === 200 && health.finalUrl === url
+    && homeRow.url === url && homeRow.title === deal.title && homeRow.description === deal.description
+    && homeRow.evidence.contentHash === deal.evidence?.contentHash) {
+    deal = {...deal,address:homeRow.address,postalCode:'1220',city:'Wien',distance:homeRow.address};
+  }
   const merchantMatch = curatedMerchant && health.status === 200 && !health.invalid && !health.transientError
     && health.finalUrl === url && health.checkedAt === now.toISOString()
     && deal.evidence?.source === 'official-merchant-page' && deal.evidence.sourceUrl === url
@@ -1623,6 +1635,7 @@ async function validateDealsForSlack(deals, options = {}) {
       readCurrentMerchantOffers(html, url) {
         const task = curatedMerchantTask(url);
         if (task) return extractMerchantOfferCandidates(html, task, now);
+        if (options.communityApproval) return readMerchantHomeOffer(html, url, now);
       },
     },
   };

@@ -28,7 +28,7 @@ export const ROTATING_HASHTAG_TARGETS = [
   'angebotwien', 'angebotewien', 'wienangebot', 'dealswien', 'wienerdeals',
   'rabattwien', 'wienrabatt', 'sparenwien', 'fooddealsvienna',
   'freefoodvienna', 'viennadeals', 'viennaoffers', 'viennafreebies',
-  'happyhourwien', 'lunchdealwien', 'neueröffnungwien', 'eröffnungwien',
+  'gratisprobewien', 'lunchdealwien', 'neueröffnungwien', 'eröffnungwien',
 ].map(hashtagTarget);
 
 const DAILY_ACCOUNTS = [

@@ -57,6 +57,38 @@ function priorDay(previous,day) {
   return {day:yesterday,summary};
 }
 
+// A checkpoint stores only previously admitted catalogue usernames and
+// deadlines. It is not an entitlement to fetch an account. The planner still
+// checks identity, user moderation, Graph limits, cooldown and daily receipt.
+export function accountRecovery({accounts,details,failures,previous,now}) {
+  const hour=3600000, paused=new Set(details.paused), done=new Set(details.checked);
+  const retryAfter=Object.create(null), audit={within24h:0,within7d:0,later:0,unknown:0,
+    directory:0,linkedWebsite:0,repeated:0,releasedWaiting:0,recovered:0};
+  const known=new Set();
+  for(const a of accounts) {
+    const name=coverageUsername(a?.username);
+    if(!name || known.has(name) || a.blockedByModeration) continue;
+    known.add(name);
+    if(paused.has(name)){
+      const hold=own(failures,name);
+      const due=Date.parse(hold?.cooldownUntil);
+      if(!Number.isFinite(due) || due<=+now){ audit.unknown++; continue; }
+      retryAfter[name]=new Date(due).toISOString();
+      audit[due<=+now+24*hour?'within24h':due<=+now+168*hour?'within7d':'later']++;
+      if(hold.count>1) audit.repeated++;
+      if(a.origins?.includes('vienna-directory')) audit.directory++;
+      if(a.merchants?.some(m=>/^https:\/\//.test(m?.website||''))) audit.linkedWebsite++;
+    } else {
+      const prior=Date.parse(own(previous?.retryAfter,name));
+      if(prior>+now-72*hour && prior<=+now){
+        if(done.has(name)) audit.recovered++;
+        else {retryAfter[name]=new Date(prior).toISOString(); audit.releasedWaiting++;}
+      }
+    }
+  }
+  return {retryAfter,audit};
+}
+
 // Counts describe the current catalog. A source previously checked today stays
 // checked even after a later failed rescan. Paused and remaining partition the
 // unchecked accounts. The per-run counters still expose repeat attempts.

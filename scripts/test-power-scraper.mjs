@@ -70,3 +70,24 @@ assert.deepEqual(mediaDeals.map(deal => deal.url).sort(), [
 ]);
 
 console.log('power scraper tests passed');
+
+// Official pages use the same response and require a complete local card.
+const {powerPages}=await import('../scraper/vienna-official-categories.js');
+for(const s of powerPages) {
+  const title=s.group==='supermarket'?'20 % Rabatt auf Bio-Äpfel':'Familienkonzert';
+  const date=new Date('2026-12-17T00:00:00Z'),url=s.canonical||s.url;
+  const card='<article><h2>'+title+'</h2><p>In 1010 Wien '+(s.group==='supermarket'?'':'Eintritt frei ')+'bis 18.12.2026</p></article>';
+  const approved=extractDealsFromHTML(card,s,url,date);
+  assert.equal(approved.length,1,s.name);
+  assert.equal(approved[0].url,url);
+  assert.equal(approved[0].reviewRequired,true);
+  assert.equal(approved[0].validUntil,'2026-12-18');
+  assert.deepEqual(extractDealsFromHTML(card,s,'https://other.invalid/',date),[]);
+  for(const body of [card.replace('Wien','Graz'),card.replace('Wien','Wien ausgenommen'),card.replace('18.12','16.12'),
+    card.replace('18.12','31.11'),card.replace('bis 18.12.2026',''),card.replace('Wien','Wien nur online'),
+    card.replace('Wien','Wien mit Gutschein'),card.replace('Wien','Wien mit Prosecco'),
+    card.replace('Wien','Wien mit Freibier'),card.replace('Wien','Wien Happy Hour'),
+    card.replace('Wien','Wien ausgebucht'),card.replace('article','article hidden'),
+    card.replace('<p>','<p style="display:none">'),'<a href="/">20 % Rabatt auf alles in Wien bis 18.12.2026</a>'])
+    assert.deepEqual(extractDealsFromHTML(body,s,url,date),[],s.name+body);
+}

@@ -62,3 +62,25 @@ test('transaction keeps baseline and private queue, removes bad asset and revert
     assert.deepEqual(await isolateApprovalPhotoFailures(options),[]);
   } finally {process.chdir(old); await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('late rollback records a bounded retry for exactly this photo, offer, rule and Slack card', async () => {
+  const {planApprovalRetries} = await import('../scraper/slack-approve.js');
+  const now = new Date('2026-12-16T12:00Z');
+  const row = {...hitomi,slackThreadTs:'1796240791.111111',url:'https://example.test/one',
+    pipelineLifecycle:{manualDecision:'approved'},evidence:{contentHash:'a'.repeat(64)}};
+  const rollback = (deal, reason) => isolateNewPhotoFailures({previous:[],proposed:[deal],beforeQueue:[deal],
+    queue:[],feedback:[],rejected:[{id:row.id,reason}],now}).queue[0];
+  const held = rollback(row,'locked-photo-binding-invalid');
+  assert.equal(held.approvalBlock.checkedAt,now.toISOString());
+  assert.equal(held.approvalBlock.retryAt,'2026-12-16T18:00:00.000Z');
+  assert.match(held.approvalBlock.photoFailureKey,/^[a-f0-9]{64}$/);
+  const retry=(deal,hours=1)=>planApprovalRetries([deal],{now:new Date(+now+hours*3600000)}).approvalRetries;
+  assert.equal(retry(held).length,0);
+  assert.equal(retry(held,6).length,1);
+  for (const patch of [{slackTs:'1796240791.222222'},{title:'Changed offer'},{brand:'Other merchant'},
+    {url:'https://example.test/two'},{pendingDealImage:{sha256:'replaced'}},{evidence:{contentHash:'b'.repeat(64)}},
+    {approvalBlock:{...held.approvalBlock,retryAt:'2035-02-01T00:00Z'}}]) assert.equal(retry({...held,...patch}).length,1);
+  assert.equal(rollback(held,'original-photo-review-stale').approvalBlock.photoFailureKey,undefined);
+  assert.equal(rollback(held,'original-photo-review-stale').approvalBlock.retryAt,undefined);
+  assert.equal(row.approvalBlock,undefined);
+});

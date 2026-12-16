@@ -1,4 +1,5 @@
 import '../sentry/instrument.mjs';
+import { sourceCampaignRanking, dormantSource } from './source-campaign-ranking.js';
 import { discoveryAvailability } from './discovery-availability.js';
 import { readSourceRunEvidence, measuredSourceYield, currentViennaCount, deliveryStages } from './source-health-evidence.js';
 import fs from 'fs';
@@ -333,9 +334,10 @@ async function main() {
   const readReviews = file => readJson(path.join(path.dirname(DOCS_DIR), 'reviews', file));
   const { runs: latestPipelineReports, cohorts } = readSourceRunEvidence(files, readDocs, readReviews, now,
     readDocs('deal-source-health.json')?.sources || []);
-  const yieldEvidence = measuredSourceYield({ feedback: readDocs('deal-review-feedback.json'),
-    operations: readReviews('server-operations-report.json'), baseline: readReviews('source-publication-baseline.json'),
-    runs: latestPipelineReports, cohorts, now });
+  const saved = { feedback: readDocs('deal-review-feedback.json'),
+    operations: readReviews('server-operations-report.json'), baseline: readReviews('source-publication-baseline.json'), now };
+  const yieldEvidence = measuredSourceYield({ ...saved, runs: latestPipelineReports, cohorts });
+  const dormant = new Set();
   const dealsBySource = new Map();
   const allPendingFiles = files
     .filter((file) => file.startsWith('deals-pending-') && file.endsWith('.json'))
@@ -351,6 +353,7 @@ async function main() {
     const sourceKey = sourceKeyFromFile(file);
     const deals = Array.isArray(fileData.deals) ? fileData.deals : [];
     filesSummary.push({ sourceKey, file, inventoryAvailable: Array.isArray(fileData.deals) });
+    if (dormantSource(sourceKey,fileData,latestPipelineReports.get(sourceKey),saved.feedback,now)) dormant.add(sourceKey);
     const byId = new Map();
     for (const deal of deals) {
       if (deal?.id) byId.set(deal.id, byId.has(deal.id) ? null : deal);
@@ -501,6 +504,7 @@ async function main() {
     const stages = deliveryStages(stats.sourceKey, yieldEvidence, cohort, stats.lastRun?.startedAt);
     const normalized = {
       ...stats,
+      ...(dormant.has(stats.sourceKey) ? { activity: 'dormant' } : {}),
       latestRunYield: { scope: cohort?.scope || null, newDistinct: cohort?.count ?? null,
         currentVienna: currentViennaCount(cohort, dealsBySource.get(stats.sourceKey), verifiedViennaRegistryUsernames, now),
         ...stages.latestRun },
@@ -547,7 +551,7 @@ async function main() {
   const distinctCandidates = mergedCandidates.length;
   const duplicateClusters = [...signatureMap.values()].filter((entry) => entry.count > 1).length;
   const recommendations = sources
-    .filter((source) => source.issues.length > 0)
+    .filter((source) => source.activity !== 'dormant' && source.issues.length > 0)
     .sort((a, b) => a.healthScore - b.healthScore || a.totalDeals - b.totalDeals)
     .slice(0, 6)
     .map((source) => ({
@@ -580,6 +584,7 @@ async function main() {
       readJson(path.join(DOCS_DIR, 'instagram-ai-report.json'), {}) || {},
       readJson(path.join(DOCS_DIR, 'tiktok-scanner-report.json'), {}) || {}, new Date(now)),
     summary: {
+      campaignRanking: sourceCampaignRanking({...saved, sources, feed: readDocs('deals.json')}),
       yieldEvidence: {
         feedbackUpdatedAt: yieldEvidence.feedbackAt, lastPublicCheck: yieldEvidence.lastPublicCheck,
         unassignedSevenDayReceipts: yieldEvidence.perSource.get('unattributed') || yieldEvidence.empty,

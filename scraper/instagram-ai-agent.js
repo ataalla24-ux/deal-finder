@@ -159,7 +159,7 @@ const BASE_SEARCH_QUERIES = [
   'site:instagram.com/reel vienna free food',
   'site:instagram.com/p wien 1+1 restaurant',
   'site:instagram.com/reel wien 2 fuer 1 essen',
-  'site:instagram.com/p wien happy hour deal',
+  'site:instagram.com/p wien gratis frühstück eröffnung',
   'site:instagram.com/reel wien neueroeffnung gratis',
   'site:instagram.com/p wien neueroeffnung gratis',
   'site:instagram.com/reel vienna opening free food',

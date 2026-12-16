@@ -40,7 +40,7 @@ const DEAL_SEARCHES = [
   { query: '1+1 gratis wien essen', category: 'essen', logo: '🎁' },
   { query: 'gratis brunch wien aktion', category: 'essen', logo: '🥐' },
   { query: 'neueröffnung gratis wien restaurant', category: 'essen', logo: '🆕' },
-  { query: 'happy hour 1+1 wien', category: 'essen', logo: '🍹' },
+  { query: 'frühstück 1+1 gratis wien', category: 'essen', logo: '🥐' },
   { query: 'gratis dessert wien', category: 'essen', logo: '🍰' },
   { query: 'gratis pizza slice wien', category: 'essen', logo: '🍕' },
   { query: 'gratis tasting wien cafe', category: 'kaffee', logo: '☕' },

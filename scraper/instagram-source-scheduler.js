@@ -192,13 +192,26 @@ export function selectCoverageAccounts(accounts, config, state = {}, now = new D
           { ...config, maxAccountsPerRun:slots }, state, now, true));
       }
     }
+    // Give recently released accounts at most one tenth of the ordinary
+    // first-check lane. Reorder only inside the eligible pool, never skip
+    // a guide, a manual cooldown or a failed-attempt gap to make room.
     const admitted = new Set(priority.map(row => row.username));
     const regular = [];
     for (const group of [fresh, retry, repeat]) {
       const slots = limit - regular.length;
       if (slots <= 0) break;
       const pool = group.filter(row => !admitted.has(row.username));
-      if (pool.length) regular.push(...rankCoverageAccounts(pool, { ...config, maxAccountsPerRun:slots }, state, now, group !== repeat));
+      if (!pool.length) continue;
+      const ranked = rankCoverageAccounts(pool, { ...config, maxAccountsPerRun:slots }, state, now, group !== repeat);
+      if (group === fresh && ranked.length) {
+        const released = pool.map(a => [a,time(state.accountRetryAfter?.[a.username])])
+          .filter(([a,t]) => t > +now - 72*HOUR && t <= +now && !attemptedAt[a.username]
+            && time(state.accountPerformance?.[a.username]?.lastRunAt)<t)
+          .sort((a,b)=>a[1]-b[1] || a[0].username.localeCompare(b[0].username))
+          .slice(0, Math.floor(ranked.length/10)).map(([a])=>a);
+        const first = new Set(released.map(a=>a.username));
+        regular.push(...[...released,...ranked.filter(a=>!first.has(a.username))].slice(0,ranked.length));
+      } else regular.push(...ranked);
     }
     if (!priority.length) return preferWebsiteAlternatives(regular, config.websiteAlternatives, attemptedAt, now);
     const result = [];

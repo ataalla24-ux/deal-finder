@@ -829,7 +829,9 @@ export function mergeDuplicateDealRecords(deals = [], options = {}) {
   let duplicateCount = 0;
 
   for (const deal of deals) {
-    const key = duplicateDealKey(deal);
+    const original = duplicateDealKey(deal);
+    const key = original && original.includes('|') && options.termsSuffix
+      ? original + options.termsSuffix(deal) : original;
     if (!key || !keyToIndex.has(key)) {
       if (key) keyToIndex.set(key, merged.length);
       merged.push(deal);

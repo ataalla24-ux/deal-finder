@@ -343,3 +343,59 @@ test('malformed provider wait and server retry deadlines pause the host across t
     assert.deepEqual(next.urls,[]);
   }
 });
+
+test('official city pages use spare slots only, with local proof, date and human review',async()=>{
+  const {cityPages}=await import('../scraper/vienna-official-categories.js');
+  const {dailyIntake}=await import('../scraper/vienna-daily-intake.js');
+  const now=day(1);
+  const local={'reviews/vienna-merchant-directory.json':{generatedAt:now.toISOString(),merchants:[]},
+    'docs/deal-moderation.json':{blockedUrls:[],hiddenDeals:[]},'docs/instagram-merchant-registry.json':{accounts:[]}};
+  const read=(f,other)=>structuredClone(local[f]??other);
+  const run=async(ledger=blank(),flag='',at=now)=>{
+    const seen=[];
+    let claimed;
+    const result=await runDiscovery({now:at,read,save:()=>assert.fail(),wait:async()=>{},
+      fetchPage:async(url,hops,origin,permit)=>{
+        assert.ok(claimed);
+        assert.equal(new URL(url).origin,origin);
+        assert.equal(permit(url),true);
+        assert.equal(permit(url+'?pay=1'),false);
+        if(url.endsWith('/robots.txt')) return {url,...allow,...(flag==='robots'?{body:'User-agent: *\nDisallow: /'}:{})};
+        const source=cityPages.find(s=>s.url===url);
+        seen.push(url);
+        return {url,...html('<title>'+ (flag==='wrong'?'Not here':source.name) +'</title>'+
+          '<article><h2>Winterkonzert</h2><p>Eintritt frei in 1040 Wien bis 18.12.2026.</p></article>')};
+      },daily:{city:true,ledger,checkpoint:async value=>{claimed=value;}}});
+    return {result,seen};
+  };
+  const {result,seen}=await run();
+  const take=(daily,when=now,pending=[])=>dailyIntake({daily,now:when,pending,read});
+  assert.equal(seen.length,cityPages.length);
+  assert.equal(result.report.remaining,0);
+  assert.equal(result.report.checked,0);
+  assert.equal(result.report.run.notStarted,0);
+  assert.equal(result.report.city.successful,cityPages.length);
+  const leads=take(result);
+  assert.equal(leads.length,cityPages.length);
+  assert.ok(leads.every(d=>d.reviewRequired && !d.approvedAt && d.evidence.textSample.includes('Wien')));
+  assert.equal((await run(result,'',new Date(+now+3600000))).seen.length,0);
+  assert.deepEqual(take(result,new Date(+now+86400001),leads),[]);
+  const refreshed=await run(result,'',new Date(+now+86400000));
+  assert.equal(refreshed.result.report.city.candidates,cityPages.length);
+  assert.equal(refreshed.result.report.run.reviewCandidates,0);
+  const {officialInventory}=await import('../scraper/vienna-official-categories.js');
+  const grouped=Object.values(officialInventory(result,{sources:[]},now));
+  assert.equal(grouped.reduce((n,x)=>n+x.existingPowerPages,0),8);
+  assert.equal(grouped.reduce((n,x)=>n+x.parsedLast24h,0),cityPages.length);
+  assert.equal(grouped.reduce((n,x)=>n+x.candidates,0),cityPages.length);
+  const forged=structuredClone(result);
+  for(const row of Object.values(forged.websites)) row.cityCards[0].approvedAt=now.toISOString();
+  assert.deepEqual(take(forged),[]);
+  const denied=await run(blank(),'robots');
+  assert.deepEqual(denied.seen,[]);
+  assert.deepEqual(take(denied.result,now,leads),[]);
+  assert.equal(take((await run(blank(),'wrong')).result).length,0);
+  local['docs/deal-moderation.json'].blockedUrls=[cityPages[0].url];
+  assert.equal(take(result).length,cityPages.length-1);
+  assert.ok(!(await run()).seen.includes(cityPages[0].url));
+});

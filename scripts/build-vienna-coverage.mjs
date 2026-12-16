@@ -1,4 +1,5 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { officialInventory } from '../scraper/vienna-official-categories.js';
 import { buildViennaCoverage } from '../scraper/vienna-coverage-registry.js';
 import { verifiedLocation } from './deal-map-enrichment.mjs';
 import { auditLocations, readResearchInputs } from '../scraper/vienna-location-research.js';
@@ -54,8 +55,10 @@ if(scan.report?.status==='completed') {
   const {day,urls,paths,aliases,checked,readable,held,remaining,otherCollector,excluded,unconfirmedHosts}=scan.report;
   report.dailyWebsites={day,urls,paths,aliases,checked,readable,held,remaining,otherCollector,excluded,unconfirmedHosts};
 }
+const power=read('docs/power-scraper-report.json');
+report.officialCategories=officialInventory(scan,power,now);
 const audit = auditLocations({directory:inputs.directory, registry, websites:inputs.websiteState,
-  offers:inputs.offerState, power:read('docs/power-scraper-report.json'),
+  offers:inputs.offerState, power,
   scans:inputs.instagramScanState, inputs:readResearchInputs(read), now});
 report.locationResearch = audit.summary;
 const plan=read(paths.plan);
@@ -69,6 +72,7 @@ const hits=items.map(v=>web[v.key]).filter(inDay);
 const visits=items.map(v=>checks[v.key]).filter(inDay);
 const daily=report.venueSearch={
   day:today,limit:50,localChecks:items.length,withLocalHints:items.filter(i=>i.hints.length).length,
+  allocated:Object.fromEntries(['gap','change','rotation'].map(k=>[k,items.filter(i=>i.allocation===k).length])),
   searchAddresses:items.filter(i=>i.address==='directory').length,
   suggestedAddresses:items.filter(i=>i.address==='suggestion').length,
   webSearches: hits.filter(h=>h.status==='searched').length,

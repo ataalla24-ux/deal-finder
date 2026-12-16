@@ -1,3 +1,5 @@
+import { screenDiscoveryRows } from './discovery-admission.js';
+import { exactCampaignKey, groupVerifiedCampaigns, campaignTermsSuffix } from './discovery-campaign.js';
 import { officialFoodOfferKey } from './power-food-sources.js';
 import { isMerchantWebsiteReview } from './merchant-offer-discovery.js';
 import { originalDailyClockMismatch } from '../scripts/expiry-embedded-clock-range.mjs';
@@ -21,7 +23,7 @@ import crypto from 'node:crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {createDealImagePreviewCheck,prepareDealImagePreview,dealImagePreviewBlock,markDealImagePreviewSent} from './deal-image-pilot.js';
-import {productFocusedDealImageAssetKey} from './deal-image-subject.js';
+import {productFocusedDealImageAssetKey,previewSelectionVersion,missingPhotoGuidance} from './deal-image-subject.js';
 import {communityApprovalVersionMatches,prepareSingleCommunityCard} from './community-single-approval.js';
 
 import {
@@ -944,7 +946,7 @@ function slackTextPrefix(text, limit) {
   return Array.from(String(text).toWellFormed()).slice(0, limit).join('');
 }
 
-function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(), liveDeals) {
+function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(), liveDeals, crossSource) {
   const validity = ensureObject(deal.validity);
   const source = deal.metaGraphCaption || deal.caption;
   const clockMismatch = originalDailyClockMismatch(deal);
@@ -996,11 +998,12 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
     `🧭 Kategorie: ${deal.category} | Typ: ${displayedType}`,
     `🧩 Ursprung intern: ${deal.originSource || deal.source || 'k.A.'}`,
     `🔗 Direktlink: ${link}`,
+    ...(crossSource ? [`🔎 Dieselbe Aktion wurde in ${crossSource.count} Quellenmeldungen gefunden (${crossSource.hosts.join(', ')}). Maßgeblich ist der verlinkte Originalbeleg.`] : []),
     `🆔 Deal-ID: ${deal.id}`,
     ...(deal.imageApprovalRequired ? [isNewCommunityTextIntake(deal)
       ? '📷 Foto folgt vor der Veröffentlichung zur separaten Freigabe.'
       : isNewProductTextReview(deal)
-        ? '📷 Passendes Produktbild fehlt. Foto folgt vor der Veröffentlichung zur separaten Freigabe.'
+        ? '📷 Passendes Produktbild fehlt. Foto folgt vor der Veröffentlichung zur separaten Freigabe. ' + missingPhotoGuidance(deal)
         : '📷 Bildfreigabe: Genau dieses Foto erscheint in der App.'] : []),
     validationDetails,
     editorialNote,
@@ -1020,10 +1023,10 @@ function buildFirecrawlReviewMessage(deal, index, mapContext) {
   );
 }
 
-function buildPendingDealMessage(deal, index, mapContext) {
+function buildPendingDealMessage(deal, index, mapContext, campaign) {
   return (isCommunitySubmission(deal)
     ? (communityApprovalVersionMatches(deal) ? '*COMMUNITY-EINSENDUNG*\n*Status: Freigabebereit – Angebot und Bild einmal bestätigen*\n' : '*COMMUNITY-EINSENDUNG*\n*Status: Neu – manuell prüfen*\n') : '')
-    + buildSlackMessage(deal, index, mapContext);
+    + buildSlackMessage(deal, index, mapContext, undefined, campaign);
 }
 
 function pendingDealGroups(deals) {
@@ -1079,7 +1082,7 @@ function prepareCommunityTextIntake(deal) {
 function isNewProductTextReview(deal) {
   if (!deal?.id || !deal.title || !deal.category || deal.imageApprovalRequired !== true
     || deal.imagePreparationState !== 'product-image-missing' || communityHasHumanDecision(deal)
-    || productFocusedDealImageAssetKey(deal) !== '') return false;
+    || productFocusedDealImageAssetKey(deal) !== '' || previewSelectionVersion(deal) !== 4) return false;
   const lifecycle=deal.pipelineLifecycle;
   return !deal.slackTs && !deal.slackThreadTs && !deal.slackSentAt && !deal.publishedAt
     && !lifecycle?.slackSentAt && !lifecycle?.publishedAt && !lifecycle?.manualDecisionAt && !lifecycle?.manualDecisionUser
@@ -1492,6 +1495,8 @@ function creatorCouponKey(deal) {
 
 function buildDealDuplicateKeys(deal) {
   const keys = [];
+  const exact = exactCampaignKey(deal);
+  if (exact) keys.push(exact);
   const socialPostKey = canonicalSocialPostKey(deal.url);
   const postKey = socialPostKey || dealPostKey(deal);
   const titleKey = normalizeLooseText(deal.title);
@@ -1546,7 +1551,9 @@ function buildDealDuplicateKeys(deal) {
     keys.push(`power-url:${postKey}`);
   }
 
-  return [...new Set(keys)];
+  const variant=campaignTermsSuffix(deal, exact);
+  return [...new Set(keys.map(k => variant && /^(?:url-title|offer|venue-campaign|time-unspecified|power-url|crawler-url-brand|gutscheine-url):/.test(k)
+    ? k + variant : k))];
 }
 
 function collectDealDuplicateKeys(deals, options = {}) {
@@ -1560,7 +1567,7 @@ function collectDealDuplicateKeys(deals, options = {}) {
     }
     for (const key of buildDealDuplicateKeys(deal)) keys.add(key);
     const coveredTimeKey = !merchantInstructionCampaign(deal) && semanticVenueTimeGapKey(deal, true);
-    if (coveredTimeKey) keys.add(coveredTimeKey);
+    if (coveredTimeKey) keys.add(coveredTimeKey + campaignTermsSuffix(deal));
   }
   return keys;
 }
@@ -1574,7 +1581,7 @@ function loadLiveDealDuplicateKeys(liveDeals) {
 }
 
 function filterDuplicateDealsInRun(deals) {
-  const sharedDuplicates = mergeDuplicateDealRecords(deals);
+  const sharedDuplicates = mergeDuplicateDealRecords(deals, { termsSuffix: campaignTermsSuffix });
   const filtered = [];
   const keyToIndex = new Map();
   let removed = sharedDuplicates.duplicateCount;
@@ -1804,13 +1811,19 @@ function combineFirecrawlReviewSelections(key4Selection, validitySelection, allo
 }
 
 async function validateAndDedupeDealsForSlack(deals, options = {}) {
-  const validation = await validateDealsForSlack(deals, options);
+  const now = options.now instanceof Date ? options.now : new Date();
+  const screen = screenDiscoveryRows(deals, now, options.previousDiscoveryScreen);
+  const validation = await validateDealsForSlack(screen.selected, {...options, now});
+  validation.report.discoveryScreen = screen.report(validation.results);
   const rankedAllowed = [...validation.allowedDeals].sort(compareSlackDeals);
-  const duplicateFilter = filterDuplicateDealsInRun(rankedAllowed);
+  const grouped = groupVerifiedCampaigns(rankedAllowed);
+  const duplicateFilter = filterDuplicateDealsInRun(grouped.deals);
+  validation.report.campaigns = grouped.campaigns;
   return {
     validation,
+    references: grouped.references,
     allowedDeals: duplicateFilter.deals,
-    duplicateRemoved: duplicateFilter.removed,
+    duplicateRemoved: grouped.removed + duplicateFilter.removed,
   };
 }
 
@@ -2221,7 +2234,14 @@ async function main() {
   const regularPendingDeals = preSlackQueueFilter.deals.filter((deal) => !isCommunitySubmission(deal) && !(
     deal.firecrawlReview === true && isKey4ReviewDeal(deal)
   ) && deal.socialFoodReview !== true);
-  const validatedRun = await validateAndDedupeDealsForSlack(regularPendingDeals, { urlCache: validityUrlCache, graphEvidence });
+  let previousDiscoveryScreen;
+  if (regularPendingDeals.length) {
+    try { previousDiscoveryScreen = JSON.parse(fs.readFileSync(DEFAULT_REPORT_PATH, 'utf8')).discoveryScreen; }
+    catch { /* Missing cache means regular validation. */ }
+  }
+  const validatedRun = await validateAndDedupeDealsForSlack(regularPendingDeals, {
+    urlCache: validityUrlCache, graphEvidence, previousDiscoveryScreen,
+  });
   const validation = validatedRun.validation;
   const freshDeals = validatedRun.allowedDeals.map((deal) => (
     advanceDealLifecycle(deal, 'validator-passed', { at: runNow })
@@ -2394,7 +2414,7 @@ async function main() {
     let groupSent = 0;
     for (let i = 0; i < group.deals.length; i += 1) {
       const deal = group.deals[i];
-      const text = buildPendingDealMessage(deal, i + 1);
+      const text = buildPendingDealMessage(deal, i + 1, undefined, validatedRun.references.get(deal.id));
       const ts = await postSlackMessage(text, headerTs,0,deal);
       if (!ts) continue;
 

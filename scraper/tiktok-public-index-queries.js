@@ -81,7 +81,7 @@ const foodDealTerms = [
   'Hauptbahnhof Foodcourt Eröffnungsangebot',
   'Geier Bäckerei Aktion Kaffee Frühstück',
   'veganer Döner 1 Euro Eröffnung #wien',
-  'Café Happy Hour Getränke halber Preis #wien',
+  'Café Frühstück zweites gratis #wien',
   'Mittagsbuffet vergünstigter Preis Eröffnungswoche',
   'Tacos Neueröffnung gratis Taco',
   'Neubau Lokal gratis Verkostung Eröffnung',
@@ -136,7 +136,7 @@ const foodDealTerms = [
   'Bäckerei Gutschein gratis Semmel',
   'Halloumi Bowl Aktionspreis Abholung',
   'Kaffee und Torte Kombiangebot Konditorei',
-  'Take-away Essen Happy Hour Rabatt',
+  'Wien Take-away Essen Abholrabatt',
 ];
 
 export function buildTavilyTikTokQueries(now = new Date()) {

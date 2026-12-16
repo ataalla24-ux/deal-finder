@@ -1,10 +1,25 @@
+import { isolatedPhotoKey } from '../scripts/deal-photo-contract.mjs';
 import { isSupportedIamstudentApprovalUrl } from './approval-iamstudent-source-evidence.js';
-import { dealImageAssetKeyForSelection } from './deal-image-subject.js';
+import { dealImageAssetKeyForSelection, previewSelectionVersion } from './deal-image-subject.js';
 import { readUnlabelledCatalogPhoto } from './owned-catalog-photos.js';
 import { ownerGalleryOffer } from './owner-gallery-offers.js';
 
 const OLD_UNAVAILABLE_REASON = 'URL ungültig (Inhalt nicht mehr verfügbar)';
 export const MISSING_PRODUCT_PHOTO = 'Bildfreigabe ausstehend: Ein passendes Produktfoto fehlt.';
+
+// A late publisher rollback happens after the Slack worker has finished.
+// Avoid retrying unchanged broken bindings on every tick. Direct reactions
+// and rejections retain their existing handling. Other reasons stay separate.
+export function isolatedPhotoRecovery(deal, now) {
+  const block = deal?.approvalBlock;
+  const reason = 'locked-photo-binding-invalid';
+  if (!block?.photoFailureKey || !deal.slackTs || !deal.slackThreadTs
+    || block.reasons?.length !== 1 || block.reasons[0] !== 'Bildfreigabe ausstehend: ' + reason
+    || isolatedPhotoKey(deal,reason) !== block.photoFailureKey) return null;
+  const checkedAt = Date.parse(block.checkedAt), due = Date.parse(block.retryAt);
+  if (!(checkedAt <= +now && due > checkedAt && due <= checkedAt + 6*3600000)) return null;
+  return {status:'photo-binding-invalid',retryNotBefore:due > +now ? block.retryAt : null};
+}
 
 // Inspect the exact, already notified hold locally on every fallback scan.
 // The only decision here is when to look at the Slack card again. In particular
@@ -26,7 +41,7 @@ export function productPhotoRecovery(deal, { now = new Date(), root = process.cw
   const checkedAt = Date.parse(block.checkedAt);
   if (!Number.isFinite(checkedAt) || !Number.isFinite(+now) || checkedAt > +now) return null;
 
-  const key = dealImageAssetKeyForSelection(deal, { catalogVersion: 2, selectionVersion: 4 });
+  const key = dealImageAssetKeyForSelection(deal, { catalogVersion: 2, selectionVersion: previewSelectionVersion(deal) });
   if (key) {
     try {
       if (readUnlabelledCatalogPhoto(root, key)) return { status: 'preview-candidate', retryNotBefore: null };

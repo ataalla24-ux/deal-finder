@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {communityApprovalVersionMatches} from '../scraper/community-single-approval.js';
-import {approvedDealPhotoURL} from './deal-photo-contract.mjs';
+import {approvedDealPhotoURL,isolatedPhotoKey} from './deal-photo-contract.mjs';
 import {validateOriginalDealPhotos} from './validate-original-deal-photos.mjs';
 
 const blockReason = reason => reason === 'community-approved-card-changed'
   ? 'Inhalt hat sich seit der Slack-Freigabe geändert; neue Vorschau erforderlich'
   : `Bildfreigabe ausstehend: ${reason}`;
 
-export function isolateNewPhotoFailures({previous, proposed, beforeQueue, queue, feedback, rejected}) {
+export function isolateNewPhotoFailures({previous, proposed, beforeQueue, queue, feedback, rejected, now=new Date()}) {
   const prior = new Set(previous.map(deal => deal.id));
   const pending = new Map(beforeQueue.map(deal => [deal.id, deal]));
   const proposedIds = new Set(proposed.map(deal => deal.id));
@@ -20,8 +20,18 @@ export function isolateNewPhotoFailures({previous, proposed, beforeQueue, queue,
       throw Error(`Cannot isolate existing or untracked photo failure: ${id}:${reason}`);
     const deal = byId.get(id) || pending.get(id);
     const {approvedAt, ...original} = deal;
-    byId.set(id, {...original, approvalBlock: {...original.approvalBlock,
-      reasons: [blockReason(reason)]}});
+    const priorBlock = original.approvalBlock || {};
+    const block = {...priorBlock,reasons:[blockReason(reason)],checkedAt:now.toISOString()};
+    if (reason === 'locked-photo-binding-invalid') {
+      // Only a failed new candidate is put back. Record a bounded retry for
+      // identical input. A user edit, a changed source or image reopens it.
+      block.photoFailureKey = isolatedPhotoKey(original,reason);
+      block.retryAt = new Date(+now + 6*3600000).toISOString();
+    } else if (priorBlock.photoFailureKey) {
+      delete block.photoFailureKey;
+      delete block.retryAt;
+    }
+    byId.set(id, {...original, approvalBlock: block});
     blocked.set(id, reason);
   }
   return {

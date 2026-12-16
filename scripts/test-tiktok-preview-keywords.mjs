@@ -5,13 +5,16 @@ import { previewKeywords } from '../scraper/tiktok-preview-keywords.js';
 
 const december = new Date('2026-12-14T12:00:00Z');
 
-test('replays the 48 Vienna searches measured on 14 December in the same order', () => {
+test('replaces exactly one retired query in the measured December list in place', () => {
   const terms = previewKeywords(december);
   assert.equal(terms.length, 48);
   assert.equal(terms[0], 'wien 1+1 aktion dezember 2026');
   assert.equal(terms.at(-1), 'wien free events');
   // SHA-256 of the measured query strings separated by a single newline.
-  assert.equal(createHash('sha256').update(terms.join('\n')).digest('hex'),
+  assert.equal(terms.filter(t=>t==='wien eröffnung gratis kaffee').length,1);
+  assert.ok(!terms.some(t=>/happy[ -]?hour/i.test(t)));
+  const measured=terms.map(t=>t==='wien eröffnung gratis kaffee'?'wien happy hour':t);
+  assert.equal(createHash('sha256').update(measured.join('\n')).digest('hex'),
     'f9f55efaaf4f43bd45867d9ab8075d77747f4f333a97691981388dd12a3f784f');
 });
 

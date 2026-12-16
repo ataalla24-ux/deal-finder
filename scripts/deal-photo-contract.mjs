@@ -2,6 +2,17 @@ import { createHash } from 'node:crypto';
 import { dealImageAssetKey, dealImageAssetKeyForSelection, dealImageSubjectHash } from '../scraper/deal-image-subject.js';
 
 export const photoDigest = value => createHash('sha256').update(value).digest('hex');
+// Scheduling only. This fingerprint never acts as proof of approval or
+// permission, and it cannot be used to bind a replacement photo.
+export function isolatedPhotoKey(deal, reason) {
+  const img = deal.pendingDealImage;
+  return photoDigest(JSON.stringify(['publication-photo-retry-v1',reason,
+    ...['id','slackTs','url','brand','title','description','category','photoUrl','slackFormEditTs','lastSlackEditTs']
+      .map(k => String(deal[k] ?? '').trim()),
+    img?.subjectHash,img?.sha256,img?.key,img?.selectionVersion,img?.slackMessageTs,
+    deal.evidence?.contentHash]));
+}
+
 export function photoSubjectHash(deal) {
   const approved = normalizeApprovedDealImage(deal?.approvedDealImage,deal?.id,deal?.photoUrl);
   if (approved?.version === 2) return generatedPhotoSubjectHash(deal,approved);
@@ -53,11 +64,11 @@ export function normalizeApprovedDealImage(raw, dealId, photoUrl) {
     || !validGeneratedHash(raw.generationKey) || !validGeneratedHash(raw.draftContextHash)
     || typeof raw.visualSubject !== 'string' || !raw.visualSubject.trim() || raw.visualSubject.length > 1200)) return null;
   if (raw.catalogVersion !== undefined && (raw.catalogVersion !== 2 || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
-  if (raw.selectionVersion !== undefined && (![3,4,5].includes(raw.selectionVersion) || raw.catalogVersion !== 2
+  if (raw.selectionVersion !== undefined && (![3,4,5,6].includes(raw.selectionVersion) || raw.catalogVersion !== 2
     || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
   return {version:raw.version,status:'locked',photoUrl:raw.photoUrl,sha256:raw.sha256,assetKey:raw.assetKey,
     kind:raw.kind,approvedAt:raw.approvedAt,...(raw.catalogVersion === 2 ? {catalogVersion:2} : {}),
-    ...([3,4,5].includes(raw.selectionVersion) ? {selectionVersion:raw.selectionVersion} : {}),...(raw.version === 2 ? {sourceKind:'generated-owned',
+    ...([3,4,5,6].includes(raw.selectionVersion) ? {selectionVersion:raw.selectionVersion} : {}),...(raw.version === 2 ? {sourceKind:'generated-owned',
       generationKey:raw.generationKey,draftContextHash:raw.draftContextHash,visualSubject:cleanGeneratedPhotoText(raw.visualSubject)} : {})};
 }
 

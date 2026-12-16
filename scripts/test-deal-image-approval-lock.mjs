@@ -148,3 +148,64 @@ test('supplemental social evidence cannot detach an existing photo approval', as
   assert.equal(sameSubject.distance,'Franz-Josefs-Kai 27, 1010 Wien','safe location enrichment is still allowed');
   assert.equal(photoSubjectHash(sameSubject),photoSubjectHash(locked));
 });
+
+test('a centre tenant keeps its approved name through normalization, while a changed subject still fails', async () => {
+  const {normalizeDealRecord} = await import('../scraper/deal-normalization-utils.js');
+  for (const brand of ['Der Mann','Aida Café-Konditorei']) {
+    const id = 'benefit-centre-photo-fixture';
+    const photoUrl = 'https://freefinder.at/assets/approved-deal-photos/'+photoDigest(id).slice(0,16)+'-'+sha256+'.jpg';
+    const candidate = {...base,id,brand,category:'essen',title:brand+' 10 % auf Kaffee und Kuchen',
+      evidence:{type:'official-centre-offer',sourceUrl:base.url,contentHash:'c'.repeat(64)}};
+    assert.notEqual(normalizeDealRecord(candidate).brand,brand);
+    const lock = {...approvedDealImage,photoUrl,catalogVersion:2,selectionVersion:4};
+    const locked = {...candidate,photoUrl,approvedDealImage:lock};
+    const replay = row => applyLiveDealEditsToBundle({deals:[normalizeDealRecord(row)]},{edits:[{
+      dealId:id,photoUrl,approvedDealImage:lock,photoSubjectHash:photoSubjectHash(locked),
+    }]}).bundle.deals[0];
+    assert.equal(replay(locked).brand,brand);
+    assert.equal(replay(locked).photoUrl,photoUrl);
+    assert.equal(replay({...locked,brand:'Other merchant'}).photoUrl,'');
+    assert.equal(replay({...locked,title:'Schnitzel mit Rabatt'}).photoUrl,'');
+    assert.equal(replay({...locked,evidence:{...locked.evidence,sourceUrl:'https://example.test/other'}}).photoUrl,'');
+  }
+});
+
+test('corroborated compound product uses an owned preview only on a newly reviewed card', async t => {
+  const {prepareDealImagePreview,prepareApprovedDealImage,dealImagePreviewBlock} = await import('../scraper/deal-image-pilot.js');
+  const {dealImageAssetKeyForSelection,previewSelectionVersion,missingPhotoGuidance} = await import('../scraper/deal-image-subject.js');
+  const {validateOriginalDealPhotos} = await import('./validate-original-deal-photos.mjs');
+  const {mkdtempSync,mkdirSync,symlinkSync,rmSync} = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const root = mkdtempSync(path.join(os.tmpdir(),'ff-steak-preview-'));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  mkdirSync(path.join(root,'docs/assets'),{recursive:true});
+  for (const sub of ['deal-image-pilot','blog']) symlinkSync(path.resolve('docs/assets',sub),path.join(root,'docs/assets',sub));
+  const offer = {id:'fixture-steak',title:'STEAK- ODER HÜHNERDÖNER + AYRAN für 4,90 €!',
+    description:'Zur Wahl stehen hausgemachter Hühnerdöner und saftiger Steakdöner.',
+    metaGraphCaption:'Hausgemachter Hühnerdöner oder saftiger Steakdöner',category:'essen',brand:'Fixture',url:base.url};
+  const key = d => dealImageAssetKeyForSelection(d,{catalogVersion:2,selectionVersion:6});
+  assert.equal(dealImageAssetKeyForSelection(offer,{catalogVersion:2,selectionVersion:4}),'');
+  assert.equal(previewSelectionVersion(offer),6);
+  assert.equal(key(offer),'steak-kebab');
+  for (const patch of [{description:'Nur Hühnerdöner'}, {metaGraphCaption:'Nur Hühnerdöner'},
+    {title:'Steakdöner nicht dabei'}, {title:'20 % auf ausgewählte Produkte'}, {title:'Steakdöner vegan'},
+    {title:'Steakdöner-Box'}, {title:'Steakdöner Teller'}, {category:'shopping'}]) assert.equal(key({...offer,...patch}),'');
+  assert.match(missingPhotoGuidance({title:'30 % auf die Bestellung'}),/teilnehmendes Produkt/);
+  assert.match(missingPhotoGuidance({title:'Garnelen-Box'}),/Box/);
+  const staging = {root,now,enabled:true,checkPreview:async()=>true};
+  const old = {...offer,slackTs:'1111.123',imagePreparationState:'product-image-missing'};
+  assert.equal((await prepareDealImagePreview(old,staging)).pendingDealImage,undefined);
+  const staged = await prepareDealImagePreview(offer,staging);
+  assert.equal(staged.pendingDealImage.selectionVersion,6);
+  assert.equal(staged.pendingDealImage.key,'steak-kebab');
+  assert.ok(dealImagePreviewBlock(staged,staging));
+  const card = {...staged,slackTs:'1111.345',pipelineLifecycle:{manualDecision:'approved'},
+    pendingDealImage:{...staged.pendingDealImage,slackMessageTs:'1111.345'}};
+  assert.equal((await prepareApprovedDealImage({...card,slackTs:old.slackTs},staging)).photoUrl,undefined);
+  const lock=await prepareApprovedDealImage(card,staging);
+  assert.equal(lock.approvedDealImage.selectionVersion,6);
+  assert.equal(lock.approvedDealImage.sha256,card.pendingDealImage.sha256);
+  assert.equal((await validateOriginalDealPhotos([lock],{root})).errors,0);
+  assert.equal((await validateOriginalDealPhotos([{...lock,title:'Nur Hühnerdöner'}],{root})).errors,1);
+});

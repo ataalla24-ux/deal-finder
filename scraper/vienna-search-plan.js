@@ -71,7 +71,7 @@ export function openVenues(data,now,ids) {
     const direct=hasDirectoryAddress(row,data.addresses);
     const tel=data.phones?.locations?.[row.id];
     const phone=tel?.key===key && recent(data.phones.observedAt,now,120)?tel.digest:'';
-    open.set(row.id,{row,id:row.id,key,address,direct,phone,district:meta.district,
+    open.set(row.id,{row,id:row.id,key,address,direct,phone,district:meta.district,change:meta.priority,
       allowed:url=>overlay.allowed(url,row),blocked:overlay.blocked});
   }
   return open;
@@ -102,6 +102,32 @@ function balanced(rows,n,dayId) {
   return out;
 }
 
+// District weights use the actual unresolved and usable locations, never an
+// inferred address. Count follow-ups and web searches inside the local sample.
+// The shared deficits also prevent every sub-list selecting the same district.
+function districtAllocator(rows,ordinal) {
+  const size=Array(24).fill(0),taken=Array(24).fill(0);
+  for(const v of rows) size[v.district||0]++;
+  return (pool,n)=>{
+    const groups=Array.from({length:24},()=>[]);
+    for(const v of pool) groups[v.district||0].push(v);
+    const out=[];
+    while(out.length<n) {
+      let next=-1,score=0;
+      for(let j=0;j<24;j++) {
+        const d=(j+ordinal)%24;
+        if(!groups[d].length) continue;
+        const weight=size[d]/(1+taken[d]);
+        if(weight>score) { next=d; score=weight; }
+      }
+      if(next<0) break;
+      out.push(groups[next].shift());
+      taken[next]++;
+    }
+    return out;
+  };
+}
+
 export function reserveVenues(data,now,role,nonce) {
   const prior=data.plan,today=clockDay(now);
   if (!['web','checks','local'].includes(role) || typeof nonce!=='string' || !/^[a-zA-Z0-9-]{8,80}$/.test(nonce)) throw Error('Invalid search owner');
@@ -123,22 +149,39 @@ export function reserveVenues(data,now,role,nonce) {
     return !!(v.direct||v.phone) && ((scan?.next && recent(scan.at,now,21) && !(Date.parse(scan.retryAt)>+now))
       || (hit?.urls?.length && recent(hit.at,now,21) && !(Date.parse(scan?.at)>=Date.parse(hit.at))));
   });
-  const follow=balanced(pending,15,ordinal);
+  const weighted=districtAllocator(rows,ordinal);
+  const follow=weighted(pending,15);
   const used=new Set(follow.map(r=>r.key));
   const fresh=rows.filter(r=>!used.has(r.key)&&!recent(data.checks.entries[r.key]?.at,now,7));
   const oldest=(v)=>data.web.entries[v.key]?.at||'';
   const quality=v=>Number(v.direct || Boolean(v.phone))*2+Number(Boolean(v.address));
   const webPool=fresh.filter(r=>searchTerm(r)&&!recent(oldest(r),now,data.web.entries[r.key]?.status==='failed'?1:30))
     .sort((a,b)=>oldest(a).localeCompare(oldest(b)) || (ordinal%3 ? quality(b)-quality(a) : 0));
-  const web=balanced(webPool,12,ordinal);
-  const forWeb=new Set(web.map(v=>v.key));
-  const selected=[...follow,...web,...balanced(fresh.filter(v=>!forWeb.has(v.key)),50-follow.length-web.length,ordinal+12)];
+  // 30 gap-weighted + up to 10 newly observed/renamed/opening + 10 rotating.
+  // Reserve changes before ordinary web searches. If those changes are
+  // themselves eligible to search, the same venue occupies only one place.
+  const changes=balanced(fresh.filter(v=>v.change && !recent(history[v.key],now,7)),10,ordinal+6);
+  const changed=new Set(changes.map(v=>v.key));
+  const changeSearches=webPool.filter(v=>changed.has(v.key)).slice(0,3);
+  const web=weighted(webPool.filter(v=>!changed.has(v.key)),12-changeSearches.length);
+  const forWeb=new Set([...web,...changeSearches].map(v=>v.key));
+  if(forWeb.size<12) for(const v of webPool) {
+    if(forWeb.size===12) break;
+    if(changed.has(v.key)) forWeb.add(v.key);
+  }
+  const ordinary=fresh.filter(v=>!changed.has(v.key)&&!forWeb.has(v.key));
+  const rotating=balanced(ordinary,10,ordinal+12);
+  const rotated=new Set(rotating.map(v=>v.key));
+  const gap=weighted(ordinary.filter(v=>!rotated.has(v.key)),
+    50-follow.length-web.length-changes.length-rotating.length);
+  const selected=[...follow,...web,...changes,...gap,...rotating];
   const items=selected.map(v=>{
     const hints=lookupVenueHints(v.row,{...data,now}).slice(0,8);
     const sites=[...new Set(hints.filter(h=>h.kind==='website' || h.kind==='menu')
       .map(h=>venueUrl(h.url,v.row.name)).filter(url=>url && v.allowed(url)))].slice(0,3);
     history[v.key]=today;
     return {id:v.id,key:v.key,district:v.district,web:forWeb.has(v.key),sites,
+      allocation:changed.has(v.key)?'change':rotated.has(v.key)?'rotation':'gap',
       hints:[...new Set(hints.map(h=>h.kind).filter(k=>['website','instagram','social','directory','menu'].includes(k)))],
       address:v.address?(v.direct?'directory':'suggestion'):'unknown'};
   });
