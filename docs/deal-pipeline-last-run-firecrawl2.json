@@ -2,41 +2,55 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49528814672",
-    "headSha": "f766a85ac9706ecc86fbb5395c48496819c9b55f",
-    "checkoutSha": "f766a85ac9706ecc86fbb5395c48496819c9b55f",
+    "runId": "49793090346",
+    "headSha": "efe70f3223a30a6fcb969c25c7139375c25e4c9e",
+    "checkoutSha": "efe70f3223a30a6fcb969c25c7139375c25e4c9e",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49528814672"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49793090346"
   },
-  "runId": "firecrawl2-2026-12-15T11:27:54.423Z",
+  "runId": "firecrawl2-2026-12-16T12:13:47.605Z",
   "sourceKey": "firecrawl2",
   "sourceLabel": "Firecrawl Key 3 - Consumables",
-  "status": "completed",
-  "startedAt": "2026-12-15T11:24:47.074Z",
-  "finishedAt": "2026-12-15T11:27:54.423Z",
-  "durationMs": 187349,
+  "status": "completed-with-errors",
+  "startedAt": "2026-12-16T12:09:44.324Z",
+  "finishedAt": "2026-12-16T12:13:47.605Z",
+  "durationMs": 243281,
   "outputFile": "docs/deals-pending-firecrawl2.json",
   "counts": {
-    "rawCandidates": 5,
-    "normalizedCandidates": 5,
+    "rawCandidates": 3,
+    "normalizedCandidates": 2,
     "verifiedCandidates": 2,
     "previousDeals": 2,
     "acceptedDeals": 2,
-    "rejectedDeals": 4
+    "rejectedDeals": 3
   },
   "rejectedByReason": {
-    "post-verification-rejected": 4
+    "missing-concrete-offer": 1,
+    "post-verification-rejected": 2
   },
   "rejectedSamples": [
     {
+      "reason": "missing-concrete-offer",
+      "deal": {
+        "id": "",
+        "title": "Oida @peter_panierer die @billa_at schauen deine reels ned… oder sie machen's z ... Angebot der Woche! (16.11. - 22.11.2026) Es weihnachtet sehr",
+        "brand": "billa_at",
+        "url": "https://www.instagram.com/p/Dg0Uensp3Ng/",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
       "reason": "post-verification-rejected",
       "deal": {
-        "id": "fc3-ezde4j",
-        "title": "askale25_25: ... kostenlos, Museen am ersten Sonntag, Bisamberg und Dürnstein. #viyana #wien ... kostenloswien #haftasonu #viyanadirekt. viy",
-        "brand": "askale25_25",
-        "url": "https://www.instagram.com/reel/Dg1nb6QAS4w/",
+        "id": "fc3-1nbdxq8",
+        "title": "billa_at: Aktion ist nur im BILLA Online Shop bei einer Click & Collect Bestellung einlösbar. Ausgenommen: BILLA immer gut Sonder-Saisonarti",
+        "brand": "billa_at",
+        "url": "https://www.instagram.com/p/Dgu-oHDCMwf/",
         "source": "Firecrawl Key 3 - Consumables",
         "pubDate": "",
         "expires": "",
@@ -46,36 +60,10 @@
     {
       "reason": "post-verification-rejected",
       "deal": {
-        "id": "fc3-1f6ij8l",
-        "title": "spar_oesterreich: Auch aus Vorarlberg ein herzliches Dankeschön an @spar_oesterreich für diese tolle Aktion zugunsten von Kindern und Famili",
-        "brand": "spar_oesterreich",
-        "url": "https://www.instagram.com/p/Dgwux5zjk-u/",
-        "source": "Firecrawl Key 3 - Consumables",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
-      "reason": "post-verification-rejected",
-      "deal": {
-        "id": "fc3-17jq9ib",
-        "title": "spar_oesterreich: ... spar_oesterreich und kommentiert, was ihr mit den 100€ einkaufen würdet.☺️ ... Mit dem Gutschein würde ich den Einkauf",
-        "brand": "spar_oesterreich",
-        "url": "https://www.instagram.com/p/Dg4XnAQxpyC/",
-        "source": "Firecrawl Key 3 - Consumables",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
-      "reason": "post-verification-rejected",
-      "deal": {
-        "id": "fc3-r3iekk",
-        "title": "spar_oesterreich: Mehr zur Aktion findet ihr auch bei @spar_oesterreich – folgt gerne dem Kanal. #SPAR_Oesterreich #FeuerwehrKirchdorf #Kirc",
-        "brand": "spar_oesterreich",
-        "url": "https://www.instagram.com/p/DgriqaRuyYS/",
+        "id": "fc3-16hol1q",
+        "title": "billa_at: Doppelt schmeckt besser! Das gilt besonders bei unserem Hummus und anderen Dips. Ab 2 Packungen bekommt ihr eure Lieblingssorten z",
+        "brand": "billa_at",
+        "url": "https://www.instagram.com/p/Dgza1loBPds/",
         "source": "Firecrawl Key 3 - Consumables",
         "pubDate": "",
         "expires": "",
@@ -84,47 +72,48 @@
     }
   ],
   "diagnostics": {
-    "agentStatus": "completed",
+    "agentStatus": "completed-with-errors",
     "creditsUsed": 0,
     "configuredSources": 27,
     "attemptedSources": 4,
-    "completedSources": 4,
+    "completedSources": 3,
     "targetsPerRun": 4,
     "agentTimeoutSeconds": 120,
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/explore/tags/wiengratis/",
-        "status": "completed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/explore/tags/kostenloswien/",
-        "status": "completed-search",
-        "rawCandidates": 2,
-        "searchCandidates": 2,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/spar_oesterreich/",
+        "url": "https://www.instagram.com/billa_at/",
         "status": "completed-search",
         "rawCandidates": 3,
         "searchCandidates": 3,
         "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/atombody/",
+        "url": "https://www.instagram.com/lidl_oesterreich/",
         "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
+      },
+      {
+        "url": "https://www.instagram.com/hofer_at/",
+        "status": "completed",
+        "rawCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0
+      },
+      {
+        "url": "https://www.instagram.com/tchibo.at/",
+        "status": "failed",
+        "rawCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0,
+        "error": "Firecrawl Agent nach 120s abgebrochen"
       }
     ],
     "retainedPreviousDeals": 2,
     "prunedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 1,
+    "duplicateCandidatesMerged": 0,
     "verifier": {
       "statusCounts": {
         "verified-meta-graph": 2
@@ -136,5 +125,7 @@
     }
   },
   "constraints": {},
-  "errors": []
+  "errors": [
+    "https://www.instagram.com/tchibo.at/: Firecrawl Agent nach 120s abgebrochen"
+  ]
 }
