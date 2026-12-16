@@ -39,6 +39,30 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # This read-only audit shares the daily checkout and locked dependencies.
+      # No change to the publication path, provider budgets or workflow schedule.
+      - name: Check product photo coverage and prioritize missing motifs
+        id: photo-audit
+        if: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          SENTRY_DISABLED: '1'
+        run: |
+          node --test scripts/test-product-photo-audit.mjs
+          node scripts/product-photo-audit.mjs > "$RUNNER_TEMP/product-photo-audit.json"
+
+      - name: Preserve the product photo queue outside the website
+        if: ${{ steps.photo-audit.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: product-photo-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/product-photo-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Validate Live Deals
         env:
           MAX_LIVE_URL_HEALTH_CHECKS: 0

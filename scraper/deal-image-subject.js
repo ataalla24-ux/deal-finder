@@ -1,3 +1,6 @@
+import {OFFER_SCOPE_ASSETS,offerPhotoScope} from './offer-photo-scope.js';
+import {REVIEWED_PRODUCT_ASSETS,mentionsReviewedProduct,reviewedProductKey} from './reviewed-product-assets.js';
+import {menuPhotoProductMatches} from './product-photo-evidence.js';
 import {ownerGalleryOffer} from './owner-gallery-offers.js';
 import {createHash} from 'node:crypto';
 
@@ -252,7 +255,7 @@ const OWNER_GALLERY_ASSETS = [
   {key:'nascheck-bubble-waffle',subject:'Bubble Waffel mit Eis, Erdbeeren und Schokoladensauce'},
   {key:'topfen-nougat-baellchen',subject:'Kleine Topfen- und Nougatbällchen'},
 ];
-export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS,...OWNER_GALLERY_ASSETS,...SPECIFIC_DISH_ASSETS];
+export const ALL_DEAL_IMAGE_ASSETS = [...DEAL_IMAGE_ASSETS,...FOOD_FOCUSED_DEAL_IMAGE_ASSETS,...PRODUCT_FOCUSED_DEAL_IMAGE_ASSETS,...OWNER_GALLERY_ASSETS,...SPECIFIC_DISH_ASSETS,...OFFER_SCOPE_ASSETS,...REVIEWED_PRODUCT_ASSETS];
 const assetKeys = new Set(ALL_DEAL_IMAGE_ASSETS.map(asset => asset.key));
 
 export function dealImageAssetKey(deal) {
@@ -451,6 +454,8 @@ function namedProductPhoto(deal) {
 export function previewSelectionVersion(deal) {
   // A named variation must not silently fall back to a plain pizza, plate or burger.
   if (normalized(deal?.title).match(specificDish)) return 7;
+  if (mentionsReviewedProduct(deal)) return 9;
+  if (offerPhotoScope(deal)) return 8;
   return !productFocusedDealImageAssetKey(deal) && compoundProductImage(deal) ? 6 : 4;
 }
 
@@ -465,9 +470,12 @@ export function missingPhotoGuidance(deal) {
   return 'Bitte Produkt und Variante mit der Originalquelle abgleichen. Das Bild benötigt eine eigene Freigabe.';
 }
 
-export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion}={}) {
+export function dealImageAssetKeyForSelection(deal,{catalogVersion,selectionVersion,productProof}={}) {
   if (selectionVersion !== undefined) {
     if (catalogVersion !== 2) return '';
+    if (selectionVersion === 10) return menuPhotoProductMatches(deal,productProof) ? productProof.key : '';
+    if (selectionVersion === 9) return reviewedProductKey(deal);
+    if (selectionVersion === 8) return offerPhotoScope(deal)?.key || '';
     return selectionVersion === 7 ? namedProductPhoto(deal)
       : selectionVersion === 6 ? compoundProductImage(deal)
       : selectionVersion === 5 ? (ownerGalleryOffer(deal)?.key || '')
@@ -483,4 +491,13 @@ export function dealImageSubjectHash(deal, assetKey = dealImageAssetKey(deal)) {
   return createHash('sha256').update(JSON.stringify(['approved-photo-product-v2',
     ...['id', 'url', 'brand', 'category'].map(field => clean(deal?.[field])), assetKey,
   ])).digest('hex');
+}
+
+// Existing receipts remain byte-stable. New cards must also retain the exact
+// offer terms the reviewer saw, even when two promotions have the same photo.
+export function reviewedPhotoHash(deal,key,policy) {
+  const subject=dealImageSubjectHash(deal,key);
+  if (!subject || ![8,9,10].includes(policy?.selectionVersion)) return subject;
+  return createHash('sha256').update(JSON.stringify(['offer-photo-v1',subject,policy.selectionVersion,
+    clean(deal.title),clean(deal.description).replace(/^Details werden ergänzt\. /u,''),policy.productProof?.binding || ''])).digest('hex');
 }

@@ -1195,9 +1195,9 @@ function isFalsePositiveFreeDeal(deal = {}) {
 function normalizeDealRecord(deal = {}) {
   deal = sanitizePublicDealText(deal);
   const editedFields = new Set(Array.isArray(deal.liveEditedFields) ? deal.liveEditedFields : []);
-  // A v7 subject requires both the title and the reviewed description.
+  // A product or offer subject requires both the title and the reviewed description.
   // Removing the latter as redundant severs the confirmation at publication.
-  const protectedPhotoCopy = deal.approvedDealImage?.selectionVersion === 7
+  const protectedPhotoCopy = [7,8,9,10].includes(deal.approvedDealImage?.selectionVersion)
     && deal.approvedDealImage.status === 'locked' && deal.photoUrl
     && deal.photoUrl === deal.approvedDealImage.photoUrl
     && deal.pipelineLifecycle?.manualDecision === 'approved';

@@ -1,5 +1,5 @@
 import {isDeepStrictEqual} from 'node:util';
-import {readMenuPhotoEvidence,menuPhotoSuggestion} from './menu-photo-evidence.js';
+import {readMenuPhotoEvidence,menuPhotoSuggestion,menuPhotoProduct} from './menu-photo-evidence.js';
 import {communityApprovalVersionMatches} from './community-single-approval.js';
 import { mcflurryApprovalHold, mcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
@@ -892,7 +892,7 @@ async function validateApprovalCandidates(deals, options = {}) {
   const healthCache = new Map();
   const menus = new Map();
   const photoMenus = new Set(candidates.filter(d=>humanApproved(d) && !isCommunitySubmission(d)
-    && d.imagePreparationState === 'product-image-missing' && !d.pendingDealImage
+    && (d.pendingDealImage?.selectionVersion===10 || d.imagePreparationState === 'product-image-missing' && !d.pendingDealImage)
     && !existingIds.has(d.id) && typeof d.url==='string' && d.url.startsWith('https://www.lieferando.at/')).map(d=>d.url));
   const inspect = async (url, settings) => {
     if (!healthCache.has(url)) {
@@ -1074,6 +1074,21 @@ async function validateApprovalCandidates(deals, options = {}) {
       row.decision.allowed = false;
       row.decision.reasons.push('Inhalt hat sich seit der Slack-Freigabe geändert; neue Vorschau erforderlich');
       addedBlock = true;
+    }
+  }
+  // A named menu illustration is eligible only with an independent, current
+  // match for the exact item and both prices on the reviewed delivery menu.
+  for (const row of validation.results) {
+    const card=row.deal.pendingDealImage;
+    if (!row.decision.allowed || card?.selectionVersion!==10) continue;
+    const proof=card.productProof && menuPhotoProduct(row.deal,menus.get(row.deal.url),new Date(),card.productProof);
+    if (proof && proof.key===card.key) {
+      row.deal={...row.deal,pendingDealImage:{...card,productProof:proof}};
+      addedBlock=true; // rebuild the allowed/held arrays from these rows
+    } else {
+      row.decision.allowed=false;
+      row.decision.reasons.push('Angebotsbeleg ausstehend: Gericht und Aktionspreis im Liefermenü erneut prüfen.');
+      addedBlock=true;
     }
   }
   if (addedBlock) {
@@ -1634,9 +1649,11 @@ async function runTargetedApproval({ moderation, botUserId }) {
   }
 
   let dealToApprove = targetDeal;
+  let readThread;
   const threadTs = cleanText(targetDeal.slackThreadTs);
   if (threadTs) {
     const threadMessages = await getThreadMessages(threadTs);
+    readThread={messages:threadMessages,botUserId};
     const editResult = applySlackEdits([targetDeal], threadMessages);
     const editedTarget = editResult.deals.find((deal) => cleanText(deal.slackTs) === APPROVE_SLACK_MESSAGE_TS);
     if (editedTarget) dealToApprove = editedTarget;
@@ -1677,7 +1694,7 @@ async function runTargetedApproval({ moderation, botUserId }) {
     return true;
   }
 
-  const refreshedImage = await refreshChangedApprovalImage(dealToApprove,decisionAt);
+  const refreshedImage = await refreshChangedApprovalImage(dealToApprove,decisionAt,readThread);
   if (refreshedImage.status === 'refreshed') {
     savePendingRemaining([...remainingPending,refreshedImage.deal]);
     console.log('📷 Updated offer has a new photo card; waiting for its own human approval');
@@ -2015,7 +2032,7 @@ async function main() {
         await sleep(200);
         continue;
       }
-      const refreshedImage = await refreshChangedApprovalImage(deal,decisionAt);
+      const refreshedImage = await refreshChangedApprovalImage(deal,decisionAt,{messages:[...messageByTs.values()],botUserId});
       if (refreshedImage.status === 'refreshed') {
         unapproved.push(refreshedImage.deal);
         continue;
@@ -2170,7 +2187,7 @@ async function main() {
   console.log(`💾 pending queue updated: ${remainingPending.length} deals left`);
 }
 
-async function refreshChangedApprovalImage(deal,now) {
+async function refreshChangedApprovalImage(deal,now,readThread) {
   // A newly available asset must not ask for another human decision about
   // a local offer already known to be outside the city. Fall through to the
   // ordinary validator, which records the reason on the existing card.
@@ -2183,7 +2200,7 @@ async function refreshChangedApprovalImage(deal,now) {
   // A missing preview may only have required local checks or GET requests.
   // Mark the attempt before the first Slack write, including a lost response.
   return refreshPendingDealPhoto({...deal,imageApprovalContextHash:undefined},{
-    root:ROOT,now,beforeSlackWrite:()=>{ approvalSlackWriteAttempted = true; },
+    root:ROOT,now,readThread,beforeSlackWrite:()=>{ approvalSlackWriteAttempted = true; },
   });
 }
 

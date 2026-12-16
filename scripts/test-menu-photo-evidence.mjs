@@ -153,3 +153,247 @@ test('no product observation from a redirect, non-HTML or provider hold',async t
   }
   assert.equal(reads,0);
 });
+
+import { menuPhotoProduct } from '../scraper/menu-photo-evidence.js';
+import { menuPhotoProductMatches } from '../scraper/product-photo-evidence.js';
+
+// Synthetic completed promotion response, intentionally separate from the
+// incomplete SSR page above. Only an attributed visible card plus offer list,
+// base-price variation and matching rate can identify a discounted product.
+function discountedPage(change = () => {}) {
+  const html = page(ctx => {
+    const { state, product } = ctx;
+    const rest = state.menu.restaurant;
+    rest.menu = { isOfferFetchFinished:true, menu:{offerProductIds:[item]} };
+    rest.restaurantPromotions.isFetchFinished = true;
+    Object.assign(product,{ hasVariablePrice:false, description:'mit Putensalami',
+      variations:[{id:item,type:'NoVariation',basePrice:16.5,restrictions:null,dealOnly:false}] });
+    delete product.price;
+    change({...ctx,rest});
+  });
+  return html.replace('>Pizza Salami</span>', '>Pizza Salami</span>'
+    +'<span data-qa="item-price"><span>9,90 €</span><del>16,50 €</del></span>'
+    +'<span data-qa="item-discount">−40 %</span><span>mit Putensalami</span>');
+}
+
+const current = (html=discountedPage(), changes={}, info=meta) =>
+  menuPhotoProduct({...blocked,...changes},readMenuPhotoEvidence(html,info),info.now);
+
+test('current price pair stays bound to the exact restaurant, delivery, product, deal and single rate',()=>{
+  const html = discountedPage();
+  const evidence = readMenuPhotoEvidence(html,meta);
+  const proof = menuPhotoProduct(blocked,evidence,now);
+  assert.ok(proof);
+  assert.equal(proof.itemId,item);
+  assert.equal(proof.key,'pizza-salami');
+  assert.equal(proof.product,'Pizza Salami');
+  assert.equal(proof.percent,40);
+  assert.equal(proof.priceCents,990);
+  assert.equal(proof.regularPriceCents,1650);
+  assert.equal(proof.expiresAt,'2026-12-17T10:00:00.000Z');
+  assert.ok(!JSON.stringify(proof).includes('private'));
+  assert.ok(!JSON.stringify(evidence).includes('priceCents'));
+  assert.equal(menuPhotoProduct(blocked,structuredClone(evidence),now),null);
+  assert.equal(menuPhotoProduct(blocked,evidence,undefined),null);
+  assert.equal(menuPhotoProduct(blocked,evidence,new Date(+now+86400000)),null);
+  assert.equal(menuPhotoProduct(blocked,evidence,new Date(+now-1)),null);
+  assert.equal(menuPhotoProduct(blocked,readMenuPhotoEvidence(page(),meta),now),null);
+  assert.ok(menuPhotoProductMatches(blocked,JSON.parse(JSON.stringify(proof)),now));
+  const tomorrow=new Date(+now+90000000);
+  assert.equal(menuPhotoProductMatches(blocked,proof,tomorrow),false);
+  assert.equal(menuPhotoProduct(blocked,readMenuPhotoEvidence(html,{...meta,now:tomorrow,date:tomorrow.toUTCString()}),tomorrow,proof).binding,proof.binding);
+  const later = new Date(+now+120000);
+  const rechecked = readMenuPhotoEvidence(html,{...meta,now:later,date:later.toUTCString()});
+  const newCard = {...blocked,slackTs:'test.120',pendingDealImage:{key:proof.key}};
+  const result = menuPhotoProduct(newCard,rechecked,later,proof);
+  assert.equal(result.binding,proof.binding);
+  assert.notEqual(result.receipt,proof.receipt);
+  assert.equal(menuPhotoProduct(newCard,evidence,later,result),null);
+  const cheaper = discountedPage(({product})=>product.variations[0].basePrice=10)
+    .replace('16,50 €','10,00 €').replace('9,90 €','6,00 €');
+  assert.ok(current(cheaper));
+  assert.equal(menuPhotoProduct(newCard,readMenuPhotoEvidence(cheaper,meta),now,proof),null);
+  evidence.items[0].name='Salami Pizza';
+  assert.equal(menuPhotoProduct(newCard,evidence,now),null);
+});
+
+test('rejects stale, tampered, mixed, conditional or incorrectly attributed proofs',()=>{
+  const proof = current();
+  assert.ok(proof);
+  for (const delta of [{conditions:'nur auf Bestellung ab 50 €'}, {memberOnly:true}, {price:9.5},
+    {originalPrice:17}, {discount:'30 %'}, {currency:'USD'}, {terms:'nur am Montag'}, {couponCode:'NEU'},
+    {promotionEvidence:'nur mit Plus'}])
+    assert.equal(current(undefined,delta),null,JSON.stringify(delta));
+  for (const delta of [{id:'another'},{category:'shopping'},{title:blocked.title+' mit Gutschein'},
+    {brand:'Another'}, {address:'Teststraße 3, 1120 Wien'}, {url:url+'-2'}, {distance:'1120 Wien'},
+    {description:'40 % Rabatt auf ausgewählte Produkte – nur für Mitglieder'},
+    {title:'30 % auf ausgewählte Produkte'},{title:'40 % auf ausgewählte Produkte mit Lieferando+'},
+    {source:'Community'}, {submissionId:'community:123'},{isBusiness:true},{validUntil:'2026-12-25'},
+    {price:16.5}, {promotionEvidence:'nur mit Plus'}])
+    assert.equal(menuPhotoProductMatches({...blocked,...delta},proof,now),false,JSON.stringify(delta));
+  for (const field of Object.keys(proof)) {
+    assert.equal(menuPhotoProductMatches(blocked,{...proof,[field]:null},now),false,field);
+  }
+  assert.equal(menuPhotoProductMatches(blocked,proof,new Date(+now+86400000)),false);
+  assert.equal(menuPhotoProductMatches(blocked,proof,new Date(+now-1)),false);
+  assert.equal(menuPhotoProductMatches(blocked,proof,'not-a-clock'),false);
+  assert.ok(menuPhotoProductMatches(blocked,proof));
+  assert.equal(current(undefined,{title:blocked.title+'; mehrere Super-Deal-Gerichte sind z. B. mit 9,90 € statt 16,50 € ausgewiesen'}),null);
+  assert.equal(current(undefined,{title:blocked.title+'; im Super-Deals-Bereich sind rabattierte Artikel ab 7,30 € ausgewiesen'}),null);
+  assert.ok(current(undefined,{title:blocked.title+'; im Super-Deals-Bereich sind rabattierte Artikel ab 9,90 € ausgewiesen'}));
+});
+
+test('unverified, ineligible and ambiguous item promotions cannot produce a product assignment',()=>{
+  for (const mutate of [
+    ({rest})=>rest.menu.isOfferFetchFinished=false,
+    ({rest})=>rest.restaurantPromotions.isFetchFinished=false,
+    ({rest})=>rest.menu.menu.offerProductIds=[],
+    ({rest})=>rest.menu.menu.offerProductIds=[category],
+    ({rest})=>rest.menu.menu.offerProductIds.push(item),
+    ({product})=>product.hasVariablePrice=true,
+    ({product})=>product.variations[0].restrictions=['premium'],
+    ({product})=>product.variations[0].type='Small',
+    ({product})=>product.variations[0].id=category,
+    ({product})=>product.variations[0].dealOnly=true,
+    ({product})=>product.variations[0].basePrice=12,
+    ({product})=>product.variations.push(product.variations[0])
+  ]) assert.equal(current(discountedPage(mutate)),null,String(mutate));
+  for (const [from,to] of [
+    ['>−40 %<','>−30 %<'], ['>−40 %<','>bis zu 40 %<'], ['>−40 %<','>−40 % nur für Mitglieder<'],
+    ['<del>','<del hidden>'],['<del>','<del>11,00 €</del><del>'],['>9,90 €<','>8,90 €<'],
+    ['>9,90 €<','>ab 9,90 €<'], ['>9,90 €<','>9,90 $<'], ['>9,90 €<','>9,90 € pro Person<'],
+    ['data-qa="item-discount"','data-qa="item-discount" aria-hidden="true"'],
+    ['</h2>','</h2>Nur nach 17 Uhr'], ['</main>','<span>50 % mit Lieferando+</span></main>'],
+    ['</main>','<span>30 % Rabatt</span></main>'], ['item-discount','another-item'],
+    ['>mit Putensalami<','>außer an Feiertagen<']
+  ]) assert.equal(current(discountedPage().replace(from,to)),null,to);
+  for(const copy of ['mit veganer Salami','mit Salami und Mais','mit Meeresfrüchten','nur für Mitglieder'])
+    assert.equal(current(discountedPage().replaceAll('mit Putensalami',copy)),null,copy);
+  assert.equal(current(discountedPage().replaceAll('Pizza Salami','Pizza Marinara')),null);
+  assert.equal(current(discountedPage().replaceAll('Pizza Salami','Schnitzel Bowl Menü mit Pommes')),null);
+});
+
+test('same GET yields the original advisory menu data and a transient exact price pair, no new requests',async t=>{
+  const last=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=last;});
+  let calls=0, proof;
+  globalThis.fetch=async (input,params)=>{
+    calls++;assert.equal(input,url);assert.equal(params.method,'GET');
+    return Object.defineProperty(new Response(discountedPage(),{status:200,headers:{'content-type':'text/html','date':new Date().toUTCString()}}),'url',{value:url});
+  };
+  await inspectDealUrlHealth(url,{observePhotoMenu(html,info) {
+    const evidence = readMenuPhotoEvidence(html,info);
+    assert.equal(menuPhotoSuggestion(blocked,evidence,info.now)?.key,'pizza-salami');
+    proof=menuPhotoProduct(blocked,evidence,info.now);
+  }});
+  assert.equal(calls,1);
+  assert.equal(proof?.regularPriceCents,1650);
+  assert.equal(proof?.priceCents,990);
+});
+
+test('publication replay preserves the photo lock but requires the original terms and a newer identical observation',()=>{
+  const deal = { ...blocked, validUntil:'2026-12-24', type:'rabatt', conditions:'Lieferung', price:9.9, originalPrice:16.5 };
+  const initial = readMenuPhotoEvidence(discountedPage(),meta);
+  const proof = menuPhotoProduct(deal,initial,now);
+  assert.ok(proof);
+  const published = { ...deal, approvalBlock:undefined, approvedAt:now.toISOString(), slackTs:'1042.94',
+    imagePreparationState:undefined, photoUrl:'https://freefinder.at/assets/example.jpg',
+    approvedDealImage:{status:'locked',assetKey:proof.key}, pipelineLifecycle:{manualDecision:'approved',stage:'published'} };
+  assert.equal(menuPhotoProductMatches(published,proof),true);
+  const prefixed = { ...published,description:'Details werden ergänzt. '+published.description };
+  assert.equal(menuPhotoProductMatches(prefixed,proof),true);
+  for(const description of ['Details wurden ergänzt. '+published.description,
+    'Details werden ergänzt.  '+published.description,
+    'Details werden ergänzt. Details werden ergänzt. '+published.description,
+    'Details werden ergänzt. '+published.description.replace('40 %','30 %'),
+    'Details werden ergänzt. '+published.description+' Nur mit Plus.'])
+    assert.equal(menuPhotoProductMatches({...published,description},proof),false,description);
+  assert.equal(menuPhotoProduct(published,initial,now,proof),null,'same cached read is not a new verification');
+  const later = new Date(+now+1000);
+  const observe = html => readMenuPhotoEvidence(html,{...meta,now:later,date:later.toUTCString()});
+  const fresh = observe(discountedPage());
+  assert.equal(menuPhotoProduct(prefixed,fresh,later,proof)?.binding,proof.binding);
+  const rotatedId = '21111111-2222-3333-4444-000000000003';
+  const rotated = observe(discountedPage().replaceAll(item,rotatedId));
+  assert.equal(menuPhotoProduct(published,rotated,later,proof)?.binding,proof.binding);
+  assert.notEqual(menuPhotoProduct(published,rotated,later,proof)?.receipt,proof.receipt);
+  assert.equal(menuPhotoProduct(published,fresh,later,proof)?.binding,proof.binding);
+  const stale = observe(discountedPage(({product})=>product.variations[0].basePrice=11)
+    .replace('16,50 €','11,00 €').replace('9,90 €','6,60 €'));
+  assert.equal(menuPhotoProduct(published,stale,later,proof),null);
+  const changed = [
+    discountedPage().replaceAll('mit Putensalami','mit Rindersalami'),
+    discountedPage().replace('9,90 €','11,55 €').replace('−40 %','−30 %'),
+    discountedPage(({group})=>group.description='nur am Montag'),
+    discountedPage(({product})=>product.eligibility='member'),
+    discountedPage(({product})=>product.variations[0].discountedPrice=7.30),
+    discountedPage(({rest})=>rest.menu.menu.discounts=[{memberOnly:true}]),
+    discountedPage(({rest})=>rest.restaurantPromotions.eligibility={personalized:true}),
+    discountedPage().replace('</main>','<p>Gültig bis gestern</p></main>'),
+    discountedPage().replaceAll('3456','7890'),
+  ];
+  for (const html of changed) assert.equal(menuPhotoProduct(published,observe(html),later,proof),null);
+  for(const delta of [{conditions:'nur mit App'},{type:'gratis'},{price:9.4},{originalPrice:15},
+    {discount:'30%'},{expires:'2026-12-27'}, {validFrom:'2026-12-01'}, {validUntil:'2026-12-28'},
+    {couponCode:'NEU'},{minimumOrder:12}, {memberOnly:true},{terms:'nur am Montag'}]){
+    assert.equal(menuPhotoProductMatches({...published,...delta},proof),false,JSON.stringify(delta));
+    assert.equal(menuPhotoProduct({...published,...delta},fresh,later,proof),null,JSON.stringify(delta));
+  }
+});
+
+test('from-price and multiple-price claims require confirmation by the full matching category',()=>{
+  const second='11111111-2222-3333-4444-000000000003';
+  const html=discountedPage(({rest,product,group})=>{
+    group.itemIds.push(second);
+    rest.menu.menu.offerProductIds.push(second);
+    rest.cdn.items[second]={...product,id:second,name:'Pizza Margherita',description:'mit Käse',
+      variations:[{...product.variations[0],id:second}]};
+  }).replace(/<li data-item-id[\s\S]*?<\/li>/,row=>row+row.replace(item,second)
+    .replace('Pizza Salami','Pizza Margherita').replace('mit Putensalami','mit Käse'));
+  for(const tail of ['; im Super-Deals-Bereich sind rabattierte Artikel ab 9,90 € ausgewiesen',
+    '; mehrere Super-Deal-Gerichte sind z. B. mit 9,90 € statt 16,50 € ausgewiesen']){
+    const deal={...blocked,title:blocked.title+tail,description:'40 % Rabatt auf ausgewählte Produkte'+tail+' – '+blocked.distance};
+    assert.equal(current(html,deal)?.product,'Pizza Salami');
+    assert.equal(current(html.replace('−40 %','−20 %'),deal),null);
+    assert.equal(current(html.replace('9,90 €','9,40 €'),deal),null);
+  }
+});
+
+import { prepareSlackImageDeals,buildPendingDealMessage } from '../scraper/slack-notify.js';
+import { dealImagePreviewBlock } from '../scraper/deal-image-pilot.js';
+
+test('approved card must revalidate the exact observed menu item at the same price without extra GETs',async t=>{
+  const old=process.env.FREEFINDER_DEAL_IMAGE_PILOT;
+  process.env.FREEFINDER_DEAL_IMAGE_PILOT='1';
+  const last=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=last;if(old===undefined)delete process.env.FREEFINDER_DEAL_IMAGE_PILOT;else process.env.FREEFINDER_DEAL_IMAGE_PILOT=old;});
+  let calls=0;
+  let html=discountedPage();
+  const clock=new Date(Date.now()-10000);
+  const observed=readMenuPhotoEvidence(html,{...meta,now:clock,date:clock.toUTCString()});
+  const candidate={...blocked,slackTs:'',pipelineLifecycle:{},sourcePublishedAt:clock.toISOString()};
+  const prepared=await prepareSlackImageDeals([candidate],{photoMenus:new Map([[url,observed]]),checkPreview:async()=>true});
+  assert.equal(prepared.ready.length,1);
+  const draft=prepared.ready[0];
+  assert.equal(draft.pendingDealImage.selectionVersion,10);
+  assert.equal(draft.pendingDealImage.key,'pizza-salami');
+  assert.match(buildPendingDealMessage(draft,1),/Pizza Salami/);
+  const delivered={...draft,slackTs:blocked.slackTs,pipelineLifecycle:blocked.pipelineLifecycle,
+    pendingDealImage:{...draft.pendingDealImage,slackMessageTs:blocked.slackTs}};
+  assert.ok(dealImagePreviewBlock(delivered));
+  assert.equal(dealImagePreviewBlock({...delivered,description:'20 % auf ausgewählte Produkte'}),null);
+  globalThis.fetch=async (input,params)=>{
+    calls++;assert.equal(input,url);assert.equal(params.method,'GET');
+    return Object.defineProperty(new Response(html,{status:200,headers:{'content-type':'text/html','date':new Date().toUTCString()}}),'url',{value:url});
+  };
+  const verify=()=>validateApprovalCandidates([structuredClone(delivered)],{requireMap:false,existingDeals:[]});
+  const accepted=await verify();
+  assert.equal(accepted.allowedDeals.length,1,JSON.stringify(accepted.results[0].decision.reasons));
+  assert.notEqual(accepted.allowedDeals[0].pendingDealImage.productProof.receipt,draft.pendingDealImage.productProof.receipt);
+  assert.equal(calls,1);
+  html=page();
+  const held=await verify();
+  assert.equal(held.allowedDeals.length,0);
+  assert.ok(held.results[0].decision.reasons.some(r=>r.includes('Gericht und Aktionspreis')));
+  assert.equal(calls,2);
+});

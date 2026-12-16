@@ -31,7 +31,9 @@ import {
   validateDealsForSlack,
   writeDealValidityReport,
 } from './deal-validity-agent.js';
-import { matchingTimedOfferPeriod, parseExpiryShape } from './expiry-utils.js';
+import { matchingTimedOfferPeriod, parseExpiryShape, inspectDealUrlHealth } from './expiry-utils.js';
+import { readMenuPhotoEvidence, menuPhotoProduct } from './menu-photo-evidence.js';
+import { previewScopeNote } from './offer-photo-scope.js';
 import {
   filterModeratedDeals,
   loadDealModeration,
@@ -1024,9 +1026,10 @@ function buildFirecrawlReviewMessage(deal, index, mapContext) {
 }
 
 function buildPendingDealMessage(deal, index, mapContext, campaign) {
+  const note=previewScopeNote(deal.pendingDealImage);
   return (isCommunitySubmission(deal)
     ? (communityApprovalVersionMatches(deal) ? '*COMMUNITY-EINSENDUNG*\n*Status: Freigabebereit – Angebot und Bild einmal bestätigen*\n' : '*COMMUNITY-EINSENDUNG*\n*Status: Neu – manuell prüfen*\n') : '')
-    + buildSlackMessage(deal, index, mapContext, undefined, campaign);
+    + buildSlackMessage(deal, index, mapContext, undefined, campaign) + (note ? '\n'+note : '');
 }
 
 function pendingDealGroups(deals) {
@@ -1082,7 +1085,7 @@ function prepareCommunityTextIntake(deal) {
 function isNewProductTextReview(deal) {
   if (!deal?.id || !deal.title || !deal.category || deal.imageApprovalRequired !== true
     || deal.imagePreparationState !== 'product-image-missing' || communityHasHumanDecision(deal)
-    || ![4,7].includes(previewSelectionVersion(deal))
+    || ![4,7,9].includes(previewSelectionVersion(deal))
     || dealImageAssetKeyForSelection(deal,{catalogVersion:2,selectionVersion:previewSelectionVersion(deal)}) !== '') return false;
   const lifecycle=deal.pipelineLifecycle;
   return !deal.slackTs && !deal.slackThreadTs && !deal.slackSentAt && !deal.publishedAt
@@ -1144,7 +1147,7 @@ function pendingSlackPayload(text, threadTs = null, deal, kind = '') {
 }
 
 export async function prepareSlackImageDeals(deals, {
-  root = ROOT, now = new Date(), checkPreview,
+  root = ROOT, now = new Date(), checkPreview, photoMenus,
   editCard = async deal => deal, prepareImage = prepareDealImagePreview,
 } = {}) {
   const ready = [], deferred = [];
@@ -1154,7 +1157,11 @@ export async function prepareSlackImageDeals(deals, {
       ready.push(textIntake);
       continue;
     }
-    const deal = await prepareImage(await editCard(candidate), { root, now, checkPreview });
+    const edited = await editCard(candidate);
+    const menu = photoMenus?.get(edited.url);
+    const productProof = menu && !isCommunitySubmission(edited) && !edited.photoUrl && !edited.pendingDealImage
+      ? menuPhotoProduct(edited,menu,new Date()) : null;
+    const deal = await prepareImage(edited, { root, now, checkPreview, ...(productProof ? {productProof} : {}) });
     if (deal.imageApprovalRequired && !isNewProductTextReview(deal) && !dealImagePreviewBlock(deal, { enabled: true, now })) deferred.push(deal);
     else ready.push(deal);
   }
@@ -1814,7 +1821,19 @@ function combineFirecrawlReviewSelections(key4Selection, validitySelection, allo
 async function validateAndDedupeDealsForSlack(deals, options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   const screen = screenDiscoveryRows(deals, now, options.previousDiscoveryScreen);
-  const validation = await validateDealsForSlack(screen.selected, {...options, now});
+  // Observe only the HTML already admitted and read by the URL validator.
+  // Never start a second request or add menus to the published report.
+  const photoMenus = new Map();
+  const inspect = options.inspectDealUrlHealth || inspectDealUrlHealth;
+  const validation = await validateDealsForSlack(screen.selected, {...options, now,
+    inspectDealUrlHealth(url,settings) {
+      if (!String(url).startsWith('https://www.lieferando.at/')) return inspect(url,settings);
+      return inspect(url,{...settings,observePhotoMenu(html,meta) {
+        const observed=readMenuPhotoEvidence(html,meta);
+        if (observed) photoMenus.set(url,observed);
+      }});
+    },
+  });
   validation.report.discoveryScreen = screen.report(validation.results);
   const rankedAllowed = [...validation.allowedDeals].sort(compareSlackDeals);
   const grouped = groupVerifiedCampaigns(rankedAllowed);
@@ -1823,6 +1842,7 @@ async function validateAndDedupeDealsForSlack(deals, options = {}) {
   return {
     validation,
     references: grouped.references,
+    photoMenus,
     allowedDeals: duplicateFilter.deals,
     duplicateRemoved: grouped.removed + duplicateFilter.removed,
   };
@@ -2367,7 +2387,7 @@ async function main() {
   const imagePreparation = {};
   for (const lane of [freshDeals, firecrawlReviewDeals, socialFoodReviewDeals]) {
     const prepared = await prepareSlackImageDeals(lane, {
-      editCard, root: ROOT, now: runNow, checkPreview: checkImagePreview,
+      editCard, root: ROOT, now: runNow, checkPreview: checkImagePreview, photoMenus: validatedRun.photoMenus,
     });
     lane.splice(0, lane.length, ...prepared.ready);
     for (const deal of prepared.deferred) {

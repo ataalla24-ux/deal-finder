@@ -75,7 +75,7 @@ const MAP_INPUT_FILES = [
   'scripts/live-deal-edits-lib.mjs',
   'scripts/deal-photo-contract.mjs',
   'scraper/deal-image-subject.js',
-  'scraper/owner-gallery-offers.js',
+  'scraper/owner-gallery-offers.js','scraper/product-photo-evidence.js','scraper/reviewed-product-assets.js','scraper/offer-photo-scope.js',
   'scraper/deal-moderation-utils.js',
   'scraper/source-http-policy.js',
   'scraper/offer-period-fields.js',

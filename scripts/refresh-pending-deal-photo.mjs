@@ -60,7 +60,7 @@ async function reconcileCommunityPhoto(deal, transition, {request, token, channe
 
 export async function refreshPendingDealPhoto(deal,{
   root=process.cwd(),now=new Date(),enabled=true,request=fetch,
-  token=process.env.SLACK_BOT_TOKEN,channel=process.env.SLACK_CHANNEL_ID,prepareImage=prepareDealImagePreview,privateState,beforeSlackWrite,
+  token=process.env.SLACK_BOT_TOKEN,channel=process.env.SLACK_CHANNEL_ID,prepareImage=prepareDealImagePreview,privateState,beforeSlackWrite,readThread,
 }={}) {
   const result = {deal,status:'unchanged'};
   if (!enabled || !deal?.imageApprovalRequired || !deal.slackTs
@@ -121,8 +121,27 @@ export async function refreshPendingDealPhoto(deal,{
     unfurl_links:false,unfurl_media:false});
   // Ordinary queue behavior is unchanged. For private receipts the new card is
   // first checkpointed, so even a failed old-card update cannot orphan it.
-  if (!checkpoint && !await supersede()) return unavailable('slack-update-failed');
-  const reconciled = existingTransition ? await reconcileCommunityPhoto(deal, existingTransition, {request,token,channel}) : null;
+  let reconciled=existingTransition ? await reconcileCommunityPhoto(deal,existingTransition,{request,token,channel}) : null;
+  if (!checkpoint && [8,9,10].includes(staged.pendingDealImage.selectionVersion)) {
+    // Relink an already delivered preview after the writer rejected the
+    // local commit. The ordinary reader already loaded this thread.
+    const marker='ff_photo_'+clientMessageId+'_'+staged.pendingDealImage.sha256;
+    const block=blocks.find(b=>b.type==='image' && b.image_url===image.image_url);
+    if (!block) return unavailable('photo-block-missing');
+    block.block_id=marker;
+    if (readThread) {
+      const {messages,botUserId}=readThread;
+      const original=messages.find(m=>m.ts===deal.slackTs);
+      if (!botUserId || !original || original.user!==botUserId) return unavailable('photo-thread-unconfirmed');
+      const replies=messages.filter(m=>m.thread_ts===deal.slackThreadTs && m.user===botUserId
+        && Number(m.ts)>Number(deal.slackTs) && Array.isArray(m.blocks)
+        && m.blocks.some(b=>b.block_id===marker && b.type==='image' && b.image_url===image.image_url));
+      if (replies.length>1 || replies.some(m=>m.edited || !m.text?.includes('Bitte Foto und Angebot prüfen')))
+        return unavailable('photo-thread-ambiguous');
+      reconciled=replies[0] || null;
+    }
+  }
+  if (!checkpoint && !reconciled && !await supersede()) return unavailable('slack-update-failed');
   const posted = reconciled || await slack('chat.postMessage',{...card,client_msg_id:clientMessageId,
     ...(checkpoint ? {metadata:{event_type:'freefinder_community_photo',event_payload:{dealId:deal.id,
       previousSlackTs:deal.slackTs,imageSha256:staged.pendingDealImage.sha256}}} : {}),
