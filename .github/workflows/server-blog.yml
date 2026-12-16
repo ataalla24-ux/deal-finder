@@ -1,8 +1,10 @@
 name: Server Blog
 on:
   schedule:
-    - cron: '30 6 * * *'
-    - cron: '30 7 * * *'
+    - cron: '30 8 * * *'
+      timezone: Europe/Vienna
+    - cron: '15 9 * * *'
+      timezone: Europe/Vienna
   workflow_dispatch:
   push:
     branches: [main]
@@ -36,10 +38,10 @@ jobs:
         env:
           BLOG_CRON: ${{ github.event.schedule }}
         run: node scripts/vienna-blog-slot.mjs
-      - if: steps.slot.outputs.run == 'true'
+      - if: steps.slot.outputs.run == 'true' || github.event_name == 'push'
         run: npm ci
       - name: Check publication, source and concurrency safeguards
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' || github.event_name == 'push'
         run: |
           node --test scripts/test-server-blog.mjs scripts/test-server-blog-publication.mjs scripts/test-server-blog-revision.mjs scripts/test-lightweight-state-committer.mjs
           node scripts/test-queue-workflow-safety.mjs

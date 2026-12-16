@@ -5,6 +5,15 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 // Generic editorial photographs, never evidence of a merchant's exact product.
 export const photoRecipes = {
   'hot-wings': { generated: 'hot-wings.png', subject: 'Sechs knusprige Hot Wings' },
+  'remise-wien': {
+    subject: 'Historische Straßenbahn im Außengelände des Verkehrsmuseums Remise in Wien',
+    licensed: {
+      filename: 'Wien-Landstraße,_Verkehrsmuseum_Remise,_Außengelände-1.JPG',
+      url: 'https://commons.wikimedia.org/wiki/File:Wien-Landstra%C3%9Fe,_Verkehrsmuseum_Remise,_Au%C3%9Fengel%C3%A4nde-1.JPG',
+      author: 'Dguendel',
+      license: 'https://creativecommons.org/licenses/by/3.0/',
+    },
+  },
   'mak-stubenring': {
     subject: 'Außenansicht des MAK am Stubenring; der Wintermarkt findet im Garten statt',
     licensed: {
@@ -98,6 +107,8 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  'adventmarkt-remise-wien-gratis': 'remise-wien',
+  'pizzeria-conte-pizza-2plus1-wien': 'pizza-alternative',
   'x-mak-wintermarkt-wien-gratis': 'mak-stubenring',
   'mdw-pop-up-adventkalender-wien-gratis': 'kutschkermarkt',
   'modellbahn-mexikoplatz-wien-gratis': 'modellbahn-blauer-blitz',

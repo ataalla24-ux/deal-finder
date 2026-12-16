@@ -8,6 +8,8 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'adventmarkt-remise-wien-gratis': { lines: ['Adventmarkt Remise'], topic: 'Kostenlose Adventtipps in Wien', tone: 'blue' },
+  'pizzeria-conte-pizza-2plus1-wien': { lines: ['Pizzeria Conte'], topic: '2+1 Pizza zum Abholen in Penzing', tone: 'yellow' },
   'x-mak-wintermarkt-wien-gratis': { lines: ['X-MAK Wintermarkt'], topic: 'Kostenloser Designmarkt in Wien', tone: 'blue' },
   'mdw-pop-up-adventkalender-wien-gratis': { lines: ['mdw Adventkalender'], topic: 'Kostenlose Pop-up-Konzerte in Wien', tone: 'blue' },
   'modellbahn-mexikoplatz-wien-gratis': { lines: ['Modellbahn am Mexikoplatz'], topic: 'Fahrtage mit freiem Eintritt', tone: 'blue' },

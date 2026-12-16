@@ -142,20 +142,42 @@ for (const change of ['article', 'source', 'feed', 'review', 'day']) test(`publi
   } finally { f.close(); }
 });
 
-test('blog uses one Vienna morning slot in both time zones and tolerates bounded queue delay', () => {
-  assert.equal(viennaBlogSlot({ now, event: 'schedule', schedule: '30 7 * * *' }).run, true);
-  assert.equal(viennaBlogSlot({ now, event: 'schedule', schedule: '30 6 * * *' }).run, false);
-  assert.equal(viennaBlogSlot({ now: new Date('2026-07-07T06:30:00Z'), event: 'schedule', schedule: '30 6 * * *' }).run, true);
-  assert.equal(viennaBlogSlot({ now: new Date('2026-11-07T10:30:00Z'), event: 'schedule', schedule: '30 7 * * *' }).run, true);
-  assert.equal(viennaBlogSlot({ now: new Date('2026-11-07T12:30:00Z'), event: 'schedule', schedule: '30 7 * * *' }).run, false);
+test('native Vienna slots handle summer time, early starts and bounded queue delay', () => {
+  const primary = '30 8 * * *';
+  const backup = '15 9 * * *';
+  const slot = (iso, schedule = primary) => viennaBlogSlot({ now: new Date(iso), event: 'schedule', schedule });
+  assert.equal(slot('2026-12-17T07:30:00Z').localTime, '08:30');
+  assert.equal(slot('2026-12-17T07:30:00Z').run, true);
+  assert.equal(slot('2026-07-07T06:30:00Z').run, true);
+  assert.equal(slot('2026-03-29T06:30:00Z').run, true);
+  assert.equal(slot('2026-10-25T07:30:00Z').run, true);
+  assert.equal(slot('2026-12-17T07:29:59Z').reason, 'before-slot');
+  assert.equal(slot('2026-12-16T03:01:56Z').reason, 'before-slot');
+  assert.equal(slot('2026-12-16T03:01:56Z', '30 7 * * *').reason, 'unknown-cron');
+  assert.equal(slot('2026-12-17T08:14:59Z', backup).run, false);
+  assert.equal(slot('2026-12-17T08:15:00Z', backup).run, true);
+  assert.equal(slot('2026-07-07T07:15:00Z', backup).run, true);
+  assert.equal(slot('2026-12-17T11:29:59Z', backup).run, true);
+  assert.equal(slot('2026-12-17T11:30:00Z').reason, 'outside-morning-window');
+  assert.equal(slot('2026-12-17T11:30:00Z', backup).run, false);
+  assert.equal(viennaBlogSlot({ event: 'push' }).run, false);
+  assert.equal(viennaBlogSlot({ event: 'workflow_dispatch' }).run, true);
+  const workflow = fs.readFileSync(new URL('../.github/workflows/server-blog.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /schedule:\s+- cron: '30 8 \* \* \*'\s+timezone: Europe\/Vienna\s+- cron: '15 9 \* \* \*'\s+timezone: Europe\/Vienna/);
 });
 
-test('today editorial result prevents fresh source requests', async () => {
+test('today editorial result prevents fresh source requests and a second draft at the backup slot', async () => {
   const f = fixture();
   try {
     f.write('reviews/2026-11-07-daily-blog.json', { status: 'existing' });
-    const result = await refreshMaintenanceEvidence({ root: f.root, now, requireSameDay: true, fetchPage: async () => { throw Error('must not run'); } });
+    const backup = new Date('2026-11-07T08:15:00Z');
+    assert.equal(viennaBlogSlot({ now: backup, event: 'schedule', schedule: '15 9 * * *' }).run, true);
+    const result = await refreshMaintenanceEvidence({ root: f.root, now: backup, requireSameDay: true, fetchPage: async () => { throw Error('must not run'); } });
+    assert.equal(result.report.status, 'existing-daily-blog');
     assert.equal(result.report.sourceRequests, 0);
+    const prepared = await prepareServerBlog({ root: f.root, now: backup, allowAi: true, request: async () => { throw Error('must not run'); } });
+    assert.equal(prepared.status, 'existing-editorial-result-needs-no-second-draft');
+    assert.equal(prepared.modelCalls, 0);
   } finally { f.close(); }
 });
 

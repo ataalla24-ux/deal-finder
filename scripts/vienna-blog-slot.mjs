@@ -2,14 +2,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const timeZone = 'Europe/Vienna';
+const clock = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const schedules = new Map([
+  ['30 8 * * *', { start: 8 * 60 + 30, slot: '08:30' }],
+  ['15 9 * * *', { start: 9 * 60 + 15, slot: '09:15' }],
+]);
+
 export function viennaBlogSlot({ now = new Date(), event = '', schedule = '' } = {}) {
-  if (event !== 'schedule') return { run: true, slot: 'on-change-or-manual' };
-  const localHour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Vienna', hour: '2-digit', hourCycle: 'h23' }).format(now));
-  const offset = (localHour - now.getUTCHours() + 24) % 24;
-  const [minute, hour] = schedule.split(' ').map(Number);
-  const intended = (hour + offset) % 24;
-  const delayMinutes = (now.getUTCHours() * 60 + now.getUTCMinutes() - hour * 60 - minute + 1440) % 1440;
-  return { run: intended === 8 && minute === 30 && delayMinutes < 240, slot: '08:30 Europe/Vienna' };
+  if (event === 'workflow_dispatch') return { run: true, reason: 'manual-dispatch' };
+  if (event !== 'schedule') return { run: false, reason: 'checks-only' };
+  const scheduled = schedules.get(schedule.trim().replace(/\s+/gu, ' '));
+  if (!scheduled) return { run: false, reason: 'unknown-cron' };
+  const localTime = clock.format(now);
+  const [hour, minute] = localTime.split(':').map(Number);
+  const localMinute = hour * 60 + minute;
+  const slot = `${scheduled.slot} ${timeZone}`;
+  // Both slots share the same daily writer and cutoff. Early events must not publish.
+  if (localMinute < scheduled.start) return { run: false, slot, localTime, reason: 'before-slot' };
+  if (localMinute >= 12 * 60 + 30) return { run: false, slot, localTime, reason: 'outside-morning-window' };
+  return { run: true, slot, localTime, reason: 'scheduled' };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
