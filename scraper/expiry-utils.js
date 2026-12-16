@@ -1724,6 +1724,13 @@ export async function inspectDealUrlHealth(url, options = {}) {
       };
     }
 
+    // Optional, bounded extraction from the same GET only after the normal
+    // status, protection and withdrawal checks. Never follow a menu hint.
+    if (options.observePhotoMenu && status === 200 && !response.redirected && response.url === url
+      && contentType.startsWith('text/html') && url.startsWith('https://www.lieferando.at/')) {
+      options.observePhotoMenu(html,{url,finalUrl,status,now:new Date(),
+        date:response.headers.get('date'),age:response.headers.get('age')});
+    }
     const merchantOffers = status === 200 && finalUrl === url
       ? (home ? verifiedHome : options.readCurrentMerchantOffers?.(html, url)) : undefined;
     const contentHints = extractDealPageHints(html);

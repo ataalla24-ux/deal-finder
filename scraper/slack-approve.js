@@ -1,4 +1,5 @@
 import {isDeepStrictEqual} from 'node:util';
+import {readMenuPhotoEvidence,menuPhotoSuggestion} from './menu-photo-evidence.js';
 import {communityApprovalVersionMatches} from './community-single-approval.js';
 import { mcflurryApprovalHold, mcflurryPost } from './reviewed-mcflurry-coupon.js';
 import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCouponAliasHold, isReviewedCampaignRetry } from './reviewed-pending-campaigns.js';
@@ -889,8 +890,18 @@ async function validateApprovalCandidates(deals, options = {}) {
   // Reuse exactly the URL check validation already performs. No second source
   // request, crawler, OCR or model call is needed to read this thread's text.
   const healthCache = new Map();
+  const menus = new Map();
+  const photoMenus = new Set(candidates.filter(d=>humanApproved(d) && !isCommunitySubmission(d)
+    && d.imagePreparationState === 'product-image-missing' && !d.pendingDealImage
+    && !existingIds.has(d.id) && typeof d.url==='string' && d.url.startsWith('https://www.lieferando.at/')).map(d=>d.url));
   const inspect = async (url, settings) => {
-    if (!healthCache.has(url)) healthCache.set(url, (options.inspectDealUrlHealth || inspectDealUrlHealth)(url, settings));
+    if (!healthCache.has(url)) {
+      const current = photoMenus.has(url) ? {...settings,observePhotoMenu(html,meta) {
+        const observed=readMenuPhotoEvidence(html,meta);
+        if (observed) menus.set(url,observed);
+      }} : settings;
+      healthCache.set(url, (options.inspectDealUrlHealth || inspectDealUrlHealth)(url, current));
+    }
     return healthCache.get(url);
   };
   const sourceEvidence = new Map();
@@ -1091,6 +1102,15 @@ async function validateApprovalCandidates(deals, options = {}) {
     });
     if (receipt) deal.approvedExpiryEvidence = receipt;
   }
+  // A hint stays on this attempt only. Carry neither raw HTML nor the
+  // restaurant's menu into the draft, live deal or approval decision.
+  if (!options.preflight && options.photoSuggestions instanceof Map) {
+    for (const deal of validation.allowedDeals) {
+      if (!menus.has(deal.url) || !humanApproved(deal) || isCommunitySubmission(deal)) continue;
+      const hint=menuPhotoSuggestion(deal,menus.get(deal.url),new Date());
+      if (hint) options.photoSuggestions.set(pendingApprovalKey(deal),hint);
+    }
+  }
   // Keep the already inspected source through the moderation and photo gates.
   // This map is process-local, never part of a public deal or pending draft.
   if (!options.preflight && options.approvalSources instanceof Map) for (const deal of validation.allowedDeals) {
@@ -1208,6 +1228,9 @@ async function retainBlockedApproval(deal, reasons) {
   const blocked = { ...deal, approvedAt: '', approvalBlock: {
     ...deal.approvalBlock, reasons, checkedAt: new Date().toISOString(),
   } };
+  if (!reasons.includes(MISSING_PRODUCT_PHOTO)
+    || !(Date.parse(blocked.approvalBlock.menuPhotoSuggestion?.expiresAt) > Date.now()))
+    delete blocked.approvalBlock.menuPhotoSuggestion;
   if (blocked.approvalBlock.photoFailureKey) {
     delete blocked.approvalBlock.photoFailureKey;
     delete blocked.approvalBlock.retryAt;
@@ -1216,8 +1239,13 @@ async function retainBlockedApproval(deal, reasons) {
   const signature = JSON.stringify(retryable ? [2, ...reasons] : reasons);
   if (blocked.approvalBlock.notifiedSignature === signature) return blocked;
   const truncate = (text, limit) => Array.from(String(text || '')).slice(0, limit).join('');
+  const suggestion = reasons.includes(MISSING_PRODUCT_PHOTO) && blocked.approvalBlock.menuPhotoSuggestion;
+  // This is a review hint only. The existing notice signature stays fixed,
+  // so a changed menu cannot cause an additional Slack post or update.
   const text = `Noch nicht veröffentlicht: ${truncate(deal.title, 180)}\n`
     + reasons.map(reason => `- ${truncate(reason, 500)}`).join('\n')
+    + (suggestion ? '\nIm aktuellen Liefermenü unter Super Deals gefunden: ' + suggestion.product
+      + '. Bitte vor dem Ergänzen in der Karte den Rabatt für diesen Artikel bestätigen.' : '')
     + (reasons.includes(MISSING_PRODUCT_PHOTO)
       ? '\nFreeFinder prüft automatisch erneut, ob ein passendes Produktfoto verfügbar ist. Lass das Häkchen gesetzt. Sobald eine neue Vorschau im Thread erscheint, prüfe sie und gib die neue Nachricht separat frei.'
       : retryable
@@ -1243,14 +1271,19 @@ async function retainBlockedApproval(deal, reasons) {
   return blocked;
 }
 
-async function retainImageBlockedApproval(deal, previous) {
+async function retainImageBlockedApproval(deal, previous, suggestions) {
   // The publishable candidate deliberately omits private Slack reminder state.
   // Restore it only on a hold for the same offer and exact Slack card.
   const sameCard = previous?.id === deal.id && previous?.slackTs && previous.slackTs === deal.slackTs;
   const reason = deal.imagePreparationState === 'product-image-missing' && !deal.pendingDealImage
     ? MISSING_PRODUCT_PHOTO
     : 'Bildfreigabe ausstehend: Das in Slack bestätigte Foto ist noch nicht vollständig vorbereitet oder passt nicht mehr zum Angebot.';
-  return retainBlockedApproval({ ...deal, approvalBlock: sameCard ? previous.approvalBlock : undefined }, [reason]);
+  const block = { ...(sameCard ? previous.approvalBlock : {}) };
+  delete block.menuPhotoSuggestion;
+  const suggestion = suggestions?.get(pendingApprovalKey(deal));
+  if (sameCard && reason === MISSING_PRODUCT_PHOTO && suggestion && Date.parse(suggestion.expiresAt)>Date.now())
+    block.menuPhotoSuggestion = suggestion;
+  return retainBlockedApproval({ ...deal, approvalBlock:block }, [reason]);
 }
 
 function isApprovalRetryReason(reason) {
@@ -1683,7 +1716,8 @@ async function runTargetedApproval({ moderation, botUserId }) {
   }
 
   const approvalSources = new Map();
-  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal], { approvalSources });
+  const photoSuggestions = new Map();
+  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal], { approvalSources, photoSuggestions });
   if (approvalValidation.allowedDeals.length === 0) {
     const reasons = ensureArray(approvalValidation.results[0]?.decision?.reasons);
     persistReviewDecision(reviewFeedback, manuallyApprovedDeal, 'approved', {
@@ -1732,7 +1766,7 @@ async function runTargetedApproval({ moderation, botUserId }) {
   const imageBlockedDeals = [];
   const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals});
   for (const deal of imageBlockedDeals) {
-    const blocked = await retainImageBlockedApproval(deal, manuallyApprovedDeal);
+    const blocked = await retainImageBlockedApproval(deal, manuallyApprovedDeal, photoSuggestions);
     const reasons = blocked.approvalBlock.reasons;
     remainingPending.push(blocked);
     reviewFeedback = persistReviewDecision(reviewFeedback,deal,'approved',{
@@ -2050,7 +2084,8 @@ async function main() {
   }
 
   const approvalSources = new Map();
-  const approvalValidation = await validateApprovalCandidates(approved, { approvalSources });
+  const photoSuggestions = new Map();
+  const approvalValidation = await validateApprovalCandidates(approved, { approvalSources, photoSuggestions });
   const validationBlockedReasons = formatApprovalValidationReasons(approvalValidation);
   for (const result of ensureArray(approvalValidation.results).filter((entry) => !entry?.decision?.allowed)) {
     const blockedDeal = result.deal;
@@ -2107,7 +2142,7 @@ async function main() {
   const imageBlockedDeals = [];
   const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals});
   for (const deal of imageBlockedDeals) {
-    const blocked = await retainImageBlockedApproval(deal, approvedByKey.get(pendingApprovalKey(deal)));
+    const blocked = await retainImageBlockedApproval(deal, approvedByKey.get(pendingApprovalKey(deal)), photoSuggestions);
     const reasons = blocked.approvalBlock.reasons;
     unapproved.push(blocked);
     reviewFeedback = persistReviewDecision(reviewFeedback,deal,'approved',{
