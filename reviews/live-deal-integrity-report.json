@@ -1,15 +1,23 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-16T10:01:10.991Z",
+  "checkedAt": "2026-12-16T10:11:13.248Z",
   "sourceAssessment": {
     "version": 1,
     "current": 10,
     "original": 46,
-    "partial": 19,
+    "partial": 20,
     "conflict": 0,
-    "open": 65,
-    "missingEvidence": 19,
+    "open": 66,
+    "missingEvidence": 20,
     "rows": [
+      {
+        "id": "meta-ig-18103923725423977",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-merchant-unresolved",
+        "receipt": "e4d0aa1c2b39f3e6ec7c21af81a25faa31614f53b74263afb8b22d571f31adbe",
+        "verifiedAt": null
+      },
       {
         "id": "merchant-web-c56b9973b478dae84a34",
         "level": "partial",
@@ -612,10 +620,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-7b04a47a24a29240bc2d",
-  "assessedCount": 75,
-  "finalCount": 75,
+  "inputFeedVersion": "ff1-4bb1f5b37ea4ceeb7629",
+  "assessedCount": 76,
+  "finalCount": 76,
   "assessedIds": [
+    "meta-ig-18103923725423977",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
@@ -693,6 +702,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "meta-ig-18103923725423977",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
@@ -769,8 +779,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "955a7dc0a5694de8fde918a18c908b641ea9aa804611e19c5232faa660d68f6f",
+  "finalAssessedCoreHash": "31e3c91a25eeb435e5a88b61fd81724f0023e939e9a22735190a2d837ea1fc84",
   "source": [
+    {
+      "id": "meta-ig-18103923725423977",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
     {
       "id": "merchant-web-c56b9973b478dae84a34",
       "status": "review",
@@ -1948,6 +1973,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "meta-ig-18103923725423977",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "merchant-web-c56b9973b478dae84a34",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2375,12 +2405,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 75,
+      "assessedCount": 76,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 75,
+      "keptCount": 76,
       "assessments": [
+        {
+          "id": "meta-ig-18103923725423977",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "merchant-web-c56b9973b478dae84a34",
           "eligible": false,
@@ -2835,12 +2871,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 75,
+      "assessedCount": 76,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 75,
+      "keptCount": 76,
       "assessments": [
+        {
+          "id": "meta-ig-18103923725423977",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "merchant-web-c56b9973b478dae84a34",
           "eligible": false,
@@ -3303,6 +3345,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "meta-ig-18103923725423977",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
