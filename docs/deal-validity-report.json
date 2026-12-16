@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-16T02:45:51.924Z",
+  "generatedAt": "2026-12-16T03:00:05.998Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 331,
-    "allowed": 0,
-    "blocked": 331,
-    "warnings": 0,
+    "total": 333,
+    "allowed": 1,
+    "blocked": 332,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 255,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -16,7 +16,7 @@
       "älter als 7 Tage (2026-12-07)": 1,
       "älter als 7 Tage (2025-07-30)": 1,
       "URL ungültig (HTTP 404)": 13,
-      "kostenlose Mitgliedschaft/Registrierung statt Deal": 1,
+      "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "älter als 7 Tage (2026-11-29)": 5,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 14,
       "älter als 7 Tage (2026-11-21)": 13,
@@ -57,7 +57,7 @@
       "Gottesdienste außerhalb Wochenlauf": 36,
       "älter als 7 Tage": 156,
       "ungültige URL": 19,
-      "sonstiges": 7,
+      "sonstiges": 8,
       "ausgeschlossene Quelle": 60,
       "abgelaufen": 15,
       "Post-Datum in Zukunft": 3,
@@ -108,12 +108,12 @@
         }
       },
       "Firecrawl Gastro #4": {
-        "total": 4,
-        "allowed": 0,
-        "blocked": 4,
-        "warnings": 0,
+        "total": 6,
+        "allowed": 1,
+        "blocked": 5,
+        "warnings": 1,
         "reasonCategoryCounts": {
-          "sonstiges": 1,
+          "sonstiges": 2,
           "ausgeschlossene Quelle": 3,
           "älter als 7 Tage": 3
         }
@@ -270,7 +270,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "fc4g-1dqk07a",
+      "title": "15 % Rabatt auf das gesamte Ready-to-Eat-Sortiment",
+      "brand": "MeiShi",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.instagram.com/reel/Dg6_GCGNbYw/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-14T08:06:35.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "2026-12-24",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261215",
@@ -913,7 +931,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-16T02:45:18.683Z",
+      "sourceDate": "2026-12-16T02:58:26.956Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -1022,6 +1040,25 @@
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "ungültig: HTTP 404"
+    },
+    {
+      "id": "fc4g-5jkav6",
+      "title": "Gratis Bäcker-Frühstück nach Registrierung mit E-Mail in der App",
+      "brand": "Geier. Die Bäckerei",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.preisjaeger.at/deals/geier-backer-fruhstuck-gratis-in-der-app-373663",
+      "reasons": [
+        "kostenlose Mitgliedschaft/Registrierung statt Deal"
+      ],
+      "warnings": [
+        "Post ist 18 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit"
+      ],
+      "sourceDate": "2026-11-28T11:53:27.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 18,
+      "expiryDate": "2027-01-01",
+      "expirySource": "url.dateHints",
+      "urlStatus": "HTTP 200"
     },
     {
       "id": "fc4g-8qlta7",
@@ -4230,6 +4267,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4237,7 +4275,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1ixo7ee",
@@ -4482,6 +4520,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4489,7 +4528,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1vkczmc",
@@ -4842,6 +4881,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -4849,7 +4889,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-moi1oe",
@@ -5828,6 +5868,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -5835,7 +5876,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-1g61jmt",
@@ -6587,6 +6628,7 @@
         "kein verlässliches Quell-/Post-Datum gefunden"
       ],
       "warnings": [
+        "URL nicht eindeutig prüfbar (HTTP 429)",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "",
@@ -6594,7 +6636,7 @@
       "sourceAgeDays": null,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
+      "urlStatus": "unklar: HTTP 429"
     },
     {
       "id": "vpr-196pitd",
@@ -6838,23 +6880,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49704059752",
-    "headSha": "fdb9d01183e98b8154380034880f1f7ee597f4e4",
-    "checkoutSha": "fdb9d01183e98b8154380034880f1f7ee597f4e4",
+    "runId": "49705959306",
+    "headSha": "39e9ccd8d2f7b7437b744a21911a78167cd27f41",
+    "checkoutSha": "39e9ccd8d2f7b7437b744a21911a78167cd27f41",
     "triggeringRun": {
-      "runId": "49703347279",
-      "headSha": "be3e6b2dd6c4a0f433b1511803f548eff33d86bd",
-      "event": "workflow_dispatch",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-16T02:38:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49703347279"
+      "runId": "49704801807",
+      "headSha": "c711dc18767be8bd05c8a27cd620e073f3bad7b0",
+      "event": "schedule",
+      "name": "Firecrawl Key 4 - Gastro Discovery",
+      "startedAt": "2026-12-16T02:49:28.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49704801807"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49704059752"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49705959306"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-16T02:45:51.954Z",
+    "checkedAt": "2026-12-16T03:00:06.503Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -6908,7 +6950,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-16T02:45:51.955Z",
+    "checkedAt": "2026-12-16T03:00:06.505Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
