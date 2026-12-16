@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-16T08:54:14.787Z",
+  "generatedAt": "2026-12-16T09:02:42.849Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-16T02:43:56.731Z",
+        "observedAt": "2026-12-16T09:01:28.989Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-16T13:40:14.021Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-16T02:43:56.731Z",
+        "observedAt": "2026-12-16T09:01:28.989Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-16T02:43:56.731Z",
+        "observedAt": "2026-12-16T09:01:28.989Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T08:52:26.438Z",
+      "feedbackUpdatedAt": "2026-12-16T08:57:08.228Z",
       "lastPublicCheck": "2026-12-16T05:04:15.607Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -110,7 +110,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 58,
+        "missionFitScore": 59,
         "totalDeals": 3
       },
       {
@@ -179,7 +179,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 70,
+        "precisionScore": 72,
         "totalDeals": 3
       },
       {
@@ -223,7 +223,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 49,
+        "sourceWeightScore": 50,
         "totalDeals": 3
       }
     ],
@@ -844,24 +844,24 @@
       "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 3,
-      "foodDrinkCount": 3,
-      "promoCount": 1,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Mittagsmenü mit Tagessuppe um 12,90 €",
-        "Weihnachtsbuffet mit inkludiertem Punsch am Christtag",
-        "Eine Pepsi gratis bei direkter Telefonbestellung"
+        "Eine Pepsi gratis bei direkter Telefonbestellung",
+        "Weihnachtspunsch zum Weihnachtsbuffet am Christtag inklusive"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-16T02:43:56.731Z",
-        "observedAt": "2026-12-16T02:43:56.731Z",
+        "finishedAt": "2026-12-16T09:01:28.989Z",
+        "observedAt": "2026-12-16T09:01:28.989Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 15,
+          "discoveredCandidates": 16,
           "acceptedDeals": 3
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -884,36 +884,39 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.3,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.7,
+      "averageQualityScore": 98.3,
       "topCategories": [
         {
+          "value": "gastronomie",
+          "count": 2
+        },
+        {
           "value": "essen",
-          "count": 3
+          "count": 1
         }
       ],
       "topTypes": [
         {
-          "value": "rabatt",
+          "value": "gratis",
           "count": 2
         },
         {
-          "value": "gratis",
+          "value": "rabatt",
           "count": 1
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
+        "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
-      "missionFitScore": 58,
+      "missionFitScore": 59,
       "coverageScore": 13,
-      "precisionScore": 70,
-      "sourceWeightScore": 49
+      "precisionScore": 72,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "firecrawl2",
