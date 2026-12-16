@@ -79,3 +79,34 @@ test('APNs simulator tokens can exceed 32 bytes without admitting them to produc
     assert.throws(() => normalizePushRegistration({ ...body, token }, 'apns', now));
   }
 });
+
+test('trial hint is scoped to the first 24 hours of policy 5 daily consent on Pro or Plus', () => {
+  const hint = { trialStartedAt: now - 1000 };
+  for (const subscriptionPlan of ['plus', 'pro']) {
+    const d = register({ ...hint, subscriptionPlan });
+    assert.equal(d.trialUntil, hint.trialStartedAt + 86400000);
+    assert.deepEqual(d.personalAlerts, profile);
+    assert.equal(d.trialStartedAt, undefined);
+    const ordinary = register({ ...hint, subscriptionPlan, personalAlerts: undefined, highlightDistrict: 6 });
+    assert.equal(ordinary.highlightDistrict, 6);
+    assert.equal(ordinary.trialUntil, d.trialUntil);
+    assert.equal(register({ ...hint, trialStartedAt: now - 86400000 + 1 }).trialUntil, now + 1);
+  }
+  for (const change of [{ subscriptionPlan: 'free' }, { subscriptionPlan: 'unknown' }, { policyVersion: 4 },
+    { marketingEnabled: false }, { marketingConsentVersion: 2 }, { marketingConsentAt: 0 },
+    { pushEnvironment: 'development' }, { personalAlerts: { ...profile, places: 'unsupported' } },
+    { revision: now - 3000 }]) {
+    assert.equal(register({ ...hint, ...change }).trialUntil, undefined);
+  }
+  for (const trialStartedAt of [undefined, null, now + 1, now - 86400000, -1, 0, NaN, 1.1, String(now), Infinity, true])
+    assert.deepEqual(register({ trialStartedAt }), register({}));
+});
+
+test('first meal message gives the actual offer without trial, billing or location data', () => {
+  const c = { kind: 'first_meal', type: 'personal_tip', profileId: profile.id,
+    deal: { title: '1+1 Pizza', brand: 'Pizzeria' } };
+  assert.deepEqual(campaignMessage(c), { title: 'Dein Essenstipp', body: 'Heute: 1+1 Pizza · Pizzeria' });
+  assert.equal(campaignMessage({ ...c, nearby: true }, 'en').title, 'Food nearby');
+  for (const locale of ['de', 'en']) assert.doesNotMatch(JSON.stringify(campaignMessage(c, locale)),
+    /trial|abo|pro( |be)|nearby|48\.214|95530e99/i);
+});

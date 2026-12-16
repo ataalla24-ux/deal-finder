@@ -1,4 +1,4 @@
-import { featuredFreshness } from '../../scraper/daily-featured-policy.js';
+import { dailyAvailabilityReason, dailyFeaturedValue, featuredFreshness } from '../../scraper/daily-featured-policy.js';
 import { locationConflictReason } from '../../scraper/deal-factual-guards.js';
 import { eligiblePushDeals, viennaClock } from './daily-push-policy.js';
 
@@ -120,12 +120,35 @@ export function alertChoices({ feed, state, featured, locations }, now) {
   return { rows, dailyId, cachedId, hourBucket: Math.floor(now / HOUR) };
 }
 
-export function chooseAlert(choices, device, recentIds, now, extraSince = null) {
+// The trial replaces the ordinary tip only if there is a concrete, usable
+// benefit now. Don't promote a future lunch slot as an immediate offer.
+function mealValue(deal, now) {
+  const offer = deal.redemptionConditions ? { ...deal,
+    description: [deal.description, deal.redemptionConditions].join(' ') } : deal;
+  if (dailyAvailabilityReason(offer, now, { verified: true })) return 0;
+  if (deal.redemptionConditions && dailyAvailabilityReason(offer,
+    (Math.floor(now / HOUR) + 1) * HOUR - 1, { verified: true })) return 0;
+  const message = terms(deal);
+  const ranges = message.matchAll(/\b(\d{1,2}):(\d{2})\s*(?:[-–—]|bis)\s*\d{1,2}:\d{2}\b/g);
+  const starts = message.matchAll(/\b(?:ab|von|from)\s+(\d{1,2})(?::(\d{2})\b|(?:\.(\d{2}))?\s*uhr\b)/g);
+  for (const [, h, m, dot] of [...ranges, ...starts]) {
+    const minute = Number(m ?? dot ?? 0);
+    if (+h > 23 || minute > 59 || +h * 60 + minute > viennaClock(now).hour * 60 + new Date(now).getUTCMinutes()) return 0;
+  }
+  return dailyFeaturedValue(offer);
+}
+
+// Prefer benefits that don't depend on membership, first orders or a
+// spending threshold. Keep the actual condition in the visible offer.
+const conditional = /\b(?:\w*mitglied\w*|neukund\w*|erstbestell\w*|erste\w* bestellung|mit jo|jo app|bonuspunkt\w*|mindestbestellwert|ab\s*\d+(?:[,.]\d+)?\s*(?:€|eur\b))/;
+
+export function chooseAlert(choices, device, recentIds, now, extraSince = null, { firstMeal = false } = {}) {
   if (!choices || choices.hourBucket !== Math.floor(now / HOUR)) return null;
   const { rows, dailyId, cachedId } = choices;
   const profile = device.personalAlerts;
   const pro = device.plan === 'pro' || device.plan === 'plus';
   if (!pro && (profile || device.plan !== 'free')) return null;
+  if (firstMeal && (!pro || extraSince !== null)) return null;
   if (extraSince !== null && (!profile?.extra || !Number.isFinite(extraSince))) return null;
   const recent = new Set(recentIds);
   const merchants = new Set(rows.filter(r => recent.has(r.deal.id) && r.merchant).map(r => r.merchant));
@@ -141,14 +164,17 @@ export function chooseAlert(choices, device, recentIds, now, extraSince = null) 
       if (nearby && !points.some(pin => profile.places.some(place => meters(pin, place) <= profile.radiusMeters))) continue;
       if (extraSince !== null && !(published > Math.max(extraSince, profile.consentAt) && published <= now)) continue;
     } else {
-      if (daily) return { deal, category, nearby: false };
+      if (daily && !firstMeal) return { deal, category, nearby: false };
       if (!['food', 'events'].includes(category)) continue;
     }
+    const value = firstMeal && category === 'food' ? mealValue(deal, now) : 0;
+    if (firstMeal && !(value > 0)) continue;
     const local = !profile && points.some(p => p.district === device.highlightDistrict);
-    matches.push({ row, local, repeated: merchants.has(row.merchant) });
+    matches.push({ row, local, value, restricted: firstMeal && conditional.test(terms(deal)), repeated: merchants.has(row.merchant) });
   }
   const [best] = matches.sort((a, b) => Number(b.local) - Number(a.local)
-    || Number(a.repeated) - Number(b.repeated) || a.row.freshnessTier - b.row.freshnessTier
+    || Number(a.repeated) - Number(b.repeated) || Number(a.restricted) - Number(b.restricted)
+    || b.value - a.value || a.row.freshnessTier - b.row.freshnessTier
     || Number(b.row.ending) - Number(a.row.ending) || b.row.firstSeen - a.row.firstSeen
     || a.row.deal.id.localeCompare(b.row.deal.id));
   return best ? { deal: best.row.deal, category: best.row.category, nearby } : null;

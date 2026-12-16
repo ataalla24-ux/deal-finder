@@ -8,6 +8,20 @@ async function pem(algorithm) {
   return `-----BEGIN PRIVATE KEY-----\n${Buffer.from(await crypto.subtle.exportKey('pkcs8', keys.privateKey)).toString('base64')}\n-----END PRIVATE KEY-----`;
 }
 const campaign = () => ({ day: '2026-10-08', deal: { id: 'verified-pizza' }, expires: Date.now() + 300000 });
+const firstMeal = () => ({ ...campaign(), kind: 'first_meal', type: 'personal_tip', nearby: true,
+  profileId: '95530e99-53dd-4a43-8b9b-99d9897c7698', deal: { id: 'pizza', title: '1+1 Pizza' } });
+
+function assertMealPayload(payload, meal) {
+  assert.equal(payload.type, 'personal_tip');
+  assert.equal(payload.profileId, meal.profileId);
+  assert.equal(payload.dealId, 'pizza');
+  assert.equal(Number(payload.expiresAt), meal.expires);
+  const alert = payload.aps?.alert ?? payload;
+  assert.equal(alert.title, 'Essen in der Nähe');
+  assert.equal(alert.body, 'Heute: 1+1 Pizza');
+  assert.doesNotMatch(JSON.stringify(payload), /first_meal|trial|places|subscription|nearby/i);
+}
+
 test('APNs uses the device environment, collapse key and real expiration', async t => {
   const env = { APNS_TEAM_ID: 'TESTTEAM', APNS_KEY_ID: 'TESTKEY', APNS_BUNDLE_ID: 'com.stefanataalla.freefinderwien',
     APNS_USE_SANDBOX: 'true', APNS_PRIVATE_KEY: await pem({ name: 'ECDSA', namedCurve: 'P-256' }) };
@@ -54,6 +68,9 @@ test('APNs uses the device environment, collapse key and real expiration', async
     assert.equal(data.expiresAt, tip.expires);
     assert.equal(calls.at(-1).init.headers['apns-collapse-id'], type === 'personal_alert' ? 'extra-2026-10-08' : 'daily-2026-10-08');
   }
+  const meal = firstMeal();
+  await sender.send({ ...device, provider: 'apns', trialUntil: meal.expires }, meal);
+  assertMealPayload(JSON.parse(calls.at(-1).init.body), meal);
 });
 test('FCM sends data-only, scoped OAuth, bounded TTL and handles unregistered tokens', async t => {
   const key = await pem({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' });
@@ -105,6 +122,11 @@ test('FCM sends data-only, scoped OAuth, bounded TTL and handles unregistered to
     assert.equal(data.expiresAt, String(tip.expires));
     assert.equal(android.collapse_key, type === 'personal_alert' ? 'extra-2026-10-08' : 'daily-2026-10-08');
   }
+  const meal = firstMeal();
+  const sender = Object.create(DailyDealPush.prototype);
+  sender.env = env;
+  await sender.send({ token: 'mock-fcm', provider: 'fcm', trialUntil: meal.expires }, meal);
+  assertMealPayload(JSON.parse(calls.at(-1).init.body).message.data, meal);
 });
 
 test('invitation QA permits one owner sandbox send only; real campaigns keep production restriction', async () => {

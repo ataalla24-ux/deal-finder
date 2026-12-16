@@ -167,3 +167,47 @@ test('moderation, dated eligibility, publication, stale source and duplicate rec
     assert.equal(pick({ ...raw, feed: { ...raw.feed, lastUpdated } }), null);
   assert.equal(chooseAlert(alertChoices(raw, now), free, [], now + 3600000), null);
 });
+
+const meal = (raw, device = pro, recent = [], since = null) =>
+  chooseAlert(alertChoices(raw, now), device, recent, now, since, { firstMeal: true });
+
+test('first-day food ranks a concrete benefit ahead of recency, with district and profile filters first', () => {
+  const low = { ...pizza, id: 'weak', title: '10 % Rabatt auf Pizza', pipelineLifecycle: { ...published, publishedAt: at(-1) } };
+  const top = { ...pizza, id: 'top', title: 'Gratis Pizza', type: 'gratis', brand: 'Andere Pizzeria' };
+  const raw = source([low, top, coffee, concert, travel, shop], [pin]);
+  raw.featured.dealId = low.id;
+  assert.equal(pick(raw, pro).deal.id, low.id, 'ordinary Pro daily is unchanged');
+  assert.equal(meal(raw).deal.id, top.id);
+  assert.equal(meal(raw, { ...pro, highlightDistrict: 1 }).deal.id, coffee.id);
+  assert.equal(meal(raw, personal({ places: [place] })).deal.id, coffee.id);
+  assert.equal(meal(raw, personal({ places: [place] })).nearby, true);
+  assert.equal(meal(raw, personal({ places: [place] }), [coffee.id]), null);
+  assert.equal(meal(raw, personal({ categories: ['events'] })), null);
+  assert.equal(meal(raw, free), null);
+  assert.equal(meal(raw, personal({ extra: true }), [], now - 86400000), null);
+  assert.equal(meal(raw, pro, [top.id]).deal.id, coffee.id);
+  assert.equal(meal(source([pizza]), personal({ freeOnly: true })), null);
+  assert.equal(meal(source([shop, concert, travel])), null);
+  assert.equal(meal({ ...raw, locations: null }, personal({ places: [place] })), null);
+  for (const requirement of ['Mit jö', 'Für Clubmitglieder', 'Nur für Neukunden', 'Ab 30 € Konsumation']) {
+    const limited = { ...top, description: requirement };
+    assert.equal(meal(source([low, limited])).deal.id, low.id, requirement);
+    assert.equal(meal(source([limited])).deal.id, limited.id);
+  }
+});
+
+test('first-day food rejects unsupported offers, locked or hidden deals and closed or future windows', () => {
+  for (const edit of [{ hidden: true }, { status: 'removed' }, { campaignId: 'promotion' },
+    { dateConfidence: 'low' }, { pipelineLifecycle: { manualDecision: 'rejected' } },
+    { validUntil: '2026-12-15' }, { validFrom: '2026-12-17' }, { title: 'Pizza zum Mittagessen' },
+    { expiryDisplayText: '09:19–14:00' }, { description: '12:00–15:00' }, { description: '08:00–09:45' },
+    { redemptionConditions: 'Ab 12 Uhr' }, { description: 'Ab 09:30' }, { redemptionConditions: '08:00–09:45' }]) {
+    assert.equal(meal(source([{ ...pizza, ...edit }])), null, JSON.stringify(edit));
+  }
+  assert.equal(meal(source([{ ...pizza, description: '09:18–14:00' }])).deal.id, pizza.id);
+  const raw = source([pizza]);
+  raw.featured.dealId = pizza.id;
+  assert.equal(meal(raw, { ...pro, dailyEnabled: false }), null);
+  raw.state.overrides.push({ dealId: pizza.id, hidden: true });
+  assert.equal(meal(raw), null);
+});

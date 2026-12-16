@@ -98,7 +98,7 @@ export class DailyPushService {
     if (path === '/revoke-token') {
       const { provider, token } = await request.json();
       const tokenHash = await hash(`${provider}:${token}`);
-      this.sql.exec("UPDATE devices SET enabled=0, revision=MAX(revision,?), record=json_remove(record, '$.personalAlerts', '$.highlightDistrict') WHERE tokenHash=?", this.now(), tokenHash);
+      this.sql.exec("UPDATE devices SET enabled=0, revision=MAX(revision,?), record=json_remove(record, '$.personalAlerts', '$.highlightDistrict', '$.trialUntil') WHERE tokenHash=?", this.now(), tokenHash);
       return json({ ok: true });
     }
     if (path === '/register' || path === '/unregister') {
@@ -120,8 +120,19 @@ export class DailyPushService {
       if (!device.enabled) {
         delete device.personalAlerts;
         delete device.highlightDistrict;
+        delete device.trialUntil;
+      } else if (device.trialUntil) {
+        const attempted = this.rows('SELECT 1 FROM alert_history WHERE device=? AND attempted>=? LIMIT 1',
+          id, device.trialUntil - DAY).length;
+        if (attempted) delete device.trialUntil;
+        else if (!device.personalAlerts && pushSlot(this.now()) === 'daily') {
+          // A first opt-in during the morning window can replace an earlier
+          // no-send decision, never an actual provider attempt.
+          this.sql.exec(`DELETE FROM deliveries WHERE day=? AND device=? AND state IN ${skipped}`,
+            viennaClock(this.now()).day, id);
+        }
       }
-      this.sql.exec("UPDATE devices SET enabled=0, record=json_remove(record, '$.personalAlerts', '$.highlightDistrict') WHERE tokenHash=? AND id!=?", tokenHash, id);
+      this.sql.exec("UPDATE devices SET enabled=0, record=json_remove(record, '$.personalAlerts', '$.highlightDistrict', '$.trialUntil') WHERE tokenHash=? AND id!=?", tokenHash, id);
       this.sql.exec('INSERT OR REPLACE INTO devices VALUES (?, ?, ?, ?, ?, ?, ?)', id, provider, tokenHash,
         device.enabled ? 1 : 0, device.revision, this.now(), JSON.stringify(device));
       return json({ ok: true, registered: path === '/register', transportReady: this.ready(provider) });
@@ -222,7 +233,14 @@ export class DailyPushService {
       this.rows('SELECT state FROM deliveries WHERE day=? AND device=?', day, row.id)[0]?.state !== 'accepted')) return;
     const since = first ? Math.max(first.attempted, prefs.consentAt, now - 45 * 60000) : null;
     const allowed = this.env.DAILY_PUSH_ENABLED === '1' ? device : { ...device, dailyEnabled: false };
-    const choice = chooseAlert(choices, allowed, history.map(h => h.deal), now, since);
+    const recent = history.map(h => h.deal);
+    // Re-registration, clock changes, retries and token rotations must not
+    // cause a second first-day tip. The existing claim history also records
+    // rejected and uncertain attempts, across midnight and service restarts.
+    const trial = !first && device.trialUntil > now && device.trialUntil <= now + DAY &&
+      !history.some(h => h.attempted >= device.trialUntil - DAY);
+    const meal = trial && chooseAlert(choices, allowed, recent, now, null, { firstMeal: true });
+    const choice = meal || chooseAlert(choices, allowed, recent, now, since);
     if (!choice) {
       // Filtered profiles keep looking until endHour. No generic fallback.
       if (!personal) this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', day, row.id, 'no_current_deal', 0);
@@ -230,9 +248,9 @@ export class DailyPushService {
     }
     const daily = !personal && allowed.dailyEnabled && raw.featured?.dealId === choice.deal.id;
     const campaign = {
-      ...choice, day, expires: (Math.floor(now / 3600000) + 1) * 3600000,
+      ...choice, day, expires: Math.min((Math.floor(now / 3600000) + 1) * 3600000, meal ? device.trialUntil : Infinity),
       type: personal ? (first ? 'personal_alert' : 'personal_tip') : (daily ? 'daily_deal' : 'daily_tip'),
-      kind: personal ? 'personal' : (daily ? 'daily' : 'highlight'),
+      kind: meal ? 'first_meal' : personal ? 'personal' : (daily ? 'daily' : 'highlight'),
       ...(personal ? { profileId: prefs.id } : {}),
     };
     await this.claimAndSend(row, device, campaign, first ? day + ':extra' : day);
@@ -248,6 +266,9 @@ export class DailyPushService {
     const claim = this.rows(`INSERT INTO deliveries VALUES (?, ?, 'attempting', 0)
       ON CONFLICT(day,device) ${replaceSkipped} RETURNING device`, deliveryKey, row.id);
     if (!claim.length) return;
+    if (device.trialUntil) {
+      this.sql.exec("UPDATE devices SET record=json_remove(record, '$.trialUntil') WHERE id=?", row.id);
+    }
     for (const deal of campaign.deals || [campaign.deal]) {
       this.sql.exec('INSERT OR IGNORE INTO alert_history VALUES (?, ?, ?, ?)', row.id, deliveryKey, deal.id, now);
     }
@@ -257,7 +278,7 @@ export class DailyPushService {
     this.sql.exec('UPDATE deliveries SET state = ?, status = ? WHERE day = ? AND device = ?',
       result.ok ? 'accepted' : result.status ? 'rejected' : 'unknown', result.status || 0, deliveryKey, row.id);
     if (result.invalidToken || result.status === 410 || result.reason === 'BadDeviceToken') {
-      this.sql.exec(`UPDATE devices SET enabled=0, record=json_remove(record, '$.personalAlerts', '$.highlightDistrict')
+      this.sql.exec(`UPDATE devices SET enabled=0, record=json_remove(record, '$.personalAlerts', '$.highlightDistrict', '$.trialUntil')
         WHERE id=? AND tokenHash=? AND revision=?`, row.id, row.tokenHash, row.revision);
     }
   }

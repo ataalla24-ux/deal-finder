@@ -134,6 +134,11 @@ export function pickDigestDeals(feed, state, recentIds, now = Date.now(), type =
 
 export function campaignMessage(campaign, language = 'de') {
   const english = language === 'en';
+  if (campaign.kind === 'first_meal') {
+    const title = english ? (campaign.nearby ? 'Food nearby' : 'Your food pick')
+      : (campaign.nearby ? 'Essen in der Nähe' : 'Dein Essenstipp');
+    return { title, body: dailyMessage(campaign.deal, language, 'marketing_deal').body };
+  }
   if (campaign.kind === 'highlight' || campaign.profileId) {
     // Keep even the proximity variant compact enough for a phone banner.
     let title = english ? 'Your Vienna highlight' : 'Dein Wien-Highlight';

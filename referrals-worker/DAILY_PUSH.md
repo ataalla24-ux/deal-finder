@@ -64,11 +64,37 @@ from an earlier consent. A malformed Pro replacement disables delivery.
   Seven-day per-installation deal history spans both slots. Personal delivery
   ignores stale settings if the registration changed during the feed read.
 - APNs and FCM receive the opaque profileId, exact dealId, day and expiresAt
-  in milliseconds. Delivery expiry is at the next Vienna hour. Coordinates
+  in milliseconds. Delivery expires by the next Vienna hour. Coordinates
   and filters remain with the registration only. Disable, revoke, downgrade
   or replace the profile through registration. APNs can show an in-flight
   background alert before a changed preference reaches the server. The
   sender does not independently verify App Store / Play entitlements.
+
+### First 24 hours of a new trial
+
+The client can include `trialStartedAt` in a policy 5 registration after
+confirming a new trial with the store. Use the original purchase timestamp in
+integer Unix milliseconds on every retry. The worker treats it as a ranking
+hint only. Production Pro or Plus, explicit daily marketing consent 3, a
+valid registration and a start no later than its revision are required.
+Existing subscribers, Free users and expired hints retain normal selection.
+The optional deadline is removed at claim, opt-out or replacement without
+a valid hint. Unused deadlines are ignored once expired and age out with
+the registration. The push contains no subscription or trial fields.
+
+The next eligible primary tip prefers a current food or drink benefit,
+using the selected district or the stricter profile filters and existing
+deal history. Less restrictive offers rank ahead of membership, minimum
+spend or first-order offers. If there is no suitable benefit the normal
+selection still applies, including event-only and no-match preferences.
+The trial hint enables no additional delivery. The profile's independent
+extra opt-in is unchanged. The primary claim and history prevent a second
+trial tip for the same installation, including after an unknown result.
+
+The standard 09:00–10:00 window and personally selected hours still apply.
+The trial tip expires at the earlier of the hour boundary and 24 hours after
+purchase. If no eligible tick falls in the remaining time or the day's
+primary slot was used, a trial tip might never be sent.
 
 ## Editorial selection for previous versions and digest subscribers
 

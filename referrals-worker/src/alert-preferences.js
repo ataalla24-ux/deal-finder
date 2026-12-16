@@ -90,13 +90,25 @@ function profile(p, now) {
 // permissive) profile sending. Persist a disabled registration instead.
 export function withAlertPreferences(device, body, now) {
   if (device.policyVersion !== 5 || !device.enabled || !device.marketingEnabled || device.consentVersion !== 3) return device;
-  if (body.personalAlerts != null && ['pro', 'plus'].includes(device.plan)) {
-    const personalAlerts = profile(body.personalAlerts, now);
-    return personalAlerts ? { ...device, personalAlerts } :
-      { ...device, enabled: false, dailyEnabled: false, marketingEnabled: false, consentVersion: 0, consentAt: null };
-  }
+  const pro = ['pro', 'plus'].includes(device.plan);
   const district = body.highlightDistrict;
-  return Number.isInteger(district) && district >= 1 && district <= 23 ? { ...device, highlightDistrict: district } : device;
+  let preferences = {};
+  if (body.personalAlerts != null && pro) {
+    const personalAlerts = profile(body.personalAlerts, now);
+    if (!personalAlerts) return { ...device, enabled: false, dailyEnabled: false, marketingEnabled: false,
+      consentVersion: 0, consentAt: null };
+    preferences = { personalAlerts };
+  } else if (Number.isInteger(district) && district >= 1 && district <= 23) {
+    preferences = { highlightDistrict: district };
+  }
+  // The client supplies a store purchase time solely for the next regular
+  // selection. It cannot grant an entitlement, consent or an extra slot.
+  const start = body.trialStartedAt;
+  if (pro && device.environment === 'production' && Number.isSafeInteger(start) &&
+      start > 0 && start <= device.revision && start <= now && now < start + 86400000) {
+    preferences.trialUntil = start + 86400000;
+  }
+  return { ...device, ...preferences };
 }
 
 export function acceptsPersonal(device, hour, now) {

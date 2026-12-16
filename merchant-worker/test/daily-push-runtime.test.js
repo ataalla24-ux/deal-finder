@@ -70,7 +70,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     'scraper/featured-selection-history.js', 'scraper/featured-rotation-policy.js']) {
     modules.push({ type: 'ESModule', path, contents: await readFile(new URL(`../../${path}`, import.meta.url), 'utf8') });
   }
-  const mf = new Miniflare(convertV4MiniflareOptions({ compatibilityDate: '2026-03-09', modules,
+  const mf = new Miniflare(convertV4MiniflareOptions({ compatibilityDate: '2026-03-09', modules, cf: false,
     kvNamespaces: { REFERRAL_KV: 'local-referral-test' },
     durableObjects: { PUSH: { className: 'TestDailyPush', useSQLite: true } }, bindings: flags, log: new Log(LogLevel.NONE) }));
   t.after(() => mf.dispose());
@@ -725,4 +725,153 @@ test('returning to Pro daily does not repeat a prior personal alert for the same
   const log = await call('/campaignLog');
   assert.deepEqual(log.map(c => c.installation), [device(1).body.appDeviceId, device(2).body.appDeviceId]);
   assert.ok((await call('/status')).deliveries.some(d => d.day === '2026-10-09' && d.state === 'repeat_suppressed'));
+});
+
+const trialMeal = { ...publicOffer, title: 'Gratis Pizza', type: 'gratis', id: 'trial-food', brand: 'Pizzeria' };
+const foodPrefs = { ...preferences, categories: ['food'] };
+const trialSettings = (at, edits = {}) => alertSettings(at, {
+  personalAlerts: undefined, trialStartedAt: now - 120000, ...edits,
+});
+
+test('v5 first meal takes the daily slot once on both transports, with the original 24h deadline', async t => {
+  const call = await runtime(t, digestFlags);
+  const fixture = { now, source: alertSource([trialMeal]) };
+  const hints = { trialStartedAt: now - 86400000 + 300000 };
+  await call('/fixture', fixture);
+  for (const [i, provider] of ['apns', 'fcm'].entries()) {
+    await registerEditorial(call, i + 1, provider, 'pro', true, trialSettings(now, hints));
+    await registerEditorial(call, i + 3, provider, 'plus', false, trialSettings(now, { ...hints, personalAlerts: foodPrefs }));
+  }
+  await Promise.all([call('/batch'), call('/batch'), call('/batch')]);
+  await call('/resetMemory');
+  await call('/fixture', fixture);
+  await registerEditorial(call, 1, 'apns', 'pro', true, trialSettings(now, hints));
+  await registerEditorial(call, 4, 'fcm', 'plus', false, trialSettings(now + 1, {
+    ...hints, token: 'new-fcm-token-'.repeat(5), personalAlerts: foodPrefs,
+  }));
+  await call('/batch');
+  const sends = await call('/campaignLog');
+  assert.equal(sends.length, 4);
+  assert.equal(new Set(sends.map(c => c.installation)).size, 4);
+  assert.equal(sends.filter(c => c.type === 'daily_tip').length, 2);
+  assert.equal(sends.filter(c => c.type === 'personal_tip').length, 2);
+  for (const c of sends) {
+    assert.equal(c.kind, 'first_meal');
+    assert.equal(c.deal.id, trialMeal.id);
+    assert.equal(c.expires, now + 300000);
+    assert.equal(c.profileId, c.type === 'personal_tip' ? preferences.id : undefined);
+    assert.equal(c.nearby, Boolean(c.profileId));
+    assert.equal(c.trialStartedAt, undefined);
+    assert.equal(c.trialUntil, undefined);
+  }
+  assert.doesNotMatch(JSON.stringify(await call('/status')), /trial|first_meal/);
+});
+
+test('v5 existing, Free, expired, unconsented, opted-out, test and events-only profiles keep their original choices', async t => {
+  const call = await runtime(t, digestFlags);
+  await call('/fixture', { now, source: alertSource([trialMeal, alertOffer('concert')]) });
+  const register = (n, plan, opts = {}, daily = true) => registerEditorial(call, n, 'apns', plan, daily, trialSettings(now, opts));
+  const existing = await register(1, 'pro', { trialStartedAt: undefined });
+  const free = await register(2, 'free', {}, false);
+  const expired = await register(3, 'pro', { trialStartedAt: now - 86400000 });
+  const future = await register(4, 'plus', { trialStartedAt: now + 1000 });
+  const events = await register(5, 'plus', { personalAlerts: preferences });
+  await register(6, 'pro', { marketingConsentVersion: 2 }, false);
+  await register(7, 'pro', { marketingEnabled: false }, false);
+  await register(8, 'pro', { pushEnvironment: 'sandbox' });
+  await register(9, 'pro', { personalAlerts: foodPrefs });
+  await register(9, 'pro', { revision: now + 1, marketingEnabled: false }, false);
+  await call('/batch');
+  const rows = await call('/campaignLog');
+  assert.equal(rows.length, 5);
+  assert.ok(rows.every(c => c.kind !== 'first_meal'));
+  for (const id of [existing, expired, future]) assert.equal(rows.find(c => c.installation === id).deal.id, deal.id);
+  assert.equal(rows.find(c => c.installation === free).type, 'daily_tip');
+  assert.equal(rows.find(c => c.installation === events).deal.id, 'concert');
+});
+
+test('v5 first meal respects quiet hours, waits for map evidence and never repeats after midnight', async t => {
+  const call = await runtime(t, digestFlags);
+  const prefs = { ...foodPrefs, startHour: 11, endHour: 12 };
+  const start = alertAt(60);
+  const opts = { personalAlerts: prefs, trialStartedAt: start };
+  const fixture = async (at, mapped = true) => {
+    const next = at >= now + 86400000;
+    const source = alertSource([next ? { ...trialMeal, id: 'next-meal' } : trialMeal], at);
+    if (!mapped) source.locations = null;
+    if (next) source.featured = { date: '2026-10-09', dealId: deal.id };
+    await call('/fixture', { now: at, source });
+  };
+  await fixture(start);
+  await registerEditorial(call, 1, 'fcm', 'pro', false, trialSettings(start, opts));
+  await call('/batch'); // 10:05, outside the profile
+  await fixture(alertAt(120), false);
+  await call('/batch'); // 11:05, no linked restaurant
+  assert.deepEqual((await call('/status')).deliveries, []);
+  await fixture(alertAt(135));
+  await call('/batch');
+  const [first] = await call('/campaignLog');
+  assert.equal(first.kind, 'first_meal');
+  assert.equal(first.deal.id, trialMeal.id);
+  assert.equal(first.expires, Date.parse('2026-10-08T10:00:00Z'));
+  await fixture(alertAt(180));
+  await registerEditorial(call, 2, 'apns', 'pro', false, trialSettings(alertAt(180), opts));
+  await call('/batch'); // 12:05, after the window
+  assert.equal((await call('/campaignLog')).length, 1);
+  const tomorrow = now + 86400000;
+  await call('/resetMemory');
+  await fixture(tomorrow);
+  await registerEditorial(call, 1, 'fcm', 'pro', false, trialSettings(tomorrow, { ...opts, personalAlerts: foodPrefs }));
+  await call('/batch'); // Eligible for a normal tip, still within 24h of the original trial start.
+  const sends = await call('/campaignLog');
+  assert.equal(sends.length, 2);
+  assert.equal(sends[1].kind, 'personal');
+  assert.equal(sends[1].deal.id, 'next-meal');
+});
+
+test('v5 a new trial cannot bypass an accepted or ambiguous daily attempt', async t => {
+  for (const unknown of [false, true]) {
+    const call = await runtime(t, digestFlags);
+    await call('/fixture', { now, source: alertSource(), unknown });
+    await registerEditorial(call, 1, 'apns', 'free', false, alertSettings(now, { personalAlerts: undefined }));
+    await call('/batch');
+    const later = alertAt(20);
+    await call('/fixture', { now: later, source: alertSource([trialMeal], later) });
+    await registerEditorial(call, 1, 'apns', 'pro', true, trialSettings(later, {
+      personalAlerts: foodPrefs, trialStartedAt: later - 1000,
+    }));
+    await Promise.all([call('/batch'), call('/batch')]);
+    assert.deepEqual((await call('/campaignLog')).map(c => c.kind), ['highlight']);
+  }
+});
+
+test('v5 morning opt-in reopens only a skipped slot and a later trial waits for the next regular morning', async t => {
+  const call = await runtime(t, digestFlags);
+  const loaded = alertSource([trialMeal]);
+  await call('/fixture', { now, source: loaded });
+  await registerEditorial(call, 1, 'fcm', 'free', false, alertSettings(now, {
+    marketingConsentVersion: 2, personalAlerts: undefined,
+  }));
+  await call('/batch');
+  assert.equal((await call('/status')).deliveries[0].state, 'not_scheduled');
+  const later = alertAt(25);
+  await call('/fixture', { now: later, source: loaded, unknown: true });
+  const first = await registerEditorial(call, 1, 'fcm', 'pro', true, trialSettings(later));
+  await call('/batch');
+  await registerEditorial(call, 1, 'fcm', 'pro', true, trialSettings(later));
+  await call('/batch');
+  assert.deepEqual((await call('/campaignLog')).map(c => [c.installation, c.kind]), [[first, 'first_meal']]);
+  const start = alertAt(90);
+  await call('/fixture', { now: start, source: loaded });
+  const second = await registerEditorial(call, 2, 'apns', 'pro', true, trialSettings(start, { trialStartedAt: start }));
+  await call('/batch');
+  assert.equal((await call('/campaignLog')).length, 1);
+  const tomorrow = now + 86400000;
+  const next = alertSource([trialMeal], tomorrow);
+  next.featured = { date: '2026-10-09', dealId: deal.id };
+  await call('/fixture', { now: tomorrow, source: next });
+  await call('/batch');
+  const fresh = (await call('/campaignLog')).filter(c => c.kind === 'first_meal');
+  assert.deepEqual(fresh.map(c => c.installation), [first, second]);
+  assert.equal(fresh[1].day, '2026-10-09');
 });
