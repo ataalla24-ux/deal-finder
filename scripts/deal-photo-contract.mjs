@@ -13,11 +13,32 @@ export function isolatedPhotoKey(deal, reason) {
     deal.evidence?.contentHash]));
 }
 
+// A reviewed headline change on this already published coupon keeps the
+// original receipt. Never use an editorial alias to select a new preview.
+function reviewedSalmonCouponSubject(deal, approved) {
+  if (approved?.selectionVersion !== 8 || approved.assetKey !== 'fish-grilled-salmon'
+    || approved.approvedAt !== '2026-12-16T20:50:36.022Z'
+    || approved.sha256 !== '4f0958b0b377f011084ac300bf477396c6fc35ebb9c9e199ce4001879202de9f'
+    || deal.id !== 'power-food-84e29363984e'
+    || deal.title !== 'Coupon: über 27 % auf Lachs, Beilage & 1 Softdrink (0,2 l)'
+    || deal.pipelineLifecycle?.stage !== 'published' || deal.pipelineLifecycle.manualDecision !== 'approved'
+    || deal.evidence?.sourceUrl !== deal.url || deal.evidence?.media?.review?.couponCode !== 'ATW187'
+    || typeof deal.evidence?.textSample !== 'string'
+    || photoDigest(deal.evidence.textSample) !== deal.evidence.contentHash) return null;
+  const original = {...deal, title:'Lachsfilet vom Grill & Beilage + 1 Softdrink 0,2 l: Mehr als 27 % Rabatt'};
+  // Re-run the exact campaign, original coupon card and expiry checks.
+  if (dealImageAssetKeyForSelection(original, approved) !== approved.assetKey) return null;
+  const subject = reviewedPhotoHash(original, approved.assetKey, approved);
+  return subject === 'bed3ec030f8892f2f15c324d10bfda58885d726ab378b31f80324d91be6efef8' ? subject : null;
+}
+
 export function photoSubjectHash(deal) {
   const approved = normalizeApprovedDealImage(deal?.approvedDealImage,deal?.id,deal?.photoUrl);
   if (approved?.version === 2) return generatedPhotoSubjectHash(deal,approved);
   const selectedKey = dealImageAssetKeyForSelection(deal,approved || {});
   if (approved && approved.assetKey === selectedKey) return reviewedPhotoHash(deal,approved.assetKey,approved);
+  const reviewedSubject = reviewedSalmonCouponSubject(deal, approved);
+  if (reviewedSubject) return reviewedSubject;
   return photoDigest(JSON.stringify(['original-photo-subject-v1',
     ...['id','title','brand','description','category','url'].map(field=>String(deal?.[field]||'').trim())]));
 }

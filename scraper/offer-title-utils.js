@@ -235,3 +235,48 @@ export function concreteFoodOfferTitle(value = '') {
   }
   return '';
 }
+// Drafts only. Match complete clauses in a verified original, never a clipped
+// headline or an AI summary. Keep separate prices separate. An absent currency
+// cannot be borrowed from another offer in the same post.
+export function structuredOfferTitle(source) {
+  if (typeof source !== 'string' || source.length > 2000) return null;
+  const text = source.replace(/\s+/gu, ' ').trim();
+  if (/https?:|[<>]|\b(?:abgelaufen|ausverkauft|beendet|vorbei|repost|sold out|nicht mehr|kein\w*|früher|stattdessen|bisher|nur solange|ausgenommen|statt|mindest\w*|neukunden?|mitglieder|exklusiv|code|app)\b/iu.test(text)) return null;
+
+  // Coupon cards: keep the strict lower bound, all portions, the volume and
+  // the coupon requirement. Price, product and wording may vary by campaign.
+  const menu = text.match(/^((Lachsfilet|Seelachsfilet|Fischfilet|Hühnerfilet|Hähnchenfilet|Schnitzel|Backfisch|Burger)( vom Grill)? & Beilage \+ 1 Softdrink (0,[1-9]) l: Mehr als ([1-9]\d?) % Rabatt (?:Gutschein|Coupon))\.(?: |$)/u);
+  if (menu) {
+    const [,quote,item,grilled,volume,percent] = menu;
+    const product = item === 'Lachsfilet' && grilled ? 'Lachs' : item + (grilled || '');
+    return { title: `Coupon: über ${percent} % auf ${product}, Beilage & 1 Softdrink (${volume} l)`, quote };
+  }
+
+  // Never absorb a second price (for example a separate student offer)
+  // into the tasting set. Accept only an explicit, fully delimited next offer.
+  const tasting = text.match(/(?:^| )((?:Tasting Special|Probierangebot|Probieraktion): ([2-9]) Mini[ -](Bowls|Becher|Portionen) für ([1-9]\d?,\d\d)( ?€)?)(?:[.!])?(?: Schüleraktion: [1-9]\d?,\d\d ?€ für 1 Mini[ -](?:Bowl|Becher|Portion)[.!]?)?(?: #[\p{L}\d_]+)*$/iu);
+  if (tasting) {
+    const products = [...text.slice(0, tasting.index).matchAll(/\b(Grießbrei|Milchreis|Porridge|Speiseeis|Frozen Yogurt)\b/giu)];
+    if (products.length !== 1 || /\b(?:nicht|heute|jetzt|nur|ab|bis|beim|wenn|mit|für|gutschein|coupon|follower)\b|[€%]/iu.test(text.slice(0,tasting.index))) return null;
+    const [,quote,count,unit,price,currency] = tasting;
+    return { title: `${products[0][1]}-Tasting: ${count} Mini-${unit} für ${price}${currency ? ' €' : ''}`, quote };
+  }
+
+  // A location after the clock is not another price. Keep the two variants
+  // paired with their amounts and give the verifier the FULL caption below.
+  const pair = text.match(/^((?:[\p{L}]*aktion|Angebot) für Schüler(?: und Schülerinnen)?[!: ]+[\p{Extended_Pictographic}\uFE0F ]*(?:Hühner|Hähnchen)[ -]Döner (?:nur )?([1-9]\d?,\d\d) ?€[\p{Extended_Pictographic}\uFE0F ,]+Steak[ -]Döner (?:nur )?([1-9]\d?,\d\d) ?€[\p{Extended_Pictographic}\uFE0F ,]+ab ([01]?\d|2[0-3]):00)(?: 📍[\p{L}. ,\d-]{4,80})?(?: 👉Nur für unsere Follower!)?(?: #[\p{L}\d_]+)*$/iu);
+  if (pair) {
+    const [,quote,chicken,steak,hour] = pair;
+    const title = /Nur für unsere Follower/iu.test(text)
+      ? `Schüler, die folgen: Döner ab ${hour} Uhr, Huhn ${chicken}€/Steak ${steak}€`
+      : `Döner für Schüler ab ${hour} Uhr: Huhn ${chicken} €, Steak ${steak} €`;
+    return { title, quote };
+  }
+  // Plain price headlines are often followed by a truncated address or
+  // a hashtag trail. Keep the original complete clause, never clip by length.
+  const first = text.match(/^([\p{Lu}][\p{L}\d -]{2,38} (?:für|um|ab|nur) [1-9]\d?,\d\d ?€)(?:[.!])?(?: 📍[\p{L}. -]{2,54} \d{1,4}, 1\d{3} Wien)?(?: #(?:wien|vienna|food|deal|angebot))*$/u);
+  if (first && !/\b(?:follower|statt|vorher)\b/iu.test(text)) {
+    return { title: first[1].replace(/(\d)€$/u,'$1 €'), quote: first[1] };
+  }
+  return null;
+}

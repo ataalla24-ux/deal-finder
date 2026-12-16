@@ -97,3 +97,18 @@ test('a length hint does not make a complete title unusable or change pre-approv
   assert.equal(needsLiveTitleRepair('1+1 Burger bei Test', '1+1 Pizza.'), true);
   assert.equal(needsLiveTitleRepair('Pro Rechnung nur ein Gutschein'), true);
 });
+
+test('drafts retain lunch variants, price tiers, clock, follower rule and actual coupon units', async()=>{
+  const {structuredOfferTitle: draft}=await import('../scraper/offer-title-utils.js');
+  const pair='Aktion für Schüler! 🔥Hühner Döner nur 4,75€ 🔥Steak Döner nur 6,25€ 🕖 Ab 09:00 📍Währinger Str. 9, 1090 Wien 👉Nur für unsere Follower! #wien';
+  const menu='Burger & Beilage + 1 Softdrink 0,3 l: Mehr als 31 % Rabatt Gutschein. Gültig bis 05.01.2027';
+  assert.equal(draft(pair).title,'Schüler, die folgen: Döner ab 09 Uhr, Huhn 4,75€/Steak 6,25€');
+  assert.equal(draft(menu).title,'Coupon: über 31 % auf Burger, Beilage & 1 Softdrink (0,3 l)');
+  assert.equal(draft('Grießbrei! Tasting Special: 3 Mini Bowls für 9,90 €').title,'Grießbrei-Tasting: 3 Mini-Bowls für 9,90 €');
+  for(const invalid of [pair.replace('09:00','09:30'),pair.replace('nur 4,75€','ab 4,75€'),
+    'Früher Grießbrei, heute Eisbecher! Tasting Special: 3 Mini Bowls für 9,90 €',
+    'Grießbrei nur für Schüler! Tasting Special: 3 Mini Bowls für 9,90 €',
+    'Grießbrei Tasting Special: 3 Mini Bowls für 9,90 € nur mit Code',
+    'Pizza um 4,90 € beim Kauf von zwei Getränken',menu.replace('Mehr als','Bis zu'),
+    menu.replace('1 Softdrink','2 Softdrinks'),menu+' nur für Neukunden']) assert.equal(draft(invalid),null,invalid);
+});

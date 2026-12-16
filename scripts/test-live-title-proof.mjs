@@ -237,3 +237,83 @@ test('a newly detected fragment cannot use an unbound or stale source to open pa
   assert.equal(result.report.enrichment[0].reason, 'source-unavailable');
   assert.deepEqual(calls, []);
 });
+
+const tastingSource = 'Wiener Milchreis! Tasting Special: 4 Mini Bowls für 8,90 Schüleraktion: 3,50€ für 1 Mini Bowl #wien';
+function structuredHarness(t, text = tastingSource) {
+  const h = harness(t, {
+    title: text.slice(0, 60), metaGraphCaption: text, caption: text, description: 'Die Details stehen beim Anbieter in Wien.',
+    sourceAccountType: 'creator', evidence: {mediaId:'17985483531004896',username:'beispiel.wien'},
+    enrichmentPending: false, enrichmentFields: [],
+  });
+  const latest = {...h.latest, graphAccepted:true, graphRejection:'', blockingReason:'', sourceAccountType:'creator'};
+  h.source(latest);
+  h.put('reviews/automatic-maintenance-policy', {...h.policy, automaticLocalCopy:true});
+  assert.equal(selectLiveTitleProof(h.deal,latest,now).proof,undefined);
+  return {...h,latest};
+}
+
+test('the first tasting price stays separate and requires the normal independent decision', async t => {
+  const h=structuredHarness(t);
+  const title='Milchreis-Tasting: 4 Mini-Bowls für 8,90';
+  const result=await h.run();
+  assert.equal(h.calls.length,1);
+  assert.equal(h.calls[0].review,true);
+  assert.deepEqual(h.calls[0].payload.patch,{title});
+  assert.equal(h.calls[0].payload.quote,'Tasting Special: 4 Mini Bowls für 8,90');
+  assert.deepEqual(h.calls[0].payload.evidence,[tastingSource]);
+  assert.deepEqual(result.deals,[{...h.deal,title}]);
+  assert.equal(result.state.corrections.at(-1).structuredTitle,true);
+  h.feed();
+  assert.equal((await h.run({allowAi:false})).deals[0].title,title);
+  for(const change of [{metaGraphIsRepost:true},{validity:{status:'invalid'}},
+    {pipelineLifecycle:{stage:'published',manualDecision:'rejected'}}]) {
+    const changed={...h.deal,...change};
+    h.put('docs/deals',{deals:[changed]});
+    assert.equal((await h.run({allowAi:false})).deals[0].title,changed.title);
+  }
+  h.feed();
+  h.put('reviews/automatic-maintenance-policy',{...h.policy,automaticLocalCopy:false});
+  assert.deepEqual((await h.run({allowAi:false})).deals,[h.deal]);
+  h.put('reviews/automatic-maintenance-policy',{...h.policy,automaticLocalCopy:true});
+  for(const change of [{url:h.deal.url+'?new'}, {ownerUsername:'changed'}, {graphAccepted:false},
+    {verifiedAt:new Date(+now-86400001).toISOString()}, {mediaId:'1111111111111111'}, {isRepost:true}]) {
+    h.source({...h.latest,...change});h.feed();
+    assert.deepEqual((await h.run({allowAi:false})).deals,[h.deal]);
+  }
+  assert.equal(h.calls.length,1);
+});
+
+test('rejecting an automatic draft respects the existing retry interval and deadline',async t=>{
+  const h=structuredHarness(t);
+  const first=await h.run({approve:false});
+  assert.deepEqual(first.deals,[h.deal]);
+  assert.equal(first.report.enrichment[0].reason,'no-safe-patch');
+  const retry=await h.run({at:new Date(+now+60000)});
+  assert.equal(retry.report.enrichment[0].reason,'model-cooldown');
+  assert.deepEqual(retry.deals,[h.deal]);
+  assert.equal(h.calls.length,1);
+});
+
+test('an original headline followed by an address loses no purchase restrictions',async t=>{
+  const h=structuredHarness(t,'Zwei belegte Semmeln ab 6,90€ 📍Währinger Straße 10, 1090 Wien #wien');
+  const expected='Zwei belegte Semmeln ab 6,90 €';
+  assert.equal((await h.run()).deals[0].title,expected);
+  assert.deepEqual(h.calls.map(c=>c.review),[true]);
+  h.feed();h.put('docs/live-deal-edits',{edits:[{dealId:h.deal.id,title:h.deal.title}]});
+  assert.deepEqual((await h.run()).deals,[h.deal]);
+  assert.equal(h.calls.length,1);
+});
+
+test('only fresh matching evidence may skip drafting, never verification or provider admission',async t=>{
+  for (const change of [{ownerUsername:'other'}, {ocrText:'nur für Mitglieder'},
+    {verifiedAt:new Date(+now-86400001).toISOString()},{isRepost:true},{caption:tastingSource+' #other'}]) {
+    const h=structuredHarness(t);
+    h.source({...h.latest,...change});
+    assert.deepEqual((await h.run()).deals,[h.deal]);
+    assert.ok(!h.calls.some(c=>c.review));
+  }
+  const h=structuredHarness(t);
+  h.put('reviews/automatic-maintenance-policy',{...h.policy,automaticLocalCopy:true,maxAiCandidatesPerRun:0});
+  assert.deepEqual((await h.run()).deals,[h.deal]);
+  assert.deepEqual(h.calls,[]);
+});
