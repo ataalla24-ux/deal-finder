@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-16T22:55:39.628Z",
+  "generatedAt": "2026-12-16T23:06:28.621Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 63,
+    "total": 65,
     "allowed": 0,
-    "blocked": 63,
+    "blocked": 65,
     "warnings": 0,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
@@ -22,6 +22,7 @@
       "älter als 7 Tage (2026-03-01)": 1,
       "abgelaufen (2026-11-22)": 3,
       "URL ungültig (HTTP 404)": 11,
+      "abgelaufen (2026-12-16)": 2,
       "Engagement-Aktion ohne garantierte Gegenleistung": 6,
       "nicht eindeutig in Wien": 9,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
@@ -31,6 +32,7 @@
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
+      "kein verlässliches Quell-/Post-Datum gefunden": 2,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
@@ -39,9 +41,10 @@
       "ausgeschlossene Quelle": 12,
       "kein konkreter Deal": 11,
       "ungültige URL": 15,
-      "abgelaufen": 12,
+      "abgelaufen": 14,
       "nicht Wien": 9,
-      "Gewinnspiel": 6
+      "Gewinnspiel": 6,
+      "kein echtes Post-Datum": 2
     },
     "sourceCounts": {
       "Firecrawl Food #2": {
@@ -95,13 +98,23 @@
           "älter als 7 Tage": 1
         }
       },
+      "Google News RSS": {
+        "total": 2,
+        "allowed": 0,
+        "blocked": 2,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 2
+        }
+      },
       "Gutscheine.at": {
         "total": 11,
         "allowed": 0,
         "blocked": 11,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "ungültige URL": 11
+          "ungültige URL": 11,
+          "abgelaufen": 2
         }
       },
       "Instagram Daily Sync v2": {
@@ -137,25 +150,25 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 6,
-        "allowed": 0,
-        "blocked": 6,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "abgelaufen": 1,
-          "sonstiges": 1,
-          "kein konkreter Deal": 3,
-          "älter als 7 Tage": 1
-        }
-      },
-      "Meta Instagram Hashtag API": {
         "total": 7,
         "allowed": 0,
         "blocked": 7,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "sonstiges": 4,
-          "kein konkreter Deal": 3
+          "sonstiges": 2,
+          "abgelaufen": 1,
+          "kein konkreter Deal": 3,
+          "älter als 7 Tage": 1
+        }
+      },
+      "Meta Instagram Hashtag API": {
+        "total": 6,
+        "allowed": 0,
+        "blocked": 6,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein konkreter Deal": 3,
+          "sonstiges": 3
         }
       },
       "power-official-food": {
@@ -788,7 +801,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/sharkninja",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-16)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-16T17:29:31.575Z",
@@ -805,7 +819,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/babymarkt",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-16)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-16T17:29:31.575Z",
@@ -1067,7 +1082,7 @@
       "id": "meta-ig-18448644253194447",
       "title": "🎁 Mit einem Freiherz-Gutschein verschenkst du nicht nur gutes Essen, sondern auch gemeinsame Zeit mit deinen Lieblingsmenschen",
       "brand": "Freiherz",
-      "source": "Meta Instagram Hashtag API",
+      "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/reel/DhAXI3Kxm5g/",
       "reasons": [
         "Engagement-Aktion ohne garantierte Gegenleistung"
@@ -1078,7 +1093,7 @@
       "sourceDate": "2026-12-16T10:12:53.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 0,
-      "expiryDate": "2026-12-19T16:10:18.140Z",
+      "expiryDate": "2026-12-19T22:55:01.602Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -1112,8 +1127,7 @@
         "Engagement-Aktion ohne garantierte Gegenleistung"
       ],
       "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet",
-        "startet am 2026-12-17T00:00:00.000Z"
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
       ],
       "sourceDate": "2026-12-15T10:06:01.000Z",
       "sourceDateSource": "url.instagramShortcode",
@@ -1338,6 +1352,44 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "vpr-1tjs3if",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Gratis-Goodies gibt es für Besucher",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ixo7ee",
+      "title": "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien",
+      "brand": "Lidl",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOenpzMkctU2IxNURxTnlYSGtxX0UwSHlDUTlIb2FJbHc0bTRpd0RRbGUtTTFPbTQxYkNkN1RNeE1kNlhUUmFQWEtyeHQ4UjQ1eXFXSE1ILTZRM0VkN0tsVXlCdi1Db1A3ZHNibVB4VTVxVDNjLUotUW5oVjFvNEppTU9hMkh5UWpoNXpyY3R6a19hcGw1T1BKd2ZWUjhvYTAzamfSAacBQVVfeXFMTW5GMjNnOVkwczhDZTJEZlRUZHBrWnB3NGp0alAySnRnZ0F4ZVF1VXBCR1pTalNZcVhYWGVoUk9hN1J3WnpBYWxla3dUbDRYLS1TeHpHOTVYOFptd0NFMXBIVWk0dDR0dWRrNXJ4S3NSQ2JRN2R0WnVXRjBFWGRMYUNTU3dnWmtkUjIxWm9kUld6NWNpeDFzUklfaldIUU5vR1hLZXVTU3c?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-52c969106a7bb100301a",
       "title": "Samstag im Monat gratis Teeverkostung Reservierung unter info@teapleaseshop.com August: geschlossen",
       "brand": "tea please",
@@ -1393,34 +1445,40 @@
     }
   ],
   "discoveryScreen": {
-    "day": "2026-12-16",
+    "day": "2026-12-17",
     "input": 332,
-    "selected": 63,
-    "skipped": 269,
+    "selected": 65,
+    "skipped": 267,
     "counts": {
       "directoryOnly": 132,
-      "rssOld": 114,
-      "unchangedHeld": 2,
-      "rssMissingBenefit": 21
+      "rssOld": 115,
+      "rssMissingBenefit": 20
     },
     "retry": {
-      "70206ff957555a1367151c12a41fd810198a39f8e2099d926194574c642a72de": 1797465018115,
-      "8da6accfd6a75941d500bcda870496cfd52f7843992b99d69614c353c45e1bdd": 1797465018115
+      "70206ff957555a1367151c12a41fd810198a39f8e2099d926194574c642a72de": 1797483977842,
+      "8da6accfd6a75941d500bcda870496cfd52f7843992b99d69614c353c45e1bdd": 1797483977842
     }
   },
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49925719464",
-    "headSha": "2b7d7bfcbdd363213bc8ea0ee1ddb3a11971effe",
-    "checkoutSha": "2b7d7bfcbdd363213bc8ea0ee1ddb3a11971effe",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49927696813",
+    "headSha": "6772b70509fd268f25f346917a88a472a1e14dfb",
+    "checkoutSha": "6772b70509fd268f25f346917a88a472a1e14dfb",
+    "triggeringRun": {
+      "runId": "49925713455",
+      "headSha": "2b7d7bfcbdd363213bc8ea0ee1ddb3a11971effe",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-16T22:53:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49925713455"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49925719464"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49927696813"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-16T22:55:39.652Z",
+    "checkedAt": "2026-12-16T23:06:28.644Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -1475,7 +1533,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-16T22:55:39.653Z",
+    "checkedAt": "2026-12-16T23:06:28.649Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

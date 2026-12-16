@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T22:54:53.098Z",
+  "generatedAt": "2026-12-16T23:05:44.231Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -586,7 +586,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T22:41:01.178Z",
+      "feedbackUpdatedAt": "2026-12-16T23:00:29.742Z",
       "lastPublicCheck": "2026-12-16T22:53:28.427Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -596,11 +596,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 656,
-    "uniqueCandidates": 635,
-    "distinctCandidates": 644,
+    "totalCandidates": 655,
+    "uniqueCandidates": 634,
+    "distinctCandidates": 643,
     "duplicateClusters": 9,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 88
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -731,7 +737,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
+        "sourceWeightScore": 61,
         "totalDeals": 88
       },
       {
@@ -828,7 +834,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -836,6 +841,111 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 88,
+      "uniqueDeals": 82,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 16,
+      "fresh7dCount": 77,
+      "viennaCount": 82,
+      "foodDrinkCount": 57,
+      "promoCount": 44,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee",
+        "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
+        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-16T22:55:01.602Z",
+        "finishedAt": "2026-12-16T23:04:38.232Z",
+        "observedAt": "2026-12-16T23:04:38.232Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 670,
+          "freshlyVerified": 9,
+          "retained": 79,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-16T23:04:38.232Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 96,
+        "confirmedApproved": 8,
+        "observedPublic": 6
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 46
+        },
+        {
+          "value": "shopping",
+          "count": 20
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "fitness",
+          "count": 5
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 61
+        },
+        {
+          "value": "gratis",
+          "count": 23
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 60,
+      "precisionScore": 67,
+      "sourceWeightScore": 61
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1250,113 +1360,6 @@
       "coverageScore": 13,
       "precisionScore": 66,
       "sourceWeightScore": 53
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 82,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 16,
-      "fresh7dCount": 77,
-      "viennaCount": 82,
-      "foodDrinkCount": 57,
-      "promoCount": 44,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee",
-        "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-16T21:46:07.787Z",
-        "finishedAt": "2026-12-16T21:48:05.221Z",
-        "observedAt": "2026-12-16T21:48:05.221Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 2,
-          "retained": 86,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-16T21:14:24.183Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 96,
-        "confirmedApproved": 8,
-        "observedPublic": 6
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 46
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "fitness",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 61
-        },
-        {
-          "value": "gratis",
-          "count": 23
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 60,
-      "precisionScore": 67,
-      "sourceWeightScore": 56
     },
     {
       "sourceKey": "joe",
@@ -2311,14 +2314,14 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 24,
-      "uniqueDeals": 24,
+      "totalDeals": 23,
+      "uniqueDeals": 23,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 22,
+      "foodDrinkCount": 21,
       "promoCount": 17,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -2364,11 +2367,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 50.5,
+      "averageQualityScore": 50.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 18
+          "count": 17
         },
         {
           "value": "kaffee",
@@ -2386,7 +2389,7 @@
         },
         {
           "value": "rabatt",
-          "count": 7
+          "count": 6
         },
         {
           "value": "freebie",
@@ -3067,9 +3070,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-16T18:24:46.835Z",
+        "startedAt": "2026-12-16T22:54:39.806Z",
         "finishedAt": null,
-        "observedAt": "2026-12-16T18:24:46.835Z",
+        "observedAt": "2026-12-16T22:54:39.806Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
