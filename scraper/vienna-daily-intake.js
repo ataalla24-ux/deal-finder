@@ -1,9 +1,10 @@
+import { isMap, mapRefused, sitemapPlan, robotsWithdrew } from './vienna-yield-map-state.js';
 import { extendedLinks } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
 import { canonicalHomepageUrl, currentMerchantCandidates, isMerchantWebsiteReview, merchantOfferBrandMatches, merchantPageObservation,
   selectMerchantOfferPages } from './merchant-offer-discovery.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
-import { merchantCoverageWebsite, sameResearchProof } from './vienna-merchant-discovery.js';
+import { merchantCoverageWebsite, sameResearchProof, excludedYieldTarget } from './vienna-merchant-discovery.js';
 import { researchLocations, readResearchInputs, researchUrl, siteRestrictions } from './vienna-location-research.js';
 import { mergeDaily } from './vienna-daily-plan.js';
 import { recoveryRoutes, verifiedRoute } from './vienna-recovery.js';
@@ -67,9 +68,13 @@ function positive(page,now) {
 
 // Narrow the expensive moderation pass to all possible owners of the relevant
 // paths. The first pass is only an index. It can never authorize a candidate.
-function owners(read,inputs,now,targets,daily,legacy,power) {
+function owners(read,inputs,now,targets,daily,legacy,power,proof) {
   const raw=read('reviews/vienna-merchant-directory.json',{merchants:[]});
   const all=researchLocations(raw,{...inputs,moderation:{}},now);
+  for(const m of all.directory.merchants) {
+    const host=key(m.website).split('/')[0];
+    if(host) proof.hosts.set(host,1+(proof.hosts.get(host)||0));
+  }
   const ids=new Set(all.directory.merchants.filter(m=>targets.has(key(m.website))).map(m=>m.id));
   const checked=researchLocations({merchants:raw.merchants.filter(m=>ids.has(m.id))},inputs,now);
   const byPath=new Map();
@@ -128,12 +133,17 @@ function binding(deal,page,home,byPath,now,proof) {
       : row.researchLabel || row.researchReference || row.researchWebsite) return false;
   }
   if (homepage) return !e.linkPath;
+  if(excludedYieldTarget(url)) return false;
   if (page.row.linkPath || e.linkPath) {
-    if(!e.linkPath || byPath.has(key(url)) || (e.linkPath.via && byPath.has(key(e.linkPath.via)))
+    if(!e.linkPath || (e.linkPath.sitemap && page.row.mapIdentity!==true) || (e.linkPath.through && byPath.has(key(e.linkPath.through))) || byPath.has(key(url)) || (e.linkPath.via && byPath.has(key(e.linkPath.via)))
       || JSON.stringify(e.linkPath)!==JSON.stringify(page.row.linkPath)
       || site.recoveryProof || !site.offerHash || merchantPageObservation(site).offerHash!==site.offerHash) return false;
-    const available=u=>proof.available(u,merchant);
+    const available=(u,xml=false)=>proof.available(u,merchant,xml);
     const extras=extendedLinks(site,merchant,now,proof.parent,available);
+    if(e.linkPath.sitemap && !extras.has(url) && proof.hosts.get(key(website).split('/')[0])===1) {
+      const maps=sitemapPlan({site,m:merchant,now,maps:proof.maps,admit:available});
+      if(maps.links.has(url)) extras.set(url,maps.links.get(url));
+    }
     const expected=extras.get(url);
     if(!expected || JSON.stringify(expected.linkPath)!==JSON.stringify(e.linkPath)) return false;
     return selectMerchantOfferPages({merchants:[merchant]},{[website]:site},{},now,0,proof.power,[],
@@ -151,21 +161,22 @@ function binding(deal,page,home,byPath,now,proof) {
 export function dailyIntake({pending,daily,now,read}) {
   if (daily?.version!==1) return pending.filter(d=>!d.evidence?.linkPath);
   const changed=pages(daily,now);
-  if (!changed.size && !daily.unconfirmed?.length) return pending.filter(d=>!d.evidence?.linkPath);
+  const mapHolds=new Set(Object.entries(daily.sitemaps||{}).filter(([,row])=>mapRefused(row,now)).map(([u])=>key(u).split('/')[0]));
+  if (!changed.size && !mapHolds.size && !daily.unconfirmed?.length && !daily.robotsDenials) return pending.filter(d=>!d.evidence?.linkPath);
   const legacy={websites:read('reviews/vienna-merchant-website-state.json',{}),
     offers:read('reviews/vienna-merchant-offer-state.json',{})};
   const previous=pages(legacy,now);
   for(const [k,page] of changed) if (previous.get(k)?.at>=page.at) changed.delete(k);
-  if(!changed.size && !daily.unconfirmed?.length) return pending.filter(d=>!d.evidence?.linkPath);
+  if(!changed.size && !mapHolds.size && !daily.unconfirmed?.length && !daily.robotsDenials) return pending.filter(d=>!d.evidence?.linkPath);
   const inputs=readResearchInputs(read);
   const power=read('docs/power-scraper-report.json',{});
   const blocked=[legacy,daily].map(state=>siteRestrictions(state.websites||{},state.offers||{},power,now,inputs.checks));
   const uncertain=new Set(daily.unconfirmed||[]);
-  const paused=url=>Boolean(key(url)) && (blocked.some(r=>r.paused(url))
+  const paused=url=>Boolean(key(url)) && (robotsWithdrew(daily,url) || mapHolds.has(key(url).split('/')[0]) || blocked.some(r=>r.paused(url))
     || uncertain.has(createHash('sha256').update(key(url).split('/')[0]).digest('hex')));
   const barriers=[legacy,daily].map(s=>siteRestrictions(s.websites||{},s.offers||{},power,now,inputs.checks,true));
-  const proof={power,
-    available:(u,m)=>researchUrl(u)===u && !paused(u) && barriers.every(r=>r.available(u))
+  const proof={power,hosts:new Map(),maps:daily.sitemaps||{},
+    available:(u,m,xml)=>(xml?isMap(u,m.website):researchUrl(u)===u && !excludedYieldTarget(u)) && !paused(u) && barriers.every(r=>r.available(u))
       && !moderationReasonForDeal({brand:m.name,url:u},inputs.moderation),
     parent:u=>{
       const p=changed.get(key(u));
@@ -208,6 +219,7 @@ export function dailyIntake({pending,daily,now,read}) {
     if(e.linkPath) {
       targets.add(key(deal.url));
       if(e.linkPath.via) targets.add(key(e.linkPath.via));
+      if(e.linkPath.through) targets.add(key(e.linkPath.through));
     }
     candidates.push({deal,page});
   }
@@ -219,7 +231,7 @@ export function dailyIntake({pending,daily,now,read}) {
     for(const deal of positive(page,now)) consider(deal,page);
   }
   if (!targets.size) return [...output.values()];
-  const byPath=owners(read,inputs,now,targets,daily,legacy,power);
+  const byPath=owners(read,inputs,now,targets,daily,legacy,power,proof);
   for(const {deal,page} of candidates) {
     const path=key(deal.evidence.directoryLead.website);
     if(!binding(deal,page,changed.get(path)||previous.get(path),byPath,now,proof)) continue;

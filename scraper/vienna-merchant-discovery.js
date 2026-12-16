@@ -1,5 +1,5 @@
 import { load } from 'cheerio';
-import { isVorteilsclubDeal } from './deal-discovery-policy.js';
+import { discoveryRejection, isVorteilsclubDeal } from './deal-discovery-policy.js';
 
 // OSM relation 109166 is Vienna, verified through ISO3166-2=AT-9.
 export const VIENNA_FOOD_QUERY = '[out:json][timeout:90];(nwr[amenity~"^(restaurant|cafe|fast_food|bar|pub|ice_cream|food_court)$"](area:3600109166);nwr[shop~"^(bakery|confectionery|deli)$"](area:3600109166););out tags;';
@@ -257,6 +257,48 @@ function linkedInstagramProfiles($, pageUrl, profiles) {
 const infoPath = /^\/(?:(?:de|de-at|at|en)\/)?(?:news|neuigkeiten|neues|aktuell(?:es)?|blog|events?|beitr[aä]ge?|posts?|artikel|articles?|stories|seiten?|pages?|details?|produkte?|products?|highlights?|entdecken|vorteile|tipps|termine|er(?:oe|ö)ffnung)(?:\/|\.|$)/i;
 const activePath = /(?:^|[\/._-])(?:wp-admin|wp-json|wp-login|reserv\w*|order\w*|bestell\w*|buch\w*|book\w*|shop|tickets?|buy|kauf\w*|anmeld\w*|abmeld\w*|abbestellen|konto|einl[oö]e?s\w*|redeem|download\w*|subscribe|unsubscribe|aktivier\w*|activate|redirect|track(?:ing)?|sign[-_]?(?:in|out|up)|sso|register|registrier\w*|api|pay|basket|add|delete|remove|cancel|confirm|accept|claim|join|submit|send|apply|mitglied-werden|feed|preview|embed)(?=$|[\/._-])/i;
 const unsafeHref = /(?:^|\/)(?:\.|%2e){1,2}(?=\/|[?#]|$)|[\\\s\p{Cc}\p{Cf}]|^(?:https?:)?\/\/[^/]*@/iu;
+
+// Keep index recognition narrower than ordinary offer discovery. A neutral
+// slug needs a matching label, never a guessed URL or an arbitrary detail.
+function topicLabel(value) {
+  return value.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+    .replace(/&/g, ' und ').replace(/[^a-z0-9]+/g,' ').trim();
+}
+const topics = [
+  ['updates', /^(?:news(?: und events| events)?|neues|neuigkeiten|aktuell(?:es)?|current|latest(?: news)?|updates?|was gibt es neues|highlights?)$/],
+  ['blog', /^(?:blogs?|magazin|journal|stories|beitraege|food ?blog)$/],
+  ['events', /^(?:events?|event ?kalender|termine|kalender|events(?: und news| news)?|whats on|what s on)$/],
+  ['menu', /^(?:speise ?karten?|karte|menue?s?|food ?menu|speisen)$/],
+  ['weekly', /^(?:(?:tages|wochen|saison|monats|mittags?|abend|fruehstuecks) ?(?:plan|karte|menue?s?|teller|gericht[e]?)|(?:weekly|daily|seasonal) menu|wochenvorschau|mittagstisch)$/],
+  ['season', /^(?:saison(?:al(?:es)?)?|seasonal|saison ?highlights?|saisonale ?spezialitaeten)$/],
+  ['local', /^(?:lokal|lokales|regional|regionales|wien|vienna)$/],
+  ['promo', /^(?:(?:lokale|regionale|wiener|saisonale|aktuelle|neue|exklusive|woechentliche|taegliche|local|seasonal|daily|weekly|current) )?(?:(?:eroeffnungs|neueroeffnungs|rabatt|fruehstuecks|tages|wochen|monats|saison|mittags?|sommer|winter|weihnachts|bonus|gutschein|abhol|spar|lokal|treue|studenten|geburtstags) ?)?(?:aktion(?:en)?|angebote?|deals?|rabatte?|specials?|offers?|promos?|promotions?|vorteile|verguenstigungen|coupons?|boni|gutscheine|discounts?|neueroeffnung(?:en)?)$/],
+];
+function topic(text) {
+  return topics.find(([, pattern]) => pattern.test(text))?.[0];
+}
+function indexTopic(path) {
+  const parts = path.replace(/^\/(?:(?:de|de-at|at|en)\/)?/i, '').replace(/(?:\.html?|\.php|\.aspx?)?\/?$/i, '').split('/');
+  if (parts.length > 3 || !parts.slice(0, -1).every(p => /^(?:wien|vienna|lokal|restaurant|essen|food|service|entdecken)$/.test(p)
+    || topic(topicLabel(p)))) return;
+  return topic(topicLabel(parts.at(-1)));
+}
+function excludedTopic(text) {
+  // Use the ordinary product policy so alcohol-free products and ginger
+  // shots keep their existing exceptions. Separators include URL slug syntax.
+  const normalized = text.replace(/[\/_\-–—]+/g, ' ').replace(/\s+/g,' ').trim()
+    .replace(/\b(?:weizen|helles|weiss|weiß|fass|flaschen|craft|lager|maerzen|märzen|stark)bier(?:e|en)?\b/gi, 'bier')
+    .replace(/\b(?:weinspritzer|gespritzte[rns]?)\b/gi, 'spritzer');
+  return /happy[\s.]*hours?/i.test(normalized)
+    || /\b(?:alkohol(?:isch\w*)?|alcohol(?:ic)?|(?:bier|wein|cocktail|sekt|prosecco|spritzer)(?:feste?|karten?|abende?|proben?|aktion(?:en)?|angebote?|verkostung(?:en)?))\b/i.test(
+      normalized.replace(/\b(?:ohne alkohol|alkohol frei\w*|non ?alcoholic|alcohol free)\b/gi,''))
+    || discoveryRejection(normalized) === 'alcohol-offer';
+}
+export function excludedYieldTarget(url) {
+  try { return excludedTopic(decodeURIComponent(new URL(url, 'https://example.invalid/').pathname)); }
+  catch { return true; }
+}
+
 export function safeAttributedOfferUrl(value, website) {
   if (typeof value !== 'string' || value.length > 2000 || unsafeHref.test(value)) return '';
   const source = merchantCoverageWebsite(website, 'tracking');
@@ -266,8 +308,11 @@ export function safeAttributedOfferUrl(value, website) {
   if (origin !== new URL(source).origin || /^(?:www\.)?(?:login|account|admin|shop|auth|private|api|checkout|tracking|orders?|payments?|sso)\./i.test(hostname)
     || pathname.replace(/%c3%[89ab][0-9a-f]/ig, '').includes('%')) return '';
   const path = decodeURIComponent(pathname);
-  if (!/^\/(?:[\p{L}\d_-]+\/)*[\p{L}\d_-]+(?:\.html?|\.php|\.aspx?)?\/?$/iu.test(path) || activePath.test(path)) return '';
-  return canonicalOfferUrl(safe, source) || (infoPath.test(path) && !excludedMerchantPath.test(path) ? safe : '');
+  if (!/^\/(?:[\p{L}\d_-]+\/)*[\p{L}\d_-]+(?:\.html?|\.php|\.aspx?)?\/?$/iu.test(path)
+    || activePath.test(path) || excludedTopic(path)) return '';
+  const ordinary = canonicalOfferUrl(safe, source);
+  if (ordinary || excludedMerchantPath.test(path)) return ordinary;
+  return infoPath.test(path) || indexTopic(path) || indexTopic(path.replace(/\/[^/]+\/?$/, '')) ? safe : '';
 }
 
 const hiddenHint = 'script,style,noscript,template,iframe,form,blockquote,del,s,[hidden],[inert],[aria-hidden=true i],'
@@ -299,35 +344,46 @@ const withdrawnHint = /\b(?:abgelaufen|ausverkauft|beendet|vorbei|nicht mehr|arc
 const concreteHint = /\b(?:1\s*\+\s*1|2\s*(?:f[uü]e?r|for|x)\s*1|bogo)\b|(?:[-–−]\s*(?:[1-9]\d?|100)\s*%|\b(?:[1-9]\d?|100)\s*(?:%|€|euro)\s*(?:rabatt|g[uü]nstiger|sparen|preisnachlass|discount|off)\b)|\b\d{1,3}(?:[.,]\d{1,2})?\s*€\s*statt\s*\d/i;
 const freeHint = /\b(?:gratis|geschenkt|kostenlos(?:e[snrm]?)?|free)\b/i;
 const freeExclusion = /\b(?:wlan|wifi|wi-fi|lieferung|versand|delivery|download|park(?:platz|en))\b/i;
-const freeProduct = /kaffee|coffee|cappuccino|espresso|melange|matcha|\btee\b|drink|getränk|burger|pizza|pasta|pommes|kebab|kebap|döner|schnitzel|frühstück|breakfast|brunch|jause|brot|gebäck|semmel|croissant|kuchen|dessert|\beis\b|menü|menu|gericht|sandwich|sushi|ramen|snack|kostprobe|verkostung|bowl|lunch/i;
-const promoPath = /(?:^|[\/._-])(?:aktionen?|angebote?|deals?|specials?|offers?|rabatte?|happy[-_]?hour)(?:$|[\/._-])/i;
+const freeProduct = /kaffee|coffee|cappuccino|espresso|melange|matcha|\btee\b|drink|getränk|mocktail|cocktail|\bbier\b|burger|pizza|pasta|pommes|kebab|kebap|döner|schnitzel|frühstück|breakfast|brunch|jause|brot|gebäck|semmel|croissant|kuchen|dessert|\beis\b|menü|menu|gericht|sandwich|sushi|ramen|snack|kostprobe|verkostung|bowl|lunch/i;
+const promoPath = /(?:^|[\/._-])(?:aktion(?:en)?|angebote?|deals?|specials?|offers?|rabatte?)(?:$|[\/._-])/i;
 export function safePromotionIndex(value, website) {
-  const safe=safeAttributedOfferUrl(value,website);
-  return Boolean(safe && /^\/(?:(?:de|de-at|at|en)\/)?(?:news|neuigkeiten|aktuell(?:es)?|blog|events|vorteile|highlights)\/?$/i.test(new URL(safe).pathname));
+  const safe = safeAttributedOfferUrl(value, website);
+  return Boolean(safe && indexTopic(decodeURIComponent(new URL(safe).pathname)));
 }
-function rankedOffer(link, value, pageUrl, ignored) {
-  const url = safeAttributedOfferUrl(value, pageUrl);
-  if (!url) return;
+function indexMatches(url, direct) {
+  const destination = indexTopic(decodeURIComponent(new URL(url).pathname));
+  if (!destination) return false;
+  return direct.some(text => {
+    const label = topicLabel(text).replace(/^(?:alle |unsere? |die |der |zum |zu den |our |all ){1,2}/, '')
+      .replace(/^(?:aktuelle |aktuelle[srn] |neue |latest )(?=\w)/, '');
+    const subject = topic(label);
+    // Plain menu links retain the dedicated recovery route and identity check.
+    return subject === 'promo' || (subject === 'weekly' && destination === 'menu')
+      || (subject === destination && destination !== 'menu' && destination !== 'local');
+  });
+}
+function linkLabels(link, ignored) {
   const direct = [hintText(link[0], ignored), link.attr('aria-label'), link.attr('title')].filter(s => s && s.length <= 440);
   const card = link.closest(hintCard);
   const parent = link.parent();
   const context = card.length ? card : parent.is('div,section') && parent[0].children.length <= 64 && parent.children(hintHeading).length === 1 ? parent : null;
   const nearby = context ? hintText(context[0], ignored) : '';
-  const hints = [...direct, nearby];
+  return { direct, hints: [...direct, nearby] };
+}
+function rankedOffer(url, pageUrl, { direct, hints }) {
   if (hints.some(text => withdrawnHint.test(text) || isVorteilsclubDeal(text))) return;
   const benefit = hints.findIndex(text => concreteHint.test(text)
-    || (freeHint.test(text) && !freeExclusion.test(text) && freeProduct.test(text)));
+    || (freeHint.test(text.replace(/\b(?:alcohol|alkohol|gluten|sugar|zucker|lactose|dairy|caffeine)[- ]?free\b/gi,''))
+      && !freeExclusion.test(text) && freeProduct.test(text)));
   if (benefit >= 0) return { url, score: benefit < direct.length ? 100 : 90, kind: 'benefit' };
   if (!canonicalOfferUrl(url, pageUrl)) {
-    if (safePromotionIndex(url,pageUrl) && direct.some(text=>
-      /^(?:(?:aktuelle|alle|unsere) )?(?:(?:eröffnungs|wochen|tages|rabatt|frühstücks)?aktionen|eröffnungsaktion|angebote|rabatte|deals|happy hour)$/i.test(text.trim())))
-      return {url,score:60,kind:'overview'};
+    if (indexMatches(url, direct)) return { url, score: 60, kind: 'overview' };
     return;
   }
   const kind = merchantBenefitKind(url);
   if (kind === 'newsletter' || /\/gutscheine\/?$/i.test(new URL(url).pathname)) return { url, score: 15, kind: 'low' };
-  if (['promotion', 'happy-hour', 'opening'].includes(kind) || promoPath.test(new URL(url).pathname)
-    || direct.some(text => /\b(?:aktionen?|angebote?|rabatte?|deals?|happy hour)\b/i.test(text))) return { url, score: 75, kind: 'promotion' };
+  if (['promotion', 'opening'].includes(kind) || promoPath.test(new URL(url).pathname)
+    || direct.some(text => /\b(?:aktion(?:en)?|angebote?|rabatte?|deals?)\b/i.test(text))) return { url, score: 75, kind: 'promotion' };
   return { url, score: 45, kind: 'other' };
 }
 
@@ -375,12 +431,15 @@ export function extractMerchantLinks(html, pageUrl, menuLink, options = {}) {
       if (link.is('[download],[rel~="nofollow" i]') || link.closest('[hidden],[inert],template').length) return;
       if (ignored && (unsafeHref.test(link.attr('href')) || link.is('[onclick],[ping],[rel~="sponsored" i],[rel~="ugc" i]')
         || link.parents().addBack().toArray().some(el => ignored.has(el)))) return;
+      const attributed = ranked && safeAttributedOfferUrl(target.href, pageUrl);
+      const labels = ranked && (attributed || menuLink) && linkLabels(link, ignored);
+      if (labels && ((!attributed && excludedYieldTarget(target.href)) || labels.hints.some(text => text && excludedTopic(text)))) return;
       if (menuLink && !link.closest('article,blockquote,[aria-hidden="true"]').length
         && !link.parents().addBack().filter('[style]').toArray().some(el =>
           /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')))
         && !/(?:^|\/)(?:\.|%2e){1,2}\//i.test(link.attr('href'))) menuLink(target.href);
       if (ranked) {
-        const hint = rankedOffer(link, target.href, pageUrl, ignored);
+        const hint = attributed && rankedOffer(attributed, pageUrl, labels);
         if (hint) {
           const key = hint.url.replace(/\/$/, '');
           if (!ranked.has(key) || ranked.get(key).score < hint.score) ranked.set(key, hint);

@@ -1,3 +1,4 @@
+import { mapDeclaration,readMapPage,currentRobots } from '../scraper/vienna-yield-map-state.js';
 import { linkReceipt } from '../scraper/vienna-yield-links.js';
 import { viennaYieldOutcomes } from '../scraper/vienna-yield-outcomes.js';
 import { measureYield } from '../scraper/vienna-yield-study.js';
@@ -12,7 +13,7 @@ import robotsParser from 'robots-parser';
 import { resolve4 } from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 import { VIENNA_FOOD_QUERY, buildMerchantDirectory, discoveryAccounts, extractMerchantLinks,
-  merchantCoverageProfile, merchantCoverageWebsite, merchantWebsite, sameResearchProof } from '../scraper/vienna-merchant-discovery.js';
+  merchantCoverageProfile, merchantCoverageWebsite, merchantWebsite, sameResearchProof, excludedYieldTarget } from '../scraper/vienna-merchant-discovery.js';
 import { CURATED_MERCHANT_PAGES, merchantPageObservation, merchantPageDueAt, selectDueMerchantPages, selectMerchantOfferPages, extractMerchantOfferCandidates, currentMerchantCandidates, merchantOfferHostPaused } from '../scraper/merchant-offer-discovery.js';
 import { sourceHttpError } from '../scraper/source-http-policy.js';
 import { merchantFailureRecovery } from '../scraper/merchant-source-recovery.js';
@@ -56,7 +57,7 @@ function redirectError(from, destination) {
 }
 
 // Pin a public DNS result for the connection; validate each redirect separately.
-export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}, asPdf = false) {
+export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}, asPdf = false, xml = false) {
   const normalized = merchantWebsite(value);
   if (!normalized || hops > 3 || /(^|\.)westfield\./i.test(new URL(normalized).hostname))
     throw new Error(hops > 3 ? 'Redirect limit deferred' : 'Blocked URL');
@@ -67,11 +68,11 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
   if (!addresses.length || !addresses.every(publicIPv4)) throw new Error('Non-public destination');
   const response = await new Promise((resolve, reject) => {
     const req = https.get(url, {
-      headers: { ...validators, 'user-agent': userAgent, 'accept': asPdf?'application/pdf':'text/html,text/plain', 'accept-encoding': 'identity' },
+      headers: { ...validators, 'user-agent': userAgent, 'accept': asPdf?'application/pdf':xml?'application/xml,text/xml':'text/html,text/plain', 'accept-encoding': 'identity' },
       lookup: (host, options, callback) => options?.all ? callback(null, [{ address: addresses[0], family: 4 }]) : callback(null, addresses[0], 4),
     }, res => {
       const chunks = []; let size = 0;
-      res.on('data', chunk => { size += chunk.length; if (size > 2_500_000) res.destroy(new Error('Response too large')); else chunks.push(chunk); });
+      res.on('data', chunk => { size += chunk.length; if (size > (xml?1_048_576:2_500_000)) res.destroy(new Error('Response too large')); else chunks.push(chunk); });
       res.on('error', reject);
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: asPdf?Buffer.concat(chunks):Buffer.concat(chunks).toString('utf8'), url: url.href }));
     });
@@ -91,7 +92,7 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
       // change, never its raw Location or a license to follow it.
       throw Object.assign(redirectError(url,next),{permanentWww:true});
     }
-    return fetchMerchantPage(next.href, hops + 1, allowedOrigin, allowedPath,{},asPdf);
+    return fetchMerchantPage(next.href, hops + 1, allowedOrigin, allowedPath,{},asPdf,xml);
   }
   return response;
 }
@@ -213,18 +214,19 @@ export async function runDiscovery(options = {}) {
   const budget = Math.max(0, Math.min(500, Number(process.env.VIENNA_WEBSITE_BUDGET ?? 200) || 0));
   const sources = options.centreSources ?? (options.read ? [] : centreSources());
   let tasks,sites,offerTasks,lookups=[],reservation;
-  const completed=[], metrics={conditional:0,identical:0};
+  const completed=[], metrics={conditional:0,identical:0,maps:{...ledger?.sitemaps}};
   if(daily) {
-    const plan=dailyPlan({ledger,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed});
+    const plan=dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed});
     if(daily.preview) return plan;
     if(plan.duplicate) return ledger;
+    metrics.robots=currentRobots(ledger,state,offerState);
     tasks=plan.tasks;
     reservation=reserveDaily(ledger,plan,now);
     if(tasks.length) await daily.checkpoint(reservation);
   } else {
     const centrePlan = centrePagePlan(sources, state, offerState, powerReport, now);
     centrePlan.rank = rotation.rank;
-    centrePlan.allowPage = (url,merchant) => research.allowed(url,merchant) && rules.available(url) && confirmed(url)
+    centrePlan.allowPage = (url,merchant) => !excludedYieldTarget(url) && research.allowed(url,merchant) && rules.available(url) && confirmed(url)
       && (!merchant.researchSource || sameResearchProof(merchant, state[merchant.website]));
     const { homes, managedPath } = centrePlan;
     offerTasks = selectMerchantOfferPages(directory, state, offerState, now, budget, powerReport,
@@ -268,11 +270,11 @@ export async function runDiscovery(options = {}) {
       const task = tasks[cursor++];
       const { url } = task;
       const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
-      const pinned = task.linkPath || task.lookup || task.centre || task.pinnedFood || supplement || task.route;
+      const pinned = task.sitemap || task.linkPath || task.lookup || task.centre || task.pinnedFood || supplement || task.route;
       const clock=()=>daily && !options.now ? new Date() : now;
       const httpError=response=>Object.assign(sourceHttpError(response.status,response.headers?.['retry-after'],clock()),
         {hostWait:Boolean(response.headers?.['retry-after'])});
-      const targetState = task.merchant ? offerState : state;
+      const targetState = task.sitemap ? metrics.maps : task.merchant ? offerState : state;
       const previous = targetState[url];
       const previousCoverage = coverageHistory(previous, url, now);
       let failurePhase='robots';
@@ -286,18 +288,32 @@ export async function runDiscovery(options = {}) {
           throw httpError(robots);
         if (daily && (robots.url!==robotsUrl || (robots.status===200 && /<html|<!doctype html/i.test(robots.body))))
           throw robots.url!==robotsUrl ? redirectError(robotsUrl,robots.url) : new Error('Robots HTML deferred');
+        if(daily) {
+          const policy=robots.status===200?robotsParser(robotsUrl,robots.body):null;
+          metrics.robots.observe(url,robots,u=>policy?.isAllowed(u,userAgent)===true);
+        }
         if (robots.status !== 404 && (robots.status !== 200 || !robotsAllowsDiscovery(robots.body, url))) throw new Error('Robots policy deferred');
+        if(task.linkPath && robots.status===200 && [task.merchant.website,task.linkPath.via,task.linkPath.through]
+          .some(u=>u && !robotsAllowsDiscovery(robots.body,u))) throw new Error('Robots policy deferred');
+        const owner=task.merchant||task.homepageMerchant;
+        const mapSource=daily && !task.route && !task.centre && !task.pinnedFood && (task.sitemap || task.sitemapRoot || !task.merchant)
+          ?mapDeclaration(robots,owner,now):undefined;
+        if((task.sitemap || task.sitemapRoot) && (!mapSource || mapSource.url!==(task.sitemap?.root||task.sitemapRoot)
+          || !robotsAllowsDiscovery(robots.body,mapSource.url)
+          || (task.sitemapRoot && !robotsAllowsDiscovery(robots.body,task.linkPath.sitemap))
+          || !robotsAllowsDiscovery(robots.body,owner.website))) throw new Error('Robots policy deferred');
         const delay = robots.status === 200 ? robotsParser(new URL('/robots.txt', url).href, robots.body).getCrawlDelay(userAgent) || 0 : 0;
         if (delay > 15) throw new Error('Long crawl delay deferred');
         await wait(Math.max(500, delay * 1000));
         failurePhase='page';
         // Positive candidates need full re-extraction of the current terms and dates.
-        const cache=daily && !task.route && dailyCache({task,supplement,previous,now});
+        const cache=daily && !task.route && !task.sitemap && dailyCache({task,supplement,previous,now});
         const cachedEmpty = !daily && !previous?.dailyCache && previous?.status === 'ok' && previous.offerHash && previous.validatorUrl === url
           && !task.lookup && (!supplement || sameResearchProof(supplement,previous))
           && !(previous.deals || previous.homepageDeals || []).length && !previous.retailDeals?.length
           && (!task.centre || previous.centrePage === task.centre.kind);
-        const validators = cache ? cache.validators : {};
+        const reuseAllowed=cache && !mapSource && !previous?.mapSource;
+        const validators = reuseAllowed ? cache.validators : {};
         if (cachedEmpty && previous.etag) validators['if-none-match'] = previous.etag;
         else if (cachedEmpty && previous.lastModified) validators['if-modified-since'] = previous.lastModified;
         const pageAllowed = value => {
@@ -310,11 +326,17 @@ export async function runDiscovery(options = {}) {
           // Accept only the known path (with optional trailing slash).
           return merchantCoverageWebsite(value)?.replace(/\/$/, '') === url.replace(/\/$/, '');
         };
-        const page = await fetchPage(url, 0, daily || task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf);
+        const page = await fetchPage(url, 0, daily || task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf,Boolean(task.sitemap));
         if ((daily || pinned) && !pageAllowed(page.url)) throw redirectError(url, page.url);
         if(daily) {
           if(page.headers?.['retry-after']) throw httpError(page);
-          const hit=cache && cache.reuse(page);
+          if(task.sitemap) {
+            if(page.status!==200) throw httpError(page);
+            failurePhase='parse';
+            targetState[url]=readMapPage(task,page,now);
+            continue;
+          }
+          const hit=reuseAllowed && cache.reuse(page);
           if(hit) {
             targetState[url]=hit;
             if(page.status===304) metrics.conditional++; else metrics.identical++;
@@ -343,7 +365,11 @@ export async function runDiscovery(options = {}) {
         if (supplement && (!coveragePage || !matchesMerchantPage(page.body,supplement))) {
           throw new Error('Merchant identity unconfirmed');
         }
-        const enhanced=Boolean(daily && coveragePage===url && !task.pinnedFood && !task.route && !task.centre && !task.linkPath?.via);
+        // Unlike a visible card, an XML path has no merchant label. Confirm
+        // the public HTML identity before accepting any text on that page.
+        if(task.linkPath?.sitemap && (coveragePage!==url || !matchesMerchantPage(page.body,task.merchant)))
+          throw new Error('Merchant identity unconfirmed');
+        const enhanced=Boolean(daily && coveragePage===url && !task.pinnedFood && !task.route && !task.centre && !task.linkPath?.through && !task.linkPath?.sitemap);
         const noFollow=/(?:^|[:,\s])(?:none|nofollow)(?=$|[,\s])/i.test(page.headers['x-robots-tag']||'');
         const diagnostics=daily ? {} : undefined;
         let hints;
@@ -382,8 +408,11 @@ export async function runDiscovery(options = {}) {
           homepageCandidatesThisRun.push(...(retail?.deals || homepageDeals));
         }
         if(daily) {
+          if(enhanced && mapSource && robotsAllowsDiscovery(robots.body,mapSource.url) && !noFollow && !/<meta\b[^>]*\b(?:nofollow|none)\b/i.test(page.body))
+            targetState[url].mapSource=mapSource;
           const receipt=linkReceipt(task,page,hints,now);
           if(receipt) targetState[url].linkReceipt=receipt;
+          if(task.linkPath?.sitemap) targetState[url].mapIdentity=true;
           if(Object.keys(diagnostics).length) targetState[url].rejected=diagnostics;
         }
         if (task.centre) targetState[url].centrePage = task.centre.kind;

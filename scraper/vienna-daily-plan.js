@@ -1,6 +1,8 @@
+import { fillSpare,completeQueue } from './vienna-subpage-queue.js';
+import { sitemapPlan,isMap,mapRefused } from './vienna-yield-map-state.js';
 import { extendedLinks, linkRank } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
-import { merchantBenefitKind, sameResearchProof } from './vienna-merchant-discovery.js';
+import { merchantBenefitKind, excludedYieldTarget, sameResearchProof } from './vienna-merchant-discovery.js';
 import { selectMerchantOfferPages, merchantPageDueAt } from './merchant-offer-discovery.js';
 import { merchantFailureRecovery, merchantFailureDiagnostics } from './merchant-source-recovery.js';
 import { recoveryRoutes } from './vienna-recovery.js';
@@ -56,6 +58,12 @@ export function mergeDaily(ledger,state,offerState,now) {
   // Compare active refusals before combining rows. A newer observation in
   // one store must never erase the other store's unexpired host pause.
   const uncertain=new Set(ledger.unconfirmed), denied=new Set(), held=new Set();
+  if(ledger.sitemaps && !object(ledger.sitemaps)) throw Error('Invalid Vienna sitemap receipts');
+  for(const [url,row] of Object.entries(ledger.sitemaps||{})) {
+    if(!isMap(url,new URL('/',url).href) || !['ok','deferred'].includes(row?.status) || !(Date.parse(row.checkedAt)<=+now)
+      || (row.status==='deferred' && !Number.isFinite(Date.parse(row.retryAt)))) throw Error('Invalid Vienna sitemap receipt');
+    if(mapRefused(row,now)) denied.add(siteHost(url));
+  }
   for (const data of [ledger.websites,ledger.offers,state,offerState]) {
     for (const [url,row] of Object.entries(data)) {
       if(!researchUrl(url)) continue;
@@ -77,13 +85,17 @@ export function mergeDaily(ledger,state,offerState,now) {
   return url=>!denied.has(siteHost(url)) && !held.has(pathKey(url)) && !uncertain.has(hash(siteHost(url)));
 }
 
-export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed}) {
+export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed}) {
   const localDay=day(now), slot=Math.floor(+now/hourMs);
   const localHour=Number(hour.format(now));
   if (slot===ledger.lastSlot) return {duplicate:true,tasks:[],report:ledger.report};
   const checks=inputs.checks||{};
   const rules=siteRestrictions(state,offerState,powerReport,now,checks,true);
+  const maps=ledger.sitemaps||{};
   const recent=new Set(), touched=new Map(), unsafeHosts=new Set(), multipleToday=new Set();
+  for(const [url,row] of Object.entries(maps)) {
+    if(Date.parse(row.checkedAt)>+now-30*60000) recent.add(siteHost(url));
+  }
   for(const [url,row] of [...Object.entries(state),...Object.entries(offerState)].sort(byNewest)) {
     if(!researchUrl(url)) continue;
     if(!Number.isFinite(Date.parse(row?.checkedAt)) || Date.parse(row.checkedAt)>+now
@@ -105,7 +117,8 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
       if(!delays.has(key) || delay.until>delays.get(key).until) delays.set(key,delay);
     }
   }
-  const eligible=url=>researchUrl(url)===url && confirmed(url) && !unsafeHosts.has(siteHost(url)) && rules.available(url);
+  const permitted=url=>confirmed(url) && !unsafeHosts.has(siteHost(url)) && rules.available(url);
+  const eligible=url=>researchUrl(url)===url && !excludedYieldTarget(url) && permitted(url);
   const groups=new Map();
   let excluded=0;
   for (const [url,merchant] of homepageMerchants) {
@@ -123,6 +136,11 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   const homeSources=new Map(sources.filter(s=>s.kind==='food').map(s=>[s.website,s]));
   const pinnedPaths=new Map([...homeSources.values()].map(s=>[pathKey(s.website),s]));
   const owners=new Set(), homes=[], retries=[], menus=[];
+  const groupedHosts=new Map(),mapTasks=new Map();
+  const sourceRows=rawDirectory?.merchants || [];
+  const originalSources=new Set(sourceRows.filter(m=>researchUrl(m.website)).map(m=>m.id));
+  for(const {website:url} of [...sourceRows,...directory.merchants.filter(m=>!originalSources.has(m.id))])
+    if(researchUrl(url)) groupedHosts.set(siteHost(url),1+(groupedHosts.get(siteHost(url))||0));
   const routes=recoveryRoutes({directory,state,offerState,inputs,now,allowed:research.allowed});
   const ig=instagramRecovery({directory,state,discovery:inputs.discovery||{},now,
     allowed:research.allowed,blocked:research.blocked||new Set()});
@@ -209,9 +227,19 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   }
   const offers=selectMerchantOfferPages(directory,state,offerState,now,0,powerReport,[],{
     daily:true,
-    extensions:(m,site)=>!owners.has(m.website) || pinnedPaths.has(pathKey(m.website)) ? new Map()
-      : extendedLinks(site,m,now,u=>offerState[u],u=>eligible(u) && research.allowed(u,m)
-        && !centre.managedPath(u) && !power.has(pathKey(u)) && (u===m.website || !groups.has(pathKey(u)))),
+    extensions:(m,site)=>{
+      if(!owners.has(m.website) || pinnedPaths.has(pathKey(m.website))) return new Map();
+      const admit=(u,xml=false)=>(xml ? isMap(u,m.website) && permitted(u) : eligible(u))
+        && research.allowed(u,m) && !centre.managedPath(u) && !power.has(pathKey(u))
+        && (u===m.website || !groups.has(pathKey(u)));
+      const links=extendedLinks(site,m,now,u=>offerState[u],admit);
+      if(site.mapSource && groupedHosts.get(siteHost(m.website))===1) {
+        const discovered=sitemapPlan({site,m,now,maps,admit});
+        for(const t of discovered.tasks) if(!today(maps[t.url]?.checkedAt,now)) mapTasks.set(t.url,t);
+        for(const [u,task] of discovered.links) if(!links.has(u)) links.set(u,task);
+      }
+      return links;
+    },
     allowPage:(url,m)=>owners.has(m.website) && eligible(url) && research.allowed(url,m)
       && !groups.has(pathKey(url)) && !touched.has(pathKey(url))
       && (!m.researchSource || sameResearchProof(m,state[m.website])),
@@ -232,7 +260,7 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     const kind=task.benefitKind||merchantBenefitKind(task.url);
     const score=task.linkScore || (task.merchant && linkRank(state[task.merchant.website],task.merchant,task.url,now));
     const base=parents.has(task.url)&&!row?.coverageLinkEvidence?110:score ||
-      (['happy-hour','promotion','lunch','opening'].includes(kind)?75:
+      (['promotion','lunch','opening'].includes(kind)?75:
         /\/(?:aktionen|angebote|specials)\/?$/i.test(task.url)?70:
         ['newsletter','coupons'].includes(kind)?15:task.merchant?45:signal(row)?35:task.homepageMerchant?.discoveryPriority?25:10);
     const priority=base+(inputs.outcomes?.bonus(task.url)||0);
@@ -284,36 +312,22 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     used.add(host);
     report.recovery.selected++;
   }
-  // Extra HTML menus use the same spare share as retries, after ordinary
-  // homepages, offers and due retries. A menu is not another merchant.
+  // Retries still have their original 5% cap. Validated public pages and
+  // declared maps can use the remaining slots, one task per eligible host.
   alternate.menuPagesDue=menus.length;
-  menus.sort((a,b)=>(Date.parse(state[a.url]?.checkedAt)||0)-(Date.parse(state[b.url]?.checkedAt)||0)
-    || a.url.localeCompare(b.url));
-  let spare=Math.floor(cap/20)-report.recovery.selected;
-  const more=extensions.map(rank).sort((a,b)=>b.priority-a.priority || a.at-b.at || a.task.url.localeCompare(b.task.url));
-  // Leave opportunities for menu discovery even on busy days.
-  const supplemental=[];
-  for(let i=0;i<Math.max(more.length,menus.length);i++) {
-    if(more[i]) supplemental.push(more[i].task);
-    if(menus[i]) supplemental.push(menus[i]);
-  }
-  for(const menu of supplemental) {
-    if(spare<=0 || tasks.length>=cap) break;
-    const host=siteHost(menu.url);
-    if(used.has(host)) continue;
-    tasks.push(menu);
-    used.add(host);
-    spare--;
-  }
+  const subpageQueue=fillSpare({candidates:[...distinctOffers,...menus,...mapTasks.values()],
+    tasks,used,cap,slot,ledger,rank,state,report});
+  report.xml={due:mapTasks.size,selected:tasks.filter(t=>t.sitemap).length,attempted:0,successful:0};
   report.linkDiscovery={due:extensions.length,selected:tasks.filter(t=>t.linkPath).length,
-    details:tasks.filter(t=>t.linkPath?.via).length};
+    details:tasks.filter(t=>t.linkPath?.via).length,third:tasks.filter(t=>t.linkPath?.through).length,
+    fromMap:tasks.filter(t=>t.linkPath?.sitemap).length};
   for(const task of tasks) if(task.route) increment(alternate.planned,task.route.kind);
   report.reopened={eligible:freed.length,selected:tasks.filter(t=>t.reopenedAt).length,
     sinceLastPlan:freed.filter(r=>justReleased(r.task)).length,selectedSinceLastPlan:tasks.filter(justReleased).length,
     attempted:0,successful:0};
   report.selectedHomes=count(tasks);
-  report.selectedOffers=tasks.length-report.selectedHomes;
-  return {tasks,report,slot,localDay};
+  report.selectedOffers=tasks.length-report.selectedHomes-report.xml.selected;
+  return {tasks,report,slot,localDay,subpageQueue};
 }
 
 export function reserveDaily(ledger,plan,now) {
@@ -321,22 +335,26 @@ export function reserveDaily(ledger,plan,now) {
   const history=ledger.report?.day===localDay ? ledger.previousDay : ledger.report;
   const totals=ledger.report?.day===localDay ? ledger.report.totals : {};
   const recoveryTotals=ledger.report?.day===localDay ? ledger.report.recoveryTotals : undefined;
-  return {...ledger,lastSlot:slot,reservedAt:now.toISOString(),previousDay:history,
+  return {...ledger,subpageQueue:plan.subpageQueue,lastSlot:slot,reservedAt:now.toISOString(),previousDay:history,
     unconfirmed:[...(ledger.unconfirmed||[]),...tasks.map(task=>hash(siteHost(task.url)))],
     report:{...report,status:'reserved',totals,recoveryTotals:recoveryTotals||{attempted:0,successful:0}}};
 }
 
 export function finishDaily(ledger,reservation,completed,state,offerState,metrics) {
-  const out={...reservation,websites:{...ledger.websites},offers:{...ledger.offers},unconfirmed:ledger.unconfirmed||[]};
-  const report=out.report={...reservation.report,status:'completed',recovery:{...reservation.report.recovery}};
+  const out={...reservation,subpageQueue:{...reservation.subpageQueue},sitemaps:{...ledger.sitemaps},websites:{...ledger.websites},offers:{...ledger.offers},unconfirmed:ledger.unconfirmed||[]};
+  const report=out.report={...reservation.report,status:'completed',queue:{...reservation.report.queue},xml:{...reservation.report.xml},recovery:{...reservation.report.recovery}};
   const run={runs:1,attempted:completed.length,successful:0,failed:0,blocked:0,conditional:metrics.conditional,
     identical:metrics.identical,parsed:0,offerChanges:0,reviewCandidates:0};
   const failures={};
   if(report.alternate) report.alternate=structuredClone(report.alternate);
   if(report.reopened) report.reopened={...report.reopened};
-  for (const {url,merchant,dailyRetry,route,extraMenu,reopenedAt} of completed) {
-    const row=(merchant?offerState:state)[url];
-    (merchant?out.offers:out.websites)[url]=row;
+  for (const {url,merchant,dailyRetry,route,extraMenu,reopenedAt,sitemap} of completed) {
+    const row=(sitemap?metrics.maps:merchant?offerState:state)[url];
+    (sitemap?out.sitemaps:merchant?out.offers:out.websites)[url]=row;
+    if(sitemap) {
+      report.xml.attempted++;
+      if(row.status==='ok') report.xml.successful++;
+    }
     if(reopenedAt) {
       report.reopened.attempted++;
       if(row.status==='ok') report.reopened.successful++;
@@ -351,7 +369,8 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
       report.recovery.attempted++;
       if(row.status==='ok') report.recovery.successful++;
       else out.websites[url]={...row,dailyRetryDay:report.day};
-    } else if(merchant) report.offersDue--;
+    } else if(sitemap) report.xml.due--;
+    else if(merchant) report.offersDue--;
     else if(!extraMenu) { report.checked++; report.remaining--; }
     if(row.status==='ok') {
       run.successful++;
@@ -367,7 +386,14 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
     }
   }
   run.parsed=run.successful-run.conditional-run.identical;
-  run.notStarted=report.selectedHomes+report.selectedOffers-run.attempted;
+  if(metrics.robots) out.robotsDenials=metrics.robots.policies;
+  completeQueue(out,completed);
+  const old=ledger.report?.day===report.day ? ledger.report.xmlTotals : null;
+  report.xmlTotals={attempted:(old?.attempted||0)+(report.xml?.attempted||0),
+    successful:(old?.successful||0)+(report.xml?.successful||0)};
+  report.html={attempted:run.attempted-(report.xml?.attempted||0),
+    successful:run.successful-(report.xml?.successful||0)};
+  run.notStarted=report.selectedHomes+report.selectedOffers+(report.xml?.selected||0)-run.attempted;
   report.run=run;
   report.failureDetails=failures;
   report.unreadable=report.checked-report.readable;

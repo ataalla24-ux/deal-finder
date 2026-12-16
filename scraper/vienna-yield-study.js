@@ -1,3 +1,4 @@
+import { merchantBenefitKind } from './vienna-merchant-discovery.js';
 import { createHash } from 'node:crypto';
 import { yieldCandidate } from './vienna-yield-outcomes.js';
 import { researchUrl } from './vienna-location-research.js';
@@ -13,15 +14,30 @@ const digest=s=>createHash('sha256').update(s).digest('hex').slice(0,24);
 const path=u=>siteHost(u)+new URL(u).pathname.replace(/\/$/,'');
 const reasons=new Set(['source','context','inactive','date','expired','location','benefit','product','conditions','duplicate','policy']);
 const key=id=>typeof id==='string' && /^merchant-web-[a-f0-9]{20}$/.test(id);
+function typeOf(url,row,offer) {
+  if(row.recoveryProof?.kind==='menu') return 'menu';
+  if(!offer) return 'home';
+  if(row.linkPath?.sitemap) return 'sitemap';
+  if(row.linkPath?.through) return 'third';
+  if(row.linkPath?.via) return 'detail';
+  if(row.linkPath) return 'attributed';
+  return merchantBenefitKind(url)||'offer';
+}
 function report(bucket,counts,when) {
   const {pages,slots,rejected,records}=bucket;
   const rows=Object.values(pages);
   const sites=list=>new Set(list.map(r=>r[0])).size;
   const hits=list=>list.filter(r=>r[2]);
   const children=rows.filter(r=>r[1]!=='home');
-  const details=children.filter(r=>r[1]==='detail');
+  const details=children.filter(r=>r[1]==='detail' || r[1]==='third');
+  const byType={};
+  for(const [,type,hit] of rows) {
+    const group=byType[type]??={urls:0,urlsHit:0};
+    group.urls++;
+    if(hit) group.urlsHit++;
+  }
   const domains=sites(rows),domainsHit=sites(hits(rows));
-  return {domains,domainsHit,percent:domains?Math.round(10000*domainsHit/domains)/100:null,
+  return {byType,domains,domainsHit,percent:domains?Math.round(10000*domainsHit/domains)/100:null,
     urls:rows.length,urlsHit:hits(rows).length,childDomains:sites(children),
     children:children.length,childrenHit:hits(children).length,details:details.length,detailsHit:hits(details).length,
     attributed:children.filter(r=>r[1]==='attributed').length,
@@ -65,14 +81,14 @@ function update({out,ledger,legacyHomes,legacyOffers,now,outcomes,homepageMercha
       if(seen.has(url+'|'+ms)) continue;
       seen.add(url+'|'+ms);
       const currentDay=bucket(date), id=digest(url);
-      const kind=r.recoveryProof?.kind==='menu'?'menu':!offer?'home':r.linkPath?.via?'detail':r.linkPath?'attributed':'offer';
+      const kind=typeOf(url,r,offer);
       const previous=currentDay.pages[id];
       const candidates=deals.filter(d=>key(d.id));
       currentDay.pages[id]=[digest(siteHost(url)),kind,Number(Boolean(candidates.length||previous?.[2]))];
       for(const d of candidates) {
         const record=yieldCandidate(d);
         if(!currentDay.records[d.id]?.at || (record && record.at<currentDay.records[d.id].at))
-          currentDay.records[d.id]=record||{id:d.id};
+          currentDay.records[d.id]={...(record||{id:d.id}),type:kind};
       }
       // Only count classified rejections from a new extraction once per
       // receipt. Cached unchanged negatives cannot inflate the totals.
@@ -88,7 +104,7 @@ function update({out,ledger,legacyHomes,legacyOffers,now,outcomes,homepageMercha
     }
   }
   study.known=[...known].sort();
-  const all=new Map(), first=[];
+  const all=new Map(), first=[],byType={};
   const days={};
   for(const date of Object.keys(study.days).sort()) {
     const entry=study.days[date], fresh=[];
@@ -98,6 +114,7 @@ function update({out,ledger,legacyHomes,legacyOffers,now,outcomes,homepageMercha
       if(!all.has(r.id)) all.set(r.id,r);
     }
     first.push(...fresh);
+    for(const record of fresh) (byType[record.type||'unknown']??=[]).push(record);
     if(entry.pages) entry.summary=report(entry,fresh,current);
     // Keep only aggregate page counts after the midnight reconciliation.
     if(date<yesterday) { delete entry.pages; delete entry.counted; }
@@ -106,7 +123,10 @@ function update({out,ledger,legacyHomes,legacyOffers,now,outcomes,homepageMercha
     days[date]=entry.summary;
   }
   study.updatedAt=current;
-  study.summary={start,end,days,distinctHints:all.size,firstSeen:first.length,results:outcomes.count(first),
+  const bySource={};
+  for(const [type,records] of Object.entries(byType))
+    bySource[type]={firstSeen:records.length,results:outcomes.count(records)};
+  study.summary={start,end,days,bySource,distinctHints:all.size,firstSeen:first.length,results:outcomes.count(first),
     windowClosed:today>end};
   out.yieldStudy=study;
   out.report.yield={day:days[today]||null,daysRecorded:Object.keys(days).length,firstSeen:first.length,

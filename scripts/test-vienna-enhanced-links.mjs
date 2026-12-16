@@ -98,7 +98,7 @@ test('retain generic links and social evidence while lowering ordinary newslette
   const html = ['newsletter','gutscheine','lunch','aktionen','angebot','happy-hour','neueröffnung'].map(path => link(path, 'Info')).join('')
     + '<footer><a href="https://instagram.com/cafe.wien/">Instagram</a></footer>';
   const { offerHints, handles, socialLinks } = read(html);
-  assert.deepEqual(offerHints.map(h => h.kind), ['promotion','promotion','promotion','promotion','other','low','low']);
+  assert.deepEqual(offerHints.map(h => h.kind), ['promotion','promotion','promotion','other','low','low']);
   assert.deepEqual(handles, ['cafe.wien']);
   assert.deepEqual(socialLinks, { instagram: ['https://www.instagram.com/cafe.wien/'] });
 });

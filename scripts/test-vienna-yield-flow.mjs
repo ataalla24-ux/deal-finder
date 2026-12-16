@@ -41,7 +41,7 @@ async function crawl() {
 test('exact home → list → neutral detail in three separately reserved hours, Slack review only', async()=>{
   const result=await crawl();
   assert.equal(result.offers[detail].deals.length,1);
-  assert.equal(result.offers[detail].linkReceipt,undefined);
+  assert.equal(result.offers[detail].linkReceipt.targets[0].url,home+'news/43');
   assert.equal(result.report.linkDiscovery.details,1);
   const [item]=intake(result);
   assert.equal(item?.url,detail);
@@ -52,7 +52,21 @@ test('exact home → list → neutral detail in three separately reserved hours,
   assert.equal(report.children,2);
   assert.equal(report.detailsHit,1);
   assert.equal(report.firstSeen,1);
-  await scan(result,3,null);
+  const third=home+'news/43';
+  const after=await scan(result,3,third,{[third]:'<article><h2>1+1 Pizza gratis</h2><p>In Wien bis 24.12.2026.</p></article><a href="/news/44">1+1 Pizza</a>'});
+  assert.equal(after.offers[third].linkReceipt,undefined);
+  assert.equal(after.report.linkDiscovery.third,1);
+  assert.equal(after.report.yield.day.byType.third.urlsHit,1);
+  const items=intake(after);
+  assert.equal(items.find(d=>d.url===third)?.evidence.linkPath.through,detail);
+  await scan(after,4,null);
+  for(const url of [list,detail]) {
+    const gone=structuredClone(after);
+    delete gone.offers[url].linkReceipt;
+    assert.ok(!intake(gone,items).some(d=>d.url===third));
+  }
+  const other={...merchant,id:'node/44',sourceUrl:'https://www.openstreetmap.org/node/44',website:detail,name:'Other'};
+  assert.ok(!intake(after,items,{'reviews/vienna-merchant-directory.json':{merchants:[merchant,other]}}).some(d=>d.url===third));
 });
 test('neutral first-level page needs a real hint, and a deal on the target itself', async()=>{
   const first=await scan(blank(),0,home,{[home]:html[list].replace(/<a href="\/aktionen".*/,'')});
@@ -103,6 +117,9 @@ test('a different merchant on a reused domain cannot inherit the prior link chai
 test('robots, refusal and changed routes block second-level detail and cannot create approval',async()=>{
   const first=await scan(blank(),0,home);
   const second=await scan(first,1,list);
+  const parentDenied=await scan(second,2,detail,{},{robots:'User-agent: *\nDisallow: /aktionen'});
+  assert.equal(parentDenied.offers[detail].status,'deferred');
+  assert.deepEqual(intake(parentDenied),[]);
   const deny=await scan(second,2,detail,{},{robots:'User-agent: *\nDisallow: /news/'});
   assert.equal(deny.offers[detail].status,'deferred');
   await scan(deny,3,null);
