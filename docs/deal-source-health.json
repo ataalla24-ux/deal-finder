@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T12:36:59.208Z",
+  "generatedAt": "2026-12-16T12:45:38.898Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T12:11:37.557Z",
+      "feedbackUpdatedAt": "2026-12-16T12:43:59.584Z",
       "lastPublicCheck": "2026-12-16T11:43:10.192Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -197,16 +197,16 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 99
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 52,
+        "totalDeals": 99
       },
       {
         "sourceKey": "gastro2",
@@ -621,113 +621,6 @@
       "sourceWeightScore": 50
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 99,
-      "uniqueDeals": 94,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 19,
-      "fresh7dCount": 88,
-      "viennaCount": 92,
-      "foodDrinkCount": 66,
-      "promoCount": 54,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Hühner Döner nur 4,95 € Steak Döner nur 5,95 € Ab 14:00 Währinger Str",
-        "🍽️ 5 Gerichte zur Auswahl – inklusive Suppe für nur € 14,90!",
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-16T12:25:02.364Z",
-        "finishedAt": "2026-12-16T12:35:15.400Z",
-        "observedAt": "2026-12-16T12:35:15.400Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 619,
-          "freshlyVerified": 18,
-          "retained": 81,
-          "newCollectorIds": 7
-        },
-        "lastSuccessfulAt": "2026-12-16T11:15:24.971Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 4,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 95,
-        "confirmedApproved": 4,
-        "observedPublic": 2
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 56
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "fitness",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "freizeit",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 69
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 56,
-      "coverageScore": 68,
-      "precisionScore": 69,
-      "sourceWeightScore": 59
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1100,6 +993,114 @@
       "coverageScore": 66,
       "precisionScore": 30,
       "sourceWeightScore": 34
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 99,
+      "uniqueDeals": 94,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 19,
+      "fresh7dCount": 87,
+      "viennaCount": 92,
+      "foodDrinkCount": 66,
+      "promoCount": 54,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Hühner Döner nur 4,95 € Steak Döner nur 5,95 € Ab 14:00 Währinger Str",
+        "🍽️ 5 Gerichte zur Auswahl – inklusive Suppe für nur € 14,90!",
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-16T12:36:45.419Z",
+        "finishedAt": "2026-12-16T12:39:55.469Z",
+        "observedAt": "2026-12-16T12:39:55.469Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 0,
+          "freshlyVerified": 0,
+          "retained": 99,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-16T11:15:24.971Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 98,
+        "confirmedApproved": 5,
+        "observedPublic": 2
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 56
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 8
+        },
+        {
+          "value": "fitness",
+          "count": 5
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "freizeit",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 69
+        },
+        {
+          "value": "gratis",
+          "count": 27
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 56,
+      "coverageScore": 68,
+      "precisionScore": 69,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "member-benefits",
