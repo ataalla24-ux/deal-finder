@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-16T02:39:57.459Z",
+  "generatedAt": "2026-12-16T02:44:42.675Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-15T20:14:25.274Z",
+        "observedAt": "2026-12-16T02:43:56.731Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-16T13:40:14.021Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-15T20:14:25.274Z",
+        "observedAt": "2026-12-16T02:43:56.731Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-15T20:14:25.274Z",
+        "observedAt": "2026-12-16T02:43:56.731Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
@@ -114,6 +114,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 58,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
@@ -124,12 +130,6 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 53,
         "totalDeals": 23
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 51,
-        "totalDeals": 84
       }
     ],
     "topCoverageSources": [
@@ -183,6 +183,12 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "precisionScore": 70,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
@@ -193,12 +199,6 @@
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "instagram-verified",
-        "sourceLabel": "Instagram",
-        "precisionScore": 58,
-        "totalDeals": 6
       }
     ],
     "topWeightedSources": [
@@ -227,10 +227,10 @@
         "totalDeals": 104
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 45,
-        "totalDeals": 35
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 49,
+        "totalDeals": 3
       }
     ],
     "topSourcesToFix": [
@@ -843,24 +843,24 @@
       "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 3,
-      "foodDrinkCount": 1,
+      "foodDrinkCount": 3,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Mittagsmenü mit Tagessuppe um 12,90 €",
-        "Weihnachtsbuffet mit Punsch am Christtag",
-        "Gratis-Pepsi bei direkter telefonischer Bestellung"
+        "Weihnachtsbuffet mit inkludiertem Punsch am Christtag",
+        "Eine Pepsi gratis bei direkter Telefonbestellung"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-15T20:14:25.274Z",
-        "observedAt": "2026-12-15T20:14:25.274Z",
+        "finishedAt": "2026-12-16T02:43:56.731Z",
+        "observedAt": "2026-12-16T02:43:56.731Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 16,
+          "discoveredCandidates": 15,
           "acceptedDeals": 3
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -883,13 +883,13 @@
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.3,
+      "foodDrinkRate": 1,
       "promoRate": 0.3,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.3,
+      "averageQualityScore": 97.7,
       "topCategories": [
         {
-          "value": "gastronomie",
+          "value": "essen",
           "count": 3
         }
       ],
@@ -906,14 +906,13 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 50,
-      "missionFitScore": 34,
-      "coverageScore": 9,
-      "precisionScore": 53,
-      "sourceWeightScore": 37
+      "missionFitScore": 58,
+      "coverageScore": 13,
+      "precisionScore": 70,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "tiktok",

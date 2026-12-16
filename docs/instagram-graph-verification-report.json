@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-16T02:39:53.659Z",
+  "generatedAt": "2026-12-16T02:44:39.264Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -77,7 +77,7 @@
     },
     "deals-pending-food3.json": {
       "deals": 3,
-      "candidates": 0
+      "candidates": 1
     },
     "deals-pending-freikirchen.json": {
       "deals": 32,
@@ -172,14 +172,24 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 0,
-  "candidateAccounts": 0,
+  "candidatePosts": 1,
+  "candidateAccounts": 1,
   "skippedAccountCooldowns": 0,
-  "selectedAccounts": [],
+  "selectedAccounts": [
+    {
+      "username": "movent.wien",
+      "candidates": 1
+    }
+  ],
   "fetchedPosts": 0,
   "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "movent.wien",
+      "message": "Instagram shared quota paused: rolling-hour budget exhausted"
+    }
+  ],
   "accountFailures": {
     "lisa.invienna": {
       "count": 1,
@@ -192,18 +202,24 @@
     "usageThreshold": 95,
     "requests": 0,
     "reserved": 0,
-    "stopped": false,
-    "reason": "",
+    "stopped": true,
+    "reason": "Instagram shared quota paused: rolling-hour budget exhausted",
     "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-16T03:14:37.675Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "budget"
+  },
+  "globalError": {
+    "username": "movent.wien",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: rolling-hour budget exhausted"
   },
   "blockedEvidencePosts": 205,
-  "unmatchedCandidatePosts": 0,
-  "message": "0/0 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 1,
+  "message": "0/1 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
