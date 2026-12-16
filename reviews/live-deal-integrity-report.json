@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-16T20:57:50.099Z",
+  "checkedAt": "2026-12-16T21:11:50.538Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
     "original": 41,
-    "partial": 27,
+    "partial": 28,
     "conflict": 0,
-    "open": 68,
-    "missingEvidence": 27,
+    "open": 69,
+    "missingEvidence": 28,
     "rows": [
       {
         "id": "power-food-fea2efd7d1c2",
@@ -88,6 +88,14 @@
         "kind": "instagram-graph",
         "reason": "instagram-merchant-unresolved",
         "receipt": "e4d0aa1c2b39f3e6ec7c21af81a25faa31614f53b74263afb8b22d571f31adbe",
+        "verifiedAt": null
+      },
+      {
+        "id": "power-food-9b26ff9591c7",
+        "level": "partial",
+        "kind": "unbound",
+        "reason": "independent-bound-source-unavailable",
+        "receipt": "d53840bf0be3ed5a0abea71f6a467038f43533938c3deccca22d07bf541ee943",
         "verifiedAt": null
       },
       {
@@ -676,9 +684,9 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-f869407518ae5f7c37be",
-  "assessedCount": 83,
-  "finalCount": 83,
+  "inputFeedVersion": "ff1-a6da293f2d9e8d921e56",
+  "assessedCount": 84,
+  "finalCount": 84,
   "assessedIds": [
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -690,6 +698,7 @@
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "power-food-eca409ce31f3",
     "meta-ig-18103923725423977",
+    "power-food-9b26ff9591c7",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
@@ -775,6 +784,7 @@
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "power-food-eca409ce31f3",
     "meta-ig-18103923725423977",
+    "power-food-9b26ff9591c7",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
@@ -849,7 +859,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "c7dfd0e5be1df770e7466f02ae585a1e8158cef109afcae6a269bdd0fa45dfd0",
+  "finalAssessedCoreHash": "4e50d83876532cd055dd03a859814c2f1b2f558445fff132665fadad4e032d62",
   "source": [
     {
       "id": "power-food-fea2efd7d1c2",
@@ -1014,6 +1024,21 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "current-source-not-bound-or-not-fresh"
+    },
+    {
+      "id": "power-food-9b26ff9591c7",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "merchant-web-c56b9973b478dae84a34",
@@ -2233,6 +2258,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "power-food-9b26ff9591c7",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "merchant-web-c56b9973b478dae84a34",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2650,11 +2680,11 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 83,
+      "assessedCount": 84,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 83,
+      "keptCount": 84,
       "assessments": [
         {
           "id": "power-food-fea2efd7d1c2",
@@ -2712,6 +2742,12 @@
         },
         {
           "id": "meta-ig-18103923725423977",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "power-food-9b26ff9591c7",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3158,11 +3194,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 83,
+      "assessedCount": 84,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 83,
+      "keptCount": 84,
       "assessments": [
         {
           "id": "power-food-fea2efd7d1c2",
@@ -3220,6 +3256,12 @@
         },
         {
           "id": "meta-ig-18103923725423977",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "power-food-9b26ff9591c7",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3682,6 +3724,7 @@
     "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "power-food-eca409ce31f3",
     "meta-ig-18103923725423977",
+    "power-food-9b26ff9591c7",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
     "flight-1m15q8a",
