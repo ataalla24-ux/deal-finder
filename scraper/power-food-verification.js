@@ -72,19 +72,26 @@ function reviewedKfcTitleMatches(extracted, deal, source) {
 export async function fetchOfficialFoodPage(url, source) {
   // Check every redirect before requesting it; a merchant must not redirect
   // this evidence verifier to an arbitrary host or a non-Austrian market.
-  for (let hop = 0; hop < 4; hop++) {
+  // Mussty's dynamic lunch page occasionally needs more than eight seconds.
+  // Trade a redirect slot for that first response, reducing the aggregate
+  // allowance from 4 × 8 s to 12 + 8 + 8 s. Never retry a failed request.
+  const lunch = source.name === 'Mussty' && url === source.url && url === 'https://www.mussty.at/spezialangebot/';
+  for (let hop = 0; hop < (lunch ? 3 : 4); hop++) {
     if (!isAllowedFoodUrl(url, source))
       throw new Error("Untrusted official-food URL");
     const response = await fetch(url, {
       redirect: "manual",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(lunch && hop === 0 ? 12000 : 8000),
       headers: {
         "user-agent": "FreeFinder/1.0 (+https://freefinder.at)",
         "accept-language": "de-AT,de;q=0.9",
       },
     });
     if (response.status >= 300 && response.status < 400) {
-      url = new URL(response.headers.get("location"), url).href;
+      const location = response.headers.get("location");
+      await response.body?.cancel().catch(() => {});
+      if (!location) throw new Error("Missing redirect location");
+      url = new URL(location, url).href;
       continue;
     }
     if (!response.ok) {

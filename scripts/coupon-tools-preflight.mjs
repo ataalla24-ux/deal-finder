@@ -7,7 +7,7 @@ export function inspectCouponTools(run = spawnSync, { includePdf = true } = {}) 
   const tools = {};
   for (const [tool, args, pkg] of [
     ['ffmpeg', ['-version'], 'ffmpeg'], ['ffprobe', ['-version'], 'ffmpeg'], ['pdfimages', ['-v'], 'poppler-utils'],
-    ['pdfinfo', ['-v'], 'poppler-utils'], ['pdftotext', ['-v'], 'poppler-utils'],
+    ['pdfinfo', ['-v'], 'poppler-utils'], ['pdftotext', ['-v'], 'poppler-utils'], ['pdftoppm', ['-v'], 'poppler-utils'],
     ['tesseract', ['--version'], 'tesseract-ocr'],
   ]) {
     if (!includePdf && pkg === 'poppler-utils') continue;

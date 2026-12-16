@@ -17,6 +17,7 @@ const ROOT = 'https://www.nordsee.com/at/coupons';
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_CARDS = 12;
 const NORDSEE_REVIEW = JSON.parse(readFileSync(new URL('../reviews/nordsee-coupon-cards-20261113.json', import.meta.url)));
+let nordseeSheet;
 const escapes = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function allowedCouponAsset(value, kind) {
@@ -191,6 +192,75 @@ async function ocrCard(file, dir, index, runtime, expected) {
   return {...result,pixelSha256};
 }
 
+// The Austrian CPDF sheet has twelve separate draws and three alpha
+// channels. pdfimages would extract fifteen files and expose hidden RGB.
+// For this exact one-page template only, render the twelve visible draws
+// directly, retaining the original list indices. Never render an inferred grid.
+function nordseeDraws(asset, data, list, pages) {
+  if (asset.url !== ROOT + '/pdf' || pages !== 1 || data.length > MAX_BYTES || data.length < 940) return;
+  // Pin catalog, resource bindings, page and compressed placement operators.
+  // Object 5 (creation date) and the actual campaign pixels change per issue.
+  if (HASH(Buffer.concat([data.subarray(0,473),data.subarray(622,940)])) !==
+      '6b3f91cf9a6647e7a20ea70bb24e38e7ca4475d10d3c8f929515552ba819a7dc') return;
+  const xref = data.lastIndexOf('\nxref\n') + 1;
+  if (xref < 940 || data.length - xref > 1024) return;
+  const trailer = data.subarray(xref).toString('latin1');
+  if (!/^xref\n0 23\n0000000000 65535 f \n(?:\d{10} 00000 n \n){22}trailer\n<<\n\/Size 23\n\/Root 1 0 R\n\/Info 5 0 R\n\/ID\[<[a-f\d]{32}><[a-f\d]{32}>\]\n>>\nstartxref\n\d+\n%%EOF\n$/i.test(trailer)
+      || Number(trailer.split('startxref\n')[1].split('\n')[0]) !== xref) return;
+  const offsets = Array.from(trailer.matchAll(/(\d{10}) 00000 n /g), m=>Number(m[1]));
+  if (offsets.slice(0,8).join() !== '9,74,120,436,473,622,725,940') return;
+  offsets.push(xref);
+  const headers = [];
+  for (let i=7;i<22;i++) {
+    const obj = data.subarray(offsets[i],offsets[i+1]);
+    const split = obj.subarray(0,320).indexOf('/Length ');
+    if (split < 0 || offsets[i+1] > xref) return;
+    const length = obj.subarray(split,split+40).toString('latin1').match(/^\/Length (\d{1,7})>>\nstream\n/);
+    if (!length || obj.subarray(split+length[0].length+Number(length[1])).toString('latin1') !== '\nendstream\nendobj\n') return;
+    headers.push(obj.subarray(0,split));
+  }
+  // Pin all dimensions, filters, colour spaces and mask associations too.
+  if (HASH(Buffer.concat(headers)) !== '8476fb9789cc7c7601d4acd0b04c1fca35d84dfcba8a7b553d0b256649ad5b71') return;
+  const entries = list.trim().split('\n').slice(2);
+  if (entries.length !== 15) return;
+  const ids = [9,9,11,11,12,14,14,15,16,17,18,19,20,21,22];
+  const draws = [];
+  const scale = 349/72;
+  let pixels=0;
+  for (const [index,line] of entries.entries()) {
+    const [page,n,type,w,h,,,,,,id,gen] = line.trim().split(/\s+/);
+    const mask = [1,3,6].includes(index);
+    if (page!=='1' || Number(n)!==index || type!==(mask?'smask':'image')
+        || Number(id)!==ids[index] || gen!=='0'
+        || Number(w)!==(index===4?1304:800) || Number(h)!==(index===4?1206:740)) return;
+    pixels+=w*h;
+    if (pixels>24000000) return;
+    if (mask) continue;
+    // Outward rounding includes the entire printed card and no neighbours.
+    const left=[39.75,212.25,384.75][draws.length%3];
+    const bottom=[657.54,497.415,337.29,177.165][Math.floor(draws.length/3)];
+    const x=Math.floor(left*scale);
+    const y=Math.floor((841.89-bottom-(index===4?152.6:152.625))*scale);
+    const width=Math.ceil((left+165)*scale)-x;
+    const height=Math.ceil((841.89-bottom)*scale)-y;
+    if (!cardDimensions(width,height)) return;
+    draws.push({index,x,y,width,height});
+  }
+  if (draws.length<=MAX_CARDS && draws.reduce((n,r)=>n+r.width*r.height,0)<=24000000) return draws;
+}
+
+async function renderNordseeDraws(draws,dir,file,runtime) {
+  const files=[];
+  for (const row of draws) {
+    const base = 'visible-'+row.index;
+    await run('pdftoppm',['-f','1','-l','1','-singlefile','-png','-r','349',
+      '-x',String(row.x),'-y',String(row.y),'-W',String(row.width),'-H',String(row.height),
+      file,path.join(dir,base)],runtime);
+    files.push({name:base+'.png',index:row.index,expected:row});
+  }
+  return files;
+}
+
 export async function readCouponAsset(asset, data, options = {}) {
   if (asset.format === 'reviewed-restaurant-v1')
     return reviewedRestaurantCards({...asset, sha256: HASH(data)});
@@ -207,16 +277,22 @@ export async function readCouponAsset(asset, data, options = {}) {
       const pages=Number(info.match(/^Pages:\s+([12])\s*$/m)?.[1]);
       if (!pages) throw new Error('coupon-pdf-page-limit');
       const {stdout:list} = await run('pdfimages',['-f','1','-l','2','-list',file],runtime);
-      let objects;
-      const rows = parsePdfImageList(list,pages,layout=>{
-        objects=layout.objects;
-        options.onPdfLayout?.(layout);
-      });
-      await run('pdfimages',['-f','1','-l','2','-png','-j',file,path.join(dir,'card')],runtime);
-      const names = (await fs.readdir(dir)).filter(f=>f.startsWith('card-')).sort();
-      if (names.length!==objects || names.some((name,i)=>!/^card-\d{3}\.(?:png|jpg)$/.test(name) || Number(name.slice(5,8))!==i))
-        throw new Error('coupon-pdf-extraction-mismatch');
-      files = rows.map(row=>({name:names[row.index],index:row.index,expected:row}));
+      const draws = nordseeDraws(asset,data,list,pages);
+      if (draws) {
+        options.onPdfLayout?.({pages,objects:15,skipped:[],compositedMasks:3,renderedCards:draws.length});
+        files = await renderNordseeDraws(draws,dir,file,runtime);
+      } else {
+        let objects;
+        const rows = parsePdfImageList(list,pages,layout=>{
+          objects=layout.objects;
+          options.onPdfLayout?.(layout);
+        });
+        await run('pdfimages',['-f','1','-l','2','-png','-j',file,path.join(dir,'card')],runtime);
+        const names = (await fs.readdir(dir)).filter(f=>f.startsWith('card-')).sort();
+        if (names.length!==objects || names.some((name,i)=>!/^card-\d{3}\.(?:png|jpg)$/.test(name) || Number(name.slice(5,8))!==i))
+          throw new Error('coupon-pdf-extraction-mismatch');
+        files = rows.map(row=>({name:names[row.index],index:row.index,expected:row}));
+      }
     } else files = [{name:'input.image',index:0}];
     const cards = [];
     for (const {index,name,expected} of files) {
@@ -236,7 +312,15 @@ export function couponCardOffer(card, asset, source, now = new Date()) {
     'coupon-product-unreadable','coupon-quantity-unreadable'].includes(original.reason)) return original;
   if (source.couponMedia !== 'nordsee-at-v1' || source.url !== ROOT
       || !allowedCouponAsset(asset.url,asset.kind) || !asset.url.startsWith('https://www.nordsee.com/')) return original;
-  const reviewed = NORDSEE_REVIEW.cards.find(c=>c.pixelSha256 === card.pixelSha256);
+  // Only a failed PDF read requires the additional campaign transcription.
+  // Keep unrelated approval and intake paths independent of this asset.
+  if (asset.kind==='pdf' && asset.url===ROOT+'/pdf') {
+    nordseeSheet ??= JSON.parse(readFileSync(new URL('../reviews/nordsee-coupon-cards-20261216.json', import.meta.url)));
+  }
+  const sheet = asset.kind==='pdf' && asset.url===nordseeSheet?.assetUrl && nordseeSheet.cards.find(c=>
+    c.index===card.index && c.pixelSha256===card.pixelSha256);
+  const review = sheet ? nordseeSheet : NORDSEE_REVIEW;
+  const reviewed = sheet || NORDSEE_REVIEW.cards.find(c=>c.pixelSha256 === card.pixelSha256);
   if (!reviewed) return original;
   const recovered = parseCouponCardOffer({...card,footer:reviewed.footer,benefit:reviewed.benefit,
     discount:reviewed.discount,side:reviewed.side},asset,source,now,reviewed.foodLabel);
@@ -244,7 +328,7 @@ export function couponCardOffer(card, asset, source, now = new Date()) {
     recovered.deal.evidence.extractionMethod = 'official-reviewed-coupon-card';
     recovered.deal.evidence.media.ocr = {footer:card.footer,benefit:card.benefit,discount:card.discount,side:card.side};
     recovered.deal.evidence.media.review = {pixelSha256:card.pixelSha256,couponCode:reviewed.couponCode,
-      reviewedAt:NORDSEE_REVIEW.reviewedAt,sourceUrl:NORDSEE_REVIEW.sourceUrl,
+      reviewedAt:review.reviewedAt,sourceUrl:review.sourceUrl,
       footer:reviewed.footer,benefit:reviewed.benefit,discount:reviewed.discount,side:reviewed.side,
       ...(reviewed.foodLabel ? {foodLabel:reviewed.foodLabel} : {})};
   }
@@ -341,7 +425,8 @@ export async function extractCouponMediaOffers(html, source, options = {}) {
       const data = await (options.fetchAsset || fetchCouponAsset)(asset);
       const bound = {...asset,sha256:HASH(data)};
       const cards = await (options.readAsset || readCouponAsset)(bound,data,{
-        onPdfLayout:layout=>{ diagnostics.pdfLayout=layout; },
+        onPdfLayout:layout=>{ diagnostics.pdfLayout=layout.reason==='object-limit' && layout.objects===15
+          ? {...layout,checkedComposite:true} : layout; },
       });
       if (cards.length > MAX_CARDS) throw new Error('coupon-card-limit');
       for (const card of cards) {

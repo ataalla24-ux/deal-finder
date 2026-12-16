@@ -140,4 +140,37 @@ try {
 } finally {
   globalThis.fetch = originalFetch;
 }
+
+const mussty = ACTIVE_SOURCES.find(row=>row.name==='Mussty');
+const apple = ACTIVE_SOURCES.find(row=>row.name==='Apple Store');
+const savedTimeout = AbortSignal.timeout;
+try {
+  const deadlines = [];
+  AbortSignal.timeout = ms=>{ deadlines.push(ms); return savedTimeout(ms); };
+  const seen = [];
+  globalThis.fetch = async (url, opts)=>{
+    assert.equal(opts.redirect,'manual');
+    seen.push(url);
+    return new Response('',{status:302,headers:{location:mussty.url}});
+  };
+  await assert.rejects(fetchOfficialFoodPage(mussty.url,mussty), /Redirect limit/);
+  assert.deepEqual(deadlines,[12000,8000,8000]);
+  assert.equal(seen.length,3);
+  globalThis.fetch = async ()=>new Response('',{status:302,headers:{location:'https://example.test/'}});
+  await assert.rejects(fetchOfficialFoodPage(mussty.url,mussty),/Untrusted/);
+  assert.equal(deadlines.length,4);
+  globalThis.fetch = async ()=>new Response('',{status:500,headers:{'retry-after':'172800'}});
+  await assert.rejects(fetchOfficialFoodPage(mussty.url,mussty), e=>e.httpStatus===500 && Date.parse(e.retryAt)>Date.now()+47*hour);
+  assert.equal(deadlines.length,5,'single-attempt on server error');
+  globalThis.fetch = async (url,opts)=>{
+    assert.equal(opts.redirect,'manual');
+    assert.equal(url,'https://www.apple.com/at-edu/store');
+    return new Response('<html></html>',{headers:{'content-type':'text/html'}});
+  };
+  assert.equal(apple.url,'https://www.apple.com/at-edu/shop/');
+  assert.equal((await fetchHTML(apple.url)).finalUrl,'https://www.apple.com/at-edu/store');
+} finally {
+  globalThis.fetch=originalFetch;
+  AbortSignal.timeout=savedTimeout;
+}
 console.log('power source scheduling tests passed');

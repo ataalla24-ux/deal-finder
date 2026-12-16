@@ -451,3 +451,90 @@ test('editorial coupon titles survive approval only with the same complete offer
   const {deal:b}=couponCardOffer(baguette,asset,source,now);
   assert.equal((await verifyOfficialFoodDeal({...b,title:b.title.replace('Kalt oder heiss','kalt oder heiß')},{...options,couponMedia:{...mocks,readAsset:async()=>[baguette]}})).ok,true);
 });
+test('the verified single-page NORDSEE sheet renders exactly twelve visible cards and never extracts mask files',async()=>{
+  const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/nordsee-layout-20261216.json',import.meta.url)));
+  const chunks=[Buffer.from(fixture.prefix,'base64')];
+  const offsets=[9,74,120,436,473,622,725];
+  for (const header of fixture.headers) {
+    offsets.push(Buffer.concat(chunks).length);
+    chunks.push(Buffer.from(header+'/Length 1>>\nstream\nX\nendstream\nendobj\n'));
+  }
+  const bytes=Buffer.concat(chunks);
+  const xref='xref\n0 23\n0000000000 65535 f \n'+offsets.map(i=>String(i).padStart(10,'0')+' 00000 n \n').join('')+
+    'trailer\n<<\n/Size 23\n/Root 1 0 R\n/Info 5 0 R\n/ID[<'+ '0'.repeat(32)+'><'+'0'.repeat(32)+'>]\n>>\nstartxref\n'+bytes.length+'\n%%EOF\n';
+  const pdf=Buffer.concat([bytes,Buffer.from(xref)]);
+  let rendered=0, layout;
+  const shapes=new Map();
+  const execute=async(command,args)=>{
+    if (command==='pdfinfo') return {stdout:'Pages: 1'};
+    if (command==='pdfimages') {assert(args.includes('-list'));return {stdout:fixture.listing};}
+    if (command==='pdftoppm') {
+      rendered++;
+      const name=args.at(-1)+'.png';
+      shapes.set(name,{width:+args[args.indexOf('-W')+1],height:+args[args.indexOf('-H')+1]});
+      fs.writeFileSync(name,'test');
+      return {stdout:''};
+    }
+    if (command==='ffprobe') return {stdout:JSON.stringify({streams:[shapes.get(args.at(-1))]})};
+    if (command==='ffmpeg' && args.includes('rawvideo')) {
+      const shape=shapes.get(args[args.indexOf('-i')+1]);
+      return {stdout:Buffer.alloc(shape.width*shape.height*3)};
+    }
+    return fakeCouponCommand(command,args);
+  };
+  const read=bytes=>readWithFakeCommands(asset,bytes,{execute,onPdfLayout:r=>{layout=r;}});
+  const result=await read(pdf);
+  assert.deepEqual(result.map(c=>c.index),[0,2,4,5,7,8,9,10,11,12,13,14]);
+  assert.equal(layout.compositedMasks,3);
+  assert.equal(layout.renderedCards,12);
+  for (const pos of [0,800,1020,pdf.indexOf('startxref')]) {
+    const changed=Buffer.from(pdf);
+    changed[pos]^=1;
+    await assert.rejects(read(changed),/unsupported-coupon-pdf-layout/);
+  }
+  fixture.listing=fixture.listing.replace('smask','image');
+  await assert.rejects(read(pdf),/unsupported-coupon-pdf-layout/);
+  assert.equal(rendered,12);
+});
+
+test('December exact-card OCR recovery requires the source, index, fingerprint and date, plus Slack review',()=>{
+  const review = JSON.parse(fs.readFileSync(new URL('../reviews/nordsee-coupon-cards-20261216.json',import.meta.url)));
+  const when = new Date('2026-12-16T10:00:00Z');
+  assert.deepEqual(review.cards.map(c=>[c.index,c.couponCode,c.discount]),[
+    [0,'ATW246','MEHR ALS 30% RABATT'],
+    [5,'ATW192','MEHR ALS 30% RABATT'],
+    [9,'ATW185','MEHR ALS 11% RABATT'],
+    [10,'ATW184','MEHR ALS 22% RABATT'],
+    [11,'ATW187','MEHR ALS 27% RABATT'],
+    [12,'ATW180','MEHR ALS 27% RABATT'],
+    [13,'ATW178','MEHR ALS 39% RABATT'],
+  ]);
+  // ATW247 only shows a superscript price badge. No discount is stated.
+  const priceOnly={index:2,pixelSha256:'bd51046a964d1f9c42e1b177c02adeb10ec61366292841bfe4df44b705c6380e',
+    footer:'Pazifisches Schollen-filet vom Grill & Beilage + Softdrink 0,2 l + Garnelenspieß\nGültig bis 05.01.2027 in allen teilnehmenden Restaurants in Österreich. Nicht gültig an Autobahnraststätten.',
+    benefit:'nur 12,99',discount:'',side:''};
+  assert.equal(couponCardOffer(priceOnly,asset,source,when).reason,'coupon-benefit-unreadable');
+  for(const entry of review.cards) {
+    const unreadable={index:entry.index,pixelSha256:entry.pixelSha256,sha256:'f'.repeat(64),footer:'?',benefit:'',discount:'',side:''};
+    const out=couponCardOffer(unreadable,asset,source,when);
+    assert.equal(out.deal?.validUntil,'2027-01-05');
+    assert.equal(out.deal.reviewRequired,true);
+    assert.match(out.deal.title,/Mehr als \d+ % Rabatt/);
+    assert(!couponCardOffer({...unreadable,index:entry.index+1},asset,source,when).deal);
+    assert(!couponCardOffer({...unreadable,pixelSha256:'0'.repeat(64)},asset,source,when).deal);
+    assert(!couponCardOffer(unreadable,{...asset,kind:'image',url:image},source,when).deal);
+    assert(!couponCardOffer(unreadable,asset,source,new Date('2027-01-06T12:00Z')).deal);
+  }
+});
+
+test('first admitted retry after the previous 15-object layout checks the new template, future unknown layouts retain the image fallback',async()=>{
+  for (const checkedComposite of [false,true]) {
+    const previous={source:source.name,url:source.url,pages:[{media:[{kind:'pdf',pdfLayout:{
+      pages:1,objects:15,reason:'object-limit',checkedComposite}}]}],
+      cooldown:{reason:'source-error',lastError:'unsupported-coupon-pdf-layout',nextRetryAt:now.toISOString()}};
+    await runScheduledPowerSource(source,{sources:[previous]},async configured=>{
+      assert.equal(!!configured.retryCouponImage,checkedComposite);
+      return {status:'ok',pages:[]};
+    },now);
+  }
+});

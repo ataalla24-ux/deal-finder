@@ -453,13 +453,21 @@ async function readLimitedText(response, maxBytes = MAX_HTML_BYTES) {
   return text;
 }
 
+function powerRequestUrl(url) {
+  // Keep the original /shop/ key for cooldowns, deduplication and moderation.
+  // Use the observed Austrian education storefront directly, saving a
+  // redirect and avoiding dependence on the legacy routing endpoint.
+  return url === 'https://www.apple.com/at-edu/shop/' ? 'https://www.apple.com/at-edu/store' : url;
+}
+
 async function fetchHTML(url, options = {}) {
   const timeoutMs = Number(options.timeoutMs || FETCH_TIMEOUT_MS);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error(`Timeout after ${timeoutMs}ms`)), timeoutMs);
   try {
-    const response = await fetch(url, {
-      redirect: 'follow',
+    const target = powerRequestUrl(url);
+    const response = await fetch(target, {
+      redirect: target !== url ? 'manual' : 'follow',
       signal: controller.signal,
       headers: {
         'user-agent': 'FreeFinder Power Scraper/5.2 (+https://github.com/ataalla24-ux/deal-finder)',
@@ -476,7 +484,7 @@ async function fetchHTML(url, options = {}) {
       throw new Error(`Unsupported content type: ${contentType}`);
     }
     const html = await readLimitedText(response, Number(options.maxBytes || MAX_HTML_BYTES));
-    return { html, finalUrl: response.url || url, bytes: Buffer.byteLength(html) };
+    return { html, finalUrl: response.url || target, bytes: Buffer.byteLength(html) };
   } catch (error) {
     if (controller.signal.aborted) throw new Error(`Timeout after ${timeoutMs}ms`);
     throw error;
@@ -723,7 +731,7 @@ async function main() {
       } catch (error) {
         if (String(process.env.POWER_BROWSER_FALLBACK || '') !== '1' || !shouldUseBrowserFallback(error)) throw error;
         console.log(`   ↪ Browser-Fallback für ${source.name}`);
-        response = await fetchHTMLWithBrowser(source.url);
+        response = await fetchHTMLWithBrowser(powerRequestUrl(source.url));
       }
       const html = response.html;
       const deals = extractDealsFromHTML(html, source);

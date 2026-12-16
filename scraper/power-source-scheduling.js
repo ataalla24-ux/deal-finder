@@ -72,7 +72,13 @@ export async function runScheduledPowerSource(source, previousReport, collect, n
   const previousDetailUrl = source.cashbackCampaigns ? previous?.pages?.findLast(page => page.url !== source.url)?.url : undefined;
   // Only a local PDF layout failure qualifies, and only on a later admitted
   // run. Provider denials, rate limits and transport failures never switch URL.
-  const retryCouponImage = source.couponMedia==='nordsee-at-v1' && previous?.url===source.url
+  // Retry the newly supported twelve-card CPDF template once. If structural
+  // verification rejects a different fifteen-object sheet, keep the normal
+  // single-image fallback on the next admitted run.
+  const oldMaskLayout = previous?.pages?.some(page=>page.media?.some(asset=>
+    asset.kind==='pdf' && asset.pdfLayout?.reason==='object-limit' && asset.pdfLayout.pages===1
+      && asset.pdfLayout.objects===15 && !asset.pdfLayout.checkedComposite));
+  const retryCouponImage = !oldMaskLayout && source.couponMedia==='nordsee-at-v1' && previous?.url===source.url
     && cooldown?.reason==='source-error' && cooldown.lastError==='unsupported-coupon-pdf-layout'
     && timestamp(cooldown.nextRetryAt)>0;
   const result = await collect({ ...source, pageCooldowns, ...(previousDetailUrl ? { previousDetailUrl } : {}),
