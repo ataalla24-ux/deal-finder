@@ -28,21 +28,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "benefit-centre-detail-0bfb226965abddc0",
-      "fingerprint": "caab9845702e335272fd559b7854b0a73f61e7b672c2b859b9571929432680fc",
-      "expected": null,
-      "observed": "source-evidence-needed",
-      "source": "member-benefits-scraper",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "upstream-validity-review",
-        "map-incomplete",
-        "evidence-missing"
-      ],
-      "sampledAt": "2026-12-16T20:20:18.789Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "benefit-centre-donauzentrum-131429",
       "fingerprint": "4706caf160d7deabe3c407249c2f50e5a14916ceaf6926039b154d49fa63b900",
       "expected": null,
@@ -69,21 +54,6 @@
         "period-unconfirmed",
         "upstream-validity-review",
         "map-incomplete"
-      ],
-      "sampledAt": "2026-12-16T20:20:18.789Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
-      "id": "benefit-drei-plus-e2c60b3e94b8cd10",
-      "fingerprint": "5787cc69e7889eefe4f256adbaa11ba5e0257c882dba731d73b9151b027bff1e",
-      "expected": null,
-      "observed": "copy-or-period-review",
-      "source": "member-benefits-scraper",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "long-title",
-        "period-unconfirmed",
-        "upstream-validity-review"
       ],
       "sampledAt": "2026-12-16T20:20:18.789Z",
       "reviewStatus": "awaiting-independent-human-label"
@@ -380,20 +350,6 @@
         "missing-conditions",
         "invalid-date",
         "evidence-missing"
-      ],
-      "sampledAt": "2026-12-16T20:20:18.789Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
-      "id": "instagram-ai-15ad174b3d97",
-      "fingerprint": "6e41052e93b23312a216d5ed96fb030d63b173f581599e8e556aac2f35c160fd",
-      "expected": null,
-      "observed": "venue-verification-needed",
-      "source": "instagram-ai-agent",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "period-unconfirmed",
-        "map-incomplete"
       ],
       "sampledAt": "2026-12-16T20:20:18.789Z",
       "reviewStatus": "awaiting-independent-human-label"
@@ -779,6 +735,50 @@
       ],
       "sampledAt": "2026-12-16T20:20:18.789Z",
       "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "benefit-centre-detail-0bfb226965abddc0",
+      "fingerprint": "d143d02ecfa3425a53e32c6f3d1f52fdaba32f05171abad040cd5c1e0de00981",
+      "expected": null,
+      "observed": "source-evidence-needed",
+      "source": "member-benefits-scraper",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-16T20:40:57.038Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "benefit-drei-plus-e2c60b3e94b8cd10",
+      "fingerprint": "a24926baeea3d9f1dbd78b1d3320622cf90ac9163760f115c589c4c68c639f47",
+      "expected": null,
+      "observed": "copy-or-period-review",
+      "source": "member-benefits-scraper",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "long-title",
+        "period-unconfirmed",
+        "upstream-validity-review"
+      ],
+      "sampledAt": "2026-12-16T20:40:57.038Z",
+      "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "instagram-ai-15ad174b3d97",
+      "fingerprint": "94d34fafa2e32ba2c9ffa3eef17e7c1fa18985e0edf65f83d362c125aadcccd2",
+      "expected": null,
+      "observed": "venue-verification-needed",
+      "source": "instagram-ai-agent",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "period-unconfirmed",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-16T20:40:57.038Z",
+      "reviewStatus": "awaiting-independent-human-label"
     }
   ],
   "regularRuns": [
@@ -1061,7 +1061,7 @@
   "evaluation": {
     "currentSamples": 50,
     "staleOrMissingSamples": 0,
-    "archivedSamples": 3671,
+    "archivedSamples": 3674,
     "independentlyReviewed": 0,
     "unsafeFormalReady": 0,
     "heldDespiteHumanApproval": 0,
@@ -62122,6 +62122,53 @@
       "sampledAt": "2026-12-16T19:50:25.834Z",
       "reviewStatus": "awaiting-independent-human-label",
       "supersededAt": "2026-12-16T20:20:18.789Z"
+    },
+    {
+      "id": "benefit-centre-detail-0bfb226965abddc0",
+      "fingerprint": "caab9845702e335272fd559b7854b0a73f61e7b672c2b859b9571929432680fc",
+      "expected": null,
+      "observed": "source-evidence-needed",
+      "source": "member-benefits-scraper",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-16T20:20:18.789Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-16T20:40:57.038Z"
+    },
+    {
+      "id": "benefit-drei-plus-e2c60b3e94b8cd10",
+      "fingerprint": "5787cc69e7889eefe4f256adbaa11ba5e0257c882dba731d73b9151b027bff1e",
+      "expected": null,
+      "observed": "copy-or-period-review",
+      "source": "member-benefits-scraper",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "long-title",
+        "period-unconfirmed",
+        "upstream-validity-review"
+      ],
+      "sampledAt": "2026-12-16T20:20:18.789Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-16T20:40:57.038Z"
+    },
+    {
+      "id": "instagram-ai-15ad174b3d97",
+      "fingerprint": "6e41052e93b23312a216d5ed96fb030d63b173f581599e8e556aac2f35c160fd",
+      "expected": null,
+      "observed": "venue-verification-needed",
+      "source": "instagram-ai-agent",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "period-unconfirmed",
+        "map-incomplete"
+      ],
+      "sampledAt": "2026-12-16T20:20:18.789Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-16T20:40:57.038Z"
     }
   ]
 }
