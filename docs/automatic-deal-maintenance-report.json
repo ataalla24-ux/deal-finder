@@ -1,11 +1,18 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-16T05:02:21.269Z",
-  "beforeCount": 75,
-  "afterCount": 75,
+  "checkedAt": "2026-12-16T11:43:06.952Z",
+  "beforeCount": 76,
+  "afterCount": 76,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "meta-ig-18103923725423977",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
+    },
     {
       "id": "meta-ig-18102211919690934",
       "reason": "copy-needs-grounded-review",
@@ -20,18 +27,31 @@
         "description",
         "dates"
       ]
+    },
+    {
+      "id": "g2-1hlgnly",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
+      ]
     }
   ],
   "newHides": 0,
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 75,
+    "assessedCount": 76,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 75,
+    "keptCount": 76,
     "assessments": [
+      {
+        "id": "meta-ig-18103923725423977",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
       {
         "id": "merchant-web-c56b9973b478dae84a34",
         "eligible": false,
@@ -488,15 +508,24 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 0,
+    "readyForModel": 2,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
   },
   "enrichment": [
+    {
+      "id": "meta-ig-18103923725423977",
+      "fields": [
+        "description"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
     {
       "id": "meta-ig-18102211919690934",
       "fields": [
@@ -512,9 +541,18 @@
         "description",
         "dates"
       ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-16T08:39:37.617Z",
-      "lastAttemptAt": "2026-12-15T08:39:37.617Z"
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-15T05:33:17.172Z"
+    },
+    {
+      "id": "g2-1hlgnly",
+      "fields": [
+        "title"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ]
 }
