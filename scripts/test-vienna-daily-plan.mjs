@@ -303,3 +303,18 @@ test('centre food pins are checked under the exact reviewed URL without transfer
     assert.equal(Boolean(plan.tasks[0].homepageMerchant),entry===website);
   }
 });
+
+test('positive ranking breaks ties without changing allocation, host holds or later coverage',()=>{
+  const data=base(sites(24));
+  data.inputs.outcomes={bonus:u=>u===home(24)?6:0};
+  const {plan,done}=run(data,blank(),start);
+  assert.deepEqual(plan.tasks.map(t=>t.url),[home(24)]);
+  const {plan:next}=prepare(data,done,at(1));
+  assert.equal(next.tasks.length,1);
+  assert.notEqual(next.tasks[0].url,home(24));
+  const held=blank();
+  held.websites[home(24)]={status:'deferred',checkedAt:stamp(-12),retryAt:stamp(12),httpStatus:429};
+  const missed=prepare(data,held,start).plan;
+  assert.equal(missed.tasks.length,1);
+  assert.notEqual(missed.tasks[0].url,home(24));
+});

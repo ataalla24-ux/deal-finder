@@ -252,12 +252,97 @@ function linkedInstagramProfiles($, pageUrl, profiles) {
   });
 }
 
-export function extractMerchantLinks(html, pageUrl, menuLink) {
+// A safe URL alone never proves that an offer exists. Neutral paths also
+// require a direct benefit or a clearly labelled promotion index on the observed parent.
+const infoPath = /^\/(?:(?:de|de-at|at|en)\/)?(?:news|neuigkeiten|neues|aktuell(?:es)?|blog|events?|beitr[aä]ge?|posts?|artikel|articles?|stories|seiten?|pages?|details?|produkte?|products?|highlights?|entdecken|vorteile|tipps|termine|er(?:oe|ö)ffnung)(?:\/|\.|$)/i;
+const activePath = /(?:^|[\/._-])(?:wp-admin|wp-json|wp-login|reserv\w*|order\w*|bestell\w*|buch\w*|book\w*|shop|tickets?|buy|kauf\w*|anmeld\w*|abmeld\w*|abbestellen|konto|einl[oö]e?s\w*|redeem|download\w*|subscribe|unsubscribe|aktivier\w*|activate|redirect|track(?:ing)?|sign[-_]?(?:in|out|up)|sso|register|registrier\w*|api|pay|basket|add|delete|remove|cancel|confirm|accept|claim|join|submit|send|apply|mitglied-werden|feed|preview|embed)(?=$|[\/._-])/i;
+const unsafeHref = /(?:^|\/)(?:\.|%2e){1,2}(?=\/|[?#]|$)|[\\\s\p{Cc}\p{Cf}]|^(?:https?:)?\/\/[^/]*@/iu;
+export function safeAttributedOfferUrl(value, website) {
+  if (typeof value !== 'string' || value.length > 2000 || unsafeHref.test(value)) return '';
+  const source = merchantCoverageWebsite(website, 'tracking');
+  const safe = merchantCoverageWebsite(value.split('#')[0], 'tracking');
+  if (!source || !safe || safe.replace(/\/$/, '') === source.replace(/\/$/, '')) return '';
+  const { origin, hostname, pathname } = new URL(safe);
+  if (origin !== new URL(source).origin || /^(?:www\.)?(?:login|account|admin|shop|auth|private|api|checkout|tracking|orders?|payments?|sso)\./i.test(hostname)
+    || pathname.replace(/%c3%[89ab][0-9a-f]/ig, '').includes('%')) return '';
+  const path = decodeURIComponent(pathname);
+  if (!/^\/(?:[\p{L}\d_-]+\/)*[\p{L}\d_-]+(?:\.html?|\.php|\.aspx?)?\/?$/iu.test(path) || activePath.test(path)) return '';
+  return canonicalOfferUrl(safe, source) || (infoPath.test(path) && !excludedMerchantPath.test(path) ? safe : '');
+}
+
+const hiddenHint = 'script,style,noscript,template,iframe,form,blockquote,del,s,[hidden],[inert],[aria-hidden=true i],'
+  + '.hidden,.d-none,.expired,.inactive,.sold-out,[data-status="expired" i],[data-status="inactive" i],[data-status="sold-out" i],'
+  + '[class*="comment" i],[class*="testimonial" i],[class*="sponsor" i],[class*="embed" i]';
+const invisibleHint = el => /(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|opacity\s*:\s*0(?:\.0+)?\s*(?:!important\s*)?(?:;|$))/i.test(el.attribs?.style || '');
+const hintCard = 'article,li,.card,.teaser,.promotion,.promo,.offer,.banner,[class*="-card"],[class*="-teaser"]';
+const hintHeading = 'h1,h2,h3,h4,h5,h6,[role="heading"]';
+
+// Only a single, closely associated link may inherit a card's heading or
+// terms. Do not copy content from a neighbouring item, nav or long article.
+function hintText(node, ignored) {
+  let count = 0, links = 0, text = '';
+  function visit(el) {
+    if (++count > 64 || links > 1 || text.length > 440) return;
+    if (el.type === 'text') { text += ' ' + el.data; return; }
+    if (el.type !== 'tag' || ignored.has(el)) return;
+    if (el.name === 'a' && el.attribs.href) links++;
+    for (const child of el.children) {
+      visit(child);
+      if (count > 64 || links > 1 || text.length > 440) break;
+    }
+  }
+  visit(node);
+  return count <= 64 && links === 1 && text.length <= 440 ? text.replace(/\s+/g, ' ').trim() : '';
+}
+
+const withdrawnHint = /\b(?:abgelaufen|ausverkauft|beendet|vorbei|nicht mehr|archiv|gewinnspiel|gewinnen|expired|sold out|kein\w*\s+(?:rabatt|angebot|aktion|gratis|geschenk))\b/i;
+const concreteHint = /\b(?:1\s*\+\s*1|2\s*(?:f[uü]e?r|for|x)\s*1|bogo)\b|(?:[-–−]\s*(?:[1-9]\d?|100)\s*%|\b(?:[1-9]\d?|100)\s*(?:%|€|euro)\s*(?:rabatt|g[uü]nstiger|sparen|preisnachlass|discount|off)\b)|\b\d{1,3}(?:[.,]\d{1,2})?\s*€\s*statt\s*\d/i;
+const freeHint = /\b(?:gratis|geschenkt|kostenlos(?:e[snrm]?)?|free)\b/i;
+const freeExclusion = /\b(?:wlan|wifi|wi-fi|lieferung|versand|delivery|download|park(?:platz|en))\b/i;
+const freeProduct = /kaffee|coffee|cappuccino|espresso|melange|matcha|\btee\b|drink|getränk|burger|pizza|pasta|pommes|kebab|kebap|döner|schnitzel|frühstück|breakfast|brunch|jause|brot|gebäck|semmel|croissant|kuchen|dessert|\beis\b|menü|menu|gericht|sandwich|sushi|ramen|snack|kostprobe|verkostung|bowl|lunch/i;
+const promoPath = /(?:^|[\/._-])(?:aktionen?|angebote?|deals?|specials?|offers?|rabatte?|happy[-_]?hour)(?:$|[\/._-])/i;
+export function safePromotionIndex(value, website) {
+  const safe=safeAttributedOfferUrl(value,website);
+  return Boolean(safe && /^\/(?:(?:de|de-at|at|en)\/)?(?:news|neuigkeiten|aktuell(?:es)?|blog|events|vorteile|highlights)\/?$/i.test(new URL(safe).pathname));
+}
+function rankedOffer(link, value, pageUrl, ignored) {
+  const url = safeAttributedOfferUrl(value, pageUrl);
+  if (!url) return;
+  const direct = [hintText(link[0], ignored), link.attr('aria-label'), link.attr('title')].filter(s => s && s.length <= 440);
+  const card = link.closest(hintCard);
+  const parent = link.parent();
+  const context = card.length ? card : parent.is('div,section') && parent[0].children.length <= 64 && parent.children(hintHeading).length === 1 ? parent : null;
+  const nearby = context ? hintText(context[0], ignored) : '';
+  const hints = [...direct, nearby];
+  if (hints.some(text => withdrawnHint.test(text) || isVorteilsclubDeal(text))) return;
+  const benefit = hints.findIndex(text => concreteHint.test(text)
+    || (freeHint.test(text) && !freeExclusion.test(text) && freeProduct.test(text)));
+  if (benefit >= 0) return { url, score: benefit < direct.length ? 100 : 90, kind: 'benefit' };
+  if (!canonicalOfferUrl(url, pageUrl)) {
+    if (safePromotionIndex(url,pageUrl) && direct.some(text=>
+      /^(?:(?:aktuelle|alle|unsere) )?(?:(?:eröffnungs|wochen|tages|rabatt|frühstücks)?aktionen|eröffnungsaktion|angebote|rabatte|deals|happy hour)$/i.test(text.trim())))
+      return {url,score:60,kind:'overview'};
+    return;
+  }
+  const kind = merchantBenefitKind(url);
+  if (kind === 'newsletter' || /\/gutscheine\/?$/i.test(new URL(url).pathname)) return { url, score: 15, kind: 'low' };
+  if (['promotion', 'happy-hour', 'opening'].includes(kind) || promoPath.test(new URL(url).pathname)
+    || direct.some(text => /\b(?:aktionen?|angebote?|rabatte?|deals?|happy hour)\b/i.test(text))) return { url, score: 75, kind: 'promotion' };
+  return { url, score: 45, kind: 'other' };
+}
+
+export function extractMerchantLinks(html, pageUrl, menuLink, options = {}) {
   const $ = load(html);
   // parse5 places template children in a detached fragment, outside closest().
   $('template').remove();
   const handles = new Set();
   const offers = new Set();
+  const ranked = options.enhanced === true ? new Map() : null;
+  const ignored = ranked && new WeakSet($(hiddenHint).toArray());
+  if (ignored) $('[style]').each((_, el) => { if (invisibleHint(el)) ignored.add(el); });
+  const nofollow = ranked && (options.noFollow===true || $('meta[name="robots" i][content]').toArray()
+    .some(el => /(?:^|[,\s])(?:none|nofollow)(?=$|[,\s])/i.test(el.attribs.content)));
+  const base = ranked && $('base[href]').first().attr('href');
   const social = { instagram: new Set(), facebook: new Set(), tiktok: new Set() };
   linkedInstagramProfiles($, pageUrl, social.instagram);
   $('a[href]').each((i, element) => {
@@ -284,12 +369,24 @@ export function extractMerchantLinks(html, pageUrl, menuLink) {
         const profile = merchantCoverageProfile(url.href, platform, 'tracking');
         if (profile && links.size < 10 && isProfileLink(platform)) links.add(profile);
       }
-      if (url.origin !== new URL(pageUrl).origin) return;
+      if (nofollow) return;
+      const target = base ? new URL(link.attr('href'), new URL(base, pageUrl)) : url;
+      if (target.origin !== new URL(pageUrl).origin) return;
       if (link.is('[download],[rel~="nofollow" i]') || link.closest('[hidden],[inert],template').length) return;
+      if (ignored && (unsafeHref.test(link.attr('href')) || link.is('[onclick],[ping],[rel~="sponsored" i],[rel~="ugc" i]')
+        || link.parents().addBack().toArray().some(el => ignored.has(el)))) return;
       if (menuLink && !link.closest('article,blockquote,[aria-hidden="true"]').length
         && !link.parents().addBack().filter('[style]').toArray().some(el =>
           /display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')))
-        && !/(?:^|\/)(?:\.|%2e){1,2}\//i.test(link.attr('href'))) menuLink(url.href);
+        && !/(?:^|\/)(?:\.|%2e){1,2}\//i.test(link.attr('href'))) menuLink(target.href);
+      if (ranked) {
+        const hint = rankedOffer(link, target.href, pageUrl, ignored);
+        if (hint) {
+          const key = hint.url.replace(/\/$/, '');
+          if (!ranked.has(key) || ranked.get(key).score < hint.score) ranked.set(key, hint);
+        }
+        return;
+      }
       if (offers.size >= 10) return;
       const offer = canonicalOfferUrl(url.href, pageUrl);
       if (offer && offer.replace(/\/$/, '') !== pageUrl.replace(/\/$/, '')
@@ -297,7 +394,9 @@ export function extractMerchantLinks(html, pageUrl, menuLink) {
     } catch {}
   });
   const socialLinks = Object.fromEntries(Object.entries(social).filter(([, urls]) => urls.size).map(([platform, urls]) => [platform, [...urls].sort()]));
-  return { handles: [...handles], offerUrls: [...offers].slice(0, 10), ...(Object.keys(socialLinks).length ? { socialLinks } : {}) };
+  const offerHints = ranked && [...ranked.values()].sort((a, b) => b.score - a.score).slice(0, 10);
+  return { handles: [...handles], offerUrls: offerHints ? offerHints.map(hint => hint.url) : [...offers].slice(0, 10),
+    ...(offerHints ? { offerHints } : {}), ...(Object.keys(socialLinks).length ? { socialLinks } : {}) };
 }
 
 const PROFILE_MAX_AGE = 45 * 86400000;

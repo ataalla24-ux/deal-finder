@@ -1,3 +1,6 @@
+import { linkReceipt } from '../scraper/vienna-yield-links.js';
+import { viennaYieldOutcomes } from '../scraper/vienna-yield-outcomes.js';
+import { measureYield } from '../scraper/vienna-yield-study.js';
 import { dailyCache } from '../scraper/vienna-daily-cache.js';
 import { recoveryMenuUrl } from '../scraper/vienna-recovery-targets.js';
 import { dailyIntake } from '../scraper/vienna-daily-intake.js';
@@ -173,6 +176,7 @@ export async function runDiscovery(options = {}) {
   const powerReport = read('docs/power-scraper-report.json', {});
   const inputs = {...(options.research ?? readResearchInputs(read))};
   if(daily) {
+    inputs.outcomes=viennaYieldOutcomes(read,now);
     inputs.hints ??= read('reviews/vienna-search-hints.json',{});
     inputs.discovery ??= read('docs/vienna-discovery-accounts.json',{});
   }
@@ -264,7 +268,7 @@ export async function runDiscovery(options = {}) {
       const task = tasks[cursor++];
       const { url } = task;
       const supplement = task.merchant ? task.merchant.researchSource && task.merchant : imported.get(url);
-      const pinned = task.lookup || task.centre || task.pinnedFood || supplement || task.route;
+      const pinned = task.linkPath || task.lookup || task.centre || task.pinnedFood || supplement || task.route;
       const clock=()=>daily && !options.now ? new Date() : now;
       const httpError=response=>Object.assign(sourceHttpError(response.status,response.headers?.['retry-after'],clock()),
         {hostWait:Boolean(response.headers?.['retry-after'])});
@@ -339,13 +343,18 @@ export async function runDiscovery(options = {}) {
         if (supplement && (!coveragePage || !matchesMerchantPage(page.body,supplement))) {
           throw new Error('Merchant identity unconfirmed');
         }
+        const enhanced=Boolean(daily && coveragePage===url && !task.pinnedFood && !task.route && !task.centre && !task.linkPath?.via);
+        const noFollow=/(?:^|[:,\s])(?:none|nofollow)(?=$|[,\s])/i.test(page.headers['x-robots-tag']||'');
+        const diagnostics=daily ? {} : undefined;
+        let hints;
         const retailReview = [];
         const retail = task.centre?.kind === 'retail'
           ? extractCentreRetailCards(page.body, { ...task.centre, url }, now, retailReview) : null;
         if (task.merchant) {
           // The final URL is the evidence URL; directory locations remain unverified leads.
-          offerState[url] = { checkedAt: now.toISOString(), lastSuccessfulAt: coveragePage ? now.toISOString() : previousCoverage.lastSuccessfulAt, status: 'ok',
-            deals: retail ? [] : extractMerchantOfferCandidates(page.body, { ...task, url: page.url }, now) };
+          if(enhanced) hints=extractMerchantLinks(page.body,page.url,null,{enhanced,noFollow}).offerHints;
+          offerState[url] = { ...(task.linkPath?{linkPath:task.linkPath}:{}), checkedAt: now.toISOString(), lastSuccessfulAt: coveragePage ? now.toISOString() : previousCoverage.lastSuccessfulAt, status: 'ok',
+            deals: retail ? [] : extractMerchantOfferCandidates(page.body, { ...task, url: page.url }, now, diagnostics) };
           offerPageCandidatesThisRun.push(...(retail?.deals || offerState[url].deals));
         } else {
           // A fresh exact merchant response supplies the source only. Never
@@ -353,16 +362,17 @@ export async function runDiscovery(options = {}) {
           const merchant = task.centre ? { name: task.centre.name, website: url,
             sourceUrl: url, observedAt: now.toISOString() } : task.homepageMerchant;
           const homepageDeals = !retail && merchant
-            ? extractMerchantOfferCandidates(page.body, { url: page.url, merchant, pageKind: 'homepage', recoveredHomepage:Boolean(task.route) }, now)
+            ? extractMerchantOfferCandidates(page.body, { url: page.url, merchant, pageKind: 'homepage', recoveredHomepage:Boolean(task.route) }, now, diagnostics)
             : [];
           // Replace the previous proof with this response. Empty pages must not
           // renew old offers; failed reads also replace the row below.
           const menuUrls=new Set();
-          const { handles, offerUrls, socialLinks } = extractMerchantLinks(page.body, page.url, daily ? link=>{
+          const { handles, offerUrls, socialLinks, offerHints } = extractMerchantLinks(page.body, page.url, daily ? link=>{
             if(menuUrls.size>=3) return;
             const menu=recoveryMenuUrl(link,page.url);
             if(menu && menu!==url) menuUrls.add(menu);
-          } : undefined);
+          } : undefined,{enhanced,noFollow});
+          hints=offerHints;
           const currentCoverage = coveragePage ? {
             lastSuccessfulAt: now.toISOString(), coverageLinkEvidence: coverageLinks({ handles, offerUrls, socialLinks,menuUrls:[...menuUrls] },
               coveragePage, now.toISOString(), 'same-merchant-host-response'),
@@ -370,6 +380,11 @@ export async function runDiscovery(options = {}) {
           state[url] = { checkedAt: now.toISOString(), policyVersion: 2, status: 'ok',
             handles, offerUrls, ...currentCoverage, homepageDeals };
           homepageCandidatesThisRun.push(...(retail?.deals || homepageDeals));
+        }
+        if(daily) {
+          const receipt=linkReceipt(task,page,hints,now);
+          if(receipt) targetState[url].linkReceipt=receipt;
+          if(Object.keys(diagnostics).length) targetState[url].rejected=diagnostics;
         }
         if (task.centre) targetState[url].centrePage = task.centre.kind;
         if (supplement) Object.assign(targetState[url], {researchLabel:supplement.researchLabel,
@@ -407,7 +422,11 @@ export async function runDiscovery(options = {}) {
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
-  if(daily) return finishDaily(ledger,reservation,completed,state,offerState,metrics);
+  if(daily) {
+    const out=finishDaily(ledger,reservation,completed,state,offerState,metrics);
+    measureYield({out,ledger,legacyHomes,legacyOffers,now,homepageMerchants,outcomes:inputs.outcomes});
+    return out;
+  }
   saveChecks(lookups,inputs,save,now);
   if(lookups.length){
     const changed=new Set(lookups.map(t=>t.lookup.v.id));

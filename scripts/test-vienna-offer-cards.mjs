@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { extractMerchantOfferCandidates, isMerchantWebsiteReview } from '../scraper/merchant-offer-discovery.js';
+
+const now = new Date('2026-12-16T13:00:00Z');
+const website = 'https://test-cafe.example/';
+const url = website + 'aktionen';
+const merchant = { name:'Cafe Wien', website, observedAt:now.toISOString() };
+const card = (inside, name = 'Pizza Margherita', cls = 'offer-card') =>
+  '<section class="' + cls + '"><h2>' + name + '</h2>' + inside + '</section>';
+const prices = '<del>14,90 €</del> <ins>9,50 €</ins><p>Mittwochs nur bei Abholung in Wien bis 24.12.2026.</p>';
+const read = (html, path = 'aktionen', diagnostics = {}, time = now) =>
+  extractMerchantOfferCandidates(html, { url:website + path, merchant, ...(path ? {} : { pageKind:'homepage' }) }, time, diagnostics);
+const schema = (overrides = {}, product = false) => {
+  const offer = { '@type':'Offer', url, name:'Pizza Margherita', priceCurrency:'EUR', price:'9.50',
+    validFrom:'2026-12-15', validThrough:'2026-12-24', ...overrides };
+  const entry = product ? { '@type':'Product', name:offer.name, url, offers:offer } : offer;
+  return '<script type="application/ld+json">' + JSON.stringify({ '@graph':[entry] }) + '</script>';
+};
+
+test('separate and adjacent struck-through prices stay bound to the named product and its terms', () => {
+  for (const path of ['aktionen', '', 'angebote', 'deals']) {
+    const rows = read(card(prices), path);
+    assert.equal(rows.length, 1, path);
+    const [row] = rows;
+    assert.ok(isMerchantWebsiteReview(row, now) && row.reviewRequired);
+    assert.equal(row.approvedAt, undefined);
+    assert.match(row.title, /Pizza Margherita 9,50 € statt 14,90 €/);
+    assert.deepEqual(row.evidence.merchantCard.comparison, { old:'14,90', sale:'9,50' });
+    assert.match(row.evidence.merchantCard.original, /14,90 € 9,50 €/);
+    assert.match(row.description, /Mittwochs nur bei Abholung/);
+    assert.equal(row.validUntil, '2026-12-24');
+    assert.equal(row.evidence.offerTiming.recurring, true);
+    assert.equal(row.evidence.contentHash, createHash('sha256').update(row.description).digest('hex'));
+    assert.equal(row.evidence.textSample, row.description);
+  }
+  assert.equal(read(card(prices.replaceAll('del>', 's>').replace('<ins>', '<span class="sale-price">').replace('</ins>', '</span>'))).length, 1);
+});
+
+test('reject mixed, reversed, stale, hidden and non-food offers with no fallback from a heading', () => {
+  for (const html of [
+    card(prices.replace('9,50', '14,90')), card(prices.replace('9,50', '15,50')),
+    card(prices.replace('9,50', '0,00')), card(prices.replace('9,50 €', '9,50 CHF')),
+    card(prices.replace(' <ins>', ' für Kinder <ins>')), card(prices.replace('9,50 €', '9,50')),
+    card(prices.replace('<del>', '<del hidden>')), card(prices.replace('24.12.', '14.12.')),
+    card(prices.replace('24.12.', '31.02.')), card(prices.replace('Wien', 'Wien, Aktion beendet')),
+    card(prices.replace('in Wien', 'nur in Graz')), card(prices, 'Bier'), card(prices, 'Shampoo'),
+    card(prices.replace('<ins>', '<ins class="expired">')), card(prices + '<h3>Pizza andere</h3>'),
+    card(prices + '<p>Oder Pasta um 10 €</p>'), card(prices + '<p>Gratis Pizza gewinnen!</p>'),
+    '<section style="opacity:0">' + card(prices) + '</section>', '<p>Gültig nur in Graz</p>' + card(prices),
+    card('<del>14,90 €</del>') + card('<ins>9,50 €</ins>'), card('<span>15 €</span>'),
+  ]) assert.deepEqual(read(html), [], html);
+  assert.deepEqual(read(card(prices),'newsletter'), []);
+  assert.equal(read(card(prices.replace('nur bei Abholung', 'nur mit Newsletter')),'newsletter').length,1);
+});
+
+test('structured offer periods require exact card, URL, visible dates and compatible prices', () => {
+  const dated = card(prices.replace('bis 24.12.2026.', '15.12.2026 – 24.12.2026.'));
+  for (const product of [false,true]) {
+    const [deal] = read(schema({}, product) + dated);
+    assert.equal(deal?.validFrom, '2026-12-15');
+    assert.equal(deal?.validUntil, '2026-12-24');
+    assert.equal(deal?.evidence.offerTiming.matchedText, '15.12.2026 – 24.12.2026');
+    assert.deepEqual(deal.missingFields, []);
+  }
+  for (const data of [{ price:'8' }, { priceCurrency:'USD' }, { validThrough:'2026-12-31' },
+    { priceValidUntil:'2026-12-25' }, { validFrom:'2026-12-01' }, { name:'Andere Pizza' },
+    { validThrough:'2026-02-31' }, { availability:'https://schema.org/OutOfStock' }, { url:website }]) {
+    assert.deepEqual(read(schema(data) + dated), [], JSON.stringify(data));
+  }
+  assert.deepEqual(read(schema() + card(prices.replace('bis 24.12.2026.', ''))), []);
+  assert.deepEqual(read(schema() + dated, 'aktionen', {}, new Date('2026-12-24T23:00:00Z')), []);
+  assert.deepEqual(read(schema() + schema() + dated), []);
+  assert.deepEqual(read(schema({ name:'20 % Rabatt auf Pizza in Wien' })), []);
+});
+
+test('visible named promotion supports a matching percentage in the image caption', () => {
+  const ad = card('<img src="/offer.jpg" alt="20 % Rabatt auf Pizza Margherita"><span>Aktion −20 % in Wien. Nur im Lokal bis 20.12.2026.</span>', 'Pizza Margherita', 'promo-banner');
+  const [deal] = read(ad);
+  assert.equal(deal?.evidence.merchantCard.bannerAlt, '20 % Rabatt auf Pizza Margherita');
+  assert.match(deal.description, /Nur im Lokal/);
+  assert.equal(deal.validUntil, '2026-12-20');
+  for (const html of [ad.replace('−20 %', '−30 %'), ad.replace('−20 %', ''), ad.replace('<img', '<img hidden'),
+    ad.replace('auf Pizza Margherita', 'auf Espresso'), ad.replace('20.12.2026', '10.12.2026'),
+    ad.replace('Aktion', 'Aktionsende'), ad.replace('Nur im Lokal','Aktion beendet'),
+    '<img src="pizza.jpg" alt="20 % Rabatt auf Pizza Margherita in Wien bis 20.12.2026.">']) {
+    assert.deepEqual(read(html), [], html);
+  }
+});
+
+test('a single card keeps weekly terms, does not confer dates or locations and records duplicates', () => {
+  const cardHtml = card('<span>20 % Rabatt</span><span>dienstags von 14–16 Uhr.</span>', 'Kaffee', 'promo-card');
+  const diagnostics = {};
+  const [row] = read(cardHtml + cardHtml, '', diagnostics);
+  assert.equal(row?.evidence.offerTiming.kind, 'recurring');
+  assert.deepEqual(row?.missingFields, ['Ort','Ablauf']);
+  assert.deepEqual(diagnostics, { duplicate:1 });
+});
+
+test('per-page diagnostics are optional, bounded and contain only aggregate categories', () => {
+  const diagnostics = {};
+  const html = [card(prices, 'Bier'), card(prices.replace('Wien','Graz').replace('in Graz','nur in Graz')),
+    card(prices.replace('24.12.', '14.12.'), 'Döner'), card(prices.replace('9,50', '15,00'), 'Kuchen'),
+    card(prices.replace('24.12.', '31.02.'), 'Burger'), card(prices.replace('Abholung','Abholung (ausverkauft)'), 'Sushi'),
+    '<article><h2>Gratis Shampoo im Advent</h2><p>In Wien bis 25.12.2026.</p></article>'].join('');
+  assert.deepEqual(read(html, 'aktionen', diagnostics), []);
+  assert.deepEqual(diagnostics, { policy:1, location:1, expired:1, benefit:1, date:1, inactive:1, product:1 });
+  read(card(prices), 'newsletter', diagnostics);
+  assert.equal(diagnostics.conditions, 1);
+  diagnostics.source = 999;
+  extractMerchantOfferCandidates('secret', { url:'https://other.example/aktion', merchant }, now, diagnostics);
+  assert.equal(diagnostics.source,999);
+  assert.deepEqual(read(card(prices), 'aktionen', {}), extractMerchantOfferCandidates(card(prices), {url,merchant}, now));
+});
+
+test('fresh evidence is checked again for review even on linked or cached cards', () => {
+  const dated = card(prices.replace('bis 24.12.2026.', '15.12.2026 – 24.12.2026.'));
+  const [deal] = read(schema() + dated);
+  assert.ok(isMerchantWebsiteReview(deal, now));
+  assert.equal(isMerchantWebsiteReview(deal, new Date('2026-12-24T23:00:00Z')), false);
+  for (const change of [d => d.description += ' Test', d => d.title = 'Pizza gratis',
+    d => d.evidence.merchantCard.comparison.sale = '6,90',
+    d => d.evidence.merchantCard.period.validUntil = '2027-01-01',
+    d => d.evidence.contentHash = 'a'.repeat(64), d => d.validUntil = '2027-01-01', d => d.reviewRequired = false]) {
+    const other = structuredClone(deal);
+    change(other);
+    assert.equal(isMerchantWebsiteReview(other, now), false);
+  }
+  for (const expiry of ['am 01.12.2026.', '01.12.–05.12.', 'bis 01.12.2026 oder bis 31.12.2026.', 'am 1. November']) {
+    assert.deepEqual(read(card(prices.replace('bis 24.12.2026.', expiry))), [], expiry);
+  }
+});

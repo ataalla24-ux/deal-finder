@@ -6,7 +6,7 @@ import { merchantPageObservation } from './merchant-offer-discovery.js';
 // Only the daily worker's static negatives are eligible. Bump when extraction,
 // identity, URL or admission rules change. A receipt is a consistency check,
 // not authority to fetch, publish or skip robots / moderation.
-const parserVersion = 1;
+const parserVersion = 2;
 const day = 86400000;
 const sha = value => createHash('sha256').update(value,'utf8').digest('hex');
 const digest = value => sha(JSON.stringify(value,(_,v) => {
@@ -20,7 +20,7 @@ const empty = array => Array.isArray(array) && !array.length;
 const list = (array,n,valid) => Array.isArray(array) && array.length<=n && array.every(valid);
 
 function context(task,supplement,now) {
-  if (!task || task.lookup || task.asPdf || !cleanUrl(task.url) || !(now instanceof Date) || !Number.isFinite(+now)) return;
+  if (!task || task.linkPath || task.lookup || task.asPdf || !cleanUrl(task.url) || !(now instanceof Date) || !Number.isFinite(+now)) return;
   const { checkedAt, dueAt, ...source } = task;
   const home = !task.merchant;
   const merchant = task.merchant || task.homepageMerchant || task.centre;
@@ -79,7 +79,7 @@ function cacheable(page,ctx) {
   const h=page?.headers;
   if (page?.url!==ctx.url || !h || h['content-range'] || h.location || h['set-cookie']
     || /(?:private|no-store)/i.test(h['cache-control']||'') || /\*/.test(h.vary||'')
-    || /noarchive|nosnippet/i.test(h['x-robots-tag']||'') || h['retry-after']
+    || /noarchive|nosnippet|nofollow|none/i.test(h['x-robots-tag']||'') || h['retry-after']
     || (h['content-encoding'] && !/^identity$/i.test(h['content-encoding']))) return false;
   if (page.status===304) return (page.body===undefined || page.body==='')
     && (!h['content-type'] || /^text\/html(?:\s*;|$)/i.test(h['content-type']));

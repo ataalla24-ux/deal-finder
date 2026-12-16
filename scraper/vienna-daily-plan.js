@@ -1,3 +1,4 @@
+import { extendedLinks, linkRank } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
 import { merchantBenefitKind, sameResearchProof } from './vienna-merchant-discovery.js';
 import { selectMerchantOfferPages, merchantPageDueAt } from './merchant-offer-discovery.js';
@@ -207,14 +208,21 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     homes.push(next);
   }
   const offers=selectMerchantOfferPages(directory,state,offerState,now,0,powerReport,[],{
-    daily:true,allowPage:(url,m)=>owners.has(m.website) && eligible(url) && research.allowed(url,m)
+    daily:true,
+    extensions:(m,site)=>!owners.has(m.website) || pinnedPaths.has(pathKey(m.website)) ? new Map()
+      : extendedLinks(site,m,now,u=>offerState[u],u=>eligible(u) && research.allowed(u,m)
+        && !centre.managedPath(u) && !power.has(pathKey(u)) && (u===m.website || !groups.has(pathKey(u)))),
+    allowPage:(url,m)=>owners.has(m.website) && eligible(url) && research.allowed(url,m)
       && !groups.has(pathKey(url)) && !touched.has(pathKey(url))
       && (!m.researchSource || sameResearchProof(m,state[m.website])),
   });
   const distinctOffers=[...new Map(offers.map(t=>[pathKey(t.url),centre.managedPath(t.url)?{...t,pinnedFood:true}:t])).values()];
   report.remaining=homes.length;
   report.offersDue=distinctOffers.length;
-  const pending=[...homes,...distinctOffers];
+  // Keep the original daily assignment. New discovery uses only the bounded
+  // spare share and never consumes a regular homepage or due retry slot.
+  const extensions=distinctOffers.filter(t=>t.linkPath);
+  const pending=[...homes,...distinctOffers.filter(t=>!t.linkPath)];
   const parents=new Set(Object.values(offerState).flatMap(row=>row.status==='ok'
     && Date.parse(row.checkedAt)>=+now-8*86400000 ? (row.deals||[]).map(d=>d.evidence?.directoryLead?.website) : []));
   const load=new Map();
@@ -222,8 +230,12 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   function rank(task) {
     const row=(task.merchant?offerState:state)[task.url];
     const kind=task.benefitKind||merchantBenefitKind(task.url);
-    const priority=parents.has(task.url)&&!row?.coverageLinkEvidence?5:['happy-hour','promotion','lunch'].includes(kind)?4:
-      task.merchant || /\/(?:aktionen|angebote|specials)\/?$/i.test(task.url)?3:signal(row)?2:task.homepageMerchant?.discoveryPriority?1:0;
+    const score=task.linkScore || (task.merchant && linkRank(state[task.merchant.website],task.merchant,task.url,now));
+    const base=parents.has(task.url)&&!row?.coverageLinkEvidence?110:score ||
+      (['happy-hour','promotion','lunch','opening'].includes(kind)?75:
+        /\/(?:aktionen|angebote|specials)\/?$/i.test(task.url)?70:
+        ['newsletter','coupons'].includes(kind)?15:task.merchant?45:signal(row)?35:task.homepageMerchant?.discoveryPriority?25:10);
+    const priority=base+(inputs.outcomes?.bonus(task.url)||0);
     return {task,paths:load.get(siteHost(task.url)),priority,at:Date.parse(row?.checkedAt)||0};
   }
   // Distribute the remaining queue across the hours actually left. Missed
@@ -278,7 +290,14 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   menus.sort((a,b)=>(Date.parse(state[a.url]?.checkedAt)||0)-(Date.parse(state[b.url]?.checkedAt)||0)
     || a.url.localeCompare(b.url));
   let spare=Math.floor(cap/20)-report.recovery.selected;
-  for(const menu of menus) {
+  const more=extensions.map(rank).sort((a,b)=>b.priority-a.priority || a.at-b.at || a.task.url.localeCompare(b.task.url));
+  // Leave opportunities for menu discovery even on busy days.
+  const supplemental=[];
+  for(let i=0;i<Math.max(more.length,menus.length);i++) {
+    if(more[i]) supplemental.push(more[i].task);
+    if(menus[i]) supplemental.push(menus[i]);
+  }
+  for(const menu of supplemental) {
     if(spare<=0 || tasks.length>=cap) break;
     const host=siteHost(menu.url);
     if(used.has(host)) continue;
@@ -286,6 +305,8 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     used.add(host);
     spare--;
   }
+  report.linkDiscovery={due:extensions.length,selected:tasks.filter(t=>t.linkPath).length,
+    details:tasks.filter(t=>t.linkPath?.via).length};
   for(const task of tasks) if(task.route) increment(alternate.planned,task.route.kind);
   report.reopened={eligible:freed.length,selected:tasks.filter(t=>t.reopenedAt).length,
     sinceLastPlan:freed.filter(r=>justReleased(r.task)).length,selectedSinceLastPlan:tasks.filter(justReleased).length,
@@ -370,6 +391,7 @@ export function stableDeals(row,previous,at) {
       && d.evidence?.contentHash && d.evidence.contentHash===deal.evidence?.contentHash
       && d.title===deal.title && d.validUntil===deal.validUntil && d.validFrom===deal.validFrom && d.validOn===deal.validOn
       && d.evidence.weekdaySourceText===deal.evidence.weekdaySourceText
+      && JSON.stringify(d.evidence.linkPath)===JSON.stringify(deal.evidence.linkPath)
       && d.evidence.recoveredHomepage===deal.evidence.recoveredHomepage
       && d.evidence.benefitKind===deal.evidence.benefitKind
       && (!d.evidence.weekdaySourceText || today(d.evidence.checkedAt,at))

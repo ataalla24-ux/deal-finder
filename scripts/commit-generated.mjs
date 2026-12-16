@@ -133,6 +133,8 @@ const VIENNA_DAILY_INPUTS = [
   '.github/workflows/vienna-daily-websites.yml', 'scripts/vienna-daily-trigger.mjs',
   'scraper/vienna-location-research.js', 'scraper/vienna-merchant-discovery.js',
   'scraper/merchant-offer-discovery.js', 'scraper/merchant-source-recovery.js',
+  'scraper/merchant-offer-cards.js', 'scraper/vienna-yield-links.js',
+  'scraper/vienna-yield-outcomes.js', 'scraper/vienna-yield-study.js',
   'scraper/source-http-policy.js', 'scraper/deal-moderation-utils.js',
   'scraper/vienna-daily-intake.js', 'scraper/centre-merchant-pages.js', 'scraper/centre-merchant-catalog.js',
   'scraper/power-food-extraction.js', 'scraper/deal-discovery-policy.js',

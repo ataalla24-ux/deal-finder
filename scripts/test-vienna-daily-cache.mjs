@@ -93,7 +93,7 @@ test('changed identity, branch, parsing version, task, URL, link or extracted ev
     miss(prior,{task:{...task,homepageMerchant:{...merchant,...change}}});
   for(const change of [{lookup:{}},{asPdf:true},{url:url+'other'},{merchant},{curated:true},{benefitKind:'lunch'},
     {centre:{name:'Elfenhaus',kind:'retail',website:url}},{homepageMerchant:null}]) miss(prior,{task:{...task,...change}});
-  for(const change of [{dailyCache:undefined},{dailyCache:{...prior.dailyCache,version:2}}, {offerHash:'other'},
+  for(const change of [{dailyCache:undefined},{dailyCache:{...prior.dailyCache,version:prior.dailyCache.version+1}}, {dailyCache:{...prior.dailyCache,version:1}}, {offerHash:'other'},
     {dailyCache:{...prior.dailyCache,html:'f'.repeat(64)}},{etag:'"changed"'},{validatorUrl:url+'other'},
     {coverageLinkEvidence:{...prior.coverageLinkEvidence,socialLinks:{instagram:[]}}},{handles:['unrelated']},
     {policyVersion:1},{unchangedChecks:8},{checkedAt:at(1).toISOString()}]) miss({...prior,...change});
