@@ -32,7 +32,253 @@ const birthdayFinder = `
         </section>
 `;
 
+function decemberGuide(data) {
+  const visual = blogVisual(data.slug);
+  return {
+    ...data, headline: data.title, dealPage: true,
+    jump: [data.sections[0][0], data.topic === 'ratgeber' ? 'Reisetermine vergleichen' : 'Details ansehen'],
+    published: '2026-12-16', publishedLabel: '16. Dezember 2026',
+    modified: '2026-12-16', modifiedLabel: '16. Dezember 2026',
+    image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
+    related: [...data.related, ['Aktuelle Angebote in Wien', '/angebote-wien-heute.html']],
+  };
+}
+
+// Preserve the reviewed itinerary, not a volatile fare or a future feed snapshot.
+const winterFlights = [
+  ['LIS', 'Lissabon', '2027-01-09', '2027-01-15'],
+  ['CRL', 'Charleroi', '2027-01-11', '2027-01-16'],
+  ['MLA', 'Malta', '2027-01-11', '2027-01-15'],
+  ['FCO', 'Rom Fiumicino', '2027-01-14', '2027-01-16'],
+  ['ALC', 'Alicante', '2027-01-14', '2027-01-16'],
+  ['KRK', 'Krakau', '2027-01-15', '2027-01-18'],
+  ['EIN', 'Eindhoven', '2027-01-25', '2027-01-27'],
+  ['EDI', 'Edinburgh', '2027-01-25', '2027-01-30'],
+  ['MXP', 'Mailand Malpensa', '2027-01-27', '2027-02-01'],
+  ['SKG', 'Thessaloniki', '2027-01-28', '2027-01-31'],
+  ['DUB', 'Dublin', '2027-02-03', '2027-02-05'],
+  ['PFO', 'Paphos', '2027-02-04', '2027-02-08'],
+  ['BCN', 'Barcelona', '2027-02-06', '2027-02-10'],
+  ['LCA', 'Larnaka', '2027-02-07', '2027-02-12'],
+  ['MAD', 'Madrid', '2027-02-10', '2027-02-16'],
+];
+function winterFlightTable(month) {
+  const date = value => value.slice(5).split('-').reverse().join('.') + '.';
+  const rows = winterFlights.filter(([, , out]) => out.startsWith(month)).map(([code, city, out, back]) => {
+    const url = new URL('https://www.ryanair.com/gb/en/trip/flights/select');
+    url.search = new URLSearchParams({ adults: '1', teens: '0', children: '0', infants: '0',
+      originIata: 'VIE', destinationIata: code, dateOut: out, dateIn: back, isReturn: 'true', discount: '0', promoCode: '' });
+    const nights = (Date.parse(back) - Date.parse(out)) / 86400000;
+    return `<tr data-valid-through="${out}T00:00:00+01:00"><th scope="row"><a href="${escapeHtml(url.href)}" rel="noopener" data-track="deal_outbound">${escapeHtml(city)} (${code})</a></th><td>${date(out)}</td><td>${date(back)}</td><td>${nights}</td></tr>`;
+  });
+  return `<div class="table-scroll" role="region" aria-label="Ryanair ab Wien, ${month === '2027-01' ? 'Jänner' : 'Februar'} 2027" tabindex="0"><table><thead><tr><th scope="col">Ziel ab Wien</th><th scope="col">Hin</th><th scope="col">Zurück</th><th scope="col">Nächte</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+
 const dailyGuides = [
+  decemberGuide({
+    slug: 'dermann-coca-cola-weihnachtstruck-wien-liesing', topic: 'freizeit', expires: '2026-12-18T23:59:59+01:00',
+    title: 'Coca-Cola Weihnachtstruck Wien: DerMann am 18.12.',
+    meta: 'Der Coca-Cola Weihnachtstruck kommt am 18. Dezember 2026 ab 16 Uhr zu DerMann in Wien-Liesing. Adresse, 4+1 auf Bällchen und Tipps für Familien.',
+    eyebrow: '1230 Wien · Freitag, 18. Dezember',
+    intro: 'Am Freitag hält der Coca-Cola Weihnachtstruck bei DerMann in der Perfektastraße 100. Wer den Ausflug mit einer Jause verbinden möchte, bekommt beim Kauf von vier Topfen- oder Nougatbällchen ein fünftes dazu.',
+    sections: [
+      ['angebot', 'Wann und wo steht der Weihnachtstruck in Wien?', '<p>In der <strong>Perfektastraße 100, 1230 Wien</strong>, ist der Truck am 18. Dezember 2026 ab 16 Uhr angekündigt. Plane den Besuch für diesen Standort und nicht für eine andere DerMann-Filiale. Eine gesonderte Ankunftszeit oder eine verlässliche Endzeit nennt die Bäckerei im Beitrag nicht. Für einen späten Abstecher frag deshalb am besten vorher nach.</p>'],
+      ['bedingungen', 'Fünf Bällchen kaufen und vier bezahlen', '<p>Zur Wahl stehen Topfen- und Nougatbällchen. Bei fünf gleich teuren Stück sparst du mit der Aktion ein Fünftel gegenüber dem Kauf von fünf einzelnen. Wenn ihr verschiedene Sorten wollt, fragt zuerst, ob ihr die vier gekauften Stück mischen dürft. Ein Europreis steht in der Ankündigung nicht.</p><p>Auch Punsch und Zimtschnecken sind angekündigt, gehören aber nicht zum 4+1-Angebot. Die Ankündigung knüpft nur das fünfte Bällchen an den Einkauf.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.instagram.com/reel/Dgkzm5FifCv/" rel="noopener" data-track="deal_outbound">Ankündigung von DerMann</a>. Die Angaben zur Jause stammen aus dem gespeicherten Beitrag vom 5. Dezember. <a href="https://www.coca-cola.com/at/de/legal/teilnahmebedingungen-dermann" rel="noopener">Coca-Cola Österreich</a> bestätigt Datum und Adresse des Stopps. Das dort beschriebene Gewinnspiel ist eine eigene Aktion.</p>'],
+    ],
+    faqs: [
+      ['Gilt 4+1 in allen Filialen?', 'Der Hinweis bezieht sich auf den Truck-Stopp in Liesing. Für andere Filialen ist die Aktion damit nicht belegt.'],
+      ['Gibt es den Punsch gratis?', 'Ein Gratisgetränk wird in der Ankündigung nicht zugesagt.'],
+    ],
+    related: [['Liesing entdecken', 'liesing-1230-wien-angebote.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
+  }),
+  decemberGuide({
+    slug: 'topf-deckel-fleischmarkt-gratis-suppe-wien', topic: 'essen', expires: '2026-12-18T15:00:00+01:00',
+    title: 'Topf & Deckel Wien: gratis Suppe oder Getränk zum Lunch',
+    meta: 'Lunch am Fleischmarkt 28, 1010 Wien: Bei Topf & Deckel gibt es zur Hauptspeise bis 18. Dezember eine Suppe oder ein Getränk gratis. Zeiten und Bedingungen.',
+    eyebrow: '1010 Wien · Mittagspause',
+    intro: 'Bei Topf & Deckel am Fleischmarkt bekommst du zu deiner Hauptspeise eine Suppe oder ein Getränk dazu. Die Eröffnungsaktion gilt nur in dieser Filiale und endet mit dem Mittagsgeschäft am Freitag, 18. Dezember 2026.',
+    sections: [
+      ['angebot', 'Lunch zwischen Schwedenplatz und Stubentor', '<p>Die neue Filiale liegt am <strong>Fleischmarkt 28, 1010 Wien</strong>. Vom Schwedenplatz sind es laut Betreiber rund drei Gehminuten. Geöffnet ist für das Mittagessen von Montag bis Freitag, 11 bis 15 Uhr. Am Donnerstag, 17. Dezember, und Freitag, 18. Dezember, kannst du die Aktion noch nutzen.</p>'],
+      ['bedingungen', 'Was du an der Theke bestellst', '<p>Wähle zuerst ein Hauptgericht von der wechselnden Tageskarte. Sag beim Bestellen, welche Zugabe du möchtest. Für eine warme Vorspeise nimmst du die Suppe, für ein schnelles Essen zum Mitnehmen bietet sich das Getränk an. Prüfe vor dem Bezahlen, dass nur das Hauptgericht und deine weiteren Extras berechnet werden.</p><p>Der Preis hängt von deiner Hauptspeise ab. Es gibt keinen pauschalen Menüpreis für die Eröffnung und keine Zusage, dass du beide Extras kostenlos erhältst. Welche Getränke dazugehören, fragst du am besten direkt an der Ausgabe.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://topfdeckel.at/standorte/fleischmarkt" rel="noopener" data-track="deal_outbound">Filialseite von Topf &amp; Deckel</a>. Adresse, Öffnungszeiten, Zugabe und letzter Aktionstag stehen auf der Seite des Standorts. Der Newsletter-Vorteil ist davon getrennt.</p>'],
+    ],
+    faqs: [
+      ['Gilt die Aktion auch in der Schottengasse?', 'Nein. Die Eröffnungsaktion gilt ausdrücklich nur am Fleischmarkt.'],
+      ['Kann ich die Gratis-Suppe online auswählen?', 'Onlinebestellung ist möglich. Ob die Zugabe bei Abholung oder Lieferung automatisch enthalten ist, bestätigt die Filialseite nicht.'],
+    ],
+    related: [['Mehr Angebote im 1. Bezirk', 'innere-stadt-1010-wien-angebote.html'], ['Mittagessen unter 10 €', 'guenstig-essen-wien.html']],
+  }),
+  decemberGuide({
+    slug: 'nuje-mittagsmenue-espresso-1-euro-wien', topic: 'kaffee', expires: '2026-12-18T14:00:00+01:00',
+    title: 'Nuje Wien: Espresso um 1 € zum Mittagsmenü in Penzing',
+    meta: 'Nuje in 1140 Wien: Mittagsmenü vom 14. bis 18. Dezember 2026 ab 11,90 € plus Espresso um 1 €. Preise für Donnerstag und Freitag, Uhrzeit und Adresse.',
+    eyebrow: '1140 Wien · Italienische Mittagspause',
+    intro: 'Beim italienischen Mittagessen in der Märzstraße kostet der Espresso diese Woche einen Euro zusätzlich. Wer am Freitag kommt, zahlt für das Menü mehr als am Donnerstag. Hier sind die Gesamtpreise für beide Tage.',
+    sections: [
+      ['angebot', 'Wo und wann läuft das Mittagsmenü?', '<p>Nuje nennt die <strong>Märzstraße 138, 1140 Wien</strong>, und ein Zeitfenster von 11:30 bis 14 Uhr. Die Wochenkarte gilt von Montag, 14. Dezember, bis Freitag, 18. Dezember 2026. Für das Wochenende oder die Woche darauf lässt sich daraus kein Preis ableiten.</p>'],
+      ['bedingungen', 'Menü mit Kaffee: 12,90 € oder 13,90 €', '<p><strong>Montag bis Donnerstag:</strong> 11,90 € für das Menü plus 1 € für den Espresso ergeben 12,90 €. <strong>Freitag:</strong> 12,90 € für das Menü und 1 € für den Kaffee ergeben 13,90 €. Der Freitagsaufschlag betrifft das Essen, nicht den Espresso.</p><p>Die kleine hausgemachte Limonade steht mit 1,90 € in der Ankündigung. Nimmst du beides zum Essen, kommst du am Donnerstag auf 14,80 € und am Freitag auf 15,80 €. Schau vor der Bestellung nach, welches Gericht heute auf der Wochenkarte steht.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.instagram.com/p/Dg5uXzcCKkG/" rel="noopener" data-track="deal_outbound">Wochenmenü von Nuje</a>. Grundlage ist die bei FreeFinder gespeicherte Wochenankündigung vom 13. Dezember. Die Summen sind aus den dort genannten Einzelpreisen berechnet.</p>'],
+    ],
+    faqs: [
+      ['Kostet ein Espresso allein ebenfalls 1 €?', 'Die Preisangabe steht beim Wochenmenü. Ein eigener Ein-Euro-Tarif außerhalb der Mittagszeit ist nicht bestätigt.'],
+      ['Was kostet das Essen am Freitag ohne Kaffee?', 'Für Freitag, 18. Dezember, ist das Mittagsmenü mit 12,90 € angekündigt.'],
+    ],
+    related: [['Mehr in Penzing', 'penzing-1140-wien-angebote.html'], ['Gratis Kaffee in Wien', 'gratis-kaffee-wien.html']],
+  }),
+  decemberGuide({
+    slug: 'freiherz-wien-kinder-essen-gratis-sonntag', topic: 'essen', expires: '2026-12-27T17:00:00+01:00',
+    title: 'Freiherz Wien: Kinder essen sonntags gratis am Campus',
+    meta: 'Kinder bis 12 essen im Freiherz am Uni-Campus Wien am 20. und 27. Dezember von 12 bis 17 Uhr gratis mit. Was Begleitpersonen bestellen müssen.',
+    eyebrow: '1090 Wien · Familienessen',
+    intro: 'Am 20. und 27. Dezember 2026 gibt es im Freiherz am Wiener Uni-Campus eine Kinderspeise pro Kind bis zwölf Jahre kostenlos. Die Begleitpersonen müssen ebenfalls etwas zu essen bestellen.',
+    sections: [
+      ['angebot', 'Die beiden Sonntage im Dezember', '<p>Das Freiherz liegt im <strong>Hof 1 am Campus der Universität Wien, Alser Straße 4, 1090 Wien</strong>. Das Zeitfenster für den Familientag ist jeweils von 12 bis 17 Uhr. Für den 20. Dezember bietet sich ein Mittagessen vor dem Adventspaziergang an. Der 27. Dezember liegt bereits nach Weihnachten, aber noch im angekündigten Zeitraum bis Monatsende. Kläre für die Feiertagswoche vorab, ob das Lokal regulär geöffnet hat.</p>'],
+      ['bedingungen', 'Was zählt als kostenlose Kinderspeise?', '<p>Die Ankündigung spricht von einer Kinderspeise pro Kind, nicht von einem beliebigen Gericht der Erwachsenenkarte. Lass dir beim Bestellen zeigen, welche Gerichte dazugehören. Getränke und Nachspeisen sind nicht ausdrücklich eingeschlossen.</p><p>Bei zwei Kindern im passenden Alter sieht die Ankündigung je eine Kinderspeise vor. Wie viele erwachsene Begleitpersonen bei größeren Gruppen mitbestellen müssen, ist nicht näher beschrieben. Frag deshalb bei der Reservierung nach und gib die Zahl der Kinder gleich an.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.instagram.com/p/DgfikGWMXMf/" rel="noopener" data-track="deal_outbound">Familientag im Freiherz</a>. Grundlage ist die gespeicherte Ankündigung des Lokals vom 3. Dezember. Sie nennt alle Sonntage bis Ende Dezember, keine Verlängerung für Jänner.</p>'],
+    ],
+    faqs: [
+      ['Reicht ein Kaffee für die Begleitung?', 'Nein. Laut Ankündigung sollen die Begleitpersonen ebenfalls Speisen bestellen.'],
+      ['Gilt das auch für Zwölfjährige?', 'Angekündigt ist die Aktion für Kinder bis einschließlich zwölf Jahre.'],
+    ],
+    related: [['Alsergrund mit Kindern', 'alsergrund-1090-wien-angebote.html'], ['Kindergerichte in Kagran', 'napoleon-kinder-happy-hour-wien.html']],
+  }),
+  decemberGuide({
+    slug: 'vamos-doener-wien-20-prozent-schwedenplatz', topic: 'essen', expires: '2027-01-31T23:59:59+01:00',
+    title: 'Vamos Döner Wien: 20 % Rabatt am Franz-Josefs-Kai',
+    meta: '20 % bei Vamos Döner nahe Schwedenplatz in 1010 Wien bis Ende Jänner 2027: Adresse, Rechenbeispiele und was vor der Bestellung zu klären ist.',
+    eyebrow: '1010 Wien · Döner am Schwedenplatz',
+    intro: 'Bei Vamos Döner am Franz-Josefs-Kai 27 sind bis Ende Jänner 20 Prozent Rabatt angekündigt. Anders als bei einem Schülerangebot richtet sich die Aktion laut Beitrag auch an Gäste ohne Ausweis für Schule oder Uni.',
+    sections: [
+      ['angebot', 'Wer bekommt die 20 Prozent?', '<p>Die Ankündigung nennt Mitarbeitende, Studierende und Gäste ausdrücklich. Sie bezieht sich auf den Besuch bei <strong>Vamos Döner, Franz-Josefs-Kai 27, 1010 Wien</strong>. Wer am Schwedenplatz unterwegs ist, kann vor Ort nach dem Rabatt fragen. Ein Code oder eine bestimmte Uhrzeit steht nicht im Beitrag.</p>'],
+      ['bedingungen', 'So rechnest du den Preis an der Theke nach', '<p>Teile den regulären Betrag durch fünf: Das ist deine Ersparnis. Bei einer rabattfähigen Bestellung um 7,50 € sind das 1,50 € weniger, du zahlst also 6 €. Bei 10 € wären es 8 €. Das sind Rechenbeispiele, keine abgelesenen Menüpreise.</p><p>Bestellst du zusätzlich ein Getränk oder ein Menü, kläre vorher, welche Positionen zählen. Ein Abschlag auf den Besuch ist keine Bestätigung für die Preise bei einem Lieferdienst. Wenn du zwischen zwei Angeboten wählst, vergleiche den Endpreis für dieselbe Bestellung.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.instagram.com/reel/DgiRNpSR4SP/" rel="noopener" data-track="deal_outbound">Ankündigung zu Vamos Döner</a>. Adresse, Prozentsatz und Zeitraum stammen aus dem bei FreeFinder gespeicherten Beitrag vom 4. Dezember 2026. Die genaue Produktauswahl wurde nicht vor Ort geprüft.</p>'],
+    ],
+    faqs: [
+      ['Brauche ich einen Studierendenausweis?', 'Die Ankündigung schließt ausdrücklich auch andere Gäste ein.'],
+      ['Bis wann ist der Rabatt angekündigt?', 'Im Dezember-Beitrag steht Ende Jänner, also der 31. Jänner 2027. Eine Verlängerung ist nicht bestätigt.'],
+    ],
+    related: [['Günstiger Döner in Wien', 'guenstig-doener-wien.html'], ['Weitere Angebote in 1010', 'innere-stadt-1010-wien-angebote.html']],
+  }),
+  decemberGuide({
+    slug: 'schueler-doener-waehringer-strasse-1090-wien', topic: 'essen',
+    title: 'Schüler-Döner in 1090 Wien: 4,95 € ab 14 Uhr',
+    meta: 'Währinger Straße 9: Hühner-Döner um 4,95 € oder Steak-Döner um 5,95 € für Schüler, die dem Account folgen. Uhrzeit und Bedingungen der Weihnachtsaktion.',
+    eyebrow: '1090 Wien · Weihnachtsaktion',
+    intro: 'Nach der Schule noch einen Döner holen? In der Währinger Straße 9 sind ab 14 Uhr zwei Schülerpreise angekündigt. Dafür reicht es nicht, zur richtigen Uhrzeit vorbeizukommen: Du musst auch dem Account der Aktion folgen.',
+    sections: [
+      ['angebot', 'Zwei Dönerpreise in der Währinger Straße', '<p><strong>Hühner-Döner: 4,95 €. Steak-Döner: 5,95 €.</strong> Für einen Euro Aufpreis kannst du also die Steak-Variante nehmen. Wenn ihr zu zweit je einen unterschiedlichen Döner bestellt und beide die Voraussetzungen erfüllt, zahlt ihr zusammen 10,90 €. Ein Getränk ist nicht als Teil des Preises genannt.</p>'],
+      ['bedingungen', 'Was du vor dem Besuch prüfen solltest', '<p>Öffne den verlinkten Originalbeitrag und prüfe, ob der Anbieter die Weihnachtsaktion noch anbietet. Ein letzter Aktionstag und die genauen Wochentage fehlen. Die Adresse lautet <strong>Währinger Straße 9, 1090 Wien</strong>. Die Uhrzeit ab 14 Uhr ist der Beginn des Schülerpreises, keine Angabe zur Öffnungszeit des Lokals.</p><p>Halte das Profil und vorsichtshalber deinen Schülerausweis bereit. Welche Form des Nachweises verlangt wird, geht aus der Ankündigung nicht hervor. Kläre vor dem Bestellen, ob du den Preis bekommst.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.instagram.com/reel/DhAdRYdN02-/" rel="noopener" data-track="deal_outbound">Originalbeitrag zur Schüleraktion</a>. Bei FreeFinder liegt die Ankündigung vom 16. Dezember 2026 vor. Die Weihnachtsaktion hat kein bestätigtes Enddatum. Frag vor einem längeren Anfahrtsweg nach, ob sie noch läuft.</p>'],
+    ],
+    faqs: [
+      ['Gilt der Dönerpreis auch für Studierende?', 'Genannt sind Schülerinnen und Schüler. Eine Ausweitung auf Studierende ist nicht bestätigt.'],
+      ['Muss ich dem Account folgen?', 'Ja, die Ankündigung nennt das Folgen ausdrücklich als Voraussetzung.'],
+    ],
+    related: [['Dönerpreise in Wien vergleichen', 'guenstig-doener-wien.html'], ['Weitere Schülerangebote bei Smash King', 'smash-king-schueler-dueruem-wien-favoriten.html']],
+  }),
+  decemberGuide({
+    slug: 'griessinger-wien-griessbrei-mini-bowls', topic: 'essen',
+    title: 'Grießinger Wien: 3 Mini-Bowls Grießbrei um 9,90 €',
+    meta: 'Grießbrei in der Heinestraße 3 in Wien-Leopoldstadt: drei Mini-Bowls um 9,90 € oder eine um 3,50 € im Schülerangebot. Was sich für wen lohnt.',
+    eyebrow: '1020 Wien · Süßes in der Leopoldstadt',
+    intro: 'Wer bei Grießinger erstmals verschiedene kleine Portionen Grießbrei probieren will, findet in einer Wiener Gastro-Empfehlung zwei Preisangaben. Das Dreierset kostet demnach 9,90 €, die einzelne Mini-Bowl für Schülerinnen und Schüler 3,50 €.',
+    sections: [
+      ['angebot', 'Einzeln probieren oder das Dreierset nehmen?', '<p>Die Adresse aus dem Beitrag ist <strong>Heinestraße 3, 1020 Wien</strong>. Beim Tasting verteilen sich die 9,90 € auf drei Mini-Bowls. Das macht 3,30 € pro Portion. Ob ihr die Sorten frei zusammenstellen oder das Set teilen könnt, solltet ihr vor der Bestellung fragen.</p>'],
+      ['bedingungen', 'Wann die Schüleraktion günstiger ist', '<p>Wer nur eine Portion möchte und für den Schülerpreis infrage kommt, zahlt 3,50 € und gibt damit 6,40 € weniger aus als für das Set. Drei einzelne Schülerportionen würden rechnerisch 10,50 € kosten. Für dieselbe Zahl an Portionen liegt der Unterschied also bei 60 Cent.</p><p>Der Vergleich gilt für Mini-Bowls. Für eine große Schüssel, besondere Toppings oder Getränke sind keine Preise belegt. Frag an der Theke nach der heutigen Auswahl und danach, welcher Nachweis für die Schüleraktion zählt.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.instagram.com/reel/DhAZ9L8okCH/" rel="noopener" data-track="deal_outbound">Gastro-Empfehlung zu Grießinger</a>. Quelle ist eine gespeicherte Empfehlung vom 16. Dezember 2026, keine offizielle Preisliste. Es gibt keine bestätigte Laufzeit. Der Beitrag nennt das Profil griessinger.official.</p>'],
+    ],
+    faqs: [
+      ['Sind 9,90 € der Preis pro Bowl?', 'Nein, die Empfehlung nennt 9,90 € für drei Mini-Bowls zusammen.'],
+      ['Ist das ein dauerhafter Menüpreis?', 'Dazu fehlt eine Bestätigung des Lokals. Prüfe vor dem Besuch die aktuelle Karte.'],
+    ],
+    related: [['Leopoldstadt entdecken', 'leopoldstadt-1020-wien-angebote.html'], ['Frühstück in Wien', 'guenstig-fruehstuecken-wien.html']],
+  }),
+  decemberGuide({
+    slug: 'hitomi-naschmarkt-1plus1-lachsmaki-wien', topic: 'essen', expires: '2026-12-31T23:59:59+01:00',
+    title: 'Hitomi Naschmarkt Wien: 1+1 Lachsmaki im Dezember',
+    meta: 'Sushi in 1040 Wien: 1+1 auf Lachsmaki bei Hitomi am Naschmarkt und 20 % auf drei weitere Gerichte. Welche Portionen im Dezember angekündigt sind.',
+    eyebrow: '1040 Wien · Sushi am Naschmarkt',
+    intro: 'Bei Hitomi am Naschmarkt sind im Dezember 2026 zwei unterschiedliche Aktionen angekündigt: ein zweites Lachsmaki-Set dazu oder 20 Prozent Rabatt auf ausgewählte andere Gerichte. Entscheidend ist, was du bestellst.',
+    sections: [
+      ['angebot', 'Lachsmaki: sechs oder zwölf Stück?', '<p>Der Beitrag nennt für die 1+1-Aktion die Größen <strong>sechs und zwölf Stück</strong>. Bei zwei gleich großen Sechserportionen wären es insgesamt zwölf Maki. Bei zwei Zwölferportionen wären es 24. Ob unterschiedliche Portionen kombiniert werden dürfen, ist nicht angegeben. Frag daher vor dem Bestellen nach der zweiten Portion und dem Gesamtpreis.</p>'],
+      ['bedingungen', 'Drei Gerichte mit 20 Prozent Rabatt', '<p>Die Ankündigung nennt die Peking-Enten-Rolle, die Crispy Salmon Rolle und Chili Chicken. Bei einem regulären Preis von beispielsweise 10 € würdest du mit 20 % Rabatt 8 € zahlen. Die 10 € sind nur ein Rechenbeispiel. Ein Rabatt auf das gesamte Sushi-Sortiment ist nicht angekündigt.</p><p>Geh zur <strong>Rechten Wienzeile 1B, 1040 Wien</strong>. Diese Aktion am Naschmarkt ist nicht der Gutschein für das andere Hitomi-Lokal am Julius-Tandler-Platz. Für eine Lieferung oder eine Kombination beider Aktionen liegt keine Zusage vor.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.instagram.com/reel/Dgc9X7EIA5Q/" rel="noopener" data-track="deal_outbound">Dezember-Beitrag zu Hitomi Naschmarkt</a>. Grundlage ist die bei FreeFinder gespeicherte Gastro-Empfehlung vom 2. Dezember. Konkrete Feiertagsöffnungszeiten und Preise der Speisekarte sind nicht bestätigt.</p>'],
+    ],
+    faqs: [
+      ['Gilt 1+1 auch für die Crispy Salmon Rolle?', 'Für die Rolle nennt der Beitrag 20 Prozent. Die 1+1-Angabe bezieht sich auf Lachsmaki.'],
+      ['Brauche ich einen Rabattcode?', 'Im Beitrag ist keiner angegeben. Frag vor dem Bestellen nach den Dezemberangeboten.'],
+    ],
+    related: [['Weitere 1+1-Angebote', 'eins-plus-eins-wien.html'], ['Mehr in Wieden', 'wieden-1040-wien-angebote.html']],
+  }),
+  decemberGuide({
+    slug: 'schmankerl-braeu-backhuhn-990-wien-simmering', topic: 'essen',
+    title: 'Backhuhn um 9,90 € im Schmankerl-Bräu Wien Simmering',
+    meta: 'Ein halbes Backhuhn mit Salat um 9,90 € im HUMA ELEVEN, 1110 Wien. Wann die Aktion im Schmankerl-Bräu beginnt und wann die Küche schließt.',
+    eyebrow: '1110 Wien · Abendessen unter zehn Euro',
+    intro: 'Im Schmankerl-Bräu im HUMA ELEVEN kostet ein halbes Backhuhn mit Salat 9,90 €. Das Angebot beginnt von Montag bis Samstag um 16 Uhr. Wie spät du noch bestellen kannst, hängt vom Wochentag ab.',
+    sections: [
+      ['angebot', 'Wann gibt es das halbe Backhuhn?', '<p><strong>Montag bis Freitag:</strong> Das Lokal nennt 21 Uhr als Sperrstunde. Die Küche schließt eine Stunde früher, also um 20 Uhr. <strong>Am Samstag</strong> endet der Restaurantbetrieb um 20 Uhr und die Küche um 19 Uhr. Komm mit etwas Vorlauf, damit du noch in Ruhe bestellen kannst. Für Sonntag ist kein Aktionspreis angekündigt.</p>'],
+      ['bedingungen', 'Was kostet das Essen für zwei?', '<p>Die Adresse ist <strong>Landwehrstraße 6, 1110 Wien</strong>. Wer hier nach dem Einkaufen im HUMA ELEVEN zu zweit je eine Aktionsportion bestellt, kommt auf 19,80 €. Der Salat ist dabei. Getränke oder eine zusätzliche Beilage sind in dieser Rechnung nicht enthalten.</p><p>Auf der Aktionsseite steht kein Gutscheincode. Bestell ausdrücklich das halbe Backhuhn zum Abendpreis. Das Lokal bewirbt daneben einen Menüpass. Ob eine Backhuhn-Bestellung dafür zählt, solltest du separat erfragen.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://schmankerlbraeu.at/pages/himmlisch-guat_aktionen.html" rel="noopener" data-track="deal_outbound">Aktionsseite des Schmankerl-Bräu</a>. Preis, Salat, Wochentage und Küchenschluss stehen auf der Restaurantseite. Ein Enddatum ist dort nicht angegeben. An Feiertagen vorher die Öffnung prüfen.</p>'],
+    ],
+    faqs: [
+      ['Gilt der Preis schon zu Mittag?', 'Nein. Die Aktion beginnt laut Restaurant um 16 Uhr.'],
+      ['Kann ich am Samstag um 19:30 Uhr noch bestellen?', 'Laut den veröffentlichten Zeiten schließt die Küche samstags schon um 19 Uhr.'],
+    ],
+    related: [['Mehr Tipps in Simmering', 'simmering-1110-wien-angebote.html'], ['Günstig essen in Wien', 'guenstig-essen-wien.html']],
+  }),
+  decemberGuide({
+    slug: 'napoleon-gratis-kaffee-querfeld-bonusclub-wien', topic: 'kaffee',
+    title: 'Gratis Kaffee im Napoleon Wien? So geht der Bonusclub',
+    meta: 'Gratis Kaffee in Kagran: Was Napoleon zum Querfeld Bonusclub sagt, wie viele Punkte Kaffee kostet und wie du vor der Bestellung deinen Vorteil prüfst.',
+    eyebrow: '1220 Wien · Querfeld Bonusclub',
+    intro: 'Das Gasthaus Napoleon wirbt für einen Gratiskaffee mit der Querfeld-App. Wer dafür extra zum Kagraner Platz fährt, sollte vorher in der App nachsehen: Auf der Bonusclub-Seite stehen auch reguläre Kaffeeprämien, für die du Punkte brauchst.',
+    sections: [
+      ['angebot', 'Welche Kaffeeprämien gibt es in Kagran?', '<p>Im <strong>Gasthaus Napoleon, Kagraner Platz 33, 1220 Wien</strong>, kannst du die digitale Kundenkarte des Querfeld Bonusclubs nutzen. Für einen Standardkaffee nennt der Club 180 Punkte. Für einen Spezialkaffee stehen 270 Punkte in der Übersicht. Der Unterschied beträgt also 90 Punkte. Welche konkrete Kaffeesorte in welche Kategorie fällt, klärst du am besten vor der Bestellung.</p>'],
+      ['bedingungen', 'Erst die App prüfen, dann bestellen', '<p>Öffne in der App deine persönliche Vorteilsübersicht. Ist dort ein Gratiskaffee mit eigenen Bedingungen zu sehen, prüfe zuerst Gültigkeitsfrist und teilnehmende Standorte. Findest du nur die Punkteprämien, vergleiche sie mit deinem Guthaben. Ein bloßer Download belegt noch keinen einlösbaren Gutschein.</p><p>Zeig die digitale Karte vor dem Bezahlen und sag dazu, welchen Vorteil du nutzen möchtest. Falls du einen Kaffee mit einem Essen kombinierst, frag vorher, ob weitere Aktionen gleichzeitig gelten.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.napoleon.wien/" rel="noopener" data-track="deal_outbound">Gasthaus Napoleon</a>. Die Startseite bewirbt den Kaffee. Auf der <a href="https://www.napoleon.wien/der-querfeld-bonusclub/" rel="noopener">Bonusclub-Seite</a> sind die beiden Punktestufen veröffentlicht. Ein persönliches Konto wurde nicht getestet.</p>'],
+    ],
+    faqs: [
+      ['Ist der erste Kaffee automatisch kostenlos?', 'Das ist nicht eindeutig bestätigt. Verlass dich auf den konkreten Vorteil in deinem Konto oder die Auskunft des Lokals.'],
+      ['Kann ich Punkte auch in anderen Lokalen sammeln?', 'Die Familie Querfeld beschreibt den Bonusclub als gemeinsames Programm ihrer Betriebe. Für einzelne Prämien gelten die Angaben in der App.'],
+    ],
+    related: [['Kostenloser Kaffee in Wien', 'gratis-kaffee-wien.html'], ['Kindergerichte im Napoleon', 'napoleon-kinder-happy-hour-wien.html']],
+  }),
+  decemberGuide({
+    slug: 'noodle-king-magenta-moments-fruehlingsrollen-wien', topic: 'essen', expires: '2027-01-31T23:59:59+01:00',
+    title: 'Noodle King Wien: 6 Mini-Frühlingsrollen mit Magenta',
+    meta: 'Magenta Moments bei Noodle King: Sechs Mini-Frühlingsrollen gratis ab 10 € laut Community-Hinweis. So prüfst du Gutschein, Filiale und Einlösung vor Ort.',
+    eyebrow: 'Wien · Magenta Moments',
+    intro: 'Bei Noodle King soll es mit einem Magenta-Moments-Gutschein sechs Mini-Frühlingsrollen zu einer Bestellung ab 10 € geben. Der Hinweis kommt aus der Community. Entscheidend ist, ob der passende Gutschein in deinem Konto tatsächlich verfügbar ist.',
+    sections: [
+      ['angebot', 'Wo findest du den Gutschein?', '<p>Öffne vor dem Losgehen Magenta Moments in der Mein-Magenta-App und suche nach Noodle King. Vergleiche den Namen, den Mindestbestellwert und die Liste der teilnehmenden Standorte mit deiner Filiale in Wien. Ist der Gutschein bei dir nicht sichtbar, plane die Gratisbeilage nicht ein. Ein Screenshot des Community-Beitrags ersetzt den Gutschein nicht.</p>'],
+      ['bedingungen', 'Wann du den Mindestbestellwert erreichst', '<p>Laut Aktionshinweis liegt die Grenze bei <strong>10 €</strong>. Eine Bestellung um 9,90 € bleibt zehn Cent darunter. Frag vor dem Kauf, ob zum Beispiel Getränke oder andere Aktionen zum Mindestwert zählen. Zeige den Gutschein vor dem Bezahlen und beachte die Hinweise zur Aktivierung an der Kassa.</p><p>Die sechs kleinen Rollen sind eine Zugabe zum Einkauf. Es gibt keinen Abzug von zehn Euro auf die Rechnung. Eine zusätzliche Bestellung nur für die Beilage lohnt sich vor allem dann, wenn du das Extra ohnehin möchtest.</p>'],
+      ['quelle', 'Quelle und Stand', '<p><a href="https://www.preisjaeger.at/deals/noodle-king-magentakunden-371850" rel="noopener" data-track="deal_outbound">Community-Hinweis bei Preisjäger</a>. Der Eintrag beschreibt die Vor-Ort-Einlösung. Eine öffentliche Bestätigung für jede Wiener Filiale liegt nicht vor. Das Angebot ist keine allgemeine Aktion für alle Gäste. <a href="https://www.magenta.at/magenta-moments" rel="noopener">Magenta</a> erklärt den Weg zur persönlichen Gutscheinübersicht.</p>'],
+    ],
+    faqs: [
+      ['Gilt der Gutschein bei Lieferung?', 'Der veröffentlichte Hinweis nennt ausschließlich die Einlösung vor Ort.'],
+      ['Wie lange gilt die Aktion?', 'Der Preisjäger-Eintrag nennt den 31. Jänner 2027. Die persönliche Gültigkeit und Verfügbarkeit in der App können abweichen.'],
+    ],
+    related: [['App-Gutscheine in Wien', 'app-gutscheine-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html']],
+  }),
+  decemberGuide({
+    slug: 'ryanair-fluege-ab-wien-jaenner-februar-2027', topic: 'ratgeber', expires: '2027-02-10T00:00:00+01:00',
+    title: 'Ryanair ab Wien: 15 Reiseideen für Jänner und Februar 2027',
+    meta: 'Flüge ab Wien für zwei bis sechs Nächte im Winter 2027. Vergleiche 15 Hin- und Rückflugtermine von Rom bis Barcelona direkt bei Ryanair.',
+    eyebrow: 'Reiseplanung · Abflug Wien-Schwechat',
+    intro: 'Zwei Nächte in Rom oder sechs in Madrid? Hier findest du 15 Datumspaare aus der FreeFinder-Flugsuche. Die Links führen zur Preisabfrage für eine erwachsene Person ab Wien. Es sind Reiseideen, keine bestätigten Flugpreise.',
+    sections: [
+      ['jaenner', 'Kurztrips ab Wien im Jänner 2027', '<p>Für zwei Nächte bieten sich Rom und Alicante vom 14. bis 16. Jänner an. Wer lieber Freitag bis Montag verreist, kann für Krakau den 15. bis 18. Jänner prüfen. Die Rückreise aus Mailand fällt schon in den Februar.</p>' + winterFlightTable('2027-01')],
+      ['februar', 'Flugtermine für Februar 2027', '<p>Dublin ist mit zwei Nächten der kürzeste Vorschlag. Für Zypern stehen zwei unterschiedliche Flughäfen zur Wahl: Paphos mit vier und Larnaka mit fünf Nächten. Vergleiche die Fahrtzeit zur Unterkunft vor der Buchung.</p>' + winterFlightTable('2027-02')],
+      ['kosten', 'Wie viel kostet der Kurztrip tatsächlich?', '<p>Wähle in der Tabelle dein Ziel und kontrolliere beide Flughäfen, Daten und Flugzeiten. Öffnet sich nur die allgemeine Suche, trage die Daten von Hand ein. Addiere zum Preis für Hin- und Rückflug dein Gepäck, die Transfers an beiden Enden und die Übernachtungen. Bei zwei Nächten kann eine späte Ankunft und ein früher Rückflug einen ganzen Tag vor Ort kosten.</p><p>Quelle: FreeFinder-Flugtipps vom 16. Dezember 2026. Die verlinkten Suchen bei <a href="https://www.ryanair.com/" rel="noopener">Ryanair</a> sind keine Reservierungen. Die zuvor angezeigten Tarife ließen sich nicht als aktuelle Buchungspreise bestätigen.</p>'],
+    ],
+    faqs: [
+      ['Wo starte ich?', 'Alle Suchen beginnen in Wien-Schwechat (VIE) und enthalten einen Rückflug nach Wien.'],
+      ['Sind die Flugplätze verfügbar?', 'Die Verfügbarkeit siehst du erst bei der jeweiligen Abfrage. Buchbare Plätze und Preise können sich jederzeit ändern.'],
+    ],
+    related: [['Kostenlose Freizeitangebote in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Gutscheine in Wien', 'gutscheine-wien.html']],
+  }),
   {
     slug: 'adventmarkt-remise-wien-gratis', topic: 'freizeit',
     title: 'Adventmarkt Remise Wien: 18.–20. Dezember gratis',

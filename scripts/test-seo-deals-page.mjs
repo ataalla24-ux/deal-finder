@@ -112,6 +112,10 @@ function filterPage(html, now, sort = 'recommended', district = 'all', search = 
 }
 
 try {
+  const eligible = Array.from({ length: 30 }, (_, i) => deal('eligible-' + i));
+  const allOffers = generate([...eligible, deal('expired', { validUntil: '2026-10-04' })], '2026-10-05T12:00Z');
+  assert.deepEqual(new Set(allOffers.ids), new Set(eligible.map(item => item.id)), 'Do not truncate eligible offers at 24');
+
   const scheduled = (name, text) => {
     const sourcePublishedAt = '2026-12-05T10:00:00Z';
     const period = scheduledOfferPeriod(parseScheduledOfferDays(text, { referenceDate: sourcePublishedAt }));

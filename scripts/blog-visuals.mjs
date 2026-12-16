@@ -8,6 +8,18 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'dermann-coca-cola-weihnachtstruck-wien-liesing': { lines: ['DerMann'], topic: 'Coca-Cola Weihnachtstruck Wien: DerMann am 18.12.', tone: 'yellow' },
+  'topf-deckel-fleischmarkt-gratis-suppe-wien': { lines: ['Topf & Deckel'], topic: 'Topf & Deckel Wien: gratis Suppe oder Getränk zum Lunch', tone: 'yellow' },
+  'nuje-mittagsmenue-espresso-1-euro-wien': { lines: ['Nuje'], topic: 'Nuje Wien: Espresso um 1 € zum Mittagsmenü in Penzing', tone: 'yellow' },
+  'freiherz-wien-kinder-essen-gratis-sonntag': { lines: ['Freiherz'], topic: 'Freiherz Wien: Kinder essen sonntags gratis am Campus', tone: 'yellow' },
+  'vamos-doener-wien-20-prozent-schwedenplatz': { lines: ['Vamos Döner'], topic: 'Vamos Döner Wien: 20 % Rabatt am Franz-Josefs-Kai', tone: 'yellow' },
+  'schueler-doener-waehringer-strasse-1090-wien': { lines: ['Schüler-Döner'], topic: 'Schüler-Döner in 1090 Wien: 4,95 € ab 14 Uhr', tone: 'yellow' },
+  'griessinger-wien-griessbrei-mini-bowls': { lines: ['Grießinger'], topic: 'Grießinger Wien: 3 Mini-Bowls Grießbrei um 9,90 €', tone: 'yellow' },
+  'hitomi-naschmarkt-1plus1-lachsmaki-wien': { lines: ['Hitomi Naschmarkt'], topic: 'Hitomi Naschmarkt Wien: 1+1 Lachsmaki im Dezember', tone: 'yellow' },
+  'schmankerl-braeu-backhuhn-990-wien-simmering': { lines: ['Schmankerl-Bräu'], topic: 'Backhuhn um 9,90 € im Schmankerl-Bräu Wien Simmering', tone: 'yellow' },
+  'napoleon-gratis-kaffee-querfeld-bonusclub-wien': { lines: ['Napoleon'], topic: 'Gratis Kaffee im Napoleon Wien? So geht der Bonusclub', tone: 'yellow' },
+  'noodle-king-magenta-moments-fruehlingsrollen-wien': { lines: ['Noodle King'], topic: 'Noodle King Wien: 6 Mini-Frühlingsrollen mit Magenta', tone: 'yellow' },
+  'ryanair-fluege-ab-wien-jaenner-februar-2027': { lines: ['Ryanair ab Wien'], topic: 'Flüge ab Wien im Winter 2027', tone: 'yellow' },
   'adventmarkt-remise-wien-gratis': { lines: ['Adventmarkt Remise'], topic: 'Kostenlose Adventtipps in Wien', tone: 'blue' },
   'pizzeria-conte-pizza-2plus1-wien': { lines: ['Pizzeria Conte'], topic: '2+1 Pizza zum Abholen in Penzing', tone: 'yellow' },
   'x-mak-wintermarkt-wien-gratis': { lines: ['X-MAK Wintermarkt'], topic: 'Kostenloser Designmarkt in Wien', tone: 'blue' },

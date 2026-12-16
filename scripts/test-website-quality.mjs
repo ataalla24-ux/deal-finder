@@ -78,6 +78,25 @@ for (const file of ['index.html', 'about.html', 'presse.html', 'support.html', '
 }
 
 const index = load(read('docs/blog/index.html'));
+const flights = load(read('docs/blog/ryanair-fluege-ab-wien-jaenner-februar-2027.html'));
+const trips = flights('tr[data-valid-through]');
+assert.equal(trips.length, 15);
+const destinations = new Set();
+for (const row of trips.toArray()) {
+  const link = new URL(flights(row).find('a').attr('href'));
+  assert.equal(link.origin, 'https://www.ryanair.com');
+  assert.equal(link.searchParams.get('originIata'), 'VIE');
+  const destination = link.searchParams.get('destinationIata');
+  destinations.add(destination);
+  const out = link.searchParams.get('dateOut');
+  const back = link.searchParams.get('dateIn');
+  assert.equal(flights(row).attr('data-valid-through'), out + 'T00:00:00+01:00');
+  const dates = [out, back].map(value => value.slice(5).split('-').reverse().join('.') + '.');
+  assert.deepEqual(flights(row).find('td').map((_, td) => flights(td).text()).get(),
+    [...dates, String((Date.parse(back) - Date.parse(out)) / 86400000)]);
+}
+assert.equal(destinations.size, trips.length);
+assert.doesNotMatch(trips.text(), /€/, 'No unconfirmed fare promises');
 const privacyHtml = read('docs/privacy.html');
 const privacy = load(privacyHtml);
 assert.match(privacy('#addressBlock').text(), /Lotte-Hass-Weg 2\/23/);

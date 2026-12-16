@@ -9,7 +9,7 @@ const read = file => fs.readFileSync(new URL(`../docs/${file}`, import.meta.url)
 const cases = [
   ['dahab-doener-1plus1-wien', '2026-09-23', '2026-11-05', /drei Döner zum Preis von zwei/i,
     ['Rußbergstraße 9, 1210 Wien', 'Wagramer Straße 126, 1220 Wien'], /alle Dönersorten.*30\. November 2026/],
-  ['nordsee-coupons-wien', '2026-10-18', '2026-11-10', /7,49 €.*10,49 €/,
+  ['nordsee-coupons-wien', '2026-10-18', '2026-12-16', /7,49 €.*10,49 €/,
     ['Wagramer Straße 94, 1220 Wien'], /teilnehmenden Restaurants.*nicht an Autobahnraststätten/],
   ['hitomi-francis-10-euro-gutschein-wien', '2026-10-18', '2026-11-10', /10 € Rabatt ab 40 €/,
     ['Julius-Tandler-Platz 3, 1090 Wien'], /Smartphone authentifizieren.*Code vom Personal/],
@@ -41,7 +41,7 @@ for (const [slug, published, checked, price, addresses, conditions] of cases) {
   assert.equal($('link[rel="canonical"]').attr('href'), canonical);
   const article = JSON.parse($('script[type="application/ld+json"]').text())['@graph'].find(item => item['@type'] === 'Article');
   assert.equal(article.datePublished, published);
-  assert.equal(article.dateModified, '2026-11-10');
+  assert.equal(article.dateModified, slug === 'nordsee-coupons-wien' ? checked : '2026-11-10');
   const entry = sitemap('loc').filter((_, loc) => sitemap(loc).text() === canonical).parent();
   assert.equal(entry.length, 1);
   const lastmod = entry.find('lastmod').text();

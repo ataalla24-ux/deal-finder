@@ -56,7 +56,9 @@ assert.match(body('haikky-eroeffnung-gratis-essen-wien-1-november'), /keine Mitt
 assert.match(body('papa-duck-pizza-donnerstag-1plus1-wien'), /Follow-Voraussetzung.*nicht ungeprüft/);
 assert.match(body('about-you-outlet-rabatt-oesterreich'), /nicht aus unabhängig gelesenen Händlerbedingungen/);
 const nordsee = body('nordsee-coupons-wien');
-assert.match(nordsee, /30\. November 2026/);
+assert.match(nordsee, /5\. Jänner 2027/);
+assert.match(nordsee, /Classic Fish Burger.*30\. November 2026 abgelaufen/);
+assert.doesNotMatch(nordsee, /13,49/);
 assert.match(nordsee, /Autobahnraststätten.*ausgeschlossen/);
 for (const id of ['power-food-eca409ce31f3', 'power-food-fea2efd7d1c2']) assert.equal(review.entries.find(e => e.id === id)?.slug, 'nordsee-coupons-wien');
 

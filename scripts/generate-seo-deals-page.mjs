@@ -15,7 +15,6 @@ const OUTPUT_PATH = path.join(ROOT, 'docs', 'angebote-wien-heute.html');
 const SITEMAP_PATH = path.join(ROOT, 'docs', 'sitemap.xml');
 const BLOG_DIR = path.join(ROOT, 'docs', 'blog');
 const EXCLUDED_CATEGORIES = new Set(['events', 'flights', 'gottesdienste', 'kirche']);
-const MAX_DEALS = 24;
 const DISTRICT_NAMES = [
   'Innere Stadt', 'Leopoldstadt', 'Landstraße', 'Wieden', 'Margareten', 'Mariahilf',
   'Neubau', 'Josefstadt', 'Alsergrund', 'Favoriten', 'Simmering', 'Meidling',
@@ -226,6 +225,19 @@ function scoreDeal(deal) {
     + Math.min(Number(deal.priority || 0), 5);
 }
 
+// Replace creator names and truncated captions only for exact, reviewed matches.
+const cardCopy = new Map([
+  ['/blog/schueler-doener-waehringer-strasse-1090-wien.html', {
+    brand: 'Währinger Straße 9', displayTitle: 'Schüler-Döner ab 4,95 € für Follower ab 14 Uhr',
+  }],
+  ['/blog/griessinger-wien-griessbrei-mini-bowls.html', {
+    brand: 'Grießinger', displayTitle: 'Drei Mini-Bowls Grießbrei um 9,90 €',
+  }],
+  ['/blog/vamos-doener-wien-20-prozent-schwedenplatz.html', {
+    brand: 'Vamos Döner', displayTitle: '20 % Rabatt am Franz-Josefs-Kai',
+  }],
+]);
+
 function selectDeals(feed, now, mappedAddresses) {
   return (Array.isArray(feed.deals) ? feed.deals : [])
     .filter((deal) => !isFlightDeal(deal))
@@ -246,8 +258,10 @@ function selectDeals(feed, now, mappedAddresses) {
     .filter((deal) => deal.displayTitle.length >= 8)
     .sort((left, right) => scoreDeal(right) - scoreDeal(left)
       || (left.expiryDate?.getTime() ?? Infinity) - (right.expiryDate?.getTime() ?? Infinity))
-    .slice(0, MAX_DEALS)
-    .map(deal => ({ ...deal, ...locationDetails(deal, mappedAddresses.get(deal.id) || []) }));
+    .map(deal => {
+      const article = websiteDealArticle(deal, BLOG_DIR, now.getTime());
+      return { ...deal, ...locationDetails(deal, mappedAddresses.get(deal.id) || []), article, ...cardCopy.get(article) };
+    });
 }
 
 function icon(name) {
@@ -324,7 +338,7 @@ function renderDealCard(deal, index, now) {
   const photo = dealPhoto(deal);
   const initials = String(deal.brand || 'FF').split(/\s+/).filter(Boolean).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('de-AT');
   const description = displayDescription(deal);
-  const article = websiteDealArticle(deal, BLOG_DIR, now.getTime());
+  const { article } = deal;
   const location = /^(?:k\.?\s?a\.?|n\/a|unknown)$/i.test(deal.displayLocation) ? 'Standort beim Anbieter prüfen' : deal.displayLocation;
   const pendingFields = deal.publishedTwoStage && deal.enrichmentPending === true && Array.isArray(deal.enrichmentFields)
     ? deal.enrichmentFields : [];

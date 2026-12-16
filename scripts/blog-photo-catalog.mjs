@@ -4,6 +4,8 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Generic editorial photographs, never evidence of a merchant's exact product.
 export const photoRecipes = {
+  'dermann-baellchen': { existing: 'assets/blog/photos/topfen-nougat-baellchen.jpg', outputHeight: 445, subject: 'Topfen- und Nougatbällchen' },
+  'hitomi-lachsmaki': { existing: 'assets/blog/photos/salmon-maki.jpg', subject: 'Sechs Lachsmaki' },
   'hot-wings': { generated: 'hot-wings.png', subject: 'Sechs knusprige Hot Wings' },
   'remise-wien': {
     subject: 'Historische Straßenbahn im Außengelände des Verkehrsmuseums Remise in Wien',
@@ -107,6 +109,18 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  'dermann-coca-cola-weihnachtstruck-wien-liesing': 'dermann-baellchen',
+  'topf-deckel-fleischmarkt-gratis-suppe-wien': 'family-lunch',
+  'nuje-mittagsmenue-espresso-1-euro-wien': 'coffee',
+  'freiherz-wien-kinder-essen-gratis-sonntag': 'family-lunch',
+  'vamos-doener-wien-20-prozent-schwedenplatz': 'kebab',
+  'schueler-doener-waehringer-strasse-1090-wien': 'steak-kebab',
+  'griessinger-wien-griessbrei-mini-bowls': 'cafe-breakfast',
+  'hitomi-naschmarkt-1plus1-lachsmaki-wien': 'hitomi-lachsmaki',
+  'schmankerl-braeu-backhuhn-990-wien-simmering': 'restaurant',
+  'napoleon-gratis-kaffee-querfeld-bonusclub-wien': 'coffee',
+  'noodle-king-magenta-moments-fruehlingsrollen-wien': 'vegetable-noodles',
+  'ryanair-fluege-ab-wien-jaenner-februar-2027': 'ibiza',
   'adventmarkt-remise-wien-gratis': 'remise-wien',
   'pizzeria-conte-pizza-2plus1-wien': 'pizza-alternative',
   'x-mak-wintermarkt-wien-gratis': 'mak-stubenring',
