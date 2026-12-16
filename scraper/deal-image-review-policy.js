@@ -3,7 +3,7 @@ import {GENERIC_PRODUCT_SCENE_KEYS,productFocusedDealImageAssetKey} from './deal
 // A policy change never transfers the checkmark on an older photograph to its
 // replacement. Only unpublished pending image reviews are eligible here.
 export function isLabelledPendingDealImage(image) {
-  return image?.sourceKind === 'generated-owned'
+  return image?.sourceKind === 'generated-owned' && image.generatedDealImage?.version !== 2
     || image?.sourceKind === 'owned-catalog' && (image.catalogVersion === undefined || image.catalogVersion === 1);
 }
 

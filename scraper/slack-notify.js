@@ -39,7 +39,7 @@ import {
   loadDealModeration,
   moderationCounts,
 } from './deal-moderation-utils.js';
-import { extractDealsFromThreadMessages } from './slack-digest-utils.js';
+import { AUTOMATIC_PHOTO_NOTICE, MISSING_PRODUCT_PHOTO_NOTICE, extractDealsFromThreadMessages } from './slack-digest-utils.js';
 import {
   canonicalInstagramPostKey,
   canonicalSocialPostKey,
@@ -948,6 +948,24 @@ function slackTextPrefix(text, limit) {
   return Array.from(String(text).toWellFormed()).slice(0, limit).join('');
 }
 
+function photoApprovalNotice(deal) {
+  const automatic = process.env.FREEFINDER_AUTOMATIC_DEAL_PHOTOS === '1';
+  const followup = automatic ? AUTOMATIC_PHOTO_NOTICE : 'Foto folgt vor der Veröffentlichung zur separaten Freigabe.';
+  if (isNewCommunityTextIntake(deal)) return '📷 ' + followup;
+  // Editorial updates to an already posted text card must not claim there is
+  // an attached photo. This changes messaging only, never posting eligibility.
+  if (automatic && !deal.pendingDealImage && !deal.approvedDealImage && !deal.photoUrl
+    && isCommunitySubmission(deal)) return '📷 ' + followup;
+  if (isNewProductTextReview(deal) || automatic && deal.imagePreparationState === 'product-image-missing'
+    && !deal.pendingDealImage && !deal.approvedDealImage && !deal.photoUrl) {
+    const guidance = automatic
+      ? 'Bitte Produkt und Variante vor der Freigabe mit der Originalquelle abgleichen.'
+      : missingPhotoGuidance(deal);
+    return `📷 ${MISSING_PRODUCT_PHOTO_NOTICE} ${followup} ${guidance}`;
+  }
+  return '📷 Bildfreigabe: Genau dieses Foto erscheint in der App.';
+}
+
 function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(), liveDeals, crossSource) {
   const validity = ensureObject(deal.validity);
   const source = deal.metaGraphCaption || deal.caption;
@@ -1002,11 +1020,7 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
     `🔗 Direktlink: ${link}`,
     ...(crossSource ? [`🔎 Dieselbe Aktion wurde in ${crossSource.count} Quellenmeldungen gefunden (${crossSource.hosts.join(', ')}). Maßgeblich ist der verlinkte Originalbeleg.`] : []),
     `🆔 Deal-ID: ${deal.id}`,
-    ...(deal.imageApprovalRequired ? [isNewCommunityTextIntake(deal)
-      ? '📷 Foto folgt vor der Veröffentlichung zur separaten Freigabe.'
-      : isNewProductTextReview(deal)
-        ? '📷 Passendes Produktbild fehlt. Foto folgt vor der Veröffentlichung zur separaten Freigabe. ' + missingPhotoGuidance(deal)
-        : '📷 Bildfreigabe: Genau dieses Foto erscheint in der App.'] : []),
+    ...(deal.imageApprovalRequired ? [photoApprovalNotice(deal)] : []),
     validationDetails,
     editorialNote,
     missingNote,
@@ -1077,8 +1091,8 @@ function prepareCommunityTextIntake(deal) {
   // image generation, or display an unapproved cached image as review evidence.
   const {pendingDealImage, approvedDealImage, generatedDealImage, imageApprovalContextHash,
     imagePreparationState, photoUrl, ...textIntake} = deal;
-  // Keep the later publication gate: a checkmark on this text card cannot
-  // publish an offer until the separate photo card has been reviewed.
+  // A text decision alone is insufficient for publication. The approval
+  // worker still needs a valid photo receipt before it can publish the deal.
   return {...textIntake, imageApprovalRequired: true};
 }
 
@@ -1206,8 +1220,11 @@ async function postSlackMessage(text, threadTs = null, attempt = 0, deal, kind =
 }
 
 function deliverySummary(label, sent, total) {
+  const instruction = process.env.FREEFINDER_AUTOMATIC_DEAL_PHOTOS === '1'
+    ? 'Deals stehen in diesem Thread. Bei Bedarf bearbeiten, dann pro Deal einmal mit ✅ freigeben.\n'
+    : 'Deals stehen in diesem Thread. Bearbeiten und danach separat mit ✅ freigeben.\n';
   return `*FreeFinder Wien${label ? ` – ${label}` : ''}* — ${sent} von ${total} Deal-Nachrichten gesendet\n`
-    + (sent ? 'Deals stehen in diesem Thread. Bearbeiten und danach separat mit ✅ freigeben.\n' : 'Noch keine Deal-Nachricht zugestellt.\n')
+    + (sent ? instruction : 'Noch keine Deal-Nachricht zugestellt.\n')
     + (sent < total ? `${total - sent} Nachricht(en) konnten nicht zugestellt werden; sie bleiben fuer einen erneuten Versand vorgemerkt.` : 'Versand abgeschlossen.');
 }
 
@@ -2067,7 +2084,8 @@ function mergePendingQueue(existingDeals, newPostedDeals) {
 async function deliverInitialCommunitySubmissions(candidates, queue, now) {
   const selected = selectUnsentCommunitySubmissions(candidates, queue);
   if (!selected.length) return queue;
-  const singleApproval = process.env.FREEFINDER_COMMUNITY_SINGLE_APPROVAL === '1';
+  const automatic = process.env.FREEFINDER_AUTOMATIC_DEAL_PHOTOS === '1';
+  const singleApproval = !automatic && process.env.FREEFINDER_COMMUNITY_SINGLE_APPROVAL === '1';
   const prepared = singleApproval ? {ready:[]} : await prepareSlackImageDeals(selected, { root: ROOT, now });
   if (singleApproval) {
     const {validateApprovalCandidates,normalizePendingDeal} = await import('./slack-approve.js');
@@ -2094,7 +2112,9 @@ async function deliverInitialCommunitySubmissions(candidates, queue, now) {
   const headerTs = await postSlackMessage(
     `*FreeFinder Wien – COMMUNITY-EINSENDUNGEN* — ${prepared.ready.length} neue Einsendung(en)\n`
     + (singleApproval ? '*Angebot und Bild sind vorbereitet. Pro Karte einmal ✅ oder ❌.*'
-      : '*Status: Eingang – manuell prüfen*\nVon Nutzerinnen und Nutzern eingereicht. Anbieter, Angebot, Ort und Zeitraum prüfen.\n_Jeden Deal mit ✅ bestätigen oder mit ❌ ablehnen. Die App-Veröffentlichung wird separat geprüft._'),
+      : '*Status: Eingang – manuell prüfen*\nVon Nutzerinnen und Nutzern eingereicht. Anbieter, Angebot, Ort und Zeitraum prüfen.\n'
+        + (automatic ? '_Pro Deal einmal mit ✅ freigeben oder mit ❌ ablehnen._'
+          : '_Jeden Deal mit ✅ bestätigen oder mit ❌ ablehnen. Die App-Veröffentlichung wird separat geprüft._')),
     null, 0, undefined, 'community');
   if (!headerTs) throw new Error('Community review header could not be delivered');
   const posted = [];

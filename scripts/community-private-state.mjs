@@ -294,7 +294,11 @@ async function main(action) {
     const before = read(snapshot);
     const result = read(privateQueue);
     if (action === 'save-queue') await saveApprovalQueue(before, result.deals.filter(privateCommunityRow), {
-      report: counts => console.log('Private review queue ' + JSON.stringify(counts)),
+      report: event => {
+        if (event.event==='reconcile' && process.env.GITHUB_OUTPUT)
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,'private_reads_exhausted=true\n');
+        console.log('Private review queue ' + JSON.stringify(event));
+      },
       reportChecks: counts => console.log('Private review checks ' + JSON.stringify(counts)),
     });
     if (action === 'persist') await save('queue', reviewDiff(before, result.deals.filter(privateCommunityRow)));

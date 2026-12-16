@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {AUTOMATIC_PHOTO_NOTICE} from '../scraper/slack-digest-utils.js';
+import {textPhotoGrant, acceptsTextPhotoGrant, mayGenerate, jobFingerprint,jobMatches} from '../scraper/automatic-photo-approval.js';
+import {prepareDelegatedImage} from '../scraper/deal-image-pilot.js';
+import {planPhotos} from './automatic-photo-jobs.mjs';
+import {inspectBoundOriginalPhoto} from './original-deal-photo.mjs';
+import {MISSING_PRODUCT_PHOTO} from '../scraper/approval-restored-source-retry.js';
+
+Object.assign(process.env,{FREEFINDER_AUTOMATIC_DEAL_PHOTOS:'1',FREEFINDER_GENERATED_DEAL_PHOTOS:'0',FREEFINDER_DEAL_IMAGE_PILOT:'1'});
+const now=new Date('2026-12-16T20:01:00Z');
+const approved={stage:'manually-approved',manualDecision:'approved',manualDecisionUser:'U1',manualDecisionAt:'2026-12-16T19:58:00Z'};
+const base={id:'matcha',title:'Gratis Matcha Latte',brand:'Café Beispiel',description:'Ein Matcha Latte gratis in Wien.',
+  url:'https://example.org/offer',category:'essen',imageApprovalRequired:true,imagePreparationState:'product-image-missing',
+  slackTs:'1797442501.090289',slackThreadTs:'1797442500.963129',validity:{status:'ok'},pipelineLifecycle:approved};
+const message=d=>({ts:d.slackTs,thread_ts:d.slackThreadTs,user:'BOT',text:'Deal-ID: '+d.id+' :camera: Passendes Produktbild fehlt. '+AUTOMATIC_PHOTO_NOTICE});
+const msg=message(base),decision={decision:'approved',user:'U1',source:'reaction-scan'};
+const read=(d=base,props={},reaction=decision)=>textPhotoGrant(d,{botUserId:'BOT',messages:[message(d)],...props},reaction);
+const job=d=>{
+  const held={...d,approvalBlock:{checkedAt:'2026-12-16T20:00:00Z',reasons:[MISSING_PRODUCT_PHOTO]}};
+  held.approvalBlock.automaticPhoto=jobFingerprint(held);
+  return held;
+};
+test('only an authenticated original text-only approval delegates a photo',()=>{
+  const grant=read();
+  assert.ok(acceptsTextPhotoGrant(base,grant,now));
+  assert.ok(read(base,{messages:[{...msg,text:'Deal-ID: matcha\n📷 Passendes Produktbild fehlt. Foto folgt vor der Veröffentlichung zur separaten Freigabe.'}]}));
+  for (const change of [{source:'targeted-event'},{user:'BOT'},{decision:'rejected'},{user:''}])
+    assert.equal(read(base,{}, {...decision,...change}),null);
+  for (const change of [{botUserId:''},{incomplete:true},{messages:[]},{messages:[msg,msg]},
+    {messages:[msg,{...msg,ts:'1797442504.210000',blocks:[{type:'image'}]}]}])
+    assert.equal(read(base,change),null);
+  for (const change of [{ts:'x'},{thread_ts:'x'},{user:'X'},{text:'Deal-ID: matcha Dies ist ein Angebot '+AUTOMATIC_PHOTO_NOTICE},
+      {text:msg.text+' Deal-ID: other'},{files:[{}]},{attachments:[{blocks:[{type:'image'}]}]},{blocks:[{type:'image'}]}])
+    assert.equal(read(base,{messages:[{...msg,...change}]}),null);
+  for (const change of [{pendingDealImage:{}},{approvedDealImage:{}},{photoUrl:'x'},{communityPhotoRefresh:{}},
+    {slackEditedFields:['photoUrl']},{imagePreparationState:'ready'},{publishedAt:now.toISOString()}]) assert.equal(read({...base,...change}),null);
+  for (const change of [{id:'wrong'},{thread:'x'},{user:'U2'},{ts:'x'}]) assert.ok(!acceptsTextPhotoGrant(base,{...grant,...change},now));
+  assert.ok(!acceptsTextPhotoGrant({...base,validity:{status:'blocked'}},grant,now));
+});
+test('existing catalogue photo needs one genuine Community check and no model',async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'one-check-community-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'docs/assets'),{recursive:true});
+  for(const name of ['deal-image-pilot','blog']) fs.symlinkSync(path.resolve('docs/assets',name),path.join(root,'docs/assets',name));
+  const coffee={...base,id:'community:coffee',originSource:'community-submission',submissionId:'coffee',
+    title:'Gratis Kaffee',category:'kaffee',description:'Eine Tasse Kaffee gratis in Wien.',imagePreparationState:undefined};
+  const grant=read(coffee);
+  assert.ok(grant);
+  assert.ok(!mayGenerate(coffee));
+  assert.equal((await prepareDelegatedImage(coffee,{root,now,grant,checkPreview:async()=>false})).photoUrl,undefined);
+  const published=await prepareDelegatedImage(coffee,{root,now,grant,checkPreview:async()=>true});
+  assert.equal(published.approvedDealImage?.status,'locked');
+  assert.equal(published.pendingDealImage,undefined);
+  assert.equal(published.slackTs,coffee.slackTs);
+  assert.equal((await inspectBoundOriginalPhoto(published,{root})).review.sha256,published.approvedDealImage.sha256);
+});
+test('no guesses on menus, generic scope, expired or changed records, or contact details',()=>{
+  for (const change of [{title:'20 % auf Speisen & Getränke à la carte'},{title:'40 % auf ausgewählte Produkte'},
+    {url:'https://www.lieferando.at/restaurant'},{title:'Gratis Bier'},{description:'someone@example.org'},
+    {submittedContent:{},description:'@person'},{title:{}}]) assert.equal(mayGenerate({...base,...change}),false);
+  const d=job(base);
+  assert.ok(jobMatches(d,now));
+  for(const change of [{title:'Schoko'},{slackTs:'1797442501.090290'},{approvedAt:now.toISOString()},
+    {approvalBlock:{...d.approvalBlock,lastRetryAttemptAt:now.toISOString()}},{pipelineLifecycle:{...approved,manualDecision:'rejected'}}])
+    assert.ok(!jobMatches({...d,...change},now));
+  assert.ok(!jobMatches(d,new Date(+now+3600000)));
+  assert.deepEqual(planPhotos([d],{now,live:[d]}),[]);
+  assert.deepEqual(planPhotos([job({...base,validUntil:'2026-12-15'})],{now}),[]);
+});
+test('the isolated batch is bounded to two approved jobs, rechecks identities and separates private input',()=>{
+  const a=job(base), b=job({...base,id:'other'}), c=job({...base,id:'community:tea',submittedContent:'PRIVATE',communityExtraction:'PRIVATE'});
+  const selected=planPhotos([a,a,b,c],{now});
+  assert.equal(selected.length,2);
+  assert.deepEqual(selected.map(s=>s.draft.id),['matcha','other']);
+  const one=planPhotos([a,b,c],{now,allowed:new Set([c.approvalBlock.automaticPhoto])});
+  assert.equal(one.length,1); assert.ok(one[0].private);
+  assert.doesNotMatch(JSON.stringify(one),/PRIVATE|manualDecision|slackTs|U1/);
+  for(const row of [{status:'held'},{status:'ready'},{status:'generated',nextAttemptAt:'2026-12-16T20:15:00Z'}])
+    assert.deepEqual(planPhotos([a],{now,rows:{[selected[0].key]:row}}),[]);
+});
+test('generation is outside the Slack writer and cannot write approvals, feeds or Slack messages',()=>{
+  const workflow=fs.readFileSync('.github/workflows/approve-deals.yml','utf8');
+  const job=workflow.split('  prepare-illustrations:\n')[1].split('  catch-up-conflict:')[0];
+  assert.match(job,/needs: \[preflight, approve-deals\]/);
+  assert.match(job,/workflow-preflight-source.mjs verify/);
+  assert.match(job,/cached_review_only != true/);
+  assert.doesNotMatch(job,/deal-state-writer|SLACK_BOT_TOKEN|--files.*(?:docs\/deals|live-deal-edits)/);
+  assert.match(job,/generated-deal-images.json/);
+});

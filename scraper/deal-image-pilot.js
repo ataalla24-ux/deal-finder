@@ -177,6 +177,32 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
   if (!enabled || !canStageImage(deal,now) || deal.pipelineLifecycle?.manualDecision !== 'approved'
     || !Number.isFinite(stagedAt) || stagedAt > +now || staged.slackMessageTs !== deal.slackTs
     || !staged.slackMessageTs || !dealImagePreviewBlock(deal,{enabled,now})) return output;
+  return storeApprovedImage(deal,staged,output,root,now,false);
+}
+
+// The one-check policy delegates selection for an authenticated text-only
+// card. Keep its origin distinct from a human-reviewed preview. Never invent
+// slackMessageTs, overwrite a delivered image, or authorize a missing receipt.
+export async function prepareDelegatedImage(deal,{grant,root,now,checkPreview}) {
+  const {acceptsTextPhotoGrant,mayGenerate,catalogKey,photoDraft}=await import('./automatic-photo-approval.js');
+  if (!acceptsTextPhotoGrant(deal,grant,now) || !canStageImage(deal,now)) return deal;
+  const {slackTs,slackThreadTs,...input}=deal;
+  let candidate;
+  if (catalogKey(deal)) {
+    candidate=await prepareDealImagePreview(input,{root,now,enabled:true,checkPreview});
+  } else if (mayGenerate(deal)) {
+    const {prepareGeneratedDealImagePreview}=await import('./generated-deal-images.js');
+    candidate=await prepareGeneratedDealImagePreview(photoDraft(deal),{root,now,checkPreview,unlabelled:true,cacheOnly:true});
+  }
+  const staged=candidate?.pendingDealImage;
+  if (!staged || !(staged.sourceKind==='owned-catalog' && staged.catalogVersion===2
+      || staged.sourceKind==='generated-owned' && staged.generatedDealImage?.version===2)
+    || staged.slackMessageTs || !dealImagePreviewBlock({...deal,pendingDealImage:staged},{enabled:true,now})) return deal;
+  return storeApprovedImage(deal,staged,deal,root,now,true);
+}
+
+async function storeApprovedImage(deal,staged,output,root,now,delegated) {
+  const editor=delegated?'FreeFinder automatic illustration after Slack approval':'FreeFinder image approval';
   try {
     const approvedAt = now.toISOString();
     const lock = (photoUrl,kind) => ({version:1,...(staged.selectionVersion===10 ? {productProof:staged.productProof} : {}),status:'locked',photoUrl,sha256:staged.sha256,
@@ -201,7 +227,7 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
       const subjectHash = photoSubjectHash(lockedDeal);
       writePreparedOriginalPhoto(root,{bytes:bound.bytes,review:{...bound.review,subjectHash}});
       saveLiveDealEditStore(editsPath,upsertLiveDealEdit(store,{...existing,dealId:deal.id,photoUrl:photoDeal.photoUrl,
-        photoSubjectHash:subjectHash,approvedDealImage,editedBy:'FreeFinder image approval'},approvedAt),approvedAt);
+        photoSubjectHash:subjectHash,approvedDealImage,editedBy:editor},approvedAt),approvedAt);
       return lockedDeal;
     }
     const asset = ownedAsset(root,staged.key,staged.catalogVersion ?? 1);
@@ -217,7 +243,7 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
     const prepared = await prepareOriginalPhoto({...output,photoUrl,approvedDealImage},{
       dealId:deal.id,sourceURL:asset.previewURL,rights:'owned-original',
       rightsEvidence:`Owned FreeFinder motif, docs/assets/blog/photos/sources.json#${asset.key} (${asset.provenanceSha256}); exact normalized preview ${asset.sha256}.`,
-      reviewedBy:'FreeFinder image approval',kind:'editorial-illustration',
+      reviewedBy:editor,kind:'editorial-illustration',
       showsActualProduct:false,showsIllustratedProduct:true,matchesOffer:true,cropChecked:true,
     },asset.bytes,now,{reuseNormalizedBytes:true});
     if (digest(prepared.bytes) !== staged.sha256 || prepared.review.photoUrl !== photoUrl) return output;
@@ -230,7 +256,7 @@ export async function prepareApprovedDealImage(deal,{root=process.cwd(),now=new 
     writePreparedOriginalPhoto(root,prepared);
     saveLiveDealEditStore(editsPath,upsertLiveDealEdit(store,{
       ...existing,dealId:deal.id,photoUrl,photoSubjectHash:prepared.review.subjectHash,approvedDealImage,
-      editedBy:'FreeFinder image approval',
+      editedBy:editor,
     },now.toISOString()),now.toISOString());
     return {...output,photoUrl,approvedDealImage};
   } catch {return output;}

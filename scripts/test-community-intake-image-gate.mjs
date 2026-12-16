@@ -5,7 +5,7 @@ process.env.SENTRY_DISABLED = '1';
 process.env.SLACK_BOT_TOKEN = 'offline-community-token';
 process.env.SLACK_CHANNEL_ID = 'offline-community-channel';
 process.env.FREEFINDER_DEAL_IMAGE_PILOT = '1';
-const {prepareSlackImageDeals, postSlackMessage, pendingSlackPayload, buildPendingDealMessage} = await import('../scraper/slack-notify.js');
+const {prepareSlackImageDeals, postSlackMessage, pendingSlackPayload, buildPendingDealMessage, deliverySummary} = await import('../scraper/slack-notify.js');
 const {preparePublishedApprovedDeals} = await import('../scraper/slack-approve.js');
 const {dealImageAssetKey, dealImageSubjectHash} = await import('../scraper/deal-image-subject.js');
 const {dealImagePreviewBlock} = await import('../scraper/deal-image-pilot.js');
@@ -207,4 +207,66 @@ test('Slack-only recovery retains the new intake photo requirement and the exist
   ], {pendingQueue: []})[0];
   assert.equal(recover(ordinary).imageApprovalRequired, true, 'the existing photo marker is unchanged');
   assert.equal(recover({...ordinary, imageApprovalRequired: false}).imageApprovalRequired, undefined);
+});
+
+test('one-check text cards retain the original timestamp and mandatory photo gate after a lost queue write', async t => {
+  const flag = 'FREEFINDER_AUTOMATIC_DEAL_PHOTOS';
+  const previous = process.env[flag];
+  process.env[flag] = '1';
+  t.after(() => { if (previous === undefined) delete process.env[flag]; else process.env[flag] = previous; });
+  const notice = 'Ein Häkchen genügt. FreeFinder ergänzt nach der Freigabe automatisch ein geprüftes Symbolbild.';
+  const intake = await prepareSlackImageDeals([{...submission,...staleImage}], {now,
+    editCard: async () => assert.fail('intake must not wait for editing'),
+    prepareImage: async () => assert.fail('intake must not wait for a model'),
+    checkPreview: async () => assert.fail('intake must not wait for a preview'),
+  });
+  const product = await prepareSlackImageDeals([{id:'automatic-matcha', title:'Gratis Matcha', category:'essen',
+    brand:'Fixture', description:'Ein Matcha gratis.', url:'https://merchant.example/matcha'}], {now,
+    checkPreview: async () => assert.fail('unmatched product cannot use an unrelated photo'),
+  });
+  const thread = '1796038100.01';
+  const cards = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url,'https://slack.com/api/chat.postMessage');
+    const ts = '1796038200.0' + (cards.length + 1);
+    cards.push({...JSON.parse(options.body),ts});
+    return Response.json({ok:true,ts});
+  });
+  for (const result of [intake, product]) {
+    assert.equal(result.deferred.length,0);
+    assert.equal(result.ready.length,1);
+    const [deal] = result.ready;
+    const text = buildPendingDealMessage(deal,1);
+    assert.equal(text.split(notice).length,2);
+    assert.doesNotMatch(text,/separat|eigene Freigabe|Genau dieses Foto/);
+    assert.equal(deal.imageApprovalRequired,true);
+    assert.equal(await postSlackMessage(text,thread,0,deal),cards.at(-1).ts);
+    assert.equal(cards.at(-1).unfurl_links,false);
+    assert.equal(cards.at(-1).unfurl_media,false);
+    assert.doesNotMatch(JSON.stringify(cards.at(-1)),/unreviewed\.jpg|image_url/);
+  }
+  assert.equal(cards.length,2);
+  assert.match(cards[1].text,/Produkt und Variante/);
+  assert.match(deliverySummary('Community-Einsendungen',2,2),/pro Deal einmal/);
+  const attached = {...intake.ready[0],slackTs:cards[0].ts,pendingDealImage:staleImage.pendingDealImage};
+  assert.match(buildPendingDealMessage(attached,1),/Genau dieses Foto erscheint/);
+  assert.ok(!buildPendingDealMessage(attached,1).includes(notice));
+
+  // The parser must also retain the contract if the flag changes later or
+  // Slack replaces the emoji with their text aliases.
+  delete process.env[flag];
+  for (const [index, card] of cards.entries()) {
+    const [row] = extractDealsFromThreadMessages([{...card,text:card.text.replace('📷',':camera:')}],{pendingQueue:[]});
+    assert.equal(row.slackTs,card.ts);
+    assert.equal(row.slackThreadTs,thread);
+    assert.equal(row.imageApprovalRequired,true);
+    assert.equal(row.imagePreparationState,index ? 'product-image-missing' : undefined);
+    assert.equal(row.pendingDealImage,undefined);
+    assert.equal(row.approvedDealImage,undefined);
+    assert.equal(row.photoUrl,undefined);
+  }
+  const [unrelated] = extractDealsFromThreadMessages([{...cards[1],
+    text:cards[1].text.replace('📷 Passendes Produktbild fehlt.', '📝 Passendes Produktbild fehlt.'),
+  }],{pendingQueue:[]});
+  assert.equal(unrelated.imagePreparationState,undefined);
 });

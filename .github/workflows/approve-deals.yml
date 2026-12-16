@@ -50,6 +50,7 @@ jobs:
         run: node scripts/workflow-preflight-source.mjs capture
       - name: Test immediate approval safeguards
         run: |
+          SENTRY_DISABLED=1 node --test scripts/test-automatic-photo-approval.mjs scripts/test-automatic-photo-entrypoint.mjs scripts/test-generated-photo-budget.mjs scripts/test-generated-deal-images.mjs
           node --test scripts/test-workflow-preflight-source.mjs scripts/test-slack-approval-pages-dispatch.mjs
           node scripts/test-generated-state-merge.mjs
           SENTRY_DISABLED=1 node --test scripts/test-isolate-new-approval-photo-failures.mjs scripts/test-community-single-approval.mjs scripts/test-verify-slack-approval-public.mjs
@@ -97,6 +98,8 @@ jobs:
     permissions:
       contents: write
     outputs:
+      photos: ${{ steps.photos.outputs.photos }}
+      private_photo: ${{ steps.photos.outputs.private_photo }}
       published_commit: ${{ steps.push.outputs.published_commit }}
       published_parent: ${{ steps.push.outputs.published_parent }}
       feed_changed: ${{ steps.approval.outputs.feed_changed }}
@@ -141,6 +144,7 @@ jobs:
           FREEFINDER_ASTRA_ENRICHMENT: '1'
           FREEFINDER_DEAL_IMAGE_PILOT: '1'
           FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
+          FREEFINDER_AUTOMATIC_DEAL_PHOTOS: '1'
           APPROVAL_SOURCE_COPY_REVIEW: '1'
           APPROVAL_COPY_CACHE_ONLY: ${{ (inputs.conflict_retry == true || github.event.inputs.cached_review_only == 'true') && '1' || '0' }}
           APPROVAL_REPORT_RECOVERY: '1'
@@ -210,6 +214,62 @@ jobs:
         env:
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
         run: node scripts/community-private-state.mjs save-queue
+
+      - name: Plan approved illustrations by digest only
+        id: photos
+        if: inputs.conflict_retry != true && inputs.cached_review_only != true && github.ref == 'refs/heads/main'
+        env:
+          FREEFINDER_DEAL_IMAGE_PILOT: '1'
+          FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
+          FREEFINDER_AUTOMATIC_DEAL_PHOTOS: '1'
+          PRIVATE_READS_EXHAUSTED: ${{ steps.save-private.outputs.private_reads_exhausted }}
+        run: node scripts/automatic-photo-jobs.mjs --plan
+
+  prepare-illustrations:
+    needs: [preflight, approve-deals]
+    if: needs.approve-deals.outputs.photos != '' && github.ref == 'refs/heads/main' && inputs.conflict_retry != true && inputs.cached_review_only != true
+    runs-on: ubuntu-latest
+    concurrency:
+      group: approved-deal-illustrations
+      cancel-in-progress: false
+      queue: max
+    timeout-minutes: 22
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify tested sources before generation
+        env:
+          PREFLIGHT_SOURCE_HASH: ${{ needs.preflight.outputs.source_hash }}
+        run: node scripts/workflow-preflight-source.mjs verify
+      - run: npm ci
+      - name: Reload approved private queue only for a matching Community job
+        if: needs.approve-deals.outputs.private_photo == 'true'
+        env:
+          COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
+        run: node scripts/community-private-state.mjs hydrate-approval
+      - name: Generate missing illustrations and inspect the final crop
+        env:
+          APPROVED_PHOTO_JOBS: ${{ needs.approve-deals.outputs.photos }}
+          HAS_PRIVATE_PHOTO: ${{ needs.approve-deals.outputs.private_photo }}
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FREEFINDER_DEAL_IMAGE_PILOT: '1'
+          FREEFINDER_GENERATED_DEAL_PHOTOS: '0'
+          FREEFINDER_AUTOMATIC_DEAL_PHOTOS: '1'
+          FREEFINDER_ASTRA_ENRICHMENT: '1'
+          SENTRY_DISABLED: '1'
+        run: node scripts/automatic-photo-jobs.mjs --produce
+      - name: Publish only verified image assets and preparation receipts
+        run: |
+          node scripts/commit-generated.mjs --message "Prepare verified illustrations after Slack approval" --files 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg' reviews/generated-deal-images.json
 
   catch-up-conflict:
     needs: approve-deals

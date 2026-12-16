@@ -14,6 +14,10 @@ import {
 export { OPENAI_BACKGROUND_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS };
 
 const DAY = 86400000;
+// Additional ceiling for the automatic photo fallback only. All three stages
+// share the same rolling allowance, including in-flight and ambiguous calls.
+const PHOTO_WINDOW_MS = 30 * DAY;
+const PHOTO_WINDOW_USD = 25;
 const ASTRA = 'gpt-6.2-astra';
 const SOL = 'gpt-6.2-sol';
 const ASTRA_PROFILE = 'astra-deal-enrichment';
@@ -313,6 +317,51 @@ function asChatResponse(response, result) {
       total_tokens: usage.total_tokens } } : {}) }, { status: response.status });
 }
 
+function validPhotoJob(job) {
+  return job && typeof job === 'object' && !Array.isArray(job)
+    && Object.keys(job).length === 2 && Object.hasOwn(job, 'key') && Object.hasOwn(job, 'stage')
+    && typeof job.key === 'string' && /^[a-f0-9]{64}$/.test(job.key)
+    && ['brief', 'image', 'review'].includes(job.stage);
+}
+
+function bindPhotoJob(job, prepared, imageGenerationKey, background) {
+  if (job === undefined) return;
+  if (!validPhotoJob(job) || background || prepared.init.method !== 'POST') throw paused('invalid-photo-job');
+  const { key, stage } = job;
+  if (stage === 'image') {
+    if (prepared.modality !== 'image' || key !== imageGenerationKey) throw paused('invalid-photo-job');
+  } else {
+    const schema = stage === 'brief' ? 'deal_photo_brief' : 'deal_photo_visual_review';
+    const format = JSON.parse(prepared.init.body).text?.format;
+    if (!prepared.adaptChat || imageGenerationKey !== undefined || format?.type !== 'json_schema'
+      || format.name !== schema || format.strict !== true) throw paused('invalid-photo-job');
+  }
+  // Never store the caller object, the prompt, the deal or provider payload.
+  return { key, stage };
+}
+
+function admitPhotoJob(reservations, job, at, reservedUsd) {
+  const micros = usd => Math.round(usd * 1e6);
+  let exposure = micros(reservedUsd), attempts = 0;
+  for (const row of reservations) {
+    if (row.dealPhotoJob === undefined) continue;
+    const prior = row.dealPhotoJob;
+    if (!validPhotoJob(prior) || !['reserved', 'settled'].includes(row.status)
+      || !(row.usd > 0) || !Number.isSafeInteger(micros(row.usd)) || micros(row.usd) < 1
+      || (prior.stage === 'image' && prior.key !== row.imageGenerationKey)) throw paused('invalid-photo-ledger');
+    if (row.at > at - PHOTO_WINDOW_MS) exposure += micros(row.usd);
+    if (prior.key !== job.key) continue;
+    // A lost local cache must not trigger a new brief for an image already sent.
+    if (job.stage === 'brief' && prior.stage === 'image') throw paused('image-generation-already-dispatched');
+    if (prior.stage !== job.stage) continue;
+    // Generation already has the stronger one-dispatch guard. The two
+    // structured stages may each recover once after the generator cooldown.
+    if (++attempts >= 2) throw paused('photo-stage-exhausted');
+    if (row.at + 3600000 > at) throw paused('photo-stage-retry-held');
+  }
+  if (exposure > micros(PHOTO_WINDOW_USD)) throw paused('photo-rolling-spend-limit');
+}
+
 export function createCreditBudget({ store, policy, clock = Date.now, request = fetch, sleep,
   allowAstraEnrichment = false } = {}) {
   let stopped = false;
@@ -347,7 +396,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     }
     throw paused('reservation-contention');
   };
-  return async (url, init, { preserveDealCorrectionCapacity = false, imageGenerationKey, background = false,
+  return async (url, init, { preserveDealCorrectionCapacity = false, imageGenerationKey, dealPhotoJob, background = false,
     allowIncompleteBatchContinuation = false, backgroundWaitProfile = 'default', executionProfile = 'default' } = {}) => {
     if (stopped) throw paused('runner-paused');
     validateCreditPolicy(policy, clock());
@@ -375,6 +424,7 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     if (prepared.modality === 'image' && (typeof imageGenerationKey !== 'string' || !/^[a-f0-9]{64}$/.test(imageGenerationKey))) {
       throw paused('image-generation-key-required');
     }
+    const photoJob = bindPhotoJob(dealPhotoJob, prepared, imageGenerationKey, background);
     const astra = prepared.model === ASTRA;
     const profileActive = isAstraEnrichmentActive({ enabled: allowAstraEnrichment, now: clock(), policy });
     if (prepared.modality !== 'image' && astra !== profileActive) throw paused('model-outside-active-profile');
@@ -409,7 +459,11 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
         dailyAuthorizedUsd = Math.min(ceiling, dayCapacity - correction) / 1e6;
         reservedUsd = policy.requestLimitUsd;
       }
+      // Re-evaluate the photo cap on every CAS attempt. The existing provider,
+      // credit and correction-priority guards above remain independent.
+      if (photoJob) admitPhotoJob(state.reservations, photoJob, at, reservedUsd);
       return { ...state, reservations: [...state.reservations, { id, at, usd: reservedUsd,
+        ...(photoJob ? { dealPhotoJob: photoJob } : {}),
         estimatedUsd: prepared.reservedUsd, ...(localLimits ? { dailyAuthorizedUsd } : {}), creditPeriod: policy.periodId,
         model: prepared.model,
         ...(prepared.modality === 'image'
@@ -472,9 +526,9 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
         const input = background ? usage?.input_tokens : usage?.input_tokens ?? usage?.prompt_tokens;
         const output = background ? usage?.output_tokens : usage?.output_tokens ?? usage?.completion_tokens;
         const total = usage?.total_tokens;
-        const hasUsage = !background || [input, output, total].every(Number.isSafeInteger)
+        const hasUsage = !background && !photoJob || [input, output, total].every(Number.isSafeInteger)
           && input >= 0 && output >= 0 && total > 0 && total === input + output
-          && (payload.status !== 'completed' || input > 0 && output > 0);
+          && (!photoJob && payload.status !== 'completed' || input > 0 && output > 0);
         if (background && !hasUsage && !backgroundReason) backgroundReason = 'background-response-invalid';
         const actual = !hasUsage ? null : prepared.modality === 'image'
           ? meteredImageUsageUsd(usage) : meteredUsageUsd(prepared.model, input, output);

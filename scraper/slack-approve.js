@@ -1239,10 +1239,15 @@ function recoverTargetedCommunityDeal(message, event, sourceDeals, botUserId) {
 // write whose receipt was staged locally or whose response may have been lost.
 let approvalSlackWriteAttempted = false;
 
-async function retainBlockedApproval(deal, reasons) {
+async function retainBlockedApproval(deal, reasons, {automatic=false}={}) {
   const blocked = { ...deal, approvedAt: '', approvalBlock: {
     ...deal.approvalBlock, reasons, checkedAt: new Date().toISOString(),
   } };
+  delete blocked.approvalBlock.automaticPhoto;
+  if (automatic) {
+    const {jobFingerprint,mayGenerate}=await import('./automatic-photo-approval.js');
+    if (mayGenerate(blocked)) blocked.approvalBlock.automaticPhoto=jobFingerprint(blocked);
+  }
   if (!reasons.includes(MISSING_PRODUCT_PHOTO)
     || !(Date.parse(blocked.approvalBlock.menuPhotoSuggestion?.expiresAt) > Date.now()))
     delete blocked.approvalBlock.menuPhotoSuggestion;
@@ -1251,7 +1256,7 @@ async function retainBlockedApproval(deal, reasons) {
     delete blocked.approvalBlock.retryAt;
   }
   const retryable = reasons.some(isApprovalRetryReason);
-  const signature = JSON.stringify(retryable ? [2, ...reasons] : reasons);
+  const signature = JSON.stringify(retryable ? [automatic ? 3 : 2, ...reasons] : reasons);
   if (blocked.approvalBlock.notifiedSignature === signature) return blocked;
   const truncate = (text, limit) => Array.from(String(text || '')).slice(0, limit).join('');
   const suggestion = reasons.includes(MISSING_PRODUCT_PHOTO) && blocked.approvalBlock.menuPhotoSuggestion;
@@ -1261,7 +1266,9 @@ async function retainBlockedApproval(deal, reasons) {
     + reasons.map(reason => `- ${truncate(reason, 500)}`).join('\n')
     + (suggestion ? '\nIm aktuellen Liefermenü unter Super Deals gefunden: ' + suggestion.product
       + '. Bitte vor dem Ergänzen in der Karte den Rabatt für diesen Artikel bestätigen.' : '')
-    + (reasons.includes(MISSING_PRODUCT_PHOTO)
+    + (automatic
+      ? '\nDein Häkchen reicht. FreeFinder veröffentlicht das Angebot, sobald ein passendes Symbolbild und alle Angebotsprüfungen bestätigt sind. Bei unklaren Produkten bitte die Angaben ergänzen.'
+      : reasons.includes(MISSING_PRODUCT_PHOTO)
       ? '\nFreeFinder prüft automatisch erneut, ob ein passendes Produktfoto verfügbar ist. Lass das Häkchen gesetzt. Sobald eine neue Vorschau im Thread erscheint, prüfe sie und gib die neue Nachricht separat frei.'
       : retryable
       ? '\nDein Freigabe-Häkchen kann gesetzt bleiben. FreeFinder prüft den Deal automatisch erneut und veröffentlicht nach erfolgreicher Prüfung. Fehlende Belege kannst du unter Bearbeiten ergänzen.'
@@ -1286,7 +1293,9 @@ async function retainBlockedApproval(deal, reasons) {
   return blocked;
 }
 
-async function retainImageBlockedApproval(deal, previous, suggestions) {
+async function retainImageBlockedApproval(deal, previous, suggestions, grant) {
+  const automatic = grant && (await import('./automatic-photo-approval.js')).acceptsTextPhotoGrant(deal,grant,new Date());
+  if (automatic) deal={...deal,imagePreparationState:'product-image-missing'};
   // The publishable candidate deliberately omits private Slack reminder state.
   // Restore it only on a hold for the same offer and exact Slack card.
   const sameCard = previous?.id === deal.id && previous?.slackTs && previous.slackTs === deal.slackTs;
@@ -1298,7 +1307,7 @@ async function retainImageBlockedApproval(deal, previous, suggestions) {
   const suggestion = suggestions?.get(pendingApprovalKey(deal));
   if (sameCard && reason === MISSING_PRODUCT_PHOTO && suggestion && Date.parse(suggestion.expiresAt)>Date.now())
     block.menuPhotoSuggestion = suggestion;
-  return retainBlockedApproval({ ...deal, approvalBlock:block }, [reason]);
+  return retainBlockedApproval({ ...deal, approvalBlock:block }, [reason],{automatic});
 }
 
 function isApprovalRetryReason(reason) {
@@ -1498,11 +1507,13 @@ async function getThreadMessages(threadTs) {
     const data = await slackApi(url);
     if (!data.ok) {
       console.warn(`Slack thread ${threadTs} could not be read: ${data.error || 'unknown_error'}`);
+      messages.incomplete=true;
       break;
     }
 
     const pageMessages = ensureArray(data.messages);
     messages.push(...pageMessages);
+    if (data.has_more && !cleanText(data.response_metadata?.next_cursor)) messages.incomplete=true;
 
     cursor = cleanText(data.response_metadata?.next_cursor);
     if (!cursor) break;
@@ -1653,7 +1664,7 @@ async function runTargetedApproval({ moderation, botUserId }) {
   const threadTs = cleanText(targetDeal.slackThreadTs);
   if (threadTs) {
     const threadMessages = await getThreadMessages(threadTs);
-    readThread={messages:threadMessages,botUserId};
+    readThread={messages:threadMessages,botUserId,incomplete:threadMessages.incomplete};
     const editResult = applySlackEdits([targetDeal], threadMessages);
     const editedTarget = editResult.deals.find((deal) => cleanText(deal.slackTs) === APPROVE_SLACK_MESSAGE_TS);
     if (editedTarget) dealToApprove = editedTarget;
@@ -1694,7 +1705,8 @@ async function runTargetedApproval({ moderation, botUserId }) {
     return true;
   }
 
-  const refreshedImage = await refreshChangedApprovalImage(dealToApprove,decisionAt,readThread);
+  const photoGrants=new Map();
+  const refreshedImage = await refreshChangedApprovalImage(dealToApprove,decisionAt,readThread,reviewDecision,photoGrants);
   if (refreshedImage.status === 'refreshed') {
     savePendingRemaining([...remainingPending,refreshedImage.deal]);
     console.log('📷 Updated offer has a new photo card; waiting for its own human approval');
@@ -1781,9 +1793,9 @@ async function runTargetedApproval({ moderation, botUserId }) {
   const existingApprovedDeals = loadExistingApprovedDealsForMerge(moderation);
   const publishedAt = new Date();
   const imageBlockedDeals = [];
-  const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals});
+  const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals,photoGrants});
   for (const deal of imageBlockedDeals) {
-    const blocked = await retainImageBlockedApproval(deal, manuallyApprovedDeal, photoSuggestions);
+    const blocked = await retainImageBlockedApproval(deal, manuallyApprovedDeal, photoSuggestions, photoGrants.get(deal.slackTs));
     const reasons = blocked.approvalBlock.reasons;
     remainingPending.push(blocked);
     reviewFeedback = persistReviewDecision(reviewFeedback,deal,'approved',{
@@ -1811,7 +1823,7 @@ async function runTargetedApproval({ moderation, botUserId }) {
   return true;
 }
 
-export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT,
+export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT, automaticCandidates,
   maxThreads = APPROVE_FULL_SCAN_MAX_THREADS, maxDeals = APPROVE_FULL_SCAN_MAX_DEALS,
   runNumber = Number(process.env.GITHUB_RUN_NUMBER || 0) } = {}) {
   const candidates = queuedDeals.filter(deal => cleanText(deal.slackTs) && cleanText(deal.slackThreadTs)
@@ -1822,7 +1834,7 @@ export function planApprovalRetries(queuedDeals, { now = new Date(), root = ROOT
   candidates.sort((a, b) => lastAttempt(a) - lastAttempt(b));
   const photoHolds = new Map();
   for (const deal of candidates) {
-    const recovery = isolatedPhotoRecovery(deal, now) || productPhotoRecovery(deal, { now, root });
+    const recovery = isolatedPhotoRecovery(deal, now) || productPhotoRecovery(deal, { now, root, automaticCandidates });
     if (recovery) photoHolds.set(pendingApprovalKey(deal), recovery);
   }
   // Keep the existing gallery priority and give one recovered preview a
@@ -1874,7 +1886,14 @@ async function main() {
     console.log(`🛡️ Moderation filter: ${queuedModeration.removed.length} queued Deals entfernt`);
   }
   const queuedDeals = queuedModeration.deals;
-  const { approvalRetries, photoHolds } = planApprovalRetries(queuedDeals);
+  let automaticCandidates;
+  if (process.env.FREEFINDER_AUTOMATIC_DEAL_PHOTOS==='1') {
+    try {
+      const {automaticPhotoCandidates}=await import('./automatic-photo-approval.js');
+      automaticCandidates=await automaticPhotoCandidates(queuedDeals,ROOT);
+    } catch { console.warn('Automatic image index unavailable, retaining regular photo recovery'); }
+  }
+  const { approvalRetries, photoHolds } = planApprovalRetries(queuedDeals,{automaticCandidates});
   if (photoHolds.size) {
     const holds = [...photoHolds.values()];
     console.log(`📷 Product photo holds: ${holds.length} checked locally, ` +
@@ -1910,6 +1929,7 @@ async function main() {
     console.log(`🧭 using recent digest discovery fallback: ${threadCandidates.length} thread(s)`);
   }
 
+  const photoGrants=new Map(), incompleteThreads=new Set();
   const messageByTs = new Map();
   const pendingDeals = [];
   let appliedEditCount = 0;
@@ -1917,6 +1937,7 @@ async function main() {
 
   for (const threadTs of threadCandidates) {
     const threadMessages = await getThreadMessages(threadTs);
+    if (threadMessages.incomplete) incompleteThreads.add(threadTs);
     console.log(`🧵 loaded digest thread ${threadTs}: ${threadMessages.length} messages`);
 
     for (const msg of threadMessages) {
@@ -2032,7 +2053,8 @@ async function main() {
         await sleep(200);
         continue;
       }
-      const refreshedImage = await refreshChangedApprovalImage(deal,decisionAt,{messages:[...messageByTs.values()],botUserId});
+      const refreshedImage = await refreshChangedApprovalImage(deal,decisionAt,{messages:[...messageByTs.values()],botUserId,
+        incomplete:incompleteThreads.has(deal.slackThreadTs)},reviewDecision,photoGrants);
       if (refreshedImage.status === 'refreshed') {
         unapproved.push(refreshedImage.deal);
         continue;
@@ -2157,9 +2179,9 @@ async function main() {
 
   const publishedAt = new Date();
   const imageBlockedDeals = [];
-  const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals});
+  const publishedDeals = await preparePublishedApprovedDeals(approvedModeration.deals,{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals,photoGrants});
   for (const deal of imageBlockedDeals) {
-    const blocked = await retainImageBlockedApproval(deal, approvedByKey.get(pendingApprovalKey(deal)), photoSuggestions);
+    const blocked = await retainImageBlockedApproval(deal, approvedByKey.get(pendingApprovalKey(deal)), photoSuggestions, photoGrants.get(deal.slackTs));
     const reasons = blocked.approvalBlock.reasons;
     unapproved.push(blocked);
     reviewFeedback = persistReviewDecision(reviewFeedback,deal,'approved',{
@@ -2187,7 +2209,18 @@ async function main() {
   console.log(`💾 pending queue updated: ${remainingPending.length} deals left`);
 }
 
-async function refreshChangedApprovalImage(deal,now,readThread) {
+async function refreshChangedApprovalImage(deal,now,readThread,decision,photoGrants) {
+  if (process.env.FREEFINDER_AUTOMATIC_DEAL_PHOTOS==='1' && deal.imageApprovalRequired
+    && !deal.pendingDealImage && !deal.photoUrl && !deal.communityPhotoRefresh && !deal.approvedDealImage) {
+    const {textPhotoGrant}=await import('./automatic-photo-approval.js');
+    const grant=textPhotoGrant(deal,readThread,decision);
+    if (grant) {
+      photoGrants.set(deal.slackTs,grant);
+      return {deal,status:'delegated'};
+    }
+    // Never exchange a missing preview receipt for a supposed text approval.
+    return {deal,status:'unavailable'};
+  }
   // A newly available asset must not ask for another human decision about
   // a local offer already known to be outside the city. Fall through to the
   // ordinary validator, which records the reason on the existing card.
@@ -2212,7 +2245,7 @@ function bindHumanApprovedImageContext(deal,now) {
   }
 }
 
-export async function preparePublishedApprovedDeals(deals,{root=ROOT,now=new Date(),enabled,existingDeals=[],blockedDeals=[]}={}) {
+export async function preparePublishedApprovedDeals(deals,{root=ROOT,now=new Date(),enabled,existingDeals=[],blockedDeals=[],photoGrants=new Map()}={}) {
   const published = [];
   const checkPreview = createDealImagePreviewCheck();
   for (const deal of deals) {
@@ -2220,6 +2253,11 @@ export async function preparePublishedApprovedDeals(deals,{root=ROOT,now=new Dat
     let prepared = { ...await prepareApprovedDealImage(deal,{root,now,enabled:alreadyLive ? false : enabled}) };
     if (!alreadyLive && !prepared.photoUrl && !deal.pendingDealImage) {
       prepared = {...await prepareOwnerGalleryImage(prepared,{root,now,checkPreview})};
+      const grant=photoGrants.get(deal.slackTs);
+      if (grant && !prepared.photoUrl && enabled!==false) {
+        const {prepareDelegatedImage}=await import('./deal-image-pilot.js');
+        prepared={...await prepareDelegatedImage(prepared,{root,now,checkPreview,grant})};
+      }
     }
     if (!alreadyLive && deal.imageApprovalRequired
       && !normalizeApprovedDealImage(prepared.approvedDealImage,prepared.id,prepared.photoUrl)) {

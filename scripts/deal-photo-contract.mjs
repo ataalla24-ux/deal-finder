@@ -63,6 +63,7 @@ export function normalizeApprovedDealImage(raw, dealId, photoUrl) {
   if (raw.version === 2 && (raw.sourceKind !== 'generated-owned' || raw.kind !== 'editorial-illustration'
     || !validGeneratedHash(raw.generationKey) || !validGeneratedHash(raw.draftContextHash)
     || typeof raw.visualSubject !== 'string' || !raw.visualSubject.trim() || raw.visualSubject.length > 1200)) return null;
+  if (/^auto-[a-f0-9]{64}$/.test(raw.assetKey) && (raw.version !== 2 || raw.assetKey !== 'auto-'+raw.generationKey)) return null;
   if (raw.catalogVersion !== undefined && (raw.catalogVersion !== 2 || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
   if (raw.selectionVersion !== undefined && (![3,4,5,6,7,8,9,10].includes(raw.selectionVersion) || raw.catalogVersion !== 2
     || raw.version !== 1 || raw.kind !== 'editorial-illustration')) return null;
@@ -79,6 +80,15 @@ const validGeneratedHash = value => typeof value === "string" && /^[a-f0-9]{64}$
 const validGeneratedTime = value => typeof value === "string" && Number.isFinite(Date.parse(value));
 const validGeneratedModel = value => typeof value === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(value);
 export const GENERATED_PHOTO_LABEL_BOUNDS = Object.freeze({left:428,top:320,width:224,height:54});
+export const UNLABELLED_VISUAL_CHECKS = Object.freeze([
+  'matchesSubject','specificEnough','noContradictions','cropComplete','noText','noLogos','notMisleading',
+]);
+
+// Separate dispatch identity and exact offer binding. A historical labelled
+// asset cannot be used to satisfy an unlabelled job, even for the same text.
+export function unlabelledPhotoKey(model,inputHash) {
+  return photoDigest(JSON.stringify(['specific-deal-photo-v3-unlabelled',model,inputHash]));
+}
 
 export function generatedPhotoInputHash(deal) {
   return photoDigest(JSON.stringify(['generated-photo-input-v1',
@@ -92,14 +102,16 @@ export function generatedPhotoIdentityHash(deal) {
 
 export function generatedPhotoSubjectHash(deal, image) {
   if (!validGeneratedHash(image?.generationKey) || !validGeneratedHash(image?.draftContextHash || image?.inputHash)
-    || typeof image?.visualSubject !== 'string' || !image.visualSubject.trim() || image.visualSubject.length > 1200
-    || image.assetKey !== dealImageAssetKey(deal)) return '';
+    || typeof image?.visualSubject !== 'string' || !image.visualSubject.trim() || image.visualSubject.length > 1200) return '';
+  if (image.assetKey === 'auto-'+image.generationKey) {
+    if ((image.draftContextHash || image.inputHash) !== generatedPhotoInputHash(deal)) return '';
+  } else if (image.assetKey !== dealImageAssetKey(deal)) return '';
   return photoDigest(JSON.stringify(['generated-photo-subject-v1',generatedPhotoIdentityHash(deal),
     image.assetKey,image.generationKey,image.draftContextHash || image.inputHash,cleanGeneratedPhotoText(image.visualSubject)]));
 }
 
 export function normalizeGeneratedPhotoDraft(raw, deal) {
-  if (!raw || raw.version !== 1 || raw.sourceKind !== 'generated-owned'
+  if (!raw || ![1,2].includes(raw.version) || raw.sourceKind !== 'generated-owned'
     || !validGeneratedHash(raw.generationKey) || !validGeneratedHash(raw.inputHash) || !validGeneratedHash(raw.identityHash)
     || !validGeneratedHash(raw.sha256) || !validGeneratedHash(raw.promptHash) || !validGeneratedModel(raw.model)
     || typeof raw.visualSubject !== 'string' || !raw.visualSubject.trim() || raw.visualSubject.length > 1200
@@ -107,10 +119,13 @@ export function normalizeGeneratedPhotoDraft(raw, deal) {
     || !validGeneratedTime(raw.generatedAt) || typeof raw.photoUrl !== 'string'
     || !/^https:\/\/freefinder\.at\/assets\/approved-deal-photos\/[a-f0-9]{16}-[a-f0-9]{64}\.jpg$/.test(raw.photoUrl)
     || !raw.photoUrl.endsWith(`-${raw.sha256}.jpg`)) return null;
+  if (raw.version === 2 && (raw.generationKey !== unlabelledPhotoKey(raw.model,raw.inputHash)
+    || raw.assetKey !== 'auto-'+raw.generationKey)) return null;
+  if (raw.version === 1 && /^auto-[a-f0-9]{64}$/.test(raw.assetKey)) return null;
   if (deal && (raw.identityHash !== generatedPhotoIdentityHash(deal)
-    || raw.assetKey !== dealImageAssetKey(deal)
+    || (raw.version === 2 ? raw.inputHash !== generatedPhotoInputHash(deal) : raw.assetKey !== dealImageAssetKey(deal))
     || !raw.photoUrl.includes(`/${photoDigest(String(deal.id)).slice(0,16)}-`))) return null;
-  return {version:1,sourceKind:'generated-owned',generationKey:raw.generationKey,inputHash:raw.inputHash,
+  return {version:raw.version,sourceKind:'generated-owned',generationKey:raw.generationKey,inputHash:raw.inputHash,
     identityHash:raw.identityHash,photoUrl:raw.photoUrl,sha256:raw.sha256,assetKey:raw.assetKey,
     visualSubject:cleanGeneratedPhotoText(raw.visualSubject),promptHash:raw.promptHash,model:raw.model,generatedAt:raw.generatedAt};
 }
@@ -131,23 +146,35 @@ export function generatedPhotoApproval(deal, draft, approvedAt = new Date(), {al
     generationKey:normalized.generationKey,draftContextHash:normalized.inputHash,visualSubject:normalized.visualSubject};
 }
 
-export function validateGeneratedPhotoReceipt(deal, review, {approvedImage}={}) {
-  const generated = normalizeGeneratedPhotoDraft(review.generation,deal);
+// Both the immutable artifact checkpoint and the final post-approval read
+// require the same disclosure policy and visual attestation.
+export function validateGeneratedPhotoEvidence(review,generated) {
   const disclosure = review.renderedDisclosure;
+  const unlabelled = generated?.version === 2;
   if (!generated || generated.photoUrl !== review.photoUrl || generated.sha256 !== review.sha256
     || review.kind !== 'editorial-illustration' || review.rights !== 'owned-original'
     || review.showsActualProduct !== false || review.showsIllustratedProduct !== true
     || review.sourceURL !== review.photoUrl
-    || disclosure?.version !== 2 || disclosure.sourceKind !== 'generated-owned'
+    || (unlabelled ? Object.hasOwn(review,'renderedDisclosure') || Object.hasOwn(review,'ownedCatalog')
+    : disclosure?.version !== 2 || disclosure.sourceKind !== 'generated-owned'
     || disclosure.label !== 'Symbolbild' || disclosure.imageSha256 !== review.sha256
-    || JSON.stringify(disclosure.bounds) !== JSON.stringify(GENERATED_PHOTO_LABEL_BOUNDS)
+    || JSON.stringify(disclosure.bounds) !== JSON.stringify(GENERATED_PHOTO_LABEL_BOUNDS))
     || review.width !== 1080 || review.height !== 400) throw Error('generated-photo-provenance-invalid');
   const visualReview = review.generatedVisualReview;
-  if (!visualReview || visualReview.version !== 1 || !['gpt-6.2-sol','gpt-6.2-astra'].includes(visualReview.model)
+  if (!visualReview || visualReview.version !== generated.version || !['gpt-6.2-sol','gpt-6.2-astra'].includes(visualReview.model)
     || !validGeneratedTime(visualReview.checkedAt) || visualReview.imageSha256 !== generated.sha256
     || visualReview.inputHash !== generated.inputHash
-    || ['matchesSubject','specificEnough','noContradictions','cropComplete','labelReadable','notMisleading']
+    || unlabelled && (visualReview.generationKey !== generated.generationKey
+      || visualReview.promptHash !== generated.promptHash || Date.parse(visualReview.checkedAt) < Date.parse(generated.generatedAt)
+      || Object.hasOwn(visualReview,'labelReadable'))
+    || (unlabelled ? UNLABELLED_VISUAL_CHECKS :
+      ['matchesSubject','specificEnough','noContradictions','cropComplete','labelReadable','notMisleading'])
       .some(field => visualReview[field] !== true)) throw Error('generated-photo-visual-review-unverified');
+}
+
+export function validateGeneratedPhotoReceipt(deal, review, {approvedImage}={}) {
+  const generated = normalizeGeneratedPhotoDraft(review.generation,deal);
+  validateGeneratedPhotoEvidence(review,generated);
   if (approvedImage) {
     if (approvedImage.version !== 2 || approvedImage.sourceKind !== 'generated-owned'
       || approvedImage.photoUrl !== generated.photoUrl || approvedImage.sha256 !== generated.sha256
@@ -158,6 +185,6 @@ export function validateGeneratedPhotoReceipt(deal, review, {approvedImage}={}) 
   } else if (!generatedPhotoDraftMatches(deal,generated)) {
     throw Error('generated-photo-draft-stale');
   }
-  if (review.subjectHash !== generatedPhotoSubjectHash(deal,generated)) throw Error('generated-photo-subject-stale');
+  if (!review.subjectHash || review.subjectHash !== generatedPhotoSubjectHash(deal,generated)) throw Error('generated-photo-subject-stale');
   return generated;
 }

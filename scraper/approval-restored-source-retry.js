@@ -25,22 +25,25 @@ export function isolatedPhotoRecovery(deal, now) {
 // The only decision here is when to look at the Slack card again. In particular
 // a local JPEG is neither proof of its public bytes nor approval of a new photo.
 export function productPhotoRecovery(deal, { now = new Date(), root = process.cwd(),
-  generatedPhotos = process.env.FREEFINDER_GENERATED_DEAL_PHOTOS } = {}) {
+  automaticCandidates, generatedPhotos = process.env.FREEFINDER_GENERATED_DEAL_PHOTOS } = {}) {
   const block = deal?.approvalBlock;
+  const automatic=process.env.FREEFINDER_AUTOMATIC_DEAL_PHOTOS==='1' && generatedPhotos==='0'
+    && block?.notifiedSignature===JSON.stringify([3,MISSING_PRODUCT_PHOTO]);
   if (generatedPhotos === '1' || deal?.imagePreparationState !== 'product-image-missing'
     || !deal.slackTs || !deal.slackThreadTs || deal.imageApprovalRequired !== true
     || !block?.noticeTs || block.reasons?.length !== 1 || block.reasons[0] !== MISSING_PRODUCT_PHOTO
-    || block.notifiedSignature !== JSON.stringify([2, MISSING_PRODUCT_PHOTO])
+    || !automatic && block.notifiedSignature !== JSON.stringify([2, MISSING_PRODUCT_PHOTO])
     || deal.pipelineLifecycle?.manualDecision !== 'approved' || deal.pipelineLifecycle.stage === 'published'
     || deal.pipelineLifecycle.publishedAt || deal.publishedAt || deal.approvedAt
     || deal.pendingDealImage || deal.approvedDealImage || deal.photoUrl || deal.communityPhotoRefresh
-    || String(deal.id).startsWith('community:') || deal.originSource === 'community-submission'
+    || !automatic && (String(deal.id).startsWith('community:') || deal.originSource === 'community-submission')
     || [deal.slackEditedFields, deal.liveEditedFields].some(fields => fields != null
       && (!Array.isArray(fields) || fields.includes('photoUrl')))
     || ownerGalleryOffer(deal)) return null;
   const checkedAt = Date.parse(block.checkedAt);
   if (!Number.isFinite(checkedAt) || !Number.isFinite(+now) || checkedAt > +now) return null;
 
+  if (automaticCandidates?.has(deal.slackTs)) return {status:'preview-candidate',retryNotBefore:null};
   const key = dealImageAssetKeyForSelection(deal, { catalogVersion: 2, selectionVersion: previewSelectionVersion(deal) });
   if (key) {
     try {

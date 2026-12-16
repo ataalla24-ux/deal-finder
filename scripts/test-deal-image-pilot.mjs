@@ -207,7 +207,7 @@ test('approval merge helper distinguishes an existing ID from an unproven shared
   assert.deepEqual(await preparePublishedApprovedDeals([incomplete],{root,now,enabled:true,existingDeals:[alias],blockedDeals}),[]);
   assert.equal(blockedDeals.length,1,'a matching URL/title never exempts an incomplete new image approval');
   const code=fs.readFileSync(path.join(repository,'scraper/slack-approve.js'),'utf8');
-  assert.equal((code.match(/await preparePublishedApprovedDeals\(approvedModeration.deals,\{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals\}\)/g)||[]).length,2);
+  assert.equal((code.match(/await preparePublishedApprovedDeals\(approvedModeration.deals,\{now:publishedAt,existingDeals:existingApprovedDeals,blockedDeals:imageBlockedDeals,photoGrants\}\)/g)||[]).length,2);
 }));
 
 test('Slack image rejection defers required image approval without sending text-only',()=>fixture(async root=>{

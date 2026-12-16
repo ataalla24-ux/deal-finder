@@ -86,12 +86,15 @@ export function readBoundPhotoSnapshot(deal,{root=process.cwd()}={}) {
   const review = JSON.parse(boundedRead(path.join(reviewDirectory,filename+'.json'),reviewDirectory,20000));
   validatePhotoPermission(review);
   let expectedSubject = photoSubjectHash(deal);
-  if (review.generation || review.renderedDisclosure?.version === 2) {
+  if (review.generation || review.renderedDisclosure?.version === 2 || review.generatedVisualReview
+    || deal.approvedDealImage?.sourceKind === 'generated-owned') {
     const approved = normalizeApprovedDealImage(deal.approvedDealImage,deal.id,deal.photoUrl);
+    if (review.generation?.version === 2 && deal.approvedDealImage && approved?.version !== 2) throw Error('generated-photo-approval-invalid');
     const generation = validateGeneratedPhotoReceipt(deal,review,{approvedImage:approved?.version === 2 ? approved : undefined});
     expectedSubject = generatedPhotoSubjectHash(deal,generation);
   }
-  if (review.version!==2 || review.dealId!==deal.id || review.photoUrl!==url || review.file!==filename
+  const receiptId=review.generation?.version===2?'sha256:'+photoDigest(deal.id):deal.id;
+  if (review.version!==2 || review.dealId!==receiptId || review.photoUrl!==url || review.file!==filename
     || review.subjectHash!==expectedSubject || !Number.isFinite(Date.parse(review.reviewedAt)))
     throw Error('original-photo-review-stale');
   const imageDirectory = path.join(root,'docs/assets/approved-deal-photos');

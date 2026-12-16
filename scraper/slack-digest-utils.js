@@ -11,6 +11,8 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
 const PENDING_ALL_PATH = path.join(DOCS_DIR, 'deals-pending-all.json');
+export const AUTOMATIC_PHOTO_NOTICE = 'Ein Häkchen genügt. FreeFinder ergänzt nach der Freigabe automatisch ein geprüftes Symbolbild.';
+export const MISSING_PRODUCT_PHOTO_NOTICE = 'Passendes Produktbild fehlt.';
 
 function cleanText(value) {
   if (!value) return '';
@@ -318,7 +320,14 @@ function parseDigestDealMessage(message, fallbackIndex = 0) {
 
   // A Slack delivery can succeed before its queue commit. Its image contract
   // must survive fallback reconstruction; missing preparation stays held.
-  if (/(?:Bildfreigabe: Genau dieses Foto erscheint in der App\.|Foto folgt vor der Veröffentlichung zur separaten Freigabe\.)/u.test(text)
+  // Only restore the missing-product state from our notice directly after
+  // the Deal-ID. An arbitrary mention inside the offer copy is not a marker.
+  const idLine = lines.findIndex(line => normalizeDigestLine(line) === `Deal-ID: ${id}`);
+  const notice = idLine < 0 ? '' : (lines[idLine + 1] || '').match(/^(?:📷\uFE0F?|:camera:)\s+(.+)$/u)?.[1];
+  const automaticProduct = notice?.startsWith(`${MISSING_PRODUCT_PHOTO_NOTICE} ${AUTOMATIC_PHOTO_NOTICE}`);
+  if (automaticProduct) normalized.imagePreparationState = 'product-image-missing';
+  if (text.includes(AUTOMATIC_PHOTO_NOTICE)
+    || /(?:Bildfreigabe: Genau dieses Foto erscheint in der App\.|Foto folgt vor der Veröffentlichung zur separaten Freigabe\.)/u.test(text)
     || [...(message.blocks || []),...(message.attachments || []).flatMap(attachment => attachment.blocks || [])].some(block => block.type === 'image'
       && /^https:\/\/freefinder\.at\/assets\/(?:deal-image-pilot|approved-deal-photos)\/[a-z0-9-]+\.jpg$/.test(block.image_url || ''))) {
     normalized.imageApprovalRequired = true;
