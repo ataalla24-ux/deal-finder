@@ -39,7 +39,7 @@ const original={id:dealId,category:'essen',brand:'NORDSEE',source:'NORDSEE',orig
   pipelineLifecycle:{stage:'published',manualDecision:'approved'},evidence,photoUrl,approvedDealImage};
 const binding=photoSubjectHash(original);
 assert.equal(binding,'bed3ec030f8892f2f15c324d10bfda58885d726ab378b31f80324d91be6efef8');
-const title='Coupon: über 27 % auf Lachs, Beilage & 1 Softdrink (0,2 l)';
+const title='Coupon: mehr als 27% – Lachsfilet, Beilage, 1 Softdrink 0,2l';
 const originalStore={edits:[{dealId,photoUrl,approvedDealImage,photoSubjectHash:binding}]};
 const updatedStore=upsertLiveDealEdit(originalStore,{dealId,title});
 const replay=d=>applyLiveDealEditsToBundle([d],updatedStore).bundle[0];

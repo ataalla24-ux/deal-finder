@@ -247,9 +247,8 @@ export function structuredOfferTitle(source) {
   // the coupon requirement. Price, product and wording may vary by campaign.
   const menu = text.match(/^((Lachsfilet|Seelachsfilet|Fischfilet|Hühnerfilet|Hähnchenfilet|Schnitzel|Backfisch|Burger)( vom Grill)? & Beilage \+ 1 Softdrink (0,[1-9]) l: Mehr als ([1-9]\d?) % Rabatt (?:Gutschein|Coupon))\.(?: |$)/u);
   if (menu) {
-    const [,quote,item,grilled,volume,percent] = menu;
-    const product = item === 'Lachsfilet' && grilled ? 'Lachs' : item + (grilled || '');
-    return { title: `Coupon: über ${percent} % auf ${product}, Beilage & 1 Softdrink (${volume} l)`, quote };
+    const [,quote,item,,volume,percent] = menu;
+    return { title: `Coupon: mehr als ${percent}% – ${item}, Beilage, 1 Softdrink ${volume}l`, quote };
   }
 
   // Never absorb a second price (for example a separate student offer)
@@ -268,7 +267,7 @@ export function structuredOfferTitle(source) {
   if (pair) {
     const [,quote,chicken,steak,hour] = pair;
     const title = /Nur für unsere Follower/iu.test(text)
-      ? `Schüler, die folgen: Döner ab ${hour} Uhr, Huhn ${chicken}€/Steak ${steak}€`
+      ? `Schüler-Döner ab ${hour} Uhr für Follower: Huhn ${chicken}€/Steak ${steak}€`
       : `Döner für Schüler ab ${hour} Uhr: Huhn ${chicken} €, Steak ${steak} €`;
     return { title, quote };
   }

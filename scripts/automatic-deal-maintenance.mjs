@@ -1108,7 +1108,6 @@ function compactLiveTitle(title) {
     .replace(/^(?:Aktionen?|Angebot des Tages|Unser Angebot|Jetzt sichern)\s*[:!]\s*/iu, '')
     .replace(/\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s*(?:[-–]|bis)\s*(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\b/giu,
       (_, start, end) => start.slice(0, 2) + '–' + end.slice(0, 2))
-    .replace(/\bmehr als (?=\d+(?:[,.]\d+)?\s*%)/giu, 'über ')
     .replace(/\bzum Preis von\b/giu, 'um')
     .replace(/\b(?:für nur|um nur) (?=\d+(?:[,.]\d+)? ?€)/giu, 'um ')
     .replace(/\bbei Selbstabholung\b/giu, 'bei Abholung')

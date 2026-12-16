@@ -102,8 +102,8 @@ test('drafts retain lunch variants, price tiers, clock, follower rule and actual
   const {structuredOfferTitle: draft}=await import('../scraper/offer-title-utils.js');
   const pair='Aktion für Schüler! 🔥Hühner Döner nur 4,75€ 🔥Steak Döner nur 6,25€ 🕖 Ab 09:00 📍Währinger Str. 9, 1090 Wien 👉Nur für unsere Follower! #wien';
   const menu='Burger & Beilage + 1 Softdrink 0,3 l: Mehr als 31 % Rabatt Gutschein. Gültig bis 05.01.2027';
-  assert.equal(draft(pair).title,'Schüler, die folgen: Döner ab 09 Uhr, Huhn 4,75€/Steak 6,25€');
-  assert.equal(draft(menu).title,'Coupon: über 31 % auf Burger, Beilage & 1 Softdrink (0,3 l)');
+  assert.equal(draft(pair).title,'Schüler-Döner ab 09 Uhr für Follower: Huhn 4,75€/Steak 6,25€');
+  assert.equal(draft(menu).title,'Coupon: mehr als 31% – Burger, Beilage, 1 Softdrink 0,3l');
   assert.equal(draft('Grießbrei! Tasting Special: 3 Mini Bowls für 9,90 €').title,'Grießbrei-Tasting: 3 Mini-Bowls für 9,90 €');
   for(const invalid of [pair.replace('09:00','09:30'),pair.replace('nur 4,75€','ab 4,75€'),
     'Früher Grießbrei, heute Eisbecher! Tasting Special: 3 Mini Bowls für 9,90 €',
@@ -111,4 +111,15 @@ test('drafts retain lunch variants, price tiers, clock, follower rule and actual
     'Grießbrei Tasting Special: 3 Mini Bowls für 9,90 € nur mit Code',
     'Pizza um 4,90 € beim Kauf von zwei Getränken',menu.replace('Mehr als','Bis zu'),
     menu.replace('1 Softdrink','2 Softdrinks'),menu+' nur für Neukunden']) assert.equal(draft(invalid),null,invalid);
+});
+
+test('the coupon headline also preserves the original product and lower bound in the feed audit', async()=>{
+  const {structuredOfferTitle}=await import('../scraper/offer-title-utils.js');
+  const {evidenceMatchesTitle}=await import('./offer-proof-normalization.mjs');
+  const text='Lachsfilet vom Grill & Beilage + 1 Softdrink 0,2 l: Mehr als 27 % Rabatt Gutschein. Gültig bis 05.01.2027 in allen teilnehmenden Restaurants in Österreich. Nicht gültig an Autobahnraststätten. Serviervorschlag';
+  const {title,quote}=structuredOfferTitle(text);
+  assert.equal(title,'Coupon: mehr als 27% – Lachsfilet, Beilage, 1 Softdrink 0,2l');
+  assert.equal(title.length,60);
+  assert.equal(text.startsWith(quote),true);
+  assert.equal(evidenceMatchesTitle({title,description:text},text,new Date('2026-12-16T21:30Z')),true);
 });
