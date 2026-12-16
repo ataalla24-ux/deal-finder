@@ -47,6 +47,26 @@ test('a restaurant name, individual product, unverified claim or incompatible ch
     {...order,distance:'Wiener Neustadt'}, {...shoes,evidence:{}},{...shoes,title:'Deichmann: bis zu 60 %'},
     {...shoes,description:shoes.description+' Nur auf Taschen.'}]) assert.equal(offerPhotoScope(d),null);
 });
+test('December coupon preview binds the original exact card, campaign and copy',async()=>{
+  const d={id:'power-food-eca409ce31f3',category:'essen',brand:'NORDSEE',source:'NORDSEE',
+    originSource:'power-official-food',url:'https://www.nordsee.com/at/coupons',
+    title:'2 Alaska-Seelachsfilets gebacken & Beilage: 1+1 gratis',
+    description:'Gutschein für zwei gebackene Alaska-Seelachsfilets mit Beilage.',
+    validUntil:'2027-01-05',evidence:{
+      contentHash:'8657a2606df7a542820495c4eac7fa9dff1c5c1a500badebc4ae63920557d843',
+      media:{cardSha256:'878d82c152ec15430e9bfde4e44804ebd37a22fe28b6788d5b664f29e183a002'},
+    }};
+  const preview=await prepareDealImagePreview(d,{enabled:true,checkPreview:async a=>a.key==='fish-seelachs'});
+  assert.equal(preview.pendingDealImage?.selectionVersion,8);
+  assert.match(previewScopeNote(preview.pendingDealImage),/Produktbezogenes Symbolbild/);
+  assert.ok(dealImagePreviewBlock(preview,{enabled:true}));
+  for(const delta of [{id:'power-food-other'},{title:'Ein Seelachsfilet'},{url:d.url+'/anders'},
+    {brand:'Fischmarkt'},{validUntil:'2027-01-06'},{evidence:{...d.evidence,media:{cardSha256:'0'.repeat(64)}}}]) {
+    assert.equal(offerPhotoScope({...d,...delta}),null);
+    assert.equal(dealImagePreviewBlock({...preview,...delta},{enabled:true}),null);
+  }
+  assert.equal(dealImagePreviewBlock({...preview,description:'Anderer Coupon'},{enabled:true}),null);
+});
 test('one replaced message waits for its own reaction, without posting twice',async()=>{
   const now=new Date(),calls=[];
   let posted;

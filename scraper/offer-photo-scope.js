@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {DECEMBER_CAMPAIGN_PHOTOS,decemberCampaignNote,decemberCampaignPhoto} from './reviewed-december-campaign-photos.js';
 
 // These photographs illustrate the *bundle* or the ordering service. No food,
 // price, brand or model is visible. Never convert a named item into a bundle.
@@ -8,6 +9,7 @@ export const OFFER_SCOPE_ASSETS = [
   {key:'delivery-bowls',subject:'Geschlossene Lieferboxen mit runden Schalen'},
   {key:'delivery-parcels',subject:'Geschlossene Lieferkartons auf einer Holztheke'},
   {key:'delivery-cartons',subject:'Verschlossene Essenskartons mit Serviette'},
+  ...DECEMBER_CAMPAIGN_PHOTOS,
 ];
 const shipmentKeys=['delivery-selection','delivery-bowls','delivery-parcels','delivery-cartons'];
 const clean = v => typeof v==='string' ? v.normalize('NFC').replace(/\s+/gu,' ').trim() : '';
@@ -41,6 +43,8 @@ function shoes(d,title,text) {
   return {type:'assortment',key:'shoe-selection'};
 }
 export function offerPhotoScope(d) {
+  const campaign=decemberCampaignPhoto(d);
+  if (campaign) return campaign;
   if (!d?.id || !d.url || !d.brand || d.submissionId || d.isBusiness || d.communitySingleApproval
     || d.originSource==='community-submission' || d.source==='community-submission' || d.metaGraphCaption
     || d.pipelineLifecycle?.manualDecision==='rejected') return null;
@@ -68,6 +72,8 @@ export function previewScopeNote(row) {
   if (row?.selectionVersion===10 && row.productProof)
     return 'Produktvorschau · '+row.productProof.product+' aus dem geprüften Aktionsmenü. Die Darstellung ist ein Symbolbild.';
   if (row?.selectionVersion!==8) return '';
+  const campaignNote=decemberCampaignNote(row.key);
+  if (campaignNote) return campaignNote;
   if (row.key==='delivery') return 'Symbolbild für den Bestellrabatt. Es zeigt keine einzelnen Aktionsprodukte.';
   return row.key==='shoe-selection' ? 'Symbolbild für die Sortimentsaktion. Es ist kein bestimmtes Schuhmodell zugesagt.'
     : 'Symbolbild für eine Auswahl im Liefermenü. Es ist kein bestimmtes Gericht zugesagt.';
