@@ -185,3 +185,36 @@ test('denied model metadata requests return safe evidence without retries or pai
   assert.equal(noCredentials.requests,0);
   assert.equal(noCredentials.status,'model-access-unavailable');
 });
+
+test('fixed provider check isolates real queues and validates only the final unlabelled image',async()=>{
+  const {default:sharp}=await import('sharp');
+  const {prepareGeneratedDealImagePreview}=await import('../scraper/generated-deal-images.js');
+  const jpeg=await sharp({create:{width:1536,height:1024,channels:3,background:'#be9350'}}).jpeg().toBuffer();
+  const mode='test-unlabelled',dealId='buttercroissant-v1';
+  await assert.rejects(auditGeneratedDealImage({mode,dealId:'pending-user-id',prepare:never}),/audit-input-invalid/);
+  for (const accept of [false,true]) {
+    const stages=[];
+    let temp;
+    const proof=await auditGeneratedDealImage({mode,dealId,apiKey:'OFFLINE',root:'/never-read',sourceFile:'PRIVATE',now,
+      prepare:(draft,opts)=>{
+        temp=opts.root;
+        assert.notEqual(temp,'/never-read');
+        assert.equal(opts.unlabelled,true);
+        return prepareGeneratedDealImagePreview(draft,{...opts,checkModelAccess:async()=>true});
+      },request:async(url,init,options)=>{
+        stages.push(options.dealPhotoJob.stage);
+        if (url===DEAL_IMAGE_GENERATION_URL) return Response.json({data:[{b64_json:jpeg.toString('base64')}]});
+        const body=JSON.parse(init.body),schema=body.response_format.json_schema;
+        const result=schema.name==='deal_photo_brief'
+          ? {eligible:true,visualSubject:'One plain golden butter croissant',requiredFeatures:['pastry'],avoidFeatures:['cream']}
+          : {...Object.fromEntries(schema.schema.required.map(field=>[field,true])),cropComplete:accept};
+        return Response.json({model:body.model,choices:[{finish_reason:'stop',message:{content:JSON.stringify(result)}}]});
+      }});
+    assert.deepEqual(stages,['brief','image','review']);
+    assert.equal(proof.status,accept?'test-verified':'test-deferred');
+    assert.equal(fs.existsSync(temp),false);
+    assert.doesNotMatch(JSON.stringify(proof),/PRIVATE|OFFLINE|golden|example.invalid|base64/);
+    if (accept) assert.equal(proof.checks.length,7);
+    else assert.equal(proof.reason,'visual-review-failed');
+  }
+});

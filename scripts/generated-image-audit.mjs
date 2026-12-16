@@ -1,10 +1,11 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {photoDigest} from './deal-photo-contract.mjs';
+import {photoDigest,UNLABELLED_VISUAL_CHECKS} from './deal-photo-contract.mjs';
 import {DEAL_IMAGE_GENERATION_MODEL,freeCreditOpenAiFetch} from '../scraper/ai-credit-budget.js';
 import {createDealImagePreviewCheck} from '../scraper/deal-image-pilot.js';
-import {GENERATED_IMAGE_CACHE,generatedDealImageKey,prepareGeneratedDealImagePreview} from '../scraper/generated-deal-images.js';
+import {GENERATED_IMAGE_CACHE,generatedDealImageKey,prepareGeneratedDealImagePreview,validatePreparedGeneratedImages} from '../scraper/generated-deal-images.js';
 
 const sourcePattern = /^docs\/deals-pending(?:-[a-z0-9]+)*\.json$/;
 const defaultProof = 'output/generated-deal-image-audit.json';
@@ -82,8 +83,32 @@ export async function auditImageModelAccess({request=fetch,apiKey=process.env.OP
   } catch {return {...proof,error:'model-access-unavailable'};}
 }
 
+// A manual provider check must exercise the production budget and image receipt
+// without touching real submissions. The fixed key also prevents a second charge
+// for the same image. Never return the bytes, prompts or raw provider output.
+async function testUnlabelled({dealId,now,prepare,request,apiKey}) {
+  if (dealId!=='buttercroissant-v1') throw Error('audit-input-invalid');
+  const draft={id:'isolated-provider-check-'+dealId,title:'Ein Buttercroissant',
+    description:'Ein einzelnes, klassisches Buttercroissant ohne Füllung, Belag oder Beilage.',
+    category:'essen',brand:'',url:'https://example.invalid/buttercroissant'};
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'isolated-product-check-'));
+  try {
+    const key=generatedDealImageKey(draft,{unlabelled:true});
+    const result=await prepare(draft,{root,now,request,apiKey,unlabelled:true,batch:{used:0,paused:false}});
+    const row=cacheEntry(root,key);
+    const proof={version:1,mode:'test-unlabelled',status:'test-deferred',checkedAt:now.toISOString(),
+      model:DEAL_IMAGE_GENERATION_MODEL,cacheStatus:row?.status || 'missing',
+      imagePreparationState:result.imagePreparationState,reason:row?.reason || null};
+    if (row?.status!=='ready' || row.generationVersion!==2) return proof;
+    await validatePreparedGeneratedImages({root});
+    if (!UNLABELLED_VISUAL_CHECKS.every(field=>row.visualReview?.[field]===true)) return proof;
+    return {...proof,status:'test-verified',imageSha256:row.sha256,checks:UNLABELLED_VISUAL_CHECKS};
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+}
+
 export async function auditGeneratedDealImage({root=process.cwd(),mode,dealId,sourceFile,now=new Date(),
   prepare=prepareGeneratedDealImagePreview,request=freeCreditOpenAiFetch,publicRequest=fetch,apiKey=process.env.OPENAI_API_KEY}={}) {
+  if (mode === 'test-unlabelled') return testUnlabelled({dealId,now,prepare,request,apiKey});
   if (mode === 'model-access') return auditImageModelAccess({request:publicRequest,apiKey,now});
   if (!['generate','verify-public'].includes(mode)) throw Error('audit-mode-invalid');
   const {draft,sourceSha256} = readCandidate(root,sourceFile,dealId);
@@ -123,11 +148,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     proof = await auditGeneratedDealImage({mode,dealId:process.env.GENERATED_IMAGE_AUDIT_DEAL_ID,
       sourceFile:process.env.GENERATED_IMAGE_AUDIT_SOURCE_FILE});
-    const succeeded = mode === 'model-access' ? proof.status === 'model-access-verified'
+    const succeeded = mode === 'test-unlabelled' ? proof.status === 'test-verified'
+      : mode === 'model-access' ? proof.status === 'model-access-verified'
       : proof.sourceUnchanged && (mode === 'generate' ? proof.status === 'prepared' : proof.publiclyVerified);
     if (!succeeded) process.exitCode = 1;
   } catch {
-    proof = {version:1,mode:['generate','verify-public','model-access'].includes(mode)?mode:'invalid',status:'audit-failed',
+    proof = {version:1,mode:['generate','verify-public','model-access','test-unlabelled'].includes(mode)?mode:'invalid',status:'audit-failed',
       checkedAt:new Date().toISOString(),error:'image-audit-unavailable'};
     process.exitCode = 1;
   }

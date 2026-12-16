@@ -10,10 +10,11 @@ on:
           - generate
           - verify-public
           - model-access
+          - test-unlabelled
         default: verify-public
         required: true
       deal_id:
-        description: Exact existing pending deal ID
+        description: Exact pending ID, or buttercroissant-v1 for test-unlabelled
         type: string
         required: true
       source_file:
@@ -73,6 +74,16 @@ jobs:
         env:
           GENERATED_IMAGE_AUDIT_MODE: model-access
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SENTRY_DISABLED: '1'
+        run: node scripts/generated-image-audit.mjs
+      - name: Check one fixed product, with no Slack, queue, image upload or feed changes
+        if: inputs.mode == 'test-unlabelled' && github.ref == 'refs/heads/main'
+        env:
+          GENERATED_IMAGE_AUDIT_MODE: test-unlabelled
+          GENERATED_IMAGE_AUDIT_DEAL_ID: ${{ inputs.deal_id }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          FREEFINDER_ASTRA_ENRICHMENT: '1'
           SENTRY_DISABLED: '1'
         run: node scripts/generated-image-audit.mjs
       - name: Preserve the sanitized image audit result
