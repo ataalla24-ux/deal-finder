@@ -18,6 +18,27 @@ export function birthdayWindows(value) {
   ];
 }
 
+const finder = typeof document === 'undefined' ? null : document.querySelector('.birthday-finder');
+if (finder) {
+  const category = finder.querySelector('select');
+  const free = finder.querySelector('input');
+  const offers = finder.querySelectorAll('[data-category]');
+  const status = finder.querySelector('[role="status"]');
+  function filterOffers() {
+    let count = 0;
+    for (const offer of offers) {
+      offer.hidden = (category.value !== '' && offer.dataset.category !== category.value)
+        || (free.checked && !offer.hasAttribute('data-free'));
+      if (!offer.hidden) count++;
+    }
+    status.textContent = count ? count + ' von ' + offers.length + ' Empfehlungen'
+      : 'Für diese Auswahl ist kein Vorteil ohne Kauf oder Vorleistung bestätigt.';
+  }
+  finder.addEventListener('change', filterOffers);
+  finder.querySelector('.finder-controls').hidden = false;
+  filterOffers();
+}
+
 const planner = typeof document === 'undefined' ? null : document.querySelector('[data-birthday-planner]');
 if (planner) {
   const input = planner.querySelector('input');

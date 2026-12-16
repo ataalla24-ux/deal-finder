@@ -29,6 +29,19 @@
   }
 
   function initialize() {
+    // A guide can mix limited offers with ongoing ones. Only archive the dated item.
+    document.querySelectorAll("[data-valid-through]").forEach(function (item) {
+      if (!hasExpired(item.getAttribute("data-valid-through"))) return;
+      const label = document.createElement("span");
+      label.className = "ended-label";
+      label.textContent = "Beendet ";
+      if (item.matches("tr")) {
+        item.cells[0].prepend(label);
+        item.parentElement.appendChild(item);
+      } else {
+        item.prepend(label);
+      }
+    });
     document.querySelectorAll("[data-deal-expires]").forEach(function (element) {
       if (!hasExpired(element.getAttribute("data-deal-expires"))) return;
       if (element.matches("[data-app-deal-link]")) element.hidden = true;

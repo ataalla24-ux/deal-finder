@@ -19,7 +19,7 @@ const url = 'https://www.drei.at/de/dreiplus/ersparnisse/cleverfit/';
 const text = 'Neue Mitglieder erhalten 10 Prozent Rabatt. Nur teilnehmende Studios. Code per SMS anfordern.';
 const deal = { id: 'example', title: '10 % fuer neue Mitglieder', brand: 'clever fit', url, category: 'freizeit' };
 const draft = { useful: true, title: 'Einloesung sinnvoll vorbereiten', sections: Array.from({ length: 3 }, (_, i) => ({
-  heading: `Pruefpunkt ${i + 1}`, text: Array(90).fill('Beispiel').join(' '), quote: text,
+  heading: `Pruefpunkt ${i + 1}`, text: Array.from({ length: 90 }, (_, word) => `Beispiel${i}wort${word}`).join(' '), quote: text,
 })) };
 const independentReview = { supported: true, substantive: true, restrictionsComplete: true, baseConsistent: true };
 const original = `<!DOCTYPE html><html><head><title>Original</title><link rel="canonical" href="https://freefinder.at/blog/${slug}.html"><meta name="description" content="Verified guide"><script type="application/ld+json">${JSON.stringify({ '@graph': [

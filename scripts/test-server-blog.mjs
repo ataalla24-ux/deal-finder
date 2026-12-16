@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {blogCandidates,validateBlogDraft,prepareServerBlog} from './server-blog-draft.mjs';
+import {distinctBlogSections,blogCandidates,validateBlogDraft,prepareServerBlog} from './server-blog-draft.mjs';
 
 const now=new Date('2026-11-06T11:00:00Z');
 const url='https://www.drei.at/de/dreiplus/ersparnisse/cleverfit/';
@@ -118,6 +118,17 @@ test('server blog reports a real maintenance source block and continues eligible
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
 
+test('new additions cannot recycle sections or existing prose with changed punctuation',()=>{
+  const text = 'Nur wer die Karte vor dem Einkauf am Schalter vorzeigt bekommt den Rabatt.';
+  const first = { heading: 'Wer spart?', text };
+  const last = { heading: 'Welche Filiale?', text: 'Der Gutschein gilt nur in Wien.' };
+  assert.equal(distinctBlogSections([first,last], 'Bisheriger Beitrag'), true);
+  assert.equal(distinctBlogSections([first,{...last,heading:'WER SPART!'}], ''), false);
+  assert.equal(distinctBlogSections([first,{...last,text:text.toUpperCase()}], ''), false);
+  assert.equal(distinctBlogSections([first], text.replace('Karte', 'Karte,')), false);
+  assert.equal(distinctBlogSections([{...first,text:'Beispiel '.repeat(100)}], ''), false);
+});
+
 test('blog draft rejects thin text, markup and invented evidence quotes',()=>{
   const draft={useful:true,title:'Der Mitgliedervorteil im Detail',sections:Array.from({length:3},()=>({heading:'Bedingungen beachten',text:Array(100).fill('Beispiel').join(' '),quote:text}))};
   assert.equal(validateBlogDraft(draft,{source}),true);
@@ -135,7 +146,7 @@ test('server blog records at most one daily attempt, writes only review artifact
     write('reviews/maintenance-source-evidence.json',{entries:{[url]:{url,brand:deal.brand,status:'verified',text,hash:digest(text),checkedAt:now.toISOString()}}});
     const original='<link rel="canonical" href="https://freefinder.at/blog/clever-fit-wien.html"><script type="application/ld+json">{"@type":"Article"}</script><div class="article-meta"><span>Original date</span><span>Original reading time</span></div><article class="article-body">Existing verified guide<h2 id="quelle">Quelle</h2></article>';fs.writeFileSync(path.join(root,'docs/blog/clever-fit-wien.html'),original);
     let calls=0;
-    const request=async()=>{calls++;return{ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({useful:false,title:'',sections:[]})}}]})};};
+    const request=async()=>{calls++;return{ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({useful:true,title:'Die Konditionen im Vergleich',sections:[1,2,3].map(i=>({heading:'Regel '+i,text:'Beispiel '.repeat(90),quote:text}))})}}]})};};
     const report=await prepareServerBlog({root,now,allowAi:true,request});
     assert.equal(report.status,'no-safe-substantive-draft');assert.equal(calls,1);
     const second=await prepareServerBlog({root,now,allowAi:true,request});assert.equal(second.status,'daily-attempt-already-recorded');assert.equal(calls,1);

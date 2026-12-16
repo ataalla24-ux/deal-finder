@@ -15,14 +15,14 @@ const docs = path.join(root, 'docs');
 const sitemap = load(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8'), { xmlMode: true });
 const guideDates = {
   'guenstig-essen-wien': '2026-12-03',
-  'geburtstag-gratis-wien': '2026-12-14',
+  'geburtstag-gratis-wien': '2026-12-16',
   'kinodonnerstag-wien-drei': '2026-11-28',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
-  'silvester-wien-gratis': '2026-12-02',
+  'silvester-wien-gratis': '2026-12-16',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
-  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-14',
+  'foodora-60-prozent-rabatt-genuss-wien': '2026-12-16',
   'restaurant-gutscheine-wien': '2026-12-03',
   ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
   'rudolfsheim-fuenfhaus-1150-wien-angebote': '2026-12-14',

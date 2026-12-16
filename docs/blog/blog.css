@@ -10,6 +10,25 @@
   --wash: #f7f9fc;
 }
 
+.article-body .table-scroll .guide-compare { min-width: 0; table-layout: fixed; }
+.guide-compare th:first-child { width: 34%; }
+.guide-compare :is(th, td) { overflow-wrap: anywhere; vertical-align: top; }
+.article-body .ended-label { display: block; color: #983b14; font-weight: 800; }
+.birthday-finder { margin-bottom: 28px; }
+.article-body .birthday-finder h2 { margin-top: 0; }
+.birthday-finder .finder-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.finder-controls label { display: flex; gap: 9px; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; }
+.finder-controls select { min-height: 44px; font: inherit; padding: 8px; border: 1px solid #9faab8; border-radius: 6px; background: white; color: #081934; }
+.finder-controls input { width: 20px; height: 20px; margin: 0; accent-color: #b13d0e; }
+.article-body .birthday-finder ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; padding: 0; margin: 12px 0 0; list-style: none; }
+.article-body .birthday-finder li { margin: 0; border-top: 1px solid #dde2ea; padding: 12px 0; line-height: 1.5; font-size: 15px; }
+.birthday-finder li a { display: block; font-weight: 800; }
+.article-body .birthday-finder [role="status"] { font-size: 14px; margin: 4px 0 10px; }
+@media (max-width: 620px) {
+  .article-body .birthday-finder ul { grid-template-columns: 1fr; }
+  .article-body .guide-compare :is(th, td) { padding: 10px; font-size: 14px; }
+}
+
 * {
   box-sizing: border-box;
 }

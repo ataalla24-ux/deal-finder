@@ -99,8 +99,9 @@ const holiday = advent('[id="8-dezember"]').nextUntil('h2');
 assert.equal(holiday.filter('h3').length, 5);
 assert.match(holiday.text(), /Dienstag, 8\. Dezember 2026.*gratis Punsch und Gebäck.*Eintritt frei/s);
 const adventArticle = JSON.parse(advent('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
-assert.equal(adventArticle.dateModified, '2026-12-14');
-assert.match(advent('.article-meta').text(), /14\. Dezember 2026/);
+assert.equal(adventArticle.dateModified, '2026-12-16');
+assert.match(advent('.article-meta').text(), /16\. Dezember 2026/);
+assert.match(advent('[id="8-dezember"]').text(), /^Archiv:/);
 for (const [hours, place] of [['18:00–22:00', '1160 Wien'], ['10:00 bis 20:00', '1220 Wien'], ['12:00 bis 20:00', '1040 Wien'], ['11:00 bis 21:30', '1070 Wien'], ['19:30 Uhr', '1130 Wien']]) {
   assert.ok(holiday.filter('p').toArray().some(element => {
     const tip = advent(element);
@@ -143,6 +144,10 @@ assert.equal(polishHtml(adventHtml, adventFile, Date.parse('2026-11-27T22:00:00+
 assert.match(load(polishHtml(adventHtml, adventFile, Date.parse('2027-01-07T00:00:00+01:00')))('title').text(), /Archiv/);
 
 const birthday = load(read('blog/geburtstag-gratis-wien.html'));
+assert.equal(birthday('.birthday-finder [data-category]').length, 6);
+assert.equal(birthday('.birthday-finder [data-free]').length, 2);
+assert.equal(birthday('.article-body > h2').eq(1).attr('id'), 'terminplaner');
+for (const link of birthday('.birthday-finder a').toArray()) assert.equal(birthday(birthday(link).attr('href')).length, 1);
 assert.equal(birthday('.article-body > h2').first().attr('id'), 'ohne-begleitung');
 const solo = birthday('#ohne-begleitung').nextUntil('h2');
 assert.equal(solo.find('a[href="#donauturm-ticketkauf"],a[href="#madame-tussauds"]').length, 2);
@@ -189,6 +194,12 @@ const freeEvents = [
   ['modellbahn-mexikoplatz-wien-gratis', '2026-12-27T18:00:00+01:00', 'modellbahn-blauer-blitz', /Eintritt frei.*20\. Dezember.*24\. Dezember.*27\. Dezember/s, 'https://www.mbv-mexikoplatz.com/fahrtage'],
 ];
 const concertGuide = load(read('blog/gratis-adventkonzerte-wien.html'));
+assert.equal(concertGuide('main').attr('data-deal-expires'), '2026-12-22T23:59:59+01:00');
+assert.equal(concertGuide('#termine + div tr[data-valid-through]').length, 6);
+assert.match(concertGuide('#zaehlkarten').text(), /vorbei/);
+for (const slug of ['gratis-adventkonzerte-wien','silvester-wien-gratis','foodora-60-prozent-rabatt-genuss-wien']) {
+  assert.equal(home('.discovery-seasonal a[href="/blog/' + slug + '.html"]').length, 1);
+}
 for (const [slug, expires, photo, terms, source] of freeEvents) {
   const file = `blog/${slug}.html`;
   const html = read(file);
@@ -204,7 +215,7 @@ for (const [slug, expires, photo, terms, source] of freeEvents) {
   assert.equal(concertGuide(`a[href="${slug}.html"]`).length, 1);
   const listing = sitemap('url').filter((_, row) => sitemap(row).find('loc').text() === `https://freefinder.at/${file}`);
   assert.equal(listing.length, 1);
-  assert.equal(listing.find('lastmod').text(), '2026-12-14');
+  assert.equal(listing.find('lastmod').text(), slug.startsWith('mdw-') ? '2026-12-16' : '2026-12-14');
   assert.match(load(polishHtml(html, file, Date.parse(expires) + 1000))('title').text(), /Archiv/);
 }
 const mak = load(read('blog/x-mak-wintermarkt-wien-gratis.html'));

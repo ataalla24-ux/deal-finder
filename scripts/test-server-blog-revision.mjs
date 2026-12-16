@@ -19,8 +19,9 @@ const source = 'Bei NORDSEE gibt es einen Wrap gratis zum gekauften Wrap. Nur mi
 const draft = { useful: true, mode: 'revision', title: 'Wrap dazu mit dem Drei Plus Gutschein',
   meta: 'Ein gekaufter Wrap, ein weiterer gratis: den Drei Plus Gutschein und die teilnehmenden NORDSEE Restaurants vor der Einloesung pruefen.',
   intro: 'Mit dem Drei Plus Gutschein gibt es bei NORDSEE einen Wrap zum gekauften Wrap dazu. Die Bedingungen und teilnehmenden Restaurants sind entscheidend.',
-  sections: ['Was der Vorteil umfasst', 'Den Gutschein vorbereiten', 'Die Einloesung planen'].map(heading => ({ heading,
-    text: Array(10).fill('Der Gutschein ist erforderlich; die teilnehmenden Restaurants und die Produktauswahl beachten.').join(' '), quote: source.slice(0, 69) })),
+  sections: ['Was der Vorteil umfasst', 'Den Gutschein vorbereiten', 'Die Einloesung planen'].map((heading,i) => ({ heading,
+    text: Array.from({length: 90}, (_,j) => 'Muster' + ['A','B','C'][i] + String.fromCharCode(97+Math.floor(j/26),97+j%26)).join(' '),
+    quote: source.slice(0, 69) })),
   faqs: [
     { question: 'Ist ein Gutschein erforderlich?', answer: 'Ja, fuer den Vorteil wird der Drei Plus Gutschein benoetigt.', quote: 'Nur mit Drei Plus Gutschein' },
     { question: 'Sind alle Restaurants eingeschlossen?', answer: 'Die Teilnahme ist beschraenkt; die teilnehmenden Restaurants beachten.', quote: 'Teilnehmende Restaurants und Produktauswahl beachten.' },
@@ -68,6 +69,26 @@ async function prepare(f, verdict = review) {
     return report;
   } finally { if (old === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = old; }
 }
+
+test('repeated paragraphs in complete rewrites stop before the second model call', async () => {
+  const f = fixture();
+  const old = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = 'offline-fixture-only';
+  try {
+    let calls = 0;
+    const repeated = { ...draft, sections: draft.sections.map(row => ({ ...row, text: draft.sections[0].text })) };
+    const report = await prepareServerBlog({ root: f.root, now, mode: 'revision', allowAi: true, request: async () => {
+      calls++;
+      return { ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(repeated) } }] }) };
+    } });
+    assert.equal(report.status, 'no-safe-substantive-draft');
+    assert.equal(calls, 1);
+    assert.equal(f.read(`docs/blog/${slug}.html`), f.html);
+  } finally {
+    if (old === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = old;
+    f.close();
+  }
+});
 
 test('complete revision replaces stale copy and FAQ, retains identity/media/expiry and replays actual generator twice', async () => {
   const f = fixture();

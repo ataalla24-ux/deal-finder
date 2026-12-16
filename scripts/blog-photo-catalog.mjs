@@ -124,7 +124,7 @@ export const articlePhotos = {
   'dcip-bistro-pizza-1plus1-wien-favoriten': 'pizza',
   'mokka-millennium-city-eroeffnung-wien': 'cafe-breakfast',
   'weihnachtspostamt-wien-stadthalle': 'gift',
-  'gratis-adventkonzerte-wien': 'christkindlmarkt-rathausplatz',
+  'gratis-adventkonzerte-wien': 'kutschkermarkt',
   "abra-kebapra-kebab-getraenk-5-euro-wien": 'kebab',
   'weihnachtsmaerkte-wien': 'christkindlmarkt-rathausplatz',
   'gratis-museen-wien-erster-sonntag': 'museum',
