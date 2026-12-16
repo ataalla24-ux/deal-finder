@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-16T16:48:01.976Z",
+  "checkedAt": "2026-12-16T16:51:29.722Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
     "original": 44,
-    "partial": 21,
+    "partial": 22,
     "conflict": 0,
-    "open": 65,
-    "missingEvidence": 21,
+    "open": 66,
+    "missingEvidence": 22,
     "rows": [
       {
         "id": "meta-ig-18100814795657882",
@@ -16,6 +16,14 @@
         "kind": "instagram-graph",
         "reason": "instagram-merchant-unresolved",
         "receipt": "39d865a5e973501fdd934a4cab6155d9f0364588dcd4c4c88e80c09c7af60aaf",
+        "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-18026012570956740",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-merchant-unresolved",
+        "receipt": "fb66b6d5aad9764e2d3ac7a44046b47fd7f6a540a0b7173c00b6f681e2df5188",
         "verifiedAt": null
       },
       {
@@ -628,11 +636,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-82b351a63d8f1dc6477e",
-  "assessedCount": 77,
-  "finalCount": 77,
+  "inputFeedVersion": "ff1-7fd17ab7fd5740e4e196",
+  "assessedCount": 78,
+  "finalCount": 78,
   "assessedIds": [
     "meta-ig-18100814795657882",
+    "meta-ig-18026012570956740",
     "meta-ig-18103923725423977",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
@@ -712,6 +721,7 @@
   ],
   "finalIds": [
     "meta-ig-18100814795657882",
+    "meta-ig-18026012570956740",
     "meta-ig-18103923725423977",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
@@ -789,10 +799,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "3d10ea0f9db2e8ad41b9acb24b9e983049c7b295baa6c10fd0e7703de9f70216",
+  "finalAssessedCoreHash": "a38ae49eaf3aed40f6091a3676a1af817ae029ce20f8fbedd245cdd035d78204",
   "source": [
     {
       "id": "meta-ig-18100814795657882",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
+    {
+      "id": "meta-ig-18026012570956740",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2010,6 +2035,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "meta-ig-18026012570956740",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18103923725423977",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2442,14 +2472,20 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 77,
+      "assessedCount": 78,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 77,
+      "keptCount": 78,
       "assessments": [
         {
           "id": "meta-ig-18100814795657882",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-18026012570956740",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -2914,14 +2950,20 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 77,
+      "assessedCount": 78,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 77,
+      "keptCount": 78,
       "assessments": [
         {
           "id": "meta-ig-18100814795657882",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-18026012570956740",
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
@@ -3395,6 +3437,7 @@
   },
   "reviewIds": [
     "meta-ig-18100814795657882",
+    "meta-ig-18026012570956740",
     "meta-ig-18103923725423977",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
