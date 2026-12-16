@@ -3826,10 +3826,16 @@
     "consecutiveFailures": 1
   },
   "https://essenzcafe.com/": {
-    "checkedAt": "2026-11-03T10:45:26.970Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "HTML unavailable (503)"
+    "reason": "HTTP 503",
+    "lastSuccessfulAt": null,
+    "httpStatus": 503,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
   },
   "https://esse.wien/": {
     "checkedAt": "2026-12-06T03:54:44.263Z",
@@ -6937,10 +6943,16 @@
     "unchangedChecks": 1
   },
   "https://kaerntnerei.at/": {
-    "checkedAt": "2026-11-03T10:45:26.970Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://josefinenhuette.erlebniswelt-kahlenberg.at/": {
     "checkedAt": "2026-12-06T03:54:44.263Z",
@@ -7454,10 +7466,16 @@
     "unchangedChecks": 1
   },
   "https://kiaskitchen.org/": {
-    "checkedAt": "2026-11-03T10:45:26.970Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Client network socket disconnected before secure TLS connection was established"
+    "reason": "read ECONNRESET",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
   },
   "https://kanzleramt.wien/": {
     "checkedAt": "2026-12-06T03:54:44.263Z",
@@ -8051,10 +8069,16 @@
     "unchangedChecks": 1
   },
   "https://la-miramare.at/": {
-    "checkedAt": "2026-11-04T10:47:21.386Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "HTML unavailable (500)"
+    "reason": "Request timeout",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
   },
   "https://kyma.at/": {
     "checkedAt": "2026-12-07T04:39:46.055Z",
@@ -9706,10 +9730,16 @@
     "etag": "W/\"sfr:computation:v2:602ead7c94fc6650463fadea294b5f89c9ec599c525c2f2bd6e5e4083933c2f6:b8cb1f9f707c61269d7f6f4c8b4b1221\""
   },
   "https://meinleo.com/": {
-    "checkedAt": "2026-11-04T10:47:21.386Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://meimei.at/": {
     "checkedAt": "2026-12-03T02:02:03.677Z",
@@ -9726,10 +9756,31 @@
     "unchangedChecks": 1
   },
   "https://materia.restaurant/": {
-    "checkedAt": "2026-11-04T10:47:21.386Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up"
+    "status": "ok",
+    "handles": [
+      "materia.restaurant"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://materia.restaurant/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "materia.restaurant"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/materia.restaurant/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://meisslundschadn.at/": {
     "checkedAt": "2026-12-07T04:39:46.055Z",
@@ -11015,10 +11066,16 @@
     "etag": "W/\"23-1796613543;gz\""
   },
   "https://ottowagnerschuetzenhaus.at/": {
-    "checkedAt": "2026-11-04T10:47:21.386Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "write EPROTO 006DAC4B0D750000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../deps/openssl/openssl/ssl/record/methods/tlsany_meth.c:77:\n"
+    "reason": "connect ECONNREFUSED 159.69.15.144:443",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
   },
   "https://ostwindwien.at/": {
     "checkedAt": "2026-12-07T04:39:46.055Z",
@@ -12270,10 +12327,16 @@
     "unchangedChecks": 0
   },
   "https://presshaus-stammersdorf.at/": {
-    "checkedAt": "2026-11-05T10:45:31.355Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://preferita.at/": {
     "checkedAt": "2026-12-08T04:54:46.298Z",
@@ -13014,10 +13077,16 @@
     "unchangedChecks": 1
   },
   "https://restaurant-wiener.at/": {
-    "checkedAt": "2026-11-05T10:45:31.355Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://restaurant-marengo.eu/": {
     "checkedAt": "2026-12-08T04:54:46.298Z",
@@ -13098,10 +13167,23 @@
     "lastModified": "Mon, 07 Dec 2026 22:39:16 GMT"
   },
   "https://restaurantdoubek.at/": {
-    "checkedAt": "2026-11-05T10:45:31.355Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up"
+    "status": "ok",
+    "handles": [],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://restaurantdoubek.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://restaurantindus.at/indus/": {
     "checkedAt": "2026-12-08T04:54:46.298Z",
@@ -16437,10 +16519,16 @@
     "lastModified": "Thu, 19 Nov 2026 16:53:39 GMT"
   },
   "https://tuerkis.at/": {
-    "checkedAt": "2026-11-06T10:45:36.309Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "HTTP 403",
+    "lastSuccessfulAt": null,
+    "httpStatus": 403,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "access-paused",
+    "consecutiveFailures": 1
   },
   "https://turbogrill.at/": {
     "checkedAt": "2026-11-06T10:45:36.309Z",
@@ -16553,10 +16641,16 @@
     "consecutiveFailures": 1
   },
   "https://vanillas.com/": {
-    "checkedAt": "2026-11-06T10:45:36.309Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "HTML unavailable (404)"
+    "reason": "HTTP 404",
+    "lastSuccessfulAt": null,
+    "httpStatus": 404,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "page-unavailable",
+    "consecutiveFailures": 1
   },
   "https://valentas-stammbeisl.eatbu.com/": {
     "checkedAt": "2026-12-09T05:39:37.341Z",
@@ -17060,10 +17154,33 @@
     "reason": "socket hang up"
   },
   "https://vevirestaurant.at/kaiserstr/": {
-    "checkedAt": "2026-11-06T10:45:36.309Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "socket hang up"
+    "reason": "socket hang up",
+    "lastSuccessfulAt": "2026-12-14T19:25:25.890Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://vevirestaurant.at/kaiserstr/",
+      "observedAt": "2026-12-14T19:25:25.890Z",
+      "handles": [
+        "vevi.restaurant"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/vevi.restaurant/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/vevirestaurant/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://wasanchez.com/": {
     "checkedAt": "2026-11-06T10:45:36.309Z",
@@ -18439,7 +18556,7 @@
     "consecutiveFailures": 1
   },
   "https://www.alforno.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "DNS timeout",
@@ -18457,10 +18574,10 @@
       "basis": "same-merchant-host-response"
     },
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.alcaminetto.at/": {
     "checkedAt": "2026-12-09T05:39:37.341Z",
@@ -23174,13 +23291,10 @@
     "unchangedChecks": 1
   },
   "https://www.cafefrida.at/": {
-    "checkedAt": "2026-12-10T06:24:38.800Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "ok",
-    "handles": [
-      "cafe_frida_vienna"
-    ],
-    "offerUrls": [],
+    "status": "deferred",
+    "reason": "socket hang up",
     "lastSuccessfulAt": "2026-12-10T06:24:38.800Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.cafefrida.at/",
@@ -23199,12 +23313,11 @@
       },
       "basis": "same-merchant-host-response"
     },
-    "homepageDeals": [],
-    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1,
-    "validatorUrl": "https://www.cafefrida.at/",
-    "etag": "W/\"11664-6611aaa3a8ffa-gzip\"",
-    "lastModified": "Wed, 25 Nov 2026 14:30:13 GMT"
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://www.cafefrauenhuber.at/": {
     "checkedAt": "2026-12-10T06:24:38.800Z",
@@ -23403,10 +23516,24 @@
     "reason": "Robots policy deferred"
   },
   "https://www.cafekonstantin.at/": {
-    "checkedAt": "2026-11-07T09:58:36.996Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "socket hang up"
+    "reason": "socket hang up",
+    "lastSuccessfulAt": "2026-12-14T20:25:22.550Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.cafekonstantin.at/",
+      "observedAt": "2026-12-14T20:25:22.550Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://www.cafefriedl.at/": {
     "checkedAt": "2026-12-10T06:24:38.800Z",
@@ -23771,17 +23898,17 @@
     "etag": "W/\"9b1e8fdd4fb1bdd53954ddb3abd9878e\""
   },
   "https://www.cafeschopenhauer.at/": {
-    "checkedAt": "2026-12-10T06:24:38.800Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [
       "cafeschopenhauer"
     ],
     "offerUrls": [],
-    "lastSuccessfulAt": "2026-12-10T06:24:38.800Z",
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.cafeschopenhauer.at/",
-      "observedAt": "2026-12-10T06:24:38.800Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [
         "cafeschopenhauer"
       ],
@@ -23798,7 +23925,7 @@
     },
     "homepageDeals": [],
     "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1
+    "unchangedChecks": 0
   },
   "https://www.cafestudio15.com/": {
     "checkedAt": "2026-12-05T03:24:33.257Z",
@@ -26953,17 +27080,17 @@
     "reason": "certificate has expired"
   },
   "https://www.denyspizzaburger.com/": {
-    "checkedAt": "2026-12-11T06:39:32.133Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [
       "denyspizzaburger"
     ],
     "offerUrls": [],
-    "lastSuccessfulAt": "2026-12-11T06:39:32.133Z",
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.denyspizzaburger.com/",
-      "observedAt": "2026-12-11T06:39:32.133Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [
         "denyspizzaburger"
       ],
@@ -26977,7 +27104,7 @@
     },
     "homepageDeals": [],
     "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1
+    "unchangedChecks": 0
   },
   "https://www.derhirt.at/": {
     "checkedAt": "2026-12-11T06:39:32.133Z",
@@ -27833,17 +27960,17 @@
     "unchangedChecks": 1
   },
   "https://www.doan.at/": {
-    "checkedAt": "2026-12-11T06:39:32.133Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [
       "doanamnaschmarkt"
     ],
     "offerUrls": [],
-    "lastSuccessfulAt": "2026-12-11T06:39:32.133Z",
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.doan.at/",
-      "observedAt": "2026-12-11T06:39:32.133Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [
         "doanamnaschmarkt"
       ],
@@ -27860,7 +27987,7 @@
     },
     "homepageDeals": [],
     "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1,
+    "unchangedChecks": 0,
     "validatorUrl": "https://www.doan.at/",
     "etag": "W/\"17836-65a8603f884c0-gzip\"",
     "lastModified": "Wed, 02 Sep 2026 20:38:19 GMT"
@@ -29231,10 +29358,16 @@
     "etag": "W/\"b708d65ff85601bdbb083e66f03ecb91\""
   },
   "https://www.eleyx.com/": {
-    "checkedAt": "2026-11-09T11:23:17.992Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://www.elburro.at/": {
     "checkedAt": "2026-12-12T09:27:59.709Z",
@@ -29932,26 +30065,34 @@
     "unchangedChecks": 1
   },
   "https://www.failys.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up",
-    "lastSuccessfulAt": "2026-11-09T11:23:17.992Z",
+    "status": "ok",
+    "handles": [
+      "failys_vienna"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.failys.at/",
-      "observedAt": "2026-11-09T11:23:17.992Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [
         "failys_vienna"
       ],
       "offerUrls": [],
-      "socialLinks": {},
-      "basis": "legacy-homepage-response"
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/failys_vienna/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/failysvienna/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
     },
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.fanialive.at/": {
     "checkedAt": "2026-12-12T09:27:59.709Z",
@@ -30878,7 +31019,7 @@
     "unchangedChecks": 1
   },
   "https://www.fritto1070.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.fritto1070.at",
@@ -30892,10 +31033,10 @@
       "basis": "legacy-homepage-response"
     },
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.fritsch-wein.at/": {
     "checkedAt": "2026-12-12T09:27:59.709Z",
@@ -31024,16 +31165,16 @@
     "lastModified": "Wed, 26 Mar 2025 12:44:20 GMT"
   },
   "https://www.funkhaus.wien/en/gastronomy": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Request timeout",
+    "reason": "HTTP 404",
     "lastSuccessfulAt": null,
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "httpStatus": 404,
+    "retryAt": "2027-01-15T11:55:00.255Z",
     "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "failureKind": "page-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.futterboden.at/": {
     "checkedAt": "2026-12-12T09:27:59.709Z",
@@ -31193,27 +31334,37 @@
     "unchangedChecks": 1
   },
   "https://www.gasthaus-alt-wien.at/": {
-    "checkedAt": "2026-11-09T11:23:17.992Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://www.gasthaus-am-predigtstuhl.at/": {
-    "checkedAt": "2026-12-12T09:27:59.709Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [
       "gasthausampredigtstuhl"
     ],
-    "offerUrls": [],
-    "lastSuccessfulAt": "2026-12-12T09:27:59.709Z",
+    "offerUrls": [
+      "https://www.gasthaus-am-predigtstuhl.at/newsletter.html"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.gasthaus-am-predigtstuhl.at/",
-      "observedAt": "2026-12-12T09:27:59.709Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [
         "gasthausampredigtstuhl"
       ],
-      "offerUrls": [],
+      "offerUrls": [
+        "https://www.gasthaus-am-predigtstuhl.at/newsletter.html"
+      ],
       "socialLinks": {
         "instagram": [
           "https://www.instagram.com/gasthausampredigtstuhl/"
@@ -31222,11 +31373,11 @@
       "basis": "same-merchant-host-response"
     },
     "homepageDeals": [],
-    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1,
+    "offerHash": "1f6c0e662234d48b3fb3c0e8cbd0af8e48e4da4079b5f9090c8ccbc275cc6aeb",
+    "unchangedChecks": 0,
     "validatorUrl": "https://www.gasthaus-am-predigtstuhl.at/",
-    "etag": "W/\"c425-6b0c5d9f-d80bb7548801375a;gz\"",
-    "lastModified": "Sun, 29 Nov 2026 17:15:11 GMT"
+    "etag": "W/\"c3ed-6b207a68-1040363a5b893c8d;gz\"",
+    "lastModified": "Mon, 14 Dec 2026 23:23:20 GMT"
   },
   "https://www.gasthaus-elisabeth.at/": {
     "checkedAt": "2026-12-12T09:27:59.709Z",
@@ -33892,10 +34043,16 @@
     "unchangedChecks": 1
   },
   "https://www.haschka.at.tf/": {
-    "checkedAt": "2026-11-10T11:02:29.585Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "queryA ETIMEOUT www.haschka.at.tf"
+    "reason": "DNS timeout",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
   },
   "https://www.haskonya.at/": {
     "checkedAt": "2026-12-13T09:54:52.177Z",
@@ -33973,27 +34130,27 @@
     "lastModified": "Tue, 28 Jul 2026 14:23:01 GMT"
   },
   "https://www.hawidere.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up",
-    "lastSuccessfulAt": "2026-11-10T11:02:29.585Z",
+    "status": "ok",
+    "handles": [],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.hawidere.at/",
-      "observedAt": "2026-11-10T11:02:29.585Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [],
-      "offerUrls": [
-        "https://www.hawidere.at/wp-content/uploads/2026/09/angebot2026winter20260920.pdf",
-        "https://www.hawidere.at/wp-content/uploads/2026/09/angebot2026winter20260920-english.pdf"
-      ],
-      "socialLinks": {},
-      "basis": "legacy-homepage-response"
+      "offerUrls": [],
+      "socialLinks": {
+        "facebook": [
+          "https://www.facebook.com/hawiderewien/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
     },
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.heidingers.at/": {
     "checkedAt": "2026-12-13T09:54:52.177Z",
@@ -34205,11 +34362,10 @@
     "unchangedChecks": 1
   },
   "https://www.herlitschka.wien/": {
-    "checkedAt": "2026-12-13T09:54:52.177Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "ok",
-    "handles": [],
-    "offerUrls": [],
+    "status": "deferred",
+    "reason": "socket hang up",
     "lastSuccessfulAt": "2026-12-13T09:54:52.177Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.herlitschka.wien/",
@@ -34219,11 +34375,11 @@
       "socialLinks": {},
       "basis": "same-merchant-host-response"
     },
-    "homepageDeals": [],
-    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1,
-    "validatorUrl": "https://www.herlitschka.wien/",
-    "lastModified": "Sun, 13 Dec 2026 09:55:49 GMT"
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://www.herbeck.wien/": {
     "checkedAt": "2026-12-13T09:54:52.177Z",
@@ -36097,10 +36253,16 @@
     "lastModified": "Sat, 12 Dec 2026 00:33:17 GMT"
   },
   "https://www.kaffee-monarchie.at/": {
-    "checkedAt": "2026-11-10T11:02:29.585Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred"
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://www.kaffeealtwien.at/": {
     "checkedAt": "2026-12-13T09:54:52.177Z",
@@ -36879,16 +37041,23 @@
     "etag": "W/\"e44c4ce6a29592071eda3b73ba01804f\""
   },
   "https://www.kierlinger.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up",
-    "lastSuccessfulAt": null,
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "status": "ok",
+    "handles": [],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.kierlinger.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.kernbeisl.at/": {
     "checkedAt": "2026-12-13T09:54:52.177Z",
@@ -37037,17 +37206,23 @@
     "consecutiveFailures": 1
   },
   "https://www.klee.wien/": {
-    "checkedAt": "2026-12-13T09:54:52.177Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [],
-    "offerUrls": [],
-    "lastSuccessfulAt": "2026-12-13T09:54:52.177Z",
+    "offerUrls": [
+      "https://www.klee.wien/gutscheine.html",
+      "https://www.klee.wien/newsletter.html"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.klee.wien/",
-      "observedAt": "2026-12-13T09:54:52.177Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [],
-      "offerUrls": [],
+      "offerUrls": [
+        "https://www.klee.wien/gutscheine.html",
+        "https://www.klee.wien/newsletter.html"
+      ],
       "socialLinks": {
         "facebook": [
           "https://www.facebook.com/kleeamhanslteich/"
@@ -37056,8 +37231,8 @@
       "basis": "same-merchant-host-response"
     },
     "homepageDeals": [],
-    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1
+    "offerHash": "00c7e8b69f309f5a3a42753d206140de229d0f1cd947204334eab8c38a4183dd",
+    "unchangedChecks": 0
   },
   "https://www.kleinaberfein.biz/": {
     "checkedAt": "2026-12-13T09:54:52.177Z",
@@ -37421,7 +37596,7 @@
     "unchangedChecks": 1
   },
   "https://www.kodstaroglovca.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "socket hang up",
@@ -37437,10 +37612,10 @@
       "basis": "legacy-homepage-response"
     },
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.krah-krah.at/": {
     "checkedAt": "2026-12-13T09:54:52.177Z",
@@ -41062,11 +41237,10 @@
     "retryAt": "2026-11-12T18:57:29.889Z"
   },
   "https://www.martinsschloessl.at/": {
-    "checkedAt": "2026-12-14T10:39:38.743Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "ok",
-    "handles": [],
-    "offerUrls": [],
+    "status": "deferred",
+    "reason": "socket hang up",
     "lastSuccessfulAt": "2026-12-14T10:39:38.743Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.martinsschloessl.at/",
@@ -41076,12 +41250,11 @@
       "socialLinks": {},
       "basis": "same-merchant-host-response"
     },
-    "homepageDeals": [],
-    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 1,
-    "validatorUrl": "https://www.martinsschloessl.at/",
-    "etag": "W/\"47c6-661cc53e0bfb0-gzip\"",
-    "lastModified": "Fri, 04 Dec 2026 10:27:48 GMT"
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://www.markterei.at/": {
     "checkedAt": "2026-12-14T10:39:38.743Z",
@@ -42886,7 +43059,7 @@
     "unchangedChecks": 0
   },
   "https://www.mqdaily.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "socket hang up",
@@ -42902,10 +43075,10 @@
       "basis": "legacy-homepage-response"
     },
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.mottobrot.at/": {
     "checkedAt": "2026-12-14T10:39:38.743Z",
@@ -43568,28 +43741,28 @@
     "offerUrls": []
   },
   "https://www.neni.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND nenifood.comrobots.txt",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.neustift-am-walde.at/h-prager.htm": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 195.234.101.236:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.newyork-bar.at/": {
     "checkedAt": "2026-11-12T10:57:29.889Z",
@@ -43864,16 +44037,16 @@
     "offerUrls": []
   },
   "https://www.oishi-sushi.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.165:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.offlineoida.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -43885,16 +44058,16 @@
     "offerUrls": []
   },
   "https://www.okiru.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.okiru.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.nummer13.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -43988,16 +44161,16 @@
     "unchangedChecks": 0
   },
   "https://www.ostbahn-fini.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.ostbahn-fini.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.osteria-allora.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44014,16 +44187,16 @@
     "offerUrls": []
   },
   "https://www.ostmond.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.ostmond.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.osfizio.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44050,28 +44223,28 @@
     "retryAt": ""
   },
   "https://www.otto-e-mezzo.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.otto-e-mezzo.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.ouzeri.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.ouzeri.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.oswaldundkalb.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44209,16 +44382,16 @@
     "offerUrls": []
   },
   "https://www.paulundanna.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "HTTP 503",
     "lastSuccessfulAt": null,
     "httpStatus": 503,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.persempre.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44246,16 +44419,16 @@
     "offerUrls": []
   },
   "https://www.petitmaroc.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.petitmaroc.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.petipari.com/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44267,16 +44440,16 @@
     "offerUrls": []
   },
   "https://www.petras-konditorei.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.petras-konditorei.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pescaria-konoba.com/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44402,16 +44575,16 @@
     "offerUrls": []
   },
   "https://www.pizza-angelo.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizza-angelo.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pixelpizza.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44438,16 +44611,16 @@
     "offerUrls": []
   },
   "https://www.pizza-zeit-wien.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizza-zeit-wien.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizza-hauspaola.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44478,16 +44651,16 @@
     "offerUrls": []
   },
   "https://www.pizzaeamore.shop/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzaeamore.shop",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzaflitzer.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44498,16 +44671,16 @@
     "retryAt": ""
   },
   "https://www.pizzaitaliano.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.89:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzajohn.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44517,16 +44690,16 @@
     "offerUrls": []
   },
   "https://www.pizzamami.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzamami.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzamann.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44546,16 +44719,16 @@
     "offerUrls": []
   },
   "https://www.pizzamilano-wien.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzamilano-wien.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzabros.at/1020-2/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44606,16 +44779,16 @@
     "offerUrls": []
   },
   "https://www.pizzatelefon.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzatelefon.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzapub.at/": {
     "checkedAt": "2026-12-11T06:39:32.133Z",
@@ -44745,36 +44918,46 @@
     "offerUrls": []
   },
   "https://www.pizzeria-adriano.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "Request timeout",
-    "lastSuccessfulAt": "2026-11-13T10:51:47.751Z",
+    "status": "ok",
+    "handles": [
+      "adrianopizzeria"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
-      "pageUrl": "https://www.pizzeria-adriano.at/",
-      "observedAt": "2026-11-13T10:51:47.751Z",
-      "handles": [],
+      "pageUrl": "https://pizzeria-adriano.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "adrianopizzeria"
+      ],
       "offerUrls": [],
-      "socialLinks": {},
-      "basis": "legacy-homepage-response"
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/adrianopizzeria/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/adrianopizzeria/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
     },
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.pizzeria-nino.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzeria-nino.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzeria-grado.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44791,16 +44974,16 @@
     "offerUrls": []
   },
   "https://www.pizzeria-roma-wien-wien.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzeria-roma-wien-wien.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzeria-pummaro.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44825,16 +45008,16 @@
     "offerUrls": []
   },
   "https://www.pizzeriacarino.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzeriacarino.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzeriabellavienna.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -44974,12 +45157,16 @@
     "offerUrls": []
   },
   "https://www.platin-billard.at/": {
-    "checkedAt": "2026-11-13T10:51:47.751Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Robots policy deferred",
+    "reason": "queryA ENOTFOUND www.platin-billard.at",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
   },
   "https://www.plachutta-wollzeile.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -45033,16 +45220,16 @@
     "offerUrls": []
   },
   "https://www.postgasse11.com/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.postgasse11.com",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pointers.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -45207,16 +45394,16 @@
     "retryAt": ""
   },
   "https://www.pummaropizza.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pummaropizza.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.prueckel.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -45244,16 +45431,16 @@
     "offerUrls": []
   },
   "https://www.quickys.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.quickys.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.quentin-kaffeebar.com/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -45297,16 +45484,16 @@
     "consecutiveFailures": 1
   },
   "https://www.prosiindianrestaurant.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Request timeout",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pumpui.at/": {
     "checkedAt": "2026-11-13T10:51:47.751Z",
@@ -45649,16 +45836,16 @@
     "homepageDeals": []
   },
   "https://www.reinprechtsstueberl.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.reinprechtsstueberl.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.reinthalersbeisl.com/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -45850,16 +46037,16 @@
     "homepageDeals": []
   },
   "https://www.restaurant-graf.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.restaurant-graf.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.restaurant-frigo.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -45923,16 +46110,16 @@
     "homepageDeals": []
   },
   "https://www.restaurant-gutenberg.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Request timeout",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.restaurant-lovac.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46061,12 +46248,27 @@
     "homepageDeals": []
   },
   "https://www.restaurant-sokrates.at/": {
-    "checkedAt": "2026-11-14T10:14:25.263Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [],
-    "offerUrls": [],
-    "homepageDeals": []
+    "offerUrls": [
+      "https://www.restaurant-sokrates.at/newsletter.html"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.restaurant-sokrates.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [],
+      "offerUrls": [
+        "https://www.restaurant-sokrates.at/newsletter.html"
+      ],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "b35e85f17d78f14f4fb58e51a2dc8d1fbc1f74346551eb6f191ed356d59b8b90",
+    "unchangedChecks": 0
   },
   "https://www.restaurant-sokace.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46161,16 +46363,16 @@
     "retryAt": ""
   },
   "https://www.restaurantsportunion.com/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.restaurantsportunion.com",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.restaurantleto.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46201,24 +46403,28 @@
     "homepageDeals": []
   },
   "https://www.restauranteckel.at/": {
-    "checkedAt": "2026-11-14T10:14:25.263Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://www.restaurantepos.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Request timeout",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.ribsofvienna.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46253,16 +46459,16 @@
     "homepageDeals": []
   },
   "https://www.ristorante-francesco.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.ristorante-francesco.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.rione.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46461,16 +46667,16 @@
     "homepageDeals": []
   },
   "https://www.rosenauer-suesswaren.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.rosenauer-suesswaren.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.rosewoodhotels.com/en/vienna/dining/neue-hoheit-brasserie": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46483,16 +46689,16 @@
     "homepageDeals": []
   },
   "https://www.rosnovskyundco.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.rosnovskyundco.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.roterengel.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46503,16 +46709,16 @@
     "homepageDeals": []
   },
   "https://www.rosenberger.cc/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Request timeout",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.roobar.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46661,16 +46867,16 @@
     "homepageDeals": []
   },
   "https://www.sakana-sushi.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.sakana-sushi.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.sakai.co.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46729,12 +46935,33 @@
     "homepageDeals": []
   },
   "https://www.salonalbert.at/": {
-    "checkedAt": "2026-11-14T10:14:25.263Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "socket hang up",
+    "lastSuccessfulAt": "2026-12-14T22:27:09.882Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.salonalbert.at/",
+      "observedAt": "2026-12-14T22:27:09.882Z",
+      "handles": [
+        "salonalbertkulinarik"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/salonalbertkulinarik/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/salonalbertkulinarik/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://www.salmbraeu.com/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46823,16 +47050,16 @@
     "homepageDeals": []
   },
   "https://www.sapori-italia.com/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.70:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.santospirito.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -46901,16 +47128,16 @@
     "retryAt": ""
   },
   "https://www.schaumweinhaeuschen.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.schaumweinhaeuschen.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.schaukuchl.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -47027,16 +47254,31 @@
     "homepageDeals": []
   },
   "https://www.schnattl.com/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up",
-    "lastSuccessfulAt": null,
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "status": "ok",
+    "handles": [
+      "schnattl_1080"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.schnattl.com/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "schnattl_1080"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "facebook": [
+          "https://www.facebook.com/dasschnattl/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.schmidhansl.wien/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -47057,12 +47299,24 @@
     "homepageDeals": []
   },
   "https://www.schlupfwinkel.at/": {
-    "checkedAt": "2026-11-14T10:14:25.263Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "ok",
-    "handles": [],
-    "offerUrls": [],
-    "homepageDeals": []
+    "status": "deferred",
+    "reason": "socket hang up",
+    "lastSuccessfulAt": "2026-12-14T22:27:09.882Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.schlupfwinkel.at/",
+      "observedAt": "2026-12-14T22:27:09.882Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://www.schnitzelcenter.at/": {
     "checkedAt": "2026-12-10T06:24:38.800Z",
@@ -47077,16 +47331,16 @@
     "consecutiveFailures": 1
   },
   "https://www.schnitzel-landmann.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.schnitzel-landmann.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.schnauzerbeagle.com/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -47099,16 +47353,16 @@
     "homepageDeals": []
   },
   "https://www.schnitzelreich.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.schnitzelreich.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.schnitzel-imbiss.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -47289,16 +47543,16 @@
     "homepageDeals": []
   },
   "https://www.schutzhaus-waidaecker.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 62.116.130.8:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.schutzhaus-ameisbach.at/": {
     "checkedAt": "2026-11-14T10:14:25.263Z",
@@ -47335,16 +47589,16 @@
     "homepageDeals": []
   },
   "https://www.sedir-restaurant-wien.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.sedir-restaurant-wien.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.secretgardenrestaurant.at/": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -47626,16 +47880,16 @@
     "retryAt": ""
   },
   "https://www.shusiwong-zustellung.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.shusiwong-zustellung.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.shiki.at/": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -47695,16 +47949,16 @@
     "retryAt": ""
   },
   "https://www.sittl.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.161:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.singyoursong.at/": {
     "checkedAt": "2026-12-11T06:39:32.133Z",
@@ -47799,16 +48053,16 @@
     "lastModified": "Mon, 18 Aug 2025 20:30:22 GMT"
   },
   "https://www.sosaku.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.54:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.slammerbar.at/": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -48076,12 +48330,16 @@
     "homepageDeals": []
   },
   "https://www.stammersdorf-grill.at/": {
-    "checkedAt": "2026-11-15T10:44:06.717Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Robots policy deferred",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
   },
   "https://www.stadtcafe-wien.at/": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -48162,26 +48420,27 @@
     "homepageDeals": []
   },
   "https://www.stadthallenbraeu.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "Request timeout",
-    "lastSuccessfulAt": "2026-11-15T10:44:06.717Z",
+    "status": "ok",
+    "handles": [
+      "stadthallenbraeu"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
-      "pageUrl": "https://www.stadthallenbraeu.at/",
-      "observedAt": "2026-11-15T10:44:06.717Z",
+      "pageUrl": "https://stadthallenbraeu.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [
         "stadthallenbraeu"
       ],
       "offerUrls": [],
       "socialLinks": {},
-      "basis": "legacy-homepage-response"
+      "basis": "same-merchant-host-response"
     },
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.starbucks.co.uk/store-locator/40212-96779/akh-allgemeines-krankenhaus": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -48599,28 +48858,28 @@
     "homepageDeals": []
   },
   "https://www.sushinmore.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.66:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.sushixiang.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.85:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.susuru.at/": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -49272,16 +49531,16 @@
     "homepageDeals": []
   },
   "https://www.thurnwien.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 62.116.130.8:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.tomatutiempo.at/": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -49346,16 +49605,16 @@
     "homepageDeals": []
   },
   "https://www.tozikoreankitchen.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.tozikoreankitchen.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.topfdeckel.at/": {
     "checkedAt": "2026-12-03T02:02:03.677Z",
@@ -49468,16 +49727,16 @@
     "unchangedChecks": 1
   },
   "https://www.trimelli.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.89:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.treviet.at/": {
     "checkedAt": "2026-11-15T10:44:06.717Z",
@@ -49583,20 +49842,28 @@
     "homepageDeals": []
   },
   "https://www.tuktukbar.com/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "certificate has expired",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.tudo-bem.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Response too large",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.trixiekiddos.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -49663,29 +49930,27 @@
     "homepageDeals": []
   },
   "https://www.ufertaverne.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "Request timeout",
-    "lastSuccessfulAt": "2026-11-16T11:03:19.986Z",
+    "status": "ok",
+    "handles": [
+      "ufertaverne"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
-      "pageUrl": "https://www.ufertaverne.at/",
-      "observedAt": "2026-11-16T11:03:19.986Z",
+      "pageUrl": "https://www.ufertaverne.at/webseite/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [
         "ufertaverne"
       ],
-      "offerUrls": [
-        "https://www.ufertaverne.at/webseite/wp-content/uploads/2026/09/Angebot-26-EVENT-Winter-Wake-Up.pdf",
-        "https://www.ufertaverne.at/webseite/stellenangebote/"
-      ],
+      "offerUrls": [],
       "socialLinks": {},
-      "basis": "legacy-homepage-response"
+      "basis": "same-merchant-host-response"
     },
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.undflora.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -49782,15 +50047,15 @@
     "homepageDeals": []
   },
   "https://www.vanella.at/": {
-    "checkedAt": "2026-12-12T09:27:59.709Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [],
     "offerUrls": [],
-    "lastSuccessfulAt": "2026-12-12T09:27:59.709Z",
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.vanella.at/",
-      "observedAt": "2026-12-12T09:27:59.709Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [],
       "offerUrls": [],
       "socialLinks": {},
@@ -49852,16 +50117,16 @@
     "homepageDeals": []
   },
   "https://www.v8cht.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.v8cht.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.veganista.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -49938,12 +50203,16 @@
     "homepageDeals": []
   },
   "https://www.viatoledo.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "HTTP 403",
+    "lastSuccessfulAt": null,
     "httpStatus": 403,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "access-paused",
+    "consecutiveFailures": 1
   },
   "https://www.viale-italia.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -49980,12 +50249,16 @@
     "homepageDeals": []
   },
   "https://www.vietnjam.com/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Hostname/IP does not match certificate's altnames: Host: www.vietnjam.com. is not in the cert's altnames: DNS:vietnjam.com",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.viersinne.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50032,16 +50305,16 @@
     "homepageDeals": []
   },
   "https://www.visavisvolksoper.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.visavisvolksoper.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.viennasausage.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50062,12 +50335,16 @@
     "homepageDeals": []
   },
   "https://www.vinzirast.at/778/lokal_mittendrin.html": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "HTTP 404",
+    "lastSuccessfulAt": null,
     "httpStatus": 404,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "page-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.vivus.cc/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50088,12 +50365,16 @@
     "homepageDeals": []
   },
   "https://www.vitavien.com/en/vienna-branches/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "HTTP 404",
+    "lastSuccessfulAt": null,
     "httpStatus": 404,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "page-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.volksgarten-pavillon.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50299,15 +50580,15 @@
     "retryAt": ""
   },
   "https://www.wannenmacher-brot.at/": {
-    "checkedAt": "2026-12-12T09:27:59.709Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [],
     "offerUrls": [],
-    "lastSuccessfulAt": "2026-12-12T09:27:59.709Z",
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.wannenmacher-brot.at/",
-      "observedAt": "2026-12-12T09:27:59.709Z",
+      "observedAt": "2026-12-16T11:55:00.255Z",
       "handles": [],
       "offerUrls": [],
       "socialLinks": {},
@@ -50396,12 +50677,23 @@
     "homepageDeals": []
   },
   "https://www.weindorfer.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "write EPROTO 001D0D88A97A0000:error:0A000458:SSL routines:ssl3_read_bytes:tlsv1 unrecognized name:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 112\n",
-    "httpStatus": 0,
-    "retryAt": ""
+    "status": "ok",
+    "handles": [],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.weindorfer.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.weberknecht.net/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50476,12 +50768,16 @@
     "homepageDeals": []
   },
   "https://www.weinhappel.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Hostname/IP does not match certificate's altnames: Host: www.weinhappel.at. is not in the cert's altnames: DNS:*.kasserver.com, DNS:kasserver.com",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.weinhaus-pfandler.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50558,16 +50854,16 @@
     "homepageDeals": []
   },
   "https://www.weisser-esel.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.weisser-esel.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.weinstube-josefstadt.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50642,12 +50938,16 @@
     "homepageDeals": []
   },
   "https://www.wettercucina.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "certificate has expired",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.westpol-wien.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50668,12 +50968,23 @@
     "homepageDeals": []
   },
   "https://www.weststrand.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up",
-    "httpStatus": 0,
-    "retryAt": ""
+    "status": "ok",
+    "handles": [],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.weststrand.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.wiener-lebkuchen.at/": {
     "checkedAt": "2026-12-03T02:02:03.677Z",
@@ -50717,12 +51028,16 @@
     "homepageDeals": []
   },
   "https://www.wienerheuriger.at/buschenschank.html": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "HTTP 404",
+    "lastSuccessfulAt": null,
     "httpStatus": 404,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "page-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.wienerheuriger.at/weingut.html": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50798,16 +51113,16 @@
     "homepageDeals": []
   },
   "https://www.wilhelmsdorferstube.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.wilhelmsdorferstube.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.wiesenstadt-restaurant.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50934,16 +51249,16 @@
     "homepageDeals": []
   },
   "https://www.wokhaus.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.wokhaus.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.wokbar.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -50966,12 +51281,31 @@
     "homepageDeals": []
   },
   "https://www.wohlleben.wien/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "socket hang up",
-    "httpStatus": 0,
-    "retryAt": ""
+    "status": "ok",
+    "handles": [
+      "piawohlleben"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.wohlleben.wien/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "piawohlleben"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/piawohlleben/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.wolke-vienna.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -51031,16 +51365,16 @@
     "homepageDeals": []
   },
   "https://www.wuerstelstand-stadion.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.wuerstelstand-stadion.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.wuerstelmausi.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -51059,12 +51393,16 @@
     "homepageDeals": []
   },
   "https://www.xeno.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "write EPROTO 001D0D88A97A0000:error:0A000458:SSL routines:ssl3_read_bytes:tlsv1 unrecognized name:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 112\n",
+    "reason": "write EPROTO 00BDAE5E9E7F0000:error:0A000458:SSL routines:ssl3_read_bytes:tlsv1 unrecognized name:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 112\n",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.wumensa.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -51075,12 +51413,16 @@
     "homepageDeals": []
   },
   "https://www.xn--brnners-o2a.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "HTTP 403",
+    "lastSuccessfulAt": null,
     "httpStatus": 403,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "access-paused",
+    "consecutiveFailures": 1
   },
   "https://www.xcelsior.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -51109,24 +51451,28 @@
     "homepageDeals": []
   },
   "https://www.xn--gasthausgrabmller-f3b.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.xn--gasthausgrabmller-f3b.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.xn--die-erbsenzhlerei-0qb.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "unable to verify the first certificate",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.wrenkh-wien.at/": {
     "checkedAt": "2026-12-12T09:27:59.709Z",
@@ -51141,20 +51487,29 @@
     "consecutiveFailures": 1
   },
   "https://www.xn--mldr-restaurant-zvbc.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "certificate has expired",
+    "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": ""
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "source-unavailable",
+    "consecutiveFailures": 1
   },
   "https://www.xn--ferhat-dner-yfb.at/": {
-    "checkedAt": "2026-11-16T11:03:19.986Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "Robots policy deferred",
-    "httpStatus": 0,
-    "retryAt": ""
+    "status": "ok",
+    "handles": [
+      "ferhatdoener"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": null,
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
   },
   "https://www.xn--johans-kche-0hb.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -51328,16 +51683,16 @@
     "homepageDeals": []
   },
   "https://www.zeiner21.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.93:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.zeileramhauerweg.at/": {
     "checkedAt": "2026-11-16T11:03:19.986Z",
@@ -51526,16 +51881,16 @@
     "homepageDeals": []
   },
   "https://www.zum100er.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.zum100er.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.zumgoldenenpanda.at/": {
     "checkedAt": "2026-11-17T11:44:31.365Z",
@@ -51572,16 +51927,16 @@
     "homepageDeals": []
   },
   "https://www.zumstefan.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.95:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.zumbretschneider.at/": {
     "checkedAt": "2026-11-17T11:44:31.365Z",
@@ -51752,16 +52107,16 @@
     "homepageDeals": []
   },
   "https://yammy-wok.at/": {
-    "checkedAt": "2026-12-13T09:54:52.177Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND yammy-wok.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-13T15:54:52.177Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 1
+    "consecutiveFailures": 3
   },
   "https://yakundyeti.at/": {
     "checkedAt": "2026-11-17T11:44:31.365Z",
@@ -51780,14 +52135,27 @@
     "retryAt": ""
   },
   "https://xo-grill.at/": {
-    "checkedAt": "2026-11-17T11:44:31.365Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "ok",
     "handles": [
       "xo_grill"
     ],
     "offerUrls": [],
-    "homepageDeals": []
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.xo-grill.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "xo_grill"
+      ],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 1
   },
   "https://yek.at/rooni": {
     "checkedAt": "2026-11-17T11:44:31.365Z",
@@ -53045,13 +53413,10 @@
     "unchangedChecks": 0
   },
   "https://www.adana.wien/": {
-    "checkedAt": "2026-12-12T09:27:59.709Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "ok",
-    "handles": [
-      "adana.wien"
-    ],
-    "offerUrls": [],
+    "status": "deferred",
+    "reason": "socket hang up",
     "lastSuccessfulAt": "2026-12-12T09:27:59.709Z",
     "coverageLinkEvidence": {
       "pageUrl": "https://www.adana.wien/",
@@ -53067,12 +53432,11 @@
       },
       "basis": "same-merchant-host-response"
     },
-    "homepageDeals": [],
-    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
-    "unchangedChecks": 0,
-    "validatorUrl": "https://www.adana.wien/",
-    "etag": "W/\"6adb-62858ef5a5480-gzip\"",
-    "lastModified": "Tue, 03 Dec 2024 07:51:38 GMT"
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 2
   },
   "https://www.billa.at/unsere-maerkte/billa-plus/marktkueche": {
     "checkedAt": "2026-12-12T09:27:59.709Z",
@@ -53986,16 +54350,27 @@
     "lastModified": "Tue, 15 Dec 2026 09:24:16 GMT"
   },
   "https://www.goawoknroll.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "read ECONNRESET",
-    "lastSuccessfulAt": null,
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T17:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 1
+    "status": "ok",
+    "handles": [],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.goawoknroll.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "food",
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.goawoknroll.at/",
+    "etag": "\"1160f-662be9580a788\"",
+    "lastModified": "Wed, 16 Dec 2026 11:29:11 GMT"
   },
   "https://pommesfreunde.de/lieferservice/wien-westfield-shopping-center-scs": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54104,16 +54479,35 @@
     "unchangedChecks": 0
   },
   "https://www.creviano.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "Request timeout",
-    "lastSuccessfulAt": null,
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T17:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 1
+    "status": "ok",
+    "handles": [
+      "creviano.at"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.creviano.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "creviano.at"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/creviano.at/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "food",
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.creviano.at/",
+    "etag": "W/\"2515-1a145b7c978\"",
+    "lastModified": "Fri, 16 Oct 2026 17:17:15 GMT"
   },
   "https://www.paul-bakeries.com/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54175,16 +54569,16 @@
     "unchangedChecks": 0
   },
   "https://www.myindigo.com/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
-    "reason": "Request timeout",
+    "reason": "socket hang up",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T17:10:24.445Z",
+    "retryAt": "2026-12-16T23:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 1
+    "consecutiveFailures": 2
   },
   "https://lepenac-grill.at/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54199,28 +54593,46 @@
     "consecutiveFailures": 2
   },
   "https://www.koinonia.co.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.72:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.omellis.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
-    "status": "deferred",
-    "reason": "Request timeout",
-    "lastSuccessfulAt": null,
-    "httpStatus": 0,
-    "retryAt": "2026-12-15T17:10:24.445Z",
-    "recoveryVersion": 1,
-    "failureKind": "transient-source-error",
-    "consecutiveFailures": 1
+    "status": "ok",
+    "handles": [
+      "omellis.at"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.omellis.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "omellis.at"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/omellis.at/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "food",
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.omellis.at/",
+    "lastModified": "Wed, 16 Dec 2026 11:35:38 GMT"
   },
   "https://pan-appetit.at/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54259,16 +54671,16 @@
     "consecutiveFailures": 2
   },
   "https://www.kaesestand.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "Request timeout",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.by-bilen-wien.at/contact": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54283,16 +54695,16 @@
     "consecutiveFailures": 2
   },
   "https://www.yongstreetfood.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.167:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://auszeit.wien/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54319,28 +54731,28 @@
     "consecutiveFailures": 2
   },
   "https://www.nefis-wien.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.nefis-wien.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzeriamadera.com/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzeriamadera.com",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.absolutrestaurant.at/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54403,40 +54815,40 @@
     "consecutiveFailures": 2
   },
   "https://www.nudelhaus-lily.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.nudelhaus-lily.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.feinesichuankueche14.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.feinesichuankueche14.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pizzeria-picasso.com/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzeria-picasso.com",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://vozdra.at/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54487,16 +54899,16 @@
     "consecutiveFailures": 2
   },
   "https://www.pizzeriaristorantenapolitana.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzeriaristorantenapolitana.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.3-maederlhaus.at/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54523,64 +54935,64 @@
     "consecutiveFailures": 2
   },
   "https://www.pizzerialapronto.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pizzerialapronto.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.drunterunddrueber.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.82:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.pepe-nero.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.pepe-nero.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.ham-ham-sushi-wien.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.ham-ham-sushi-wien.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.soya.wien/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "connect ECONNREFUSED 81.19.145.168:443",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
-    "consecutiveFailures": 2
+    "consecutiveFailures": 3
   },
   "https://www.cafe-journal.at/": {
     "checkedAt": "2026-12-15T11:10:24.445Z",
@@ -54607,15 +55019,1185 @@
     "consecutiveFailures": 2
   },
   "https://www.doenerci.at/": {
-    "checkedAt": "2026-12-15T11:10:24.445Z",
+    "checkedAt": "2026-12-16T11:55:00.255Z",
     "policyVersion": 2,
     "status": "deferred",
     "reason": "queryA ENOTFOUND www.doenerci.at",
     "lastSuccessfulAt": null,
     "httpStatus": 0,
-    "retryAt": "2026-12-15T23:10:24.445Z",
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://juliana-nails.com/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "juliana_nails_official"
+    ],
+    "offerUrls": [
+      "https://juliana-nails.com/angebote/",
+      "https://juliana-nails.com/produkt-kategorie/neues-angebote/online-only/",
+      "https://juliana-nails.com/produkt-kategorie/neues-angebote/bundles-neues-angebote/",
+      "https://juliana-nails.com/shop/neues-angebote/bundles-neues-angebote/gel-lack-essentials-set-primer-base-finish-cleaner/",
+      "https://juliana-nails.com/newsletter/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://juliana-nails.com/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "juliana_nails_official"
+      ],
+      "offerUrls": [
+        "https://juliana-nails.com/angebote/",
+        "https://juliana-nails.com/produkt-kategorie/neues-angebote/online-only/",
+        "https://juliana-nails.com/produkt-kategorie/neues-angebote/bundles-neues-angebote/",
+        "https://juliana-nails.com/shop/neues-angebote/bundles-neues-angebote/gel-lack-essentials-set-primer-base-finish-cleaner/",
+        "https://juliana-nails.com/newsletter/"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/juliana_nails_official/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/juliananails.stores/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "b177eb0b129d06b0312cce463027b95d2dc4a12aaa35316a1a47c2646a0a74ca",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://juliana-nails.com/",
+    "lastModified": "Wed, 16 Dec 2026 11:33:07 GMT"
+  },
+  "https://www.bipa.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "bipa"
+    ],
+    "offerUrls": [
+      "https://www.bipa.at/cp/aktionen-uebersicht"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.bipa.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "bipa"
+      ],
+      "offerUrls": [
+        "https://www.bipa.at/cp/aktionen-uebersicht"
+      ],
+      "socialLinks": {
+        "tiktok": [
+          "https://www.tiktok.com/@bipa"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "0c63a9587e2e2f89f30041ca97eb02ee2649e5dc8eb91170f0784ca0fce41b73",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.bipa.at/",
+    "etag": "W/\"16f3bd-988btX0N76WgofmYYq0GOVm8aU0\""
+  },
+  "https://snackshop.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "snackshopaustria"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://snackshop.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "snackshopaustria"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/snackshopaustria/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@snackshopaustria"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://snackshop.at/",
+    "etag": "W/\"sfr:computation:v2:fcaae34f39c4ae1d2bf06bd2f27090560a47f62c64b6b97f94b59bc712f098ad:e1951e5190296fa7ffa355c2da211886\""
+  },
+  "https://www.deichmann.com/de-at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "deichmann_at"
+    ],
+    "offerUrls": [
+      "https://www.deichmann.com/de-at/newsletter"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.deichmann.com/de-at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "deichmann_at"
+      ],
+      "offerUrls": [
+        "https://www.deichmann.com/de-at/newsletter"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/deichmann_at/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/deichmann.at/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@deichmann_oesterreich"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "5938b9980ca859fd5cd775810074ef36d14d5abb332021750e7e645c23216fb9",
+    "unchangedChecks": 0
+  },
+  "https://www.atombody.com/at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "atombody"
+    ],
+    "offerUrls": [
+      "https://www.atombody.com/at/EasyCoupon/list",
+      "https://www.atombody.com/at/Angebot/",
+      "https://www.atombody.com/at/Angebot/Produkte-im-Angebot/",
+      "https://www.atombody.com/at/Angebot/Neue-Produkte/",
+      "https://www.atombody.com/at/Angebot/Bestseller/",
+      "https://www.atombody.com/at/Angebot/Alle-Produkte/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.atombody.com/at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "atombody"
+      ],
+      "offerUrls": [
+        "https://www.atombody.com/at/EasyCoupon/list",
+        "https://www.atombody.com/at/Angebot/",
+        "https://www.atombody.com/at/Angebot/Produkte-im-Angebot/",
+        "https://www.atombody.com/at/Angebot/Neue-Produkte/",
+        "https://www.atombody.com/at/Angebot/Bestseller/",
+        "https://www.atombody.com/at/Angebot/Alle-Produkte/"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/atombody/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/atombodysupps/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@atombody"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "66e2f4dda321b441cd25dfb62702fd09f2b2a6ebeb5c0013c3a3c275ab6270f9",
+    "unchangedChecks": 0
+  },
+  "https://www.christ.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "christ_juweliere"
+    ],
+    "offerUrls": [
+      "https://www.christ.at/category/special-offer-sale/index.html",
+      "https://www.christ.at/category/special-offer-sale/f/damenschmuck-sale/index.html",
+      "https://www.christ.at/category/special-offer-sale/f/damenuhren-sale/index.html",
+      "https://www.christ.at/category/special-offer-sale/f/herrenschmuck-sale/index.html",
+      "https://www.christ.at/category/special-offer-sale/f/herrenuhren-sale/index.html",
+      "https://www.christ.at/category/top-offer/index.html"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.christ.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "christ_juweliere"
+      ],
+      "offerUrls": [
+        "https://www.christ.at/category/special-offer-sale/index.html",
+        "https://www.christ.at/category/special-offer-sale/f/damenschmuck-sale/index.html",
+        "https://www.christ.at/category/special-offer-sale/f/damenuhren-sale/index.html",
+        "https://www.christ.at/category/special-offer-sale/f/herrenschmuck-sale/index.html",
+        "https://www.christ.at/category/special-offer-sale/f/herrenuhren-sale/index.html",
+        "https://www.christ.at/category/top-offer/index.html"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/christ_juweliere/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/juwelierchrist/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@christ_juweliere"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "666a98ec24b1328c7f1bd54084589925d27ade2553d9aed12b13c2526eaee8f1",
+    "unchangedChecks": 0
+  },
+  "https://www.dstrct.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "_natalie_de",
+      "foodiewien",
+      "tastyfood.vienna"
+    ],
+    "offerUrls": [
+      "https://www.dstrct.at/special-offers/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.dstrct.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "_natalie_de",
+        "foodiewien",
+        "tastyfood.vienna"
+      ],
+      "offerUrls": [
+        "https://www.dstrct.at/special-offers/"
+      ],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "food",
+    "offerHash": "d545874a3ba8525759fe6abf839b65c0b81ec57644b4f07a7a2c85567de4a627",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.dstrct.at/",
+    "etag": "W/\"cf7eb196d9c7ed2c6f68a5f94cc73f02-ix1ede\""
+  },
+  "https://www.drei.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.drei.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.drei.at/",
+    "etag": "\"296-6608a995c99c0\"",
+    "lastModified": "Wed, 18 Nov 2026 10:37:35 GMT"
+  },
+  "https://www.hervis.at/shop/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "Cross-origin offer redirect deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
+  },
+  "https://www.hartlauer.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "hartlauerat"
+    ],
+    "offerUrls": [
+      "https://www.hartlauer.at/foto-aktionen.html",
+      "https://www.hartlauer.at/aktuelle-angebote/",
+      "https://www.hartlauer.at/aktuelle-angebote/angebote/",
+      "https://www.hartlauer.at/aktuelle-angebote/gutscheincards/",
+      "https://www.hartlauer.at/aktuelle-angebote/gleitsichtsonnenbrillen/",
+      "https://www.hartlauer.at/aktuelle-angebote/drohnen-actioncam-abverkauf/",
+      "https://www.hartlauer.at/aktuelle-angebote/samsung-galaxy-xmas-cashback/",
+      "https://www.hartlauer.at/aktuelle-angebote/dji-mavic-4-pro/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.hartlauer.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "hartlauerat"
+      ],
+      "offerUrls": [
+        "https://www.hartlauer.at/foto-aktionen.html",
+        "https://www.hartlauer.at/aktuelle-angebote/",
+        "https://www.hartlauer.at/aktuelle-angebote/angebote/",
+        "https://www.hartlauer.at/aktuelle-angebote/gutscheincards/",
+        "https://www.hartlauer.at/aktuelle-angebote/gleitsichtsonnenbrillen/",
+        "https://www.hartlauer.at/aktuelle-angebote/drohnen-actioncam-abverkauf/",
+        "https://www.hartlauer.at/aktuelle-angebote/samsung-galaxy-xmas-cashback/",
+        "https://www.hartlauer.at/aktuelle-angebote/dji-mavic-4-pro/"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/hartlauerat/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/loewennews/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "5041d460cbf80963046fffc4aa7333a9d3b7c3bc7dc670f59c7cd38f8a4f5394",
+    "unchangedChecks": 0
+  },
+  "https://www.humanic.net/at": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "humanicshoes"
+    ],
+    "offerUrls": [
+      "https://www.humanic.net/at/app"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.humanic.net/at",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "humanicshoes"
+      ],
+      "offerUrls": [
+        "https://www.humanic.net/at/app"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/humanicshoes/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/humanic/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "d06fda3dd0fdc4c87a5504455e57aba5ad55e3a1140bfaa98ad22e5418f9d3e7",
+    "unchangedChecks": 0
+  },
+  "https://www.fielmann.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "fielmann"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.fielmann.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "fielmann"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/fielmann/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/fielmann/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@fielmann"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.fielmann.at/",
+    "etag": "W/\"14XamF8Lxx\"",
+    "lastModified": "Wed, 16 Dec 2026 11:51:22 GMT"
+  },
+  "https://www.calzedonia.com/at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "calzedonia"
+    ],
+    "offerUrls": [
+      "https://www.calzedonia.com/at/special/thermo/",
+      "https://www.calzedonia.com/at/special/geschenke/fur_herren/",
+      "https://www.calzedonia.com/at/special/geschenke/fur_die_kleinen/",
+      "https://www.calzedonia.com/at/special/geschenke/fur_sie_bis_20/",
+      "https://www.calzedonia.com/at/special/geschenke/fur_sie_bis_30/",
+      "https://www.calzedonia.com/at/special/geschenke/fur_sie_bis_60/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.calzedonia.com/at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "calzedonia"
+      ],
+      "offerUrls": [
+        "https://www.calzedonia.com/at/special/thermo/",
+        "https://www.calzedonia.com/at/special/geschenke/fur_herren/",
+        "https://www.calzedonia.com/at/special/geschenke/fur_die_kleinen/",
+        "https://www.calzedonia.com/at/special/geschenke/fur_sie_bis_20/",
+        "https://www.calzedonia.com/at/special/geschenke/fur_sie_bis_30/",
+        "https://www.calzedonia.com/at/special/geschenke/fur_sie_bis_60/"
+      ],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "d2887efd0f9cb49883de1555505e19a1b718a2d2f4dcaed2b5f729f4c9ee23d6",
+    "unchangedChecks": 0
+  },
+  "https://www.paul-bakeries.com/stores/vienna_shopping_sud": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "HTTP 503",
+    "lastSuccessfulAt": null,
+    "httpStatus": 503,
+    "retryAt": "2026-12-16T17:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 1
+  },
+  "https://www.ikea.com/at/de/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "ikeaaustria"
+    ],
+    "offerUrls": [
+      "https://www.ikea.com/at/de/offers/",
+      "https://www.ikea.com/at/de/rooms/bathroom/how-to/entdecke-angebote-nur-im-ikea-einrichtungshaus-pxm6IbCXRCsKfN5xX4bzLNDSD/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.ikea.com/at/de/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "ikeaaustria"
+      ],
+      "offerUrls": [
+        "https://www.ikea.com/at/de/offers/",
+        "https://www.ikea.com/at/de/rooms/bathroom/how-to/entdecke-angebote-nur-im-ikea-einrichtungshaus-pxm6IbCXRCsKfN5xX4bzLNDSD/"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/ikeaaustria/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/ikea.austria/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@ikea_austria"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "caa1fa157ac65eaba9a1acc429c2ca7fbb75a99b874e00aef3a0775210a4acdc",
+    "unchangedChecks": 0
+  },
+  "https://www.magenta.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "magentatelekom.at"
+    ],
+    "offerUrls": [
+      "https://www.magenta.at/angebote"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.magenta.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "magentatelekom.at"
+      ],
+      "offerUrls": [
+        "https://www.magenta.at/angebote"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/magentatelekom.at/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/magentatelekom.at/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "f3cd7d6acbde1a9e9ff0d59edb3e63411c539c311ae03d1f18c275716ca31ca4",
+    "unchangedChecks": 0
+  },
+  "https://www.pearle.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "pearle.at"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.pearle.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "pearle.at"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/pearle.at/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/pearle.optik.oesterreich/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@pearle.at"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
+  },
+  "https://www.shoe4you.com/at": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "shoe4you_at"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.shoe4you.com/at",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "shoe4you_at"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/shoe4you_at/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
+  },
+  "https://www.soliver.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "soliver"
+    ],
+    "offerUrls": [
+      "https://www.soliver.at/newsletter/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.soliver.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "soliver"
+      ],
+      "offerUrls": [
+        "https://www.soliver.at/newsletter/"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/soliver/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/s.oliverfashion/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "ff74c2461de4ecfaa8f1a186bcd484c54af326d3d89397addde9ac7e6bc86897",
+    "unchangedChecks": 0,
+    "validatorUrl": "https://www.soliver.at/",
+    "lastModified": "Wed, 16 Dec 2026 11:55:24 GMT"
+  },
+  "https://www.tchibo.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "tchibo.at"
+    ],
+    "offerUrls": [
+      "https://www.tchibo.at/c/kaffee-angebote-der-woche",
+      "https://www.tchibo.at/categories/sale/deals-der-woche/deal-1",
+      "https://www.tchibo.at/categories/sale/top-angebote-der-woche",
+      "https://www.tchibo.at/categories/sale/deals-der-woche/deal-2"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.tchibo.at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "tchibo.at"
+      ],
+      "offerUrls": [
+        "https://www.tchibo.at/c/kaffee-angebote-der-woche",
+        "https://www.tchibo.at/categories/sale/deals-der-woche/deal-1",
+        "https://www.tchibo.at/categories/sale/top-angebote-der-woche",
+        "https://www.tchibo.at/categories/sale/deals-der-woche/deal-2"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/tchibo.at/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/tchibo.at/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "researchLabel": "Tchibo",
+    "researchWebsite": "https://www.tchibo.at/",
+    "researchReference": "https://www.tchibo.at/service/storefinder/store/1010712",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "4de446995358a85766b54692a77963c8423e172db585b2c7ba2d946f31b04f89",
+    "unchangedChecks": 0
+  },
+  "https://www.intimissimi.com/at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "intimissimi"
+    ],
+    "offerUrls": [],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.intimissimi.com/at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "intimissimi"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/intimissimi/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/intimissimi/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@intimissimi"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+    "unchangedChecks": 0
+  },
+  "https://www.tom-tailor.at/de/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "Redirect path deferred",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
+  },
+  "https://www.tezenis.com/at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "ok",
+    "handles": [
+      "tezenisofficial"
+    ],
+    "offerUrls": [
+      "https://www.tezenis.com/at/angebote/tops_promo/"
+    ],
+    "lastSuccessfulAt": "2026-12-16T11:55:00.255Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://www.tezenis.com/at/",
+      "observedAt": "2026-12-16T11:55:00.255Z",
+      "handles": [
+        "tezenisofficial"
+      ],
+      "offerUrls": [
+        "https://www.tezenis.com/at/angebote/tops_promo/"
+      ],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/tezenisofficial/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/tezenis/"
+        ],
+        "tiktok": [
+          "https://www.tiktok.com/@tezenisofficial"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "homepageDeals": [],
+    "centrePage": "retail",
+    "retailDeals": [],
+    "retailHints": 0,
+    "retailReview": [],
+    "offerHash": "8af5a7866b638e0c31726aa13b24be757bfc93cf2a1d268d0aa70259711e9331",
+    "unchangedChecks": 0
+  },
+  "https://dellalucia.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "Robots policy deferred",
+    "lastSuccessfulAt": "2026-12-14T19:25:25.890Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://dellalucia.at/",
+      "observedAt": "2026-12-14T19:25:25.890Z",
+      "handles": [],
+      "offerUrls": [],
+      "socialLinks": {},
+      "basis": "same-merchant-host-response"
+    },
+    "httpStatus": 0,
+    "retryAt": "2027-01-15T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "policy-deferred",
+    "consecutiveFailures": 1
+  },
+  "https://www.dorato.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.dorato.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.pizzachef.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.pizzachef.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://cl-luckyfood.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND cl-luckyfood.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://bruder.xyz/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "socket hang up",
+    "lastSuccessfulAt": "2026-12-14T19:25:25.890Z",
+    "coverageLinkEvidence": {
+      "pageUrl": "https://bruder.xyz/",
+      "observedAt": "2026-12-14T19:25:25.890Z",
+      "handles": [
+        "bruder.xyz"
+      ],
+      "offerUrls": [],
+      "socialLinks": {
+        "instagram": [
+          "https://www.instagram.com/bruder.xyz/"
+        ],
+        "facebook": [
+          "https://www.facebook.com/bruder.xyz/"
+        ]
+      },
+      "basis": "same-merchant-host-response"
+    },
+    "httpStatus": 0,
+    "retryAt": "2026-12-16T23:55:00.255Z",
     "recoveryVersion": 1,
     "failureKind": "transient-source-error",
     "consecutiveFailures": 2
+  },
+  "https://www.hoanglong.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.hoanglong.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.asia-ecke.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.asia-ecke.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.michis-imbiss.com/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "connect ECONNREFUSED 185.173.136.163:443",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.thaibangkokfoodstation.com/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.thaibangkokfoodstation.com",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.pizzeria-ilsole.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.pizzeria-ilsole.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.cafe-blueberry.com/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.cafe-blueberry.com",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.iron-chef.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.iron-chef.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://parmanos.com/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND parmanos.com",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://wienergemusekebap.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND wienergemusekebap.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.imperator.wien/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.imperator.wien",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.restaurant-lapaz.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.restaurant-lapaz.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.pitara-oroz.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.pitara-oroz.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.gasthauspfudl.com/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "connect ECONNREFUSED 81.19.145.75:443",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.7days-pizza-wien.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.7days-pizza-wien.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.eposcoffee.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.eposcoffee.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.unclejimmy.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.unclejimmy.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.schnitzel-one.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.schnitzel-one.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.asiaparadieswien.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "queryA ENOTFOUND www.asiaparadieswien.at",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://kolonitzbeisl.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "connect ECONNREFUSED 81.19.145.68:443",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
+  },
+  "https://www.schnitzel-fabrik.at/": {
+    "checkedAt": "2026-12-16T11:55:00.255Z",
+    "policyVersion": 2,
+    "status": "deferred",
+    "reason": "DNS timeout",
+    "lastSuccessfulAt": null,
+    "httpStatus": 0,
+    "retryAt": "2026-12-17T11:55:00.255Z",
+    "recoveryVersion": 1,
+    "failureKind": "transient-source-error",
+    "consecutiveFailures": 3
   }
 }
