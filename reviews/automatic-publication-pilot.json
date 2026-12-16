@@ -46,22 +46,6 @@
       "reviewStatus": "awaiting-independent-human-label"
     },
     {
-      "id": "benefit-centre-detail-0bfb226965abddc0",
-      "fingerprint": "d0ed8bb260baed92568128b78ad7eebcac1bb1d2a0ec7608fcd4acb42451303d",
-      "expected": null,
-      "observed": "blocked-source",
-      "source": "member-benefits-scraper",
-      "currentFingerprintMatches": true,
-      "issues": [
-        "source-blocked",
-        "upstream-validity-review",
-        "map-incomplete",
-        "evidence-missing"
-      ],
-      "sampledAt": "2026-12-16T18:15:34.218Z",
-      "reviewStatus": "awaiting-independent-human-label"
-    },
-    {
       "id": "benefit-centre-donauzentrum-128965",
       "fingerprint": "ed5d5ce47b26fb811fdd4f171602580dbd25f9550db2086b26bfb9e65c78524f",
       "expected": null,
@@ -777,6 +761,21 @@
       ],
       "sampledAt": "2026-12-16T19:41:18.461Z",
       "reviewStatus": "awaiting-independent-human-label"
+    },
+    {
+      "id": "benefit-centre-detail-0bfb226965abddc0",
+      "fingerprint": "43f7b03c649cb9ee96f99799084cf01f840a566bdb068c8423ce969f34316e66",
+      "expected": null,
+      "observed": "source-evidence-needed",
+      "source": "member-benefits-scraper",
+      "currentFingerprintMatches": true,
+      "issues": [
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-16T19:50:25.834Z",
+      "reviewStatus": "awaiting-independent-human-label"
     }
   ],
   "regularRuns": [
@@ -1054,7 +1053,7 @@
   "evaluation": {
     "currentSamples": 50,
     "staleOrMissingSamples": 0,
-    "archivedSamples": 3629,
+    "archivedSamples": 3630,
     "independentlyReviewed": 0,
     "unsafeFormalReady": 0,
     "heldDespiteHumanApproval": 0,
@@ -61421,6 +61420,23 @@
       "sampledAt": "2026-12-16T18:15:34.218Z",
       "reviewStatus": "awaiting-independent-human-label",
       "supersededAt": "2026-12-16T19:41:18.461Z"
+    },
+    {
+      "id": "benefit-centre-detail-0bfb226965abddc0",
+      "fingerprint": "d0ed8bb260baed92568128b78ad7eebcac1bb1d2a0ec7608fcd4acb42451303d",
+      "expected": null,
+      "observed": "blocked-source",
+      "source": "member-benefits-scraper",
+      "currentFingerprintMatches": false,
+      "issues": [
+        "source-blocked",
+        "upstream-validity-review",
+        "map-incomplete",
+        "evidence-missing"
+      ],
+      "sampledAt": "2026-12-16T18:15:34.218Z",
+      "reviewStatus": "awaiting-independent-human-label",
+      "supersededAt": "2026-12-16T19:50:25.834Z"
     }
   ]
 }
