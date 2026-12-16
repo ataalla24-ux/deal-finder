@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T16:54:40.718Z",
+  "generatedAt": "2026-12-16T17:30:22.795Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T16:51:21.310Z",
+      "feedbackUpdatedAt": "2026-12-16T17:11:03.832Z",
       "lastPublicCheck": "2026-12-16T11:43:10.192Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 17,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 675,
-    "uniqueCandidates": 656,
-    "distinctCandidates": 664,
+    "totalCandidates": 679,
+    "uniqueCandidates": 660,
+    "distinctCandidates": 668,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -85,7 +85,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
-        "totalDeals": 100
+        "totalDeals": 99
       },
       {
         "sourceKey": "food3",
@@ -128,13 +128,6 @@
     ],
     "topCoverageSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 68,
-        "totalDeals": 99,
-        "fresh1dCount": 19
-      },
-      {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
@@ -142,23 +135,30 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 66,
+        "totalDeals": 99,
+        "fresh1dCount": 18
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 52,
-        "totalDeals": 100,
+        "coverageScore": 51,
+        "totalDeals": 99,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 38,
-        "totalDeals": 32,
-        "fresh1dCount": 32
+        "coverageScore": 41,
+        "totalDeals": 37,
+        "fresh1dCount": 37
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 28,
+        "coverageScore": 27,
         "totalDeals": 32,
         "fresh1dCount": 14
       }
@@ -217,8 +217,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 50,
-        "totalDeals": 100
+        "sourceWeightScore": 49,
+        "totalDeals": 99
       },
       {
         "sourceKey": "firecrawl4",
@@ -315,7 +315,7 @@
       "uniqueDeals": 94,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 19,
+      "fresh1dCount": 18,
       "fresh7dCount": 88,
       "viennaCount": 92,
       "foodDrinkCount": 67,
@@ -407,7 +407,7 @@
       "issues": [],
       "healthScore": 72,
       "missionFitScore": 59,
-      "coverageScore": 68,
+      "coverageScore": 66,
       "precisionScore": 72,
       "sourceWeightScore": 67
     },
@@ -524,12 +524,12 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 100,
-      "uniqueDeals": 97,
+      "totalDeals": 99,
+      "uniqueDeals": 96,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 6,
+      "fresh7dCount": 5,
       "viennaCount": 2,
       "foodDrinkCount": 96,
       "promoCount": 40,
@@ -591,11 +591,11 @@
           "count": 94
         },
         {
-          "value": "shopping",
-          "count": 3
+          "value": "kaffee",
+          "count": 2
         },
         {
-          "value": "kaffee",
+          "value": "shopping",
           "count": 2
         },
         {
@@ -606,7 +606,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 61
+          "count": 60
         },
         {
           "value": "bogo",
@@ -631,9 +631,9 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 52,
+      "coverageScore": 51,
       "precisionScore": 47,
-      "sourceWeightScore": 50
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "food3",
@@ -1099,6 +1099,93 @@
       "sourceWeightScore": 34
     },
     {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 37,
+      "uniqueDeals": 37,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 37,
+      "fresh7dCount": 37,
+      "viennaCount": 0,
+      "foodDrinkCount": 3,
+      "promoCount": 3,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "DEZEMBER SALE: Bis zu 65% Rabatt auf über 20.000 Produkte",
+        "Bis 50% Rabatt auf fast den gesamten Einkauf + 10% Extrarabatt für bestehende und neue Bonus Club Mitglieder",
+        "Bis zu 50% Rabatt auf ausgewählte Langarmshirts"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 36,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.1,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 53.4,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 32
+        },
+        {
+          "value": "essen",
+          "count": 2
+        },
+        {
+          "value": "technik",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 28
+        },
+        {
+          "value": "gutschein",
+          "count": 7
+        },
+        {
+          "value": "gratis",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 28,
+      "coverageScore": 41,
+      "precisionScore": 31,
+      "sourceWeightScore": 30
+    },
+    {
       "sourceKey": "events",
       "file": "deals-pending-events.json",
       "inventoryAvailable": true,
@@ -1422,101 +1509,6 @@
       "sourceWeightScore": 27
     },
     {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 32,
-      "uniqueDeals": 32,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 32,
-      "fresh7dCount": 32,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Bis zu 76% Rabatt auf Calvin Klein",
-        "Bis zu 77% Rabatt auf Icepeak",
-        "Bis zu 77% Rabatt auf Gaudi"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 36,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.1,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 50.7,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 27
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "reisen",
-          "count": 1
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        },
-        {
-          "value": "technik",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 24
-        },
-        {
-          "value": "gutschein",
-          "count": 7
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 26,
-      "coverageScore": 38,
-      "precisionScore": 28,
-      "sourceWeightScore": 29
-    },
-    {
       "sourceKey": "member-benefits",
       "file": "deals-pending-member-benefits.json",
       "inventoryAvailable": true,
@@ -1614,9 +1606,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 33,
-      "coverageScore": 28,
+      "coverageScore": 27,
       "precisionScore": 37,
-      "sourceWeightScore": 31
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gottesdienste",
