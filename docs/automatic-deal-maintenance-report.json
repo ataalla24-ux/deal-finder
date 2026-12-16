@@ -1,11 +1,19 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-16T20:40:54.289Z",
-  "beforeCount": 79,
-  "afterCount": 79,
+  "checkedAt": "2026-12-16T20:55:53.477Z",
+  "beforeCount": 82,
+  "afterCount": 82,
   "hidden": [],
   "corrected": [],
   "review": [
+    {
+      "id": "power-food-84e29363984e",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
     {
       "id": "meta-ig-18100814795657882",
       "reason": "copy-needs-grounded-review",
@@ -32,11 +40,11 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 79,
+    "assessedCount": 82,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 79,
+    "keptCount": 82,
     "assessments": [
       {
         "id": "power-food-fea2efd7d1c2",
@@ -49,6 +57,24 @@
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "power-food-84e29363984e",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
+      },
+      {
+        "id": "meta-ig-18162029128518334",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "meta-ig-18196229761414721",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18100814795657882",
@@ -518,7 +544,7 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 1,
+    "readyForModel": 2,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -535,6 +561,16 @@
       "reason": "model-cooldown",
       "nextAttemptAt": "2026-12-17T19:05:23.740Z",
       "lastAttemptAt": "2026-12-16T19:05:23.740Z"
+    },
+    {
+      "id": "power-food-84e29363984e",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     },
     {
       "id": "meta-ig-18100814795657882",
