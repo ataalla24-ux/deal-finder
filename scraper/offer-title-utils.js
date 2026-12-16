@@ -248,7 +248,7 @@ export function structuredOfferTitle(source) {
   const menu = text.match(/^((Lachsfilet|Seelachsfilet|Fischfilet|Hühnerfilet|Hähnchenfilet|Schnitzel|Backfisch|Burger)( vom Grill)? & Beilage \+ 1 Softdrink (0,[1-9]) l: Mehr als ([1-9]\d?) % Rabatt (?:Gutschein|Coupon))\.(?: |$)/u);
   if (menu) {
     const [,quote,item,,volume,percent] = menu;
-    return { title: `Coupon: mehr als ${percent}% – ${item}, Beilage, 1 Softdrink ${volume}l`, quote };
+    return { title: `${item}, Beilage, 1 Softdrink ${volume}l: mehr als ${percent}% (Coupon)`, quote };
   }
 
   // Never absorb a second price (for example a separate student offer)
