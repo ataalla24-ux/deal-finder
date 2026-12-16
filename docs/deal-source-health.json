@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T01:02:57.293Z",
+  "generatedAt": "2026-12-16T01:16:42.143Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,19 +54,19 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T00:56:03.363Z",
+      "feedbackUpdatedAt": "2026-12-16T01:04:06.837Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 17,
+        "confirmedSlack": 18,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 677,
-    "uniqueCandidates": 660,
-    "distinctCandidates": 667,
+    "totalCandidates": 678,
+    "uniqueCandidates": 661,
+    "distinctCandidates": 668,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -123,7 +123,7 @@
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 53,
-        "totalDeals": 24
+        "totalDeals": 23
       },
       {
         "sourceKey": "meta-instagram",
@@ -162,11 +162,11 @@
         "fresh1dCount": 34
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 24,
-        "totalDeals": 37,
-        "fresh1dCount": 0
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 33,
+        "totalDeals": 41,
+        "fresh1dCount": 14
       }
     ],
     "topPrecisionSources": [
@@ -666,12 +666,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 3,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 2,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 89,
+        "confirmedSlack": 91,
         "confirmedApproved": 3,
         "observedPublic": 1
       },
@@ -1282,13 +1282,13 @@
       "file": "deals-pending-member-benefits.json",
       "inventoryAvailable": true,
       "sourceLabel": "Member Benefits",
-      "totalDeals": 39,
-      "uniqueDeals": 39,
+      "totalDeals": 41,
+      "uniqueDeals": 41,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 13,
-      "viennaCount": 6,
+      "fresh1dCount": 14,
+      "fresh7dCount": 14,
+      "viennaCount": 7,
       "foodDrinkCount": 12,
       "promoCount": 19,
       "missingUrlCount": 0,
@@ -1313,17 +1313,17 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 0.3,
       "viennaRate": 0.2,
       "foodDrinkRate": 0.3,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 53.4,
+      "averageQualityScore": 53,
       "topCategories": [
         {
           "value": "shopping",
-          "count": 10
+          "count": 11
         },
         {
           "value": "essen",
@@ -1335,7 +1335,7 @@
         },
         {
           "value": "fitness",
-          "count": 3
+          "count": 4
         },
         {
           "value": "technik",
@@ -1349,7 +1349,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 24
+          "count": 26
         },
         {
           "value": "gratis",
@@ -1370,15 +1370,14 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 28,
-      "coverageScore": 22,
-      "precisionScore": 38,
-      "sourceWeightScore": 28
+      "missionFitScore": 34,
+      "coverageScore": 33,
+      "precisionScore": 41,
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "power",
@@ -1867,20 +1866,20 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 24,
-      "uniqueDeals": 24,
+      "totalDeals": 23,
+      "uniqueDeals": 23,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 22,
-      "promoCount": 17,
+      "foodDrinkCount": 21,
+      "promoCount": 16,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
         "Kostenlose Verkostung täglich",
-        "Kostenlos Jederzeit abmeldbar Gratis-Dessert zum Start Jetzt anmelden Nur deine E-Mail-Adresse – Zum Start geht dein Dessert auf uns."
+        "Menü gratis"
       ],
       "lastRun": {
         "status": "completed-with-errors",
@@ -1920,11 +1919,11 @@
       "foodDrinkRate": 0.9,
       "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 50.5,
+      "averageQualityScore": 50.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 18
+          "count": 17
         },
         {
           "value": "kaffee",
@@ -1938,7 +1937,7 @@
       "topTypes": [
         {
           "value": "gratis",
-          "count": 15
+          "count": 14
         },
         {
           "value": "rabatt",
