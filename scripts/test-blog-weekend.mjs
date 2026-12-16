@@ -22,7 +22,8 @@ const weekendDate = offset => new Date(sunday.getTime() + offset * 86_400_000);
 const dateLabel = new Intl.DateTimeFormat('de-AT', { timeZone: 'UTC', day: 'numeric', month: 'long' });
 const checked = $('#quelle').next('p').find('time').attr('datetime');
 assert.match(checked, /^\d{4}-\d{2}-\d{2}$/);
-assert.ok(checked >= weekendDate(-3).toISOString().slice(0, 10) && checked <= expiryValue.slice(0, 10));
+assert.ok(checked >= weekendDate(-4).toISOString().slice(0, 10) && checked <= expiryValue.slice(0, 10),
+  'Verify sources between Wednesday and Sunday of the featured weekend');
 const article = JSON.parse($('script[type="application/ld+json"]').first().text())['@graph'].find(node => node['@type'] === 'Article');
 assert.equal(article.datePublished, '2026-11-13');
 const holidayNotice = $('#feiertag-8-dezember').next('p');
@@ -46,6 +47,20 @@ const card = index('h2 a[href="gratis-wien-wochenende.html"]').closest('.post-ca
 assert.equal(card.length, 1);
 assert.equal(card.attr('data-topic'), 'freizeit');
 assert.equal(card.attr('data-deal-expires'), expiryValue);
+if (expiryValue.startsWith('2026-12-20')) {
+  for (const [day, guide, source, details] of [
+    ['freitag', 'mdw-pop-up-adventkalender-wien-gratis', 'https://www.mdw.ac.at/advent/', /16:00 Uhr.*Kutschkermarkt.*1180 Wien/s],
+    ['samstag', 'x-mak-wintermarkt-wien-gratis', 'https://www.mak.at/veranstaltung/x-mak_winter_markt_2026_2026-12-19_1300', /13:00 bis 20:00 Uhr.*Fritz-Wotruba-Promenade.*14:00 bis 17:00 Uhr.*gratis, ohne Anmeldung.*regulären Museumsausstellungen.*Ticket/s],
+    ['sonntag', 'modellbahn-mexikoplatz-wien-gratis', 'https://www.mbv-mexikoplatz.com/fahrtage', /14:00 bis 18:00 Uhr.*Mexikoplatz 1.*1020 Wien.*nicht als gratis ausgewiesen/s],
+  ]) {
+    const tip = $(`#${day}`).nextUntil('h2');
+    assert.match(tip.text(), details);
+    assert.equal(tip.find(`a[href="${source}"]`).length, 1, day);
+    assert.equal(tip.find(`a[href="${guide}.html"]`).length, 1, day);
+  }
+  assert.equal(card.find('img').attr('src'), '/assets/blog/photos/mak-stubenring.jpg');
+  assert.ok($('a[rel="license"][href="https://creativecommons.org/licenses/by-sa/4.0/"]').length);
+}
 const expiry = lastDay.getTime() + 1000;
 const archived = load(polishHtml(html, file, expiry));
 assert.match(archived('title').text(), /Archiv/);
