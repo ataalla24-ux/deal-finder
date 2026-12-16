@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T00:39:37.184Z",
+  "generatedAt": "2026-12-16T01:02:57.293Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -54,7 +54,7 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T00:26:11.466Z",
+      "feedbackUpdatedAt": "2026-12-16T00:56:03.363Z",
       "lastPublicCheck": "2026-12-15T08:44:31.116Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 17,
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 678,
-    "uniqueCandidates": 661,
-    "distinctCandidates": 668,
+    "totalCandidates": 677,
+    "uniqueCandidates": 660,
+    "distinctCandidates": 667,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -129,7 +129,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 51,
-        "totalDeals": 84
+        "totalDeals": 83
       }
     ],
     "topCoverageSources": [
@@ -141,18 +141,18 @@
         "fresh1dCount": 0
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 54,
+        "totalDeals": 83,
+        "fresh1dCount": 11
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 53,
         "totalDeals": 104,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 52,
-        "totalDeals": 84,
-        "fresh1dCount": 8
       },
       {
         "sourceKey": "gutscheine",
@@ -186,7 +186,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
-        "totalDeals": 84
+        "totalDeals": 83
       },
       {
         "sourceKey": "tiktok-browser",
@@ -218,7 +218,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 54,
-        "totalDeals": 84
+        "totalDeals": 83
       },
       {
         "sourceKey": "gastro2",
@@ -631,44 +631,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 84,
-      "uniqueDeals": 79,
+      "totalDeals": 83,
+      "uniqueDeals": 78,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 8,
-      "fresh7dCount": 73,
+      "fresh1dCount": 11,
+      "fresh7dCount": 72,
       "viennaCount": 75,
-      "foodDrinkCount": 53,
-      "promoCount": 42,
+      "foodDrinkCount": 52,
+      "promoCount": 39,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Gratis in Wien finden — jeden Tag live auf 1 Karte",
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
+        "😍🎁 8 Beauty-Angebote ab nur 40 € bei FENUE BEAUTY!",
+        "Jeden Freitag: 30 % auf den gesamten Konsum für jede reservierte Gruppe – Mädels, Jungs, gemis",
+        "Website: Jurassic Fruit ❗️ Rabattcode: LISA (gilt für den gesamten Onlineshop)"
       ],
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-15T23:39:58.455Z",
-        "finishedAt": "2026-12-15T23:52:14.615Z",
-        "observedAt": "2026-12-15T23:52:14.615Z",
+        "startedAt": "2026-12-16T00:55:01.774Z",
+        "finishedAt": "2026-12-16T01:01:29.168Z",
+        "observedAt": "2026-12-16T01:01:29.168Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 2230,
-          "freshlyVerified": 7,
-          "retained": 77,
-          "newCollectorIds": 0
+          "freshPostsFetched": 1742,
+          "freshlyVerified": 12,
+          "retained": 71,
+          "newCollectorIds": 3
         },
         "lastSuccessfulAt": "2026-12-15T22:28:34.964Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 3,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 89,
@@ -683,7 +683,7 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.4,
       "topCategories": [
         {
           "value": "essen",
@@ -695,29 +695,29 @@
         },
         {
           "value": "kaffee",
-          "count": 9
+          "count": 8
         },
         {
           "value": "fitness",
           "count": 4
         },
         {
-          "value": "technik",
+          "value": "beauty",
           "count": 3
         },
         {
-          "value": "beauty",
+          "value": "freizeit",
           "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 53
+          "count": 54
         },
         {
           "value": "gratis",
-          "count": 28
+          "count": 26
         },
         {
           "value": "freebie",
@@ -730,7 +730,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 51,
-      "coverageScore": 52,
+      "coverageScore": 54,
       "precisionScore": 66,
       "sourceWeightScore": 54
     },
