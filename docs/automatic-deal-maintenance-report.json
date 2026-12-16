@@ -1,32 +1,15 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-16T19:05:23.740Z",
-  "beforeCount": 77,
-  "afterCount": 77,
+  "checkedAt": "2026-12-16T19:41:13.948Z",
+  "beforeCount": 79,
+  "afterCount": 79,
   "hidden": [],
-  "corrected": [
-    {
-      "id": "meta-ig-18100814795657882",
-      "fields": [
-        "description"
-      ],
-      "models": {
-        "editor": "gpt-6.2-sol",
-        "review": "gpt-6.2-sol"
-      },
-      "reasoningEffort": "max",
-      "reasoningMode": "pro",
-      "method": "source-grounded-draft-and-verification"
-    },
-    {
-      "id": "meta-ig-18190492012418024",
-      "fields": [
-        "photoUrl"
-      ],
-      "method": "reviewed-photo-subject-changed"
-    }
-  ],
+  "corrected": [],
   "review": [
+    {
+      "id": "power-food-fea2efd7d1c2",
+      "reason": "source-year-or-end-not-confirmed"
+    },
     {
       "id": "meta-ig-18100814795657882",
       "reason": "copy-needs-grounded-review",
@@ -60,12 +43,30 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 77,
+    "assessedCount": 79,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 77,
+    "keptCount": 79,
     "assessments": [
+      {
+        "id": "power-food-fea2efd7d1c2",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "power-food-95f20390bfdc",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
+      },
       {
         "id": "meta-ig-18100814795657882",
         "eligible": false,
@@ -169,12 +170,6 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "eligible": false,
-        "action": "retained",
-        "reason": "ongoing-extended-or-uncertain"
-      },
-      {
         "id": "instagram-ai-611b93513908",
         "eligible": false,
         "action": "retained",
@@ -232,7 +227,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -531,10 +526,10 @@
     ]
   },
   "ai": {
-    "attempted": 3,
-    "corrected": 1,
+    "attempted": 0,
+    "corrected": 0,
     "deferred": 0,
-    "readyForModel": 3,
+    "readyForModel": 1,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -544,21 +539,11 @@
   },
   "enrichment": [
     {
-      "id": "meta-ig-18103923725423977",
-      "fields": [
-        "description"
-      ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-17T19:05:23.740Z",
-      "lastAttemptAt": "2026-12-16T19:05:23.740Z"
-    },
-    {
       "id": "meta-ig-18100814795657882",
       "fields": [
-        "title",
-        "description"
+        "title"
       ],
-      "reason": "completed",
+      "reason": "model-disabled-for-this-run",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-16T19:05:23.740Z"
     },
@@ -567,8 +552,17 @@
       "fields": [
         "title"
       ],
-      "reason": "no-safe-patch",
+      "reason": "model-cooldown",
       "nextAttemptAt": "2026-12-17T19:05:23.740Z",
+      "lastAttemptAt": "2026-12-16T19:05:23.740Z"
+    },
+    {
+      "id": "meta-ig-18103923725423977",
+      "fields": [
+        "description"
+      ],
+      "reason": "not-due",
+      "nextAttemptAt": "2026-12-16T20:05:23.740Z",
       "lastAttemptAt": "2026-12-16T19:05:23.740Z"
     },
     {
