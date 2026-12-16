@@ -1,8 +1,8 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-16T22:53:25.054Z",
-  "beforeCount": 84,
-  "afterCount": 84,
+  "checkedAt": "2026-12-16T23:09:15.515Z",
+  "beforeCount": 88,
+  "afterCount": 88,
   "hidden": [],
   "corrected": [],
   "review": [
@@ -19,17 +19,32 @@
       "fields": [
         "description"
       ]
+    },
+    {
+      "id": "g2-ofa4nm",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
+    {
+      "id": "instagram-ai-63a9e99b112b",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
     }
   ],
   "newHides": 0,
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 84,
+    "assessedCount": 88,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 84,
+    "keptCount": 88,
     "assessments": [
       {
         "id": "power-food-fea2efd7d1c2",
@@ -62,6 +77,12 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
+      },
+      {
         "id": "meta-ig-18100814795657882",
         "eligible": false,
         "action": "retained",
@@ -72,12 +93,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
-      },
-      {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "eligible": false,
-        "action": "retained",
-        "reason": "ongoing-extended-or-uncertain"
       },
       {
         "id": "power-food-eca409ce31f3",
@@ -140,10 +155,34 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
+        "id": "meta-ig-18116246288240155",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "benefit-centre-detail-0bfb226965abddc0",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "g2-ofa4nm",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
         "id": "meta-ig-18106761872167127",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "instagram-ai-63a9e99b112b",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
       },
       {
         "id": "merchant-web-fdedf59144b1a8e65648",
@@ -541,7 +580,7 @@
     "attempted": 0,
     "corrected": 0,
     "deferred": 0,
-    "readyForModel": 1,
+    "readyForModel": 2,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -550,6 +589,16 @@
     "reasoningMode": "pro"
   },
   "enrichment": [
+    {
+      "id": "g2-ofa4nm",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
+    },
     {
       "id": "meta-ig-18103923725423977",
       "fields": [
@@ -567,14 +616,28 @@
       "reason": "model-disabled-for-this-run",
       "nextAttemptAt": null,
       "lastAttemptAt": null
+    },
+    {
+      "id": "instagram-ai-63a9e99b112b",
+      "fields": [
+        "description"
+      ],
+      "reason": "model-disabled-for-this-run",
+      "nextAttemptAt": null,
+      "lastAttemptAt": null
     }
   ],
   "titleAudit": {
-    "checked": 84,
-    "clear": 83,
-    "flagged": 1,
+    "checked": 88,
+    "clear": 86,
+    "flagged": 2,
     "protected": 1,
     "issues": [
+      {
+        "id": "g2-ofa4nm",
+        "issue": "needs-grounded-title-review",
+        "status": "source-unavailable"
+      },
       {
         "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
         "issue": "title-too-long",
