@@ -196,7 +196,15 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     }
     // Pin the reviewed tenant URL even for directory aliases. Never use an
     // alias or the centre catalogue to supply a different venue's identity.
-    homes.push(route && !secondary ? routed : task);
+    const next=route && !secondary ? routed : task;
+    // A homepage whose wait ended today competes for an ordinary slot.
+    // This is reached only after the full admission checks for both URLs.
+    const receipt=state[url];
+    if(receipt?.status==='deferred') {
+      const due=merchantPageDueAt(receipt,true,now);
+      if(Number.isFinite(due) && due<=+now && day(due)===localDay) next.reopenedAt=due;
+    }
+    homes.push(next);
   }
   const offers=selectMerchantOfferPages(directory,state,offerState,now,0,powerReport,[],{
     daily:true,allowPage:(url,m)=>owners.has(m.website) && eligible(url) && research.allowed(url,m)
@@ -226,6 +234,25 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
   const limit=Math.min(cap,Math.max(fair,[...load.values()].filter(n=>n>=left).length));
   const ranked=pending.map(rank).sort((a,b)=>b.paths-a.paths || b.priority-a.priority || a.at-b.at || a.task.url.localeCompare(b.task.url));
   const used=new Set(recent),tasks=[];
+  // Keep heavily shared domains on pace first. Within the ordinary share,
+  // move at most a tenth (and never more than 18) of today's releases up.
+  const lastPlan=Date.parse(ledger.reservedAt);
+  const justReleased=t=>Number(t.reopenedAt>lastPlan);
+  const freed=ranked.filter(({task})=>task.reopenedAt)
+    .sort((a,b)=>justReleased(b.task)-justReleased(a.task) ||
+      a.task.reopenedAt-b.task.reopenedAt || a.task.url.localeCompare(b.task.url));
+  const maxMoved=Math.min(Math.floor(cap/20),Math.floor(limit/10));
+  const protectedHosts=new Set(ranked.filter(r=>r.paths>=left).map(r=>siteHost(r.task.url)));
+  const expedite=new Set();
+  for(const {task} of freed) {
+    if(expedite.size>=maxMoved) break;
+    const host=siteHost(task.url);
+    if(used.has(host) || protectedHosts.has(host)) continue;
+    expedite.add(task);
+    protectedHosts.add(host);
+  }
+  const order=r=>r.paths>=left?0:expedite.has(r.task)?1:2;
+  ranked.sort((a,b)=>order(a)-order(b));
   for(const {task} of ranked) {
     if(tasks.length>=limit) break;
     const host=siteHost(task.url);
@@ -260,6 +287,9 @@ export function dailyPlan({ledger,directory,homepageMerchants,state,offerState,n
     spare--;
   }
   for(const task of tasks) if(task.route) increment(alternate.planned,task.route.kind);
+  report.reopened={eligible:freed.length,selected:tasks.filter(t=>t.reopenedAt).length,
+    sinceLastPlan:freed.filter(r=>justReleased(r.task)).length,selectedSinceLastPlan:tasks.filter(justReleased).length,
+    attempted:0,successful:0};
   report.selectedHomes=count(tasks);
   report.selectedOffers=tasks.length-report.selectedHomes;
   return {tasks,report,slot,localDay};
@@ -282,9 +312,14 @@ export function finishDaily(ledger,reservation,completed,state,offerState,metric
     identical:metrics.identical,parsed:0,offerChanges:0,reviewCandidates:0};
   const failures={};
   if(report.alternate) report.alternate=structuredClone(report.alternate);
-  for (const {url,merchant,dailyRetry,route,extraMenu} of completed) {
+  if(report.reopened) report.reopened={...report.reopened};
+  for (const {url,merchant,dailyRetry,route,extraMenu,reopenedAt} of completed) {
     const row=(merchant?offerState:state)[url];
     (merchant?out.offers:out.websites)[url]=row;
+    if(reopenedAt) {
+      report.reopened.attempted++;
+      if(row.status==='ok') report.reopened.successful++;
+    }
     if(route) {
       increment(report.alternate.attempted,route.kind);
       if(row.status==='ok') increment(report.alternate.successful,route.kind);

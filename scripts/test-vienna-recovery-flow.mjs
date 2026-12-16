@@ -202,3 +202,34 @@ test('recovered offers retain the original date, visibility and benefit guards',
     assert.deepEqual(f.intake(d),[]);
   }
 });
+
+test('today’s released homes use the regular allocation once, without touching future waits',async()=>{
+  const owners=Array.from({length:140},(_,i)=>({...venue,id:'node/'+(i+1),
+    website:'https://wirt'+i+'.at/',sourceUrl:'https://www.openstreetmap.org/node/'+(i+1)}));
+  const run=async (n,hold=0)=>{
+    const ledger={version:1,websites:{},offers:{}};
+    for(let i=0;i<n;i++) {
+      const url=owners[i].website;
+      ledger.websites[url]={...previous(url),retryAt:at(i<hold?3:-1)};
+    }
+    return fixture({ledger,owners}).run();
+  };
+  const baseline=await run(0);
+  const d=await run(7);
+  assert.equal(d.report.run.attempted,baseline.report.run.attempted);
+  assert.equal(d.report.reopened.eligible,7);
+  assert.equal(d.report.reopened.attempted,Math.floor(baseline.report.run.attempted/10));
+  assert.equal(d.report.reopened.successful,d.report.reopened.attempted);
+  const held=await run(7,6);
+  assert.equal(held.report.held,6);
+  assert.deepEqual(held.report.reopened,{eligible:1,selected:1,attempted:1,successful:1,
+    sinceLastPlan:0,selectedSinceLastPlan:0});
+  assert.equal(held.websites[owners[0].website].retryAt,at(3));
+  const backlog=Object.fromEntries(owners.slice(0,40).map(({website},i)=>
+    [website,{...previous(website),retryAt:at(i===39?-1:-5)}]));
+  const result=await fixture({ledger:{version:1,websites:backlog,offers:{},reservedAt:at(-2)},owners}).run();
+  assert.equal(result.report.reopened.sinceLastPlan,1);
+  assert.equal(result.report.reopened.selectedSinceLastPlan,1);
+  assert.equal(result.websites[owners[39].website].status,'ok');
+  assert.equal(result.report.run.attempted,baseline.report.run.attempted);
+});
