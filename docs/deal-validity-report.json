@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-16T09:40:56.909Z",
+  "generatedAt": "2026-12-16T09:58:21.917Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 331,
-    "allowed": 0,
+    "total": 332,
+    "allowed": 1,
     "blocked": 331,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kein konkretes Angebot erkennbar": 252,
       "Gottesdienste nur im Wochenlauf": 36,
@@ -244,10 +244,10 @@
         }
       },
       "power-official-food": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
           "älter als 7 Tage": 1,
@@ -276,7 +276,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "power-food-eca409ce31f3",
+      "title": "2 Alaska-Seelachsfilets gebacken & Beilage: 1+1 gratis",
+      "brand": "NORDSEE",
+      "source": "power-official-food",
+      "url": "https://www.nordsee.com/at/coupons",
+      "reasons": [],
+      "warnings": [
+        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum",
+        "Lokale Coupon-OCR: Produkt, Mengen, Bedingungen und Wiener Filialteilnahme am verlinkten Original vor Freigabe prüfen; kein garantierter OCR-Preis"
+      ],
+      "sourceDate": "2026-12-16T09:55:29.156Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-05",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "jesuszentrum-events-20261215",
@@ -919,7 +938,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-16T09:39:16.505Z",
+      "sourceDate": "2026-12-16T09:57:14.829Z",
       "sourceDateSource": "url.publicationDate",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -3984,7 +4003,7 @@
       "warnings": [
         "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-16T01:26:58.705Z",
+      "sourceDate": "2026-12-16T09:55:37.474Z",
       "sourceDateSource": "deal.discoveredAt",
       "sourceAgeDays": 0,
       "expiryDate": "",
@@ -6840,16 +6859,23 @@
   ],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49766120184",
-    "headSha": "d831103891f182d3936d5e12aa2c2096f466f4e2",
-    "checkoutSha": "d831103891f182d3936d5e12aa2c2096f466f4e2",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49769203316",
+    "headSha": "e7c518c1e0e7a36e17f0c8fa313e356e42b1d559",
+    "checkoutSha": "add216a8daa1130551adb4a897e0e7d2c27c4e92",
+    "triggeringRun": {
+      "runId": "49768876839",
+      "headSha": "3dfb330333c7f1580a433993166cbc5725e58b1d",
+      "event": "workflow_dispatch",
+      "name": "Power Scraper",
+      "startedAt": "2026-12-16T09:54:02.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49768876839"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49766120184"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49769203316"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-16T09:40:56.950Z",
+    "checkedAt": "2026-12-16T09:58:22.198Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -6904,7 +6930,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-16T09:40:56.952Z",
+    "checkedAt": "2026-12-16T09:58:22.200Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
