@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T15:54:37.710Z",
+  "generatedAt": "2026-12-16T16:01:04.187Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -64,9 +64,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 682,
-    "uniqueCandidates": 663,
-    "distinctCandidates": 671,
+    "totalCandidates": 673,
+    "uniqueCandidates": 654,
+    "distinctCandidates": 662,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -128,18 +128,18 @@
     ],
     "topCoverageSources": [
       {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 67,
-        "totalDeals": 97,
-        "fresh1dCount": 18
-      },
-      {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
         "totalDeals": 139,
         "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "coverageScore": 66,
+        "totalDeals": 97,
+        "fresh1dCount": 17
       },
       {
         "sourceKey": "gastro2",
@@ -158,8 +158,8 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 34,
-        "totalDeals": 41,
+        "coverageScore": 28,
+        "totalDeals": 32,
         "fresh1dCount": 14
       }
     ],
@@ -315,7 +315,7 @@
       "uniqueDeals": 92,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 18,
+      "fresh1dCount": 17,
       "fresh7dCount": 85,
       "viennaCount": 90,
       "foodDrinkCount": 66,
@@ -407,7 +407,7 @@
       "issues": [],
       "healthScore": 72,
       "missionFitScore": 59,
-      "coverageScore": 67,
+      "coverageScore": 66,
       "precisionScore": 72,
       "sourceWeightScore": 67
     },
@@ -1099,108 +1099,6 @@
       "sourceWeightScore": 34
     },
     {
-      "sourceKey": "member-benefits",
-      "file": "deals-pending-member-benefits.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Member Benefits",
-      "totalDeals": 41,
-      "uniqueDeals": 41,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 14,
-      "fresh7dCount": 14,
-      "viennaCount": 7,
-      "foodDrinkCount": 12,
-      "promoCount": 19,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
-        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
-        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 9,
-        "confirmedApproved": 6,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 0.3,
-      "viennaRate": 0.2,
-      "foodDrinkRate": 0.3,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 53,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 11
-        },
-        {
-          "value": "essen",
-          "count": 9
-        },
-        {
-          "value": "kultur",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "reisen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 26
-        },
-        {
-          "value": "gratis",
-          "count": 8
-        },
-        {
-          "value": "bogo",
-          "count": 4
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 34,
-      "coverageScore": 34,
-      "precisionScore": 41,
-      "sourceWeightScore": 33
-    },
-    {
       "sourceKey": "events",
       "file": "deals-pending-events.json",
       "inventoryAvailable": true,
@@ -1617,6 +1515,108 @@
       "coverageScore": 38,
       "precisionScore": 28,
       "sourceWeightScore": 29
+    },
+    {
+      "sourceKey": "member-benefits",
+      "file": "deals-pending-member-benefits.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Member Benefits",
+      "totalDeals": 32,
+      "uniqueDeals": 32,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 14,
+      "fresh7dCount": 14,
+      "viennaCount": 1,
+      "foodDrinkCount": 6,
+      "promoCount": 19,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "1+1 Ticket gratis bei Jüdisches Museum Wien: 1+1 Ticket gratis",
+        "Drei: 50 % Rabatt von 6.11.2026 bis 6.1.2027 (Eislaufplatz Schönbrunn)",
+        "Drei: 90 Tage lang jede Bestellung mit gratis Lieferung (Lieferando)"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 9,
+        "confirmedApproved": 6,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.4,
+      "fresh7dRate": 0.4,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.2,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 49.6,
+      "topCategories": [
+        {
+          "value": "kultur",
+          "count": 9
+        },
+        {
+          "value": "shopping",
+          "count": 8
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "reisen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 17
+        },
+        {
+          "value": "gratis",
+          "count": 8
+        },
+        {
+          "value": "bogo",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 33,
+      "coverageScore": 28,
+      "precisionScore": 37,
+      "sourceWeightScore": 31
     },
     {
       "sourceKey": "gottesdienste",
