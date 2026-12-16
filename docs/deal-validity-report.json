@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-16T19:25:57.593Z",
+  "generatedAt": "2026-12-16T20:05:20.992Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 63,
-    "allowed": 0,
+    "total": 64,
+    "allowed": 1,
     "blocked": 63,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "älter als 7 Tage (2026-11-29)": 5,
@@ -145,10 +145,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 6,
-        "allowed": 0,
+        "total": 7,
+        "allowed": 1,
         "blocked": 6,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "abgelaufen": 1,
           "sonstiges": 1,
@@ -199,7 +199,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17930316786204555",
+      "title": "Jeden Mittwoch: 50 % auf alle Flaschen – ab 16 Uhr",
+      "brand": "Shishita Club Lounge",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhA-4KkBAEV/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-16T16:00:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1399,8 +1418,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-16",
-    "input": 332,
-    "selected": 63,
+    "input": 333,
+    "selected": 64,
     "skipped": 269,
     "counts": {
       "directoryOnly": 132,
@@ -1416,16 +1435,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49883873638",
-    "headSha": "6df36919d1f65dcfd9f102c672d63f3ff0748864",
-    "checkoutSha": "6df36919d1f65dcfd9f102c672d63f3ff0748864",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49892101339",
+    "headSha": "a2115710716b5e32c0d2e6477ace05233a6f4256",
+    "checkoutSha": "a2115710716b5e32c0d2e6477ace05233a6f4256",
+    "triggeringRun": {
+      "runId": "49890106584",
+      "headSha": "e893c1095d2b8100a26227a775622b2c5025562d",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-16T19:54:02.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49890106584"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49883873638"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49892101339"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-16T19:25:57.616Z",
+    "checkedAt": "2026-12-16T20:05:21.886Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 2,
     "counts": {
@@ -1465,7 +1491,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-16T19:25:57.617Z",
+    "checkedAt": "2026-12-16T20:05:21.888Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T19:25:09.503Z",
+  "generatedAt": "2026-12-16T20:04:24.705Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -55,7 +55,7 @@
   "summary": {
     "campaignRanking": {
       "feedbackAvailable": true,
-      "lastPublicCheck": "2026-12-16T18:15:34.218Z",
+      "lastPublicCheck": "2026-12-16T19:50:25.834Z",
       "publicEvidenceFresh": true,
       "dormant": [
         "telegram",
@@ -586,8 +586,8 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T18:57:11.037Z",
-      "lastPublicCheck": "2026-12-16T18:15:34.218Z",
+      "feedbackUpdatedAt": "2026-12-16T19:56:59.570Z",
+      "lastPublicCheck": "2026-12-16T19:50:25.834Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
         "confirmedApproved": 1,
@@ -596,11 +596,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 653,
-    "uniqueCandidates": 634,
-    "distinctCandidates": 642,
+    "totalCandidates": 655,
+    "uniqueCandidates": 636,
+    "distinctCandidates": 644,
     "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 88
+      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -643,7 +649,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 86
+        "totalDeals": 88
       },
       {
         "sourceKey": "vienna-websites",
@@ -663,9 +669,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 58,
-        "totalDeals": 86,
-        "fresh1dCount": 15
+        "coverageScore": 61,
+        "totalDeals": 88,
+        "fresh1dCount": 17
       },
       {
         "sourceKey": "gastro2",
@@ -700,7 +706,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 67,
-        "totalDeals": 86
+        "totalDeals": 88
       },
       {
         "sourceKey": "food3",
@@ -725,8 +731,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 56,
-        "totalDeals": 86
+        "sourceWeightScore": 62,
+        "totalDeals": 88
       },
       {
         "sourceKey": "food3",
@@ -825,7 +831,6 @@
         "instagram-apify2",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -833,6 +838,111 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 88,
+      "uniqueDeals": 83,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 17,
+      "fresh7dCount": 79,
+      "viennaCount": 82,
+      "foodDrinkCount": 55,
+      "promoCount": 44,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Jeden Mittwoch: 50 % auf alle Flaschen – ab 16 Uhr",
+        "☀️⛳ Perfektes Wetter für eine Runde Minigolf bei STROKE: 18 Bahnen, so viele Runden ihr wollt, und Kaffee oder Tee im Dome gibt's gratis daz",
+        "20% off all food on your birthday"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-16T19:55:28.168Z",
+        "finishedAt": "2026-12-16T20:03:12.439Z",
+        "observedAt": "2026-12-16T20:03:12.439Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 335,
+          "freshlyVerified": 15,
+          "retained": 73,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-16T20:03:12.439Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 97,
+        "confirmedApproved": 8,
+        "observedPublic": 4
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 45
+        },
+        {
+          "value": "shopping",
+          "count": 21
+        },
+        {
+          "value": "kaffee",
+          "count": 7
+        },
+        {
+          "value": "fitness",
+          "count": 5
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 59
+        },
+        {
+          "value": "gratis",
+          "count": 25
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 61,
+      "precisionScore": 67,
+      "sourceWeightScore": 62
+    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -1150,113 +1260,6 @@
       "sourceWeightScore": 53
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 86,
-      "uniqueDeals": 81,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 15,
-      "fresh7dCount": 77,
-      "viennaCount": 79,
-      "foodDrinkCount": 54,
-      "promoCount": 43,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
-        "🌊✨ 🗓 Aktion gültig von: 16.12.2026 – 19.12.2026 ⚠️ Nur solange der Vorrat reicht!",
-        "20 % Rabatt auf Speisen & Getränke: gilt bei Online-Reservierungen für 28"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-16T18:45:01.973Z",
-        "finishedAt": "2026-12-16T18:48:26.018Z",
-        "observedAt": "2026-12-16T18:48:26.018Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 7,
-          "retained": 79,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-16T16:17:11.688Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 97,
-        "confirmedApproved": 8,
-        "observedPublic": 4
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 45
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 7
-        },
-        {
-          "value": "fitness",
-          "count": 5
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 58
-        },
-        {
-          "value": "gratis",
-          "count": 25
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 58,
-      "precisionScore": 67,
-      "sourceWeightScore": 56
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1397,7 +1400,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 11,
+        "confirmedSlack": 10,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
