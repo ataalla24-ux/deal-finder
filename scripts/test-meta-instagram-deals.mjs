@@ -271,6 +271,24 @@ assert.equal(findViennaEvidence({
 }, { username: 'viennaeats', category: 'discovery', verifiedVienna: false }, config).verified, false,
 'an unverified Vienna-named account is discovery context, not offer-location evidence');
 
+{
+  const read = caption => normalizeGraphMediaItem({ id:'17890002', username:'ciosgrill', caption,
+    timestamp:'2026-07-17T08:30:00Z', permalink:'https://www.instagram.com/reel/ABC_123/' },
+    { sourceType:'account', sourceName:'@ciosgrill', account:{ username:'ciosgrill',verifiedVienna:true } }, config, now);
+  const tasting = 'Österreichs erster Grießbrei Spot - griessinger.official *Empfehlung 📍Heinestraße 3, 1020 Wien Tasting Special: 3 Mini Bowls für 9,90 Schüleraktion: 3,50€ für 1 Mini Bowl #grießbrei #vienna #dessert';
+  const snack = read(tasting).deal;
+  assert.equal(snack.title,'Grießbrei-Tasting: 3 Mini-Bowls für 9,90');
+  assert.equal(snack.caption,tasting);
+  assert.equal(snack.description,tasting, 'the second offer is retained, never merged into the first');
+  assert.equal(read(tasting.replace('9,90 Schüler','8,50 € Schüler')).deal.title,'Grießbrei-Tasting: 3 Mini-Bowls für 8,50 €');
+  assert.notEqual(read(tasting.replace('Tasting Special','Nur für Mitglieder! Tasting Special')).deal?.title, snack.title);
+  const pair = 'Aktion für Schüler! 🔥Hühner Döner nur 4,75€ 🔥Steak Döner nur 6,25€ 🕖 Ab 09:00 📍Währinger Str. 9, 1090 Wien 👉Nur für unsere Follower! #wien';
+  const offer = read(pair).deal;
+  assert.equal(offer.title, 'Schüler-Döner ab 09 Uhr für Follower: Huhn 4,75€/Steak 6,25€');
+  assert.equal(offer.caption, pair);
+  assert.notEqual(read(pair.replace('09:00','09:30')).deal?.title, offer.title);
+}
+
 const graphFresh = normalizeGraphMediaItem({
   id: '17890001',
   caption: 'Nur heute: 1+1 Burger gratis!',

@@ -1,5 +1,6 @@
 import { dailyAvailabilityReason, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from './daily-featured-policy.js';
 import { isManualChristmasWeeklyPick } from './manual-weekly-event.js';
+import { publicationTitleIssue } from './offer-title-utils.js';
 import { featuredSelectionHistory, recentFeaturedDealIds, weeklyFeaturedSelectionHistory, recentWeeklyFeaturedDealIds } from './featured-selection-history.js';
 
 import { FEATURED_SELECTION_POLICY_VERSION, rotationCandidatePool } from './featured-rotation-policy.js';
@@ -162,6 +163,7 @@ function getViennaWeekOfYear(input = Date.now()) {
 
 function selectNativeDailyDeal(deals = [], now = new Date()) {
   const candidates = deals
+    .filter((deal) => !publicationTitleIssue(deal))
     .filter((deal) => !isChurchOrReligiousDeal(deal) && (isFoodOrDrinkDeal(deal) || isStrongDailyDiscount(deal)))
     .map((deal) => ({ deal, score: dailyDealScore(deal) }))
     .sort((left, right) => right.score - left.score || cleanText(left.deal.id).localeCompare(cleanText(right.deal.id)));
@@ -171,6 +173,7 @@ function selectNativeDailyDeal(deals = [], now = new Date()) {
 }
 
 function weeklySource(deals = [], excludedId = '') {
+  deals = deals.filter((deal) => !publicationTitleIssue(deal));
   const featured = deals.filter((deal) => (deal.hot || isFreeDeal(deal)) && isFoodOrDrinkDeal(deal));
   const fallback = deals.filter(isFoodOrDrinkDeal);
   const base = featured.length ? featured : fallback;
@@ -223,6 +226,7 @@ function syncFeaturedDealReference(deals = [], pick = {}, options = {}) {
   // Old records may remain for manual review; never promote them as the
   // replacement when a moderator removes the current featured deal.
   deals = deals.filter((deal) => {
+    if (publicationTitleIssue(deal)) return false;
     if (kind === 'daily') return !dailyAvailabilityReason(deal, now);
     return ((isFoodOrDrinkDeal(deal) && weeklyRedeemableDays(deal, now).length > 0)
       || (kind === 'weekly' && isManualChristmasWeeklyPick(pick, deal, now)))
@@ -342,6 +346,8 @@ function alignNativeWeeklyDealRotation(bundle, weeklyPick = {}, options = {}) {
 
   const target = deals.find((deal) => cleanText(deal.id) === targetId);
   if (!target) return { changed: false, bundle, report: { reason: 'target_not_live', targetId } };
+  const titleIssue = publicationTitleIssue(target);
+  if (titleIssue) return { changed: false, bundle, report: { reason: titleIssue, targetId } };
   const manualEvent = isManualChristmasWeeklyPick(weeklyPick, target, now);
   // The new clients read the explicit featured ID. Preserve the food order used
   // by older clients instead of inserting an event into their weekly rotation.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { alignNativeWeeklyDealRotation, syncFeaturedDealSnapshots } from '../scraper/native-weekly-utils.js';
+import { alignNativeWeeklyDealRotation, selectNativeDailyDeal, syncFeaturedDealSnapshots, weeklySource } from '../scraper/native-weekly-utils.js';
 import { CHRISTMAS_CONCERT_ID } from '../scraper/manual-weekly-event.js';
 
 const now = new Date('2026-08-26T12:00:00.000Z');
@@ -132,5 +132,39 @@ const afterConcert = syncFeaturedDealSnapshots({ deals: [concert, holidayFood] }
 assert.notEqual(afterConcert.weekly.payload.dealId, concert.id);
 assert.equal(afterConcert.weekly.payload.manualEventPick, undefined);
 assert.deepEqual(afterConcert.weekly.payload.selectionHistory.at(0), manualConcert.selectionHistory[0]);
+
+const bad = { ...coffee, id: 'clipped', title: 'Gratis Kaffee mit', hot: true, votes: 1000 };
+const badDay = { ...bad, date: '2026-08-26', dealId: bad.id, manualPick: true,
+  selectionHistory: [{ date: '2026-08-24', dealId: 'earlier-day' }] };
+const badWeek = { ...bad, week: '2026-08-24', dealId: bad.id, manualPick: true,
+  selectionHistory: [{ week: '2026-08-17', dealId: 'earlier-week' }] };
+const bundle = { deals: [bad, coffee, second] };
+const before = structuredClone({ bundle, badDay, badWeek });
+assert.equal(selectNativeDailyDeal([bad], now), null);
+assert.equal(selectNativeDailyDeal([bad, coffee], now).id, coffee.id);
+assert.deepEqual(weeklySource([bad, second]), [second]);
+assert.equal(alignNativeWeeklyDealRotation(bundle, badWeek, { now }).report.reason, 'incomplete-title');
+const fallback = syncFeaturedDealSnapshots(bundle, badDay, badWeek, { now });
+assert.equal(fallback.daily.payload.dealId, coffee.id);
+assert.equal(fallback.weekly.payload.dealId, second.id);
+const empty = syncFeaturedDealSnapshots({ deals: [bad] }, badDay, badWeek, { now });
+for (const kind of ['daily', 'weekly']) {
+  assert.equal(empty[kind].payload.dealId, '');
+  assert.equal(empty[kind].payload.title, undefined);
+  for (const result of [fallback, empty]) {
+    const history = result[kind].payload.selectionHistory;
+    assert(history.some(row => row.dealId === bad.id));
+    assert(history.some(row => row.dealId.startsWith('earlier-')));
+  }
+}
+assert.deepEqual({ bundle, badDay, badWeek }, before);
+assert.equal(syncFeaturedDealSnapshots(bundle, fallback.daily.payload, fallback.weekly.payload, { now }).changed, false);
+const repaired = syncFeaturedDealSnapshots({ deals: [{ ...bad, title: 'Gratis Kaffee mit Milch' }] }, badDay, {}, { now });
+assert.equal(repaired.daily.payload.title, 'Gratis Kaffee mit Milch');
+assert.equal(repaired.daily.payload.manualPick, true, 'sync the corrected live title without dropping a valid manual choice');
+const clippedConcert = { ...concert, title: 'Gratis Konzert mit' };
+const eventResult = syncFeaturedDealSnapshots({ deals: [clippedConcert, holidayFood] }, {}, manualConcert, { now: concertNow });
+assert.notEqual(eventResult.weekly.payload.dealId, concert.id);
+assert.equal(alignNativeWeeklyDealRotation({ deals: [clippedConcert] }, manualConcert, { now: concertNow }).report.reason, 'incomplete-title');
 
 console.log('featured deal reference sync tests passed');

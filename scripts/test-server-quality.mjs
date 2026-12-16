@@ -296,3 +296,148 @@ test('public byte matches still fail if a removed campaign survives in the feed 
   assert.equal((await verify([], [])).status, 'publicly-verified');
   assert.equal((await verify([{...old,validUntil:'2026-12-02'}], [old.id])).status, 'publicly-verified');
 }));
+
+const headlineSource='Gratis Kaffee mit Gutschein im Café Wien.';
+const originalHeadline='Unser guter Wiener Kaffee wird euch bei dieser besonderen Aktion schmecken';
+const firstTitle='Gratis Kaffee im Café Wien mit Gutschein', secondTitle='Gratis Kaffee mit Gutschein';
+const titleExample={id:'title-case',title:originalHeadline,metaGraphCaption:headlineSource,
+  description:'Bei Vorlage des Gutscheins ist der Kaffee im Café Wien gratis.',validUntil:'2026-11-07'};
+const bothTitles={title:firstTitle,quote:headlineSource,shorterTitle:secondTitle};
+const titleReply=data=>Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(data)}}]});
+function titleTrial(draft,verdict,run){
+  return fixture(async({cwd,put})=>{
+    put('docs/deals.json',{deals:[titleExample]});
+    const calls=[];
+    const request=async(_url,init)=>{
+      const body=JSON.parse(init.body);
+      const payload=JSON.parse(body.messages[1].content);
+      calls.push({payload,schema:body.response_format.json_schema.schema,cap:body.max_completion_tokens});
+      return titleReply(payload.patch?verdict:draft);
+    };
+    const check=()=>maintainFeedFile({cwd,now,allowAi:true,apply:true,request});
+    const result=await check();
+    assert.ok(calls.length<=2);
+    assert.ok(calls.every(c=>c.cap===8192));
+    assert.equal(result.report.ai.attempted,1);
+    const diagnostic=result.report.enrichment[0].titleDecision;
+    assert.deepEqual(result.state.checks[0].titleDecision,diagnostic);
+    await run({result,diagnostic,calls,check,put});
+  });
+}
+
+test('overlong primary uses a shorter title in the same editor call with independent verification',()=>
+  titleTrial({...bothTitles,title:'Nur heute bekommt ihr mit dem besonderen Gutschein gratis Kaffee in Wien im Café'},
+    {supported:true,rejection:'none'},async({result,diagnostic,calls,check,put})=>{
+      assert.equal(calls.length,2);
+      assert.ok(calls[0].schema.required.includes('shorterTitle'));
+      assert.deepEqual(calls[1].payload.patch,{title:secondTitle});
+      assert.equal(calls[1].payload.shorterPatch,undefined);
+      assert.equal(calls[1].payload.quote,headlineSource);
+      assert.deepEqual(result.deals,[{...titleExample,title:secondTitle}]);
+      assert.equal(diagnostic.primary,'title-too-long');
+      assert.equal(diagnostic.selected,'shorter');
+      assert.equal(result.report.titleAudit.flagged,0);
+      put('docs/deals.json',{deals:[titleExample]});
+      assert.deepEqual((await check()).deals,result.deals);
+      assert.equal(calls.length,2,'no transport on replay');
+    }));
+
+test('a shorter title can replace a vetoed primary only with a separate affirmative decision',()=>
+  titleTrial(bothTitles,{supported:false,rejection:'unsupported-benefit',shorterSupported:true,shorterRejection:'none'},
+    ({result,diagnostic,calls})=>{
+      assert.equal(calls.length,2);
+      assert.deepEqual(calls[1].payload.patch,{title:firstTitle});
+      assert.deepEqual(calls[1].payload.shorterPatch,{title:secondTitle});
+      assert.ok(calls[1].schema.required.includes('shorterSupported'));
+      assert.equal(diagnostic.primary,'verifier-unsupported-benefit');
+      assert.equal(diagnostic.shorter,'verified');
+      assert.equal(result.deals[0].title,secondTitle);
+    }));
+
+test('a refusal, unsafe evidence or a missing independent vote never clears the alternate wording',async()=>{
+  for(const verdict of [
+    {supported:false,rejection:'missing-restriction'},
+    {supported:true,rejection:'none',shorterSupported:false,shorterRejection:'unsafe-input'},
+    {supported:true,rejection:'none',shorterSupported:false,shorterRejection:'contradictory-source'},
+    {supported:false,rejection:'unsafe-input',shorterSupported:true,shorterRejection:'none'},
+    {supported:false,rejection:'contradictory-source',shorterSupported:true,shorterRejection:'none'},
+    {supported:false,rejection:'wrong-product',shorterSupported:false,shorterRejection:'incorrect-price-or-quantity'},
+    {supported:false,rejection:'incomplete-offer',shorterSupported:'yes',shorterRejection:'none'},
+    {supported:false,rejection:'private model output',shorterSupported:true,shorterRejection:'none'}
+  ])await titleTrial(bothTitles,verdict,async({result,calls,check,put})=>{
+    assert.deepEqual(result.deals,[titleExample]);
+    assert.equal(result.state.checks[0].outcome,'no-safe-patch');
+    assert.doesNotMatch(JSON.stringify([result.report,result.state.checks]),/private model output|Gratis Kaffee/);
+    result.state.checks[0].titleDecision.untrusted='private model output';
+    put('reviews/automatic-deal-maintenance-state.json',result.state);
+    const retry=await check();
+    assert.equal(retry.report.enrichment[0].reason,'model-cooldown');
+    assert.equal(retry.report.enrichment[0].lastTitleDecision.primary,result.state.checks[0].titleDecision.primary);
+    assert.doesNotMatch(JSON.stringify(retry.report),/private model output/);
+    assert.equal(calls.length,2);
+  });
+});
+
+test('missing coupon, invented amount, clipped text and different promotion cannot reach the verifier',async()=>{
+  for(const [shorterTitle,reason] of [['Gratis Kaffee im Café','missing-restriction'],['Kaffee 3 € mit Gutschein','unsupported-claim'],
+    ['Gratis Kaffee mit','invalid-title-ending-or-markup'],['Kaffee mit Gutschein und …','incomplete-title']]){
+    await titleTrial({...bothTitles,title:originalHeadline+'!',shorterTitle},{supported:true},({result,calls,diagnostic})=>{
+      assert.deepEqual(result.deals,[titleExample]);
+      assert.equal(calls.length,1);
+      assert.equal(diagnostic.shorter,reason);
+    });
+  }
+});
+
+test('the full-feed title audit includes protected content and needs neither model slots nor a token',()=>fixture(async({cwd,put})=>{
+  const protectedItem={...titleExample,id:'owner',liveEditedFields:['title']};
+  const deals=[titleExample,protectedItem,{...titleExample,id:'ready',title:secondTitle}];
+  put('docs/deals.json',{deals});
+  delete process.env.OPENAI_API_KEY;
+  const result=await maintainFeedFile({cwd,now,allowAi:true,apply:true,request:()=>assert.fail('offline only')});
+  assert.deepEqual(result.deals,deals);
+  const audit=result.report.titleAudit;
+  assert.equal(audit.checked,3);
+  assert.equal(audit.flagged,2);
+  assert.equal(audit.clear,1);
+  assert.equal(audit.protected,1);
+  assert.equal(audit.issues.find(r=>r.id==='owner').status,'protected-fields');
+  assert.equal(audit.issues.find(r=>r.id===titleExample.id).status,'model-disabled-for-this-run');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(cwd,'docs/automatic-deal-maintenance-report.json'))).titleAudit,audit);
+  assert.equal(result.report.ai.attempted,0);
+}));
+
+test('provider failures keep their stage and category, never provider text',()=>fixture(async({cwd,put})=>{
+  put('docs/deals.json',{deals:[titleExample]});
+  let calls=0;
+  const result=await maintainFeedFile({cwd,now,allowAi:true,apply:true,request:async()=>++calls===1
+    ?titleReply(bothTitles):new Response('private API text',{status:429})});
+  assert.equal(calls,2);
+  assert.equal(result.report.ai.deferred,1);
+  assert.deepEqual(result.deals,[titleExample]);
+  assert.equal(result.state.checks[0].titleDecision.failure,'rate-limited');
+  assert.equal(result.state.checks[0].titleDecision.stage,'verification');
+  assert.doesNotMatch(JSON.stringify([result.report,result.state.checks]),/private API text/);
+}));
+
+test('a shorter title is never replayed after an approval, source, image or status change',()=>
+  titleTrial({...bothTitles,title:originalHeadline+'!'},{supported:true,rejection:'none'},({result,calls})=>{
+    assert.equal(result.deals[0].title,secondTitle);
+    for(const changed of [{pipelineLifecycle:{manualDecision:'rejected'}},{validity:{status:'invalid'}},
+      {metaGraphIsRepost:true},{isBusiness:true},{liveForceKeep:true},{photoUrl:'https://example.org/new.jpg'},
+      {ownerUsername:'another'},{evidence:{isReshare:true}},{approvedAt:now.toISOString()}]){
+      const current={...titleExample,...changed};
+      const next=maintainDeals([current],{now,state:result.state,policy});
+      assert.deepEqual(next.deals,[current]);
+    }
+    const expired=maintainDeals([titleExample],{now:new Date('2026-11-08T11:00:00Z'),
+      state:result.state,policy:{...policy,automaticExpiry:false}});
+    assert.ok(!expired.deals.some(row=>row.title===secondTitle));
+    assert.equal(calls.length,2);
+  }));
+
+test('a shortened replacement cannot pass a partial verdict',()=>
+  titleTrial({...bothTitles,title:originalHeadline+'!'},{supported:true},({result})=>{
+    assert.deepEqual(result.deals,[titleExample]);
+    assert.equal(result.report.enrichment[0].titleDecision.shorter,'verifier-rejected');
+  }));

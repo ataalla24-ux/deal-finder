@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { preparePublicationTitle } from '../scraper/pre-publication-title.js';
+import { preparePublicationTitle, verifiedSelectionList } from '../scraper/pre-publication-title.js';
 import { validateApprovalCandidates } from '../scraper/slack-approve.js';
 import { advanceDealLifecycle } from '../scraper/deal-lifecycle.js';
-import { isBenefitOnlyTitle, isConditionOnlyOfferTitle, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
+import { publicationTitleIssue, isBenefitOnlyTitle, isConditionOnlyOfferTitle, needsSourceBackedTitle } from '../scraper/offer-title-utils.js';
 import { inspectSourceBackedQuality } from '../scraper/source-backed-quality.js';
 
 const base = {
@@ -94,6 +94,43 @@ for (const title of ['38 % weniger für Burger', '38 % weniger für 3 Burger', '
 
 const now = new Date('2026-11-05T12:00:00Z');
 const approved = advanceDealLifecycle(base, 'manually-approved', { at: now, user: 'U_REVIEWER' });
+for (const [title, reason] of [
+  ['', 'missing-title'], ['📍🔥', 'missing-title'], ['Schokolade nur für', 'incomplete-title'],
+  ['Kaffee heute gratis …', 'incomplete-title'], ['3 Mini-Bowls für 9,90 Schül', 'incomplete-title'],
+  ['Kommentiere PIZZA!', 'social-title'], ['Gratis Suppe #food #Wien', 'social-title'],
+  ['Pro Rechnung gilt nur ein Gutschein', 'condition-only-title'], ['20 % Rabatt', 'benefit-only-title'],
+  ['Testcafe Deal', 'placeholder-title'], ['Aktion des Tages', 'placeholder-title'],
+  ['A'.repeat(61), 'title-too-long'],
+]) {
+  const caption = '3 Mini-Bowls für 9,90 Schüleraktion für 1 Bowl';
+  assert.equal(publicationTitleIssue({ title, brand: 'Testcafe', caption }), reason, title);
+}
+for (const title of [
+  'Lachsfilet, Beilage, 1 Softdrink 0,2l: mehr als 27% (Coupon)',
+  'Grießbrei-Tasting: 3 Mini-Bowls für 9,90',
+  'Schüler-Döner ab 14 Uhr für Follower: Huhn 4,95€/Steak 5,95€',
+  'Gratis Suppe oder Getränk zur Hauptspeise, Mo–Fr 11–15 Uhr',
+]) assert.equal(publicationTitleIssue({ title }), '', title);
+const confirmed = { ...approved, description: '20 % Rabatt bei Abholung.' };
+const long = { ...confirmed, title: 'Testcafe: 2 Cheeseburger, Pommes und Getränk zum Preis von 14,40 €' };
+const short = preparePublicationTitle(long, { approval: true });
+assert.equal(short.title, 'Testcafe: 2 Cheeseburger, Pommes & Getränk für 14,40 €');
+assert.ok(short.description.endsWith(long.title));
+assert.equal(preparePublicationTitle(long).title, long.title, 'new shortening is not a live-feed edit');
+for (const patch of [{slackEditedFields:['title']},{liveEditedAt:'yesterday'},{isBusiness:true},
+  {pipelineLifecycle:{publishedAt:'yesterday'}},{approvedDealImage:{status:'locked'}},{pendingDealImage:{selectionVersion:8}}]) {
+  const bound = { ...long, ...patch };
+  assert.equal(preparePublicationTitle(bound, { approval: true }).title, long.title);
+}
+const official = { title:'1+1 Big Mac, McChicken, Filet-o-Fish, Crispy Veggie Burger oder McPops über foodora',
+  officialFoodReverifiedAt:now.toISOString(),originSource:'power-official-food',url:'https://example.test/offer',
+  evidence:{source:'official-merchant-page',sourceUrl:'https://example.test/offer',
+    textSample:'Kauf eines Big Mac, McChicken, Filet-o-Fish, Crispy Veggie Burger oder McPops über foodora'} };
+assert.ok(verifiedSelectionList(official, official, now));
+for (const patch of [{title:official.title+' extra'}, {originSource:'community-submission'},
+  {officialFoodReverifiedAt:'yesterday'}, {url:'https://elsewhere.test'}, { evidence:{...official.evidence,textSample:'Nur Big Mac'} }])
+  assert.equal(verifiedSelectionList({...official,...patch}, official, now), false);
+
 const fetchBefore = globalThis.fetch;
 try {
   globalThis.fetch = () => { throw new Error('no network/model/Slack request allowed'); };
@@ -102,6 +139,18 @@ try {
   assert.equal(result.allowedDeals[0].title, edited.title, 'the actual pre-publication boundary uses the editor');
   assert.equal(result.allowedDeals[0].pipelineLifecycle.manualDecision, 'approved');
   assert.equal(result.allowedDeals[0].evidence.caption, base.evidence.caption);
+  const options = { now, existingDeals: [], requireMap: false };
+  assert.equal((await validateApprovalCandidates([long], options)).allowedDeals[0].title, short.title);
+  for (const title of ['Kaffee und Kuchen für', 'Kaffee für 1 € #Wien #food',
+    'Sonderpreis auf ausgewählte Frühlingsrollen nur bei Abholung ab 25 €']) {
+    const held = await validateApprovalCandidates([{ ...confirmed, title }], options);
+    assert.equal(held.allowedDeals.length, 0, title);
+    assert.ok(held.results[0].decision.reasons.some(reason => reason.startsWith('Inhaltsprüfung ausstehend:')), title);
+    assert.equal(held.blockedDeals[0].title, title);
+    assert.equal(held.blockedDeals[0].pipelineLifecycle.manualDecision, 'approved');
+    const replay = await validateApprovalCandidates([{ ...confirmed, title }], { ...options, existingDeals:[{ ...confirmed, title }] });
+    assert.equal(replay.allowedDeals.length, 1, 'this gate never retracts an older live deal');
+  }
   const blocked = await validateApprovalCandidates([base], { now, existingDeals: [], requireMap: false });
   assert.equal(blocked.allowedDeals.length, 0, 'editing is not a human approval');
   const expired = await validateApprovalCandidates([{ ...approved, validUntil: '2026-11-04', expires: '2026-11-04' }],

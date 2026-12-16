@@ -159,6 +159,24 @@ export function isIncompleteLiveTitle(value = '', originalSource = '') {
     || (/\b(?:wenn|falls)\s/iu.test(title) && /^ (?:bestellen|kaufen|konsumieren|einlösen|bezahlen)\b/u.test(rest));
 }
 
+// Quality check for a proposed publication, independent of the softer
+// 50-character editorial target. A reason is never permission to reword a deal.
+export function publicationTitleIssue(deal) {
+  const title = typeof deal?.title === 'string' ? stripSlackEmojiCodes(deal.title).normalize('NFC') : '';
+  if (!title || !/[\p{L}\p{N}]/u.test(title)) return 'missing-title';
+  if (/^deal$/iu.test(title) || deal.brand && title === String(deal.brand).trim() + ' Deal') return 'placeholder-title';
+  if (isIncompleteLiveTitle(title) || [deal.metaGraphCaption, deal.caption, deal.evidence?.textSample]
+    .some(source => typeof source === 'string' && source && isIncompleteLiveTitle(title, source))) return 'incomplete-title';
+  if (isSocialInstructionTitle(title) || /(?:^|\s)[#@][\p{L}\d_.]+|https?:\/\/|(?:^|\s)\*Empfehlung\b|\b(?:link in bio|jetzt kommentieren)\b/iu.test(title))
+    return 'social-title';
+  if (isConditionOnlyOfferTitle(title)) return 'condition-only-title';
+  if (isBenefitOnlyTitle(title)) return 'benefit-only-title';
+  if (hasPlaceholderMerchant(title)
+    || /^(?:geteilter deal-link|neuer deal|angebot des tages|aktion des tages|community[- ]deal|instagram-angebot|unbekannt|k\.?\s?a\.?)[.!]*$/iu.test(title))
+    return 'placeholder-title';
+  return [...title].length > 60 ? 'title-too-long' : '';
+}
+
 // Live review only. These hints never supply a missing product or authorize a change.
 export function needsLiveTitleRepair(value = '', originalSource = '') {
   const title = stripSlackEmojiCodes(value || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();

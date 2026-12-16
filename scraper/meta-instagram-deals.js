@@ -28,7 +28,7 @@ import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from '
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 import { locationConflictReason } from './deal-factual-guards.js';
 import { hasOriginalViennaExclusion, originalViennaHashtag } from './vienna-hashtag-evidence.js';
-import { explicitBogoProduct, foodPriceTitle, polishOfferTitle } from './offer-title-utils.js';
+import { explicitBogoProduct, foodPriceTitle, polishOfferTitle, publicationTitleIssue, structuredOfferTitle } from './offer-title-utils.js';
 import { inferPreferredBrand } from './deal-normalization-utils.js';
 import {
   canonicalInstagramPostKey,
@@ -1318,8 +1318,15 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const category = inferCategory(categoryEvidence);
   const translatedOffer = trustedAiOffer ? polishOfferTitle(trustedAiOffer) : '';
   const product = promotion.type === 'bogo' && /\bgilt für unser/iu.test(captionProse) && explicitBogoProduct(captionProse);
-  const title = product ? `1+1 ${product}` : translatedOffer && translatedOffer !== trustedAiOffer
-    ? translatedOffer : polishOfferTitle(inferTitle(titleText, brand, promotion), displayText);
+  // Read a complete original clause before inferTitle cuts off the caption.
+  // Never splice a price or a condition from a separate offer, OCR or AI.
+  // This is a draft for the original Slack card. Keep all source text intact.
+  const offer = captionPromotion.accepted && !product && !promotion.lowPrice && !ocrText && !trustedAiOffer
+    && typeof raw.caption === 'string' && raw.caption.length <= 2000
+    ? structuredOfferTitle(caption) : null;
+  const title = offer && !publicationTitleIssue({title: offer.title, caption}) ? offer.title
+    : product ? `1+1 ${product}` : translatedOffer && translatedOffer !== trustedAiOffer
+      ? translatedOffer : polishOfferTitle(inferTitle(titleText, brand, promotion), displayText);
   const deal = buildDealBase({
     id: `meta-ig-${cleanText(raw?.id, 120) || stableHash(url)}`,
     brand,

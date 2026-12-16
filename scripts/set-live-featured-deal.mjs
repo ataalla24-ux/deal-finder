@@ -11,7 +11,7 @@ export async function buildLiveFeaturedPick(deals, dealId, kind, now = new Date(
   if (!deal) throw new Error('Deal is no longer live');
   const manualEventPick = kind === 'weekly' && isApprovedChristmasConcert(deal, now);
   const eligibility = await getFeaturedDealEligibility(deal, kind, { llmEnabled: false, now, manualEventPick });
-  if (!eligibility.eligible) throw new Error(`Deal cannot be featured: ${eligibility.reason}`);
+  if (!eligibility.eligible) throw new Error(eligibility.message || `Deal cannot be featured: ${eligibility.reason}`);
   const normalized = normalizeFeaturedDeal(deal);
   return {
     ...(kind === 'daily' ? { date: getViennaDayKey(now) } : { week: getViennaWeekKey(now) }),

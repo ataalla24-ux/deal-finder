@@ -1,5 +1,6 @@
 import { discoveryRejection, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { matchingScheduledOffer } from './explicit-offer-period.js';
+import { publicationTitleIssue } from './offer-title-utils.js';
 
 const text = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').toLowerCase();
 const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit',
@@ -111,6 +112,9 @@ export function dailyAvailabilityReason(deal, now, { verified = false } = {}) {
 }
 
 export function dailyFeaturedValue(deal) {
+  // Both rankings and the automatic fallback must use a publishable live title.
+  // Keep the separate availability checks purely about dates and restrictions.
+  if (publicationTitleIssue(deal)) return 0;
   const title = text(deal.title);
   const terms = [title, text(deal.description)].join(' ');
   if (!deal.id || !title || deal.campaignId || deal.isBusinessAdvertisement || deal.pipelineLifecycle?.manualDecision === 'rejected'

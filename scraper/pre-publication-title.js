@@ -1,4 +1,4 @@
-import { polishOfferTitle } from './offer-title-utils.js';
+import { polishOfferTitle, publicationTitleIssue } from './offer-title-utils.js';
 
 const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
 
@@ -30,9 +30,43 @@ function compactTitle(value) {
     .replace(/\bRABATT\b/gu, 'Rabatt');
 }
 
+// Shorten only the wording of an overlong input. Keep all product, price,
+// quantity, timing and eligibility clauses, including the original in the
+// description. Neither a title-bound photo nor existing live copy is edited.
+function compactApprovalTitle(deal, title) {
+  if (publicationTitleIssue({ ...deal, title }) !== 'title-too-long'
+    || deal.publishedAt || deal.approvedAt || deal.pipelineLifecycle?.publishedAt
+    || deal.communitySingleApproval || deal.approvedDealImage || deal.photoUrl
+    || deal.pendingDealImage || deal.generatedDealImage || deal.imageApprovalContextHash
+    || deal.isBusinessAdvertisement || deal.forceKeep || deal.liveForceKeep) return title;
+  // Some merchant cards repeat their 3+1 headline in the body. Require
+  // both quantities to agree and the full stock condition in the terms.
+  const repeated = title.match(/^([2-9])\+1 Gratis Aktion (?:Handgemachte )?([\p{L}-]+ und [\p{L}-]+): \1\+1 gratis auf ausgewählte Produkte\. Nur solange der Vorrat reicht!$/u);
+  if (repeated && deal.originSource === 'vienna-merchant-website' && title === deal.evidence?.textSample
+    && title === deal.description && deal.evidence.sourceUrl === deal.url && deal.evidence.source === 'official-merchant-page') {
+    const offer = repeated[1] + '+1 gratis auf ausgewählte ' + repeated[2];
+    if (!publicationTitleIssue({ ...deal, title: offer })) return offer;
+  }
+  const brand = clean(deal.brand);
+  const shorter = title
+    .replace(/\bzum Preis von\b/giu, 'für')
+    .replace(/\b(?:inklusive|einschließlich)\b/giu, 'inkl.')
+    .replace(/\bpersonen\b/giu, 'Pers.')
+    .replace(/\bStück\b/gu, 'Stk.')
+    .replace(/\s+und\s+/gu, ' & ')
+    .replace(/(\d)\s+%/gu, '$1%');
+  // The exact merchant remains in its own field and the unabridged text.
+  const candidate = shorter.length > 60 && brand && shorter.startsWith(brand + ': ')
+    && !/\b(?:nur|gegen|schüler|schülerinnen|studenten|studierende|kinder|follower|familien|als|ab|bis|bei|mit|für|ohne|statt|wenn|außer|vorrat|solange)\b/iu.test(brand)
+    ? shorter.slice(brand.length + 2) : shorter;
+  if (candidate.length >= title.length || publicationTitleIssue({ ...deal, title: candidate })
+    || JSON.stringify(titleFacts(candidate)) !== JSON.stringify(titleFacts(title))) return title;
+  return candidate;
+}
+
 // This local stage runs before approval validation, not after publication.
 // Ambiguous copy stays untouched; neither a model call nor a hard truncation is allowed.
-export function preparePublicationTitle(deal, { existingIds = new Set() } = {}) {
+export function preparePublicationTitle(deal, { existingIds = new Set(), approval = false } = {}) {
   if (!deal || protectedTitle(deal, existingIds)) return deal;
   const original = clean(deal.title);
   if (!original) return deal;
@@ -41,6 +75,7 @@ export function preparePublicationTitle(deal, { existingIds = new Set() } = {}) 
   let title = polishOfferTitle(original);
   if (JSON.stringify(titleFacts(title)) !== JSON.stringify(titleFacts(original))) title = original;
   title = compactTitle(title);
+  if (approval) title = compactApprovalTitle(deal, title);
   if (!title || title === original || /\b(?:und|oder|mit|für|ab|bis|bei)$/iu.test(title)) return deal;
   const description = clean(deal.description);
   if ((deal.liveEditedFields || []).includes('description') && !description.includes(original)) return deal;
@@ -55,4 +90,16 @@ export function preparePublicationTitle(deal, { existingIds = new Set() } = {}) 
       title,
     },
   };
+}
+
+// An explicit list of eligible products on a reverified merchant campaign
+// must not become a shorter, broader promise about the entire range.
+export function verifiedSelectionList(deal, original, now) {
+  const title = clean(deal.title);
+  if (deal.originSource !== 'power-official-food' || deal.officialFoodReverifiedAt !== now.toISOString()
+    || !deal.url || original?.title !== title || title.length > 96 || deal.evidence?.sourceUrl !== deal.url
+    || deal.evidence.source !== 'official-merchant-page') return false;
+  const list = title.match(/^\d\+\d ([\p{L} -]+(?:, [\p{L} -]+){2,5} oder [\p{L} -]+) über ([\p{L}]+)$/u);
+  const proof = clean(deal.evidence.textSample);
+  return Boolean(list && proof.includes(list[1]) && proof.includes(list[2]));
 }

@@ -2,15 +2,20 @@ import assert from 'node:assert/strict';
 
 import {
   getFeaturedDealEligibility,
+  buildDailyFeaturedSnapshot,
+  buildWeeklyFeaturedSnapshot,
   isFoodDrinkDeal,
   normalizeFeaturedDeal,
+  resolveDailyFeaturedSelection,
+  resolveDigestFeaturedDeal,
   resolveWeeklyFeaturedSelection,
   selectAutomaticFeaturedDeal,
   shouldPreserveManualPick,
   getViennaWeekKey,
 } from '../scraper/set-daily-deal.js';
-import { weeklyRedeemableDays } from '../scraper/daily-featured-policy.js';
+import { dailyFeaturedValue, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from '../scraper/daily-featured-policy.js';
 import { CHRISTMAS_CONCERT_ID } from '../scraper/manual-weekly-event.js';
+import { buildLiveFeaturedPick } from './set-live-featured-deal.mjs';
 
 const now = new Date('2026-06-29T12:00:00.000Z');
 
@@ -240,5 +245,51 @@ assert.equal((await resolveWeeklyFeaturedSelection([weaker, strongest, sameValue
   apiSelector: async () => { weeklyModelCalls++; return strongest.id; },
 })).preserve, true);
 assert.equal(weeklyModelCalls, 1);
+
+// A stale, edited or pending digest message cannot replace the canonical live title.
+const clipped = offer('clipped', 'Gratis Pizza mit Mozzare', { metaGraphCaption: 'Gratis Pizza mit Mozzarella für Gäste' });
+const digest = { ...clipped, title: 'Gratis Pizza', metaGraphCaption: '' };
+assert.equal(resolveDigestFeaturedDeal([clipped], digest), clipped);
+assert.equal(resolveDigestFeaturedDeal([strongest], digest), null, 'a shared URL cannot replace a different ID');
+assert.equal(resolveDigestFeaturedDeal([], digest), null);
+assert.equal(resolveDigestFeaturedDeal([strongest], { ...strongest, title: clipped.title }), strongest);
+const full = offer('full', '20 % auf Pizza und Pasta für alle Studierenden bis 19:00 Uhr');
+assert.equal([...full.title].length, 60);
+for (const kind of ['daily', 'weekly']) {
+  const build = kind === 'daily' ? buildDailyFeaturedSnapshot : buildWeeklyFeaturedSnapshot;
+  const rank = kind === 'daily' ? rankDailyFeaturedDeals : rankWeeklyFeaturedDeals;
+  const pick = await buildLiveFeaturedPick([full], full.id, kind, weekNow);
+  assert.equal(pick.title, full.title);
+  assert.equal(build(full, { now: weekNow, manualPick: false }).title, full.title);
+  for (const bad of [clipped, offer('social', 'Gratis Pizza #Wien'), offer('cut', 'Gratis Pizza mit'),
+    offer('long', '25 % Rabatt auf Pizza und Pasta mit Beilagensalat und Getränk')]) {
+    const eligibility = await getFeaturedDealEligibility(bad, kind, {now: weekNow, llmEnabled: true});
+    assert.equal(eligibility.eligible, false);
+    assert.equal(eligibility.llmActiveCheck, null);
+    assert.equal(dailyFeaturedValue(bad), 0);
+    assert.deepEqual(rank([bad], weekNow), []);
+    assert.throws(() => build(bad, { now: weekNow }), /Titel/);
+    await assert.rejects(buildLiveFeaturedPick([bad], bad.id, kind, weekNow), /Titel/);
+    assert.equal(await selectAutomaticFeaturedDeal([bad], { kind, now: weekNow, pinnedId: bad.id,
+      apiSelector: assert.fail }), null, 'no call without a safe candidate');
+  }
+  const fallback = await selectAutomaticFeaturedDeal([clipped, strongest], {
+    kind, now: weekNow, pinnedId: clipped.id,
+    apiSelector: async rows => {
+      assert.deepEqual(rows.map(row => row.deal.id), [strongest.id]);
+      return clipped.id;
+    },
+  });
+  assert.equal(fallback.deal.id, strongest.id);
+  assert.equal(fallback.selectionReason, 'automatic-rotation-fallback');
+}
+assert.equal((await resolveDailyFeaturedSelection([clipped, strongest],
+  { ...daily, dealId: clipped.id, manualPick: true }, weekNow)).deal.id, strongest.id);
+assert.equal((await resolveWeeklyFeaturedSelection([clipped, strongest],
+  { ...weekly, dealId: clipped.id, manualPick: true }, null, weekNow)).deal.id, strongest.id);
+const badConcert = { ...concert, title: 'Gratis Konzert mit' };
+await assert.rejects(buildLiveFeaturedPick([badConcert], concert.id, 'weekly', concertNow), /Titel/);
+assert.equal((await resolveWeeklyFeaturedSelection([badConcert, foodInConcertWeek], concertPick, null, concertNow)).deal.id,
+  foodInConcertWeek.id, 'even the approved one-off event needs a complete title');
 
 console.log('Featured deal selection checks passed.');

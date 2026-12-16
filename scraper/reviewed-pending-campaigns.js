@@ -8,7 +8,7 @@ export const pizzaPost = 'https://www.instagram.com/p/Dfk5ZC8DiTM/';
 const pizza = { id: 'social-food-review-vmehme', url: pizzaPost, brand: 'M2 La Romana',
   hash: 'c5737824274bf079e55b34da51efd6f4bae8f85b0f5a801f25a7083cdf5b50fd',
   from: '2026-11-01', until: '2026-11-30',
-  title: 'M2 La Romana: Klassische Pizzen ab 8,50 €, Spezialpizzen um 11,50 €',
+  title: 'Klassische Pizzen ab 8,50 €, Spezialpizzen um 11,50 €',
   description: 'Im November kosten klassische Pizzen bei M2 La Romana in Wien-Meidling ab 8,50 €. Spezialpizzen gibt es um 11,50 €.' };
 // The coupon pointer on the front belongs to the separate Winzer Schnitzel.
 // The Happy Hour panel lists its own pair and single prices.

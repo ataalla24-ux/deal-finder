@@ -75,6 +75,10 @@ test('one native Responses call can select a weekly ID from a bounded public sho
     }
     let unexpectedRequests = 0;
     const noRequest = () => { unexpectedRequests++; };
+    for (const options of [daily, weekly]) {
+        assert.equal(await selectFeaturedDealWithOpenAI([ranked('incomplete', { title: 'Gratis Pizza für' })],
+            { ...options, request: noRequest }), '');
+    }
     assert.equal(await selectFeaturedDealWithOpenAI([null, ranked('empty', { description: '' })], { ...daily, request: noRequest }), '');
     assert.equal(await selectFeaturedDealWithOpenAI([{ ...ranked('no-days'), days: [] }], { ...weekly, request: noRequest }), '');
     delete process.env.OPENAI_API_KEY;

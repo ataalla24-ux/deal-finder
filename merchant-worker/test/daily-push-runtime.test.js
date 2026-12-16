@@ -66,7 +66,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     'referrals-worker/src/editorial-push.js', 'referrals-worker/src/alert-selection.js', 'referrals-worker/src/alert-preferences.js',
     'scraper/deal-discovery-policy.js', 'scraper/deal-factual-guards.js', 'scraper/category-utils.js',
     'scraper/promotion-quality-utils.js', 'scraper/native-weekly-utils.js', 'scraper/manual-weekly-event.js',
-    'scraper/explicit-offer-period.js', 'scraper/daily-featured-policy.js',
+    'scraper/explicit-offer-period.js', 'scraper/daily-featured-policy.js', 'scraper/offer-title-utils.js',
     'scraper/featured-selection-history.js', 'scraper/featured-rotation-policy.js']) {
     modules.push({ type: 'ESModule', path, contents: await readFile(new URL(`../../${path}`, import.meta.url), 'utf8') });
   }

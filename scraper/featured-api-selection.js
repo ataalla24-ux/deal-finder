@@ -1,4 +1,5 @@
 import { freeCreditOpenAiFetch, modelForTask } from './ai-credit-budget.js';
+import { publicationTitleIssue } from './offer-title-utils.js';
 
 const RESPONSE_URL = 'https://api.openai.com/v1/responses';
 const DAY = /^20\d{2}-\d{2}-\d{2}$/;
@@ -15,7 +16,7 @@ function selectionCandidates(candidates, kind) {
         const brand = cleanText(deal?.brand);
         const terms = cleanText(deal?.description);
         if (typeof id !== 'string' || !DEAL_ID.test(id) || selected.has(id) || !Number.isFinite(value)
-            || !title || title.length > 180 || !brand || brand.length > 100 || !terms || terms.length > 700) continue;
+            || publicationTitleIssue(deal) || !title || title.length > 180 || !brand || brand.length > 100 || !terms || terms.length > 700) continue;
         const expiry = Object.fromEntries(EXPIRY_FIELDS.map(field => [field, deal[field]])
             .filter(([, date]) => typeof date === 'string' && date.length <= 40
                 && /^20\d{2}-\d{2}-\d{2}(?:T[\d:.+Z-]+)?$/.test(date) && Number.isFinite(Date.parse(date))));

@@ -6,7 +6,7 @@ import { pizzaPost, prepareReviewedCampaign, reviewedCampaignHold, reviewedCoupo
 import { prepareReviewedApprovalCopy } from './approval-reviewed-source-copy.js';
 import { curatedMerchantTask, isReviewedMerchantHome } from './merchant-offer-discovery.js';
 import { originalDailyCampaignWindow, originalDailyClockMismatch } from '../scripts/expiry-embedded-clock-range.mjs';
-import { bogoTitleMismatch } from './offer-title-utils.js';
+import { bogoTitleMismatch, publicationTitleIssue } from './offer-title-utils.js';
 import { basicCopyHold, contradictedOfferPriceHold, prepareTwoStagePublication } from './approval-two-stage.js';
 import { captureMapEnrichmentInput, projectEnrichmentDeal } from './deal-enrichment-state.js';
 import { officialFoodOfferKey } from './power-food-sources.js';
@@ -35,7 +35,7 @@ import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 import { canonicalSocialPostKey, mergeDealEvidence, officialOmvVariantKey } from './deal-evidence-utils.js';
 import { advanceDealLifecycle } from './deal-lifecycle.js';
 import { isCommunitySubmission, prepareCommunityApproval } from './community-review-utils.js';
-import { preparePublicationTitle } from './pre-publication-title.js';
+import { preparePublicationTitle, verifiedSelectionList } from './pre-publication-title.js';
 import {prepareApprovedDealImage,dealImagePreviewBlock,createDealImagePreviewCheck} from './deal-image-pilot.js';
 import {prepareOwnerGalleryImage} from './owner-gallery-approval.js';
 import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar,reviewedFleischmarktOpening} from './owner-gallery-offers.js';
@@ -930,7 +930,7 @@ async function validateApprovalCandidates(deals, options = {}) {
     || deal.evidence?.type === 'official-centre-offer' && String(deal.id).startsWith('benefit-centre-')
     || isReviewedMerchantHome(deal) || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
     .map(deal => [deal.id, { title: deal.title, description: deal.description }]));
-  candidates = candidates.map(deal => preparePublicationTitle(deal, { existingIds }));
+  candidates = candidates.map(deal => preparePublicationTitle(deal, { existingIds, approval: true }));
   if (process.env.APPROVAL_SOURCE_COPY_REVIEW === '1' && (options.approvalModelRequest || process.env.OPENAI_API_KEY || process.env.APPROVAL_COPY_CACHE_ONLY === '1')) {
     const { reviewApprovedCopy } = await import('../scripts/automatic-deal-maintenance.mjs');
     const reviewed = await reviewApprovedCopy(candidates.filter(deal => humanApproved(deal) && !isCommunitySubmission(deal)
@@ -1090,6 +1090,17 @@ async function validateApprovalCandidates(deals, options = {}) {
       row.decision.reasons.push('Angebotsbeleg ausstehend: Gericht und Aktionspreis im Liefermenü erneut prüfen.');
       addedBlock=true;
     }
+  }
+  // Check only the final candidate after local editing, source validation
+  // and any ordinary copy review. Do not suppress intake or re-block an
+  // existing feed entry when replaying an older Slack decision.
+  if (!options.preflight) for (const { deal, decision } of validation.results) {
+    if (!decision.allowed || !humanApproved(deal) || existingIds.has(deal.id)) continue;
+    const issue = publicationTitleIssue(deal);
+    if (!issue || issue === 'title-too-long' && verifiedSelectionList(deal, officialSourceCopy.get(deal.id), now)) continue;
+    decision.allowed = false;
+    decision.reasons.push('Inhaltsprüfung ausstehend: Bitte den Titel unter Bearbeiten als vollständiges Angebot mit höchstens 60 Zeichen angeben (' + issue + ').');
+    addedBlock = true;
   }
   if (addedBlock) {
     validation.allowedDeals = validation.results.filter(row => row.decision.allowed).map(row => row.deal);

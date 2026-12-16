@@ -18,6 +18,7 @@ import { selectFeaturedDealWithOpenAI } from './featured-api-selection.js';
 import { dailyAvailabilityReason, rankDailyFeaturedDeals, rankWeeklyFeaturedDeals, weeklyRedeemableDays } from './daily-featured-policy.js';
 import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { isApprovedChristmasConcert, isManualChristmasWeeklyPick } from './manual-weekly-event.js';
+import { publicationTitleIssue } from './offer-title-utils.js';
 import { cachedSourceReview, loadSourceReviewCache, rememberSourceReview, reviewClockContext,
     reviewFingerprint, saveSourceReviewCache } from './source-review-cache.js';
 
@@ -366,25 +367,12 @@ function findApprovedDealMatch(approvedDeals, deal) {
     return byUrl.length === 1 ? byUrl[0] : null;
 }
 
-function mergePickedDealWithApproved(approvedDeal, pickedDeal) {
-    if (!approvedDeal) return pickedDeal;
-    return {
-        ...approvedDeal,
-        ...pickedDeal,
-        id: pickedDeal.id || approvedDeal.id,
-        url: pickedDeal.url || approvedDeal.url,
-        title: pickedDeal.title || approvedDeal.title,
-        description: pickedDeal.description || approvedDeal.description,
-        distance: pickedDeal.distance || approvedDeal.distance,
-        brand: pickedDeal.brand || approvedDeal.brand,
-        category: pickedDeal.category || approvedDeal.category,
-        type: pickedDeal.type || approvedDeal.type,
-        logo: pickedDeal.logo || approvedDeal.logo,
-        logoUrl: pickedDeal.logoUrl || approvedDeal.logoUrl || '',
-        slackTs: pickedDeal.slackTs || approvedDeal.slackTs || '',
-        slackThreadTs: pickedDeal.slackThreadTs || approvedDeal.slackThreadTs || '',
-        order: pickedDeal.order || approvedDeal.order,
-    };
+// A digest reply chooses a live record. Its older text or a pending Slack
+// edit must not override a title correction, source evidence or a newer expiry.
+function resolveDigestFeaturedDeal(approvedDeals, pickedDeal) {
+    const live = findApprovedDealMatch(approvedDeals, pickedDeal);
+    if (!live || (pickedDeal.id && live.id !== pickedDeal.id)) return null;
+    return live;
 }
 
 function clipText(value, maxLength = 1000) {
@@ -606,8 +594,16 @@ async function reviewWeeklyDealActiveWithLLM(deal, options = {}) {
     }
 }
 
+function featuredTitleRejection(deal) {
+    const reason = publicationTitleIssue(deal);
+    return reason ? { eligible: false, reason, llmActiveCheck: null,
+        message: `Bitte zuerst den Titel des Live-Deals korrigieren (${reason}).` } : null;
+}
+
 async function getFeaturedDealEligibility(deal, kind = 'daily', options = {}) {
     if (isVorteilsclubDeal(deal)) return { eligible: false, reason: VORTEILSCLUB_REJECTION, llmActiveCheck: null };
+    const rejection = featuredTitleRejection(deal);
+    if (rejection) return rejection;
     const now = options.now instanceof Date ? options.now : new Date();
     const normalized = normalizeDealRecord(deal || {});
 
@@ -657,13 +653,15 @@ function loadExistingFeaturedDeal(kind) {
 }
 
 function normalizeFeaturedDeal(deal = {}) {
+    const rejection = featuredTitleRejection(deal);
+    if (rejection) throw new Error(rejection.message);
     const normalized = normalizeDealRecord(deal);
-    if (!Object.prototype.hasOwnProperty.call(deal, 'logoUrl')) return normalized;
-
-    // An empty live logo is intentional after the cache rejected a broken URL.
     return {
         ...normalized,
-        logoUrl: cleanText(deal.logoUrl || ''),
+        // The live feed is canonical. A second polishing pass can change an offer.
+        title: deal.title,
+        // An empty live logo is intentional after the cache rejected a broken URL.
+        ...(Object.hasOwn(deal, 'logoUrl') ? { logoUrl: cleanText(deal.logoUrl || '') } : {}),
     };
 }
 
@@ -958,17 +956,20 @@ async function main() {
     }
     console.log(`${kind} deal #${deal.order}: ${deal.brand} - ${deal.title}`);
     const pickedMessage = threadMessages.find((msg) => cleanText(msg?.ts) === cleanText(deal.slackTs));
-    const approvedDeal = findApprovedDealMatch(approvedDeals, deal);
     const approvedBySlack = isDealApprovedBySlack(pickedMessage, botUserId);
     if (!approvedBySlack && !isDealApproved(deal, approvedDeals)) {
       console.log(`${kind} pick is not approved yet, skipping`);
       return false;
     }
-    const dealToPersist = mergePickedDealWithApproved(approvedDeal, deal);
+    const dealToPersist = resolveDigestFeaturedDeal(approvedDeals, deal);
+    if (!dealToPersist) {
+      console.log(`${kind} #${deal.order} ist noch keinem eindeutigen Live-Deal zugeordnet.`);
+      return false;
+    }
     const manualEventPick = kind === 'weekly' && isApprovedChristmasConcert(dealToPersist);
     const eligibility = await getFeaturedDealEligibility(dealToPersist, kind, { manualEventPick });
     if (!eligibility.eligible) {
-      console.log(`${kind} pick is not eligible, skipping: ${eligibility.reason}`);
+      console.log(`${kind} pick is not eligible, skipping: ${eligibility.message || eligibility.reason}`);
       return false;
     }
     if (kind === 'daily') {
@@ -1098,6 +1099,7 @@ export {
     getViennaWeekKey,
     isFoodDrinkDeal,
     normalizeFeaturedDeal,
+    resolveDigestFeaturedDeal,
     resolveDailyFeaturedSelection,
     resolveWeeklyFeaturedSelection,
     selectAutomaticFeaturedDeal,
