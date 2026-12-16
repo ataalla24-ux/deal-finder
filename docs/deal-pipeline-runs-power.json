@@ -2,9 +2,67 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-15T14:56:02.061Z",
+  "updatedAt": "2026-12-16T01:27:09.047Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "49692585964",
+        "headSha": "840b4d08e3417fd77bc449297c4e3cfbe5987635",
+        "checkoutSha": "840b4d08e3417fd77bc449297c4e3cfbe5987635",
+        "triggeringRun": null,
+        "event": "schedule",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49692585964"
+      },
+      "runId": "power-2026-12-16T01:27:09.047Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-16T01:26:41.159Z",
+      "finishedAt": "2026-12-16T01:27:09.047Z",
+      "durationMs": 27888,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 24,
+        "normalizedCandidates": 24,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 24,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 40,
+        "failedSources": 17,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: deferred until 2026-12-18T06:10:15.981Z",
+        "Mömax Restaurant: deferred until 2026-12-19T15:25:57.618Z",
+        "Mussty: The operation was aborted due to timeout",
+        "NORDSEE: unsupported-coupon-pdf-layout",
+        "BILLA Plus: deferred until 2026-12-17T05:55:46.665Z",
+        "Spar: deferred until 2026-12-19T06:55:46.742Z",
+        "dm: deferred until 2026-12-17T05:55:48.365Z",
+        "Müller: deferred until 2026-12-19T06:55:47.326Z",
+        "Conrad: deferred until 2026-12-18T06:10:30.319Z",
+        "Apple Store: HTTP 500",
+        "Decathlon: deferred until 2026-12-18T06:10:30.948Z",
+        "XXXLutz: deferred until 2026-12-18T06:10:32.483Z",
+        "Möbelix: deferred until 2026-12-18T06:10:32.609Z",
+        "Lego Store: deferred until 2026-12-18T06:10:32.747Z",
+        "Thalia: deferred until 2026-12-18T06:10:32.776Z",
+        "Libro: deferred until 2026-12-16T06:10:34.946Z",
+        "WienMobil: deferred until 2026-12-18T06:40:45.497Z"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4411,49 +4469,6 @@
         "verifiedCandidates": 0,
         "previousDeals": 0,
         "acceptedDeals": 33,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 44,
-        "failedSources": 12,
-        "sourceCount": 56,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-10-23T10:23:32.049Z",
-        "Vapiano: deferred until 2026-10-23T18:03:25.645Z",
-        "MediaMarkt: deferred until 2026-10-23T10:15:02.979Z",
-        "Saturn: deferred until 2026-10-23T18:03:36.392Z",
-        "Spar: deferred until 2026-10-23T18:03:37.303Z",
-        "Conrad: deferred until 2026-10-23T10:15:02.979Z",
-        "Decathlon: deferred until 2026-10-23T10:15:02.979Z",
-        "XXXLutz: deferred until 2026-10-23T10:15:02.979Z",
-        "Möbelix: deferred until 2026-10-23T10:15:02.979Z",
-        "Lego Store: deferred until 2026-10-23T10:15:02.979Z",
-        "Thalia: deferred until 2026-10-23T10:15:02.979Z",
-        "Libro: deferred until 2026-10-26T18:03:39.312Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-10-22T21:43:12.757Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-22T21:42:51.243Z",
-      "finishedAt": "2026-10-22T21:43:12.757Z",
-      "durationMs": 21514,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 30,
-        "normalizedCandidates": 30,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 30,
         "rejectedDeals": 0
       },
       "rejectedByReason": {},
