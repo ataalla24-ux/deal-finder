@@ -264,3 +264,18 @@ test('named food photos are immutable, separately approved and survive a real re
     assert.equal((await validateOriginalDealPhotos([{...result,title:'Neue Aktion'}],{root})).errors,1);
   }
 });
+
+test('a higher-scoring social caption cannot replace a valid reviewed title with an overlong one',async()=>{
+  const {mergeSupplementalSocialDeal}=await import('../scraper/normalize-live-deals.js');
+  const approved={...base,category:'essen',brand:'Munchos',url:'https://www.instagram.com/p/Dg44d9KCaLn/',
+    approvalPublicationMode:'two-stage-v1',title:'Schnitzelbox mit Reis oder Pommes um 7,50 €',
+    description:'Schnitzelbox mit Reis oder Pommes um 7,50 €',distance:'Wien'};
+  const richer={...approved,title:'🛍️ Unsere Schnitzel Box um 7,50 €: Peri Peri oder Classic, mit Reis oder Pommes',
+    description:'Unsere Schnitzel Box um 7,50 €: Peri Peri oder Classic, mit Reis oder Pommes. Die Varianten sind in Wien in der Reinprechtsdorfer Straße 74 erhältlich.',
+    distance:'Reinprechtsdorfer Straße 74, 1050 Wien',sourcePublishedAt:now.toISOString(),pubDate:now.toISOString(),
+    qualityScore:99,ownerUsername:'munchos',category:'essen'};
+  assert.equal(mergeSupplementalSocialDeal({...approved,approvalPublicationMode:''},richer).title,richer.title);
+  const merged=mergeSupplementalSocialDeal(approved,richer);
+  assert.equal(merged.title,approved.title);
+  assert.equal(merged.distance,richer.distance);
+});

@@ -23,7 +23,7 @@ import {
   normalizeDealFreshnessFlags,
 } from './deal-freshness-utils.js';
 import { alignNativeWeeklyDealRotation } from './native-weekly-utils.js';
-import { correctedBogoTitle, explicitBogoProduct } from './offer-title-utils.js';
+import { correctedBogoTitle, explicitBogoProduct, publicationTitleIssue } from './offer-title-utils.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 import { normalizeApprovedDealImage, photoSubjectHash } from '../scripts/deal-photo-contract.mjs';
 import { readApprovedExpiryEvidence } from '../scripts/approved-expiry-evidence.mjs';
@@ -833,6 +833,11 @@ function mergeSupplementalSocialDeal(deal, supplementalDeal, { now = new Date() 
     const text = cleanText(value);
     if (!predicate || !text) return;
     if (editedFields.has(key)) return;
+    // A richer collector caption can outscore a reviewed headline just
+    // because it is longer. Recheck the headline before replacing it.
+    if (key === 'title' && deal.approvalPublicationMode === 'two-stage-v1'
+      && deal.pipelineLifecycle?.manualDecision === 'approved' && !publicationTitleIssue(deal)
+      && publicationTitleIssue({ ...next, title: text })) return;
     if (cleanText(next[key] || '') === text) return;
     next[key] = value;
     changed = true;
