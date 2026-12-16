@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T12:45:38.898Z",
+  "generatedAt": "2026-12-16T13:12:16.826Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -16,7 +16,7 @@
       {
         "name": "instagram-profiles",
         "observedAt": "2026-12-16T09:01:28.989Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
         "attempted": 0,
@@ -25,7 +25,7 @@
       {
         "name": "instagram-previews",
         "observedAt": "2026-12-16T09:01:28.989Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-16T13:10:15.144Z",
         "attempted": 0,
@@ -54,27 +54,21 @@
   },
   "summary": {
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-16T12:43:59.584Z",
+      "feedbackUpdatedAt": "2026-12-16T13:11:07.494Z",
       "lastPublicCheck": "2026-12-16T11:43:10.192Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 18,
+        "confirmedSlack": 17,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 690,
-    "uniqueCandidates": 671,
-    "distinctCandidates": 679,
+    "totalCandidates": 688,
+    "uniqueCandidates": 669,
+    "distinctCandidates": 677,
     "duplicateClusters": 8,
     "topHealthySources": [
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 64,
-        "totalDeals": 3
-      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -86,6 +80,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 101
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "healthScore": 53,
+        "totalDeals": 2
       }
     ],
     "topMissionSources": [
@@ -98,8 +98,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 74,
-        "totalDeals": 3
+        "missionFitScore": 71,
+        "totalDeals": 2
       },
       {
         "sourceKey": "instagram-ai",
@@ -124,15 +124,15 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 68,
+        "coverageScore": 67,
         "totalDeals": 99,
-        "fresh1dCount": 19
+        "fresh1dCount": 18
       },
       {
         "sourceKey": "vienna-promo-radar",
         "sourceLabel": "Vienna Promo Radar",
         "coverageScore": 66,
-        "totalDeals": 140,
+        "totalDeals": 139,
         "fresh1dCount": 0
       },
       {
@@ -152,7 +152,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 33,
+        "coverageScore": 34,
         "totalDeals": 41,
         "fresh1dCount": 14
       }
@@ -163,12 +163,6 @@
         "sourceLabel": "TikTok Scanner",
         "precisionScore": 88,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 74,
-        "totalDeals": 3
       },
       {
         "sourceKey": "instagram-ai",
@@ -183,6 +177,12 @@
         "totalDeals": 99
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 66,
+        "totalDeals": 2
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
@@ -193,8 +193,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 59,
-        "totalDeals": 3
+        "sourceWeightScore": 53,
+        "totalDeals": 2
       },
       {
         "sourceKey": "tiktok",
@@ -299,103 +299,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 3,
-      "uniqueDeals": 1,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 2,
-      "foodDrinkCount": 3,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Onlypizza: pizza and pepsi",
-        "Ort unklar: YOUR HOOD. YOUR STYLE. YOUR FREE FOOD. 🔥⁠ ⁠ ...",
-        "Ort unklar: Happy Hour auf Getränke in der Vilveta Bar (15–20 Uhr) ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-16T07:24:39.690Z",
-        "finishedAt": "2026-12-16T07:26:05.338Z",
-        "observedAt": "2026-12-16T07:26:05.338Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 2,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 3,
-          "previousDeals": 3,
-          "acceptedDeals": 3,
-          "rejectedDeals": 1,
-          "retained": 3
-        },
-        "durationMs": 85648,
-        "rejectedByReason": {
-          "post-verification-rejected": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-16T07:26:05.338Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.7,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.7,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 67.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        },
-        {
-          "value": "rabatt",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 74,
-      "coverageScore": 14,
-      "precisionScore": 74,
-      "sourceWeightScore": 59
-    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -621,6 +524,98 @@
       "sourceWeightScore": 50
     },
     {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 2,
+      "uniqueDeals": 0,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 0,
+      "fresh7dCount": 2,
+      "viennaCount": 1,
+      "foodDrinkCount": 2,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Onlypizza: pizza and pepsi",
+        "Ort unklar: YOUR HOOD. YOUR STYLE. YOUR FREE FOOD. 🔥⁠ ⁠ ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-16T07:24:39.690Z",
+        "finishedAt": "2026-12-16T07:26:05.338Z",
+        "observedAt": "2026-12-16T07:26:05.338Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 2,
+          "normalizedCandidates": 2,
+          "verifiedCandidates": 3,
+          "previousDeals": 3,
+          "acceptedDeals": 3,
+          "rejectedDeals": 1,
+          "retained": 3
+        },
+        "durationMs": 85648,
+        "rejectedByReason": {
+          "post-verification-rejected": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-16T07:26:05.338Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 65,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 53,
+      "missionFitScore": 71,
+      "coverageScore": 13,
+      "precisionScore": 66,
+      "sourceWeightScore": 53
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -643,9 +638,9 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-15T11:40:32.411Z",
-        "finishedAt": "2026-12-15T11:40:47.665Z",
-        "observedAt": "2026-12-15T11:40:47.665Z",
+        "startedAt": "2026-12-16T13:10:09.656Z",
+        "finishedAt": "2026-12-16T13:10:23.082Z",
+        "observedAt": "2026-12-16T13:10:23.082Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-joe.json",
         "counts": {
@@ -656,7 +651,7 @@
           "acceptedDeals": 9,
           "rejectedDeals": 0
         },
-        "durationMs": 15254,
+        "durationMs": 13426,
         "rejectedByReason": {},
         "errorCount": 3,
         "lastSuccessfulAt": null
@@ -904,15 +899,15 @@
       "file": "deals-pending-vienna-promo-radar.json",
       "inventoryAvailable": true,
       "sourceLabel": "Vienna Promo Radar",
-      "totalDeals": 140,
-      "uniqueDeals": 136,
+      "totalDeals": 139,
+      "uniqueDeals": 135,
       "duplicateDeals": 4,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 1,
       "viennaCount": 0,
-      "foodDrinkCount": 64,
-      "promoCount": 24,
+      "foodDrinkCount": 63,
+      "promoCount": 23,
       "missingUrlCount": 0,
       "sampleTitles": [
         "GRATIS: Große Öffi-Aktion – Klimaticket um nur 33 € und 20.000 Gratis-Tageskarten",
@@ -941,7 +936,7 @@
       "foodDrinkRate": 0.5,
       "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 37.6,
+      "averageQualityScore": 37,
       "topCategories": [
         {
           "value": "essen",
@@ -961,11 +956,11 @@
         },
         {
           "value": "fitness",
-          "count": 11
+          "count": 12
         },
         {
           "value": "beauty",
-          "count": 8
+          "count": 7
         }
       ],
       "topTypes": [
@@ -975,7 +970,7 @@
         },
         {
           "value": "gratis",
-          "count": 20
+          "count": 19
         },
         {
           "value": "freebie",
@@ -1003,7 +998,7 @@
       "uniqueDeals": 94,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 19,
+      "fresh1dCount": 18,
       "fresh7dCount": 87,
       "viennaCount": 92,
       "foodDrinkCount": 66,
@@ -1039,7 +1034,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 98,
+        "confirmedSlack": 96,
         "confirmedApproved": 5,
         "observedPublic": 2
       },
@@ -1098,7 +1093,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 56,
-      "coverageScore": 68,
+      "coverageScore": 67,
       "precisionScore": 69,
       "sourceWeightScore": 52
     },
@@ -1200,7 +1195,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 34,
-      "coverageScore": 33,
+      "coverageScore": 34,
       "precisionScore": 41,
       "sourceWeightScore": 33
     },
