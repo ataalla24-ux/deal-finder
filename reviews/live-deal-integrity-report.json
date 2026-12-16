@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-16T08:27:21.380Z",
+  "checkedAt": "2026-12-16T08:57:17.573Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 13,
-    "original": 43,
+    "current": 10,
+    "original": 46,
     "partial": 19,
     "conflict": 0,
-    "open": 62,
+    "open": 65,
     "missingEvidence": 19,
     "rows": [
       {
@@ -300,11 +300,11 @@
       },
       {
         "id": "g2-1hlgnly",
-        "level": "current",
+        "level": "original",
         "kind": "current-approved-source-page",
-        "reason": "source-read-within-24h",
+        "reason": "source-older-than-24h",
         "receipt": "c069de0db4ba8da0a6c175f8fb312049927945c4bd5ed38f6c89b8ab6faec6ca",
-        "verifiedAt": "2026-12-15T08:39:34.593Z"
+        "verifiedAt": "2026-12-14T02:29:19.455Z"
       },
       {
         "id": "meta-ig-18101671448672416",
@@ -316,9 +316,9 @@
       },
       {
         "id": "g2-1gkjf0g",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "5046e6cdc70e350841917b79618b1cfc430a5e52f4e79359421cf5f3fc314826",
         "verifiedAt": "2026-12-15T08:39:34.593Z"
       },
@@ -556,9 +556,9 @@
       },
       {
         "id": "b1-s5vhj5",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "04d3771023e435eea6fc0635d6b19afdee93139ff493a78ca571d556aac61850",
         "verifiedAt": "2026-12-15T08:39:34.593Z"
       },
@@ -612,7 +612,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-4868e01a9d2425c5af5e",
+  "inputFeedVersion": "ff1-5237cdc44eff109a5754",
   "assessedCount": 75,
   "finalCount": 75,
   "assessedIds": [
@@ -1333,7 +1333,7 @@
     },
     {
       "id": "g2-1hlgnly",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1344,14 +1344,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "provenance": {
-        "kind": "current-approved-source-page",
-        "sourceUrl": "https://www.preisjaeger.at/deals/noodle-king-magentakunden-371850",
-        "sourceHash": "f59e8508b2bd8010f79761b57e488f740b67e969296be2989284cbf151d883fd",
-        "verifiedAt": "2026-12-15T08:39:34.593Z",
-        "currentRead": true
-      },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "meta-ig-18101671448672416",
@@ -3345,6 +3338,7 @@
     "flight-npa749",
     "flight-1hb51wy",
     "fc4g-vqsqje",
+    "g2-1hlgnly",
     "g2-1gkjf0g",
     "meta-ig-18190492012418024",
     "joe-omv-current-5044fa7c7e98-299871f8c80c",
