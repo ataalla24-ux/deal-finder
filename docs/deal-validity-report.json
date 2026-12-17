@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T03:25:28.186Z",
+  "generatedAt": "2026-12-17T03:34:14.213Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 63,
-    "allowed": 0,
+    "total": 66,
+    "allowed": 3,
     "blocked": 63,
-    "warnings": 0,
+    "warnings": 3,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "älter als 7 Tage (2026-11-29)": 5,
@@ -79,10 +79,10 @@
         }
       },
       "Firecrawl Gastro #4": {
-        "total": 5,
-        "allowed": 0,
+        "total": 8,
+        "allowed": 3,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 3,
         "reasonCategoryCounts": {
           "sonstiges": 2,
           "ausgeschlossene Quelle": 3,
@@ -195,7 +195,65 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "fc4g-okcdgg",
+      "title": "Burger Menü mit 1 Burger nach Wahl, Pommes, Sauce und Rauch Eistee Zitrone 0,33 l; 20,93 € statt 29,90 € (30 % Rabatt)",
+      "brand": "Pizza Haaat",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.lieferando.at/speisekarte/pizza-haaat-hernalser-hauptstrasse-wien",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "URL nicht eindeutig prüfbar (www.lieferando.at)",
+        "kein Quell-/Post-Datum gefunden",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: www.lieferando.at"
+    },
+    {
+      "id": "fc4g-gizef1",
+      "title": "Bauernschnitzel Menü für 13,23 € statt 18,90 € (30 % Rabatt)",
+      "brand": "Delicious Grillhendl",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.lieferando.at/speisekarte/delicious-grillhendl-1110-wien",
+      "reasons": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (www.lieferando.at)",
+        "kein Quell-/Post-Datum gefunden",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: www.lieferando.at"
+    },
+    {
+      "id": "fc4g-1qeq6l8",
+      "title": "30 % Rabatt auf Bestellungen über 16 €, maximal 10 € Rabatt",
+      "brand": "Hotspot 1190",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://wolt.com/en/aut/vienna/restaurant/hotspot-1190",
+      "reasons": [],
+      "warnings": [
+        "kein Quell-/Post-Datum gefunden",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1402,8 +1460,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-17",
-    "input": 332,
-    "selected": 63,
+    "input": 335,
+    "selected": 66,
     "skipped": 269,
     "counts": {
       "directoryOnly": 132,
@@ -1419,16 +1477,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49967306396",
-    "headSha": "b5be266ef4b32cd799f901c89ff9f8b7fa353b96",
-    "checkoutSha": "b5be266ef4b32cd799f901c89ff9f8b7fa353b96",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49968452574",
+    "headSha": "e2276128115dfe553ed4b6196b1d1bbec3a14938",
+    "checkoutSha": "e2276128115dfe553ed4b6196b1d1bbec3a14938",
+    "triggeringRun": {
+      "runId": "49967318004",
+      "headSha": "b5be266ef4b32cd799f901c89ff9f8b7fa353b96",
+      "event": "workflow_dispatch",
+      "name": "Firecrawl Key 4 - Gastro Discovery",
+      "startedAt": "2026-12-17T03:24:05.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49967318004"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49967306396"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49968452574"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T03:25:28.209Z",
+    "checkedAt": "2026-12-17T03:34:16.804Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -1483,7 +1548,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T03:25:28.210Z",
+    "checkedAt": "2026-12-17T03:34:16.805Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
