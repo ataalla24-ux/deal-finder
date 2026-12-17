@@ -11,7 +11,7 @@ import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
 import { canonicalDealUrl, canonicalSocialPostKey } from '../scraper/deal-evidence-utils.js';
 import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
 import { buildConfig as buildMetaConfig, normalizeGraphMediaItem } from '../scraper/meta-instagram-deals.js';
-import { buildSlackMessage } from '../scraper/slack-notify.js';
+import { buildSlackMessage, pendingEditBlocks } from '../scraper/slack-notify.js';
 import { isMarktguruFoodCampaign } from '../scraper/category-utils.js';
 import { reviewDealMap } from './deal-map-review.mjs';
 import { buildDealFromPost } from '../scraper/tiktok-deals-scanner.js';
@@ -307,12 +307,22 @@ async function refreshOriginalMetaCard(options,target,queuePayload) {
   assertSlackResult(read,'verify existing review');
   const m=read.message;
   if(!m?.bot_id||m.ts!==target.slackTs||m.thread_ts!==target.slackThreadTs||m.edited||m.reactions?.length
-    ||m.attachments?.length||m.files?.length||m.blocks?.some(b=>b.type!=='rich_text')
+    ||m.attachments?.length||m.files?.length
     ||!m.text?.includes(target.url)||!m.text.includes(target.id)||!m.text.includes(spec.anchor)
     ||!m.text.includes('Marke/Restaurant: '+spec.oldBrand)) throw Error('Review changed or already acted on');
   const text=buildSlackMessage(next,target.order);
   if(!text.includes(title)||!text.includes(target.id)||!text.includes(spec.address))throw Error('Incomplete Slack card');
-  const update=await options.slackApi('chat.update',{channel:options.channel,ts:m.ts,text,unfurl_links:false,unfurl_media:false});
+  // Keep the original signed edit control. This job does not need its key.
+  const original=m.blocks||[], actions=original.filter(b=>b.type==='actions');
+  if (actions.length>1 || actions.some(b=>b.elements?.length!==1
+    || b.elements[0].type!=='button'||b.elements[0].action_id!=='freefinder_edit_pending')
+    || original.some(b=>!['section','actions','context','rich_text'].includes(b.type)
+      || b.accessory || b.type==='section'&&b.text?.type!=='mrkdwn'
+      || b.type==='context'&&b.elements?.some(item=>item.type!=='mrkdwn')))
+    throw Error('Review changed or already acted on');
+  const blocks=(pendingEditBlocks(text,next)||[{type:'section',text:{type:'mrkdwn',text}}])
+    .filter(b=>b.type!=='actions').concat(actions);
+  const update=await options.slackApi('chat.update',{channel:options.channel,ts:m.ts,text,blocks,unfurl_links:false,unfurl_media:false});
   assertSlackResult(update,'correct current pending review');
   if(update.ts!==m.ts)throw Error('Updated receipt does not match');
   const feedbackPayload={...options.feedbackPayload,events:options.feedbackPayload.events.map(row=>
