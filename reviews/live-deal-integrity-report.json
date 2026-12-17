@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-16T23:57:54.383Z",
+  "checkedAt": "2026-12-17T00:22:03.842Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
     "original": 41,
-    "partial": 32,
+    "partial": 31,
     "conflict": 0,
-    "open": 73,
-    "missingEvidence": 32,
+    "open": 72,
+    "missingEvidence": 31,
     "rows": [
       {
         "id": "power-food-fea2efd7d1c2",
@@ -80,14 +80,6 @@
         "kind": "unbound",
         "reason": "independent-bound-source-unavailable",
         "receipt": "037294656cbf086c07cc9bae87b71ca71b80489b2fce056aa7843481a29fc15e",
-        "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-18103923725423977",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "period-needs-proof",
-        "receipt": "e4d0aa1c2b39f3e6ec7c21af81a25faa31614f53b74263afb8b22d571f31adbe",
         "verifiedAt": null
       },
       {
@@ -716,9 +708,9 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-34d1a796e1397778ea14",
+  "inputFeedVersion": "ff1-7868af69c20b43353b60",
   "assessedCount": 88,
-  "finalCount": 88,
+  "finalCount": 87,
   "assessedIds": [
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -819,7 +811,6 @@
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
-    "meta-ig-18103923725423977",
     "power-food-9b26ff9591c7",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
@@ -899,7 +890,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "37518595ee1505f536031318818de19cdf52dfeb01a0c6408e85d958131bb959",
+  "finalAssessedCoreHash": "a8e3b4b1e24736768e237bdf11036e776ec4e78d8351d625607e8640623e981a",
   "source": [
     {
       "id": "power-food-fea2efd7d1c2",
@@ -1049,21 +1040,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-18103923725423977",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "power-food-9b26ff9591c7",
@@ -2360,11 +2336,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-18103923725423977",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "power-food-9b26ff9591c7",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2813,10 +2784,10 @@
     "initial": {
       "mode": "complete-confirmed",
       "assessedCount": 88,
-      "confirmedExpiredCount": 0,
-      "removedCount": 0,
+      "confirmedExpiredCount": 1,
+      "removedCount": 1,
       "deferredCount": 0,
-      "keptCount": 88,
+      "keptCount": 87,
       "assessments": [
         {
           "id": "power-food-fea2efd7d1c2",
@@ -2874,9 +2845,11 @@
         },
         {
           "id": "meta-ig-18103923725423977",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "eligible": true,
+          "action": "removed",
+          "reason": "literal-source-end-with-year",
+          "validUntil": "2026-12-16",
+          "evidenceHash": "2419fb08a8847a91085724b9ac10087903cb69b04d00813d4dd49ee4dc5f7303"
         },
         {
           "id": "power-food-9b26ff9591c7",
@@ -3350,11 +3323,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 88,
+      "assessedCount": 87,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 88,
+      "keptCount": 87,
       "assessments": [
         {
           "id": "power-food-fea2efd7d1c2",
@@ -3406,12 +3379,6 @@
         },
         {
           "id": "power-food-eca409ce31f3",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "meta-ig-18103923725423977",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3887,7 +3854,14 @@
       ]
     }
   },
-  "expired": [],
+  "expired": [
+    {
+      "id": "meta-ig-18103923725423977",
+      "validUntil": "2026-12-16",
+      "reason": "literal-source-end-with-year",
+      "replay": false
+    }
+  ],
   "corrections": [],
   "quarantined": [],
   "lieferando": {
@@ -3903,7 +3877,6 @@
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
-    "meta-ig-18103923725423977",
     "power-food-9b26ff9591c7",
     "merchant-web-c56b9973b478dae84a34",
     "flight-nb7oc3",
