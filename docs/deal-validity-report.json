@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T04:03:28.222Z",
+  "generatedAt": "2026-12-17T04:40:33.517Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 65,
-    "allowed": 0,
+    "total": 66,
+    "allowed": 1,
     "blocked": 65,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "älter als 7 Tage (2026-11-29)": 5,
@@ -185,10 +185,10 @@
         }
       },
       "vienna-merchant-website": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
           "sonstiges": 1
@@ -205,7 +205,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "merchant-web-0d1a455c9dd76c042d10",
+      "title": "eigener Kinderspielraum im Restaurant Kinderanimation und Pizza-Workshops Kindergeburtstag mit 10 % Rabatt auf Speisen Kindergeburtstag anfragen Kinderkarte (PDF)",
+      "brand": "Buffalino Vienna",
+      "source": "vienna-merchant-website",
+      "url": "https://buffalino.wien/events/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten"
+      ],
+      "sourceDate": "2026-12-17T04:25:30.632Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1447,8 +1465,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-17",
-    "input": 334,
-    "selected": 65,
+    "input": 335,
+    "selected": 66,
     "skipped": 269,
     "counts": {
       "directoryOnly": 132,
@@ -1464,23 +1482,16 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49972185876",
-    "headSha": "42f05d7d11499a35990025421543dba8f5c1cded",
-    "checkoutSha": "e035e3b0246b0098b5888246b0f01ac6db2fc1f8",
-    "triggeringRun": {
-      "runId": "49971346521",
-      "headSha": "80a087a3b57487def879731946a1f51efe5b0d3d",
-      "event": "workflow_dispatch",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-17T03:54:02.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49971346521"
-    },
-    "event": "workflow_run",
+    "runId": "49977328932",
+    "headSha": "459c2cf51515ea71780d3ebe412cb7174b120bba",
+    "checkoutSha": "459c2cf51515ea71780d3ebe412cb7174b120bba",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49972185876"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49977328932"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T04:03:28.245Z",
+    "checkedAt": "2026-12-17T04:40:35.519Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 4,
     "counts": {
@@ -1551,7 +1562,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T04:03:28.246Z",
+    "checkedAt": "2026-12-17T04:40:35.520Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
