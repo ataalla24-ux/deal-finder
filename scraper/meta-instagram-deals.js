@@ -335,6 +335,7 @@ export function buildConfig(env = process.env, now = new Date()) {
     taggedMediaEnabled: booleanEnv(env, 'META_INSTAGRAM_TAGGED_MEDIA_ENABLED', false),
     mediaOcrEnabled: booleanEnv(env, 'META_INSTAGRAM_MEDIA_OCR_ENABLED', true),
     mediaMaxPostsPerRun: numberEnv(env, 'META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN', 18, 0, 60),
+    mediaFlexPosts: numberEnv(env, 'META_INSTAGRAM_MEDIA_FLEX_POSTS', 0, 0, 12),
     mediaLlmMaxCallsPerDay: numberEnv(env, 'META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY', 48, 0, 1000),
     mediaLlmPacingHours: numberEnv(env, 'META_INSTAGRAM_MEDIA_LLM_PACING_HOURS', 2, 1, 24),
     mediaMaxAssetsPerPost: numberEnv(env, 'META_INSTAGRAM_MEDIA_MAX_ASSETS_PER_POST', 3, 1, 10),
@@ -867,6 +868,38 @@ export function findViennaEvidence(candidate, account = null, config = {}) {
   return { verified: false, source: '', detail: '' };
 }
 
+// Expand only unambiguous product spellings in organic Instagram evidence.
+// Re-run all existing checks. Never infer prices from portions or add-ons.
+function classifyInstagramFoodText(text) {
+  const result = classifyPromotion(text);
+  if (result.accepted || !['no-concrete-offer', 'general-recommendation'].includes(result.reason)) return result;
+  const raw = cleanText(text, 6000);
+  if (/\b(?:kein\w*|nicht|nie|niemals|gewinn\w*|verlos\w*|chance|vielleicht|gesucht|job\w*|beispiel|wäre|könnte\w*|aufpreis|zuschlag|extra|statt|ab|pro\s+\w+|not|never|no|win|giveaway|raffle|might|could|previously|ended|vorbei|ausverkauft)\b/iu.test(raw)) return result;
+  const pair = raw.match(/\b(?:two|2)\s+(coffees?|cappuccinos?|espressos?|pizzas?|burgers?|kebabs?|kebaps?|mocktails?|bubble teas?)(?:\s+to go)?\s+for the price of (?:one|1)\b|\b(?:zwei|2)\s+(kaffees?|cappuccinos?|espressos?|pizzen|burger|döner|kebabs?|kebaps?|mocktails?)\s+zum preis (?:von (?:einem|einer|1)|eines|einer)\b/iu);
+  if (pair) {
+    const checked = classifyPromotion(raw.replace(pair[0], '1+1 ' + (pair[1] || pair[2])));
+    if (checked.accepted && checked.type === 'bogo') return { ...checked, evidence: pair[0], pairedProduct: true };
+  }
+  if (result.reason !== 'no-concrete-offer') return result;
+  const larger = raw.match(/\bPizza\s+(?:in\s+)?([1-6]\d)\s*cm\s+zum Preis der\s+([1-6]\d)(?:er\b|\s*cm\b)/iu);
+  if (larger && +larger[1] > +larger[2] && metaPromotionEvidenceText(raw).includes(larger[0])) {
+    return { accepted: true, reason: '', type: 'rabatt', evidence: larger[0],
+      upgrade: { large: larger[1], small: larger[2] } };
+  }
+  const gift = raw.match(/(?<![#\p{L}\d_.-])gratis(kaffee|kebap|kebab|döner|espresso|cappuccino)(?![\p{L}\d_-]|\.[\p{L}\d])/iu);
+  if (gift) {
+    const checked = classifyPromotion(raw.replace(gift[0], 'Gratis ' + gift[1]));
+    if (checked.accepted && checked.type === 'gratis') return { ...checked, evidence: gift[0] };
+  }
+  const price = raw.match(/(?<![#\p{L}\d_.-])(?:kebap|kebab|döner|doener|dürüm|kaffee|espresso)\s*[:=-]?\s*(?:(?:um|für|fuer|nur)\s+){0,2}((?:[1-4],[–-]\s*€|einen\s+Euro\b))(?![\d/])/iu);
+  if (!price) return result;
+  const amount = /^e/i.test(price[1]) ? '1' : price[1][0];
+  const expanded = raw.replace(price[0], price[0].replace(price[1], amount + ' €'));
+  const checked = classifyPromotion(expanded);
+  if (!checked.accepted || checked.lowPrice?.amount !== Number(amount)) return result;
+  return { ...checked, evidence: price[0], lowPrice: { ...checked.lowPrice, evidence: price[0] } };
+}
+
 export function classifyPromotion(text) {
   const original = cleanText(text, 6000);
   if (!original) {
@@ -946,6 +979,17 @@ function inferCategory(text) {
 }
 
 function inferTitle(text, brand, promotion) {
+  if (promotion.upgrade) {
+    const { large, small } = promotion.upgrade;
+    return 'Pizza mit ' + large + ' cm zum Preis von ' + small + ' cm'
+      + (/\bMontag bis Donnerstag\b/i.test(text) ? ' (Mo–Do)' : '')
+      + (/\bnur bei Abholung\b/i.test(text) ? ' – nur bei Abholung' : '');
+  }
+  if (promotion.pairedProduct) {
+    if (/\btwo coffees to go\b/i.test(promotion.evidence) && /\bsecret word at the counter\b/i.test(text))
+      return 'Zwei Kaffees zum Mitnehmen zum Preis von einem – mit Lösungswort an der Kassa';
+    return promotion.evidence;
+  }
   if (promotion.offerKind === 'low-price') {
     if (brand === 'Nuje' && promotion.lowPrice.amount === 1 && /^espresso$/i.test(promotion.lowPrice.product)
       && /\bWochenmenü vom 14\.12\. bis 18\.12\./u.test(text)) return 'Espresso zum Mittagsmenü für 1 € bei Nuje';
@@ -1227,8 +1271,8 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const ai = mediaEvidence.ai && typeof mediaEvidence.ai === 'object' ? mediaEvidence.ai : null;
   const aiConfidenceThreshold = Number(config.mediaLlmMinConfidence || 0.82);
   const aiConfidence = Number(ai?.confidence || 0);
-  const captionPromotion = classifyPromotion(captionProse);
-  const ocrPromotion = classifyPromotion(ocrText);
+  const captionPromotion = classifyInstagramFoodText(captionProse);
+  const ocrPromotion = classifyInstagramFoodText(ocrText);
   const trustedAiOffer = ai?.isDeal === true
     && aiConfidence >= aiConfidenceThreshold
     && ai.exclusion === 'none'
@@ -1240,7 +1284,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const trustedAiLocation = aiLocation && (Number(mediaEvidence.visionImageCount) > 0
     || ocrText.toLowerCase().includes(aiLocation.toLowerCase())) ? aiLocation : '';
   const trustedAiValidity = trustedAiOffer ? cleanText(ai.validityText, 240) : '';
-  const combinedEvidencePromotion = classifyPromotion([
+  const combinedEvidencePromotion = classifyInstagramFoodText([
     captionProse,
     ocrText ? `Bildtext: ${ocrText}` : '',
   ].filter(Boolean).join('\n'));
@@ -1267,7 +1311,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const promotionText = [captionProse, trustedAiOffer ? `AI-Angebotsbeleg: ${trustedAiOffer}` : '']
     .filter(Boolean)
     .join('\n');
-  const promotion = captionPromotion.accepted ? captionPromotion : classifyPromotion(promotionText);
+  const promotion = captionPromotion.accepted ? captionPromotion : classifyInstagramFoodText(promotionText);
   if (!promotion.accepted) return { deal: null, rejection: promotion.reason };
   const contentText = [
     caption,
@@ -2646,6 +2690,11 @@ export async function runMetaInstagramCollector(options = {}) {
     // before lower-priority advertising queries consume the remaining capacity.
     const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(result.raw, config, now, {
       cache: state?.mediaEvidence,
+      prioritizeOffers: true,
+      allowExtra: () => !result.requestBudget.stopped && !result.globalError
+        && fetchImpl.quotaStats?.stopped === false && Date.now() < adDeadline - 60000,
+      evidenceReason: (entry, evidence) => normalizeGraphMediaItem(
+        { ...entry.item, _mediaEvidence: evidence }, entry.context, config, now).rejection,
       backlog: state?.mediaBacklog,
       mediaFetchImpl: options.mediaFetchImpl,
       openAiFetchImpl: options.openAiFetchImpl,

@@ -64,7 +64,8 @@ on:
       - 'scripts/test-lightweight-state-committer.mjs'
       - 'scripts/test-instagram-search-discovery.mjs'
       - 'scripts/test-review-clarity.mjs'
-      - 'scripts/test-instagram-media-budget.mjs'
+      - 'scripts/test-instagram-media-*.mjs'
+      - 'scripts/*instagram-week.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
       - 'scripts/test-instagram-daily-*.mjs'
       - 'scripts/test-instagram-food-bloggers.mjs'
@@ -146,7 +147,8 @@ on:
       - 'scripts/test-instagram-graph*.mjs'
       - 'scripts/test-instagram-shared-quota.mjs'
       - 'scripts/test-instagram-request-timeout.mjs'
-      - 'scripts/test-instagram-media-budget.mjs'
+      - 'scripts/test-instagram-media-*.mjs'
+      - 'scripts/*instagram-week.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
       - 'scripts/test-instagram-daily-*.mjs'
       - 'scripts/test-instagram-food-bloggers.mjs'
@@ -238,6 +240,7 @@ jobs:
           npm run test:meta-recall
           npm run test:discovery-watchdog
           npm run test:instagram-media-evidence
+          node --test scripts/test-instagram-media-{backlog-policy,identity,queue}.mjs scripts/test-instagram-week.mjs
           npm run test:social-food-audit
           npm run test:social-food-slack-review
           npm run test:instagram-food-discovery
