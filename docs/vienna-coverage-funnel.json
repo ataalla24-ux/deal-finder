@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-17T06:27:25.132Z",
+  "checkedAt": "2026-12-17T06:31:59.988Z",
   "collectorSnapshot": {
-    "observedAt": "2026-12-17T06:26:25.984Z",
+    "observedAt": "2026-12-17T06:31:11.565Z",
     "inventoryCandidates": 655,
     "inventoryDistinct": 642,
     "sources": [
@@ -108,32 +108,6 @@
         }
       },
       {
-        "source": "wien-combined",
-        "label": "Wien Deals Combined Graph",
-        "observedAt": "2026-12-16T21:21:49.726Z",
-        "startedAt": "2026-12-16T21:21:24.052Z",
-        "finishedAt": "2026-12-16T21:21:49.726Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 26,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
-          "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 25,
-          "retained": 2
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "joe",
         "label": "jö Bonus Club",
         "observedAt": "2026-12-16T13:10:23.082Z",
@@ -177,6 +151,32 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "wien-combined",
+        "label": "Wien Deals Combined Graph",
+        "observedAt": "2026-12-17T06:27:52.055Z",
+        "startedAt": "2026-12-17T06:27:32.653Z",
+        "finishedAt": "2026-12-17T06:27:52.055Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 4,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 4,
+          "retained": 3
+        },
+        "matched": {
+          "scope": "collector-output",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -700,8 +700,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-17T06:27:23.483Z",
-    "runId": "49991781326",
+    "observedAt": "2026-12-17T06:31:58.543Z",
+    "runId": "49992189676",
     "checked": 65,
     "sourceValid": 0,
     "blocked": 65,
@@ -726,14 +726,14 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-17T06:13:08.211Z",
-    "feedbackSnapshotAt": "2026-12-17T06:13:08.211Z",
+    "asOf": "2026-12-17T06:29:00.045Z",
+    "feedbackSnapshotAt": "2026-12-17T06:29:00.045Z",
     "lastPublicCheck": "2026-12-16T23:09:20.358Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-10T06:13:08.211Z",
-        "to": "2026-12-17T06:13:08.211Z",
+        "from": "2026-12-10T06:29:00.045Z",
+        "to": "2026-12-17T06:29:00.045Z",
         "confirmedSlack": 230,
         "confirmedApproved": 30,
         "observedPublic": 18,
@@ -844,8 +844,8 @@
       },
       {
         "days": 30,
-        "from": "2026-11-17T06:13:08.211Z",
-        "to": "2026-12-17T06:13:08.211Z",
+        "from": "2026-11-17T06:29:00.045Z",
+        "to": "2026-12-17T06:29:00.045Z",
         "confirmedSlack": 853,
         "confirmedApproved": 111,
         "observedPublic": 87,
@@ -1043,7 +1043,7 @@
       "knownKeys": 998
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-17T06:15:27.814Z",
+      "observedAt": "2026-12-17T06:29:09.224Z",
       "listedOffers": 87
     },
     "currentlyHeldApproved": null,
