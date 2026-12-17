@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T03:33:27.622Z",
+  "generatedAt": "2026-12-17T03:42:21.672Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -586,7 +586,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T03:26:44.140Z",
+      "feedbackUpdatedAt": "2026-12-17T03:37:43.419Z",
       "lastPublicCheck": "2026-12-16T23:09:20.358Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -596,9 +596,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 645,
-    "uniqueCandidates": 622,
-    "distinctCandidates": 632,
+    "totalCandidates": 646,
+    "uniqueCandidates": 623,
+    "distinctCandidates": 633,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -624,6 +624,12 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 51,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "healthScore": 48,
+        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -800,20 +806,21 @@
         "sampleTitles": []
       },
       {
-        "sourceKey": "instagram-apify",
-        "sourceLabel": "Apify Instagram",
-        "healthScore": 0,
-        "issues": [
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
         "sourceKey": "instagram-apify2",
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
+      {
+        "sourceKey": "instagram-web",
+        "sourceLabel": "Daily Sync Instagram Web",
+        "healthScore": 0,
+        "issues": [
+          "Collector-Bericht älter als 36 Stunden",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -887,7 +894,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 10,
+        "confirmedSlack": 13,
         "confirmedApproved": 2,
         "observedPublic": 0
       },
@@ -1543,6 +1550,84 @@
       "coverageScore": 10,
       "precisionScore": 54,
       "sourceWeightScore": 40
+    },
+    {
+      "sourceKey": "instagram-apify",
+      "file": "deals-pending-instagram-apify.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Apify Instagram",
+      "totalDeals": 1,
+      "uniqueDeals": 1,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Ein langer Tisch zum Teilen, zwölf Fremde beim Christmas Dinner und Brunch mit Blick auf die Donau: Das ist di"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-17T03:39:43.586Z",
+        "finishedAt": "2026-12-17T03:41:15.312Z",
+        "observedAt": "2026-12-17T03:41:15.312Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "apify-instagram-report.json",
+        "counts": {
+          "checkedPosts": 3,
+          "freshlyVerified": 1,
+          "retained": 0
+        },
+        "lastSuccessfulAt": "2026-12-17T03:41:15.312Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 83,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 48,
+      "missionFitScore": 35,
+      "coverageScore": 5,
+      "precisionScore": 38,
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "firecrawl2",
@@ -3150,70 +3235,6 @@
       "topTypes": [],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "liefert aktuell 0 Deals"
-      ],
-      "healthScore": 0,
-      "missionFitScore": 0,
-      "coverageScore": 0,
-      "precisionScore": 0,
-      "sourceWeightScore": 0
-    },
-    {
-      "sourceKey": "instagram-apify",
-      "file": "deals-pending-instagram-apify.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Apify Instagram",
-      "totalDeals": 0,
-      "uniqueDeals": 0,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-16T21:09:46.400Z",
-        "finishedAt": "2026-12-16T21:10:20.358Z",
-        "observedAt": "2026-12-16T21:10:20.358Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "apify-instagram-report.json",
-        "counts": {
-          "checkedPosts": 4,
-          "freshlyVerified": 0,
-          "retained": 0
-        },
-        "lastSuccessfulAt": "2026-12-16T21:10:20.358Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 0,
-      "topCategories": [],
-      "topTypes": [],
-      "issues": [
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
