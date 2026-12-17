@@ -2,55 +2,41 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49793090346",
-    "headSha": "efe70f3223a30a6fcb969c25c7139375c25e4c9e",
-    "checkoutSha": "efe70f3223a30a6fcb969c25c7139375c25e4c9e",
+    "runId": "50052117548",
+    "headSha": "a472dc32562704bfbb5bf0272825ecc51ab7ea52",
+    "checkoutSha": "a472dc32562704bfbb5bf0272825ecc51ab7ea52",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49793090346"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50052117548"
   },
-  "runId": "firecrawl2-2026-12-16T12:13:47.605Z",
+  "runId": "firecrawl2-2026-12-17T12:28:14.549Z",
   "sourceKey": "firecrawl2",
   "sourceLabel": "Firecrawl Key 3 - Consumables",
-  "status": "completed-with-errors",
-  "startedAt": "2026-12-16T12:09:44.324Z",
-  "finishedAt": "2026-12-16T12:13:47.605Z",
-  "durationMs": 243281,
+  "status": "completed",
+  "startedAt": "2026-12-17T12:24:43.178Z",
+  "finishedAt": "2026-12-17T12:28:14.549Z",
+  "durationMs": 211371,
   "outputFile": "docs/deals-pending-firecrawl2.json",
   "counts": {
     "rawCandidates": 3,
-    "normalizedCandidates": 2,
-    "verifiedCandidates": 2,
-    "previousDeals": 2,
-    "acceptedDeals": 2,
+    "normalizedCandidates": 3,
+    "verifiedCandidates": 1,
+    "previousDeals": 1,
+    "acceptedDeals": 1,
     "rejectedDeals": 3
   },
   "rejectedByReason": {
-    "missing-concrete-offer": 1,
-    "post-verification-rejected": 2
+    "post-verification-rejected": 3
   },
   "rejectedSamples": [
     {
-      "reason": "missing-concrete-offer",
-      "deal": {
-        "id": "",
-        "title": "Oida @peter_panierer die @billa_at schauen deine reels ned… oder sie machen's z ... Angebot der Woche! (16.11. - 22.11.2026) Es weihnachtet sehr",
-        "brand": "billa_at",
-        "url": "https://www.instagram.com/p/Dg0Uensp3Ng/",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
       "reason": "post-verification-rejected",
       "deal": {
-        "id": "fc3-1nbdxq8",
-        "title": "billa_at: Aktion ist nur im BILLA Online Shop bei einer Click & Collect Bestellung einlösbar. Ausgenommen: BILLA immer gut Sonder-Saisonarti",
-        "brand": "billa_at",
-        "url": "https://www.instagram.com/p/Dgu-oHDCMwf/",
+        "id": "fc3-1srfqp2",
+        "title": "dm_oesterreich: @dm_oesterreich Gutschein – für alles rund um Wohlbefinden und Regeneration @stroeckbrot Gutschein – für ein wohlverdientes",
+        "brand": "dm_oesterreich",
+        "url": "https://www.instagram.com/p/DgxjPgWpvgn/",
         "source": "Firecrawl Key 3 - Consumables",
         "pubDate": "",
         "expires": "",
@@ -60,10 +46,23 @@
     {
       "reason": "post-verification-rejected",
       "deal": {
-        "id": "fc3-16hol1q",
-        "title": "billa_at: Doppelt schmeckt besser! Das gilt besonders bei unserem Hummus und anderen Dips. Ab 2 Packungen bekommt ihr eure Lieblingssorten z",
-        "brand": "billa_at",
-        "url": "https://www.instagram.com/p/Dgza1loBPds/",
+        "id": "fc3-1tmbnrk",
+        "title": "bipa: Es sind noch immer Beauty Weeks bei BIPA! Dich erwarten aber gerade nicht nur Beauty Aktionen, sondern auch 25% Sticker und das BIPA G",
+        "brand": "bipa",
+        "url": "https://www.instagram.com/reel/Dg-aT6XiF28/",
+        "source": "Firecrawl Key 3 - Consumables",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "fc3-dvrhdv",
+        "title": "bipa: Wie würdet ihr reagieren, wenn wir eure Weihnachtsgeschenke kostenlos verpacken? Stay tuned für Part 2! ✨ *Gültig nur mit BIPA Kassabo",
+        "brand": "bipa",
+        "url": "https://www.instagram.com/reel/Dg2Jd2vgkzf/",
         "source": "Firecrawl Key 3 - Consumables",
         "pubDate": "",
         "expires": "",
@@ -72,51 +71,50 @@
     }
   ],
   "diagnostics": {
-    "agentStatus": "completed-with-errors",
+    "agentStatus": "completed",
     "creditsUsed": 0,
     "configuredSources": 27,
     "attemptedSources": 4,
-    "completedSources": 3,
+    "completedSources": 4,
     "targetsPerRun": 4,
     "agentTimeoutSeconds": 120,
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/billa_at/",
+        "url": "https://www.instagram.com/dm_oesterreich/",
         "status": "completed-search",
-        "rawCandidates": 3,
-        "searchCandidates": 3,
+        "rawCandidates": 1,
+        "searchCandidates": 1,
         "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/lidl_oesterreich/",
+        "url": "https://www.instagram.com/bipa/",
+        "status": "completed-search",
+        "rawCandidates": 2,
+        "searchCandidates": 2,
+        "creditsUsed": 0
+      },
+      {
+        "url": "https://www.instagram.com/explore/tags/wiengratis/",
         "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/hofer_at/",
+        "url": "https://www.instagram.com/tezenisofficial/",
         "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/tchibo.at/",
-        "status": "failed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0,
-        "error": "Firecrawl Agent nach 120s abgebrochen"
       }
     ],
-    "retainedPreviousDeals": 2,
+    "retainedPreviousDeals": 1,
     "prunedPreviousDeals": 0,
     "duplicateCandidatesMerged": 0,
     "verifier": {
       "statusCounts": {
-        "verified-meta-graph": 2
+        "verified-meta-graph": 1
       },
       "verifiedOriginalPosts": 0,
       "timestampOnlyPosts": 0,
@@ -125,7 +123,5 @@
     }
   },
   "constraints": {},
-  "errors": [
-    "https://www.instagram.com/tchibo.at/: Firecrawl Agent nach 120s abgebrochen"
-  ]
+  "errors": []
 }
