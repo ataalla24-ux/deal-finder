@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-17T22:56:57.296Z",
+  "checkedAt": "2026-12-17T23:26:56.681Z",
   "sourceAssessment": {
     "version": 1,
     "current": 15,
@@ -57,14 +57,6 @@
         "reason": "terms-not-covered",
         "receipt": "9f2408a702209efa54268a8063ed5cfd6fe99717b88ac64e4dc2c61ba8de8cdf",
         "verifiedAt": null
-      },
-      {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "level": "original",
-        "kind": "independent-public-merchant-offer",
-        "reason": "source-older-than-24h",
-        "receipt": "ad85b03a2351799eecfb64b27d2e29e66c824ec183bc7a650170e1bc23cbb4de",
-        "verifiedAt": "2026-12-14T10:08:39.141Z"
       },
       {
         "id": "meta-ig-18100814795657882",
@@ -675,6 +667,14 @@
         "verifiedAt": "2026-12-17T18:39:15.318Z"
       },
       {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "level": "original",
+        "kind": "independent-public-merchant-offer",
+        "reason": "source-older-than-24h",
+        "receipt": "ad85b03a2351799eecfb64b27d2e29e66c824ec183bc7a650170e1bc23cbb4de",
+        "verifiedAt": "2026-12-14T10:08:39.141Z"
+      },
+      {
         "id": "top-6",
         "level": "partial",
         "kind": "redemption",
@@ -724,7 +724,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-e8e1372bc43e16af5e25",
+  "inputFeedVersion": "ff1-dd623476c3d9c95716d2",
   "assessedCount": 89,
   "finalCount": 89,
   "assessedIds": [
@@ -734,7 +734,6 @@
     "power-food-84e29363984e",
     "meta-ig-18162029128518334",
     "meta-ig-18196229761414721",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -811,6 +810,7 @@
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
     "b1-s5vhj5",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "top-6",
     "joe-omv-xlrh16",
     "hillsong-vienna-kirche",
@@ -825,7 +825,6 @@
     "power-food-84e29363984e",
     "meta-ig-18162029128518334",
     "meta-ig-18196229761414721",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -902,6 +901,7 @@
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
     "b1-s5vhj5",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "top-6",
     "joe-omv-xlrh16",
     "hillsong-vienna-kirche",
@@ -909,7 +909,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "ed55ebf036431b0be6e3f2820005aceb1524c2e63fef075a9559c27db3da8c1b",
+  "finalAssessedCoreHash": "77ff0d1912fa29e0874e3e430c82dfba14f64fe839d62caef42376eaa2d0258f",
   "source": [
     {
       "id": "power-0aa5d59bb565",
@@ -1014,21 +1014,6 @@
         "currentRead": true
       },
       "reason": "no-conflict-in-bounded-checks"
-    },
-    {
-      "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "meta-ig-18100814795657882",
@@ -2272,6 +2257,21 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
       "id": "top-6",
       "status": "review",
       "quarantineEligible": false,
@@ -2392,11 +2392,6 @@
       },
       {
         "id": "meta-ig-18196229761414721",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2781,6 +2776,11 @@
         "reason": "manual-protection"
       },
       {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "top-6",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2911,12 +2911,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-          "eligible": false,
-          "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
-        },
-        {
           "id": "meta-ig-18100814795657882",
           "eligible": false,
           "action": "retained",
@@ -3368,6 +3362,12 @@
         },
         {
           "id": "b1-s5vhj5",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
+        },
+        {
+          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
           "eligible": false,
           "action": "retained",
           "reason": "ongoing-extended-or-uncertain"
@@ -3455,12 +3455,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-          "eligible": false,
-          "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
-        },
-        {
           "id": "meta-ig-18100814795657882",
           "eligible": false,
           "action": "retained",
@@ -3917,6 +3911,12 @@
           "reason": "ongoing-extended-or-uncertain"
         },
         {
+          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
+        },
+        {
           "id": "top-6",
           "eligible": false,
           "action": "retained",
@@ -3956,7 +3956,22 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-18026012570956740",
+      "fields": [
+        "description"
+      ],
+      "method": "verified-correction-replay"
+    },
+    {
+      "id": "instagram-ai-63a9e99b112b",
+      "fields": [
+        "description"
+      ],
+      "method": "verified-correction-replay"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [],
@@ -3968,7 +3983,6 @@
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
     "meta-ig-18162029128518334",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -4038,6 +4052,7 @@
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
     "b1-s5vhj5",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "top-6",
     "joe-omv-xlrh16",
     "hillsong-vienna-kirche",
