@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T13:36:47.578Z",
+  "generatedAt": "2026-12-17T13:40:23.788Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -586,7 +586,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T13:27:50.752Z",
+      "feedbackUpdatedAt": "2026-12-17T13:37:34.470Z",
       "lastPublicCheck": "2026-12-16T23:09:20.358Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -596,9 +596,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 520,
-    "uniqueCandidates": 499,
-    "distinctCandidates": 508,
+    "totalCandidates": 516,
+    "uniqueCandidates": 495,
+    "distinctCandidates": 504,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
@@ -668,7 +668,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 79,
+        "coverageScore": 80,
         "totalDeals": 100,
         "fresh1dCount": 10
       },
@@ -682,9 +682,16 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 46,
-        "totalDeals": 34,
-        "fresh1dCount": 34
+        "coverageScore": 43,
+        "totalDeals": 30,
+        "fresh1dCount": 30
+      },
+      {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 35,
+        "totalDeals": 31,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "power",
@@ -692,13 +699,6 @@
         "coverageScore": 34,
         "totalDeals": 43,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 33,
-        "totalDeals": 31,
-        "fresh1dCount": 14
       }
     ],
     "topPrecisionSources": [
@@ -880,12 +880,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 93,
+        "confirmedSlack": 94,
         "confirmedApproved": 8,
         "observedPublic": 7
       },
@@ -943,7 +943,7 @@
       ],
       "healthScore": 69,
       "missionFitScore": 54,
-      "coverageScore": 79,
+      "coverageScore": 80,
       "precisionScore": 67,
       "sourceWeightScore": 66
     },
@@ -1818,89 +1818,6 @@
       "sourceWeightScore": 28
     },
     {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 34,
-      "uniqueDeals": 34,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 34,
-      "fresh7dCount": 34,
-      "viennaCount": 0,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "DEZEMBER SALE: Bis zu 65% Rabatt auf über 20.000 Produkte",
-        "Bis 50% Rabatt auf fast den gesamten Einkauf + 10% Extrarabatt für bestehende und neue Bonus Club Mitglieder",
-        "Bis zu 50% Rabatt auf ausgewählte Langarmshirts"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 35,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.1,
-      "promoRate": 0.1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 53.6,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 30
-        },
-        {
-          "value": "essen",
-          "count": 2
-        },
-        {
-          "value": "technik",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 27
-        },
-        {
-          "value": "gutschein",
-          "count": 6
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 28,
-      "coverageScore": 46,
-      "precisionScore": 31,
-      "sourceWeightScore": 31
-    },
-    {
       "sourceKey": "gemeinde",
       "file": "deals-pending-gemeinde.json",
       "inventoryAvailable": true,
@@ -2134,9 +2051,92 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 33,
+      "coverageScore": 35,
       "precisionScore": 38,
-      "sourceWeightScore": 32
+      "sourceWeightScore": 33
+    },
+    {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 30,
+      "uniqueDeals": 30,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 30,
+      "fresh7dCount": 30,
+      "viennaCount": 0,
+      "foodDrinkCount": 1,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Bis zu 75% Rabatt im Winter Sale",
+        "Bis zu 200 € Cashback auf ausgewählte Acer Notebooks",
+        "HP Gaming Sale: Bis zu 200 € Rabatt bei notebooksbilliger.de"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 35,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 51.4,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 28
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        },
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 25
+        },
+        {
+          "value": "gutschein",
+          "count": 4
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 25,
+      "coverageScore": 43,
+      "precisionScore": 28,
+      "sourceWeightScore": 29
     },
     {
       "sourceKey": "gottesdienste",
