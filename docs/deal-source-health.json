@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T04:39:39.385Z",
+  "generatedAt": "2026-12-17T05:05:23.036Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -586,7 +586,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T04:26:56.046Z",
+      "feedbackUpdatedAt": "2026-12-17T04:57:02.155Z",
       "lastPublicCheck": "2026-12-16T23:09:20.358Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -601,12 +601,6 @@
     "distinctCandidates": 636,
     "duplicateClusters": 10,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 69,
-        "totalDeals": 92
-      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -630,6 +624,12 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "healthScore": 51,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "instagram-apify",
+        "sourceLabel": "Apify Instagram",
+        "healthScore": 48,
+        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -737,7 +737,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
+        "sourceWeightScore": 56,
         "totalDeals": 92
       },
       {
@@ -833,6 +833,7 @@
         "firecrawl2",
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -840,113 +841,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 92,
-      "uniqueDeals": 85,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 12,
-      "fresh7dCount": 79,
-      "viennaCount": 86,
-      "foodDrinkCount": 63,
-      "promoCount": 49,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "15% off all food on your birthday",
-        "🪿✨🎄 Only this Thursday and Friday, December 17–18, get your very own Christmas Goose for FREE with every hot chocolate at Hi Coffee",
-        "📍 Wirtshaus zum dritten Tage x X-MAK Weihnachtsmarkt MAK-Garten, Stubenring 5, 1010 Wien 📅 18.–20. Dezember 2026 🕐 13–20 Uhr 🎟️ Eintritt"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-17T03:40:30.376Z",
-        "finishedAt": "2026-12-17T03:56:14.146Z",
-        "observedAt": "2026-12-17T03:56:14.146Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3391,
-          "freshlyVerified": 8,
-          "retained": 84,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-17T03:56:14.146Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 93,
-        "confirmedApproved": 8,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 52
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 61
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 69,
-      "missionFitScore": 54,
-      "coverageScore": 59,
-      "precisionScore": 67,
-      "sourceWeightScore": 62
-    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -1363,6 +1257,114 @@
       "sourceWeightScore": 46
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 92,
+      "uniqueDeals": 85,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 12,
+      "fresh7dCount": 79,
+      "viennaCount": 86,
+      "foodDrinkCount": 63,
+      "promoCount": 49,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "15% off all food on your birthday",
+        "🪿✨🎄 Only this Thursday and Friday, December 17–18, get your very own Christmas Goose for FREE with every hot chocolate at Hi Coffee",
+        "📍 Wirtshaus zum dritten Tage x X-MAK Weihnachtsmarkt MAK-Garten, Stubenring 5, 1010 Wien 📅 18.–20. Dezember 2026 🕐 13–20 Uhr 🎟️ Eintritt"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-17T04:55:13.049Z",
+        "finishedAt": "2026-12-17T05:04:24.584Z",
+        "observedAt": "2026-12-17T05:04:24.584Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2588,
+          "freshlyVerified": 1,
+          "retained": 91,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-17T03:56:14.146Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 93,
+        "confirmedApproved": 8,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 52
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 61
+        },
+        {
+          "value": "gratis",
+          "count": 27
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 54,
+      "coverageScore": 59,
+      "precisionScore": 67,
+      "sourceWeightScore": 56
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1679,7 +1681,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 2,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -1730,7 +1732,7 @@
       "duplicateDeals": 4,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 1,
+      "fresh7dCount": 0,
       "viennaCount": 0,
       "foodDrinkCount": 63,
       "promoCount": 22,
@@ -1805,6 +1807,7 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
@@ -2433,7 +2436,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 16,
+        "confirmedSlack": 17,
         "confirmedApproved": 2,
         "observedPublic": 2
       },
