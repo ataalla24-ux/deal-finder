@@ -7,7 +7,10 @@ export function offerRank(entry, evidence, now) {
   const clean = value => String(value || '').slice(0, 4000)
     .replace(/https?:\/\/\S+|#[\p{L}\d_]+/giu, ' ');
   const caption = clean(entry.item.caption);
-  const text = caption + ' ' + clean(evidence?.ocrText);
+  // Opening times and ingredient claims are not promotions. Remove the
+  // phrases for ranking only, never modify the original offer evidence.
+  const text = (caption + ' ' + clean(evidence?.ocrText))
+    .replace(/\bopening\s+(?:times?|hours?)\b|\b100\s*%\s*(?:vegan|bio|organic|natural|hausgemacht)\b/giu,' ');
   const intent = foodOfferIntent(text);
   if (intent < 0 || isSocialRepost(entry.item) || discoveryRejection(text)) return -1;
   const food = isFoodDrinkSource(text) || /\b(?:gratis)?(?:kaffee|cappuccino|coffee|espresso|kebap|kebab|döner|doener|dürüm|boba)\b/iu.test(text);
@@ -25,10 +28,12 @@ export function offerRank(entry, evidence, now) {
 // envelope of the regular batch. Never increase Graph/AI calls for this work.
 export function canExtendMediaRun({ config, report, deadline, now, maxAttempts, allowExtra }) {
   return config.mediaMaxPostsPerRun === 48 && report.analyzed >= 48
-    && report.analyzed < Math.min(60, 48 + Number(config.mediaFlexPosts || 0))
+    && report.analyzed < (config.mediaAdaptiveOcr === true && config.mediaFlexPosts === 12
+      ? 48 * Math.min(4, config.mediaMaxAssetsPerPost)
+      : Math.min(60, 48 + Number(config.mediaFlexPosts || 0)))
     && report.ocrAvailable && !report.aiCircuit && !report.providerPaused
     && !report.runtimeDeferred && !report.mediaRefreshBlocked
-    && report.downloadAttempts + maxAttempts <= 48 * config.mediaMaxAssetsPerPost
+    && report.downloadAttempts + maxAttempts <= 48 * Math.min(4,config.mediaMaxAssetsPerPost)
     && Number.isFinite(deadline) && deadline - now >= 45000
     && allowExtra?.() === true;
 }

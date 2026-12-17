@@ -9,6 +9,7 @@ import {
   mediaAnalysisIdentity, mediaFileDigest, previousMediaAnalysis, sameMediaIdentity, sealMediaDecision,
 } from './instagram-media-identity.js';
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
+import { screenMediaQueue, settleAfterOcr } from './instagram-media-triage.js';
 import { pruneMediaCache } from './instagram-media-cache.js';
 import { planMediaSelection, orderExtraOcr } from './instagram-media-selection.js';
 import { canExtendMediaRun, offerRank } from './instagram-media-order.js';
@@ -397,6 +398,30 @@ function deferredAnalysis(downloadAttempts = 0, downloadRetries = 0) {
   return { runtimeDeferred: true, downloadAttempts, downloadRetries, errors: [], warnings: [] };
 }
 
+// One pool per run, shared by every carousel and video. Only local image
+// preprocessing and Tesseract run here. Network and model work stay outside.
+function localOcrPool(config, report) {
+  const limit = Math.max(1, Math.min(4, Math.floor(Number(config.mediaOcrWorkers) || 1)));
+  let busy = 0;
+  const queue = [];
+  if (report) {
+    report.ocrWorkers = limit;
+    report.ocrWorkerPeak = 0;
+  }
+  return async task => {
+    if (busy === limit) await new Promise(resolve => queue.push(resolve));
+    else busy++;
+    try {
+      if (report) report.ocrWorkerPeak = Math.max(report.ocrWorkerPeak, busy);
+      return await task();
+    } finally {
+      // Hand over the slot directly so queued images cannot be overtaken.
+      if (queue.length) queue.shift()();
+      else busy--;
+    }
+  };
+}
+
 export async function analyzeInstagramMediaItem(item, config, options = {}) {
   const { deadline } = options;
   if (!Number.isFinite(deadline)) return analyzeOriginals(item, config, options);
@@ -542,15 +567,23 @@ async function analyzeOriginals(item, config, options, budget) {
       });
       previous = previousMediaAnalysis(fileDigest, options.previousEvidence, identityConfig, now);
     }
-    if (!previous) {
-      for (const [input, output] of ocrInputs) {
-        if (budget?.expired()) break;
+    if (!previous && ocrInputs.length) {
+      const localOcr = options.localOcr || localOcrPool(config);
+      // Wait for all children before cleanup. Preserve source order, even
+      // when a later frame completes first or one tool times out.
+      const outputs = await Promise.all(ocrInputs.map(([input, output]) => localOcr(async () => {
+        if (budget?.expired()) return {};
         try {
           const enhanced = await enhanceImage(input, output, tools, config, execImpl);
-          textParts.push(await runTesseract(enhanced, config, execImpl));
+          if (budget?.expired()) return {};
+          return { text: await runTesseract(enhanced, config, execImpl) };
         } catch (error) {
-          warnings.push(cleanText(error?.message || error, 160));
+          return { warning: cleanText(error?.message || error, 160) };
         }
+      })));
+      for (const part of outputs) {
+        if (part.warning !== undefined) warnings.push(part.warning);
+        if (part.text !== undefined) textParts.push(part.text);
       }
     }
     if (budget?.expired()) {
@@ -860,7 +893,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     withOcrText: 0,
     withVisionImages: 0,
     aiCalls: 0,
-    analysisConcurrency: Math.max(1, Number(config.mediaOcrConcurrency || 1)),
+    analysisConcurrency: Math.max(1, Math.min(2, Math.floor(Number(config.mediaOcrConcurrency) || 1))),
     tesseractTimeoutMs: Math.max(1, Number(config.mediaTesseractTimeoutMs || config.ocrTimeoutMs || 30000)),
     aiConcurrency: Math.max(1, Number(config.mediaLlmConcurrency || 1)),
     visionDetail: cleanText(config.mediaVisionDetail, 20) || 'high',
@@ -904,9 +937,28 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     mediaRefreshBlocked: false,
     extraOcrSkippedForSize: 0,
   };
+  const localReview = config.mediaLocalReview === true && prioritize && mediaAnalysisEnabled;
+  const screen = localReview ? screenMediaQueue({
+    entries:safeEntries, previous:Array.isArray(options.backlog) ? options.backlog : [],
+    now, maxAgeDays:config.maxOrganicAgeWithExpiryDays,cache,enabled:true,
+    usable:(entry,cached) => cached.contextKey === contextKey(entry) && reusableOcrEvidence(cached,entry.item,now),
+    reason:options.evidenceReason,
+  }) : null;
+  const finishedHere = entry => screen?.closed.has(mediaId(entry.item));
   const finish = () => {
     const pending = saveMediaBacklog(safeEntries, cache, now, config, options.shouldAnalyzeEntry,
-      entry => entryMediaPriority(entry, now) > -1000);
+      entry => !finishedHere(entry) && entryMediaPriority(entry, now) > -1000);
+    if (screen) {
+      const reasons = {awaitingModel:0,mediaRetry:0,unattempted:0,recheck:0};
+      for (const entry of pending) {
+        const saved = cache[mediaId(entry.item)];
+        const key = entry.mediaRetry ? 'mediaRetry' : saved?.aiPending || saved?.aiError ? 'awaitingModel'
+          : entry.mediaLastAttemptAt ? 'recheck' : 'unattempted';
+        reasons[key]++;
+      }
+      report.localReview = {...screen.summary,closed:screen.closed.size,remaining:reasons};
+      audit.localReviewIds = [...screen.closed.keys()].map(digest);
+    }
     audit.ocrReusedIds = [...reuseText].map(digest);
     report.ocrReused = reuseText.size;
     report.contentReused = audit.contentReusedIds.length;
@@ -943,6 +995,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   report.aiCircuit = circuit;
   for (const entry of uniqueEntries.values()) {
     const id = mediaId(entry?.item);
+    if (finishedHere(entry)) continue;
     if (mediaRetryDeferred(entry, now)) {
       delete entry.item._mediaEvidence;
       continue;
@@ -1000,6 +1053,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const cached = cache[id];
     const hint = cached?.contentKey === mediaContentKey(entry.item) ? cached : null;
     const rank = prioritize ? offerRank(entry, hint, now) : 0;
+    const cue = screen?.decisions.get(id);
+    const signalBoost = cue === 'offer-hint' ? 100 : cue === 'possible-offer' ? 45 : 0;
     const retry = hint?.aiPending && !reusableOcr.has(id) && rank < 6;
     // Previously tried, no longer cached and no concrete offer: prefer
     // unseen peers. The independent oldest-first share still retries them.
@@ -1011,7 +1066,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const reuseBonus = saved && rank >= 6
       ? 12 + Math.floor((+now - finiteDateMs(saved.ocrAnalyzedAt || saved.analyzedAt)) / 3600000) : 0;
     return [entry, entryMediaPriority(entry, now) + reuseBonus + Math.min(20, Math.max(0, age))
-      + rank * 40 - (prioritize && retry ? 90 : recheck ? 35 : 0)];
+      + signalBoost + rank * 40 - (prioritize && retry ? 90 : recheck ? 35 : 0)];
   }));
   const ranked = uncached.sort((left, right) => scores.get(right) - scores.get(left));
   const { planned, standbyOrder, prioritySlots, oldest } = planMediaSelection({
@@ -1021,6 +1076,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const standby = new Set(report.ocrAvailable ? standbyOrder : []);
   const selected = [];
   const analyzeItem = options.analyzeItem || analyzeInstagramMediaItem;
+  const localOcr = localOcrPool(config, report);
   const readMedia = async (entry, mediaConfig, savedOcr = null, deferVision = false) => {
     const analyze = async () => {
       try {
@@ -1029,7 +1085,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
           // Refreshing a signed URL can change the source hash.
           mediaOcrEnabled: savedOcr && !savedOcr.mediaIdentity && reusableOcrEvidence(savedOcr, entry.item, now)
             ? false : config.mediaOcrEnabled,
-        }, { tools, fetchImpl: options.mediaFetchImpl, execFileImpl: options.execFileImpl, deferVision,
+        }, { tools, fetchImpl: options.mediaFetchImpl, execFileImpl: options.execFileImpl, deferVision, localOcr,
           previousEvidence: savedOcr || previousEvidence.get(mediaId(entry.item)), now,
           deadline: extending ? deadline : undefined,
           identityConfig: config, identityContext: entry.context });
@@ -1175,6 +1231,11 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     if (evidence.retryableFailure || evidence.mediaRetryAt) {
       evidence.retryableFailure = true;
+    } else if (screen && needsEvidenceClassification && !result.reusedAi
+      && settleAfterOcr(screen,entry,evidence,now,options.evidenceReason)) {
+      // No synthetic model verdict. Unchanged evidence gates still run on
+      // the original caption and any OCR, even on a local negative.
+      report.aiSkippedLowIntent++;
     } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && !passesCollectorGate) {
       report.aiSkippedUnrecoverable += 1;
     } else if (report.llmConfigured && result.reusedAi && !circuit && passesCollectorGate
@@ -1371,7 +1432,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const limits = { config, report, deadline, now: Date.now(), allowExtra: options.allowExtra };
     if (!canExtendMediaRun({ ...limits, maxAttempts: 1 })) break;
     // Do not truncate a carousel. A later single image may still fit.
-    if (!slots || report.downloadAttempts + attempts > 48 * config.mediaMaxAssetsPerPost) {
+    if (!slots || report.downloadAttempts + attempts > 48 * Math.min(4,config.mediaMaxAssetsPerPost)) {
       report.extraOcrSkippedForSize += 1;
       continue;
     }

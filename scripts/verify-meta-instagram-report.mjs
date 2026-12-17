@@ -135,6 +135,9 @@ const summary = [
   `- Instagram Graph: ${report.sources?.instagramGraph?.status || 'unknown'} (${report.sources?.instagramGraph?.fetched || 0} fetched)`,
   `- Distinct new Graph candidates against collector history: ${report.sources?.instagramGraph?.newUniqueAccepted ?? 'not recorded'} (includes validated media backlog; source priority learns only from actual current reads)`,
   `- Media OCR: ${report.sources?.instagramGraph?.mediaEvidence?.status || 'not-run'} (${report.sources?.instagramGraph?.mediaEvidence?.withOcrText || 0} with text)`,
+  ...(report.sources?.instagramGraph?.mediaEvidence?.localReview ? [
+    '- Local first pass (including prior queue and age-outs): ' + JSON.stringify(report.sources.instagramGraph.mediaEvidence.localReview),
+  ] : []),
   `- OCR cache hits: ${report.sources?.instagramGraph?.mediaEvidence?.cached || 0}`,
   `- Durable media backlog: ${report.sources?.instagramGraph?.mediaEvidence?.backlogPending || 0} pending, ${report.sources?.instagramGraph?.mediaEvidence?.backlogResumed || 0} resumed, ${report.sources?.instagramGraph?.mediaEvidence?.backlogExpired || 0} passed the source-age window`,
   `- Collector outbox: ${report.outbox?.freshlyVerified || 0} freshly verified, ${report.outbox?.retained || 0} retained for delivery`,

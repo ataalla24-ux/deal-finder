@@ -1,5 +1,9 @@
 const DAY_MS = 86_400_000;
-const LIMIT = 600;
+const LIMIT = 3_000;
+// The weekly report reads the entire state with a 16 MiB buffer. Reserve
+// space for the separate backlog, account history and the other fields.
+const CACHE_TARGET_BYTES = 6 * 1024 * 1024;
+const EMPTY_BYTES = Buffer.byteLength(JSON.stringify({ mediaEvidence: {} }, null, 2));
 const timestamp = value => typeof value === 'string' ? Date.parse(value) : NaN;
 const empty = values => Array.isArray(values) && values.length === 0;
 
@@ -8,7 +12,7 @@ const empty = values => Array.isArray(values) && values.length === 0;
 function priority(id, row, analyzed, now, pendingIds) {
   const aiUntil = timestamp(row.aiFailure?.retryAt);
   const mediaUntil = timestamp(row.mediaRetryAt);
-  // Preserve the longest active global circuit even if more than 600
+  // Preserve the longest active global circuit if too many
   // individual entries claim a hold. Never extend a provider's deadline.
   if (aiUntil > now && row.aiFailure.haltBatch === true) return [3, aiUntil];
   if (aiUntil > now || mediaUntil > now) return [2, Math.max(aiUntil || 0, mediaUntil || 0)];
@@ -37,18 +41,25 @@ export function pruneMediaCache(cache, now, ttlDays, pendingIds = new Set()) {
     if (!id || !row || typeof row !== 'object' || Array.isArray(row)) continue;
     const analyzed = timestamp(row.analyzedAt);
     if (!(analyzed >= cutoff && analyzed <= at)) continue;
-    entries.push({ id, row, analyzed });
+    const [tier, until] = priority(id, row, analyzed, at, pendingIds);
+    entries.push({ id, row, analyzed, tier, until });
   }
 
-  // Keep the previous oldest-first order and tie behavior. Priority changes
-  // only which entries are evicted, never their payload or their timestamps.
+  // Retain full records only. Sizing each nested record with the writer's
+  // indentation slightly overcounts separators and includes UTF-8 bytes.
+  // Active provider holds take precedence over the byte target.
   entries.sort((a, b) => a.analyzed - b.analyzed);
-  if (entries.length > LIMIT) {
-    for (const entry of entries) {
-      [entry.tier, entry.until] = priority(entry.id, entry.row, entry.analyzed, at, pendingIds);
-    }
-    const retained = new Set([...entries].sort((a, b) => a.tier - b.tier || a.until - b.until).slice(-LIMIT));
-    return Object.fromEntries(entries.filter(entry => retained.has(entry)).map(entry => [entry.id, entry.row]));
+  const ranked = [...entries].sort((a, b) => a.tier - b.tier || a.until - b.until);
+  const retained = new Set();
+  let bytes = EMPTY_BYTES;
+  for (let i = ranked.length - 1; i >= 0 && retained.size < LIMIT; i--) {
+    const entry = ranked[i];
+    const record = { mediaEvidence: { [entry.id]: entry.row } };
+    const size = Buffer.byteLength(JSON.stringify(record, null, 2)) - EMPTY_BYTES;
+    if (entry.tier < 2 && bytes + size > CACHE_TARGET_BYTES) continue;
+    retained.add(entry);
+    bytes += size;
   }
-  return Object.fromEntries(entries.map(entry => [entry.id, entry.row]));
+  // Preserve oldest-first output order and the original last-in tie break.
+  return Object.fromEntries(entries.filter(entry => retained.has(entry)).map(entry => [entry.id, entry.row]));
 }
