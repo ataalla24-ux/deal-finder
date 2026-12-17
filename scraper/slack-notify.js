@@ -2172,7 +2172,7 @@ async function main() {
     const counts = formatReasonCategoryCounts(moderationCounts(moderationPendingFilter.removed));
     if (counts) console.log(`🛡️ Moderation reasons: ${counts}`);
   }
-  const pendingDeals = moderationPendingFilter.deals;
+  const moderationPassed = moderationPendingFilter.deals;
   const moderationKey4ReviewFilter = filterModeratedDeals(key4ReviewArtifact.deals, moderation);
   if (moderationKey4ReviewFilter.removed.length > 0) {
     console.log(`🛡️ Key4 review moderation: ${moderationKey4ReviewFilter.removed.length} Kandidaten entfernt`);
@@ -2183,7 +2183,7 @@ async function main() {
     console.log(`🛡️ Social Food review moderation: ${moderationSocialFoodReviewFilter.removed.length} Kandidaten entfernt`);
   }
   const socialFoodArtifactDeals = moderationSocialFoodReviewFilter.deals;
-  console.log(`📋 Total pending deals loaded: ${pendingDeals.length}`);
+  console.log(`📋 Total pending deals loaded: ${moderationPassed.length}`);
   if (FIRECRAWL_REVIEW_ENABLED) {
     console.log(
       `🔎 Key4 Review-Artefakt: ${key4ReviewArtifact.status}, ${key4ReviewDeals.length} Kandidaten`
@@ -2235,10 +2235,11 @@ async function main() {
   }
 
   const liveDeals = loadLiveDeals();
-  const adScreen = screenFoodAds(pendingDeals,[...existingQueue,...liveDeals],runNow);
+  const adScreen = screenFoodAds(moderationPassed,[...existingQueue,...liveDeals],runNow);
   console.log('Meta food ad preflight', JSON.stringify(adScreen.counts));
+  const pendingDeals = adScreen.deals;
   const discoveryFilter = filterDiscoveryDeals(
-    [...adScreen.deals, ...key4ReviewDeals, ...socialFoodArtifactDeals],
+    [...pendingDeals, ...key4ReviewDeals, ...socialFoodArtifactDeals],
   );
   console.log(`Discovery policy: ${discoveryFilter.deals.length} candidates retained; excluded ${JSON.stringify(discoveryFilter.reasonCounts)}`);
   const communityRefresh = await refreshQueuedCommunityCards(existingQueue, discoveryFilter.deals, {

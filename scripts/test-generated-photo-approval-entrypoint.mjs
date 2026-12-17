@@ -34,7 +34,7 @@ for (const mode of ['targeted','regular']) for (const scenario of ['original','e
         'deal-map-source-addresses.mjs','approval-map-readiness.mjs','discover-vienna-merchants.mjs',
         'automatic-deal-maintenance.mjs', 'live-deal-source-consistency.mjs', 'repair-approved-social-start.mjs', 'approved-offer-schedule.mjs','original-social-copy.mjs','automatic-maintenance-review.mjs','refresh-maintenance-evidence.mjs',
         'expiry-embedded-clock-range.mjs','expiry-original-today.mjs',
-        'expiry-fixed-flight.mjs','expiry-instagram-finite-range.mjs','live-deal-duplicates.mjs', 'approved-expiry-evidence.mjs','deal-photo-contract.mjs','generated-deal-photo-contract.mjs',
+        'expiry-fixed-flight.mjs','expiry-instagram-finite-range.mjs','live-deal-duplicates.mjs', 'approved-expiry-evidence.mjs','community-public-boundary.mjs', 'deal-photo-contract.mjs','generated-deal-photo-contract.mjs',
         'original-deal-photo.mjs','live-deal-edits-lib.mjs','refresh-pending-deal-photo.mjs']) {
         fs.copyFileSync(path.join(repository,'scripts',file),path.join(root,'scripts',file));
       }
