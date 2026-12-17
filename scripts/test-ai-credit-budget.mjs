@@ -1749,7 +1749,7 @@ test('Instagram profile excludes chat, background, other modalities, TikTok and 
 });
 
 test('Instagram uses the 100 USD organization guard without treating advisory estimates as billed dollars', async () => {
-  const prior = [igRow('other', 112.704926),igRow('pending', 18.198258, {status:'reserved'})];
+  const prior = [igRow('other', 100.000001),igRow('pending', 1, {status:'reserved'})];
   const store = memory(igLedger(...prior));
   const run = createCreditBudget({store, policy:configured, clock:()=>igNow,request:successful});
   assert.equal(configured.mode,'provider-enforced');
