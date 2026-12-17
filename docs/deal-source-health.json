@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T00:09:58.852Z",
+  "generatedAt": "2026-12-17T00:24:33.868Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -596,16 +596,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 649,
-    "uniqueCandidates": 628,
-    "distinctCandidates": 637,
+    "totalCandidates": 652,
+    "uniqueCandidates": 631,
+    "distinctCandidates": 640,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 67,
-        "totalDeals": 88
+        "healthScore": 69,
+        "totalDeals": 91
       },
       {
         "sourceKey": "wien-combined",
@@ -675,9 +675,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 56,
-        "totalDeals": 88,
-        "fresh1dCount": 11
+        "coverageScore": 59,
+        "totalDeals": 91,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gastro2",
@@ -709,16 +709,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 68,
+        "totalDeals": 91
+      },
+      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
         "precisionScore": 66,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 66,
-        "totalDeals": 88
       },
       {
         "sourceKey": "tiktok-browser",
@@ -737,8 +737,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 88
+        "sourceWeightScore": 62,
+        "totalDeals": 91
       },
       {
         "sourceKey": "food3",
@@ -846,44 +846,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 82,
+      "totalDeals": 91,
+      "uniqueDeals": 85,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 11,
-      "fresh7dCount": 76,
-      "viennaCount": 82,
-      "foodDrinkCount": 57,
-      "promoCount": 44,
+      "fresh1dCount": 12,
+      "fresh7dCount": 78,
+      "viennaCount": 85,
+      "foodDrinkCount": 62,
+      "promoCount": 49,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee",
-        "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
-        "45% Rabatt Jetzt 45% Rabatt berserker-coffee"
+        "🪿✨🎄 Only this Thursday and Friday, December 17–18, get your very own Christmas Goose for FREE with every hot chocolate at Hi Coffee",
+        "📍 Wirtshaus zum dritten Tage x X-MAK Weihnachtsmarkt MAK-Garten, Stubenring 5, 1010 Wien 📅 18.–20. Dezember 2026 🕐 13–20 Uhr 🎟️ Eintritt",
+        "Nach einem Free-Flow-Sprudel-Empfang mit Flying Tapas serviert Küchenchef Philipp Jansich zahlreiche kreative Gänge mit besonderen Zutaten w"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-16T22:55:01.602Z",
-        "finishedAt": "2026-12-16T23:04:38.232Z",
-        "observedAt": "2026-12-16T23:04:38.232Z",
+        "startedAt": "2026-12-17T00:10:00.162Z",
+        "finishedAt": "2026-12-17T00:22:56.698Z",
+        "observedAt": "2026-12-17T00:22:56.698Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 670,
-          "freshlyVerified": 9,
-          "retained": 79,
-          "newCollectorIds": 0
+          "freshPostsFetched": 3506,
+          "freshlyVerified": 26,
+          "retained": 65,
+          "newCollectorIds": 4
         },
-        "lastSuccessfulAt": "2026-12-16T23:04:38.232Z"
+        "lastSuccessfulAt": "2026-12-17T00:22:56.698Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 95,
@@ -895,26 +895,26 @@
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
+      "foodDrinkRate": 0.7,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
+      "averageQualityScore": 86.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 46
+          "count": 51
         },
         {
           "value": "shopping",
-          "count": 20
+          "count": 19
         },
         {
           "value": "kaffee",
-          "count": 8
+          "count": 9
         },
         {
           "value": "fitness",
-          "count": 5
+          "count": 4
         },
         {
           "value": "beauty",
@@ -928,11 +928,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 61
+          "count": 60
         },
         {
           "value": "gratis",
-          "count": 23
+          "count": 27
         },
         {
           "value": "freebie",
@@ -942,11 +942,11 @@
       "issues": [
         "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 67,
-      "missionFitScore": 51,
-      "coverageScore": 56,
-      "precisionScore": 66,
-      "sourceWeightScore": 59
+      "healthScore": 69,
+      "missionFitScore": 54,
+      "coverageScore": 59,
+      "precisionScore": 68,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "wien-combined",
