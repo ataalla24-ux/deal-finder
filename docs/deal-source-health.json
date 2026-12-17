@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T05:39:41.774Z",
+  "generatedAt": "2026-12-17T06:11:47.524Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -586,7 +586,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T05:26:27.794Z",
+      "feedbackUpdatedAt": "2026-12-17T05:57:13.662Z",
       "lastPublicCheck": "2026-12-16T23:09:20.358Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 18,
@@ -596,9 +596,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 648,
-    "uniqueCandidates": 625,
-    "distinctCandidates": 635,
+    "totalCandidates": 654,
+    "uniqueCandidates": 631,
+    "distinctCandidates": 641,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -1823,14 +1823,14 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 37,
-      "uniqueDeals": 37,
+      "totalDeals": 43,
+      "uniqueDeals": 43,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
-      "viennaCount": 10,
-      "foodDrinkCount": 29,
+      "viennaCount": 14,
+      "foodDrinkCount": 32,
       "promoCount": 15,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -1841,22 +1841,22 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-16T18:26:05.914Z",
-        "finishedAt": "2026-12-16T18:26:32.513Z",
-        "observedAt": "2026-12-16T18:26:32.513Z",
+        "startedAt": "2026-12-17T06:10:20.827Z",
+        "finishedAt": "2026-12-17T06:10:53.299Z",
+        "observedAt": "2026-12-17T06:10:53.299Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 37,
-          "normalizedCandidates": 37,
+          "rawCandidates": 43,
+          "normalizedCandidates": 43,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 37,
+          "acceptedDeals": 43,
           "rejectedDeals": 0
         },
-        "durationMs": 26599,
+        "durationMs": 32472,
         "rejectedByReason": {},
-        "errorCount": 15,
+        "errorCount": 12,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
@@ -1877,10 +1877,10 @@
       "fresh1dRate": 0,
       "fresh7dRate": 0,
       "viennaRate": 0.3,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.4,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.3,
       "missingUrlRate": 0,
-      "averageQualityScore": 63,
+      "averageQualityScore": 63.5,
       "topCategories": [
         {
           "value": "essen",
@@ -1888,7 +1888,11 @@
         },
         {
           "value": "technik",
-          "count": 5
+          "count": 6
+        },
+        {
+          "value": "trinken",
+          "count": 6
         },
         {
           "value": "kaffee",
@@ -1897,16 +1901,12 @@
         {
           "value": "sport",
           "count": 2
-        },
-        {
-          "value": "trinken",
-          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 27
+          "count": 33
         },
         {
           "value": "gratis",
@@ -1925,13 +1925,14 @@
         "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 44,
-      "coverageScore": 24,
-      "precisionScore": 50,
-      "sourceWeightScore": 36
+      "missionFitScore": 37,
+      "coverageScore": 26,
+      "precisionScore": 46,
+      "sourceWeightScore": 33
     },
     {
       "sourceKey": "events",
