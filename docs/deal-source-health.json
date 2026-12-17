@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T18:24:38.486Z",
+  "generatedAt": "2026-12-17T18:26:49.217Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 514,
-    "uniqueCandidates": 496,
-    "distinctCandidates": 505,
+    "totalCandidates": 516,
+    "uniqueCandidates": 498,
+    "distinctCandidates": 507,
     "duplicateClusters": 9,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 69,
+        "totalDeals": 103
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -663,21 +669,21 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 54,
-        "totalDeals": 101
+        "totalDeals": 103
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 82,
-        "totalDeals": 101,
-        "fresh1dCount": 13
+        "coverageScore": 84,
+        "totalDeals": 103,
+        "fresh1dCount": 15
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 64,
+        "coverageScore": 63,
         "totalDeals": 92,
         "fresh1dCount": 0
       },
@@ -689,18 +695,18 @@
         "fresh1dCount": 30
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 34,
-        "totalDeals": 43,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 34,
         "totalDeals": 31,
         "fresh1dCount": 14
+      },
+      {
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 33,
+        "totalDeals": 43,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -720,7 +726,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 68,
-        "totalDeals": 101
+        "totalDeals": 103
       },
       {
         "sourceKey": "tiktok-browser",
@@ -739,8 +745,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
-        "totalDeals": 101
+        "sourceWeightScore": 67,
+        "totalDeals": 103
       },
       {
         "sourceKey": "tiktok",
@@ -833,7 +839,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -841,6 +846,117 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 103,
+      "uniqueDeals": 96,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 15,
+      "fresh7dCount": 92,
+      "viennaCount": 91,
+      "foodDrinkCount": 68,
+      "promoCount": 50,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "LUNCH DEAL - COMBO UM NUR 7,50 € 🕚 Mo-Fr",
+        "Alle Sushis kosten nur 1.60 € pro Stück 😍🤭 Perfekt für die Mittagspause 🍣🥢🍱 📍 Momoya Sushi Deli, 1030",
+        "Jetzt kostenlose Erstberatung vereinbaren – Link in der Bio oder 02846 256."
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-17T18:17:19.614Z",
+        "finishedAt": "2026-12-17T18:24:32.043Z",
+        "observedAt": "2026-12-17T18:24:32.043Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 61,
+          "freshlyVerified": 6,
+          "retained": 97,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-17T18:24:32.043Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 100,
+        "confirmedApproved": 11,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 54
+        },
+        {
+          "value": "shopping",
+          "count": 25
+        },
+        {
+          "value": "kaffee",
+          "count": 12
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 66
+        },
+        {
+          "value": "gratis",
+          "count": 32
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 69,
+      "missionFitScore": 54,
+      "coverageScore": 84,
+      "precisionScore": 68,
+      "sourceWeightScore": 67
+    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -953,7 +1069,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 64,
+      "coverageScore": 63,
       "precisionScore": 47,
       "sourceWeightScore": 52
     },
@@ -1057,7 +1173,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 49,
-      "coverageScore": 27,
+      "coverageScore": 26,
       "precisionScore": 48,
       "sourceWeightScore": 46
     },
@@ -1162,118 +1278,6 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 44
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 101,
-      "uniqueDeals": 94,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 13,
-      "fresh7dCount": 90,
-      "viennaCount": 90,
-      "foodDrinkCount": 67,
-      "promoCount": 49,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Jetzt kostenlose Erstberatung vereinbaren – Link in der Bio oder 02846 256.",
-        "YOUR FREE FOOD",
-        "30 % auf den gesamten Konsum für jede reservierte Gruppe ✨ Schick das deiner Crew"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-17T17:40:41.007Z",
-        "finishedAt": "2026-12-17T17:46:07.861Z",
-        "observedAt": "2026-12-17T17:46:07.861Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 183,
-          "freshlyVerified": 12,
-          "retained": 89,
-          "newCollectorIds": 5
-        },
-        "lastSuccessfulAt": "2026-12-17T16:37:47.407Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 5,
-        "currentVienna": null,
-        "confirmedSlack": 4,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 100,
-        "confirmedApproved": 11,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 53
-        },
-        {
-          "value": "shopping",
-          "count": 24
-        },
-        {
-          "value": "kaffee",
-          "count": 12
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 64
-        },
-        {
-          "value": "gratis",
-          "count": 32
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 54,
-      "coverageScore": 82,
-      "precisionScore": 68,
-      "sourceWeightScore": 61
     },
     {
       "sourceKey": "joe",
@@ -1659,7 +1663,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 46,
       "sourceWeightScore": 35
     },
@@ -1799,7 +1803,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 26,
+      "coverageScore": 25,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
