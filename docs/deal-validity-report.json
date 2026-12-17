@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T21:20:55.571Z",
+  "generatedAt": "2026-12-17T21:52:21.605Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 60,
-    "allowed": 2,
+    "total": 61,
+    "allowed": 3,
     "blocked": 58,
-    "warnings": 2,
+    "warnings": 3,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 9,
@@ -138,10 +138,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 11,
-        "allowed": 0,
+        "total": 12,
+        "allowed": 1,
         "blocked": 11,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 2,
           "kein konkreter Deal": 5,
@@ -193,36 +193,55 @@
   },
   "allowed": [
     {
-      "id": "meta-ig-17948429652385914",
-      "title": "4 notti a Vienna con 400 € a persona?",
-      "brand": "Instagram",
+      "id": "meta-ig-18105057128439085",
+      "title": "⏱️🥙 Vom 25. bis 31. Dezember gibt's bei uns jeden Tag 50 Gratis-Döner",
+      "brand": "Döner",
       "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/reel/DhEGsXNoTP8/",
+      "url": "https://www.instagram.com/p/DhEIdNclZ1u/",
       "reasons": [],
       "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "startet am 2026-12-25"
       ],
-      "sourceDate": "2026-12-17T21:06:08.000Z",
+      "sourceDate": "2026-12-17T21:21:33.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 0,
-      "expiryDate": "2026-12-20T21:14:13.533Z",
-      "expirySource": "deal.structured",
+      "expiryDate": "2026-12-31",
+      "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "meta-ig-18123415718072240",
-      "title": ", gratis im App Store",
-      "brand": "Whipz",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/reel/DhEFkRoCmmS/",
+      "id": "meta-ig-18111147164363401",
+      "title": "Gratis Mittagsmenü ab 10 Stempeln mit der digitalen Stempelkarte.",
+      "brand": "@origami_sushi_house",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/Dg9zVyiiLok/",
       "reasons": [],
       "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-17T20:56:18.000Z",
+      "sourceDate": "2026-12-15T10:21:35.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18434218429150536",
+      "title": "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!",
+      "brand": "Stammkunden",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhD-9Pnoc_R/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Einlöseanleitung gehört in die Details; Produkt und Vorteil als Titel verwenden; Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-17T19:58:32.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 0,
-      "expiryDate": "2026-12-20T21:14:13.533Z",
+      "expiryDate": "2026-12-20T21:23:52.419Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     }
@@ -1346,8 +1365,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-17",
-    "input": 195,
-    "selected": 60,
+    "input": 196,
+    "selected": 61,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1362,23 +1381,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50160090850",
-    "headSha": "1c358caaf006faad8157d713776abe976a6af131",
-    "checkoutSha": "1c358caaf006faad8157d713776abe976a6af131",
+    "runId": "50166130402",
+    "headSha": "378785c0cc91d3078776f980b90d1ed4c32e87cd",
+    "checkoutSha": "378785c0cc91d3078776f980b90d1ed4c32e87cd",
     "triggeringRun": {
-      "runId": "50158938817",
-      "headSha": "5d44ef2b5537e3b5f3f609b0551823baa93985ff",
-      "event": "schedule",
+      "runId": "50160775299",
+      "headSha": "e15107b1ab526244cb671a7d87176ba2d83dcf36",
+      "event": "workflow_dispatch",
       "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-17T21:13:00.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50158938817"
+      "startedAt": "2026-12-17T21:22:33.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50160775299"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50160090850"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50166130402"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T21:20:57.188Z",
+    "checkedAt": "2026-12-17T21:52:25.382Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -1476,7 +1495,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T21:20:57.189Z",
+    "checkedAt": "2026-12-17T21:52:25.382Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
