@@ -1,29 +1,22 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-17T15:19:06.513Z",
+  "checkedAt": "2026-12-17T17:15:25.434Z",
   "beforeCount": 88,
   "afterCount": 88,
   "hidden": [],
   "corrected": [
     {
-      "id": "instagram-ai-63a9e99b112b",
+      "id": "meta-ig-18026012570956740",
       "fields": [
         "description"
       ],
       "models": {
-        "editor": "gpt-6.2-sol",
-        "review": "gpt-6.2-sol"
+        "editor": "gpt-6.2-astra",
+        "review": "gpt-6.2-astra"
       },
       "reasoningEffort": "max",
       "reasoningMode": "pro",
       "method": "source-grounded-draft-and-verification"
-    },
-    {
-      "id": "meta-ig-18190492012418024",
-      "fields": [
-        "photoUrl"
-      ],
-      "method": "reviewed-photo-subject-changed"
     }
   ],
   "review": [
@@ -37,13 +30,6 @@
     },
     {
       "id": "power-food-84e29363984e",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
-        "description"
-      ]
-    },
-    {
-      "id": "meta-ig-18026012570956740",
       "reason": "copy-needs-grounded-review",
       "fields": [
         "description"
@@ -103,12 +89,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "eligible": false,
-        "action": "retained",
-        "reason": "ongoing-extended-or-uncertain"
       },
       {
         "id": "meta-ig-18100814795657882",
@@ -300,7 +280,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -561,6 +541,12 @@
         "reason": "ongoing-extended-or-uncertain"
       },
       {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
+      },
+      {
         "id": "top-6",
         "eligible": false,
         "action": "retained",
@@ -599,13 +585,13 @@
     ]
   },
   "ai": {
-    "attempted": 3,
+    "attempted": 1,
     "corrected": 1,
     "deferred": 0,
-    "readyForModel": 3,
+    "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -622,15 +608,6 @@
       "lastAttemptAt": null
     },
     {
-      "id": "power-food-84e29363984e",
-      "fields": [
-        "description"
-      ],
-      "reason": "no-safe-patch",
-      "nextAttemptAt": "2026-12-18T15:19:06.513Z",
-      "lastAttemptAt": "2026-12-17T15:19:06.513Z"
-    },
-    {
       "id": "power-0aa5d59bb565",
       "fields": [
         "title",
@@ -641,22 +618,22 @@
       "lastAttemptAt": null
     },
     {
-      "id": "meta-ig-18026012570956740",
+      "id": "power-food-84e29363984e",
       "fields": [
         "description"
       ],
-      "reason": "no-safe-patch",
+      "reason": "model-cooldown",
       "nextAttemptAt": "2026-12-18T15:19:06.513Z",
       "lastAttemptAt": "2026-12-17T15:19:06.513Z"
     },
     {
-      "id": "instagram-ai-63a9e99b112b",
+      "id": "meta-ig-18026012570956740",
       "fields": [
         "description"
       ],
       "reason": "completed",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-17T15:19:06.513Z"
+      "lastAttemptAt": "2026-12-17T17:15:25.434Z"
     }
   ],
   "titleAudit": {
