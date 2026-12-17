@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T08:54:36.490Z",
+  "generatedAt": "2026-12-17T08:56:52.991Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -137,7 +137,7 @@
     },
     "deals-pending-meta-instagram.json": {
       "deals": 94,
-      "candidates": 0
+      "candidates": 1
     },
     "deals-pending-power.json": {
       "deals": 43,
@@ -172,8 +172,8 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 2,
-  "candidateAccounts": 2,
+  "candidatePosts": 3,
+  "candidateAccounts": 3,
   "skippedAccountCooldowns": 0,
   "selectedAccounts": [
     {
@@ -183,12 +183,21 @@
     {
       "username": "philly.vienna",
       "candidates": 1
+    },
+    {
+      "username": "augenweide.wien",
+      "candidates": 1
     }
   ],
-  "fetchedPosts": 50,
-  "exactMatches": 2,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "dahabdoener",
+      "message": "Instagram shared quota paused: rolling-hour budget exhausted"
+    }
+  ],
   "accountFailures": {
     "lisa.invienna": {
       "count": 1,
@@ -199,20 +208,26 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 2,
-    "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 61,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: rolling-hour budget exhausted",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-17T09:02:38.251Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "budget"
   },
-  "blockedEvidencePosts": 172,
-  "unmatchedCandidatePosts": 0,
-  "message": "2/2 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "globalError": {
+    "username": "dahabdoener",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: rolling-hour budget exhausted"
+  },
+  "blockedEvidencePosts": 167,
+  "unmatchedCandidatePosts": 3,
+  "message": "0/3 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
