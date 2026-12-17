@@ -1,5 +1,6 @@
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
+import { retryAfterAt } from './source-http-policy.js';
 import { currentOriginalOffer, graphOriginalRecord } from './current-original-offer.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
@@ -2104,7 +2105,78 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
     taggedAttempted,
     coverage,
     requestBudget: budget.stats,
+    graphFetch: budget.fetch,
     globalError,
+  };
+}
+
+// Reuse the collector's actual request ledger, including the underlying
+// shared quota and its post-admission timeout. Only fixed fields escape
+// this boundary, never Graph error messages or authenticated URLs.
+function mediaRefreshAccess(config, graph, quota) {
+  const budget = graph.requestBudget;
+  let stopped = null;
+  let queue = Promise.resolve();
+  const available = () => !stopped && !graph.globalError && !quota?.stopped
+    && !budget.stopped && budget.requests < budget.maxRequests;
+  const fail = (status, code, scope = 'provider', retryAt = '') => {
+    const until = Math.max(Date.parse(retryAt) || 0, Date.parse(quota?.retryAt) || 0);
+    const error = Object.assign(new Error('Graph media refresh unavailable'), {
+      status, code, mediaRefreshScope: scope,
+      ...(until && { mediaRetryAt: new Date(until).toISOString() }),
+    });
+    if (scope === 'provider') stopped = error;
+    throw error;
+  };
+  const refresh = async entry => {
+    if (stopped) throw stopped;
+    if (graph.globalError) {
+      fail(0, graph.globalError.code === 'SCAN_BUDGET' ? 'SCAN_BUDGET' : 'UNAVAILABLE',
+        'provider', graph.globalError.retryAt);
+    }
+    if (quota?.stopped || budget.stopped) fail(0, 'SCAN_BUDGET');
+    const id = String(entry?.item?.id || '');
+    if (!/^\d+$/.test(id)) fail(0, 'INVALID_MEDIA_ID');
+    const url = new URL(`https://graph.facebook.com/${config.graphVersion}/${id}`);
+    url.searchParams.set('access_token', config.instagramAccessToken);
+    url.searchParams.set('fields', 'id,media_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}');
+    let response, payload, retryAt = '';
+    try {
+      // The budget wrapper rejects exhausted runs before touching shared
+      // storage. No transport retry or second budget reservation here.
+      response = await fetchWithGraphRequestTimeout(graph.graphFetch, url.toString(),
+        { headers: { Accept: 'application/json' } }, config.requestTimeoutMs);
+      const header = response.headers.get('retry-after');
+      if (header != null) {
+        const received = new Date();
+        const value = header.trim();
+        const elapsed = /^0+$/.test(value) || (new Date(value).toUTCString() === value && Date.parse(value) <= +received);
+        if (!elapsed) retryAt = retryAfterAt(value, received) || new Date(+received + 86400000).toISOString();
+      }
+      payload = await response.json();
+    } catch (error) {
+      fail(response?.status || 0, error?.code === 'SCAN_BUDGET' ? 'SCAN_BUDGET' : 'UNAVAILABLE', 'provider', retryAt);
+    }
+    const error = payload?.error;
+    if (response.status === 200 && !error && !retryAt && payload?.id === id
+      && (payload.media_url || payload.thumbnail_url || payload.children?.data?.length)) return payload;
+    const code = Number.isSafeInteger(error?.code) ? error.code : 0;
+    const missing = code === 803 || (code === 100 && (error.error_subcode === 33
+      || String(error.message || '').startsWith(`Unsupported get request. Object with ID '${id}'`)));
+    const local = response.status === 400 && missing && !error.is_transient
+      && !response.headers.has('retry-after') && !budget.stopped && !quota?.stopped;
+    fail(response.status, code, local ? 'item' : 'provider', retryAt);
+  };
+  return {
+    available,
+    get stopped() { return stopped; },
+    // Concurrent OCR workers must see a preceding provider refusal before
+    // starting another refresh, even when it did not include HTTP 429.
+    refreshMediaItem(entry) {
+      const result = queue.then(() => refresh(entry));
+      queue = result.catch(() => {});
+      return result;
+    },
   };
 }
 
@@ -2592,12 +2664,16 @@ export async function runMetaInstagramCollector(options = {}) {
     report.sources.adLibrary.accepted += 1;
     if (!previousAcceptedSeenIds[normalized.deal.id]) report.sources.adLibrary.newAccepted += 1;
   };
+  let refreshRetryAt = '';
   const scanAds = async () => {
-    if (fetchImpl.quotaStats?.stopped) {
+    // Explicit provider deadlines also apply to this host's next phase,
+    // including statuses other than 429 that do not stop the shared quota.
+    if (fetchImpl.quotaStats?.stopped || Date.parse(refreshRetryAt) > Date.now()) {
       Object.assign(report.sources.adLibrary, {
-        status: 'degraded', budgetDeferred: true, retryAt: fetchImpl.quotaStats.retryAt || null,
-        sharedQuota: fetchImpl.quotaStats,
-        coverage: { requests: 0, sharedRequestsUsed: 0, stopReason: 'shared-quota-before-ads' },
+        status: 'degraded', budgetDeferred: true, retryAt: refreshRetryAt || fetchImpl.quotaStats?.retryAt || null,
+        sharedQuota: fetchImpl.quotaStats || null,
+        coverage: { requests: 0, sharedRequestsUsed: 0, stopReason: fetchImpl.quotaStats?.stopped
+          ? 'shared-quota-before-ads' : 'graph-retry-after-before-ads' },
       });
       return;
     }
@@ -2711,10 +2787,11 @@ export async function runMetaInstagramCollector(options = {}) {
       && report.sources.instagramGraph.status === 'ok') report.sources.instagramGraph.status = 'degraded';
     // Organic media refreshes use the same quota as discovery and must finish
     // before lower-priority advertising queries consume the remaining capacity.
+    const refresh = mediaRefreshAccess(config, result, fetchImpl.quotaStats);
     const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(result.raw, config, now, {
       cache: state?.mediaEvidence,
       prioritizeOffers: true,
-      allowExtra: () => !result.requestBudget.stopped && !result.globalError
+      allowExtra: () => refresh.available()
         && fetchImpl.quotaStats?.stopped === false && Date.now() < adDeadline - 60000,
       evidenceReason: (entry, evidence) => normalizeGraphMediaItem(
         { ...entry.item, _mediaEvidence: evidence }, entry.context, config, now).rejection,
@@ -2724,14 +2801,7 @@ export async function runMetaInstagramCollector(options = {}) {
       execFileImpl: options.execFileImpl,
       tools: options.mediaTools,
       analyzeItem: options.analyzeMediaItem,
-      refreshMediaItem: async (entry) => {
-        if (!/^\d+$/.test(String(entry.item?.id || ''))) return null;
-        const url = new URL(`https://graph.facebook.com/${config.graphVersion}/${entry.item.id}`);
-        url.searchParams.set('access_token', config.instagramAccessToken);
-        url.searchParams.set('fields', 'id,media_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}');
-        const response = await fetchMetaJson(url.toString(), { ...config, maxRetries: 0 }, fetchImpl);
-        return response.payload;
-      },
+      refreshMediaItem: refresh.refreshMediaItem,
       classifyOcr: options.classifyOcr,
       shouldAnalyzeEntry: (entry) => {
         if (entry.context?.account?.graphRotationReplacement) return false;
@@ -2739,6 +2809,14 @@ export async function runMetaInstagramCollector(options = {}) {
         return !decision.deal && ['missing-text', 'no-concrete-offer', 'general-recommendation', 'missing-vienna-evidence', 'media-ai-required-for-ocr-offer', 'media-ai-required-for-combined-offer'].includes(decision.rejection);
       },
     });
+    refreshRetryAt = refresh.stopped?.mediaRetryAt || '';
+    if (refresh.stopped || (media.report.mediaRefreshAttempts && (result.requestBudget.stopped || fetchImpl.quotaStats?.stopped))) {
+      const source = report.sources.instagramGraph;
+      if (source.status === 'ok') source.status = 'degraded';
+      if (result.requestBudget.stopped || fetchImpl.quotaStats?.stopped || refresh.stopped?.code === 'SCAN_BUDGET') {
+        source.budgetDeferred = true;
+      }
+    }
     nextState.mediaEvidence = media.cache;
     nextState.mediaBacklog = media.backlog || nextState.mediaBacklog;
     if (Number(media.report.aiCalls) > 0) {

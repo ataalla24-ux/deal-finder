@@ -25,7 +25,7 @@ export function canExtendMediaRun({ config, report, deadline, now, maxAttempts, 
   return config.mediaMaxPostsPerRun === 48 && report.analyzed >= 48
     && report.analyzed < Math.min(60, 48 + Number(config.mediaFlexPosts || 0))
     && report.ocrAvailable && !report.aiCircuit && !report.providerPaused
-    && !report.runtimeDeferred && !report.mediaRefreshAttempts
+    && !report.runtimeDeferred && !report.mediaRefreshBlocked
     && report.downloadAttempts + maxAttempts <= 48 * config.mediaMaxAssetsPerPost
     && Number.isFinite(deadline) && deadline - now >= 45000
     && allowExtra?.() === true;

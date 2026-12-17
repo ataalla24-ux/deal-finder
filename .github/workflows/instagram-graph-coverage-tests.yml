@@ -240,7 +240,7 @@ jobs:
           npm run test:meta-recall
           npm run test:discovery-watchdog
           npm run test:instagram-media-evidence
-          node --test scripts/test-instagram-media-{backlog-policy,identity,queue}.mjs scripts/test-instagram-week.mjs
+          node --test scripts/test-instagram-media-{backlog-policy,cache,flex,graph-limit,identity,queue,selection}.mjs scripts/test-instagram-week.mjs
           npm run test:social-food-audit
           npm run test:social-food-slack-review
           npm run test:instagram-food-discovery

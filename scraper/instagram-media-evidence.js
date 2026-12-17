@@ -9,6 +9,8 @@ import {
   mediaAnalysisIdentity, mediaFileDigest, previousMediaAnalysis, sameMediaIdentity, sealMediaDecision,
 } from './instagram-media-identity.js';
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
+import { pruneMediaCache } from './instagram-media-cache.js';
+import { planMediaSelection, orderExtraOcr } from './instagram-media-selection.js';
 import { canExtendMediaRun, offerRank } from './instagram-media-order.js';
 import { mergeMediaBacklog, saveMediaBacklog, mediaRetryDeferred, noteMediaAttempt } from './instagram-media-backlog.js';
 import { extractActiveOfferWindow } from './instagram-ai-validity-utils.js';
@@ -17,7 +19,6 @@ import { freeCreditOpenAiFetch, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budg
 
 const execFileAsync = promisify(execFile);
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MEDIA_CACHE_LIMIT = 600;
 
 function cleanText(value, max = 4000) {
   return String(value || '')
@@ -796,19 +797,16 @@ export function mediaContentKey(item) {
 }
 
 export function reusableOcrEvidence(cached, item, now) {
-  const capturedAt = finiteDateMs(cached?.ocrAnalyzedAt || cached?.analyzedAt);
+  const last = finiteDateMs(cached?.analyzedAt);
+  const capturedAt = cached && Object.hasOwn(cached, 'ocrAnalyzedAt') ? finiteDateMs(cached.ocrAnalyzedAt) : last;
   return cached?.contentKey === mediaContentKey(item)
     && extractInstagramMediaAssets(item).length > 0
-    && Boolean(cleanText(cached.ocrText)) && !(cached.errors || []).length && !(cached.warnings || []).length
-    && capturedAt >= +now - DAY_MS && capturedAt <= +now;
-}
-
-function pruneMediaCache(cache, now, ttlDays) {
-  const cutoff = now.getTime() - ttlDays * DAY_MS;
-  return Object.fromEntries(Object.entries(cache || {})
-    .filter(([, value]) => finiteDateMs(value?.analyzedAt) >= cutoff)
-    .sort((left, right) => finiteDateMs(left[1]?.analyzedAt) - finiteDateMs(right[1]?.analyzedAt))
-    .slice(-MEDIA_CACHE_LIMIT));
+    && typeof cached.ocrText === 'string' && Boolean(cleanText(cached.ocrText))
+    && !cached.aiFailure && !cached.aiError
+    && !cached.mediaRetryAt && !cached.retryableFailure
+    && Array.isArray(cached.errors) && !cached.errors.length
+    && Array.isArray(cached.warnings) && !cached.warnings.length
+    && capturedAt >= +now - DAY_MS && capturedAt <= last && last <= +now;
 }
 
 async function mapWithConcurrency(items, limit, worker) {
@@ -846,8 +844,10 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const reuseText = new Set();
   const prioritize = options.prioritizeOffers === true;
   let extending = false;
-  const deadline = options.deadline ?? Date.now() + 8 * 60000;
-  const cache = pruneMediaCache(options.cache, now, config.mediaCacheTtlDays);
+  const startedAt = Date.now();
+  const deadline = options.deadline ?? startedAt + 8 * 60000;
+  const pendingIds = new Set(safeEntries.map(entry => mediaId(entry?.item)));
+  const cache = pruneMediaCache(options.cache, now, config.mediaCacheTtlDays, pendingIds);
   const llmConfigured = Boolean(config.mediaLlmEnabled && config.openAiApiKey);
   const visionConfigured = Boolean(config.mediaVisionEnabled && llmConfigured);
   const mediaAnalysisEnabled = Boolean(config.mediaOcrEnabled || visionConfigured);
@@ -900,6 +900,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     runtimeDeferred: 0,
     mediaRefreshAttempts: 0,
     mediaRefreshRecovered: 0,
+    mediaRefreshItemFailures: 0,
+    mediaRefreshBlocked: false,
+    extraOcrSkippedForSize: 0,
   };
   const finish = () => {
     const pending = saveMediaBacklog(safeEntries, cache, now, config, options.shouldAnalyzeEntry,
@@ -909,7 +912,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     report.contentReused = audit.contentReusedIds.length;
     report.backlogPending = pending.length;
     report.backlogOldestAt = pending.map((entry) => entry.mediaQueuedAt).sort()[0] || null;
-    return { entries: safeEntries, cache: pruneMediaCache(cache, now, config.mediaCacheTtlDays), backlog: pending, report };
+    const retained = pruneMediaCache(cache, now, config.mediaCacheTtlDays, new Set(pending.map(entry => mediaId(entry.item))));
+    return { entries: safeEntries, cache: retained, backlog: pending, report };
   };
   if (!mediaAnalysisEnabled) return finish();
 
@@ -959,7 +963,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       && now.getTime() >= (finiteDateMs(cached.aiFailure?.retryAt) || finiteDateMs(cached.analyzedAt) + 30 * 60 * 1000);
     const aiRetryDue = aiRetryReady && llmConfigured && config.mediaLlmMaxCallsPerRun > 0;
     if (aiRetryReady && !aiRetryDue) report.aiRetryBudgetDeferred += 1;
-    const ocrRetryDue = cached && !cached.ai?.isDeal && (cached.warnings || []).some((warning) => /tesseract timeout/i.test(warning))
+    const ocrRetryDue = cached && !cached.ai?.isDeal && Array.isArray(cached.warnings) && cached.warnings.some((warning) => /tesseract timeout/i.test(warning))
       && now.getTime() - finiteDateMs(cached.analyzedAt) >= 6 * 60 * 60 * 1000;
     if (cached && (cached.awaitingVerification || sourceChanged || retryableMediaEvidence(cached) || aiRetryDue || ocrRetryDue)) {
       if (!sourceChanged && aiRetryDue && !ocrRetryDue && reusableOcrEvidence(cached, entry.item, now)) {
@@ -997,22 +1001,24 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     const hint = cached?.contentKey === mediaContentKey(entry.item) ? cached : null;
     const rank = prioritize ? offerRank(entry, hint, now) : 0;
     const retry = hint?.aiPending && !reusableOcr.has(id) && rank < 6;
+    // Previously tried, no longer cached and no concrete offer: prefer
+    // unseen peers. The independent oldest-first share still retries them.
+    const recheck = prioritize && entry.mediaLastAttemptAt && !hint && rank < 6;
     const age = (+now - (finiteDateMs(entry.mediaLastAttemptAt || entry.mediaQueuedAt) || +now)) / 3600000;
-    return [entry, entryMediaPriority(entry, now) + Math.min(20, Math.max(0, age))
-      + rank * 40 - (prioritize && retry ? 90 : 0)];
+    // Within a comparable offer tier, use clean pending text while it is
+    // fresh. Its age is always measured from the original OCR, never a retry.
+    const saved = prioritize && reusableOcr.get(id);
+    const reuseBonus = saved && rank >= 6
+      ? 12 + Math.floor((+now - finiteDateMs(saved.ocrAnalyzedAt || saved.analyzedAt)) / 3600000) : 0;
+    return [entry, entryMediaPriority(entry, now) + reuseBonus + Math.min(20, Math.max(0, age))
+      + rank * 40 - (prioritize && retry ? 90 : recheck ? 35 : 0)];
   }));
   const ranked = uncached.sort((left, right) => scores.get(right) - scores.get(left));
-  const explorationSlots = config.mediaMaxPostsPerRun >= 10 ? Math.max(1, Math.floor(config.mediaMaxPostsPerRun * 0.1)) : 0;
-  const prioritySlots = config.mediaMaxPostsPerRun - explorationSlots;
-  const planned = ranked.slice(0, prioritySlots);
-  const oldest = ranked.slice(prioritySlots)
-    .sort((a, b) => finiteDateMs(a.mediaLastAttemptAt || a.mediaQueuedAt) - finiteDateMs(b.mediaLastAttemptAt || b.mediaQueuedAt));
-  planned.push(...oldest.slice(0, explorationSlots));
-  // Only entries that passed every eligibility check above can take a
-  // vacated slot. Keep both the ranked order and the oldest-first share.
-  const standby = new Set(report.ocrAvailable
-    ? ranked.slice(prioritySlots).filter(entry => !reusableOcr.has(mediaId(entry.item))) : []);
-  for (const entry of planned) standby.delete(entry);
+  const { planned, standbyOrder, prioritySlots, oldest } = planMediaSelection({
+    ranked, now, maxPosts: config.mediaMaxPostsPerRun, reusableOcr,
+    maxAgeDays: config.maxOrganicAgeWithExpiryDays,
+  });
+  const standby = new Set(report.ocrAvailable ? standbyOrder : []);
   const selected = [];
   const analyzeItem = options.analyzeItem || analyzeInstagramMediaItem;
   const readMedia = async (entry, mediaConfig, savedOcr = null, deferVision = false) => {
@@ -1032,25 +1038,43 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       }
     };
     let result = await analyze();
-    if (!extending && !result.mediaRetryAt && options.refreshMediaItem && report.mediaRefreshAttempts < 4 && Date.now() < deadline
+    if (!extending && !result.mediaRetryAt && !report.mediaRefreshBlocked && !report.providerPaused
+      && options.refreshMediaItem && report.mediaRefreshAttempts < 4 && Date.now() < deadline
       && (result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) {
       report.mediaRefreshAttempts += 1;
       try {
         const refreshed = await options.refreshMediaItem(entry);
-        if (refreshed && String(refreshed.id) === String(entry.item.id)) {
+        if (!refreshed || String(refreshed.id) !== String(entry.item.id)) {
+          report.mediaRefreshBlocked = true;
+        } else {
           for (const key of ['media_url', 'thumbnail_url', 'children', 'media_type']) {
             if (refreshed[key]) entry.item[key] = refreshed[key];
             else delete entry.item[key];
           }
           await result.dispose?.();
           const first = result;
-          result = await analyze();
-          result.downloadAttempts = Number(first.downloadAttempts || 0) + Number(result.downloadAttempts || 0);
-          result.downloadRetries = Number(first.downloadRetries || 0) + Number(result.downloadRetries || 0);
+          const replacement = await analyze();
+          result = { ...replacement,
+            downloadAttempts: Number(first.downloadAttempts || 0) + Number(replacement.downloadAttempts || 0),
+            downloadRetries: Number(first.downloadRetries || 0) + Number(replacement.downloadRetries || 0),
+          };
           if ((result.imageCount || result.videoFrameCount || result.ocrText)
             && !(result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) report.mediaRefreshRecovered += 1;
         }
-      } catch { report.warnings.push('media-url-refresh-unavailable'); }
+      } catch (error) {
+        // Only a positively identified object-level Graph failure may leave
+        // unrelated work eligible. Unknown failures do not grant capacity.
+        if (error?.mediaRefreshScope === 'item' && !error.mediaRetryAt) {
+          report.mediaRefreshItemFailures += 1;
+        } else {
+          report.mediaRefreshBlocked = true;
+          if (error?.mediaRetryAt) {
+            report.providerPaused = true;
+            result = { ...result, mediaRetryAt: error.mediaRetryAt };
+          }
+        }
+        report.warnings.push('media-url-refresh-unavailable');
+      }
     }
     return result;
   };
@@ -1322,7 +1346,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         message: evidence.aiError,
         code: error?.code || 'unclassified',
         haltBatch: error?.haltBatch === true,
-        retryAt: new Date(now.getTime() + (Number(error?.retryAfterMs) || 30 * 60 * 1000)).toISOString(),
+        retryAt: new Date(+now + Math.max(0, Date.now() - startedAt)
+          + (Number(error?.retryAfterMs) || 30 * 60 * 1000)).toISOString(),
       };
       if (evidence.aiFailure.haltBatch) { circuit = evidence.aiFailure; report.aiCircuit = circuit; }
       report.errors.push(evidence.aiError);
@@ -1338,13 +1363,18 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   // no model calls and no extension of the existing media deadline.
   extending = true;
   const flexAt = Date.now();
-  for (const entry of standby) {
+  for (const entry of orderExtraOcr(standby, now, config.maxOrganicAgeWithExpiryDays)) {
     if (circuit || report.providerPaused) break;
     if (entry.mediaLastAttemptAt || cache[mediaId(entry.item)]) continue;
     const slots = Math.min(config.mediaMaxAssetsPerPost, extractInstagramMediaAssets(entry.item).length);
     const attempts = slots * mediaHeaderAttempts(config, entry.item.permalink).length;
-    if (!canExtendMediaRun({ config, report, deadline, now: Date.now(), maxAttempts: attempts,
-      allowExtra: options.allowExtra })) break;
+    const limits = { config, report, deadline, now: Date.now(), allowExtra: options.allowExtra };
+    if (!canExtendMediaRun({ ...limits, maxAttempts: 1 })) break;
+    // Do not truncate a carousel. A later single image may still fit.
+    if (!slots || report.downloadAttempts + attempts > 48 * config.mediaMaxAssetsPerPost) {
+      report.extraOcrSkippedForSize += 1;
+      continue;
+    }
     const result = await analyze(entry);
     if (!result) break;
     if (result.runtimeDeferred) {
