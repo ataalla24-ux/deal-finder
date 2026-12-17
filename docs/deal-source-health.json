@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T15:49:50.931Z",
+  "generatedAt": "2026-12-17T15:59:32.890Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -597,10 +597,16 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 517,
-    "uniqueCandidates": 499,
-    "distinctCandidates": 508,
-    "duplicateClusters": 9,
+    "uniqueCandidates": 501,
+    "distinctCandidates": 509,
+    "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 69,
+        "totalDeals": 104
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -662,14 +668,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 82,
+        "coverageScore": 83,
         "totalDeals": 104,
-        "fresh1dCount": 13
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 63,
+        "coverageScore": 62,
         "totalDeals": 92,
         "fresh1dCount": 0
       },
@@ -731,7 +737,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
+        "sourceWeightScore": 67,
         "totalDeals": 104
       },
       {
@@ -825,7 +831,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -833,6 +838,113 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 104,
+      "uniqueDeals": 98,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 14,
+      "fresh7dCount": 91,
+      "viennaCount": 95,
+      "foodDrinkCount": 74,
+      "promoCount": 55,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
+        "Bei direkter telefonischer Bestellung gibt’s eine Pepsi GRATIS dazu!",
+        "10 % Gutscheinbonus"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-17T15:49:28.349Z",
+        "finishedAt": "2026-12-17T15:58:09.000Z",
+        "observedAt": "2026-12-17T15:58:09.000Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 124,
+          "freshlyVerified": 13,
+          "retained": 91,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-17T15:58:09.000Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 95,
+        "confirmedApproved": 10,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 59
+        },
+        {
+          "value": "shopping",
+          "count": 20
+        },
+        {
+          "value": "kaffee",
+          "count": 13
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 71
+        },
+        {
+          "value": "gratis",
+          "count": 29
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 69,
+      "missionFitScore": 54,
+      "coverageScore": 83,
+      "precisionScore": 68,
+      "sourceWeightScore": 67
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1046,7 +1158,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 63,
+      "coverageScore": 62,
       "precisionScore": 47,
       "sourceWeightScore": 52
     },
@@ -1155,114 +1267,6 @@
       "sourceWeightScore": 46
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 104,
-      "uniqueDeals": 97,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 13,
-      "fresh7dCount": 90,
-      "viennaCount": 95,
-      "foodDrinkCount": 74,
-      "promoCount": 55,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Bei direkter telefonischer Bestellung gibt’s eine Pepsi GRATIS dazu!",
-        "10 % Gutscheinbonus",
-        "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-17T14:40:05.418Z",
-        "finishedAt": "2026-12-17T14:44:42.038Z",
-        "observedAt": "2026-12-17T14:44:42.038Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 60,
-          "freshlyVerified": 6,
-          "retained": 98,
-          "newCollectorIds": 4
-        },
-        "lastSuccessfulAt": "2026-12-17T13:35:42.995Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 4,
-        "currentVienna": null,
-        "confirmedSlack": 3,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 96,
-        "confirmedApproved": 10,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 59
-        },
-        {
-          "value": "shopping",
-          "count": 20
-        },
-        {
-          "value": "kaffee",
-          "count": 13
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 70
-        },
-        {
-          "value": "gratis",
-          "count": 29
-        },
-        {
-          "value": "freebie",
-          "count": 5
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 54,
-      "coverageScore": 82,
-      "precisionScore": 68,
-      "sourceWeightScore": 61
-    },
-    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1367,9 +1371,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
       "totalDeals": 5,
-      "uniqueDeals": 3,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 4,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
       "fresh7dCount": 4,
       "viennaCount": 5,
@@ -1408,8 +1412,8 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
       "fresh1dRate": 0,
       "fresh7dRate": 0.8,
       "viennaRate": 1,
@@ -1440,14 +1444,13 @@
       "issues": [
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "hohe Überschneidung mit anderen Quellen"
+        "geringe Food-/Drink-Relevanz"
       ],
       "healthScore": 50,
       "missionFitScore": 33,
       "coverageScore": 11,
-      "precisionScore": 52,
-      "sourceWeightScore": 37
+      "precisionScore": 54,
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "firecrawl2",
