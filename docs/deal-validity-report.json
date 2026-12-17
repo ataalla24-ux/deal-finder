@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-17T02:25:37.587Z",
+  "generatedAt": "2026-12-17T02:34:08.583Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 64,
+    "total": 63,
     "allowed": 0,
-    "blocked": 64,
+    "blocked": 63,
     "warnings": 0,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
@@ -27,7 +27,7 @@
       "nicht eindeutig in Wien": 9,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
-      "älter als 7 Tage (2026-12-04)": 3,
+      "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
       "ausgeschlossene Quelle (gastro.news)": 1,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 1,
@@ -38,7 +38,7 @@
     },
     "reasonCategoryCounts": {
       "sonstiges": 10,
-      "älter als 7 Tage": 28,
+      "älter als 7 Tage": 27,
       "ausgeschlossene Quelle": 13,
       "kein konkreter Deal": 11,
       "ungültige URL": 15,
@@ -175,14 +175,13 @@
         }
       },
       "vienna-merchant-website": {
-        "total": 2,
+        "total": 1,
         "allowed": 0,
-        "blocked": 2,
+        "blocked": 1,
         "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
-          "sonstiges": 1,
-          "älter als 7 Tage": 1
+          "sonstiges": 1
         }
       },
       "Wien Deals Combined Graph": {
@@ -1382,23 +1381,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "merchant-web-bafe7ec4243365fd2b89",
-      "title": "10 Pickerl.1 Döner gratis.",
-      "brand": "mit Alles",
-      "source": "vienna-merchant-website",
-      "url": "https://mitalles.at/",
-      "reasons": [
-        "älter als 7 Tage (2026-12-04)"
-      ],
-      "warnings": [],
-      "sourceDate": "2026-12-04T11:00:00.000Z",
-      "sourceDateSource": "url.publicationDate",
-      "sourceAgeDays": 13,
-      "expiryDate": "",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "meta-ig-18132103936867423",
       "title": "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken",
       "brand": "Advent",
@@ -1420,8 +1402,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-17",
-    "input": 333,
-    "selected": 64,
+    "input": 332,
+    "selected": 63,
     "skipped": 269,
     "counts": {
       "directoryOnly": 132,
@@ -1437,16 +1419,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "49958942003",
-    "headSha": "ae8ca13901826c7fb8683d1437ec5a316bfe38c1",
-    "checkoutSha": "ae8ca13901826c7fb8683d1437ec5a316bfe38c1",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "49960128166",
+    "headSha": "ee589a75a56839282059354660149a2cd58fd059",
+    "checkoutSha": "ee589a75a56839282059354660149a2cd58fd059",
+    "triggeringRun": {
+      "runId": "49959070660",
+      "headSha": "ae8ca13901826c7fb8683d1437ec5a316bfe38c1",
+      "event": "schedule",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-17T02:24:55.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49959070660"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49958942003"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/49960128166"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T02:25:37.614Z",
+    "checkedAt": "2026-12-17T02:34:08.613Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -1501,7 +1490,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T02:25:37.615Z",
+    "checkedAt": "2026-12-17T02:34:08.620Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
