@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildConfig, loadAccountCatalog, normalizeGraphMediaItem } from '../scraper/meta-instagram-deals.js';
+import { buildConfig, loadAccountCatalog, normalizeGraphMediaItem, retainMetaOutbox } from '../scraper/meta-instagram-deals.js';
 import { enrichInstagramGraphMedia, mediaContentKey } from '../scraper/instagram-media-evidence.js';
+import { normalizeDeal } from '../scraper/slack-notify.js';
+import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
 import { canExtendMediaRun } from '../scraper/instagram-media-order.js';
 
 const now = new Date('2026-12-17T15:00:00.000Z');
@@ -115,7 +117,7 @@ test('concrete introductory offers pass normal gates while ordinary prices and e
     assert.equal(check(text).deal,null,text);
   }
 });
-test('GOTA requires the merchant location and freshness, Da Luigi preserves restrictions and exact period',()=>{
+test('GOTA requires the merchant location and freshness, Da Luigi preserves restrictions and exact period',async()=>{
   const row=input(52,'Tell us the secret word at the counter and get two coffees to go for the price of one at GOTA!');
   row.item.username='gotacoffeevienna'; row.context.sourceName='@gotacoffeevienna';
   const merchant=loadAccountCatalog(base).find(a=>a.username===row.item.username);
@@ -130,4 +132,30 @@ test('GOTA requires the merchant location and freshness, Da Luigi preserves rest
   assert.match(offer.title,/33 cm.*26 cm.*Abholung/);
   assert.match(offer.description,/Montag bis Donnerstag/);
   assert.ok(offer.validUntil.startsWith('2027-01-29'));
+  const checkCard=async (card,at=now)=>{
+    const result = await validateDealsForSlack([normalizeDeal(card,'meta-instagram')], {
+      now:at,inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url,contentHints:{}})});
+    return result;
+  };
+  // The actual shortcodes also encode the original publication timestamp.
+  const gotaAt = new Date('2026-12-13T11:01:13Z');
+  const g=normalizeGraphMediaItem({ ...row.item, id:'17980818243168252',
+    permalink:'https://www.instagram.com/p/Dg4Zqq3Deld/',timestamp:'2026-12-13T08:01:13Z' },row.context,base,gotaAt);
+  const pizza=normalizeGraphMediaItem({ ...p.item, id:'17971980297233407', username:'da_luigi_wienn',
+    permalink:'https://www.instagram.com/p/Dg-je5Wg8zB/', timestamp:'2026-12-15T17:22:20Z' },
+    {...p.context,sourceName:'@da_luigi_wienn',account:{...p.context.account,username:'da_luigi_wienn'}},base,now);
+  for (const [candidate,at] of [[g.deal,gotaAt],[pizza.deal,now]]) {
+    const out=await checkCard(candidate,at);
+    assert.equal(out.allowedDeals.length,1,JSON.stringify(out.report.blocked?.[0]?.reasons));
+  }
+  assert.equal((await checkCard(g.deal,now)).allowedDeals.length,0);
+  assert.match(pizza.deal.title,/Mo–Do/);
+  const old = {...pizza.deal, title:pizza.deal.title.replace('Pizza-Aktion – ','Pizza mit ')};
+  assert.deepEqual(retainMetaOutbox([], [old], now),[pizza.deal]);
+  for (const untouched of [{...old,title:'Manuell bearbeitet'}, {...old,pipelineLifecycle:{...old.pipelineLifecycle,manualDecision:'approved'}},
+    {...old,caption:'Geänderte Bedingungen'}, {...old,pipelineLifecycle:{...old.pipelineLifecycle,slackSentAt:now.toISOString()}}]) {
+    assert.deepEqual(retainMetaOutbox([], [untouched], now),[untouched]);
+  }
+  const gift=normalizeGraphMediaItem(input('gift','Heute Gratiskaffee. In Wien.').item,p.context,base,now);
+  assert.match(gift.deal.title,/Gratis Kaffee/);
 });

@@ -889,7 +889,7 @@ function classifyInstagramFoodText(text) {
   const gift = raw.match(/(?<![#\p{L}\d_.-])gratis(kaffee|kebap|kebab|döner|espresso|cappuccino)(?![\p{L}\d_-]|\.[\p{L}\d])/iu);
   if (gift) {
     const checked = classifyPromotion(raw.replace(gift[0], 'Gratis ' + gift[1]));
-    if (checked.accepted && checked.type === 'gratis') return { ...checked, evidence: gift[0] };
+    if (checked.accepted && checked.type === 'gratis') return { ...checked, evidence: gift[0], freeProduct: gift[1] };
   }
   const price = raw.match(/(?<![#\p{L}\d_.-])(?:kebap|kebab|döner|doener|dürüm|kaffee|espresso)\s*[:=-]?\s*(?:(?:um|für|fuer|nur)\s+){0,2}((?:[1-4],[–-]\s*€|einen\s+Euro\b))(?![\d/])/iu);
   if (!price) return result;
@@ -979,16 +979,20 @@ function inferCategory(text) {
 }
 
 function inferTitle(text, brand, promotion) {
+  if (promotion.freeProduct) {
+    const product = promotion.freeProduct[0].toUpperCase() + promotion.freeProduct.slice(1);
+    text = text.replace(promotion.evidence, 'Gratis ' + product);
+  }
   if (promotion.upgrade) {
     const { large, small } = promotion.upgrade;
-    return 'Pizza mit ' + large + ' cm zum Preis von ' + small + ' cm'
+    return 'Pizza-Aktion – ' + large + ' cm zum Preis von ' + small + ' cm'
       + (/\bMontag bis Donnerstag\b/i.test(text) ? ' (Mo–Do)' : '')
       + (/\bnur bei Abholung\b/i.test(text) ? ' – nur bei Abholung' : '');
   }
   if (promotion.pairedProduct) {
     if (/\btwo coffees to go\b/i.test(promotion.evidence) && /\bsecret word at the counter\b/i.test(text))
-      return 'Zwei Kaffees zum Mitnehmen zum Preis von einem – mit Lösungswort an der Kassa';
-    return promotion.evidence;
+      return '1+1 Kaffee zum Mitnehmen – mit Lösungswort an der Kassa';
+    return '1+1 – ' + promotion.evidence;
   }
   if (promotion.offerKind === 'low-price') {
     if (brand === 'Nuje' && promotion.lowPrice.amount === 1 && /^espresso$/i.test(promotion.lowPrice.product)
@@ -2341,6 +2345,25 @@ function graphCandidateAuditRow(entry, outcome, config) {
   };
 }
 
+// Re-render only the preceding collector's own draft for an unchanged,
+// original offer. Never renew a timestamp, edited title, approval or photo.
+function clarifyUnsentInstagramOffer(row) {
+  const life = row?.pipelineLifecycle;
+  if (life?.stage !== 'extracted' || life.slackSentAt || life.manualDecision || life.publishedAt
+      || row.source !== 'Instagram' || row.originSource !== 'Meta Instagram Business Discovery'
+      || row.sourcePublishedAtSource !== 'instagram-graph-timestamp'
+      || !row.caption || row.caption !== row.description
+      || row.id !== 'meta-ig-' + row.evidence?.mediaId) return row;
+  const promo = classifyInstagramFoodText(textWithoutHashtags(row.caption));
+  if (!promo.accepted || promo.type !== row.type || promo.evidence !== row.promotionEvidence) return row;
+  const title = inferTitle(row.caption, row.brand, promo);
+  if (promo.upgrade && row.title === title.replace('Pizza-Aktion – ', 'Pizza mit ')) return { ...row, title };
+  if (promo.pairedProduct && (row.title === promo.evidence
+      || row.title === 'Zwei Kaffees zum Mitnehmen zum Preis von einem – mit Lösungswort an der Kassa'
+        && title === '1+1 Kaffee zum Mitnehmen – mit Lösungswort an der Kassa')) return { ...row, title };
+  return row;
+}
+
 export function retainMetaOutbox(current, previous, now = new Date(), rejectedIds = new Set()) {
   const retained = (Array.isArray(previous) ? previous : []).filter((deal) => {
     if (!deal?.id || rejectedIds.has(deal.id)) return false;
@@ -2358,7 +2381,7 @@ export function retainMetaOutbox(current, previous, now = new Date(), rejectedId
   });
   // New evidence wins. The dispatcher still validates every row and records
   // successful delivery separately; merely reading a post is not delivery.
-  const byId = new Map(retained.map((deal) => [deal.id, deal]));
+  const byId = new Map(retained.map((deal) => [deal.id, clarifyUnsentInstagramOffer(deal)]));
   for (const deal of current) byId.set(deal.id, deal);
   return [...byId.values()];
 }
