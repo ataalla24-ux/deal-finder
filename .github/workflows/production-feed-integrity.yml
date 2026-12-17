@@ -20,6 +20,8 @@ on:
       - "scripts/test-deal-map-*.mjs"
       - "scripts/test-slack-business-map-review.mjs"
       - "scripts/commit-generated.mjs"
+      - "scripts/feed-rotation.mjs"
+      - "scripts/test-feed-rotation.mjs"
       - "scripts/live-deal-integrity.mjs"
       - "scripts/*offer-proof*.mjs"
       - "reviews/flight-offer-observations.json"
@@ -154,7 +156,9 @@ jobs:
         run: npm ci
 
       - name: Validate live feed contract
-        run: npm run test:feed-contract
+        run: |
+          npm run test:feed-contract
+          node --test scripts/test-feed-rotation.mjs
 
       - name: Keep internal identity and submission payloads out of public output
         run: node --test scripts/test-public-state-minimization.mjs scripts/test-repository-secret-guard.mjs

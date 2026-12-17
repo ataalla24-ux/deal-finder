@@ -860,6 +860,20 @@ async function main() {
     const { maintainFeedFile } = await import('./automatic-deal-maintenance.mjs');
     await maintainFeedFile({ allowAi: false, apply: true, scheduledExpiryOnly: true });
   }
+  let rotateFeed;
+  const rotationInputs = [];
+  if (integrity?.enabled && fs.existsSync('reviews/feed-rotation.json')) {
+    const { updateRecommendations, rotationPath } = await import('./feed-rotation.mjs');
+    rotateFeed = updateRecommendations;
+    options.patterns.push(rotationPath);
+    rotationInputs.push(rotationPath, 'scripts/feed-rotation.mjs', 'scraper/daily-featured-policy.js',
+      'scraper/deal-discovery-policy.js', 'scraper/native-weekly-utils.js',
+      'scraper/featured-selection-history.js', 'scraper/featured-rotation-policy.js',
+      'docs/deal-of-the-day.json', 'docs/deal-of-the-week.json');
+  }
+  // A day change can be the only update. For a dirty feed, wait until any
+  // new approval that failed its photo checks has been isolated.
+  const rotationOnly = rotateFeed && !statusChanged(dealsPath) && rotateFeed();
   if (includesDealsFeed && statusChanged(dealsPath)) {
     const manifest = 'reviews/deal-redemptions.json';
     const routeInputs = [manifest, 'scripts/deal-redemptions.mjs'];
@@ -895,6 +909,7 @@ async function main() {
         await runLiveDealIntegrity();
       }
     }
+    if (rotateFeed && !rotationOnly) rotateFeed();
     options.patterns.push('reviews/automatic-deal-maintenance-state.json');
     const guideSync = spawnSync(process.execPath, ['scripts/sync-deal-guides.mjs'], {
       cwd: process.cwd(), env: process.env, encoding: 'utf8',
@@ -963,7 +978,9 @@ async function main() {
     }
     mapReadInputs = captureMapReadInputs();
     const mapSync = spawnSync(process.execPath, ['scripts/enrich-deal-map.mjs'], {
-      cwd: process.cwd(), env: process.env, encoding: 'utf8',
+      cwd: process.cwd(), encoding: 'utf8',
+      env: rotationOnly ? { ...process.env, MAP_GEOCODE_REQUESTS: '0',
+        MAP_SOURCE_REQUESTS: '0', MAP_REFRESH_BUSINESS: '0' } : process.env,
     });
     if (mapSync.status !== 0) {
       throw new Error(`Map enrichment failed: ${cleanText(mapSync.stderr || mapSync.stdout)}`);
@@ -1004,7 +1021,7 @@ async function main() {
     finalizeIntegrityStatus();
     // Even a report-only sweep must not publish a clean status over a newer
     // feed, source observation, policy, owner edit, or recovery decision.
-    const integrityPaths = [...new Set([...MAP_INPUT_FILES, ...INTEGRITY_OUTPUTS,
+    const integrityPaths = [...new Set([...MAP_INPUT_FILES, ...INTEGRITY_OUTPUTS, ...rotationInputs,
       'scripts/live-offer-proof.mjs', 'scripts/offer-proof-normalization.mjs', 'scripts/flight-offer-proof.mjs',
       'scripts/provider-offer-proof.mjs', 'scripts/social-offer-proof.mjs', 'scripts/community-public-boundary.mjs',
       'docs/deals-pending-flights.json', 'docs/deals-pending-member-benefits.json',

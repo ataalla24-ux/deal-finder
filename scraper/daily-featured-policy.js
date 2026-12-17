@@ -111,7 +111,7 @@ export function dailyAvailabilityReason(deal, now, { verified = false } = {}) {
   return '';
 }
 
-export function dailyFeaturedValue(deal) {
+export function dailyFeaturedValue(deal, { includeFixedPrices = false } = {}) {
   // Both rankings and the automatic fallback must use a publishable live title.
   // Keep the separate availability checks purely about dates and restrictions.
   if (publicationTitleIssue(deal)) return 0;
@@ -148,6 +148,12 @@ export function dailyFeaturedValue(deal) {
     value = paidPrice || minimum > 0 || /\b(?:beim kauf|zu jeder|als zugabe|zu einer bestellung|zum hauptgericht)\b/.test(terms) ? 28
       : /\b(?:kaffee|latte|espresso|cappuccino|tee|getrank|getraenk)\b/.test(title) ? 57 : 82;
   }
+  // Feed suggestions may also include a concrete menu price without a reference price.
+  // The daily and weekly featured selections still require their existing saving signals.
+  if (includeFixedPrices && !value && !minimum && !percentIsCeiling && !pricePair) {
+    const fixed = title.match(new RegExp(`(?:fur|um)\\s+${money}`));
+    if (fixed && cents(fixed[1]) > 0 && cents(fixed[1]) <= 1500) value = 15;
+  }
   if (/\b(?:neukund\w*|erstbestell\w*|erste\w* bestellung)\b/.test(terms)) value -= 14;
   if (/\b(?:mitglied\w*|vorteilsclub|jo app|mit jo|bonuspunkt\w*|magenta.kund\w*|drei.kund\w*)\b/.test(terms)) value -= 9;
   if (/\b(?:app.coupon\w*|nur in der app|nur in .*app|uber foodora|uber wolt|uber lieferando)\b/.test(terms)) value -= 4;
@@ -155,10 +161,10 @@ export function dailyFeaturedValue(deal) {
   return Math.max(0, Math.round((value - Math.min(12, minimum / 250)) * 100) / 100);
 }
 
-export function rankDailyFeaturedDeals(deals, now, { recentDealIds = new Set(), currentId = '' } = {}) {
+export function rankDailyFeaturedDeals(deals, now, { recentDealIds = new Set(), currentId = '', includeFixedPrices = false } = {}) {
   return deals.flatMap(deal => {
     if (dailyAvailabilityReason(deal, now, { verified: true })) return [];
-    const value = dailyFeaturedValue(deal);
+    const value = dailyFeaturedValue(deal, { includeFixedPrices });
     return value > 0 ? [{ deal, value, ...featuredFreshness(deal, now) }] : [];
   }).sort((a, b) => compareFeaturedRows(a, b, { recentDealIds, currentId }));
 }
