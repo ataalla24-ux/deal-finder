@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T10:41:50.816Z",
+  "generatedAt": "2026-12-17T10:47:34.851Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-17T04:00:25.594Z",
+        "observedAt": "2026-12-17T10:46:31.777Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-17T15:10:38.389Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-17T04:00:25.594Z",
+        "observedAt": "2026-12-17T10:46:31.777Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-17T04:00:25.594Z",
+        "observedAt": "2026-12-17T10:46:31.777Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -596,9 +596,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 652,
-    "uniqueCandidates": 627,
-    "distinctCandidates": 638,
+    "totalCandidates": 653,
+    "uniqueCandidates": 628,
+    "distinctCandidates": 639,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -1362,32 +1362,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 4,
-      "uniqueDeals": 2,
+      "totalDeals": 5,
+      "uniqueDeals": 3,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
+      "fresh7dCount": 5,
+      "viennaCount": 5,
       "foodDrinkCount": 1,
       "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Mittagsmenü mit Tagessuppe um 12,90 €",
-        "Freiherz-Geschenkgutschein per E-Mail",
-        "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 €"
+        "Weihnachtsbuffet mit Weihnachtspunsch am 25. Dezember",
+        "Freiherz-Geschenkgutschein per E-Mail"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-17T04:00:25.594Z",
-        "observedAt": "2026-12-17T04:00:25.594Z",
+        "finishedAt": "2026-12-17T10:46:31.777Z",
+        "observedAt": "2026-12-17T10:46:31.777Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 16,
-          "acceptedDeals": 4
+          "discoveredCandidates": 18,
+          "acceptedDeals": 5
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1404,19 +1404,19 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.5,
-      "duplicateRate": 0.5,
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
       "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.3,
-      "promoRate": 0.5,
+      "foodDrinkRate": 0.2,
+      "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.5,
+      "averageQualityScore": 96.8,
       "topCategories": [
         {
           "value": "gastronomie",
-          "count": 3
+          "count": 4
         },
         {
           "value": "essen",
@@ -1425,11 +1425,11 @@
       ],
       "topTypes": [
         {
-          "value": "gratis",
-          "count": 2
+          "value": "rabatt",
+          "count": 3
         },
         {
-          "value": "rabatt",
+          "value": "gratis",
           "count": 2
         }
       ],
@@ -1440,10 +1440,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 40,
+      "missionFitScore": 33,
       "coverageScore": 10,
-      "precisionScore": 56,
-      "sourceWeightScore": 40
+      "precisionScore": 52,
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "wien-combined",

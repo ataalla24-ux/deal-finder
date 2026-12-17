@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T10:42:36.213Z",
+  "generatedAt": "2026-12-17T10:48:23.215Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 63,
@@ -848,8 +848,8 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "instagram-ai-b96af49ecde6",
-      "title": "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 €",
+      "id": "instagram-ai-d95874fbce32",
+      "title": "Silvestermenü mit Sprudelempfang und Flying Tapas für 175 € pro Person",
       "brand": "MERK&WÜRDIG",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DhAT8x6unXa/",
@@ -866,8 +866,8 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "instagram-ai-ae4972ac4d69",
-      "title": "1 Pepsi gratis bei direkter Telefonbestellung",
+      "id": "instagram-ai-73bcc5ced20c",
+      "title": "Eine Pepsi gratis bei direkter Telefonbestellung",
       "brand": "Onlypizza",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DgVghhjROlL/",
@@ -1427,27 +1427,28 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50033857621",
-    "headSha": "7ebed91ea323f51166856a1a3d4e1fbc256daaec",
-    "checkoutSha": "8b5f2c8283c1da0607f2b360dcd48e10b4b51560",
+    "runId": "50034915689",
+    "headSha": "24034aee06860d7de4c418d34ec171ccdde8f309",
+    "checkoutSha": "24034aee06860d7de4c418d34ec171ccdde8f309",
     "triggeringRun": {
-      "runId": "50033560463",
+      "runId": "50033570571",
       "headSha": "03bfa48541d0e4b56caab0219e36f82d6554e801",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-17T10:38:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50033560463"
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-17T10:39:03.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50033570571"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50033857621"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50034915689"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T10:42:36.234Z",
+    "checkedAt": "2026-12-17T10:48:23.243Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 4,
+    "extractedCandidates": 5,
     "counts": {
-      "validator-blocked": 4
+      "validator-blocked": 4,
+      "discovery-excluded": 1
     },
     "rows": [
       {
@@ -1462,6 +1463,19 @@
         "sourceDate": "2026-12-11T23:55:41.000Z",
         "sourceDateSource": "url.instagramShortcode",
         "declaredSourceDate": "2026-12-11T23:56:03.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-9dcbacb948f3",
+        "url": "https://www.instagram.com/p/DgzigHZiD31/",
+        "title": "Weihnachtsbuffet mit Weihnachtspunsch am 25. Dezember",
+        "brand": "Augenweide",
+        "status": "discovery-excluded",
+        "reasons": [],
+        "sourceDate": "",
+        "sourceDateSource": "",
+        "declaredSourceDate": "2026-12-11T10:42:03.000Z",
         "slackTs": "",
         "slackThreadTs": ""
       },
@@ -1481,9 +1495,9 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-b96af49ecde6",
+        "id": "instagram-ai-d95874fbce32",
         "url": "https://www.instagram.com/p/DhAT8x6unXa/",
-        "title": "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 €",
+        "title": "Silvestermenü mit Sprudelempfang und Flying Tapas für 175 € pro Person",
         "brand": "MERK&WÜRDIG",
         "status": "validator-blocked",
         "reasons": [
@@ -1497,9 +1511,9 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-ae4972ac4d69",
+        "id": "instagram-ai-73bcc5ced20c",
         "url": "https://www.instagram.com/p/DgVghhjROlL/",
-        "title": "1 Pepsi gratis bei direkter Telefonbestellung",
+        "title": "Eine Pepsi gratis bei direkter Telefonbestellung",
         "brand": "Onlypizza",
         "status": "validator-blocked",
         "reasons": [
@@ -1514,7 +1528,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T10:42:36.236Z",
+    "checkedAt": "2026-12-17T10:48:23.249Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
