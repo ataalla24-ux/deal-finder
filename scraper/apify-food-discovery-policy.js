@@ -8,6 +8,7 @@ import { evaluateInstagramOfferTiming } from './instagram-ai-validity-utils.js';
 import { parseExpiryShape } from './expiry-utils.js';
 import { relativeCaptionValidity } from '../apify/instagram-vienna-food-offers/src/validity-utils.js';
 import { concreteFoodOfferTitle, socialOfferDisplayText } from './offer-title-utils.js';
+import { ambiguousFoodOffer, isSocialRepost, socialFoodDraft } from './social-food-signals.js';
 import { isViennaFoodGuide, moderatedFoodBloggers } from './instagram-food-bloggers.js';
 import { coverageUsername } from './instagram-daily-coverage.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
@@ -224,6 +225,9 @@ export function earlyPostRejection(raw, now = new Date(), registry = {}) {
   if (isVorteilsclubDeal(raw) || isVorteilsclubDeal(raw?.postUrl)) return VORTEILSCLUB_REJECTION;
   if (!postIdentity(raw)) return 'missing-post-url';
   if (handle(raw.ownerUsername) === 'freefinder.at') return 'own-promotional-repost';
+  if (isSocialRepost(raw)) return 'non-original-repost';
+  const ambiguity = ambiguousFoodOffer(raw.caption);
+  if (ambiguity) return ambiguity;
   const date = Date.parse(realPostTimestamp(raw).iso);
   if (!Number.isFinite(date)) return 'missing-real-post-date';
   if (date > +now + 600_000) return 'future-post-date';
@@ -257,6 +261,8 @@ export function classifyDiscoveryPost(raw, { now = new Date(), registry = {}, oc
   const username = handle(raw.ownerUsername);
   const account = (registry.accounts || []).find(a => handle(a.username) === username);
   const signal = [plain(raw.caption), plain(ocrText)].filter(Boolean).join('\n');
+  const ambiguity = ambiguousFoodOffer(signal);
+  if (ambiguity) return { deal: null, rejectReason: ambiguity };
   if (/\b(?:kein\w*|nicht|no|not)\s+(?:1\s*[+&]\s*1|2\s*(?:für|fuer|for)\s*1|bogo)\b/i.test(signal)) {
     return { deal: null, rejectReason: 'negated-offer' };
   }
@@ -288,7 +294,8 @@ export function classifyDiscoveryPost(raw, { now = new Date(), registry = {}, oc
     ...(trusted ? { viennaEvidence: { type: 'merchant-registry', values: [username] } } : {}),
   }, { now });
   if (!result.deal) return result;
-  const title = concreteFoodOfferTitle(signal) || result.deal.title;
+  const title = (trusted && !ocrText && socialFoodDraft(raw.caption)?.title)
+    || concreteFoodOfferTitle(signal) || result.deal.title;
   const qualityScore = Math.min(95, (bogo || free ? 80 : 65) + (until ? 5 : 0) + (trusted || vienna(location) ? 5 : 0));
   const expires = until || new Date(Date.parse(published) + 3 * DAY).toISOString();
   if (Date.parse(expires) <= +now) return { deal: null, rejectReason: 'review-window-ended' };
@@ -311,6 +318,7 @@ export function mergeDiscoveryPending(previous, fresh, rejectedKeys = [], now = 
   const rejected = new Set(rejectedKeys);
   for (const deal of [...previous, ...fresh]) {
     const key = postIdentity(deal);
+    if (isSocialRepost(deal) || ambiguousFoodOffer(deal.originalCaption || deal.caption)) continue;
     if (!key || isVorteilsclubDeal(deal) || rejected.has(key) || Date.parse(deal.expires) <= +now || !Number.isFinite(Date.parse(deal.expires))) continue;
     const old = byPost.get(key);
     // Keep first observation; re-fetching never extends an unconfirmed offer's TTL.

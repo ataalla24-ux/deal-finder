@@ -324,24 +324,33 @@ const hintHeading = 'h1,h2,h3,h4,h5,h6,[role="heading"]';
 
 // Only a single, closely associated link may inherit a card's heading or
 // terms. Do not copy content from a neighbouring item, nav or long article.
-function hintText(node, ignored) {
+function hintText(node, ignored, href) {
+  // A thumbnail and a "details" button often share one exact destination.
+  // Never borrow a label from a different URL, or from an interactive link.
+  const limit = href ? 2 : 1;
   let count = 0, links = 0, text = '';
   function visit(el) {
-    if (++count > 64 || links > 1 || text.length > 440) return;
+    if (++count > 64 || links > limit || text.length > 440) return;
     if (el.type === 'text') { text += ' ' + el.data; return; }
     if (el.type !== 'tag' || ignored.has(el)) return;
-    if (el.name === 'a' && el.attribs.href) links++;
+    if (el.name === 'a' && el.attribs.href) {
+      const a = el.attribs;
+      if (href && (a.href !== href || /(?:^|\s)(?:nofollow|ugc|sponsored)(?:$|\s)/i.test(a.rel || '')
+        || ['onclick','download','ping'].some(k => Object.hasOwn(a,k)))) { links = limit + 1; return; }
+      links++;
+    }
     for (const child of el.children) {
       visit(child);
-      if (count > 64 || links > 1 || text.length > 440) break;
+      if (count > 64 || links > limit || text.length > 440) break;
     }
   }
   visit(node);
-  return count <= 64 && links === 1 && text.length <= 440 ? text.replace(/\s+/g, ' ').trim() : '';
+  return count <= 64 && links >= 1 && links <= limit && text.length <= 440 ? text.replace(/\s+/g, ' ').trim() : '';
 }
 
 const withdrawnHint = /\b(?:abgelaufen|ausverkauft|beendet|vorbei|nicht mehr|archiv|gewinnspiel|gewinnen|expired|sold out|kein\w*\s+(?:rabatt|angebot|aktion|gratis|geschenk))\b/i;
 const concreteHint = /\b(?:1\s*\+\s*1|2\s*(?:f[uü]e?r|for|x)\s*1|bogo)\b|(?:[-–−]\s*(?:[1-9]\d?|100)\s*%|\b(?:[1-9]\d?|100)\s*(?:%|€|euro)\s*(?:rabatt|g[uü]nstiger|sparen|preisnachlass|discount|off)\b)|\b\d{1,3}(?:[.,]\d{1,2})?\s*€\s*statt\s*\d/i;
+const foodDiscountHint = /\b(?:zum halben (?:preis|tarif)|halber preis|half price|(?:zwei|2) (?:zum|f[uü]e?r den) preis von (?:ein(?:em|er|es)?|1)|(?:nur heute|heute nur|nur am \d{1,2}\.\s*\d{1,2}\.(?:\s*20\d\d)?)[: ,]+(?:[1-9]\d?|100)\s*%\s+auf)\b/i;
 const freeHint = /\b(?:gratis|geschenkt|kostenlos(?:e[snrm]?)?|free)\b/i;
 const freeExclusion = /\b(?:wlan|wifi|wi-fi|lieferung|versand|delivery|download|park(?:platz|en))\b/i;
 const freeProduct = /kaffee|coffee|cappuccino|espresso|melange|matcha|\btee\b|drink|getränk|mocktail|cocktail|\bbier\b|burger|pizza|pasta|pommes|kebab|kebap|döner|schnitzel|frühstück|breakfast|brunch|jause|brot|gebäck|semmel|croissant|kuchen|dessert|\beis\b|menü|menu|gericht|sandwich|sushi|ramen|snack|kostprobe|verkostung|bowl|lunch/i;
@@ -364,15 +373,23 @@ function indexMatches(url, direct) {
 }
 function linkLabels(link, ignored) {
   const direct = [hintText(link[0], ignored), link.attr('aria-label'), link.attr('title')].filter(s => s && s.length <= 440);
+  // A single visible linked banner may nominate a public information page.
+  // Its alt text is never persisted as a price, date or merchant proof.
+  const images = link.find('img');
+  if (images.length === 1 && images.attr('src')?.trim() && images.attr('alt')?.trim()
+    && images.attr('alt').length <= 180 && !images.parents().addBack().toArray().some(el => ignored.has(el))) {
+    direct.push(images.attr('alt'));
+  }
   const card = link.closest(hintCard);
   const parent = link.parent();
   const context = card.length ? card : parent.is('div,section') && parent[0].children.length <= 64 && parent.children(hintHeading).length === 1 ? parent : null;
-  const nearby = context ? hintText(context[0], ignored) : '';
+  const nearby = context ? hintText(context[0], ignored, link.attr('href')) : '';
   return { direct, hints: [...direct, nearby] };
 }
 function rankedOffer(url, pageUrl, { direct, hints }) {
   if (hints.some(text => withdrawnHint.test(text) || isVorteilsclubDeal(text))) return;
   const benefit = hints.findIndex(text => concreteHint.test(text)
+    || (foodDiscountHint.test(text) && freeProduct.test(text) && !freeExclusion.test(text))
     || (freeHint.test(text.replace(/\b(?:alcohol|alkohol|gluten|sugar|zucker|lactose|dairy|caffeine)[- ]?free\b/gi,''))
       && !freeExclusion.test(text) && freeProduct.test(text)));
   if (benefit >= 0) return { url, score: benefit < direct.length ? 100 : 90, kind: 'benefit' };

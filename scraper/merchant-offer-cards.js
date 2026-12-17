@@ -43,8 +43,20 @@ function structuredOffers($, url) {
   return offers;
 }
 
+// An explicit single-day validity statement on the product card. Never
+// derive a year from the crawl time, a publication timestamp or "today".
+export function merchantOneDay(text) {
+  const match = /\b(?:nur|ausschlie(?:ß|ss)lich|g[uü]ltig) am (\d{1,2})\.\s*(\d{1,2})\.\s*(20\d{2})\b/i.exec(text);
+  if (!match || text.match(/\b\d{1,2}\.\s*\d{1,2}\./g)?.length !== 1
+    || /\b(?:nicht|au(?:ß|ss)er|ausgenommen|ab|bis|vom|jeden|täglich|heute|morgen|reservier\w*|bestell\w*|vorverkauf|veröffentlicht)\b/i.test(text)
+    || weekly.test(text)) return null;
+  const iso = match[3] + '-' + match[2].padStart(2,'0') + '-' + match[1].padStart(2,'0');
+  if (!Number.isFinite(Date.parse(iso)) || !new Date(iso).toISOString().startsWith(iso)) return null;
+  return { validFrom:iso, validUntil:iso, raw:match[0] };
+}
+
 function checkPeriod(offer, text, now) {
-  const parsed = extractFoodExpiry(text, now);
+  const parsed = merchantOneDay(text) || extractFoodExpiry(text, now);
   const end = offer.validThrough || offer.priceValidUntil;
   if (offer.validThrough && offer.priceValidUntil && offer.validThrough !== offer.priceValidUntil) return null;
   const iso = date => typeof date === 'string' && /^20\d\d-\d\d-\d\d$/.test(date)
@@ -160,6 +172,8 @@ export function merchantCards(html, source, now, reject, benefit, withdrawn) {
     }
     // No implicit revival of a one-day offer as a recurring or undated
     // benefit. Every explicit numeric date must belong to this card's period.
+    const single = merchantOneDay(text);
+    if (!proof.period && single) proof.period = single;
     const dates = proof.period || extractFoodExpiry(text, now);
     const printedDates = [...text.matchAll(/\b(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)?/g)];
     const known = [dates.validFrom,dates.validUntil].filter(Boolean);

@@ -1,5 +1,6 @@
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
 import { discoveryRejection } from './deal-discovery-policy.js';
+import { foodOfferIntent, hasDiscountHint, isSocialRepost } from './social-food-signals.js';
 
 // Ranking only. These patterns never supply offer proof, a location or a date.
 export function offerRank(entry, evidence, now) {
@@ -7,15 +8,16 @@ export function offerRank(entry, evidence, now) {
     .replace(/https?:\/\/\S+|#[\p{L}\d_]+/giu, ' ');
   const caption = clean(entry.item.caption);
   const text = caption + ' ' + clean(evidence?.ocrText);
-  if (discoveryRejection(text)) return -1;
+  const intent = foodOfferIntent(text);
+  if (intent < 0 || isSocialRepost(entry.item) || discoveryRejection(text)) return -1;
   const food = isFoodDrinkSource(text) || /\b(?:gratis)?(?:kaffee|cappuccino|coffee|espresso|kebap|kebab|döner|doener|dürüm|boba)\b/iu.test(text);
   const benefit = /\b(?:1\s*\+\s*1|2\s*(?:für|fuer|for)\s*1|bogo|for the price of one|zum preis (?:von|der|eines)|gratis(?:kaffee|kebap|kebab|döner)?|kostenlos(?:e|en|er|es)?|aufs\s+haus|on\s+us|free\s+(?:coffee|food|kebab|pizza|burger|drink))\b/iu.test(text);
-  const other = /\b(?:rabatt|discount|statt|gutschein|neueröffnung|eröffnung|opening)\b|\d\s*%/iu.test(text);
+  const other = hasDiscountHint(text) || /\b(?:neueröffnung|eröffnung|opening)\b/iu.test(text);
   const low = food && extractLowFoodPrice(text);
   const fresh = +now - Date.parse(entry.item.timestamp) <= 72 * 3600000;
   // Intent in the original beats a profile category. Within a tier, start
   // with recent posts. Older posts with a real date are still eligible.
-  const tier = food && (benefit || low) ? 5 : food && other ? 4 : benefit || low || other ? 3 : food ? 2 : 1;
+  const tier = intent > 0 || (food && (benefit || low)) ? 5 : food && other ? 4 : benefit || low || other ? 3 : food ? 2 : 1;
   return tier * 2 + Number(fresh);
 }
 

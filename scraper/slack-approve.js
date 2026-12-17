@@ -35,7 +35,7 @@ import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 import { canonicalSocialPostKey, mergeDealEvidence, officialOmvVariantKey } from './deal-evidence-utils.js';
 import { advanceDealLifecycle } from './deal-lifecycle.js';
 import { isCommunitySubmission, prepareCommunityApproval } from './community-review-utils.js';
-import { preparePublicationTitle, verifiedSelectionList } from './pre-publication-title.js';
+import { compactApprovedPickupTitle, preparePublicationTitle, verifiedSelectionList } from './pre-publication-title.js';
 import {prepareApprovedDealImage,dealImagePreviewBlock,createDealImagePreviewCheck} from './deal-image-pilot.js';
 import {prepareOwnerGalleryImage} from './owner-gallery-approval.js';
 import {needsOwnerGalleryRetry,reviewedBakeryCalendarDay,reviewedGenusszeitCalendar,reviewedFleischmarktOpening} from './owner-gallery-offers.js';
@@ -947,7 +947,11 @@ async function validateApprovalCandidates(deals, options = {}) {
     || deal.evidence?.type === 'official-centre-offer' && String(deal.id).startsWith('benefit-centre-')
     || isReviewedMerchantHome(deal) || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
     .map(deal => [deal.id, { title: deal.title, description: deal.description }]));
-  candidates = candidates.map(deal => preparePublicationTitle(deal, { existingIds, approval: true }));
+  candidates = candidates.map(deal => {
+    const compact = !options.preflight && humanApproved(deal) && !isCommunitySubmission(deal)
+      ? compactApprovedPickupTitle(deal, { now, existingIds, preview: dealImagePreviewBlock }) : deal;
+    return compact === deal ? preparePublicationTitle(deal, { existingIds, approval: true }) : compact;
+  });
   if (process.env.APPROVAL_SOURCE_COPY_REVIEW === '1' && (options.approvalModelRequest || process.env.OPENAI_API_KEY || process.env.APPROVAL_COPY_CACHE_ONLY === '1')) {
     const { reviewApprovedCopy } = await import('../scripts/automatic-deal-maintenance.mjs');
     const reviewed = await reviewApprovedCopy(candidates.filter(deal => mayInspect(deal) && !isCommunitySubmission(deal)

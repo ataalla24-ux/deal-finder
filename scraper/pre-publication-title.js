@@ -64,6 +64,51 @@ function compactApprovalTitle(deal, title) {
   return candidate;
 }
 
+// An approved product-only preview may survive a purely editorial reduction.
+// Recheck the *same* delivered image against both versions. Title-bound,
+// generated, edited and already published offers remain outside this rule.
+export function compactApprovedPickupTitle(deal, { now, existingIds = new Set(), preview }) {
+  const life = deal?.pipelineLifecycle, image = deal?.pendingDealImage;
+  if (!deal || life?.stage !== 'manually-approved' || life.manualDecision !== 'approved'
+    || !life.manualDecisionUser || life.publishedAt || deal.publishedAt
+    || protectedTitle(deal, existingIds) || deal.lastSlackEditTs || deal.slackEditedFields?.length
+    || deal.liveEditedFields?.length || deal.forceKeep || deal.liveForceKeep || deal.isBusinessAdvertisement
+    || deal.submissionId || deal.communitySingleApproval || deal.communityPhotoRefresh
+    || deal.approvedDealImage || deal.photoUrl || deal.generatedDealImage || deal.imageApprovalContextHash
+    || deal.imageApprovalRequired !== true || image?.sourceKind !== 'owned-catalog'
+    || image.version !== 2 || image.catalogVersion !== 2 || image.selectionVersion !== 4
+    || image.slackMessageTs !== deal.slackTs || !deal.slackTs || !deal.slackThreadTs
+    || !(Date.parse(image.preparedAt) <= Date.parse(image.sentAt)
+      && Date.parse(image.sentAt) <= Date.parse(life.manualDecisionAt) && Date.parse(life.manualDecisionAt) <= +now)
+    || deal.originSource !== 'Meta Instagram Business Discovery' || deal.category !== 'essen'
+    || deal.sourceAccountType !== 'merchant' || deal.evidence?.sourceType !== 'account'
+    || deal.expiryKind !== 'end' || !/^\d{4}-\d{2}-\d{2}$/.test(deal.validUntil)
+    || deal.expires !== deal.validUntil || deal.validUntil < new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Vienna' }).format(now)
+    || deal.metaGraphVerified !== true || deal.metaGraphAccepted !== true || deal.metaGraphRejection
+    || deal.metaGraphBlockingReason || deal.metaGraphIsRepost || !deal.ownerUsername
+    || deal.ownerUsername !== deal.evidence?.username || deal.ownerUsername !== deal.merchantUsername
+    || !/^\d+$/.test(deal.metaGraphMediaId) || deal.id !== 'meta-ig-' + deal.metaGraphMediaId
+    || deal.evidence.mediaId !== deal.metaGraphMediaId
+    || !(Date.parse(deal.metaGraphVerifiedAt) >= +now - 86400000 && Date.parse(deal.metaGraphVerifiedAt) <= +now)
+    || publicationTitleIssue(deal) !== 'title-too-long') return deal;
+
+  const originalTitle = clean(deal.title);
+  const match = originalTitle.match(/^Pizza-Aktion – ([1-9]\d) cm zum Preis von ([1-9]\d) cm \((Mo|Di|Mi|Do|Fr|Sa|So)–(Mo|Di|Mi|Do|Fr|Sa|So)\) – nur bei Abholung$/u);
+  const caption = clean(deal.metaGraphCaption);
+  if (!match || caption !== clean(deal.caption) || caption !== clean(deal.description)
+    || /\b(?:nicht|kein\w*|statt|außer|ausgenommen|abgelaufen|vorbei|beendet)\b/iu.test(caption)) return deal;
+  const [, large, small, first, last] = match;
+  const days = {Mo:'Montag',Di:'Dienstag',Mi:'Mittwoch',Do:'Donnerstag',Fr:'Freitag',Sa:'Samstag',So:'Sonntag'};
+  if (+large <= +small || !caption.includes(`jede Pizza in ${large} cm zum Preis der ${small}er.`)
+    || !caption.includes('Gilt nur bei Abholung ') || !caption.includes(`${days[first]} bis ${days[last]}.`)
+    || !preview(deal, { enabled: true, now })) return deal;
+  const title = `Pizza-Aktion – ${large} cm zum Preis von ${small} cm, ${first}–${last} nur Abholung`;
+  const result = { ...deal, title, prePublicationTitleEdit: {
+    version: 1, method: 'verified-pickup-size', originalTitle, title,
+  } };
+  return !publicationTitleIssue(result) && preview(result, { enabled: true, now }) ? result : deal;
+}
+
 // This local stage runs before approval validation, not after publication.
 // Ambiguous copy stays untouched; neither a model call nor a hard truncation is allowed.
 export function preparePublicationTitle(deal, { existingIds = new Set(), approval = false } = {}) {

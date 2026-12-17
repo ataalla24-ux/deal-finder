@@ -11,6 +11,7 @@ import { analyzeInstagramMediaItem, detectMediaTools, entryMediaPriority } from 
 import { buildPipelineRunReport, writePipelineRunReport, githubRunProvenance } from './pipeline-run-report-utils.js';
 import { realPostTimestamp } from './import-apify-instagram-deals.js';
 import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { foodOfferIntent } from './social-food-signals.js';
 
 const TERMINAL = new Set(['SUCCEEDED', 'FAILED', 'TIMED-OUT', 'ABORTED']);
 const FILES = {
@@ -199,7 +200,7 @@ export async function processDiscoveryItems(items, {
   // Spend bounded OCR slots on likely offers first, not provider arrival order.
   const ordered = items.slice(0, LIMITS.posts).map((raw, index) => {
     const account = (registry.accounts || []).find(a => String(a.username).toLowerCase() === String(raw?.ownerUsername || '').toLowerCase());
-    return { raw, index, priority: entryMediaPriority({ item: raw,
+    return { raw, index, priority: 80 * foodOfferIntent(raw?.caption) + entryMediaPriority({ item: raw,
       context: { account: { ...account, verifiedVienna: account?.viennaVerified === true } } }, now) };
   }).sort((a, b) => b.priority - a.priority || a.index - b.index);
   for (const { raw } of ordered) {

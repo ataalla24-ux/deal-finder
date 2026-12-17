@@ -2,6 +2,7 @@ import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequest
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
 import { retryAfterAt } from './source-http-policy.js';
 import { currentOriginalOffer, graphOriginalRecord } from './current-original-offer.js';
+import { ambiguousFoodOffer, isSocialRepost, socialFoodDraft, withoutStoreHours } from './social-food-signals.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence, isAdPayloadTooLarge, smallerAdPageSize } from './meta-ad-library-coverage.js';
 import { selectDiscoveryAccounts } from './vienna-merchant-discovery.js';
@@ -911,6 +912,8 @@ export function classifyPromotion(text) {
   const incidentalFood = getMetaNonOfferRejection(original);
   if (incidentalFood) return { accepted: false, type: '', reason: incidentalFood };
   const normalized = metaPromotionEvidenceText(original);
+  const ambiguous = ambiguousFoodOffer(normalized);
+  if (ambiguous) return { accepted: false, type: '', reason: ambiguous };
   if (weakFoodPromotionReason(normalized)) return { accepted: false, type: '', reason: 'weak-food-offer' };
   if (getNonGuaranteedPromotionReason(normalized)
       || getEditorialRoundupPromotionReason(normalized)
@@ -1262,6 +1265,16 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
     return { deal: null, rejection: VORTEILSCLUB_REJECTION };
   }
   const captionProse = textWithoutHashtags(caption);
+  const selectedOwner = normalizedUsername(context?.account?.username);
+  if (context?.sourceType === 'account' && selectedOwner && raw?.username
+      && normalizedUsername(raw.username) !== selectedOwner) {
+    // A non-daily lookup may resolve a renamed account. Never inherit the
+    // selected merchant's identity or location from a mismatched handle.
+    if (config.dailyCoverage || !normalizedUsername(raw.username) || !hasViennaText(captionProse))
+      return { deal: null, rejection: 'source-owner-mismatch' };
+    context = { ...context, account: null, sourceName: '@' + normalizedUsername(raw.username) };
+    raw = { ...raw, name: '' };
+  }
   if (isFreeFinderSyndication(caption)) {
     return { deal: null, rejection: 'self-syndicated-deal' };
   }
@@ -1333,13 +1346,15 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const account = context?.account || null;
   const viennaEvidence = graphViennaEvidence(raw, caption, ocrText, trustedAiLocation, account, config);
   if (!viennaEvidence.verified) return { deal: null, rejection: 'missing-vienna-evidence' };
+  if (isSocialRepost(raw)) return { deal: null, rejection: 'non-original-repost' };
   // Parse the full original promotion before any single-date fallback. Never
   // join partial dates across a caption, OCR output or generated copy.
   const pair = captionPromotion.accepted && !raw.is_repost && contentText === caption
     && typeof raw.caption === 'string' && raw.caption.replace(/\s+/g, ' ').trim() === caption
     ? consecutiveOfferPeriod(parseConsecutiveOfferDays(raw.caption, { referenceDate: sourcePublishedAt })) : null;
+  const timingText = withoutStoreHours(caption) + contentText.slice(caption.length);
   const expiry = pair ? { ...pair, expirySource: 'content-date' }
-    : expiryFromText(contentText, now, '', config.unknownExpiryTtlHours, sourcePublishedAt);
+    : expiryFromText(timingText, now, '', config.unknownExpiryTtlHours, sourcePublishedAt);
   const expiryRejection = explicitExpiryRejection(expiry, now);
   if (expiryRejection) return { deal: null, rejection: expiryRejection };
   const originalRecord = graphOriginalRecord(raw, context, now);
@@ -1353,15 +1368,17 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const username = normalizedUsername(raw?.username || account?.username);
   const entities = resolveInstagramPostEntities({
     ownerUsername: username,
-    caption: contentText,
+    caption,
     account,
     roleIndex: config.accountRoleIndex,
   });
+  if (entities.scoutUsername && entities.merchantCandidates.length > 1)
+    return { deal: null, rejection: 'ambiguous-merchant' };
   const brandUsername = entities.merchantUsername || username;
   const fallbackBrand = cleanText(raw?.name, 100) || (brandUsername ? `@${brandUsername}` : 'Instagram');
   const brand = inferPreferredBrand({
     brand: fallbackBrand,
-    description: contentText,
+    description: caption,
     ownerUsername: brandUsername,
     merchantUsername: entities.merchantUsername,
     url,
@@ -1384,7 +1401,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   // This is a draft for the original Slack card. Keep all source text intact.
   const offer = captionPromotion.accepted && !product && !promotion.lowPrice && !ocrText && !trustedAiOffer
     && typeof raw.caption === 'string' && raw.caption.length <= 2000
-    ? structuredOfferTitle(caption) : null;
+    ? (entities.ownerRole === 'merchant' && socialFoodDraft(caption)) || structuredOfferTitle(caption) : null;
   const title = offer && !publicationTitleIssue({title: offer.title, caption}) ? offer.title
     : product ? `1+1 ${product}` : translatedOffer && translatedOffer !== trustedAiOffer
       ? translatedOffer : polishOfferTitle(inferTitle(titleText, brand, promotion), displayText);
@@ -1772,7 +1789,8 @@ export async function fetchInstagramBusinessDiscoveryMedia(config, account, fetc
       throw Object.assign(new Error('Meta Business Discovery returned no media collection'), { code: 'media-collection-unavailable' });
     }
     businessName = business.name || businessName;
-    return { ...business.media, data: business.media.data.map((item) => ({ ...item, username: business.username || username, name: business.name || '' })) };
+    return { ...business.media, data: business.media.data.map((item) => ({ ...item,
+      username: item.username || business.username || username, name: business.name || '' })) };
   };
   const scanOptions = { fetchPage, now: config.scanNow || new Date(), maxPages: config.maxPagesPerSource || 3, refreshHours: config.scanRefreshHours || 6 };
   const result = config.scanStore
@@ -2436,9 +2454,15 @@ function clarifyUnsentInstagramOffer(row) {
   return row;
 }
 
-export function retainMetaOutbox(current, previous, now = new Date(), rejectedIds = new Set()) {
+export function retainMetaOutbox(current, previous, now = new Date(), rejectedIds = new Set(), maxOrganicAgeHours = 72) {
   const retained = (Array.isArray(previous) ? previous : []).filter((deal) => {
     if (!deal?.id || rejectedIds.has(deal.id)) return false;
+    if (isSocialRepost(deal) || ambiguousFoodOffer(deal.caption || deal.description || '')) return false;
+    if (deal.expirySource === 'recurring-schedule' && typeof deal.caption === 'string') {
+      const timingText = withoutStoreHours(deal.caption);
+      if (timingText !== deal.caption && !hasRecurringOfferSchedule(timingText)
+          && +now - Date.parse(deal.sourcePublishedAt) > maxOrganicAgeHours * 3600000) return false;
+    }
     if (discoveryRejection(deal)) return false;
     const text = [deal.title, deal.description].filter(Boolean).join(' ');
     if (getMetaNonOfferRejection(text)) return false;
@@ -2804,7 +2828,7 @@ export async function runMetaInstagramCollector(options = {}) {
       refreshMediaItem: refresh.refreshMediaItem,
       classifyOcr: options.classifyOcr,
       shouldAnalyzeEntry: (entry) => {
-        if (entry.context?.account?.graphRotationReplacement) return false;
+        if (entry.context?.account?.graphRotationReplacement || isSocialRepost(entry.item)) return false;
         const decision = normalizeGraphMediaItem(entry.item, entry.context, config, now);
         return !decision.deal && ['missing-text', 'no-concrete-offer', 'general-recommendation', 'missing-vienna-evidence', 'media-ai-required-for-ocr-offer', 'media-ai-required-for-combined-offer'].includes(decision.rejection);
       },
@@ -2941,7 +2965,7 @@ export async function runMetaInstagramCollector(options = {}) {
   for (const deal of freshVerifiedDeals) nextState.acceptedSeenIds[deal.id] = now.toISOString();
   const rejectedIds = new Set([...rejectedAdIds, ...candidateAudit.filter((row) => row.status === 'rejected').map((row) => `meta-ig-${row.id}`)]);
   const allVerifiedDeals = config.outputAllVerified
-    ? retainMetaOutbox(freshVerifiedDeals, lastGoodPayload?.deals, now, rejectedIds)
+    ? retainMetaOutbox(freshVerifiedDeals, lastGoodPayload?.deals, now, rejectedIds, config.maxOrganicAgeHours)
     : freshVerifiedDeals;
   report.outbox = { freshlyVerified: freshVerifiedDeals.length, retained: allVerifiedDeals.length - freshVerifiedDeals.length };
   // Previously observed rows move behind never-observed rows, but are never

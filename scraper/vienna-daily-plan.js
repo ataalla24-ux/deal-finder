@@ -86,6 +86,42 @@ export function mergeDaily(ledger,state,offerState,now) {
   return url=>!denied.has(siteHost(url)) && !held.has(pathKey(url)) && !uncertain.has(hash(siteHost(url)));
 }
 
+// Give one ordinary, unambiguous homepage per district an early turn.
+// This changes order only. Due promotions, shared hosts under time pressure,
+// released jobs and previously productive sources keep their precedence.
+function districtLeads(ranked,directory,state,now,used,protectedHosts) {
+  const districts=new Map(), seen=Array(24).fill(0);
+  for(const {website,rotationDistrict:d} of directory.merchants) {
+    if(!website) continue;
+    const valid=Number.isInteger(d) && d>=1 && d<=23;
+    districts.set(website,valid && (!districts.has(website) || districts.get(website)===d)?d:0);
+  }
+  for(const [url,d] of districts) {
+    const row=state[url];
+    if(d && row?.status==='ok' && today(row.checkedAt,now)) seen[d]++;
+  }
+  const tiers=new Map();
+  for(const row of ranked) {
+    const {task,paths,priority}=row;
+    if(!task.homepageMerchant || task.pinnedFood || task.route || task.reopenedAt || paths!==1 || ![10,25,35].includes(priority)) continue;
+    if(!tiers.has(priority)) tiers.set(priority,new Map());
+    const candidates=tiers.get(priority);
+    const d=districts.get(task.url);
+    if(!d || candidates.has(d) || used.has(siteHost(task.url)) || protectedHosts.has(siteHost(task.url))) continue;
+    candidates.set(d,row);
+  }
+  // Prefer districts with fewer successful reads today. Break ties in
+  // favour of Simmering and Donaustadt, rotating the rest every hour.
+  const slot=Math.floor(+now/hourMs);
+  const tie=d=>d===11?-2:d===22?-1:(d+slot)%23;
+  const leads=new Map();
+  for(const candidates of tiers.values()) {
+    [...candidates].sort(([a],[b])=>seen[a]-seen[b] || tie(a)-tie(b))
+      .forEach(([,row],index)=>leads.set(row,index));
+  }
+  return leads;
+}
+
 export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state,offerState,now,sources,powerReport,inputs,research,confirmed,city=false}) {
   const localDay=day(now), slot=Math.floor(+now/hourMs);
   const localHour=Number(hour.format(now));
@@ -293,7 +329,9 @@ export function dailyPlan({ledger,rawDirectory,directory,homepageMerchants,state
     protectedHosts.add(host);
   }
   const order=r=>r.paths>=left?0:expedite.has(r.task)?1:2;
-  ranked.sort((a,b)=>order(a)-order(b));
+  const leads=districtLeads(ranked,directory,state,now,used,protectedHosts);
+  ranked.sort((a,b)=>order(a)-order(b) || b.paths-a.paths || b.priority-a.priority
+    || (leads.get(a)??24)-(leads.get(b)??24));
   for(const {task} of ranked) {
     if(tasks.length>=limit) break;
     const host=siteHost(task.url);

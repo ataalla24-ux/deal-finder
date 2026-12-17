@@ -22,7 +22,7 @@ function write(root, name, data) {
 
 // Real Git index/tree/push and conflict behavior against a throwaway bare
 // repository only. Never inherit remote, branch, credential or Actions outputs.
-function fixture(t) {
+function fixture(t, additional={}) {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'vienna-daily-publication-'));
   t.after(()=>fs.rmSync(root,{force:true,recursive:true}));
   const seed=path.join(root,'seed'), local=path.join(root,'worker'), remote=path.join(root,'remote.git');
@@ -43,6 +43,7 @@ function fixture(t) {
   write(seed,'reviews/vienna-merchant-website-state.json',{});
   write(seed,'docs/deal-moderation.json',{hiddenDeals:[]});
   write(seed,'scraper/vienna-merchant-discovery.js','// baseline\n');
+  for (const [name,data] of Object.entries(additional)) write(seed,name,data);
   git(seed,'init','--initial-branch=main');
   git(seed,'add','.');
   git(seed,'commit','-m','Initial Vienna state');
@@ -146,4 +147,38 @@ test('refuses local policy drift, retains normal feed fallback outside the new m
   assert.match(ordinary.stderr,/Due integrity fallback cannot include a dirty unselected feed/);
   assert.equal(ordinary.receipt,'');
   assert.equal(f.head(),before);
+});
+
+test('Vienna publication keeps newer registry stats and unrelated power timings only if the protected facts match', t => {
+  const registry='docs/instagram-merchant-registry.json', power='docs/power-scraper-report.json';
+  const reg={totalAccounts:2,totalBlockedAccounts:1,accounts:[
+    {username:'denied', blockedByModeration:true}, {username:'cafe', blockedByModeration:false}]};
+  const source={source:'cafe',url:'https://example.org/',pages:[{url:'https://example.org/info'}]};
+  const f=fixture(t,{[registry]:reg,[power]:{sources:[source]}});
+  const newer={...reg,accounts:[reg.accounts[0],{...reg.accounts[1],postedDeals:4}]};
+  f.changeRemote(registry,newer);
+  f.changeRemote(power,{durationMs:90,sources:[source]});
+  const result=f.publish();
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(f.read(registry),newer);
+  assert.equal(f.read(power).durationMs,90);
+  assert.equal(f.read(file).stage,'reserved');
+});
+test('changed or malformed moderation and newly reserved pages or pauses always stop the daily writer', t=>{
+  const registry='docs/instagram-merchant-registry.json', power='docs/power-scraper-report.json';
+  const reg={totalAccounts:1,totalBlockedAccounts:0,accounts:[{username:'a',blockedByModeration:false}]};
+  const source={source:'cafe',url:'https://example.org/'};
+  const f=fixture(t,{[registry]:reg,[power]:{sources:[source]}});
+  for(const changed of [{...reg,totalBlockedAccounts:1,accounts:[{username:'a',blockedByModeration:true}]},
+      {...reg,accounts:[{username:'a'}]},'{bad']) {
+    f.changeRemote(registry,changed);
+    assert.match(f.publish().stderr,/Vienna daily input changed on remote: docs\/instagram/);
+  }
+  f.changeRemote(registry,reg);
+  for(const change of [{pages:[{url:'https://example.org/offer'}]},{cooldown:{reason:'rate-limited'}},
+    {pageCooldowns:{'https://example.org/':{nextRetryAt:'2027-01-02T00:00:00Z'}}},{finalUrl:'https://example.org/other'}]) {
+    f.changeRemote(power,{sources:[{...source,...change}]});
+    assert.match(f.publish().stderr,/Vienna daily input changed on remote: docs\/power/);
+  }
+  assert.equal(f.read(file).started,false);
 });

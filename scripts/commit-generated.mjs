@@ -253,10 +253,48 @@ function captureViennaDailyInputs(states, baseRef) {
   return inputs;
 }
 
+// The hourly site scanner consumes only the registry moderation list and
+// the Power-owned URLs and access holds. Its other inputs, including the
+// complete daily ledger, still have to match at each conditional push.
+// Recheck the two projections against the original blobs on every retry.
+function sameDailyReadSet(file, original, current, headRef) {
+  const registry = file === 'docs/instagram-merchant-registry.json';
+  if (!original || !current || (!registry && file !== 'docs/power-scraper-report.json')) return false;
+  const entry = gitOutput(['ls-tree', headRef, '--', file]);
+  if (!entry.startsWith('100644 blob ' + current + '\t')) return false;
+  const projection = hash => {
+    const bytes = gitOutput(['cat-file', 'blob', hash], { binary:true, maxBuffer:16*1024*1024 });
+    if (contentHash(bytes) !== hash) throw Error('Unverified input');
+    const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if (registry) {
+      if (!Array.isArray(data.accounts) || !data.accounts.length || data.accounts.some(row =>
+        typeof row?.username !== 'string' || !row.username.trim() || typeof row.blockedByModeration !== 'boolean')) {
+        throw Error('Invalid registry');
+      }
+      const blocked = data.accounts.filter(row => row.blockedByModeration).map(row => row.username).sort();
+      if (data.totalBlockedAccounts !== blocked.length || data.totalAccounts !== data.accounts.length) throw Error('Registry mismatch');
+      return JSON.stringify(blocked);
+    }
+    if (!Array.isArray(data.sources) || !data.sources.length) throw Error('Invalid source report');
+    return JSON.stringify(data.sources.map(row => {
+      if (!row?.url || typeof row.url !== 'string' || !Array.isArray(row.pages ?? [])
+        || (row.pages || []).some(page => !page?.url || typeof page.url !== 'string')) throw Error('Missing source URL');
+      // Keep every host, path, redirect, ownership and cooldown field.
+      return [row.source, row.url, row.finalUrl, row.cityGroup, row.status, row.operationalStatus,
+        row.cooldown, row.pageCooldowns, (row.pages || []).map(page =>
+          [page.url, page.finalUrl, page.status, page.cooldown, page.retryAt])];
+    }));
+  };
+  try { return projection(original) === projection(current); }
+  catch { return false; }
+}
+
 function assertViennaDailyInputs(inputs, headRef) {
   const hashes = mapInputHashes(headRef, [...inputs.keys()]);
   for (const [file, hash] of inputs) {
-    if (hashes.get(file) !== hash) throw new Error(`Vienna daily input changed on remote: ${file}`);
+    if (hashes.get(file) !== hash && !sameDailyReadSet(file, hash, hashes.get(file), headRef)) {
+      throw new Error(`Vienna daily input changed on remote: ${file}`);
+    }
   }
 }
 

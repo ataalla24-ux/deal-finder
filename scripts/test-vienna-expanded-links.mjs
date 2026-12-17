@@ -112,3 +112,22 @@ test('ten best links only, no raw labels or fragments, no displacement by low-qu
   assert.equal(new Set(offerUrls).size,10);
   assert.doesNotMatch(JSON.stringify(offerHints), /zweite|Espresso|Unsere/);
 });
+
+test('linked daily banners and duplicate thumbnail buttons only nominate the exact visible destination', () => {
+  const img = '<img src="/card.jpg" alt="Nur heute 50 % auf Pizza">';
+  const teaser = '<article><h2>Pizza zum halben Preis</h2>'
+    + link('news/17','Foto') + link('news/17','Details') + '</article>';
+  assert.deepEqual(read(link('news/17',img)).offerHints,[{url:page('news/17'),kind:'benefit',score:100}]);
+  assert.deepEqual(read(teaser).offerHints,[{url:page('news/17'),kind:'benefit',score:90}]);
+  assert.deepEqual(read(link('events/7','2 zum Preis von 1 Burger')).offerUrls,[page('events/7')]);
+  for (const html of [
+    teaser.replace('news/17','news/18'),teaser.replace('href=', 'rel="nofollow" href='),
+    teaser.replace('href=', 'onclick="run()" href='),teaser.replace('halben Preis','halben Preis abgelaufen'),
+    link('news/17',img+img),link('news/17',img.replace('src=','hidden src=')),
+    link('news/17','<span style="display:none">'+img+'</span>'),
+    link('news/17',img.replace('Pizza','Bier')),link('news/17',img.replace('Pizza','Parken')),
+    link('news/17',img,'rel="nofollow"'),link('news/17',img+' ausverkauft'),
+    link('news/checkout',img),link('https://other.example/news/17',img),
+  ]) assert.deepEqual(read(html).offerHints,[],html);
+  assert.deepEqual(extractMerchantLinks(teaser,home).offerUrls,[]);
+});

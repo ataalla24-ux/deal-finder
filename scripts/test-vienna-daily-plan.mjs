@@ -318,3 +318,19 @@ test('positive ranking breaks ties without changing allocation, host holds or la
   assert.equal(missed.tasks.length,1);
   assert.notEqual(missed.tasks[0].url,home(24));
 });
+
+test('first ordinary slot spans 23 verified districts within the same share, never promoting a held address',()=>{
+  const data=base(sites(552));
+  data.directory.merchants.forEach((m,i)=>{m.rotationDistrict=1+Math.floor(i/24);});
+  const first=prepare(data,blank(),start).plan;
+  const buckets=first.tasks.map(t=>t.homepageMerchant.rotationDistrict);
+  assert.equal(first.tasks.length,23);
+  assert.equal(new Set(buckets).size,23);
+  assert.deepEqual(buckets.slice(0,2),[11,22]);
+  const firstUrl=first.tasks[0].url;
+  const held=prepare(data,blank(),start,{[firstUrl]:ok(stamp(-4),{retryAt:stamp(2)})}).plan;
+  assert.ok(held.tasks.every(t=>t.url!==firstUrl));
+  assert.equal(held.tasks[0].homepageMerchant.rotationDistrict,11);
+  const recent=prepare(data,blank(),at(1),{[firstUrl]:ok(stamp(0))}).plan;
+  assert.equal(recent.tasks[0].homepageMerchant.rotationDistrict,22);
+});

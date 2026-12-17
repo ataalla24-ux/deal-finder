@@ -131,3 +131,24 @@ test('fresh evidence is checked again for review even on linked or cached cards'
     assert.deepEqual(read(card(prices.replace('bis 24.12.2026.', expiry))), [], expiry);
   }
 });
+
+test('explicit one-day discount keeps the printed day on regular and comparison cards, expiring at Vienna midnight', () => {
+  const html='<article><h2>Nur am 16.12.2026: 50 % Rabatt auf Pizza</h2><p>In Wien</p></article>';
+  for (const text of [html,card(prices.replace('Mittwochs nur bei Abholung in Wien bis 24.','Nur am 16.'))]) {
+    const [deal]=read(text);
+    assert.ok(deal);
+    assert.equal(deal.validFrom,'2026-12-16');
+    assert.equal(deal.validUntil,deal.validFrom);
+    assert.equal(deal.evidence.offerTiming.matchedText,'Nur am 16.12.2026');
+    assert.equal(deal.reviewRequired,true);
+    assert.ok(isMerchantWebsiteReview(deal,now));
+    assert.equal(isMerchantWebsiteReview({...deal,validUntil:'2026-12-19'},now),false);
+    const midnight=new Date('2026-12-16T23:00:00Z');
+    assert.equal(isMerchantWebsiteReview(deal,midnight),false);
+    assert.deepEqual(read(text,'aktionen',{},midnight),[]);
+  }
+  for(const period of ['Nur heute','Nur am 16.12.', 'Nur am 31.02.2027','Nur am 15.12.2026',
+    'Nicht nur am 16.12.2026','Nur am 16.12.2026 und 17.12.2026','Saisonschluß 2026 1.11.2026']) {
+    assert.deepEqual(read(html.replace('Nur am 16.12.2026',period)),[],period);
+  }
+});

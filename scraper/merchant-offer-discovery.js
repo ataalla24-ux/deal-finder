@@ -1,6 +1,6 @@
 import { validLinkPath } from './vienna-yield-links.js';
 import { createHash } from 'node:crypto';
-import { merchantCards } from './merchant-offer-cards.js';
+import { merchantCards, merchantOneDay } from './merchant-offer-cards.js';
 import { load } from 'cheerio';
 import { canonicalOfferUrl, excludedMerchantPath, merchantBenefitKind, merchantCoverageWebsite, merchantWebsite } from './vienna-merchant-discovery.js';
 import { FOOD_PRODUCT, extractFoodOffers, foodText } from './power-food-extraction.js';
@@ -521,21 +521,26 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
   const seen = new Set();
   return [...parsed.deals, ...(cards?.extra?.deals || [])].flatMap(deal => {
     const proof = cards?.extra?.deals.includes(deal) && cards.proofs.get(deal.description);
-    if (proof) {
-      deal.evidence.merchantCard = proof;
+    if (proof) deal.evidence.merchantCard = proof;
+    const period = proof?.period || merchantOneDay(deal.description);
+    if (proof || period) {
       const timing = deal.evidence.offerTiming;
-      if (proof.period?.validUntil) {
-        const { validFrom, validUntil, raw } = proof.period;
+      if (period?.validUntil) {
+        const { validFrom, validUntil, raw } = period;
+        if ((deal.validFrom && deal.validFrom !== validFrom) || (deal.validUntil && deal.validUntil !== validUntil)
+          || (timing.recurring && validFrom === validUntil)) return reject('date');
+        if (validUntil < merchantCalendar.format(now)) return reject('expired');
         if (validFrom) deal.validFrom = validFrom;
         deal.validUntil = deal.expires = validUntil;
         deal.missingFields = deal.missingFields.filter(field => field !== 'Ablauf');
         Object.assign(timing, { kind:'end', validFrom, validUntil, matchedText:raw });
       }
-      if (proof.weekly) {
+      if (proof?.weekly) {
         timing.recurring = true;
         if (!deal.validUntil) timing.kind = 'recurring';
       }
     }
+    if (!validMerchantWindow(deal,now)) return reject('date');
     const title = merchantOfferTitle(deal);
     if (!title || ((homepage || linked) && !explicitHomepageBenefit(deal))) return reject('benefit');
     if ((promotion || proof) && misleadingPromotion(deal)) {
@@ -565,7 +570,21 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
   });
 }
 
+const merchantCalendar = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Vienna' });
+function validMerchantWindow(deal, now) {
+  const text = deal.evidence?.textSample || '';
+  const single = merchantOneDay(text);
+  if (single) return deal.validFrom === single.validFrom && deal.validUntil === single.validUntil
+    && single.validUntil >= merchantCalendar.format(now)
+    && deal.evidence.offerTiming?.matchedText === single.raw && !deal.evidence.offerTiming?.recurring;
+  // Do not turn a single-day, seasonal closing or relative notice into
+  // an evergreen deal, including when a legacy page is re-staged.
+  return !/\b(?:nur|ausschlie(?:ß|ss)lich|g[uü]ltig) am \d{1,2}\./i.test(text)
+    && (Boolean(deal.validUntil) || !/\b(?:nur heute|heute nur|nur morgen|nur mehr heute|saisonschlu(?:ss|ß)|saisonende|am \d{1,2}\.\s*\d{1,2}\.)/i.test(text));
+}
+
 function currentDayOffer(deal, now) {
+  if (!validMerchantWindow(deal,now)) return false;
   if (deal.url !== 'https://akakiko.at/angebot') return true;
   const checkedAt = Date.parse(deal.evidence?.checkedAt);
   const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' });

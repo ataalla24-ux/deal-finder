@@ -1,3 +1,5 @@
+import { foodOfferIntent, hasDiscountHint } from './social-food-signals.js';
+
 // A search card only determines the order in which to inspect originals.
 // Neither the preview date nor the preview copy is evidence for an offer.
 const MAX_CARDS = 1200;
@@ -53,12 +55,15 @@ function ageDays(label, today, cutoff) {
 }
 
 function offerStrength(text) {
+  const intent = foodOfferIntent(text);
+  if (intent < 0) return 0;
+  if (intent > 0) return 2;
   if (/\b(?:gewinnspiel|verlosung|giveaway|abgelaufen|vorbei)\b/.test(text)) return 0;
   const signal = text
     .replace(/\b(?:gratis|kostenlos|free) (?:versand|lieferung|shipping|delivery)\b/g, '')
     .replace(/\b(?:gluten|sugar|zucker|dairy|lactose|feel)[- ]?free\b/g, '');
-  if (/\b(?:gratis|kostenlos(?:e[rmns]?)?|eintritt frei|freier eintritt|free|bogo|1 *\+ *1|2 *(?:für|fuer|for) *1|rabatt|discount|gutschein|coupon|voucher)\b/.test(signal)
-      || /\b(?:[1-9]\d?|100) *%/.test(signal)) return 2;
+  if (/\b(?:gratis|kostenlos(?:e[rmns]?)?|eintritt frei|freier eintritt|free|bogo|1 *\+ *1|2 *(?:für|fuer|for) *1)\b/.test(signal)
+      || hasDiscountHint(signal)) return 2;
   if (/\b(?:aktion|angebot|deal|happy hour|neueröffnung|neueroeffnung|opening offer|sale)\b/.test(signal)
       || /\b\d{1,4}(?:[.,]\d{1,2})? *(?:€|euro\b)|€ *\d/.test(signal)) return 1;
   return 0;
