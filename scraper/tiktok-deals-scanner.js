@@ -1798,7 +1798,7 @@ async function main() {
     }
     const instagramIndexCache = readInstagramTavilyCache(INSTAGRAM_INDEX_PATH);
     indexDiscovery = await discoverTikTokLinksViaTavily({
-      enabled: indexEnabled, starts: indexStarts, history: indexHistory?.familyHistory,
+      enabled: indexEnabled, requireReceipt: true, starts: indexStarts, history: indexHistory?.familyHistory,
       previous: indexHistory,
       verifiedOriginals: readVerifiedTikTokFocusOriginals(DOCS_DIR, { now: started }),
       viennaHandles: indexEnabled ? readViennaTikTokFocusHandles(DOCS_DIR, { now: started }) : [],

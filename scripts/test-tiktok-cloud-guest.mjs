@@ -207,3 +207,9 @@ test('both daily GitHub-hosted slots and recovery go through an isolated guest s
   assert.match(after, /TIKTOK_GUEST_DIGEST: .*steps\.guest\.outputs\.digest/);
   assert.match(after, /rm -f -- "\$RUNNER_TEMP\/tiktok-guest-first.json"/);
 });
+
+test('cloud reactivation still requires a provider credit receipt for shared public searches', () => {
+  const scanner = fs.readFileSync('scraper/tiktok-deals-scanner.js', 'utf8');
+  const request = scanner.split('await discoverTikTokLinksViaTavily({')[1].split('});')[0];
+  assert.match(request, /requireReceipt:\s*true\b/);
+});

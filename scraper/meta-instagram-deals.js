@@ -389,6 +389,16 @@ function textWithoutHashtags(value) {
   return cleanText(value, 5000).replace(/#[\p{L}\p{N}_.-]+/gu, ' ');
 }
 
+// Paid creatives often append an audience list (#Wien #Graz ...) or
+// ask shoppers to pick a favourite. Neither is a redemption location.
+// Keep original Instagram captions on their separate city-signal policy.
+function hasAdViennaContent(value) {
+  const prose = textWithoutHashtags(cleanText(value, 5000)
+    .replace(/\b(1(?:0[1-9]|1\d|2[0-3])0)\s+#(Wien|Vienna)(?![\p{L}\p{M}\p{N}_.-])/giu, '$1 $2'))
+    .replace(/\b(?:(?:dein|mein|sein|ihr|unser|eur)(?:en|e|er|em|es)?|den)\s+(?:(?:neuen?|persönlichen?|persoenlichen?|absoluten?)\s+){0,2}favoriten\b/giu, ' ');
+  return hasViennaText(prose);
+}
+
 function graphLocationText(caption, ocrText, aiLocation = '') {
   return [textWithoutHashtags(caption), aiLocation,
     ocrText.match(/\b1(?:0[1-9]|1\d|2[0-3])0\s+(?:Wien|Vienna)\b/i)?.[0]].filter(Boolean).join(' ');
@@ -1152,7 +1162,9 @@ export function normalizeAdLibraryItem(raw, config, now = new Date()) {
   if (!viennaEvidence.verified) return { deal: null, rejection: 'missing-vienna-evidence' };
 
   // Ad targeting describes the audience, not where the offer is redeemable.
-  if (viennaEvidence.source === 'meta-target-location' || hasConflictingOutsideViennaLocation(text)) return { deal: null, rejection: 'missing-vienna-redemption-evidence' };
+  if (viennaEvidence.source === 'meta-target-location' || !hasAdViennaContent(text) || hasConflictingOutsideViennaLocation(text)) {
+    return { deal: null, rejection: 'missing-vienna-redemption-evidence' };
+  }
 
   const adId = cleanText(raw?.id, 120);
   const snapshotUrl = cleanText(raw?.ad_snapshot_url, 1000);
@@ -2294,7 +2306,8 @@ export function retainMetaOutbox(current, previous, now = new Date(), rejectedId
     // A calendar day alone parses as midnight at the start of day two.
     const expiry = Date.parse(matchingGraphOfferDays(deal)?.expires || deal.validUntil || deal.expires || '');
     if (Number.isFinite(expiry) && expiry < +now) return false;
-    if (deal.originSource === 'Meta Ad Library API') return hasFreshActiveAdEvidence(deal, now) && !getAdFoodBenefitRejection(text);
+    if (deal.originSource === 'Meta Ad Library API') return hasFreshActiveAdEvidence(deal, now)
+      && hasAdViennaContent(deal.description) && !getAdFoodBenefitRejection(text);
     const published = Date.parse(deal.sourcePublishedAt || deal.pubDate || '');
     return /^meta-ig-/.test(deal.id) && Number.isFinite(published)
       && published <= +now && (+now - published <= 7 * DAY_MS || Boolean(currentOriginalOffer(deal, now)));

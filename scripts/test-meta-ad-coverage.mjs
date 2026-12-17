@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { scanAdLibraryCoverage, hasFreshActiveAdEvidence } from '../scraper/meta-ad-library-coverage.js';
 import { createSharedQuotaFetch, readMetaRateUsage } from '../scraper/instagram-shared-quota.js';
-import { buildConfig, classifyPromotion, collectAdLibrary, normalizeAdLibraryItem, runMetaInstagramCollector } from '../scraper/meta-instagram-deals.js';
+import { buildConfig, classifyPromotion, collectAdLibrary, normalizeAdLibraryItem, retainMetaOutbox, runMetaInstagramCollector } from '../scraper/meta-instagram-deals.js';
 import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
 import { normalizeDeal } from '../scraper/slack-notify.js';
 import { runAdLibraryAccessCheck } from './check-meta-ad-library.mjs';
@@ -246,6 +246,25 @@ const ad = { id: '1768157911106247', page_name: 'Test Restaurant',
   ad_delivery_start_time: '2026-09-01T09:00:00Z', publisher_platforms: ['INSTAGRAM'],
   ad_snapshot_url: 'https://www.facebook.com/ads/archive/render_ad/?id=1768157911106247', _adLibraryActiveCheckedAt: now.toISOString() };
 const deal = normalizeAdLibraryItem(ad, config, now).deal;
+for (const copy of [
+  '50 % Rabatt auf Kaffee. Kühlversand in ganz Österreich. #Wien #Graz #Salzburg',
+  '45 % Rabatt auf Kaffee. Finde deinen neuen Favoriten!',
+  '45 % Rabatt auf Kaffee. Wählen Sie Ihren persönlichen Favoriten. #Vienna',
+]) {
+  const result = normalizeAdLibraryItem({ ...ad, ad_creative_bodies: [copy], target_locations: [{name: 'Wien'}] }, config, now);
+  assert.equal(result.rejection, 'missing-vienna-redemption-evidence', copy);
+  assert.equal(retainMetaOutbox([], [{ ...deal, description: copy }], now).length, 0, 'old title and targeting cannot substitute for local evidence');
+}
+for (const copy of [
+  '45 % Rabatt auf Kaffee in Favoriten. Finde deinen neuen Favoriten!',
+  '50 % Rabatt auf Kaffee. Abholung in der Hauptstraße 5, 1100 Wien. #Graz #Salzburg',
+  '50 % Rabatt auf Kaffee in Vienna. #Wien #Graz #Salzburg',
+  '50 % Rabatt auf Kaffee. Abholung in der Hauptstraße 5, 1100 #Wien #Graz #Salzburg',
+]) {
+  const local = normalizeAdLibraryItem({ ...ad, ad_creative_bodies: [copy] }, config, now).deal;
+  assert.ok(local, copy);
+  assert.equal(retainMetaOutbox([], [local], now).length, 1, copy);
+}
 assert(deal, 'older ongoing active campaigns remain eligible, without faking publication');
 assert.equal(deal.pubDate, new Date(ad.ad_delivery_start_time).toISOString());
 assert(hasFreshActiveAdEvidence(deal, now));
