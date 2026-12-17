@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T11:46:10.211Z",
+  "generatedAt": "2026-12-17T11:55:25.645Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -596,10 +596,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 656,
-    "uniqueCandidates": 631,
-    "distinctCandidates": 642,
-    "duplicateClusters": 11,
+    "totalCandidates": 653,
+    "uniqueCandidates": 630,
+    "distinctCandidates": 640,
+    "duplicateClusters": 10,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -608,36 +608,36 @@
         "totalDeals": 97
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 58,
-        "totalDeals": 34
-      },
-      {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 53,
-        "totalDeals": 2
+        "healthScore": 64,
+        "totalDeals": 1
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 56,
+        "totalDeals": 33
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 52,
-        "totalDeals": 94
+        "healthScore": 54,
+        "totalDeals": 93
       }
     ],
     "topMissionSources": [
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "missionFitScore": 78,
+        "totalDeals": 1
+      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 71,
-        "totalDeals": 2
       },
       {
         "sourceKey": "vienna-websites",
@@ -676,8 +676,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 50,
-        "totalDeals": 94,
+        "coverageScore": 49,
+        "totalDeals": 93,
         "fresh1dCount": 1
       },
       {
@@ -703,16 +703,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 80,
+        "totalDeals": 1
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 67,
         "totalDeals": 97
-      },
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 66,
-        "totalDeals": 2
       },
       {
         "sourceKey": "tiktok-browser",
@@ -737,8 +737,8 @@
       {
         "sourceKey": "food3",
         "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 53,
-        "totalDeals": 2
+        "sourceWeightScore": 62,
+        "totalDeals": 1
       },
       {
         "sourceKey": "tiktok",
@@ -747,16 +747,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 48,
-        "totalDeals": 34
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 48,
-        "totalDeals": 94
+        "sourceWeightScore": 49,
+        "totalDeals": 93
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 47,
+        "totalDeals": 33
       }
     ],
     "topSourcesToFix": [
@@ -945,19 +945,103 @@
       "sourceWeightScore": 62
     },
     {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 1,
+      "uniqueDeals": 0,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 1,
+      "viennaCount": 1,
+      "foodDrinkCount": 1,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Onlypizza: pizza and pepsi"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-17T07:54:39.259Z",
+        "finishedAt": "2026-12-17T07:56:57.287Z",
+        "observedAt": "2026-12-17T07:56:57.287Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 1,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 2,
+          "previousDeals": 2,
+          "acceptedDeals": 2,
+          "rejectedDeals": 0,
+          "retained": 2
+        },
+        "durationMs": 138028,
+        "rejectedByReason": {},
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-17T07:56:57.287Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 58,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "freebie",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 64,
+      "missionFitScore": 78,
+      "coverageScore": 15,
+      "precisionScore": 80,
+      "sourceWeightScore": 62
+    },
+    {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 34,
-      "uniqueDeals": 31,
+      "totalDeals": 33,
+      "uniqueDeals": 30,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 6,
-      "viennaCount": 3,
-      "foodDrinkCount": 34,
-      "promoCount": 19,
+      "fresh7dCount": 5,
+      "viennaCount": 2,
+      "foodDrinkCount": 33,
+      "promoCount": 18,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Mode -50% bei Scotch & Soda, 1140 Wien",
@@ -1007,13 +1091,13 @@
       "fresh7dRate": 0.2,
       "viennaRate": 0.1,
       "foodDrinkRate": 1,
-      "promoRate": 0.6,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.1,
+      "averageQualityScore": 64.2,
       "topCategories": [
         {
           "value": "essen",
-          "count": 33
+          "count": 32
         },
         {
           "value": "supermarkt",
@@ -1031,7 +1115,7 @@
         },
         {
           "value": "gratis",
-          "count": 6
+          "count": 5
         },
         {
           "value": "freebie",
@@ -1046,116 +1130,26 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 58,
-      "missionFitScore": 53,
-      "coverageScore": 23,
-      "precisionScore": 53,
-      "sourceWeightScore": 48
-    },
-    {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 2,
-      "uniqueDeals": 0,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 1,
-      "foodDrinkCount": 2,
-      "promoCount": 2,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Onlypizza: pizza and pepsi",
-        "Ort unklar: YOUR HOOD. YOUR STYLE. YOUR FREE FOOD. 🔥⁠ ⁠ ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-17T07:54:39.259Z",
-        "finishedAt": "2026-12-17T07:56:57.287Z",
-        "observedAt": "2026-12-17T07:56:57.287Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 1,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 0,
-          "retained": 2
-        },
-        "durationMs": 138028,
-        "rejectedByReason": {},
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T07:56:57.287Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0.5,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 65,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 53,
-      "missionFitScore": 71,
-      "coverageScore": 13,
-      "precisionScore": 66,
-      "sourceWeightScore": 53
+      "healthScore": 56,
+      "missionFitScore": 51,
+      "coverageScore": 22,
+      "precisionScore": 51,
+      "sourceWeightScore": 47
     },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 94,
+      "totalDeals": 93,
       "uniqueDeals": 89,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 5,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 1,
-      "fresh7dCount": 7,
+      "fresh7dCount": 6,
       "viennaCount": 3,
-      "foodDrinkCount": 91,
-      "promoCount": 39,
+      "foodDrinkCount": 90,
+      "promoCount": 38,
       "missingUrlCount": 0,
       "sampleTitles": [
         "20 % Rabatt auf À-la-carte-Speisen und Getränke bei Online-Reservierung; Mittagsmenüs sind ausgenommen.",
@@ -1199,19 +1193,19 @@
         "confirmedApproved": 4,
         "observedPublic": 1
       },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0.1,
       "viennaRate": 0,
       "foodDrinkRate": 1,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.7,
+      "averageQualityScore": 64.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 90
+          "count": 89
         },
         {
           "value": "shopping",
@@ -1237,7 +1231,7 @@
         },
         {
           "value": "gratis",
-          "count": 11
+          "count": 10
         },
         {
           "value": "gutschein",
@@ -1252,11 +1246,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 52,
+      "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 50,
-      "precisionScore": 46,
-      "sourceWeightScore": 48
+      "coverageScore": 49,
+      "precisionScore": 47,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "joe",
