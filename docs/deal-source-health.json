@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T07:57:45.141Z",
+  "generatedAt": "2026-12-17T08:13:15.210Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -671,7 +671,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 61,
         "totalDeals": 94,
-        "fresh1dCount": 14
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "gastro2",
@@ -785,6 +785,7 @@
         "sourceLabel": "food-providers",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -831,6 +832,7 @@
         "meta-instagram",
         "tiktok",
         "instagram-ai",
+        "food-providers",
         "vienna-websites"
       ]
     }
@@ -1159,7 +1161,7 @@
       "uniqueDeals": 86,
       "duplicateDeals": 8,
       "duplicateAcrossSources": 6,
-      "fresh1dCount": 14,
+      "fresh1dCount": 13,
       "fresh7dCount": 81,
       "viennaCount": 88,
       "foodDrinkCount": 65,
@@ -3144,23 +3146,26 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "skipped",
-        "outcome": "deferred",
-        "startedAt": "2026-12-16T22:54:39.806Z",
-        "finishedAt": null,
-        "observedAt": "2026-12-16T22:54:39.806Z",
+        "status": "partial",
+        "outcome": "partial",
+        "startedAt": "2026-12-17T08:09:38.485Z",
+        "finishedAt": "2026-12-17T08:10:00.055Z",
+        "observedAt": "2026-12-17T08:10:00.055Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {},
+        "counts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
@@ -3179,6 +3184,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
