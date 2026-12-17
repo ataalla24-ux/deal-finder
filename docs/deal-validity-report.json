@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T13:29:56.529Z",
+  "generatedAt": "2026-12-17T13:37:34.113Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 68,
-    "allowed": 0,
-    "blocked": 68,
-    "warnings": 0,
+    "total": 67,
+    "allowed": 1,
+    "blocked": 66,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "älter als 7 Tage (2026-11-29)": 5,
@@ -16,7 +16,7 @@
       "älter als 7 Tage (2026-05-02)": 1,
       "URL ungültig (Inhalt nicht mehr verfügbar)": 4,
       "abgelaufen (2026-12-13)": 2,
-      "kein konkretes Angebot erkennbar": 12,
+      "kein konkretes Angebot erkennbar": 13,
       "älter als 7 Tage (2026-11-02)": 1,
       "abgelaufen (2026-11-02)": 1,
       "abgelaufen (2026-12-12)": 3,
@@ -33,19 +33,17 @@
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
-      "kein verlässliches Quell-/Post-Datum gefunden": 3,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
       "sonstiges": 13,
       "älter als 7 Tage": 23,
       "ausgeschlossene Quelle": 11,
-      "kein konkreter Deal": 14,
+      "kein konkreter Deal": 15,
       "ungültige URL": 15,
       "abgelaufen": 10,
       "nicht Wien": 9,
-      "Gewinnspiel": 6,
-      "kein echtes Post-Datum": 3
+      "Gewinnspiel": 6
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -109,15 +107,6 @@
           "älter als 7 Tage": 1
         }
       },
-      "Google News RSS": {
-        "total": 3,
-        "allowed": 0,
-        "blocked": 3,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "kein echtes Post-Datum": 3
-        }
-      },
       "Gutscheine.at": {
         "total": 11,
         "allowed": 0,
@@ -162,12 +151,12 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 10,
-        "allowed": 0,
-        "blocked": 10,
-        "warnings": 0,
+        "total": 13,
+        "allowed": 1,
+        "blocked": 12,
+        "warnings": 1,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 4,
+          "kein konkreter Deal": 6,
           "sonstiges": 4,
           "ausgeschlossene Quelle": 1,
           "abgelaufen": 1,
@@ -175,12 +164,12 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 7,
+        "total": 6,
         "allowed": 0,
-        "blocked": 7,
+        "blocked": 6,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein konkreter Deal": 4,
+          "kein konkreter Deal": 3,
           "sonstiges": 3
         }
       },
@@ -216,7 +205,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17925304425240905",
+      "title": "20 % auf alle Waffeln",
+      "brand": "BOWLS | SMOOTHIES | WAFFLES",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhCzoStMY9u/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-17T09:00:19.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1069,10 +1077,29 @@
       "urlStatus": "unklar: temporärer URL-Fehler"
     },
     {
+      "id": "meta-ig-17873485884659664",
+      "title": "Was bekomme ich für 30 € am Türkenschanzer Weihnachtsmarkt?",
+      "brand": "Lisa Pestschansky",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/reel/DhC9jJegTno/",
+      "reasons": [
+        "kein konkretes Angebot erkennbar"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
+      "sourceDate": "2026-12-17T10:27:00.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-20T13:25:11.121Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "meta-ig-18051470897826493",
       "title": "🍗 Unser Mittagsmenü: 8 Chicken Wings + 1 Beilage um 11,90 € – Mo–Fr bis 15 Uhr",
-      "brand": "Chickenwings",
-      "source": "Meta Instagram Hashtag API",
+      "brand": "Munchos - Peri Peri Chicken",
+      "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/p/DhC4v7uhcje/",
       "reasons": [
         "kein konkretes Angebot erkennbar"
@@ -1181,7 +1208,7 @@
       "sourceDate": "2026-12-16T10:12:53.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 1,
-      "expiryDate": "2026-12-20T06:10:09.882Z",
+      "expiryDate": "2026-12-20T13:25:11.121Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -1421,63 +1448,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "vpr-1ns6k10",
-      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
-      "brand": "Kurier",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
-      "reasons": [
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "vpr-1ns6k10",
-      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
-      "brand": "Kurier",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
-      "reasons": [
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "vpr-1ixo7ee",
-      "title": "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien",
-      "brand": "Lidl",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOenpzMkctU2IxNURxTnlYSGtxX0UwSHlDUTlIb2FJbHc0bTRpd0RRbGUtTTFPbTQxYkNkN1RNeE1kNlhUUmFQWEtyeHQ4UjQ1eXFXSE1ILTZRM0VkN0tsVXlCdi1Db1A3ZHNibVB4VTVxVDNjLUotUW5oVjFvNEppTU9hMkh5UWpoNXpyY3R6a19hcGw1T1BKd2ZWUjhvYTAzamfSAacBQVVfeXFMTW5GMjNnOVkwczhDZTJEZlRUZHBrWnB3NGp0alAySnRnZ0F4ZVF1VXBCR1pTalNZcVhYWGVoUk9hN1J3WnpBYWxla3dUbDRYLS1TeHpHOTVYOFptd0NFMXBIVWk0dDR0dWRrNXJ4S3NSQ2JRN2R0WnVXRjBFWGRMYUNTU3dnWmtkUjIxWm9kUld6NWNpeDFzUklfaldIUU5vR1hLZXVTU3c?oc=5",
-      "reasons": [
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "merchant-web-52c969106a7bb100301a",
       "title": "Samstag im Monat gratis Teeverkostung Reservierung unter info@teapleaseshop.com August: geschlossen",
       "brand": "tea please",
@@ -1517,11 +1487,12 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-17",
-    "input": 200,
-    "selected": 68,
-    "skipped": 132,
+    "input": 202,
+    "selected": 67,
+    "skipped": 135,
     "counts": {
-      "directoryOnly": 132
+      "directoryOnly": 132,
+      "unchangedHeld": 3
     },
     "retry": {
       "890017dfc8f15f59b8d4662b76ca09f32c7783ba6ab743b5595f3228266ec71e": 1797535787604,
@@ -1532,23 +1503,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50063534731",
-    "headSha": "904317ed36fd7a9ecb4ae57370b38e200f8dbcce",
-    "checkoutSha": "736b6ddbc192dc5e9d0e9efc67b64eb1390ef9fa",
+    "runId": "50065468381",
+    "headSha": "e68eddc2a388252c54acf59468308589ba2a7f74",
+    "checkoutSha": "e68eddc2a388252c54acf59468308589ba2a7f74",
     "triggeringRun": {
-      "runId": "50063160951",
+      "runId": "50063136474",
       "headSha": "3de2017a8bd751e45926a32506afdc4ded2eba53",
       "event": "workflow_dispatch",
-      "name": "Firecrawl Daily Sync",
-      "startedAt": "2026-12-17T13:24:09.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50063160951"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-17T13:24:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50063136474"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50063534731"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50065468381"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T13:29:56.552Z",
+    "checkedAt": "2026-12-17T13:37:34.521Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -1633,7 +1604,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T13:29:56.558Z",
+    "checkedAt": "2026-12-17T13:37:34.522Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
