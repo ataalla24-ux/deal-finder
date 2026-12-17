@@ -57,3 +57,12 @@ export function screenFoodAds(deals,prior,now) {
     return true;
   })};
 }
+
+// Draft only when the text gives the inclusion, paid ticket and weekend hours
+// together. Retain the full original and do not infer a redemption end date.
+export function ticketDrinkTitle(text) {
+  const match=String(text||'').trim().match(
+    /^(?:[^€%@\n]{0,180}[.?!]\s*)?[^€%@\n]{0,108}\bund Kaffee oder Tee im Dome gibt['’]s gratis dazu\. Winterticket ([1-9]\d?) €, Sa und So von 10 bis 17 Uhr\. 📍 [\p{L} .-]+ \d+, 1(?:0[1-9]|1\d|2[0-3])0 Wien Winterticket: Unlimited Minigolf um \1 € Kaffee oder Tee im Dome inklusive (?:www\.)?[a-z\d.-]+$/iu);
+  if (!match || /\b(?:kein\w*|nur|nicht|ausgenommen|mindest\w*|abgelaufen|beendet|verlosung|gewinnspiel)\b/iu.test(text))return '';
+  return 'Kaffee oder Tee gratis zum '+match[1]+'-€-Winterticket (Sa/So)';
+}

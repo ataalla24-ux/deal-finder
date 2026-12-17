@@ -1,3 +1,8 @@
+import {createHash} from 'node:crypto';
+import {ticketDrinkTitle} from '../scraper/meta-ad-review.js';
+import {hasFreshActiveAdEvidence} from '../scraper/meta-ad-library-coverage.js';
+import {moderationReasonForDeal} from '../scraper/deal-moderation-utils.js';
+import {publicationTitleIssue} from '../scraper/offer-title-utils.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -245,6 +250,77 @@ async function repairFoodReceiptLabels(options, target, replacement, queuePayloa
   return { action: 'update', changed, slackChanged, deal: repaired, queuePayload, feedbackPayload };
 }
 
+// An existing text-only card is updated in its own thread. Never substitute
+// a similarly named post, a bot-generated summary, or a later owner's decision.
+const reviewedCopies = new Map([
+  ['meta-ad-2497581451048780',{digest:'5028ff24400fa966ba6421139edf376e878780538a69be34b47e1c8d3aff96fb',
+    url:'https://www.facebook.com/ads/library/?id=2497581451048780',oldBrand:'Stroke.Minigolf.',
+    anchor:"Kaffee oder Tee im Dome gibt's gratis daz",address:'Ruthnergasse 170, 1210 Wien'}],
+  ['meta-ig-18159765517547717',{digest:'7403cb85cc5b1efb31fe98485e8735f7b7264b026754f57ffeed7cd500945fed',
+    url:'https://www.instagram.com/reel/DhDQem7RwWS/',oldBrand:'foodora',
+    anchor:'Bei direkter telefonischer Bestellung gibt’s eine Pepsi GRATIS dazu!',address:'Lassallestraße 11, 1020 Wien'}],
+]);
+
+async function refreshOriginalMetaCard(options,target,queuePayload) {
+  const spec=reviewedCopies.get(target.id), now=options.now||new Date();
+  const matches=ensureDeals(options.sourceDeals).filter(row=>row.id===target.id&&row.url===spec.url);
+  const receipts=options.feedbackPayload?.events?.filter(row=>row.dealId===target.id&&row.slackTs===target.slackTs);
+  const source=matches[0], receipt=receipts?.[0];
+  if (options.expectedDealId!==target.id||target.url!==spec.url||options.url!==target.url
+    || matches.length!==1||receipts?.length!==1||receipt.decision||receipt.publicationStatus!=='pending'
+    || receipt.url!==target.url||receipt.title!==target.title||receipt.brand!==target.brand
+    || target.brand!==spec.oldBrand||!target.title.endsWith(spec.anchor)||!target.slackTs||!target.slackThreadTs
+    || receipt.slackThreadTs!==target.slackThreadTs || target.pipelineLifecycle?.stage!=='slack-sent'
+    || target.pipelineLifecycle.manualDecision||target.approvedAt||target.publishedAt||target.pendingDealImage
+    || target.photoUrl||target.approvedDealImage||target.imagePreparationState!=='product-image-missing'
+    || target.imageApprovalRequired!==true || target.photoSubjectHash||target.submissionId||target.isBusinessAdvertisement
+    || target.lastSlackEditTs||target.liveEditedAt||target.liveEditedFields?.length||target.forceKeep
+    || source.description!==target.description||source.sourcePublishedAt!==target.sourcePublishedAt
+    || source.originSource!==target.originSource||createHash('sha256').update(source.description).digest('hex')!==spec.digest
+    || moderationReasonForDeal(target)||moderationReasonForDeal(source))
+    throw Error('Expected unchanged pending text card, receipt and original');
+  let title,brand=target.brand;
+  if (target.id.startsWith('meta-ad-')) {
+    if(!hasFreshActiveAdEvidence(source,now)||!hasFreshActiveAdEvidence(target,now))
+      throw Error('Fresh active ad evidence required');
+    title=ticketDrinkTitle(source.description);
+  } else {
+    if(target.metaGraphVerified!==true||target.metaGraphAccepted!==true||target.metaGraphBlockingReason
+      || target.metaGraphIsRepost||source.caption!==target.metaGraphCaption||source.caption!==source.description
+      || source.evidence?.mediaId!==target.metaGraphMediaId||target.id!=='meta-ig-'+target.metaGraphMediaId
+      || !(Date.parse(target.metaGraphVerifiedAt)<=+now&&Date.parse(target.metaGraphVerifiedAt)>+now-24*3600000))
+      throw Error('Verified original Reel required');
+    const original=normalizeGraphMediaItem({id:target.metaGraphMediaId,caption:source.caption,
+      timestamp:source.sourcePublishedAt,permalink:target.url},{sourceType:'hashtag',sourceName:'#viennafood'},
+      buildMetaConfig({},now),now).deal;
+    if(original?.brand!=='Only Pizza'||original.title!=='Pepsi gratis bei direkter telefonischer Bestellung')
+      throw Error('Original merchant and phone condition required');
+    ({title,brand}=original);
+  }
+  if(!title||publicationTitleIssue({...target,title,brand}))throw Error('Incomplete replacement');
+  const next={...target,brand,title,logoUrl:'',location:spec.address,distance:spec.address};
+  const verified=await (options.validate||validateDealsForSlack)([next],{now});
+  const valid=verified.allowedDeals?.[0];
+  if(verified.allowedDeals?.length!==1||['id','title','brand','url','description'].some(k=>valid[k]!==next[k])
+     ||moderationReasonForDeal(next))throw Error('Current source validation required');
+  const read=await options.slackApi('reactions.get',{channel:options.channel,timestamp:target.slackTs});
+  assertSlackResult(read,'verify existing review');
+  const m=read.message;
+  if(!m?.bot_id||m.ts!==target.slackTs||m.thread_ts!==target.slackThreadTs||m.edited||m.reactions?.length
+    ||m.attachments?.length||m.files?.length||m.blocks?.some(b=>b.type!=='rich_text')
+    ||!m.text?.includes(target.url)||!m.text.includes(target.id)||!m.text.includes(spec.anchor)
+    ||!m.text.includes('Marke/Restaurant: '+spec.oldBrand)) throw Error('Review changed or already acted on');
+  const text=buildSlackMessage(next,target.order);
+  if(!text.includes(title)||!text.includes(target.id)||!text.includes(spec.address))throw Error('Incomplete Slack card');
+  const update=await options.slackApi('chat.update',{channel:options.channel,ts:m.ts,text,unfurl_links:false,unfurl_media:false});
+  assertSlackResult(update,'correct current pending review');
+  if(update.ts!==m.ts)throw Error('Updated receipt does not match');
+  const feedbackPayload={...options.feedbackPayload,events:options.feedbackPayload.events.map(row=>
+    row===receipt?{...row,title,brand}:row)};
+  return {action:'update',changed:true,slackChanged:true,deal:next,feedbackPayload,
+    queuePayload:{...queuePayload,deals:queuePayload.deals.map(d=>d===target?next:d)}};
+}
+
 export async function repairQueuedSlackDeal(options = {}) {
   const action = cleanText(options.action).toLowerCase();
   const targetUrl = cleanText(options.url);
@@ -327,6 +403,7 @@ export async function repairQueuedSlackDeal(options = {}) {
       updatedAt: (options.now instanceof Date ? options.now : new Date()).toISOString(),
     } };
   }
+  if(reviewedCopies.has(target.id))return refreshOriginalMetaCard(options,target,queuePayload);
   const sourceDeals = ensureDeals(options.sourceDeals)
     .filter((deal) => exactDealKey(deal) === targetKey)
     .map((deal) => normalizeDealRecord(deal));

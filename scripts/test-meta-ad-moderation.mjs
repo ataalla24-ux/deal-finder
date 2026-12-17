@@ -94,3 +94,12 @@ test('do not send conflicting active rates, duplicate location-specific original
   assert.equal(screenFoodAds([gift],[],at).deals.length,0);
   assert.equal(screenFoodAds([{...gift,description:'20 % Rabatt auf jeden Gutschein'}],[],at).deals.length,1);
 });
+
+import {ticketDrinkTitle} from '../scraper/meta-ad-review.js';
+test('the drink is included in a paid weekend ticket, both prices must agree',()=>{
+  const text="Winterangebot. Golf und Kaffee oder Tee im Dome gibt's gratis dazu. Winterticket 19 €, Sa und So von 10 bis 17 Uhr. 📍 Hauptstraße 5, 1210 Wien Winterticket: Unlimited Minigolf um 19 € Kaffee oder Tee im Dome inklusive example.at";
+  assert.equal(ticketDrinkTitle(text),'Kaffee oder Tee gratis zum 19-€-Winterticket (Sa/So)');
+  assert.equal(ticketDrinkTitle(text.replace('um 19','um 29')),'');
+  assert.equal(ticketDrinkTitle('Gewinnspiel. '+text),'');
+  assert.equal(ticketDrinkTitle(text.replace('Sa und So','Do und Fr')),'');
+});

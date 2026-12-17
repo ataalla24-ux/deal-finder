@@ -1,3 +1,4 @@
+import {ticketDrinkTitle} from './meta-ad-review.js';
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
 import { retryAfterAt } from './source-http-policy.js';
@@ -1229,7 +1230,7 @@ export function normalizeAdLibraryItem(raw, config, now = new Date()) {
   const expiryRejection = explicitExpiryRejection(expiry, now);
   if (expiryRejection) return { deal: null, rejection: expiryRejection };
   const category = inferCategory(text);
-  const title = inferTitle(text, brand, promotion);
+  const title = ticketDrinkTitle(text) || inferTitle(text, brand, promotion);
   const deal = buildDealBase({
     id: `meta-ad-${adId || stableHash(url)}`,
     brand,
