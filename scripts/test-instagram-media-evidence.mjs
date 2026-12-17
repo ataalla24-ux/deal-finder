@@ -615,6 +615,60 @@ for (const { item } of waiting.filter(row => row.item.id !== visionInputs[0])) {
   assert.deepEqual(replay.cache[item.id], queuedCache[item.id]);
 }
 
+// Pending AI-only retries outnumber the post limit. The older exploration
+// slot still gets an eligible old post even if its first choice has to wait.
+const queuedPost = (id, boost, hours) => ({
+  item: { ...concurrentEntries[0].item, _mediaEvidence: undefined, id,
+    media_url: 'https://scontent.cdninstagram.com/' + id + '.jpg' },
+  context: { ...concurrentEntries[0].context, mediaPriorityBoost: boost },
+  mediaQueuedAt: new Date(+now - hours * 3600000).toISOString(),
+});
+const retries = Array.from({ length: 12 }, (_, i) => queuedPost('retry-' + i, 300, 10));
+const pendingOcr = Object.fromEntries(retries.map(({item}) => [item.id, {
+  ...queuedCache[waiting[0].item.id], contentKey: mediaContentKey(item), visionImageCount: 0,
+}]));
+const work = Array.from({ length: 10 }, (_, i) => queuedPost('new-' + i, i === 9 ? -40 : 0, i === 9 ? 4 : 1));
+const actualOcr = [];
+const fill = await enrichInstagramGraphMedia([...retries, queuedPost('resolved', 150, 8), ...work], {
+  ...config, mediaVisionEnabled: false, mediaMaxPostsPerRun: 10, mediaOcrConcurrency: 4, mediaLlmMaxCallsPerRun: 2,
+}, now, {
+  tools: { tesseract: true }, cache: pendingOcr,
+  shouldAnalyzeEntry: e => e.item.id !== 'resolved',
+  analyzeItem: async item => {
+    actualOcr.push(item.id);
+    return { ocrText: 'Zweiter Kaffee gratis in Wien', imageCount: 1 };
+  },
+  classifyOcr: async () => ({ isDeal: false }),
+});
+assert.equal(fill.report.selected, 10);
+assert.equal(fill.report.analyzed, 10);
+assert.equal(fill.report.ocrSlotsRecovered, 8);
+assert.equal(fill.report.aiRetryBudgetDeferred, 8);
+assert.equal(fill.report.aiCalls, 2);
+assert.equal(fill.report.ocrReused, 2);
+assert.deepEqual(actualOcr, ['new-0', 'new-1', 'new-2', 'new-3', 'new-4', 'new-5', 'new-6', 'new-9']);
+for (const { item } of retries.slice(2)) {
+  assert.deepEqual(fill.cache[item.id], pendingOcr[item.id]);
+  assert.equal(fill.backlog.find(row => row.item.id === item.id).mediaLastAttemptAt, '');
+}
+
+// A fresh post ahead of a cached retry consumes the only AI slot. The
+// second post is replaced within the cap, even with multiple OCR workers.
+const inBatch = [];
+const settled = await enrichInstagramGraphMedia([queuedPost('first', 400, 1),
+  queuedPost('retry-0', 300, 1), queuedPost('last', 0, 1)], {
+  ...config, mediaVisionEnabled: false, mediaMaxPostsPerRun: 2, mediaOcrConcurrency: 2, mediaLlmMaxCallsPerRun: 1,
+}, now, {
+  tools: { tesseract: true }, cache: pendingOcr,
+  analyzeItem: async item => { inBatch.push(item.id); return { ocrText: 'Zweiter Kaffee gratis in Wien' }; },
+  classifyOcr: async () => ({ isDeal: false }),
+});
+assert.deepEqual(inBatch, ['first', 'last']);
+assert.equal(settled.report.ocrSlotsRecovered, 1);
+assert.equal(settled.report.aiCalls, 1);
+assert.equal(settled.cache.last.aiPending, true);
+assert.deepEqual(settled.cache['retry-0'], pendingOcr['retry-0']);
+
 const priorTextOnly = { ...queuedCache[waiting[0].item.id], visionImageCount: 0 };
 const textFallback = await enrichInstagramGraphMedia([{ ...waiting[0], item: { ...waiting[0].item } }], config, now, {
   tools: { tesseract: true }, cache: { [waiting[0].item.id]: priorTextOnly },

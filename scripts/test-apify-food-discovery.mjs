@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { RUN_CAP_USD } from '../scraper/apify-discovery-client.js';
-import { DAY, LIMITS, TAGS, discoverySources, selectDiscoverySources, reservationReason,
+import { DAY, LIMITS, TAGS, discoverySources, selectDiscoverySources, reservationReason, planDiscoverySources, discoveryPlanStillEligible,
   classifyDiscoveryPost, postFingerprint, postIdentity, mergeDiscoveryPending } from '../scraper/apify-food-discovery-policy.js';
+import { reviewedFoodGuides } from '../scraper/instagram-food-bloggers.js';
 import { actorBounds, actorInput, runBoundedActor, collectDiscoveryBatches, restrictedMediaFetch, safeMediaUrl, processDiscoveryItems, pipelineHealthReport, discoverySourceOutcomes } from '../scraper/apify-food-discovery.js';
 
 const now = new Date('2026-10-22T18:00:00Z');
@@ -140,6 +141,123 @@ test('only actual active first-party posts of approved Vienna food merchants fil
   for (const delta of [{ sourceTypes: ['hashtag'] }, { ownerUsername: 'other' }, { isRepost: true }, { postKey: 'instagram:Different' },
     { sourcePublishedAt: '2026-09-01' }, { verifiedAt: '2026-10-23' }, { blockingReason: 'withdrawn' }])
     assert.equal(pool(merchant, { ...evidence, ...delta }).length, 0);
+});
+
+const ago = days => new Date(+now - days * DAY).toISOString();
+function gapInputs() {
+  const accountPerformance = Object.fromEntries(reviewedFoodGuides().map(({username}) =>
+    [username, {lastRunAt:ago(.5)}]));
+  return {now, state:emptyState(), registry:{accounts:[]}, watchlist:{accounts:[]}, graph:{posts:[]},
+    moderation:{blockedUrls:[],blockedProviders:[],hiddenDeals:[],blockedText:[],blockedIds:[]},
+    meta:{version:4, updatedAt:ago(.01), accountPerformance, dailyCoverage:{attemptedAt:{}},
+      accountRetryAfter:{}, sourceFailures:{accounts:{},hashtags:{}}}};
+}
+const planned = input => selectDiscoverySources(planDiscoverySources(input).pool, input.state, input.now);
+const profiles = input => planned(input).filter(s=>s.kind==='profile');
+
+test('a fresh successful Graph day leaves the profile actor idle while all four hashtag slots still run', async () => {
+  const input = gapInputs();
+  const {coverage} = planDiscoverySources(input);
+  assert.equal(coverage.gaps,0);
+  assert.equal(coverage.metaChecked24h,reviewedFoodGuides().length);
+  const selected = planned(input), calls = [];
+  assert.equal(selected.length,4);
+  const result = await collectDiscoveryBatches({preflight:freePreflight,request:async(route, options)=>{
+    if(options?.method==='POST'){
+      calls.push(route);
+      assert.equal(options.body.hashtags.length,4);
+      return {id:'tagsOnly',status:'SUCCEEDED',defaultDatasetId:'dataset'};
+    }
+    return [];
+  }},selected,{now:()=>now});
+  assert.equal(calls.length,1);
+  assert.match(calls[0],/instagram-hashtag-scraper.*maxItems=4&maxTotalChargeUsd=0\.0125$/);
+  assert.equal(result.errors.length,0);
+  assert.equal(result.attemptedSources.size,4);
+});
+
+test('reviewed guides with missing or old receipts compete fairly without merchant privileges or automatic approval', async () => {
+  const input = gapInputs(), names = reviewedFoodGuides().slice(0,44).map(s=>s.username);
+  names.forEach((name,i)=>{
+    if(i%2 === 0) delete input.meta.accountPerformance[name];
+    else input.meta.accountPerformance[name].lastRunAt=ago(1.1);
+  });
+  const first = profiles(input);
+  assert.equal(first.length,22);
+  assert.ok(first.every(row=>!row.verifiedMerchant));
+  for(const s of first) input.state.sources[s.key]={lastAttemptAt:ago(.2)};
+  const second=profiles(input);
+  assert.equal(second.length,22);
+  assert.deepEqual(new Set([...first,...second].map(s=>s.username)),new Set(names));
+  for (const s of first) input.state.sources[s.key].lastAttemptAt=ago(1.5);
+  assert.deepEqual(profiles(input),second);
+  const result=await processDiscoveryItems([post({ownerUsername:first[0].username})],{now});
+  assert.equal(result.deals[0].reviewRequired,true);
+  assert.equal(result.deals[0].votes,0);
+  assert.throws(()=>actorBounds([first[0]],'profile-test'),/invalid-validation-sources/);
+});
+
+test('Meta and Apify pauses, moderation, private profiles and incomplete access are not gaps', () => {
+  const input = gapInputs(), names = reviewedFoodGuides().slice(0,14).map(s=>s.username);
+  for(const n of names) input.meta.accountPerformance[n].lastRunAt=ago(3);
+  input.meta.sourceFailures.accounts[names[0]]={code:'110',lastAt:ago(2),cooldownUntil:ago(1)};
+  input.meta.sourceFailures.accounts[names[1]]={code:'100',lastAt:ago(.5),cooldownUntil:ago(-2)};
+  input.meta.accountRetryAfter[names[2]]=ago(-1);
+  input.meta.accountRetryAfter[names[3]]='not-a-date';
+  input.meta.dailyCoverage.attemptedAt[names[4]]=ago(.1);
+  input.meta.accountPerformance[names[5]].lastRunAt=ago(-1);
+  input.state.sources['profile:'+names[6]]={retryAt:ago(-1)};
+  input.moderation.blockedProviders=[{provider:'@'+names[7]}];
+  input.moderation.blockedUrls=['https://m.instagram.com/'+names[8]+'/'];
+  input.registry.accounts=[{username:names[9],isPrivate:true},{username:names[10],blockedByModeration:true}];
+  input.watchlist.accounts=[{username:names[11],category:'drinks'},{username:names[12],category:'food',private:true}];
+  input.moderation.hiddenDeals=[{url:'https://www.instagram.com/'+names[13]+'/'}];
+  input.meta.sourceFailures.hashtags.wienfood={code:'100',lastAt:ago(.1),cooldownUntil:ago(-2)};
+  assert.deepEqual(profiles(input),[]);
+  assert.ok(planned(input).every(t=>t.key!=='hashtag:wienfood'));
+  for (const delta of [{meta:null},{moderation:null},{registry:{}},{meta:{...input.meta,accountPerformance:{}}},
+    {meta:{...input.meta,updatedAt:ago(2)}},{meta:{...input.meta,updatedAt:ago(-1)}}]) {
+    assert.deepEqual(planDiscoverySources({...input,...delta}).pool,[]);
+  }
+});
+
+test('a reserved scan cannot substitute sources, repeat slots or ignore newer holds and successful reads',()=>{
+  const input=gapInputs(), name='cafe_approved';
+  input.registry.accounts=[{username:name,accountType:'merchant',viennaVerified:true,manualApprovedDeals:1,
+    foodDrinkHits:1,topCategories:[{value:'food'}]}];
+  input.graph.posts=[{ownerUsername:name,sourceAccountType:'merchant',isRepost:false,
+    postKey:'instagram:Fresh2',url:'https://www.instagram.com/p/Fresh2/',sourceTypes:['account'],
+    sourcePublishedAtSource:'instagram-graph-timestamp',sourcePublishedAt:ago(2),verifiedAt:ago(1.5)}];
+  const original=planned(input);
+  const check=sources=>discoveryPlanStillEligible(sources,planDiscoverySources(input).pool,input.state,now);
+  assert.equal(original[0].verifiedMerchant,true);
+  assert.ok(check(original));
+  assert.ok(!check([...original,original[0]]));
+  assert.ok(!check([{...original[0],url:'https://www.instagram.com/other/'}]));
+  input.state.retryAt=ago(-1);
+  assert.ok(!check(original));
+  input.state.retryAt='';
+  input.meta.accountPerformance[name]={lastRunAt:ago(.25)};
+  assert.ok(!check(original));
+  input.meta.accountPerformance[name]={lastRunAt:ago(2)};
+  input.registry.accounts[0].blockedByModeration=true;
+  assert.ok(!check(original));
+});
+
+test('private and moderated posts cannot consume OCR or enter review via a hashtag',async()=>{
+  const {moderation,meta,state}=gapInputs();
+  moderation.blockedUrls=[post().url,{url:'https://m.instagram.com/_u/moderated/'}];
+  meta.accountRetryAfter.paused=ago(-1);
+  state.sources['profile:later']={retryAt:ago(-2)};
+  const rows=[{}, {owner:{isPrivate:true}}, {ownerUsername:'moderated'}, {ownerUsername:'paused'}, {ownerUsername:'later'}]
+    .map((props,i)=>post({displayUrl:'https://s.cdninstagram.com/example.jpg',
+      url:i ? 'https://www.instagram.com/p/Hidden'+i+'/' : post().url, ...props}));
+  const result=await processDiscoveryItems(rows,{now,moderation,meta,state,ocr:async()=>{throw Error('must not fetch')}});
+  assert.equal(result.report.ocrCalls,0);
+  assert.deepEqual(result.report.candidateAudit.map(a=>a.reason).sort(),['moderation-blocked-post','moderation-blocked-post',
+    'private-or-blocked-account','source-unavailable','source-unavailable']);
+  assert.ok(result.report.candidateAudit.every(a=>!a.url && !a.key && !a.ownerUsername));
+  assert.deepEqual(result.deals,[]);
 });
 
 test('one-time profile repair uses one full remaining reservation but only two verified profiles and one cent', () => {

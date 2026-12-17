@@ -10,6 +10,16 @@ export function smallerAdPageSize(size) {
   return [1000, 250, 100, 25].find((limit) => limit < size) || 0;
 }
 
+// Keep the oldest eligible term first. At most one place per group of
+// four can move forward, without mixing head and continuation budgets.
+function prioritizeProductiveTerms(terms, queries) {
+  for (let slot = 1; slot < terms.length; slot += 4) {
+    const index = terms.findIndex((term, i) => i >= slot && queries[term].lastNewOfferAt);
+    if (index < 0) break;
+    if (index > slot) terms.splice(slot, 0, terms.splice(index, 1)[0]);
+  }
+}
+
 // A refreshed head must not overwrite an unfinished backfill. Meta does not
 // promise chronological order, so every result page is eventually visited.
 export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now = new Date(),
@@ -20,9 +30,14 @@ export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now =
   const state = { version: 1, scope, queries: {} };
   for (const term of terms) {
     const old = previous?.version === 1 && previous.scope === scope ? previous.queries?.[term] : null;
+    const won = Date.parse(old?.lastNewOfferAt || '');
+    const lastPage = Date.parse(old?.lastPageAt || '');
+    const recent = won >= +now - 7 * 24 * HOUR && won <= lastPage && lastPage <= +now
+      && old.lastNewOfferAt === new Date(won).toISOString();
     state.queries[term] = {
       lastHeadAt: old?.lastHeadAt || '', lastCompletedAt: old?.lastCompletedAt || '',
       lastPageAt: old?.lastPageAt || '',
+      ...(recent ? { lastNewOfferAt: old.lastNewOfferAt } : {}),
       resumeAfter: graphCursor(old?.resumeAfter), pagesSinceHead: Number(old?.pagesSinceHead || 0),
       emptyHead: old?.emptyHead === true,
       pageSize: Math.min(pageSize, Math.max(25, Number(old?.pageSize) || pageSize)),
@@ -48,10 +63,12 @@ export async function scanAdLibraryCoverage({ terms, previous = {}, scope, now =
     return canRetry(query)
       && now.getTime() - (Date.parse(query.lastHeadAt) || 0) >= (query.emptyHead ? emptyHours : regularHours) * HOUR;
   }).sort((a, b) => (Date.parse(state.queries[a].lastHeadAt) || 0) - (Date.parse(state.queries[b].lastHeadAt) || 0));
+  const tails = terms.filter((term) => state.queries[term].resumeAfter && canRetry(state.queries[term]))
+    .sort((a, b) => (Date.parse(state.queries[a].lastPageAt) || 0) - (Date.parse(state.queries[b].lastPageAt) || 0));
+  prioritizeProductiveTerms(heads, state.queries);
+  prioritizeProductiveTerms(tails, state.queries);
   const queue = heads.map((term) => ({ term, head: true }));
-  const backfill = terms.filter((term) => state.queries[term].resumeAfter && canRetry(state.queries[term]))
-    .sort((a, b) => (Date.parse(state.queries[a].lastPageAt) || 0) - (Date.parse(state.queries[b].lastPageAt) || 0))
-    .map((term) => ({ term, head: false }));
+  const backfill = tails.map((term) => ({ term, head: false }));
   // Reserve part of a bounded run for its oldest unfinished cursors even
   // when more query heads are due than the run can visit.
   const backfillShare = Math.max(1, Math.floor(maxRequests / 4));

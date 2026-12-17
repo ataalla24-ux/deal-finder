@@ -753,6 +753,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     retryableFailures: 0,
     retriedCacheEntries: 0,
     aiRetryBudgetDeferred: 0,
+    ocrSlotsRecovered: 0,
     duplicateEntries: 0,
     skippedResolved: 0,
     aiSkippedCircuitOpen: 0,
@@ -841,11 +842,17 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       return score(right) - score(left);
     });
   const explorationSlots = config.mediaMaxPostsPerRun >= 10 ? Math.max(1, Math.floor(config.mediaMaxPostsPerRun * 0.1)) : 0;
-  const selected = ranked.slice(0, config.mediaMaxPostsPerRun - explorationSlots);
-  selected.push(...ranked.filter(entry => !selected.includes(entry))
-    .sort((a, b) => finiteDateMs(a.mediaLastAttemptAt || a.mediaQueuedAt) - finiteDateMs(b.mediaLastAttemptAt || b.mediaQueuedAt))
-    .slice(0, explorationSlots));
-  report.selected = selected.length;
+  const prioritySlots = config.mediaMaxPostsPerRun - explorationSlots;
+  const planned = ranked.slice(0, prioritySlots);
+  const oldest = ranked.slice(prioritySlots)
+    .sort((a, b) => finiteDateMs(a.mediaLastAttemptAt || a.mediaQueuedAt) - finiteDateMs(b.mediaLastAttemptAt || b.mediaQueuedAt));
+  planned.push(...oldest.slice(0, explorationSlots));
+  // Only entries that passed every eligibility check above can take a
+  // vacated slot. Keep both the ranked order and the oldest-first share.
+  const standby = new Set(report.ocrAvailable
+    ? ranked.slice(prioritySlots).filter(entry => !reusableOcr.has(mediaId(entry.item))) : []);
+  for (const entry of planned) standby.delete(entry);
+  const selected = [];
   const analyzeItem = options.analyzeItem || analyzeInstagramMediaItem;
   const readMedia = async (entry, mediaConfig, savedOcr = null, deferVision = false) => {
     const analyze = async () => {
@@ -886,11 +893,6 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const analyze = async (entry) => {
     if (Date.now() >= deadline) { report.runtimeDeferred += 1; return null; }
     const savedOcr = reusableOcr.get(mediaId(entry.item));
-    if (savedOcr && remainingAiCalls === 0) {
-      entry.item._mediaEvidence = savedOcr;
-      report.aiRetryBudgetDeferred += 1;
-      return null;
-    }
     const started = Date.now();
     try {
       if (savedOcr) {
@@ -1002,8 +1004,28 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const analysisStartedAt = Date.now();
   // Bound the lifetime of downloaded originals to one OCR worker batch. Admission
   // stays in rank order even when the extracts finish out of order.
-  for (let i = 0; i < selected.length; i += report.analysisConcurrency) {
-    const batch = selected.slice(i, i + report.analysisConcurrency);
+  let slot = 0;
+  while (slot < planned.length) {
+    const batch = [];
+    while (slot < planned.length && batch.length < report.analysisConcurrency) {
+      let entry = planned[slot];
+      const saved = reusableOcr.get(mediaId(entry.item));
+      // Earlier items may consume the last AI slot in admit(). Settle
+      // them first so a cached retry never occupies a slot it cannot use.
+      if (saved && remainingAiCalls > 0 && batch.length >= remainingAiCalls) break;
+      const exploration = slot++ >= prioritySlots;
+      if (saved && remainingAiCalls === 0) {
+        entry.item._mediaEvidence = saved;
+        report.aiRetryBudgetDeferred += 1;
+        if (!standby.size || Date.now() >= deadline) continue;
+        entry = exploration ? oldest.find(row => standby.has(row)) : standby.values().next().value;
+        standby.delete(entry);
+        report.ocrSlotsRecovered += 1;
+      }
+      batch.push(entry);
+    }
+    if (!batch.length) break;
+    selected.push(...batch);
     const results = await Promise.all(batch.map(analyze));
     try {
       for (let j = 0; j < batch.length; j += 1) {
@@ -1013,6 +1035,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       await Promise.all(results.map(result => result?.dispose?.()));
     }
   }
+  report.selected = selected.length;
   report.analysisWallTimeMs = Date.now() - analysisStartedAt;
 
   const aiStartedAt = Date.now();

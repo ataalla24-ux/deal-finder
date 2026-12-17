@@ -282,7 +282,7 @@ function watchBrowserRefusals(page, clock) {
 
 export async function collectTikTokBrowserEvidence(page, {
   keywords = [], maxQueries = 1, maxPosts = 3, nextRetryAt = '', timeoutMs = 12000, settleMs = 700,
-  now, clock = () => now || new Date(), previewFirst = false, onProgress, skipVideo = () => false, pendingOriginals = [], resumeAfter,
+  now, clock = () => now || new Date(), previewFirst = false, onProgress, skipVideo = () => false, pendingOriginals = [], resumeAfter, priority,
 } = {}) {
   const result = { posts: [], queryCount: 0, videoCount: 0, errors: [], stop: null };
   const previews = new Map();
@@ -517,7 +517,7 @@ export async function collectTikTokBrowserEvidence(page, {
     if (previewFirst) {
       result.previouslyChecked = 0;
       const { selected: ranked, ...counts } = rankTikTokPreviews([...previews.values()], {
-        now: clock(), maxPosts: limit, skipVideo: url => {
+        now: clock(), maxPosts: limit, priority, skipVideo: url => {
           if (!skipVideo(url)) return false;
           result.previouslyChecked++;
           return true;
@@ -556,7 +556,7 @@ export async function collectTikTokBrowserEvidence(page, {
     monitor.close();
     if (previewFirst && result.stop?.reason === 'normal-search-controls-unavailable' && previews.size) {
       const at = clock();
-      const { selected: ranked, ...counts } = rankTikTokPreviews([...previews.values()], { now: at, maxPosts: limit, skipVideo });
+      const { selected: ranked, ...counts } = rankTikTokPreviews([...previews.values()], { now: at, maxPosts: limit, priority, skipVideo });
       Object.assign(result, counts);
       result.pendingOriginals = pendingTikTokOriginals(ranked.map(card => ({ url: card.url, at: +at })), at);
     }

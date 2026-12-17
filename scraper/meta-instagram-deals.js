@@ -2498,6 +2498,7 @@ export async function runMetaInstagramCollector(options = {}) {
   };
 
   const adSeen = new Set();
+  const adTerms = new Map();
   const adDeadline = Date.now() + config.adRuntimeMinutes * 60000;
   let adRequests = 0;
   const acceptAd = (raw) => {
@@ -2507,6 +2508,7 @@ export async function runMetaInstagramCollector(options = {}) {
       incrementReason(report.rejectionReasons, normalized.rejection); return;
     }
     accepted.push(normalized.deal);
+    if (config.adCoverageMode) adTerms.set(normalized.deal, raw._searchTerm);
     report.sources.adLibrary.accepted += 1;
     if (!previousAcceptedSeenIds[normalized.deal.id]) report.sources.adLibrary.newAccepted += 1;
   };
@@ -2720,14 +2722,25 @@ export async function runMetaInstagramCollector(options = {}) {
   };
 
   const freshVerifiedDeals = dedupeDeals(accepted);
+  const previousDeals = lastGoodPayload?.deals || [];
+  const knownCanonical = new Set(previousDeals.map(canonicalDealKey));
+  const knownSemantic = new Set(previousDeals.map(semanticDealKey).filter(Boolean));
+  const knownOffer = (deal) => previousAcceptedSeenIds[deal.id] || knownCanonical.has(canonicalDealKey(deal))
+    || knownSemantic.has(semanticDealKey(deal));
+  if (adTerms.size) {
+    // Learn once from a fresh winner passing the active-ad and food checks.
+    // Search volume, retained offers and duplicate ads earn no priority.
+    const newAds = freshVerifiedDeals.filter(deal => adTerms.has(deal) && !knownOffer(deal));
+    const winners = retainMetaOutbox([], newAds, now, rejectedAdIds);
+    for (const deal of winners) {
+      const query = nextState.adLibraryScan?.queries?.[adTerms.get(deal)];
+      if (query?.lastPageAt === now.toISOString()) query.lastNewOfferAt = now.toISOString();
+    }
+    report.sources.adLibrary.newUniqueAccepted = winners.length;
+  }
   if (configured.instagramGraph && config.instagramUserId) {
     // Learn from distinct, previously unknown offers using the same keys as
     // output deduplication, including when two sources read different posts.
-    const previousDeals = lastGoodPayload?.deals || [];
-    const knownCanonical = new Set(previousDeals.map(canonicalDealKey));
-    const knownSemantic = new Set(previousDeals.map(semanticDealKey).filter(Boolean));
-    const knownOffer = (deal) => previousAcceptedSeenIds[deal.id] || knownCanonical.has(canonicalDealKey(deal))
-      || knownSemantic.has(semanticDealKey(deal));
     const newWinners = freshVerifiedDeals.filter((deal) => deal.id.startsWith('meta-ig-') && !knownOffer(deal));
     const winnersByCanonical = new Map(newWinners.map((deal) => [canonicalDealKey(deal), deal.id]));
     const winnersBySemantic = new Map(newWinners.map((deal) => [semanticDealKey(deal), deal.id]).filter(([key]) => key));

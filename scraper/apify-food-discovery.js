@@ -4,8 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { ApifyDiscoveryClient, DISCOVERY_ACTOR, HASHTAG_ACTOR, PROFILE_CAP_USD, HASHTAG_CAP_USD, RUN_CAP_USD,
   apifyErrorDetails, budgetCheck } from './apify-discovery-client.js';
 import {
-  DAY, LIMITS, MIN_SCAN_SPACING_MS, discoverySources, selectDiscoverySources, reservationReason,
-  postIdentity, postFingerprint, earlyPostRejection, classifyDiscoveryPost, mergeDiscoveryPending,
+  DAY, LIMITS, MIN_SCAN_SPACING_MS, planDiscoverySources, discoveryPlanStillEligible, selectDiscoverySources, reservationReason,
+  postIdentity, postFingerprint, earlyPostRejection, discoveryPostHold, classifyDiscoveryPost, mergeDiscoveryPending,
 } from './apify-food-discovery-policy.js';
 import { analyzeInstagramMediaItem, detectMediaTools, entryMediaPriority } from './instagram-media-evidence.js';
 import { buildPipelineRunReport, writePipelineRunReport, githubRunProvenance } from './pipeline-run-report-utils.js';
@@ -190,7 +190,7 @@ export async function localOcr(raw, tools) {
 }
 
 export async function processDiscoveryItems(items, {
-  now = new Date(), state = {}, registry = {}, previous = [], knownPostKeys = new Set(), ocr = async () => ({ ocrText: '', errors: ['ocr-unavailable'] }),
+  now = new Date(), state = {}, registry = {}, moderation, meta, previous = [], knownPostKeys = new Set(), ocr = async () => ({ ocrText: '', errors: ['ocr-unavailable'] }),
 } = {}) {
   const seen = Object.fromEntries(Object.entries(state.seen || {}).filter(([, v]) => Date.parse(v.at) >= +now - 14 * DAY));
   const fresh = [], rejected = [], audit = [];
@@ -206,6 +206,12 @@ export async function processDiscoveryItems(items, {
     if (raw?.error === 'no_items') { emptySourceRecords++; continue; }
     if (!raw || typeof raw !== 'object' || raw.error || raw.errorDescription) { providerErrors++; continue; }
     const key = postIdentity(raw);
+    const hold = discoveryPostHold(raw, { moderation, meta, state, now });
+    if (hold) {
+      if (key && hold !== 'source-unavailable') rejected.push(key);
+      audit.push({ status: 'rejected', reason: hold, ocrUsed: false, ocrDeferred: false, ocrErrors: 0 });
+      continue;
+    }
     const fingerprint = postFingerprint(raw);
     if (key && (batch.has(key) || knownPostKeys.has(key))) { duplicates++; continue; }
     if (key) batch.add(key);
@@ -286,10 +292,13 @@ export async function main(mode = '--plan') {
   const state = await read(FILES.state, { version: 1, reservations: [], sources: {}, seen: {} });
   if (state.version !== 1 || !Array.isArray(state.reservations) || !state.sources || !state.seen) throw new Error('invalid-ledger');
   const registry = await read('docs/instagram-merchant-registry.json', {});
-  const pool = discoverySources(await read('docs/instagram-watchlist.json', {}), registry,
-    await read('docs/instagram-graph-post-evidence.json', {}), now);
+  const moderation = await read('docs/deal-moderation.json', null);
+  const meta = await read('docs/meta-instagram-state.json', null);
+  const { pool, coverage } = planDiscoverySources({ state, now, registry, moderation, meta,
+    watchlist: await read('docs/instagram-watchlist.json', {}),
+    graph: await read('docs/instagram-graph-post-evidence.json', {}) });
   if (mode === '--plan') {
-    console.log(JSON.stringify({ sources: pool.length, selected: selectDiscoverySources(pool, state, now), limits: LIMITS }, null, 2));
+    console.log(JSON.stringify({ sources: pool.length, selected: selectDiscoverySources(pool, state, now), coverage, limits: LIMITS }, null, 2));
     return;
   }
   if (!['--reserve', '--run'].includes(mode)) throw new Error('invalid-mode');
@@ -301,14 +310,18 @@ export async function main(mode = '--plan') {
   if ((validation || profileValidation) && process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') throw new Error('validation-requires-manual-dispatch');
   const runKey = process.env.GITHUB_RUN_ID;
   const client = new ApifyDiscoveryClient(process.env.APIFY_2);
-  const budget = budgetCheck(await client.preflight(validation ? HASHTAG_ACTOR : DISCOVERY_ACTOR), now, validation ? .01 : RUN_CAP_USD);
+  // Hashtag-only collections retain the full conservative scan reservation.
+  // The actual actor still has its smaller independent cap and preflight.
+  const tagOnly = validation || (!profileValidation && !pool.some(s => s.kind === 'profile'));
+  const budget = budgetCheck(await client.preflight(tagOnly ? HASHTAG_ACTOR : DISCOVERY_ACTOR), now, validation ? .01 : RUN_CAP_USD);
   if (mode === '--reserve') {
     const sources = validation
       ? pool.filter(s => s.key === 'hashtag:wienfood' && !(Date.parse(state.sources[s.key]?.retryAt) > +now))
       : profileValidation ? selectDiscoverySources(pool.filter(s => s.verifiedMerchant), state, now).slice(0, 2)
       : selectDiscoverySources(pool, state, now);
-    const reason = reservationReason(state, budget, runKey, now, purpose) || (!sources.length ? 'no-available-sources' : '');
-    const plan = { allowed: !reason, reason, generatedAt: now.toISOString(), runKey, purpose, sources, budget, limits: LIMITS };
+    const reason = reservationReason(state, budget, runKey, now, purpose)
+      || (coverage.status !== 'available' ? 'missing-or-stale-coverage' : !sources.length ? 'no-available-sources' : '');
+    const plan = { allowed: !reason, reason, generatedAt: now.toISOString(), runKey, purpose, sources, coverage, budget, limits: LIMITS };
     if (!reason) {
       state.reservations = state.reservations.filter(r => Date.parse(r.at) >= +now - 40 * DAY);
       state.reservations.push({ key: runKey, at: now.toISOString(), capUsd: budget.runCapUsd, purpose, status: 'reserved' });
@@ -321,19 +334,20 @@ export async function main(mode = '--plan') {
     if (reason) await write(FILES.report, { ...plan, runProvenance: githubRunProvenance(), status: 'deferred', freshAcceptedDeals: 0,
       ...(reason === 'channel-cooldown' && { retryAt: state.retryAt, cooldown: state.retryPolicy || null }) });
     if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `allowed=${!reason}\n`);
-    console.log(JSON.stringify({ allowed: !reason, reason, sourceCount: sources.length, budget }));
+    console.log(JSON.stringify({ allowed: !reason, reason, sourceCount: sources.length, coverage, budget }));
     return;
   }
   const plan = await read(FILES.plan, null);
   const reservation = state.reservations.find(r => r.key === runKey);
   if (!budget.allowed || !plan?.allowed || plan.runKey !== runKey || plan.purpose !== purpose
       || reservation?.status !== 'reserved' || reservation.purpose !== purpose || reservation.capUsd !== budget.runCapUsd
+      || !discoveryPlanStillEligible(plan.sources, pool, state, now)
       || (validation && (plan.sources.length !== 1 || plan.sources[0].key !== 'hashtag:wienfood'))
       || (profileValidation && (!plan.sources.length || plan.sources.length > 2 || plan.sources.some(s =>
         !pool.some(eligible => eligible.verifiedMerchant && eligible.key === s.key && eligible.url === s.url))))
       || +now - Date.parse(reservation.at) > 30 * 60_000) throw new Error('missing-or-invalid-committed-reservation');
   const previous = (await read(FILES.pending, { deals: [] })).deals;
-  const report = { generatedAt: now.toISOString(), runProvenance:githubRunProvenance(), purpose, limits: LIMITS, budget, selectedSources: plan.sources, status: 'starting' };
+  const report = { generatedAt: now.toISOString(), runProvenance:githubRunProvenance(), purpose, limits: LIMITS, budget, coverage, selectedSources: plan.sources, status: 'starting' };
   reservation.status = 'attempted';
   await write(FILES.state, state);
   try {
@@ -351,7 +365,7 @@ export async function main(mode = '--plan') {
       }
     }
     const tools = await detectMediaTools();
-    const processed = await processDiscoveryItems(result.items, { now: new Date(), state, registry, previous,
+    const processed = await processDiscoveryItems(result.items, { now: new Date(), state, registry, moderation, meta, previous,
       knownPostKeys: known, ocr: raw => localOcr(raw, tools) });
     state.seen = processed.seen;
     state.retryAt = result.retryAt;

@@ -2028,6 +2028,47 @@ function buildHeuristicDeal(candidate) {
   return deal;
 }
 
+// The same post may have a different suggested title on every run. Compare
+// only exact public shortcodes. Reuse an existing legacy ID only if it can
+// be reconstructed from the old URL and title. Never inherit Slack data,
+// decisions, evidence, dates or photos. All current validators still run.
+export function identifyInstagramCandidates(rows, previous, moderation) {
+  const prior = new Map(), duplicates = new Set();
+  const postKey = url => canonicalInstagramPostKey(normalizeInstagramPublicPostUrl(url));
+  for (const old of Array.isArray(previous) ? previous : []) {
+    const key = postKey(old?.url);
+    if (!key || old.originSource !== 'instagram-ai-agent') continue;
+    if (prior.has(key)) duplicates.add(key);
+    prior.set(key, old);
+  }
+  const normalized = [], removed = [];
+  let recognized = 0;
+  for (const row of rows) {
+    const key = postKey(row.url);
+    if (!key || row.originSource !== 'instagram-ai-agent') { normalized.push(row); continue; }
+    const canonical = 'instagram-ai-' + stableHash(key);
+    const old = prior.get(key);
+    if (old) recognized++;
+    const seed = old?.instagramIdSeed || old;
+    const verifiedLegacy = old && !duplicates.has(key) && old.id !== canonical
+      && typeof seed.title === 'string' && seed.title.length > 0 && seed.title.length <= 512
+      && postKey(seed.url) === key && old.id === 'instagram-ai-' + stableHash(seed.url+'|'+seed.title);
+    const next = { ...row, id:verifiedLegacy ? old.id : canonical };
+    if (verifiedLegacy) next.instagramIdSeed = { url:seed.url, title:seed.title };
+    // Check the former title-derived ID as well as today's and the stable
+    // post ID. A new permalink shape cannot bypass URL moderation either.
+    const options = [row, {...row, id:canonical}];
+    if (old) options.push({...row,id:old.id,url:old.url});
+    const code = key.slice('instagram:'.length);
+    for (const kind of ['p','reel','tv']) options.push({...next,url:'https://www.instagram.com/'+kind+'/'+code+'/'});
+    const blocked = filterModeratedDeals(options, moderation).removed[0];
+    if (blocked) removed.push(blocked);
+    else normalized.push(next);
+  }
+  const filtered = filterModeratedDeals(normalized,moderation);
+  return {deals:filtered.deals,removed:[...removed,...filtered.removed],recognized};
+}
+
 function dedupeDeals(deals) {
   const byKey = new Map();
   for (const deal of deals) {
@@ -2799,7 +2840,9 @@ async function main() {
   const admission = partitionInstagramAiDeals(candidateApprovedDeals, { config: CONFIG }, { now: outputTime });
   const preModerationDeals = dedupeDeals(admission.deals);
   const moderation = loadDealModeration();
-  const moderationFilter = filterModeratedDeals(preModerationDeals, moderation);
+  const previous = readJson(OUTPUT_PATH, {});
+  const moderationFilter = identifyInstagramCandidates(preModerationDeals,
+    previous?.source === 'instagram-ai-agent' ? previous.deals : [], moderation);
   const finalDeals = moderationFilter.deals;
   const lastUpdated = outputTime.toISOString();
   const payload = {
@@ -2822,6 +2865,7 @@ async function main() {
     beforeKnownPostFilter: stats.discoveredCandidates,
     knownPostsSkipped: stats.knownPostsSkipped,
     acceptedDeals: finalDeals.length,
+    recognizedFromPreviousOutput: moderationFilter.recognized,
     acceptedBeforeModeration: preModerationDeals.length,
     outputQuarantine: admission.quarantine,
     heuristicAccepted: heuristicDeals.length,

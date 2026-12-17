@@ -271,3 +271,11 @@ test('after a real pause only links survive for the next slot, still within the 
   assert.deepEqual(result.remainingOriginals,links.slice(8));
   assert.equal(result.posts[0].caption,'Original caption');
 });
+
+test('private index can break a tie only between verified grid URLs inside the existing cap', async t => {
+  const priority = { names: new Set(), urls: new Set([origin+path(40), origin+path(97)]) };
+  const { result, calls } = await scan(t, () => cards(48, i => card(i)), { maxPosts: 2, priority });
+  assert.equal(result.videoCount, 2);
+  assert.deepEqual(calls, ['/foryou','/search',path(40),path(0)]);
+  assert.ok(result.posts.every(row => row.caption === 'Original caption'));
+});

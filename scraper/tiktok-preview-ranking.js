@@ -65,7 +65,7 @@ function offerStrength(text) {
 }
 
 // The browser has already canonicalized the video URLs and deduplicated IDs.
-export function rankTikTokPreviews(cards, { now = new Date(), maxPosts = 16, skipVideo = () => false } = {}) {
+export function rankTikTokPreviews(cards, { now = new Date(), maxPosts = 16, skipVideo = () => false, priority } = {}) {
   const result = { selected: [], recentCount: 0, recentLocalOfferCount: 0, staleCount: 0 };
   if (!Array.isArray(cards) || !Number.isFinite(+now)) return result;
   const today = viennaDay(+now);
@@ -91,8 +91,14 @@ export function rankTikTokPreviews(cards, { now = new Date(), maxPosts = 16, ski
     if (skipVideo(card.url)) continue;
     // One point of evidence always beats the fractional within-week age bonus.
     const score = (recent ? 7 + (7 - age) / 8 : 0) + (local ? 5 : 0) + 4 * strength;
-    ranked.push({ card, score });
+    let tie = 0;
+    if (priority && recent && local && strength) {
+      const account = /^https:\/\/www\.tiktok\.com\/@([a-z0-9._]{2,24})\/video\/[1-9]\d{15,21}$/.exec(card.url);
+      if (account && account[0] === card.url)
+        tie = priority.urls.has(card.url) ? 2 : priority.names.has(account[1]) ? 1 : 0;
+    }
+    ranked.push({ card, score, tie });
   }
-  result.selected = ranked.sort((a, b) => b.score - a.score).slice(0, limit).map(entry => entry.card);
+  result.selected = ranked.sort((a, b) => b.score - a.score || b.tie - a.tie).slice(0, limit).map(entry => entry.card);
   return result;
 }

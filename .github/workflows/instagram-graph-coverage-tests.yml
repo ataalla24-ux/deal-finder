@@ -45,6 +45,10 @@ on:
       - 'scripts/test-tiktok-vienna-focus.mjs'
       - 'scripts/*-tiktok-cloud-session.mjs'
       - 'scripts/test-tavily-free-budget.mjs'
+      - 'scripts/run-social-tavily-index.mjs'
+      - 'scripts/test-social-tavily-index.mjs'
+      - 'scripts/test-tiktok-mac-priority.mjs'
+      - 'scripts/test-instagram-post-identity.mjs'
       - 'scripts/test-tiktok-known-links.mjs'
       - 'scripts/test-deal-health-pipeline-report.mjs'
       - 'scripts/test-source-health-evidence.mjs'
@@ -105,6 +109,10 @@ on:
       - 'scripts/test-tiktok-vienna-focus.mjs'
       - 'scripts/*-tiktok-cloud-session.mjs'
       - 'scripts/test-tavily-free-budget.mjs'
+      - 'scripts/run-social-tavily-index.mjs'
+      - 'scripts/test-social-tavily-index.mjs'
+      - 'scripts/test-tiktok-mac-priority.mjs'
+      - 'scripts/test-instagram-post-identity.mjs'
       - 'scripts/test-tiktok-known-links.mjs'
       - 'scripts/test-deal-health-pipeline-report.mjs'
       - 'scripts/test-source-health-evidence.mjs'
@@ -199,7 +207,7 @@ jobs:
           node --test scripts/test-instagram-food-sources.mjs
           node scripts/test-tiktok-deal-scanner.mjs
           node --test scripts/test-tiktok-creator-focus.mjs scripts/test-tiktok-vienna-focus.mjs scripts/test-tiktok-public-access-lanes.mjs scripts/test-tiktok-original-inspections.mjs scripts/test-tiktok-cloud-*.mjs
-          node --test scripts/test-tavily-free-budget.mjs scripts/test-tiktok-known-links.mjs
+          node --test scripts/test-tavily-free-budget.mjs scripts/test-tiktok-known-links.mjs scripts/test-social-tavily-index.mjs scripts/test-tiktok-mac-priority.mjs scripts/test-instagram-post-identity.mjs
           npm run test:deal-health-pipeline
           node --test scripts/test-tiktok-browser-import.mjs
           node --test scripts/test-social-search-reliability.mjs scripts/test-lightweight-state-committer.mjs

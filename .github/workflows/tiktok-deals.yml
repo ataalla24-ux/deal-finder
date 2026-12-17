@@ -49,10 +49,10 @@ permissions:
   actions: read
 
 jobs:
-  # With the collector on the owner's Mac, ordinary and recovery dispatches
-  # must stop before reserving a slot. The separate browser import stays live.
+  # One admission for either the cloud browser or the cache-only public
+  # index. An imported batch never claims a provider slot.
   source-admission:
-    if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '') }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '') && (vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' || (vars.TIKTOK_CLOUD_SCAN_ENABLED == 'false' && vars.TIKTOK_TAVILY_INDEX_ENABLED == '1' && vars.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED == '1' && (github.event_name == 'schedule' || inputs.scheduled_recovery || inputs.tavily_index))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -71,7 +71,7 @@ jobs:
         run: node scripts/claim-scheduled-source.mjs
   scan-deals:
     needs: source-admission
-    if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '')) && needs.source-admission.outputs.allowed == 'true' }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.browsed_posts == '') && (vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' || (vars.TIKTOK_CLOUD_SCAN_ENABLED == 'false' && vars.TIKTOK_TAVILY_INDEX_ENABLED == '1' && vars.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED == '1' && (github.event_name == 'schedule' || inputs.scheduled_recovery || inputs.tavily_index))) && needs.source-admission.outputs.allowed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -99,12 +99,14 @@ jobs:
         run: |
           npm run test:tiktok-deal-scanner
           node --test scripts/test-tiktok-creator-focus.mjs scripts/test-tiktok-vienna-focus.mjs scripts/test-tiktok-public-access-lanes.mjs scripts/test-tiktok-original-inspections.mjs scripts/test-tiktok-cloud-*.mjs
-          node --test scripts/test-tiktok-known-links.mjs scripts/test-social-search-reliability.mjs scripts/test-tiktok-opening-merchant.mjs scripts/test-tavily-free-budget.mjs scripts/test-instagram-tavily-index.mjs
+          node --test scripts/test-tiktok-known-links.mjs scripts/test-social-search-reliability.mjs scripts/test-tiktok-opening-merchant.mjs scripts/test-tavily-free-budget.mjs scripts/test-social-tavily-index.mjs scripts/test-instagram-tavily-index.mjs
 
       - name: Install Playwright Chromium
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' }}
         run: npx playwright install --with-deps chromium chromium-headless-shell
 
       - name: Search TikTok in fresh guest Chromium first
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' }}
         id: guest
         env:
           SENTRY_DISABLED: '1'
@@ -114,7 +116,7 @@ jobs:
         run: node scripts/scan-tiktok-guest.mjs
 
       - name: Read the reviewed sign-in status before requesting credentials
-        if: ${{ steps.guest.outputs.review_run != '' }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (steps.guest.outputs.review_run != '') }}
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -123,6 +125,7 @@ jobs:
           path: ${{ runner.temp }}/tiktok-prior-status
 
       - name: Find a trusted encrypted TikTok session
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' }}
         id: session_lookup
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,7 +136,7 @@ jobs:
 
       - name: Download encrypted session only
         continue-on-error: true
-        if: ${{ steps.session_lookup.outputs.admission == 'saved-session' }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (steps.session_lookup.outputs.admission == 'saved-session') }}
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -143,7 +146,7 @@ jobs:
           path: ${{ runner.temp }}/tiktok-session-input
 
       - name: Prepare the saved session or the one authorized login after its pause
-        if: ${{ steps.guest.outputs.fallback == 'true' && (steps.session_lookup.outputs.admission == 'saved-session' || steps.session_lookup.outputs.admission == 'eligible-once') }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (steps.guest.outputs.fallback == 'true' && (steps.session_lookup.outputs.admission == 'saved-session' || steps.session_lookup.outputs.admission == 'eligible-once')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           TIKTOK_ARTIFACT_LOOKUP: ${{ steps.session_lookup.outputs.status }}
@@ -155,12 +158,12 @@ jobs:
         run: node scripts/prepare-tiktok-cloud-session.mjs
 
       - name: Inspect TikTok media OCR tools
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.text_only == false }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' && inputs.text_only == false) }}
         id: media_tools
         run: node scripts/coupon-tools-preflight.mjs --social-media
 
       - name: Install missing TikTok media OCR tools
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.text_only == false && steps.media_tools.outputs.available != 'true' }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' && inputs.text_only == false && steps.media_tools.outputs.available != 'true') }}
         continue-on-error: true
         timeout-minutes: 5
         env:
@@ -170,7 +173,7 @@ jobs:
           sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends $MISSING_PACKAGES
 
       - name: Read the prior same-day count receipt
-        if: ${{ steps.session_lookup.outputs.volume_run_id != '' }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (steps.session_lookup.outputs.volume_run_id != '') }}
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -180,6 +183,7 @@ jobs:
           path: ${{ runner.temp }}/tiktok-volume-input
 
       - name: Scan current TikTok deals
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' }}
         env:
           OPENAI_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.text_only == false && secrets.OPENAI_API_KEY || '' }}
           GH_TOKEN: ${{ github.token }}
@@ -204,7 +208,7 @@ jobs:
         run: node scraper/tiktok-deals-scanner.js
 
       - name: Retain only a verified encrypted session
-        if: ${{ always() }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (always()) }}
         uses: actions/upload-artifact@v4
         with:
           name: tiktok-cloud-session-v1
@@ -213,6 +217,7 @@ jobs:
           retention-days: 7
 
       - name: Retain opaque same-day count receipt
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: tiktok-volume-v1
@@ -221,7 +226,7 @@ jobs:
           retention-days: 1
 
       - name: Retain safe cloud-login status
-        if: ${{ always() }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (always()) }}
         uses: actions/upload-artifact@v4
         with:
           name: tiktok-cloud-auth-status
@@ -230,15 +235,30 @@ jobs:
           retention-days: 7
 
       - name: Remove runner-local session material
-        if: ${{ always() }}
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (always()) }}
         run: |
           rm -rf -- "$RUNNER_TEMP/tiktok-session-input" "$RUNNER_TEMP/freefinder-tiktok-session"
           rm -f -- "$RUNNER_TEMP/tiktok-guest-first.json"
 
       - name: Commit TikTok scanner state
-        if: always()
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' && (always()) }}
         run: |
           node scripts/commit-generated.mjs --skip-conflicts --message "TikTok deals $(date +%Y-%m-%d)" --files docs/deals-pending-tiktok.json docs/tiktok-scanner-report.json docs/tiktok-media-evidence-cache.json source-state/instagram-tavily-index.json
+
+      - name: Search the free public index without a browser
+        id: standalone_index
+        if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'false' }}
+        env:
+          INDEX_ADMISSION: ${{ needs.source-admission.outputs.allowed }}
+          TIKTOK_CLOUD_SCAN_ENABLED: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED }}
+          TIKTOK_TAVILY_INDEX_ENABLED: ${{ vars.TIKTOK_TAVILY_INDEX_ENABLED }}
+          TIKTOK_TAVILY_FREE_PLAN_CONFIRMED: ${{ vars.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY || secrets.TAVIILY_API_KEY }}
+        run: node scripts/run-social-tavily-index.mjs
+
+      - name: Preserve the shared cursor and provider hold even on failure
+        if: ${{ always() && vars.TIKTOK_CLOUD_SCAN_ENABLED == 'false' && (steps.standalone_index.outcome == 'success' || steps.standalone_index.outcome == 'failure') && hashFiles('source-state/social-tavily-index.json') != '' }}
+        run: node scripts/commit-generated.mjs --message "Update private social search index [skip ci]" --files source-state/social-tavily-index.json source-state/instagram-tavily-index.json
 
   import-browser-posts:
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.browsed_posts != '' }}

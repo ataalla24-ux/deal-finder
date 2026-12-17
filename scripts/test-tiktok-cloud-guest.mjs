@@ -187,9 +187,10 @@ test('both daily GitHub-hosted slots and recovery go through an isolated guest s
   const workflow = fs.readFileSync('.github/workflows/tiktok-deals.yml', 'utf8');
   for (const job of ['source-admission', 'scan-deals']) {
     const body = workflow.split('  ' + job + ':\n')[1].split('    runs-on:')[0];
-    assert.ok(body.includes("if: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' &&"));
+    assert.ok(body.includes("github.ref == 'refs/heads/main' &&"));
+    assert.ok(body.includes("vars.TIKTOK_CLOUD_SCAN_ENABLED == 'true' || (vars.TIKTOK_CLOUD_SCAN_ENABLED == 'false' && vars.TIKTOK_TAVILY_INDEX_ENABLED == '1' && vars.TIKTOK_TAVILY_FREE_PLAN_CONFIRMED == '1'"));
     assert.ok(body.includes("inputs.browsed_posts == ''"));
-    assert.doesNotMatch(body, /scheduled_recovery/);
+    assert.ok(body.includes("github.event_name == 'schedule' || inputs.scheduled_recovery || inputs.tavily_index"));
   }
   const browser = workflow.split('  import-browser-posts:')[1];
   assert.match(browser, /inputs\.browsed_posts != ''/);

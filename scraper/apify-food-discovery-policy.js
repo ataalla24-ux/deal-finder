@@ -8,6 +8,9 @@ import { evaluateInstagramOfferTiming } from './instagram-ai-validity-utils.js';
 import { parseExpiryShape } from './expiry-utils.js';
 import { relativeCaptionValidity } from '../apify/instagram-vienna-food-offers/src/validity-utils.js';
 import { concreteFoodOfferTitle, socialOfferDisplayText } from './offer-title-utils.js';
+import { isViennaFoodGuide, moderatedFoodBloggers } from './instagram-food-bloggers.js';
+import { coverageUsername } from './instagram-daily-coverage.js';
+import { moderationReasonForDeal } from './deal-moderation-utils.js';
 
 export const DAY = 86_400_000;
 export const MIN_SCAN_SPACING_MS = 6 * 3_600_000;
@@ -61,10 +64,121 @@ export function selectDiscoverySources(pool, state, now = new Date()) {
   return [...ordered('profile').slice(0, LIMITS.profiles), ...ordered('hashtag').slice(0, LIMITS.hashtags)];
 }
 
+const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+const instant = value => typeof value === 'string' && value.endsWith('Z') ? Date.parse(value) : NaN;
+const waiting = (deadline, now) => deadline != null && deadline !== '' && !(instant(deadline) <= +now);
+const unavailable = row => row?.blockedByModeration || row?.isPrivate || row?.private || row?.is_private;
+
+function graphHold(meta, name, now, tag = false) {
+  const failures = tag ? meta.sourceFailures.hashtags : meta.sourceFailures.accounts;
+  if (!tag && waiting(meta.accountRetryAfter[name], now)) return true;
+  if (!Object.hasOwn(failures, name)) return false;
+  const failure = failures[name];
+  // Graph keeps a 30-day minimum on code 110, including older stored receipts.
+  if (!(instant(failure?.cooldownUntil) <= +now) || !(instant(failure?.lastAt) <= +now)) return true;
+  return String(failure.code) === '110' && instant(failure.lastAt) + 30 * DAY > +now;
+}
+
+function blockedProfile(name, moderation) {
+  const url = 'https://www.instagram.com/' + name + '/';
+  if (moderationReasonForDeal({ brand: '@' + name, url }, moderation)) return true;
+  for (const entry of moderation.blockedUrls) {
+    try {
+      const target = new URL(typeof entry === 'string' ? entry : entry.url || entry.value, url);
+      if (!/^(?:www\.|m\.)?instagram\.com$/i.test(target.hostname)) continue;
+      const account = decodeURIComponent(target.pathname).match(/^\/(?:_u\/)?@?([a-z0-9._]+)\/?$/i);
+      if (account && handle(account[1]) === name) return true;
+    } catch { return true; }
+  }
+  return moderation.blockedProviders.some(row => {
+    const key = handle(typeof row === 'string' ? row : row?.provider || row?.value).trim();
+    return !key || name === key || name.startsWith(key + '.') || name.startsWith(key + '_');
+  });
+}
+
+// A public hashtag can also return a post from a held profile. Never use
+// the hashtag result to fetch that profile's media during the hold.
+export function discoveryPostHold(raw, { moderation, meta, state, now }) {
+  const name = coverageUsername(raw.ownerUsername);
+  if (unavailable(raw) || unavailable(raw.owner)) return 'private-or-blocked-account';
+  if (meta && (!name || graphHold(meta, name, now) || waiting(state.sources?.['profile:' + name]?.retryAt, now)))
+    return 'source-unavailable';
+  if (moderation && (blockedProfile(name, moderation) || moderationReasonForDeal({
+    url: raw.url || raw.postUrl, brand: name, description: raw.caption,
+  }, moderation))) return 'moderation-blocked-post';
+  return '';
+}
+
+// Use only existing local receipts. A missing state file is not proof of
+// uncovered accounts. A failed, private or moderated source is never a gap.
+export function planDiscoverySources({ watchlist, registry, graph, moderation, meta, state, now = new Date() }) {
+  const coverage = { status: 'unavailable', considered: 0, addedGuides: 0, verifiedMerchants: 0,
+    blocked: 0, metaHeld: 0, apifyHeld: 0, apifyRecent: 0, metaChecked24h: 0, gaps: 0 };
+  const updated = instant(meta?.updatedAt);
+  if (!Array.isArray(watchlist?.accounts) || !Array.isArray(registry?.accounts)
+      || !Array.isArray(graph?.posts) || !object(state?.sources)
+      || !['blockedProviders', 'blockedUrls', 'hiddenDeals', 'blockedIds', 'blockedText'].every(k => Array.isArray(moderation?.[k]))
+      || meta?.version !== 4 || !(updated <= +now && updated > +now - DAY)
+      || !object(meta.accountPerformance) || !Object.keys(meta.accountPerformance).length
+      || !object(meta.accountRetryAfter) || !object(meta.sourceFailures?.accounts) || !object(meta.sourceFailures?.hashtags)
+      || !object(meta.dailyCoverage?.attemptedAt)) return { pool: [], coverage };
+  coverage.status = 'available';
+  const catalog = discoverySources(watchlist, registry, graph, now);
+  const existing = new Set([...watchlist.accounts, ...catalog].map(row => handle(row.username)));
+  const blocked = new Set([...registry.accounts, ...watchlist.accounts].filter(unavailable).map(row => handle(row.username)));
+  for (const seed of moderatedFoodBloggers(moderation)) {
+    const name = coverageUsername(seed.username);
+    // New guides are editorial leads only. Never override an excluded
+    // watchlist entry or give a guide the approval status of a merchant.
+    if (!name || existing.has(name) || !isViennaFoodGuide(seed) || isVorteilsclubDeal(seed)) continue;
+    existing.add(name);
+    catalog.push({ key: 'profile:' + name, kind: 'profile', username: name, priority: 0,
+      url: 'https://www.instagram.com/' + name + '/' });
+    coverage.addedGuides++;
+  }
+  const pool = catalog.filter(source => {
+    const previous = state.sources[source.key];
+    if (source.kind === 'hashtag') {
+      return !waiting(previous?.retryAt, now) && !graphHold(meta, source.key.slice(8), now, true)
+        && !moderationReasonForDeal({ url: source.url }, moderation);
+    }
+    const name = source.username;
+    coverage.considered++;
+    if (source.verifiedMerchant) coverage.verifiedMerchants++;
+    const omit = reason => { coverage[reason]++; return false; };
+    if (coverageUsername(name) !== name || blocked.has(name) || name === 'freefinder.at'
+        || blockedProfile(name, moderation)) return omit('blocked');
+    const performance = meta.accountPerformance[name];
+    const success = instant(performance?.lastRunAt);
+    const attempt = meta.dailyCoverage.attemptedAt[name];
+    if (graphHold(meta, name, now) || unavailable(performance)
+        || (Object.hasOwn(meta.accountPerformance, name) && !(success <= +now))
+        || (attempt != null && !(instant(attempt) <= success))) return omit('metaHeld');
+    if (waiting(previous?.retryAt, now)) return omit('apifyHeld');
+    if (success >= +now - DAY) return omit('metaChecked24h');
+    if (previous?.lastAttemptAt && !(instant(previous.lastAttemptAt) < +now - DAY)) return omit('apifyRecent');
+    coverage.gaps++;
+    return true;
+  });
+  return { pool, coverage };
+}
+
+export function discoveryPlanStillEligible(sources, pool, state, now) {
+  if (!Array.isArray(sources) || !sources.length || waiting(state.retryAt, now)) return false;
+  const available = new Map(pool.map(row => [row.key, row]));
+  const matches = sources.every(row => {
+    const current = available.get(row?.key);
+    return current && available.delete(row.key) && current.username === row.username
+      && current.url === row.url && current.kind === row.kind;
+  });
+  return matches && ['profile', 'hashtag'].every(kind =>
+    sources.filter(row => row.kind === kind).length <= LIMITS[kind + 's']);
+}
+
 export function reservationReason(state, budget, runKey, now = new Date(), purpose = 'scan') {
   if (!['scan', 'hashtag-test', 'profile-test'].includes(purpose)) return 'invalid-purpose';
   if (!budget.allowed) return budget.reason;
-  if (Date.parse(state.retryAt) > +now) return 'channel-cooldown';
+  if (waiting(state.retryAt, now)) return 'channel-cooldown';
   const reservations = state.reservations || [];
   if (reservations.some(r => r.key === runKey)) return 'workflow-already-reserved';
   if (purpose === 'hashtag-test') {
@@ -106,6 +220,7 @@ function nonViennaRejection(signal, location) {
 }
 
 export function earlyPostRejection(raw, now = new Date(), registry = {}) {
+  if (unavailable(raw) || unavailable(raw?.owner)) return 'private-or-blocked-account';
   if (isVorteilsclubDeal(raw) || isVorteilsclubDeal(raw?.postUrl)) return VORTEILSCLUB_REJECTION;
   if (!postIdentity(raw)) return 'missing-post-url';
   if (handle(raw.ownerUsername) === 'freefinder.at') return 'own-promotional-repost';
@@ -113,7 +228,7 @@ export function earlyPostRejection(raw, now = new Date(), registry = {}) {
   if (!Number.isFinite(date)) return 'missing-real-post-date';
   if (date > +now + 600_000) return 'future-post-date';
   if (date < +now - 7 * DAY) return 'post-older-than-seven-days';
-  if ((registry.accounts || []).some(a => handle(a.username) === handle(raw.ownerUsername) && a.blockedByModeration)) return 'moderation-blocked-account';
+  if ((registry.accounts || []).some(a => handle(a.username) === handle(raw.ownerUsername) && unavailable(a))) return 'moderation-blocked-account';
   return discoveryRejection(String(raw.caption || ''))
     || (/\b(?:gewinnspiel|verlosung|giveaway)\b/i.test(raw.caption || '') ? 'giveaway' : '')
     || nonViennaRejection(plain(raw.caption), plain(raw.locationName));

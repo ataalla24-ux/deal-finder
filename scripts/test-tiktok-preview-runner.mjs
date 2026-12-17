@@ -196,3 +196,89 @@ test('a verification pause outlives the normal link cache without losing unproce
   assert.doesNotMatch(JSON.stringify(log),/survive|tiktok\.com/);
   assert.equal(calls.length,0);
 });
+
+function scheduledFixture(t, retry='2026-12-17T17:19:40.595Z') {
+  const ctx=fixture(t);
+  const { options, result, file, calls, configs }=ctx;
+  let time=Date.parse('2026-12-17T17:15:00Z');
+  const waits=[],protectedAt=[];
+  const setTime=value=>{ time=Date.parse(value); };
+  const state={status:'access-challenge',checkedAt:'2026-12-16T17:15:06.606Z',nextRetryAt:retry};
+  const write=(name, data)=>fs.writeFileSync(file(name),JSON.stringify(data),{mode:0o600});
+  write('run-state.json',state);
+  result.posts=[];
+  Object.assign(options, {
+    scheduleFrom:'2026-12-16T09:56:00.000Z',
+    clock:()=>new Date(time),
+    protect:()=>protectedAt.push(time),
+    usePriority:true,
+    wait:async ms=>{
+      assert.equal(calls.length+configs.length+protectedAt.length,0);
+      assert.equal(fs.existsSync(file('scheduled-slot.json')),false);
+      assert(ms>0 && ms<=60000);
+      waits.push(ms);
+      time+=ms;
+    },
+  });
+  const run=()=>runSignedIn('scheduled',options);
+  return {...ctx,waits,protectedAt,run,setTime,write,state};
+}
+
+test('Vienna evening slot waits for exact real hold timestamp, claims once and keeps caps after restart',async t=>{
+  const {waits,protectedAt,run,state,calls,configs,log}=scheduledFixture(t);
+  await run();
+  assert.deepEqual(waits,[60000,60000,60000,60000,40595]);
+  assert.deepEqual(protectedAt,[Date.parse(state.nextRetryAt)]);
+  assert.equal(configs.length,1);
+  assert.equal(configs[0].maxPosts,16);
+  assert.equal(configs[0].maxQueries,48);
+  await run();
+  assert.equal(log.at(-1).status,'schedule-already-attempted');
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].url,'repos/ataalla24-ux/deal-finder/contents/source-state/social-tavily-index.json?ref=main');
+  assert.equal(calls[0].body,undefined);
+  assert.equal(configs.length,1);
+});
+
+test('restart during a long hold recovers only current window and never claims it before expiry',async t=>{
+  const {options,waits,protectedAt,run,configs,log,state,setTime,calls}=scheduledFixture(t,'2026-12-17T22:52:01.000Z');
+  const normalWait=options.wait;
+  options.wait=async ms=>{await normalWait(ms);throw Error('restart');};
+  await assert.rejects(run(),/restart/);
+  setTime('2026-12-17T18:54:01Z');
+  options.wait=normalWait;
+  await run();
+  await run();
+  assert.equal(log.at(-1).status,'schedule-already-attempted');
+  assert.equal(waits.length,239);
+  assert.deepEqual(protectedAt,[Date.parse(state.nextRetryAt)]);
+  assert.equal(configs.length,1);
+  assert.equal(calls.length,1);
+});
+
+test('never waits across midnight or morning cutoff and never resumes in another window',async t=>{
+  const {run,waits,setTime,write,state,configs,calls,protectedAt}=scheduledFixture(t,'2026-12-17T23:00:00.000Z');
+  await run();
+  setTime('2026-12-18T05:15:00Z');
+  write('run-state.json',{...state,nextRetryAt:'2026-12-18T11:15:00.000Z'});
+  await run();
+  assert.equal(configs.length+calls.length+protectedAt.length+waits.length,0);
+});
+
+for (const kind of ['lost state','extended','claimed','slept through slot','clock backwards','malformed']) {
+  test('scheduled resume stops before browser, hold override, power or API on '+kind,async t=>{
+    const {options,run,setTime,write,state,configs,calls,protectedAt,file}=scheduledFixture(t);
+    options.wait=async()=>{
+      setTime('2026-12-17T17:20Z');
+      if (kind==='lost state') fs.unlinkSync(file('run-state.json'));
+      if (kind==='extended') write('run-state.json',{...state,nextRetryAt:'2026-12-20T05:30:00.000Z'});
+      if (kind==='claimed') write('scheduled-slot.json',{at:'2026-12-17T17:16:00.000Z'});
+      if (kind==='slept through slot') setTime('2026-12-18T05:15Z');
+      if (kind==='clock backwards') setTime('2026-12-17T17:14Z');
+      if (kind==='malformed') write('run-state.json',{...state,nextRetryAt:'not-a-deadline'});
+    };
+    await run();
+    assert.equal(configs.length+calls.length+protectedAt.length,0);
+    if (kind!=='claimed') assert.equal(fs.existsSync(file('scheduled-slot.json')),false);
+  });
+}

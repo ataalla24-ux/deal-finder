@@ -15,6 +15,7 @@ import { hasTikTokSingleRequestRetry, previousTikTokSearchFailure, runTikTokApiD
 import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIndexedLeads } from './tiktok-known-links.js';
 import { createTikTokOriginalInspections } from './tiktok-original-inspections.js';
 import { campaignHash, recordIndexYield, scheduledStarts } from './tiktok-index-yield.js';
+import { sharedIndex, socialFile } from './social-tavily-state.js';
 import { discoverTikTokLinksViaTavily } from './tiktok-public-index.js';
 import { readViennaTikTokFocusHandles } from './tiktok-vienna-focus.js';
 import { INSTAGRAM_TAVILY_CACHE, readInstagramTavilyCache, updateInstagramTavilyCache, writeInstagramTavilyCache } from './instagram-tavily-index.js';
@@ -1689,8 +1690,10 @@ async function main() {
     if (inspection) deferredOriginals.set(canonicalSocialPostKey(url), inspection.outcome);
     return !inspection;
   };
-  const indexEnabled = booleanEnv(process.env, 'TIKTOK_TAVILY_INDEX_ENABLED', false);
-  const indexStarts = scheduledStarts(previousReport.tavilyDiscovery?.scheduledStarts, indexEnabled ? runProvenance : null, started);
+  const shared = fs.existsSync(path.join(ROOT,socialFile)) ? sharedIndex(ROOT,previousReport,started) : null;
+  const indexEnabled = booleanEnv(process.env, 'TIKTOK_TAVILY_INDEX_ENABLED', false) && !shared?.consumed;
+  const indexHistory = shared?.previous || previousReport.tavilyDiscovery;
+  const indexStarts = scheduledStarts(indexHistory?.scheduledStarts, indexEnabled ? runProvenance : null, started);
   const knownCampaigns = new Set();
   const knownIds = new Set();
   const timings = {
@@ -1795,8 +1798,8 @@ async function main() {
     }
     const instagramIndexCache = readInstagramTavilyCache(INSTAGRAM_INDEX_PATH);
     indexDiscovery = await discoverTikTokLinksViaTavily({
-      enabled: indexEnabled, starts: indexStarts, history: previousReport.tavilyDiscovery?.familyHistory,
-      previous: previousReport.tavilyDiscovery,
+      enabled: indexEnabled, starts: indexStarts, history: indexHistory?.familyHistory,
+      previous: indexHistory,
       verifiedOriginals: readVerifiedTikTokFocusOriginals(DOCS_DIR, { now: started }),
       viennaHandles: indexEnabled ? readViennaTikTokFocusHandles(DOCS_DIR, { now: started }) : [],
       apiKey: process.env.TAVILY_API_KEY,
@@ -1966,7 +1969,7 @@ async function main() {
   }
   const winningUrls = new Set(finalDeals.map(row => canonicalSocialPostKey(row.url)));
   const yieldVisits = publicVisits.map(visit => ({ ...visit, accepted: winningUrls.has(canonicalSocialPostKey(visit.url)) }));
-  const familyHistory = recordIndexYield(previousReport.tavilyDiscovery?.familyHistory, started,
+  const familyHistory = recordIndexYield(indexHistory?.familyHistory, started,
     indexDiscovery.completedQueriesByFamily, yieldVisits, knownCampaigns);
   const indexVisits = publicVisits.filter(visit => visit.fromIndex);
   const pendingIndexedTikTokLinks = retainUnattemptedTikTokIndexLeads(indexedLeads, publicVisits.map(visit => visit.url));
@@ -2008,7 +2011,9 @@ async function main() {
       mutableOrUnavailable: [...deferredOriginals.values()].filter(outcome => outcome !== 'old-original').length,
     },
     tavilyDiscovery: {
-      ...indexStatus, scheduledStarts: indexStarts, familyHistory, canonicalVideoLinks: indexedVideos.length, publicPageAttempts: indexVisits.length,
+      ...indexStatus, scheduledStarts: indexStarts, familyHistory,
+      lastAttemptedAt: indexStatus.attemptedQueries > 0 ? started.toISOString() : shared?.browserAt ?? indexHistory?.lastAttemptedAt,
+      canonicalVideoLinks: indexedVideos.length, publicPageAttempts: indexVisits.length,
       ...(instagramIndex ? { instagramSearch: {
         status: instagramIndex.status, attemptedQueries: instagramIndex.attemptedQueries,
         indexRows: instagramIndex.indexRows, canonicalLinks: instagramIndex.links.length,

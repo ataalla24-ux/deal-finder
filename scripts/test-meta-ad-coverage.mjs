@@ -99,6 +99,34 @@ assert.equal(headBurst.headRequests, 3);
 assert.equal(headBurst.backfillRequests, 1);
 assert.equal(headBurst.stopReason, 'request-budget');
 
+// Earlier heads and cursors both keep an oldest-first share. Only recent,
+// same-scope wins are a signal and they cannot override a pause.
+const dueAt = new Date(+now - 8 * 3600000).toISOString();
+const expiredAt = new Date(+now - 8 * 86400000).toISOString();
+const rankedTerms = ['oldest','ordinary','expired','future','paused','winner','also-good'];
+const rankedState = { version: 1, scope: 'test', queries: Object.fromEntries(rankedTerms.map(term =>
+  [term, { lastHeadAt: dueAt, lastPageAt: dueAt,
+    lastNewOfferAt: { expired: expiredAt, future: later.toISOString(), paused: dueAt, winner: dueAt, 'also-good': dueAt }[term],
+    retryAt: term === 'paused' ? later.toISOString() : '' }])) };
+const priorityScan = async previous => scan({ terms: rankedTerms, previous,
+  maxRequests: 4, fetchPage: async term => page([term]) });
+const headsWithYield = await priorityScan(rankedState);
+assert.deepEqual(headsWithYield.selectedTerms, ['oldest','winner','ordinary','expired']);
+assert.equal(headsWithYield.state.queries.paused.retryAt, later.toISOString());
+assert.equal(headsWithYield.state.queries.expired.lastNewOfferAt, undefined);
+assert.equal(headsWithYield.state.queries.future.lastNewOfferAt, undefined);
+assert.deepEqual((await priorityScan({ ...rankedState, scope: 'other' })).selectedTerms, rankedTerms.slice(0,4));
+const tailsWithYield = structuredClone(rankedState);
+for (const query of Object.values(tailsWithYield.queries)) {
+  query.resumeAfter = 'next-page';
+  query.lastHeadAt = now.toISOString();
+}
+const priorityTails = await priorityScan(tailsWithYield);
+assert.deepEqual(priorityTails.selectedTerms, ['oldest','winner','ordinary','expired']);
+assert.equal(priorityTails.backfillRequests, 4);
+assert.equal(priorityTails.state.queries.paused.resumeAfter, 'next-page');
+assert.equal(priorityTails.state.queries['also-good'].resumeAfter, 'next-page');
+
 const termCalls = [];
 const limitedTerm = await scan({ terms: ['Wien Kebab'], previous: first.state, now: later,
   maxRequests: 8, maxPagesPerTerm: 2, fetchPage: async (term, after) => {
@@ -275,6 +303,24 @@ try {
   assert.equal(collected.report.outputLimit, null);
   assert.equal(collected.report.sources.adLibrary.coverage.stopReason, 'relevant-queries-complete');
   assert.equal(collected.state.adLibraryScan.queries['Wien Kaffee'].lastHeadAt, now.toISOString());
+  assert.equal(collected.report.sources.adLibrary.newUniqueAccepted, 2);
+  assert.equal(collected.state.adLibraryScan.queries['Wien Kaffee'].lastNewOfferAt, now.toISOString());
+  const repeated = await runMetaInstagramCollector({ env, now: later, paths, write: false, fetchImpl: async (url) => {
+    const first = new URL(url).searchParams.get('search_terms') === 'Wien Kebab';
+    return Response.json({ data: first ? [{ ...ad, id: '1001', page_name: 'First Restaurant' }]
+      : [{ ...ad, id: '1003', page_name: 'Other Restaurant' }] });
+  } });
+  assert.equal(repeated.report.sources.adLibrary.newUniqueAccepted, 0,
+    'neither the same ad nor a new ID for a known offer refreshes ranking');
+  assert.equal(repeated.state.adLibraryScan.queries['Wien Kebab'].lastNewOfferAt, now.toISOString());
+  assert.equal(repeated.state.adLibraryScan.queries['Wien Kaffee'].lastNewOfferAt, now.toISOString());
+  const unverified = await runMetaInstagramCollector({ env, now: later, paths, write: false,
+    fetchImpl: async () => Response.json({ data: [
+      { ...ad, id: 'not-an-ad-id', page_name: 'Missing active proof' },
+      { ...ad, id: '1004', ad_creative_bodies: ['Werbung ohne wirksames Angebot'] },
+    ] }) });
+  assert.equal(unverified.report.sources.adLibrary.newUniqueAccepted, 0);
+  assert.equal(unverified.state.adLibraryScan.queries['Wien Kebab'].lastNewOfferAt, now.toISOString());
   const sequence = [];
   const graphConfig = { ...buildConfig({ ...env, INSTAGRAM_ACCESS_TOKEN: 'graph-token', INSTAGRAM_USER_ID: '123',
     META_INSTAGRAM_ACCOUNTS: 'testrestaurant', META_INSTAGRAM_MAX_ACCOUNTS_PER_RUN: '1' }, now), hashtags: [], mediaMaxPostsPerRun: 0 };

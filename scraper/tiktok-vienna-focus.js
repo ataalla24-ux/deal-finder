@@ -132,3 +132,20 @@ export function readViennaTikTokFocusHandles(docsDir, { now = new Date() } = {})
     reviews('vienna-merchant-website-state.json'), moderation, +now));
   return [...new Set([...approved, ...websites])].slice(0, 64);
 }
+
+// Search terms only. These public TikTok accounts were reviewed independently
+// of their Instagram names. Never infer ownership or a deal from a match.
+export function reviewedTikTokCreators(docsDir) {
+  const moderation = readLocal(path.join(docsDir, 'deal-moderation.json'), 4);
+  if (!record(moderation) || ['hiddenDeals', 'blockedIds', 'blockedUrls', 'blockedProviders', 'blockedText']
+    .some(field => !Array.isArray(moderation[field]))) return [];
+  const handles = [
+    'derputtler',   // derputtler.com and the creator's TikTok directory entry
+    'djmosaken',    // AMA Grillclub 2025 campaign account
+    '_lilxjojo_',   // creator's channel, youtube.com/watch?v=G-rvXhrs5ZQ
+    'foodiewien',   // crevideo.com/tiktok/foodiewien
+  ];
+  try {
+    return handles.filter(handle => allowed(handle, {url:'https://www.tiktok.com/@'+handle, brand:handle}, moderation));
+  } catch { return []; }
+}

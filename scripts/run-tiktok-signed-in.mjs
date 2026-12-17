@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { importTikTokBrowserPosts, parseTikTokBrowserBatch } from './import-tiktok-browser-posts.mjs';
+import { readMacPriority, focusPreviewTerms } from '../scraper/tiktok-mac-priority.js';
 import { previewKeywords } from '../scraper/tiktok-preview-keywords.js';
 import { collectTikTokBrowserEvidence, pendingTikTokOriginals } from '../scraper/tiktok-signed-in-browser.js';
 
@@ -138,9 +140,9 @@ async function openProfile(profileDir) {
   });
 }
 
-// launchd runs the same command at login and at 06:15/18:15. Its lockf
-// covers this entire process. Claim at most the current Vienna slot before
-// any browser or GitHub work, even if a run is subsequently interrupted.
+// The existing launchd job runs at login and at 06:15/18:15. Its lockf
+// covers the whole process including any hold. Keep idle sleep enabled
+// during that wait. Only protect the actual work after a durable claim.
 const viennaTime = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -151,14 +153,15 @@ function viennaMinute(at) {
   return `${year}-${month}-${day} ${hour}:${minute}`;
 }
 
-function scheduledAdmission(workDir, state, now, since) {
-  const timestamp = value => {
-    if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))
-      || new Date(value).toISOString() !== value) throw new Error('invalid-browser-schedule-time');
-    return Date.parse(value);
-  };
+function timestamp(value) {
+  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))
+    || new Date(value).toISOString() !== value) throw new Error('invalid-browser-schedule-time');
+  return Date.parse(value);
+}
+
+function activeSlot(now, since) {
   const start = timestamp(since);
-  if (!Number.isFinite(+now) || +now < start) return { status: 'schedule-not-due' };
+  if (!Number.isFinite(+now) || +now < start) return null;
   const local = viennaMinute(now);
   const day = local.slice(0, 10);
   const time = local.slice(-5);
@@ -166,7 +169,13 @@ function scheduledAdmission(workDir, state, now, since) {
   // Never replay yesterday, a pre-installation slot or a late morning
   // attempt close to the evening scan. No new periodic timer is required.
   if (local < slot || (time >= '12:15' && time < '18:15') || viennaMinute(start) >= slot)
-    return { status: 'schedule-not-due' };
+    return null;
+  return slot;
+}
+
+function scheduledAdmission(workDir, state, now, since) {
+  const slot = activeSlot(now, since);
+  if (!slot) return { status: 'schedule-not-due' };
   const file = path.join(workDir, 'scheduled-slot.json');
   const receipt = readJson(file, {});
   if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)
@@ -181,10 +190,44 @@ function scheduledAdmission(workDir, state, now, since) {
   writeLocalJson(file, { at: now.toISOString() });
 }
 
+// The scheduled CLI can defer an unused slot in-place. Reboots use the
+// existing login check. No extra timer, earlier provider retry or carryover
+// to the next slot. Re-read state and the claim before any external work.
+async function admitOrWait(workDir, stateFile, since, clock, wait, log) {
+  const start = clock();
+  const prior = readJson(stateFile, {});
+  const skipped = scheduledAdmission(workDir, prior, start, since);
+  if (skipped?.status !== 'browser-cooldown' || !wait) return skipped;
+  const slot = activeSlot(start, since);
+  const target = timestamp(skipped.nextRetryAt);
+  if (activeSlot(target, since) !== slot) return skipped;
+  log({ status: 'waiting-for-browser-cooldown', slot, nextRetryAt: skipped.nextRetryAt });
+  let now = start;
+  while (+now < target) {
+    // Reconcile wall time after waking from sleep, even for long holds.
+    await wait(Math.min(60_000, target - now));
+    const wake = clock();
+    if (!(+wake > +now) || activeSlot(wake, since) !== slot) return { status:'schedule-not-due' };
+    now = wake;
+  }
+  checkDirectory(workDir);
+  checkDirectory(path.join(workDir, 'Browser'));
+  const current = readJson(stateFile, null);
+  if (JSON.stringify(current) !== JSON.stringify(prior)) return { status:'schedule-state-changed' };
+  return scheduledAdmission(workDir, current, now, since);
+}
+
+function protectActiveWork() {
+  // Exit automatically even if the runner dies during an active scan.
+  const child = spawn('/usr/bin/caffeinate', ['-i', '-w', String(process.pid)], { stdio:'ignore' });
+  child.on('error', () => console.error('idle-sleep-protection-unavailable'));
+  child.unref();
+}
+
 export async function runSignedIn(mode, {
   workDir = defaultDir, api = githubApi, open = openProfile, collect = collectTikTokBrowserEvidence,
   log = value => console.log(JSON.stringify(value)), clock = () => new Date(),
-  scheduleFrom = process.env.FREEFINDER_TIKTOK_SCHEDULE_FROM,
+  scheduleFrom = process.env.FREEFINDER_TIKTOK_SCHEDULE_FROM, wait, protect, usePriority = false,
 } = {}) {
   const profileDir = path.join(workDir, 'Browser');
   const stateFile = path.join(workDir, 'run-state.json');
@@ -217,9 +260,11 @@ export async function runSignedIn(mode, {
     return;
   }
 
-  if (mode === 'scheduled') {
-    const skipped = scheduledAdmission(workDir, readJson(stateFile, {}), clock(), scheduleFrom);
+  const scheduled = mode === 'scheduled';
+  if (scheduled) {
+    const skipped = await admitOrWait(workDir, stateFile, scheduleFrom, clock, wait, log);
     if (skipped) { log(skipped); return; }
+    protect?.();
     mode = 'run';
   }
   if (mode === 'run') {
@@ -236,7 +281,8 @@ export async function runSignedIn(mode, {
     log({ status: 'browser-cooldown', nextRetryAt: state.nextRetryAt });
     return;
   }
-  const keywords = selectedKeywords(now, mode, state.previewCursor);
+  const priority = scheduled && usePriority ? readMacPriority(api, githubRepository, now) : undefined;
+  const keywords = focusPreviewTerms(selectedKeywords(now, mode, state.previewCursor), priority, now);
   const resumeAfter = state.status === 'access-challenge' ? state.nextRetryAt : state.pendingResumeAfter;
   const pending = pendingTikTokOriginals(state.pendingOriginals, now, resumeAfter);
   const key = url => createHash('sha256').update(url.split('/').at(-1)).digest('hex');
@@ -249,7 +295,7 @@ export async function runSignedIn(mode, {
     result = await collect(page, {
       keywords, maxQueries: keywords.length, maxPosts: mode === 'probe' ? 3 : 16, nextRetryAt: state.nextRetryAt,
       previewFirst: mode !== 'probe', skipVideo: url => Boolean(checked[key(url)]),
-      pendingOriginals: mode === 'run' ? pending : [], resumeAfter,
+      pendingOriginals: mode === 'run' ? pending : [], resumeAfter, priority,
       onProgress: log,
     });
   } finally {
@@ -271,6 +317,7 @@ export async function runSignedIn(mode, {
     previewCount: result.previewCount, recentCount: result.recentCount, recentLocalOfferCount: result.recentLocalOfferCount,
     staleCount: result.staleCount, previouslyChecked: result.previouslyChecked,
     publicPosts: result.posts.length, offerPosts: offers.length, localImport: counts, skippedSearches,
+    ...(scheduled && usePriority && { priorityHandles:priority?.names.size || 0, priorityLinks:priority?.urls.size || 0 }),
     ...(controls && { searchControl: controls.control, searchInterruption: controls.detail || 'input-unavailable' }),
     ...(pendingOriginals.length && { deferredOriginalCount: pendingOriginals.length }),
     ...(result.resumedOriginals && { prioritizedOriginalCount: result.resumedOriginals }),
@@ -299,7 +346,7 @@ export async function runSignedIn(mode, {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.umask(0o077);
-  runSignedIn(process.argv.length === 3 ? process.argv[2] : '').catch(error => {
+  runSignedIn(process.argv.length === 3 ? process.argv[2] : '', { wait:sleep, protect:protectActiveWork, usePriority:true }).catch(error => {
     // Browser or CLI errors can contain full URLs, credentials or local paths.
     const reason = /^[a-z]+(?:-[a-z]+)+$/.test(error?.message) ? error.message : 'local-runner-failed';
     console.error(JSON.stringify({ status: 'error', reason }));
