@@ -89,3 +89,26 @@ test('extra OCR mixes three fresh unattempted images with one near cutoff and ke
   const short = post('short', 23);
   assert.deepEqual(orderExtraOcr([short, ...fresh.slice(0, 2)], now, 1), [fresh[0], fresh[1], short]);
 });
+
+test('first reads in their last two hours keep priority over less urgent first reads without touching the top 40',()=>{
+  const front=top(40),later=[0,1,2,3].map(i=>post('later'+i,145));
+  const expiring=[0,1,2,3].map(i=>post('now'+i,167));
+  const waiting=[1,2,3,4].map(i=>post('wait'+i,90,90-i));
+  const result=plan([...front,...later,...expiring,...waiting]);
+  assert.deepEqual(result.planned,[...front,...expiring,...waiting]);
+  assert.deepEqual(result.standbyOrder,later);
+  assert.equal(new Set(result.planned).size,48);
+});
+test('a thumbnail-only Reel can use the existing fourth idle OCR place, no video or carousel is truncated',()=>{
+  const thumb={media_type:'VIDEO',media_url:'',thumbnail_url:'https://example.invalid/preview.jpg'};
+  const due=post('thumb',167,2,{},thumb);
+  const full=post('movie',167,2,{}, {...thumb,media_url:'https://example.invalid/clip.mp4'});
+  const delayed=post('retry',167,2,{mediaRetry:{attempts:1}},thumb);
+  const child=post('child',167,2,{}, {...thumb,children:[{media_type:'IMAGE'}]});
+  const young=post('young',24,2,{},thumb);
+  const expired=post('expired',169,2,{},thumb);
+  const others=[full,delayed,child,young,expired];
+  const fresh=top(5);
+  assert.deepEqual(orderExtraOcr([...others,...fresh,due],now),
+    [...fresh.slice(0,3),due,...fresh.slice(3),...others]);
+});

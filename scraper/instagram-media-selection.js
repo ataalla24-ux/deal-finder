@@ -32,11 +32,17 @@ export function planMediaSelection({ ranked, now, maxPosts, reusableOcr, maxAgeD
   // With 48 places the first 40 ranks are unconditional. Up to four places
   // rescue never-attempted posts approaching the age cutoff. Count any such
   // posts already at the top and return unused places to normal ranking.
+  // Four high-ranked posts with 23 hours left must not exclude every
+  // first read expiring within two hours. Still keep the initial 40 ranks
+  // and the independent oldest-waiting share when the configured cap is 48.
+  const imminent = rows.filter(row => row.urgent && maxAgeDays * DAY - row.age <= DAY / 12)
+    .sort((a,b) => b.age-a.age).slice(0,explorationSlots);
   const alreadyUrgent = rows.slice(0, prioritySlots).filter(row => row.urgent);
-  const needed = explorationSlots - alreadyUrgent.length;
-  const urgent = needed > 0 ? rows.slice(prioritySlots)
-    .filter(row => row.urgent).sort((a, b) => b.age - a.age).slice(0, needed) : [];
-  const picked = new Set([...alreadyUrgent, ...urgent]);
+  const reserved = new Set([...imminent,...alreadyUrgent].slice(0,explorationSlots));
+  const needed = explorationSlots - reserved.size;
+  if (needed > 0) for (const row of rows.slice(prioritySlots)
+    .filter(row => row.urgent && !reserved.has(row)).sort((a,b) => b.age-a.age).slice(0,needed)) reserved.add(row);
+  const picked = reserved;
   for (const row of rows) {
     if (picked.size >= prioritySlots) break;
     picked.add(row);
@@ -60,7 +66,16 @@ export function orderExtraOcr(standby, now, maxAgeDays = 7) {
   for (const entry of standby) {
     const item = entry.item;
     const age = +now - Date.parse(item.timestamp);
-    if (untried(entry) && item.media_type === 'IMAGE' && item.media_url && !item.children?.data?.length) {
+    // Some official video rows carry only a thumbnail. Its one available
+    // image can use a due OCR slot, never manufacture a video or drop assets.
+    const single = !item.children?.data?.length && !item.children?.length;
+    const thumbnailOnly = ['VIDEO','REELS'].includes(item.media_type) && (item.thumbnail_url||item.thumbnailUrl)
+      && !item.media_url && !item.mediaUrl;
+    if (single && untried(entry) && thumbnailOnly && expiring(age,maxAgeDays)) {
+      due.push({entry,age});
+      continue;
+    }
+    if (untried(entry) && item.media_type === 'IMAGE' && item.media_url && single) {
       if (expiring(age, maxAgeDays)) {
         due.push({ entry, age });
         continue;
