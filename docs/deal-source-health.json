@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T07:12:09.582Z",
+  "generatedAt": "2026-12-17T07:35:46.728Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -586,7 +586,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T07:07:56.005Z",
+      "feedbackUpdatedAt": "2026-12-17T07:26:44.751Z",
       "lastPublicCheck": "2026-12-16T23:09:20.358Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -596,17 +596,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 651,
-    "uniqueCandidates": 624,
-    "distinctCandidates": 636,
+    "totalCandidates": 652,
+    "uniqueCandidates": 625,
+    "distinctCandidates": 637,
     "duplicateClusters": 12,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 69,
-        "totalDeals": 93
-      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -675,9 +669,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 59,
-        "totalDeals": 93,
-        "fresh1dCount": 12
+        "coverageScore": 61,
+        "totalDeals": 94,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
@@ -712,7 +706,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 67,
-        "totalDeals": 93
+        "totalDeals": 94
       },
       {
         "sourceKey": "food3",
@@ -737,8 +731,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 93
+        "sourceWeightScore": 57,
+        "totalDeals": 94
       },
       {
         "sourceKey": "food3",
@@ -834,6 +828,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -841,113 +836,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 93,
-      "uniqueDeals": 85,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 12,
-      "fresh7dCount": 79,
-      "viennaCount": 87,
-      "foodDrinkCount": 64,
-      "promoCount": 50,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand",
-        "15% off all food on your birthday",
-        "🪿✨🎄 Only this Thursday and Friday, December 17–18, get your very own Christmas Goose for FREE with every hot chocolate at Hi Coffee"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-17T06:10:09.882Z",
-        "finishedAt": "2026-12-17T06:24:49.103Z",
-        "observedAt": "2026-12-17T06:24:49.103Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3315,
-          "freshlyVerified": 18,
-          "retained": 75,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-17T06:24:49.103Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 92,
-        "confirmedApproved": 8,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.8,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 53
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 62
-        },
-        {
-          "value": "gratis",
-          "count": 27
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 69,
-      "missionFitScore": 54,
-      "coverageScore": 59,
-      "precisionScore": 67,
-      "sourceWeightScore": 62
-    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -1263,6 +1151,114 @@
       "coverageScore": 50,
       "precisionScore": 46,
       "sourceWeightScore": 48
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 94,
+      "uniqueDeals": 86,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 14,
+      "fresh7dCount": 81,
+      "viennaCount": 88,
+      "foodDrinkCount": 65,
+      "promoCount": 50,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🪿✨🎄 Only this Thursday and Friday, December 17–18, get your very own Christmas Goose for FREE with every hot chocolate at Hi Coffee",
+        "Wiener Küche zum Verschenken: Der Zum-Kaiser-Gutschein ist online und bei uns im Gasthaus erhältlich.⁠ ⁠ kaiser.wien",
+        "50 % RABATT 🎁 Begrenzte Aktionsmenge verfügbar ❄️ Kühlversand"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-17T07:24:58.275Z",
+        "finishedAt": "2026-12-17T07:34:54.945Z",
+        "observedAt": "2026-12-17T07:34:54.945Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2752,
+          "freshlyVerified": 5,
+          "retained": 89,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-17T06:24:49.103Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 92,
+        "confirmedApproved": 8,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.3,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 53
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 10
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 63
+        },
+        {
+          "value": "gratis",
+          "count": 27
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 54,
+      "coverageScore": 61,
+      "precisionScore": 67,
+      "sourceWeightScore": 57
     },
     {
       "sourceKey": "joe",
