@@ -876,7 +876,6 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   ]));
   const reuseText = new Set();
   const prioritize = options.prioritizeOffers === true;
-  let extending = false;
   const startedAt = Date.now();
   const deadline = options.deadline ?? startedAt + 8 * 60000;
   const pendingIds = new Set(safeEntries.map(entry => mediaId(entry?.item)));
@@ -952,7 +951,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       const reasons = {awaitingModel:0,mediaRetry:0,unattempted:0,recheck:0};
       for (const entry of pending) {
         const saved = cache[mediaId(entry.item)];
-        const key = entry.mediaRetry ? 'mediaRetry' : saved?.aiPending || saved?.aiError ? 'awaitingModel'
+        const key = entry.mediaRetry ? 'mediaRetry' : saved?.awaitingVerification ? 'recheck'
+          : saved?.aiPending || saved?.aiError ? 'awaitingModel'
           : entry.mediaLastAttemptAt ? 'recheck' : 'unattempted';
         reasons[key]++;
       }
@@ -1077,7 +1077,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const selected = [];
   const analyzeItem = options.analyzeItem || analyzeInstagramMediaItem;
   const localOcr = localOcrPool(config, report);
-  const readMedia = async (entry, mediaConfig, savedOcr = null, deferVision = false) => {
+  const readMedia = async (entry, mediaConfig, savedOcr = null, deferVision = false, extending = false) => {
     const analyze = async () => {
       try {
         return await analyzeItem(entry.item, {
@@ -1134,7 +1134,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     return result;
   };
-  const analyze = async (entry) => {
+  const analyze = async (entry, extending = false) => {
     if (Date.now() >= deadline) { report.runtimeDeferred += 1; return null; }
     const savedOcr = reusableOcr.get(mediaId(entry.item));
     const started = Date.now();
@@ -1149,7 +1149,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
         return { visionDeferred: true };
       }
       return await readMedia(entry, { ...config, mediaVisionEnabled: !extending && visionConfigured && !circuit
-        && (remainingAiCalls > 0 || (prioritize && aiTasks.length > 0)) }, null, true);
+        && (remainingAiCalls > 0 || (prioritize && aiTasks.length > 0)) }, null, true, extending);
     } catch (error) {
       return { errors: [cleanText(error?.message || error, 160)] };
     } finally {
@@ -1162,7 +1162,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   const classify = options.classifyOcr || classifyInstagramOcrWithOpenAI;
   let remainingAiCalls = config.mediaLlmMaxCallsPerRun;
   const aiTasks = [];
-  const admit = async (entry, result) => {
+  const admit = async (entry, result, extending = false) => {
     let visionImages = (result.visionImages || []).map(safeInputImage).filter(Boolean)
       .slice(0, config.mediaVisionMaxImagesPerPost || 3);
     const canUseVision = visionConfigured && Boolean(result.prepareVision || result.visionDeferred
@@ -1309,7 +1309,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     if (!batch.length) break;
     selected.push(...batch);
-    const results = await Promise.all(batch.map(analyze));
+    const results = await Promise.all(batch.map(row=>analyze(row)));
     try {
       for (let j = 0; j < batch.length; j += 1) {
         if (results[j]) await admit(batch[j], results[j]);
@@ -1322,8 +1322,57 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   report.analysisWallTimeMs = Date.now() - analysisStartedAt;
 
   if (prioritize) aiTasks.sort((a, b) => b.rank - a.rank);
+  // A single extra OCR worker may use local idle time during a serial
+  // model call. Hold the full worst-case download cost of ALL remaining
+  // evidence preparations, including refreshed galleries. Never use a
+  // pre-reserved model slot or issue a Graph refresh in the extra lane.
+  const ceiling = 48 * Math.min(4,config.mediaMaxAssetsPerPost);
+  const maxDownloads = entry => Math.min(config.mediaMaxAssetsPerPost,
+    extractInstagramMediaAssets(entry.item).length) * mediaHeaderAttempts(config, entry.item.permalink).length;
+  const futureCost = index => {
+    const reads = aiTasks.slice(index + 1).filter(t=>t.prepareFromSource);
+    const refreshes = options.refreshMediaItem ? Math.min(reads.length,4-report.mediaRefreshAttempts) : 0;
+    return reads.reduce((n,t)=>n+maxDownloads(t.entry),0)
+      + Math.max(0,refreshes)*config.mediaMaxAssetsPerPost*mediaHeaderAttempts(config,'').length;
+  };
+  const extras = new Set(orderExtraOcr(standby, now, config.maxOrganicAgeWithExpiryDays));
+  let reserve=ceiling, activeExtra=null, extraError=null;
+  report.extraDuringAi = 0;
+  const drainExtra = async duringAi => {
+    const start = Date.now();
+    try {
+      for (const row of extras) {
+        if (circuit || report.providerPaused || (duringAi && !aiInProgress)) break;
+        if (row.mediaLastAttemptAt || cache[mediaId(row.item)]) { extras.delete(row); continue; }
+        const attempts = maxDownloads(row);
+        const limits = { config, report, deadline, now:Date.now(), allowExtra:options.allowExtra };
+        if (!canExtendMediaRun({...limits,maxAttempts:reserve+1})) break;
+        if (!attempts || report.downloadAttempts + attempts + reserve > ceiling) {
+          // A deferred gallery can still fit once its reservation is freed.
+          if (!duringAi) report.extraOcrSkippedForSize++;
+          continue;
+        }
+        extras.delete(row);
+        const result = await analyze(row,true);
+        if (!result) break;
+        try {
+          if (result.runtimeDeferred) {
+            report.runtimeDeferred++;
+            report.downloadAttempts += Number(result.downloadAttempts || 0);
+            report.downloadRetries += Number(result.downloadRetries || 0);
+            break;
+          }
+          selected.push(row);
+          await admit(row,result,true);
+          report.extraOcr++;
+          if (duringAi) report.extraDuringAi++;
+        } finally { await result.dispose?.(); }
+      }
+    } finally { report.analysisWallTimeMs += Date.now()-start; }
+  };
+  let aiInProgress=false;
   const aiStartedAt = Date.now();
-  await mapWithConcurrency(aiTasks, report.aiConcurrency, async ({ entry, evidence, visionImages, prepareFromSource }) => {
+  await mapWithConcurrency(aiTasks, report.aiConcurrency, async ({ entry, evidence, visionImages, prepareFromSource },index) => {
     const canStart = () => {
       if (Date.now() >= deadline) { evidence.aiPending = true; report.runtimeDeferred += 1; return false; }
       if (!circuit) return true;
@@ -1334,6 +1383,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     };
     if (!canStart()) return;
     if (prepareFromSource) {
+      if (report.providerPaused) { evidence.aiPending = true; return; }
       const cachedOcr = reusableOcr.get(mediaId(entry.item));
       let prepared;
       try {
@@ -1388,9 +1438,20 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     if (visionImages.length) report.visionCalls += 1;
     const requestStartedAt = Date.now();
     try {
-      evidence.ai = await classify({ caption: entry.item.caption, ocrText: evidence.ocrText, visionImages }, config, {
+      const response = classify({ caption: entry.item.caption, ocrText: evidence.ocrText, visionImages }, config, {
         fetchImpl: options.openAiFetchImpl,
       });
+      if (config.mediaAdaptiveOcr === true && report.aiConcurrency===1 && report.analysisConcurrency===2) {
+        aiInProgress = true;
+        reserve = futureCost(index);
+        // Immediately rejected calls must publish their hold before any
+        // extra work. A result in flight is always joined before saving.
+        if (!activeExtra && !extraError) {
+          activeExtra = new Promise(resolve=>setImmediate(resolve)).then(()=>drainExtra(true))
+            .catch(error=>{extraError=error;}).finally(()=>{activeExtra=null;});
+        }
+      }
+      evidence.ai = await response;
       sealMediaDecision(evidence);
       report.inputTokens += Math.max(0, Number(evidence.ai?.usage?.inputTokens || 0));
       report.outputTokens += Math.max(0, Number(evidence.ai?.usage?.outputTokens || 0));
@@ -1413,6 +1474,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       if (evidence.aiFailure.haltBatch) { circuit = evidence.aiFailure; report.aiCircuit = circuit; }
       report.errors.push(evidence.aiError);
     } finally {
+      aiInProgress=false;
       const requestTimeMs = Date.now() - requestStartedAt;
       report.aiTotalRequestTimeMs += requestTimeMs;
       report.aiMaxRequestTimeMs = Math.max(report.aiMaxRequestTimeMs, requestTimeMs);
@@ -1420,39 +1482,12 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   });
   report.aiWallTimeMs = Date.now() - aiStartedAt;
 
-  // Use only idle time after the last decision. No new Graph refreshes,
-  // no model calls and no extension of the existing media deadline.
-  extending = true;
-  const flexAt = Date.now();
-  for (const entry of orderExtraOcr(standby, now, config.maxOrganicAgeWithExpiryDays)) {
-    if (circuit || report.providerPaused) break;
-    if (entry.mediaLastAttemptAt || cache[mediaId(entry.item)]) continue;
-    const slots = Math.min(config.mediaMaxAssetsPerPost, extractInstagramMediaAssets(entry.item).length);
-    const attempts = slots * mediaHeaderAttempts(config, entry.item.permalink).length;
-    const limits = { config, report, deadline, now: Date.now(), allowExtra: options.allowExtra };
-    if (!canExtendMediaRun({ ...limits, maxAttempts: 1 })) break;
-    // Do not truncate a carousel. A later single image may still fit.
-    if (!slots || report.downloadAttempts + attempts > 48 * Math.min(4,config.mediaMaxAssetsPerPost)) {
-      report.extraOcrSkippedForSize += 1;
-      continue;
-    }
-    const result = await analyze(entry);
-    if (!result) break;
-    if (result.runtimeDeferred) {
-      report.runtimeDeferred += 1;
-      report.downloadAttempts += Number(result.downloadAttempts || 0);
-      report.downloadRetries += Number(result.downloadRetries || 0);
-      await result.dispose?.();
-      break;
-    }
-    try {
-      selected.push(entry);
-      await admit(entry, result);
-      report.extraOcr += 1;
-    } finally { await result.dispose?.(); }
-  }
+  // The ordinary model lane has returned. No future reads need reserving.
+  await activeExtra;
+  if (extraError) throw extraError;
+  reserve = 0;
+  await drainExtra(false);
   report.selected = selected.length;
-  report.analysisWallTimeMs += Date.now() - flexAt;
 
   for (const entry of selected) {
     const evidence = entry.item?._mediaEvidence;
