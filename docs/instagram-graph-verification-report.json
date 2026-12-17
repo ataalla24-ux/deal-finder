@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T07:06:37.677Z",
+  "generatedAt": "2026-12-17T07:12:05.380Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -84,8 +84,8 @@
       "candidates": 0
     },
     "deals-pending-gastro2.json": {
-      "deals": 95,
-      "candidates": 2
+      "deals": 94,
+      "candidates": 1
     },
     "deals-pending-gemeinde.json": {
       "deals": 33,
@@ -172,14 +172,10 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 3,
-  "candidateAccounts": 3,
+  "candidatePosts": 2,
+  "candidateAccounts": 2,
   "skippedAccountCooldowns": 0,
   "selectedAccounts": [
-    {
-      "username": "reisegeheimtipps24",
-      "candidates": 1
-    },
     {
       "username": "dahabdoener",
       "candidates": 1
@@ -189,10 +185,15 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 54,
-  "exactMatches": 3,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "dahabdoener",
+      "message": "Instagram shared quota paused: rolling-hour budget exhausted"
+    }
+  ],
   "accountFailures": {
     "lisa.invienna": {
       "count": 1,
@@ -203,20 +204,26 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 3,
-    "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 76,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: rolling-hour budget exhausted",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-17T07:14:33.767Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "budget"
+  },
+  "globalError": {
+    "username": "dahabdoener",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: rolling-hour budget exhausted"
   },
   "blockedEvidencePosts": 173,
-  "unmatchedCandidatePosts": 0,
-  "message": "3/3 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 2,
+  "message": "0/2 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
