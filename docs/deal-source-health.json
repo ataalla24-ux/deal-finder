@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T21:12:17.179Z",
+  "generatedAt": "2026-12-17T21:20:05.347Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,16 +604,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 511,
-    "uniqueCandidates": 493,
-    "distinctCandidates": 502,
+    "totalCandidates": 513,
+    "uniqueCandidates": 495,
+    "distinctCandidates": 504,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 68,
-        "totalDeals": 98
+        "totalDeals": 100
       },
       {
         "sourceKey": "gastro2",
@@ -669,21 +669,21 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 98
+        "totalDeals": 100
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 84,
-        "totalDeals": 98,
-        "fresh1dCount": 15
+        "coverageScore": 85,
+        "totalDeals": 100,
+        "fresh1dCount": 17
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 66,
+        "coverageScore": 65,
         "totalDeals": 92,
         "fresh1dCount": 0
       },
@@ -695,18 +695,18 @@
         "fresh1dCount": 30
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 35,
-        "totalDeals": 43,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 35,
         "totalDeals": 31,
         "fresh1dCount": 14
+      },
+      {
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 34,
+        "totalDeals": 43,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -726,7 +726,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
-        "totalDeals": 98
+        "totalDeals": 100
       },
       {
         "sourceKey": "tiktok-browser",
@@ -746,7 +746,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 66,
-        "totalDeals": 98
+        "totalDeals": 100
       },
       {
         "sourceKey": "tiktok",
@@ -851,44 +851,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 98,
-      "uniqueDeals": 91,
+      "totalDeals": 100,
+      "uniqueDeals": 93,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 15,
-      "fresh7dCount": 87,
-      "viennaCount": 86,
+      "fresh1dCount": 17,
+      "fresh7dCount": 89,
+      "viennaCount": 88,
       "foodDrinkCount": 63,
-      "promoCount": 48,
+      "promoCount": 50,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "LUNCH DEAL - COMBO UM NUR 7,50 € 🕚 Mo-Fr",
-        "Alle Sushis kosten nur 1.60 € pro Stück 😍🤭 Perfekt für die Mittagspause 🍣🥢🍱 📍 Momoya Sushi Deli, 1030",
-        "Jetzt kostenlose Erstberatung vereinbaren – Link in der Bio oder 02846 256."
+        "4 notti a Vienna con 400 € a persona?",
+        "gratis im App Store",
+        "LUNCH DEAL - COMBO UM NUR 7,50 € 🕚 Mo-Fr"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-17T20:39:12.042Z",
-        "finishedAt": "2026-12-17T20:50:44.746Z",
-        "observedAt": "2026-12-17T20:50:44.746Z",
+        "startedAt": "2026-12-17T21:14:13.533Z",
+        "finishedAt": "2026-12-17T21:18:40.615Z",
+        "observedAt": "2026-12-17T21:18:40.615Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 722,
-          "freshlyVerified": 18,
-          "retained": 80,
-          "newCollectorIds": 0
+          "freshPostsFetched": 20,
+          "freshlyVerified": 2,
+          "retained": 98,
+          "newCollectorIds": 2
         },
-        "lastSuccessfulAt": "2026-12-17T20:50:44.746Z"
+        "lastSuccessfulAt": "2026-12-17T21:18:40.615Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 103,
@@ -903,7 +903,7 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86,
+      "averageQualityScore": 85.9,
       "topCategories": [
         {
           "value": "essen",
@@ -911,7 +911,7 @@
         },
         {
           "value": "shopping",
-          "count": 25
+          "count": 26
         },
         {
           "value": "kaffee",
@@ -937,7 +937,7 @@
         },
         {
           "value": "gratis",
-          "count": 31
+          "count": 33
         },
         {
           "value": "freebie",
@@ -951,7 +951,7 @@
       "issues": [],
       "healthScore": 68,
       "missionFitScore": 53,
-      "coverageScore": 84,
+      "coverageScore": 85,
       "precisionScore": 66,
       "sourceWeightScore": 66
     },
@@ -1067,7 +1067,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 66,
+      "coverageScore": 65,
       "precisionScore": 47,
       "sourceWeightScore": 52
     },
@@ -1661,7 +1661,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 35,
+      "coverageScore": 34,
       "precisionScore": 46,
       "sourceWeightScore": 35
     },
@@ -1733,9 +1733,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 28,
+      "coverageScore": 27,
       "precisionScore": 35,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 28
     },
     {
       "sourceKey": "gemeinde",
@@ -1869,7 +1869,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 26,
+      "coverageScore": 25,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },

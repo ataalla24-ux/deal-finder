@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T21:13:13.144Z",
+  "generatedAt": "2026-12-17T21:20:55.571Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 58,
-    "allowed": 0,
+    "total": 60,
+    "allowed": 2,
     "blocked": 58,
-    "warnings": 0,
+    "warnings": 2,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 9,
@@ -150,10 +150,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 7,
-        "allowed": 0,
+        "total": 9,
+        "allowed": 2,
         "blocked": 7,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "sonstiges": 3,
           "kein konkreter Deal": 4
@@ -191,7 +191,42 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-17948429652385914",
+      "title": "4 notti a Vienna con 400 € a persona?",
+      "brand": "Instagram",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhEGsXNoTP8/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
+      ],
+      "sourceDate": "2026-12-17T21:06:08.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-20T21:14:13.533Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18123415718072240",
+      "title": ", gratis im App Store",
+      "brand": "Whipz",
+      "source": "Meta Instagram Hashtag API",
+      "url": "https://www.instagram.com/reel/DhEFkRoCmmS/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-17T20:56:18.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-20T21:14:13.533Z",
+      "expirySource": "deal.structured",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1311,8 +1346,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-17",
-    "input": 193,
-    "selected": 58,
+    "input": 195,
+    "selected": 60,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1327,23 +1362,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50158606070",
-    "headSha": "5a697083ccb0c3453891b75358b799d1efaeaccf",
-    "checkoutSha": "5a697083ccb0c3453891b75358b799d1efaeaccf",
+    "runId": "50160090850",
+    "headSha": "1c358caaf006faad8157d713776abe976a6af131",
+    "checkoutSha": "1c358caaf006faad8157d713776abe976a6af131",
     "triggeringRun": {
-      "runId": "50158536371",
-      "headSha": "b3f598f0cf89ec92364cbfc3d294ad46c3573c86",
+      "runId": "50158938817",
+      "headSha": "5d44ef2b5537e3b5f3f609b0551823baa93985ff",
       "event": "schedule",
-      "name": "TikTok Deal Scanner",
-      "startedAt": "2026-12-17T21:10:55.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50158536371"
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-17T21:13:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50158938817"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50158606070"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50160090850"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T21:13:13.176Z",
+    "checkedAt": "2026-12-17T21:20:57.188Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -1441,7 +1476,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T21:13:13.178Z",
+    "checkedAt": "2026-12-17T21:20:57.189Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
