@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-17T16:12:32.181Z",
+  "checkedAt": "2026-12-17T17:00:21.068Z",
   "sourceAssessment": {
     "version": 1,
     "current": 16,
-    "original": 41,
-    "partial": 31,
+    "original": 40,
+    "partial": 32,
     "conflict": 0,
     "open": 72,
-    "missingEvidence": 31,
+    "missingEvidence": 32,
     "rows": [
       {
         "id": "power-0aa5d59bb565",
@@ -57,14 +57,6 @@
         "reason": "terms-not-covered",
         "receipt": "9f2408a702209efa54268a8063ed5cfd6fe99717b88ac64e4dc2c61ba8de8cdf",
         "verifiedAt": null
-      },
-      {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "level": "original",
-        "kind": "independent-public-merchant-offer",
-        "reason": "source-older-than-24h",
-        "receipt": "ad85b03a2351799eecfb64b27d2e29e66c824ec183bc7a650170e1bc23cbb4de",
-        "verifiedAt": "2026-12-14T10:08:39.141Z"
       },
       {
         "id": "meta-ig-18100814795657882",
@@ -276,11 +268,11 @@
       },
       {
         "id": "meta-ig-17985483531004896",
-        "level": "original",
-        "kind": "instagram-merchant-caption",
-        "reason": "instagram-discovery-age-only",
-        "receipt": "0788f5ab6926b84bcec2171d9fb4ccb5145a1906fbe0a05b7fb5237abce5b1f4",
-        "verifiedAt": "2026-12-08T16:25:19.331Z"
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-merchant-unresolved",
+        "receipt": "2b7bdfdbde7037ca5ec166f500f5348022343c6720407429d23481755e4bc03e",
+        "verifiedAt": null
       },
       {
         "id": "meta-ig-18116992763200443",
@@ -667,6 +659,14 @@
         "verifiedAt": "2026-12-16T19:50:16.601Z"
       },
       {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "level": "original",
+        "kind": "independent-public-merchant-offer",
+        "reason": "source-older-than-24h",
+        "receipt": "ad85b03a2351799eecfb64b27d2e29e66c824ec183bc7a650170e1bc23cbb4de",
+        "verifiedAt": "2026-12-14T10:08:39.141Z"
+      },
+      {
         "id": "top-6",
         "level": "partial",
         "kind": "redemption",
@@ -716,7 +716,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-d45a1b5501ba1c835134",
+  "inputFeedVersion": "ff1-6b4ac52c58d816149512",
   "assessedCount": 88,
   "finalCount": 88,
   "assessedIds": [
@@ -726,7 +726,6 @@
     "power-food-84e29363984e",
     "meta-ig-18162029128518334",
     "meta-ig-18196229761414721",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -802,6 +801,7 @@
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
     "b1-s5vhj5",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "top-6",
     "joe-omv-xlrh16",
     "hillsong-vienna-kirche",
@@ -816,7 +816,6 @@
     "power-food-84e29363984e",
     "meta-ig-18162029128518334",
     "meta-ig-18196229761414721",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -892,6 +891,7 @@
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
     "b1-s5vhj5",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "top-6",
     "joe-omv-xlrh16",
     "hillsong-vienna-kirche",
@@ -899,7 +899,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "8a6ab967e0d6fa0e72ae824f7e6f0156ef663d9f52b0eaba557c17193a232e6d",
+  "finalAssessedCoreHash": "68304515b9579b9d64afd4225101aab06410a4b1d3081cd4e54c2a8863d59c20",
   "source": [
     {
       "id": "power-0aa5d59bb565",
@@ -1004,21 +1004,6 @@
         "currentRead": true
       },
       "reason": "no-conflict-in-bounded-checks"
-    },
-    {
-      "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "meta-ig-18100814795657882",
@@ -1425,7 +1410,7 @@
     },
     {
       "id": "meta-ig-17985483531004896",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1436,7 +1421,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
+      "provenance": {
+        "kind": "approved-original-receipt",
+        "sourceUrl": "https://www.instagram.com/p/DgfikGWMXMf/",
+        "sourceHash": "439b89b5d55e46732f76eb3779f23f5fa2bbf3194dd19d3acb1206310b2e7f72",
+        "verifiedAt": "2026-12-08T20:55:57.852Z",
+        "currentRead": false
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "meta-ig-18116992763200443",
@@ -2227,6 +2219,21 @@
       "reason": "independent-bound-source-unavailable"
     },
     {
+      "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
       "id": "top-6",
       "status": "review",
       "quarantineEligible": false,
@@ -2347,11 +2354,6 @@
       },
       {
         "id": "meta-ig-18196229761414721",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2731,6 +2733,11 @@
         "reason": "manual-protection"
       },
       {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "top-6",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2861,12 +2868,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-          "eligible": false,
-          "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
-        },
-        {
           "id": "meta-ig-18100814795657882",
           "eligible": false,
           "action": "retained",
@@ -3312,6 +3313,12 @@
         },
         {
           "id": "b1-s5vhj5",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
+        },
+        {
+          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
           "eligible": false,
           "action": "retained",
           "reason": "ongoing-extended-or-uncertain"
@@ -3399,12 +3406,6 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-          "eligible": false,
-          "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
-        },
-        {
           "id": "meta-ig-18100814795657882",
           "eligible": false,
           "action": "retained",
@@ -3855,6 +3856,12 @@
           "reason": "ongoing-extended-or-uncertain"
         },
         {
+          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
+        },
+        {
           "id": "top-6",
           "eligible": false,
           "action": "retained",
@@ -3894,15 +3901,7 @@
     }
   },
   "expired": [],
-  "corrections": [
-    {
-      "id": "instagram-ai-63a9e99b112b",
-      "fields": [
-        "description"
-      ],
-      "method": "verified-correction-replay"
-    }
-  ],
+  "corrections": [],
   "quarantined": [],
   "lieferando": {
     "assessments": [],
@@ -3914,7 +3913,6 @@
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
     "meta-ig-18162029128518334",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -3941,7 +3939,6 @@
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "community:c359a875-171a-4284-935b-232e4071fa9b",
-    "meta-ig-17985483531004896",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
     "meta-ig-18135640468834453",
@@ -3984,6 +3981,7 @@
     "g2-ezkkws",
     "benefit-drei-plus-1fwwa4y",
     "b1-s5vhj5",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "top-6",
     "joe-omv-xlrh16",
     "hillsong-vienna-kirche",
