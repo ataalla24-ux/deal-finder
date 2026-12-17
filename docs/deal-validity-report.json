@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-17T11:40:33.002Z",
+  "generatedAt": "2026-12-17T11:44:32.299Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 65,
+    "total": 67,
     "allowed": 0,
-    "blocked": 65,
+    "blocked": 67,
     "warnings": 0,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
@@ -33,6 +33,7 @@
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
+      "kein verlässliches Quell-/Post-Datum gefunden": 2,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
@@ -43,7 +44,8 @@
       "ungültige URL": 15,
       "abgelaufen": 10,
       "nicht Wien": 9,
-      "Gewinnspiel": 6
+      "Gewinnspiel": 6,
+      "kein echtes Post-Datum": 2
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -105,6 +107,15 @@
         "warnings": 0,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1
+        }
+      },
+      "Google News RSS": {
+        "total": 2,
+        "allowed": 0,
+        "blocked": 2,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 2
         }
       },
       "Gutscheine.at": {
@@ -1410,6 +1421,44 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "vpr-1tjs3if",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Gratis-Goodies gibt es für Besucher",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ixo7ee",
+      "title": "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien",
+      "brand": "Lidl",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOenpzMkctU2IxNURxTnlYSGtxX0UwSHlDUTlIb2FJbHc0bTRpd0RRbGUtTTFPbTQxYkNkN1RNeE1kNlhUUmFQWEtyeHQ4UjQ1eXFXSE1ILTZRM0VkN0tsVXlCdi1Db1A3ZHNibVB4VTVxVDNjLUotUW5oVjFvNEppTU9hMkh5UWpoNXpyY3R6a19hcGw1T1BKd2ZWUjhvYTAzamfSAacBQVVfeXFMTW5GMjNnOVkwczhDZTJEZlRUZHBrWnB3NGp0alAySnRnZ0F4ZVF1VXBCR1pTalNZcVhYWGVoUk9hN1J3WnpBYWxla3dUbDRYLS1TeHpHOTVYOFptd0NFMXBIVWk0dDR0dWRrNXJ4S3NSQ2JRN2R0WnVXRjBFWGRMYUNTU3dnWmtkUjIxWm9kUld6NWNpeDFzUklfaldIUU5vR1hLZXVTU3c?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-52c969106a7bb100301a",
       "title": "Samstag im Monat gratis Teeverkostung Reservierung unter info@teapleaseshop.com August: geschlossen",
       "brand": "tea please",
@@ -1450,32 +1499,38 @@
   "discoveryScreen": {
     "day": "2026-12-17",
     "input": 334,
-    "selected": 65,
-    "skipped": 269,
+    "selected": 67,
+    "skipped": 267,
     "counts": {
       "directoryOnly": 132,
       "rssOld": 115,
-      "unchangedHeld": 2,
       "rssMissingBenefit": 20
     },
     "retry": {
-      "70206ff957555a1367151c12a41fd810198a39f8e2099d926194574c642a72de": 1797507627285,
-      "8da6accfd6a75941d500bcda870496cfd52f7843992b99d69614c353c45e1bdd": 1797507627285
+      "70206ff957555a1367151c12a41fd810198a39f8e2099d926194574c642a72de": 1797529462332,
+      "8da6accfd6a75941d500bcda870496cfd52f7843992b99d69614c353c45e1bdd": 1797529462332
     }
   },
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50044117603",
-    "headSha": "26bc60b86a0097c38bae86a62bcbd5bad3ba93ab",
-    "checkoutSha": "26bc60b86a0097c38bae86a62bcbd5bad3ba93ab",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "50044836870",
+    "headSha": "524c589c8939d88dd2c4f16d5adf9c8a252ebd08",
+    "checkoutSha": "524c589c8939d88dd2c4f16d5adf9c8a252ebd08",
+    "triggeringRun": {
+      "runId": "50044605981",
+      "headSha": "cce31cd8b2db92f2427077c0e571043c8b679b61",
+      "event": "schedule",
+      "name": "Member Benefits Scraper",
+      "startedAt": "2026-12-17T11:41:44.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50044605981"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50044117603"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50044836870"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T11:40:33.032Z",
+    "checkedAt": "2026-12-17T11:44:32.326Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -1560,7 +1615,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T11:40:33.034Z",
+    "checkedAt": "2026-12-17T11:44:32.327Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
