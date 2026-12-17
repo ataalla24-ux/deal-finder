@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T22:24:43.154Z",
+  "generatedAt": "2026-12-17T22:28:25.297Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T21:56:19.919Z",
+      "feedbackUpdatedAt": "2026-12-17T22:26:54.437Z",
       "lastPublicCheck": "2026-12-17T21:23:29.936Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -1198,39 +1198,38 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-17T13:41:21.835Z",
-        "finishedAt": "2026-12-17T13:42:51.167Z",
-        "observedAt": "2026-12-17T13:42:51.167Z",
+        "startedAt": "2026-12-17T22:24:36.130Z",
+        "finishedAt": "2026-12-17T22:25:39.126Z",
+        "observedAt": "2026-12-17T22:25:39.126Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 29,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 1,
+          "rawCandidates": 27,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 1,
-          "rejectedDeals": 28,
-          "retained": 2
+          "acceptedDeals": 0,
+          "rejectedDeals": 26,
+          "retained": 3
         },
-        "durationMs": 89332,
+        "durationMs": 62996,
         "rejectedByReason": {
-          "no-concrete-offer": 18,
+          "no-concrete-offer": 20,
           "missing-text": 2,
-          "general-recommendation": 2,
-          "non-offer-content": 3,
           "alcohol-offer": 2,
+          "non-offer-content": 1,
           "missing-vienna-evidence": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T13:42:51.167Z"
+        "lastSuccessfulAt": "2026-12-17T22:25:39.126Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 1,
@@ -1267,6 +1266,7 @@
         }
       ],
       "issues": [
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
@@ -1419,7 +1419,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 10,
+        "confirmedSlack": 11,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
