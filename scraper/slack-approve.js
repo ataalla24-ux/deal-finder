@@ -35,6 +35,7 @@ import { isVorteilsclubDeal } from './deal-discovery-policy.js';
 import { canonicalSocialPostKey, mergeDealEvidence, officialOmvVariantKey } from './deal-evidence-utils.js';
 import { advanceDealLifecycle } from './deal-lifecycle.js';
 import { isCommunitySubmission, prepareCommunityApproval } from './community-review-utils.js';
+import { approvedFlyerTitle, FLYER_EDIT, retainFlyerSourceTime } from './approved-flyer-title.js';
 import { compactApprovedPickupTitle, preparePublicationTitle, verifiedSelectionList } from './pre-publication-title.js';
 import {prepareApprovedDealImage,dealImagePreviewBlock,createDealImagePreviewCheck} from './deal-image-pilot.js';
 import {prepareOwnerGalleryImage} from './owner-gallery-approval.js';
@@ -947,7 +948,22 @@ async function validateApprovalCandidates(deals, options = {}) {
     || deal.evidence?.type === 'official-centre-offer' && String(deal.id).startsWith('benefit-centre-')
     || isReviewedMerchantHome(deal) || deal.originSource === 'vienna-merchant-website' && curatedMerchantTask(deal.url, now))
     .map(deal => [deal.id, { title: deal.title, description: deal.description }]));
+  // A text-only approval may be waiting for its automatic photo on a later
+  // pass. Recheck that exact Slack card and the same first product each time.
+  const flyerChecks = new Map();
+  let flyerPosts;
   candidates = candidates.map(deal => {
+    const replay = deal.prePublicationTitleEdit?.method === FLYER_EDIT && deal.prePublicationTitleEdit.title === deal.title;
+    if (!options.preflight && humanApproved(deal) && !existingIds.has(deal.id) && !isCommunitySubmission(deal)
+      && !deal.editedInSlack && !deal.liveEditedAt && !deal.slackEditedFields?.length && !deal.liveEditedFields?.length
+      && (replay || deal.originSource === 'Meta Instagram Business Discovery' && deal.title?.includes('Highlights: ⚡ ')
+        && options.photoGrants?.has(deal.slackTs) && options.instagramChecks?.has(deal.slackTs))) {
+      flyerPosts ??= loadJson(path.join(ROOT,'docs/instagram-graph-post-evidence.json'),{})?.posts || [];
+      const prepared = approvedFlyerTitle(deal, { now, posts:flyerPosts, grant:options.photoGrants?.get(deal.slackTs),
+        ...options.instagramChecks?.get(deal.slackTs) });
+      if (prepared || replay) flyerChecks.set(deal.id,prepared);
+      if (prepared) return prepared;
+    }
     const compact = !options.preflight && humanApproved(deal) && !isCommunitySubmission(deal)
       ? compactApprovedPickupTitle(deal, { now, existingIds, preview: dealImagePreviewBlock }) : deal;
     return compact === deal ? preparePublicationTitle(deal, { existingIds, approval: true }) : compact;
@@ -1133,6 +1149,17 @@ async function validateApprovalCandidates(deals, options = {}) {
       && !deal.pendingDealImage && !deal.approvedDealImage && !deal.photoUrl && !deal.editedInSlack && !deal.liveEditedAt) {
       deal.prePublicationTitleEdit={version:1,method:'verified-text-recovery',originalTitle:deal.title,title:grant.shortTitle};
       deal.title=grant.shortTitle;
+    }
+    if (flyerChecks.has(deal.id)) {
+      const expected = flyerChecks.get(deal.id);
+      if (!expected || ![expected.validUntil,expected.validUntil+'T23:59:59.999Z'].includes(deal.expires)
+        || ['title','description','url','brand','validFrom','validUntil','expiryKind']
+        .some(field => expected[field] !== deal[field])) {
+        decision.allowed = false;
+        decision.reasons.push('Inhaltsprüfung ausstehend: Die erste Angebotszeile ist nicht mehr vollständig bestätigt.');
+        addedBlock = true;
+        continue;
+      }
     }
     const issue = publicationTitleIssue(deal);
     if (!issue || issue === 'title-too-long' && verifiedSelectionList(deal, officialSourceCopy.get(deal.id), now)) continue;
@@ -1348,6 +1375,7 @@ async function retainImageBlockedApproval(deal, previous, suggestions, grant) {
   // The publishable candidate deliberately omits private Slack reminder state.
   // Restore it only on a hold for the same offer and exact Slack card.
   const sameCard = previous?.id === deal.id && previous?.slackTs && previous.slackTs === deal.slackTs;
+  if (sameCard) deal = retainFlyerSourceTime(deal,previous);
   if (sameCard && previous.brand==='Instagram' && deal.brand!==previous.brand) deal={...deal,brand:previous.brand};
   const reason = deal.imagePreparationState === 'product-image-missing' && !deal.pendingDealImage
     ? MISSING_PRODUCT_PHOTO
@@ -1800,7 +1828,7 @@ async function runTargetedApproval({ moderation, botUserId }) {
   const msg=readThread?.messages.find(m=>m.ts===dealToApprove.slackTs);
   if (msg && !readThread.incomplete && reactions)
     instagramChecks.set(msg.ts,{message:{...msg,reactions},botUserId});
-  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal], { approvalSources, photoSuggestions, instagramChecks });
+  const approvalValidation = await validateApprovalCandidates([manuallyApprovedDeal], { approvalSources, photoSuggestions, photoGrants, instagramChecks });
   if (approvalValidation.allowedDeals.length === 0) {
     const reasons = ensureArray(approvalValidation.results[0]?.decision?.reasons);
     persistReviewDecision(reviewFeedback, manuallyApprovedDeal, 'approved', {

@@ -4,7 +4,8 @@ import {pathToFileURL} from 'node:url';
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Eight reads, with the early probes retained and room for a queued Pages
-// deployment. Even eight 6s timeouts plus these waits take at most 164s.
+// deployment. Use unspent timeout time for the last probe after a superseding
+// map deployment. No ninth request, no change to the six-second timeout.
 const readDelays = [6000, 8000, 12000, 16000, 20000, 24000, 30000];
 const fields = ['id','title','description','brand','url','expires','validFrom','validUntil','photoUrl'];
 const fingerprint = deal => JSON.stringify(fields.map(field => deal[field] ?? ''));
@@ -17,10 +18,11 @@ export function newlyApprovedFeedRows(before, committed) {
     && Number.isFinite(Date.parse(deal.approvedAt)));
 }
 
-export async function verifySlackApprovalPublic(expected, {request=fetch, wait=pause, attempts=8, commit='readback'}={}) {
+export async function verifySlackApprovalPublic(expected, {request=fetch, wait=pause, attempts=8, commit='readback', clock=()=>performance.now()}={}) {
   if (!isDealList(expected)) throw Error('Invalid expected approval rows');
   if (!expected.length) return {status:'no-new-approval',expected:0,confirmed:0};
   let confirmed = 0;
+  const started = clock();
   const limit = Math.min(attempts, readDelays.length + 1);
   for (let attempt=0;attempt<limit;attempt++) {
     try {
@@ -37,7 +39,12 @@ export async function verifySlackApprovalPublic(expected, {request=fetch, wait=p
       confirmed = expected.filter(deal => live.get(deal.id) === fingerprint(deal)).length;
       if (confirmed === expected.length) return {status:'publicly-confirmed',expected:expected.length,confirmed};
     } catch { confirmed = 0; }
-    if (attempt + 1 < limit) await wait(readDelays[attempt]);
+    if (attempt + 1 < limit) {
+      const elapsed = clock() - started;
+      const last = attempt === readDelays.length - 1;
+      const delay = last ? Math.max(0, 172000 - elapsed) : readDelays[attempt];
+      await wait(delay);
+    }
   }
   return {status:'not-yet-publicly-confirmed',expected:expected.length,confirmed};
 }

@@ -127,10 +127,51 @@ function dealIds(deal = {}) {
   ].map(normalizeId).filter(Boolean);
 }
 
+// Query stripping is deliberately conservative for every other URL. The
+// collector emits exactly this public permalink. Do not repair ambiguous
+// forms, decode extra parameters or coerce a large numeric ID to Number.
+function libraryId(value) {
+  if (typeof value !== 'string') return '';
+  const match = /^https:\/\/www\.facebook\.com\/ads\/library\/\?id=([1-9]\d{0,23})$/.exec(value);
+  return match && match[0] === value ? match[1] : '';
+}
+
+function confirmedLibraryId(deal) {
+  const id = libraryId(deal.url);
+  if (!id || deal.originSource !== 'Meta Ad Library API' || deal.id !== 'meta-ad-' + id
+      || deal.evidence?.metaAdId !== id || deal.evidence.activeAdStatus !== 'ACTIVE'
+      || !Number.isFinite(Date.parse(deal.evidence.activeAdCheckedAt))
+      || !Array.isArray(deal.evidence.platforms)
+      || !deal.evidence.platforms.some(value => /^(?:instagram|facebook)$/i.test(value))) return '';
+  if ([deal.metaAdId, deal.adId, deal.evidence.adId].some(value => value != null && value !== id)
+      || [deal.postUrl, deal.post_url, deal.sourceUrl].some(value => value && libraryId(value) !== id)) return '';
+  // The validity check still enforces the active-status timestamp. Moderation
+  // neither refreshes that timestamp nor decides whether the offer is current.
+  return id;
+}
+
+function separateLibraryRemoval(entry, adId, signal) {
+  if (!adId || entry?.originSource !== 'Meta Ad Library API' || entry.reason !== 'aus Slack Live-Review entfernt'
+      || entry.provider || entry.text || !Number.isFinite(Date.parse(entry.removedAt))) return false;
+  // Unknown scope or any extra campaign or moderation instructions stay held.
+  if (Object.keys(entry).some(k => !['id','url','provider','text','originSource','reason','removedAt','removedBy'].includes(k))) return false;
+  const removed = libraryId(entry.url);
+  return Boolean(removed && removed !== adId && entry.id === 'meta-ad-' + removed
+    && !new RegExp('(?:^|\\D)' + removed + '(?:\\D|$)').test(signal));
+}
+
+function libraryBlock(url) {
+  return /^(?:https?:\/\/)?(?:(?:[\w.-]+|\*)\.)?facebook\.com(?:\/ads(?:\/library|\/archive\/render_ad)?)?(?:\/\*?)?$/i.test(url);
+}
+
 function moderationReasonForDeal(deal = {}, moderation = loadDealModeration()) {
   const ids = new Set(dealIds(deal));
   const url = normalizeUrl(deal.url || '');
   const signal = dealSignal(deal);
+  const library = deal.originSource === 'Meta Ad Library API' || /^meta-ad-/i.test(deal.id || '')
+    || /^https?:\/\/(?:[\w.-]+\.)?facebook\.com\/ads\/(?:library|archive\/render_ad)(?:\/|$)/i.test(url);
+  const adId = library ? confirmedLibraryId(deal) : '';
+  if (adId) ids.add('meta-ad:' + adId);
 
   for (const entry of normalizeModerationList(moderation.hiddenDeals)) {
     const id = normalizeId(entryValue(entry, 'id'));
@@ -143,7 +184,8 @@ function moderationReasonForDeal(deal = {}, moderation = loadDealModeration()) {
     if (slackTs && ids.has(slackTs)) return entryReason(entry, `Slack-Deal ${slackTs} ausgeblendet`);
 
     const entryUrl = normalizeUrl(entryValue(entry, 'url'));
-    if (entryUrl && url && entryUrl === url) return entryReason(entry, 'URL ausgeblendet');
+    if (entryUrl && ((url && entryUrl === url) || (library && libraryBlock(entryUrl)))
+        && !separateLibraryRemoval(entry, adId, signal)) return entryReason(entry, 'URL ausgeblendet');
 
     const provider = normalizeLoose(entryValue(entry, 'provider'));
     if (provider && signal.includes(provider)) return entryReason(entry, `Provider ${provider} ausgeblendet`);
@@ -159,7 +201,8 @@ function moderationReasonForDeal(deal = {}, moderation = loadDealModeration()) {
 
   for (const entry of normalizeModerationList(moderation.blockedUrls)) {
     const blockedUrl = normalizeUrl(entryValue(entry, 'value'));
-    if (blockedUrl && url && blockedUrl === url) return entryReason(entry, 'URL blockiert');
+    if (blockedUrl && ((url && blockedUrl === url) || (library && libraryBlock(blockedUrl))))
+      return entryReason(entry, 'URL blockiert');
   }
 
   for (const entry of normalizeModerationList(moderation.blockedProviders)) {

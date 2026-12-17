@@ -91,3 +91,19 @@ test('curated brand sources and index contain bounded public references with pro
     if(b.instagram)assert.equal(host(b.instagramProof),host(b.website));
   }
 });
+
+test('Wild Bean Cafe is a brand source only for exact cafe entries and never proves branch participation',()=>{
+  const brands=JSON.parse(readFileSync(new URL('../reviews/vienna-brand-websites.json',import.meta.url)));
+  const url='https://www.bp.com/de_at/austria/home/produkte-und-services/fuer-sie/kaffee-und-genuss.html';
+  const merchant=cafe(42,{name:'Wild Bean Cafe',postcode:'1110'});
+  const lookup=(override={},more={})=>researchLocations({merchants:[{...merchant,...override}]},{brands,...more},now).directory.merchants[0];
+  const found=lookup();
+  assert.equal(found.website,url);
+  assert.equal(found.researchSource,'official-brand');
+  assert.equal(found.address,merchant.address);
+  assert.equal(found.reviewedProfile,undefined);
+  assert.equal(lookup({website}).website,website);
+  for(const delta of [{name:'Bean Cafe'},{kind:'restaurant'},{brand:'Another brand'},{observedAt:at(-46)}])
+    assert.equal(lookup(delta).website,'');
+  assert.equal(lookup({}, {moderation:{blockedUrls:[url]}}).website,'');
+});

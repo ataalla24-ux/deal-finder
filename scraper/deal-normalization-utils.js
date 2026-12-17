@@ -285,6 +285,11 @@ function cleanLocationForDisplay(value) {
     }
   }
 
+  // Keep the address of a single pin. Never collapse multiple branches.
+  if (pinIndex >= 0 && !String(value).slice(0,pinIndex).match(/📍|\b1(?:0[1-9]|1\d|2[0-3])0 Wien\b/iu)
+    && /^[^📍]{3,88}\d[a-z]?,\s*1(?:0[1-9]|1\d|2[0-3])0 Wien\s+[🕐-🕧]/iu.test(text)
+    && (text.match(/\b1(?:0[1-9]|1\d|2[0-3])0 Wien\b/giu)||[]).length === 1)
+    text = text.replace(/\s+[🕐-🕧].*$/u,'');
   if (/^vienna,\s*austria$/i.test(text)) return 'Wien';
   if (/^multiple locations in vienna$/i.test(text)) return 'Mehrere Standorte in Wien';
 
@@ -661,6 +666,14 @@ function reviewedGraphOfferMerchant(deal, graphOriginal, explicitBrand) {
   // preceded by the original local introduction.
   const offer = cleanText(original.metaGraphCaption)
     .replace(/^Am Naschmarkt gibt[’']s auch Schnäppchen Essen[\s\p{Extended_Pictographic}!.]*/iu, '');
+  if (mediaId === '18159765517547717' && deal.url === 'https://www.instagram.com/reel/DhDQem7RwWS/'
+    && !deal.ownerUsername && !original.ownerUsername && !deal.slackTs
+    && /\bkomm bei ONLY PIZZA vorbei\b/u.test(offer)
+    && /Bei direkter telefonischer Bestellung gibt[’']s eine Pepsi GRATIS dazu!/u.test(offer)
+    && /📞 \+43 1 9474583 📍 Lassallestraße 11, 1020 Wien\b/u.test(offer)
+    && /Auch auf Lieferando & Foodora #onlypizza\b/u.test(offer)
+    && !/(?:\brepost\b|@|gewinnspiel|mindestbestell|ausgenommen)/iu.test(offer)
+    && offer.split('📍').length === 2) return 'Only Pizza';
   // The Graph hashtag search omitted the account. The exact address and
   // reservation number agree with https://www.falstaff.com/at/restaurants/nuje
   // and https://servusinwien.at/eintraege/nuje-wiener-beisl-mit-italienischer-kueche/.
@@ -707,7 +720,12 @@ function inferPreferredBrand(deal = {}, graphOriginal = null) {
   ) || /^@/.test(explicitBrand) || (/^[a-z0-9_.]{3,32}$/i.test(explicitBrand) && /[._]/.test(explicitBrand));
   const knownInExplicitBrand = findBrandRule(explicitBrand);
   const knownInTitle = findBrandRule(titleSignal);
-  const knownInDescription = findBrandRule(descriptionSignal);
+  // A list of alternative ordering channels is no proof of a restaurant.
+  // Limit this to social listings with a separate direct-order instruction.
+  const socialOrder = /^https:\/\/(?:www\.)?(?:instagram|tiktok)\.com\//i.test(deal.url || '')
+    && /\bdirekte[rn]?\s+(?:telefonische[rn]?\s+)?Bestellung\b/iu.test(descriptionSignal);
+  const knownInDescription = findBrandRule(socialOrder ? descriptionSignal.replace(
+    /\bauch\s+(?:auf|bei|über)\s+(?:lieferando|foodora|wolt)(?:\s*(?:&|,|und|oder)\s*(?:lieferando|foodora|wolt))*/giu, ' ') : descriptionSignal);
   const knownInURL = findBrandRule([deal.url, deal.post_url].filter(Boolean).join(' '));
   const captionBrand = extractCaptionBrand(descriptionSignal);
   const pinnedBrand = extractPinnedCaptionBrand(descriptionSignal);

@@ -1,3 +1,5 @@
+import { screenFoodAds } from './meta-ad-review.js';
+import { foodReviewPriority, foodReviewQuestion } from './social-food-signals.js';
 import { screenDiscoveryRows } from './discovery-admission.js';
 import { exactCampaignKey, groupVerifiedCampaigns, campaignTermsSuffix } from './discovery-campaign.js';
 import { officialFoodOfferKey } from './power-food-sources.js';
@@ -839,7 +841,7 @@ function selectSocialFoodReviewDeals(deals, state, options = {}) {
       const key = dealPostKey(deal) || cleanText(deal?.socialFoodAuditKey) || cleanText(deal?.id);
       return key && !postedKeys.has(key);
     })
-    .sort(compareSlackDeals)
+    .sort((a,b) => foodReviewPriority(b) - foodReviewPriority(a) || compareSlackDeals(a,b))
     .slice(0, remaining);
   return {
     deals: selected,
@@ -1056,7 +1058,7 @@ function pendingDealGroups(deals) {
 function buildSocialFoodReviewMessage(deal, index, mapContext) {
   return buildSlackMessage(deal, index, mapContext).replace(
     '_Mit ✅ freigeben_',
-    '_Food-Review: Originalpost prüfen, bei Bedarf mit `edit` korrigieren, dann ✅ freigeben oder mit ❌ als unpassend markieren._',
+    '*'+foodReviewQuestion(deal)+'*\n_Food-Review: Originalpost prüfen, bei Bedarf mit `edit` korrigieren, dann ✅ freigeben oder mit ❌ als unpassend markieren._',
   );
 }
 
@@ -2232,11 +2234,13 @@ async function main() {
     queueChanged = true;
   }
 
+  const liveDeals = loadLiveDeals();
+  const adScreen = screenFoodAds(pendingDeals,[...existingQueue,...liveDeals],runNow);
+  console.log('Meta food ad preflight', JSON.stringify(adScreen.counts));
   const discoveryFilter = filterDiscoveryDeals(
-    [...pendingDeals, ...key4ReviewDeals, ...socialFoodArtifactDeals],
+    [...adScreen.deals, ...key4ReviewDeals, ...socialFoodArtifactDeals],
   );
   console.log(`Discovery policy: ${discoveryFilter.deals.length} candidates retained; excluded ${JSON.stringify(discoveryFilter.reasonCounts)}`);
-  const liveDeals = loadLiveDeals();
   const communityRefresh = await refreshQueuedCommunityCards(existingQueue, discoveryFilter.deals, {
     graphEvidence, liveDeals, now: runNow, isUntouched: (...args) => !args[0]?.communitySingleApproval && untouchedCommunityCard(...args),
     updateMessage: updateEditorialMessage,

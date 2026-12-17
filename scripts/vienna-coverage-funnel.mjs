@@ -1,3 +1,4 @@
+import { gastroOperations } from './gastro-operations.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -209,7 +210,7 @@ export function evaluateViennaReferenceSample(sample, candidateIndex, validity, 
 }
 
 export function buildViennaCoverageFunnel({ sourceHealth, operations, validity, feedback, candidateIndex,
-  seen, feed, registryReport, referenceSample, now = new Date() } = {}) {
+  seen, feed, registryReport, referenceSample, meta, state, web, now = new Date() } = {}) {
   const healthAt = observedAt(sourceHealth?.generatedAt, +now);
   const seenAt = observedAt(seen?.generatedAt, +now);
   const feedAt = observedAt(feed?.lastUpdated, +now);
@@ -222,6 +223,7 @@ export function buildViennaCoverageFunnel({ sourceHealth, operations, validity, 
       ? [{ lane: cleanLabel(row.name), reason: cleanLabel(row.reason), observedAt: at, retryAt: iso(retryAt) }] : [];
   });
   return { version: 1, checkedAt: iso(+now),
+    gastro: gastroOperations({feedback,feed,candidateIndex,validity,sourceHealth,meta,state,web,now}),
     collectorSnapshot: { observedAt: healthAt, inventoryCandidates: healthAt ? count(sourceHealth.summary?.totalCandidates) : null,
       inventoryDistinct: healthAt ? count(sourceHealth.summary?.distinctCandidates) : null,
       sources: healthAt ? rows(sourceHealth.sources).filter(row => row?.sourceKey).map(row => latestRun(row, +now)) : [],
@@ -258,6 +260,8 @@ export function readViennaCoverageFunnel(root = process.cwd(), now = new Date())
     }
   }
   const report = buildViennaCoverageFunnel({ now, sourceHealth: read('sourceHealth', 'docs/deal-source-health.json'),
+    state: read('metaState','docs/meta-instagram-state.json'), meta: read('metaReport','docs/meta-instagram-report.json'),
+    web: read('dailyWeb','source-state/vienna-daily.json'),
     operations: read('operations', 'reviews/server-operations-report.json'), validity: read('validity', 'docs/deal-validity-report.json'),
     feedback: read('feedback', 'docs/deal-review-feedback.json'), candidateIndex: read('candidateIndex', 'docs/deal-candidates-index.json'),
     seen: read('seen', 'docs/slack-seen-posts.json'), feed: read('feed', 'docs/deals.json'),

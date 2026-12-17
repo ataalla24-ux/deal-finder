@@ -217,6 +217,28 @@ for (const [before, after, count] of [
   ['Neuer Markt 8a, 1010 Wien', 'Anderer Standort in Wien', 0],
 ]) assert.equal(extractMerchantOfferCandidates(sweetsPage.replace(before, after), sweetsTask, homeNow).length, count, after);
 assert.equal(extractMerchantOfferCandidates(sweetsPage, { ...sweetsTask, url: 'https://viennasweets.com/de/andere-angebote' }, homeNow).length, 0);
+const perleUrl = 'https://pizzeriadieperle.com/';
+const perle = curatedMerchantTask(perleUrl);
+const perleFixture = '<title>Pizzeria Die Perle · 1220 Wien</title><h1>Pizzeria Die Perle</h1>'
+  + '<p>Rennbahnweg 40, 1. OG links<br>1220 Wien</p><h2>Unsere Angebote</h2>'
+  + '<div><h3>Zustellung</h3><p>Pizza gratis ab 100 Euro</p></div>'
+  + '<div><h3>Selbstabholung</h3><p>Bei Abholung 30 % Rabatt auf Pizza bis 24.12.2026.</p></div>';
+const [pickup] = extractMerchantOfferCandidates(perleFixture,perle,homeNow);
+assert.ok(pickup?.reviewRequired && isMerchantWebsiteReview(pickup,homeNow));
+assert.equal(pickup.address,'Rennbahnweg 40, 1220 Wien');
+assert.equal(pickup.validUntil,'2026-12-24');
+assert.doesNotMatch(pickup.description,/Zustellung|100 Euro/);
+for (const edit of [{brand:'Anders'},{address:'Anders'},{reviewRequired:false},{description:'Alles gratis'}])
+  assert.equal(isMerchantWebsiteReview({...pickup,...edit},homeNow),false);
+assert.equal(curatedMerchantTask(perleUrl+'?offer=1'),null);
+assert.equal(canonicalOfferUrl(perleUrl,perleUrl),'');
+for (const [part,replacement] of [
+  ['Rennbahnweg 40','Rennbahnweg 41'],['1220 Wien</p>', '1220 Wien und 1050 Wien</p>'],
+  ['<h1>Pizzeria Die Perle', '<h1>Andere Pizzeria'],['<div><h3>Selbst','<div hidden><h3>Selbst'],
+  ['<h2>', '<p>Aktion beendet</p><h2>'],['30 %','0 %'],['24.12.2026','01.01.2020'],
+  ['Bei Abholung 30 % Rabatt auf Pizza','Pizza und Pepsi um 9 Euro plus 0,25 Euro Pfand'],
+]) assert.deepEqual(extractMerchantOfferCandidates(perleFixture.replace(part,replacement),perle,homeNow),[],part);
+assert.deepEqual(extractMerchantOfferCandidates(perleFixture,{...perle,merchant:sweetsTask.merchant},homeNow),[]);
 const curatedFiles = { 'reviews/vienna-merchant-directory.json': { generatedAt: homeNow.toISOString(), merchants: [{...homeMerchant, website: ''}] } };
 async function runCurated() {
   const requests = [];
@@ -225,15 +247,19 @@ async function runCurated() {
     fetchPage: async (url, _hops, origin) => {
       requests.push(url);
       if (url.endsWith('/robots.txt')) return { status: 200, body: 'User-agent: *\nAllow: /', headers: {} };
+      if(url===perleUrl){
+        assert.equal(origin,'https://pizzeriadieperle.com');
+        return {url,status:200,body:perleFixture,headers:{'content-type':'text/html'}};
+      }
       assert.equal(origin, 'https://viennasweets.com');
       return { url, status: 200, body: sweetsPage, headers: { 'content-type': 'text/html' } };
     } });
   return {requests, report};
 }
 const firstCurated = await runCurated();
-assert.deepEqual(firstCurated.requests, ['https://viennasweets.com/robots.txt', sweetsUrl]);
-assert.equal(firstCurated.report.totalPageSlotsUsed, 1);
-assert.equal(firstCurated.report.offerPageCandidatesThisRun, 2);
+assert.deepEqual([...firstCurated.requests].sort(), ['https://viennasweets.com/robots.txt', sweetsUrl,perleUrl+'robots.txt',perleUrl].sort());
+assert.equal(firstCurated.report.totalPageSlotsUsed, 2);
+assert.equal(firstCurated.report.offerPageCandidatesThisRun, 3);
 assert.equal((await runCurated()).requests.length, 0, 'honour existing seven-day cooldown and reuse unchanged cards');
 delete curatedFiles['reviews/vienna-merchant-offer-state.json'][sweetsUrl];
 curatedFiles['reviews/vienna-merchant-website-state.json'] = { [sweetsTask.merchant.website]: {

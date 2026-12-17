@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gastroOperations,gastroWindow} from './gastro-operations.mjs';
+
+const end=Date.parse('2026-12-17T19:05:37.000Z'),start=end-14*86400000;
+const card={dealId:'secret-id',slackTs:'1797526058.275159',slackSentAt:'2026-12-17T16:47:38Z',category:'essen',
+  originSource:'Meta Instagram Graph',title:'Gratis Kaffee',url:'https://test.invalid/',
+  decisionSource:'reaction-scan',decision:'approved',decidedAt:'2026-12-17T18:52:00Z',publicationStatus:'validator-blocked'};
+const windowOf=(events,extra={})=>gastroWindow({feedback:{events},start,end,...extra});
+test('Slack receipt time controls the window, a late decision alone never creates a new deal',()=>{
+  const r=windowOf([card]);
+  assert.equal(r.total.slack,1);
+  assert.equal(r.total.approvedStrongHints,1);
+  assert.equal(r.bySource.meta.approvedBlocked,1);
+  assert.equal(windowOf([card],{start:end-3600000}).total.slack,0);
+  assert.equal(windowOf([{...card,slackThreadTs:card.slackTs}]).total.slack,0);
+  assert.equal(windowOf([{...card,decisionSource:'test'}]).total.approved,0);
+  assert.equal(windowOf([card,{...card,dealId:'other'}]).total.slack,0);
+  assert.equal(windowOf([{...card,slackSentAt:'broken'}]).total.slack,0);
+  assert.equal(windowOf([{...card,title:'Gratis Kaffee ab 25 €'}]).total.strongHints,0);
+  assert.equal(windowOf([{...card,title:'Gewinnspiel gratis Kaffee'}]).total.strongHints,0);
+});
+test('delivery, decision, recorded publication and same-receipt observation remain distinct',()=>{
+  const duplicate={...card,slackTs:'1797526059.100000'};
+  const a=windowOf([card,duplicate],{feed:{deals:[{id:card.dealId,slackTs:'another'}]}});
+  assert.equal(a.total.repeatCards,1);
+  assert.equal(a.total.approved,1);
+  assert.equal(a.total.recordedPublished,0);
+  assert.equal(a.total.observedStrongInFeed,0);
+  const c={id:card.dealId,url:card.url,description:'1110 Wien',sourcePublishedAt:'2026-12-17T12:15:00Z',
+    sourcePublishedAtSource:'instagram-graph',discoveredAt:'2026-12-17T13:15:00Z'};
+  const b=windowOf([card],{feed:{deals:[{id:card.dealId,slackTs:card.slackTs}]},candidateIndex:{candidates:[c]}});
+  assert.equal(b.total.observedStrongInFeed,1);
+  assert.equal(b.byDistrict['1110'].slack,1);
+  assert.equal(b.detection.medianMinutes,60);
+  assert.equal(windowOf([card],{candidateIndex:{candidates:[c,c]}}).detection.timed,0);
+  assert.equal(windowOf([card],{candidateIndex:{candidates:[{...c,description:'1110 Wien, 1220 Wien'}]}}).byDistrict.unknown.slack,1);
+  assert.equal(JSON.stringify(b).includes('secret'),false);
+});
+test('broken inputs, failed collectors, idle media, late receipts and dated offers have separate indicators',()=>{
+  const empty=gastroOperations({now:new Date(end)});
+  assert.equal(empty.fortnight,null);
+  assert.equal(empty.media.open,null);
+  const result=gastroOperations({now:new Date(end),feedback:{events:[card]},
+    meta:{generatedAt:new Date(end).toISOString(),mediaClassificationBudget:{allowedThisRun:3,callsThisRun:0},
+      sources:{instagramGraph:{mediaEvidence:{eligible:5,analyzed:0,aiRetryBudgetDeferred:2}}}},
+    sourceHealth:{sources:[{lastRun:{outcome:'failure'},sevenDayDeliveryCohort:{confirmedSlack:0},fresh7dCount:40}]},
+    validity:{summary:{total:50,blocked:49}},web:{unconfirmed:['private']},
+    state:{mediaBacklog:[{mediaQueuedAt:new Date(start).toISOString()}]},
+    feed:{deals:[{validUntil:'2026-12-16'},{validUntil:'2026-12-17'},{validUntil:'2026-12-11',expiryKind:'review-ttl'}]}});
+  assert.equal(result.elapsedEndDates,1);
+  for (const key of ['aged-media','approved-held','high-filter-rate','unconfirmed-website-reservations','traffic-without-slack',
+    'review-unused-vision-capacity','no-media-progress','source-health','review-feed-expiry'])assert.ok(result.flags.includes(key),key);
+  assert.doesNotMatch(JSON.stringify(result),/private|secret|test\.invalid/);
+});

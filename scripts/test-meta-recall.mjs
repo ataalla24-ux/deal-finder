@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildConfig, normalizeAdLibraryItem, retainMetaOutbox, runMetaInstagramCollector } from '../scraper/meta-instagram-deals.js';
+import { buildConfig, normalizeAdLibraryItem, normalizeGraphMediaItem, retainMetaOutbox, runMetaInstagramCollector } from '../scraper/meta-instagram-deals.js';
+import { currentOriginalOffer } from '../scraper/current-original-offer.js';
 import { hasFreshActiveAdEvidence } from '../scraper/meta-ad-library-coverage.js';
 import { enrichInstagramGraphMedia } from '../scraper/instagram-media-evidence.js';
 import { mergeMediaBacklog, saveMediaBacklog } from '../scraper/instagram-media-backlog.js';
@@ -13,12 +14,63 @@ import { validateDealsForSlack } from '../scraper/deal-validity-agent.js';
 import {
   buildInstagramGraphEvidencePayload,
   enrichDealWithInstagramGraphEvidence,
+  graphPostEvidenceFromEntry,
   loadInstagramGraphEvidenceReferences,
 } from '../scraper/instagram-graph-evidence.js';
 
 const now = new Date('2026-10-07T18:00:00Z');
 const config = buildConfig({ OPENAI_API_KEY: 'test-only', META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN: '1',
   META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_RUN: '1' }, now);
+
+{
+  const context = { sourceType: 'account', sourceName: '@wiencafe',
+    account: { username: 'wiencafe', accountType: 'merchant', verifiedVienna: true } };
+  const item = { id: '18196229761414721', permalink: 'https://www.instagram.com/p/DhAo7Cwx_0r/',
+    username: 'other', timestamp: '2026-10-06T12:00:00Z',
+    caption: '1+1 Pizza in Wien. Aktion gültig von 06.10.2026 bis 09.10.2026.' };
+  const observe = (raw, dailyCoverage = true) => graphPostEvidenceFromEntry({ item: raw, context },
+    normalizeGraphMediaItem(raw, context, { ...config, dailyCoverage }, now), now);
+  const enrich = post => enrichDealWithInstagramGraphEvidence({ url: item.permalink, sourceAccountType: 'merchant' },
+    new Map([[post.postKey, post]]), { now });
+  const renamed = observe(item, false);
+  assert.equal(renamed.graphAccepted, true);
+  assert.deepEqual(renamed.sourceNames, ['@other']);
+  assert.equal(enrich(renamed).deal.sourceAccountType, 'unknown');
+  assert.equal(currentOriginalOffer(enrich(renamed).deal, now), null);
+  const matching = observe({ ...item, username: 'WienCafe' });
+  assert.ok(currentOriginalOffer(enrich(matching).deal, now));
+  const mismatch = observe(item);
+  assert.equal(mismatch.blockingReason, 'source-owner-mismatch');
+  assert.equal(mismatch.sourceAccountType, 'unknown');
+  assert.equal(enrich(mismatch).blocked, true);
+  assert.equal(currentOriginalOffer(enrich(mismatch).deal, now), null);
+  const old = observe({ ...item, timestamp: '2026-09-21T11:00:00Z' });
+  assert.equal(currentOriginalOffer(enrich(old).deal, now), null);
+  assert.equal(buildInstagramGraphEvidencePayload([old], { now }).totalPosts, 0);
+  const hashtag = { ...matching, ownerUsername: '', sourceNames: ['#wien'], sourceTypes: ['hashtag'], sourceAccountType: '' };
+  for (const sequence of [[renamed, hashtag], [hashtag, renamed]]) {
+    const merged = buildInstagramGraphEvidencePayload(sequence, { now });
+    assert.equal(enrich(merged.posts[0]).deal.sourceAccountType, 'unknown');
+    assert.equal(currentOriginalOffer(enrich(merged.posts[0]).deal, now), null);
+  }
+  for (const disputed of [mismatch, observe({ ...item, username: 'wiencafe', is_repost: true }),
+    observe({ ...item, username: 'wiencafe', caption: 'Repost @abc ' + item.caption })]) {
+    if (disputed !== mismatch) {
+      assert.equal(disputed.isRepost, true);
+      assert.equal(disputed.blockingReason, 'non-original-repost');
+    }
+    for (const sequence of [[disputed, hashtag], [hashtag, disputed]]) {
+      const merged = buildInstagramGraphEvidencePayload(sequence, { now });
+      assert.equal(enrich(merged.posts[0]).blocked, true);
+      assert.equal(merged.posts[0].graphAccepted, false);
+      const later = new Date(+now + 60000);
+      const corrected = buildInstagramGraphEvidencePayload([{ ...matching, verifiedAt: later.toISOString() }],
+        { now: later, previous: merged });
+      assert.deepEqual(corrected.posts[0].sourceNames, ['@wiencafe']);
+      assert.equal(enrich(corrected.posts[0]).blocked, false);
+    }
+  }
+}
 const ad = { id: '123456789', page_name: 'Test Restaurant', publisher_platforms: ['FACEBOOK'],
   ad_snapshot_url: 'https://www.facebook.com/ads/archive/render_ad/?id=123456789',
   ad_creative_bodies: ['Sonntagsbrunch 9,90 EUR statt 19,90 EUR. 04.10.2026 bis 15.11.2026. Wurlitzergasse 87, 1170 Wien.'],

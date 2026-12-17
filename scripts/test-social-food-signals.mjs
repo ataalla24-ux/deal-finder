@@ -117,3 +117,31 @@ test('Apify moves strong hints ahead of ordinary posts while keeping eight OCR s
   assert.ok(!seen.includes(items[9]));
   assert.equal(result.deals.length, 0);
 });
+
+import { normalizeDealRecord } from '../scraper/deal-normalization-utils.js';
+import { foodReviewPriority, foodReviewQuestion, withoutStoreHours } from '../scraper/social-food-signals.js';
+test('the phone order is separate from pickup, and neither delivery directory is the merchant',()=>{
+  const text='Dann komm bei ONLY PIZZA vorbei. Bei direkter telefonischer Bestellung gibt’s eine Pepsi GRATIS dazu! 🥤 📞 +43 1 9474583 📍 Lassallestraße 11, 1020 Wien 🕓 Täglich von 16:00 bis 02:00 Uhr 🚗 Lieferung in den 2., 3., 20., 21. & 22. Bezirk 🛵 Auch auf Lieferando & Foodora #onlypizza #viennafood';
+  const raw={id:'18159765517547717',caption:text,timestamp:'2026-12-17T13:13:03Z',permalink:'https://www.instagram.com/reel/DhDQem7RwWS/'};
+  const get=change=>normalize({...raw,...change},now,{sourceType:'hashtag',sourceName:'#viennafood'}).deal;
+  const d=get({});
+  assert.equal(d.brand,'Only Pizza');
+  assert.equal(d.title,'Pepsi gratis bei direkter telefonischer Bestellung');
+  assert.notEqual(d.expirySource,'recurring-schedule');
+  assert.equal(normalizeDealRecord(d).location,'Lassallestraße 11, 1020 Wien');
+  assert.equal(get({is_repost:true}),null);
+  const x=get({caption:text.replace('9474583','8888888')});
+  assert.doesNotMatch(x?.brand||'',/foodora|lieferando/iu);
+  assert.notEqual(x?.title,d.title);
+  assert.equal(withoutStoreHours('Aktion täglich von 16:00 bis 02:00 Uhr'),'Aktion täglich von 16:00 bis 02:00 Uhr');
+});
+test('urgent and attractive offers rank up, weak signals cannot skip approval',()=>{
+  const rank=title=>foodReviewPriority({title});
+  assert.ok(rank('Nur heute gratis Kaffee')>rank('Gratis Kaffee'));
+  assert.ok(rank('Döner für 1 € zur Eröffnung')>rank('Döner um 11 €'));
+  assert.ok(rank('Burger 50 % Rabatt')>rank('Burger 100 % vegan'));
+  assert.equal(rank('Repost gratis Kaffee'),0);
+  assert.equal(rank('Kein Gratis Kaffee'),0);
+  assert.match(foodReviewQuestion({expiryKind:'review-ttl'}),/Einlösezeitraum/);
+  assert.match(foodReviewQuestion({scoutUsername:'test'}),/Lokal/);
+});

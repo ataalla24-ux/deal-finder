@@ -68,6 +68,13 @@ on:
       - 'scraper/social-food-signals.js'
       - 'scripts/test-social-food-signals.mjs'
       - 'scripts/test-approval-pickup-title.mjs'
+      - 'scripts/test-approval-flyer-title.mjs'
+      - 'scripts/test-meta-ad-moderation.mjs'
+      - 'scraper/meta-ad-review.js'
+      - 'scraper/deal-moderation-utils.js'
+      - 'scraper/approved-flyer-title.js'
+      - 'scripts/*gastro-operations.mjs'
+      - 'scripts/*vienna-coverage-funnel.mjs'
       - 'scripts/*instagram-week.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
       - 'scripts/test-instagram-daily-*.mjs'
@@ -154,6 +161,13 @@ on:
       - 'scraper/social-food-signals.js'
       - 'scripts/test-social-food-signals.mjs'
       - 'scripts/test-approval-pickup-title.mjs'
+      - 'scripts/test-approval-flyer-title.mjs'
+      - 'scripts/test-meta-ad-moderation.mjs'
+      - 'scraper/meta-ad-review.js'
+      - 'scraper/deal-moderation-utils.js'
+      - 'scraper/approved-flyer-title.js'
+      - 'scripts/*gastro-operations.mjs'
+      - 'scripts/*vienna-coverage-funnel.mjs'
       - 'scripts/*instagram-week.mjs'
       - 'scripts/test-instagram-max-coverage.mjs'
       - 'scripts/test-instagram-daily-*.mjs'
@@ -247,7 +261,8 @@ jobs:
           npm run test:discovery-watchdog
           npm run test:instagram-media-evidence
           node --test scripts/test-instagram-media-{backlog-policy,cache,flex,graph-limit,identity,queue,selection}.mjs scripts/test-instagram-week.mjs
-          node --test scripts/test-social-food-signals.mjs scripts/test-approval-pickup-title.mjs
+          node --test scripts/test-social-food-signals.mjs scripts/test-approval-pickup-title.mjs scripts/test-approval-flyer-title.mjs
+          node --test scripts/test-gastro-operations.mjs scripts/test-vienna-coverage-funnel.mjs scripts/test-dahab-ingestion.mjs scripts/test-meta-ad-moderation.mjs
           npm run test:social-food-audit
           npm run test:social-food-slack-review
           npm run test:instagram-food-discovery

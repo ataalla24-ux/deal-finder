@@ -30,10 +30,13 @@ function directChainPages(merchant) {
 
 // Official single-venue offer pages missing from the Vienna directory. These
 // compete for the same rotating slots and never create OSM records or map pins.
+const perleHome = 'https://pizzeriadieperle.com/';
+const perleAddress = 'Rennbahnweg 40, 1220 Wien';
+const perleName = 'Pizzeria Die Perle';
 export const CURATED_MERCHANT_PAGES = [{
   url: 'https://viennasweets.com/de/offers',
   name: 'Vienna Sweets & Gifts',
-}];
+}, { url: perleHome, name: perleName }];
 
 export function curatedMerchantTask(url) {
   const page = CURATED_MERCHANT_PAGES.find(entry => entry.url === url);
@@ -359,6 +362,9 @@ export function selectMerchantOfferPages(directory, websiteState, offerState, no
     const task = curatedMerchantTask(page.url);
     if (!task) continue;
     const url = task.url;
+    // Leave a newly registered directory home and its cooldown to its own collector.
+    if (url === perleHome && (websiteState[url] || (directory.merchants || []).some(m =>
+      merchantCoverageWebsite(m.website) === url))) continue;
     if (coveredUrls.has(url) || merchantOfferHostPaused(url, offerState, now, powerReport)
       || merchantOfferHostPaused(url, websiteState, now)) continue;
     const previous = offerState[url];
@@ -405,16 +411,43 @@ function rejectionClass(reason) {
   }
 }
 
+// The opening page contains a delivery promotion, a pickup card and a
+// separate business menu. Only the complete pickup card can supply terms.
+function perlePickup(html) {
+  const $ = load(html);
+  const hidden = 'script,style,noscript,template,iframe,form,blockquote,del,s,[hidden],[inert],[aria-hidden=true i],.hidden,.d-none';
+  const original = $('h3').filter((_,el)=>spacedText($(el))==='Selbstabholung');
+  if (original.length !== 1 || original.parent().find(hidden).length) return;
+  $(hidden).remove();
+  $('[style]').filter((_,el)=>/(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\D|$))/i.test($(el).attr('style'))).remove();
+  const body = spacedText($('body'));
+  if (!/^Pizzeria Die Perle\s+·\s+1220 Wien\b/.test(foodText($('title').text()))
+    || $('h1').length !== 1 || !/^(?:Pizzeria )?Die Perle$/i.test(spacedText($('h1')))
+    || !/Rennbahnweg 40, 1\. OG links\s+1220 Wien\b/.test(body)
+    || /\b(?!1220)\d{4} Wien\b/i.test(body) || unavailableOffer.test(body)
+    || $('.expired,.inactive,.sold-out,[data-status="expired" i],[data-status="inactive" i],[data-status="sold-out" i]').length) return;
+  const heading = $('h3').filter((_,el)=>spacedText($(el))==='Selbstabholung');
+  const card = heading.parent('div,article,section');
+  if (heading.length !== 1 || card.length !== 1 || card.find('h1,h2,h3,h4,h5,h6').length !== 1
+    || card.find('button,input,select').length || card.closest('nav,footer,aside').length) return;
+  const text = spacedText(card);
+  if (text.length > 650 || !/\bPizza\b/i.test(text) || /Firmenangebot|Zustellung|Lieferung/i.test(text)) return;
+  return $('<article>').append($('<p>').text(text)).prop('outerHTML');
+}
+
 export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
   const reject = key => {
     if (diagnostics) diagnostics[key] = Math.min(999, (Number.isSafeInteger(diagnostics[key]) ? Math.max(0, diagnostics[key]) : 0) + 1);
     return [];
   };
-  const homepage = task.pageKind === 'homepage';
+  const pickup = task.curated === true && task.url === perleHome;
+  if (pickup && (task.merchant?.name !== perleName || task.merchant.website !== perleHome
+    || task.merchant.sourceUrl !== perleHome || task.recoveredHomepage || task.linkPath)) return reject('source');
+  const homepage = task.pageKind === 'homepage' || pickup;
   const recovered = task.recoveredHomepage === true;
   if (recovered && (!homepage || task.url !== task.merchant?.website || merchantCoverageWebsite(task.url) !== task.url)) return reject('source');
-  if (homepage && (!canonicalHomepageUrl(task.url, task.merchant?.website)
-    || !(Date.parse(task.merchant?.observedAt) >= +now - 45 * DAY)
+  if (homepage && !canonicalHomepageUrl(task.url, task.merchant?.website)) return reject('source');
+  if (homepage && !pickup && (!(Date.parse(task.merchant?.observedAt) >= +now - 45 * DAY)
     || Date.parse(task.merchant.observedAt) > +now)) return reject('source');
   const linked = Boolean(task.linkPath);
   if (linked && (homepage || !validLinkPath(task.linkPath,task.url,task.merchant?.website))) return reject('source');
@@ -422,7 +455,7 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
   const source = { name: `merchant-website:${new URL(task.url).hostname}`, brand: task.merchant.name,
     url: task.url, allowedHosts: [new URL(task.url).hostname], category: 'essen' };
   const url = new URL(task.url);
-  if (task.curated && !curatedMerchantTask(task.url)) return reject('source');
+  if (task.curated && (!curatedMerchantTask(task.url) || task.merchant.sourceUrl !== task.url)) return reject('source');
   // An alternate address is read in a homepage slot, but may point directly
   // at an offer. Apply both the homepage and promotion checks in that case.
   const benefitKind = recovered ? recoveredBenefitKind(task.url) : !homepage && merchantBenefitKind(task.url);
@@ -474,6 +507,13 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
       else if ($('article:has(h2),article:has(h3)').length) source.selector = 'article:has(h2),article:has(h3)';
       html = $.html();
     }
+  }
+  if (pickup) {
+    html = perlePickup(html);
+    if (!html) return reject('context');
+    source.selector = 'article';
+    source.address = perleAddress;
+    source.locationEvidenceUrl = perleHome;
   }
   if (task.url === 'https://viennasweets.com/de/offers') {
     const $ = load(html);
@@ -543,7 +583,7 @@ export function extractMerchantOfferCandidates(html, task, now, diagnostics) {
     if (!validMerchantWindow(deal,now)) return reject('date');
     const title = merchantOfferTitle(deal);
     if (!title || ((homepage || linked) && !explicitHomepageBenefit(deal))) return reject('benefit');
-    if ((promotion || proof) && misleadingPromotion(deal)) {
+    if ((promotion || proof || pickup) && misleadingPromotion(deal)) {
       return reject(misleadingPeriod(deal) ? 'date' : 'benefit');
     }
     if ((benefitKind || promotion || proof) && unavailableOffer.test(deal.description)) return reject('inactive');
@@ -602,7 +642,7 @@ export function currentMerchantCandidates(state, now, websiteState = {}) {
     .flatMap(deal => {
       const title = merchantOfferTitle(deal);
       return title && currentDayOffer(deal, now) && !discoveryRejection(deal)
-        && (!(deal.evidence?.merchantCard || deal.evidence?.linkPath) || isMerchantWebsiteReview(deal, now)) ? [{ ...deal, title }] : [];
+        && (!(deal.evidence?.merchantCard || deal.evidence?.linkPath || deal.url === perleHome) || isMerchantWebsiteReview(deal, now)) ? [{ ...deal, title }] : [];
     })
     .filter(deal => /^\d{4}-\d{2}-\d{2}$/.test(deal.validUntil || '')
       ? deal.validUntil >= today
@@ -639,6 +679,10 @@ function currentCardEvidence(deal, now) {
 export function isMerchantWebsiteReview(deal, now = new Date()) {
   const evidence = deal?.evidence;
   const checked = Date.parse(evidence?.checkedAt);
+  if (deal?.url === perleHome && (deal.brand !== perleName || deal.address !== perleAddress
+    || evidence?.locationEvidenceUrl !== perleHome || evidence.discoveryPageKind !== 'homepage'
+    || evidence.directoryLead?.name !== perleName || evidence.directoryLead.sourceUrl !== perleHome
+    || evidence.merchantLeadSource !== 'official-offer-page' || !currentCardEvidence(deal, now))) return false;
   return deal?.originSource === 'vienna-merchant-website'
     && evidence?.source === 'official-merchant-page'
     && ((!Object.hasOwn(evidence, 'recoveredHomepage') && !Object.hasOwn(evidence, 'merchantCard') && !Object.hasOwn(evidence, 'linkPath')) || currentCardEvidence(deal, now))

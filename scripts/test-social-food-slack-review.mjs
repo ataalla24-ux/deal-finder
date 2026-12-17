@@ -75,3 +75,11 @@ const crossLaneFiltered = filterAlreadyQueuedDeals(
 assert.equal(crossLaneFiltered.deals.length, 0, 'a regular Slack deal must suppress the same post in the review lane');
 
 console.log('social food Slack review tests passed');
+
+import { buildSocialFoodReviewMessage } from '../scraper/slack-notify.js';
+const fresh=reviewDeal('CurrentFood3',{title:'Nur heute gratis Kaffee',qualityScore:42});
+const limited=selectSocialFoodReviewDeals([reviewDeal('OtherFood',{qualityScore:99}),fresh],{}, {now,maxPerDay:1});
+assert.deepEqual(limited.deals.map(d=>d.id),[fresh.id]);
+const question = buildSocialFoodReviewMessage(fresh,1);
+assert.ok(question.includes('Für welche Wiener Filiale gilt die Aktion laut Originalbeitrag?'));
+assert.equal(question.match(/✅ freigeben/g)?.length,1);

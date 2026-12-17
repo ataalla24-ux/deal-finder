@@ -38,7 +38,8 @@ export function ambiguousFoodOffer(text) {
 // Remove only a standalone store-hours footer for timing analysis. Keep the
 // entire caption as evidence and leave schedules attached to an offer intact.
 export function withoutStoreHours(text) {
-  return text.replace(/(?:(?<!\p{L})(?:öffnungszeiten|opening hours)\s*:?\s*|[🕐-🕧]\uFE0F?\s*)(?:täglich|daily)\s+\d{1,2}:\d\d\s*[-–—]\s*\d{1,2}:\d\d(?:\s*uhr)?(?:\s+#[\p{L}\d_]+)*\s*$/iu, '');
+  return text.replace(/[🕐-🕧]\uFE0F?\s*täglich\s+(?:von\s+)?\d{1,2}:\d\d\s*(?:bis|[-–—])\s*\d{1,2}:\d\d\s*uhr\s*(?=[🚗🛵]\s*Lieferung\b)/iu, ' ')
+    .replace(/(?:(?<!\p{L})(?:öffnungszeiten|opening hours)\s*:?\s*|[🕐-🕧]\uFE0F?\s*)(?:täglich|daily)\s+\d{1,2}:\d\d\s*[-–—]\s*\d{1,2}:\d\d(?:\s*uhr)?(?:\s+#[\p{L}\d_]+)*\s*$/iu, '');
 }
 
 // Source-bound drafts only. Each price, amount and optional deposit comes
@@ -62,4 +63,30 @@ export function socialFoodDraft(caption) {
     return { title: drink[2] + ' (' + drink[3] + ') ' + drink[4] + ' € statt ' + drink[5] + ' € + Pfand', quote: drink[1] };
   }
   return null;
+}
+
+// Only for ordering existing manual review candidates within their budget.
+// Untrusted wording never creates a date, an approval or a new candidate.
+export function foodReviewPriority(row) {
+  const text = [row.title,row.description,row.textSample,row.originalOcrText].filter(Boolean).join(' ').slice(0,8000);
+  const intent = foodOfferIntent(text);
+  if (intent < 0 || /(?:happy\s*hour|vorteilsclub|alkohol|cocktails?|spritzer|\bbier\b|\bwine\b)/iu.test(text)) return 0;
+  const launch = /(?:neu|wieder)?eröffnung|(?:re|grand )?opening|jubiläum|açılış|otvorenje/iu.test(text);
+  const short = /(?:nur heute|heute nur|today only|only today|sadece bugün|nur am \d{1,2}\.)/iu.test(text);
+  const low = /\b(?:keba[bp]|döner|burger|kaffee|pizza|coffee)\b[^.!?\n\d]{0,20}(?:[012](?:[.,]00)?\s*(?:€|euro\b)|€\s*[012](?![\d.,]))/iu.test(text);
+  const high = /(?:^|[^\d.,])[4-9]\d\s*%\s*(?:auf|off|rabatt|günstiger)/iu.test(text);
+  const benefit = intent > 0 || high || low;
+  return (benefit ? 4 : 0) + (benefit && short ? 2 : 0) + Number(launch && (benefit || hasDiscountHint(text)));
+}
+export function foodReviewQuestion(deal) {
+  const kind = deal.evidence?.socialFoodAudit?.lossCategory || deal.socialFoodReviewReason;
+  if (kind === 'weak-merchant-evidence' || (!deal.merchantUsername && deal.scoutUsername))
+    return 'Welches Lokal bietet die Aktion laut Originalbeitrag an?';
+  if (kind === 'missing-vienna-evidence' || deal.evidence?.socialFoodAudit?.locationEvidenceKind === 'original-vienna-hashtag-city-only')
+    return 'Für welche Wiener Filiale gilt die Aktion laut Originalbeitrag?';
+  if (kind === 'no-concrete-offer' || kind === 'media-access-or-reading')
+    return 'Welchen konkreten Preisvorteil für das Produkt zeigt das Original?';
+  if (deal.expiryKind === 'review-ttl' || !deal.validUntil)
+    return 'Welchen Einlösezeitraum nennt der Anbieter im Original?';
+  return 'Welche Einlösebedingungen nennt der Anbieter für dieses Angebot?';
 }

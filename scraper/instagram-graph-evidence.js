@@ -13,6 +13,8 @@ import {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_EVIDENCE_PATH = path.join(process.cwd(), 'docs', 'instagram-graph-post-evidence.json');
 const HARD_BLOCKING_REASONS = new Set([
+  'source-owner-mismatch',
+  'non-original-repost',
   'self-syndicated-deal',
   'non-vienna-location',
   'offer-expired',
@@ -112,13 +114,21 @@ export function graphPostEvidenceFromEntry(entry, outcome = {}, now = new Date()
 
   const account = entry?.context?.account || {};
   const username = normalizeUsername(item.username || account.username);
-  const rejection = cleanText(outcome?.rejection, 100);
-  const ageMs = now.getTime() - Date.parse(sourcePublishedAt);
-  const blockingReason = HARD_BLOCKING_REASONS.has(rejection)
-    && (rejection !== 'post-too-old' || ageMs > 7 * DAY_MS && !currentOriginalOffer(graphOriginalRecord(item, entry?.context, now), now))
-      ? rejection
-      : '';
   const sourceType = cleanText(entry?.context?.sourceType, 40);
+  const selected = normalizeUsername(account.username);
+  const rejection = cleanText(outcome?.rejection, 100);
+  // The collector normalizes renamed accounts without changing the raw entry.
+  // Never reuse the originally requested account's merchant role for that post.
+  const mismatch = rejection === 'source-owner-mismatch'
+    || (sourceType === 'account' && selected && item.username && selected !== username);
+  const repost = rejection === 'non-original-repost' || item.is_repost === true
+    || item.isRepost === true || item.metaGraphIsRepost === true;
+  const sourceName = mismatch ? (username ? '@' + username : '') : cleanText(entry?.context?.sourceName, 100);
+  const ageMs = now.getTime() - Date.parse(sourcePublishedAt);
+  let blockingReason = HARD_BLOCKING_REASONS.has(rejection) ? rejection : '';
+  if (blockingReason === 'post-too-old' && !mismatch && !repost
+    && (ageMs <= 7 * DAY_MS || currentOriginalOffer(graphOriginalRecord(item, entry?.context, now), now))) blockingReason = '';
+  if (repost) blockingReason ||= 'non-original-repost';
   const mediaEvidence = item?._mediaEvidence && typeof item._mediaEvidence === 'object'
     ? item._mediaEvidence
     : {};
@@ -128,19 +138,19 @@ export function graphPostEvidenceFromEntry(entry, outcome = {}, now = new Date()
     url,
     mediaId: cleanText(item.id, 160),
     ownerUsername: username,
-    sourceAccountType: account.accountType || '',
-    isRepost: item.is_repost === true,
+    sourceAccountType: mismatch ? 'unknown' : account.accountType || '',
+    isRepost: repost,
     sourcePublishedAt,
     sourcePublishedAtSource: 'instagram-graph-timestamp',
     mediaType: cleanText(item.media_type, 40),
     mediaProductType: cleanText(item.media_product_type, 40),
     caption: cleanText(item.caption, 1800),
     ocrText: cleanText(mediaEvidence.ocrText, 1800),
-    graphAccepted: Boolean(outcome?.deal),
+    graphAccepted: Boolean(outcome?.deal) && !blockingReason,
     graphRejection: rejection,
     blockingReason,
     sourceTypes: sourceType ? [sourceType] : [],
-    sourceNames: cleanText(entry?.context?.sourceName, 100) ? [cleanText(entry.context.sourceName, 100)] : [],
+    sourceNames: sourceName ? [sourceName] : [],
     verifiedAt: now.toISOString(),
   };
 }
@@ -148,12 +158,20 @@ export function graphPostEvidenceFromEntry(entry, outcome = {}, now = new Date()
 function mergePostEvidence(previous, next) {
   if (!previous) return next;
   if (!next) return previous;
+  // A parallel hashtag result must not clear an account contradiction within
+  // one run. A later independent observation can replace the record in full.
+  const disputed = post => post.blockingReason === 'source-owner-mismatch' || post.isRepost === true;
+  if (previous.verifiedAt === next.verifiedAt && disputed(previous)) return previous;
   const newest = Date.parse(next.verifiedAt || '') >= Date.parse(previous.verifiedAt || '') ? next : previous;
   const older = newest === next ? previous : next;
+  if (disputed(newest) || disputed(older)
+    || newest.ownerUsername && older.ownerUsername && newest.ownerUsername !== older.ownerUsername) return newest;
   return {
     ...older,
     ...newest,
     ownerUsername: newest.ownerUsername || older.ownerUsername,
+    // A hashtag alone has no authority to restore the previous merchant role.
+    sourceAccountType: newest.sourceAccountType || (older.sourceAccountType === 'unknown' ? 'unknown' : ''),
     caption: newest.caption,
     ocrText: newest.ocrText || older.ocrText,
     sourceTypes: [...new Set([...(older.sourceTypes || []), ...(newest.sourceTypes || [])])],
@@ -249,7 +267,8 @@ function originalFromPost(post) {
   return { url: post.url, sourcePublishedAt: post.sourcePublishedAt,
     sourcePublishedAtSource: post.sourcePublishedAtSource, metaGraphVerified: true,
     metaGraphVerifiedAt: post.verifiedAt, metaGraphMediaId: post.mediaId,
-    metaGraphCaption: post.caption, sourceAccountType: post.sourceAccountType, isRepost: post.isRepost };
+    metaGraphCaption: post.caption, sourceAccountType: post.sourceAccountType, isRepost: post.isRepost,
+    metaGraphBlockingReason: post.blockingReason };
 }
 
 export function writeInstagramGraphEvidence(payload, filePath = DEFAULT_EVIDENCE_PATH) {

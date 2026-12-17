@@ -11,14 +11,15 @@ test('only new committed human approvals require public readback', () => {
 test('a late Pages deployment is checked without extra API calls or accepting an outdated offer', async () => {
   for (const publishedAt of [89_000, Infinity]) {
     let ms = 0, calls = 0;
-    const result = await verifySlackApprovalPublic([hitomi], {attempts: 50, wait: async delay => { ms += delay; },
+    const result = await verifySlackApprovalPublic([hitomi], {attempts: 50, clock:()=>ms, wait: async delay => { ms += delay; },
       request: async () => {
         calls++;
         return Response.json({deals: [ms >= publishedAt ? hitomi : {...hitomi, title:'Stale'}]});
       }});
     assert.equal(result.confirmed, Number.isFinite(publishedAt) ? 1 : 0);
     assert.equal(calls, 8);
-    assert.ok(ms + calls * 6000 < 180_000);
+    // ms already includes the elapsed time at each probe. Reserve the full final timeout.
+    assert.ok(ms + 6000 < 180_000);
   }
 });
 test('retries transport errors and old feed; accepts newer feed containing the exact offer', async () => {
@@ -38,4 +39,16 @@ test('the same ID with an older photo is not a successful publication; an empty 
   let requests=0;
   assert.equal((await verifySlackApprovalPublic([],{request:async()=>{requests++;}})).status,'no-new-approval');
   assert.equal(requests,0);
+});
+
+test('a concurrent newer map deployment can finish in 160 seconds within the same request and wall budgets', async () => {
+  for (const duration of [200,6000]) {
+    let ms=0, calls=0;
+    const result=await verifySlackApprovalPublic([hitomi],{clock:()=>ms,wait:async delay=>{ms+=delay;},
+      request:async()=>{calls++; const ready=ms>=160000; ms+=duration;
+        return Response.json({deals:ready?[hitomi]:[]});}});
+    assert.equal(result.confirmed,1);
+    assert.equal(calls,8);
+    assert.ok(ms<180000);
+  }
 });

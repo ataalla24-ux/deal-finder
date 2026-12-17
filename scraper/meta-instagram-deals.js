@@ -1346,10 +1346,9 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   const account = context?.account || null;
   const viennaEvidence = graphViennaEvidence(raw, caption, ocrText, trustedAiLocation, account, config);
   if (!viennaEvidence.verified) return { deal: null, rejection: 'missing-vienna-evidence' };
-  if (isSocialRepost(raw)) return { deal: null, rejection: 'non-original-repost' };
   // Parse the full original promotion before any single-date fallback. Never
   // join partial dates across a caption, OCR output or generated copy.
-  const pair = captionPromotion.accepted && !raw.is_repost && contentText === caption
+  const pair = captionPromotion.accepted && !isSocialRepost(raw) && contentText === caption
     && typeof raw.caption === 'string' && raw.caption.replace(/\s+/g, ' ').trim() === caption
     ? consecutiveOfferPeriod(parseConsecutiveOfferDays(raw.caption, { referenceDate: sourcePublishedAt })) : null;
   const timingText = withoutStoreHours(caption) + contentText.slice(caption.length);
@@ -1357,6 +1356,7 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
     : expiryFromText(timingText, now, '', config.unknownExpiryTtlHours, sourcePublishedAt);
   const expiryRejection = explicitExpiryRejection(expiry, now);
   if (expiryRejection) return { deal: null, rejection: expiryRejection };
+  if (isSocialRepost(raw)) return { deal: null, rejection: 'non-original-repost' };
   const originalRecord = graphOriginalRecord(raw, context, now);
   if (!isOrganicFresh(sourcePublishedAt, expiry, now, config)
     && !currentOriginalOffer({ ...originalRecord, validUntil: expiry.validUntil }, now)) return { deal: null, rejection: 'post-too-old' };
@@ -1399,9 +1399,13 @@ export function normalizeGraphMediaItem(raw, context, config, now = new Date()) 
   // Read a complete original clause before inferTitle cuts off the caption.
   // Never splice a price or a condition from a separate offer, OCR or AI.
   // This is a draft for the original Slack card. Keep all source text intact.
+  const phoneOffer = brand === 'Only Pizza' && raw.id === '18159765517547717'
+    && url === 'https://www.instagram.com/reel/DhDQem7RwWS/'
+    && caption.match(/Bei direkter telefonischer Bestellung gibt[’']s eine Pepsi GRATIS dazu!/u);
   const offer = captionPromotion.accepted && !product && !promotion.lowPrice && !ocrText && !trustedAiOffer
     && typeof raw.caption === 'string' && raw.caption.length <= 2000
-    ? (entities.ownerRole === 'merchant' && socialFoodDraft(caption)) || structuredOfferTitle(caption) : null;
+    ? (phoneOffer && { title:'Pepsi gratis bei direkter telefonischer Bestellung', quote:phoneOffer[0] })
+      || (entities.ownerRole === 'merchant' && socialFoodDraft(caption)) || structuredOfferTitle(caption) : null;
   const title = offer && !publicationTitleIssue({title: offer.title, caption}) ? offer.title
     : product ? `1+1 ${product}` : translatedOffer && translatedOffer !== trustedAiOffer
       ? translatedOffer : polishOfferTitle(inferTitle(titleText, brand, promotion), displayText);

@@ -1,3 +1,4 @@
+import { foodReviewPriority } from './social-food-signals.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -268,7 +269,7 @@ function reviewPriority(row) {
   const ageBonus = typeof row.ageDays === 'number' ? Math.max(0, 7 - row.ageDays) * 3 : 0;
   const mediaBonus = row.media.aiAccepted ? 24 : (row.media.attempted ? 5 : 0);
   const merchantBonus = row.merchantUsername ? 12 : 0;
-  return row.foodDrinkScore * 20 + ageBonus + mediaBonus + merchantBonus + Number(row.collectorScore || 0) * 0.1;
+  return foodReviewPriority(row) * 12 + row.foodDrinkScore * 20 + ageBonus + mediaBonus + merchantBonus + Number(row.collectorScore || 0) * 0.1;
 }
 
 function selectReviewRows(rows, limit, sendAll = false) {
