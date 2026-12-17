@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T13:40:23.788Z",
+  "generatedAt": "2026-12-17T13:44:48.242Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -586,7 +586,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T13:37:34.470Z",
+      "feedbackUpdatedAt": "2026-12-17T13:44:04.182Z",
       "lastPublicCheck": "2026-12-16T23:09:20.358Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -614,6 +614,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 58,
+        "totalDeals": 3
+      },
+      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 56,
@@ -624,12 +630,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 93
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 44,
-        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -759,10 +759,10 @@
         "totalDeals": 93
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 48,
-        "totalDeals": 33
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 49,
+        "totalDeals": 3
       }
     ],
     "topSourcesToFix": [
@@ -832,7 +832,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "wien-combined",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -881,12 +880,12 @@
         "newDistinct": 2,
         "currentVienna": null,
         "confirmedSlack": 1,
-        "confirmedApproved": 0,
+        "confirmedApproved": 1,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 94,
-        "confirmedApproved": 8,
+        "confirmedApproved": 9,
         "observedPublic": 7
       },
       "uniqueRate": 0.9,
@@ -1030,6 +1029,107 @@
       "coverageScore": 15,
       "precisionScore": 80,
       "sourceWeightScore": 62
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 3,
+      "uniqueDeals": 1,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 1,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 2,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "📍 Wirtshaus zum dritten Tage x X-MAK Weihnachtsmarkt MAK-Garten, Stubenring 5, 1010 Wien 📅 18.–20. Dezember 2026 🕐 13–20 Uhr 🎟️ Eintritt",
+        "👑 MONDAY SPECIAL عند AL King!",
+        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-17T13:41:21.835Z",
+        "finishedAt": "2026-12-17T13:42:51.167Z",
+        "observedAt": "2026-12-17T13:42:51.167Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 29,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 1,
+          "previousDeals": 0,
+          "acceptedDeals": 1,
+          "rejectedDeals": 28,
+          "retained": 2
+        },
+        "durationMs": 89332,
+        "rejectedByReason": {
+          "no-concrete-offer": 18,
+          "missing-text": 2,
+          "general-recommendation": 2,
+          "non-offer-content": 3,
+          "alcohol-offer": 2,
+          "missing-vienna-evidence": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-17T13:42:51.167Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.3,
+      "duplicateRate": 0.7,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 88,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 2
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 58,
+      "missionFitScore": 55,
+      "coverageScore": 12,
+      "precisionScore": 63,
+      "sourceWeightScore": 49
     },
     {
       "sourceKey": "firecrawl4",
@@ -1441,106 +1541,6 @@
       "coverageScore": 11,
       "precisionScore": 52,
       "sourceWeightScore": 37
-    },
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 3,
-      "uniqueDeals": 1,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 1,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 2,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "📍 Wirtshaus zum dritten Tage x X-MAK Weihnachtsmarkt MAK-Garten, Stubenring 5, 1010 Wien 📅 18.–20. Dezember 2026 🕐 13–20 Uhr 🎟️ Eintritt",
-        "👑 MONDAY SPECIAL عند AL King!",
-        "Und am Sonntag, 20. Dezember, lädt oxbo.viennawaterfront von 12 bis 15 Uhr zum letzten Adventbrunch, um 95 Euro mit Getränken"
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-17T06:27:32.653Z",
-        "finishedAt": "2026-12-17T06:27:52.055Z",
-        "observedAt": "2026-12-17T06:27:52.055Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 4,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 4,
-          "retained": 3
-        },
-        "durationMs": 19402,
-        "rejectedByReason": {
-          "general-recommendation": 1,
-          "no-concrete-offer": 2,
-          "non-offer-content": 1
-        },
-        "errorCount": 2,
-        "lastSuccessfulAt": "2026-12-16T21:21:49.726Z"
-      },
-      "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0.7,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.3,
-      "missingUrlRate": 0,
-      "averageQualityScore": 88,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 2
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 2
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 55,
-      "coverageScore": 12,
-      "precisionScore": 63,
-      "sourceWeightScore": 47
     },
     {
       "sourceKey": "firecrawl2",
@@ -2085,7 +2085,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 35,
+        "confirmedSlack": 39,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
@@ -3232,28 +3232,28 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-17T01:09:52.637Z",
-        "finishedAt": "2026-12-17T01:11:14.601Z",
-        "observedAt": "2026-12-17T01:11:14.601Z",
+        "startedAt": "2026-12-17T13:40:01.494Z",
+        "finishedAt": "2026-12-17T13:41:44.799Z",
+        "observedAt": "2026-12-17T13:41:44.799Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
           "rawCandidates": 26,
-          "normalizedCandidates": 11,
+          "normalizedCandidates": 14,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 11
+          "rejectedDeals": 14
         },
-        "durationMs": 81964,
+        "durationMs": 103305,
         "rejectedByReason": {
-          "giveaway": 2,
-          "no-consumer-food-benefit": 2,
-          "non-food-ad": 5,
-          "alcohol-offer": 2
+          "no-consumer-food-benefit": 3,
+          "giveaway": 3,
+          "non-food-ad": 7,
+          "non-offer-content": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T01:11:14.601Z"
+        "lastSuccessfulAt": "2026-12-17T13:41:44.799Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
