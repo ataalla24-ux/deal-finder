@@ -1,11 +1,40 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-16T23:09:15.515Z",
+  "checkedAt": "2026-12-17T15:19:06.513Z",
   "beforeCount": 88,
   "afterCount": 88,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "instagram-ai-63a9e99b112b",
+      "fields": [
+        "description"
+      ],
+      "models": {
+        "editor": "gpt-6.2-sol",
+        "review": "gpt-6.2-sol"
+      },
+      "reasoningEffort": "max",
+      "reasoningMode": "pro",
+      "method": "source-grounded-draft-and-verification"
+    },
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
+    {
+      "id": "power-0aa5d59bb565",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title",
+        "description"
+      ]
+    },
     {
       "id": "power-food-84e29363984e",
       "reason": "copy-needs-grounded-review",
@@ -14,7 +43,7 @@
       ]
     },
     {
-      "id": "meta-ig-18103923725423977",
+      "id": "meta-ig-18026012570956740",
       "reason": "copy-needs-grounded-review",
       "fields": [
         "description"
@@ -25,13 +54,6 @@
       "reason": "copy-needs-grounded-review",
       "fields": [
         "title",
-        "description"
-      ]
-    },
-    {
-      "id": "instagram-ai-63a9e99b112b",
-      "reason": "copy-needs-grounded-review",
-      "fields": [
         "description"
       ]
     }
@@ -46,6 +68,12 @@
     "deferredCount": 0,
     "keptCount": 88,
     "assessments": [
+      {
+        "id": "power-0aa5d59bb565",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
+      },
       {
         "id": "power-food-fea2efd7d1c2",
         "eligible": false,
@@ -96,12 +124,6 @@
       },
       {
         "id": "power-food-eca409ce31f3",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
-        "id": "meta-ig-18103923725423977",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
@@ -278,7 +300,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -577,10 +599,10 @@
     ]
   },
   "ai": {
-    "attempted": 0,
-    "corrected": 0,
+    "attempted": 3,
+    "corrected": 1,
     "deferred": 0,
-    "readyForModel": 2,
+    "readyForModel": 3,
     "models": {
       "editor": "gpt-6.2-sol",
       "review": "gpt-6.2-sol"
@@ -600,39 +622,54 @@
       "lastAttemptAt": null
     },
     {
-      "id": "meta-ig-18103923725423977",
-      "fields": [
-        "description"
-      ],
-      "reason": "model-cooldown",
-      "nextAttemptAt": "2026-12-17T19:05:23.740Z",
-      "lastAttemptAt": "2026-12-16T19:05:23.740Z"
-    },
-    {
       "id": "power-food-84e29363984e",
       "fields": [
         "description"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-18T15:19:06.513Z",
+      "lastAttemptAt": "2026-12-17T15:19:06.513Z"
+    },
+    {
+      "id": "power-0aa5d59bb565",
+      "fields": [
+        "title",
+        "description"
+      ],
+      "reason": "source-unavailable",
       "nextAttemptAt": null,
       "lastAttemptAt": null
+    },
+    {
+      "id": "meta-ig-18026012570956740",
+      "fields": [
+        "description"
+      ],
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-18T15:19:06.513Z",
+      "lastAttemptAt": "2026-12-17T15:19:06.513Z"
     },
     {
       "id": "instagram-ai-63a9e99b112b",
       "fields": [
         "description"
       ],
-      "reason": "model-disabled-for-this-run",
+      "reason": "completed",
       "nextAttemptAt": null,
-      "lastAttemptAt": null
+      "lastAttemptAt": "2026-12-17T15:19:06.513Z"
     }
   ],
   "titleAudit": {
     "checked": 88,
-    "clear": 86,
-    "flagged": 2,
+    "clear": 85,
+    "flagged": 3,
     "protected": 1,
     "issues": [
+      {
+        "id": "power-0aa5d59bb565",
+        "issue": "needs-grounded-title-review",
+        "status": "source-unavailable"
+      },
       {
         "id": "g2-ofa4nm",
         "issue": "needs-grounded-title-review",

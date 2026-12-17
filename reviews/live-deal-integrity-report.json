@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-17T15:12:37.393Z",
+  "checkedAt": "2026-12-17T15:23:02.418Z",
   "sourceAssessment": {
     "version": 1,
     "current": 16,
@@ -191,7 +191,7 @@
         "level": "partial",
         "kind": "instagram-graph",
         "reason": "instagram-merchant-unresolved",
-        "receipt": "f594e29cd25dfa5dbf1c05bee8381a4025bd78a1fdf1e2b52ba66fd75b151fb7",
+        "receipt": "4a9507191e71508d58def0e5c41e4ce0c28dce62468dce46825309e992d4a1a9",
         "verifiedAt": null
       },
       {
@@ -716,7 +716,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-bc5fc73f3566bff29482",
+  "inputFeedVersion": "ff1-fc10b5437c808aa23dd4",
   "assessedCount": 88,
   "finalCount": 88,
   "assessedIds": [
@@ -899,7 +899,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "9d9a52b667678604051683e3f626eaa8ee03c21c9d8f277eb108646105b219e7",
+  "finalAssessedCoreHash": "8a6ab967e0d6fa0e72ae824f7e6f0156ef663d9f52b0eaba557c17193a232e6d",
   "source": [
     {
       "id": "power-0aa5d59bb565",
@@ -1247,9 +1247,15 @@
     },
     {
       "id": "instagram-ai-63a9e99b112b",
-      "status": "consistent",
+      "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Grundprüfung: Belegter Wochentag der Einlösung fehlt oder weicht ab."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -1265,7 +1271,7 @@
         "verifiedAt": "2026-12-17T13:25:11.121Z",
         "currentRead": true
       },
-      "reason": "no-conflict-in-bounded-checks"
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "merchant-web-fdedf59144b1a8e65648",
@@ -3916,6 +3922,7 @@
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
     "meta-ig-18106761872167127",
+    "instagram-ai-63a9e99b112b",
     "merchant-web-fdedf59144b1a8e65648",
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "flight-1f0nx10",
@@ -3975,8 +3982,7 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
-    "power-food-84e29363984e",
-    "instagram-ai-63a9e99b112b"
+    "power-food-84e29363984e"
   ],
   "providerRequests": 0,
   "modelRequests": 0,
