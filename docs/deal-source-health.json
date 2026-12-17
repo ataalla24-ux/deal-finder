@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-17T14:45:49.386Z",
+  "generatedAt": "2026-12-17T15:24:38.948Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-17T10:46:31.777Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-17T15:10:38.389Z",
         "attempted": 0,
@@ -586,27 +586,21 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-17T13:56:54.474Z",
+      "feedbackUpdatedAt": "2026-12-17T15:12:25.790Z",
       "lastPublicCheck": "2026-12-16T23:09:20.358Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 19,
+        "confirmedSlack": 18,
         "confirmedApproved": 1,
         "observedPublic": 0
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 520,
+    "totalCandidates": 517,
     "uniqueCandidates": 499,
     "distinctCandidates": 508,
     "duplicateClusters": 9,
     "topHealthySources": [
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "healthScore": 64,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -614,16 +608,16 @@
         "totalDeals": 3
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 56,
-        "totalDeals": 33
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
-        "totalDeals": 93
+        "totalDeals": 92
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 54,
+        "totalDeals": 32
       },
       {
         "sourceKey": "firecrawl2",
@@ -633,12 +627,6 @@
       }
     ],
     "topMissionSources": [
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "missionFitScore": 78,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
@@ -662,22 +650,28 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "missionFitScore": 55,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "missionFitScore": 54,
+        "totalDeals": 104
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 83,
+        "coverageScore": 82,
         "totalDeals": 104,
-        "fresh1dCount": 14
+        "fresh1dCount": 13
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 64,
-        "totalDeals": 93,
-        "fresh1dCount": 1
+        "coverageScore": 63,
+        "totalDeals": 92,
+        "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
@@ -709,12 +703,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "precisionScore": 80,
-        "totalDeals": 1
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 68,
@@ -731,15 +719,15 @@
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 63,
         "totalDeals": 10
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 63,
+        "totalDeals": 3
       }
     ],
     "topWeightedSources": [
-      {
-        "sourceKey": "food3",
-        "sourceLabel": "Firecrawl Key 2 - Food",
-        "sourceWeightScore": 62,
-        "totalDeals": 1
-      },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
@@ -756,13 +744,19 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 52,
-        "totalDeals": 93
+        "totalDeals": 92
       },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 49,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 46,
+        "totalDeals": 32
       }
     ],
     "topSourcesToFix": [
@@ -796,6 +790,15 @@
         "sampleTitles": []
       },
       {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "healthScore": 0,
+        "issues": [
+          "liefert aktuell 0 Deals"
+        ],
+        "sampleTitles": []
+      },
+      {
         "sourceKey": "google",
         "sourceLabel": "Google Deals",
         "healthScore": 0,
@@ -811,16 +814,6 @@
         "healthScore": 0,
         "issues": [
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
-          "liefert aktuell 0 Deals"
-        ],
-        "sampleTitles": []
-      },
-      {
-        "sourceKey": "instagram-web",
-        "sourceLabel": "Daily Sync Instagram Web",
-        "healthScore": 0,
-        "issues": [
-          "Collector-Bericht älter als 36 Stunden",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -840,90 +833,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "food3",
-      "file": "deals-pending-food3.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "totalDeals": 1,
-      "uniqueDeals": 0,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 1,
-      "viennaCount": 1,
-      "foodDrinkCount": 1,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Onlypizza: pizza and pepsi"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-17T07:54:39.259Z",
-        "finishedAt": "2026-12-17T07:56:57.287Z",
-        "observedAt": "2026-12-17T07:56:57.287Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-food3.json",
-        "counts": {
-          "rawCandidates": 1,
-          "normalizedCandidates": 1,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 0,
-          "retained": 2
-        },
-        "durationMs": 138028,
-        "rejectedByReason": {},
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T07:56:57.287Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0,
-      "duplicateRate": 1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 58,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 64,
-      "missionFitScore": 78,
-      "coverageScore": 15,
-      "precisionScore": 80,
-      "sourceWeightScore": 62
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1026,127 +935,19 @@
       "sourceWeightScore": 49
     },
     {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 33,
-      "uniqueDeals": 30,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 92,
+      "uniqueDeals": 89,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 2,
-      "foodDrinkCount": 33,
-      "promoCount": 18,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Mode -50% bei Scotch & Soda, 1140 Wien",
-        "1+1 Schnitzel: zwei Portionen zum Preis von einer (50 % Vorteil)",
-        "10 € Rabatt ab 40 € Konsumation (25 % nomineller Rabatt)"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-17T03:24:59.834Z",
-        "finishedAt": "2026-12-17T03:32:12.574Z",
-        "observedAt": "2026-12-17T03:32:12.574Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 15,
-          "normalizedCandidates": 15,
-          "verifiedCandidates": 34,
-          "previousDeals": 34,
-          "acceptedDeals": 34,
-          "rejectedDeals": 8,
-          "retained": 27
-        },
-        "durationMs": 432740,
-        "rejectedByReason": {
-          "post-verification-rejected": 8
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T03:32:12.574Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 13,
-        "confirmedApproved": 2,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.2,
-      "viennaRate": 0.1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 32
-        },
-        {
-          "value": "supermarkt",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 16
-        },
-        {
-          "value": "bogo",
-          "count": 10
-        },
-        {
-          "value": "gratis",
-          "count": 5
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 56,
-      "missionFitScore": 51,
-      "coverageScore": 27,
-      "precisionScore": 51,
-      "sourceWeightScore": 48
-    },
-    {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 93,
-      "uniqueDeals": 89,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 1,
-      "fresh7dCount": 6,
-      "viennaCount": 3,
-      "foodDrinkCount": 90,
-      "promoCount": 38,
+      "foodDrinkCount": 89,
+      "promoCount": 37,
       "missingUrlCount": 0,
       "sampleTitles": [
         "20 % Rabatt auf À-la-carte-Speisen und Getränke bei Online-Reservierung; Mittagsmenüs sind ausgenommen.",
@@ -1202,7 +1003,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 89
+          "count": 88
         },
         {
           "value": "shopping",
@@ -1236,7 +1037,7 @@
         },
         {
           "value": "freebie",
-          "count": 2
+          "count": 1
         }
       ],
       "issues": [
@@ -1245,9 +1046,113 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 64,
+      "coverageScore": 63,
       "precisionScore": 47,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 32,
+      "uniqueDeals": 30,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
+      "fresh1dCount": 0,
+      "fresh7dCount": 4,
+      "viennaCount": 1,
+      "foodDrinkCount": 32,
+      "promoCount": 17,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Mode -50% bei Scotch & Soda, 1140 Wien",
+        "1+1 Schnitzel: zwei Portionen zum Preis von einer (50 % Vorteil)",
+        "10 € Rabatt ab 40 € Konsumation (25 % nomineller Rabatt)"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-17T03:24:59.834Z",
+        "finishedAt": "2026-12-17T03:32:12.574Z",
+        "observedAt": "2026-12-17T03:32:12.574Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 15,
+          "normalizedCandidates": 15,
+          "verifiedCandidates": 34,
+          "previousDeals": 34,
+          "acceptedDeals": 34,
+          "rejectedDeals": 8,
+          "retained": 27
+        },
+        "durationMs": 432740,
+        "rejectedByReason": {
+          "post-verification-rejected": 8
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-17T03:32:12.574Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 13,
+        "confirmedApproved": 2,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.1,
+      "viennaRate": 0,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 64.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 31
+        },
+        {
+          "value": "supermarkt",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 16
+        },
+        {
+          "value": "bogo",
+          "count": 10
+        },
+        {
+          "value": "gratis",
+          "count": 5
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 54,
+      "missionFitScore": 49,
+      "coverageScore": 27,
+      "precisionScore": 48,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "meta-instagram",
@@ -1258,8 +1163,8 @@
       "uniqueDeals": 97,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 14,
-      "fresh7dCount": 91,
+      "fresh1dCount": 13,
+      "fresh7dCount": 90,
       "viennaCount": 95,
       "foodDrinkCount": 74,
       "promoCount": 55,
@@ -1289,13 +1194,13 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 4,
         "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
+        "confirmedSlack": 3,
+        "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 93,
-        "confirmedApproved": 9,
+        "confirmedSlack": 96,
+        "confirmedApproved": 10,
         "observedPublic": 7
       },
       "uniqueRate": 0.9,
@@ -1353,7 +1258,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 54,
-      "coverageScore": 83,
+      "coverageScore": 82,
       "precisionScore": 68,
       "sourceWeightScore": 61
     },
@@ -1466,7 +1371,7 @@
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 5,
+      "fresh7dCount": 4,
       "viennaCount": 5,
       "foodDrinkCount": 1,
       "promoCount": 2,
@@ -1506,7 +1411,7 @@
       "uniqueRate": 0.6,
       "duplicateRate": 0.4,
       "fresh1dRate": 0,
-      "fresh7dRate": 1,
+      "fresh7dRate": 0.8,
       "viennaRate": 1,
       "foodDrinkRate": 0.2,
       "promoRate": 0.4,
@@ -2088,7 +1993,7 @@
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 39,
-        "confirmedApproved": 0,
+        "confirmedApproved": 2,
         "observedPublic": 0
       },
       "uniqueRate": 1,
@@ -3143,6 +3048,77 @@
         "confirmedSlack": null,
         "confirmedApproved": null,
         "observedPublic": null
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 0,
+      "topCategories": [],
+      "topTypes": [],
+      "issues": [
+        "liefert aktuell 0 Deals"
+      ],
+      "healthScore": 0,
+      "missionFitScore": 0,
+      "coverageScore": 0,
+      "precisionScore": 0,
+      "sourceWeightScore": 0
+    },
+    {
+      "sourceKey": "food3",
+      "file": "deals-pending-food3.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "totalDeals": 0,
+      "uniqueDeals": 0,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 0,
+      "foodDrinkCount": 0,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-17T07:54:39.259Z",
+        "finishedAt": "2026-12-17T07:56:57.287Z",
+        "observedAt": "2026-12-17T07:56:57.287Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-food3.json",
+        "counts": {
+          "rawCandidates": 1,
+          "normalizedCandidates": 1,
+          "verifiedCandidates": 2,
+          "previousDeals": 2,
+          "acceptedDeals": 2,
+          "rejectedDeals": 0,
+          "retained": 2
+        },
+        "durationMs": 138028,
+        "rejectedByReason": {},
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-17T07:56:57.287Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "uniqueRate": 0,
       "duplicateRate": 0,
