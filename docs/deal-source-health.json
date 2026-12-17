@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:27:57.819Z",
+  "generatedAt": "2026-12-17T12:30:14.605Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -624,6 +624,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 93
+      },
+      {
+        "sourceKey": "firecrawl2",
+        "sourceLabel": "Firecrawl Key 3 - Consumables",
+        "healthScore": 44,
+        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -825,7 +831,6 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
-        "firecrawl2",
         "joe",
         "power",
         "wien-combined",
@@ -1558,29 +1563,28 @@
         "Manner: The iconic pink Manner Christmas Tram is spreading Christmas magic around Vienna's Ringstrasse - and it's completely F"
       ],
       "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-16T12:09:44.324Z",
-        "finishedAt": "2026-12-16T12:13:47.605Z",
-        "observedAt": "2026-12-16T12:13:47.605Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-17T12:24:43.178Z",
+        "finishedAt": "2026-12-17T12:28:14.549Z",
+        "observedAt": "2026-12-17T12:28:14.549Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl2.json",
         "counts": {
           "rawCandidates": 3,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
+          "normalizedCandidates": 3,
+          "verifiedCandidates": 1,
+          "previousDeals": 1,
+          "acceptedDeals": 1,
           "rejectedDeals": 3,
-          "retained": 2
+          "retained": 1
         },
-        "durationMs": 243281,
+        "durationMs": 211371,
         "rejectedByReason": {
-          "missing-concrete-offer": 1,
-          "post-verification-rejected": 2
+          "post-verification-rejected": 3
         },
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-15T11:27:54.423Z"
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-17T12:28:14.549Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1617,7 +1621,6 @@
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
