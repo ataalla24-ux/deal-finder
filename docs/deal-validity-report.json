@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T19:29:46.283Z",
+  "generatedAt": "2026-12-17T20:01:17.001Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 60,
-    "allowed": 1,
-    "blocked": 59,
-    "warnings": 1,
+    "total": 62,
+    "allowed": 0,
+    "blocked": 62,
+    "warnings": 0,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 9,
@@ -32,6 +32,7 @@
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
+      "kein verlässliches Quell-/Post-Datum gefunden": 3,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
@@ -42,7 +43,8 @@
       "ungültige URL": 9,
       "abgelaufen": 8,
       "nicht Wien": 9,
-      "Gewinnspiel": 6
+      "Gewinnspiel": 6,
+      "kein echtes Post-Datum": 3
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -87,6 +89,15 @@
           "älter als 7 Tage": 3
         }
       },
+      "Google News RSS": {
+        "total": 3,
+        "allowed": 0,
+        "blocked": 3,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 3
+        }
+      },
       "Gutscheine.at": {
         "total": 5,
         "allowed": 0,
@@ -129,10 +140,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 2,
-        "allowed": 1,
+        "total": 1,
+        "allowed": 0,
         "blocked": 1,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -191,27 +202,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ad-2497581451048780",
-      "title": "☀️⛳ Perfektes Wetter für eine Runde Minigolf bei STROKE: 18 Bahnen, so viele Runden ihr wollt, und Kaffee oder Tee im Dome gibt's gratis daz",
-      "brand": "Stroke.Minigolf.",
-      "source": "Meta Ad Library API",
-      "url": "https://www.facebook.com/ads/library/?id=2497581451048780",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
-        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
-        "URL nicht eindeutig prüfbar (HTTP 403)"
-      ],
-      "sourceDate": "2026-12-16T00:00:00.000Z",
-      "sourceDateSource": "deal.meta-ad-delivery-start",
-      "sourceAgeDays": 1,
-      "expiryDate": "2026-12-31",
-      "expirySource": "deal.caption.offer-window",
-      "urlStatus": "unklar: HTTP 403"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1311,6 +1302,63 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ixo7ee",
+      "title": "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien",
+      "brand": "Lidl",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOenpzMkctU2IxNURxTnlYSGtxX0UwSHlDUTlIb2FJbHc0bTRpd0RRbGUtTTFPbTQxYkNkN1RNeE1kNlhUUmFQWEtyeHQ4UjQ1eXFXSE1ILTZRM0VkN0tsVXlCdi1Db1A3ZHNibVB4VTVxVDNjLUotUW5oVjFvNEppTU9hMkh5UWpoNXpyY3R6a19hcGw1T1BKd2ZWUjhvYTAzamfSAacBQVVfeXFMTW5GMjNnOVkwczhDZTJEZlRUZHBrWnB3NGp0alAySnRnZ0F4ZVF1VXBCR1pTalNZcVhYWGVoUk9hN1J3WnpBYWxla3dUbDRYLS1TeHpHOTVYOFptd0NFMXBIVWk0dDR0dWRrNXJ4S3NSQ2JRN2R0WnVXRjBFWGRMYUNTU3dnWmtkUjIxWm9kUld6NWNpeDFzUklfaldIUU5vR1hLZXVTU3c?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-52c969106a7bb100301a",
       "title": "Samstag im Monat gratis Teeverkostung Reservierung unter info@teapleaseshop.com August: geschlossen",
       "brand": "tea please",
@@ -1350,39 +1398,31 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-17",
-    "input": 195,
-    "selected": 60,
-    "skipped": 135,
+    "input": 194,
+    "selected": 62,
+    "skipped": 132,
     "counts": {
-      "directoryOnly": 132,
-      "unchangedHeld": 3
+      "directoryOnly": 132
     },
     "retry": {
-      "890017dfc8f15f59b8d4662b76ca09f32c7783ba6ab743b5595f3228266ec71e": 1797535787604,
-      "e3a576e219f5345620fb2b10b31b3a45859c3550ddc9d5a0d73633849a845551": 1797535787604,
-      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797535787604
+      "890017dfc8f15f59b8d4662b76ca09f32c7783ba6ab743b5595f3228266ec71e": 1797559267292,
+      "e3a576e219f5345620fb2b10b31b3a45859c3550ddc9d5a0d73633849a845551": 1797559267292,
+      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797559267292
     }
   },
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50138316923",
-    "headSha": "02e81be048c1cd40604d520ca4ce35c148925a75",
-    "checkoutSha": "02e81be048c1cd40604d520ca4ce35c148925a75",
-    "triggeringRun": {
-      "runId": "50137594175",
-      "headSha": "edbfe789aefbae217e54411fbe4f978cdc80f9df",
-      "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-17T19:24:01.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50137594175"
-    },
-    "event": "workflow_run",
+    "runId": "50144628227",
+    "headSha": "5eaa95496465c422449cbb5695c4437b0217770c",
+    "checkoutSha": "5eaa95496465c422449cbb5695c4437b0217770c",
+    "triggeringRun": null,
+    "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50138316923"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50144628227"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T19:29:46.729Z",
+    "checkedAt": "2026-12-17T20:01:17.030Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -1480,7 +1520,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T19:29:46.731Z",
+    "checkedAt": "2026-12-17T20:01:17.035Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
