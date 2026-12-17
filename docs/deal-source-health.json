@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-17T23:41:11.220Z",
+  "generatedAt": "2026-12-17T23:47:47.111Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-17T17:20:38.123Z",
+        "observedAt": "2026-12-17T23:47:04.242Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-18T17:10:51.011Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-17T17:20:38.123Z",
+        "observedAt": "2026-12-17T23:47:04.242Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-17T17:20:38.123Z",
+        "observedAt": "2026-12-17T23:47:04.242Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -605,9 +605,9 @@
     },
     "filesConsidered": 33,
     "totalCandidates": 516,
-    "uniqueCandidates": 498,
-    "distinctCandidates": 507,
-    "duplicateClusters": 9,
+    "uniqueCandidates": 500,
+    "distinctCandidates": 508,
+    "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -719,7 +719,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 69,
+        "precisionScore": 71,
         "totalDeals": 6
       },
       {
@@ -763,7 +763,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 49,
+        "sourceWeightScore": 50,
         "totalDeals": 6
       },
       {
@@ -852,9 +852,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 103,
-      "uniqueDeals": 96,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 97,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 19,
       "fresh7dCount": 92,
       "viennaCount": 91,
@@ -1382,30 +1382,30 @@
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
       "totalDeals": 6,
-      "uniqueDeals": 4,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 2,
+      "uniqueDeals": 5,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 1,
       "fresh7dCount": 6,
       "viennaCount": 6,
-      "foodDrinkCount": 5,
-      "promoCount": 2,
+      "foodDrinkCount": 4,
+      "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
+        "Cayo Coco: Zwei Mocktails zum Preis von einem",
         "Mittagsmenü: 8 Chicken Wings mit Beilage um 11,90 €",
-        "Mittagsmenü mit Tagessuppe um 12,90 €",
-        "Weihnachtsbuffet mit Weihnachtspunsch inklusive"
+        "Mittagsmenü mit Tagessuppe um 12,90 €"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-17T17:20:38.123Z",
-        "observedAt": "2026-12-17T17:20:38.123Z",
+        "finishedAt": "2026-12-17T23:47:04.242Z",
+        "observedAt": "2026-12-17T23:47:04.242Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 22,
+          "discoveredCandidates": 19,
           "acceptedDeals": 6
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
@@ -1423,44 +1423,51 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0.3,
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.3,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 96.5,
+      "averageQualityScore": 97.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 5
+          "count": 4
         },
         {
-          "value": "friseur",
-          "count": 1
+          "value": "gastronomie",
+          "count": 2
         }
       ],
       "topTypes": [
         {
-          "value": "rabatt",
-          "count": 4
-        },
-        {
           "value": "gratis",
           "count": 2
+        },
+        {
+          "value": "rabatt",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
         }
       ],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige klare Gratis-/Promo-Signale"
+        "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
       "missionFitScore": 58,
       "coverageScore": 15,
-      "precisionScore": 69,
-      "sourceWeightScore": 49
+      "precisionScore": 71,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "firecrawl2",

@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-17T23:42:05.940Z",
+  "generatedAt": "2026-12-17T23:48:36.865Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 56,
+    "total": 57,
     "allowed": 0,
-    "blocked": 56,
+    "blocked": 57,
     "warnings": 0,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
@@ -21,7 +21,7 @@
       "abgelaufen (2026-12-12)": 3,
       "älter als 7 Tage (2026-03-01)": 1,
       "URL ungültig (HTTP 404)": 5,
-      "ausgeschlossene Quelle (gastro.news)": 3,
+      "ausgeschlossene Quelle (gastro.news)": 4,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 2,
       "nicht eindeutig in Wien": 9,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
@@ -37,7 +37,7 @@
     },
     "reasonCategoryCounts": {
       "sonstiges": 12,
-      "ausgeschlossene Quelle": 13,
+      "ausgeschlossene Quelle": 14,
       "älter als 7 Tage": 18,
       "kein konkreter Deal": 15,
       "ungültige URL": 9,
@@ -109,13 +109,13 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 3,
+        "total": 4,
         "allowed": 0,
-        "blocked": 3,
+        "blocked": 4,
         "warnings": 0,
         "reasonCategoryCounts": {
+          "ausgeschlossene Quelle": 2,
           "kein konkreter Deal": 1,
-          "ausgeschlossene Quelle": 1,
           "sonstiges": 2
         }
       },
@@ -634,6 +634,25 @@
       "urlStatus": "ungültig: HTTP 404"
     },
     {
+      "id": "instagram-ai-cb3c5e033be6",
+      "title": "Cayo Coco: Zwei Mocktails zum Preis von einem",
+      "brand": "Cayo Coco",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/reel/Dg0AVCkoLlP/",
+      "reasons": [
+        "ausgeschlossene Quelle (gastro.news)"
+      ],
+      "warnings": [
+        "startet am 2027-01-18"
+      ],
+      "sourceDate": "2026-12-11T15:02:41.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 6,
+      "expiryDate": "2027-01-24",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "instagram-ai-87f9c524d364",
       "title": "Mittagsmenü mit Tagessuppe um 12,90 €",
       "brand": "Bierteufl",
@@ -680,7 +699,7 @@
         "Engagement-Aktion ohne garantierte Gegenleistung"
       ],
       "warnings": [
-        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln",
+        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln; App-/Gutscheinangabe in der Quelle, aber nicht im Kartentext",
         "kein Ablaufdatum gefunden"
       ],
       "sourceDate": "2026-12-16T10:12:53.000Z",
@@ -1279,8 +1298,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-18",
-    "input": 191,
-    "selected": 56,
+    "input": 192,
+    "selected": 57,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1295,31 +1314,45 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50185275822",
-    "headSha": "833973cedd772c1c61f35b44365373bbdb90c53b",
-    "checkoutSha": "833973cedd772c1c61f35b44365373bbdb90c53b",
+    "runId": "50186333215",
+    "headSha": "f6458fa802d5d0f9ee0851f9a315be3c343ec429",
+    "checkoutSha": "f6458fa802d5d0f9ee0851f9a315be3c343ec429",
     "triggeringRun": {
-      "runId": "50185040661",
+      "runId": "50185048369",
       "headSha": "e057dd4aa088f639f421d74c99239697e84df588",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-17T23:38:58.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50185040661"
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-17T23:39:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50185048369"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50185275822"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50186333215"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-17T23:42:05.973Z",
+    "checkedAt": "2026-12-17T23:48:36.891Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
-      "discovery-excluded": 2,
-      "validator-blocked": 3,
-      "already-seen-post": 1
+      "validator-blocked": 4,
+      "discovery-excluded": 2
     },
     "rows": [
+      {
+        "id": "instagram-ai-cb3c5e033be6",
+        "url": "https://www.instagram.com/reel/Dg0AVCkoLlP/",
+        "title": "Cayo Coco: Zwei Mocktails zum Preis von einem",
+        "brand": "Cayo Coco",
+        "status": "validator-blocked",
+        "reasons": [
+          "ausgeschlossene Quelle (gastro.news)"
+        ],
+        "sourceDate": "2026-12-11T15:02:41.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-11T15:03:23.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
       {
         "id": "instagram-ai-3443fd4344bf",
         "url": "https://www.instagram.com/p/DhC4v7uhcje/",
@@ -1351,7 +1384,7 @@
       {
         "id": "instagram-ai-9dcbacb948f3",
         "url": "https://www.instagram.com/p/DgzigHZiD31/",
-        "title": "Weihnachtsbuffet mit Weihnachtspunsch inklusive",
+        "title": "Weihnachtspunsch zum Weihnachtsbuffet inklusive",
         "brand": "Augenweide",
         "status": "discovery-excluded",
         "reasons": [],
@@ -1378,19 +1411,6 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-792d626de5ae",
-        "url": "https://www.instagram.com/reel/DhDaRNhHcOz/",
-        "title": "10 % Gutscheinbonus beim mobilen Friseur",
-        "brand": "Weihnachtsgeschenk",
-        "status": "already-seen-post",
-        "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
-        "declaredSourceDate": "2026-12-17T14:38:02.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
-      },
-      {
         "id": "instagram-ai-bd1cbfd0fb4e",
         "url": "https://www.instagram.com/reel/DhAXI3Kxm5g/",
         "title": "Freiherz-Geschenkgutschein per E-Mail",
@@ -1408,7 +1428,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-17T23:42:05.974Z",
+    "checkedAt": "2026-12-17T23:48:36.892Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
