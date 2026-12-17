@@ -75,6 +75,99 @@ function winterFlightTable(month) {
 }
 
 const dailyGuides = [
+  {
+  "ids": [
+    "meta-ig-18162029128518334"
+  ],
+  "slug": "helloworld-wien-20-prozent-online-reservierung",
+  "topic": "essen",
+  "title": "Helloworld Wien: 20 % Rabatt mit Online-Reservierung",
+  "meta": "Helloworld in 1090 Wien: 20 % auf Speisen und Getränke à la carte bei Online-Reservierung für 28.12.–9.1. Mittagsmenüs ausgenommen. Preise und Ablauf.",
+  "eyebrow": "1090 Wien · Reservieren für 28. Dezember bis 9. Jänner",
+  "headline": "Helloworld Wien: 20 % auf Speisen und Getränke",
+  "intro": "Asiatisch essen im Alsergrund und dabei 20 Prozent sparen: Helloworld kündigt den Rabatt für Besuche vom 28. Dezember 2026 bis 9. Jänner 2027 mit Online-Reservierung an. Hier findest du den Buchungsweg, die ausgeschlossenen Mittagsmenüs und nachgerechnete Beispiele aus der offiziellen Karte.",
+  "published": "2026-12-17",
+  "publishedLabel": "17. Dezember 2026",
+  "modified": "2026-12-17",
+  "modifiedLabel": "17. Dezember 2026",
+  "dealPage": true,
+  "expires": "2027-01-09T23:59:59+01:00",
+  "image": "/assets/blog/photos/bowl.jpg",
+  "imageWidth": 1200,
+  "imageHeight": 630,
+  "imageAlt": "Symbolfoto: Bunte Gemüse-Bowl",
+  "dealSummary": {
+    "price": "20 % auf Speisen und Getränke à la carte; reguläre Kartenpreise und berechnete Beispiele unten.",
+    "branches": [
+      [
+        "Helloworld",
+        "Spitalgasse 1A, 1090 Wien"
+      ]
+    ],
+    "conditions": "Online über die Restaurantwebsite reservieren, für einen Besuch vom 28.12.2026 bis 09.01.2027. Mittagsmenüs ausgeschlossen; tatsächliche Öffnung und freien Tisch bestätigen.",
+    "checkedOn": "2026-12-17",
+    "sourceUrl": "https://www.instagram.com/p/DhA6m1WFJUc/"
+  },
+  "sections": [
+    [
+      "angebot",
+      "Für welche Bestellungen gelten die 20 Prozent?",
+      "<p>Der <a href=\"https://www.instagram.com/p/DhA6m1WFJUc/\" rel=\"noopener\" data-track=\"deal_outbound\">Originalbeitrag von Helloworld</a> nennt <strong>20 % auf Speisen und Getränke à la carte</strong>. Voraussetzung ist eine Online-Reservierung über die Restaurantwebsite für den angekündigten Besuchszeitraum. <strong>Mittagsmenüs sind ausgenommen.</strong> Der angekündigte Besuchszeitraum beginnt am 28. Dezember 2026.</p><p>Entscheidend ist die Auswahl von der regulären Karte. Wenn du mittags kommst, frage ausdrücklich nach à la carte und nach der Teilnahme deiner Bestellung. Ein Mittagsmenü erhält den Rabatt durch die Reservierung nicht automatisch. Die Ankündigung enthält auch keinen entsprechenden Nachlass für Lieferdienste oder eine Onlinebestellung zum Mitnehmen.</p>"
+    ],
+    [
+      "preise",
+      "Zwei Reisbowls: 19,04 Euro statt 23,80 Euro berechnet",
+      "<p>In der am 17. Dezember geprüften <a href=\"https://www.helloworld-restaurant.at/menu\" rel=\"noopener\">offiziellen Speisekarte</a> stehen diese regulären Preise. Die rabattierten Beträge sind daraus berechnet, keine erprobten Kassenpreise:</p><div class=\"table-scroll\" role=\"region\" aria-labelledby=\"preise\" tabindex=\"0\"><table style=\"table-layout:fixed\"><thead><tr><th scope=\"col\">Gericht à la carte</th><th scope=\"col\">Kartenpreis</th><th scope=\"col\">Mit 20 % berechnet</th></tr></thead><tbody><tr><th scope=\"row\">Tofu &amp; Veggies Reisbowl</th><td>9,90 €</td><td>7,92 €</td></tr><tr><th scope=\"row\">Bulgogi Reisbowl</th><td>13,90 €</td><td>11,12 €</td></tr></tbody></table></div><p><small>Tabelle bei Bedarf seitlich verschieben.</small></p><p>Bestellt ihr zu zweit je eine dieser Bowls, ergeben sich aus 23,80 Euro zusammen <strong>19,04 Euro</strong>. Die Ersparnis für dieselbe Auswahl beträgt 4,76 Euro. Das ist kein eigenes Zweiermenü. Getränke und weitere Bestellungen sind in dieser Rechnung nicht enthalten; rabattfähige Getränke kosten rechnerisch ebenfalls 80 Prozent des regulären Preises.</p><p>Achte beim Bestellen auf die genaue Bezeichnung: Die Bulgogi-Reisbowl ist ein anderes Kartengericht als der ebenfalls angebotene Bulgogi-Rind-Teller mit einer Beilage zur Wahl. Die Tofu-&amp;-Veggies-Bowl ist auf der Karte als vegetarisch markiert. Zutaten, Allergene und gewünschte Änderungen direkt beim Restaurant klären. Vor dem Besuch die dann gültigen Kartenpreise erneut vergleichen.</p>"
+    ],
+    [
+      "reservieren",
+      "So reservierst du über die offizielle Website",
+      "<ol><li><a href=\"https://www.helloworld-restaurant.at/\" rel=\"noopener\">Helloworld-Website</a> öffnen und „Tisch reservieren“ wählen. Der Link führt zum <a href=\"https://www.helloworld-restaurant.at/reservations\" rel=\"noopener\">Reservierungsformular des Restaurants</a>.</li><li>Personenzahl, Datum und Uhrzeit für einen Besuch zwischen 28. Dezember 2026 und 9. Jänner 2027 auswählen. Nur angebotene freie Zeiten verwenden.</li><li>Die Reservierung abschließen und die Bestätigung aufbewahren. Vor dem Termin klären, dass die angekündigte Aktion für eure Buchung gilt.</li><li>Beim Bestellen à la carte wählen, den Rabatt ansprechen und vor dem Bezahlen den Endbetrag prüfen.</li></ol><p>Eine telefonische Buchung ist in der Rabattankündigung nicht als gleichwertiger Einlöseweg bestätigt. Ein Tisch, eine bestimmte Vorlaufzeit oder die Kombination mit anderen Gutscheinen ist ebenfalls nicht zugesagt. Falls das Formular deinen Termin nicht anbietet, frage beim Lokal nach, bevor du mit dem Rabatt planst.</p>"
+    ],
+    [
+      "besuch",
+      "Spitalgasse 1A: Öffnungszeiten zum Jahreswechsel prüfen",
+      "<p>Das Restaurant liegt in der <strong>Spitalgasse 1A, 1090 Wien</strong>. Die Website nennt regulär <strong>Montag bis Samstag, 11 bis 22 Uhr</strong>, sowie die Telefonnummer <a href=\"tel:+4319251857\">01 9251857</a>. Für Sonntag ist in dieser regulären Angabe keine Öffnung ausgewiesen.</p><p>Der Aktionszeitraum schließt Silvester, Neujahr und den Feiertag am 6. Jänner ein. Daraus folgt keine bestätigte Feiertagsöffnung. Prüfe für deinen konkreten Tag den angebotenen Reservierungstermin und mögliche Sonderzeiten. Auch das Ende am 9. Jänner bedeutet keine Öffnung bis Mitternacht. Weitere lokale Alternativen findest du im <a href=\"alsergrund-1090-wien-angebote.html\">Guide für den Alsergrund</a>.</p>"
+    ],
+    [
+      "quelle",
+      "Offizielle Quellen und Stand",
+      "<p>Am <time datetime=\"2026-12-17\">17. Dezember 2026</time> den offiziellen Helloworld-Instagrambeitrag samt eingebettetem Text sowie Restaurantwebsite, Reservierungsseite und Speisekarte frisch geprüft. Das von der Website verlinkte Profil bestätigt die Zuordnung zum Lokal. Kein Tisch wurde reserviert, keine Bestellung oder Einlösung durchgeführt.</p><p>Der Rabatt ist bis einschließlich <strong>9. Jänner 2027</strong> angekündigt. Die tatsächliche Verfügbarkeit des Tisches und der Speisen bleibt vorab zu prüfen. Das vorhandene FreeFinder-Bowlfoto ist ein Symbolbild und zeigt kein dokumentiertes Helloworld-Gericht.</p>"
+    ]
+  ],
+  "faqs": [
+    [
+      "Wann gilt der Helloworld-Rabatt in Wien?",
+      "Für Besuche vom 28. Dezember 2026 bis einschließlich 9. Jänner 2027 mit Online-Reservierung über die Restaurantwebsite. Die tatsächliche Öffnung und freie Termine vorher prüfen."
+    ],
+    [
+      "Gibt es die 20 Prozent auch auf Getränke?",
+      "Ja, der offizielle Beitrag nennt Speisen und Getränke à la carte. Mittagsmenüs sind ausdrücklich ausgenommen."
+    ],
+    [
+      "Wie viel kosten die beiden Beispiel-Bowls mit Rabatt?",
+      "Tofu & Veggies Reisbowl um regulär 9,90 € und Bulgogi Reisbowl um 13,90 € ergeben mit 20 % rechnerisch zusammen 19,04 €. Aktuelle Kartenpreise und Teilnahme beim Bestellen bestätigen."
+    ],
+    [
+      "Gilt eine telefonische Reservierung für die Aktion?",
+      "Der Beitrag verlangt Online-Reservierungen über helloworld-restaurant.at. Eine telefonische Reservierung ist darin nicht als gleichwertiger Rabattnachweis bestätigt."
+    ]
+  ],
+  "related": [
+    [
+      "Alsergrund: lokale Angebote",
+      "alsergrund-1090-wien-angebote.html"
+    ],
+    [
+      "Günstig essen nach Wiener Bezirk",
+      "guenstig-essen-wien.html"
+    ],
+    [
+      "Restaurant-Gutscheine in Wien",
+      "restaurant-gutscheine-wien.html"
+    ]
+  ]
+},
   decemberGuide({
     slug: 'dermann-coca-cola-weihnachtstruck-wien-liesing', topic: 'freizeit', expires: '2026-12-18T23:59:59+01:00',
     title: 'Coca-Cola Weihnachtstruck Wien: DerMann am 18.12.',

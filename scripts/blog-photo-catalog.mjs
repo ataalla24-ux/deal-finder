@@ -109,6 +109,7 @@ export const photoRecipes = {
 
 // Match the benefit, not a merchant word in the URL (Pizza Rando offers döner).
 export const articlePhotos = {
+  'helloworld-wien-20-prozent-online-reservierung': 'bowl',
   'dermann-coca-cola-weihnachtstruck-wien-liesing': 'dermann-baellchen',
   'topf-deckel-fleischmarkt-gratis-suppe-wien': 'family-lunch',
   'nuje-mittagsmenue-espresso-1-euro-wien': 'coffee',

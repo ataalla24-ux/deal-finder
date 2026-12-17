@@ -96,6 +96,7 @@ export const newDistrictGuides = [
     code: 1090, name: 'Alsergrund', key: 'alsergrund', photo: 'asian-restaurant', short: 'Franz-Josefs-Bahnhof und Theater',
     intro: 'Ein Restaurantgutschein am Franz-Josefs-Bahnhof, Kultur zu ermäßigtem Preis und ein kostenloser Abstecher in die Währinger Straße.',
     deals: [
+      ['Helloworld: 20 % mit Online-Reservierung', 'Spitalgasse 1A', 'Am 17. Dezember geprüft: Für Besuche vom 28. Dezember 2026 bis 9. Jänner 2027: Speisen und Getränke à la carte, Mittagsmenüs ausgeschlossen. Online über die Restaurantwebsite reservieren und Feiertagsöffnung bestätigen.', 'https://www.instagram.com/p/DhA6m1WFJUc/', ['/blog/helloworld-wien-20-prozent-online-reservierung.html', 'Reservierungsweg und Preisvergleich']],
       ['Hitomi Francis: 10 € Rabatt ab 40 €', 'Julius-Tandler-Platz 3', 'Bis 31. Dezember 2026 für Konsumation im Restaurant. Den Gutschein am Handy vor dem Bestellen vorzeigen. Das Angebot ist nicht mit der Hitomi-Aktion am Naschmarkt gleichzusetzen.', 'https://www.gutschein.at/hitomi-wok-und-grill/10-euro-gutschein'],
       ['Schubert Theater: 18 € statt 27,50 € für Berechtigte', 'Währinger Straße 46', 'Der ermäßigte Tarif gilt etwa mit Ö1 intro oder für Schüler:innen und Studierende unter 27 mit Nachweis. Die veröffentlichten Preise betreffen Eigenproduktionen; Gastspiele und andere Sondertermine können abweichen.', 'https://schuberttheater.at/preise-gutscheine-und-abonnements/'],
     ],
