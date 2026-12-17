@@ -23,6 +23,9 @@ const fields=['analyzed','aiCalls','ocrReused','withOcrText','aiAccepted','backl
   'contentReused','extraOcr','offerPromotions','backlogInvalid','aiRetryBudgetDeferred','runtimeDeferred','retryableFailures'];
 const sizeField={analyzedIds:'analyzed',aiCallIds:'aiCalls',contentReusedIds:'contentReused',ocrReusedIds:'ocrReused',expiredIds:'backlogExpired'};
 const auditFields=['retryDeferred','expiredUnattempted'];
+const textFields=['calls','reviewed','reused','potential','irrelevant','unsure'];
+const textField = k => 'text' + k[0].toUpperCase() + k.slice(1);
+const modelFields=['totalModelCalls','inputTokens','outputTokens',...textFields.map(textField)];
 function bucket() {
   return {runs:0,degraded:0,audited:0, accounts:new Set(), totals:{}, samples:{}, ids:
     Object.fromEntries(Object.keys(kinds).map(key=>[key,new Set()])), candidates:[]};
@@ -131,6 +134,12 @@ export function instagramWeek({start,asOf,reports,feedback,feed,before,after,his
       if (audit) b.audited++;
       for (const key of fields) add(b,key,media?.[key]);
       for (const key of auditFields) add(b,key,audit?.[key]);
+      // Individual model decisions keep their ID-specific audit. Text batches
+      // only prioritize posts and are already included in the token totals.
+      const allEligible = r.mediaClassificationBudget?.mode === 'all-eligible';
+      add(b,'totalModelCalls',allEligible ? media?.totalModelCalls : media?.aiCalls);
+      for (const key of ['inputTokens','outputTokens']) add(b,key,media?.[key]);
+      if (allEligible) for (const k of textFields) add(b,textField(k),media?.textScreen?.[k]);
     }
     for (const key of Object.keys(kinds)) {
       const list=audit?.[key];
@@ -175,7 +184,7 @@ export function instagramWeek({start,asOf,reports,feedback,feed,before,after,his
   const {available,feedAvailable,count}=outcomes(feedback,feed,end,asOf);
   function finish(b) {
     const media={};
-    for (const k of [...fields,...auditFields]) media[k]=b.totals[k]??null;
+    for (const k of [...fields,...auditFields,...modelFields]) media[k]=b.totals[k]??null;
     for (const [k,v] of Object.entries(kinds)) media[v]=b.samples[k]?b.ids[k].size:null;
     const byMedia={};
     for (const [k,v] of Object.entries(kinds)) if (k!=='expiredIds') {
@@ -198,6 +207,7 @@ export function instagramWeek({start,asOf,reports,feedback,feed,before,after,his
       firstRunAt:runs.size?iso(first):null,
       lastFinishedAt:runs.size?iso(last):null,missingAuditRuns:all.runs-all.audited},
     limitations:[
+      'Einzelprüfungen stehen unter aiCalls. totalModelCalls enthält auch Aufrufe zur Textvorsortierung. Die Tokenzahlen enthalten beide Stufen. Texthinweise sind keine geprüften Angebote.',
       'Sieben Zeiträume zu 24 Stunden ab Start. Zugeordnet wird der Beginn gespeicherter Meta-Läufe. Fehlende Läufe oder Daten sind keine Nullmessungen.',
       'Die Messung betrifft Instagram Graph. Neue Kandidaten benötigen eine neue ID und einen identischen angenommenen Beitrag. Mediengruppen berücksichtigen nur Protokolle bis zum ersten Fund, überlappen und belegen keine Ursache.',
       'Eindeutige Medienwerte gelten nur für Läufe mit ID-Protokoll. Summen zählen Arbeitsschritte. Verschobene und abgelaufene Einträge sind keine verpassten Deals.',

@@ -48,6 +48,7 @@ jobs:
           SENTRY_DISABLED=1 node scripts/test-instagram-max-coverage.mjs
           SENTRY_DISABLED=1 node --test scripts/test-instagram-daily-{coverage,collector,scan}.mjs scripts/test-instagram-food-bloggers.mjs
           node scripts/test-instagram-media-budget.mjs
+          node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
           npm run test:instagram-shared-quota
@@ -155,20 +156,20 @@ jobs:
           META_INSTAGRAM_REQUIRE_SOURCE: '1'
           META_INSTAGRAM_SOURCE_FAILURE_COOLDOWN_HOURS: '720'
           META_INSTAGRAM_MEDIA_OCR_ENABLED: '1'
-          META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN: '48'
-          META_INSTAGRAM_MEDIA_FLEX_POSTS: ${{ inputs.validation_scan && '0' || '12' }}
+          # Normal runs drain the queue. The manual validation probe remains bounded.
+          META_INSTAGRAM_MEDIA_PROCESS_ALL: ${{ inputs.validation_scan && '0' || '1' }}
+          META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN: ${{ inputs.validation_scan && '48' || '0' }}
           META_INSTAGRAM_MEDIA_MAX_ASSETS_PER_POST: '4'
           META_INSTAGRAM_MEDIA_MAX_VIDEO_FRAMES: '4'
           META_INSTAGRAM_MEDIA_OCR_CONCURRENCY: '2'
           META_INSTAGRAM_MEDIA_OCR_WORKERS: '4'
           META_INSTAGRAM_MEDIA_LOCAL_REVIEW: '1'
-          META_INSTAGRAM_MEDIA_ADAPTIVE_OCR: ${{ inputs.validation_scan && '0' || '1' }}
           META_INSTAGRAM_MEDIA_TESSERACT_TIMEOUT_MS: '10000'
           META_INSTAGRAM_MEDIA_LLM_ENABLED: '1'
           META_INSTAGRAM_MEDIA_VISION_ENABLED: '1'
           META_INSTAGRAM_MEDIA_VISION_MAX_IMAGES_PER_POST: '2'
           META_INSTAGRAM_MEDIA_VISION_DETAIL: 'low'
-          META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_RUN: ${{ inputs.validation_scan && '2' || '12' }}
+          META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_RUN: ${{ inputs.validation_scan && '2' || '0' }}
           META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY: ${{ vars.META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY || '48' }}
           META_INSTAGRAM_MEDIA_LLM_PACING_HOURS: '2'
           META_INSTAGRAM_MEDIA_LLM_CONCURRENCY: '1'

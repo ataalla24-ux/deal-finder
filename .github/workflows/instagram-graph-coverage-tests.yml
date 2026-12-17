@@ -248,6 +248,7 @@ jobs:
           SENTRY_DISABLED=1 node --test scripts/test-account-return.mjs scripts/test-discovery-admission.mjs scripts/test-bonusclub-location.mjs
           SENTRY_DISABLED=1 node --test scripts/test-instagram-daily-{coverage,collector,scan}.mjs scripts/test-instagram-food-bloggers.mjs
           node scripts/test-instagram-media-budget.mjs
+          node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
           node scripts/test-reviewed-deal-copy.mjs

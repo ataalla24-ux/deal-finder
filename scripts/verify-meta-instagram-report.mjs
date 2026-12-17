@@ -120,6 +120,33 @@ for (const snapshot of [daily, daily?.previousDay].filter(Boolean)) {
   }
 }
 
+const budget = report.mediaClassificationBudget;
+const media = report.sources?.instagramGraph?.mediaEvidence;
+const budgetLines = [];
+if (budget?.mode === 'all-eligible') {
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  const audit = (ids, n) => Array.isArray(ids) && ids.length === n
+    && ids.every(id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id));
+  const text = media?.textScreen;
+  if (!count(media?.aiCalls) || !count(media?.totalModelCalls)
+    || !['calls','reviewed','reused','potential','irrelevant','unsure','inputTokens','outputTokens'].every(k => count(text?.[k]))
+    || media.totalModelCalls !== media.aiCalls + text.calls || media.totalModelCalls !== budget.callsThisRun
+    || !audit(media.audit?.aiCallIds,media.aiCalls) || !audit(media.audit?.textScreenIds,text.reviewed))
+    fail('inconsistent Instagram media and text counts');
+  // Print only counters and a controlled label. Text hints do not authorize a deal.
+  const reason = budget.limitReason === 'instagram-provider-limit-invalid'
+    ? 'provider guard invalid' : budget.limitReason ? 'processing on hold' : 'no local count limit';
+  budgetLines.push(
+    `- AI requests in this run — ${media.totalModelCalls} total, including ${media.aiCalls} individual checks and ${text.calls} text batches.`,
+    `- Preliminary text review — ${text.reviewed} newly checked, ${text.reused} reused, ${text.potential} potential, ${text.irrelevant} irrelevant, ${text.unsure} uncertain.`,
+    `- Eligible posts — ${reason}. Provider and credit safeguards remain active.`);
+} else {
+  budgetLines.push(
+  `- AI budget: ${report.mediaClassificationBudget?.usedBeforeRun || 0} previously used + ${report.mediaClassificationBudget?.callsThisRun || 0} this run / ${report.mediaClassificationBudget?.maxPer24Hours ?? 'unknown'} per rolling 24 hours; ${report.mediaClassificationBudget?.remaining ?? 'unknown'} left`,
+  `- AI pacing: ${report.mediaClassificationBudget?.maxPerPacingWindow ?? 'unknown'} calls / ${report.mediaClassificationBudget?.pacingHours ?? 'unknown'} hours; ${report.mediaClassificationBudget?.limitReason || 'capacity available'}${report.mediaClassificationBudget?.nextAvailableAt ? `, next slot ${report.mediaClassificationBudget.nextAvailableAt}` : ''}`,
+  );
+}
+
 const summary = [
   '## Meta Instagram discovery',
   '',
@@ -143,8 +170,7 @@ const summary = [
   `- Collector outbox: ${report.outbox?.freshlyVerified || 0} freshly verified, ${report.outbox?.retained || 0} retained for delivery`,
   `- AI media classifications: ${report.sources?.instagramGraph?.mediaEvidence?.aiCalls || 0} (${report.sources?.instagramGraph?.mediaEvidence?.aiAccepted || 0} accepted)`,
   `- AI availability: ${report.sources?.instagramGraph?.mediaEvidence?.aiCircuit?.code || 'no global failure recorded'}`,
-  `- AI budget: ${report.mediaClassificationBudget?.usedBeforeRun || 0} previously used + ${report.mediaClassificationBudget?.callsThisRun || 0} this run / ${report.mediaClassificationBudget?.maxPer24Hours ?? 'unknown'} per rolling 24 hours; ${report.mediaClassificationBudget?.remaining ?? 'unknown'} left`,
-  `- AI pacing: ${report.mediaClassificationBudget?.maxPerPacingWindow ?? 'unknown'} calls / ${report.mediaClassificationBudget?.pacingHours ?? 'unknown'} hours; ${report.mediaClassificationBudget?.limitReason || 'capacity available'}${report.mediaClassificationBudget?.nextAvailableAt ? `, next slot ${report.mediaClassificationBudget.nextAvailableAt}` : ''}`,
+  ...budgetLines,
   `- Quota storage: ${JSON.stringify((report.sources?.instagramGraph?.sharedQuota || report.sources?.adLibrary?.sharedQuota)?.storageFailure || 'no storage failure recorded')}`,
   `- Sources on cooldown: ${(report.sources?.instagramGraph?.skippedCooldown?.accounts || 0) + (report.sources?.instagramGraph?.skippedCooldown?.hashtags || 0)}`,
   `- Selected accounts: ${Array.isArray(report.selectedAccounts) ? report.selectedAccounts.length : 0}`,

@@ -337,6 +337,7 @@ export function buildConfig(env = process.env, now = new Date()) {
     sourceFailureCooldownHours: numberEnv(env, 'META_INSTAGRAM_SOURCE_FAILURE_COOLDOWN_HOURS', 168, 1, 720),
     taggedMediaEnabled: booleanEnv(env, 'META_INSTAGRAM_TAGGED_MEDIA_ENABLED', false),
     mediaOcrEnabled: booleanEnv(env, 'META_INSTAGRAM_MEDIA_OCR_ENABLED', true),
+    mediaProcessAll: booleanEnv(env, 'META_INSTAGRAM_MEDIA_PROCESS_ALL', false),
     mediaMaxPostsPerRun: numberEnv(env, 'META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN', 18, 0, 60),
     mediaAdaptiveOcr: booleanEnv(env, 'META_INSTAGRAM_MEDIA_ADAPTIVE_OCR', false),
     mediaLocalReview: booleanEnv(env, 'META_INSTAGRAM_MEDIA_LOCAL_REVIEW', false),
@@ -2823,6 +2824,8 @@ export async function runMetaInstagramCollector(options = {}) {
     const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(result.raw, config, now, {
       cache: state?.mediaEvidence,
       prioritizeOffers: true,
+      // Leave the final part of the existing collector window for Ads.
+      ...(config.mediaProcessAll && { deadline: adDeadline - Math.min(5, config.adRuntimeMinutes / 4) * 60000, clockStart }),
       allowExtra: () => refresh.available()
         && fetchImpl.quotaStats?.stopped === false && Date.now() < adDeadline - 60000,
       evidenceReason: (entry, evidence) => normalizeGraphMediaItem(
@@ -2834,6 +2837,7 @@ export async function runMetaInstagramCollector(options = {}) {
       tools: options.mediaTools,
       analyzeItem: options.analyzeMediaItem,
       refreshMediaItem: refresh.refreshMediaItem,
+      canRefreshMedia: refresh.available,
       classifyOcr: options.classifyOcr,
       shouldAnalyzeEntry: (entry) => {
         if (entry.context?.account?.graphRotationReplacement || isSocialRepost(entry.item)) return false;
@@ -2851,18 +2855,20 @@ export async function runMetaInstagramCollector(options = {}) {
     }
     nextState.mediaEvidence = media.cache;
     nextState.mediaBacklog = media.backlog || nextState.mediaBacklog;
-    if (Number(media.report.aiCalls) > 0) {
+    const modelCalls = Number(media.report.totalModelCalls ?? media.report.aiCalls ?? 0);
+    if (modelCalls > 0) {
       // Ads/OCR can take most of an hour. Charge at completion, not at scan
       // start, so slow runs cannot release paid calls from the window early.
       const usageAt = options.now instanceof Date ? now : new Date();
-      nextState.mediaLlmUsage.push({ at: usageAt.toISOString(), calls: Number(media.report.aiCalls) });
+      nextState.mediaLlmUsage.push({ at: usageAt.toISOString(), calls: modelCalls });
     }
     report.sources.instagramGraph.mediaEvidence = media.report;
     report.mediaClassificationBudget = {
       ...mediaBudget.report,
-      callsThisRun: Number(media.report.aiCalls || 0),
-      remaining: Math.max(0, mediaBudget.report.dailyRemaining - Number(media.report.aiCalls || 0)),
-      pacingRemainingAfterRun: Math.max(0, mediaBudget.report.pacingRemaining - Number(media.report.aiCalls || 0)),
+      callsThisRun: modelCalls,
+      ...(media.report.modelHold && { limitReason: media.report.modelHold }),
+      remaining: config.mediaProcessAll ? null : Math.max(0, mediaBudget.report.dailyRemaining - modelCalls),
+      pacingRemainingAfterRun: config.mediaProcessAll ? null : Math.max(0, mediaBudget.report.pacingRemaining - modelCalls),
     };
     for (const entry of media.entries) {
       const normalized = normalizeGraphMediaItem(entry.item, entry.context, config, now);

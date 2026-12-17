@@ -266,6 +266,23 @@ try {
   assert.equal(dailyBounded.report.mediaClassificationBudget.remaining, 0);
   assert.equal(dailyBounded.state.mediaLlmUsage.reduce((sum, row) => sum + row.calls, 0), 48);
   write('state.json', dailyBounded.state);
+  const allPosts = await runMetaInstagramCollector({ config: { ...testConfig, maxAccountsPerRun:1, hashtags:[],
+    mediaProcessAll:true, mediaLlmMaxCallsPerRun:0 }, env:{}, now:start, paths, write:false,
+    fetchImpl:async()=>Response.json({business_discovery:{media:{data:[]}}}),
+    enrichGraphMedia:async(entries, config, now, options)=>{
+      assert.equal(config.mediaLlmMaxCallsPerRun,null);
+      assert.ok(options.deadline > Date.now());
+      return { entries,cache:{},report:{aiCalls:205,textScreen:{calls:12},totalModelCalls:217} };
+    },
+  });
+  const unbounded = allPosts.report.mediaClassificationBudget;
+  assert.equal(unbounded.mode,'all-eligible');
+  assert.equal(unbounded.callsThisRun,217);
+  for(const key of ['maxPer24Hours','maxPerPacingWindow','allowedThisRun','remaining','pacingRemainingAfterRun','limitReason']) {
+    assert.equal(unbounded[key],null,key);
+  }
+  assert.equal(allPosts.state.mediaLlmUsage.reduce((sum,row)=>sum+row.calls,0),265);
+
   await runMetaInstagramCollector({ config: { ...testConfig, maxAccountsPerRun: 1, hashtags: [] }, env: {}, now: start, paths, write: false,
     fetchImpl: async () => Response.json({ business_discovery: { media: { data: [] } } }),
     enrichGraphMedia: async (entries, config) => {

@@ -9,14 +9,15 @@ import {
   mediaAnalysisIdentity, mediaFileDigest, previousMediaAnalysis, sameMediaIdentity, sealMediaDecision,
 } from './instagram-media-identity.js';
 import { extractLowFoodPrice, isFoodDrinkSource } from './food-discovery-utils.js';
-import { screenMediaQueue, settleAfterOcr } from './instagram-media-triage.js';
+import { screenInstagramText } from './instagram-text-screen.js';
+import { assessMediaText, screenMediaQueue, settleAfterOcr } from './instagram-media-triage.js';
 import { pruneMediaCache } from './instagram-media-cache.js';
 import { planMediaSelection, orderExtraOcr } from './instagram-media-selection.js';
 import { canExtendMediaRun, offerRank } from './instagram-media-order.js';
 import { mergeMediaBacklog, saveMediaBacklog, mediaRetryDeferred, noteMediaAttempt } from './instagram-media-backlog.js';
 import { extractActiveOfferWindow } from './instagram-ai-validity-utils.js';
 import { discoveryRejection, foodDiscoveryPriority } from './deal-discovery-policy.js';
-import { freeCreditOpenAiFetch, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
+import { AiCreditDeferred, INSTAGRAM_EVALUATION_EXECUTION_PROFILE, freeCreditOpenAiFetch, OPENAI_MODEL_TIMEOUT_MS } from './ai-credit-budget.js';
 
 const execFileAsync = promisify(execFile);
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -677,7 +678,8 @@ export async function requestOpenAi(url, init, options = {}) {
   const sleep = options.sleepImpl || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   // A submitted background job is polled by the credit wrapper. Reposting on a
   // transient response could create a second generation for the same batch.
-  const attempts = options.budgetOptions?.background === true ? 1 : 2;
+  const instagram = options.budgetOptions?.executionProfile === INSTAGRAM_EVALUATION_EXECUTION_PROFILE;
+  const attempts = options.budgetOptions?.background === true || instagram ? 1 : 2;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const response = await fetchImpl(url, init, options.budgetOptions);
     if (response.ok) return response;
@@ -700,8 +702,23 @@ export async function requestOpenAi(url, init, options = {}) {
     error.code = code;
     error.haltBatch = quota || [401, 403, 429].includes(response.status) || response.status >= 500;
     error.retryAfterMs = quota || [401, 403].includes(response.status) ? 6 * 60 * 60 * 1000 : Math.max(30 * 60 * 1000, Math.min(wait, DAY_MS));
+    if (instagram) {
+      // A local backoff is a floor. A longer provider delay always wins.
+      error.retryAfterMs = Math.max(error.retryAfterMs, wait);
+      error.instagramCode = code;
+    }
     throw error;
   }
+}
+
+function validInstagramUsage(usage) {
+  return [usage?.input_tokens, usage?.output_tokens, usage?.total_tokens].every(n => Number.isSafeInteger(n) && n > 0)
+    && usage.total_tokens === usage.input_tokens + usage.output_tokens;
+}
+
+function modelRetryTime(now, startedAt, delay) {
+  return new Date(Math.min(8640000000000000, +now + Math.max(0, Date.now() - startedAt)
+    + Math.max(1800000, Number(delay) || 0))).toISOString();
 }
 
 export async function classifySocialMediaEvidenceWithOpenAI(input, config, options = {}) {
@@ -749,6 +766,14 @@ export async function classifySocialMediaEvidenceWithOpenAI(input, config, optio
     }, options);
     const payload = await response.json();
     const parsed = JSON.parse(responseOutputText(payload));
+    if (options.budgetOptions?.executionProfile === INSTAGRAM_EVALUATION_EXECUTION_PROFILE
+        && (!validInstagramUsage(payload.usage) || (payload.status && payload.status !== 'completed')
+          || typeof parsed?.isDeal !== 'boolean' || !Number.isFinite(parsed.confidence)
+          || parsed.confidence < 0 || parsed.confidence > 1
+          || !AI_SCHEMA.properties.exclusion.enum.includes(parsed.exclusion)
+          || !['offerText','locationText','validityText'].every(k => typeof parsed[k] === 'string'))) {
+      throw new Error('Invalid Instagram media response');
+    }
     const usage = payload?.usage && typeof payload.usage === 'object' ? payload.usage : {};
     return {
       isDeal: parsed?.isDeal === true,
@@ -856,6 +881,91 @@ async function mapWithConcurrency(items, limit, worker) {
   return results;
 }
 
+const instagramProfile = { executionProfile: INSTAGRAM_EVALUATION_EXECUTION_PROFILE };
+
+async function requestInstagramScreen(body, config, options, deadline) {
+  const ms = Math.max(1, Math.min(config.mediaLlmTimeoutMs || OPENAI_MODEL_TIMEOUT_MS, deadline - Date.now()));
+  const response = await requestOpenAi('https://api.openai.com/v1/responses', {
+    method: 'POST', signal: AbortSignal.timeout(ms),
+    headers: { authorization: 'Bearer ' + config.openAiApiKey, 'content-type': 'application/json' },
+    body: JSON.stringify({ model: config.mediaLlmModel, store: false, ...body }),
+  }, { fetchImpl: options.openAiFetchImpl, budgetOptions: instagramProfile });
+  const result = await response.json();
+  if (!validInstagramUsage(result?.usage) || (result.status && result.status !== 'completed')) return {};
+  return { output: responseOutputText(result), usage: {
+    inputTokens: result.usage?.input_tokens, outputTokens: result.usage?.output_tokens,
+  } };
+}
+
+function holdReason(reason) {
+  return ['instagram-provider-limit-invalid', 'storage-or-provider-pause'].includes(reason)
+    ? reason : 'credit-admission-deferred';
+}
+
+// A text hint can move a task forward, never supply publication evidence.
+// Only a fresh, complete, legible single photo with a corroborating caption
+// and an independently checked non-food quote can skip individual review.
+async function screenTaskGroup(tasks, context) {
+  const { config, options, report, screen, now, digest, deadline, reusableOcr } = context;
+  const stats = report.textScreen;
+  const rows = [], pending = new Map();
+  for (const task of tasks) {
+    const { entry, evidence } = task;
+    const id = mediaId(entry.item);
+    if (!screen || screen.conflicts.has(id) || entry.mediaRetry || evidence.errors.length
+      || evidence.warnings.length || evidence.retryableFailure || evidence.mediaRetryAt
+      || !evidence.ocrText || !entry.item.caption || task.rank >= 6) continue;
+    const cue = assessMediaText(entry, evidence, now);
+    if (cue !== 'uncertain') continue;
+    const row = { id, caption: cleanText(entry.item.caption), ocrText: evidence.ocrText };
+    const key = digest(JSON.stringify([1, evidence.contentKey, evidence.contextKey, row]));
+    const saved = reusableOcr.get(id)?.textScreen;
+    if (saved?.key === key && ['unsure','potential'].includes(saved.verdict)) {
+      stats.reused++;
+      evidence.textScreen = { key, verdict: saved.verdict };
+      if (saved.verdict === 'potential') task.rank += 8;
+      continue;
+    }
+    rows.push(row);
+    pending.set(id, { task, key });
+  }
+  if (!rows.length) return;
+  const result = await screenInstagramText(rows, {
+    deadline, request: body => requestInstagramScreen(body, config, options, deadline),
+  });
+  for (const field of ['calls', 'inputTokens', 'outputTokens']) stats[field] += result[field];
+  report.inputTokens += result.inputTokens;
+  report.outputTokens += result.outputTokens;
+  report.totalTokens += result.inputTokens + result.outputTokens;
+  for (const [id, decision] of result.decisions) {
+    const { task, key } = pending.get(id);
+    const { entry, evidence } = task;
+    stats.reviewed++;
+    stats[decision.verdict]++;
+    report.audit.textScreenIds.push(digest(id));
+    if (decision.verdict === 'potential') task.rank += 8;
+    if (decision.verdict !== 'irrelevant') evidence.textScreen = { key, verdict: decision.verdict };
+    else if (!task.prepareFromSource && entry.item.media_type === 'IMAGE'
+        && evidence.availableAssetCount === 1 && evidence.assetCount === 1 && evidence.imageCount === 1
+        && evidence.ocrText.length >= 24 && evidence.ocrText.length < config.mediaOcrMaxTextChars
+        && entry.item.caption.length < 3900
+        && ['no-concrete-offer','general-recommendation'].includes(options.evidenceReason?.(entry, evidence))) {
+      task.screenedOut = true;
+      stats.closed++;
+    }
+  }
+  if (result.halted) {
+    stats.haltReason = result.haltReason;
+    if (result.error?.phase === 'admission') report.modelHold = holdReason(result.error.reason);
+    else if (result.error) {
+      // No retry on an ambiguous delivery. Reuse the evidence cache's
+      // provider hold so the next run sees it before issuing more calls.
+      return { haltBatch: true, code: result.error.code, message: 'instagram-text-provider-error',
+        retryAt: modelRetryTime(now, context.startedAt, result.error.retryAfterMs) };
+    } else if (result.haltReason !== 'deadline') report.modelHold = 'invalid-text-response';
+  }
+}
+
 export async function enrichInstagramGraphMedia(entries, config, now = new Date(), options = {}) {
   const backlog = mergeMediaBacklog(Array.isArray(entries) ? entries : [], options.backlog, now, config.maxOrganicAgeWithExpiryDays);
   const safeEntries = backlog.entries;
@@ -876,6 +986,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   ]));
   const reuseText = new Set();
   const prioritize = options.prioritizeOffers === true;
+  const all = config.mediaProcessAll === true;
   const startedAt = Date.now();
   const deadline = options.deadline ?? startedAt + 8 * 60000;
   const pendingIds = new Set(safeEntries.map(entry => mediaId(entry?.item)));
@@ -894,7 +1005,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     aiCalls: 0,
     analysisConcurrency: Math.max(1, Math.min(2, Math.floor(Number(config.mediaOcrConcurrency) || 1))),
     tesseractTimeoutMs: Math.max(1, Number(config.mediaTesseractTimeoutMs || config.ocrTimeoutMs || 30000)),
-    aiConcurrency: Math.max(1, Number(config.mediaLlmConcurrency || 1)),
+    aiConcurrency: all ? 1 : Math.max(1, Number(config.mediaLlmConcurrency || 1)),
     visionDetail: cleanText(config.mediaVisionDetail, 20) || 'high',
     visionMaxImages: Math.max(1, Number(config.mediaVisionMaxImagesPerPost || 1)),
     visionCalls: 0,
@@ -936,6 +1047,12 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     mediaRefreshBlocked: false,
     extraOcrSkippedForSize: 0,
   };
+  if (all) {
+    audit.textScreenIds = [];
+    report.textScreen = { calls:0, reviewed:0, reused:0, potential:0, irrelevant:0, unsure:0,
+      inputTokens:0, outputTokens:0, closed:0 };
+    report.modelHold = null;
+  }
   const localReview = config.mediaLocalReview === true && prioritize && mediaAnalysisEnabled;
   const screen = localReview ? screenMediaQueue({
     entries:safeEntries, previous:Array.isArray(options.backlog) ? options.backlog : [],
@@ -945,6 +1062,10 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   }) : null;
   const finishedHere = entry => screen?.closed.has(mediaId(entry.item));
   const finish = () => {
+    if (all) {
+      report.totalModelCalls = report.aiCalls + report.textScreen.calls;
+      report.evaluationProfile = INSTAGRAM_EVALUATION_EXECUTION_PROFILE;
+    }
     const pending = saveMediaBacklog(safeEntries, cache, now, config, options.shouldAnalyzeEntry,
       entry => !finishedHere(entry) && entryMediaPriority(entry, now) > -1000);
     if (screen) {
@@ -1014,7 +1135,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     const aiRetryReady = (cached?.aiError || cached?.aiPending) && !circuit
       && now.getTime() >= (finiteDateMs(cached.aiFailure?.retryAt) || finiteDateMs(cached.analyzedAt) + 30 * 60 * 1000);
-    const aiRetryDue = aiRetryReady && llmConfigured && config.mediaLlmMaxCallsPerRun > 0;
+    const aiRetryDue = aiRetryReady && llmConfigured && (all || config.mediaLlmMaxCallsPerRun > 0);
     if (aiRetryReady && !aiRetryDue) report.aiRetryBudgetDeferred += 1;
     const ocrRetryDue = cached && !cached.ai?.isDeal && Array.isArray(cached.warnings) && cached.warnings.some((warning) => /tesseract timeout/i.test(warning))
       && now.getTime() - finiteDateMs(cached.analyzedAt) >= 6 * 60 * 60 * 1000;
@@ -1070,7 +1191,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   }));
   const ranked = uncached.sort((left, right) => scores.get(right) - scores.get(left));
   const { planned, standbyOrder, prioritySlots, oldest } = planMediaSelection({
-    ranked, now, maxPosts: config.mediaMaxPostsPerRun, reusableOcr,
+    ranked, now, maxPosts: all ? ranked.length : config.mediaMaxPostsPerRun, reusableOcr,
     maxAgeDays: config.maxOrganicAgeWithExpiryDays,
   });
   const standby = new Set(report.ocrAvailable ? standbyOrder : []);
@@ -1087,7 +1208,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             ? false : config.mediaOcrEnabled,
         }, { tools, fetchImpl: options.mediaFetchImpl, execFileImpl: options.execFileImpl, deferVision, localOcr,
           previousEvidence: savedOcr || previousEvidence.get(mediaId(entry.item)), now,
-          deadline: extending ? deadline : undefined,
+          deadline: extending || all ? deadline : undefined,
           identityConfig: config, identityContext: entry.context });
       } catch (error) {
         return { errors: [cleanText(error?.message || error, 160)] };
@@ -1095,7 +1216,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     };
     let result = await analyze();
     if (!extending && !result.mediaRetryAt && !report.mediaRefreshBlocked && !report.providerPaused
-      && options.refreshMediaItem && report.mediaRefreshAttempts < 4 && Date.now() < deadline
+      && options.refreshMediaItem && (all ? options.canRefreshMedia?.() !== false : report.mediaRefreshAttempts < 4)
+      && Date.now() < deadline
       && (result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) {
       report.mediaRefreshAttempts += 1;
       try {
@@ -1160,7 +1282,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   };
 
   const classify = options.classifyOcr || classifyInstagramOcrWithOpenAI;
-  let remainingAiCalls = config.mediaLlmMaxCallsPerRun;
+  // One individual review at most per distinct eligible post.
+  let remainingAiCalls = all ? planned.length : config.mediaLlmMaxCallsPerRun;
   const aiTasks = [];
   const admit = async (entry, result, extending = false) => {
     let visionImages = (result.visionImages || []).map(safeInputImage).filter(Boolean)
@@ -1211,6 +1334,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       || canUseVision;
     const highIntent = (prioritize && rank >= 8) || foodDrinkText(`${caption} ${evidence.ocrText} ${entry?.context?.account?.category || ''}`)
       || obviousDealText(`${caption} ${evidence.ocrText}`);
+    const evaluate = all || highIntent;
     const passesCollectorGate = typeof options.shouldClassifyEvidence !== 'function'
       || options.shouldClassifyEvidence({
         entry,
@@ -1224,10 +1348,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     // Keep at most the original number of prepared inputs. A concrete
     // benefit found late in OCR can displace a weaker, as yet UNSENT task.
     let replace = -1;
-    if (prioritize && !extending && !remainingAiCalls && rank >= 6) {
+    if (!all && prioritize && !extending && !remainingAiCalls && rank >= 6) {
       for (let i = 0; i < aiTasks.length; i++) {
         if (aiTasks[i].rank < (replace < 0 ? rank : aiTasks[replace].rank)) replace = i;
       }
+    }
+    if (all && needsEvidenceClassification && !hasClassifiableEvidence && !result.reusedAi
+        && (!evidence.imageCount && !evidence.videoFrameCount || evidence.errors.length)) {
+      // Empty or interrupted media reads cannot settle the item.
+      evidence.retryableFailure = true;
     }
     if (evidence.retryableFailure || evidence.mediaRetryAt) {
       evidence.retryableFailure = true;
@@ -1239,12 +1368,12 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && !passesCollectorGate) {
       report.aiSkippedUnrecoverable += 1;
     } else if (report.llmConfigured && result.reusedAi && !circuit && passesCollectorGate
-        && needsEvidenceClassification && highIntent && sameMediaIdentity(previousEvidence.get(id), evidence)) {
+        && needsEvidenceClassification && evaluate && sameMediaIdentity(previousEvidence.get(id), evidence)) {
       Object.assign(evidence, result.reusedAi);
       sealMediaDecision(evidence);
       audit.contentReusedIds.push(digest(id));
     } else if (!extending && report.llmConfigured && (remainingAiCalls > 0 || replace >= 0)
-        && hasClassifiableEvidence && needsEvidenceClassification && highIntent) {
+        && hasClassifiableEvidence && needsEvidenceClassification && evaluate) {
       if (Date.now() >= deadline) {
         evidence.aiPending = true;
         report.runtimeDeferred += 1;
@@ -1270,9 +1399,9 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
           aiTasks.push({ entry, evidence, visionImages, prepareFromSource: result.visionDeferred, rank });
         } else evidence.aiPending = true;
       }
-    } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && !highIntent) {
+    } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && !evaluate) {
       report.aiSkippedLowIntent += 1;
-    } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && passesCollectorGate && highIntent && (extending || remainingAiCalls === 0)) {
+    } else if (report.llmConfigured && hasClassifiableEvidence && needsEvidenceClassification && passesCollectorGate && evaluate && (extending || remainingAiCalls === 0)) {
       const savedOcr = reusableOcr.get(mediaId(entry.item));
       if (savedOcr) {
         entry.item._mediaEvidence = savedOcr;
@@ -1285,44 +1414,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   }
 
   const analysisStartedAt = Date.now();
-  // Bound the lifetime of downloaded originals to one OCR worker batch. Admission
-  // stays in rank order even when the extracts finish out of order.
-  let slot = 0;
-  while (slot < planned.length) {
-    const batch = [];
-    while (slot < planned.length && batch.length < report.analysisConcurrency) {
-      let entry = planned[slot];
-      const saved = reusableOcr.get(mediaId(entry.item));
-      // Earlier items may consume the last AI slot in admit(). Settle
-      // them first so a cached retry never occupies a slot it cannot use.
-      if (saved && remainingAiCalls > 0 && batch.length >= remainingAiCalls) break;
-      const exploration = slot++ >= prioritySlots;
-      if (saved && remainingAiCalls === 0) {
-        entry.item._mediaEvidence = saved;
-        report.aiRetryBudgetDeferred += 1;
-        if (!standby.size || Date.now() >= deadline) continue;
-        entry = exploration ? oldest.find(row => standby.has(row)) : standby.values().next().value;
-        standby.delete(entry);
-        report.ocrSlotsRecovered += 1;
-      }
-      batch.push(entry);
-    }
-    if (!batch.length) break;
-    selected.push(...batch);
-    const results = await Promise.all(batch.map(row=>analyze(row)));
-    try {
-      for (let j = 0; j < batch.length; j += 1) {
-        if (results[j]) await admit(batch[j], results[j]);
-      }
-    } finally {
-      await Promise.all(results.map(result => result?.dispose?.()));
-    }
-  }
-  report.selected = selected.length;
-  report.analysisWallTimeMs = Date.now() - analysisStartedAt;
-
-  if (prioritize) aiTasks.sort((a, b) => b.rank - a.rank);
-  // A single extra OCR worker may use local idle time during a serial
+  // In legacy bounded mode one extra OCR worker may use local idle time during a serial
   // model call. Hold the full worst-case download cost of ALL remaining
   // evidence preparations, including refreshed galleries. Never use a
   // pre-reserved model slot or issue a Graph refresh in the extra lane.
@@ -1371,122 +1463,241 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     } finally { report.analysisWallTimeMs += Date.now()-start; }
   };
   let aiInProgress=false;
-  const aiStartedAt = Date.now();
-  await mapWithConcurrency(aiTasks, report.aiConcurrency, async ({ entry, evidence, visionImages, prepareFromSource },index) => {
-    const canStart = () => {
-      if (Date.now() >= deadline) { evidence.aiPending = true; report.runtimeDeferred += 1; return false; }
-      if (!circuit) return true;
-      report.aiSkippedCircuitOpen += 1;
-      evidence.aiError = circuit.message;
-      evidence.aiFailure = circuit;
-      return false;
-    };
-    if (!canStart()) return;
-    if (prepareFromSource) {
-      if (report.providerPaused) { evidence.aiPending = true; return; }
-      const cachedOcr = reusableOcr.get(mediaId(entry.item));
-      let prepared;
-      try {
-        prepared = await readMedia(entry, { ...config, mediaVisionEnabled: true }, cachedOcr);
-      } catch (error) {
-        prepared = { errors: [cleanText(error?.message || error, 160)] };
-      }
-      visionImages = (prepared.visionImages || []).map(safeInputImage).filter(Boolean)
-        .slice(0, config.mediaVisionMaxImagesPerPost || 3);
-      evidence.visionImageCount = visionImages.length;
-      for (const key of ['assetCount', 'availableAssetCount', 'imageCount', 'videoFrameCount', 'downloadAttempts', 'downloadRetries']) {
-        evidence[key] = Number(prepared[key] || 0);
-      }
-      report.downloadAttempts += evidence.downloadAttempts;
-      report.downloadRetries += evidence.downloadRetries;
-      evidence.errors = (prepared.errors || []).slice(0, 5);
-      evidence.warnings = (prepared.warnings || []).slice(0, 5);
-      report.errors.push(...evidence.errors);
-      report.warnings.push(...evidence.warnings);
-      evidence.retryableFailure = retryableMediaEvidence(evidence);
-      if (evidence.retryableFailure) report.retryableFailures += 1;
-      if (visionImages.length) report.withVisionImages += 1;
-      if (prepared.mediaRetryAt) {
-        report.providerPaused = true;
-        evidence.mediaRetryAt = prepared.mediaRetryAt;
-        evidence.retryableFailure = true;
-      }
-      if (prepared.mediaIdentity) evidence.mediaIdentity = prepared.mediaIdentity;
-      else delete evidence.mediaIdentity;
-      const verified = cachedOcr?.mediaIdentity && sameMediaIdentity(cachedOcr, prepared);
-      if (!cachedOcr || (cachedOcr.mediaIdentity ? !verified : !reusableOcrEvidence(cachedOcr, entry.item, now))) {
-        if (cachedOcr) reuseText.delete(mediaId(entry.item));
-        evidence.ocrText = cleanText(prepared.ocrText, config.mediaOcrMaxTextChars);
-        evidence.ocrAnalyzedAt = prepared.ocrAnalyzedAt || now.toISOString();
-        evidence.contentKey = mediaContentKey(entry.item);
-        // Re-run the normal collector and intent gates on changed media next time.
-        if (cachedOcr) { evidence.aiPending = true; return; }
-      }
-      if (evidence.retryableFailure) { evidence.aiPending = true; return; }
-      evidence.contentKey = mediaContentKey(entry.item);
-      evidence.contextKey = contextKey(entry);
-      // Preserve text-only recovery when the original was successfully reread
-      // and the previous evidence did not depend on usable vision inputs.
-      const readableTextOnly = cachedOcr && !cachedOcr.visionImageCount && !evidence.retryableFailure
-        && (prepared.imageCount > 0 || prepared.videoFrameCount > 0)
-        && evidence.ocrText.length >= config.mediaLlmMinOcrChars;
-      if (!visionImages.length && !readableTextOnly) { evidence.aiPending = true; return; }
-      if (!canStart()) return;
+  async function classifyGroup(group) {
+    const aiStartedAt = Date.now();
+    if (all && group.length && !circuit && !report.modelHold && !report.textScreen.haltReason) {
+      const hold = await screenTaskGroup(group, { config, options, report, screen, now, digest,
+        deadline, reusableOcr, startedAt: options.clockStart ?? startedAt });
+      if (hold) { circuit = hold; report.aiCircuit = hold; }
     }
-    report.aiCalls += 1;
-    audit.aiCallIds.push(digest(mediaId(entry.item)));
-    if (visionImages.length) report.visionCalls += 1;
-    const requestStartedAt = Date.now();
-    try {
-      const response = classify({ caption: entry.item.caption, ocrText: evidence.ocrText, visionImages }, config, {
-        fetchImpl: options.openAiFetchImpl,
-      });
-      if (config.mediaAdaptiveOcr === true && report.aiConcurrency===1 && report.analysisConcurrency===2) {
-        aiInProgress = true;
-        reserve = futureCost(index);
-        // Immediately rejected calls must publish their hold before any
-        // extra work. A result in flight is always joined before saving.
-        if (!activeExtra && !extraError) {
-          activeExtra = new Promise(resolve=>setImmediate(resolve)).then(()=>drainExtra(true))
-            .catch(error=>{extraError=error;}).finally(()=>{activeExtra=null;});
-        }
-      }
-      evidence.ai = await response;
-      sealMediaDecision(evidence);
-      report.inputTokens += Math.max(0, Number(evidence.ai?.usage?.inputTokens || 0));
-      report.outputTokens += Math.max(0, Number(evidence.ai?.usage?.outputTokens || 0));
-      report.totalTokens += Math.max(0, Number(evidence.ai?.usage?.totalTokens || 0));
-      if (evidence.ai?.isDeal
-          && evidence.ai.confidence >= config.mediaLlmMinConfidence
-          && evidence.ai.exclusion === 'none'
-          && cleanText(evidence.ai.offerText, 500)) {
-        report.aiAccepted += 1;
-      }
-    } catch (error) {
-      evidence.aiError = cleanText(error?.message || error, 160);
-      evidence.aiFailure = {
-        message: evidence.aiError,
-        code: error?.code || 'unclassified',
-        haltBatch: error?.haltBatch === true,
-        retryAt: new Date(+now + Math.max(0, Date.now() - startedAt)
-          + (Number(error?.retryAfterMs) || 30 * 60 * 1000)).toISOString(),
+    if (prioritize) group.sort((a, b) => b.rank - a.rank);
+    await mapWithConcurrency(group, report.aiConcurrency, async ({ entry, evidence, visionImages, prepareFromSource, screenedOut },index) => {
+      if (screenedOut) return;
+      const canStart = () => {
+        if (Date.now() >= deadline) { evidence.aiPending = true; report.runtimeDeferred += 1; return false; }
+        if (report.modelHold) { evidence.aiPending = true; return false; }
+        if (!circuit) return true;
+        report.aiSkippedCircuitOpen += 1;
+        evidence.aiError = circuit.message;
+        evidence.aiFailure = circuit;
+        return false;
       };
-      if (evidence.aiFailure.haltBatch) { circuit = evidence.aiFailure; report.aiCircuit = circuit; }
-      report.errors.push(evidence.aiError);
-    } finally {
-      aiInProgress=false;
-      const requestTimeMs = Date.now() - requestStartedAt;
-      report.aiTotalRequestTimeMs += requestTimeMs;
-      report.aiMaxRequestTimeMs = Math.max(report.aiMaxRequestTimeMs, requestTimeMs);
+      if (!canStart()) return;
+      if (prepareFromSource) {
+        if (report.providerPaused) { evidence.aiPending = true; return; }
+        const cachedOcr = reusableOcr.get(mediaId(entry.item));
+        let prepared;
+        try {
+          prepared = await readMedia(entry, { ...config, mediaVisionEnabled: true }, cachedOcr);
+        } catch (error) {
+          prepared = { errors: [cleanText(error?.message || error, 160)] };
+        }
+        if (prepared.runtimeDeferred) {
+          report.runtimeDeferred++;
+          report.downloadAttempts += Number(prepared.downloadAttempts || 0);
+          report.downloadRetries += Number(prepared.downloadRetries || 0);
+          evidence.aiPending = true;
+          return;
+        }
+        visionImages = (prepared.visionImages || []).map(safeInputImage).filter(Boolean)
+          .slice(0, config.mediaVisionMaxImagesPerPost || 3);
+        evidence.visionImageCount = visionImages.length;
+        for (const key of ['assetCount', 'availableAssetCount', 'imageCount', 'videoFrameCount', 'downloadAttempts', 'downloadRetries']) {
+          evidence[key] = Number(prepared[key] || 0);
+        }
+        report.downloadAttempts += evidence.downloadAttempts;
+        report.downloadRetries += evidence.downloadRetries;
+        evidence.errors = (prepared.errors || []).slice(0, 5);
+        evidence.warnings = (prepared.warnings || []).slice(0, 5);
+        report.errors.push(...evidence.errors);
+        report.warnings.push(...evidence.warnings);
+        evidence.retryableFailure = retryableMediaEvidence(evidence);
+        if (evidence.retryableFailure) report.retryableFailures += 1;
+        if (visionImages.length) report.withVisionImages += 1;
+        if (prepared.mediaRetryAt) {
+          report.providerPaused = true;
+          evidence.mediaRetryAt = prepared.mediaRetryAt;
+          evidence.retryableFailure = true;
+        }
+        if (prepared.mediaIdentity) evidence.mediaIdentity = prepared.mediaIdentity;
+        else delete evidence.mediaIdentity;
+        const verified = cachedOcr?.mediaIdentity && sameMediaIdentity(cachedOcr, prepared);
+        if (!cachedOcr || (cachedOcr.mediaIdentity ? !verified : !reusableOcrEvidence(cachedOcr, entry.item, now))) {
+          if (cachedOcr) reuseText.delete(mediaId(entry.item));
+          evidence.ocrText = cleanText(prepared.ocrText, config.mediaOcrMaxTextChars);
+          evidence.ocrAnalyzedAt = prepared.ocrAnalyzedAt || now.toISOString();
+          evidence.contentKey = mediaContentKey(entry.item);
+          // Re-run the normal collector and intent gates on changed media next time.
+          if (cachedOcr) { evidence.aiPending = true; return; }
+        }
+        if (evidence.retryableFailure) { evidence.aiPending = true; return; }
+        evidence.contentKey = mediaContentKey(entry.item);
+        evidence.contextKey = contextKey(entry);
+        // Preserve text-only recovery when the original was successfully reread
+        // and the previous evidence did not depend on usable vision inputs.
+        const readableTextOnly = cachedOcr && !cachedOcr.visionImageCount && !evidence.retryableFailure
+          && (prepared.imageCount > 0 || prepared.videoFrameCount > 0)
+          && evidence.ocrText.length >= config.mediaLlmMinOcrChars;
+        if (!visionImages.length && !readableTextOnly) { evidence.aiPending = true; return; }
+        if (!canStart()) return;
+      }
+      report.aiCalls += 1;
+      audit.aiCallIds.push(digest(mediaId(entry.item)));
+      if (visionImages.length) report.visionCalls += 1;
+      const requestStartedAt = Date.now();
+      try {
+        const runConfig = all ? { ...config, mediaLlmTimeoutMs: Math.max(1,
+          Math.min(config.mediaLlmTimeoutMs || OPENAI_MODEL_TIMEOUT_MS, deadline - Date.now())) } : config;
+        const response = classify({ caption: entry.item.caption, ocrText: evidence.ocrText, visionImages }, runConfig, {
+          fetchImpl: options.openAiFetchImpl,
+          ...(all && {budgetOptions: instagramProfile}),
+        });
+        if (!all && config.mediaAdaptiveOcr === true && report.aiConcurrency===1 && report.analysisConcurrency===2) {
+          aiInProgress = true;
+          reserve = futureCost(index);
+          // Immediately rejected calls must publish their hold before any
+          // extra work. A result in flight is always joined before saving.
+          if (!activeExtra && !extraError) {
+            activeExtra = new Promise(resolve=>setImmediate(resolve)).then(()=>drainExtra(true))
+              .catch(error=>{extraError=error;}).finally(()=>{activeExtra=null;});
+          }
+        }
+        evidence.ai = await response;
+        sealMediaDecision(evidence);
+        report.inputTokens += Math.max(0, Number(evidence.ai?.usage?.inputTokens || 0));
+        report.outputTokens += Math.max(0, Number(evidence.ai?.usage?.outputTokens || 0));
+        report.totalTokens += Math.max(0, Number(evidence.ai?.usage?.totalTokens || 0));
+        if (evidence.ai?.isDeal
+            && evidence.ai.confidence >= config.mediaLlmMinConfidence
+            && evidence.ai.exclusion === 'none'
+            && cleanText(evidence.ai.offerText, 500)) {
+          report.aiAccepted += 1;
+        }
+      } catch (error) {
+        if (all && error instanceof AiCreditDeferred && error.phase === 'admission') {
+          report.modelHold = holdReason(error.budgetReason);
+          report.aiCalls--;
+          audit.aiCallIds.pop();
+          if (visionImages.length) report.visionCalls--;
+          evidence.aiPending = true;
+          return;
+        }
+        evidence.aiError = all ? 'instagram-media-model-error' : cleanText(error?.message || error, 160);
+        evidence.aiFailure = {
+          message: evidence.aiError,
+          code: (all ? error?.instagramCode : error?.code) || 'unclassified',
+          haltBatch: all || error?.haltBatch === true,
+          retryAt: all ? modelRetryTime(now, options.clockStart ?? startedAt, error?.retryAfterMs)
+            : new Date(+now + Math.max(0, Date.now() - startedAt)
+              + (Number(error?.retryAfterMs) || 30 * 60 * 1000)).toISOString(),
+        };
+        if (evidence.aiFailure.haltBatch) { circuit = evidence.aiFailure; report.aiCircuit = circuit; }
+        report.errors.push(evidence.aiError);
+      } finally {
+        aiInProgress=false;
+        const requestTimeMs = Date.now() - requestStartedAt;
+        report.aiTotalRequestTimeMs += requestTimeMs;
+        report.aiMaxRequestTimeMs = Math.max(report.aiMaxRequestTimeMs, requestTimeMs);
+      }
+    });
+    report.aiWallTimeMs += Date.now() - aiStartedAt;
+    group.length = 0;
+    if (all) {
+      if (report.modelHold || circuit) remainingAiCalls = 0;
+      return;
     }
-  });
-  report.aiWallTimeMs = Date.now() - aiStartedAt;
 
-  // The ordinary model lane has returned. No future reads need reserving.
-  await activeExtra;
-  if (extraError) throw extraError;
-  reserve = 0;
-  await drainExtra(false);
+    // The ordinary model lane has returned. No future reads need reserving.
+    await activeExtra;
+    if (extraError) throw extraError;
+    reserve = 0;
+    await drainExtra(false);
+  }
+
+  let slot = 0;
+  async function readNext(workers) {
+    const batch = [];
+    while (slot < planned.length && batch.length < workers) {
+      let entry = planned[slot];
+      const saved = reusableOcr.get(mediaId(entry.item));
+      // Earlier items may consume the last AI slot in admit(). Settle
+      // them first so a cached retry never occupies a slot it cannot use.
+      if (saved && remainingAiCalls > 0 && batch.length >= remainingAiCalls) break;
+      const exploration = slot++ >= prioritySlots;
+      if (saved && remainingAiCalls === 0) {
+        entry.item._mediaEvidence = saved;
+        report.aiRetryBudgetDeferred += 1;
+        if (!standby.size || Date.now() >= deadline) continue;
+        entry = exploration ? oldest.find(row => standby.has(row)) : standby.values().next().value;
+        standby.delete(entry);
+        report.ocrSlotsRecovered += 1;
+      }
+      batch.push(entry);
+    }
+    if (!batch.length) return;
+    selected.push(...batch);
+    const results = await Promise.all(batch.map(row=>analyze(row)));
+    try {
+      for (let j = 0; j < batch.length; j += 1) {
+        if (results[j]?.runtimeDeferred) {
+          report.runtimeDeferred++;
+          report.downloadAttempts += Number(results[j].downloadAttempts || 0);
+          report.downloadRetries += Number(results[j].downloadRetries || 0);
+        } else if (results[j]) await admit(batch[j], results[j]);
+      }
+    } finally {
+      await Promise.all(results.map(result => result?.dispose?.()));
+    }
+  }
+
+  if (!all) {
+    while (slot < planned.length) await readNext(report.analysisConcurrency);
+    report.analysisWallTimeMs = Date.now() - analysisStartedAt;
+    await classifyGroup(aiTasks);
+  } else {
+    // Group size only bounds what the classifier owns at once. During
+    // model latency one worker can read ahead. The other network slot
+    // remains reserved for an individual review's original-media refresh.
+    // Backpressure is on buffered image bytes, never on posts per run.
+    const readable = () => slot < planned.length && !report.providerPaused && Date.now() < deadline;
+    const readTimed = async workers => {
+      const start = Date.now();
+      await readNext(workers);
+      report.analysisWallTimeMs += Date.now() - start;
+    };
+    const size = t => t.visionImages.reduce((n, image) => n + Buffer.byteLength(image), 0);
+    while (readable() || aiTasks.length) {
+      while (readable() && aiTasks.length < 16) await readTimed(report.analysisConcurrency);
+      if (!aiTasks.length) break;
+      if (report.modelHold || circuit || Date.now() >= deadline) {
+        for (const { evidence } of aiTasks) evidence.aiPending = true;
+        if (Date.now() >= deadline) report.runtimeDeferred += aiTasks.length;
+        aiTasks.length = 0;
+        remainingAiCalls = 0;
+        continue;
+      }
+      const group = aiTasks.splice(0, 16);
+      let inFlight = true;
+      const classifyReady = classifyGroup(group).finally(() => { inFlight = false; });
+      const readAhead = async () => {
+        await new Promise(resolve => setImmediate(resolve));
+        let bytes = aiTasks.reduce((n, t) => n + size(t), 0);
+        while (report.analysisConcurrency === 2 && inFlight && readable() && !circuit && !report.modelHold
+          && bytes < 128 * 1024 * 1024) {
+          const prior = aiTasks.length, analyzed = report.analyzed;
+          await readTimed(1);
+          if (aiTasks.length > prior) bytes += size(aiTasks.at(-1));
+          report.extraDuringAi += report.analyzed - analyzed;
+        }
+      };
+      // Always join both lanes before another selection or a state write.
+      const settled = await Promise.allSettled([classifyReady, readAhead()]);
+      for (const result of settled) if (result.status === 'rejected') throw result.reason;
+      if (prioritize) aiTasks.sort((a,b) => b.rank - a.rank);
+    }
+    if (report.providerPaused) report.providerDeferred = planned.length - slot;
+    else report.runtimeDeferred += planned.length - slot;
+  }
   report.selected = selected.length;
 
   for (const entry of selected) {
@@ -1521,6 +1732,6 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
   report.warningCounts = warningCounts;
   report.errors = [...new Set(report.errors.filter(Boolean))].slice(0, 20);
   report.warnings = [...new Set(report.warnings.filter(Boolean))].slice(0, 20);
-  report.status = report.errors.length || report.aiCircuit ? 'degraded' : 'ok';
+  report.status = report.errors.length || report.aiCircuit || report.modelHold ? 'degraded' : 'ok';
   return finish();
 }

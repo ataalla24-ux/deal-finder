@@ -19,7 +19,7 @@ export function reportInstagramWeek(args,{cwd=root,now=Date.now()}={}) {
     || v.ref.includes('..')) throw Error('Invalid start or ref');
   const end=start+7*day;
   const git=(args,allow=false)=>execFileSync('git',['--no-replace-objects',...args],{
-    cwd,encoding:'utf8',timeout:30000,maxBuffer:16*1024*1024,stdio:['ignore','pipe','ignore'],
+    cwd,encoding:'utf8',timeout:30000,maxBuffer:64*1024*1024,stdio:['ignore','pipe','ignore'],
     env:{...process.env,GIT_NO_LAZY_FETCH:allow?'0':'1',GIT_TERMINAL_PROMPT:'0',
       GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_0:'gc.auto',GIT_CONFIG_VALUE_0:'0',
       GIT_CONFIG_KEY_1:'maintenance.auto',GIT_CONFIG_VALUE_1:'false'},

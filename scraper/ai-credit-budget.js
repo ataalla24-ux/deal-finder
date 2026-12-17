@@ -24,6 +24,7 @@ const ASTRA_PROFILE = 'astra-deal-enrichment';
 const CHAT = 'https://api.openai.com/v1/chat/completions';
 const RESPONSES = OPENAI_RESPONSES_URL;
 export const LIVE_DEAL_REVIEW_EXECUTION_PROFILE = 'live-deal-review';
+export const INSTAGRAM_EVALUATION_EXECUTION_PROFILE = 'instagram-evaluation';
 export const DEAL_IMAGE_GENERATION_URL = 'https://api.openai.com/v1/images/generations';
 export const DEAL_IMAGE_GENERATION_MODEL = 'gpt-image-2.6-sunburst';
 export const OPENAI_MODEL_TIMEOUT_MS = 110000;
@@ -60,11 +61,11 @@ export class AiCreditDeferred extends Error {
   }
 }
 const paused = (reason, phase) => new AiCreditDeferred(reason, phase);
-// Only this bounded, background field-verification workload uses the lighter
-// execution setting. Models, admission, reservations and token caps stay shared.
+// The lighter setting is scoped to the live background review and the two
+// Instagram evaluation schemas. Admission and token limits stay shared.
 export function executionProfileSettings(executionProfile = 'default') {
   if (executionProfile === 'default') return { executionProfile, reasoningEffort: 'max', reasoningMode: 'pro' };
-  if (executionProfile === LIVE_DEAL_REVIEW_EXECUTION_PROFILE) {
+  if (executionProfile === LIVE_DEAL_REVIEW_EXECUTION_PROFILE || executionProfile === INSTAGRAM_EVALUATION_EXECUTION_PROFILE) {
     return { executionProfile, reasoningEffort: 'medium', reasoningMode: 'standard' };
   }
   throw paused('execution-profile-invalid');
@@ -193,6 +194,17 @@ export function prepareBudgetedRequest(url, init, { background = false, backgrou
     && (body?.model !== SOL || backgroundInput !== true || init.method !== 'POST'
       || String(url) === RESPONSES && background !== true)) {
     throw paused('execution-profile-outside-scope');
+  }
+  if (executionProfile === INSTAGRAM_EVALUATION_EXECUTION_PROFILE) {
+    const format = body?.text?.format;
+    const textScreen = format?.name === 'instagram_text_screen' && typeof body.input === 'string';
+    // The image classifier shares its response schema with TikTok.
+    const media = format?.name === 'social_media_deal_evidence' && Array.isArray(body.input)
+      && typeof body.instructions === 'string'
+      && body.instructions.startsWith('Classify public Instagram evidence for a Vienna deal-review queue.');
+    if (String(url) !== RESPONSES || init.method !== 'POST' || body?.model !== SOL || background || backgroundInput
+      || format?.type !== 'json_schema' || format.strict !== true || format.schema?.type !== 'object'
+      || !(textScreen || media)) throw paused('execution-profile-outside-scope');
   }
   if (!body || !Object.hasOwn(RATES, body.model) || body.tools?.length || body.functions?.length
     || body.function_call || body.previous_response_id || body.conversation || body.background || body.stream
@@ -412,6 +424,10 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
     const grantEndsAt = localLimits ? fundingPeriodEnd : Infinity;
     const deadline = background ? clock() + backgroundWait.timeoutMs : 0;
     if (background && deadline >= grantEndsAt) throw paused('background-period-ending');
+    // Retain the owner's organization guard. The ledger contains gross
+    // estimates, not provider charges net of subscriptions and credits.
+    if (executionProfile === INSTAGRAM_EVALUATION_EXECUTION_PROFILE
+      && policy.providerGuard.monthlyLimitUsd > 100) throw paused('instagram-provider-limit-invalid');
     const prepared = prepareFreeCreditCall(url, init, { background, executionProfile });
     const requestFingerprint = background
       ? createHash('sha256').update(prepared.init.body).digest('hex') : null;
@@ -526,9 +542,12 @@ export function createCreditBudget({ store, policy, clock = Date.now, request = 
         const input = background ? usage?.input_tokens : usage?.input_tokens ?? usage?.prompt_tokens;
         const output = background ? usage?.output_tokens : usage?.output_tokens ?? usage?.completion_tokens;
         const total = usage?.total_tokens;
-        const hasUsage = !background && !photoJob || [input, output, total].every(Number.isSafeInteger)
+        // Missing or malformed Instagram receipts must retain the full
+        // reservation. In particular, a zero receipt must not free money.
+        const instagram = prepared.executionProfile === INSTAGRAM_EVALUATION_EXECUTION_PROFILE;
+        const hasUsage = !background && !photoJob && !instagram || [input, output, total].every(Number.isSafeInteger)
           && input >= 0 && output >= 0 && total > 0 && total === input + output
-          && (!photoJob && payload.status !== 'completed' || input > 0 && output > 0);
+          && (!photoJob && !instagram && payload.status !== 'completed' || input > 0 && output > 0);
         if (background && !hasUsage && !backgroundReason) backgroundReason = 'background-response-invalid';
         const actual = !hasUsage ? null : prepared.modality === 'image'
           ? meteredImageUsageUsd(usage) : meteredUsageUsd(prepared.model, input, output);

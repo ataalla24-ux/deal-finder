@@ -39,3 +39,33 @@ for (const daily of [48, 96, 144]) {
   assert.equal(total, daily * 3, 'pacing can use the full approved budget across three days');
 }
 console.log('Instagram AI budget: rolling daily ceiling, two-hour pacing, restart/midnight/boundary/clock-skew and 72-hour capacity tests passed');
+
+// Only an explicit boolean can select all-eligible mode. Legacy capacity
+// remains the default for other callers, including bounded validation scans.
+for (const flag of [false, null, undefined, 'true', '1', 1, {}]) {
+  assert.deepEqual(check([row(1, 4)], { mediaProcessAll: flag }), check([row(1, 4)]));
+}
+const allEligible = { mediaProcessAll: true };
+const observed = [row(-1, 2), null, {}, row(0, -1), row(24, 700), row(3, 1100), row(0.5, 245)];
+const full = check(observed, allEligible);
+assert.deepEqual(full, {
+  retainedUsage: [row(3, 1100), row(0.5, 245), row(-1, 2)],
+  report: {
+    mode: 'all-eligible', usedBeforeRun: 1347, allowedThisRun: null,
+    maxPer24Hours: null, dailyRemaining: null,
+    pacingHours: null, maxPerPacingWindow: null,
+    usedInPacingWindow: null, pacingRemaining: null,
+    nextAvailableAt: null, limitReason: null,
+  },
+});
+assert.deepEqual(check(observed, { ...allEligible, mediaLlmMaxCallsPerDay: 0,
+  mediaLlmMaxCallsPerRun: 0, mediaLlmPacingHours: 24 }), full);
+assert.deepEqual(check(undefined, allEligible).retainedUsage, []);
+assert.equal(check(undefined, allEligible).report.usedBeforeRun, 0);
+const restarted = JSON.parse(JSON.stringify([...full.retainedUsage, row(0, 1366)]));
+assert.equal(check(restarted, allEligible).report.usedBeforeRun, 2713);
+assert.equal(check(restarted).report.usedBeforeRun, 2713);
+assert.equal(check(restarted).report.allowedThisRun, 0);
+assert.equal(check(restarted).report.limitReason, 'daily-limit');
+assert.equal(assessInstagramMediaBudget(restarted, allEligible, new Date(+now + 25 * HOUR)).report.usedBeforeRun, 0);
+console.log('Instagram all-eligible mode keeps usage history across restarts and restores bounded accounting on opt-out');

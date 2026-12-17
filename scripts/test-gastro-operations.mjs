@@ -53,3 +53,17 @@ test('broken inputs, failed collectors, idle media, late receipts and dated offe
     'review-unused-vision-capacity','no-media-progress','source-health','review-feed-expiry'])assert.ok(result.flags.includes(key),key);
   assert.doesNotMatch(JSON.stringify(result),/private|secret|test\.invalid/);
 });
+
+test('all-eligible counters exclude batching from individual work and omit prices and raw IDs',()=>{
+  const result=gastroOperations({now:new Date(end),meta:{generatedAt:new Date(end).toISOString(),
+    mediaClassificationBudget:{mode:'all-eligible',allowedThisRun:null,callsThisRun:8,limitReason:'instagram-provider-limit-invalid',private:'do-not-show'},
+    sources:{instagramGraph:{mediaEvidence:{aiCalls:5,totalModelCalls:8,aiRetryBudgetDeferred:4,
+      textScreen:{calls:3,reviewed:44,reused:2,private:'do-not-show'}}}}}});
+  assert.equal(result.media.aiAllowed,null);
+  assert.equal(result.media.aiCalls,5);
+  assert.equal(result.media.totalModelCalls,8);
+  assert.equal(result.media.textReviewed,44);
+  assert.ok(result.flags.includes('instagram-provider-limit-invalid'));
+  assert.ok(!result.flags.includes('review-unused-vision-capacity'));
+  assert.doesNotMatch(JSON.stringify(result),/do-not-show/);
+});

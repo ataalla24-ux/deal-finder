@@ -92,6 +92,7 @@ export function gastroWindow({feedback,candidateIndex,feed,start,end,now=end}) {
 export function gastroOperations({feedback,feed,candidateIndex,validity,sourceHealth,meta,state,web,now=new Date()}={}){
   const at=+now, flags=[], pool=state?.mediaBacklog, budget=meta?.mediaClassificationBudget;
   const media=meta?.sources?.instagramGraph?.mediaEvidence;
+  const allEligible=budget?.mode==='all-eligible';
   const age=Array.isArray(pool)?pool.filter(r=>ts(r?.mediaQueuedAt)<=at-24*hour).length:null;
   const health=rows(sourceHealth?.sources).filter(r=>r?.lastRun);
   const metrics={measured:health.length,failed:0,partial:0,stale:0,zeroDelivery:0};
@@ -118,11 +119,15 @@ export function gastroOperations({feedback,feed,candidateIndex,validity,sourceHe
   if(age>0)flags.push('aged-media');
   if(pool?.length&&!fresh)flags.push('check-media-run');
   if(pool?.length&&fresh&&media?.eligible>0&&media.analyzed===0&&!media.cached)flags.push('no-media-progress');
-  if(fresh&&budget?.allowedThisRun>budget?.callsThisRun&&media?.aiRetryBudgetDeferred>0)
+  if(allEligible&&fresh&&budget.limitReason==='instagram-provider-limit-invalid')flags.push('instagram-provider-limit-invalid');
+  if(!allEligible&&fresh&&budget?.allowedThisRun>budget?.callsThisRun&&media?.aiRetryBudgetDeferred>0)
     flags.push('review-unused-vision-capacity');
   return {version:1,daily,fortnight,flags,sourceChecks:metrics,elapsedEndDates:ended,
     media:{open:n(pool?.length),over24h:age,fresh,postsFetched:n(meta?.freshPostsFetched),analyzed:n(media?.analyzed),
-      ocr:n(media?.withOcrText),cached:n(media?.cached),aiCalls:n(budget?.callsThisRun),aiAllowed:n(budget?.allowedThisRun)},
+      ocr:n(media?.withOcrText),cached:n(media?.cached),aiCalls:n(allEligible?media?.aiCalls:budget?.callsThisRun),
+      aiAllowed:n(budget?.allowedThisRun),
+      ...(allEligible && {mode:'all-eligible',totalModelCalls:n(media?.totalModelCalls),
+        textCalls:n(media?.textScreen?.calls),textReviewed:n(media?.textScreen?.reviewed),textReused:n(media?.textScreen?.reused)})},
     websites:{currentDay:website?.day===today,checked:n(website?.checked),readable:n(website?.readable),
       successfulReads:n(website?.totals?.successful),uniquePages:n(results?.urls),subpages:n(results?.children),
       unconfirmed:n(web?.unconfirmed?.length)},

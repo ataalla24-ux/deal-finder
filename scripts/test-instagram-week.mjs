@@ -135,3 +135,68 @@ test('a later Slack timestamp cannot earn an earlier decision, and no data is ex
   assert.equal(run([]).evidence.observed,false);
   assert.equal(run([]).totals.media.aiCalls,null);
 });
+
+test('weekly AI counts separate text batches from individual IDs and count tokens only once',()=>{
+  const legacy=report(), newer=report(day,'801');
+  newer.mediaClassificationBudget={mode:'all-eligible',callsThisRun:3};
+  Object.assign(newer.sources.instagramGraph.mediaEvidence,{
+    downloadAttempts:240,inputTokens:110,outputTokens:20,totalModelCalls:3,
+    textScreen:{calls:2,reviewed:19,reused:4,unsure:8,potential:10,irrelevant:1,
+      inputTokens:100,outputTokens:16,private:'private fixture'},
+  });
+  const result=run([legacy,newer,newer]);
+  assert.equal(result.evidence.invalidAudit,0);
+  assert.equal(result.totals.media.uniqueAi,1);
+  assert.equal(result.totals.media.aiCalls,2);
+  assert.equal(result.totals.media.totalModelCalls,4);
+  assert.equal(result.days[0].media.textCalls,null);
+  assert.equal(result.days[1].media.totalModelCalls,3);
+  assert.equal(result.totals.media.textCalls,2);
+  assert.equal(result.totals.media.textReviewed,19);
+  assert.equal(result.totals.media.textReused,4);
+  assert.equal(result.totals.media.inputTokens,110);
+  assert.equal(result.totals.media.outputTokens,20);
+  assert.doesNotMatch(JSON.stringify(result),/private fixture/);
+});
+
+test('step summary validates all-eligible batches, keeps old reports and excludes private values', async t=>{
+  const {mkdtemp,mkdir,copyFile,symlink,writeFile,readFile,rm}=await import('node:fs/promises');
+  const {spawnSync}=await import('node:child_process');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const {fileURLToPath}=await import('node:url');
+  const root=await mkdtemp(join(tmpdir(),'ig-summary-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  await mkdir(join(root,'scripts'));await mkdir(join(root,'docs'));
+  const cli=join(root,'scripts/verify-meta-instagram-report.mjs');
+  await copyFile(new URL('./verify-meta-instagram-report.mjs',import.meta.url),cli);
+  await symlink(fileURLToPath(new URL('../scraper/',import.meta.url)),join(root,'scraper'),'dir');
+  const summary=join(root,'summary');
+  const invoke=async data=>{
+    await writeFile(summary,'');
+    await writeFile(join(root,'docs/meta-instagram-report.json'),JSON.stringify(data));
+    const proc=spawnSync(process.execPath,[cli],{encoding:'utf8',env:{...process.env,GITHUB_STEP_SUMMARY:summary}});
+    return {status:proc.status,stderr:proc.stderr,summary:await readFile(summary,'utf8')};
+  };
+  const entry={status:'ok',configured:{instagramGraph:true},totalDeals:0,
+    sources:{instagramGraph:{fetched:0,errors:[],mediaEvidence:{aiCalls:1}}}};
+  const legacy=await invoke(entry);
+  assert.equal(legacy.status,0,legacy.stderr);
+  assert.match(legacy.summary,/AI pacing/);
+  entry.mediaClassificationBudget={mode:'all-eligible',callsThisRun:2,limitReason:'instagram-provider-limit-invalid',
+    secretAmount:'private fixture'};
+  const media=entry.sources.instagramGraph.mediaEvidence;
+  Object.assign(media,{downloadAttempts:420,totalModelCalls:2,
+    textScreen:{calls:1,reviewed:2,reused:1,potential:2,irrelevant:0,unsure:0,inputTokens:40,outputTokens:10},
+    audit:{aiCallIds:['a'.repeat(64)],textScreenIds:['b'.repeat(64),'c'.repeat(64)]}});
+  const pass=await invoke(entry);
+  assert.equal(pass.status,0,pass.stderr);
+  assert.match(pass.summary,/provider guard invalid/);
+  assert.match(pass.summary,/2 total/);
+  assert.doesNotMatch(pass.summary,/private fixture|AI pacing|[a-f0-9]{64}/);
+  media.totalModelCalls=1;
+  assert.equal((await invoke(entry)).status,1);
+  media.totalModelCalls=2;
+  media.audit.textScreenIds.pop();
+  assert.equal((await invoke(entry)).status,1);
+});

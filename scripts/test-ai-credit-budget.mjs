@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createCreditBudget, creditPeriodExposure, dailyCreditExposureUsd, isAstraEnrichmentActive, loadAiCreditPolicy, meteredUsageUsd, modelForTask, prepareBudgetedRequest, prepareFreeCreditCall, validateCreditPolicy, DEAL_IMAGE_GENERATION_MODEL, DEAL_IMAGE_GENERATION_URL, meteredImageUsageUsd } from '../scraper/ai-credit-budget.js';
 import { OPENAI_BACKGROUND_TIMEOUT_MS, OPENAI_LIVE_REVIEW_BACKGROUND_TIMEOUT_MS,
-  executionProfileSettings, LIVE_DEAL_REVIEW_EXECUTION_PROFILE } from '../scraper/ai-credit-budget.js';
+  executionProfileSettings, LIVE_DEAL_REVIEW_EXECUTION_PROFILE, INSTAGRAM_EVALUATION_EXECUTION_PROFILE } from '../scraper/ai-credit-budget.js';
 import { reconcileKnownOverrun } from './reconcile-openai-budget-20261120.mjs';
 import { requestOpenAi } from '../scraper/instagram-media-evidence.js';
 import { githubQuotaStore } from '../scraper/instagram-shared-quota.js';
@@ -1693,5 +1693,88 @@ test('admission, dispatch and settlement expose distinct sanitized failure phase
       await assert.rejects(run(url, init()), /runner-paused/);
       assert.equal(calls,1);
     }
+  }
+});
+
+const igProfile = { executionProfile: INSTAGRAM_EVALUATION_EXECUTION_PROFILE };
+const igNow = Date.parse('2026-12-17T20:00:00Z');
+const igRow = (id, usd, changes = {}) => ({ id, usd, at: igNow - 1, count: 1, status: 'settled', ...changes });
+const igLedger = (...rows) => ({ version: 1, creditPeriod: configured.periodId, reservations: rows, pausedUntil: 0 });
+const igInput = (media = false, changes = {}) => ({
+  method: 'POST', headers: {},
+  body: JSON.stringify({ model: 'gpt-6.2-sol', input: media ? [{ role: 'user', content: 'fixture' }] : '{"rows":[]}',
+    instructions: media ? 'Classify public Instagram evidence for a Vienna deal-review queue. Test' : 'Triage public Instagram captions',
+    text: { format: { type: 'json_schema', schema: { type: 'object' }, strict: true,
+      name: media ? 'social_media_deal_evidence' : 'instagram_text_screen' } }, ...changes }),
+});
+const igCost = prepareFreeCreditCall(responsesUrl, igInput(), igProfile).reservedUsd;
+test('Instagram text and media use the explicit Sol profile and preserve shared request ceilings', async () => {
+  assert.deepEqual(executionProfileSettings(igProfile.executionProfile), {
+    executionProfile: 'instagram-evaluation', reasoningEffort: 'medium', reasoningMode: 'standard',
+  });
+  for (const media of [false, true]) {
+    const store = memory(igLedger());
+    let calls = 0;
+    const run = createCreditBudget({ store, policy: configured, clock: () => igNow,
+      request: async (target, options) => {
+        calls++;
+        const body = JSON.parse(options.body);
+        const row = store.state.reservations.at(-1);
+        assert.equal(target, responsesUrl);
+        assert.equal(body.model, 'gpt-6.2-sol');
+        assert.equal(body.max_output_tokens, 8192);
+        assert.deepEqual(body.reasoning, { effort: 'medium', mode: 'standard' });
+        assert.equal(body.store, false);
+        assert.equal(body.service_tier, 'default');
+        assert.equal(row.status, 'reserved');
+        assert.equal(row.executionProfile, 'instagram-evaluation');
+        assert.equal(row.usd, prepareFreeCreditCall(target, igInput(media), igProfile).reservedUsd);
+        return successful();
+      } });
+    assert.equal((await run(responsesUrl, igInput(media), igProfile)).status, 200);
+    assert.equal(calls, 1);
+    assert.equal(store.state.reservations[0].status, 'settled');
+  }
+  assert.throws(() => prepareFreeCreditCall(responsesUrl, igInput(false, { max_output_tokens: 8193 }), igProfile), /output-limit/);
+});
+
+test('Instagram profile excludes chat, background, other modalities, TikTok and unrelated schemas', () => {
+  for (const [endpoint, body, options] of [
+    [url, igInput()], [DEAL_IMAGE_GENERATION_URL, igInput()], [responsesUrl, { ...igInput(), method: 'GET' }],
+    [responsesUrl, igInput(), { background: true }], [responsesUrl, igInput(false, { model: 'gpt-6.2-astra' })],
+    [responsesUrl, igInput(false, { text: undefined })], [responsesUrl, igInput(false, { input: [] })],
+    [responsesUrl, igInput(true, { instructions: 'Classify public TikTok evidence for a Vienna deal-review queue.' })],
+    [responsesUrl, igInput(false, { text: { format: { type: 'json_schema', name: 'other', strict: true, schema: { type: 'object' } } } })],
+  ]) assert.throws(() => prepareFreeCreditCall(endpoint, body, { ...igProfile, ...options }), /execution-profile-outside-scope/);
+});
+
+test('Instagram uses the 100 USD organization guard without treating advisory estimates as billed dollars', async () => {
+  const prior = [igRow('other', 112.704926),igRow('pending', 18.198258, {status:'reserved'})];
+  const store = memory(igLedger(...prior));
+  const run = createCreditBudget({store, policy:configured, clock:()=>igNow,request:successful});
+  assert.equal(configured.mode,'provider-enforced');
+  assert.equal(configured.providerGuard.monthlyLimitUsd,100);
+  await run(responsesUrl,igInput(),igProfile);
+  assert.deepEqual(store.state.reservations.slice(0,2),prior);
+  assert.equal(store.state.reservations[2].status,'settled');
+  for(const override of [{enforced:false},{autoReload:true},{monthlyLimitUsd:101},{paidBalanceAvailable:true}]) {
+    const policy = {...configured,providerGuard:{...configured.providerGuard,...override}};
+    const unsafe = createCreditBudget({store,policy,clock:()=>igNow,request:()=>assert.fail('provider guard')});
+    await assert.rejects(unsafe(responsesUrl,igInput(),igProfile),{code:'free_credit_budget_deferred',phase:'admission'});
+  }
+  assert.equal(store.state.reservations.length,3);
+});
+
+test('Instagram never releases dollars on an empty, inconsistent or zero usage receipt', async () => {
+  for (const usage of [undefined, {}, { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
+    { input_tokens: 20, output_tokens: 1, total_tokens: 22 }]) {
+    const store = memory(igLedger());
+    let calls = 0;
+    const run = createCreditBudget({ store, policy: configured, clock: () => igNow,
+      request: async () => { calls++; return Response.json({ status: 'completed', usage }); } });
+    await run(responsesUrl, igInput(), igProfile);
+    assert.equal(store.state.reservations.at(-1).status, 'reserved');
+    assert.equal(store.state.reservations.at(-1).usd, igCost);
+    assert.equal(calls, 1);
   }
 });
