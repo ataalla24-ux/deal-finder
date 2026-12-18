@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T08:02:39.893Z",
+  "generatedAt": "2026-12-18T08:12:52.425Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T07:57:45.985Z",
+      "feedbackUpdatedAt": "2026-12-18T08:03:56.274Z",
       "lastPublicCheck": "2026-12-17T22:51:13.093Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -796,6 +796,7 @@
         "sourceLabel": "Firecrawl Key 2 - Food",
         "healthScore": 0,
         "issues": [
+          "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
         "sampleTitles": []
@@ -1095,12 +1096,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 4,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 2,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 109,
+        "confirmedSlack": 111,
         "confirmedApproved": 11,
         "observedPublic": 8
       },
@@ -3025,9 +3026,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-17T22:39:50.133Z",
+        "startedAt": "2026-12-18T08:01:52.968Z",
         "finishedAt": null,
-        "observedAt": "2026-12-17T22:39:50.133Z",
+        "observedAt": "2026-12-18T08:01:52.968Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
@@ -3085,32 +3086,34 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-17T07:54:39.259Z",
-        "finishedAt": "2026-12-17T07:56:57.287Z",
-        "observedAt": "2026-12-17T07:56:57.287Z",
+        "startedAt": "2026-12-18T08:09:41.407Z",
+        "finishedAt": "2026-12-18T08:12:05.973Z",
+        "observedAt": "2026-12-18T08:12:05.973Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-food3.json",
         "counts": {
           "rawCandidates": 1,
           "normalizedCandidates": 1,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 0,
-          "retained": 2
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 1,
+          "retained": 0
         },
-        "durationMs": 138028,
-        "rejectedByReason": {},
+        "durationMs": 144566,
+        "rejectedByReason": {
+          "post-verification-rejected": 1
+        },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T07:56:57.287Z"
+        "lastSuccessfulAt": "2026-12-18T08:12:05.973Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 0,
@@ -3129,6 +3132,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
       "healthScore": 0,
