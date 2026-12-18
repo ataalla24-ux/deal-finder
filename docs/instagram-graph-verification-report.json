@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T15:25:09.677Z",
+  "generatedAt": "2026-12-18T16:24:58.163Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "ok",
+  "status": "failed-preserved",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -181,10 +181,15 @@
       "candidates": 1
     }
   ],
-  "fetchedPosts": 25,
-  "exactMatches": 1,
+  "fetchedPosts": 0,
+  "exactMatches": 0,
   "retainedEvidencePosts": 2000,
-  "errors": [],
+  "errors": [
+    {
+      "username": "malva.muenchen",
+      "message": "Instagram shared quota paused: shared cooldown"
+    }
+  ],
   "accountFailures": {
     "lisa.invienna": {
       "count": 1,
@@ -195,20 +200,26 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 1,
-    "reserved": 5,
-    "stopped": false,
-    "reason": "",
-    "highestUsagePercent": 54,
+    "requests": 0,
+    "reserved": 0,
+    "stopped": true,
+    "reason": "Instagram shared quota paused: shared cooldown",
+    "highestUsagePercent": 0,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "",
+    "retryAt": "2026-12-18T16:28:33.271Z",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": ""
+    "stopKind": "cooldown"
+  },
+  "globalError": {
+    "username": "malva.muenchen",
+    "status": 0,
+    "code": "SCAN_BUDGET",
+    "message": "Instagram shared quota paused: shared cooldown"
   },
   "blockedEvidencePosts": 166,
-  "unmatchedCandidatePosts": 0,
-  "message": "1/1 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "unmatchedCandidatePosts": 1,
+  "message": "0/1 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
