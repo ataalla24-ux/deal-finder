@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T05:56:46.046Z",
+  "generatedAt": "2026-12-18T05:59:34.282Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 54,
-    "allowed": 0,
+    "total": 55,
+    "allowed": 1,
     "blocked": 54,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 9,
@@ -160,10 +160,10 @@
         }
       },
       "power-official-food": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
           "älter als 7 Tage": 1,
@@ -182,7 +182,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "power-food-9e109bce4885",
+      "title": "IKEA Family Angebot: Gratis Kindermenü*",
+      "brand": "IKEA",
+      "source": "power-official-food",
+      "url": "https://www.ikea.com/at/de/food/",
+      "reasons": [],
+      "warnings": [
+        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum"
+      ],
+      "sourceDate": "2026-12-18T05:55:46.031Z",
+      "sourceDateSource": "deal.discoveredAt",
+      "sourceAgeDays": 0,
+      "expiryDate": "2027-01-09",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1226,8 +1244,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-18",
-    "input": 189,
-    "selected": 54,
+    "input": 190,
+    "selected": 55,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1242,23 +1260,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50235795866",
-    "headSha": "88c124274ef512c981f72f162474edcbe4c6f60b",
-    "checkoutSha": "88c124274ef512c981f72f162474edcbe4c6f60b",
+    "runId": "50235939549",
+    "headSha": "b9dcabf4002c4289973127bdbd5e0c664124e732",
+    "checkoutSha": "b46442016adc8bb5670591b92bbf57e816af0edb",
     "triggeringRun": {
-      "runId": "50235604051",
+      "runId": "50235717085",
       "headSha": "17db1f06c8d3abf572f545424a9891abbbfadc24",
-      "event": "schedule",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-18T05:53:04.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50235604051"
+      "event": "workflow_dispatch",
+      "name": "TikTok Deal Scanner",
+      "startedAt": "2026-12-18T05:53:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50235717085"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50235795866"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50235939549"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-18T05:56:46.069Z",
+    "checkedAt": "2026-12-18T05:59:34.518Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -1356,7 +1374,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-18T05:56:46.070Z",
+    "checkedAt": "2026-12-18T05:59:34.519Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

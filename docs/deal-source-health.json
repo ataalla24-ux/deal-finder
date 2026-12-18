@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T05:55:59.849Z",
+  "generatedAt": "2026-12-18T05:58:52.136Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 515,
-    "uniqueCandidates": 501,
-    "distinctCandidates": 508,
+    "totalCandidates": 511,
+    "uniqueCandidates": 497,
+    "distinctCandidates": 504,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -683,18 +683,18 @@
         "fresh1dCount": 30
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 34,
-        "totalDeals": 43,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 34,
         "totalDeals": 31,
         "fresh1dCount": 14
+      },
+      {
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 32,
+        "totalDeals": 39,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -1450,15 +1450,15 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 43,
-      "uniqueDeals": 43,
+      "totalDeals": 39,
+      "uniqueDeals": 39,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
-      "viennaCount": 14,
-      "foodDrinkCount": 32,
-      "promoCount": 15,
+      "viennaCount": 10,
+      "foodDrinkCount": 30,
+      "promoCount": 16,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
@@ -1468,22 +1468,22 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-17T14:25:49.588Z",
-        "finishedAt": "2026-12-17T14:26:13.723Z",
-        "observedAt": "2026-12-17T14:26:13.723Z",
+        "startedAt": "2026-12-18T05:55:44.362Z",
+        "finishedAt": "2026-12-18T05:56:09.802Z",
+        "observedAt": "2026-12-18T05:56:09.802Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 43,
-          "normalizedCandidates": 43,
+          "rawCandidates": 39,
+          "normalizedCandidates": 39,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 43,
+          "acceptedDeals": 39,
           "rejectedDeals": 0
         },
-        "durationMs": 24135,
+        "durationMs": 25440,
         "rejectedByReason": {},
-        "errorCount": 12,
+        "errorCount": 14,
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
@@ -1504,21 +1504,17 @@
       "fresh1dRate": 0,
       "fresh7dRate": 0,
       "viennaRate": 0.3,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.3,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 63.5,
+      "averageQualityScore": 62.1,
       "topCategories": [
         {
           "value": "essen",
-          "count": 26
+          "count": 27
         },
         {
           "value": "technik",
-          "count": 6
-        },
-        {
-          "value": "trinken",
           "count": 6
         },
         {
@@ -1528,12 +1524,16 @@
         {
           "value": "sport",
           "count": 2
+        },
+        {
+          "value": "trinken",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 33
+          "count": 28
         },
         {
           "value": "gratis",
@@ -1545,21 +1545,20 @@
         },
         {
           "value": "freebie",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
         "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
         "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale",
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 37,
-      "coverageScore": 34,
-      "precisionScore": 46,
-      "sourceWeightScore": 35
+      "missionFitScore": 44,
+      "coverageScore": 32,
+      "precisionScore": 50,
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "events",
