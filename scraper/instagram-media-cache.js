@@ -31,7 +31,7 @@ function priority(id, row, analyzed, now, pendingIds) {
   return [0, analyzed];
 }
 
-export function pruneMediaCache(cache, now, ttlDays, pendingIds = new Set()) {
+export function pruneMediaCache(cache, now, ttlDays, pendingIds = new Set(), privateWork = false) {
   const at = now instanceof Date ? now.getTime() : NaN;
   if (!cache || typeof cache !== 'object' || Array.isArray(cache) || !Number.isFinite(at)
       || !Number.isFinite(ttlDays) || ttlDays < 0) return {};
@@ -59,6 +59,11 @@ export function pruneMediaCache(cache, now, ttlDays, pendingIds = new Set()) {
     if (entry.tier < 2 && bytes + size > CACHE_TARGET_BYTES) continue;
     retained.add(entry);
     bytes += size;
+  }
+  // The byte target protects public readers. It must not evict an active
+  // encrypted work receipt from the worker before it is reconciled.
+  if (privateWork) for (const entry of entries) {
+    if (pendingIds.has(entry.id) || entry.tier >= 2) retained.add(entry);
   }
   // Preserve oldest-first output order and the original last-in tie break.
   return Object.fromEntries(entries.filter(entry => retained.has(entry)).map(entry => [entry.id, entry.row]));

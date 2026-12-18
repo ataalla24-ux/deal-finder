@@ -5,13 +5,13 @@ import { canonicalSocialPostKey, semanticCrossPlatformOfferKey } from '../scrape
 import { filterModeratedDeals } from '../scraper/deal-moderation-utils.js';
 import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 import { buildDealFromPost } from '../scraper/tiktok-deals-scanner.js';
+import {openCollectorState} from '../scraper/discovery-collector-state.js';
 
 const docs = fileURLToPath(new URL('../docs/', import.meta.url));
 const outputName = 'deals-pending-tiktok-browser.json';
 const outboxSource = 'TikTok Browser';
 const maxBytes = 55_000;
 const maxPosts = 20;
-const maxOutbox = 120;
 const maxAge = 7 * 24 * 60 * 60 * 1000;
 const videoPath = /^\/@([a-zA-Z0-9._-]{2,40})\/video\/(\d{16,22})\/?$/;
 const postFields = new Set(['url', 'caption', 'createTime']);
@@ -148,7 +148,6 @@ export function importTikTokBrowserPosts(posts, {
       counts.duplicate++;
       continue;
     }
-    if (retained.length + added.length >= maxOutbox) { counts.capacity++; continue; }
     knownIds.add(candidate.id);
     if (caption) knownCaptions.add(caption);
     knownPosts.add(key);
@@ -174,6 +173,29 @@ function rows(file, field = 'deals', allowMissing = false) {
   return value;
 }
 
+export function resumeTikTokBrowserPosts(work,posts,options) {
+  for(const post of posts) {
+    const key=canonicalSocialPostKey(post?.url);
+    if(!key || !key.startsWith('tiktok:')) continue;
+    work.receive(key,post);
+  }
+  work.checkpoint();
+  const pending=work.pending().filter(row=>!row.parked);
+  const prior=new Map([...(options.previous||[]), ...work.outgoing().map(row=>row.deal)]
+    .map(({_discoveryWork,...deal})=>[deal.id,deal]));
+  const result=importTikTokBrowserPosts(pending.map(row=>row.item),{...options,previous:[...prior.values()]});
+  const admitted=new Map(result.deals.map(deal=>[canonicalSocialPostKey(deal.url),deal]));
+  for(const old of work.outgoing()) if(!admitted.has(old.key)) work.park(old,'original-needed');
+  for(const row of pending) {
+    const deal=admitted.get(row.key), data=publicPostEvidence(row.item,options.now);
+    if(deal && data && deal.sourcePublishedAt===data.timeDateTime
+      && deal.caption===data.description) work.stage(row,deal);
+    else work.defer(row,data?'offer-or-duplicate-review':'original-needed');
+  }
+  result.counts.processing=work.checkpoint();
+  return result;
+}
+
 function main() {
   if (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || !process.env.GITHUB_EVENT_PATH || !process.env.GITHUB_OUTPUT) {
     throw new Error('TikTok browser import requires its GitHub workflow dispatch');
@@ -182,7 +204,10 @@ function main() {
   const input = readJson(process.env.GITHUB_EVENT_PATH).inputs?.browsed_posts;
   const posts = parseTikTokBrowserBatch(input);
   const now = new Date();
-  const result = posts.length ? importTikTokBrowserPosts(posts, {
+  const work=openCollectorState('tiktok-import',{now});
+  if(!posts.length && !work.pending().length && !work.outgoing().length) return;
+  const previous=rows(outputName,'deals',true);
+  const result = resumeTikTokBrowserPosts(work,posts, {
     now,
     knownDeals: [
       ...rows('deals.json'),
@@ -192,11 +217,11 @@ function main() {
       ...rows('deals-pending-meta-instagram.json', 'deals', true),
       ...rows('deal-candidates-index.json', 'candidates'),
     ],
-    previous: rows(outputName, 'deals', true),
+    previous,
     seenPostKeys: rows('slack-seen-posts.json', 'seenPostKeys'),
     moderation: readJson(path.join(docs, 'deal-moderation.json')),
-  }) : { added: [], counts: { received: 0, accepted: 0 } };
-  if (result.added.length) {
+  });
+  if (result.added.length || JSON.stringify(previous)!==JSON.stringify(result.deals)) {
     const file = path.join(docs, outputName);
     const temporary = `${file}.${process.pid}.tmp`;
     const payload = { version: 1, source: outboxSource, lastUpdated: now.toISOString(), totalDeals: result.deals.length,

@@ -239,7 +239,7 @@ export function parseWestfieldOffer(html,url,now=new Date()) {
 export function parseRegionalOffers(html,url,now=new Date()) {
   if (!regional.has(url)) throw Error('Invalid centre index');
   const [source,selector]=regional.get(url), $=load(html), deals=[],held=[],details=[],seen=new Set();
-  for(const node of $(selector).toArray().slice(0,100)) {
+  for(const node of $(selector).toArray()) {
     const card=$(node), text=nodeText(card);
     if (!benefit.test(text) || seen.has(text)) continue;
     seen.add(text);

@@ -9,6 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { canonicalInstagramPostKey } from './deal-evidence-utils.js';
+import {combinedWork} from './wien-combined-work.js';
+import {collectorState} from './discovery-collector-state.js';
 import { isFoodDrinkSource } from './food-discovery-utils.js';
 import { COMBINED_FOOD_HASHTAGS, foodGraphHashtags, isDedicatedFoodHashtag } from './instagram-food-source-policy.js';
 import { activeViennaTags, isViennaRotationActive } from './instagram-vienna-hashtags.js';
@@ -313,6 +315,8 @@ export async function runWienDealsCombined(options = {}) {
     .sort((a, b) => retryOrder(progress?.retry, a, b));
   const sourceResults = [];
   const graphEntries = new Map();
+  // Read-only validation uses neither production keys nor production state.
+  const work=combinedWork(options.work || (options.write===false ? collectorState(SOURCE_KEY,null,{now}) : undefined),now);
   let fetchedPosts = 0;
   let cachedGraphPosts = 0;
   let budgetDeferred = false;
@@ -349,11 +353,14 @@ export async function runWienDealsCombined(options = {}) {
             user_id: userId, limit: maxMediaPerHashtag, ...(after ? { after } : {}),
           }, requestOptions);
           if (!Array.isArray(response.payload?.data)) throw new Error('Meta hashtag returned no media collection');
+          work.record(response.payload.data,hashtag);
           return { ...response.payload, fieldMode: response.fieldMode, appliedLimit: response.appliedLimit };
         },
       });
       const mediaResponse = scan.lastResponse;
       const rows = scan.rows;
+      if(scan.pageError?.intakeFailed) throw scan.pageError;
+      if(scan.report.cacheHit) work.record(rows,hashtag);
       if (isQuotaDeferral(scan.pageError)) {
         quotaPause = scan.pageError;
         budgetDeferred = true;
@@ -394,6 +401,7 @@ export async function runWienDealsCombined(options = {}) {
         mediaLimit: mediaResponse.appliedLimit,
       });
     } catch (error) {
+      if(error.intakeFailed) throw error;
       if (error?.code === 'HASHTAG_SLOT') {
         pausedTags.add(hashtag);
         continue;
@@ -445,10 +453,18 @@ export async function runWienDealsCombined(options = {}) {
   }
   const successfulSources = sourceResults.filter((source) => ['ok', 'partial'].includes(source.status)).length;
   const failedSources = sourceResults.filter((source) => ['error', 'partial'].includes(source.status));
+  work.resume(graphEntries,successfulSources===0 || budgetDeferred);
   if (successfulSources === 0) {
     const deferred = windowDeferred || (budgetDeferred && failedSources.length === 0);
-    const heldDeals = deferred ? [...retained.values()].slice(0, maxDeals) : [];
+    // Local checks may still account for stored originals. Neither a provider
+    // failure nor a quota pause permits a new search, media/model call, or
+    // promotion of an unverified candidate through the last-good fallback.
+    for(const entry of graphEntries.values()) {
+      work.outcome(entry,normalizeGraphMediaItem(entry.item,entry.context,collectorConfig,now));
+    }
+    const heldDeals = deferred ? [...retained.values()] : [];
     const report = {
+      processing:work.finish([]),
       generatedAt: now.toISOString(),
       status: deferred ? 'deferred' : 'failed',
       message: windowDeferred
@@ -531,7 +547,8 @@ export async function runWienDealsCombined(options = {}) {
     const mediaEvidence = entry.item?._mediaEvidence && typeof entry.item._mediaEvidence === 'object'
       ? entry.item._mediaEvidence
       : {};
-    candidateAudit.push({
+    work.outcome(entry,result);
+    if(!entry.restored) candidateAudit.push({
       id,
       status: result.deal ? 'collector-accepted' : 'rejected',
       url: cleanText(entry.item?.permalink, 1000),
@@ -599,9 +616,9 @@ export async function runWienDealsCombined(options = {}) {
   const currentDeals = [...byPost.values()]
     .sort((left, right) => Number(right.qualityScore || 0) - Number(left.qualityScore || 0)
       || Date.parse(right.pubDate || 0) - Date.parse(left.pubDate || 0))
-    .slice(0, maxDeals);
+    .slice(0,options.write===false && !options.work ? maxDeals : undefined);
   const retainedDeals = [...retained.entries()].filter(([key, deal]) => !byPost.has(key) && !currentMedia.has(deal.evidence?.mediaId))
-    .slice(0, maxDeals - currentDeals.length).map(([, deal]) => deal);
+    .slice(0,options.write===false && !options.work ? maxDeals-currentDeals.length : undefined).map(([, deal]) => deal);
   const deals = [...currentDeals, ...retainedDeals];
   const mediaDegraded = rescueCandidates.length > 0 && ['degraded', 'unavailable'].includes(media.report?.status);
   budgetDeferred ||= budget.stats.stopped;
@@ -625,6 +642,7 @@ export async function runWienDealsCombined(options = {}) {
   };
   const report = {
     generatedAt: now.toISOString(),
+    processing:work.finish(deals),
     status,
     message: `${currentDeals.length} evidence-checked Graph deal(s) from this scan, ${retainedDeals.length} retained from earlier runs, ${rescuedDeals} recovered from media.`,
     hashtags,

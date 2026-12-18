@@ -2,6 +2,8 @@ import '../sentry/instrument.mjs';
 import fs from 'fs';
 import {pathToFileURL} from 'node:url';
 import {newsExclusion} from './discovery-admission.js';
+import {openCollectorState,discoveryVersion} from './discovery-collector-state.js';
+import {discoveryCandidateHash} from './discovery-work-handoff.js';
 import {
   cleanText,
   cleanUiNoiseText,
@@ -18,7 +20,6 @@ const FEED_LANGUAGE = 'de';
 const FEED_REGION = 'AT';
 const FEED_EDITION = 'AT:de';
 const REQUEST_TIMEOUT_MS = 15000;
-const MAX_RESULTS_PER_QUERY = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const SEARCH_PACKS = [
@@ -254,7 +255,7 @@ function getTag(block, tagName) {
 
 function parseRssItems(xml) {
   const items = [];
-  const blocks = xml.match(/<item>[\s\S]*?<\/item>/gi) || [];
+  const blocks = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) || [];
   for (const block of blocks) {
     const sourceMatch = block.match(/<source(?:\s+url="([^"]+)")?>([\s\S]*?)<\/source>/i);
     items.push({
@@ -425,7 +426,7 @@ function normalizeDealTitle(title, type) {
   return cleanTitle;
 }
 
-export function createCandidate(item, pack, now = new Date()) {
+export function createCandidate(item, pack, now = new Date(), diagnostics={}) {
   const titleCore = stripPublisherSuffix(item.title, item.sourceName);
   const sourceName = cleanSignal(item.sourceName || '');
   const sourceUrl = cleanSignal(item.sourceUrl || '');
@@ -437,7 +438,8 @@ export function createCandidate(item, pack, now = new Date()) {
   const type = inferType(normalizedSignal);
   const articleAgeDays = ageDays(item.pubDate,now);
   const category = normalizeCategoryForScraper(pack.category, [titleCore, item.description, sourceName]);
-  if (newsExclusion({signal:normalizedSignal,type,category,pubDate:item.pubDate},now)) return null;
+  const reason=newsExclusion({signal:normalizedSignal,type,category,pubDate:item.pubDate},now);
+  if(reason){diagnostics.reason=reason;return null;}
   const strongPromo = STRONG_PROMO_PATTERNS.some((pattern) => pattern.test(normalizedSignal));
   const softPromo = strongPromo || SOFT_PROMO_PATTERNS.some((pattern) => pattern.test(normalizedSignal));
   const categoryMatch = pack.required.some((pattern) => pattern.test(normalizedSignal));
@@ -499,34 +501,67 @@ function feedUrl(query) {
   return `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${FEED_LANGUAGE}&gl=${FEED_REGION}&ceid=${encodeURIComponent(FEED_EDITION)}`;
 }
 
+export function receivePromoFeed(work,xml,pack=SEARCH_PACKS[0]) {
+  const items=parseRssItems(xml);
+  for(const item of items) {
+    const key=discoveryVersion([pack.query,item.link||[item.sourceUrl,item.title]]);
+    work.receive(key,{query:pack.query,article:item});
+  }
+  work.checkpoint();
+  return items.length;
+}
+
+export function resumePromoFeed(work,now=new Date()) {
+  const selected=new Map();
+  const all=[...work.pending(),...work.outgoing()];
+  const latest=new Map();
+  for(const row of all)if(!row.parked&&(!latest.has(row.key)||Date.parse(latest.get(row.key).firstSeenAt)<Date.parse(row.firstSeenAt)))
+    latest.set(row.key,row);
+  for(const row of all) {
+    if(row.parked)continue;
+    const hold=reason=>row.deal?work.park(row,reason):work.defer(row,reason);
+    if(latest.get(row.key)!==row) {hold('superseded-version');continue;}
+    const pack=SEARCH_PACKS.find(p=>p.query===row.item.query);
+    if(!pack){hold('verification-required');continue;}
+    const diagnostics={};
+    let deal;
+    try {deal=createCandidate(row.item.article,pack,now,diagnostics);}
+    catch {hold('metadata-missing');continue;}
+    if(!deal) {
+      if(!row.deal&&['rssOld','rssMissingBenefit'].includes(diagnostics.reason)) work.close(row,diagnostics.reason);
+      else hold(diagnostics.reason||'verification-required');
+      continue;
+    }
+    const hash=discoveryCandidateHash(deal);
+    if(row.deal&&discoveryCandidateHash(row.deal)!==hash){hold('evidence-recheck');continue;}
+    if(!row.deal)work.stage(row,deal);
+    selected.set(hash,deal);
+  }
+  work.checkpoint();
+  return [...selected.values()];
+}
+
 async function main() {
   console.log('========================================');
   console.log('VIENNA PROMO RADAR');
   console.log(new Date().toLocaleString('de-AT'));
   console.log('========================================');
 
-  const collectedDeals = [];
+  const work=openCollectorState('vienna-promo-radar');
 
   for (const pack of SEARCH_PACKS) {
+    let xml;
     try {
       console.log(`Searching: ${pack.query}`);
-      const xml = await fetchText(feedUrl(pack.query));
-      const items = parseRssItems(xml).slice(0, MAX_RESULTS_PER_QUERY);
-      console.log(`  Feed items: ${items.length}`);
-
-      for (const item of items) {
-        const candidate = createCandidate(item, pack);
-        if (!candidate) continue;
-
-        collectedDeals.push(candidate);
-        console.log(`  + ${candidate.title} [${candidate.qualityScore}]`);
-      }
+      xml=await fetchText(feedUrl(pack.query));
     } catch (error) {
       console.log(`  Error: ${error.message}`);
+      continue;
     }
+    console.log('  Feed items:',receivePromoFeed(work,xml,pack));
   }
 
-  const finalDeals = collectedDeals
+  const finalDeals = resumePromoFeed(work)
     .sort((left, right) => {
       if ((right.qualityScore || 0) !== (left.qualityScore || 0)) {
         return (right.qualityScore || 0) - (left.qualityScore || 0);
@@ -551,5 +586,5 @@ async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((error) => {
   console.error(`Fatal: ${error.message}`);
-  process.exit(0);
+  process.exitCode=1;
 });

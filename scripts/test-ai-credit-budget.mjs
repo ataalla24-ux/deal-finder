@@ -771,7 +771,9 @@ test('Instagram full-description classification uses small bounded batches and s
     assert.ok(rows.length <= 4);
     assert.deepEqual(rows.map(row => row.index), rows.map((_, i) => i));
     seen.push(rows.map(row => row.url));
-    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{"deals":[]}' } }],
+    const deals=rows.map(({index})=>({index,accept:false,confidence:.98,type:'rabatt',brand:'',title:'',
+      description:'',category:'',expires:'',reason:'B2B advertising'}));
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({deals}) } }],
       usage: { prompt_tokens: 20, completion_tokens: 5, total_tokens: 25 } });
   };
   const options = { enabled: true, apiKey: 'fixture-not-a-secret', fetchImpl };

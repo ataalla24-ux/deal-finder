@@ -130,7 +130,9 @@ test('isolated job retains admission, no cloud browser, login, Slack or model cr
   const idx=scan.split('Search the free public index')[1];
   assert.match(idx,/TIKTOK_CLOUD_SCAN_ENABLED == 'false'/);
   assert.match(idx,/run-social-tavily-index.mjs/);
-  assert.doesNotMatch(idx,/secrets\.(?!TAVILY_API_KEY|TAVIILY_API_KEY)|docs\/|--skip-conflicts/);
+  assert.doesNotMatch(idx,/secrets\.(?!(?:TAVILY_API_KEY|TAVIILY_API_KEY|DISCOVERY_STATE_KEY)\b)|docs\/|--skip-conflicts/);
+  assert.match(idx,/node scripts\/discovery-work\.mjs preflight\s+node scripts\/run-social-tavily-index\.mjs/);
+  assert.match(idx,/if:.*always\(\).*TIKTOK_CLOUD_SCAN_ENABLED == 'false'[\s\S]*?node scripts\/discovery-work-publish\.mjs --force social-tavily-index/);
 });
 
 test('absent usage receipt is never recorded as free and stops follow-up queries',async t=>{

@@ -126,6 +126,8 @@ function gitOutput(args, options = {}) {
 
 const VIENNA_DAILY_FILE = 'source-state/vienna-daily.json';
 const VIENNA_DAILY_INPUTS = [
+  'scraper/discovery-collector-state.js', 'scraper/discovery-work-state.js',
+  'scripts/discovery-work-publish.mjs', 'scraper/discovery-work-handoff.js',
   'scripts/commit-generated.mjs', 'scripts/discover-vienna-merchants.mjs',
   'scripts/vienna-daily.mjs', 'scraper/vienna-daily-plan.js', 'scraper/vienna-daily-cache.js',
   'scraper/vienna-recovery.js', 'scraper/vienna-recovery-targets.js', 'scraper/vienna-recovery-instagram.js',

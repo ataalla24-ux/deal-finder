@@ -13,7 +13,6 @@ const knownQueues = [
 ];
 const maxDiscoveryAge = 7 * 24 * 60 * 60 * 1000;
 const maxLinks = 20;
-const maxPendingIndexLinks = 120;
 const maxIndexWait = 48 * 60 * 60 * 1000;
 const indexSources = ['duckduckgo', 'tavily'];
 const canonicalUrl = /^https:\/\/www\.tiktok\.com\/@([a-zA-Z0-9._-]{2,40})\/video\/([1-9]\d{15,21})$/;
@@ -118,6 +117,19 @@ export function readKnownTikTokLinks(docsDir, { now = new Date() } = {}) {
     .map(id => links.get(id));
 }
 
+// Retry a verified locator using the same read-only moderation and seen state
+// as fresh index results. It remains a lead until the public page is read.
+export function savedTikTokLeads(docsDir,rows,now=new Date()) {
+  const state=readTikTokLeadState(docsDir,now);
+  if(!state) return [];
+  return rows.filter(row=>{
+    const url=row.item?.url, match=canonicalVideo(url), at=Date.parse(row.firstSeenAt);
+    return row.key?.startsWith('lead:') && !row.parked && match && !isSelfHandle(match[1])
+      && at<=+now && +now-at<maxIndexWait && !state.knownVideoIds.has(match[2])
+      && !moderationReasonForDeal({url},state.moderation);
+  }).sort((a,b)=>a.firstSeenAt.localeCompare(b.firstSeenAt));
+}
+
 export function selectTikTokIndexedLeads(docsDir, {
   previous = [], duckduckgo = [], tavily = [], familiesByVideoId = {}, knownCampaigns, knownIds, now = new Date(),
 } = {}) {
@@ -159,7 +171,7 @@ export function selectTikTokIndexedLeads(docsDir, {
     }
   }
 
-  for (const row of Array.isArray(previous) ? previous.slice(0, maxPendingIndexLinks) : []) {
+  for (const row of Array.isArray(previous) ? previous : []) {
     if (!Array.isArray(row?.sources) || typeof row.firstSeenAt !== 'string' || !discoveryTimestamp.test(row.firstSeenAt)) continue;
     add(row.url, indexSources.filter(source => row.sources.includes(source)), Date.parse(row.firstSeenAt), row.tavilyFamilyUnknown ? [] : row.tavilyFamilies);
   }
@@ -178,5 +190,5 @@ export function selectTikTokIndexedLeads(docsDir, {
 
 export function retainUnattemptedTikTokIndexLeads(leads, attemptedUrls = []) {
   const attemptedIds = new Set(Array.from(attemptedUrls, url => canonicalVideo(url)?.[2]));
-  return leads.filter(row => !attemptedIds.has(canonicalVideo(row.url)?.[2])).slice(0, maxPendingIndexLinks);
+  return leads.filter(row => !attemptedIds.has(canonicalVideo(row.url)?.[2]));
 }

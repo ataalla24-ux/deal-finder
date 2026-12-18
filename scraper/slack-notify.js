@@ -10,7 +10,7 @@ import { carrierBenefitPostKey } from './carrier-benefits.js';
 import { historicalKey as westfieldHistoryKey, offerKey as westfieldOfferKey } from './centre-offers.js';
 import { admissionOfferCategory, normalizeCategoryForScraper } from './category-utils.js';
 import { merchantInstructionCampaign, officialFamilyMealCampaignKey, officialOmvVariantKey, semanticVenueCampaignKey, semanticVenueTimeGapKey } from './deal-evidence-utils.js';
-import { filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { consumerOfferAssessment, filterDiscoveryDeals, foodDiscoveryPriority, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason, materialOfferConditions } from './deal-factual-guards.js';
 import { isCommunitySubmission } from './community-review-utils.js';
 import { communityHasHumanDecision, enrichCommunityCard, refreshQueuedCommunityCards, untouchedCommunityThread } from './community-card-enrichment.js';
@@ -493,9 +493,36 @@ function normalizeDeal(rawDeal, sourceKey) {
   };
 }
 
+// The binding follows the selected candidate through object spreads, but
+// cannot serialize into the public queue, a card, a report or the model input.
+const discoveryInput = Symbol('discoveryInput');
+let discoveryLookup;
+function discoveryTerms(deal) {
+  const fields=['price','originalPrice','discount','discountPercent','validFrom','validUntil','validOn','expires',
+    'branch','branches','location','locations','address','addresses','distance','city','postalCode','latitude','longitude',
+    'redemptionCode','redemptionUrl','redemptionMethod','conditions','minimumOrder','membershipRequired'];
+  return JSON.stringify([fields.map(key=>deal[key]),materialOfferConditions(deal)]);
+}
 function normalizeDealWithGraphEvidence(rawDeal, sourceKey, graphEvidence) {
-  const graphResult = enrichDealWithInstagramGraphEvidence(rawDeal, graphEvidence);
-  return normalizeDeal(graphResult.deal, sourceKey);
+  const { _discoveryWork, ...input } = rawDeal || {};
+  const graphResult = enrichDealWithInstagramGraphEvidence(input, graphEvidence);
+  const normalized = normalizeDeal(graphResult.deal, sourceKey);
+  if (process.env.DISCOVERY_STATE_KEY && !isCommunitySubmission(normalized)
+      && input.id === normalized.id && normalizeUrl(input.url) === normalized.url) {
+    normalized[discoveryInput] = {input:rawDeal,terms:discoveryTerms(normalized)};
+  }
+  return normalized;
+}
+
+async function acknowledgeSlackDiscovery(deal, stage, now, root = ROOT) {
+  const {input,terms} = deal[discoveryInput] || {};
+  if (!input || input.id !== deal.id || normalizeUrl(input.url) !== deal.url || !deal.slackTs
+      || terms !== discoveryTerms(deal)) return;
+  const { acknowledgeDiscoveryOutbox, createDiscoveryLookup } = await import('./discovery-work-handoff.js');
+  // Only authenticated matches to the collector's own pending selection
+  // count. Never trust a receipt handle from the incoming JSON.
+  const lookup = root === ROOT ? (discoveryLookup ??= createDiscoveryLookup({root})) : createDiscoveryLookup({root});
+  return acknowledgeDiscoveryOutbox(input, {stage, slackTs: deal.slackTs, now, root, lookup});
 }
 
 function getPendingFiles() {
@@ -581,13 +608,17 @@ function loadPendingDeals(files, graphEvidence = new Map()) {
   return deals;
 }
 
-const KEY4_REVIEW_REASON_PATTERN = /^(?:missing-original-offer-evidence|not-verified-vienna|chance-based-offer|missing-real-post-date|older-than-\d+-days)$/i;
+const KEY4_REVIEW_REASON_PATTERN = /^(?:missing-original-offer-evidence|not-verified-vienna|missing-real-post-date|older-than-\d+-days)$/i;
+
+function automaticOfferBlocked(deal) {
+  const {status} = consumerOfferAssessment(deal);
+  return status === 'exclude' || status === 'hold';
+}
 
 function formatKey4ReviewReason(reason) {
   const normalized = cleanText(reason).toLowerCase();
   if (normalized === 'missing-original-offer-evidence') return 'Originalpost-Inhalt nicht vollständig lesbar';
   if (normalized === 'not-verified-vienna') return 'Wien-Nachweis manuell prüfen';
-  if (normalized === 'chance-based-offer') return 'Gratis-Vorteil ist glücksabhängig';
   if (normalized === 'missing-real-post-date') return 'Original-Postdatum fehlt';
   const ageDays = normalized.match(/^older-than-(\d+)-days$/)?.[1];
   if (ageDays) return `Post älter als ${ageDays} Tage, möglicher wiederkehrender Deal`;
@@ -606,7 +637,7 @@ function prepareKey4ReviewDeals(deals, options = {}) {
   let discarded = 0;
 
   for (const deal of ensureArray(deals)) {
-    if (!isKey4ReviewDeal(deal) || isVorteilsclubDeal(deal)) {
+    if (!isKey4ReviewDeal(deal) || automaticOfferBlocked(deal)) {
       discarded += 1;
       continue;
     }
@@ -741,6 +772,7 @@ function prepareSocialFoodReviewDeals(deals, options = {}) {
       deal?.validUntil || deal?.expires,
     )) reason = 'expired-offer';
     else if (audit.hardRejection === true || isHardSocialRejection(deal?.socialFoodReviewReason)) reason = 'hard-rejection';
+    else if (automaticOfferBlocked(deal)) reason = consumerOfferAssessment(deal).reason;
     if (reason) {
       reject(reason);
       continue;
@@ -970,6 +1002,7 @@ function photoApprovalNotice(deal) {
 
 function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(), liveDeals, crossSource) {
   const validity = ensureObject(deal.validity);
+  const question = isCommunitySubmission(deal) ? '' : consumerOfferAssessment(deal).question;
   const source = deal.metaGraphCaption || deal.caption;
   const clockMismatch = originalDailyClockMismatch(deal);
   const sourceProduct = bogoTitleMismatch(deal.title, source);
@@ -1030,6 +1063,7 @@ function buildSlackMessage(deal, index, mapContext = loadDealMapReviewContext(),
     reviewDealMap(deal, mapContext).text,
     sourceQualitySlackText(deal),
     `✏️ Bearbeiten: \`edit ${index} titel: Neuer Titel | datum: TT.MM.JJJJ | ablauf: TT.MM.JJJJ | ort: Adresse | link: https://... | quelle: Quelle\``,
+    ...(question ? ['*Vor der Freigabe prüfen*', question] : []),
     '_Mit ✅ freigeben_',
   ].join('\n');
 }
@@ -1042,6 +1076,14 @@ function buildFirecrawlReviewMessage(deal, index, mapContext) {
 }
 
 function buildPendingDealMessage(deal, index, mapContext, campaign) {
+  if (isCommunitySubmission(deal) && isVorteilsclubDeal(deal)) {
+    const escaped = value => String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    return ['*COMMUNITY-EINSENDUNG*','*Gesperrt für die Veröffentlichung*',
+      'Das eingereichte Angebot betrifft den ausgeschlossenen Vorteilsclub der Stadt Wien.',
+      'Nur zur menschlichen Prüfung. Eine Reaktion kann die Sperre nicht aufheben.',
+      escaped(slackTextPrefix([deal.brand, deal.title, deal.description].filter(Boolean).join(' – '), 1600)),
+      'Deal-ID: ' + deal.id].join('\n');
+  }
   const note=previewScopeNote(deal.pendingDealImage);
   return (isCommunitySubmission(deal)
     ? (communityApprovalVersionMatches(deal) ? '*COMMUNITY-EINSENDUNG*\n*Status: Freigabebereit – Angebot und Bild einmal bestätigen*\n' : '*COMMUNITY-EINSENDUNG*\n*Status: Neu – manuell prüfen*\n') : '')
@@ -1056,9 +1098,10 @@ function pendingDealGroups(deals) {
 }
 
 function buildSocialFoodReviewMessage(deal, index, mapContext) {
+  const note = consumerOfferAssessment(deal).question ? '' : '*'+foodReviewQuestion(deal)+'*\n';
   return buildSlackMessage(deal, index, mapContext).replace(
     '_Mit ✅ freigeben_',
-    '*'+foodReviewQuestion(deal)+'*\n_Food-Review: Originalpost prüfen, bei Bedarf mit `edit` korrigieren, dann ✅ freigeben oder mit ❌ als unpassend markieren._',
+    note+'_Food-Review: Originalpost prüfen, bei Bedarf mit `edit` korrigieren, dann ✅ freigeben oder mit ❌ als unpassend markieren._',
   );
 }
 
@@ -1140,7 +1183,8 @@ function pendingSlackPayload(text, threadTs = null, deal, kind = '') {
   text = String(text).toWellFormed();
   const community = kind === 'community' || isCommunitySubmission(deal);
   const body = community ? text.replace(/^\*COMMUNITY-EINSENDUNG\*\n/, '') : text;
-  const blocks = pendingEditBlocks(body, deal);
+  const blockedSubmission = community && isVorteilsclubDeal(deal);
+  const blocks = blockedSubmission ? [{type:'section',text:{type:'plain_text',text:body}}] : pendingEditBlocks(body, deal);
   const payload = { channel: SLACK_CHANNEL_ID, text };
   if (isNewProductTextReview(deal)) {
     payload.unfurl_links = false;
@@ -1185,6 +1229,7 @@ export async function prepareSlackImageDeals(deals, {
 }
 
 async function postSlackMessage(text, threadTs = null, attempt = 0, deal, kind = '') {
+  if (deal && !isCommunitySubmission(deal) && automaticOfferBlocked(deal)) return null;
   text = String(text).toWellFormed();
   deal = prepareCommunityTextIntake(deal) || deal;
   if (deal?.imageApprovalRequired && !isNewCommunityTextIntake(deal) && !isNewProductTextReview(deal) && !dealImagePreviewBlock(deal)) {
@@ -1344,6 +1389,7 @@ async function untouchedCommunityCard(deal, replacement) {
 }
 
 async function updateEditorialMessage(deal) {
+  if (!isCommunitySubmission(deal) && automaticOfferBlocked(deal)) return false;
   const build = deal.socialFoodReview ? buildSocialFoodReviewMessage
     : deal.firecrawlReview ? buildFirecrawlReviewMessage : buildSlackMessage;
   const text = isCommunitySubmission(deal) ? buildPendingDealMessage(deal, deal.order || 1) : build(deal, deal.order || 1);
@@ -1718,7 +1764,7 @@ function selectFirecrawlReviewDeals(results, options = {}) {
 
   for (const result of ensureArray(results)) {
     const websiteReview = isMerchantWebsiteReview(result?.deal, options.now || new Date());
-    if (result?.decision?.allowed || isVorteilsclubDeal(result?.deal) || !isFirecrawlReviewSource(result?.deal) && !websiteReview) continue;
+    if (result?.decision?.allowed || !isFirecrawlReviewSource(result?.deal) && !websiteReview || automaticOfferBlocked(result.deal)) continue;
     const reasons = ensureArray(result?.decision?.reasons).map(cleanText).filter(Boolean);
     if (reasons.length === 0) continue;
     if (websiteReview) {
@@ -2093,7 +2139,7 @@ async function deliverInitialCommunitySubmissions(candidates, queue, now) {
     const {validateApprovalCandidates,normalizePendingDeal} = await import('./slack-approve.js');
     const checkPreview = createDealImagePreviewCheck();
     const start = (Math.floor(+now / 900000) * 5) % selected.length;
-    const batch = [...selected.slice(start), ...selected.slice(0,start)].slice(0,5);
+    const batch = [...selected.slice(start), ...selected.slice(0,start)].filter(d => !isVorteilsclubDeal(d)).slice(0,5);
     for (const candidate of batch) {
       try {
         const outcome = await prepareSingleCommunityCard(normalizePendingDeal(candidate),{
@@ -2103,17 +2149,25 @@ async function deliverInitialCommunitySubmissions(candidates, queue, now) {
           hasPreview: deal => Boolean(dealImagePreviewBlock(deal,{now})),
         });
         if (outcome.deal) prepared.ready.push(outcome.deal);
-        else console.log('Community preflight retained a candidate:', outcome.reason);
+        else console.log('Community preflight incomplete, send for manual review:', outcome.reason);
       } catch {
-        console.warn('Community preflight unavailable; candidate retained for retry');
+        console.warn('Community preflight unavailable, send for manual review');
       }
     }
-    if (!prepared.ready.length) return queue;
+    // Keep the five existing preflights. A failed, excluded or unselected
+    // submission still receives its private text intake, never a photo grant.
+    const preparedKeys = new Set(prepared.ready.map(communitySubmissionKey));
+    for (const candidate of selected) {
+      if (preparedKeys.has(communitySubmissionKey(candidate))) continue;
+      const intake = prepareCommunityTextIntake(candidate);
+      if (intake) prepared.ready.push(intake);
+    }
   }
   if (!prepared.ready.length) throw new Error('Community initial delivery is waiting for its retained review state');
   const headerTs = await postSlackMessage(
     `*FreeFinder Wien – COMMUNITY-EINSENDUNGEN* — ${prepared.ready.length} neue Einsendung(en)\n`
-    + (singleApproval ? '*Angebot und Bild sind vorbereitet. Pro Karte einmal ✅ oder ❌.*'
+    + (prepared.ready.some(isVorteilsclubDeal) ? '*Gesperrte Karten dienen nur zur Prüfung. Alle übrigen Karten einzeln prüfen.*'
+      : singleApproval && prepared.ready.every(d => communityApprovalVersionMatches(d)) ? '*Angebot und Bild sind vorbereitet. Pro Karte einmal ✅ oder ❌.*'
       : '*Status: Eingang – manuell prüfen*\nVon Nutzerinnen und Nutzern eingereicht. Anbieter, Angebot, Ort und Zeitraum prüfen.\n'
         + (automatic ? '_Pro Deal einmal mit ✅ freigeben oder mit ❌ ablehnen._'
           : '_Jeden Deal mit ✅ bestätigen oder mit ❌ ablehnen. Die App-Veröffentlichung wird separat geprüft._')),
@@ -2155,7 +2209,7 @@ async function main() {
   let socialFoodReviewState = loadSocialFoodReviewState(runNow);
   const graphEvidence = loadInstagramGraphEvidence(GRAPH_EVIDENCE_PATH).byKey;
   const loadedPendingDeals = loadPendingDeals(pendingFiles, graphEvidence);
-  const communityIntakeDeals = loadedPendingDeals.filter(deal => isCommunitySubmission(deal) && !isVorteilsclubDeal(deal));
+  const communityIntakeDeals = loadedPendingDeals.filter(isCommunitySubmission);
   const rawQueue = await deliverInitialCommunitySubmissions(communityIntakeDeals, loadPendingQueue(graphEvidence), runNow);
   const graphMatchedDeals = loadedPendingDeals.filter((deal) => deal.metaGraphVerified === true);
   const graphBlockedDeals = graphMatchedDeals.filter((deal) => cleanText(deal.metaGraphBlockingReason));
@@ -2240,10 +2294,11 @@ async function main() {
   const pendingDeals = adScreen.deals;
   const discoveryFilter = filterDiscoveryDeals(
     [...pendingDeals, ...key4ReviewDeals, ...socialFoodArtifactDeals],
+    { automatic: true },
   );
   console.log(`Discovery policy: ${discoveryFilter.deals.length} candidates retained; excluded ${JSON.stringify(discoveryFilter.reasonCounts)}`);
   const communityRefresh = await refreshQueuedCommunityCards(existingQueue, discoveryFilter.deals, {
-    graphEvidence, liveDeals, now: runNow, isUntouched: (...args) => !args[0]?.communitySingleApproval && untouchedCommunityCard(...args),
+    graphEvidence, liveDeals, now: runNow, isUntouched: (...args) => !isVorteilsclubDeal(args[0]) && !args[0]?.communitySingleApproval && untouchedCommunityCard(...args),
     updateMessage: updateEditorialMessage,
     persist: writePendingAll,
   });
@@ -2289,6 +2344,9 @@ async function main() {
     urlCache: validityUrlCache, graphEvidence, previousDiscoveryScreen,
   });
   const validation = validatedRun.validation;
+  validation.report.consumerOfferScreen = {
+    exclusions: discoveryFilter.reasonCounts, held: discoveryFilter.heldCounts,
+  };
   const freshDeals = validatedRun.allowedDeals.map((deal) => (
     advanceDealLifecycle(deal, 'validator-passed', { at: runNow })
   ));
@@ -2414,7 +2472,7 @@ async function main() {
     const prepared = await prepareSlackImageDeals(lane, {
       editCard, root: ROOT, now: runNow, checkPreview: checkImagePreview, photoMenus: validatedRun.photoMenus,
     });
-    lane.splice(0, lane.length, ...prepared.ready);
+    lane.splice(0, lane.length, ...prepared.ready.filter(deal => !automaticOfferBlocked(deal)));
     for (const deal of prepared.deferred) {
       const reason = deal.imagePreparationState || 'preview-unavailable';
       imagePreparation[reason] = (imagePreparation[reason] || 0) + 1;
@@ -2481,6 +2539,7 @@ async function main() {
       // times out, the always-run workflow commit still has a durable queue
       // checkpoint and the next scan will not repost these rows.
       writePendingAll(mergePendingQueue(existingQueue, postedDeals));
+      await acknowledgeSlackDiscovery(deal, 'slack-delivered', sentAt);
       writeDeliveryAudit(postedDeals);
 
       if ((i + 1) % 10 === 0) {
@@ -2527,6 +2586,7 @@ async function main() {
         writeSeenPostCache(seenPostKeys);
       }
       writePendingAll(mergePendingQueue(existingQueue, [...postedDeals, ...postedReviewDeals]));
+      await acknowledgeSlackDiscovery(deal, 'review-delivered', sentAt);
 
       if ((i + 1) % 10 === 0) {
         console.log(`  🔎 review posted ${i + 1}/${firecrawlReviewDeals.length}`);
@@ -2572,6 +2632,7 @@ async function main() {
         existingQueue,
         [...postedDeals, ...postedReviewDeals, ...postedSocialFoodReviewDeals],
       ));
+      await acknowledgeSlackDiscovery(deal, 'review-delivered', sentAt);
       await sleep(600);
     }
     await updateDeliverySummary(reviewHeaderTs, 'Social Food Review', postedSocialFoodReviewDeals.length, socialFoodReviewDeals.length);
@@ -2612,6 +2673,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
 }
 
 export {
+  normalizeDealWithGraphEvidence,
+  acknowledgeSlackDiscovery,
   isCommunitySubmission,
   filterRecentlySeenDeals,
   addSeenDealsFromThread,

@@ -1,0 +1,346 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {loadDiscoveryState,saveDiscoveryState,discoveryStateFiles,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
+import {mergeDiscoveryPublication} from './discovery-work-publish.mjs';
+import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
+function fixture(t) {const root=fs.mkdtempSync(path.join(os.tmpdir(),'discovery-test-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));return {root,key:randomBytes(32).toString('hex')};}
+test('all ten thousand observations survive, stay encrypted and reuse unchanged packs',t=>{
+  const options=fixture(t),source='sample';
+  const payload={version:1,queue:Array.from({length:10000},(_,i)=>({key:String(i),version:'one',item:{caption:'Privater Text '+i,url:'https://example.test/'+i}})),receipts:{}};
+  assert.equal(loadDiscoveryState(source,options),null);
+  saveDiscoveryState(source,payload,options);
+  assert.deepEqual(loadDiscoveryState(source,options),payload);
+  const before=Object.fromEntries(discoveryStateFiles(source,options).map(f=>[f,fs.readFileSync(path.join(options.root,f),'utf8')]));
+  for(const body of Object.values(before)) assert.equal(body.includes('Privater Text'),false);
+  assert.equal(saveDiscoveryState(source,payload,options).changed,false);
+  for(const [f,body] of Object.entries(before)) assert.equal(fs.readFileSync(path.join(options.root,f),'utf8'),body);
+  payload.queue.push({key:'new',version:'two',item:{caption:'New'}});
+  saveDiscoveryState(source,payload,options);
+  const after=discoveryStateFiles(source,options);
+  assert.ok(after.filter(f=>before[f]).length>after.length*0.8,'one new item must not re-encrypt most existing data');
+  assert.deepEqual(loadDiscoveryState(source,options),payload);
+});
+test('wrong key, source substitution and corrupt/missing shard fail closed without losing the prior manifest',t=>{
+  const options=fixture(t),source='sample',payload={queue:[{item:'do not drop'}]};saveDiscoveryState(source,payload,options);
+  assert.throws(()=>loadDiscoveryState(source,{...options,key:randomBytes(32).toString('hex')}));
+  const files=discoveryStateFiles(source,options),shard=path.join(options.root,files.at(-1)),bytes=fs.readFileSync(shard);
+  fs.writeFileSync(shard,'{}');assert.throws(()=>loadDiscoveryState(source,options));assert.throws(()=>saveDiscoveryState(source,{queue:[]},options));
+  fs.writeFileSync(shard,bytes);assert.deepEqual(loadDiscoveryState(source,options),payload);
+  fs.unlinkSync(shard);assert.throws(()=>loadDiscoveryState(source,options));
+});
+test('missing keys and path escape cannot create cleartext fallbacks',t=>{
+  const options=fixture(t);assert.throws(()=>saveDiscoveryState('sample',{}, {...options,key:''}),/key-required/);
+  assert.throws(()=>saveDiscoveryState('../escape',{},options));
+  fs.mkdirSync(path.join(options.root,'source-state'));fs.symlinkSync(os.tmpdir(),path.join(options.root,'source-state','discovery-work'));
+  assert.throws(()=>saveDiscoveryState('sample',{},options));
+});
+test('a concurrent exact delivery acknowledgment preserves new collector work and cannot close a different version',()=>{
+  const row={key:'one',version:'v1',deal:{id:'one'}};
+  const base={queue:[],outbox:[row],receipts:{}};
+  const receipt={key:'one',version:'v1',stage:'slack-delivered',at:'2026-12-18T07:00:00Z',slackTs:'1797577200.000001',candidateHash:discoveryCandidateHash(row.deal)};
+  const remote={...base,outbox:[],receipts:{[discoveryReceiptKey('one','v1')]:receipt}};
+  const local={...base,queue:[{key:'two'}],outbox:[row,{...row,version:'v2'}]};
+  const merged=mergeDiscoveryPublication(base,remote,local);
+  assert.equal(merged.queue.length,1);assert.deepEqual(merged.outbox.map(r=>r.version),['v2']);
+  assert.deepEqual(mergeDiscoveryPublication(base,local,remote),merged);
+  assert.throws(()=>mergeDiscoveryPublication(base,{...base,queue:[{key:'remote'}]},local),/concurrent/);
+});
+
+import {createDiscoveryLookup,stageDiscoveryOutboxes,acknowledgeDiscoveryOutbox} from '../scraper/discovery-work-handoff.js';
+import {collectorState} from '../scraper/discovery-collector-state.js';
+import {buildDiscoveryProcessingReport,discoveryProcessingSummary} from './discovery-work.mjs';
+import {publishDiscoveryCheckpoint,publishDiscoverySources,discoverySourceChanged} from './discovery-work-publish.mjs';
+test('preflight compares all source and policy inputs with exact exceptions for mutable output and linked dependencies',t=>{
+  const {root}=fixture(t);
+  fs.symlinkSync(os.tmpdir(),path.join(root,'node_modules'));
+  for(const name of ['assets/discovery.config.json','source-state/limits-policy.json','docs/a.mjs',
+    'reviews/private-approval.json','scripts/not-yet-staged.mjs','fixtures/updated.txt','node_modules-extra']) {
+    assert.ok(discoverySourceChanged('docs/deals.json\0'+name+'\0',root));
+  }
+  assert.ok(discoverySourceChanged('node_modules\0'));
+  assert.equal(discoverySourceChanged('node_modules\0reviews/vienna-merchant-directory.json\0docs/deals.json\0',root),false);
+});
+
+test('one failed collector does not prevent independent work from being saved or leak error details',()=>{
+  const called=[];
+  const result=publishDiscoverySources(['power','joe','tiktok-browser'],{force:true},(source,options)=>{
+    assert.ok(options.force);
+    called.push(source);
+    if(source==='power')throw Error('sensitive raw data');
+    return {published:true,source};
+  });
+  assert.deepEqual(called,['power','joe','tiktok-browser']);
+  assert.equal(result.failures,1);
+  assert.equal(result.results.filter(r=>r.published).length,2);
+  assert.doesNotMatch(JSON.stringify(result),/sensitive raw data/);
+});
+
+const now=new Date('2026-12-18T07:00:00Z'),at=now.toISOString(),slackTs='1797577200.000001';
+const deal={id:'one',url:'https://unit.invalid/offer',title:'Gratis Kaffee',distance:'1010 Wien',
+  price:0,redemptionMethod:'coupon',evidence:{branch:'Mitte',checkedAt:at,minimum:10}};
+const row={key:'one',version:'a'.repeat(64),firstSeenAt:at,deal};
+const token=discoveryReceiptKey(row.key,row.version);
+const receipt={key:row.key,version:row.version,stage:'slack-delivered',at,firstSeenAt:at,slackTs,candidateHash:discoveryCandidateHash(deal)};
+const base={version:1,source:'power',updatedAt:at,queue:[],outbox:[row],receipts:{}};
+const delivered={...base,outbox:[],receipts:{[token]:receipt}};
+
+test('a missing manifest with surviving pieces is a hard failure, not a fresh empty intake',t=>{
+  const opts=fixture(t);
+  saveDiscoveryState('power',base,opts);
+  const files=discoveryStateFiles('power',opts);
+  fs.unlinkSync(path.join(opts.root,files[0]));
+  assert.throws(()=>loadDiscoveryState('power',opts),/invalid-discovery-state/);
+  assert.throws(()=>saveDiscoveryState('power',delivered,opts),/invalid-discovery-state/);
+  assert.equal(fs.existsSync(path.join(opts.root,files[0])),false);
+});
+
+test('same receipt token cannot close a different candidate, or one without a Slack timestamp',()=>{
+  const changed={...base,outbox:[{...row,deal:{...deal,price:8}}]};
+  assert.throws(()=>mergeDiscoveryPublication(base,delivered,changed),/conflicting-discovery-candidate/);
+  assert.throws(()=>mergeDiscoveryPublication(base,changed,delivered),/conflicting-discovery-candidate/);
+  assert.throws(()=>mergeDiscoveryPublication(base,null,changed),/missing-remote/);
+  assert.throws(()=>mergeDiscoveryPublication(base,base,{...base,receipts:{[token]:{...receipt,slackTs:null}}}),/invalid-discovery/);
+  const pending={...base,receipts:{[token]:{...receipt,stage:'candidate-retained'}}};
+  assert.equal(mergeDiscoveryPublication(base,base,pending).outbox.length,1);
+  const parked={...base,queue:[{key:row.key,version:row.version,parked:true,parkedCandidateHash:receipt.candidateHash}],outbox:[]};
+  const merged=mergeDiscoveryPublication(base,parked,delivered);
+  assert.equal(merged.queue.length,0);
+  assert.deepEqual(merged.receipts,delivered.receipts);
+  assert.equal(mergeDiscoveryPublication(base,delivered,{...parked,queue:[{...row,deal:undefined}]}).queue.length,1);
+});
+
+test('the material digest binds price, dates, terms and branch details, excluding only telemetry',()=>{
+  for(const entry of [{id:'different'},{url:'https://other.invalid'},{title:'Kaffee'},{ownerUsername:'other'},
+      {price:1},{distance:'1030 Wien'},{branch:'Süd'},{expiresOriginal:'Ends Friday'},
+      {expiryDisplayText:'Am Montag'},{sourcePublishedAt:at},{createdAt:at},{redemptionMethod:'online'},
+      {conditions:{membersOnly:true}},{evidence:{...deal.evidence,minimum:20}}]) {
+    assert.notEqual(discoveryCandidateHash({...deal,...entry}),receipt.candidateHash);
+  }
+  assert.equal(discoveryCandidateHash({...deal,qualityScore:19,discoveredAt:at,
+    evidence:{...deal.evidence,checkedAt:'2026-12-18T08:00:00Z',verifiedAt:at}}),receipt.candidateHash);
+});
+
+test('a Firecrawl recheck preserves a delivery only for identical original post evidence and offer terms',t=>{
+  const opts={...fixture(t),now};
+  const source='firecrawl2',dir=path.join(opts.root,'docs');fs.mkdirSync(dir);
+  const offer={...deal,lastVerifiedAt:'2026-12-17T23:00:00Z',sourcePublishedAt:'2026-12-17T10:00:00Z',
+    postVerification:{checkedAt:'2026-12-17T23:00:00Z',status:'verified-original-post',originalPostUrl:deal.url},
+    evidence:{...deal.evidence,originalPost:{url:deal.url,checkedAt:'2026-12-17T23:00:00Z',captionSample:'Gratis Kaffee ab 10 €'}}};
+  const current={...offer,lastVerifiedAt:at,postVerification:{...offer.postVerification,checkedAt:at},
+    evidence:{...offer.evidence,originalPost:{...offer.evidence.originalPost,checkedAt:at}}};
+  const next={...row,version:'b'.repeat(64),deal:offer};
+  const prior={...receipt,candidateHash:discoveryCandidateHash(offer)};
+  saveDiscoveryState(source,{...base,source,outbox:[next],receipts:{[token]:prior}},opts);
+  const write=input=>fs.writeFileSync(path.join(dir,'deals-pending-'+source+'.json'),JSON.stringify({deals:[input]}));
+  for(const diff of [
+    {price:1},{distance:'1020 Wien'},{url:'https://unit.invalid/other'},{sourcePublishedAt:at},
+    {conditions:['Members only']},{postVerification:{...current.postVerification,status:'unavailable'}},
+    {evidence:deal.evidence},{evidence:{...current.evidence,originalPost:{...current.evidence.originalPost,captionSample:'Ab 20 €'}}},
+    {evidence:{...current.evidence,lastVerifiedAt:at}},
+  ]) {
+    write({...current,...diff});
+    assert.deepEqual(stageDiscoveryOutboxes(opts),{matched:0,files:0,reused:0});
+  }
+  write(current);
+  assert.equal(createDiscoveryLookup(opts)(current)?.length,1);
+  assert.deepEqual(stageDiscoveryOutboxes(opts),{matched:1,files:1,reused:1});
+  assert.equal(loadDiscoveryState(source,opts).receipts[discoveryReceiptKey(next.key,next.version)].reusedFrom,token);
+});
+
+test('reuse needs a still selected gated offer and exact original delivery in the same source, writing no public metadata',t=>{
+  const opts={...fixture(t),now};
+  const dir=path.join(opts.root,'docs');fs.mkdirSync(dir);
+  const file=path.join(dir,'deals-pending-power.json');
+  const next={...row,key:'next',version:'b'.repeat(64)};
+  const changed={...row,key:'different',version:'c'.repeat(64),deal:{...deal,conditions:['New']}};
+  const pending={...delivered,outbox:[next,changed]};
+  saveDiscoveryState('power',pending,opts);
+  fs.writeFileSync(path.join(dir,'deals-pending-all.json'),JSON.stringify({deals:[deal]}));
+  assert.equal(stageDiscoveryOutboxes(opts).reused,0);
+  const content=JSON.stringify({deals:[deal,changed.deal]});
+  fs.writeFileSync(file,content);
+  saveDiscoveryState('food3',{...base,source:'food3',outbox:[next]},opts);
+  fs.writeFileSync(path.join(dir,'deals-pending-food3.json'),content);
+  assert.deepEqual(stageDiscoveryOutboxes(opts),{matched:3,files:2,reused:1});
+  assert.equal(fs.readFileSync(file,'utf8'),content);
+  const result=loadDiscoveryState('power',opts);
+  const reused=result.receipts[discoveryReceiptKey(next.key,next.version)];
+  assert.deepEqual(result.outbox,[changed]);
+  assert.equal(reused.reusedFrom,token);
+  assert.equal(reused.at,receipt.at);
+  assert.equal(reused.slackTs,slackTs);
+  assert.equal(loadDiscoveryState('food3',opts).outbox.length,1);
+  assert.equal(stageDiscoveryOutboxes(opts).reused,0);
+  const ackOpts={...opts,stage:'slack-delivered',slackTs,lookup:createDiscoveryLookup(opts)};
+  const input={...changed.deal,_discoveryWork:{source:'food3',key:next.key,version:next.version}};
+  assert.equal(acknowledgeDiscoveryOutbox({...input,submissionId:'forged'},ackOpts).acknowledged,0);
+  assert.equal(acknowledgeDiscoveryOutbox({...input,price:3},ackOpts).acknowledged,0);
+  assert.equal(acknowledgeDiscoveryOutbox(input,ackOpts).acknowledged,1);
+  assert.equal(acknowledgeDiscoveryOutbox(input,ackOpts).acknowledged,0);
+  assert.equal(loadDiscoveryState('food3',opts).outbox.length,1);
+  assert.equal(fs.readFileSync(file,'utf8'),content);
+});
+
+test('a pending or incomplete prior delivery never closes a newly selected candidate',t=>{
+  const opts={...fixture(t),now};
+  const dir=path.join(opts.root,'docs');fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir,'deals-pending-power.json'),JSON.stringify({deals:[deal]}));
+  for (const invalid of [{...receipt,stage:'candidate-retained'},{...receipt,slackTs:''},{...receipt,at:'unknown'}]) {
+    saveDiscoveryState('power',{...base,outbox:[{...row,version:'b'.repeat(64)}],receipts:{[token]:invalid}},opts);
+    assert.equal(stageDiscoveryOutboxes(opts).reused,0);
+    assert.equal(loadDiscoveryState('power',opts).outbox.length,1);
+  }
+});
+
+test('ordinary merchant-web offers have receipt bindings, private merchant submissions never do',t=>{
+  const opts={...fixture(t),now};
+  const source='vienna-merchants',merchant={...deal,id:'merchant-web-0123456789abcdef0123',originSource:'vienna-merchant-website'};
+  const submitted={...merchant,id:'merchant:private'};
+  const dir=path.join(opts.root,'docs');fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir,'deals-pending-vienna-websites.json'),JSON.stringify({deals:[merchant,submitted]}));
+  saveDiscoveryState(source,{...base,source,outbox:[{...row,deal:merchant},{...row,key:'private',deal:submitted}]},opts);
+  const lookup=createDiscoveryLookup(opts);
+  assert.equal(lookup(merchant).length,1);
+  assert.equal(lookup(submitted),undefined);
+});
+
+test('outboxes are evaluated but not delivered. Missing, stale, inconsistent or private rows cannot yield green or leak data',t=>{
+  const opts={...fixture(t),now,expected:['power']};
+  assert.equal(buildDiscoveryProcessingReport(opts).allCollectedResultsEvaluated,false);
+  const old='2026-12-16T06:00:00Z';
+  saveDiscoveryState('power',{...base,outbox:[{...row,firstSeenAt:old}],receipts:{[token]:{...receipt,stage:'candidate-retained'}}},opts);
+  const report=buildDiscoveryProcessingReport(opts);
+  assert.equal(report.status,'partial');
+  assert.equal(report.allCollectedResultsEvaluated,true);
+  assert.equal(report.allTransitionsComplete,false);
+  assert.equal(report.totals.delivered,0);
+  assert.equal(report.totals.over24Hours,1);
+  assert.equal(report.totals.awaitingDelivery,1);
+  assert.equal(discoveryProcessingSummary('power',{...base,queue:[row]},now).status,'inconsistent');
+  assert.equal(discoveryProcessingSummary('power',{...delivered,updatedAt:old},now).status,'stale');
+  saveDiscoveryState('power',delivered,opts);
+  assert.equal(buildDiscoveryProcessingReport(opts).allTransitionsComplete,true);
+  saveDiscoveryState('private-merchant',{...base,source:'private-merchant',queue:[{...row,reason:'user-secret'}],outbox:[]},opts);
+  const privateReport=buildDiscoveryProcessingReport(opts);
+  assert.equal(privateReport.allCollectedResultsEvaluated,false);
+  assert.doesNotMatch(JSON.stringify(privateReport),/Mitte|private-merchant|user-secret|unit\.invalid|Gratis Kaffee|1797577200/);
+});
+
+test('terminal evidence is sampled by bytes, all original hashes, open and pending rows survive',()=>{
+  const state=collectorState('power',null,{now});
+  const html='x'.repeat(1024*1024);
+  for(let i=0;i<18;i++)state.close(state.receive('closed-'+i,{html}),'parsed');
+  state.receive('open',{html});
+  state.stage(state.receive('pending',{html}),deal);
+  state.checkpoint();
+  const closed=Object.values(state.store.decisions);
+  assert.equal(closed.length,18);
+  assert.ok(closed.every(r=>r.originalHash.length===64&&r.reason==='parsed'));
+  assert.ok(closed.filter(r=>r.item).length<16);
+  assert.equal(state.pending()[0].item.html.length,html.length);
+  assert.equal(state.outgoing()[0].item.html.length,html.length);
+});
+
+test('state publication preflight rejects a symlink or untrusted restart receipt before spawning Git',t=>{
+  const options={...fixture(t),allowPublish:true};
+  const dir=path.join(options.root,'.discovery-work-local');
+  fs.mkdirSync(dir);
+  const file=path.join(dir,'power.json');
+  fs.writeFileSync(file,JSON.stringify({head:'--dangerous-argument',at:+now}));
+  assert.throws(()=>publishDiscoveryCheckpoint('power',options),/invalid-discovery-local-receipt/);
+  fs.unlinkSync(file);fs.symlinkSync(os.tmpdir(),file);
+  assert.throws(()=>publishDiscoveryCheckpoint('power',options),/invalid-discovery-local-receipt/);
+});
+
+import childProcess from 'node:child_process';
+import {syncBuiltinESMExports} from 'node:module';
+import {createHash} from 'node:crypto';
+test('offline Git transport replays a racing ACK, preserves all newly collected versions and isolates the temporary index',t=>{
+  const opts={...fixture(t),allowPublish:true,clock:()=>+now};
+  const source='power',initial='1'.repeat(40),remote='2'.repeat(40),published='3'.repeat(40);
+  const versions=new Map(),blobs=new Map();
+  function snapshot(head,payload) {
+    saveDiscoveryState(source,payload,opts);
+    const entries=[];
+    for(const file of discoveryStateFiles(source,opts)) {
+      const body=fs.readFileSync(path.join(opts.root,file));
+      const hash=createHash('sha1').update(body).digest('hex');
+      blobs.set(hash,body);entries.push('100644 blob '+hash+'\t'+file+'\n');
+    }
+    versions.set(head,entries.join(''));
+  }
+  snapshot(initial,base);snapshot(remote,delivered);
+  const next={key:'new',version:'c'.repeat(64),firstSeenAt:at,item:{caption:'private'}};
+  saveDiscoveryState(source,{...base,queue:[next]},opts);
+  const actual=childProcess.spawnSync;
+  const calls=[];
+  t.after(()=>{childProcess.spawnSync=actual;syncBuiltinESMExports();});
+  childProcess.spawnSync=(binary,args,options)=>{
+    assert.equal(binary,'git');calls.push(args[0]);
+    const success=stdout=>({status:0,stdout});
+    if(['read-tree','write-tree','update-index'].includes(args[0])){
+      assert.equal(options.env.GIT_CONFIG_KEY_0,'gc.auto');
+      assert.equal(options.env.GIT_CONFIG_VALUE_0,'0');
+      assert.match(options.env.GIT_INDEX_FILE,/discovery-publish-/);
+    }
+    switch(args[0]) {
+      case 'diff': case 'ls-files': case 'fetch': case 'read-tree':return success('');
+      case 'rev-parse':return success(args[1]==='HEAD'?initial:args[1]==='origin/main'?remote:'4'.repeat(40));
+      case 'ls-tree':return success(args.includes('--name-only')?versions.get(remote).replace(/^.*?\t/gm,''):versions.get(args[2]));
+      case 'cat-file':return success(Buffer.concat(options.input.trim().split('\n').flatMap(hash=>{
+        const body=blobs.get(hash);return [Buffer.from(hash+' blob '+body.length+'\n'),body,Buffer.from('\n')];
+      })));
+      case 'hash-object':return success(options.input.trim().split('\n').map(()=>initial).join('\n'));
+      case 'update-index':
+        for(const entry of options.input.trim().split('\n'))assert.match(entry,/^(?:100644 [a-f0-9]{40}\t)?source-state\/discovery-work\/power\/(?:[a-f0-9]{64}|manifest)\.json$/);
+        return success('');
+      case 'write-tree':return success('5'.repeat(40));
+      case '-c':assert.equal(args[args.indexOf('-p')+1],remote);return success(published);
+      case 'push':assert.deepEqual(args,['push','origin',published+':refs/heads/main']);return success('');
+      default:assert.fail('unexpected Git operation');
+    }
+  };
+  syncBuiltinESMExports();
+  assert.equal(publishDiscoveryCheckpoint(source,opts).head,published);
+  assert.equal(calls.filter(s=>s==='push').length,1);
+  assert.equal(publishDiscoveryCheckpoint(source,opts).reason,'checkpoint-interval');
+  const end=loadDiscoveryState(source,opts);
+  assert.deepEqual(end.queue,[next]);assert.deepEqual(end.receipts,delivered.receipts);assert.deepEqual(end.outbox,[]);
+});
+
+test('orphaned model reservations never report completion and stale counters never claim a balance',()=>{
+  const counts={opening:1,received:0,repeated:0,added:0,pending:0,awaitingDelivery:1,closed:0};
+  const valid=discoveryProcessingSummary('power',{...base,counts},now);
+  assert.equal(valid.balanceStatus,'balanced');
+  const stale=discoveryProcessingSummary('power',{...delivered,counts},now);
+  assert.equal(stale.balanceStatus,'unknown');assert.equal(stale.reportedRun,null);
+  assert.equal(stale.status,'processed','confirmed post-collection acknowledgement can reduce outstanding work');
+  const orphaned=discoveryProcessingSummary('power',{...base,outbox:[],counts:{...counts,awaitingDelivery:0,pending:1}},now);
+  assert.equal(orphaned.status,'inconsistent');assert.equal(orphaned.allCollectedResultsEvaluated,false);
+  assert.equal(discoveryProcessingSummary('power',{...delivered,counts:{...counts,opening:5}},now).complete,false);
+  for(const entry of [{receiptPending:[token]},{inFlight:{key:row.key,version:row.version}}]) {
+    const report=discoveryProcessingSummary('power',{...delivered,...entry},now);
+    assert.equal(report.status,'inconsistent');
+    assert.equal(report.counts.orphanModelReceipts,1);
+    assert.equal(report.allTransitionsComplete,false);
+  }
+});
+
+test('legacy Vienna reservations are reported separately and never released by the report writer',t=>{
+  const source='vienna-websites',opts={...fixture(t),now,expected:[source]};
+  saveDiscoveryState(source,{...delivered,source},opts);
+  const file=path.join(opts.root,'source-state','vienna-daily.json');
+  const body=JSON.stringify({version:1,unconfirmed:Array.from({length:935},(_,i)=>i.toString(16).padStart(64,'0'))});
+  fs.writeFileSync(file,body);
+  const report=buildDiscoveryProcessingReport(opts);
+  assert.equal(report.status,'partial');assert.equal(report.allCollectedResultsEvaluated,true);
+  assert.equal(report.allTransitionsComplete,false);
+  assert.equal(report.websiteReservations.unconfirmed,935);
+  assert.equal(report.websiteReservations.distinctHosts,935);
+  assert.equal(report.totals.recordedVersions,1);
+  assert.equal(fs.readFileSync(file,'utf8'),body);
+});

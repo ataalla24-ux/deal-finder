@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { extractLowFoodPrice, getAdFoodBenefitRejection, getMetaNonOfferRejection, weakFoodPromotionReason } from './food-discovery-utils.js';
-import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
+import { consumerOfferAssessment, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { normalizeDealFacts, locationConflictReason } from './deal-factual-guards.js';
 import { inspectDealContentQuality } from './deal-content-quality-utils.js';
 
@@ -633,6 +633,12 @@ function getConcreteOfferDecision(deal, health = null, reviewedCommunity = false
     /(?:€\s*)?\d+(?:[.,]\d{1,2})?\s*(?:€|euro)?\s+statt\b/i,
   ];
   const concrete = concreteOfferPatterns.some((pattern) => pattern.test(offerEvidenceText))
+    // Both sizes and the price relationship must be in the same source
+    // sentence. Neither a smaller pizza nor two disconnected sizes qualify.
+    || offerBlocks.some(block => {
+      const upgrade = block.match(/\bPizza\s+(?:in\s+)?([1-6]\d)\s*cm\s+zum\s+Preis\s+der\s+([1-6]\d)(?:er\b|\s*cm\b)/iu);
+      return upgrade && +upgrade[1] > +upgrade[2] && !/\b(?:kein\w*|nicht|aufpreis|zuschlag)\b/iu.test(block);
+    })
     || hasAdFoodBenefit
     || Boolean(extractLowFoodPrice(offerEvidenceText))
     || hasLowProductPrice(offerEvidenceText, reviewedCommunity)
@@ -1363,8 +1369,14 @@ async function validateDeal(deal, context) {
     reasons.push('Aktionszeitraum auf Lokal-Website unklar');
   }
   if (couponRound && !roundMatchesDeal) reasons.push('Ablaufdatum passt nicht zur aktuellen Couponrunde der Quelle');
-  const discoveryPolicy = discoveryRejection(deal);
-  if (discoveryPolicy) reasons.push(`Entdeckungsfilter (${discoveryPolicy})`);
+  const assessment = consumerOfferAssessment(deal);
+  // An unresolved contradiction may reach a human review card, never the
+  // app. Existing source/period checks decide genuinely unbounded offers.
+  if (assessment.status === 'exclude'
+      || (assessment.status === 'hold' && assessment.reason !== 'price-without-offer')
+      || (context.communityApproval && assessment.status === 'review' && assessment.reason !== 'unknown-period')) {
+    reasons.push(`Entdeckungsfilter (${assessment.reason})`);
+  }
   const locationConflict = locationConflictReason(deal);
   if (locationConflict) reasons.push(locationConflict);
   if (/^Meta Instagram /i.test(String(deal.originSource || ''))) {

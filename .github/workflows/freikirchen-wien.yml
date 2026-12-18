@@ -4,14 +4,20 @@ on:
   # Manual only: the canonical Churches Wien workflow runs once per week.
   workflow_dispatch:
 
+concurrency:
+  group: freikirchen-wien-scan
+  cancel-in-progress: false
+
 jobs:
   freikirchen:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           path: deal-finder
 
       - name: Set up Python
@@ -26,9 +32,26 @@ jobs:
 
       - name: Run Freikirchen Scraper
         working-directory: deal-finder
-        run: python3 wien_deals/freikirchen_scraper.py
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          python3 wien_deals/freikirchen_scraper.py
+
+      - name: Persist encrypted discovery checkpoints
+        id: save_discovery
+        if: always()
+        working-directory: deal-finder
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+        run: node scripts/discovery-work-publish.mjs --force freikirchen
 
       - name: Commit deals
+        if: success() && steps.save_discovery.outcome == 'success'
         working-directory: deal-finder
         run: |
           node scripts/commit-generated.mjs --message "Freikirchen Wien $(date +%Y-%m-%d)" --files docs/deals-pending-freikirchen.json

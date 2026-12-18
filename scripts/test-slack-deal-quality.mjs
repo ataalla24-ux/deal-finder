@@ -1961,28 +1961,28 @@ const key4ReviewSelection = prepareKey4ReviewDeals([
 ], { maxAgeDays: 45 });
 assert.deepEqual(
   key4ReviewSelection.deals.map((deal) => deal.id),
-  ['key4-chance-review', 'key4-vienna-review'],
-  'only explicit Key4 review decisions on direct Instagram posts enter the dedicated Slack lane',
+  ['key4-vienna-review'],
+  'an uncertain location is reviewable but a game of chance is not a guaranteed offer',
 );
-assert.match(key4ReviewSelection.deals[0].firecrawlReviewReasons[0], /glücksabhängig/);
+assert.equal(key4ReviewSelection.discarded, 2);
+assert.match(key4ReviewSelection.deals[0].firecrawlReviewReasons[0], /Wien-Nachweis/);
 
 const combinedReviewSelection = combineFirecrawlReviewSelections(
   key4ReviewSelection,
   firecrawlReviewSelection,
   [{ url: 'https://example.com/review-food-recent' }],
 );
-assert.equal(combinedReviewSelection.key4Eligible, 2);
+assert.equal(combinedReviewSelection.key4Eligible, 1);
 assert.deepEqual(
   combinedReviewSelection.deals.map((deal) => deal.id),
   [
-    'key4-chance-review',
     'key4-vienna-review',
     'review-food-second',
     'review-consumables-unclear',
   ],
   'all dedicated Key4 reviews survive while review duplicates of accepted deals are removed',
 );
-assert.equal(combinedReviewSelection.sourceCounts['Firecrawl Key 4 - Instagram Direct'], 2);
+assert.equal(combinedReviewSelection.sourceCounts['Firecrawl Key 4 - Instagram Direct'], 1);
 
 const firecrawlReviewDisplay = buildFirecrawlReviewMessage(firecrawlReviewSelection.deals[0], 1);
 assert.match(firecrawlReviewDisplay, /Automatisch blockiert: älter als 7 Tage/);

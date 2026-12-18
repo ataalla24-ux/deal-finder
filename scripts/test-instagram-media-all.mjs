@@ -75,7 +75,7 @@ test('drains beyond previous day, run, pacing and asset counters, no duplicate p
   assert.ok(r.cache['1000'].ai);
   assert.equal(r.backlog.length,0);
 });
-test('grouped preliminary checks preserve individual verification, count actual usage once, omit raw data',async()=>{
+test('uncertain cases have one individual check without an extra paid screening, no raw data',async()=>{
   const sizes=[];
   const r=await run(posts(35,'Unser Team in Wien'),{
     analyzeItem:async()=>sample('Neue Saison mit köstlicher Pizza am Abend'),
@@ -88,21 +88,21 @@ test('grouped preliminary checks preserve individual verification, count actual 
       return response({decisions:rows.map(({key})=>({key,verdict:'unsure',reason:'uncertain',quote:''}))});
     }
   });
-  assert.deepEqual(sizes,[16,16,3]);
-  assert.equal(r.report.textScreen.reviewed,35);
-  assert.equal(r.report.audit.textScreenIds.length,35);
-  assert.equal(r.report.totalModelCalls,38);
-  assert.equal(r.report.totalTokens,38*9);
+  assert.deepEqual(sizes,[]);
+  assert.equal(r.report.textScreen.reviewed,0);
+  assert.equal(r.report.audit.textScreenIds.length,0);
+  assert.equal(r.report.totalModelCalls,35);
+  assert.equal(r.report.totalTokens,35*9);
   assert.equal(r.report.aiCalls,35);
   assert.equal(r.report.aiAccepted,0);
   assert.doesNotMatch(JSON.stringify(r.report),/Saison|Pizza|offline/);
 });
-test('provider guard hold in the grouped stage leaves every original available for later verification',async()=>{
+test('provider guard hold at individual admission leaves every original available for later verification',async()=>{
   const r=await run(posts(41,'Unser Team in Wien'),{
     analyzeItem:async()=>sample('Neue Saison mit köstlicher Pizza am Abend'),
     openAiFetchImpl:async()=>{throw new AiCreditDeferred('instagram-provider-limit-invalid');},
   });
-  assert.equal(r.report.textScreen.haltReason,'provider-error');
+  assert.equal(r.report.textScreen.calls,0);
   assert.equal(r.report.modelHold,'instagram-provider-limit-invalid');
   assert.equal(r.report.totalModelCalls,0);
   assert.equal(r.report.analyzed,41);
@@ -136,20 +136,21 @@ test('technical deadlines and media provider holds never manufacture completed r
   assert.ok(!partial.backlog[0].mediaLastAttemptAt);
 });
 
-test('invalid group receipts cannot trigger an unlimited series of retries',async()=>{
-  for (const bad of [()=>response({decisions:[]}),()=>Response.json({output_text:'{}'})]) {
+test('isolated invalid metered responses are held for that item, repeated contract failures stop spending',async()=>{
+  for (const [fail,n] of [[()=>response({decisions:[]}),2],[()=>Response.json({output_text:'{}'}),1]]) {
     const r=await run(posts(39,'Unser Team in Wien'),{
-      analyzeItem:async()=>sample('Neue Saison mit köstlicher Pizza am Abend'),openAiFetchImpl:async()=>bad(),
+      analyzeItem:async()=>sample('Neue Saison mit köstlicher Pizza am Abend'),openAiFetchImpl:async()=>fail(),
     });
-    assert.equal(r.report.modelHold,'invalid-text-response');
-    assert.equal(r.report.totalModelCalls,1);
-    assert.equal(r.report.aiCalls,0);
+    assert.equal(r.report.aiCircuit.haltBatch,true);
+    assert.equal(r.report.totalModelCalls,n);
+    assert.equal(r.report.aiCalls,n);
+    assert.equal(r.report.textScreen.calls,0);
     assert.equal(r.report.analyzed,39);
     assert.equal(r.backlog.length,39);
   }
 });
-test('provider and malformed output failures stop AI, preserve every unresolved item and redact errors',async()=>{
-  for (const fail of [()=>{throw new Error('test secret');},()=>response({untrusted:'test secret'}),
+test('provider and ambiguous delivery failures stop AI, preserve every unresolved item and redact errors',async()=>{
+  for (const fail of [()=>{throw new Error('test secret');},()=>Response.json({untrusted:'test secret'}),
     ()=>Response.json({error:{message:'test secret'}},{status:400})]) {
     const r=await run(posts(39),{openAiFetchImpl:async()=>fail()});
     assert.equal(r.report.totalModelCalls,1);

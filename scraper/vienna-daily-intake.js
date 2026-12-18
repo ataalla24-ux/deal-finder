@@ -159,7 +159,7 @@ function binding(deal,page,home,byPath,now,proof) {
 
 // Read-only overlay for the ordinary Slack review queue. Never publish from
 // here. A newer refusal or empty read also supersedes an older positive page.
-export function dailyIntake({pending,daily,now,read}) {
+export function dailyIntake({pending,daily,now,read,awaitingDelivery=()=>false}) {
   // Never replay an official card from an older pending snapshot.
   pending=pending.filter(d=>d.evidence?.extractionMethod!=='vienna-official-card'
     && !String(d.id).startsWith('vienna-official-') && !String(d.originSource).startsWith('vienna-official-'));
@@ -252,7 +252,7 @@ export function dailyIntake({pending,daily,now,read}) {
     if (current && (current.url!==deal.url || evidenceTime(current)>=evidenceTime(deal))) continue;
     const before=previous.get(key(deal.url))?.row;
     const unchanged=(before?.homepageDeals||before?.deals||[]).some(prior=>same(deal,prior));
-    if (!old && unchanged && changed.has(key(deal.url))) continue;
+    if (!old && unchanged && changed.has(key(deal.url)) && !awaitingDelivery(deal)) continue;
     if (old && !same(old,deal) && evidenceTime(old)>evidenceTime(deal)) continue;
     if (old && same(old,deal)) {
       if(currentDay(old,now) && isMerchantWebsiteReview(old,now) && old.reviewRequired===true && !old.approvedAt && !old.slackTs

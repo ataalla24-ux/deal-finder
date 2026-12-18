@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCipheriv, randomBytes } from 'node:crypto';
-import { openReview, sealReview } from '../scraper/tiktok-official-vault.js';
+import { openReview, sealReview, sealReviewBatch } from '../scraper/tiktok-official-vault.js';
 
 const key = randomBytes(32).toString('hex');
 const at = '2026-12-14T19:00:00.000Z';
@@ -9,6 +9,25 @@ const url = 'https://www.tiktok.com/@demo/video/7711000000000000001';
 const row = { url, observedAt: Date.parse(at) - 1000 };
 const fixture = { deals: [{ id: 'opaque-test-id', caption: 'Geheime Prüfkarte ☕' }], queue: [row] };
 const rejects = fn => assert.throws(fn, { message: 'invalid-tiktok-review' });
+
+test('authenticated queue pages preserve every item and cannot be reordered, dropped, spliced or downgraded', () => {
+  const queue=Array.from({length:327},(_,i)=>({...row,observedAt:row.observedAt-i}));
+  const deals=Array.from({length:140},(_,i)=>({...fixture.deals[0],id:String(i)}));
+  const payload={deals,queue};
+  const snapshot=sealReviewBatch(payload,key,at);
+  const other=sealReviewBatch(payload,key,at);
+  assert.equal(snapshot.pages.length,3);
+  const serialized=JSON.stringify(snapshot);
+  assert.doesNotMatch(serialized,/Geheime|tiktok\.com|observedAt/);
+  assert.deepEqual(openReview(JSON.parse(serialized),key,at),payload);
+  const [a,b,c]=snapshot.pages;
+  for(const pages of [[b,a,c],[a,a,c],[a,b],[a,null,c],[a,other.pages[1],c]]) {
+    rejects(()=>openReview({...snapshot,pages},key,at));
+  }
+  rejects(()=>openReview(a,key,at));
+  rejects(()=>openReview({...snapshot,batch:other.batch},key,at));
+  rejects(()=>sealReviewBatch({deals,queue:[...queue,{...row,extra:1}]},key,at));
+});
 
 test('private review survives JSON with fresh IVs, bounded rows and no visible evidence', () => {
   for (const payload of [fixture, { deals: [], queue: [] },

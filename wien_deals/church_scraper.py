@@ -10,6 +10,10 @@ from __future__ import annotations
 import html
 import json
 import os
+if __package__:
+    from .discovery_checkpoint import DiscoveryCheckpoint
+else:
+    from discovery_checkpoint import DiscoveryCheckpoint
 import re
 import sys
 import urllib.error
@@ -305,17 +309,25 @@ def looks_like_supported_free_church(source: Source, title: str, meta_descriptio
     return sum(marker in haystack for marker in positive_markers) >= 2
 
 
-def scrape_source(source: Source) -> tuple[list[dict], list[dict], list[dict]]:
+def scrape_source(source: Source, checkpoint=None) -> tuple[list[dict], list[dict], list[dict]]:
+    def record(url, raw):
+        if checkpoint:
+            checkpoint.save("page", source.slug, item={"url": url, "html": raw,
+                            "partial": bool(raw and len(raw) >= MAX_TEXT_CHARS)})
+
     log(f"🔎 {source.name} ({source.homepage})")
     try:
         homepage_html = fetch_url(source.homepage)
     except urllib.error.HTTPError as exc:
+        record(source.homepage, None)
         log(f"   → skip: HTTP {exc.code}")
         return [], [], []
     except Exception as exc:  # pragma: no cover - network variance
+        record(source.homepage, None)
         log(f"   → skip: {exc}")
         return [], [], []
 
+    record(source.homepage, homepage_html)
     title = extract_title(homepage_html) or source.name
     meta_description = extract_meta_description(homepage_html)
     homepage_text = strip_html(homepage_html)
@@ -339,7 +351,9 @@ def scrape_source(source: Source) -> tuple[list[dict], list[dict], list[dict]]:
         try:
             linked_html = fetch_url(url)
         except Exception:
+            record(url, None)
             continue
+        record(url, linked_html)
         linked_text = strip_html(linked_html)
         if not linked_text:
             continue
@@ -469,11 +483,16 @@ def main() -> int:
     all_services: list[dict] = []
     all_events: list[dict] = []
 
-    for source in SOURCES:
-        churches, services, events = scrape_source(source)
-        all_churches.extend(churches)
-        all_services.extend(services)
-        all_events.extend(events)
+    checkpoint = DiscoveryCheckpoint("churches")
+    try:
+        for source in SOURCES:
+            churches, services, events = scrape_source(source, checkpoint)
+            checkpoint.save("result", source.slug, deals=churches + services + events)
+            all_churches.extend(churches)
+            all_services.extend(services)
+            all_events.extend(events)
+    finally:
+        checkpoint.close()
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     save_payload("deals-pending-church-gemeinde.json", "freikirchen-wien", all_churches)

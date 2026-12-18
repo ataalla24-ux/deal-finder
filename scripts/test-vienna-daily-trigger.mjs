@@ -31,7 +31,9 @@ test('one-way clock has no provider secrets or follow-up dispatch and does not c
   assert.match(daily,/workflows: \['Community Deal Intake'\]/);
   assert.match(daily,/cron: '26 \* \* \* \*'/);
   assert.match(daily,/scripts\/vienna-daily-trigger.mjs/);
-  assert.doesNotMatch(daily,/secrets\.|SLACK_|OPENAI_|FIRECRAWL|gh workflow run|download-artifact|workflow_run\.head_sha|scraper\/slack-/i);
+  const withoutStateKey=daily.replace(/^ +DISCOVERY_STATE_KEY: \$\{\{ secrets\.DISCOVERY_STATE_KEY \}\}$/gm,'');
+  assert.doesNotMatch(withoutStateKey,/\bsecrets\b|SLACK_|OPENAI_|FIRECRAWL|gh workflow run|download-artifact|workflow_run\.head_sha|scraper\/slack-/i);
+  assert.match(daily,/DISCOVERY_STATE_REQUIRED: '1'[^]*scripts\/discovery-work\.mjs preflight\s+node scripts\/vienna-daily\.mjs --run/);
   assert.doesNotMatch(central,/Vienna Daily Websites/);
   assert.match(central,/COMMUNITY_ONLY_DISPATCH != 'true'[^]*scripts\/vienna-daily.mjs --stage/);
   assert.match(legacy,/VIENNA_WEBSITE_BUDGET: '200'/);

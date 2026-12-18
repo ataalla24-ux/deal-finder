@@ -113,6 +113,8 @@ jobs:
       - name: Reverify Firecrawl outputs
         if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.COMMUNITY_ONLY_DISPATCH != 'true' }}
         env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
           FIRECRAWL_POST_VERIFY_MAX: "80"
           FIRECRAWL_POST_VERIFY_CONCURRENCY: "4"
           FIRECRAWL_POST_VERIFY_TIMEOUT_MS: "6000"
@@ -122,8 +124,14 @@ jobs:
         if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.COMMUNITY_ONLY_DISPATCH != 'true' }}
         continue-on-error: true
         env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           SENTRY_DISABLED: '1'
-        run: node scripts/vienna-daily.mjs --stage
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scripts/vienna-daily.mjs --stage
 
       - name: Build Deal Source Health
         if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.COMMUNITY_ONLY_DISPATCH != 'true' }}
@@ -157,6 +165,9 @@ jobs:
       - name: Deliver validated new deals to Slack
         if: steps.wien-combined.outputs.deferred != 'true'
         env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           FREEFINDER_COMMUNITY_SINGLE_APPROVAL: ${{ vars.FREEFINDER_COMMUNITY_SINGLE_APPROVAL || '0' }}
           COMMUNITY_INTAKE_ONLY: ${{ env.COMMUNITY_ONLY_DISPATCH }}
           COMMUNITY_SYNC_TOKEN: ${{ secrets.COMMUNITY_SYNC_TOKEN }}
@@ -183,6 +194,10 @@ jobs:
           SOCIAL_FOOD_REVIEW_MAX_PER_DAY: "16"
           SOCIAL_FOOD_REVIEW_ARTIFACT_MAX_AGE_HOURS: "12"
         run: |
+          if [ "$COMMUNITY_INTAKE_ONLY" != 'true' ]; then
+            node scripts/discovery-work.mjs preflight
+            node scripts/discovery-work.mjs stage
+          fi
           node scripts/community-private-state.mjs hydrate
           if [ "$COMMUNITY_INTAKE_ONLY" = 'true' ]; then
             export PENDING_FILE_NAMES='deals-pending-community.json'
@@ -202,6 +217,22 @@ jobs:
           SENTRY_DISABLED: '1'
         run: node scraper/ack-community-submissions.js
 
+      - name: Persist encrypted discovery checkpoints
+        id: save_discovery
+        if: ${{ always() && env.COMMUNITY_ONLY_DISPATCH != 'true' && steps.wien-combined.outputs.deferred != 'true' }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force
+
+      - name: Report complete discovery processing and outstanding work
+        if: ${{ always() && env.COMMUNITY_ONLY_DISPATCH != 'true' && steps.wien-combined.outputs.deferred != 'true' && steps.save_discovery.outcome == 'success' }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          FOOD_PROVIDER_DISCOVERY_ENABLED: ${{ vars.FOOD_PROVIDER_DISCOVERY_ENABLED }}
+        run: node scripts/discovery-work.mjs report
+
       - name: Measure source-to-public coverage without extra requests
         if: ${{ steps.wien-combined.outputs.deferred != 'true' && env.COMMUNITY_ONLY_DISPATCH != 'true' }}
         continue-on-error: true
@@ -210,4 +241,4 @@ jobs:
       - name: Commit dispatch state
         if: ${{ always() && env.COMMUNITY_ONLY_DISPATCH != 'true' && steps.wien-combined.outputs.deferred != 'true' }}
         run: |
-          node scripts/commit-generated.mjs --skip-conflicts --message "Central deal dispatch $(date +%Y-%m-%dT%H:%MZ)" --files docs/deals-pending-all.json docs/deals-pending-gastro2.json docs/deals-pending-food3.json docs/deals-pending-firecrawl2.json docs/deals-pending-firecrawl4.json docs/deals-pending-firecrawl5.json docs/deal-candidates-index.json docs/deal-source-health.json docs/vienna-coverage-funnel.json docs/deal-validity-report.json docs/instagram-merchant-registry.json docs/instagram-graph-post-evidence.json docs/instagram-graph-verification-report.json docs/slack-seen-posts.json docs/social-food-candidate-audit.json docs/deals-review-social-food.json docs/social-food-review-state.json docs/deal-review-feedback.json docs/deal-card-editor-cache.json docs/vienna-food-benefit-pause.json docs/carrier-benefit-pause.json reviews/generated-deal-images.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg'
+          node scripts/commit-generated.mjs --skip-conflicts --message "Central deal dispatch $(date +%Y-%m-%dT%H:%MZ)" --files docs/discovery-processing-report.json docs/deals-pending-all.json docs/deals-pending-gastro2.json docs/deals-pending-food3.json docs/deals-pending-firecrawl2.json docs/deals-pending-firecrawl4.json docs/deals-pending-firecrawl5.json docs/deal-candidates-index.json docs/deal-source-health.json docs/vienna-coverage-funnel.json docs/deal-validity-report.json docs/instagram-merchant-registry.json docs/instagram-graph-post-evidence.json docs/instagram-graph-verification-report.json docs/slack-seen-posts.json docs/social-food-candidate-audit.json docs/deals-review-social-food.json docs/social-food-review-state.json docs/deal-review-feedback.json docs/deal-card-editor-cache.json docs/vienna-food-benefit-pause.json docs/carrier-benefit-pause.json reviews/generated-deal-images.json 'docs/assets/approved-deal-photos/*.jpg' 'reviews/deal-photos/*.json' 'reviews/generated-deal-image-staging/*.jpg'

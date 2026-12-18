@@ -4,6 +4,7 @@ import '../sentry/instrument.mjs';
 // Frischer Instagram-Intake mit zentraler Originalpost-Verifikation
 // ============================================
 
+import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
 import fs from 'fs';
@@ -147,6 +148,89 @@ function inferCategory(foodAndDrinks, offerType) {
   return 'essen';
 }
 
+function normalizeCandidate(raw,target,kind) {
+  const post = kind === 'agent' ? {...raw,discovery_target:target.url} : {
+    validity_period: '',
+    location: '',
+    item_or_service: raw.title,
+    original_post_url: raw.url,
+    post_timestamp: '',
+    offer_type: raw.description,
+    owner_username: raw.ownerUsername,
+    discovery_target: target.url,
+    discovery_method: raw.discoveryMethod,
+  };
+  const validityPeriod = normalizeText(post.validity_period);
+  const location = normalizeText(post.location);
+  const itemOrService = normalizeText(post.item_or_service || post.food_and_drinks);
+  const originalPostUrl = normalizeText(post.original_post_url);
+  const postTimestampRaw = normalizeText(post.post_timestamp);
+  const offerType = normalizeText(post.offer_type);
+  const ownerUsername = normalizeText(post.owner_username).replace(/^@/, '').toLowerCase();
+  const retailOwner = RETAIL.get(post.discovery_target);
+  if (retailOwner && ownerUsername !== retailOwner) {
+    return { reason: 'unconfirmed-retail-owner', deal: { url: originalPostUrl } };
+  }
+  const offerSignal = `${itemOrService} ${offerType} ${validityPeriod}`;
+
+  if (looksLikeGiveaway(offerSignal)) {
+    return {
+      reason: 'excluded-giveaway',
+      deal: { title: offerType || itemOrService, brand: ownerUsername || location, url: originalPostUrl },
+    };
+  }
+  if (looksLikePureRestaurantIntro(offerSignal) || !hasRequiredOfferSignal(offerSignal)) {
+    return {
+      reason: 'missing-concrete-offer',
+      deal: { title: offerType || itemOrService, brand: ownerUsername || location, url: originalPostUrl },
+    };
+  }
+
+  if (!originalPostUrl || !isInstagramPostUrl(originalPostUrl)) {
+    return {
+      reason: 'invalid-original-post-url',
+      deal: {
+        title: offerType || itemOrService,
+        brand: ownerUsername || location,
+        url: originalPostUrl,
+      },
+    };
+  }
+
+  const brand = ownerUsername || location.split(',')[0] || 'Instagram';
+  const titleCore = offerType || itemOrService || 'Instagram Freebie';
+  const title = `${brand}: ${titleCore}`.slice(0, 140);
+  const type = inferType(offerSignal);
+  const category = /(kosmetik|beauty|make.?up|parfum|pflege|shampoo|drogerie)/i.test(`${itemOrService} ${offerType}`)
+    ? 'beauty'
+    : (retailOwner || /(haushalt|reiniger|waschmittel|produkt|artikel)/i.test(`${itemOrService} ${offerType}`)
+        ? 'shopping'
+        : inferCategory(itemOrService, offerType));
+  return {deal:{
+    id: dealId(brand, title, originalPostUrl),
+    brand,
+    title,
+    description: [itemOrService, offerType, location].filter(Boolean).join(' | '),
+    type,
+    category,
+    source: 'Firecrawl Key 3 - Consumables',
+    url: originalPostUrl,
+    expires: '',
+    expiresOriginal: validityPeriod,
+    expiryDisplayText: validityPeriod,
+    distance: location,
+    hot: type === 'gratis' || type === 'bogo',
+    isNew: true,
+    priority: type === 'gratis' ? 1 : type === 'bogo' ? 2 : 4,
+    votes: 1,
+    qualityScore: type === 'gratis' ? 84 : type === 'bogo' ? 78 : 62,
+    ownerUsername,
+    reportedPostDate: postTimestampRaw,
+    discoveryTarget: normalizeText(post.discovery_target),
+    discoveryMethod: normalizeText(post.discovery_method) || 'firecrawl-agent',
+  }};
+}
+
 async function main() {
   console.log('🔥 FIRECRAWL KEY 3 - VERIFIED INSTAGRAM FREEBIES');
   console.log('='.repeat(52));
@@ -154,8 +238,9 @@ async function main() {
   console.log();
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
+  const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
   const runErrors = [];
-  const rawPosts = [];
+  let rawPosts = 0;
   const sourceStats = [];
   let totalCreditsUsed = 0;
   let completedSources = 0;
@@ -168,23 +253,14 @@ async function main() {
     let stopAfterTarget = false;
     try {
       const searchPosts = (await searchFreshInstagramPosts(firecrawl, targetUrl, {
+        onIndexRows: work.index(),
         now: RUN_STARTED_AT,
         requireOwner: Boolean(retailOwner),
         limit: 12,
       })).filter(isConcreteFirecrawlSearchResult);
       stat.searchCandidates = searchPosts.length;
       if (searchPosts.length > 0) {
-        rawPosts.push(...searchPosts.map((post) => ({
-          validity_period: '',
-          location: '',
-          item_or_service: post.title,
-          original_post_url: post.url,
-          post_timestamp: '',
-          offer_type: post.description,
-          owner_username: post.ownerUsername,
-          discovery_target: targetUrl,
-          discovery_method: post.discoveryMethod,
-        })));
+        rawPosts += searchPosts.length;
         stat.status = 'completed-search';
         stat.rawCandidates = searchPosts.length;
         completedSources += 1;
@@ -193,6 +269,7 @@ async function main() {
         continue;
       }
     } catch (error) {
+      if (error.checkpointFailed) throw error;
       stat.searchError = error.message;
       console.log(`   ${targetUrl} → Search-Warnung: ${error.message}`);
     }
@@ -213,12 +290,14 @@ async function main() {
       let resultData = result?.data || {};
       if (typeof resultData === 'string') resultData = JSON.parse(resultData);
       const targetPosts = Array.isArray(resultData?.posts) ? resultData.posts : [];
-      rawPosts.push(...targetPosts.map((post) => ({ ...post, discovery_target: targetUrl })));
+      work.agent(targetPosts, {url:targetUrl});
+      rawPosts += targetPosts.length;
       stat.status = 'completed';
       stat.rawCandidates = targetPosts.length;
       completedSources += 1;
       console.log(`   ${targetUrl} → ${targetPosts.length} Rohposts`);
     } catch (error) {
+      if (error.checkpointFailed) throw error;
       stat.status = 'failed';
       stat.error = error.message;
       stat.creditsUsed = Number(error?.creditsUsed || 0);
@@ -230,100 +309,27 @@ async function main() {
     sourceStats.push(stat);
     if (stopAfterTarget) break;
   }
-  const deals = [];
-  const rejected = [];
 
-  console.log(`🔍 Agent returned ${rawPosts.length} Rohposts`);
+  console.log(`🔍 Agent returned ${rawPosts} Rohposts`);
 
-  for (const post of rawPosts) {
-    const validityPeriod = normalizeText(post.validity_period);
-    const location = normalizeText(post.location);
-    const itemOrService = normalizeText(post.item_or_service || post.food_and_drinks);
-    const originalPostUrl = normalizeText(post.original_post_url);
-    const postTimestampRaw = normalizeText(post.post_timestamp);
-    const offerType = normalizeText(post.offer_type);
-    const ownerUsername = normalizeText(post.owner_username).replace(/^@/, '').toLowerCase();
-    const retailOwner = RETAIL.get(post.discovery_target);
-    if (retailOwner && ownerUsername !== retailOwner) {
-      rejected.push({ reason: 'unconfirmed-retail-owner', deal: { url: originalPostUrl } });
-      continue;
-    }
-    const offerSignal = `${itemOrService} ${offerType} ${validityPeriod}`;
-
-    if (looksLikeGiveaway(offerSignal)) {
-      rejected.push({
-        reason: 'excluded-giveaway',
-        deal: { title: offerType || itemOrService, brand: ownerUsername || location, url: originalPostUrl },
-      });
-      continue;
-    }
-    if (looksLikePureRestaurantIntro(offerSignal) || !hasRequiredOfferSignal(offerSignal)) {
-      rejected.push({
-        reason: 'missing-concrete-offer',
-        deal: { title: offerType || itemOrService, brand: ownerUsername || location, url: originalPostUrl },
-      });
-      continue;
-    }
-
-    if (!originalPostUrl || !isInstagramPostUrl(originalPostUrl)) {
-      rejected.push({
-        reason: 'invalid-original-post-url',
-        deal: {
-          title: offerType || itemOrService,
-          brand: ownerUsername || location,
-          url: originalPostUrl,
-        },
-      });
-      continue;
-    }
-
-    const brand = ownerUsername || location.split(',')[0] || 'Instagram';
-    const titleCore = offerType || itemOrService || 'Instagram Freebie';
-    const title = `${brand}: ${titleCore}`.slice(0, 140);
-    const type = inferType(offerSignal);
-    const category = /(kosmetik|beauty|make.?up|parfum|pflege|shampoo|drogerie)/i.test(`${itemOrService} ${offerType}`)
-      ? 'beauty'
-      : (retailOwner || /(haushalt|reiniger|waschmittel|produkt|artikel)/i.test(`${itemOrService} ${offerType}`)
-          ? 'shopping'
-          : inferCategory(itemOrService, offerType));
-    deals.push({
-      id: dealId(brand, title, originalPostUrl),
-      brand,
-      title,
-      description: [itemOrService, offerType, location].filter(Boolean).join(' | '),
-      type,
-      category,
-      source: 'Firecrawl Key 3 - Consumables',
-      url: originalPostUrl,
-      expires: '',
-      expiresOriginal: validityPeriod,
-      expiryDisplayText: validityPeriod,
-      distance: location,
-      hot: type === 'gratis' || type === 'bogo',
-      isNew: true,
-      priority: type === 'gratis' ? 1 : type === 'bogo' ? 2 : 4,
-      votes: 1,
-      qualityScore: type === 'gratis' ? 84 : type === 'bogo' ? 78 : 62,
-      ownerUsername,
-      reportedPostDate: postTimestampRaw,
-      discoveryTarget: normalizeText(post.discovery_target),
-      discoveryMethod: normalizeText(post.discovery_method) || 'firecrawl-agent',
-    });
-  }
+  const {deals,rejected} = work.drain(normalizeCandidate,sourceStats);
 
   const history = mergeFirecrawlDealHistory(deals, previousOutput.deals, {
+    independentOffers: true,
     now: RUN_STARTED_AT,
   });
   console.log(`🛡️ Fresh history: ${history.retainedPreviousDeals}/${history.previousDeals}; exact duplicates merged: ${history.duplicateCount}`);
   const verified = await verifyFirecrawlDeals(history.deals, {
+    ...work.verification,
     sourceKey: 'firecrawl-key3-consumables',
     now: RUN_STARTED_AT,
   });
-  const verifiedDeals = verified.filter(deal => matchesRetailPost(deal, RETAIL));
-  const verifiedIDs = new Set(verifiedDeals.map((deal) => deal.id));
-  rejected.push(...deals
-    .filter((deal) => !verifiedIDs.has(deal.id))
-    .map((deal) => ({ reason: 'post-verification-rejected', deal })));
+  const verifiedDeals = verified.filter(deal => {
+    if (matchesRetailPost(deal, RETAIL)) return true;
+    work.verification.onVerification(deal,'unconfirmed-retail-owner',false);
+    return false;
+  });
+  const workSummary = work.finish(verifiedDeals);
 
   console.log(`✅ Final: ${verifiedDeals.length} Deals`);
 
@@ -345,13 +351,14 @@ async function main() {
     finishedAt: new Date(),
     status: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
     outputFile: OUTPUT_PATH,
-    rawCandidates: rawPosts.length,
+    rawCandidates: rawPosts,
     normalizedCandidates: deals.length,
     verifiedCandidates: verifiedDeals.length,
     previousDeals: previousOutput.deals.length,
     acceptedDeals: verifiedDeals.length,
     rejected,
     diagnostics: {
+      work: workSummary,
       agentStatus: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
       creditsUsed: totalCreditsUsed,
       configuredSources: DISCOVERY_URLS.length + RETAIL.size,

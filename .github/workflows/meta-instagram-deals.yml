@@ -48,7 +48,8 @@ jobs:
           SENTRY_DISABLED=1 node scripts/test-instagram-max-coverage.mjs
           SENTRY_DISABLED=1 node --test scripts/test-instagram-daily-{coverage,collector,scan}.mjs scripts/test-instagram-food-bloggers.mjs
           node scripts/test-instagram-media-budget.mjs
-          node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs
+          node --test scripts/test-instagram-text-screen.mjs scripts/test-instagram-media-all.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-media-legacy.mjs
+          node --test scripts/test-discovery-work-state.mjs scripts/test-discovery-work-storage.mjs
           node scripts/test-meta-token-health.mjs
           node scripts/test-meta-instagram-health-alert.mjs
           npm run test:instagram-shared-quota
@@ -59,6 +60,15 @@ jobs:
       - name: Refresh Instagram merchant registry
         if: ${{ !inputs.health_only }}
         run: npm run instagram:merchant-registry
+
+      - name: Prepare and calibrate isolated local media analysis
+        id: instagram_media_sandbox
+        if: ${{ !inputs.health_only }}
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          bash scripts/tiktok-official-media-setup.sh
+          TIKTOK_MEDIA_CALIBRATION=1 node --test scripts/test-tiktok-official-media.mjs
 
       - name: Check Meta Instagram Graph token
         id: meta_graph_health
@@ -106,8 +116,12 @@ jobs:
           sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends $MISSING_PACKAGES
 
       - name: Collect official Meta Instagram deals
+        id: collector
         if: ${{ steps.meta_graph_health.outputs.ready == 'true' && !inputs.health_only }}
         env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           META_AD_LIBRARY_ACCESS_TOKEN: ${{ secrets.META_AD_LIBRARY_ACCESS_TOKEN }}
           META_AD_LIBRARY_TRY_INSTAGRAM_TOKEN: '1'
           META_AD_LIBRARY_FOOD_ONLY: '1'
@@ -157,6 +171,7 @@ jobs:
           META_INSTAGRAM_SOURCE_FAILURE_COOLDOWN_HOURS: '720'
           META_INSTAGRAM_MEDIA_OCR_ENABLED: '1'
           # Normal runs drain the queue. The manual validation probe remains bounded.
+          META_INSTAGRAM_AUDIO_READY: ${{ steps.instagram_media_sandbox.outcome == 'success' && '1' || '0' }}
           META_INSTAGRAM_MEDIA_PROCESS_ALL: ${{ inputs.validation_scan && '0' || '1' }}
           META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN: ${{ inputs.validation_scan && '48' || '0' }}
           META_INSTAGRAM_MEDIA_MAX_ASSETS_PER_POST: '4'
@@ -173,10 +188,66 @@ jobs:
           META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY: ${{ vars.META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY || '48' }}
           META_INSTAGRAM_MEDIA_LLM_PACING_HOURS: '2'
           META_INSTAGRAM_MEDIA_LLM_CONCURRENCY: '1'
-        run: node scraper/meta-instagram-deals.js
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/meta-instagram-deals.js
 
+
+      - name: Resume already stored Instagram work when Graph is unavailable
+        id: resume_work
+        # A skipped health step can mean the safety tests failed. An explicit
+        # bounded validation is never an instruction to drain the whole queue.
+        if: ${{ always() && !cancelled() && !inputs.health_only && !inputs.validation_scan && (steps.meta_graph_health.outcome == 'failure' || (steps.meta_graph_health.outcome == 'success' && steps.meta_graph_health.outputs.ready != 'true')) }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+          META_INSTAGRAM_REPLAY_STORED: '1'
+          META_AD_LIBRARY_RUNTIME_MINUTES: '50'
+          META_INSTAGRAM_MEDIA_PER_ACCOUNT: '25'
+          META_INSTAGRAM_FOOD_SOURCES_ONLY: '1'
+          META_INSTAGRAM_MAX_POST_AGE_HOURS: '72'
+          META_INSTAGRAM_MAX_POST_AGE_WITH_EXPIRY_DAYS: '7'
+          META_INSTAGRAM_UNKNOWN_EXPIRY_TTL_HOURS: '72'
+          META_INSTAGRAM_OUTPUT_ALL_VERIFIED: '1'
+          META_INSTAGRAM_SEEN_TTL_DAYS: '7'
+          META_INSTAGRAM_ALLOW_WATCHLIST_VIENNA: '0'
+          META_INSTAGRAM_REQUIRE_SOURCE: '1'
+          META_INSTAGRAM_AUDIO_READY: ${{ steps.instagram_media_sandbox.outcome == 'success' && '1' || '0' }}
+          META_INSTAGRAM_MEDIA_PROCESS_ALL: '1'
+          META_INSTAGRAM_MEDIA_OCR_ENABLED: '1'
+          META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN: '0'
+          META_INSTAGRAM_MEDIA_MAX_ASSETS_PER_POST: '4'
+          META_INSTAGRAM_MEDIA_MAX_VIDEO_FRAMES: '4'
+          META_INSTAGRAM_MEDIA_OCR_CONCURRENCY: '2'
+          META_INSTAGRAM_MEDIA_OCR_WORKERS: '4'
+          META_INSTAGRAM_MEDIA_LOCAL_REVIEW: '1'
+          META_INSTAGRAM_MEDIA_TESSERACT_TIMEOUT_MS: '10000'
+          META_INSTAGRAM_MEDIA_LLM_ENABLED: '1'
+          META_INSTAGRAM_MEDIA_VISION_ENABLED: '1'
+          META_INSTAGRAM_MEDIA_VISION_MAX_IMAGES_PER_POST: '2'
+          META_INSTAGRAM_MEDIA_VISION_DETAIL: 'low'
+          META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_RUN: '0'
+          META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY: ${{ vars.META_INSTAGRAM_MEDIA_LLM_MAX_CALLS_PER_DAY || '48' }}
+          META_INSTAGRAM_MEDIA_LLM_PACING_HOURS: '2'
+          META_INSTAGRAM_MEDIA_LLM_CONCURRENCY: '1'
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/meta-instagram-deals.js
+
+      - name: Persist encrypted discovery checkpoints
+        id: save_discovery
+        if: ${{ always() && !inputs.health_only }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force meta-instagram
       - name: Verify factual collector status
-        if: ${{ steps.meta_graph_health.outputs.ready == 'true' && !inputs.health_only }}
+        id: validate_meta_report
+        if: ${{ always() && !cancelled() && !inputs.health_only && (steps.collector.outcome == 'success' || steps.resume_work.outcome == 'success') }}
         run: node scripts/verify-meta-instagram-report.mjs
 
       - name: Upload read-only Graph health report
@@ -189,5 +260,10 @@ jobs:
 
       - name: Commit collector state
         if: ${{ always() && !inputs.health_only }}
+        env:
+          CANDIDATES_VERIFIED: ${{ steps.validate_meta_report.outcome == 'success' && steps.save_discovery.outcome == 'success' }}
         run: |
-          node scripts/commit-generated.mjs --skip-conflicts --message "Meta Instagram deals $(date +%Y-%m-%dT%H:%MZ)" --files docs/deals-pending-meta-instagram.json docs/meta-instagram-report.json docs/meta-instagram-auth-health.json docs/meta-instagram-alert-state.json docs/meta-instagram-state.json docs/meta-instagram-scan-state.json docs/instagram-merchant-registry.json docs/instagram-graph-post-evidence.json
+          # Keep retry, usage and hold information even on a failed handoff.
+          pending=()
+          if [ "$CANDIDATES_VERIFIED" = 'true' ]; then pending=(docs/deals-pending-meta-instagram.json docs/instagram-graph-post-evidence.json); fi
+          node scripts/commit-generated.mjs --skip-conflicts --message "Meta Instagram deals $(date +%Y-%m-%dT%H:%MZ)" --files docs/meta-instagram-report.json docs/meta-instagram-auth-health.json docs/meta-instagram-alert-state.json docs/meta-instagram-state.json docs/meta-instagram-scan-state.json docs/instagram-merchant-registry.json "${pending[@]}"

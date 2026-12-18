@@ -8,6 +8,8 @@ import { CARRIER_SOURCES, collectCarrierBenefits, createCarrierFetcher, readCarr
 import { collectCentreOffers, offerKey } from './centre-offers.js';
 import { westfieldPlan, measureWestfield } from './westfield-coverage.js';
 import { isVorteilsclubDeal } from './deal-discovery-policy.js';
+import {openPageIntake} from './discovery-page-work.js';
+import {discoveryCandidateHash} from './discovery-work-handoff.js';
 
 const ROOT = process.cwd();
 const MAX_DEALS_PER_SOURCE = Number(process.env.MEMBER_BENEFITS_MAX_PER_SOURCE || 80);
@@ -376,8 +378,14 @@ function normalizeCandidate(candidate, source) {
 export function dedupeDeals(deals) {
   const byKey = new Map();
   for (const deal of deals) {
-    const centreKey=deal.evidence?.type==='official-centre-offer' && offerKey(deal.url);
-    const key = centreKey ? 'westfield:'+centreKey : `${deal.source}|${deal.brand}|${deal.title}`.toLowerCase();
+    const centreKey=deal.evidence?.type==='official-centre-offer'&&offerKey(deal.url);
+    const material={...deal,...(deal.pubDateSource==='sourcePage'&&{pubDate:undefined})};
+    if(centreKey){
+      material.url='westfield:'+centreKey;
+      material.title=String(deal.title||'').replace(/ \(SCS Vösendorf\)(?=:)/,'');
+      material.evidence={...deal.evidence,sourceUrl:offerKey(deal.evidence.sourceUrl)===centreKey?'westfield:'+centreKey:deal.evidence.sourceUrl};
+    }
+    const key=discoveryCandidateHash(material);
     const existing = byKey.get(key);
     if (!existing || deal.qualityScore > existing.qualityScore) byKey.set(key, deal);
   }
@@ -392,8 +400,7 @@ async function scrapeSource(source, fetchPage) {
     ? extractCompactTextCandidates(html, source)
     : [];
   const candidates = [...headingCandidates, ...compactCandidates];
-  const deals = dedupeDeals(candidates.map((candidate) => normalizeCandidate(candidate, source)).filter(Boolean))
-    .slice(0, MAX_DEALS_PER_SOURCE);
+  const deals = dedupeDeals(candidates.map((candidate) => normalizeCandidate(candidate, source)).filter(Boolean));
   console.log(`   ↳ ${deals.length} Angebote`);
   return deals;
 }
@@ -412,7 +419,8 @@ export function mergeCarrierPending(previous, carrierDeals, sources = CARRIER_SO
 }
 
 export async function runMemberBenefitsScraper({ root = ROOT, scope = process.env.MEMBER_BENEFITS_SCOPE,
-  fetchPage = fetchHtml, fetchCarrierPage, carrierPausePath } = {}) {
+  fetchPage = fetchHtml, fetchCarrierPage, carrierPausePath,
+  intake=openPageIntake('member-benefits',{root}) } = {}) {
   console.log('🎟️ MEMBER BENEFITS SCRAPER');
   console.log('========================================');
 
@@ -422,11 +430,22 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
   const carrierSources = scope === 'a1-magenta'
     ? CARRIER_SOURCES.filter(source => ['a1-smile', 'magenta-moments'].includes(source.key)) : CARRIER_SOURCES;
   const state=readCarrierPauses(carrierPausePath);
+  const pages=new Map();
+  const capture=get=>async url=>{
+    intake.check();
+    const result=await get(url),html=typeof result==='string'?result:result.html;
+    pages.set(url,intake.capture(url,html,{url,finalUrl:typeof result==='string'?url:result.finalUrl}));
+    return result;
+  };
+  fetchPage=capture(fetchPage);
+  if(fetchCarrierPage)fetchCarrierPage=capture(fetchCarrierPage);
   const client=fetchCarrierPage ? null : createCarrierFetcher({state,recordPause:s=>recordCarrierPauses(s,carrierPausePath)});
+  if(client){client.fetchPage=capture(client.fetchPage);client.fetchCentrePage=capture(client.fetchCentrePage);}
   const carriers = await collectCarrierBenefits({
     previous: previous.deals || [], live: Array.isArray(live) ? live : live.deals || [],
-    state, sharedClient:client, maxDeals: MAX_DEALS_PER_SOURCE, sources: carrierSources, fetchPage: fetchCarrierPage,
+    state, sharedClient:client, maxDeals: Infinity, sources: carrierSources, fetchPage: fetchCarrierPage,
   });
+  intake.check();
   recordCarrierPauses(carriers.state, carrierPausePath);
   const carrierReport = carrierSources.length === CARRIER_SOURCES.length ? carriers.report : {
     ...carriers.report, refreshedProviders: carrierSources.map(source => source.key),
@@ -443,7 +462,8 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
     const plan=westfieldPlan(root,now);
     const result=await collectCentreOffers({client,previous,live:current,now,observations,monitorLive:plan.links,
       moderation:readJson(path.join(root,'docs','deal-moderation.json'),{}),
-      indexed:[...plan.links,...(Array.isArray(indexed)?indexed:[])],maxDeals:MAX_DEALS_PER_SOURCE});
+      indexed:[...plan.links,...(Array.isArray(indexed)?indexed:[])],maxDeals:Infinity});
+    intake.check();
     centreReport=result.report;
     const summary=measureWestfield({...plan,report:centreReport,previous,live:current,observations});
     console.log('Westfield coverage',JSON.stringify(summary));
@@ -459,12 +479,27 @@ export async function runMemberBenefitsScraper({ root = ROOT, scope = process.en
     try {
       allDeals.push(...await scrapeSource(source, fetchPage));
     } catch (error) {
+      intake.check();
       errors.push({ source: source.source, url: source.url, error: error.message });
       console.log(`   ⚠️ ${error.message}`);
     }
   }
 
   const deals = dedupeDeals(allDeals.filter(deal => !isVorteilsclubDeal(deal)));
+  for(const [url,row] of pages){
+    const source=SOURCES.find(s=>s.url===url);
+    const related=deals.filter(deal=>deal.url===url||deal.evidence?.sourceUrl===url
+      ||source&&!deal.evidence&&deal.source===source.source);
+    // This generated date denotes the observed page version, not an original
+    // publication time. Repeated unchanged HTML cannot rejuvenate the offer.
+    const observedAt=intake.capturedAt(url);
+    for(const deal of related)if(observedAt&&deal.pubDateSource==='sourcePage')deal.pubDate=observedAt;
+    const carrier=carriers.report.providers.find(p=>p.url===url||p.rejected?.some(r=>r.url===url));
+    const partial=carrier?.rejected?.length||carrier?.errors?.length||centreReport?.held?.some(r=>r.url===url);
+    intake.parsed(row,related,{retry:'media-or-evidence-missing',
+      ...(partial&&{incomplete:'media-or-evidence-missing'})});
+  }
+  intake.finish(deals);
   const payload = {
     lastUpdated: new Date().toISOString(),
     source: 'member-benefits-scraper',

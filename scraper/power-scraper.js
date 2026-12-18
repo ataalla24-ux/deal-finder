@@ -7,6 +7,8 @@ import '../sentry/instrument.mjs';
 import { powerPages, officialCards } from './vienna-official-categories.js';
 import { POWER_FOOD_SOURCES } from './power-food-sources.js';
 import { crawlFoodSource } from './power-food-crawler.js';
+import {powerDiscoveryWork,replayPowerObservation,powerRecoveryBlocks} from './power-discovery-work.js';
+import {discoveryCandidateHash} from './discovery-work-handoff.js';
 import { fetchOfficialFoodPage } from './power-food-verification.js';
 import { prioritizePowerSources, runScheduledPowerSource } from './power-source-scheduling.js';
 import { sourceHttpError, sourceFailureFields } from './source-http-policy.js';
@@ -435,23 +437,25 @@ const ACTIVE_SOURCES = prioritizePowerSources([
 // HELPER: Fetch HTML
 // ============================================
 async function readLimitedText(response, maxBytes = MAX_HTML_BYTES) {
-  if (!response.body) return '';
+  if (!response.body) return {html:'',truncated:true};
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let text = '';
   let bytes = 0;
+  let truncated=false;
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
     bytes += value.byteLength;
     text += decoder.decode(value, { stream: true });
     if (bytes >= maxBytes) {
+      truncated=true;
       await reader.cancel('Power Scraper HTML byte limit reached');
       break;
     }
   }
   text += decoder.decode();
-  return text;
+  return {html:text,truncated};
 }
 
 function powerRequestUrl(url) {
@@ -484,8 +488,8 @@ async function fetchHTML(url, options = {}) {
     if (contentType && !/(?:text\/html|application\/xhtml\+xml)/i.test(contentType)) {
       throw new Error(`Unsupported content type: ${contentType}`);
     }
-    const html = await readLimitedText(response, Number(options.maxBytes || MAX_HTML_BYTES));
-    return { html, finalUrl: response.url || target, bytes: Buffer.byteLength(html) };
+    const {html,truncated} = await readLimitedText(response, Number(options.maxBytes || MAX_HTML_BYTES));
+    return { html, finalUrl: response.url || target, bytes: Buffer.byteLength(html),status:response.status,truncated };
   } catch (error) {
     if (controller.signal.aborted) throw new Error(`Timeout after ${timeoutMs}ms`);
     throw error;
@@ -600,11 +604,11 @@ function hasConcretePowerDealSignal(value, source = {}) {
 // ============================================
 // HELFER: Extract Deals from HTML (simplified)
 // ============================================
-function extractDealsFromHTML(html, source, finalUrl=source.url, now=new Date()) {
+function extractDealsFromHTML(html, source, finalUrl=source.url, now=new Date(), options={}) {
   const local=powerPages.find(s=>s.name===source.name && s.url===source.url);
   // A scoped source needs a dated, visible offer explicitly valid in Vienna.
   // Do not reinterpret a failed card as an unrestricted link.
-  if(local) return officialCards(html,local,finalUrl,now).filter(d=>!isGenericJunkDeal(d)).slice(0,MAX_DEALS_PER_SOURCE);
+  if(local) return officialCards(html,local,finalUrl,now).filter(d=>!isGenericJunkDeal(d)).slice(0,options.processAllCollected?undefined:MAX_DEALS_PER_SOURCE);
   const deals = [];
   
   // Simple extraction - look for links with deal-like text
@@ -632,7 +636,7 @@ function extractDealsFromHTML(html, source, finalUrl=source.url, now=new Date())
           priority: 3,
           votes: 1,
           qualityScore: buildQualityScore(text, source),
-          discoveredAt: new Date().toISOString(),
+          discoveredAt: now.toISOString(),
         }, source.name);
 
         const persistedEvidence = [candidate.title, candidate.description].filter(Boolean).join(' ');
@@ -645,7 +649,7 @@ function extractDealsFromHTML(html, source, finalUrl=source.url, now=new Date())
   
   return deals
     .sort((a, b) => (b.qualityScore || 0) - (a.qualityScore || 0))
-    .slice(0, MAX_DEALS_PER_SOURCE);
+    .slice(0, options.processAllCollected?undefined:MAX_DEALS_PER_SOURCE);
 }
 
 async function mapWithConcurrency(items, concurrency, mapper) {
@@ -665,7 +669,7 @@ async function mapWithConcurrency(items, concurrency, mapper) {
 function dedupeDeals(deals) {
   const byKey = new Map();
   for (const deal of deals) {
-    const key = `${cleanUiNoiseText(deal.url).toLowerCase()}|${cleanUiNoiseText(deal.title).toLowerCase()}`;
+    const key = discoveryCandidateHash(deal);
     if (!key || key === '|') continue;
     const current = byKey.get(key);
     if (!current || Number(deal.qualityScore || 0) > Number(current.qualityScore || 0)) byKey.set(key, deal);
@@ -678,6 +682,7 @@ function dedupeDeals(deals) {
 // ============================================
 async function main() {
   const startedAt = RUN_STARTED_AT;
+  const work=powerDiscoveryWork({now:startedAt});
   const outputDir = process.env.POWER_OUTPUT_DIR || path.join(__dirname, '..', 'docs');
   const reportPath = path.join(outputDir, 'power-scraper-report.json');
   const outputPath = path.join(outputDir, 'deals-pending-power.json');
@@ -722,6 +727,9 @@ async function main() {
           }) : undefined,
         maxPages: Number(process.env.POWER_FOOD_MAX_PAGES || 5),
         maxDeals: MAX_DEALS_PER_SOURCE,
+        processAllCollected:true,
+        onPageReceived:work.received,
+        onPageProcessed:work.processed,
         pageCooldowns: source.pageCooldowns,
         ...(source.cashbackCampaigns ? { previousCashbackRows } : {}),
       });
@@ -739,7 +747,9 @@ async function main() {
         response = await fetchHTMLWithBrowser(powerRequestUrl(source.url));
       }
       const html = response.html;
-      const deals = extractDealsFromHTML(html, source, response.finalUrl);
+      const observation=work.received({url:source.url,source,response});
+      const deals = extractDealsFromHTML(html, source, response.finalUrl,startedAt,{processAllCollected:true});
+      work.processed({observation,status:response.truncated?'html-incomplete':'parsed',deals});
       const local=powerPages.find(s=>s.url===source.url && s.name===source.name);
       const scoped=local && response.finalUrl && [local.url,local.canonical].includes(response.finalUrl);
       console.log(`   → ${deals.length} Deals gefunden`);
@@ -756,6 +766,7 @@ async function main() {
         rows: deals,
       };
     } catch (error) {
+      if(error.code==='DISCOVERY_STATE_PERSISTENCE') throw error;
       console.log(`   ❌ ${error.message}`);
       return {
         source: source.name,
@@ -776,6 +787,17 @@ async function main() {
     browserInstance = null;
   }
   const scrapedDeals = sourceResults.flatMap((result) => result.rows);
+  const recoveryBlocked=powerRecoveryBlocks(sourceResults,startedAt);
+  // Re-read already received HTML locally after an interrupted parser. Never
+  // count an old snapshot as a newly fetched source or bypass current gates.
+  for(const row of work.unread()) {
+    if(!work.canReplay(row,{blockedSources:recoveryBlocked})) continue;
+    const source=ACTIVE_SOURCES.find(s=>s.name===row.item.sourceName);
+    if(!source) continue;
+    const replay=replayPowerObservation(row,source,{now:startedAt,extractHtml:extractDealsFromHTML});
+    work.processed({observation:row,...replay});
+  }
+  work.finish();
   
   const normalizedBaseDeals = INCLUDE_BASE_DEALS
     ? BASE_DEALS
@@ -787,7 +809,8 @@ async function main() {
     : [];
 
   // Combine base + scraped
-  const allDeals = dedupeDeals([...normalizedBaseDeals, ...scrapedDeals]);
+  const allDeals = dedupeDeals([...normalizedBaseDeals, ...scrapedDeals,
+    ...work.recover(ACTIVE_SOURCES,startedAt,{blockedSources:recoveryBlocked})]);
   
   // Sort: freebies first, then hot, then quality, then priority
   allDeals.sort((a, b) => {

@@ -731,15 +731,61 @@ function countRejections(results) {
 }
 
 export function mergeTargetedApifyOutbox(freshDeals, previousDeals, now = new Date()) {
+  const updated=new Set(freshDeals.map(deal=>normalizePostUrl(deal.url)));
   const retained = ensureArray(previousDeals).filter((deal) => {
     if (!deal || typeof deal !== 'object' || isVorteilsclubDeal(deal)) return false;
     const published = Date.parse(deal.pubDate || '');
     const expires = Date.parse(deal.validUntil || deal.expires || '');
-    return normalizePostUrl(deal.url) && Number.isFinite(published) && published <= now.getTime()
+    return normalizePostUrl(deal.url) && !updated.has(normalizePostUrl(deal.url))
+      && Number.isFinite(published) && published <= now.getTime()
       && published >= now.getTime() - MAX_POST_AGE_DAYS * 86400000
       && Number.isFinite(expires) && expires > now.getTime();
   });
   return dedupeDeals([...freshDeals, ...retained]);
+}
+
+export function registerApifyImport(work, records) {
+  for (const raw of records) {
+    const url=normalizePostUrl(raw?.postUrl || raw?.url || raw?.postURL);
+    if (!url) continue;
+    const {observedAt,checkedAt,discoveredAt,scrapedAt,updatedAt,_discoveryWork,...item}=raw;
+    work.receive(url,item);
+  }
+  work.checkpoint();
+}
+
+export function resumeApifyImport(work,previous,now=new Date()) {
+  const additions=[];
+  const affected=new Set();
+  for (const row of work.pending()) {
+    if (row.parked) continue;
+    const {deal,rejectReason}=normalizeApifyItem(row.item,{now});
+    affected.add(row.key);
+    if (!deal) {
+      if (/^(?:missing|postTooOld|future|offerNotStarted|requestFailed)/i.test(rejectReason)
+        || (rejectReason==='expiredOrTooOld' && !(Date.parse(row.item.validUntil)<+now))) work.defer(row,rejectReason);
+      else work.close(row,rejectReason);
+      continue;
+    }
+    if (deal.expiryKind==='review-ttl') {
+      const end=Date.parse(row.firstSeenAt)+UNKNOWN_EXPIRY_TTL_HOURS*3600000;
+      if (end<=+now) {work.defer(row,'review-window-ended');continue;}
+      deal.expires=new Date(end).toISOString();
+    }
+    additions.push({row,deal});
+  }
+  const retained=[...work.outgoing().map(row=>row.deal),...previous]
+    .filter(deal=>!affected.has(normalizePostUrl(deal?.url)))
+    .map(({_discoveryWork,...deal})=>deal);
+  const output=mergeTargetedApifyOutbox(additions.map(pair=>pair.deal),retained,now);
+  for(const old of work.outgoing()) if(!output.some(deal=>deal.url===old.key) || affected.has(old.key)) {
+    work.park(old,'evidence-recheck');
+  }
+  for(const {row,deal} of additions) {
+    if(output.includes(deal)) work.stage(row,deal);
+    else work.defer(row,'conflicting-offer');
+  }
+  return {deals:output,processing:work.checkpoint()};
 }
 
 export function classifyApifyRunHealth({ summary, rawDatasetItems, acceptedDeals, datasetRecords = [], normalizedResults = [] }) {
@@ -835,6 +881,10 @@ export function shouldSkipBudgetBlockedRetry(report, now = new Date(), retryHour
 
 export async function main() {
   ensureDir(DOCS_DIR);
+  const {openCollectorState}=await import('./discovery-collector-state.js');
+  const work=openCollectorState('apify-import');
+  const prior=fs.existsSync(OUTPUT_PATH) ? JSON.parse(fs.readFileSync(OUTPUT_PATH,'utf8')).deals : [];
+  if (!Array.isArray(prior)) throw Error('invalid-apify-import-outbox');
 
   if (!APIFY_TOKEN) {
     throw new Error('APIFY_TOKEN fehlt');
@@ -916,6 +966,8 @@ export async function main() {
   }
 
   const datasetItems = await getDatasetItems(finishedRun.defaultDatasetId);
+  if (!Array.isArray(datasetItems)) throw Error('invalid-apify-import-dataset');
+  registerApifyImport(work,datasetItems);
   const summary = await getSummaryRecord(finishedRun.defaultKeyValueStoreId);
 
   const datasetRecords = Array.isArray(datasetItems)
@@ -935,9 +987,7 @@ export async function main() {
     datasetRecords,
     normalizedResults,
   });
-  const outputDeals = shard.mode === 'targeted-post-enrichment'
-    ? mergeTargetedApifyOutbox(normalizedDeals, readJsonIfExists(OUTPUT_PATH, {}).deals)
-    : normalizedDeals;
+  const {deals:outputDeals,processing}=resumeApifyImport(work,prior);
 
   const payload = {
     lastUpdated: new Date().toISOString(),
@@ -969,7 +1019,8 @@ export async function main() {
     rawDatasetItems: datasetRecords.length,
     inspectedPosts: health.inspectedPosts,
     acceptedDeals: normalizedDeals.length,
-    outbox: { freshlyVerified: normalizedDeals.length, retained: outputDeals.length - normalizedDeals.length },
+    processing,
+    outbox: { freshlyVerified: normalizedDeals.length, retained: Math.max(0,outputDeals.length - normalizedDeals.length) },
     rejectedItems,
     discoveryMode: shard.mode,
     newDiscoveredPosts: normalizedDeals.filter(deal => !input.seedPostUrls.includes(normalizePostUrl(deal.url))).length,

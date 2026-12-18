@@ -96,3 +96,44 @@ export function orderExtraOcr(standby, now, maxAgeDays = 7) {
   }
   return ordered.concat(rest);
 }
+
+// A run can stop after any request. Interleave deadlines and old work within
+// EACH packet, rather than adding an oldest-first tail to a whole-day plan.
+// The score ordering is already stable. Source round-robin within each
+// lane prevents a large restaurant feed from monopolising its neighbours.
+export function fairMediaPackets(ranked, now, maxAgeDays = 7) {
+  const claimed = new Set();
+  const elapsed = entry => +now - Date.parse(entry.item.timestamp);
+  const due = ranked.filter(e => expiring(elapsed(e), maxAgeDays)).sort((a,b) => elapsed(b)-elapsed(a));
+  const since = e => Date.parse(e.mediaQueuedAt) || Date.parse(e.item.timestamp) || +now;
+  const oldest = [...ranked].sort((a,b) => since(a)-since(b));
+  const lane = rows => {
+    const groups = new Map();
+    for (const row of rows) {
+      const key = row.item.username || row.context?.account?.username || row.context?.sourceName || '';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    const queue = [...groups.values()].map(list=>({ list, cursor:0 }));
+    let head = 0;
+    return () => {
+      while (head < queue.length) {
+        const group = queue[head++];
+        while (group.cursor < group.list.length && claimed.has(group.list[group.cursor])) group.cursor++;
+        if (group.cursor >= group.list.length) continue;
+        const entry = group.list[group.cursor++];
+        if (group.cursor < group.list.length) queue.push(group);
+        claimed.add(entry);
+        return entry;
+      }
+    };
+  };
+  const top = lane(ranked), age = lane(oldest), urgent = lane(due), first = lane(oldest.filter(untried));
+  const order = [top, age, top, urgent, top, age, top, first];
+  const result = [];
+  for (let i = 0; i < ranked.length; i++) {
+    const entry = order[i % order.length]() || top();
+    if (entry) result.push(entry);
+  }
+  return result;
+}

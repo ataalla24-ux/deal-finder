@@ -46,6 +46,10 @@ jobs:
 
       - name: Run Consumables Scraper
         env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           FIRECRAWL_API_KEY3: ${{ secrets.FIRECRAWL_API_KEY3 }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           FIRECRAWL3_AGENT_TIMEOUT_SECONDS: 120
@@ -56,8 +60,18 @@ jobs:
           FIRECRAWL_POST_MAX_ACCEPTED_AGE_DAYS: 7
           FIRECRAWL_POST_VERIFY_CONCURRENCY: 4
           FIRECRAWL_POST_VERIFY_TIMEOUT_MS: 6000
-        run: node scraper/firecrawl-consumables.js
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/firecrawl-consumables.js
 
+
+      - name: Persist encrypted discovery checkpoints
+        if: ${{ always() }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force firecrawl2
       - name: Commit deals
         run: |
           node scripts/commit-generated.mjs --skip-conflicts --message "Consumables deals $(date +%Y-%m-%d)" --files docs/deals-pending-firecrawl2.json docs/deal-pipeline-last-run-firecrawl2.json docs/deal-pipeline-runs-firecrawl2.json

@@ -19,6 +19,19 @@ const gastronomy = /(?:essen|trinken|frühstück|fruehstueck|mittag|speise|küch
 const multilingual = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 const information = /(?:reservier|reservat|book (?:your|a) table|tisch buchen|unsere[mnr]? team|unser(?:e|er|en|em)? (?:küche|restaurant|team|lokal|geschichte|mitarbeiter)|hinter den kulissen|behind the scenes|hergestellt|zubereit|handgemacht|zutaten|rezept|hausgemacht|ingredients|recipe|homemade|tradition|weihnachtsfeier|atmosphäre|atmosphere|handcrafted|made with|meet (?:our|the)|einblick|rückblick|impressionen)/iu;
 
+// A video sample cannot establish silence throughout a reel. A merged OCR
+// transcript does not prove that every panel in a gallery was legible.
+export function completeEditorialPhoto(item, evidence) {
+  const text = clean(evidence?.ocrText);
+  const original = new Set(words(prose(item?.caption).toLowerCase()));
+  const overlap = new Set(words(text.toLowerCase()).filter(word=>word.length>=4 && original.has(word)));
+  return Boolean(overlap.size >= 2 && item?.media_type === 'IMAGE' && item.media_url && !item.children?.data?.length
+    && fullyRead(item,evidence) && !evidence.errors?.length && !evidence.warnings?.length
+    && !evidence.mediaRetryAt && !evidence.retryableFailure && !evidence.partialOriginal
+    && words(text).length >= 4 && (text.match(/\p{L}/gu)?.length || 0) >= Math.max(18, text.length * .4)
+    && text.length < 3900 && !evidence.truncatedText);
+}
+
 function fullyRead(item, evidence) {
   if (!evidence || evidence.assetCount < 1 || evidence.availableAssetCount !== evidence.assetCount
     || !Number.isSafeInteger(evidence.assetCount) || (!evidence.imageCount && !evidence.videoFrameCount)) return false;
@@ -67,7 +80,7 @@ export function assessMediaText(entry, validEvidence, now) {
   return 'uncertain';
 }
 
-export function screenMediaQueue({ entries, previous, now, maxAgeDays, cache, usable, reason, enabled }) {
+export function screenMediaQueue({ entries, previous, now, maxAgeDays, cache, usable, reason, enabled, requireComplete = false }) {
   const decisions = new Map(), closed = new Map(), conflicts = new Set(), pendingIds = new Set();
   const counts = {}, types = {}, initial = new Set();
   const increment = (obj,key) => {obj[key]=(obj[key]||0)+1;};
@@ -83,7 +96,7 @@ export function screenMediaQueue({ entries, previous, now, maxAgeDays, cache, us
     const tag = assessMediaText(row,valid,now);
     const age = +now - Date.parse(row.item.timestamp);
     if (!decisions.has(id) || tag==='offer-hint') decisions.set(id,tag);
-    if (oldOnly || !enabled || !Number.isFinite(age) || age < 0 || age > maxAgeDays*DAY
+    if ((requireComplete && !completeEditorialPhoto(row.item,valid)) || oldOnly || !enabled || !Number.isFinite(age) || age < 0 || age > maxAgeDays*DAY
         || !['notice','other-topic','editorial'].includes(tag) || row.mediaRetry
         || row.item._mediaEvidence || (cached && !valid) || (row.mediaLastAttemptAt && !valid)
         || !ordinary(reason?.(row,valid || {}))) return;
@@ -96,13 +109,13 @@ export function screenMediaQueue({ entries, previous, now, maxAgeDays, cache, us
   for (const id of conflicts) closed.delete(id);
   for (const [id,tag] of decisions) {increment(counts,tag); if(initial.has(id))pendingIds.add(id);}
   for (const tag of closed.values()) increment(types,tag);
-  return { decisions,closed,conflicts, summary:{screened:decisions.size,prior:initial.size,priorScreened:pendingIds.size,
+  return { decisions,closed,conflicts,requireComplete, summary:{screened:decisions.size,prior:initial.size,priorScreened:pendingIds.size,
     bySignal:counts,closedBeforeOcr:closed.size,byDecision:types,closedAfterOcr:0} };
 }
 
 export function settleAfterOcr(screen,entry,evidence,now,reason) {
   const id=String(entry.item.id);
-  if (screen.conflicts.has(id) || entry.mediaRetry || !fullyRead(entry.item,evidence) || !evidence.ocrText || evidence.aiError || evidence.ai
+  if ((screen.requireComplete && !completeEditorialPhoto(entry.item,evidence)) || screen.conflicts.has(id) || entry.mediaRetry || !fullyRead(entry.item,evidence) || !evidence.ocrText || evidence.aiError || evidence.ai
     || evidence.mediaRetryAt || evidence.retryableFailure || evidence.errors?.length || evidence.warnings?.length) return false;
   const tag = assessMediaText(entry,evidence,now);
   if (!['notice','other-topic','editorial'].includes(tag) || !ordinary(reason?.(entry,evidence))) return false;

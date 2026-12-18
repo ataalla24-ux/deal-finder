@@ -63,9 +63,13 @@ export async function assertMediaIsolation(temp=process.env.RUNNER_TEMP) {
   } finally { await fs.rm(dir,{recursive:true,force:true}); }
 }
 
-export async function analyzeTikTokMedia(source,{exec=execute,temp=process.env.RUNNER_TEMP}={}) {
+export async function analyzeTikTokMedia(source,{exec=execute,temp=process.env.RUNNER_TEMP,
+  audioWindowStart, remainingMs}={}) {
   let dir;
-  const deadline=performance.now()+90000;
+  const audioOnly=audioWindowStart!==undefined;
+  if (audioOnly && (!Number.isSafeInteger(audioWindowStart) || audioWindowStart<0 || audioWindowStart%60
+    || !Number.isFinite(remainingMs) || remainingMs<1)) return failed('invalid-audio-window');
+  const deadline=performance.now()+(audioOnly ? Math.min(90000,remainingMs) : 90000);
   try {
     if (!temp || !path.isAbsolute(temp) || !process.getuid?.()) return failed('runner-unavailable');
     temp=await fs.realpath(temp);
@@ -89,11 +93,13 @@ export async function analyzeTikTokMedia(source,{exec=execute,temp=process.env.R
     if (!video || !(video.width>0 && video.height>0) || video.width>4096 || video.height>4096 ||
         video.width*video.height>8847360 || tracks.length>16 ||
         !Number.isFinite(duration) || duration<0.25 || duration>3600) return failed('invalid-stream');
-    const seconds=Math.min(60,duration);
+    if (audioOnly && (audioWindowStart>=duration || tracks.filter(t=>t.codec_type==='audio').length!==1))
+      return failed('invalid-audio-window');
+    const seconds=Math.min(60,duration-(audioOnly ? audioWindowStart : 0));
     const count=Math.max(1,Math.min(8,Math.ceil(seconds)));
     const warnings=new Set(),texts=new Set();
     let frames=0,speech='',audioRead=false;
-    try {
+    if (!audioOnly) try {
       const filter='fps='+(count/seconds).toFixed(6)+',scale=960:1280:force_original_aspect_ratio=decrease,format=gray';
       await run('ffmpeg',[...ffmpeg,'-map','0:v:0','-t',String(seconds),'-vf',filter,
         '-frames:v',String(count),'-threads','1','-f','image2','frame-%02d.png'],16000);
@@ -110,7 +116,8 @@ export async function analyzeTikTokMedia(source,{exec=execute,temp=process.env.R
     } catch { warnings.add('video-decode-failed'); }
     if (tracks.some(t=>t.codec_type==='audio')) {
       try {
-        await run('ffmpeg',[...ffmpeg,'-map','0:a:0','-t',String(seconds),'-vn','-sn','-dn',
+        const args=audioOnly ? [...ffmpeg.slice(0,-2),'-ss',String(audioWindowStart),...ffmpeg.slice(-2)] : ffmpeg;
+        await run('ffmpeg',[...args,'-map','0:a:0','-t',String(seconds),'-vn','-sn','-dn',
           '-ac','1','-ar','16000','-c:a','pcm_s16le','-f','wav','voice.wav'],9000);
         const raw=await run('whisper-cli',['-m','/ggml-base.bin','-l','de','-t','2','-ng',
           '-np','-nt','-nf','-bs','1','-bo','1','-f','voice.wav'],42000);
@@ -120,14 +127,15 @@ export async function analyzeTikTokMedia(source,{exec=execute,temp=process.env.R
     }
     const ocr=[...texts].join('\n');
     if(!frames && !audioRead) return failed('analysis-unavailable');
-    if(duration>60) warnings.add('duration-truncated');
+    if(!audioOnly && duration>60) warnings.add('duration-truncated');
     // Avoid losing a trailing negation or date while passing a partial statement onward.
     const retain=text=>{
       if(text.length<=1800 && text.isWellFormed()) return text;
       warnings.add('text-overflow');
       return '';
     };
-    const result={ocr:retain(ocr),speech:retain(speech),frames};
+    const result={ocr:retain(ocr),speech:retain(speech),frames,
+      ...(audioOnly && {start:audioWindowStart,seconds,duration})};
     return {...result,status:warnings.size?'partial':'completed',warnings:[...warnings]};
   } catch { return failed('analysis-failed'); }
   finally { if(dir) await fs.rm(dir,{recursive:true,force:true}); }

@@ -48,6 +48,7 @@ import {
 } from './instagram-ai-validity-utils.js';
 import {
   buildInstagramGraphEvidencePayload,
+  graphPostEvidenceFromEntry,
   loadInstagramGraphEvidence,
   loadInstagramGraphEvidenceReferences,
   writeInstagramGraphEvidence,
@@ -338,6 +339,7 @@ export function buildConfig(env = process.env, now = new Date()) {
     taggedMediaEnabled: booleanEnv(env, 'META_INSTAGRAM_TAGGED_MEDIA_ENABLED', false),
     mediaOcrEnabled: booleanEnv(env, 'META_INSTAGRAM_MEDIA_OCR_ENABLED', true),
     mediaProcessAll: booleanEnv(env, 'META_INSTAGRAM_MEDIA_PROCESS_ALL', false),
+    mediaAudioReady: env.META_INSTAGRAM_AUDIO_READY==='1',
     mediaMaxPostsPerRun: numberEnv(env, 'META_INSTAGRAM_MEDIA_MAX_POSTS_PER_RUN', 18, 0, 60),
     mediaAdaptiveOcr: booleanEnv(env, 'META_INSTAGRAM_MEDIA_ADAPTIVE_OCR', false),
     mediaLocalReview: booleanEnv(env, 'META_INSTAGRAM_MEDIA_LOCAL_REVIEW', false),
@@ -1673,14 +1675,23 @@ export async function collectAdLibrary(config, now, fetchImpl, previousFailure =
       headRescanHours: config.adHeadRescanHours, emptyHeadRescanHours: config.adEmptyHeadRescanHours,
       pageSize: config.adPageSize,
       onItem: options.onItem, seen: options.seen, deadline: options.deadline,
-      safeError: (error) => safeErrorMessage(error, config),
-      fetchPage: (term, after, pageSize) => {
+      safeError: (error) => {
+        if (error?.checkpointFailure) throw error;
+        return safeErrorMessage(error, config);
+      },
+      fetchPage: async (term, after, pageSize) => {
         const url = new URL(adLibraryUrl(config, term));
         url.searchParams.set('limit', String(pageSize));
         if (after) url.searchParams.set('after', after);
         // Every coverage attempt must fit the ad lane's request allowance.
         // Payload-size retries are separately counted by the coverage scanner.
-        return fetchMetaJson(url.toString(), { ...config, maxRetries: 0 }, fetchImpl);
+        const response = await fetchMetaJson(url.toString(), { ...config, maxRetries: 0 }, fetchImpl);
+        try {
+          if (Array.isArray(response.payload?.data)) options.onAdPage?.(response.payload.data);
+        } catch (error) {
+          throw Object.assign(new Error('Instagram ad checkpoint failed'), {checkpointFailure:true,cause:error});
+        }
+        return response;
       },
     });
   }
@@ -1880,6 +1891,17 @@ function recordSourceFailure(failures, group, key, error, config, now) {
 
 async function collectInstagramGraph(config, accountCatalog, state, now, fetchImpl) {
   const raw = [];
+  let persisted = 0;
+  function capture() {
+    if (!config.onMediaIntake || raw.length === persisted) return;
+    try {
+      config.onMediaIntake(raw.slice(persisted));
+      persisted = raw.length;
+    } catch (error) {
+      if (error?.checkpointFailure) throw error;
+      throw Object.assign(new Error('Instagram intake checkpoint failed'), { checkpointFailure:true, cause:error });
+    }
+  }
   const errors = [];
   const coverage = [];
   const budget = createGraphRequestBudget(fetchImpl, { maxRequests: config.maxGraphRequests, usageThreshold: config.graphUsageThreshold });
@@ -1941,6 +1963,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       );
       usage.push(response.usage);
       raw.push(...response.entries);
+      capture();
       coverage.push({ source: `@${account.username}`, ...response.scan });
       if (config.dailyCoverage && (!response.scan.pages || response.scan.cacheHit)) return true;
       const observedAt = profileTime();
@@ -1955,6 +1978,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       } else clearSourceFailure(sourceFailures, 'accounts', account.username);
       successfulAccounts += 1;
     } catch (error) {
+      if (error?.checkpointFailure) throw error;
       if (error?.code === 'ACCOUNT_BUDGET' || error?.code === 'SCAN_BUDGET') {
         selectedAccounts.pop();
         if (error.code === 'SCAN_BUDGET') globalError = { code: error.code, message: safeErrorMessage(error, config) };
@@ -1997,7 +2021,9 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       for (const item of Array.isArray(response.payload?.data) ? response.payload.data : []) {
         raw.push({ item, context: { sourceType: 'tagged', sourceName: 'FreeFinder tagged media', account: null } });
       }
+      capture();
     } catch (error) {
+      if (error?.checkpointFailure) throw error;
       const errorRow = { source: 'tagged-media', status: Number(error?.status || 0), code: error?.code || '', message: safeErrorMessage(error, config) };
       errors.push(errorRow);
       if (isGlobalMetaGraphError(error)) globalError = errorRow;
@@ -2053,8 +2079,10 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
       for (const item of response.rows) {
         raw.push({ item, context: { sourceType: 'hashtag', sourceName: `#${tag}`, account: null } });
       }
+      capture();
       if (!response.pageError) clearSourceFailure(sourceFailures, 'hashtags', tag);
     } catch (error) {
+      if (error?.checkpointFailure) throw error;
       if (error?.code === 'HASHTAG_SLOT') {
         selectedHashtags.pop();
         slotDeferred.push(tag);
@@ -2102,11 +2130,13 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
           const key = `${entry.context?.sourceName}:${entry.item?.id || entry.item?.permalink}`;
           if (!seen.has(key)) { raw.push(entry); seen.add(key); }
         }
+        capture();
         if (response.pageError && isGlobalMetaGraphError(response.pageError)) {
           globalError = { code: response.pageError.code, message: safeErrorMessage(response.pageError, config) };
           break;
         }
       } catch (error) {
+        if (error?.checkpointFailure) throw error;
         if (isGlobalMetaGraphError(error)) { globalError = { code: error.code, message: safeErrorMessage(error, config) }; break; }
         errors.push({ source: `@${account.username}`, message: safeErrorMessage(error, config) });
       }
@@ -2528,6 +2558,32 @@ export function graphAccountCatalog(config, paths, state) {
   return {loadedAccounts, sourceSelection};
 }
 
+async function mediaCheckpoint(config, options, now, env, current) {
+  if (!config.mediaProcessAll) return null;
+  if (options.graphCheckpoint) return options.graphCheckpoint;
+  if (!options.discoveryStore && (!options.cli || (!env.DISCOVERY_STATE_KEY && env.GITHUB_ACTIONS !== 'true'))) return null;
+  const { createGraphCheckpoint } = await import('./instagram-media-checkpoint.js');
+  const { loadDiscoveryState, saveDiscoveryState } = await import('./discovery-work-state.js');
+  const source = 'meta-instagram';
+  const settings = {key:env.DISCOVERY_STATE_KEY,root:ROOT};
+  const store = options.discoveryStore || {
+    load:()=>loadDiscoveryState(source,settings),
+    save:payload=>saveDiscoveryState(source,payload,settings),
+  };
+  const publish = !options.discoveryStore && process.env.DISCOVERY_STATE_DURABLE === '1'
+    ? (await import('../scripts/discovery-work-publish.mjs')).publishDiscoveryCheckpoint : null;
+  const onSaved=options.onCheckpointSaved || (publish ? ({force})=>publish(source,{root:ROOT,force}) : null);
+  let previous;
+  if (publish && options.cli && env.GITHUB_ACTIONS==='true' && env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder') {
+    const {recoverInstagramHistory}=await import('./instagram-media-legacy.js');
+    previous=await recoverInstagramHistory({store,now,current,root:ROOT,publish:onSaved});
+  } else previous=store.load();
+  return createGraphCheckpoint({ now, previous, save:payload=>store.save(payload),
+    owner:[env.GITHUB_RUN_ID || 'local',env.GITHUB_RUN_ATTEMPT || '1',now.toISOString()].join('/'),
+    onSaved,
+  });
+}
+
 export async function runMetaInstagramCollector(options = {}) {
   const clockStart = Date.now();
   const now = options.now instanceof Date ? options.now : new Date(clockStart);
@@ -2556,6 +2612,21 @@ export async function runMetaInstagramCollector(options = {}) {
     hashtagPerformance: {},
     discoveredAccounts: {},
   });
+  const checkpoint = await mediaCheckpoint(config,options,now,env,state);
+  const localOnly = config.mediaProcessAll === true && booleanEnv(env,'META_INSTAGRAM_BACKLOG_ONLY',false);
+  const backlogOnly = localOnly || (config.mediaProcessAll === true && booleanEnv(env,'META_INSTAGRAM_REPLAY_STORED',false));
+  const resumed = checkpoint?.resume();
+  let activeBacklog = state.mediaBacklog;
+  if (checkpoint) {
+    // The private checkpoint can be newer than the last committed public
+    // summary. Restore original first-seen clocks as well as model holds.
+    const current = new Map((state.mediaBacklog || []).filter(e=>e.privateWork!==true).map(e=>[String(e.item?.id),e]));
+    const recovered = new Map((resumed.backlog || []).map(e=>[String(e.item?.id),e]));
+    checkpoint.intake([...current.values()].filter(e=>!recovered.has(String(e.item?.id))));
+    activeBacklog = [...new Map([...current,...recovered]).values()];
+    config.onMediaIntake = rows => checkpoint.intake(rows);
+  }
+  let mediaWork;
   const previousSeenIds = pruneSeenIds(state?.seenIds || {}, now, config.seenTtlDays);
   const previousAcceptedSeenIds = pruneSeenIds({
     ...(state?.seenIds || {}),
@@ -2577,8 +2648,8 @@ export async function runMetaInstagramCollector(options = {}) {
   if (localAlternatives) config.websiteAlternatives = localAlternatives.usernames;
   config.accountRoleIndex = buildInstagramRoleIndex(accountCatalog);
   const configured = {
-    adLibrary: Boolean(config.adLibraryToken),
-    instagramGraph: Boolean(config.instagramAccessToken),
+    adLibrary: !backlogOnly && Boolean(config.adLibraryToken),
+    instagramGraph: backlogOnly || Boolean(config.instagramAccessToken),
   };
 
   const report = {
@@ -2635,7 +2706,7 @@ export async function runMetaInstagramCollector(options = {}) {
     return { payload, report, state, shouldFail: config.requireConfiguredSource };
   }
 
-  if (configured.instagramGraph && !config.instagramUserId) {
+  if (!backlogOnly && configured.instagramGraph && !config.instagramUserId) {
     const identity = await discoverInstagramGraphIdentity(config, fetchImpl);
     if (identity.userId) {
       config.instagramUserId = identity.userId;
@@ -2682,12 +2753,13 @@ export async function runMetaInstagramCollector(options = {}) {
     adLibraryScan: state?.adLibraryScan || null,
   };
 
-  const adSeen = new Set();
+  const adSeen = new Set(), adDecisions = new Map();
   const adTerms = new Map();
   const adDeadline = Date.now() + config.adRuntimeMinutes * 60000;
   let adRequests = 0;
   const acceptAd = (raw) => {
     const normalized = normalizeAdLibraryItem(raw, config, now);
+    if (checkpoint && raw?.id) adDecisions.set(checkpoint.adVersion(raw),normalized);
     if (!normalized.deal) {
       if (raw?.id) rejectedAdIds.add(`meta-ad-${raw.id}`);
       incrementReason(report.rejectionReasons, normalized.rejection); return;
@@ -2713,6 +2785,7 @@ export async function runMetaInstagramCollector(options = {}) {
     const sharedRequestsBefore = fetchImpl.quotaStats?.requests;
     const result = await collectAdLibrary(config, now, fetchImpl, nextState.adLibraryFailure, {
       previous: nextState.adLibraryScan, seen: adSeen, onItem: acceptAd, deadline: adDeadline,
+      onAdPage:checkpoint?.ads,
       maxRequests: config.maxAdRequests,
     });
     adRequests += result.requests || 0;
@@ -2736,16 +2809,17 @@ export async function runMetaInstagramCollector(options = {}) {
       };
       report.sources.adLibrary.sharedQuota = fetchImpl.quotaStats || null;
     }
+    if (result.raw.length) checkpoint?.ads(result.raw);
     for (const raw of result.raw) acceptAd(raw);
   };
-  if (configured.instagramGraph && config.instagramUserId) {
-    config.scanStore = createGraphScanStore({
+  if (configured.instagramGraph && (backlogOnly || config.instagramUserId)) {
+    if (!backlogOnly) config.scanStore = createGraphScanStore({
       ownPath: options.scanStatePath || path.join(DOCS_DIR, 'meta-instagram-scan-state.json'),
       peerPath: options.peerScanStatePath || path.join(DOCS_DIR, 'wien-combined-scan-state.json'),
       scope: `${config.graphVersion}:${config.instagramUserId}`, now, write: options.write !== false, state: options.scanState,
     });
     const regular = config.hashtags;
-    const fullPlan = config.foodSourcesOnly && config.coverageMode && config.fullViennaPlan
+    const fullPlan = !backlogOnly && config.foodSourcesOnly && config.coverageMode && config.fullViennaPlan
       && isViennaRotationActive(now) && viennaGraphHashtags('', now).every(tag => regular.includes(tag));
     const progress = (failures, asOf = now) => hashtagProgress({ now: asOf, scope: `${config.graphVersion}:${config.instagramUserId}`,
       scanStore: config.scanStore, previous: state.hashtagRecovery, failures });
@@ -2756,13 +2830,23 @@ export async function runMetaInstagramCollector(options = {}) {
       config.hashtags = [...regular, ...config.catchUp];
       report.discoveryBudget.hashtagPoolSize = config.hashtags.length;
     }
-    const result = await collectInstagramGraph(config, accountCatalog, state, now, fetchImpl);
+    const result = backlogOnly ? {
+      raw:[],coverage:[], receipts:new Map(), selectedAccounts:[], selectedHashtags:[], plannedHashtags:[],
+      errors:[], successfulAccounts:0,backfillAttempts:0,skippedAccounts:0,skippedHashtags:0,
+      hashtagRequestReserve:0,sourceFailures:nextState.sourceFailures,hashtagIds:nextState.hashtagIds,
+      requestBudget:{stopped:true,requests:0,maxRequests:0},
+    } : await collectInstagramGraph(config, accountCatalog, state, now, fetchImpl);
+    if (backlogOnly) {
+      report.backlogOnly = true;
+      report.replayMode = localOnly ? 'saved-text-only' : 'stored-originals';
+    }
+    await options.onGraphIntake?.({entries:result.raw,now});
     const finished = fullPlan && config.profileNow();
     const after = fullPlan && progress(result.sourceFailures.hashtags,
       +finished >= +now && +finished <= +now + 65 * 60000 ? finished : now);
     if (after) nextState.hashtagRecovery = after.state;
     graphObservations = graphSourceObservations(result);
-    if (config.foodSourcesOnly && config.coverageMode) {
+    if (!backlogOnly && config.foodSourcesOnly && config.coverageMode) {
       report.sources.instagramGraph.viennaHashtags = {
         catalogSize: VIENNA_TAG_COUNT,
         ...(isViennaRotationActive(now) ? { cycleDays: 16, fixed: config.hashtags.filter(tag => FIXED_VIENNA_TAGS.includes(tag)) } : {}),
@@ -2822,7 +2906,10 @@ export async function runMetaInstagramCollector(options = {}) {
     // before lower-priority advertising queries consume the remaining capacity.
     const refresh = mediaRefreshAccess(config, result, fetchImpl.quotaStats);
     const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(result.raw, config, now, {
-      cache: state?.mediaEvidence,
+      cache: {...Object.fromEntries(Object.entries(state.mediaEvidence || {}).filter(([,e])=>!e?.privateWork)),
+        ...resumed?.cache},
+      checkpoint, modelCircuit:resumed?.hold,mediaHoldUntil:resumed?.mediaHoldUntil,
+      localOnly,
       prioritizeOffers: true,
       // Leave the final part of the existing collector window for Ads.
       ...(config.mediaProcessAll && { deadline: adDeadline - Math.min(5, config.adRuntimeMinutes / 4) * 60000, clockStart }),
@@ -2830,12 +2917,13 @@ export async function runMetaInstagramCollector(options = {}) {
         && fetchImpl.quotaStats?.stopped === false && Date.now() < adDeadline - 60000,
       evidenceReason: (entry, evidence) => normalizeGraphMediaItem(
         { ...entry.item, _mediaEvidence: evidence }, entry.context, config, now).rejection,
-      backlog: state?.mediaBacklog,
+      backlog: activeBacklog,
       mediaFetchImpl: options.mediaFetchImpl,
       openAiFetchImpl: options.openAiFetchImpl,
       execFileImpl: options.execFileImpl,
       tools: options.mediaTools,
       analyzeItem: options.analyzeMediaItem,
+      audioWindow: options.audioWindow,
       refreshMediaItem: refresh.refreshMediaItem,
       canRefreshMedia: refresh.available,
       classifyOcr: options.classifyOcr,
@@ -2853,8 +2941,30 @@ export async function runMetaInstagramCollector(options = {}) {
         source.budgetDeferred = true;
       }
     }
-    nextState.mediaEvidence = media.cache;
-    nextState.mediaBacklog = media.backlog || nextState.mediaBacklog;
+    mediaWork = media;
+    // Existing public readers need the original ID, age and attempt
+    // counters. New URLs, OCR, model output and all cursors stay encrypted.
+    function publicEvidence(id,evidence) {
+      if (checkpoint) {
+        const previous=state.mediaEvidence?.[id];
+        if (previous && !previous.privateWork && JSON.stringify(previous)===JSON.stringify(evidence)) return previous;
+        const {analyzedAt,imageCount,videoFrameCount,visionImageCount,aiPending,reviewGap}=evidence;
+        return {privateWork:true,analyzedAt,imageCount,videoFrameCount,visionImageCount,aiPending,reviewGap};
+      }
+      const {panels,segments,speech,evidenceWindows,awaitingVerification,...visible}=evidence;
+      if (awaitingVerification) visible.awaitingVerification=publicEvidence(id,awaitingVerification);
+      return visible;
+    }
+    nextState.mediaEvidence = Object.fromEntries(Object.entries(media.cache).map(([id,evidence])=>[id,publicEvidence(id,evidence)]));
+    if (media.backlog) {
+      const known=new Map((state.mediaBacklog || []).filter(e=>!e.privateWork).map(e=>[String(e.item?.id),e]));
+      nextState.mediaBacklog = checkpoint ? media.backlog.map(entry=>{
+        const {item,mediaQueuedAt,mediaLastAttemptAt}=entry;
+        const old=known.get(String(item.id));
+        if (old && JSON.stringify(old)===JSON.stringify(entry)) return old;
+        return {privateWork:true,item:{id:item.id,timestamp:item.timestamp,media_type:item.media_type},mediaQueuedAt,mediaLastAttemptAt};
+      }) : media.backlog;
+    }
     const modelCalls = Number(media.report.totalModelCalls ?? media.report.aiCalls ?? 0);
     if (modelCalls > 0) {
       // Ads/OCR can take most of an hour. Charge at completion, not at scan
@@ -2872,8 +2982,21 @@ export async function runMetaInstagramCollector(options = {}) {
     };
     for (const entry of media.entries) {
       const normalized = normalizeGraphMediaItem(entry.item, entry.context, config, now);
+      // A historical repair alone is neither a fresh Graph observation nor
+      // authority to emit a Slack card, replace a pending deal or add public OCR.
+      if (checkpoint?.historical?.(entry) && !graphObservations.get(entry.context?.sourceName)?.has(String(entry.item?.id))) {
+        graphEvidenceEntries.push({entry,privateHistory:true,outcome:normalized.deal
+          ? {deal:null,rejection:'historical-current-proof-required'} : normalized});
+        continue;
+      }
       graphEvidenceEntries.push({ entry, outcome: normalized });
-      candidateAudit.push(graphCandidateAuditRow(entry, normalized, config));
+      const audit=graphCandidateAuditRow(entry, normalized, config);
+      if (checkpoint && !normalized.deal) {
+        const {ai}=audit.mediaEvidence;
+        audit.mediaEvidence.ocrText='';
+        audit.mediaEvidence.ai=ai ? {isDeal:ai.isDeal,confidence:ai.confidence,exclusion:ai.exclusion} : null;
+      }
+      candidateAudit.push(audit);
       learnGraphAccounts(nextState.discoveredAccounts, entry, normalized, now, discoveredThisRun);
       if (!normalized.deal) {
         incrementReason(report.rejectionReasons, normalized.rejection);
@@ -2886,6 +3009,7 @@ export async function runMetaInstagramCollector(options = {}) {
       report.sources.instagramGraph.accepted += 1;
       if (!previousAcceptedSeenIds[normalized.deal.id]) report.sources.instagramGraph.newAccepted += 1;
     }
+    await options.onGraphResults?.({entries:media.entries,media,now,decisions:graphEvidenceEntries});
     nextState.discoveredAccounts = pruneDiscoveredAccounts(nextState.discoveredAccounts, now);
     report.accountDiscovery = {
       stored: Object.keys(nextState.discoveredAccounts).length,
@@ -2900,7 +3024,20 @@ export async function runMetaInstagramCollector(options = {}) {
     report.sources.instagramGraph.budgetDeferred = true;
   }
   if (configured.adLibrary) await scanAds();
-  const graphEvidence = buildInstagramGraphEvidencePayload(graphEvidenceEntries, {
+  // A local replay is not a new Graph read. Preserve the observed time
+  // and do not export OCR from private work into the public post history.
+  const sourceProof = checkpoint ? graphEvidenceEntries.flatMap(({entry,outcome,privateHistory})=>{
+    if (privateHistory) return [];
+    const post=graphPostEvidenceFromEntry(entry,outcome,now);
+    if (!post) return [];
+    if (!outcome.deal) post.ocrText='';
+    const fresh=graphObservations.get(entry.context?.sourceName)?.has(String(entry.item?.id));
+    const queued=Date.parse(entry.mediaQueuedAt);
+    if (!fresh && queued>=Date.parse(post.sourcePublishedAt) && queued<=+now) post.verifiedAt=new Date(queued).toISOString();
+    else if (!fresh && backlogOnly) return [];
+    return [post];
+  }) : graphEvidenceEntries;
+  const graphEvidence = buildInstagramGraphEvidencePayload(sourceProof, {
     now,
     previous: previousGraphEvidence,
     references: loadInstagramGraphEvidenceReferences(path.dirname(config.graphEvidencePath), lastGoodPayload?.deals),
@@ -2910,7 +3047,7 @@ export async function runMetaInstagramCollector(options = {}) {
     status: configured.instagramGraph
       ? (graphEvidenceEntries.length ? 'ok' : 'preserved')
       : 'not-configured',
-    observed: graphEvidenceEntries.length,
+    observed: sourceProof.length,
     retained: graphEvidence.totalPosts,
     blocked: graphEvidence.blockedPosts,
   };
@@ -2994,6 +3131,11 @@ export async function runMetaInstagramCollector(options = {}) {
     return 0;
   });
   const deals = config.outputAllVerified ? rotatedDeals : rotatedDeals.slice(0, config.maxDealsPerRun);
+  if (checkpoint && mediaWork) {
+    report.discoveryWork = checkpoint.resolve(mediaWork,graphEvidenceEntries,new Map(deals.map(d=>[d.id,d])),adDecisions);
+    if (checkpoint.publicationFailed && report.sources.instagramGraph.status!=='failed')
+      report.sources.instagramGraph.status='degraded';
+  }
   const newDeals = deals.filter((deal) => !previousAcceptedSeenIds[deal.id]);
   // This is an observation cache only. It must never suppress output because
   // collection is not proof that Slack delivery or durable queueing succeeded.
@@ -3129,11 +3271,11 @@ export async function runMetaInstagramCollector(options = {}) {
     config.scanStore?.save();
     if (configured.instagramGraph) writeInstagramGraphEvidence(graphEvidence, config.graphEvidencePath);
   }
-  return { payload, report, state: nextState, graphEvidence, shouldFail: allFailed };
+  return { payload, report, state: nextState, graphEvidence, shouldFail: allFailed || checkpoint?.publicationFailed===true };
 }
 
 async function main() {
-  const result = await runMetaInstagramCollector();
+  const result = await runMetaInstagramCollector({cli:true});
   console.log(`Meta Instagram collector: ${result.report.status}`);
   console.log(`  verified deals: ${result.report.totalDeals}`);
   console.log(`  ad library: ${result.report.sources.adLibrary.status} (${result.report.sources.adLibrary.fetched} fetched)`);

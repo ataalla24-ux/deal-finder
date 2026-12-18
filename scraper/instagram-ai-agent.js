@@ -17,6 +17,7 @@ import { discoveryRejection, isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from '
 import { requestOpenAi } from './instagram-media-evidence.js';
 import { modelForTask, OPENAI_MODEL_TIMEOUT_MS, OPENAI_BACKGROUND_TIMEOUT_MS } from './ai-credit-budget.js';
 import { partitionInstagramAiDeals } from '../scripts/validate-instagram-ai-output.mjs';
+import {openCollectorState} from './discovery-collector-state.js';
 import { createInstagramWebAccess } from './instagram-web-access-policy.js';
 import {
   instagramAbsoluteDate, instagramDocumentSnapshot, instagramPageHasAccessWall, isInstagramOpenGraphHeaderOnly,
@@ -26,6 +27,7 @@ import {
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
 import { parseInstagramSearchResults, runInstagramSearchQueries } from './instagram-search-discovery.js';
 import { INSTAGRAM_TAVILY_CACHE, INSTAGRAM_TAVILY_SOURCE, getInstagramTavilyLeads, readInstagramTavilyCache } from './instagram-tavily-index.js';
+import {savedIndexLeads} from './social-index-work.js';
 import { readPublicSearchResponse } from './public-search-response.js';
 import { planInstagramQueries } from './instagram-query-plan.js';
 import { selectInstagramFoodAccounts } from './instagram-food-source-policy.js';
@@ -628,7 +630,8 @@ function mergeCandidate(existing, candidate) {
 function addCandidate(map, candidate) {
   if (!candidate?.key) return false;
   if (!terminalHistoryKeysCache) terminalHistoryKeysCache = loadTerminalHistoryKeys();
-  if (terminalHistoryKeysCache.has(candidate.key)) return false;
+  // A prior URL-level exclusion cannot adjudicate a changed caption or price.
+  if (terminalHistoryKeysCache.has(candidate.key) && !candidate.sourceDeal && !candidate.snippet) return false;
   map.set(candidate.key, mergeCandidate(map.get(candidate.key), candidate));
   return true;
 }
@@ -1083,6 +1086,7 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
           }
           if (timeline?.status === 'readable') {
             readableGrid = true;
+            options.recordTimeline?.(timeline.urls);
             const selectedKeys = new Set();
             for (const url of timeline.urls) {
               const key = canonicalInstagramPostKey(url);
@@ -1137,6 +1141,7 @@ export async function discoverProfileCandidates(accounts, map, options = {}) {
           stopProfileScan = true;
         }
       } catch (error) {
+        if (error?.code==='discovery-registration-failed') throw error;
         stats.errors.push({ account: username, error: error.message });
         if (++consecutiveErrors >= 3) {
           stats.stoppedEarly = true;
@@ -2079,8 +2084,7 @@ function dedupeDeals(deals) {
     }
   }
   return [...byKey.values()]
-    .sort((left, right) => (right.qualityScore || 0) - (left.qualityScore || 0))
-    .slice(0, CONFIG.maxDeals);
+    .sort((left, right) => (right.qualityScore || 0) - (left.qualityScore || 0));
 }
 
 function filterDealsRejectedByCandidates(deals, candidates) {
@@ -2312,6 +2316,16 @@ export async function classifyWithOpenAi(candidates, options = {}) {
 }
 
 async function classifyAiBatch(candidates, options = {}) {
+  let submitted=false,rows;
+  const result=await classifyAiRequest(candidates,options,{
+    submit() {options.beforeBatch?.(candidates);submitted=true;},
+    parsed(value) {rows=value;},
+  });
+  if(submitted)options.afterBatch?.(candidates,result,rows);
+  return result;
+}
+
+async function classifyAiRequest(candidates, options,receipt) {
   const emptyUsage = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
   if (candidates.length === 0) return { deals: [], errors: [], usage: emptyUsage };
   if (!(options.enabled ?? CONFIG.aiEnabled)) return { deals: [], errors: ['LLM deaktiviert'], usage: emptyUsage };
@@ -2368,6 +2382,7 @@ async function classifyAiBatch(candidates, options = {}) {
         role: 'system',
         content: [
           'You classify public Instagram/search snippets for FreeFinder Wien.',
+          'Return exactly one decision per candidate, including each rejected candidate, using its original index once.',
           `The current calendar date in Vienna is ${currentDateVienna}.`,
           'Accept only concrete current deals in Vienna: free items, 1+1/BOGO, food/drink promos, vouchers, opening offers, or similar.',
           'Reject every post older than 7 days, even when it describes an active or recurring offer. A future offer start is allowed only when the post itself is fresh.',
@@ -2385,9 +2400,11 @@ async function classifyAiBatch(candidates, options = {}) {
   };
 
   const background = options.background !== false;
+  receipt.submit();
   const timeout = AbortSignal.timeout(background ? OPENAI_BACKGROUND_TIMEOUT_MS : OPENAI_MODEL_TIMEOUT_MS);
   const signal = options.signal ? AbortSignal.any([timeout, options.signal]) : timeout;
   let responseReceived = false;
+  let usage=emptyUsage;
   try {
     signal.throwIfAborted();
     const response = await requestOpenAi('https://api.openai.com/v1/chat/completions', {
@@ -2406,26 +2423,32 @@ async function classifyAiBatch(candidates, options = {}) {
     responseReceived = true;
     const text = await response.text();
     const parsed = JSON.parse(text);
+    const tokens=value=>Number.isSafeInteger(value)&&value>=0?value:0;
+    usage={inputTokens:tokens(parsed.usage?.prompt_tokens),outputTokens:tokens(parsed.usage?.completion_tokens),
+      totalTokens:tokens(parsed.usage?.total_tokens)};
     if (parsed.choices?.[0]?.finish_reason && parsed.choices[0].finish_reason !== 'stop') throw Error('incomplete-classification');
     const classified = JSON.parse(parsed.choices?.[0]?.message?.content || '');
-    if (!Array.isArray(classified?.deals)) throw Error('missing-classification-rows');
+    const rows=classified?.deals;
+    if (!Array.isArray(rows)||rows.length!==candidates.length||new Set(rows.map(r=>r?.index)).size!==rows.length
+      ||rows.some(r=>!Number.isInteger(r?.index)||r.index<0||r.index>=candidates.length||typeof r.accept!=='boolean'
+        ||!Number.isFinite(r.confidence)||r.confidence<0||r.confidence>1
+        ||!['gratis','bogo','gutschein','rabatt'].includes(r.type)
+        ||['brand','title','description','category','expires','reason'].some(k=>typeof r[k]!=='string')))
+      throw Error('invalid-classification-rows');
+    rows.sort((a,b)=>a.index-b.index);
     const deals = [];
-    for (const row of classified.deals) {
-      if (!Number.isInteger(row?.index)) continue;
-      const candidate = candidates[row.index];
-      if (!candidate) continue;
+    for (const [index,candidate] of candidates.entries()) {
+      const row=rows[index];
       const deal = mergeAiDeal(candidate, row);
+      candidate.modelReviewed = true;
       if (deal) deals.push(deal);
     }
+    receipt.parsed(rows);
     return {
       deals,
       errors: [],
       health: { status: 'ok', requestMode: background ? 'background' : 'foreground' },
-      usage: {
-        inputTokens: Number(parsed.usage?.prompt_tokens || 0),
-        outputTokens: Number(parsed.usage?.completion_tokens || 0),
-        totalTokens: Number(parsed.usage?.total_tokens || 0),
-      },
+      usage,
     };
   } catch (error) {
     const httpStatus = Number.isInteger(error?.status) ? error.status : null;
@@ -2441,7 +2464,7 @@ async function classifyAiBatch(candidates, options = {}) {
     return {
       deals: [],
       errors: [message],
-      usage: emptyUsage,
+      usage,
       health: {
         status: 'unavailable',
         requestMode: background ? 'background' : 'foreground',
@@ -2454,6 +2477,64 @@ async function classifyAiBatch(candidates, options = {}) {
       },
     };
   }
+}
+
+// Durable before the background POST and after each bounded batch. A runner
+// crash or an unknown transport outcome is never permission to buy it again.
+export async function classifyInstagramWork(candidates,work,ready,options={}) {
+  const rowOf=candidate=>ready.get(canonicalInstagramPostKey(candidate.url));
+  const now=options.now??new Date();
+  const requested=[],reused=[];
+  let receiptPending=0;
+  for(const candidate of candidates) {
+    const row=rowOf(candidate);
+    if(!row)throw Error('missing-instagram-work-row');
+    delete candidate.modelReviewed;
+    if(['submitted','uncertain'].includes(row.model?.status)) {
+      work.defer(row,'model-receipt-pending');receiptPending++;
+    } else if(row.model?.status==='complete'&&row.model.version===row.version) {
+      const deal=mergeAiDeal(candidate,row.model.response);
+      candidate.modelReviewed=true;
+      if(deal)reused.push(deal);
+    } else if(requested.length<CONFIG.aiCandidateLimit)requested.push(candidate);
+  }
+  const result=await classifyWithOpenAi(requested,{...options,
+    beforeBatch(batch) {
+      for(const candidate of batch) {
+        const row=rowOf(candidate);
+        row.model={status:'submitted',version:row.version,at:now.toISOString()};
+        work.defer(row,'model-submitted');
+      }
+      work.checkpoint({},{force:true});
+    },
+    afterBatch(batch,answer,rows) {
+      const health=answer.health||{};
+      const uncertain=['request-failed','request-timeout'].includes(health.code)
+        ||['request-or-ledger-unavailable','background-timeout'].includes(health.budgetReason);
+      for(const [index,candidate] of batch.entries()) {
+        const row=rowOf(candidate);
+        if(rows) {
+          row.model={...row.model,status:'complete',response:rows[index]};
+          work.defer(row,'verification-required');
+        } else {
+          delete candidate.modelReviewed;
+          if(uncertain) {
+            row.model.status='uncertain';receiptPending++;
+            work.defer(row,'model-receipt-pending');
+          } else {
+            delete row.model;
+            work.defer(row,'model-pending');
+          }
+        }
+      }
+      work.checkpoint({},{force:true});
+    },
+  });
+  result.deals.push(...reused);
+  if(receiptPending) {
+    result.health={...result.health,status:result.errors.length?'unavailable':'partial',receiptPending};
+  }
+  return {result,requested};
 }
 
 function rejectionCounts(candidates) {
@@ -2611,7 +2692,42 @@ export function remainingWebLinks(remaining, saved, now = new Date()) {
   return result;
 }
 
-async function discoverCandidates(accounts, knownPosts) {
+function instagramMaterial(candidate) {
+  const d=candidate.sourceDeal || {}, p=candidate.preview || {};
+  return [candidate.url, candidate.sourceAccount,candidate.title,candidate.snippet,candidate.description,
+    candidate.sourcePublishedAt,candidate.pubDate,d.sourcePublishedAt || d.pubDate, d.caption,
+    d.description, d.originalCaption, d.ocrText, d.title, d.brand, d.city, d.address, d.distance,
+    d.locationText,d.postCaption,d.rawCaption,d.media?.caption,d.metaGraphCaption,d.contentHash,
+    d.price,d.discount,d.validOn,d.validFrom,d.validUntil,trustedSourceDealExpirySignal(d),d.conditions,d.viennaEvidence,
+    p.title,p.caption,p.description,p.bodyText,p.pubDate,p.jsonLdText,p.captionEvidence];
+}
+
+export function registerInstagramInputs(work,candidates,known=new Map()) {
+  const rows=new Map();
+  for(const candidate of candidates) {
+    const key=canonicalInstagramPostKey(candidate.url);
+    if(!key) continue;
+    const row=work.receive(key,candidate,instagramMaterial(candidate));
+    if(row && !row.parked) rows.set(key,row);
+  }
+  for(const row of work.pending()) {
+    if(row.parked) continue;
+    if(rows.has(row.key) && rows.get(row.key)!==row) {
+      work.defer(row,'superseded-version');
+      row.parked=true;
+    } else rows.set(row.key,row);
+  }
+  for(const [key,row] of rows) {
+    if(!known.has(key)) continue;
+    // URL-only matches avoid another send but are not an exact revision receipt.
+    work.defer(row,known.get(key));
+    rows.delete(key);
+  }
+  work.checkpoint();
+  return rows;
+}
+
+async function discoverCandidates(accounts, knownPosts, work) {
   const map = new Map();
   const previousReport = readJson(REPORT_PATH, {});
   const saved = readDeferredWebLinks(previousReport);
@@ -2631,7 +2747,9 @@ async function discoverCandidates(accounts, knownPosts) {
   };
   const finish = () => {
     // Do not spend preview or model slots on exact posts already delivered or live.
-    const { remaining, skipped } = filterKnownInstagramCandidates([...map.values()], knownPosts);
+    const { skipped } = filterKnownInstagramCandidates([...map.values()], knownPosts);
+    const rows=registerInstagramInputs(work,map.values(),knownPosts);
+    const remaining=[...rows.values()].map(row=>structuredClone(row.item));
     stats.knownPostsSkipped = skipped;
     stats.discoveredCandidates = map.size;
     const ranked = rankCandidatesForScan(remaining);
@@ -2644,16 +2762,36 @@ async function discoverCandidates(accounts, knownPosts) {
       return !webLead || postSignal(row);
     }) : ranked;
     stats.awaitingWebAccess = ranked.length - available.length;
-    return { candidates: available.slice(0, CONFIG.maxCandidates), stats,
+    for (const candidate of ranked) if (!available.includes(candidate)) {
+      work.defer(rows.get(canonicalInstagramPostKey(candidate.url)),'web-access-paused');
+    }
+    work.checkpoint();
+    return { candidates: available, stats, rows,
       deferredLinks: now => remainingWebLinks(ranked, saved, now) };
   };
   stats.existingCandidates = collectExistingCandidates(map);
   const index = readInstagramTavilyCache(path.join(ROOT, INSTAGRAM_TAVILY_CACHE));
-  const indexedLeads = getInstagramTavilyLeads(index);
+  const indexedLeads = [...new Map([...getInstagramTavilyLeads(index),...savedIndexLeads('instagram')]
+    .map(item=>[item.url,item])).values()];
   for (const { url, source } of indexedLeads) addCandidate(map, makeCandidate({ url, source }));
   stats.tavilyIndexLeads = indexedLeads.length;
   for (const { url } of saved.values()) addCandidate(map, makeCandidate({ url, source: 'deferred-web' }));
-  stats.profileDiscovery = await discoverProfileCandidates(accounts, map, { knownPosts });
+  registerInstagramInputs(work,map.values(),knownPosts);
+  stats.profileDiscovery = await discoverProfileCandidates(accounts, map, { knownPosts,
+    recordTimeline:urls=>{
+      try {
+        for(const url of urls) {
+          const item=makeCandidate({url,source:'deferred-web'});
+          if(!item || map.has(item.key)) continue;
+          work.receive(canonicalInstagramPostKey(item.url),item,instagramMaterial(item));
+        }
+        work.checkpoint();
+      } catch {
+        throw Object.assign(Error('Instagram input registration failed'),{code:'discovery-registration-failed'});
+      }
+    },
+  });
+  registerInstagramInputs(work,map.values(),knownPosts);
 
   if (!CONFIG.searchEnabled) return finish();
 
@@ -2805,6 +2943,7 @@ export async function enrichRenderedPreviews(candidates, options = {}) {
 }
 
 async function main() {
+  const work=openCollectorState('instagram-ai');
   console.log('Instagram AI Agent');
   console.log(
     `Discovery sources: public search/preview plus ${instagramCookieAccessEnabled ? 'authenticated' : 'public'} Instagram profiles.`,
@@ -2817,33 +2956,64 @@ async function main() {
     pending: readJson(path.join(DOCS_DIR, 'deals-pending-all.json'), {})?.deals,
     seen: readJson(path.join(DOCS_DIR, 'slack-seen-posts.json'), {}),
   });
-  const { candidates, stats, deferredLinks } = await discoverCandidates(accounts, known);
+  const { candidates, stats, deferredLinks, rows } = await discoverCandidates(accounts, known, work);
   console.log(`Candidates: ${candidates.length} (${stats.existingCandidates} existing, ${stats.searchDiscovered} search hits)`);
 
   const previewErrors = await enrichPreviews(candidates);
+  registerInstagramInputs(work,candidates,known);
   const renderErrors = await enrichRenderedPreviews(candidates);
-  const heuristicDealsBeforeAi = candidates.map(buildHeuristicDeal).filter(Boolean);
+  const ready=registerInstagramInputs(work,candidates,known);
+  const active=candidates.filter(c=>ready.has(canonicalInstagramPostKey(c.url)));
+  const heuristicDealsBeforeAi = active.map(buildHeuristicDeal).filter(Boolean);
 
-  const aiCandidates = candidates
+  const aiNeeded = active
     .filter(isAiReviewableCandidate)
     .sort((left, right) => (
-      Number(Boolean(right.rejectionReason)) - Number(Boolean(left.rejectionReason))
+      Number(rows.get(canonicalInstagramPostKey(right.url))?.reason==='model-pending') -
+        Number(rows.get(canonicalInstagramPostKey(left.url))?.reason==='model-pending')
+      || Number(Boolean(right.rejectionReason)) - Number(Boolean(left.rejectionReason))
       || right.score - left.score
-    ))
-    .slice(0, CONFIG.aiCandidateLimit);
-  for (const candidate of aiCandidates) candidate.aiRescueAttempt = Boolean(candidate.rejectionReason);
-  const aiResult = await classifyWithOpenAi(aiCandidates);
+    ));
+  for (const candidate of aiNeeded) candidate.aiRescueAttempt = Boolean(candidate.rejectionReason);
+  const {result:aiResult,requested:aiCandidates}=await classifyInstagramWork(aiNeeded,work,ready);
+  const waiting=new Set(aiNeeded.filter(candidate=>!candidate.modelReviewed));
+  for(const candidate of active) {
+    const row=ready.get(canonicalInstagramPostKey(candidate.url));
+    if(['submitted','uncertain'].includes(row?.model?.status))waiting.add(candidate);
+  }
+  const pausedUrls=new Set([...waiting].map(candidate=>canonicalInstagramPostKey(candidate.url)));
 
-  const heuristicDeals = filterDealsRejectedByCandidates(heuristicDealsBeforeAi, candidates);
+  const heuristicDeals = filterDealsRejectedByCandidates(heuristicDealsBeforeAi, candidates)
+    .filter(deal=>!pausedUrls.has(canonicalInstagramPostKey(deal.url)));
   const candidateApprovedDeals = filterDealsRejectedByCandidates([...aiResult.deals, ...heuristicDeals], candidates);
   const outputTime = new Date();
   const admission = partitionInstagramAiDeals(candidateApprovedDeals, { config: CONFIG }, { now: outputTime });
   const preModerationDeals = dedupeDeals(admission.deals);
   const moderation = loadDealModeration();
-  const previous = readJson(OUTPUT_PATH, {});
-  const moderationFilter = identifyInstagramCandidates(preModerationDeals,
-    previous?.source === 'instagram-ai-agent' ? previous.deals : [], moderation);
+  const previous = fs.existsSync(OUTPUT_PATH) ? JSON.parse(fs.readFileSync(OUTPUT_PATH,'utf8')) : {};
+  const prior=previous.source==='instagram-ai-agent' ? previous.deals : [];
+  if(!Array.isArray(prior)) throw Error('invalid-instagram-ai-outbox');
+  const changed=new Set(active.map(c=>canonicalInstagramPostKey(c.url)));
+  const retained=[...work.outgoing().map(row=>row.deal),...prior]
+    .filter(d=>!changed.has(canonicalInstagramPostKey(d.url)))
+    .map(({_discoveryWork,...deal})=>deal);
+  const validated=partitionInstagramAiDeals(dedupeDeals(retained),{config:CONFIG},{now:outputTime,moderation});
+  const moderationFilter = identifyInstagramCandidates([...preModerationDeals,...validated.deals],prior,moderation);
   const finalDeals = moderationFilter.deals;
+  const admitted=new Map(finalDeals.map(deal=>[canonicalInstagramPostKey(deal.url),deal]));
+  for(const old of work.outgoing()) if(changed.has(old.key) || !admitted.has(old.key)) work.park(old,'evidence-recheck');
+  for(const candidate of active) {
+    const key=canonicalInstagramPostKey(candidate.url), row=ready.get(key);
+    const reason=candidate.rejectionReason || '';
+    if(admitted.has(key)) work.stage(row,admitted.get(key));
+    else if(waiting.has(candidate)) work.defer(row,['submitted','uncertain'].includes(row.model?.status)
+      ?'model-receipt-pending':'model-pending');
+    else if(row.model?.response?.confidence<0.58)work.defer(row,'uncertain-model');
+    else if(!postSignal(candidate) || !parsePubDate(candidate)?.date || /(?:aelter|älter) als/i.test(reason)) work.defer(row,'original-needed');
+    else if(reason) work.close(row,reason);
+    else work.defer(row,'verification-required');
+  }
+  const processing=work.checkpoint();
   const lastUpdated = outputTime.toISOString();
   const payload = {
     lastUpdated,
@@ -2862,6 +3032,7 @@ async function main() {
     instagramAuth: instagramRuntimeAuthSummary(),
     watchlistAccounts: accounts.length,
     discoveredCandidates: candidates.length,
+    processing,modelPending:waiting.size,retainedDeals:validated.deals.length,
     beforeKnownPostFilter: stats.discoveredCandidates,
     knownPostsSkipped: stats.knownPostsSkipped,
     acceptedDeals: finalDeals.length,

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIndexedLeads } from '../scraper/tiktok-known-links.js';
+import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIndexedLeads, savedTikTokLeads } from '../scraper/tiktok-known-links.js';
 
 const now = new Date('2026-11-23T16:00:00Z');
 const discoveredAt = now.toISOString();
@@ -28,6 +28,17 @@ function fixture(t) {
   write('deal-moderation', {});
   return { dir, write, select: () => readKnownTikTokLinks(dir, { now }) };
 }
+
+test('only permitted, anonymous public targets survive encrypted lead recovery',t=>{
+  const f=fixture(t);
+  const rows=[1,2,3,4].map(n=>({key:'lead:'+n,firstSeenAt:discoveredAt,item:{url:lead(n).url}}));
+  f.write('deals',{deals:[lead(2)]});
+  rows[2].firstSeenAt=new Date(+now-3*86400000).toISOString();
+  rows[3].item.url+='?token=forbidden';
+  assert.deepEqual(savedTikTokLeads(f.dir,rows,now),[rows[0]]);
+  f.write('deal-moderation',{blockedUrls:[lead(1).url]});
+  assert.deepEqual(savedTikTokLeads(f.dir,rows,now),[]);
+});
 
 test('accepts only exact canonical targets from the two lead queues and returns URLs alone', t => {
   const f = fixture(t);
@@ -171,8 +182,8 @@ test('limits saved unattempted videos after actual visits, preserving the curren
   const { leads: selected, ready } = selectTikTokIndexedLeads(dir, { now, duckduckgo: fresh });
   assert.equal(ready, true);
   assert.equal(selected.length, 135);
-  assert.deepEqual(retainUnattemptedTikTokIndexLeads(selected, fresh.slice(0, 4)), selected.slice(4, 124));
-  assert.deepEqual(selectTikTokIndexedLeads(dir, { now, previous: selected }), { ready: true, leads: selected.slice(0, 120) });
+  assert.deepEqual(retainUnattemptedTikTokIndexLeads(selected, fresh.slice(0, 4)), selected.slice(4));
+  assert.deepEqual(selectTikTokIndexedLeads(dir, { now, previous: selected }), { ready: true, leads: selected });
 });
 
 test('missing protections keep only sanitized previous leads queued and hold all visits until recovery', t => {

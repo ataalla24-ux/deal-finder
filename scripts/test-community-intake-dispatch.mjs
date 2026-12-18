@@ -29,6 +29,8 @@ test('Community completion and explicit recovery use the private fast path witho
   ]) assert.equal(communityOnly(event, inputs, run), false, JSON.stringify({event, inputs, run}));
   for (const name of ['Refresh Instagram merchant registry', 'Verify fresh Instagram candidates via Graph API',
     'Reverify Firecrawl outputs', 'Build Deal Source Health', 'Build Social Food loss funnel and review candidates',
+    'Include verified daily website changes in the normal review queue',
+    'Persist encrypted discovery checkpoints', 'Report complete discovery processing and outstanding work',
     'Measure source-to-public coverage without extra requests', 'Commit dispatch state']) {
     assert.match(step(name), /if:.*steps\.wien-combined\.outputs\.deferred != 'true'/);
     assert.match(step(name), /if:.*env\.COMMUNITY_ONLY_DISPATCH != 'true'/);
@@ -78,6 +80,7 @@ test('normal dispatch keeps its source lanes and model environment when the opt-
     assert.equal(result.status, 0, result.stderr);
     const rows = fs.readFileSync(trace, 'utf8').trim().split('\n').map(JSON.parse);
     assert.deepEqual(rows.map(row => row.args), [
+      ['scripts/discovery-work.mjs', 'preflight'], ['scripts/discovery-work.mjs', 'stage'],
       ['scripts/community-private-state.mjs', 'hydrate'], ['scraper/slack-notify.js'], ['scripts/community-private-state.mjs', 'persist'],
     ]);
     assert.ok(rows.every(row => row.pending === '' && row.firecrawl === '1' && row.social === '1'

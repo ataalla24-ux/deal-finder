@@ -73,7 +73,12 @@ jobs:
           SCRAPINGAPI: ${{ secrets.SCRAPINGAPI }}
           SCRAPINGBEE: ${{ secrets.SCRAPINGBEE }}
           ZYSTE: ${{ secrets.ZYSTE }}
-        run: node scraper/food-provider-discovery.js --reserve
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/food-provider-discovery.js --reserve
       - name: Persist budget reservation before any charged request
         if: steps.reserve.outputs.allowed == 'true'
         run: |
@@ -81,15 +86,34 @@ jobs:
           git add docs/food-provider-state.json
           git -c user.name='Deal Bot' -c user.email='bot@freefinder.wien' commit -m 'Checkpoint food provider reservation'
       - name: Compare or scan official food pages; no automatic publishing
+        id: collector
         if: steps.reserve.outputs.allowed == 'true'
         env:
           SCRAPINGAPI: ${{ secrets.SCRAPINGAPI }}
           SCRAPINGBEE: ${{ secrets.SCRAPINGBEE }}
           ZYSTE: ${{ secrets.ZYSTE }}
-        run: node scraper/food-provider-discovery.js --run
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/food-provider-discovery.js --run
+      - name: Persist encrypted food provider work
+        id: save_discovery
+        if: ${{ always() && steps.reserve.outcome == 'success' }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+        run: node scripts/discovery-work-publish.mjs --force food-providers
       - name: Persist conservative ledger and review candidates
         if: ${{ always() && steps.reserve.outcome == 'success' }}
-        run: node scripts/commit-generated.mjs --message "Update bounded food provider discovery [skip ci]" --files docs/food-provider-state.json docs/food-provider-report.json docs/deals-pending-food-providers.json
+        env:
+          CANDIDATES_VERIFIED: ${{ steps.collector.outcome == 'success' && steps.save_discovery.outcome == 'success' }}
+        run: |
+          # Keep retry, usage and hold information even on a failed handoff.
+          pending=()
+          if [ "$CANDIDATES_VERIFIED" = 'true' ]; then pending=(docs/deals-pending-food-providers.json); fi
+          node scripts/commit-generated.mjs --message "Update bounded food provider discovery [skip ci]" --files docs/food-provider-state.json docs/food-provider-report.json "${pending[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

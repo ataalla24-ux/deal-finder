@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { collectorState } from '../scraper/discovery-collector-state.js';
 import { RUN_CAP_USD } from '../scraper/apify-discovery-client.js';
 import { DAY, LIMITS, TAGS, discoverySources, selectDiscoverySources, reservationReason, planDiscoverySources, discoveryPlanStillEligible,
   classifyDiscoveryPost, postFingerprint, postIdentity, mergeDiscoveryPending } from '../scraper/apify-food-discovery-policy.js';
@@ -101,17 +102,30 @@ test('full expanded batches are capped and old one-shot validation cannot expand
   assert.equal(actorInput(testSource, now, 'hashtag-test').resultsLimit, 2);
   assert.throws(() => actorBounds([...testSource, ...testSource], 'hashtag-test'), /invalid-validation-sources/);
 });
-test('processing examines all 26 records but never exceeds eight image analyses', async () => {
+test('processing keeps even surplus records while eight image analyses remain the external ceiling', async () => {
   let images = 0;
   const items = Array.from({ length: 31 }, (_, i) => post({
     url: `https://www.instagram.com/p/Expanded${i}/`, caption: `Wien: Kaffee gratis! Angebot ${i}.`,
     displayUrl: 'https://s.cdninstagram.com/image.jpg',
   }));
-  const result = await processDiscoveryItems(items, { now, ocr: async () => { images++; return { ocrText: '', errors: [] }; } });
-  assert.equal(result.report.candidateAudit.length, 26);
-  assert.equal(result.report.freshAcceptedDeals, 26);
+  const work=collectorState('apify-discovery',null,{now});
+  const ocr=async () => { images++; return { ocrText: '', errors: [] }; };
+  const result = await processDiscoveryItems(items, { now,work,ocr });
+  assert.equal(result.report.candidateAudit.length, 31);
+  assert.equal(result.report.freshAcceptedDeals, 8);
   assert.equal(images, 8);
-  assert.equal(result.report.candidateAudit.filter(a => a.ocrDeferred).length, 18);
+  assert.equal(result.report.candidateAudit.filter(a => a.ocrDeferred && a.status==='pending').length, 23);
+  let state=work.store;
+  for (const remaining of [15,7,0]) {
+    const recovery=collectorState('apify-discovery',structuredClone(state),{now});
+    const next=await processDiscoveryItems([], {now,work:recovery,ocr});
+    assert.equal(next.report.fetchedRecords,0);
+    assert.equal(next.report.openMedia,remaining);
+    assert.equal(next.deals.length,31-remaining);
+    assert.ok(next.report.ocrCalls<=8);
+    state=recovery.store;
+  }
+  assert.equal(images,31);
   assert.ok(result.deals.every(d => d.reviewRequired && d.votes === 0));
 });
 
@@ -593,9 +607,12 @@ test('changed expired caption removes pending item; incomplete OCR retries, sour
   const raw = post({ displayUrl: 'https://s.cdninstagram.com/image.jpg' });
   const first = await processDiscoveryItems([raw], { now });
   assert.equal(first.seen[postIdentity(raw)].ocrIncomplete, true);
-  const failed = await processDiscoveryItems([{ error: 'private-account' }], { now, previous: first.deals });
+  assert.equal(first.report.openMedia,1);
+  assert.equal(first.report.candidateAudit[0].status,'pending');
+  const verified=await processDiscoveryItems([raw],{now,ocr:async()=>({ocrText:'',errors:[]})});
+  const failed = await processDiscoveryItems([{ error: 'private-account' }], { now, previous: verified.deals });
   assert.equal(failed.report.providerErrors, 1); assert.equal(failed.deals.length, 1);
-  const changed = await processDiscoveryItems([{ ...raw, caption: 'Wien: Kaffee gratis am 20.10.2026!' }], { now, previous: first.deals });
+  const changed = await processDiscoveryItems([{ ...raw, caption: 'Wien: Kaffee gratis am 20.10.2026!' }], { now, previous: verified.deals });
   assert.equal(changed.deals.length, 0);
 });
 test('empty and missing sources are attributed and pause without fabricating healthy coverage', async () => {

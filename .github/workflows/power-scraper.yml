@@ -65,14 +65,28 @@ jobs:
 
       - name: Run Power Scraper
         env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           POWER_INCLUDE_BASE_DEALS: '0'
           POWER_FETCH_TIMEOUT_MS: '8000'
           POWER_FETCH_CONCURRENCY: '4'
           POWER_MAX_DEALS_PER_SOURCE: '25'
           POWER_FOOD_MAX_PAGES: '5'
           POWER_BROWSER_FALLBACK: '1'
-        run: node scraper/power-scraper.js
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/power-scraper.js
 
+
+      - name: Persist encrypted discovery checkpoints
+        if: ${{ always() }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force power
       - name: Commit pending power deals
         run: |
           node scripts/commit-generated.mjs --message "Refresh power deals $(date +%Y-%m-%d)" --files docs/deals-pending-power.json docs/power-scraper-report.json docs/deal-pipeline-last-run-power.json docs/deal-pipeline-runs-power.json

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyPlan, reserveDaily, finishDaily, mergeDaily, stableDeals } from '../scraper/vienna-daily-plan.js';
+import { dailyPlan, reserveDaily, finishDaily, mergeDaily, stableDeals,
+  dailyCompletion,recordDailyCompletion,recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 
 const hour=3600000;
 const start=new Date('2026-12-14T23:10:00Z'); // 00:10 in Vienna
@@ -115,6 +116,40 @@ test('interrupted reservations block retries and www aliases of uncertain hosts 
   assert.deepEqual(next.done.unconfirmed,reserved.unconfirmed);
   assert.equal(next.done.report.totals.attempted,1);
   assert.equal(next.done.report.unconfirmedHosts,aliases.length);
+});
+
+test('only authenticated exact-claim completion evidence releases a host and failures retain the original Retry-After',()=>{
+  const legacy='c'.repeat(64);
+  const initial={...blank(),unconfirmed:[legacy]};
+  const {plan}=prepare(base(sites(160)),initial,start);
+  const claim=reserveDaily(initial,plan,start);
+  const proof=dailyCompletion(claim);
+  const [good,blocked,missing]=plan.tasks;
+  assert.ok(missing);
+  recordDailyCompletion(proof,good,ok(stamp(0)),{});
+  const pause={checkedAt:stamp(0),status:'deferred',httpStatus:429,retryAt:stamp(48),dailyHostUntil:stamp(48)};
+  recordDailyCompletion(proof,blocked,pause,{});
+  assert.throws(()=>recordDailyCompletion(proof,good,ok(stamp(0)),{}),/Repeated/);
+  assert.equal(recoverDailyCompletion(claim,null,at(1)),claim);
+  const changed=structuredClone(claim);
+  changed.reservation.attempt='3';
+  assert.equal(recoverDailyCompletion(changed,proof,at(1)),changed);
+  const result=recoverDailyCompletion(claim,proof,at(1));
+  assert.equal(result.unconfirmed.length,claim.unconfirmed.length-2);
+  assert.ok(result.unconfirmed.includes(legacy));
+  assert.deepEqual(result.websites[blocked.url],pause);
+  const permitted=mergeDaily(result,{}, {},at(1));
+  assert.equal(permitted(good.url),true);
+  assert.equal(permitted(blocked.url),false);
+  assert.equal(permitted(missing.url),false);
+  assert.equal(recoverDailyCompletion(result,proof,at(1)),result);
+  const invalid=structuredClone(proof);
+  Object.values(invalid.completed)[0].url=missing.url;
+  assert.throws(()=>recoverDailyCompletion(claim,invalid,at(1)),/Invalid Vienna/);
+  const stale=structuredClone(proof);
+  Object.values(stale.completed)[0].row.checkedAt=stamp(-1);
+  assert.throws(()=>recoverDailyCompletion(claim,stale,at(1)),/Invalid Vienna/);
+  assert.equal(claim.unconfirmed.length,plan.tasks.length+1);
 });
 
 test('aliases have one representative, mixed owners never borrow evidence, and one host receives at most one path per hour',()=>{

@@ -47,7 +47,7 @@ function mediaUrl(value) {
   } catch { return ''; }
 }
 
-function storedItem(item, child = false) {
+export function storedItem(item, child = false) {
   const result = {};
   for (const key of ['id', 'username', 'caption', 'timestamp', 'media_type']) {
     if (typeof item?.[key] === 'string') result[key] = item[key];
@@ -58,11 +58,13 @@ function storedItem(item, child = false) {
   }
   if (!child && Array.isArray(item?.children?.data)) {
     result.children = { data: item.children.data.map((entry) => storedItem(entry, true)) };
+    // Never persist Meta paging URLs (they can contain the access token).
+    if (item.children.incomplete || item.children.paging?.next) result.children.incomplete=true;
   }
   return result;
 }
 
-function storedContext(context) {
+export function storedContext(context) {
   const result = {};
   for (const key of ['sourceType', 'sourceName']) {
     if (typeof context?.[key] === 'string') result[key] = context[key];
@@ -131,12 +133,14 @@ export function saveMediaBacklog(entries, cache, now, config, shouldAnalyzeEntry
   }
   const pending = entries.filter((entry) => {
     const item = entry?.item;
+    const evidence = item?._mediaEvidence || cache[item?.id];
     const published = Date.parse(item?.timestamp || '');
     if (!mediaId(entry) || !Number.isFinite(published) || published > +now
       || +now - published > config.maxOrganicAgeWithExpiryDays * DAY_MS
-      || shouldRetain?.(entry) === false || shouldAnalyzeEntry?.(entry) === false) return false;
+      || shouldRetain?.(entry) === false) return false;
+    if (config.mediaProcessAll && (evidence?.reviewGap || evidence?.aiFailure?.needsReceipt)) return true;
+    if (shouldAnalyzeEntry?.(entry) === false) return false;
     if (savedRetry(attempts.get(mediaId(entry)))) return true;
-    const evidence = item._mediaEvidence || cache[item.id];
     return !evidence || evidence.aiPending || evidence.aiError || evidence.retryableFailure
       || evidence.warnings?.some((warning) => /tesseract timeout/i.test(warning));
   }).map((entry) => {

@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { canonicalSocialPostKey, semanticCrossPlatformOfferKey } from './deal-evidence-utils.js';
 import { validCatalogue } from './tiktok-official-clips.js';
 import { moderationReasonForDeal } from './deal-moderation-utils.js';
+import { consumerOfferAssessment } from './deal-discovery-policy.js';
 
 const day = 86400000;
 const viennaDay = new Intl.DateTimeFormat('sv-SE', {
@@ -33,6 +34,8 @@ function validNow(deal, now) {
 }
 
 function cardFor(deal, now, moderation) {
+  const assessment = consumerOfferAssessment(deal);
+  if (assessment.status === 'exclude' || assessment.status === 'hold') return;
   const {url, id, collectionMode, title, mediaEvidence} = deal;
   const catalogue=validCatalogue(deal);
   const merchant = deal.merchantName || deal.merchant || deal.brand;
@@ -57,6 +60,7 @@ function cardFor(deal, now, moderation) {
   const blocks = [
     { type:'header', text:{type:'plain_text',text:'TikTok 2 · Wiener Angebot prüfen'} },
     { type:'section', text:{type:'plain_text',text:fields.join('\n')+'\nGültig bis '+date+time+'\nQuelle: '+evidence} },
+    ...(assessment.question ? [{type:'section',text:{type:'plain_text',text:assessment.question}}] : []),
     ...(catalogue ? [{type:'section',text:{type:'plain_text',text:'Andere kommerzielle Inhalte · Creator '+deal.library.creator+
       ' · '+deal.sourcePublishedAt.slice(0,10)+' · ID '+deal.library.contentId}}] : []),
     { type:'context', elements:[{type:'mrkdwn',text:'<'+destination+'|'+(catalogue?'In TikToks Bibliothek suchen':'Original öffnen')+'> · Nur zur Prüfung · '+marker}] },

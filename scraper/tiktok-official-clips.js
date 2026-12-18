@@ -284,7 +284,6 @@ export function addClipDeals(reviewed,clips,options) {
     if(ids.has(deal.id)||(deal.url && urls.has(deal.url))||(offer&&offers.has(offer))||(post&&keys.has(post))) {
       reviewed.counts.duplicate++;continue;
     }
-    if(reviewed.deals.length>=120){reviewed.counts.capacity++;continue;}
     ids.add(deal.id);if(deal.url)urls.add(deal.url);offers.add(offer);keys.add(post);
     reviewed.added.push(deal);reviewed.deals.push(deal);reviewed.counts.accepted++;
   }

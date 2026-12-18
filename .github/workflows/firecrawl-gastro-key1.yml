@@ -60,6 +60,10 @@ jobs:
 
       - name: Run Gastro Scraper
         env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           VIENNA_WEB_OWNER: ${{ steps.vienna.outputs.owner }}
           FIRECRAWL_API_KEY1: ${{ secrets.FIRECRAWL_API_KEY1 }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
@@ -72,8 +76,18 @@ jobs:
           FIRECRAWL_POST_MAX_ACCEPTED_AGE_DAYS: 7
           FIRECRAWL_POST_VERIFY_CONCURRENCY: 4
           FIRECRAWL_POST_VERIFY_TIMEOUT_MS: 6000
-        run: node scraper/firecrawl-gastro2.js
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/firecrawl-gastro2.js
 
+
+      - name: Persist encrypted discovery checkpoints
+        if: ${{ always() }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force gastro2
       - name: Commit deals
         run: |
           node scripts/commit-generated.mjs --replace-conflicts --message "Gastro2 deals $(date +%Y-%m-%d)" --files docs/deals-pending-gastro2.json docs/deal-pipeline-last-run-gastro2.json docs/deal-pipeline-runs-gastro2.json

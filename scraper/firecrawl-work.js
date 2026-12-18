@@ -1,0 +1,171 @@
+import {openCollectorState, discoveryVersion} from './discovery-collector-state.js';
+import {isConcreteFirecrawlSearchResult, parseFirecrawlIndexRow} from './firecrawl-search-utils.js';
+import {getExcludedGastroDiscoverySource} from './firecrawl-gastro-discovery-policy.js';
+import {isVorteilsclubDeal} from './deal-discovery-policy.js';
+import {getNonGuaranteedPromotionReason} from './promotion-quality-utils.js';
+import {canonicalInstagramPostKey} from './deal-evidence-utils.js';
+import {loadInstagramGraphEvidence} from './instagram-graph-evidence.js';
+import {discoveryCandidateHash} from './discovery-work-handoff.js';
+
+const reference = Symbol('firecrawl-input');
+const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+const blocked = /^(?:wrong-host|wrong-owner|invalid-original-source|excluded-downstream-source:.*|instagram-target-returned-web-result|web-target-returned-other-domain|vienna-vorteilsclub|non-guaranteed-prize)$/;
+const urlOf = raw => raw?.original_post_url || raw?.post_url || raw?.url || raw?.metadata?.sourceURL || raw?.metadata?.url;
+const targetId = target => target.id || target.url;
+
+// Parse each original result again, including deferred ones. Keep snippets
+// distinct from the original page and never turn a discovery time into a date.
+export function openFirecrawlWork(source,options={}) {
+  const now=options.now || new Date();
+  const work=openCollectorState(source,{...options,now});
+  const seen=new Set();
+  const graph=options.graph || loadInstagramGraphEvidence(options.graphEvidencePath).byKey;
+  let observed=0;
+  function checkpoint() {
+    try { return work.checkpoint({observed}); }
+    catch (cause) { throw Object.assign(Error('firecrawl-checkpoint-failed',{cause}),{checkpointFailed:true}); }
+  }
+  function register(kind, rows, target) {
+    if (!rows.length) return;
+    observed+=rows.length;
+    const groups=new Map();
+    for (const raw of rows) {
+      const item={kind,target,raw};
+      const identity=[kind,targetId(target),target.url,urlOf(raw) || discoveryVersion(raw??null)];
+      // Ignore index ranking, request IDs and scrape times in the version,
+      // but retain the full original row for replay in encrypted storage.
+      const material=kind==='agent' ? item : [identity,target.requireOwner,
+        raw?.title,raw?.description,raw?.markdown,raw?.metadata?.title,raw?.metadata?.description];
+      const key='firecrawl:'+discoveryVersion(identity);
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push({key:key+':'+discoveryVersion(material),item,material});
+    }
+    for (const [key, children] of groups) {
+      const unique=new Map(children.map(child=>[discoveryVersion(child.material),child]));
+      if (unique.size===1) {
+        for(const child of children) {
+          const row=work.receive(child.key,child.item,child.material);
+          if(row) seen.add(row);
+        }
+        continue;
+      }
+      // An agent may describe separate products or dates at the same URL.
+      // Keep each distinct result independently addressable, in stable order.
+      const variants=[...unique].sort(([a],[b])=>a.localeCompare(b)).map(([,child])=>child);
+      const parent=work.receive(key+':group',{kind:'group',target,raw:rowsFor(children)},variants.map(v=>v.material));
+      if(parent) for(const row of work.split(parent,variants)) if(row) seen.add(row);
+    }
+    checkpoint();
+  }
+  function rowsFor(children) {return children.map(c=>c.item.raw);}
+  function record(...args) {
+    try { register(...args); }
+    catch (cause) { throw Object.assign(Error('firecrawl-input-not-saved',{cause}),{checkpointFailed:true}); }
+  }
+  const index = (target={}) => (rows,kind,url,requireOwner) => record(kind,rows,{...target,url,requireOwner});
+  const agent = (rows,target) => record('agent',rows,target);
+
+  function evaluate(row, normalize) {
+    const {kind,target,raw}=row.item;
+    if(!object(raw)) return {reason:'unreadable-row'};
+    if(isVorteilsclubDeal(raw) || isVorteilsclubDeal(urlOf(raw))) return {reason:'vienna-vorteilsclub'};
+    if(kind==='agent') {
+      const signal=[raw.item_given_away,raw.item_or_service,raw.product_type,raw.offer_type,raw.offer_description,raw.participation_conditions].filter(Boolean).join(' ');
+      if(getNonGuaranteedPromotionReason(signal)) return {reason:'non-guaranteed-prize'};
+      return normalize({...raw,discovery_method:'firecrawl-agent'},target,kind);
+    }
+    const parsed=parseFirecrawlIndexRow(raw,kind,target.url,target);
+    if(!parsed.candidate) return parsed;
+    const candidate=parsed.candidate;
+    if(new URL(target.url).hostname.replace(/^www\./,'')==='westfield.com') return {reason:'centre-original-required'};
+    if(['gastro2','firecrawl4'].includes(source)) {
+      const forbidden=getExcludedGastroDiscoverySource(candidate,candidate.url);
+      if(forbidden) return {reason:'excluded-downstream-source:'+forbidden};
+    }
+    if(!isConcreteFirecrawlSearchResult(candidate)) {
+      // Reuse only the exact, accepted post. The normal verifier below
+      // still has to confirm its age, merchant, location and actual offer.
+      const post=kind==='instagram' && graph.get(canonicalInstagramPostKey(candidate.url));
+      if(!post || post.graphAccepted!==true || post.isRepost || post.blockingReason
+          || !post.caption || !post.ownerUsername || (candidate.ownerUsername && candidate.ownerUsername!==post.ownerUsername)
+          || !isConcreteFirecrawlSearchResult({description:post.caption})) {
+        if(getNonGuaranteedPromotionReason([candidate.title,candidate.description].join(' '))) return {reason:'non-guaranteed-prize'};
+        return {reason:'original-evidence-required'};
+      }
+      candidate.description=post.caption;
+      candidate.title=post.ownerUsername;
+      candidate.ownerUsername=post.ownerUsername;
+    }
+    return normalize(candidate,target,kind);
+  }
+  function drain(normalize, stats=[]) {
+    const deals=[],rejected=[];
+    const queue=work.pending().filter(row=>!row.children && !row.parked);
+    for(const row of [...queue,...work.outgoing()]) {
+      const outgoing=Boolean(row.deal);
+      let result;
+      try { result=evaluate(row,normalize); }
+      catch { result={reason:'unreadable-row'}; }
+      const {deal,reason}=result;
+      if(reason) {
+        if(outgoing) {
+          if(blocked.test(reason)) work.park(row,reason);
+          continue;
+        }
+        if(blocked.test(reason) || (reason==='excluded-giveaway' && getNonGuaranteedPromotionReason(deal?.title))) {
+          work.close(row,reason);
+          rejected.push({reason});
+        } else work.defer(row,reason);
+        continue;
+      }
+      if(!deal?.id || !deal?.url) throw Error('missing-firecrawl-candidate');
+      if(!outgoing) work.defer(row,'verification-required');
+      const stat=seen.has(row) && stats.find(s=>s.id===targetId(row.item.target) || s.url===row.item.target.url && s.url);
+      if(stat) stat.normalizedCandidates=(stat.normalizedCandidates||0)+1;
+      deals.push({...deal,discoveredAt:row.firstSeenAt,[reference]:row});
+    }
+    checkpoint();
+    return {deals,rejected};
+  }
+  const verification={
+    requireOriginal:true,
+    previousAttempt:deal=>deal[reference]?.attemptedAt || (deal[reference]?.deal ? deal[reference].updatedAt : ''),
+    onVerification:(deal,reason,attempted)=>{
+      const row=deal[reference];
+      if(!row) return;
+      if(attempted) row.attemptedAt=now.toISOString();
+      if(row.deal) return;
+      work.defer(row,reason);
+    },
+  };
+  function finish(verifiedDeals) {
+    const distinct=new Map();
+    for(const deal of verifiedDeals) {
+      const row=deal[reference];
+      delete deal[reference];
+      const checked=['verified-original-post','verified-meta-graph'].includes(deal.postVerification?.status)
+        || deal.webVerification?.status==='verified-source-page' && deal.webVerification.exactOffer && deal.webVerification.exactVienna;
+      if(!checked) {
+        if(row && !row.deal) work.defer(row,'original-evidence-required');
+        continue;
+      }
+      distinct.set(discoveryCandidateHash(deal),deal);
+      if(!row) continue;
+      if(row.deal) {
+        // Verification may refresh a caption or period. Bind the receipt to
+        // exactly what the current verifier produced, never to an old card.
+        row.deal={...structuredClone(deal),_discoveryWork:row.deal._discoveryWork};
+        row.updatedAt=now.toISOString();
+      } else work.stage(row,deal);
+    }
+    verifiedDeals.length=0;
+    for(const deal of distinct.values()) verifiedDeals.push(deal);
+    const counts=checkpoint();
+    const pendingByReason={};
+    for(const row of work.pending()) {
+      pendingByReason[row.reason]=(pendingByReason[row.reason]||0)+1;
+    }
+    return {...counts,observed,pendingByReason};
+  }
+  return {agent,index,drain,verification,finish};
+}

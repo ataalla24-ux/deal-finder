@@ -61,7 +61,18 @@ jobs:
         env:
           VIENNA_WEBSITE_BUDGET: '200'
           VIENNA_CHECK_OWNER: ${{ steps.vienna.outputs.owner }}
-        run: node scripts/discover-vienna-merchants.mjs
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scripts/discover-vienna-merchants.mjs
+      - name: Persist private merchant processing receipts
+        if: ${{ always() }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+        run: node scripts/discovery-work-publish.mjs --force vienna-merchants
       - name: Describe verified source coverage without extra requests
         id: coverage
         continue-on-error: true

@@ -14,9 +14,12 @@ permissions:
 
 jobs:
   scrape:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -29,9 +32,22 @@ jobs:
       - name: Scrape cheap roundtrip flights from Vienna
         env:
           KIWI_API_KEY: ${{ secrets.KIWI_API_KEY }}
-        run: node scraper/flights-vienna-scraper.js
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/flights-vienna-scraper.js
+
+      - name: Persist encrypted discovery checkpoints
+        id: save_discovery
+        if: always()
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+        run: node scripts/discovery-work-publish.mjs --force flights
 
       - name: Commit flight scanner state
-        if: always()
+        if: success() && steps.save_discovery.outcome == 'success'
         run: |
           node scripts/commit-generated.mjs --skip-conflicts --message "Flights Vienna deals" --files docs/deals-pending-flights.json

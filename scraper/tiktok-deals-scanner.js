@@ -1,4 +1,5 @@
 import { readVerifiedTikTokFocusOriginals } from './tiktok-public-index-queries.js';
+import {openCollectorState} from './discovery-collector-state.js';
 import { startDailyTikTokCounter } from './tiktok-daily-coverage.js';
 import { guestSummary, readCloudGuest, sessionAfterGuest } from './tiktok-cloud-guest.js';
 import { restoreVerifiedTikTokSession, cloudBrowserEnvironment, mergeTikTokPublicCandidateLinks, withTikTokSessionPause } from './tiktok-cloud-session-runtime.js';
@@ -12,11 +13,12 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
 import { hasTikTokSingleRequestRetry, previousTikTokSearchFailure, runTikTokApiDiscovery, selectTikTokPostVisits, tikTokDiscoveryHealth, tikTokPublicOnlyAccess, tikTokRetryAt } from './tiktok-search-discovery.js';
-import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIndexedLeads } from './tiktok-known-links.js';
+import { readKnownTikTokLinks, retainUnattemptedTikTokIndexLeads, selectTikTokIndexedLeads, savedTikTokLeads } from './tiktok-known-links.js';
 import { createTikTokOriginalInspections } from './tiktok-original-inspections.js';
 import { campaignHash, recordIndexYield, scheduledStarts } from './tiktok-index-yield.js';
 import { sharedIndex, socialFile } from './social-tavily-state.js';
 import { discoverTikTokLinksViaTavily } from './tiktok-public-index.js';
+import {savedIndexLeads,socialIndexWork} from './social-index-work.js';
 import { readViennaTikTokFocusHandles } from './tiktok-vienna-focus.js';
 import { INSTAGRAM_TAVILY_CACHE, readInstagramTavilyCache, updateInstagramTavilyCache, writeInstagramTavilyCache } from './instagram-tavily-index.js';
 import { createTikTokDirectSearch, tikTokAccessRefusal } from './tiktok-browser-search.js';
@@ -36,6 +38,7 @@ import { extractActiveOfferWindow, unicodeSafeTruncate } from './instagram-ai-va
 import {
   classifySocialMediaEvidenceWithOpenAI,
   enrichInstagramGraphMedia,
+  mediaReviewGap,
   extractInstagramMediaAssets,
 } from './instagram-media-evidence.js';
 import {
@@ -1568,7 +1571,10 @@ function semanticDealKey(deal) {
   const brand = normalizeOfferKeyText(deal.brand);
   const title = normalizeOfferKeyText(deal.title);
   if (!brand || !title) return '';
-  return `${brand}|${title}`;
+  // The same merchant can run the same headline on different days, in
+  // different branches or with different redemption conditions.
+  return JSON.stringify([brand,title,deal.address,deal.postalCode,deal.distance,deal.validFrom,deal.validUntil,
+    deal.validOn,deal.expires,deal.price,deal.conditions,deal.redemptionUrl,deal.caption]);
 }
 
 function normalizedDealDay(value = '') {
@@ -1636,8 +1642,7 @@ export function dedupeTikTokDeals(deals) {
   }
 
   return [...new Set([...bySemanticKey.values(), ...byUrl.values()])]
-    .sort((left, right) => right.qualityScore - left.qualityScore || Date.parse(right.pubDate) - Date.parse(left.pubDate))
-    .slice(0, CONFIG.maxDeals);
+    .sort((left, right) => right.qualityScore - left.qualityScore || Date.parse(right.pubDate) - Date.parse(left.pubDate));
 }
 
 // Distinguish the selected detail pages, actual attempts, and original posts
@@ -1672,7 +1677,67 @@ export function recordTikTokOriginalResult({ url, data = {}, reason = '', accept
   return { retained: true, rejection: accepted ? null : summarizeTikTokRejection(url, data, reason) };
 }
 
+export function recordTikTokLead(work,value,authenticated=false) {
+  const url=normalizeTikTokVideoUrl(value);
+  if(!url) return;
+  const row=work.receive('lead:'+canonicalSocialPostKey(url),{url,authenticated},[url,authenticated]);
+  work.defer(row,'original-needed');
+  return row;
+}
+
+export function recordTikTokOriginal(work,url,data,{allowMedia=false}={}) {
+  const canonical=normalizeTikTokVideoUrl(url);
+  if(!canonical || normalizeTikTokVideoUrl(data?.url)!==canonical || !parseDateFromPost(data)?.date) return;
+  const key=canonicalSocialPostKey(canonical);
+  const {_mediaEvidence,_discoveryWork,...original}=data;
+  const row=work.receive(key,{url:canonical,data:original,allowMedia},[canonical,data.accountHandle,data.title,data.description,
+    parseDateFromPost(data).date.toISOString(),data.mediaType,data.mediaId,data.sourceAccountType]);
+  for(const lead of work.pending()) {
+    if(lead.key==='lead:'+key && lead.item.url===canonical) work.close(lead,'confirmed-public-original',true);
+  }
+  return row;
+}
+
+export function finishTikTokWork(work,deals,evidenceByUrl,now=new Date(),mediaConfig=buildTikTokMediaConfig(process.env)) {
+  const pending=work.pending().filter(row=>!row.parked && row.item.data);
+  const current=new Map(deals.map(deal=>[canonicalSocialPostKey(deal.url),deal]));
+  const latest=new Map(pending.map(row=>[row.key,row]));
+  const retained=[];
+  for(const old of work.outgoing()) {
+    const data=old.item?.data;
+    const check=data && buildDealFromPost(old.deal.url,{...data,
+      _mediaEvidence:old.deal.evidence?.mediaEvidence},{now});
+    if(latest.has(old.key) || !check?.deal || check.deal.id!==old.deal.id) {
+      work.park(old,'evidence-recheck');
+    } else if(!current.has(old.key)) {
+      const {_discoveryWork,...deal}=old.deal;
+      retained.push(deal);
+    }
+  }
+  for(const row of pending) {
+    const {url,data}=row.item;
+    if(latest.get(row.key)!==row) {
+      work.defer(row,'superseded-version');row.parked=true;continue;
+    }
+    const proof=evidenceByUrl.get(url);
+    const decision=buildDealFromPost(url,{...data,_mediaEvidence:proof},{now});
+    const accepted=current.get(row.key);
+    if(accepted && decision.deal?.id===accepted.id) work.stage(row,accepted);
+    else if(/abgelaufen|Eigenpost/i.test(decision.reason)) work.close(row,decision.reason);
+    else if(proof?.ai?.isDeal===false && Number.isFinite(proof.ai.confidence)
+      && proof.ai.confidence<=1 && proof.ai.confidence>=mediaConfig.mediaLlmMinConfidence
+      && ['giveaway','free-shipping-only','job','property','personal-compensation','generic-content'].includes(proof.ai.exclusion)
+      && !proof.aiPending&&!proof.aiError&&!proof.retryableFailure&&!proof.reviewGap
+      && tikTokMediaItem({url,data}).media_type==='VIDEO'
+      && !mediaReviewGap(tikTokMediaItem({url,data}),proof,mediaConfig)) {
+      work.close(row,'media-no-offer');
+    } else work.defer(row,decision.deal?'offer-or-duplicate-review':'media-or-original-needed');
+  }
+  return {deals:dedupeTikTokDeals([...deals,...retained]),processing:work.checkpoint(),retained:retained.length};
+}
+
 async function main() {
+  const work=openCollectorState('tiktok-browser');
   const runProvenance = githubRunProvenance();
   let previousReport = {};
   try { previousReport = JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8')); } catch {}
@@ -1721,6 +1786,7 @@ async function main() {
   }
   previousReport = withTikTokSessionPause(previousReport, cloudSession);
   const authenticatedCandidateLinks = [];
+  const prior=savedTikTokLeads(DOCS_DIR,work.pending(),started);
   let authenticatedCandidatesClassified = 0;
   let unverifiedAuthenticatedOriginals = 0;
   const deals = [];
@@ -1762,6 +1828,14 @@ async function main() {
     }
     timings.apiDiscoveryMs = Date.now() - apiDiscoveryStartedAt + (guest?.durationMs ?? 0);
     console.log(`🔎 TikTok API candidates: ${apiDiscovery.rows.length}`);
+    // Signed-in search is a locator only. Never persist its private caption or
+    // turn it into evidence before an anonymous exact-original verification.
+    for (const {data} of apiDiscovery.rows) {
+      recordTikTokLead(work,data.url,cloudSession.authenticated);
+      if(!cloudSession.authenticated) recordTikTokOriginal(work,data.url,data,{allowMedia:true});
+    }
+    for(const url of apiDiscovery.publicVideoLinks||[]) recordTikTokLead(work,url,cloudSession.authenticated);
+    work.checkpoint();
     for (const item of apiDiscovery.rows) {
       const { deal, reason } = buildDealFromPost(item.data.url, item.data);
       if (item.data.timeDateTime && typeof item.data.description === 'string' && item.data.description.trim()) {
@@ -1797,7 +1871,12 @@ async function main() {
       } });
     }
     const instagramIndexCache = readInstagramTavilyCache(INSTAGRAM_INDEX_PATH);
+    for(const url of discovery.links) recordTikTokLead(work,url);
+    work.checkpoint();
+    const indexWork=socialIndexWork({now:started});
+    indexWork.reconcile();
     indexDiscovery = await discoverTikTokLinksViaTavily({
+      onIndexRows:indexWork.onIndexRows,
       enabled: indexEnabled, requireReceipt: true, starts: indexStarts, history: indexHistory?.familyHistory,
       previous: indexHistory,
       verifiedOriginals: readVerifiedTikTokFocusOriginals(DOCS_DIR, { now: started }),
@@ -1811,14 +1890,22 @@ async function main() {
       try { writeInstagramTavilyCache(INSTAGRAM_INDEX_PATH, nextInstagramIndex); }
       catch { console.warn('::warning::Could not persist the Tavily Instagram index cache.'); }
     }
+    for(const url of indexDiscovery.links) recordTikTokLead(work,url);
+    work.checkpoint();
     const selection = selectTikTokIndexedLeads(DOCS_DIR, {
-      previous: previousReport.pendingIndexedTikTokLinks,
+      previous: [...(Array.isArray(previousReport.pendingIndexedTikTokLinks)?previousReport.pendingIndexedTikTokLinks:[]),
+        ...savedIndexLeads('tiktok',{now:started})],
       duckduckgo: discovery.links,
       tavily: indexDiscovery.links, familiesByVideoId: indexDiscovery.familiesByVideoId, knownCampaigns, knownIds,
     });
     indexedLeads = selection.leads;
     discovery.linkStateUnavailable = publicOnly && !selection.ready;
     const eligibleIndexedLeads = selection.ready ? indexedLeads : [];
+    for(const lead of eligibleIndexedLeads) {
+      const row=recordTikTokLead(work,lead.url);
+      if(row&&Date.parse(lead.firstSeenAt)<Date.parse(row.firstSeenAt)) row.firstSeenAt=lead.firstSeenAt;
+    }
+    work.checkpoint();
     const webLinks = publicOnly ? eligibleIndexedLeads.map(lead => lead.url)
       : [...new Set([...discovery.links, ...indexDiscovery.links])];
     const visibleLinks = cloudSession.authenticated ? [] : (apiDiscovery.publicVideoLinks || []);
@@ -1834,7 +1921,14 @@ async function main() {
     const lastIndex = previousReport.searchDiscovery?.knownPostLinks?.nextIndex;
     const hintIndex = knownLinks.length && Number.isSafeInteger(lastIndex) && lastIndex >= 0 ? lastIndex % knownLinks.length : 0;
     const hint = knownLinks[hintIndex];
-    const requestedLinks = mergeTikTokPublicCandidateLinks(authenticatedCandidateLinks, webLinks, hint, originalIsDue);
+    const carry=prior.filter(row=>row.item.authenticated!==true || row.selectedForPublicCheck===true);
+    const signed=carry.filter(row=>row.item.authenticated).map(row=>row.item.url);
+    for(const row of work.pending()) {
+      if(row.item.authenticated && authenticatedCandidateLinks.includes(row.item.url)) row.selectedForPublicCheck=true;
+    }
+    work.checkpoint();
+    const requestedLinks = mergeTikTokPublicCandidateLinks([...signed,...authenticatedCandidateLinks],
+      [...carry.filter(row=>!row.item.authenticated).map(row=>row.item.url),...webLinks], hint, originalIsDue);
     const seenVideos = new Set();
     const firstPublicPermalinks = requestedLinks.filter(url => {
       const key = canonicalSocialPostKey(url) || url;
@@ -1857,7 +1951,7 @@ async function main() {
     const publicLinkCount = apiDiscovery.publicVideoLinks?.length || 0;
     console.log(`🔎 public-page videos: ${publicLinkCount}; search-engine videos: ${discovery.links.length}; Tavily index videos: ${indexDiscovery.links.length}; selected fallback pages: ${urls.length}`);
     const page = apiPage;
-    const authenticatedCandidateIds = new Set(authenticatedCandidateLinks.map(canonicalSocialPostKey));
+    const authenticatedCandidateIds = new Set([...signed,...authenticatedCandidateLinks].map(canonicalSocialPostKey));
     for (const url of urls) {
       const fromAuthenticatedSearch = authenticatedCandidateIds.has(canonicalSocialPostKey(url));
       const fromIndex = indexOnlyLinks.has(url);
@@ -1896,6 +1990,7 @@ async function main() {
           visit.currentVienna = published && isCurrentPost(published)
             && Boolean(extractViennaEvidence([data.title, data.description].filter(Boolean).join(' ')));
         }
+        recordTikTokOriginal(work,url,data,{allowMedia:!fromLocalHint && !fromIndex});
         const { deal, reason } = buildDealFromPost(url, data);
         const recorded = recordTikTokOriginalResult({ url, data, reason, accepted: Boolean(deal),
           fromAuthenticatedSearch, inspections: originalInspections });
@@ -1916,10 +2011,23 @@ async function main() {
         rejected.push(recorded.rejection);
       }
       await page.waitForTimeout(500);
+      if(publicVisits.length%16===0) work.checkpoint();
     }
     timings.searchDiscoveryMs = Date.now() - searchDiscoveryStartedAt;
 
     const mediaRescueStartedAt = Date.now();
+    work.checkpoint();
+    const active=new Set([...deals,...rescuePool].map(row=>canonicalSocialPostKey(row.url)));
+    for(const row of work.pending()) {
+      const {url,data,allowMedia}=row.item;
+      if(row.parked || !data || active.has(row.key)) continue;
+      const initial=buildDealFromPost(url,data,{now:started});
+      if(initial.deal) deals.push(initial.deal);
+      else if(allowMedia && !tikTokPublicPostRetryAt(apiDiscovery) && !discovery.postVisitStop) {
+        rescuePool.push({url,data,initial});
+      }
+      active.add(row.key);
+    }
     try {
       mediaRescue = await rescueTikTokMediaCandidates(rescuePool, {
         config: mediaConfig,
@@ -1960,7 +2068,9 @@ async function main() {
     console.log(`  🖼️ ${mediaRescue.deals.length} TikTok-Deal(s) aus Bild-/Videobelegen gerettet`);
   }
 
-  const finalDeals = dedupeTikTokDeals(deals);
+  const freshDeals=dedupeTikTokDeals(deals);
+  const recovered=finishTikTokWork(work,freshDeals,mediaRescue.evidenceByUrl,new Date(),mediaConfig);
+  const finalDeals=recovered.deals;
   const { links: indexedVideos, instagramIndex, familiesByVideoId, ...indexStatus } = indexDiscovery;
   const attributedUrls = new Set(publicVisits.filter(visit => visit.queryFamily).map(visit => canonicalSocialPostKey(visit.url)));
   for (const row of deals) {
@@ -2026,6 +2136,8 @@ async function main() {
     },
     coverage: summarizeTikTokCoverage(apiDiscovery.rows, publicVisits),
     accepted: finalDeals.length,
+    processing:recovered.processing,
+    outbox:{freshlyVerified:freshDeals.length,retained:recovered.retained},
     initialRejected: rejected.length,
     finalRejected: finalRejected.length,
     rejectionReasons: rejectionReasonCounts(finalRejected),

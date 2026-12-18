@@ -1,0 +1,145 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {randomBytes} from 'node:crypto';
+import {consumerOfferAssessment as assess, filterDiscoveryDeals} from '../scraper/deal-discovery-policy.js';
+import {getNonGuaranteedPromotionReason} from '../scraper/promotion-quality-utils.js';
+import {validateDealsForSlack} from '../scraper/deal-validity-agent.js';
+import {postSlackMessage, buildSlackMessage, prepareKey4ReviewDeals, prepareSocialFoodReviewDeals,
+  selectFirecrawlReviewDeals, normalizeDealWithGraphEvidence, acknowledgeSlackDiscovery} from '../scraper/slack-notify.js';
+import {deliverTikTokSlack} from '../scraper/tiktok-official-slack.js';
+import {attachDiscoveryReceipts} from '../scraper/discovery-work-handoff.js';
+import {saveDiscoveryState,loadDiscoveryState} from '../scraper/discovery-work-state.js';
+
+const now = new Date('2026-12-17T17:00:00Z');
+const card = {id:'fixture',title:'Gratis Pizza',category:'essen',brand:'Pizzeria Uno',address:'Testgasse 1, 1070 Wien',
+  source:'Lokal',sourcePublishedAt:'2026-12-16T13:10:00.000Z',url:'https://example.test/offer',validUntil:'2026-12-19'};
+const validate = (d, approval=true) => validateDealsForSlack([d], {now,communityApproval:approval,
+  inspectDealUrlHealth:async url=>({ok:true,status:200,finalUrl:url,dateHints:{},contentHints:{}})});
+const wheel = 'Glücksrad drehen und eine Pizza gratis bekommen!';
+const clock = 'Stopp die Stoppuhr exakt bei 10,00 Sekunden und dein Burger ist gratis!';
+const ad = 'Mit der digitalen Stempelkarte stempeln sich deine Gäste selbst am Aufsteller. Jetzt 14 Tage kostenlos testen.';
+
+test('business trial requires product, operator audience and sales CTA in one source',()=>{
+  for (const caption of [ad,
+    'Mit der digitalen Stempelkarte im Handy. Im Apple & Google Wallet, ohne App. Welches Kaffeehaus in Wien braucht das? Jetzt 14 Tage kostenlos testen!',
+    'Dein Stammgast bringt seinen Kumpel mit. Mit der digitalen Stempelkarte lädt er Freunde ein. Jetzt 14 Tage kostenlos testen.']) {
+    assert.equal(assess({...card,title:'Jetzt 14 Tage kostenlos testen',caption}).reason,'business-lead-generation');
+  }
+  for(const description of ['Jeder zehnte Kaffee gratis mit unserer digitalen Stempelkarte.',
+    'Eröffnung in Wien. Gratis Kebap für die ersten 100 Gäste.',
+    'Gratis Pizza für alle Gäste. Unsere digitale Stempelkarte für deine Gäste jetzt 14 Tage kostenlos testen.']) {
+    assert.equal(assess({...card,description}).status,'pass',description);
+  }
+});
+
+test('same conservative decision before ordinary, Key4, social, Firecrawl and official TikTok Slack requests',async t=>{
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async()=>{calls++;throw Error('offline');});
+  for (const description of [clock,wheel,ad,'Gratis Pizza nur beim Kauf von zwei Bier.']) {
+    const d={...card,description,originSource:'firecrawl4',url:'https://www.instagram.com/p/TestFoodOne/',
+      key4Decision:{status:'review',reasons:['not-verified-vienna']},socialFoodReview:true,
+      evidence:{socialFoodAudit:{foodDrinkScore:2,dealSignal:true,viennaSignal:true,verifiedViennaSignal:true}}};
+    assert.equal(assess(d).status,'exclude',description);
+    assert.equal(filterDiscoveryDeals([d],{automatic:true}).deals.length,0);
+    assert.equal(prepareKey4ReviewDeals([d]).deals.length,0);
+    assert.equal(prepareSocialFoodReviewDeals([d],{now}).deals.length,0);
+    assert.equal(selectFirecrawlReviewDeals([{deal:{...d,source:'Firecrawl Gastro #2'},
+      decision:{allowed:false,reasons:['kein konkretes Angebot erkennbar'],sourceAgeDays:1}}],{now}).deals.length,0);
+    assert.equal(await postSlackMessage('fixture',null,0,d),null);
+    const tt={...card,description,collectionMode:'official-api',distance:'1070 Wien',expires:card.validUntil,
+      url:'https://www.tiktok.com/@pizza/video/7710010123312200001'};
+    const result=await deliverTikTokSlack({deals:[tt],token:'fixture',channel:'C123456789',now});
+    assert.equal(result.counts.suppressed,1);
+    assert.equal((await validate({...card,description})).allowedDeals.length,0);
+  }
+  assert.equal(calls,0);
+  assert.equal(getNonGuaranteedPromotionReason('Spielabend. Gratis Kaffee für die ersten 100 Gäste.'),'');
+  assert.match(getNonGuaranteedPromotionReason(clock),/Gewinnspiel/);
+});
+
+test('independent food benefit receives one question. Shared purchase terms stay blocking',async()=>{
+  for (const second of ['Gewinnspiel: Ein Gutschein zu gewinnen.', 'Bier heute 1+1.']) {
+    const description='Gratis Pizza für alle Gäste. '+second;
+    const d={...card,description,caption:description};
+    assert.equal(assess(d).reason,'separate-offer-required');
+    assert.match(buildSlackMessage(d,1),/unabhängig einlösbare Essensaktion/);
+    assert.equal((await validate(d)).allowedDeals.length,0);
+    assert.equal(assess({...d,description:'Gratis Pizza für alle Gäste.'}).status,'pass');
+    assert.equal(assess({...d,description:description+' Nur bei Kauf von Bier.'}).status,'exclude');
+  }
+  assert.equal(assess({...card,description:'Alkoholfreies Bier gratis.'}).status,'pass');
+  assert.equal(assess({...card,description:'Bier gratis. Die Pizza kostet 10 €.'}).reason,'alcohol-offer');
+  assert.equal(assess({...card,caption:'Nur in Frankfurt. #wien'}).reason,'non-vienna-location');
+  assert.equal(assess({...card,caption:'Nur in der SCS Vösendorf.'}).status,'pass');
+});
+
+test('Da Luigi size comparison survives without generic deal words. A split price never establishes the upgrade',async()=>{
+  const text='Jede Pizza in 33 cm zum Preis der 26er. Nur bei Abholung. Montag bis Donnerstag.';
+  const upgrade={...card,title:'Pizza in 33 cm zum Preis der 26er',brand:'Da Luigi',description:text};
+  assert.equal(assess(upgrade).status,'pass');
+  const valid=await validate(upgrade);
+  assert.equal(valid.allowedDeals.length,1,JSON.stringify(valid.results[0].decision.reasons));
+  for (const altered of [{title:'Pizza in 26 cm zum Preis der 33er'}, {title:'Pizza in 33 cm',description:'Zum Preis der 26er.'}]) {
+    const result=await validate({...upgrade,description:'',...altered});
+    assert.equal(result.allowedDeals.length,0);
+  }
+});
+
+test('Serina flyer retains an item price and its own validity, independently from adjacent items',async()=>{
+  const caption='Gültig vom 14.12. bis 19.12.2026 ⚡ Powerade (330 ml, + Pfand) – nur 0,55 € (statt 1,69 €) 🍫 Milka Ganze-Haselnüsse (95 g) – nur 1,98 € (statt 2,49 €)';
+  const good={...card,brand:'Serina',title:'Powerade (330 ml) 0,55 € statt 1,69 € + Pfand',caption};
+  assert.equal(assess(good).status,'pass');
+  const wrong={...good,title:'Powerade (330 ml) 1,98 € statt 2,49 € + Pfand'};
+  assert.equal(assess(wrong).reason,'product-price-conflict');
+  assert.equal((await validate(wrong)).allowedDeals.length,0);
+  const exception={...good,caption:caption.replace('Powerade','Nur am 17.12.2026 Powerade')};
+  assert.equal(assess(exception).reason,'product-date-conflict');
+  assert.equal((await validate(exception)).allowedDeals.length,0);
+  assert.equal(assess({...exception,validOn:'2026-12-17',validUntil:''}).status,'pass');
+});
+
+test('Only Pizza pickup is its own offer. A repost, regular menu or unconfirmed period is never a new confirmed campaign',()=>{
+  const d={...card,brand:'Only Pizza',title:'Pepsi gratis bei direkter Bestellung und Abholung',
+    caption:'Bei direkter Bestellung und Abholung Pepsi gratis. Auch auf Lieferando & Foodora.'};
+  assert.equal(assess(d).status,'pass');
+  assert.equal(assess({...d,caption:'Repost: '+d.caption}).reason,'original-post-required');
+  assert.equal(assess({...d,metaGraphIsRepost:true}).status,'hold');
+  const review={...d,expiryKind:'review-ttl'};
+  assert.match(buildSlackMessage(review,1),/Welchen Einlösezeitraum/);
+  assert.match(buildSlackMessage(review,1),/kein Angebotsende/);
+  assert.equal(assess({...card,title:'Pizza Margherita 12 €'}).reason,'price-without-offer');
+});
+
+test('municipal club stays blocked after cosmetic edits to the private submission',async()=>{
+  const submitted={...card,id:'community:one',submissionId:'one',originSource:'community-submission',
+    submittedContent:{url:'https://vorteilsclub.wien.at/aktion'},pipelineLifecycle:{manualDecision:'approved'}};
+  const result=await validate(submitted);
+  assert.equal(result.allowedDeals.length,0);
+  assert.equal(result.results[0].decision.urlStatus,'not-checked');
+});
+
+test('private receipt follows the normalized selected row, never serializes and cannot ACK an unrelated deal',async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'discovery-ack-'));
+  const previous=process.env.DISCOVERY_STATE_KEY;
+  t.after(()=>{fs.rmSync(root,{recursive:true,force:true});if(previous===undefined)delete process.env.DISCOVERY_STATE_KEY;else process.env.DISCOVERY_STATE_KEY=previous;});
+  process.env.DISCOVERY_STATE_KEY=randomBytes(32).toString('hex');
+  const sources=['sample-a','sample-b'];
+  const row={key:'one',version:'a'.repeat(64),deal:card,firstSeenAt:now.toISOString()};
+  for (const source of sources) saveDiscoveryState(source,{version:1,outbox:[row],receipts:{}},{root});
+  const raw=attachDiscoveryReceipts([card],{root,sources}).deals[0];
+  const normalized=normalizeDealWithGraphEvidence(raw,'fixture',new Map());
+  const sent={...normalized,slackTs:'1797277800.000123'};
+  assert.doesNotMatch(JSON.stringify(sent),/_discoveryWork|keyHash|candidateHash/);
+  await acknowledgeSlackDiscovery(normalized,'slack-delivered',now,root);
+  await acknowledgeSlackDiscovery({...sent,id:'other'},'slack-delivered',now,root);
+  for(const source of sources)assert.equal(loadDiscoveryState(source,{root}).outbox.length,1);
+  assert.equal((await acknowledgeSlackDiscovery(sent,'review-delivered',now,root)).acknowledged,2);
+  for(const source of sources) {
+    const state=loadDiscoveryState(source,{root});
+    assert.equal(state.outbox.length,0);
+    assert.equal(Object.values(state.receipts)[0].stage,'review-delivered');
+  }
+});

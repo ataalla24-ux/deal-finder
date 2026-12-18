@@ -104,9 +104,12 @@ test('Instagram captions survive unavailable optional OCR dependencies without i
   assert.match(install, /continue-on-error: true/);
   assert.match(install, /timeout-minutes: 5/);
   assert.match(install, /Acquire::Retries=1/);
-  const collect = workflow.split('- name: Collect official Meta Instagram deals')[1].split('- name: Verify factual')[0];
+  // Failure recovery has a separate always() condition. Never let it become
+  // the admission condition of the live Graph collector.
+  const collect = workflow.split('- name: Collect official Meta Instagram deals')[1].split(/\n {6}- /)[0];
   assert.doesNotMatch(collect, /steps\.media_tools|always\(\)/);
   assert.match(collect, /meta_graph_health.outputs.ready == 'true'/);
+  assert.match(collect, /run: \|\s+node scripts\/discovery-work\.mjs preflight\s+node scraper\/meta-instagram-deals\.js\s*$/);
 });
 
 test('TikTok uses current saved pauses and does not lose captions to optional OCR setup failures', () => {
@@ -120,7 +123,8 @@ test('TikTok uses current saved pauses and does not lose captions to optional OC
   assert.match(install, /Acquire::Retries=1/);
   // Inspect the collector step only; later artifact cleanup intentionally runs on failure.
   const collect = workflow.split('- name: Scan current TikTok deals')[1].split(/\n {6}- /)[0];
-  assert.match(collect, /run: node scraper\/tiktok-deals-scanner\.js/);
+  assert.match(collect, /run: \|\s+node scripts\/discovery-work\.mjs preflight\s+node scraper\/tiktok-deals-scanner\.js\s*$/);
+  assert.match(collect, /if:.*vars\.TIKTOK_CLOUD_SCAN_ENABLED == 'true'/);
   assert.doesNotMatch(collect, /steps\.media_tools|always\(\)/);
   assert.match(workflow, /TIKTOK_SEARCH_PAGES: 3/);
   assert.match(workflow, /TIKTOK_SEARCH_COUNT: 30/);

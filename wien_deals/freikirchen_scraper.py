@@ -5,6 +5,10 @@ Static list with known service times - no browser needed
 """
 import json
 import os
+if __package__:
+    from .discovery_checkpoint import DiscoveryCheckpoint
+else:
+    from discovery_checkpoint import DiscoveryCheckpoint
 from datetime import datetime
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'docs')
@@ -52,9 +56,18 @@ def scrape_all():
     print("=== Vienna FreeChurch Gottesdienste Scraper ===\n")
     print(f"📋 Loading {len(FREECHURCHES)} churches...\n")
     
+    checkpoint = DiscoveryCheckpoint("freikirchen")
+    try:
+        return prepare_deals(checkpoint)
+    finally:
+        checkpoint.close()
+
+
+def prepare_deals(checkpoint):
     # Create deals from static list
     deals = []
     for i, church in enumerate(FREECHURCHES):
+        checkpoint.save("catalog", str(i), item=church)
         name = church['name']
         url = church['url']
         times = church.get('times', 'Bitte Webseite prüfen')
@@ -85,7 +98,8 @@ def scrape_all():
             'qualityScore': 70,
             'pubDate': datetime.now().isoformat()
         })
-    
+        checkpoint.save("result", str(i), deals=[deals[-1]])
+
     # Save
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     output_path = os.path.join(OUTPUT_DIR, 'deals-pending-freikirchen.json')

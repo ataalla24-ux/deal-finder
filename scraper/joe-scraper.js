@@ -9,6 +9,8 @@ import { collectOmvPromotions, retainActiveOmvPromotions } from './omv-promotion
 import { assessJoeAuthPage } from './joe-auth-health.js';
 import { buildPipelineRunReport, writePipelineRunReport } from './pipeline-run-report-utils.js';
 import { retryAfterAt } from './source-http-policy.js';
+import {openPageIntake} from './discovery-page-work.js';
+import {discoveryVersion} from './discovery-collector-state.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -336,7 +338,7 @@ function browserWait(page, host, clock) {
   return { wait, record };
 }
 
-export async function readJoeBenefits(browser, storageState, { signalsOnly = false, clock = Date.now } = {}) {
+export async function readJoeBenefits(browser, storageState, { signalsOnly = false, clock = Date.now, intake } = {}) {
   const context = await browser.newContext({ userAgent: USER_AGENT, locale: 'de-AT', storageState });
   try {
     const page = await context.newPage();
@@ -389,12 +391,13 @@ export async function readJoeBenefits(browser, storageState, { signalsOnly = fal
       if (wait.limited || !response || technical.documentStatus >= 400) return unavailable();
       await page.waitForTimeout(1500);
       if (wait.limited || technical.bundleStatus >= 400) return unavailable();
-      const result = await extractLoggedInJoeBenefitsPage(page, { signalsOnly });
+      const result = await extractLoggedInJoeBenefitsPage(page, { signalsOnly, intake });
       if (wait.limited || technical.bundleStatus >= 400) return unavailable();
       if (wait.retryAt) result.health.retryAt = wait.retryAt;
       result.health.technical = technical;
       return result;
     } catch (error) {
+      intake?.check();
       if (wait.limited || wait.retryAt) return unavailable();
       throw error;
     }
@@ -413,7 +416,7 @@ async function acceptJoeCookies(page) {
   }
 }
 
-async function extractActionsPage(page, source) {
+async function extractActionsPage(page, source,observe) {
   const pageData = await page.evaluate(() => {
     const text = document.body.innerText || '';
     const links = Array.from(document.querySelectorAll('a[href]')).map((link) => ({
@@ -424,6 +427,7 @@ async function extractActionsPage(page, source) {
     return { text, links };
   });
 
+  observe(pageData);
   const deals = [];
   const validityMatch = pageData.text.match(/Extrem Aktion\*?\s+Gültig von ([^\n]+)/i);
   const validityText = validityMatch ? cleanText(validityMatch[1]) : '';
@@ -472,7 +476,7 @@ async function extractActionsPage(page, source) {
   return deals;
 }
 
-async function extractJoeBenefitsPage(page, source) {
+async function extractJoeBenefitsPage(page, source,observe) {
   const sections = await page.evaluate(() => {
     const headingNodes = Array.from(document.querySelectorAll('h2, h3, h4'));
     return headingNodes.map((heading) => {
@@ -492,6 +496,7 @@ async function extractJoeBenefitsPage(page, source) {
     });
   });
 
+  observe(sections);
   const findSection = (pattern) => sections.find((section) => pattern.test(section.heading) || pattern.test(section.text));
   const deals = [];
 
@@ -607,7 +612,7 @@ async function extractJoeBenefitsPage(page, source) {
   return deals;
 }
 
-async function extractOmvJoePage(page, source) {
+async function extractOmvJoePage(page, source,observe) {
   await acceptJoeCookies(page);
   await page.waitForTimeout(1200);
   const pageData = await page.evaluate(() => {
@@ -625,6 +630,7 @@ async function extractOmvJoePage(page, source) {
     return { text, links, headings, listItems };
   });
 
+  observe(pageData);
   const text = cleanText(pageData.text);
   const deals = [];
 
@@ -723,10 +729,12 @@ async function extractOmvJoePage(page, source) {
   return deals;
 }
 
-async function extractBipaJoePage(page, source) {
+async function extractBipaJoePage(page, source,observe) {
   await acceptJoeCookies(page);
   await page.waitForTimeout(1200);
-  const text = cleanText(await page.locator('body').innerText());
+  const raw=await page.locator('body').innerText();
+  observe(raw);
+  const text = cleanText(raw);
   const deals = [];
   const actionLink = 'https://www.bipa.at/cp/joe-bonusclub';
 
@@ -771,7 +779,7 @@ async function extractBipaJoePage(page, source) {
   return deals.filter(Boolean);
 }
 
-export async function extractLoggedInJoeBenefitsPage(page, { signalsOnly = false } = {}) {
+export async function extractLoggedInJoeBenefitsPage(page, { signalsOnly = false,intake } = {}) {
   await page.waitForLoadState('domcontentloaded');
   // This SPA serves an empty document first. Wait for a guest or account control
   // before assessing the saved session, within the existing single navigation.
@@ -804,8 +812,7 @@ export async function extractLoggedInJoeBenefitsPage(page, { signalsOnly = false
         return { text, href, score };
       })
       .filter(Boolean)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 40);
+      .sort((a, b) => b.score - a.score);
 
     return {
       signals: {
@@ -834,13 +841,29 @@ export async function extractLoggedInJoeBenefitsPage(page, { signalsOnly = false
     return { deals: [], health: { ...health, signals: pageData.signals } };
   }
 
+  // Never save the authenticated page, account controls, personal coupon
+  // URLs, or raw member text. Only fingerprints identify pending readings.
+  const privateRows=new Map();
+  if(intake) {
+    for(const item of pageData.candidates) {
+      const digest=discoveryVersion([item.text,item.href]);
+      privateRows.set(item,intake.work.receive('benefit:'+digest,{digest}));
+    }
+    intake.checkpoint();
+  }
   const deals = [];
   for (const item of pageData.candidates) {
+    const row=privateRows.get(item);
     const text = cleanText(item.text);
-    if (!text) continue;
-
+    if(!text||!looksLikeRelevantJoeAuthOffer(text)) {
+      intake?.work.close(row,'no-relevant-benefit');
+      continue;
+    }
+    if(/@|kundennummer|mitgliedsnummer|kartennummer|persönlicher code|gutscheincode|https?:\/\/|\d{9,}/i.test(text)) {
+      intake?.work.defer(row,'private-offer-review');
+      continue;
+    }
     const lower = text.toLowerCase();
-    if (!looksLikeRelevantJoeAuthOffer(text)) continue;
 
     let title = '';
     let brand = 'jö Bonus Club';
@@ -861,7 +884,8 @@ export async function extractLoggedInJoeBenefitsPage(page, { signalsOnly = false
     title = normalizeJoeAuthTitle(text, brand);
     if (!title) continue;
 
-    const url = item.href || pageData.url || JOE_PRIVATE_BENEFITS_URL;
+    const url = /^https:\/\/(?:www\.)?joe-club\.at\/(?:vorteile|partner\/(?:omv|bipa))\/?$/i.test(item.href||'')
+      ? item.href : JOE_PRIVATE_BENEFITS_URL;
     const deal = buildDeal({
       prefix: 'joe-auth',
       title,
@@ -879,7 +903,10 @@ export async function extractLoggedInJoeBenefitsPage(page, { signalsOnly = false
       badge: 'jö+',
       qualityScore: 88,
     });
-    if (deal) deals.push(deal);
+    if (deal) {
+      intake?.parsed(row,[deal]);
+      deals.push(deal);
+    }
   }
 
   const unique = dedupeDeals(deals);
@@ -930,6 +957,7 @@ function publicSource(deal) {
 export async function runJoeScraper(options = {}) {
   const startedAt = new Date();
   const now = options.now || startedAt;
+  const intake=options.intake||openPageIntake('joe',{now});
   const outputDir = options.outputDir || OUTPUT_DIR;
   const outputPath = path.join(outputDir, 'deals-pending-joe.json');
   const reportPath = path.join(outputDir, 'joe-scraper-report.json');
@@ -947,7 +975,7 @@ export async function runJoeScraper(options = {}) {
     const previousDeals = hasFile(outputPath) ? JSON.parse(fs.readFileSync(outputPath, 'utf8')).deals : [];
     const previousById = new Map(previousDeals.map(row => [row.id, row]));
     const retained = retainActiveOmvPromotions([], previousDeals, now);
-    const current = await (options.collectPublic || collectOmvPromotions)({ now, previous: previous.publicDiscovery || {}, knownCampaignUrls: retained.map(deal => deal.url) });
+    const current = await (options.collectPublic || collectOmvPromotions)({ now, previous: previous.publicDiscovery || {}, knownCampaignUrls: retained.map(deal => deal.url),intake });
     const publicDeals = retainActiveOmvPromotions(current.deals, retained, now);
     allDeals.push(...publicDeals);
     const sourceReports = [];
@@ -971,15 +999,16 @@ export async function runJoeScraper(options = {}) {
       auth = { status: 'provider-rate-limit-cooldown', authenticated: false, readableOffers: 0, retryAt: pauses.get(joeHost).retryAt };
     } else if (hasFile(storagePath)) {
       try {
-        const result = await (options.readBenefits || readJoeBenefits)(browser, storagePath, { clock });
+        const result = await (options.readBenefits || readJoeBenefits)(browser, storagePath, { clock,intake });
         auth = result.health;
         if (auth.status === 'provider-rate-limited' || auth.retryAt) {
           const pause = accessPause(auth.retryAt, new Date(clock()));
           pauses.set(joeHost, pause);
           auth = { ...auth, retryAt: pause.retryAt };
         }
-        if (auth.status !== 'provider-rate-limited') privateDeals = result.deals;
+        if (auth.authenticated && auth.status !== 'provider-rate-limited') privateDeals = result.deals;
       } catch {
+        intake.check();
         auth = { status: 'auth-read-error', authenticated: false, readableOffers: 0 };
       }
     }
@@ -1003,15 +1032,16 @@ export async function runJoeScraper(options = {}) {
         if (!(entry.httpStatus >= 200 && entry.httpStatus < 300)) throw Error('document-unavailable');
         await page.waitForTimeout(1500);
         if (wait.limited || wait.retryAt) throw Error('provider-wait');
-        let deals = [];
+        let deals = [],observation;
+        const observe=raw=>{observation=intake.capture('partner:'+source.key,raw,{url:source.url});};
         if (source.key === 'billa-actions') {
-          deals = await extractActionsPage(page, source);
+          deals = await extractActionsPage(page, source,observe);
         } else if (source.key === 'joe-benefits') {
-          deals = await extractJoeBenefitsPage(page, source);
+          deals = await extractJoeBenefitsPage(page, source,observe);
         } else if (source.key === 'omv-joe') {
-          deals = await extractOmvJoePage(page, source);
+          deals = await extractOmvJoePage(page, source,observe);
         } else if (source.key === 'bipa-joe') {
-          deals = await extractBipaJoePage(page, source);
+          deals = await extractBipaJoePage(page, source,observe);
         }
         if (wait.limited || wait.retryAt) throw Error('provider-wait');
         for (const deal of deals) {
@@ -1021,10 +1051,12 @@ export async function runJoeScraper(options = {}) {
           deal.pubDate = (same && old.pubDate) || now.toISOString();
           deal.lastCheckedAt = now.toISOString();
         }
+        intake.parsed(observation,deals);
         allDeals.push(...deals);
         entry.status = 'ok';
         entry.candidates = deals.length;
       } catch {
+        intake.check();
         entry.status = 'error';
         entry.error = entry.httpStatus >= 400 ? `HTTP ${entry.httpStatus}` : 'page-unreadable';
       } finally {
@@ -1056,6 +1088,7 @@ export async function runJoeScraper(options = {}) {
         if (old.discoveredAt && deal.discoveredAt) deal.discoveredAt = old.discoveredAt;
       }
     }
+    intake.finish(unique);
     const newPendingCandidates = unique.filter(row => !previousById.has(row.id)).length;
     const errors = [...sourceReports.filter(row => row.status !== 'ok').map(row => `${row.source}: ${row.error || row.status}`),
       ...current.report.pages.filter(row => row.status !== 'ok').map(row => `${row.url}: ${row.error || row.status}`),

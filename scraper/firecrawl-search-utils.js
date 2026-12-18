@@ -120,10 +120,63 @@ function ownerUsernameFromTitle(title) {
   return '';
 }
 
+// The exact same target/owner checks run when replaying a saved snippet.
+// Persist the untouched response rows before any URL selection or truncation.
+export function parseFirecrawlIndexRow(row, kind, targetUrl, options = {}) {
+  let link, username;
+  if (kind === 'instagram') {
+    const target = targetIdentity(targetUrl);
+    const url = normalizeInstagramPostUrl(row?.url || row?.metadata?.sourceURL || row?.metadata?.url);
+    if (!url) return {reason:'missing-original-url'};
+    const detectedOwner = ownerUsernameFromTitle(row?.title || row?.metadata?.title);
+    if (options.requireOwner && (!detectedOwner || target.kind !== 'account')) return {reason:'missing-owner'};
+    if (target.kind === 'account' && detectedOwner && detectedOwner !== target.value.toLowerCase()) return {reason:'wrong-owner'};
+    link = url;
+    username = detectedOwner || (target.kind === 'account' ? target.value.toLowerCase() : '');
+  } else if (kind === 'web') {
+    const targetHost = new URL(targetUrl).hostname.replace(/^www\./, '');
+    const rawUrl = cleanText(row?.url || row?.metadata?.sourceURL || row?.metadata?.url, 1000);
+    let url = '';
+    try {
+      const parsed = new URL(rawUrl);
+      if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.port) return {reason:'invalid-original-source'};
+      if (parsed.hostname.replace(/^www\./, '') !== targetHost) return {reason:'wrong-host'};
+      for (const key of [...parsed.searchParams.keys()]) {
+        if (/^(?:utm_|fbclid|gclid)/i.test(key)) parsed.searchParams.delete(key);
+      }
+      parsed.hash = '';
+      url = parsed.toString();
+    } catch {
+      return {reason:'missing-original-url'};
+    }
+    link = url;
+  } else throw Error('unknown-firecrawl-index-kind');
+  return {candidate:{
+    url:link, title:cleanText(row?.title || row?.metadata?.title,300),
+    description:cleanText(row?.description || row?.metadata?.description || row?.markdown,1800),
+    ...(kind === 'instagram' ? {ownerUsername:username} : {}),
+    discoveryTarget:targetUrl, discoveryMethod:'firecrawl-search',
+  }};
+}
+
+function indexResults(response, kind, query, targetUrl, options) {
+  const rows = Array.isArray(response?.web) ? response.web : [];
+  options.onIndexRows?.(rows,kind,targetUrl,Boolean(options.requireOwner));
+  const byUrl = new Map();
+  for (const row of rows) {
+    const {candidate} = parseFirecrawlIndexRow(row,kind,targetUrl,options);
+    if (!candidate) continue;
+    const previous = byUrl.get(candidate.url);
+    if (!previous || candidate.description.length > previous.description.length) {
+      byUrl.set(candidate.url,{...candidate,searchQuery:query});
+    }
+  }
+  return [...byUrl.values()];
+}
+
 export async function searchFreshInstagramPosts(client, targetUrl, options = {}) {
   if (!client?.search) throw new TypeError('Firecrawl client must support search()');
   const query = buildFreshInstagramDealSearchQuery(targetUrl, options);
-  const target = targetIdentity(targetUrl);
   const response = await search(client, query, {
     sources: ['web'],
     limit: Math.max(1, Number(options.limit) || 10),
@@ -140,31 +193,11 @@ export async function searchFreshInstagramPosts(client, targetUrl, options = {})
     throw new Error('Firecrawl Search lieferte keine auswertbare Web-Ergebnisliste');
   }
 
-  const byUrl = new Map();
-  for (const row of Array.isArray(response?.web) ? response.web : []) {
-    const url = normalizeInstagramPostUrl(row?.url || row?.metadata?.sourceURL || row?.metadata?.url);
-    if (!url) continue;
-    const detectedOwner = ownerUsernameFromTitle(row?.title || row?.metadata?.title);
-    if (options.requireOwner && (!detectedOwner || target.kind !== 'account')) continue;
-    if (target.kind === 'account' && detectedOwner && detectedOwner !== target.value.toLowerCase()) continue;
-    const candidate = {
-      url,
-      title: cleanText(row?.title || row?.metadata?.title, 300),
-      description: cleanText(row?.description || row?.metadata?.description || row?.markdown, 1800),
-      ownerUsername: detectedOwner || (target.kind === 'account' ? target.value.toLowerCase() : ''),
-      discoveryTarget: targetUrl,
-      discoveryMethod: 'firecrawl-search',
-      searchQuery: query,
-    };
-    const previous = byUrl.get(url);
-    if (!previous || candidate.description.length > previous.description.length) byUrl.set(url, candidate);
-  }
-  return [...byUrl.values()];
+  return indexResults(response,'instagram',query,targetUrl,options);
 }
 
 export async function searchFreshWebDeals(client, targetUrl, options = {}) {
   if (!client?.search) throw new TypeError('Firecrawl client must support search()');
-  const targetHost = new URL(targetUrl).hostname.replace(/^www\./, '');
   const query = buildFreshWebDealSearchQuery(targetUrl, options);
   const response = await search(client, query, {
     sources: ['web'],
@@ -178,31 +211,5 @@ export async function searchFreshWebDeals(client, targetUrl, options = {}) {
     throw new Error(cleanText(response.error) || 'Firecrawl Search fehlgeschlagen');
   }
 
-  const byUrl = new Map();
-  for (const row of Array.isArray(response?.web) ? response.web : []) {
-    const rawUrl = cleanText(row?.url || row?.metadata?.sourceURL || row?.metadata?.url, 1000);
-    let url = '';
-    try {
-      const parsed = new URL(rawUrl);
-      if (parsed.hostname.replace(/^www\./, '') !== targetHost) continue;
-      for (const key of [...parsed.searchParams.keys()]) {
-        if (/^(?:utm_|fbclid|gclid)/i.test(key)) parsed.searchParams.delete(key);
-      }
-      parsed.hash = '';
-      url = parsed.toString();
-    } catch {
-      continue;
-    }
-    const candidate = {
-      url,
-      title: cleanText(row?.title || row?.metadata?.title, 300),
-      description: cleanText(row?.description || row?.metadata?.description || row?.markdown, 1800),
-      discoveryTarget: targetUrl,
-      discoveryMethod: 'firecrawl-search',
-      searchQuery: query,
-    };
-    const previous = byUrl.get(url);
-    if (!previous || candidate.description.length > previous.description.length) byUrl.set(url, candidate);
-  }
-  return [...byUrl.values()];
+  return indexResults(response,'web',query,targetUrl,options);
 }

@@ -8,7 +8,9 @@ import '../sentry/instrument.mjs';
 
 import https from 'https';
 import fs from 'fs';
+import path from 'node:path';
 import { pathToFileURL } from 'url';
+import {openPageIntake} from './discovery-page-work.js';
 
 // ============================================
 // CONFIG
@@ -167,7 +169,13 @@ const RELEVANT_CATEGORIES = {
 // FETCH HTML
 // ============================================
 
-function fetchPage(url) {
+export function voucherRedirectTarget(current,location,hops) {
+  const next=new URL(location,current);
+  if(hops>=3||next.protocol!=='https:'||next.username||next.password||next.port
+    ||next.hostname.replace(/^www\./,'')!=='gutscheine.at')throw Error('Untrusted voucher redirect');
+  return next.href;
+}
+function fetchPage(url,hops=0) {
   return new Promise((resolve, reject) => {
     const req = https.get(url, {
       headers: {
@@ -179,7 +187,9 @@ function fetchPage(url) {
     }, res => {
       // Follow redirects
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        return fetchPage(res.headers.location).then(resolve).catch(reject);
+        res.resume();
+        try {return fetchPage(voucherRedirectTarget(url,res.headers.location,hops),hops+1).then(resolve).catch(reject);}
+        catch(error){return reject(error);}
       }
       if (res.statusCode !== 200) {
         return reject(new Error(`HTTP ${res.statusCode}`));
@@ -434,7 +444,7 @@ function parseDeals(html, options = {}) {
 // ============================================
 
 
-async function main() {
+async function main({root=process.cwd(),get=fetchPage,intake=openPageIntake('gutscheine',{root})}={}) {
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('🏷️  GUTSCHEINE.AT SCRAPER');
   console.log(`📅 ${new Date().toLocaleString('de-AT')}`);
@@ -446,10 +456,18 @@ async function main() {
   for (const page of PAGES_TO_SCRAPE) {
     try {
       console.log(`🔍 Scrape: ${page.name} (${page.url})`);
-      const html = await fetchPage(page.url);
+      const html = await get(page.url);
+      const receipt=intake.capture(page.url,html,{url:page.url});
       console.log(`   📄 ${(html.length / 1024).toFixed(0)} KB geladen`);
 
-      const deals = parseDeals(html, { seenVoucherIds, sourceUrl: page.url });
+      const observedAt=intake.capturedAt(page.url);
+      const deals = parseDeals(html, { seenVoucherIds, sourceUrl: page.url,
+        ...(observedAt&&{now:new Date(observedAt)}) });
+      const cards=new Set(extractVoucherCards(html).map(card=>card.voucherId));
+      const incomplete=[...cards].some(id=>!seenVoucherIds.has(id));
+      intake.parsed(receipt,deals,{retry:'media-or-evidence-missing',
+        ...(incomplete&&{incomplete:'media-or-evidence-missing'})});
+      intake.checkpoint();
       console.log(`   ✅ ${deals.length} Deals extrahiert`);
 
       for (const d of deals) {
@@ -458,6 +476,7 @@ async function main() {
 
       allDeals.push(...deals);
     } catch (error) {
+      intake.check();
       console.log(`   ❌ Fehler: ${error.message}`);
     }
   }
@@ -478,7 +497,7 @@ async function main() {
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
   // Write to pending file for Slack approval
-  const outputPath = 'docs/deals-pending-gutscheine.json';
+  const outputPath = path.join(root,'docs/deals-pending-gutscheine.json');
   const output = {
     lastUpdated: new Date().toISOString(),
     source: 'gutscheine.at',
@@ -486,6 +505,7 @@ async function main() {
     deals: finalDeals,
   };
 
+  intake.finish(finalDeals);
   fs.writeFileSync(outputPath, JSON.stringify(output, null, 2));
   console.log(`💾 ${finalDeals.length} Deals → ${outputPath}`);
   console.log('📱 Warten auf Slack-Approval...\n');
@@ -494,7 +514,7 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(err => {
     console.error('❌ Fatal:', err.message);
-    process.exitCode = 0; // Keep the scheduled workflow alive, as before.
+    process.exitCode = 1;
   });
 }
 

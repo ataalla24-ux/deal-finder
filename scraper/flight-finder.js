@@ -8,11 +8,11 @@ const KIWI_API_KEY = process.env.KIWI_API_KEY || '';
 export async function searchCheapFlightsFromVienna(options = {}) {
   const search = normalizeSearchOptions(options);
   const providerRuns = [
-    { name: 'Ryanair', runner: () => searchRyanairRoundTrips(search) },
+    { name: 'Ryanair', runner: () => searchRyanairRoundTrips(search, options.work) },
   ];
 
   if (KIWI_API_KEY) {
-    providerRuns.push({ name: 'Kiwi', runner: () => searchKiwiRoundTrips(search) });
+    providerRuns.push({ name: 'Kiwi', runner: () => searchKiwiRoundTrips(search, options.work) });
   }
 
   const settled = await Promise.allSettled(providerRuns.map((entry) => entry.runner()));
@@ -34,6 +34,7 @@ export async function searchCheapFlightsFromVienna(options = {}) {
     });
   });
 
+  options.work?.errors(errors);
   if (!providers.length) {
     throw new Error(errors[0]?.message || 'Es konnten keine Flugdaten geladen werden.');
   }
@@ -51,7 +52,7 @@ export async function searchCheapFlightsFromVienna(options = {}) {
   };
 }
 
-async function searchRyanairRoundTrips(search) {
+async function searchRyanairRoundTrips(search, work) {
   const params = new URLSearchParams({
     departureAirportIataCode: search.originAirport,
     outboundDepartureDateFrom: search.startDate,
@@ -65,16 +66,21 @@ async function searchRyanairRoundTrips(search) {
 
   const url = `${RYANAIR_ORIGIN}/api/farfnd/v4/roundTripFares?${params.toString()}`;
   const payload = await fetchJson(url);
+  const note = work?.receive('Ryanair', payload?.fares, search);
   const fares = Array.isArray(payload?.fares) ? payload.fares : [];
 
   return fares
-    .map((fare) => mapRyanairFare(fare, search, url))
+    .map((fare, index) => {
+      const result = mapRyanairFare(fare, search, url);
+      note?.(index, result);
+      return result;
+    })
     .filter(Boolean)
     .filter((fare) => fare.tripDurationDays >= search.minNights && fare.tripDurationDays <= search.maxNights)
     .filter((fare) => (search.maxPrice !== null ? fare.price.value <= search.maxPrice : true));
 }
 
-async function searchKiwiRoundTrips(search) {
+async function searchKiwiRoundTrips(search, work) {
   const params = new URLSearchParams({
     fly_from: search.originAirport,
     fly_to: 'anywhere',
@@ -100,10 +106,15 @@ async function searchKiwiRoundTrips(search) {
     apikey: KIWI_API_KEY,
     accept: 'application/json',
   });
+  const note = work?.receive('Kiwi', payload?.data, search);
   const fares = Array.isArray(payload?.data) ? payload.data : [];
 
   return fares
-    .map((fare) => mapKiwiFare(fare, search, url))
+    .map((fare, index) => {
+      const result = mapKiwiFare(fare, search, url);
+      note?.(index, result);
+      return result;
+    })
     .filter(Boolean)
     .filter((fare) => fare.tripDurationDays >= search.minNights && fare.tripDurationDays <= search.maxNights)
     .filter((fare) => (search.maxPrice !== null ? fare.price.value <= search.maxPrice : true));

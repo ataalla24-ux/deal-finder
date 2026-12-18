@@ -6,6 +6,7 @@ import { isAllowedFoodUrl } from "./power-food-sources.js";
 import { sourceFailureFields } from "./source-http-policy.js";
 import { readCashbackListing, retainedCashbackRows, rotateCashbackLinks } from './power-marktguru-cashback.js';
 import { extractCouponMediaOffers } from './official-coupon-media.js';
+import {discoveryContentHash} from './discovery-work-state.js';
 
 export async function crawlFoodSource(source, options) {
   const now = options.now || new Date();
@@ -29,6 +30,7 @@ export async function crawlFoodSource(source, options) {
     }
     try {
       let response = await options.fetchPage(url);
+      let observation=await options.onPageReceived?.({url,source,response});
       if (!isAllowedFoodUrl(response.finalUrl || url, source) || (source.cashbackCampaigns && response.finalUrl !== url))
         throw new Error("foreign-redirect");
       seen.add(response.finalUrl || url);
@@ -38,8 +40,12 @@ export async function crawlFoodSource(source, options) {
         ) &&
         response.html.length < 30000)
       ) {
-        if (options.renderPage && !source.cashbackCampaigns) response = await options.renderPage(url);
+        if (options.renderPage && !source.cashbackCampaigns) {
+          response = await options.renderPage(url);
+          observation=await options.onPageReceived?.({url,source,response,replaces:observation});
+        }
         else {
+          await options.onPageProcessed?.({observation,url,source,status:'needs-browser',deals:[]});
           pages.push({ url, status: "needs-browser", candidates: 0 });
           continue;
         }
@@ -62,6 +68,9 @@ export async function crawlFoodSource(source, options) {
       }
       const mediaFailed = media?.assets.filter(a=>a.status==='error') || [];
       const mediaDeferred = media?.assets.filter(a=>a.status==='deferred') || [];
+      await options.onPageProcessed?.({observation,url,source,
+        status:response.truncated?'html-incomplete':mediaFailed.length||mediaDeferred.length?'media-incomplete':'parsed',
+        deals:[...parsed.deals,...(media?.deals||[])],rejected:[...parsed.rejected,...(media?.rejected||[])]});
       pages.push({
         url,
         finalUrl: response.finalUrl || url,
@@ -87,6 +96,7 @@ export async function crawlFoodSource(source, options) {
         if (!seen.has(link) && !queue.includes(link)) queue.push(link);
       }
     } catch (error) {
+      if(error.code==='DISCOVERY_STATE_PERSISTENCE') throw error;
       pages.push({
         url,
         status: /429/.test(error.message) ? "rate-limited" : "error",
@@ -100,14 +110,17 @@ export async function crawlFoodSource(source, options) {
   }
   const byOffer = new Map();
   for (const d of candidates) {
-    const key = d.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+    // Same title is not proof of the same branch, price or offer period.
+    const key = discoveryContentHash({source:source.name,
+      ...Object.fromEntries(['title','description','brand','address','locations','distance','redemptionUrl','redemptionCode',
+        'validFrom','validUntil','validOn','expires','conditions','price','originalPrice'].map(k=>[k,d[k]??null]))});
     const prev = byOffer.get(key);
     if (!prev || d.description.length > prev.description.length)
       byOffer.set(key, d);
   }
   let rows = [...byOffer.values()]
     .sort((a, b) => b.qualityScore - a.qualityScore)
-    .slice(0, options.maxDeals || 25);
+    .slice(0, options.processAllCollected ? undefined : options.maxDeals || 25);
   const failed = pages.filter((p) => p.status !== "ok");
   const verifiedCount = rows.length;
   if (source.cashbackCampaigns && !failed.length) {
@@ -115,7 +128,7 @@ export async function crawlFoodSource(source, options) {
       .filter(([, pause]) => Date.parse(pause.nextRetryAt) > +now).map(([url]) => url)]);
     const retained = retainedCashbackRows(options.previousCashbackRows, listedCashback, excluded, now);
     rows = [...rows, ...retained.filter(row => !rows.some(fresh => fresh.id === row.id))]
-      .slice(0, Math.min(10, options.maxDeals || 10));
+      .slice(0, options.processAllCollected ? undefined : Math.min(10, options.maxDeals || 10));
   }
   return {
     source: source.name,

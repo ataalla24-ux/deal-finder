@@ -168,6 +168,19 @@ test('older private queue precedes new Discovery references during normal collec
   assert.equal(result.report.originalBatch.remaining,5);
 });
 
+test('over 120 pending private originals survive a provider pause with original observation times',async()=>{
+  const carry=Array.from({length:241},(_,i)=>({
+    url:'https://www.tiktok.com/@demo/video/'+String(7711000000000000001n+BigInt(i)),
+    observedAt:+now-(i+1)*3600000,
+  }));
+  const result=await collectOfficial({now,privateMode:true,verifyOriginals:true,carry,
+    fetchImpl:()=>assert.fail('provider paused')});
+  assert.deepEqual(result.pending,[...carry].reverse());
+  assert.equal(result.report.originalBatch.remaining,241);
+  assert.equal(result.report.originalBatch.overflow,0);
+  assert.doesNotMatch(JSON.stringify(result.report),/demo|tiktok\.com|observedAt/);
+});
+
 test('one temporary policy outage costs a video slot and never overrides a provider instruction',async()=>{
   let count=0;
   const unavailable=(headers={})=>new Response(null,{status:503,headers});

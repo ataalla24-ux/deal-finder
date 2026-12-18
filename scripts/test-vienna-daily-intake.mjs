@@ -16,10 +16,10 @@ function receipt(page=url,when=at,body=html,m=merchant) {
   return {...row,...merchantPageObservation(row)};
 }
 const daily = home => ({version:1,websites:{[url]:home},offers:{}});
-function run(change,{pending=[],homes={},offers={},merchants=[merchant],moderation={blockedUrls:[]},power={},time=now}={}) {
+function run(change,{pending=[],homes={},offers={},merchants=[merchant],moderation={blockedUrls:[]},power={},time=now,awaitingDelivery}={}) {
   const files={'reviews/vienna-merchant-directory.json':{merchants},'reviews/vienna-merchant-website-state.json':homes,
     'reviews/vienna-merchant-offer-state.json':offers,'docs/deal-moderation.json':moderation,'docs/power-scraper-report.json':power};
-  return dailyIntake({daily:change,pending,now:time,read:(file,fallback)=>files[file]??fallback});
+  return dailyIntake({daily:change,pending,now:time,read:(file,fallback)=>files[file]??fallback,awaitingDelivery});
 }
 
 test('Current first-party homepage adds a review-only item, untouched on retry',()=>{
@@ -41,6 +41,15 @@ test('Newer evidence replaces changed terms but never refreshes identical observ
   assert.equal(changed.homepageDeals.length,1);
   assert.deepEqual(run(daily(changed),{homes,pending:before}),changed.homepageDeals);
   assert.deepEqual(run(daily(old),{homes:{[url]:changed},pending:changed.homepageDeals}),changed.homepageDeals);
+});
+
+test('an exact unacknowledged review may be re-staged only through current merchant and moderation guards',()=>{
+  const current=receipt(),homes={[url]:receipt(url,earlier)};
+  const awaitingDelivery=deal=>deal.id===current.homepageDeals[0].id;
+  assert.deepEqual(run(daily(current),{homes,awaitingDelivery}),current.homepageDeals);
+  assert.deepEqual(run(daily(current),{homes,awaitingDelivery,moderation:{blockedUrls:[url]}}),[]);
+  assert.deepEqual(run(daily(current),{homes,awaitingDelivery,merchants:[]}),[]);
+  assert.deepEqual(run(daily({...current,status:'deferred'}),{homes,awaitingDelivery}),[]);
 });
 
 test('New empty, deferred and stale pages retire only corresponding merchant reviews',()=>{

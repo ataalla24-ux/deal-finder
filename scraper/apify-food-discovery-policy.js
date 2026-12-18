@@ -331,5 +331,5 @@ export function mergeDiscoveryPending(previous, fresh, rejectedKeys = [], now = 
     if (d.contentHash && hashes.has(d.contentHash)) return false;
     if (d.contentHash) hashes.add(d.contentHash);
     return true;
-  }).slice(0, 100);
+  });
 }

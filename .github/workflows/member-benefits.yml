@@ -27,7 +27,22 @@ jobs:
         run: npm ci
 
       - name: Scrape member benefit deals
-        run: node scraper/member-benefits-scraper.js
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/member-benefits-scraper.js
+
+      - name: Persist encrypted discovery checkpoints
+        if: ${{ always() }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force member-benefits
 
       - name: Commit member benefit state
         run: |

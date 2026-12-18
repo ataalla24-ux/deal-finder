@@ -12,6 +12,7 @@ import { buildPipelineRunReport, writePipelineRunReport, githubRunProvenance } f
 import { realPostTimestamp } from './import-apify-instagram-deals.js';
 import { isVorteilsclubDeal, VORTEILSCLUB_REJECTION } from './deal-discovery-policy.js';
 import { foodOfferIntent } from './social-food-signals.js';
+import { collectorState, discoveryVersion, openCollectorState } from './discovery-collector-state.js';
 
 const TERMINAL = new Set(['SUCCEEDED', 'FAILED', 'TIMED-OUT', 'ABORTED']);
 const FILES = {
@@ -112,7 +113,7 @@ export async function runBoundedActor(client, sources, {
   if (!/^[A-Za-z0-9]+$/.test(run.defaultDatasetId || '')) throw new Error('missing-dataset-id');
   const items = await client.request(`/datasets/${run.defaultDatasetId}/items?clean=true&format=json&limit=${maxItems}`);
   if (!Array.isArray(items)) throw new Error('invalid-dataset');
-  return { runId: run.id, actorId, build, status: run.status, items: items.slice(0, maxItems),
+  return { runId: run.id, actorId, build, status: run.status, items: items.slice(0, maxItems), overflow: items.slice(maxItems),
     reportedChargeUsd: Number.isFinite(run.usageTotalUsd) ? run.usageTotalUsd : null };
 }
 
@@ -135,9 +136,11 @@ export async function collectDiscoveryBatches(client, sources, options = {}) {
     const selected = sources.filter(s => s.kind === kind);
     if (!selected.length) continue;
     selected.forEach(source => attemptedSources.add(source.key));
+    let received;
     try {
       const run = await runBoundedActor(client, selected, options);
-      items.push(...run.items);
+      received = [...run.items, ...run.overflow];
+      items.push(...received);
       runs.push({ id: run.runId, actorId: run.actorId, build: run.build, reportedChargeUsd: run.reportedChargeUsd });
     } catch (error) {
       if (error.httpStatus === 403 && error.operation === 'actor-start' && error.providerType === 'build-not-found') {
@@ -151,6 +154,8 @@ export async function collectDiscoveryBatches(client, sources, options = {}) {
         break;
       }
     }
+    // A storage error is not an Actor error. Stop before the next paid start.
+    if (received) await options.onReceived?.(received);
   }
   return { items, runs, errors, failedSources, attemptedSources, cooldown, cooldownSources, retryAt: cooldown?.until || '' };
 }
@@ -163,7 +168,7 @@ export function safeMediaUrl(value) {
   } catch { return ''; }
 }
 
-export function restrictedMediaFetch(fetchImpl = fetch) {
+export function restrictedMediaFetch(fetchImpl = fetch, onHold = () => {}) {
   return async (url, options) => {
     if (!safeMediaUrl(url)) throw new Error('untrusted-media-host');
     let response;
@@ -171,6 +176,12 @@ export function restrictedMediaFetch(fetchImpl = fetch) {
     catch { throw new Error('media-unavailable'); }
     // No alternate headers, proxies, hosts or retries after access/rate-limit errors.
     if (!response.ok || !/^image\/(?:png|jpeg|webp|gif|avif)(?:;|$)/i.test(response.headers.get('content-type') || '')) {
+      if ([401,403,429].includes(response.status) || response.headers.has('retry-after')) {
+        const delay=response.headers.get('retry-after');
+        const until=!delay ? Date.now()+DAY : /^\d+$/.test(delay) ? Date.now()+Number(delay)*1000 : Date.parse(delay);
+        onHold(Number.isFinite(until) && until<=8.64e15
+          ? new Date(Math.max(Date.now()+DAY,until)).toISOString() : 'review');
+      }
       await response.body?.cancel();
       throw new Error(`media-refused-${response.status}`);
     }
@@ -178,7 +189,7 @@ export function restrictedMediaFetch(fetchImpl = fetch) {
   };
 }
 
-export async function localOcr(raw, tools) {
+export async function localOcr(raw, tools, onHold) {
   const urls = [raw.displayUrl, ...(raw.childPosts || []).map(child => child.displayUrl)].map(safeMediaUrl).filter(Boolean);
   if (!urls.length) return { ocrText: '', errors: ['no-safe-image'] };
   return analyzeInstagramMediaItem({
@@ -187,56 +198,174 @@ export async function localOcr(raw, tools) {
     mediaOcrEnabled: true, mediaVisionEnabled: false, mediaMaxAssetsPerPost: 1,
     mediaDownloadTimeoutMs: 10_000, mediaMaxBytes: 5 * 1024 * 1024,
     ocrTimeoutMs: 15_000, mediaTesseractTimeoutMs: 15_000, mediaOcrMaxTextChars: 4000,
-  }, { tools, fetchImpl: restrictedMediaFetch() });
+  }, { tools, fetchImpl: restrictedMediaFetch(fetch,onHold) });
+}
+
+function apifyAssets(raw) {
+  const links=[raw.displayUrl,...(Array.isArray(raw.childPosts)? raw.childPosts:[]).map(child=>child?.displayUrl)];
+  const unique=new Map();
+  for (const link of links) {
+    const url=safeMediaUrl(link);
+    if(url) unique.set(new URL(url).pathname,url);
+  }
+  return [...unique.values()];
+}
+
+export function registerDiscoveryItems(work,items) {
+  const rows=[];
+  for (const raw of items) {
+    if (!raw || typeof raw!=='object' || Array.isArray(raw) || raw.error || raw.errorDescription) continue;
+    const key=postIdentity(raw);
+    // Keep only the fields used for validation and media recovery. In particular
+    // never keep session material, provider diagnostics or complete user objects.
+    const unavailable=value=>Boolean(value?.blockedByModeration || value?.isPrivate || value?.private || value?.is_private);
+    const children=Array.isArray(raw.childPosts)?raw.childPosts:[];
+    const video=post=>Boolean(post?.isVideo || post?.videoUrl || Number(post?.videoDuration)>0
+      || /video|reel|clip/i.test(String(post?.type||post?.productType||'')));
+    const item={url:key?(raw.url || raw.postUrl):'',ownerUsername:raw.ownerUsername,ownerFullName:raw.ownerFullName,
+      caption:raw.caption,locationName:raw.locationName,timestamp:realPostTimestamp(raw).iso,
+      type:raw.type,blockedByModeration:unavailable(raw)||unavailable(raw.owner),
+      video:video(raw)||children.some(video),
+      incompleteGallery:children.some(c=>!safeMediaUrl(c?.displayUrl))||
+        (/sidecar|carousel/i.test(String(raw.type))&&!children.length)
+        ||Number(raw.childrenCount||raw.childPostsCount)>children.length
+        ||(Array.isArray(raw.images)&&raw.images.length>Math.max(children.length,1)),
+      displayUrl:safeMediaUrl(raw.displayUrl),childPosts:children
+        .map(child=>safeMediaUrl(child?.displayUrl)).filter(Boolean).map(displayUrl=>({displayUrl}))};
+    if (item.blockedByModeration) {
+      delete item.caption; delete item.ownerFullName; delete item.locationName;
+      item.displayUrl='';item.childPosts=[];
+    }
+    const token=key||'missing:'+discoveryVersion([raw.id,raw.shortCode,raw.url,raw.postUrl,postFingerprint(item)]);
+    const row=work.receive(token,item,[postFingerprint(item),item.ownerFullName,item.type,item.blockedByModeration,
+      item.video,item.incompleteGallery]);
+    if (row) rows.push(row);
+  }
+  work.checkpoint();
+  return rows;
 }
 
 export async function processDiscoveryItems(items, {
   now = new Date(), state = {}, registry = {}, moderation, meta, previous = [], knownPostKeys = new Set(), ocr = async () => ({ ocrText: '', errors: ['ocr-unavailable'] }),
+  work=collectorState('apify-discovery',null,{now}), registered=false, allowMedia=true,
 } = {}) {
   const seen = Object.fromEntries(Object.entries(state.seen || {}).filter(([, v]) => Date.parse(v.at) >= +now - 14 * DAY));
   const fresh = [], rejected = [], audit = [];
-  const batch = new Set();
+  if(!registered) registerDiscoveryItems(work,items);
+  const batch = new Set(), latest=new Map(), incoming=new Map();
   let ocrCalls = 0, unchanged = 0, duplicates = 0, providerErrors = 0, emptySourceRecords = 0;
-  // Spend bounded OCR slots on likely offers first, not provider arrival order.
-  const ordered = items.slice(0, LIMITS.posts).map((raw, index) => {
-    const account = (registry.accounts || []).find(a => String(a.username).toLowerCase() === String(raw?.ownerUsername || '').toLowerCase());
-    return { raw, index, priority: 80 * foodOfferIntent(raw?.caption) + entryMediaPriority({ item: raw,
-      context: { account: { ...account, verifiedVienna: account?.viennaVerified === true } } }, now) };
-  }).sort((a, b) => b.priority - a.priority || a.index - b.index);
-  for (const { raw } of ordered) {
-    if (raw?.error === 'no_items') { emptySourceRecords++; continue; }
-    if (!raw || typeof raw !== 'object' || raw.error || raw.errorDescription) { providerErrors++; continue; }
-    const key = postIdentity(raw);
-    const hold = discoveryPostHold(raw, { moderation, meta, state, now });
-    if (hold) {
-      if (key && hold !== 'source-unavailable') rejected.push(key);
-      audit.push({ status: 'rejected', reason: hold, ocrUsed: false, ocrDeferred: false, ocrErrors: 0 });
+  for(const raw of items) {
+    if (raw?.error==='no_items') {emptySourceRecords++;continue;}
+    if (!raw || typeof raw!=='object' || Array.isArray(raw) || raw.error || raw.errorDescription) {providerErrors++;continue;}
+    const key=postIdentity(raw);
+    if(!key)continue;
+    const revision=postFingerprint({...raw,displayUrl:safeMediaUrl(raw.displayUrl),
+      childPosts:(Array.isArray(raw.childPosts)?raw.childPosts:[]).map(child=>({displayUrl:safeMediaUrl(child?.displayUrl)}))});
+    const identity=key+':'+revision;
+    if (batch.has(identity)) duplicates++;
+    batch.add(identity);
+    latest.set(key,revision);
+    incoming.set(key,raw);
+  }
+  // Oldest waiting media gets the first slot. Other slots favor evidenced
+  // offers. The source cap is on requests, never on local classifications.
+  const ordered=work.pending().filter(row=>!row.parked).map((row,index)=>{
+    const raw=row.item;
+    const account=(registry.accounts||[]).find(a=>String(a.username).toLowerCase()===String(raw.ownerUsername||'').toLowerCase());
+    return {row,raw,index,priority:80*foodOfferIntent(raw.caption)+entryMediaPriority({item:raw,
+      context:{account:{...account,verifiedVienna:account?.viennaVerified===true}}},now)};
+  }).sort((a,b)=>b.priority-a.priority || a.index-b.index);
+  const overdue=ordered.filter(v=>v.row.reason==='ocr-deferred').sort((a,b)=>a.row.firstSeenAt.localeCompare(b.row.firstSeenAt));
+  if (overdue.length) ordered.unshift(...ordered.splice(ordered.indexOf(overdue[0]),1));
+  const offered=[];
+  for (const {raw,row} of ordered) {
+    if(!postIdentity(raw)) {
+      work.defer(row,'missing-post-url');
+      audit.push({status:'pending',reason:'missing-post-url',ocrUsed:false,ocrDeferred:false,ocrErrors:0});
       continue;
     }
-    const fingerprint = postFingerprint(raw);
-    if (key && (batch.has(key) || knownPostKeys.has(key))) { duplicates++; continue; }
-    if (key) batch.add(key);
-    const early = earlyPostRejection(raw, now, registry);
-    if (!early && seen[key]?.hash === fingerprint && !seen[key]?.ocrIncomplete) { unchanged++; continue; }
-    let media = { ocrText: '', errors: [] }, deferredOcr = false;
-    if (!early && safeMediaUrl(raw.displayUrl || raw.childPosts?.[0]?.displayUrl)) {
-      if (ocrCalls < LIMITS.ocrPosts) {
-        ocrCalls++;
-        try { media = await ocr(raw); } catch { media = { ocrText: '', errors: ['ocr-failed'] }; }
-      } else deferredOcr = true;
+    const key=row.key, hold=discoveryPostHold(raw,{moderation,meta,state,now});
+    if (hold) {
+      if (hold!=='source-unavailable') {rejected.push(key); work.close(row,hold);}
+      else work.defer(row,hold);
+      audit.push({status:hold==='source-unavailable'?'pending':'rejected',reason:hold,ocrUsed:false,ocrDeferred:false,ocrErrors:0});
+      continue;
     }
-    const result = early ? { deal: null, rejectReason: early } : classifyDiscoveryPost(raw, { now, registry, ocrText: media.ocrText });
-    if (key) seen[key] = { hash: fingerprint, at: now.toISOString(), ocrIncomplete: deferredOcr || Boolean(media.errors?.length) };
-    if (result.deal) fresh.push(result.deal);
-    else if (key) rejected.push(key);
-    audit.push({ key, url: key ? raw.url || raw.postUrl : '', ownerUsername: String(raw.ownerUsername || '').slice(0, 30),
-      status: result.deal ? 'accepted' : 'rejected', reason: result.rejectReason,
-      ocrUsed: Boolean(media.ocrText), ocrDeferred: deferredOcr, ocrErrors: media.errors?.length || 0 });
+    if (knownPostKeys.has(key)) {duplicates++;work.defer(row,'other-source-candidate');continue;}
+    const early=earlyPostRejection(raw,now,registry);
+    const fingerprint=postFingerprint(raw);
+    if(latest.has(key) && latest.get(key)!==fingerprint) {
+      work.defer(row,'superseded-version');
+      row.parked=true;
+      continue;
+    }
+    if(!early && seen[key]?.hash===fingerprint && !seen[key]?.ocrIncomplete && row.reason==='received') {
+      unchanged++;
+      const prior=previous.find(deal=>postIdentity(deal)===key && deal.contentHash===fingerprint);
+      if(prior) work.stage(row,prior);
+      else work.defer(row,'recheck-legacy-decision');
+      continue;
+    }
+    const assets=apifyAssets(raw);
+    const texts=row.ocr??={};
+    let failed=false, errors=0;
+    const pending=()=>assets.filter(url=>!Object.hasOwn(texts,discoveryVersion(new URL(url).pathname)));
+    if (!early) for (const url of pending()) {
+      if (!allowMedia || ocrCalls>=LIMITS.ocrPosts || (work.store.mediaHold && !(Date.parse(work.store.mediaHold)<=+now))) break;
+      ocrCalls++;
+      let media;
+      const source=incoming.get(key);
+      const input=source?.displayUrl===url && !source.childPosts ? source : {...raw,displayUrl:url,childPosts:[]};
+      try {media=await ocr(input,until=>{work.store.mediaHold=until;});}
+      catch {media={errors:['ocr-failed']};}
+      if (!media || media.errors?.length || media.warnings?.length || media.truncatedText || media.partialOriginal
+          || media.reviewGap || media.retryableFailure || typeof media.ocrText!=='string' || media.ocrText.length>=4000) {
+        errors+=media?.errors?.length || media?.warnings?.length || 1;failed=true;break;
+      }
+      texts[discoveryVersion(new URL(url).pathname)]=media.ocrText;
+      work.checkpoint();
+    }
+    const ocrText=Object.values(texts).filter(Boolean).join('\n');
+    const result=early?{deal:null,rejectReason:early}:classifyDiscoveryPost(raw,{now,registry,ocrText});
+    // A readable caption can be positive evidence. An absent asset, video
+    // cover or blank OCR result never establishes a negative for the post.
+    const gap=!early&&!result.deal&&(raw.video?'ocr-video-incomplete':raw.incompleteGallery?'ocr-gallery-incomplete':
+      !assets.length?'ocr-missing-image':Object.values(texts).some(text=>!text.trim())?'ocr-unreadable':'');
+    const incomplete=!early && (pending().length>0||Boolean(gap));
+    const reason=incomplete?(failed?'ocr-failed':pending().length?'ocr-deferred':gap):result.rejectReason;
+    const open=incomplete || /^(?:post-older-than-seven-days|missing-real-post-date|future-post-date|review-window-ended|missing-vienna-evidence)$/.test(reason);
+    seen[key]={hash:fingerprint,at:now.toISOString(),ocrIncomplete:incomplete};
+    if(open) {
+      work.defer(row,reason);
+      if(!incomplete || previous.some(d=>postIdentity(d)===key && d.contentHash!==fingerprint)) rejected.push(key);
+    } else if(result.deal) {
+      fresh.push(result.deal);offered.push([row,result.deal]);
+    } else {
+      rejected.push(key);work.close(row,reason || 'not-eligible');
+    }
+    audit.push({ key,url:raw.url,ownerUsername:String(raw.ownerUsername||'').slice(0,30),
+      status:open?'pending':result.deal?'accepted':'rejected',reason,
+      ocrUsed:Boolean(ocrText),ocrDeferred:reason==='ocr-deferred',ocrErrors:errors,
+      images:assets.length,imagesChecked:Object.keys(texts).length });
   }
-  const deals = mergeDiscoveryPending(previous.filter(d => !knownPostKeys.has(postIdentity(d))), fresh, rejected, now);
-  return { deals, seen: Object.fromEntries(Object.entries(seen).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 1000)),
-    report: { fetchedRecords: items.length, freshAcceptedDeals: fresh.length, pendingDeals: deals.length,
-      unchangedPosts: unchanged, duplicatePosts: duplicates, providerErrors, emptySourceRecords, ocrCalls, candidateAudit: audit } };
+  const saved=work.outgoing().map(row=>row.deal);
+  const retained=[...saved,...previous].filter(d=>!knownPostKeys.has(postIdentity(d))).map(d=>{
+    const {_discoveryWork,...deal}=d;
+    return deal;
+  });
+  const deals=mergeDiscoveryPending(retained,fresh,rejected,now);
+  for(const row of work.outgoing()) {
+    if (!deals.some(d=>postIdentity(d)===row.key && d.contentHash===row.deal.contentHash)) work.park(row,'evidence-recheck');
+  }
+  for(const [row,deal] of offered) {
+    const out=deals.find(d=>postIdentity(d)===row.key && d.contentHash===deal.contentHash);
+    if(out) work.stage(row,out);
+    else work.defer(row,'conflicting-or-duplicate-offer');
+  }
+  const counts=work.checkpoint();
+  return {deals,seen,report:{fetchedRecords:items.length,freshAcceptedDeals:fresh.length,pendingDeals:deals.length,
+    unchangedPosts:unchanged,duplicatePosts:duplicates,providerErrors,emptySourceRecords,ocrCalls,candidateAudit:audit,
+    processing:counts,openMedia:work.pending().filter(row=>row.reason.startsWith('ocr-')).length}};
 }
 
 function sourceUrl(value) {
@@ -310,6 +439,7 @@ export async function main(mode = '--plan') {
   const profileValidation = purpose === 'profile-test';
   if ((validation || profileValidation) && process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') throw new Error('validation-requires-manual-dispatch');
   const runKey = process.env.GITHUB_RUN_ID;
+  const work=openCollectorState('apify-discovery',{now});
   const client = new ApifyDiscoveryClient(process.env.APIFY_2);
   // Hashtag-only collections retain the full conservative scan reservation.
   // The actual actor still has its smaller independent cap and preflight.
@@ -352,7 +482,8 @@ export async function main(mode = '--plan') {
   reservation.status = 'attempted';
   await write(FILES.state, state);
   try {
-    const result = await collectDiscoveryBatches(client, plan.sources, { purpose, previousCooldown: state.retryPolicy, onStarted: async id => {
+    const result = await collectDiscoveryBatches(client, plan.sources, { purpose, previousCooldown: state.retryPolicy,
+      onReceived: items=>registerDiscoveryItems(work,items), onStarted: async id => {
       reservation.runId = id;
       reservation.startedRuns = [...(reservation.startedRuns || []), id];
       await write(FILES.state, state);
@@ -367,13 +498,15 @@ export async function main(mode = '--plan') {
     }
     const tools = await detectMediaTools();
     const processed = await processDiscoveryItems(result.items, { now: new Date(), state, registry, moderation, meta, previous,
-      knownPostKeys: known, ocr: raw => localOcr(raw, tools) });
+      work,registered:true,allowMedia:!result.cooldown,knownPostKeys: known,
+      ocr: (raw,onHold) => localOcr(raw, tools,onHold) });
     state.seen = processed.seen;
     state.retryAt = result.retryAt;
     if (result.cooldown) state.retryPolicy = result.cooldown;
     else if (!result.errors.length && result.runs.length) delete state.retryPolicy;
     reservation.status = result.errors.length && !result.runs.length ? 'failed'
-      : processed.report.providerErrors || processed.report.emptySourceRecords || result.errors.length ? 'partial' : 'succeeded';
+      : processed.report.providerErrors || processed.report.emptySourceRecords || result.errors.length
+        || processed.report.openMedia ? 'partial' : 'succeeded';
     const attempted = plan.sources.filter(source => result.attemptedSources.has(source.key));
     Object.assign(state.sources, discoverySourceOutcomes(attempted, result.items, state.sources, result.failedSources, now,
       result.cooldown, result.cooldownSources));

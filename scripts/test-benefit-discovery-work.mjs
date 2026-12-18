@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {collectorState} from '../scraper/discovery-collector-state.js';
+import {openPageIntake} from '../scraper/discovery-page-work.js';
+import {main as vouchers,voucherRedirectTarget} from '../scraper/gutscheine-scraper.js';
+import {runMemberBenefitsScraper,dedupeDeals} from '../scraper/member-benefits-scraper.js';
+import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
+import {discoveryReceiptKey} from '../scraper/discovery-work-state.js';
+function setup(t,source,payload,now=new Date('2026-12-18T07:00:00Z')){
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'benefit-work-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(root,'docs'));const versions=[];
+ const work=collectorState(source,payload,{now,save:value=>versions.push(structuredClone(value))});
+ return {root,work,versions,intake:openPageIntake(source,{work,now})};
+}
+const card=(id,valid=true)=>'<div class="block flex-col" data-voucher-id="voucher-id:'+id+'"><img title="Wolt Gutscheine" />'+
+ (valid?'<h3>20 % Wolt Gutschein '+id+'</h3>':'<h3>Unlesbare Aktionsgrafik</h3>')+'<span>Gültig bis: 31.12.2099</span></div>';
+test('all voucher cards precede filtering, mixed unreadable cards stay separate, requests unchanged',async t=>{
+ const x=setup(t,'gutscheine');let calls=0;
+ const html=Array.from({length:85},(_,i)=>card(1000+i)).join('')+card(9000,false);
+ await vouchers({...x,get:async()=>{calls++;return html;}});
+ const result=JSON.parse(fs.readFileSync(path.join(x.root,'docs/deals-pending-gutscheine.json')));
+ assert.equal(calls,3);assert.equal(result.deals.length,85);
+ assert.equal(x.versions[0].queue.length,1);assert.equal(x.versions[0].outbox.length,0);
+ assert.equal(x.work.outgoing().length,85);
+ assert.ok(x.work.pending().some(r=>r.reason==='media-or-evidence-missing'));
+ assert.doesNotMatch(JSON.stringify(result),/_discoveryWork/);
+});
+test('completed unchanged voucher pages keep their original observation date on a later run',async t=>{
+ const x=setup(t,'gutscheine');const html=card(1234);
+ await vouchers({...x,get:async()=>html});
+ const original=JSON.parse(fs.readFileSync(path.join(x.root,'docs/deals-pending-gutscheine.json'))).deals[0];
+ const payload=structuredClone(x.work.store);
+ for(const row of payload.outbox)payload.receipts[discoveryReceiptKey(row.key,row.version)]={key:row.key,version:row.version,
+  firstSeenAt:row.firstSeenAt,stage:'slack-delivered',at:'2026-12-18T07:01:00Z',slackTs:'1797577260.000001',
+  candidateHash:discoveryCandidateHash(row.deal)};
+ payload.outbox=[];
+ const y=setup(t,'gutscheine',payload,new Date('2026-12-19T07:00:00Z'));y.work.checkpoint();
+ const z=setup(t,'gutscheine',structuredClone(y.work.store),new Date('2026-12-20T07:00:00Z'));
+ await vouchers({...z,get:async()=>html});
+ const repeated=JSON.parse(fs.readFileSync(path.join(z.root,'docs/deals-pending-gutscheine.json'))).deals[0];
+ assert.equal(repeated.pubDate,original.pubDate);
+ assert.equal(repeated.evidence.couponOfferPeriod.capturedAt,original.evidence.couponOfferPeriod.capturedAt);
+ assert.equal(discoveryCandidateHash(repeated),discoveryCandidateHash(original));
+});
+test('membership parser keeps more than 80 received offers per source, with existing carrier request paths',async t=>{
+ const x=setup(t,'member-benefits');let reads=0;
+ const html=Array.from({length:85},(_,i)=>'<h2>Kinowelt '+i+'</h2><p>20 % Rabatt auf alle Kinotickets für Mitglieder.</p>').join('');
+ const result=await runMemberBenefitsScraper({...x,scope:'all',carrierPausePath:path.join(x.root,'pauses.json'),
+  fetchPage:async()=>{reads++;return html;},fetchCarrierPage:async url=>({html:'<html></html>',finalUrl:url})});
+ assert.equal(reads,2);assert.equal(result.deals.length,170);
+ assert.equal(x.work.outgoing().length,170);assert.ok(x.work.pending().length>0);
+ assert.doesNotMatch(JSON.stringify(result),/_discoveryWork/);
+});
+test('a failed private checkpoint stops additional voucher and membership fetches',async t=>{
+ for(const source of ['gutscheine','member-benefits']){
+  const x=setup(t,source);let calls=0;const work=collectorState(source,null,{save:()=>{throw Error('storage unavailable');}});
+  const intake=openPageIntake(source,{work});
+  if(source==='gutscheine')await assert.rejects(vouchers({...x,intake,get:async()=>{calls++;return card(1234);}}));
+  else await assert.rejects(runMemberBenefitsScraper({...x,intake,scope:'carriers',carrierPausePath:path.join(x.root,'pauses.json'),
+   fetchCarrierPage:async url=>{calls++;return {html:'<html></html>',finalUrl:url};}}));
+  assert.equal(calls,1);
+ }
+});
+test('voucher redirects cannot turn foreign content into trusted source evidence or loop indefinitely',()=>{
+ assert.equal(voucherRedirectTarget('https://www.gutscheine.at/start','/offers',0),'https://www.gutscheine.at/offers');
+ for(const url of ['https://evil.example/offer','http://www.gutscheine.at/offer','https://user:pass@gutscheine.at/offer','https://www.gutscheine.at:8443/offer'])
+  assert.throws(()=>voucherRedirectTarget('https://www.gutscheine.at/start',url,0));
+ assert.throws(()=>voucherRedirectTarget('https://www.gutscheine.at/start','/again',3));
+});
+test('identical membership titles cannot merge branch or period differences',()=>{
+ const a={id:'a',source:'Membership',brand:'Cafe',title:'1+1 Kaffee',url:'https://example.invalid/offer',address:'Wien 1010',validUntil:'2026-12-20'};
+ assert.equal(dedupeDeals([a,{...a,address:'Wien 1220'},{...a,validUntil:'2026-12-21'}]).length,3);
+ assert.equal(dedupeDeals([a,{...a,qualityScore:99}]).length,1);
+});

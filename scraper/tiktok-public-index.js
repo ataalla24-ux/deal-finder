@@ -13,7 +13,7 @@ const FREE_PLAN_CREDITS = 1_000;
 const REQUEST_INTERVAL_MS = 1_000;
 const allowedHosts = new Set(['www.tiktok.com', 'tiktok.com', 'm.tiktok.com']);
 
-function publicVideoTarget(value) {
+export function publicVideoTarget(value) {
   if (typeof value !== 'string' || value.length > 600) return null;
   try {
     const url = new URL(value);
@@ -96,7 +96,7 @@ export function getFreeSearchBudget({ account, key }, now, queryCount, { starts,
 
 export async function discoverTikTokLinksViaTavily({
   enabled = false, previous = {}, apiKey = '', freePlanConfirmed = false,
-  instagramIndex = undefined, starts, history, verifiedOriginals = [], viennaHandles = [], requireReceipt = false,
+  instagramIndex = undefined, starts, history, verifiedOriginals = [], viennaHandles = [], requireReceipt = false, onIndexRows,
   fetcher = fetch, clock = () => new Date(), sleep = wait,
 } = {}) {
   const now = clock();
@@ -243,6 +243,8 @@ export async function discoverTikTokLinksViaTavily({
     if (instagram) instagram.indexRows = rows.length;
     else attempt.indexRows += rows.length;
     const reportedCredits = search.payload.usage?.credits;
+    onIndexRows?.(rows,{platform:instagram?'instagram':'tiktok',
+      receipt:Number.isSafeInteger(reportedCredits) && reportedCredits>=0 && reportedCredits<=1});
     if (requireReceipt && (!Number.isSafeInteger(reportedCredits) || reportedCredits < 0)) {
       if (instagram) Object.assign(instagram,{status:'missing-credit-receipt',links:[]});
       return {...attempt, status:'missing-credit-receipt', nextRetryAt:new Date(+clock()+DAY_MS).toISOString(),
@@ -280,7 +282,7 @@ export async function discoverTikTokLinksViaTavily({
     // Index result content cannot become deal evidence. Keep exact URLs only.
     if (!instagram && attempt.videoRows) attempt.videoRows.beyondLimit += Math.max(0, rows.length - MAX_RESULTS);
     const matching = new Set();
-    for (const row of rows.slice(0, MAX_RESULTS)) {
+    for (const row of rows) {
       if (instagram) {
         const url = normalizeInstagramTavilyUrl(row?.url);
         if (url && !instagram.links.includes(url)) instagram.links.push(url);

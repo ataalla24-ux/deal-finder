@@ -65,7 +65,7 @@ if (process.argv[2] === '--replay') {
   }
   try {
     cpSync(join(root, 'scraper'), join(dir, 'scraper'), { recursive: true });
-    for (const name of ['sentry', 'node_modules', 'package.json']) symlinkSync(join(root, name), join(dir, name));
+    for (const name of ['sentry', 'node_modules', 'package.json', 'scripts']) symlinkSync(join(root, name), join(dir, name));
     mkdirSync(join(dir, 'docs'));
     const rotation = replay('rotation', 4);
     const stats = rotation.diagnostics.sourceStats;

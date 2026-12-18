@@ -4,6 +4,7 @@ import '../sentry/instrument.mjs';
 // Breiter Intake für Instagram-Angebote zu Essen & Getränken
 // ============================================
 
+import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
 import fs from 'fs';
@@ -149,6 +150,83 @@ function getEmoji(category, type, text) {
   return type === 'gratis' ? '🎁' : '🍽️';
 }
 
+function normalizeCandidate(raw,target,kind) {
+  const offer = kind === 'agent' ? {...raw,discovery_target:target.url} : {
+    provider_name: raw.ownerUsername || 'Instagram',
+    product_type: raw.title,
+    location: '',
+    times: '',
+    participation_conditions: raw.description,
+    offer_type: raw.description,
+    post_url: raw.url,
+    owner_username: raw.ownerUsername,
+    post_date: '',
+    discovery_target: target.url,
+    discovery_method: raw.discoveryMethod,
+  };
+  const providerName = normalizeText(offer.provider_name) || 'Instagram';
+  const productType = normalizeText(offer.product_type);
+  const location = normalizeText(offer.location);
+  const times = normalizeText(offer.times);
+  const conditions = normalizeText(offer.participation_conditions);
+  const offerTypeText = normalizeText(offer.offer_type);
+  const postUrl = normalizeText(offer.post_url);
+  const ownerUsername = normalizeText(offer.owner_username).replace(/^@/, '').toLowerCase();
+  const reportedPostDate = normalizeText(offer.post_date);
+  const combined = `${providerName} ${productType} ${location} ${times} ${conditions} ${offerTypeText}`;
+
+  if (!postUrl || !isInstagramPostUrl(postUrl)) {
+    return {
+      reason: 'invalid-original-post-url',
+      deal: {
+        title: productType || offerTypeText,
+        brand: providerName,
+        url: postUrl,
+      },
+    };
+  }
+
+  const type = inferType(offerTypeText, `${productType} ${conditions}`);
+  if (type === 'event' || !hasConcreteOfferSignal(combined)) {
+    return {
+      reason: type === 'event' ? 'excluded-giveaway' : 'missing-concrete-offer',
+      deal: { title: productType || offerTypeText, brand: providerName, url: postUrl },
+    };
+  }
+  const category = inferCategory(productType, `${offerTypeText} ${conditions}`);
+  const titleCore = productType || offerTypeText || 'Instagram-Angebot';
+  const title = `${providerName}: ${titleCore}`.slice(0, 140);
+  const description = [offerTypeText, productType, location, times, conditions]
+    .filter(Boolean)
+    .join(' | ')
+    .slice(0, 400);
+
+  return {deal:{
+    id: dealId('food3', providerName, title, postUrl),
+    brand: providerName,
+    title,
+    logo: getEmoji(category, type, `${title} ${description}`),
+    description: description || providerName,
+    type,
+    category,
+    source: 'Firecrawl Food #2',
+    url: postUrl,
+    expires: '',
+    expiresOriginal: times,
+    expiryDisplayText: times,
+    distance: location || 'Ort unklar',
+    hot: type === 'gratis' || type === 'bogo',
+    isNew: true,
+    priority: type === 'gratis' ? 2 : type === 'bogo' ? 3 : 4,
+    votes: 1,
+    qualityScore: type === 'gratis' ? 72 : type === 'bogo' ? 70 : 58,
+    ownerUsername,
+    reportedPostDate,
+    discoveryTarget: normalizeText(offer.discovery_target),
+    discoveryMethod: normalizeText(offer.discovery_method) || 'firecrawl-agent',
+  }};
+}
+
 async function main() {
   console.log('🍔🔥 FIRECRAWL FOOD AGENT #2');
   console.log('='.repeat(40));
@@ -156,8 +234,9 @@ async function main() {
   console.log();
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
+  const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
   const runErrors = [];
-  const rawOffers = [];
+  let rawOffers = 0;
   const sourceStats = [];
   let totalCreditsUsed = 0;
   let completedSources = 0;
@@ -170,6 +249,7 @@ async function main() {
     const skipAgentOnEmptySearch = targetUrl === FOOD_DEALS_HASHTAG;
     try {
       const searchPosts = (await searchFreshInstagramPosts(firecrawl, targetUrl, {
+        onIndexRows: work.index(),
         now: RUN_STARTED_AT,
         limit: 12,
         foodFocus: true,
@@ -177,19 +257,7 @@ async function main() {
       })).filter(isConcreteFirecrawlSearchResult);
       stat.searchCandidates = searchPosts.length;
       if (searchPosts.length > 0 || skipAgentOnEmptySearch) {
-        rawOffers.push(...searchPosts.map((post) => ({
-          provider_name: post.ownerUsername || 'Instagram',
-          product_type: post.title,
-          location: '',
-          times: '',
-          participation_conditions: post.description,
-          offer_type: post.description,
-          post_url: post.url,
-          owner_username: post.ownerUsername,
-          post_date: '',
-          discovery_target: targetUrl,
-          discovery_method: post.discoveryMethod,
-        })));
+        rawOffers += searchPosts.length;
         stat.status = searchPosts.length ? 'completed-search' : 'completed-search-empty';
         stat.rawCandidates = searchPosts.length;
         completedSources += 1;
@@ -198,6 +266,7 @@ async function main() {
         continue;
       }
     } catch (error) {
+      if (error.checkpointFailed) throw error;
       stat.searchError = error.message;
       console.log(`   ${targetUrl} → Search-Warnung: ${error.message}`);
       if (skipAgentOnEmptySearch) {
@@ -226,12 +295,14 @@ async function main() {
       let resultData = result?.data || {};
       if (typeof resultData === 'string') resultData = JSON.parse(resultData);
       const targetOffers = Array.isArray(resultData?.offers) ? resultData.offers : [];
-      rawOffers.push(...targetOffers.map((offer) => ({ ...offer, discovery_target: targetUrl })));
+      work.agent(targetOffers, {url:targetUrl});
+      rawOffers += targetOffers.length;
       stat.status = 'completed';
       stat.rawCandidates = targetOffers.length;
       completedSources += 1;
       console.log(`   ${targetUrl} → ${targetOffers.length} Rohangebote`);
     } catch (error) {
+      if (error.checkpointFailed) throw error;
       stat.status = 'failed';
       stat.error = error.message;
       stat.creditsUsed = Number(error?.creditsUsed || 0);
@@ -243,89 +314,22 @@ async function main() {
     sourceStats.push(stat);
     if (stopAfterTarget) break;
   }
-  console.log(`📦 Rohangebote: ${rawOffers.length}`);
+  console.log(`📦 Rohangebote: ${rawOffers}`);
 
-  const deals = [];
-  const rejected = [];
 
-  for (const offer of rawOffers) {
-    const providerName = normalizeText(offer.provider_name) || 'Instagram';
-    const productType = normalizeText(offer.product_type);
-    const location = normalizeText(offer.location);
-    const times = normalizeText(offer.times);
-    const conditions = normalizeText(offer.participation_conditions);
-    const offerTypeText = normalizeText(offer.offer_type);
-    const postUrl = normalizeText(offer.post_url);
-    const ownerUsername = normalizeText(offer.owner_username).replace(/^@/, '').toLowerCase();
-    const reportedPostDate = normalizeText(offer.post_date);
-    const combined = `${providerName} ${productType} ${location} ${times} ${conditions} ${offerTypeText}`;
-
-    if (!postUrl || !isInstagramPostUrl(postUrl)) {
-      rejected.push({
-        reason: 'invalid-original-post-url',
-        deal: {
-          title: productType || offerTypeText,
-          brand: providerName,
-          url: postUrl,
-        },
-      });
-      continue;
-    }
-
-    const type = inferType(offerTypeText, `${productType} ${conditions}`);
-    if (type === 'event' || !hasConcreteOfferSignal(combined)) {
-      rejected.push({
-        reason: type === 'event' ? 'excluded-giveaway' : 'missing-concrete-offer',
-        deal: { title: productType || offerTypeText, brand: providerName, url: postUrl },
-      });
-      continue;
-    }
-    const category = inferCategory(productType, `${offerTypeText} ${conditions}`);
-    const titleCore = productType || offerTypeText || 'Instagram-Angebot';
-    const title = `${providerName}: ${titleCore}`.slice(0, 140);
-    const description = [offerTypeText, productType, location, times, conditions]
-      .filter(Boolean)
-      .join(' | ')
-      .slice(0, 400);
-
-    deals.push({
-      id: dealId('food3', providerName, title, postUrl),
-      brand: providerName,
-      title,
-      logo: getEmoji(category, type, `${title} ${description}`),
-      description: description || providerName,
-      type,
-      category,
-      source: 'Firecrawl Food #2',
-      url: postUrl,
-      expires: '',
-      expiresOriginal: times,
-      expiryDisplayText: times,
-      distance: location || 'Ort unklar',
-      hot: type === 'gratis' || type === 'bogo',
-      isNew: true,
-      priority: type === 'gratis' ? 2 : type === 'bogo' ? 3 : 4,
-      votes: 1,
-      qualityScore: type === 'gratis' ? 72 : type === 'bogo' ? 70 : 58,
-      ownerUsername,
-      reportedPostDate,
-      discoveryTarget: normalizeText(offer.discovery_target),
-      discoveryMethod: normalizeText(offer.discovery_method) || 'firecrawl-agent',
-    });
-  }
+  const {deals,rejected} = work.drain(normalizeCandidate,sourceStats);
 
   const history = mergeFirecrawlDealHistory(deals, previousOutput.deals, {
+    independentOffers: true,
     now: RUN_STARTED_AT,
   });
   console.log(`🛡️ Fresh history: ${history.retainedPreviousDeals}/${history.previousDeals}; exact duplicates merged: ${history.duplicateCount}`);
   const verifiedDeals = await verifyFirecrawlDeals(history.deals, {
+    ...work.verification,
     sourceKey: 'firecrawl-key2-food',
     now: RUN_STARTED_AT,
   });
-  const verifiedIDs = new Set(verifiedDeals.map((deal) => deal.id));
-  rejected.push(...deals
-    .filter((deal) => !verifiedIDs.has(deal.id))
-    .map((deal) => ({ reason: 'post-verification-rejected', deal })));
+  const workSummary = work.finish(verifiedDeals);
 
   const output = {
     lastUpdated: new Date().toISOString(),
@@ -345,13 +349,14 @@ async function main() {
     finishedAt: new Date(),
     status: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
     outputFile: OUTPUT_PATH,
-    rawCandidates: rawOffers.length,
+    rawCandidates: rawOffers,
     normalizedCandidates: deals.length,
     verifiedCandidates: verifiedDeals.length,
     previousDeals: previousOutput.deals.length,
     acceptedDeals: verifiedDeals.length,
     rejected,
     diagnostics: {
+      work: workSummary,
       agentStatus: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
       creditsUsed: totalCreditsUsed,
       configuredSources: DISCOVERY_URLS.length,

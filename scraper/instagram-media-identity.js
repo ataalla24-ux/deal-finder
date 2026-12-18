@@ -70,8 +70,19 @@ export function sameMediaIdentity(cached, prepared) {
     && cached.ocrText === prepared.ocrText;
 }
 
-function decisionDigest(result) {
-  return digest([result.mediaIdentity.ocr, result.analyzedAt, result.visionImageCount, result.ai]);
+// The encrypted work store reorders object properties canonically. Keep
+// every field (also nested usage counters) bound without depending on order.
+function decisionDigest(result,legacy=false) {
+  const values=[result.mediaIdentity.ocr,result.analyzedAt,result.visionImageCount,result.ai];
+  if (legacy) return digest(values);
+  const canonical=JSON.stringify([...values,result.coverageReceipt],(_,v)=>
+    v && typeof v==='object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v);
+  return createHash('sha256').update(canonical).digest('hex');
+}
+function validDecisionDigest(result) {
+  const value=result.mediaIdentity.decision;
+  return value===decisionDigest(result) || (!Object.hasOwn(result,'coverageReceipt') && value===decisionDigest(result,true));
 }
 
 export function sealMediaDecision(result) {
@@ -82,7 +93,7 @@ export function sealMediaDecision(result) {
 function reusableDecision(cached, config) {
   const ai = cached.ai;
   if (!ai || cached.aiPending || !config.mediaLlmEnabled || !config.mediaLlmModel
-    || cached.mediaIdentity.decision !== decisionDigest(cached)
+    || !validDecisionDigest(cached)
     || !Number.isInteger(cached.visionImageCount) || cached.visionImageCount < 0
     || cached.visionImageCount > (config.mediaVisionEnabled ? config.mediaVisionMaxImagesPerPost : 0)
     || (!cached.visionImageCount && cached.ocrText.length < config.mediaLlmMinOcrChars)
@@ -102,7 +113,8 @@ export function previousMediaAnalysis(fileDigest, cached, config, now) {
   const aiAt = Date.parse(cached.analyzedAt);
   if (!(ocrAt >= +now - DAY_MS && ocrAt <= aiAt && aiAt <= +now)) return null;
   const reusedAi = reusableDecision(cached, config)
-    ? { ai: cached.ai, analyzedAt: cached.analyzedAt, visionImageCount: cached.visionImageCount } : null;
+    ? { ai: cached.ai, analyzedAt: cached.analyzedAt, visionImageCount: cached.visionImageCount,
+      ...(cached.coverageReceipt && {coverageReceipt:cached.coverageReceipt}) } : null;
   if (!cached.ocrText.trim() && !reusedAi) return null;
   return { ocrText: cached.ocrText, ocrAnalyzedAt: cached.ocrAnalyzedAt,
     ocrReused: Boolean(cached.ocrText.trim()), ...(reusedAi && { reusedAi }) };

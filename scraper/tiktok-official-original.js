@@ -115,7 +115,9 @@ export async function inspectApiOriginals({rows, now, prior, client, browserRepo
       let outcome = result.status;
       // Only a dated original counts as processed. Keep failed attempts
       // distinct from verified, expired and non-offer records.
-      row.inspected = outcome === 'old';
+      // Old publication time alone does not establish an expired offer.
+      // Retain the private reference under its existing retry policy.
+      row.inspected = false;
       if (outcome === 'access-denied') client.stopPublic();
       if (result.post) {
         if (row.createTime && row.createTime !== result.post.createTime) {

@@ -1,0 +1,650 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {discoveryCandidateHash} from '../scraper/discovery-work-handoff.js';
+import {buildConfig, runMetaInstagramCollector} from '../scraper/meta-instagram-deals.js';
+import {enrichInstagramGraphMedia} from '../scraper/instagram-media-evidence.js';
+import {fairMediaPackets} from '../scraper/instagram-media-selection.js';
+import {createGraphCheckpoint, graphDiscoveryRecords} from '../scraper/instagram-media-checkpoint.js';
+import {saveDiscoveryState,loadDiscoveryState,discoveryReceiptKey} from '../scraper/discovery-work-state.js';
+
+const now = new Date('2026-12-17T22:00:00Z');
+const at = h=>new Date(+now+h*3600000);
+const cfg = buildConfig({OPENAI_API_KEY:'fake-offline',META_INSTAGRAM_MEDIA_PROCESS_ALL:'1',
+  META_INSTAGRAM_MEDIA_LOCAL_REVIEW:'1',META_INSTAGRAM_MEDIA_OCR_ENABLED:'1',
+  META_INSTAGRAM_MEDIA_LLM_ENABLED:'1',META_INSTAGRAM_MEDIA_VISION_ENABLED:'1',
+  META_INSTAGRAM_MEDIA_VISION_MAX_IMAGES_PER_POST:'2',META_INSTAGRAM_MEDIA_MAX_ASSETS_PER_POST:'4',
+  META_INSTAGRAM_MEDIA_OCR_CONCURRENCY:'2'},now);
+const row = (n,caption='Unser Kaffee im Wiener Café')=>({
+  item:{id:String(n),username:'cafe',caption,timestamp:at(-1).toISOString(),
+    media_type:'IMAGE',media_url:'https://cdninstagram.com/media/'+n,
+    permalink:'https://www.instagram.com/p/Wien'+n+'/'},
+  context:{sourceType:'account',sourceName:'@cafe',account:{username:'cafe',accountType:'merchant',category:'food'}},
+});
+const rows = count => Array.from({length:count},(_,i)=>row(1000+i));
+const sample = (ocrText='1+1 gratis Kaffee in Wien')=>({
+  ocrText,imageCount:1,assetCount:1,availableAssetCount:1,downloadAttempts:1,errors:[],warnings:[],
+  visionImages:['data:image/jpeg;base64,QQ=='],
+});
+const negative = {isDeal:false,confidence:.99,offerText:'',locationText:'',validityText:'',exclusion:'generic-content'};
+const reply = (val=negative)=>Response.json({output_text:JSON.stringify(val),status:'completed',
+  usage:{input_tokens:7,output_tokens:2,total_tokens:9}});
+const run = (entries,opts={},time=now)=>enrichInstagramGraphMedia(entries,cfg,time,{
+  prioritizeOffers:true,tools:{tesseract:true},analyzeItem:async()=>sample(),
+  openAiFetchImpl:async()=>reply(),mediaFetchImpl:assert.fail,evidenceReason:()=> 'no-concrete-offer',...opts});
+const memory = (previous=null)=>{
+  let state=previous;
+  return {load:()=>state, save:p=>{state=structuredClone(p);},start:()=>createGraphCheckpoint({
+    now,previous:state,owner:'offline',save:p=>{state=structuredClone(p);}})};
+};
+const outcomes = r => r.entries.map(entry=>({entry,outcome:{deal:null,rejection:'no-concrete-offer'}}));
+
+test('every packet reserves positions for old, urgent, first-read and diverse sources',()=>{
+  const data=rows(130);
+  data.forEach((e,i)=>{
+    if (i<100) e.mediaLastAttemptAt=at(-1).toISOString();
+    if (i>106) e.mediaQueuedAt=at(-120).toISOString();
+    if (i>112) e.item.timestamp=at(-163).toISOString();
+    if (i===85) e.item.username='other';
+  });
+  const result=fairMediaPackets(data,now);
+  assert.equal(new Set(result).size,130);
+  assert.ok(result.slice(0,8).some(r=>r.item.username==='other'));
+  for (const offset of [0,16]) {
+    const packet=result.slice(offset,offset+16);
+    assert.ok(packet.some(r=>r.mediaQueuedAt));
+    assert.ok(packet.some(r=>r.item.timestamp===at(-163).toISOString()));
+    assert.ok(packet.some(r=>!r.mediaLastAttemptAt));
+  }
+});
+
+test('one rejected image and one invalid metered result never release or block the next valid case',async()=>{
+  for (const bad of [()=>Response.json({error:{code:'invalid_image',message:'secret'}},{status:400}),()=>reply({wrong:'secret'})]) {
+    let calls=0;
+    const r=await run(rows(23),{openAiFetchImpl:async()=>++calls===1?bad():reply()});
+    assert.equal(r.report.aiCalls,23);
+    assert.equal(r.report.itemErrors,1);
+    assert.equal(r.report.aiCircuit,null);
+    assert.equal(r.backlog.length,1);
+    assert.equal(r.report.textScreen.calls,0);
+    assert.doesNotMatch(JSON.stringify(r),/secret/);
+    const later=await run([],{backlog:r.backlog,cache:r.cache,openAiFetchImpl:assert.fail},at(1));
+    assert.equal(later.report.aiCalls,0);
+    assert.equal(later.backlog.length,1);
+  }
+});
+test('a Retry-After wins over an image-specific error, consecutive attempts do not shift the deadline',async()=>{
+  const r=await run(rows(20),{openAiFetchImpl:async()=>Response.json({error:{code:'invalid_image'}},
+    {status:400,headers:{'retry-after':'14400'}})});
+  assert.equal(r.report.aiCalls,1);
+  assert.equal(r.report.analyzed,20);
+  assert.ok(Date.parse(r.report.aiCircuit.retryAt)>=+at(4));
+  const later=await run([row(2222)],{cache:r.cache,backlog:r.backlog,openAiFetchImpl:assert.fail},at(1));
+  assert.equal(later.report.aiCalls,0);
+  assert.equal(later.report.analyzed,1);
+  assert.equal(later.report.aiCircuit.retryAt,r.report.aiCircuit.retryAt);
+});
+test('uncertain paid delivery remains open across restart without resending the same item',async()=>{
+  const first=await run(rows(3),{openAiFetchImpl:async()=>{throw new Error('test network reset');}});
+  assert.equal(first.report.aiCalls,1);
+  assert.equal(first.report.unconfirmedRequests,1);
+  const later=await run([],{backlog:first.backlog,cache:first.cache},at(1));
+  assert.equal(later.report.aiCalls,2);
+  assert.equal(later.report.unconfirmedRequests,1);
+  assert.equal(later.backlog.length,1);
+});
+test('saved OCR can close a matched editorial photo locally, but a bare notice cannot hide a separate image offer',async()=>{
+  const caption='Wir bleiben in der Winterpause wegen Umbau bis Montag geschlossen.';
+  const r=await run([row(11,caption),row(12,caption)],{
+    analyzeItem:async item=>item.id==='11'?sample(caption):sample('1+1 Pizza gratis in Wien'),
+    openAiFetchImpl:async()=>Response.json({error:{code:'rate_limit_exceeded'}},{status:429})});
+  assert.equal(r.report.localReview.closedBeforeOcr,0);
+  assert.equal(r.report.localReview.closedAfterOcr,1);
+  assert.equal(r.report.analyzed,2);
+  const r2=await run([row(11,caption)],{cache:{11:{...r.cache[11],aiPending:true}},localOnly:true,
+    openAiFetchImpl:assert.fail,analyzeItem:assert.fail});
+  assert.equal(r2.report.savedOcrScreened,1);
+  assert.equal(r2.report.localReview.closedBeforeOcr,1);
+  assert.equal(r2.report.aiCalls,0);
+  const r3=await run([row(11,caption+' Aber 1+1 Kaffee!')],{cache:{11:{...r.cache[11],aiPending:true}},localOnly:true});
+  assert.equal(r3.report.localReview.closed,0);
+});
+test('unreadable image, sampled reel and partial original remain explicitly incomplete',async()=>{
+  const entries=rows(3);
+  entries[1].item.media_type='VIDEO';
+  const r=await run(entries,{analyzeItem:async item=>({...sample(),partialOriginal:item.id==='1002'}),
+    classifyOcr:async input=>({...negative,exclusion:'generic-content'})});
+  assert.equal(r.report.coverageGaps['video-or-audio-unsampled'],1);
+  assert.equal(r.report.coverageGaps['partial-original'],1);
+  assert.equal(r.backlog.length,2);
+  const unreadable=await run([row(111)],{openAiFetchImpl:async()=>reply({...negative,exclusion:'unreadable'})});
+  assert.equal(unreadable.backlog.length,1);
+  assert.equal(unreadable.report.coverageGaps['uncertain-model'],1);
+});
+test('interrupted model request retains identity and restarts other rows with an encrypted local checkpoint',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'ig-resume-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const settings={root,key:'aa'.repeat(32),now},source='meta-instagram';
+  const save=p=>saveDiscoveryState(source,p,settings),load=()=>loadDiscoveryState(source,settings);
+  const entries=rows(3), first=createGraphCheckpoint({owner:'fixture',now,save});
+  first.intake(entries);
+  first.beforeModel(entries[0],{...sample(),visionImages:undefined});
+  const resumed=createGraphCheckpoint({owner:'fixture-2',now,previous:load(),save});
+  const state=resumed.resume();
+  const r=await run([],{...state,checkpoint:resumed});
+  assert.equal(r.report.aiCalls,2);
+  assert.equal(r.report.unconfirmedRequests,1);
+  resumed.resolve(r,outcomes(r),new Map());
+  assert.equal(load().queue.length,1);
+  assert.equal(load().queue[0].reason,'model-receipt-pending');
+  assert.equal(graphDiscoveryRecords(load()).filter(row=>row.status==='excluded').length,2);
+  assert.doesNotMatch(JSON.stringify(graphDiscoveryRecords(load())),/Wien|Kaffee|cdninstagram/);
+});
+test('age-outs never appear as rejected or complete, even across a later run',async()=>{
+  const store=memory(),cp=store.start();
+  const old=row(1234);old.item.timestamp=at(-186).toISOString();
+  cp.intake([old]);
+  const r=await run([],{backlog:[old],checkpoint:cp});
+  assert.equal(r.report.audit.expiredUnattempted,1);
+  cp.resolve(r,outcomes(r),new Map());
+  assert.equal(store.load().queue[0].reason,'age-window-unreviewed');
+  assert.equal(graphDiscoveryRecords(store.load())[0].status,'open');
+  assert.equal(store.start().resume().backlog.length,0);
+});
+test('a failed durable reservation prevents submission, no state loss or synthetic negative',async()=>{
+  const state=memory();
+  let model=0;
+  const cp=createGraphCheckpoint({now,owner:'worker',save:p=>{
+    if (p.inFlight) throw Error('failed checkpoint'); state.save(p);
+  }});
+  cp.intake(rows(1));
+  await assert.rejects(run(rows(1),{checkpoint:cp,openAiFetchImpl:async()=>{model++;return reply();}}),/failed checkpoint/);
+  assert.equal(model,0);
+  assert.equal(state.load().queue.length,1);
+  assert.equal(state.load().inFlight,null);
+});
+test('exact handoff only, non-terminal processing receipts never close a Graph candidate',async()=>{
+  const store=memory(), cp=store.start(),input=row(1234);
+  const deal={id:'meta-ig-1234',title:'Kaffee',url:input.item.permalink};
+  cp.intake([input]);
+  cp.resolve({report:{audit:{}},cache:{},backlog:[]},[{entry:input,outcome:{deal}}],new Map([[deal.id,deal]]));
+  const payload=store.load(),candidate=payload.outbox[0];
+  const key=discoveryReceiptKey(candidate.key,candidate.version);
+  assert.equal(graphDiscoveryRecords(payload)[0].status,'candidate');
+  payload.receipts[key]={key:candidate.key,version:candidate.version,at:now.toISOString(),stage:'queued'};
+  assert.equal(graphDiscoveryRecords(payload)[0].status,'candidate');
+  payload.receipts[key].stage='slack-delivered';
+  payload.receipts[key].candidateHash=discoveryCandidateHash({...deal,title:'changed'});
+  assert.equal(graphDiscoveryRecords(payload)[0].status,'candidate');
+  payload.receipts[key].candidateHash=discoveryCandidateHash(deal);
+  assert.equal(graphDiscoveryRecords(payload)[0].status,'handed-off');
+});
+test('stored-only mode does not contact Graph or Ads, while offline mode also avoids media and AI',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'ig-stored-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const statePath=join(root,'state.json');
+  writeFileSync(statePath,JSON.stringify({mediaBacklog:rows(3)}));
+  for (const offline of [true,false]) {
+    let graph=0,model=0,media=0;
+    const result=await runMetaInstagramCollector({env:{[offline?'META_INSTAGRAM_BACKLOG_ONLY':'META_INSTAGRAM_REPLAY_STORED']:'1'},
+      now,write:false,config:{...cfg,statePath,outputPath:join(root,'pending.json'),
+        graphEvidencePath:join(root,'evidence.json'),instagramAccessToken:'x',instagramUserId:'123',
+        adLibraryToken:'x',hashtags:[],dailyCoverage:false},discoveryStore:memory(),
+      mediaTools:{tesseract:true},analyzeMediaItem:async()=>{media++;return sample();},
+      openAiFetchImpl:async()=>{model++;return reply();},fetchImpl:async()=>{graph++;throw Error('no live calls');}});
+    assert.equal(graph,0); assert.equal(model,offline?0:3); assert.equal(media,offline?0:3);
+    assert.equal(result.report.sources.instagramGraph.fetched,0);
+    assert.equal(result.report.sources.instagramGraph.mediaEvidence.aiCalls,model);
+    assert.equal(result.report.discoveryWork.open,offline?3:0);
+  }
+});
+test('a later carousel panel is read inside the original per-post allowance, never closed from a sample',async()=>{
+  const entry=row(731);
+  const album=rows(6).map(e=>e.item);
+  entry.item.media_type='CAROUSEL_ALBUM';
+  entry.item.children={data:album};
+  const touched=[];
+  const opts={analyzeItem:undefined,tools:{tesseract:true},mediaFetchImpl:async url=>{
+    touched.push(url);return new Response(Uint8Array.of(255,216,1,255,217),{headers:{'content-type':'image/jpeg'}});
+  },execFileImpl:async()=>({stdout:touched.length===6?'Heute Gratis-Kaffee':'Unser Team heißt euch willkommen'})};
+  const first=await run([entry],opts);
+  assert.equal(first.report.aiCalls,0);
+  assert.equal(first.report.downloadAttempts,4);
+  assert.equal(first.report.coverageGaps['carousel-next'],1);
+  assert.equal(first.backlog.length,1);
+  let caption;
+  const next=await run([],{...opts,cache:first.cache,backlog:first.backlog,
+    classifyOcr:async input=>{caption=input.ocrText;return negative;}},at(1));
+  assert.equal(next.report.downloadAttempts,2);
+  assert.deepEqual(touched,album.map(item=>item.media_url));
+  assert.match(caption,/Gratis-Kaffee/);
+  assert.equal(next.report.coverageGaps['carousel-visual-coverage'],1);
+  assert.equal(next.backlog.length,1);
+});
+test('same-byte cached decisions survive a checkpoint, changed media require current evidence',async()=>{
+  const store=memory(),cp=store.start();
+  const entries=[row(23)];
+  const opts={analyzeItem:undefined,tools:{tesseract:true},mediaFetchImpl:async ()=>
+    new Response(Uint8Array.of(255,216,1,255,217),{headers:{'content-type':'image/jpeg'}}),
+  execFileImpl:async()=>({stdout:'Gratis-Kaffee für Privatkunden'})};
+  cp.intake(entries);
+  const first=await run(entries,{...opts,checkpoint:cp});
+  assert.equal(first.report.aiCalls,1);
+  const state=store.start().resume();
+  const next=await run([],{...opts,...state},at(1));
+  assert.equal(next.report.aiCalls,0);
+  assert.equal(next.report.downloadAttempts,0);
+  const changed=row(23);
+  changed.item.media_url+='?sig=changed';
+  const after=await run([changed],{...opts,...state,mediaFetchImpl:async()=>
+    new Response(Uint8Array.of(255,216,2,255,217),{headers:{'content-type':'image/jpeg'}})},at(1));
+  assert.equal(after.report.aiCalls,1);
+  assert.equal(after.report.downloadAttempts,1);
+});
+test('scene changes can displace an evenly spaced sample without increasing the frame count',async()=>{
+  const {framePositions}=await import('../scraper/instagram-media-evidence.js');
+  const sampled=await framePositions(40,4,'video.mp4',cfg,async binary=>{
+    assert.equal(binary,'ffmpeg');return {stderr:'pts_time:2.5 scene\npts_time:27 scene\npts_time:99 invalid'};
+  });
+  assert.deepEqual(sampled,[2.65,15,27.15,35]);
+  assert.deepEqual(await framePositions(40,4,'video.mp4',cfg,async()=>{throw Error('ffmpeg unavailable');}),[5,15,25,35]);
+});
+test('Ad Library checkpoint never retains snapshot credentials and binds decisions to full ad revisions',()=>{
+  const store=memory(),cp=store.start();
+  const first={id:'123',ad_snapshot_url:'https://example.net/?access_token=secret-key',ad_creative_bodies:['Unsere Pizza']};
+  const next={...first,ad_creative_bodies:['Unsere Pizza heute gratis!']};
+  cp.ads([first,next]);
+  cp.resolve({report:{audit:{}},cache:{},backlog:[]},[],new Map(),new Map([[cp.adVersion(first),{rejection:'no-concrete-offer'}]]));
+  assert.equal(store.load().queue.length,2);
+  assert.equal(store.load().queue[1].reason,'ad-received');
+  assert.equal(store.start().resume().backlog.length,0);
+  assert.doesNotMatch(JSON.stringify(store.load()),/secret-key|access_token|ad_snapshot_url/);
+});
+test('the public cache size cannot hide an active encrypted task at intake',async()=>{
+  const {pruneMediaCache}=await import('../scraper/instagram-media-cache.js');
+  const cache=Object.fromEntries(Array.from({length:3333},(_,i)=>[String(i),{analyzedAt:at(-1).toISOString()}]));
+  const ids=new Set(Object.keys(cache));
+  assert.equal(Object.keys(pruneMediaCache(cache,now,7,ids)).length,3000);
+  assert.equal(Object.keys(pruneMediaCache(cache,now,7,ids,true)).length,3333);
+});
+
+function videoFixture({audio=true,duration=130,stamp=0}={}) {
+  const bytes=Buffer.alloc(64,stamp);
+  bytes.write('ftyp',4);
+  const counters={downloads:0,windows:[],ocr:0,peak:0,active:0};
+  const mediaFetchImpl=async url=>{
+    counters.downloads++;
+    return new Response(bytes,{headers:{'content-type':url.endsWith('779')?'video/mp4':'image/jpeg'}});
+  };
+  const execFileImpl=async(binary,args)=>{
+    if (binary==='ffprobe') return {stdout:JSON.stringify({format:{duration},
+      streams:[{codec_type:'video',width:360,height:720},...(audio?[{codec_type:'audio'}]:[])]})};
+    if (binary==='ffmpeg' && args.at(-1)==='-') return {stderr:''};
+    if (binary==='ffmpeg') {
+      writeFileSync(args.at(-1),args.includes('-ss') ? Buffer.from(args[args.indexOf('-ss')+1]) : bytes);
+      return {stdout:''};
+    }
+    assert.equal(binary,'tesseract');
+    counters.active++;
+    counters.peak=Math.max(counters.peak,counters.active);
+    const count=++counters.ocr;
+    await new Promise(resolve=>setImmediate(resolve));
+    counters.active--;
+    return {stdout:count===32?'Gratis-Kaffee für alle Gäste':'Kaffee in Wien'};
+  };
+  const audioWindow=async (source,{audioWindowStart:start,remainingMs})=>{
+    assert.deepEqual(source,bytes);
+    assert.ok(remainingMs>0 && remainingMs<=90000);
+    counters.windows.push(start);
+    return {status:'completed',duration,start,seconds:Math.min(duration-start,60),warnings:[],
+      speech:start===120?'Geheimtipp Gratis-Kaffee, bis 24.12. in der Teststraße':'Hallo Wien'};
+  };
+  const entry=row(779);
+  entry.item.media_type='VIDEO';
+  entry.item.thumbnail_url='https://cdninstagram.com/media/thumbnail';
+  return {entry,counters,opts:{analyzeItem:undefined,tools:{tesseract:true,ffmpeg:true,ffprobe:true},
+    mediaFetchImpl,execFileImpl,audioWindow}};
+}
+
+const videoRun=(rows,opts,time=now,ready=true)=>enrichInstagramGraphMedia(rows,
+  {...cfg,mediaAudioReady:ready,mediaOcrWorkers:4},time,{prioritizeOffers:true,
+    openAiFetchImpl:assert.fail,evidenceReason:()=> 'no-concrete-offer',classifyOcr:async()=>negative,...opts});
+
+test('one local video read covers every four-second interval and speech window without enlarging the vision call',async()=>{
+  const {entry,counters,opts}=videoFixture();
+  let payload;
+  const r=await videoRun([entry],{...opts,classifyOcr:async input=>{payload=input;return negative;}});
+  assert.equal(counters.downloads,1);
+  assert.deepEqual(counters.windows,[0,60,120]);
+  assert.equal(counters.ocr,33);
+  assert.ok(counters.peak>0 && counters.peak<=4);
+  assert.equal(r.report.videoFrames,33);
+  assert.equal(r.report.audioWindows,3);
+  assert.equal(r.report.aiCalls,1);
+  assert.equal(payload.visionImages.length,2);
+  assert.match(payload.ocrText,/Gratis-Kaffee/);
+  assert.match(payload.speech,/Geheimtipp/);
+  assert.doesNotMatch(payload.ocrText,/Geheimtipp/);
+  assert.equal(r.backlog.length,0);
+  assert.equal(r.cache['779'].segments[0].frames.length,33);
+  assert.match(r.cache['779'].segments[0].sha,/^[a-f0-9]{64}$/);
+  assert.ok(r.cache['779'].segments[0].frames.every(frame=>/^[a-f0-9]{64}$/.test(frame.sha)));
+});
+
+test('silence proven by absent track is distinct from an unavailable speech decoder, and renewal reuses exact frame receipts',async()=>{
+  const silent=videoFixture({audio:false,duration:7});
+  const complete=await videoRun([silent.entry],silent.opts,now,false);
+  assert.equal(complete.backlog.length,0);
+  assert.equal(complete.report.audioWindows,0);
+  const {entry,counters,opts}=videoFixture({duration:7});
+  const paused=await videoRun([entry],opts,now,false);
+  assert.equal(paused.backlog.length,1);
+  assert.equal(paused.report.coverageGaps['audio-unavailable'],1);
+  assert.equal(paused.report.aiCalls,0);
+  const stillPaused=await videoRun([],{...opts,cache:paused.cache,backlog:paused.backlog},at(1),false);
+  assert.equal(stillPaused.report.downloadAttempts,0);
+  const restored=await videoRun([],{...opts,cache:paused.cache,backlog:paused.backlog},at(2));
+  assert.equal(restored.report.videoFrames,0);
+  assert.equal(restored.report.audioWindows,1);
+  assert.equal(restored.report.aiCalls,1);
+  assert.equal(restored.backlog.length,0);
+  assert.equal(counters.ocr,4);
+});
+
+test('segmented video resumes the first missing window after a failure, and new bytes invalidate previous receipts',async()=>{
+  for (const changed of [false,true]) {
+    const {entry,opts}=videoFixture();
+    const partial=await videoRun([entry],{...opts,audioWindow:async (bytes,window)=>
+      window.audioWindowStart===60 ? {status:'failed'} : opts.audioWindow(bytes,window)});
+    assert.equal(partial.backlog.length,1);
+    assert.equal(partial.report.aiCalls,0);
+    assert.equal(partial.report.audioWindows,1);
+    assert.equal(partial.cache['779'].segments[0].voice.length,1);
+    const next=videoFixture({stamp:Number(changed)});
+    const resumed=await videoRun([],{...next.opts,cache:partial.cache,backlog:partial.backlog},at(2));
+    assert.deepEqual(next.counters.windows,changed?[0,60,120]:[60,120]);
+    assert.equal(next.counters.ocr,changed?33:0);
+    assert.equal(resumed.report.aiCalls,1);
+    assert.equal(resumed.backlog.length,0);
+  }
+});
+
+test('a clock stop preserves exactly the successful frame prefix and never infers a missing audio track',async t=>{
+  const {inspectVideo}=await import('../scraper/instagram-media-segments.js');
+  const {framePositions}=await import('../scraper/instagram-media-evidence.js');
+  const tempDir=mkdtempSync(join(tmpdir(),'ig-stop-'));
+  t.after(()=>rmSync(tempDir,{recursive:true,force:true}));
+  const file=join(tempDir,'source.mp4');
+  const {opts}=videoFixture({duration:30,audio:false});
+  let elapsed=0,read=0;
+  const options={file,tempDir,index:0,sha:'a'.repeat(64),config:{...cfg,mediaVisionEnabled:false},deadline:100,
+    now,exec:opts.execFileImpl,positionPlan:framePositions,clock:()=>elapsed,ocr:async()=>{read++;return 'Text';}};
+  const first=await inspectVideo({...options,onProgress:()=>{elapsed=101;}});
+  assert.equal(first.state.complete,false);
+  assert.equal(first.state.frames.length,4);
+  elapsed=0;
+  const next=await inspectVideo({...options,prior:first.state});
+  assert.equal(next.state.complete,true);
+  assert.equal(next.newFrames,4);
+  assert.equal(read,8);
+});
+
+test('isolated optional speech windows preserve TikTok defaults and decode only the requested remainder',async t=>{
+  const {analyzeTikTokMedia}=await import('./tiktok-official-media.mjs');
+  const temp=mkdtempSync(join(tmpdir(),'ig-sandbox-'));
+  t.after(()=>rmSync(temp,{recursive:true,force:true}));
+  const source=Buffer.alloc(64);
+  source.write('ftyp',4);
+  const calls=[];
+  const exec=async (cmd,args,opt)=>{
+    calls.push(args);
+    assert.ok(args.includes('--network=none') && args.includes('--read-only') && args.includes('--pull=never'));
+    assert.equal(cmd,'/usr/bin/docker');
+    assert.deepEqual(opt.env,{PATH:'/usr/bin:/bin'});
+    assert.ok(opt.timeout<=8000);
+    if (args.includes('/usr/bin/ffprobe')) return {stdout:JSON.stringify({format:{duration:130},
+      streams:[{codec_type:'video',width:320,height:240},{codec_type:'audio'}]})};
+    if (args.includes('/usr/bin/ffmpeg')) {
+      assert.equal(args[args.indexOf('-ss')+1],'120');
+      assert.equal(args[args.indexOf('-t')+1],'10');
+      assert.equal(args[args.indexOf('-map')+1],'0:a:0');
+      return {stdout:''};
+    }
+    assert.ok(args.includes('/whisper-cli'));
+    return {stdout:'Heute gratis'};
+  };
+  for (const audioWindowStart of [-1,1,1.2,NaN]) {
+    assert.equal((await analyzeTikTokMedia(source,{temp,exec,audioWindowStart,remainingMs:8000})).status,'failed');
+  }
+  assert.equal(calls.length,0);
+  const res=await analyzeTikTokMedia(source,{temp,exec,audioWindowStart:120,remainingMs:8000});
+  assert.equal(calls.length,3);
+  assert.deepEqual(res,{frames:0,ocr:'',duration:130,start:120,seconds:10,speech:'Heute gratis',status:'completed',warnings:[]});
+});
+
+test('mixed carousel continuation reviews all panels in bounded groups, a changed panel restarts the check',async()=>{
+  for (const changed of [false,true]) {
+    const {entry:video,opts}=videoFixture({duration:10});
+    const album=row(789);
+    album.item.media_type='CAROUSEL_ALBUM';
+    album.item.children={data:[video.item,...rows(5).map(e=>e.item)]};
+    let r=await videoRun([album],opts);
+    assert.equal(r.report.downloadAttempts,4);
+    assert.equal(r.report.aiCalls,0);
+    r=await videoRun([],{...opts,cache:r.cache,backlog:r.backlog},at(1));
+    assert.deepEqual(r.cache['789'].panels.reviewed,[4,5]);
+    const next=changed?videoFixture({stamp:7,duration:10}).opts:opts;
+    r=await videoRun([],{...next,cache:r.cache,backlog:r.backlog},at(2));
+    if (changed) {
+      assert.equal(r.report.aiCalls,0);
+      assert.equal(r.backlog.length,1);
+      assert.ok(r.backlog[0].mediaRetry);
+      continue;
+    }
+    assert.equal(r.report.downloadAttempts,2);
+    assert.equal(r.report.videoFrames,0);
+    assert.deepEqual(r.cache['789'].panels.reviewed,[4,5,0,1]);
+    r=await videoRun([],{...opts,cache:r.cache,backlog:r.backlog},at(3));
+    assert.equal(r.report.downloadAttempts,2);
+    assert.equal(r.report.aiCalls,1);
+    assert.equal(r.cache['789'].panels.reviewed.length,6);
+    assert.equal(r.backlog.length,0);
+  }
+});
+
+test('encrypted canonical serialization preserves valid receipts but cannot authorize edited model or coverage fields',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'ig-ordered-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const {entry,opts}=videoFixture({duration:12});
+  const first=await videoRun([entry],{...opts,classifyOcr:undefined,openAiFetchImpl:async()=>reply()});
+  const {segments,speech,...summary}=first.cache['779'];
+  assert.equal(summary.coverageReceipt.videos,1);
+  const settings={root,key:'aa'.repeat(32),now};
+  saveDiscoveryState('meta-instagram',{summary},settings);
+  const restored=loadDiscoveryState('meta-instagram',settings).summary;
+  assert.notDeepEqual(Object.keys(summary.ai),Object.keys(restored.ai));
+  const cached=await videoRun([videoFixture().entry],{...opts,cache:{779:restored}},at(1));
+  assert.equal(cached.report.aiCalls,0);
+  assert.equal(cached.report.downloadAttempts,0);
+  assert.equal(cached.backlog.length,0);
+  for (const change of [{ai:{...restored.ai,usage:{...restored.ai.usage,inputTokens:0}}},
+      {coverageReceipt:{...restored.coverageReceipt,videos:3}}]) {
+    const changed=await videoRun([videoFixture().entry],{...opts,cache:{779:{...restored,...change}}},at(1));
+    assert.equal(changed.report.aiCalls,1);
+  }
+});
+
+test('a transcript alone never becomes a date, an address or an accepted offer',async()=>{
+  const {entry,opts}=videoFixture();
+  const result=await videoRun([entry],{...opts,classifyOcr:async ()=>({...negative,isDeal:true,
+    offerText:'Geheimtipp Gratis-Kaffee',locationText:'Teststraße',validityText:'24.12.',exclusion:'none'})});
+  assert.equal(result.report.aiAccepted,0);
+  assert.equal(result.backlog.length,1);
+  const {offerText,locationText,validityText}=result.cache[779].ai;
+  assert.deepEqual([offerText,locationText,validityText],['','','']);
+});
+
+test('all OCR and speech segments are screened before excerpting, late conditions reach the model and negatives stay open',async()=>{
+  const {entry,opts}=videoFixture({duration:185});
+  let modelInput,frame=0;
+  const long='Die Hausgeschichte aus der Küche und der Kaffeerösterei. '.repeat(11);
+  const exec=opts.execFileImpl;
+  const sampledAt=new Map();
+  const r=await videoRun([entry],{...opts,
+    execFileImpl:async(cmd,args)=>{
+      if (cmd==='ffmpeg' && args.includes('-ss')) sampledAt.set(args.at(-1),Number(args[args.indexOf('-ss')+1]));
+      if (cmd!=='tesseract') return exec(cmd,args);
+      frame++;
+      // The four parallel workers can finish in any order. Bind our fixture
+      // to the actual seek time of the source frame, never callback order.
+      const second=sampledAt.get(args[0].replace(/\.ocr\.png$/,''));
+      assert.ok(Number.isFinite(second));
+      return {stdout:second>182?'Kaffee 1+1 gratis nur heute bis 17 Uhr in Wien.':second+' '+long};
+    },
+    audioWindow:async(bytes,{audioWindowStart:start})=>({status:'completed',duration:185,start,
+      seconds:Math.min(60,185-start),speech:start===180 ? 'Nur bei Abholung, zweiter Kaffee gratis bis 17 Uhr.' : start+' '+long}),
+    classifyOcr:async input=>{modelInput=input;return negative;}});
+  assert.equal(frame,47);
+  assert.match(modelInput.ocrText.slice(0,1600),/Kaffee 1\+1 gratis nur heute bis 17 Uhr/);
+  assert.match(modelInput.speech,/Nur bei Abholung/);
+  assert.ok(modelInput.ocrText.length+modelInput.speech.length<=3000);
+  assert.ok(r.cache[779].evidenceWindows.visual.some(v=>v.at>180));
+  assert.ok(r.cache[779].evidenceWindows.speech.some(v=>v.start===180));
+  assert.equal(r.cache[779].reviewGap,'truncated-text');
+  assert.equal(r.backlog.length,1);
+});
+
+test('one exceptionally long original is filtered before the configured OCR cap',async()=>{
+  let modelInput;
+  const long='Ein Blick in die Küche unseres Teams. '.repeat(220)+'Nur bis 19.12. gibt es Gratis-Kaffee mit dem Code Stern.';
+  const r=await run([row(319)],{analyzeItem:undefined,tools:{tesseract:true},mediaFetchImpl:async()=>
+    new Response(Uint8Array.of(255,216,1,255,217),{headers:{'content-type':'image/jpeg'}}),
+    execFileImpl:async()=>({stdout:long}),classifyOcr:async input=>{modelInput=input;return negative;}});
+  assert.match(modelInput.ocrText.slice(0,1600),/Gratis-Kaffee mit dem Code Stern/);
+  assert.equal(r.cache[319].truncatedText,true);
+  assert.equal(r.cache[319].reviewGap,'truncated-text');
+  assert.equal(r.backlog.length,1);
+});
+
+test('public compatibility view never stores newly received URLs, per-frame text or model responses from private work',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'ig-compatibility-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const statePath=join(root,'state.json'),store=memory(),cp=store.start();
+  const entry=row(230);
+  entry.item.media_url+='?sig=private-url';
+  cp.intake([entry]);
+  const options={env:{META_INSTAGRAM_REPLAY_STORED:'1'},now,write:false,
+    config:{...cfg,statePath,outputPath:join(root,'pending.json'),graphEvidencePath:join(root,'evidence.json'),
+      instagramAccessToken:'x',instagramUserId:'123',hashtags:[],dailyCoverage:false},discoveryStore:store,
+    mediaTools:{tesseract:true},analyzeMediaItem:async()=>sample('private text in this image'),
+    openAiFetchImpl:async()=>reply({...negative,exclusion:'unreadable'}),fetchImpl:assert.fail};
+  const r=await runMetaInstagramCollector(options);
+  assert.equal(r.state.mediaBacklog[0].item.id,'230');
+  assert.equal(r.state.mediaEvidence['230'].privateWork,true);
+  assert.doesNotMatch(JSON.stringify([r.state,r.report,r.graphEvidence]),/private-url|private text|offerText/);
+  assert.match(JSON.stringify(store.load()),/private-url/);
+  assert.match(JSON.stringify(store.load()),/private text/);
+  writeFileSync(statePath,JSON.stringify(r.state));
+  const resumed=await runMetaInstagramCollector({...options,now:at(1),analyzeMediaItem:assert.fail,openAiFetchImpl:assert.fail});
+  assert.equal(resumed.report.sources.instagramGraph.mediaEvidence.aiCalls,0);
+  assert.equal(resumed.report.discoveryWork.open,1);
+});
+
+test('a provider hold permits local gallery and video work, then resumes under the same media receipts',async()=>{
+  const {entry,opts}=videoFixture({duration:12});
+  const first=await videoRun([entry],{...opts,
+    modelCircuit:{haltBatch:true,retryAt:at(1).toISOString(),code:'rate_limit_exceeded'}});
+  assert.equal(first.report.aiCalls,0);
+  assert.equal(first.report.videoFrames,4);
+  assert.equal(first.report.audioWindows,1);
+  assert.equal(first.backlog.length,1);
+  const resumed=await videoRun([],{...opts,cache:first.cache,backlog:first.backlog},at(2));
+  assert.equal(resumed.report.videoFrames,0);
+  assert.equal(resumed.report.audioWindows,0);
+  assert.equal(resumed.report.aiCalls,1);
+  assert.equal(resumed.backlog.length,0);
+});
+
+test('retryable tool failure during video analysis is retried only after the recorded deadline',async()=>{
+  const {entry,opts}=videoFixture({duration:10});
+  const store=memory(),cp=store.start();
+  cp.intake([entry]);
+  const first=await videoRun([entry],{...opts,checkpoint:cp,
+    tools:{tesseract:true,ffprobe:false,ffmpeg:false}});
+  cp.resolve(first,outcomes(first),new Map());
+  assert.equal(first.report.aiCalls,0);
+  const state=store.start().resume();
+  const early=await videoRun([],{...opts,...state},at(.5));
+  assert.equal(early.report.downloadAttempts,0);
+  const later=await videoRun([],{...opts,...state},at(2));
+  assert.equal(later.report.aiCalls,1);
+  assert.equal(later.backlog.length,0);
+});
+
+test('model reservation and result bypass the local checkpoint interval, including back-to-back calls',async()=>{
+  const local=memory(),replica=memory(),phases=[];
+  const cp=createGraphCheckpoint({owner:'fixture',now,save:local.save,onSaved:({phase,force})=>{
+    phases.push([phase,force]);
+    if (!force) return {published:false,reason:'checkpoint-interval'};
+    replica.save(local.load());
+    return {published:true};
+  }});
+  const entries=rows(3);
+  cp.intake(entries);
+  let calls=0;
+  const r=await run(entries,{checkpoint:cp,openAiFetchImpl:async()=>{
+    assert.ok(replica.load().inFlight);
+    assert.equal(replica.load().queue.filter(row=>row.reason==='model-returned').length,calls);
+    calls++;
+    return reply();
+  }});
+  assert.equal(calls,3);
+  assert.equal(r.report.aiCalls,3);
+  assert.equal(replica.load().inFlight,null);
+  assert.deepEqual(phases.filter(([,force])=>force).map(([phase])=>phase),
+    Array.from({length:3},()=>['before-model','after-model']).flat());
+  assert.ok(phases.some(([phase,force])=>phase==='intake'&&!force));
+  assert.ok(phases.some(([phase,force])=>phase==='packet'&&!force));
+});
+
+test('a failed source guard or skipped force write stops model admission but retains the entire local queue',async()=>{
+  for (const fail of ['before-model','after-model','interval']) {
+    const local=memory(),replica=memory(),entries=rows(4);
+    const cp=createGraphCheckpoint({owner:'fixture',now,save:local.save,onSaved:({phase,force})=>{
+      if (fail==='interval' && force) return {published:false,reason:'checkpoint-interval'};
+      if (fail===phase) throw Error('private remote source failure');
+      replica.save(local.load());
+      return {published:true};
+    }});
+    cp.intake(entries);
+    let calls=0;
+    const r=await run(entries,{checkpoint:cp,openAiFetchImpl:async()=>{calls++;return reply();}});
+    assert.equal(calls,fail==='after-model'?1:0);
+    assert.equal(r.report.aiCalls,calls);
+    assert.equal(r.report.status,'degraded');
+    assert.equal(r.report.modelHold,'checkpoint-publication-failed');
+    assert.equal(r.report.analyzed,4);
+    assert.doesNotMatch(JSON.stringify(r.report),/private remote/);
+    const summary=cp.resolve(r,outcomes(r),new Map());
+    assert.equal(summary.publicationFailed,true);
+    assert.equal(local.load().queue.length,4-calls);
+    if (fail==='after-model') {
+      // Simulate a runner disappearing before the workflow's always step.
+      // Only the remote reservation survives, not the local model outcome.
+      assert.ok(replica.load().inFlight);
+      const restored=replica.start();
+      const retry=await run([],{...restored.resume(),checkpoint:restored});
+      assert.equal(retry.report.unconfirmedRequests,1);
+      assert.equal(retry.report.aiCalls,3);
+      restored.resolve(retry,outcomes(retry),new Map());
+      assert.equal(replica.load().queue.length,1);
+      assert.equal(replica.load().queue[0].reason,'model-receipt-pending');
+    } else {
+      assert.ok(local.load().inFlight);
+      assert.equal(local.load().inFlight.owner,'fixture');
+      assert.equal(local.load().queue.filter(x=>x.reason==='model-receipt-pending').length,1);
+    }
+  }
+});

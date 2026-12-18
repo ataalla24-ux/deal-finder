@@ -1,0 +1,323 @@
+// Private discovery state only. The caller supplies the authenticated store.
+// A durable observation, an interpretation, and a delivery receipt are three
+// different things. No queue entry is a publication decision.
+import { createHash } from 'node:crypto';
+import { discoveryCandidateHash } from './discovery-work-handoff.js';
+import { discoveryContentHash, discoveryReceiptKey } from './discovery-work-state.js';
+import { storedItem, storedContext } from './instagram-media-backlog.js';
+
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const keyOf = row => discoveryReceiptKey(row.key,row.version);
+const source = 'meta-instagram';
+const id = entry => String(entry?.item?.id || '');
+const snapshot = entry => ({
+  item: storedItem(entry.item), context: storedContext(entry.context),
+  ...(entry.mediaQueuedAt && { mediaQueuedAt:entry.mediaQueuedAt }),
+  ...(entry.mediaLastAttemptAt && { mediaLastAttemptAt:entry.mediaLastAttemptAt }),
+  ...(entry.mediaRetry && { mediaRetry:entry.mediaRetry }),
+});
+
+// Renewable signatures do not define new campaign versions. The actual
+// media cache still requires exact source keys or verified original bytes.
+function revision(item) {
+  const path = url => url ? new URL(url).pathname : null;
+  return [item.id, item.timestamp, item.permalink, item.username, item.caption, item.media_type,
+    path(item.media_url), path(item.thumbnail_url), item.children?.data.map(revision)];
+}
+function identity(entry) {
+  const item = storedItem(entry.item);
+  const version = digest(revision(item));
+  return { key:digest(['instagram',item.id || item.permalink || version]), version };
+}
+export function historicalGraphRecord(entry) {
+  return {...identity(entry),...snapshot(entry)};
+}
+function adIdentity(raw) {
+  const item = Object.fromEntries(['id','page_id','page_name','ad_creation_time','ad_delivery_start_time',
+    'ad_delivery_stop_time','publisher_platforms','target_locations','ad_creative_bodies','ad_creative_link_titles',
+    'ad_creative_link_descriptions','ad_creative_link_captions'].filter(k=>raw?.[k]!=null).map(k=>[k,raw[k]]));
+  item.hadSnapshot = /^https?:\/\//i.test(String(raw?.ad_snapshot_url || ''));
+  const version = discoveryContentHash(item);
+  return {item,version};
+}
+function delivered(row, receipts) {
+  const receipt = receipts?.[keyOf(row)];
+  return receipt?.key === row.key && receipt.version === row.version
+    && ['slack-delivered','review-delivered'].includes(receipt.stage)
+    && Number.isFinite(Date.parse(receipt.at)) && (!row.deal || receipt.candidateHash === discoveryCandidateHash(row.deal));
+}
+export function graphDiscoveryRecords(payload) {
+  const records = new Map();
+  for (const row of [...Object.values(payload?.decisions || {}), ...(payload?.outbox || []), ...(payload?.queue || [])]) {
+    const {key,version,firstSeenAt,lastSeenAt,reviewedAt,status,reason} = row;
+    const terminal = status === 'candidate' && delivered(row, payload.receipts);
+    records.set(keyOf(row), {key,version,firstSeenAt,lastSeenAt,reviewedAt,
+      status: terminal ? 'handed-off' : status, reason: terminal ? 'delivered' : reason});
+  }
+  for (const receipt of Object.values(payload?.receipts || {})) {
+    if (!delivered(receipt,payload.receipts) || records.has(keyOf(receipt))) continue;
+    const {key,version,at,firstSeenAt} = receipt;
+    records.set(keyOf(receipt),{key,version,firstSeenAt,lastSeenAt:at,status:'handed-off',reason:'delivered'});
+  }
+  return [...records.values()];
+}
+
+const closedReasons = new Set(['non-vienna-location','self-syndicated-deal','source-owner-mismatch',
+  'expired','non-public-offer','vorteilsclub']);
+const ambiguousReasons = new Set(['missing-text','general-recommendation','no-concrete-offer',
+  'missing-vienna-evidence','media-ai-required-for-ocr-offer','media-ai-required-for-combined-offer']);
+
+export function createGraphCheckpoint({ previous, now, save, owner, onSaved }) {
+  if (previous != null && (previous.version !== 1 || previous.source !== source
+      || !Array.isArray(previous.queue) || !Array.isArray(previous.outbox)
+      || !previous.receipts || Array.isArray(previous.receipts) || typeof previous.receipts !== 'object'))
+    throw new Error('Invalid Instagram discovery checkpoint');
+  const at = now.toISOString();
+  const index = list => {
+    const rows = new Map();
+    for (const row of list || []) {
+      if (!/^[a-f0-9]{64}$/.test(row?.key) || !/^[a-f0-9]{64}$/.test(row?.version)
+        || !Number.isFinite(Date.parse(row.firstSeenAt)) || rows.has(keyOf(row)))
+        throw new Error('Invalid Instagram discovery version');
+      rows.set(keyOf(row),row);
+    }
+    return rows;
+  };
+  const queue = index(previous?.queue), outbox = index(previous?.outbox), decisions = index(Object.values(previous?.decisions || {}));
+  const receipts = previous?.receipts || {};
+  let mediaCache = previous?.mediaCache || {};
+  const interrupted = previous?.inFlight;
+  if ((interrupted && !queue.has(keyOf(interrupted))) || [...outbox.keys()].some(token=>queue.has(token)))
+    throw new Error('Inconsistent Instagram checkpoint');
+  const historicalIds=new Set([...queue.values()].filter(r=>r.historicalMedia).map(id));
+  const initial = new Set([...queue.keys(),...outbox.keys()]);
+  const added = new Set();
+  let received = 0, repeated = 0;
+  const receiptPending = new Set(previous?.receiptPending || []);
+  if (interrupted) receiptPending.add(keyOf(interrupted));
+  let inFlight = null;
+  let mediaHoldUntil = previous?.mediaHoldUntil || null;
+  if (mediaHoldUntil && !Number.isFinite(Date.parse(mediaHoldUntil))) throw new Error('Invalid Instagram media deadline');
+  if (Date.parse(mediaHoldUntil)<=+now) mediaHoldUntil = null;
+  let hold = previous?.hold || null;
+  if (hold && !Number.isFinite(Date.parse(hold.retryAt))) throw new Error('Invalid Instagram provider deadline');
+  if (hold && Date.parse(hold.retryAt) <= +now) hold = null;
+  const stage = entry => {
+    const ref = identity(entry);
+    const token = keyOf(ref);
+    const prior = queue.get(token) || outbox.get(token) || decisions.get(token);
+    const row = {...prior, ...ref, firstSeenAt:prior?.firstSeenAt || receipts[token]?.firstSeenAt || (Date.parse(entry.mediaQueuedAt)<=+now ? entry.mediaQueuedAt : at),
+      lastSeenAt:prior?.historicalMedia ? prior.lastSeenAt : at,status:'open',reason:prior?.reason || 'received',...snapshot(entry)};
+    delete row.deal;
+    return row;
+  };
+  const priorVersions = new Map();
+  for (const [token,row] of [...queue,...outbox]) priorVersions.set(row.key,token);
+  const observe = row => {
+    received++;
+    const token=keyOf(row);
+    if (initial.has(token) || added.has(token) || decisions.has(token) || receipts[token]) repeated++;
+    const priorToken=priorVersions.get(row.key);
+    if (priorToken && priorToken!==token) {
+      // Retain the old material for reconciliation, but never offer an
+      // earlier price/venue as an active handoff for a changed original.
+      const prior=queue.get(priorToken) || outbox.get(priorToken);
+      if (prior) {
+        queue.set(priorToken,{...prior,status:'open',reason:'version-changed'});
+        outbox.delete(priorToken);
+      }
+    }
+    priorVersions.set(row.key,token);
+    if (!initial.has(token)) added.add(token);
+    outbox.delete(token);
+    decisions.delete(token);
+    queue.set(token,row);
+  };
+  function register(entries) {
+    for (const entry of entries) {
+      const row = stage(entry);
+      const token = keyOf(row);
+      if (row.item.id && !row.mediaQueuedAt) row.mediaQueuedAt = row.firstSeenAt;
+      if (receiptPending.has(token)) row.reason = 'model-receipt-pending';
+      observe(row);
+    }
+  }
+  let failed = false, publicationFailed = false;
+  const commit = (phase='packet') => {
+    if (failed) throw new Error('Instagram checkpoint unavailable');
+    const payload = { ...previous,version:1,source,owner,updatedAt:at,queue:[...queue.values()],
+      outbox:[...outbox.values()],decisions:Object.fromEntries(decisions),receipts,hold,mediaHoldUntil,
+      inFlight,receiptPending:[...receiptPending],mediaCache,
+      counts:{opening:initial.size,received,repeated,added:added.size,pending:queue.size,awaitingDelivery:outbox.size,
+        closed:initial.size+added.size-queue.size-outbox.size} };
+    try {
+      save(payload);
+    } catch (error) {
+      failed=true;
+      throw error;
+    }
+    // A disconnected publisher may already have committed this reservation.
+    // Keep local work for the final recovery step. No more model submissions
+    // are admitted until the exact state can be reconciled in a new run.
+    if (publicationFailed) return false;
+    const force=phase==='before-model' || phase==='after-model';
+    try {
+      const result=onSaved?.({source,now,phase,force,counts:{queue:queue.size,outbox:outbox.size,decisions:decisions.size}});
+      if (result===false || (result?.published===false && (force || result.reason!=='checkpoint-interval'))) publicationFailed=true;
+    } catch {publicationFailed=true;}
+    return !publicationFailed;
+  };
+  function capture(entry, evidence, reason) {
+    const row = stage(entry);
+    const token = keyOf(row);
+    if (evidence && !entry.mediaRetry) delete row.mediaRetry;
+    if (evidence && !entry.mediaLastAttemptAt && !row.mediaLastAttemptAt) row.mediaLastAttemptAt=at;
+    row.reason = reason;
+    if (evidence) row.evidence = evidence;
+    if (!initial.has(token)) added.add(token);
+    if (Date.parse(evidence?.mediaRetryAt)>(Date.parse(mediaHoldUntil)||0)) mediaHoldUntil=evidence.mediaRetryAt;
+    if (evidence?.aiFailure?.haltBatch && (!hold || Date.parse(hold.retryAt)<Date.parse(evidence.aiFailure.retryAt)))
+      hold = evidence.aiFailure;
+    if (evidence?.aiFailure?.needsReceipt) receiptPending.add(token);
+    queue.set(token,row);
+  }
+  function finish(row, reason, status, deal) {
+    const token = keyOf(row);
+    const {key,version,firstSeenAt,lastSeenAt} = row;
+    const record = {key,version,firstSeenAt,lastSeenAt,reason,status,at,reviewedAt:at};
+    queue.delete(token);
+    if (status === 'candidate' && !delivered({...row,deal},receipts)) {
+      outbox.set(token,{...record,deal});
+      decisions.delete(token);
+    } else {
+      outbox.delete(token);
+      decisions.set(token, status === 'candidate' ? {...record,status:'handed-off',reason:'delivered'} : record);
+    }
+  }
+  for (const row of outbox.values()) if (delivered(row,receipts)) finish(row,'delivered','handed-off');
+  return {
+    get publicationFailed() {return publicationFailed;},
+    historical(entry) {return historicalIds.has(id(entry));},
+    resume() {
+      const cache = Object.assign(Object.create(null),mediaCache), backlog = [];
+      for (const row of queue.values()) {
+        if (row.kind === 'ad' || !row.item?.id || ['age-window-unreviewed','version-changed','metadata-missing','historical-current-proof-required'].includes(row.reason)) continue;
+        const entry = snapshot(row);
+        backlog.push(entry);
+        if (row.evidence) cache[id(entry)] = row.evidence;
+      }
+      return { backlog,cache,hold,mediaHoldUntil };
+    },
+    intake(entries) {
+      if (!entries.length) return;
+      register(entries);
+      commit('intake');
+    },
+    adVersion:raw=>adIdentity(raw).version,
+    ads(rows) {
+      // Snapshot links supplied by Meta can contain API credentials. Keep
+      // just the creative fields and a boolean about link availability.
+      for (const raw of rows) {
+        const {item,version} = adIdentity(raw);
+        const key=digest(['ad',item.id || version]),token=discoveryReceiptKey(key,version);
+        const prior=queue.get(token) || outbox.get(token) || decisions.get(token);
+        observe({key,version,item,kind:'ad',status:'open',reason:'ad-received',firstSeenAt:prior?.firstSeenAt || at,lastSeenAt:at});
+      }
+      if (rows.length) commit('intake');
+    },
+    unconfirmed(entry) { return receiptPending.has(keyOf(identity(entry))); },
+    beforeModel(entry,evidence) {
+      if (publicationFailed) return false;
+      if (inFlight) throw new Error('Concurrent Instagram model submission');
+      inFlight = {...identity(entry),at,owner};
+      capture(entry,{...evidence,aiPending:true},'model-submitted');
+      return commit('before-model');
+    },
+    afterModel(entry,evidence) {
+      if (!inFlight || keyOf(inFlight)!==keyOf(identity(entry))) throw Error('Mismatched Instagram model receipt');
+      capture(entry,evidence,evidence.aiFailure?.needsReceipt ? 'model-receipt-pending' : 'model-returned');
+      inFlight = null;
+      return commit('after-model');
+    },
+    packet(entries) {
+      for (const entry of entries) {
+        const evidence = entry.item._mediaEvidence;
+        if (!evidence) continue;
+        const pending = evidence.aiPending || evidence.aiError || evidence.retryableFailure || evidence.mediaRetryAt;
+        capture(entry,evidence,pending ? 'pending' : 'interpreted');
+      }
+      commit();
+    },
+    resolve(media, decisionsForGraph, published, adDecisions = new Map()) {
+      for (const row of queue.values()) {
+        if (row.kind!=='ad' || row.reason==='version-changed') continue;
+        const outcome=adDecisions.get(row.version);
+        if (!outcome) continue;
+        const target=published.get(outcome.deal?.id);
+        if (target && discoveryCandidateHash(target)===discoveryCandidateHash(outcome.deal))
+          finish(row,'verified-ad','candidate',target);
+        else if (!outcome.deal && outcome.rejection && !/^missing-|^ad-not-started/.test(outcome.rejection)
+            && (row.item.ad_creative_bodies?.length || row.item.ad_creative_link_titles?.length))
+          finish(row,outcome.rejection,'excluded');
+        else row.reason=outcome.rejection || 'ad-evidence-pending';
+      }
+      const pending = new Map(media.backlog.map(entry=>[id(entry),entry]));
+      const local = new Set(media.report.audit.localReviewIds || []);
+      const aged = new Set(media.report.audit.expiredIds || []);
+      const observed = new Set();
+      for (const {entry, outcome} of decisionsForGraph) {
+        const row = stage(entry);
+        const token = keyOf(row);
+        if (observed.has(token) && !outcome.deal) continue;
+        observed.add(token);
+        const evidence = entry.item._mediaEvidence;
+        const next = pending.get(id(entry));
+        const match = next && keyOf(identity(next)) === token;
+        const reason = outcome.rejection;
+        if (inFlight && keyOf(inFlight)===token) {
+          capture(entry,evidence || media.cache[id(entry)],'model-receipt-pending');
+          continue;
+        }
+        const target = outcome.deal && published.get(outcome.deal.id);
+        if (target && discoveryCandidateHash(target) === discoveryCandidateHash(outcome.deal)) {
+          finish(row,'verified-candidate','candidate',target);
+          continue;
+        }
+        let open;
+        if (!id(entry) || !(Date.parse(row.item.timestamp)<=+now)) open = 'metadata-missing';
+        else if (reason==='post-too-old') open = 'age-window-unreviewed';
+        else if (reason==='historical-current-proof-required') open = reason;
+        else if (receiptPending.has(token)) open = 'model-receipt-pending';
+        else if (match || evidence?.reviewGap || evidence?.aiError || evidence?.retryableFailure) {
+          open = evidence?.reviewGap || (next?.mediaRetry ? 'media-retry' : evidence?.aiError ? 'model-error' : 'pending');
+        } else if (outcome.deal) open = 'candidate-handoff-pending';
+        else if (evidence?.localDecision || local.has(createHash('sha256').update(id(entry)).digest('hex'))) {
+          finish(row,'local-evidence','excluded');
+          continue;
+        } else if (evidence?.ai?.isDeal === false && evidence.ai.exclusion !== 'unreadable') {
+          finish(row,'model-'+evidence.ai.exclusion,'excluded');
+          continue;
+        } else if (closedReasons.has(reason)) {
+          finish(row,reason,'excluded');
+          continue;
+        } else open = ambiguousReasons.has(reason) ? 'media-or-evidence-missing' : (reason || 'unresolved');
+        capture(match ? next : entry,evidence || media.cache[id(entry)],open);
+      }
+      for (const row of queue.values()) {
+        if (row.kind==='ad') continue;
+        const hash = createHash('sha256').update(id(row)).digest('hex');
+        if (aged.has(hash) && !observed.has(keyOf(row))) row.reason = 'age-window-unreviewed';
+      }
+      // Complete receipts are reusable only under the caller's ordinary
+      // source, provider and age checks. Keep raw text out of public state.
+      const queued=new Set([...queue.values()].filter(r=>r.evidence && r.reason!=='version-changed').map(id));
+      mediaCache=Object.fromEntries(Object.entries(media.cache || {}).filter(([key])=>!queued.has(key)));
+      commit();
+      return {open:queue.size,candidates:outbox.size,receiptPending:receiptPending.size+Number(!!inFlight),
+        ...(publicationFailed && {publicationFailed:true}),
+        ...(previous?.dec17MediaRecovery && {legacyRecovery:{registered:previous.dec17MediaRecovery.added,
+          existing:previous.dec17MediaRecovery.existing,registeredAt:previous.dec17MediaRecovery.registeredAt}}),
+        agedOpen:[...queue.values()].filter(r=>r.reason==='age-window-unreviewed').length};
+    },
+  };
+}

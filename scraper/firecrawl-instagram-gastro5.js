@@ -4,6 +4,7 @@ import '../sentry/instrument.mjs';
 // Frischer Intake für Gastro-Angebote aus Instagram
 // ============================================
 
+import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { z } from 'zod';
 import fs from 'fs';
@@ -146,6 +147,81 @@ function inferCategory(description) {
   return 'essen';
 }
 
+function normalizeCandidate(raw,target,kind) {
+  const offer = kind === 'agent' ? {...raw,discovery_target:target.url} : {
+    restaurant_name: raw.ownerUsername || 'Instagram Gastro',
+    post_url: raw.url,
+    post_date: '',
+    offer_description: raw.title,
+    offer_type: raw.description,
+    valid_until: '',
+    location: '',
+    owner_username: raw.ownerUsername,
+    discovery_target: target.url,
+    discovery_method: raw.discoveryMethod,
+  };
+  const restaurant = normalizeText(offer.restaurant_name) || 'Instagram Gastro';
+  const postUrl = normalizeText(offer.post_url);
+  const description = normalizeText(offer.offer_description);
+  const offerType = normalizeText(offer.offer_type);
+  const location = normalizeText(offer.location);
+  const validUntil = normalizeValidUntil(offer.valid_until);
+  const postDateRaw = normalizeText(offer.post_date);
+  const ownerUsername = normalizeText(offer.owner_username).replace(/^@/, '').toLowerCase();
+
+  if (looksLikeGiveaway(`${description} ${offerType}`)) {
+    return {
+      reason: 'excluded-giveaway',
+      deal: { title: description || offerType, brand: restaurant, url: postUrl },
+    };
+  }
+  if (!hasConcreteOfferSignal(`${description} ${offerType}`)) {
+    return {
+      reason: 'missing-concrete-offer',
+      deal: { title: description || offerType, brand: restaurant, url: postUrl },
+    };
+  }
+
+  if (!postUrl || !isInstagramPostUrl(postUrl)) {
+    return {
+      reason: 'invalid-original-post-url',
+      deal: {
+        title: description || offerType,
+        brand: restaurant,
+        url: postUrl,
+      },
+    };
+  }
+
+  const type = inferType(offerType, description);
+  const category = inferCategory(`${offerType} ${description}`);
+  const title = `${restaurant}: ${description || offerType || 'Instagram-Angebot'}`.slice(0, 140);
+  const expires = validUntil;
+
+  return {deal:{
+    id: dealId(restaurant, title, postUrl),
+    brand: restaurant,
+    title,
+    description: [description, offerType, location].filter(Boolean).join(' | '),
+    type,
+    category,
+    source: 'Firecrawl Instagram Gastro #5',
+    url: postUrl,
+    expires,
+    expiresOriginal: validUntil,
+    distance: location,
+    hot: true,
+    isNew: true,
+    priority: type === 'gratis' ? 1 : type === 'bogo' ? 2 : 4,
+    votes: 1,
+    qualityScore: 80,
+    ownerUsername,
+    reportedPostDate: postDateRaw,
+    discoveryTarget: normalizeText(offer.discovery_target),
+    discoveryMethod: normalizeText(offer.discovery_method) || 'firecrawl-agent',
+  }};
+}
+
 async function main() {
   console.log('📸🍽️ FIRECRAWL INSTAGRAM GASTRO AGENT #5');
   console.log('='.repeat(48));
@@ -153,8 +229,9 @@ async function main() {
   console.log();
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
+  const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
   const runErrors = [];
-  const rawOffers = [];
+  let rawOffers = 0;
   const sourceStats = [];
   let totalCreditsUsed = 0;
   let completedSources = 0;
@@ -167,6 +244,7 @@ async function main() {
     let stopAfterTarget = false;
     try {
       const posts = await searchFreshInstagramPosts(firecrawl, targetUrl, {
+        onIndexRows: work.index(),
         now: RUN_STARTED_AT,
         limit: 12,
         requireWebResults: searchOnly,
@@ -175,18 +253,7 @@ async function main() {
       const searchPosts = posts.filter(isConcreteFirecrawlSearchResult);
       stat.searchCandidates = searchPosts.length;
       if (searchPosts.length > 0 || searchOnly) {
-        rawOffers.push(...searchPosts.map((post) => ({
-          restaurant_name: post.ownerUsername || 'Instagram Gastro',
-          post_url: post.url,
-          post_date: '',
-          offer_description: post.title,
-          offer_type: post.description,
-          valid_until: '',
-          location: '',
-          owner_username: post.ownerUsername,
-          discovery_target: targetUrl,
-          discovery_method: post.discoveryMethod,
-        })));
+        rawOffers += searchPosts.length;
         stat.status = searchPosts.length ? 'completed-search' : 'completed-search-empty';
         stat.rawCandidates = searchPosts.length;
         completedSources += 1;
@@ -195,6 +262,7 @@ async function main() {
         continue;
       }
     } catch (error) {
+      if (error.checkpointFailed) throw error;
       stat.searchError = error.message;
       console.log(`   ${targetUrl} → Search-Warnung: ${error.message}`);
       const status = Number(error.statusCode || error.status || error.response?.status);
@@ -225,12 +293,14 @@ async function main() {
       let resultData = result?.data || {};
       if (typeof resultData === 'string') resultData = JSON.parse(resultData);
       const targetOffers = Array.isArray(resultData?.offers) ? resultData.offers : [];
-      rawOffers.push(...targetOffers.map((offer) => ({ ...offer, discovery_target: targetUrl })));
+      work.agent(targetOffers, {url:targetUrl});
+      rawOffers += targetOffers.length;
       stat.status = 'completed';
       stat.rawCandidates = targetOffers.length;
       completedSources += 1;
       console.log(`   ${targetUrl} → ${targetOffers.length} Rohangebote`);
     } catch (error) {
+      if (error.checkpointFailed) throw error;
       stat.status = 'failed';
       stat.error = error.message;
       stat.creditsUsed = Number(error?.creditsUsed || 0);
@@ -242,89 +312,22 @@ async function main() {
     sourceStats.push(stat);
     if (stopAfterTarget) break;
   }
-  const deals = [];
-  const rejected = [];
 
-  console.log(`🔍 Agent returned ${rawOffers.length} Rohangebote`);
+  console.log(`🔍 Agent returned ${rawOffers} Rohangebote`);
 
-  for (const offer of rawOffers) {
-    const restaurant = normalizeText(offer.restaurant_name) || 'Instagram Gastro';
-    const postUrl = normalizeText(offer.post_url);
-    const description = normalizeText(offer.offer_description);
-    const offerType = normalizeText(offer.offer_type);
-    const location = normalizeText(offer.location);
-    const validUntil = normalizeValidUntil(offer.valid_until);
-    const postDateRaw = normalizeText(offer.post_date);
-    const ownerUsername = normalizeText(offer.owner_username).replace(/^@/, '').toLowerCase();
-
-    if (looksLikeGiveaway(`${description} ${offerType}`)) {
-      rejected.push({
-        reason: 'excluded-giveaway',
-        deal: { title: description || offerType, brand: restaurant, url: postUrl },
-      });
-      continue;
-    }
-    if (!hasConcreteOfferSignal(`${description} ${offerType}`)) {
-      rejected.push({
-        reason: 'missing-concrete-offer',
-        deal: { title: description || offerType, brand: restaurant, url: postUrl },
-      });
-      continue;
-    }
-
-    if (!postUrl || !isInstagramPostUrl(postUrl)) {
-      rejected.push({
-        reason: 'invalid-original-post-url',
-        deal: {
-          title: description || offerType,
-          brand: restaurant,
-          url: postUrl,
-        },
-      });
-      continue;
-    }
-
-    const type = inferType(offerType, description);
-    const category = inferCategory(`${offerType} ${description}`);
-    const title = `${restaurant}: ${description || offerType || 'Instagram-Angebot'}`.slice(0, 140);
-    const expires = validUntil;
-
-    deals.push({
-      id: dealId(restaurant, title, postUrl),
-      brand: restaurant,
-      title,
-      description: [description, offerType, location].filter(Boolean).join(' | '),
-      type,
-      category,
-      source: 'Firecrawl Instagram Gastro #5',
-      url: postUrl,
-      expires,
-      expiresOriginal: validUntil,
-      distance: location,
-      hot: true,
-      isNew: true,
-      priority: type === 'gratis' ? 1 : type === 'bogo' ? 2 : 4,
-      votes: 1,
-      qualityScore: 80,
-      ownerUsername,
-      reportedPostDate: postDateRaw,
-      discoveryTarget: normalizeText(offer.discovery_target),
-      discoveryMethod: normalizeText(offer.discovery_method) || 'firecrawl-agent',
-    });
-  }
+  const {deals,rejected} = work.drain(normalizeCandidate,sourceStats);
 
   const history = mergeFirecrawlDealHistory(deals, previousOutput.deals, {
+    independentOffers: true,
     now: RUN_STARTED_AT,
   });
   console.log(`🛡️ Fresh history: ${history.retainedPreviousDeals}/${history.previousDeals}; exact duplicates merged: ${history.duplicateCount}`);
   const verifiedDeals = await verifyFirecrawlDeals(history.deals, {
+    ...work.verification,
     sourceKey: 'firecrawl-key5-instagram-gastro',
     now: RUN_STARTED_AT,
   });
-  const verifiedIDs = new Set(verifiedDeals.map((deal) => deal.id));
-  rejected.push(...deals
-    .filter((deal) => !verifiedIDs.has(deal.id))
-    .map((deal) => ({ reason: 'post-verification-rejected', deal })));
+  const workSummary = work.finish(verifiedDeals);
 
   console.log(`✅ Final: ${verifiedDeals.length} Deals`);
 
@@ -346,13 +349,14 @@ async function main() {
     finishedAt: new Date(),
     status: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
     outputFile: OUTPUT_PATH,
-    rawCandidates: rawOffers.length,
+    rawCandidates: rawOffers,
     normalizedCandidates: deals.length,
     verifiedCandidates: verifiedDeals.length,
     previousDeals: previousOutput.deals.length,
     acceptedDeals: verifiedDeals.length,
     rejected,
     diagnostics: {
+      work: workSummary,
       agentStatus: runErrors.length > 0 ? 'completed-with-errors' : 'completed',
       creditsUsed: totalCreditsUsed,
       configuredSources: DISCOVERY_URLS.length,

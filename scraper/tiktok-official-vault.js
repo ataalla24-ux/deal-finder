@@ -14,10 +14,11 @@ function keyBytes(key) {
   return Buffer.from(key, 'hex');
 }
 
-function context(at) {
+function context(at, paging) {
   if (typeof at !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(at)
       || new Date(at).toISOString() !== at.replace(/(\d\d:\d\d:\d\d)Z$/, '$1.000Z')) invalid();
-  return Buffer.from(JSON.stringify(['freefinder-tiktok-api-review', 'ataalla24-ux/deal-finder', 1, at]));
+  return Buffer.from(JSON.stringify(['freefinder-tiktok-api-review', 'ataalla24-ux/deal-finder',
+    ...(paging ? [2, at, paging.batch, paging.count, paging.index] : [1, at])]));
 }
 
 function validate(payload, at) {
@@ -40,10 +41,14 @@ function decode(text, size) {
 }
 
 export function sealReview(payload, key, at) {
+  return sealPage(payload, key, at);
+}
+
+function sealPage(payload, key, at, paging) {
   const secret = keyBytes(key);
   let clear;
   try {
-    const aad = context(at);
+    const aad = context(at, paging);
     clear = Buffer.from(JSON.stringify(validate(payload, at)));
     if (clear.length > maxBytes) invalid();
     // Reject rows that disappeared or became empty during JSON serialization.
@@ -58,7 +63,37 @@ export function sealReview(payload, key, at) {
   finally { secret.fill(0); clear?.fill(0); }
 }
 
+// The original bounded record remains readable, with its validation unchanged.
+// Each page authenticates the exact batch, order, number of pages and time.
+// A page can never be substituted for an older, single-page checkpoint.
+export function sealReviewBatch(payload, key, at) {
+  if (!exact(payload, ['deals','queue']) || !Array.isArray(payload.deals) || !Array.isArray(payload.queue)) invalid();
+  const count = Math.ceil(Math.max(payload.deals.length, payload.queue.length) / 120);
+  if (count <= 1) return sealReview(payload, key, at);
+  const batch = randomBytes(16).toString('hex');
+  const pages = Array.from({length:count}, (_, index) => sealPage({
+    deals: payload.deals.slice(index * 120, (index + 1) * 120),
+    queue: payload.queue.slice(index * 120, (index + 1) * 120),
+  }, key, at, {batch, count, index}));
+  return {version:2, at, batch, pages};
+}
+
 export function openReview(envelope, key, at) {
+  if (envelope?.version !== 2) return openPage(envelope, key, at);
+  if (!exact(envelope, ['version','at','batch','pages']) || envelope.at !== at
+    || typeof envelope.batch !== 'string' || !/^[a-f0-9]{32}$/.test(envelope.batch)
+    || !Array.isArray(envelope.pages) || envelope.pages.length < 2) invalid();
+  const result = {deals:[], queue:[]};
+  for (const [index, page] of envelope.pages.entries()) {
+    if (!page) invalid();
+    const payload = openPage(page, key, at, {batch: envelope.batch, count:envelope.pages.length, index});
+    result.deals.push(...payload.deals);
+    result.queue.push(...payload.queue);
+  }
+  return result;
+}
+
+function openPage(envelope, key, at, paging) {
   const secret = keyBytes(key);
   let clear;
   try {
@@ -66,7 +101,7 @@ export function openReview(envelope, key, at) {
     if (!exact(envelope, ['version', 'at', 'iv', 'tag', 'body'])
         || envelope.version !== 1 || envelope.at !== at) invalid();
     const decipher = createDecipheriv(algorithm, secret, decode(envelope.iv, 12), { authTagLength: 16 });
-    decipher.setAAD(context(at));
+    decipher.setAAD(context(at, paging));
     decipher.setAuthTag(decode(envelope.tag, 16));
     clear = decipher.update(decode(envelope.body, maxBytes));
     decipher.final();

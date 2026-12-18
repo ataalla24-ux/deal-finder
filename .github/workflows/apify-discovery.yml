@@ -72,8 +72,14 @@ jobs:
         id: reserve
         if: ${{ github.event_name == 'schedule' || inputs.mode == 'scan' || inputs.mode == 'hashtag-test' || inputs.mode == 'profile-test' }}
         env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           APIFY_2: ${{ secrets.APIFY_2 }}
-        run: node scraper/apify-food-discovery.js --reserve
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/apify-food-discovery.js --reserve
       - name: Persist reservation before any charged API request
         if: steps.reserve.outputs.allowed == 'true'
         run: |
@@ -86,13 +92,35 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng
       - name: Scan profiles and hashtag, OCR, validate and queue only
+        id: collector
         if: steps.reserve.outputs.allowed == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           APIFY_2: ${{ secrets.APIFY_2 }}
-        run: node scraper/apify-food-discovery.js --run
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/apify-food-discovery.js --run
+
+      - name: Persist encrypted discovery checkpoints
+        id: save_discovery
+        if: ${{ always() }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force apify-discovery
       - name: Persist results and conservative budget ledger
         if: ${{ always() && steps.reserve.outcome == 'success' }}
-        run: node scripts/commit-generated.mjs --message "Update Apify 2 discovery evidence [skip ci]" --files docs/apify-discovery-state.json docs/apify-discovery-report.json docs/deals-pending-instagram-apify2.json docs/deal-pipeline-last-run-instagram-apify2.json docs/deal-pipeline-runs-instagram-apify2.json
+        env:
+          CANDIDATES_VERIFIED: ${{ steps.collector.outcome == 'success' && steps.save_discovery.outcome == 'success' }}
+        run: |
+          # Keep retry, usage and hold information even on a failed handoff.
+          pending=()
+          if [ "$CANDIDATES_VERIFIED" = 'true' ]; then pending=(docs/deals-pending-instagram-apify2.json); fi
+          node scripts/commit-generated.mjs --message "Update Apify 2 discovery evidence [skip ci]" --files docs/apify-discovery-state.json docs/apify-discovery-report.json docs/deal-pipeline-last-run-instagram-apify2.json docs/deal-pipeline-runs-instagram-apify2.json "${pending[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

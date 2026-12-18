@@ -10,6 +10,7 @@ import { recoveryRoutes } from './vienna-recovery.js';
 import { instagramRecovery } from './vienna-recovery-instagram.js';
 import { researchUrl, siteRestrictions } from './vienna-location-research.js';
 import { siteHost, centrePagePlan } from './centre-merchant-pages.js';
+import { discoveryContentHash } from './discovery-work-state.js';
 
 export const dailyPath='source-state/vienna-daily.json';
 const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
@@ -392,13 +393,71 @@ export function reserveDaily(ledger,plan,now) {
   const history=ledger.report?.day===localDay ? ledger.previousDay : ledger.report;
   const totals=ledger.report?.day===localDay ? ledger.report.totals : {};
   const recoveryTotals=ledger.report?.day===localDay ? ledger.report.recoveryTotals : undefined;
+  const targets=tasks.map(task=>dailyTaskKey(task.url,dailyLane(task)));
   return {...ledger,subpageQueue:plan.subpageQueue,lastSlot:slot,reservedAt:now.toISOString(),previousDay:history,
+    reservation:{version:1,slot,targets,owner:process.env.GITHUB_RUN_ID||'local',
+      attempt:process.env.GITHUB_RUN_ATTEMPT||'1'},
     unconfirmed:[...(ledger.unconfirmed||[]),...tasks.map(task=>hash(siteHost(task.url)))],
     report:{...report,status:'reserved',totals,recoveryTotals:recoveryTotals||{attempted:0,successful:0}}};
 }
 
+const dailyLane=task=>task.sitemap?'sitemaps':task.merchant?'offers':'websites';
+const dailyTaskKey=(url,lane)=>hash(JSON.stringify([url,lane]));
+
+// This journal is persisted by the authenticated private state writer. Never
+// import completion evidence from the public pending file or merchant cache.
+export function dailyCompletion(reservation) {
+  return {version:1,slot:reservation.lastSlot,claim:discoveryContentHash(reservation),completed:{}};
+}
+
+export function recordDailyCompletion(proof,task,row,policies) {
+  const lane=dailyLane(task),url=task.url;
+  const key=dailyTaskKey(url,lane);
+  if(Object.hasOwn(proof.completed,key)) throw Error('Repeated Vienna daily task completion');
+  proof.completed[key]={url,lane,row:structuredClone(row),
+    ...(task.dailyRetry && {dailyRetry:true}),denials:structuredClone(policies?.[new URL(url).origin]??null)};
+}
+
+export function recoverDailyCompletion(ledger,proof,now) {
+  if(!proof || proof.version!==1 || ledger.report?.status!=='reserved' || ledger.reservation?.version!==1
+      || proof.slot!==ledger.lastSlot || proof.slot!==ledger.reservation.slot
+      || proof.claim!==discoveryContentHash(ledger)) return ledger;
+  const targets=new Set(ledger.reservation.targets);
+  if(!object(proof.completed) || targets.size!==ledger.reservation.targets.length) throw Error('Invalid Vienna completion manifest');
+  const out=structuredClone(ledger);
+  const complete=new Set();
+  for(const [key,{url,lane,row,denials,dailyRetry}] of Object.entries(proof.completed)) {
+    const host=hash(siteHost(url));
+    if(!['offers','websites','sitemaps'].includes(lane) || !targets.has(key) || key!==dailyTaskKey(url,lane)
+        || !out.unconfirmed.includes(host) || complete.has(host)
+        || !['ok','deferred'].includes(row?.status) || !(Date.parse(row.checkedAt)>=Date.parse(ledger.reservedAt))
+        || !(Date.parse(row.checkedAt)<=+now)
+        || (row.status==='deferred' && !(Date.parse(row.retryAt)>=Date.parse(row.checkedAt)))
+        || (out[lane]?.[url] && !(Date.parse(out[lane][url].checkedAt)<Date.parse(row.checkedAt)))) {
+      throw Error('Invalid Vienna completion evidence');
+    }
+    out[lane]??={};
+    out[lane][url]={...row,...(dailyRetry && row.status==='deferred' && {dailyRetryDay:ledger.report.day})};
+    if(denials) {
+      out.robotsDenials??={};
+      out.robotsDenials[new URL(url).origin]=denials;
+    }
+    complete.add(host);
+  }
+  if(!complete.size) return ledger;
+  // An unrelated legacy claim, a never-started task or a missing callback is
+  // not proof of permission to visit a host again.
+  out.unconfirmed=out.unconfirmed.filter(host=>!complete.has(host));
+  out.report={...out.report,status:'recovered',recoveredHosts:complete.size,unconfirmedHosts:out.unconfirmed.length};
+  out.lastRecovery={slot:proof.slot,recovered:complete.size,uncertain:targets.size-complete.size};
+  delete out.reservation;
+  mergeDaily(out,{}, {},now);
+  return out;
+}
+
 export function finishDaily(ledger,reservation,completed,state,offerState,metrics) {
   const out={...reservation,subpageQueue:{...reservation.subpageQueue},sitemaps:{...ledger.sitemaps},websites:{...ledger.websites},offers:{...ledger.offers},unconfirmed:ledger.unconfirmed||[]};
+  delete out.reservation;
   const report=out.report={...reservation.report,status:'completed',queue:{...reservation.report.queue},xml:{...reservation.report.xml},recovery:{...reservation.report.recovery}};
   const run={runs:1,attempted:completed.length,successful:0,failed:0,blocked:0,conditional:metrics.conditional,
     identical:metrics.identical,parsed:0,offerChanges:0,reviewCandidates:0};

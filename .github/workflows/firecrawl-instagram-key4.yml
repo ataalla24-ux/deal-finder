@@ -46,6 +46,10 @@ jobs:
 
       - name: Run Gastro Scraper
         env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: '1'
           FIRECRAWL_API_KEY4: ${{ secrets.FIRECRAWL_API_KEY4 }}
           FIRECRAWL_POST_VERIFY_MAX: 60
           FIRECRAWL_POST_VERIFY_MAX_AGE_DAYS: 7
@@ -56,8 +60,18 @@ jobs:
           FIRECRAWL4_MAX_AGENT_FALLBACKS: 1
           FIRECRAWL4_MAX_CREDITS_PER_TARGET: 2500
           FIRECRAWL4_BROAD_AGENT_PASSES: 2
-        run: node scraper/firecrawl-instagram-direct4.js
+        run: |
+          node scripts/discovery-work.mjs preflight
+          node scraper/firecrawl-instagram-direct4.js
 
+
+      - name: Persist encrypted discovery checkpoints
+        if: ${{ always() }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force firecrawl4
       - name: Commit deals
         run: |
           node scripts/commit-generated.mjs --message "Firecrawl4 deals $(date +%Y-%m-%d)" --files docs/deals-pending-firecrawl4.json docs/deal-pipeline-last-run-firecrawl4.json docs/deal-pipeline-runs-firecrawl4.json

@@ -4,6 +4,7 @@ import '../sentry/instrument.mjs';
 // Fokus: Gastronomie - Mahlzeiten unter €3, 50%+ Rabatt, Döner €1,99
 // ============================================
 
+import {openFirecrawlWork} from './firecrawl-work.js';
 import Firecrawl from '@mendable/firecrawl-js';
 import { offerLinks } from './centre-offers.js';
 import { gastroWebTarget } from './firecrawl-search-utils.js';
@@ -158,6 +159,102 @@ function dealId(prefix, brand, title, url) {
   return prefix + '-' + stableHash(key);
 }
 
+function normalizeCandidate(row,target,kind) {
+  if (kind !== 'agent') {
+    const brand = row.ownerUsername || row.title || target.label;
+    const title = row.title || row.description.slice(0, 120) || 'Aktueller Deal';
+    return {deal:{
+      id: dealId('g2', brand, title, row.url),
+      brand,
+      title: title.slice(0, 140),
+      description: row.description || title,
+      type: inferFirecrawlSearchDealType(row),
+      category: 'essen',
+      source: 'Firecrawl Gastro #2 Search',
+      url: row.url,
+      expires: '',
+      expiresOriginal: '',
+      distance: '',
+      hot: true,
+      isNew: true,
+      priority: 3,
+      votes: 1,
+      qualityScore: 60,
+      ownerUsername: row.ownerUsername || '',
+      discoveryTarget: target.url,
+      discoveryMethod: row.discoveryMethod,
+    }};
+  }
+  const d = row;
+  const reportedUrl = (d.post_url || '').trim();
+
+  if (!reportedUrl) {
+    return {
+      reason: 'missing-target-url',
+      deal: {
+        title: d.item_given_away || '',
+        brand: d.brand_or_store || 'Unbekannt',
+      },
+    };
+  }
+
+  const postUrl = isInstagramUrl(reportedUrl)
+    ? normalizeInstagramPostUrl(reportedUrl)
+    : reportedUrl;
+  if (!postUrl) {
+    return {
+      reason: 'instagram-profile-not-post',
+      deal: {
+        title: d.item_given_away || '',
+        brand: d.brand_or_store || 'Unbekannt',
+        url: reportedUrl,
+      },
+    };
+  }
+
+  const excludedSource = getExcludedGastroDiscoverySource(d, postUrl);
+  if (excludedSource) {
+    return {
+      reason: `excluded-downstream-source:${excludedSource}`,
+      deal: {
+        title: d.item_given_away || '',
+        brand: d.brand_or_store || 'Unbekannt',
+        url: postUrl,
+      },
+    };
+  }
+
+  const type = inferFirecrawlSearchDealType(d.item_given_away || '');
+  const isGratis = type === 'gratis';
+  const brand = d.brand_or_store || 'Unbekannt';
+  const title = String(d.item_given_away || '').replace(/\s+/g, ' ').trim() || 'Gastro Deal';
+  const ownerUsername = (d.owner_username || '').replace(/^@/, '').trim().toLowerCase();
+
+  return {deal:{
+    id: dealId('g2', brand, title, postUrl),
+    brand,
+    title,
+    description: [d.item_given_away, d.location].filter(Boolean).join(' – '),
+    type,
+    category: 'essen',
+    source: 'Firecrawl Gastro #2',
+    url: postUrl,
+    expires: `${d.validity_date || ''} ${d.validity_time || ''}`.trim(),
+    distance: d.location || '',
+    hot: true,
+    isNew: true,
+    priority: isGratis ? 2 : 3,
+    votes: 1,
+    qualityScore: 65,
+    ownerUsername,
+    reportedPostDate: d.post_date || '',
+    expiresOriginal: `${d.validity_date || ''} ${d.validity_time || ''}`.trim(),
+    discoveryTarget: target.id,
+    discoveryTargetLabel: target.label,
+    discoveryMethod: 'firecrawl-agent',
+  }};
+}
+
 async function main() {
   console.log('🍕🔥 FIRECRAWL GASTRO AGENT #2');
   console.log('='.repeat(40));
@@ -165,9 +262,8 @@ async function main() {
   console.log();
 
   const previousOutput = readFirecrawlDealOutput(OUTPUT_PATH);
+  const work = openFirecrawlWork(SOURCE_KEY,{now:RUN_STARTED_AT});
   const centreUrls = [];
-  const allDeals = [];
-  const rejected = [];
   const runErrors = [];
   const sourceStats = [];
   let venueSlots=new Map();
@@ -208,14 +304,13 @@ async function main() {
       normalizedCandidates: 0,
       creditsUsed: 0,
     };
-    const normalizedBefore = allDeals.length;
 
     console.log(`   [${i + 1}/${SCRAPE_URLS.length}] ${source}...`);
 
     try {
       const searchRows = isInstagramUrl(url)
-        ? await searchFreshInstagramPosts(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true })
-        : await searchFreshWebDeals(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true });
+        ? await searchFreshInstagramPosts(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true, onIndexRows: work.index({id:stat.id,url,label:source}) })
+        : await searchFreshWebDeals(firecrawl, url, { now: RUN_STARTED_AT, limit: 12, foodFocus: true, onIndexRows: work.index({id:stat.id,url,label:source}) });
       // Only carry allowlisted URLs over to the independent official-page verifier.
       // A search result or snippet is never a Westfield deal.
       if (source==='westfield.com') {
@@ -228,31 +323,6 @@ async function main() {
         .filter((row) => !getExcludedGastroDiscoverySource(row, row.url));
       stat.searchCandidates = relevantRows.length;
       if (relevantRows.length > 0) {
-        for (const row of relevantRows) {
-          const brand = row.ownerUsername || row.title || source;
-          const title = row.title || row.description.slice(0, 120) || 'Aktueller Deal';
-          allDeals.push({
-            id: dealId('g2', brand, title, row.url),
-            brand,
-            title: title.slice(0, 140),
-            description: row.description || title,
-            type: inferFirecrawlSearchDealType(row),
-            category: 'essen',
-            source: 'Firecrawl Gastro #2 Search',
-            url: row.url,
-            expires: '',
-            expiresOriginal: '',
-            distance: '',
-            hot: true,
-            isNew: true,
-            priority: 3,
-            votes: 1,
-            qualityScore: 60,
-            ownerUsername: row.ownerUsername || '',
-            discoveryTarget: url,
-            discoveryMethod: row.discoveryMethod,
-          });
-        }
         console.log(`      → ${relevantRows.length} direkte Treffer via Firecrawl Search`);
       }
       rawCandidateCount += relevantRows.length;
@@ -260,13 +330,13 @@ async function main() {
       stat.status = 'completed-search';
       stat.rawCandidates = relevantRows.length;
     } catch (error) {
+      if (error.checkpointFailed) throw error;
       stat.status = 'failed-search';
       stat.searchError = error.message;
       runErrors.push(`${source} Search: ${error.message}`);
       console.log(`      → Search-Warnung: ${error.message}`);
     }
 
-    stat.normalizedCandidates = allDeals.length - normalizedBefore;
     sourceStats.push(stat);
   }
 
@@ -276,7 +346,6 @@ async function main() {
 
   for (let i = 0; i < ACTIVE_BROAD_DISCOVERY_FOCUSES.length; i++) {
     const focus = ACTIVE_BROAD_DISCOVERY_FOCUSES[i];
-    const normalizedBefore = allDeals.length;
     const stat = {
       id: `broad-agent:${i + 1}`,
       kind: 'broad-agent',
@@ -315,81 +384,11 @@ async function main() {
           stat.rawCandidates = data.deals.length;
           console.log(`      → ${data.deals.length} Deals gefunden`);
           
-          for (const d of data.deals) {
-            const reportedUrl = (d.post_url || '').trim();
-            
-            if (!reportedUrl) {
-              rejected.push({
-                reason: 'missing-target-url',
-                deal: {
-                  title: d.item_given_away || '',
-                  brand: d.brand_or_store || 'Unbekannt',
-                },
-              });
-              continue;
-            }
-
-            const postUrl = isInstagramUrl(reportedUrl)
-              ? normalizeInstagramPostUrl(reportedUrl)
-              : reportedUrl;
-            if (!postUrl) {
-              rejected.push({
-                reason: 'instagram-profile-not-post',
-                deal: {
-                  title: d.item_given_away || '',
-                  brand: d.brand_or_store || 'Unbekannt',
-                  url: reportedUrl,
-                },
-              });
-              continue;
-            }
-
-            const excludedSource = getExcludedGastroDiscoverySource(d, postUrl);
-            if (excludedSource) {
-              rejected.push({
-                reason: `excluded-downstream-source:${excludedSource}`,
-                deal: {
-                  title: d.item_given_away || '',
-                  brand: d.brand_or_store || 'Unbekannt',
-                  url: postUrl,
-                },
-              });
-              continue;
-            }
-            
-            const type = inferFirecrawlSearchDealType(d.item_given_away || '');
-            const isGratis = type === 'gratis';
-            const brand = d.brand_or_store || 'Unbekannt';
-            const title = String(d.item_given_away || '').replace(/\s+/g, ' ').trim() || 'Gastro Deal';
-            const ownerUsername = (d.owner_username || '').replace(/^@/, '').trim().toLowerCase();
-            
-            allDeals.push({
-              id: dealId('g2', brand, title, postUrl),
-              brand,
-              title,
-              description: [d.item_given_away, d.location].filter(Boolean).join(' – '),
-              type,
-              category: 'essen',
-              source: 'Firecrawl Gastro #2',
-              url: postUrl,
-              expires: `${d.validity_date || ''} ${d.validity_time || ''}`.trim(),
-              distance: d.location || '',
-              hot: true,
-              isNew: true,
-              priority: isGratis ? 2 : 3,
-              votes: 1,
-              qualityScore: 65,
-              ownerUsername,
-              reportedPostDate: d.post_date || '',
-              expiresOriginal: `${d.validity_date || ''} ${d.validity_time || ''}`.trim(),
-              discoveryTarget: stat.id,
-              discoveryTargetLabel: stat.label,
-              discoveryMethod: 'firecrawl-agent',
-            });
-          }
+          work.agent(data.deals,{id:stat.id,kind:stat.kind,label:stat.label});
         }
       }
     } catch (e) {
+      if (e.checkpointFailed) throw e;
       console.log(`      → Error: ${e.message}`);
       stat.status = 'failed';
       stat.error = e.message;
@@ -401,12 +400,12 @@ async function main() {
         stopAfterPass = true;
       }
     }
-    stat.normalizedCandidates = allDeals.length - normalizedBefore;
     sourceStats.push(stat);
     if (stopAfterPass) break;
   }
 
   console.log();
+  const {deals:allDeals,rejected} = work.drain(normalizeCandidate,sourceStats);
   console.log('📊 ERGEBNIS:');
   console.log(`   📦 Deals: ${allDeals.length}`);
   const eligiblePreviousDeals = [];
@@ -415,23 +414,22 @@ async function main() {
     const excludedSource = getExcludedGastroDiscoverySource(deal, deal.url);
     if (excludedSource) {
       excludedPreviousDeals += 1;
-      rejected.push({ reason: `excluded-downstream-history:${excludedSource}`, deal });
+      rejected.push({ reason: `excluded-downstream-history:${excludedSource}` });
       continue;
     }
     eligiblePreviousDeals.push(deal);
   }
   const history = mergeFirecrawlDealHistory(allDeals, eligiblePreviousDeals, {
+    independentOffers: true,
     now: RUN_STARTED_AT,
   });
   console.log(`🛡️ Fresh history: ${history.retainedPreviousDeals}/${history.previousDeals}; excluded history pruned: ${excludedPreviousDeals}; exact duplicates merged: ${history.duplicateCount}`);
   const finalDeals = await verifyFirecrawlDeals(history.deals, {
+    ...work.verification,
     sourceKey: 'firecrawl-key1-gastro',
     now: RUN_STARTED_AT,
   });
-  const verifiedIDs = new Set(finalDeals.map((deal) => deal.id));
-  rejected.push(...allDeals
-    .filter((deal) => !verifiedIDs.has(deal.id))
-    .map((deal) => ({ reason: 'post-verification-rejected', deal })));
+  const workSummary = work.finish(finalDeals);
   
   const output = {
     lastUpdated: new Date().toISOString(),
@@ -460,6 +458,7 @@ async function main() {
     acceptedDeals: finalDeals.length,
     rejected,
     diagnostics: {
+      work: workSummary,
       searchOnly: SEARCH_ONLY,
       configuredSources: SCRAPE_URLS.length + ACTIVE_BROAD_DISCOVERY_FOCUSES.length,
       attemptedSources: sourceStats.length,

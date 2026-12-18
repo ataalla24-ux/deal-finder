@@ -164,6 +164,7 @@ export async function runDiscovery(options = {}) {
   const fetchPage = options.fetchPage || fetchMerchantPage;
   const wait = options.wait || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   const daily=options.daily;
+  const intake=daily?null:(options.intake||(await import('../scraper/discovery-page-work.js')).openPageIntake('vienna-merchants',{now}));
   let directory = read('reviews/vienna-merchant-directory.json', {});
   if (!daily && (!directory.merchants?.length || Date.parse(directory.generatedAt) < now.getTime() - 7 * 86400000)) {
     const url = 'https://overpass-api.de/api/interpreter?' + new URLSearchParams({ data: VIENNA_FOOD_QUERY });
@@ -279,6 +280,7 @@ export async function runDiscovery(options = {}) {
       const previous = targetState[url];
       const previousCoverage = coverageHistory(previous, url, now);
       let failurePhase='robots';
+      let observation;
       try {
         if(task.lookup && !options.now && clockDay(new Date())!==clockDay(now)) continue;
         const robotsUrl = new URL('/robots.txt', url).href;
@@ -353,8 +355,14 @@ export async function runDiscovery(options = {}) {
           continue;
         }
         if (page.status !== 200) throw httpError(page);
+        if(intake) {
+          observation=intake.capture('merchant:'+url,page.body,{url,finalUrl:page.url,
+            kind:task.lookup?'lookup':task.merchant?'offer':'homepage'});
+        }
         if(task.lookup){
           task.result=inspected(task,page,now);
+          intake?.parsed(observation,[],task.result?.status==='deferred'
+            ?{retry:'verification-required'}:{empty:'merchant-identity-reviewed'});
           continue;
         }
         if (page.status !== 200 || !/text\/html/i.test(page.headers['content-type'] || '')) throw new Error(`HTML unavailable (${page.status})`);
@@ -432,6 +440,10 @@ export async function runDiscovery(options = {}) {
           researchWebsite:supplement.website, researchReference:supplement.researchReference});
         if (retail) Object.assign(targetState[url], { retailDeals: retail.deals, retailHints: retail.hints, retailReview });
         Object.assign(targetState[url], merchantPageObservation(targetState[url], previous));
+        if(intake) {
+          const row=targetState[url];
+          intake.parsed(observation,[...(row.deals||[]),...(row.homepageDeals||[]),...(row.retailDeals||[])]);
+        }
         if(daily) {
           stableDeals(targetState[url],previous,now);
           if(task.route) {
@@ -443,6 +455,8 @@ export async function runDiscovery(options = {}) {
           if (page.headers['last-modified']) targetState[url].lastModified = page.headers['last-modified'];
         }
       } catch (error) {
+        intake?.check();
+        if(observation&&!observation.children)intake.work.defer(observation,'verification-required');
         if(task.lookup){
           task.result=checkFailure(task,error,now);
           continue;
@@ -457,7 +471,10 @@ export async function runDiscovery(options = {}) {
         if(task.route && previous?.recoveryProof && recovery.failureKind==='transient-source-error')
           targetState[url].recoveryProof=previous.recoveryProof;
       } finally {
-        if(daily) completed.push(task);
+        if(daily) {
+          completed.push(task);
+          daily.record?.(task,targetState[url],metrics.robots.policies,completed.length);
+        }
       }
       if(!daily) saveLegacy(task);
     }
@@ -491,6 +508,7 @@ export async function runDiscovery(options = {}) {
   // success, an inaccessible page or a 304 cannot confirm a shop promotion.
   candidates.push(...[...homepageCandidatesThisRun, ...offerPageCandidatesThisRun]
     .filter(deal => deal.originSource === 'centre-retail-website'));
+  intake.finish(candidates);
   save('docs/deals-pending-vienna-websites.json', { lastUpdated: now.toISOString(), runProvenance: githubRunProvenance(), source: 'vienna-merchant-website', deals: candidates });
   const accounts = discoveryAccounts(directory, state, now, research.allowed).filter(account => !research.blocked.has(account.username));
   save('docs/vienna-discovery-accounts.json', { generatedAt: now.toISOString(), attribution: directory.attribution, licenseUrl: directory.licenseUrl, accounts });

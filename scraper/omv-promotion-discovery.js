@@ -126,7 +126,7 @@ export function retainActiveOmvPromotions(current, previous, now = new Date()) {
   return [...byId.values()];
 }
 
-export async function collectOmvPromotions({ fetchImpl = fetch, now = new Date(), previous = {}, knownCampaignUrls = [], maxPages = 6, maxRequests = 8 } = {}) {
+export async function collectOmvPromotions({ fetchImpl = fetch, now = new Date(), previous = {}, knownCampaignUrls = [], maxPages = 6, maxRequests = 8, intake } = {}) {
   const report = { pages: [], rejected: [], requests: 0, pausesByHost: { ...previous.pausesByHost } };
   const queue = [...OMV_PROMOTION_SEEDS, ...knownCampaignUrls.map(url => omvPromotionUrl(url)).filter(Boolean).slice(0, 2)], seen = new Set(), deals = new Map();
   while (queue.length && report.pages.length < Math.min(6, maxPages) && report.requests < Math.min(8, maxRequests)) {
@@ -156,13 +156,16 @@ export async function collectOmvPromotions({ fetchImpl = fetch, now = new Date()
         finally { await reader.cancel(); }
         html = Buffer.concat(chunks).toString('utf8'); break;
       }
+      const observation=intake?.capture('omv:'+url,html,{url});
       const parsed = parseOmvPromotion(html, url, now);
+      intake?.parsed(observation,parsed.deals,{empty:parsed.rejected[0]?.reason||'no-current-omv-offer'});
       for (const deal of parsed.deals) deals.set(deal.id, deal);
       report.rejected.push(...parsed.rejected);
       report.pages.push({ url: original, finalUrl: url, status: 'ok', candidates: parsed.deals.length });
       delete report.pausesByHost[host];
       for (const link of discoverOmvPromotionLinks(html, url)) if (!queue.includes(link)) queue.push(link);
     } catch (error) {
+      intake?.check();
       const failure = sourceFailureFields(error);
       report.pages.push({ url: original, status: 'error', error: error.message, ...failure });
       if ([401, 403, 429].includes(failure.httpStatus)) report.pausesByHost[new URL(url).hostname] = {

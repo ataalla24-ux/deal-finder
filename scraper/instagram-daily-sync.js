@@ -10,6 +10,9 @@ import { createInstagramWebAccess } from './instagram-web-access-policy.js';
 import { applyInstagramCookies, loadInstagramCookieHints } from './instagram-auth-utils.js';
 import { explicitBogoProduct } from './offer-title-utils.js';
 import { githubRunProvenance } from './pipeline-run-report-utils.js';
+import {openCollectorState} from './discovery-collector-state.js';
+import {getNonGuaranteedPromotionReason} from './promotion-quality-utils.js';
+import {discoveryCandidateHash} from './discovery-work-handoff.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -758,7 +761,10 @@ function buildDealFromCandidate({
     return null;
   }
 
-  const expiry = parseExpiryFromText(combinedText);
+  // Relative terms belong to the day of publication in Vienna, even when
+  // an interrupted run resumes the next morning.
+  const pubDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'}).format(new Date(pubDateIso));
+  const expiry = parseExpiryFromText(combinedText,new Date(pubDay+'T12:00:00Z'));
   if (expiry && isExpiryInPast(expiry)) {
     rejectionReasons.expired += 1;
     return null;
@@ -825,7 +831,7 @@ function buildDealFromCandidate({
   };
 }
 
-async function buildDealFromPostPage(page, source, postUrl, sourcePerformance, rejectionReasons, accountDealCounts, access) {
+async function readDailyPost(page, postUrl, rejectionReasons, access) {
   try {
     if (await openInstagramDailyPage(page, postUrl, access) !== 'readable') {
       rejectionReasons.noContent += 1;
@@ -872,35 +878,83 @@ async function buildDealFromPostPage(page, source, postUrl, sourcePerformance, r
 
     if (!data.timeDateTime) data.timeDateTime = await readInstagramPostLinkedDate(page, postUrl);
 
-    const combinedText = cleanText([
-      data.ldCaption,
-      data.ogDescription,
-    ].join(' '));
-
-    const pubDateMeta = parseDateFromPage({
-      ldDate: data.ldDate,
-      timeDateTime: data.timeDateTime,
-    });
-
-    const brand = cleanText(deriveBrandFromPostData(data, postUrl)) || prettifyUsername(source.username) || 'Instagram';
-    const locationName = cleanText(data.locationName);
-
-    return buildDealFromCandidate({
-      postUrl,
-      pubDateIso: pubDateMeta?.iso || '',
-      pubDateSource: pubDateMeta?.source || '',
-      combinedText,
-      brand,
-      locationName,
-      source,
-      sourcePerformance,
-      rejectionReasons,
-      accountDealCounts,
-    });
+    if(normalizeInstagramPublicPostUrl(page.url())!==postUrl) return null;
+    return data;
   } catch {
     rejectionReasons.noContent += 1;
     return null;
   }
+}
+
+export function dailyPostWork(work,now=new Date()) {
+  const seen=new Set(),latest=new Map(),observedUrls=new Set();
+  const timeline=(source,urls)=>{
+    for(const url of urls) {
+      if(normalizeInstagramPublicPostUrl(url)!==url) continue;
+      const row=work.receive('lead:'+url,{source,url},[source.username,url]);
+      work.defer(row,'original-needed');
+    }
+    work.checkpoint();
+    const waiting=work.pending().filter(row=>!row.parked && row.key.startsWith('lead:')
+      && row.item.source.username===source.username && +now-Date.parse(row.firstSeenAt)<7*86400000
+      && normalizeInstagramPublicPostUrl(row.item.url)===row.item.url)
+      .sort((a,b)=>Date.parse(a.attemptedAt||a.firstSeenAt)-Date.parse(b.attemptedAt||b.firstSeenAt));
+    // Keep the existing per-profile and global browser budgets.
+    return [...new Set([...waiting.map(row=>row.item.url),...urls])].slice(0,CONFIG.maxTimelinePostsPerAccount);
+  };
+  const post=(source,url,data)=>{
+    const leads=work.pending().filter(row=>row.key==='lead:'+url);
+    if(data && normalizeInstagramPublicPostUrl(url)===url) {
+      const row=work.receive('original:'+url,{source,url,data},[source.username,url,data]);
+      if(row) seen.add(row);
+      latest.set(url,row||work.outgoing().find(old=>old.item.url===url
+        && old.item.source.username===source.username && discoveryCandidateHash(old.item.data)===discoveryCandidateHash(data)));
+      observedUrls.add(url);
+      for(const lead of leads) work.close(lead,'confirmed-public-original',true);
+    } else for(const lead of leads) {
+      lead.attemptedAt=now.toISOString();
+      work.defer(lead,'page-unavailable');
+    }
+    work.checkpoint();
+  };
+  const drain=(sources,rejectionReasons=createRejectionCounters(),sourceStats={})=>{
+    const allowed=new Map(sources.map(source=>[source.username,source]));
+    const accountDealCounts=new Map(),accepted=[];
+    const rows=[...work.pending(),...work.outgoing()].filter(row=>row.item.data&&!row.parked)
+      .sort((a,b)=>Date.parse(b.firstSeenAt)-Date.parse(a.firstSeenAt));
+    for(const row of rows) {
+      const {url,data}=row.item;
+      const source=allowed.get(row.item.source.username);
+      if(!source) {work.defer(row,'evidence-recheck');continue;}
+      const current=latest.get(url);
+      if(!latest.has(url)) latest.set(url,row);
+      else if(current!==row) {
+        if(row.deal) work.park(row,'superseded-version');
+        else work.defer(row,'superseded-version');
+        continue;
+      }
+      const combinedText=cleanText([data.ldCaption,data.ogDescription].join(' '));
+      const pub=parseDateFromPage(data);
+      const built=buildDealFromCandidate({postUrl:url,pubDateIso:pub?.iso||'',pubDateSource:pub?.source||'',
+        combinedText,brand:cleanText(deriveBrandFromPostData(data,url))||prettifyUsername(source.username)||'Instagram',
+        locationName:cleanText(data.locationName),source,sourcePerformance:sourcePerformanceScore(sourceStats[source.key]),
+        rejectionReasons,accountDealCounts});
+      if(!built) {
+        if(row.deal) work.park(row,'evidence-recheck');
+        else if(getNonGuaranteedPromotionReason(combinedText) || isVorteilsclubDeal(combinedText)) work.close(row,'excluded-promotion');
+        else work.defer(row,!pub?'metadata-missing':!isFresh(pub.iso)?'age-window-unreviewed':'media-or-original-needed');
+        continue;
+      }
+      if(row.deal && discoveryCandidateHash(row.deal)!==discoveryCandidateHash(built.deal)) {
+        work.park(row,'evidence-recheck');
+        continue;
+      }
+      if(!row.deal) work.stage(row,built.deal);
+      accepted.push({...built,fresh:seen.has(row)});
+    }
+    return {accepted,observedUrls,processing:work.checkpoint()};
+  };
+  return {timeline,post,drain};
 }
 
 function writeJson(filePath, payload) {
@@ -908,16 +962,17 @@ function writeJson(filePath, payload) {
 }
 
 async function main() {
+  const replayOnly=process.argv.includes('--replay-local');
   const access = dailyWebAccess();
   const pause = access.pause('profiles');
-  if (process.argv.includes('--access-preflight') || pause) {
+  if (process.argv.includes('--access-preflight') || (pause && !replayOnly)) {
     console.log(pause ? `Instagram Daily Sync paused until ${pause.nextRetryAt} (${pause.reason}); pending deals unchanged.` : 'Instagram Daily Sync eligible; access not yet verified.');
     if (process.env.GITHUB_OUTPUT && process.argv.includes('--access-preflight')) {
       fs.appendFileSync(process.env.GITHUB_OUTPUT, `proceed=${!pause}\n`);
     }
     return;
   }
-  loadEnvFile();
+  if(!replayOnly) loadEnvFile();
   CONFIG = buildConfig();
   const sourceStats = loadSourceStats();
   const sourceQueue = buildSourceQueue(sourceStats);
@@ -927,7 +982,7 @@ async function main() {
   const candidateSnapshot = [];
   const acceptedDeals = [];
   const seenUrls = new Set();
-  const accountDealCounts = new Map();
+  const work=dailyPostWork(openCollectorState('instagram-daily'));
   let totalCandidates = 0;
   let visitedPosts = 0;
   let readableProfiles = 0;
@@ -940,7 +995,7 @@ async function main() {
     || Date.now() - runStartedAt >= CONFIG.maxRunMinutes * 60 * 1000;
 
   let browser;
-  try {
+  async function collect() {
     const { chromium } = await import('playwright');
     browser = await chromium.launch({
       headless: true,
@@ -986,7 +1041,6 @@ async function main() {
       stat.lastSeenAt = new Date().toISOString();
       runStats.set(source.key, stat);
 
-      const sourcePerformance = sourcePerformanceScore(sourceStats[source.key]);
       pageVisits += 1;
       const profileUrl = `https://www.instagram.com/${source.username}/`;
       const recordNavigation = reason => { profileNavigation[reason] = (profileNavigation[reason] || 0) + 1; };
@@ -998,7 +1052,9 @@ async function main() {
         rejectionReasons.noProfile += 1;
       } else {
         await dismissInstagramOverlays(page);
-        const { status, urls: links } = await readInstagramProfileTimeline(page, profileUrl, CONFIG.maxTimelinePostsPerAccount)
+        // Read all visible links from this single DOM snapshot. The browser
+        // budget is applied to subsequent visits only, after receipt.
+        const { status, urls: links } = await readInstagramProfileTimeline(page, profileUrl, Number.MAX_SAFE_INTEGER)
           .catch(() => ({ status: 'unavailable', urls: [] }));
         if (status === 'blocked') {
           access.failure('all', { reason: 'login-wall' });
@@ -1013,20 +1069,15 @@ async function main() {
         }
         stat.links += links.length;
         totalCandidates += links.length;
-        for (const postUrl of links) {
+        for (const postUrl of work.timeline(source,links)) {
           if (seenUrls.has(postUrl)) continue;
           if (access.pause('profiles')) break;
           if (shouldStopForRunBudget()) { stoppedByRunBudget = true; break; }
           seenUrls.add(postUrl);
           pageVisits += 1;
           visitedPosts += 1;
-          const built = await buildDealFromPostPage(
-            page, source, postUrl, sourcePerformance, rejectionReasons, accountDealCounts, access,
-          );
-          if (!built) continue;
-          stat.acceptedDeals += 1;
-          acceptedDeals.push(built.deal);
-          candidateSnapshot.push(built.candidate);
+          const data=await readDailyPost(page,postUrl,rejectionReasons,access);
+          work.post(source,postUrl,data);
         }
       }
 
@@ -1036,7 +1087,17 @@ async function main() {
       }
     }
 
-    const acceptedUrls = new Set(acceptedDeals.map(deal => deal.url));
+  }
+  try {
+    if(!replayOnly) await collect();
+    const {accepted,processing,observedUrls}=work.drain(sourceQueue,rejectionReasons,sourceStats);
+    for(const built of accepted) {
+      const stat=runStats.get(built.candidate.sourceKey);
+      if(built.fresh && stat) stat.acceptedDeals++;
+      acceptedDeals.push(built.deal);
+      if(built.fresh) candidateSnapshot.push(built.candidate);
+    }
+    const acceptedUrls = new Set([...observedUrls,...acceptedDeals.map(deal => deal.url)]);
     const retained = (readJson(OUTPUT_DISCOVERY_PATH).deals || []).filter(deal =>
       !acceptedUrls.has(deal.url) && isFresh(deal.pubDate) && !isExpiryInPast(deal.validUntil || deal.expires)
       && !discoveryRejection(deal) && !locationConflictReason(deal));
@@ -1045,17 +1106,19 @@ async function main() {
       .sort((a, b) => {
         if ((b.qualityScore || 0) !== (a.qualityScore || 0)) return (b.qualityScore || 0) - (a.qualityScore || 0);
         return Date.parse(b.pubDate || '') - Date.parse(a.pubDate || '');
-      }).slice(0, CONFIG.maxDealsPerRun);
+      });
     const runMeta = {
-      mode: 'profile-dom',
-      status: access.pause('profiles') ? 'access-blocked' : readableProfiles ? 'collected' : 'no-readable-profiles',
+      processing,
+      mode: replayOnly?'stored-originals':'profile-dom',
+      status: replayOnly || access.pause('profiles') ? 'access-blocked' : readableProfiles ? 'collected' : 'no-readable-profiles',
       visitedSources: runStats.size,
       profileNavigation,
       readableProfiles,
       pageVisits,
       totalCandidates,
       visitedPosts,
-      scrapedDealsRaw: acceptedDeals.length,
+      scrapedDealsRaw: candidateSnapshot.length,
+      restoredDeals: acceptedDeals.length-candidateSnapshot.length,
       retainedDeals: retained.length,
       stoppedByRunBudget,
       rejectionReasons,
@@ -1103,7 +1166,7 @@ async function main() {
           discovery: finalDeals.length,
           merged: finalDeals.length,
         },
-        mode: 'profile-dom',
+        mode: runMeta.mode,
       },
       deals: finalDeals.map((deal) => ({ ...deal, source: 'Instagram' })),
     };
@@ -1123,6 +1186,11 @@ async function main() {
       writeJson(OUTPUT_DISCOVERY_PATH, discoveryPayload);
       writeJson(OUTPUT_MERGED_PATH, mergedPayload);
       writeJson(OUTPUT_WEB_PATH, disabledWebPayload);
+    }
+    if(replayOnly) {
+      // Do not renew access timestamps, report freshness or account scores.
+      console.log('Instagram Daily local replay',JSON.stringify(processing));
+      return;
     }
     writeJson(DISCOVERY_REPORT_PATH, {
       updatedAt: new Date().toISOString(),

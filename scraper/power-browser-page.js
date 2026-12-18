@@ -39,5 +39,6 @@ export async function readPowerBrowserPage(page, url, options = {}) {
   const maxBytes = Number(options.maxBytes || 2500000);
   const buffer = Buffer.from(html);
   const limited = buffer.length > maxBytes ? buffer.subarray(0, maxBytes).toString('utf8') : html;
-  return { html: limited, finalUrl: page.url() || url, bytes: Buffer.byteLength(limited), browserFallback: true };
+  return { html: limited, finalUrl: page.url() || url, bytes: Buffer.byteLength(limited), browserFallback: true,
+    status,truncated:buffer.length>maxBytes };
 }

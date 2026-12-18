@@ -1,4 +1,4 @@
-import { getNonOfferContentReason } from './promotion-quality-utils.js';
+import { getNonOfferContentReason, getNonGuaranteedPromotionReason, conditionalPrize } from './promotion-quality-utils.js';
 import { locationConflictReason } from './deal-factual-guards.js';
 import { isKitchenApplianceOffer } from './category-utils.js';
 
@@ -32,6 +32,10 @@ function viennaClubText(value) {
 export function isVorteilsclubDeal(value) {
   if (typeof value === 'string') return viennaClubText(value);
   if (!value || typeof value !== 'object') return false;
+  // The original private submission survives enrichment and Slack edits. Its
+  // exclusion cannot be cleared by replacing the displayed title or URL.
+  if (value.originSource === 'community-submission' && value.submittedContent
+      && isVorteilsclubDeal({ ...value.submittedContent, submittedContent: undefined })) return true;
   const sources = [value.source, value.originSource, value.sourceKey, value.auditSource, value.sourceLabel, value.evidence?.source];
   if (sources.some(source => typeof source === 'string' && viennaClubSource.test(source.trim()))
       || /^(?:benefit-vienna-food-|vorteilsclub-wien(?:$|[-:]))/i.test(value.id || '')) return true;
@@ -57,6 +61,18 @@ const PROFESSIONAL = /\b(?:coaching|teamcoaching|erstgespraech|beratung|besichti
 
 export function getNonConsumerOfferRejection(value) {
   const text = offerText(value);
+  // Require all three signals in one original. A word like "Stempelkarte" or
+  // a price-free digital loyalty card is not evidence of a software sale.
+  const toolSources = typeof value === 'object' && value
+    ? [value.description, value.metaGraphCaption, value.caption, value.originalCaption, value.evidence?.textSample] : [value];
+  if (toolSources.some(source => {
+    if (typeof source !== 'string') return false;
+    const body = normalize(source);
+    const tool = /\b(?:digital\w*\s+(?:stempel|treue|kunden)karten?|loyalty\s+(?:software|platform|app)|kundenbindungssoftware)\b/u;
+    const audience = /\b(?:(?:deine?|eure?|ihre?)\s+(?:stammgaeste?|stammgast|gaeste|kunden|stammkunden|imbiss|lokal)|welches?\s+(?:kaffeehaus|lokal|cafe|restaurant)\b.{0,65}\bbraucht|wir\s+gestalten\s+dir\s+deine\s+eigene\s+karte|(?:restaurant|cafe|shop)\s+owners?)\b/u;
+    const trial = /\b(?:\d+\s+(?:tage|wochen|monate)\s+(?:lang\s+)?(?:gratis|kostenlos)\s+(?:testen|ausprobieren)|(?:start|try)\s+(?:your\s+)?(?:\d+[- ]day\s+)?free\s+trial)\b/u;
+    return tool.test(body) && audience.test(body) && trial.test(body) && !independentFoodClause(source);
+  })) return 'business-lead-generation';
   const merchantMediaAudience = /\b(?:for\s+(?:vienna\s+)?(?:restaurants|bars|cafes|hotels)|fuer\s+(?:wiener\s+)?(?:restaurants|lokale|gastronomen)|restaurantbetreiber)\b/.test(text);
   const mediaService = /\b(?:reels?|edited\s+photos|bearbeitete\s+fotos|videoproduktion|werbevideos?|marketingpaket)\b/.test(text);
   const foodPerk = /\b(?:gratis|kostenlos\w*|free)\s+(?:kaffee|coffee|pizza|burger|essen|menue)\b|\b(?:kaffee|coffee|pizza|burger|essen|menue)\s+(?:gratis|kostenlos\w*|free)\b/.test(text)
@@ -139,6 +155,45 @@ export function consumerFoodExclusion(value) {
   return '';
 }
 
+const directAdvantage = /\b(?:gratis|kostenlos\w*|kostenfrei\w*|free|geschenkt|aufs\s+haus|on\s+the\s+house|bogo|1\s*\+\s*1|2\s*(?:fuer|for)\s+1|zum\s+preis\s+(?:der|von|einer?)|for\s+the\s+price\s+of|bedava|uecretsiz|besplatno)\b|\b[1-9]\d?\s*%\s*(?:rabatt|auf|discount|off|guenstiger|weniger)/iu;
+const publicBenefit = /\b(?:fuer\s+(?:alle|jeden)|jede[rns]?\s+(?:gast|kunde|kundin|besucher)|alle\s+(?:gaeste|kunden|besucher)|for\s+everyone|unabhaengig\s+(?:davon|vom|von)|ohne\s+teilnahme)\b/u;
+const sharedTerms = /\b(?:nur\s+(?:mit|bei|wenn|nach)|mindest\w+|voraussetzung|bedingung\w*|zusammen\s+mit|(?:beim|bei|nach|zum)\s+(?:dem\s+)?(?:kauf|bestell\w*|konsum\w*)|mitglieder|gegen\s+vorlage|teilnehmer\w*|wenn|only\s+with|with\s+purchase)\b/u;
+const containsAlcohol = text => ALCOHOL_PATTERN.test(withoutAlcoholFreeProducts(normalize(text)));
+const foodProduct = text => FOOD.test(text) || /\b(?:pizzen|pepsi|cola|waffel|doner|dueruem|burek|eiskugel|latte|pide|lahmacun)\b/u.test(text);
+const originalBlocks = d => [...new Set([d?.metaGraphCaption, d?.originalCaption, d?.caption,
+  d?.evidence?.textSample, d?.description, d?.metaGraphOcrText, d?.evidence?.mediaEvidence?.ocrText,
+  d?.redemptionConditions, d?.terms, d?.promotionEvidence].filter(s => typeof s === 'string' && s.trim()))];
+
+// Split only explicitly independent customer offers within a single source.
+// Never strip a possible common condition. A title in a different field cannot
+// make an unrelated lottery prize, alcohol purchase or software trial safe.
+function independentFoodClause(value) {
+  const text = String(value || '');
+  const parts = text.split(/[!?;\n]|[.](?=\s|$)/u).map(part => part.trim()).filter(Boolean);
+  if (parts.length < 2 || sharedTerms.test(normalize(text))) return '';
+  const matches = parts.filter(part => {
+    const body = normalize(part);
+    return publicBenefit.test(body) && foodProduct(body) && directAdvantage.test(body)
+      && !/\b(?:beispiel\w*|kein\w*|nicht|software|testen|gewinne\w*|stopp?uhr|timer|gluecksrad|wuerfel\w*|nur\s+fuer)\b/u.test(body)
+      && !containsAlcohol(part) && !getNonGuaranteedPromotionReason(part);
+  });
+  return matches.length === 1 ? matches[0] : '';
+}
+
+function independentOf(value, conflict) {
+  if (typeof value === 'string') return Boolean(independentFoodClause(value));
+  if (!value || conflict(value.title || '')) return false;
+  const blocks = originalBlocks(value);
+  const affected = blocks.filter(conflict);
+  if (!affected.length || blocks.some(block => sharedTerms.test(normalize(block)))) return false;
+  const title = normalize(value.title);
+  return affected.every(block => {
+    const clause = normalize(independentFoodClause(block));
+    // The title of the review card must point at the independent product.
+    return clause && (!title || title.split(/\s+/).some(word => foodProduct(word) && clause.split(/\s+/).includes(word)));
+  });
+}
+
 export function discoveryRejection(value) {
   if (isVorteilsclubDeal(value)) return VORTEILSCLUB_REJECTION;
   const text = offerText(value);
@@ -153,8 +208,8 @@ export function discoveryRejection(value) {
     if (/\b(?:prague|prag|alcron)\b/.test(text) && !/\b(?:wien|vienna)\b/.test(text)) return 'non-vienna-merchant-offer';
     if (/\bsportsbars in noe, bgld, stmk, ktn, ooe und sbg\b/.test(text) && !/\bwien\b/.test(text)) return 'non-vienna-merchant-offer';
   }
-  const alcoholText = withoutAlcoholFreeProducts(text);
-  if (ALCOHOL_PATTERN.test(alcoholText)) return 'alcohol-offer';
+  if (containsAlcohol(text) && !independentOf(value, containsAlcohol)) return 'alcohol-offer';
+  if (conditionalPrize(text) && !independentOf(value, conditionalPrize)) return 'conditional-game-prize';
   const nonConsumerOffer = getNonConsumerOfferRejection(value);
   if (nonConsumerOffer) return nonConsumerOffer;
   const consumerExclusion = consumerFoodExclusion(value);
@@ -174,6 +229,94 @@ export function discoveryRejection(value) {
   return '';
 }
 
+const amount = /\b(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|eur(?:o)?\b)|€\s*(\d{1,4}(?:[.,]\d{1,2})?)\b/giu;
+const euroPrices = text => [...text.matchAll(amount)].map(m => Number((m[1] || m[2]).replace(',', '.')));
+
+// Conflicts are grounds to ask for a correction, never to substitute the
+// neighbouring item's price or the flyer-wide date for the selected item.
+function flyerConflict(deal, originals) {
+  const title = normalize(deal.title);
+  const prices = euroPrices(title);
+  if (!prices.length || (prices.length > 1 && !(prices.length === 2 && /\bstatt\b/.test(title)))) return '';
+  for (const original of originals) {
+    const items = original.split(/[\n;•▪]|\p{Extended_Pictographic}/u)
+      .map(normalize).filter(item => euroPrices(item).length);
+    if (items.length < 2) continue;
+    const labels = new Map();
+    for (const item of items) {
+      for (const word of new Set(item.match(/\b[a-z]{4,}\b/g))) {
+        labels.set(word, labels.has(word) ? null : item);
+      }
+    }
+    const matching = new Set((title.match(/\b[a-z]{4,}\b/g) || [])
+      .filter(word => !/^(?:statt|euro|fuer|preis|pfand|angebot|aktion|gratis|rabatt|abholung|wien|gueltig|heute|packung|liter|jetzt|alle|unser\w*)$/.test(word))
+      .map(word => labels.get(word)).filter(Boolean));
+    if (matching.size !== 1) continue;
+    const [item] = matching;
+    const itemPrices = euroPrices(item);
+    if (itemPrices.length > 1 && !(itemPrices.length === 2 && /\bstatt\b/.test(item))) continue;
+    if (!prices.every((p,i) => itemPrices[i] === p)) return 'product-price-conflict';
+    const single = item.match(/\bnur\s+am\s+(?:\p{L}+,?\s+)?(\d{1,2})[./](\d{1,2})[./](20\d{2})\b/u);
+    if (single) {
+      const expected = [single[3],single[2].padStart(2,'0'),single[1].padStart(2,'0')].join('-');
+      if (![deal.validOn,deal.validFrom,deal.validUntil].some(Boolean)
+          || [deal.validOn,deal.validFrom,deal.validUntil].some(day => day && String(day).slice(0,10) !== expected)) {
+        return 'product-date-conflict';
+      }
+    }
+  }
+  return '';
+}
+
+const verdict = (status, reason = '', question = '') => ({ status, reason, question });
+const hasContest = value => Boolean(getNonGuaranteedPromotionReason(value, {strict:true}));
+
+// Applies to scraper candidates only. A review is a question, not evidence.
+// The same source conflicts remain blocking at publication, even after a tick.
+export function consumerOfferAssessment(deal = {}) {
+  const rejection = discoveryRejection(deal);
+  if (rejection) return verdict('exclude', rejection);
+  const blocks = originalBlocks(deal);
+  if (deal.isRepost === true || deal.is_repost === true || deal.metaGraphIsRepost === true
+      || blocks.some(block => /(?:^|[\s#])(?:repost(?:ed)?|regram|throwback|rückblick|rueckblick)(?=[\s:@.!#]|$)/iu.test(block))) {
+    return verdict('hold','original-post-required');
+  }
+  const originals = [deal.title, ...blocks].filter(s => typeof s === 'string');
+  if (Array.isArray(deal.key4Decision?.reasons) && deal.key4Decision.reasons.includes('chance-based-offer')) {
+    return verdict('exclude','conditional-game-prize');
+  }
+  let independent = false;
+  for (const [conflict, reason] of [[containsAlcohol,'alcohol-offer'],[hasContest,'conditional-game-prize']]) {
+    if (!originals.some(conflict)) continue;
+    if (!independentOf(deal,conflict)) return verdict('exclude', reason);
+    independent = true;
+  }
+  if (independent && [deal.description,deal.promotionEvidence].some(s => s && (containsAlcohol(s) || hasContest(s)))) {
+    return verdict('review','separate-offer-required','Welche unabhängig einlösbare Essensaktion ist im Original belegt? Bitte nur diese Aktion in den Kartentext übernehmen.');
+  }
+  const food = /^(?:essen|kaffee|trinken|food|gastro)$/i.test(deal.category || '') || deal.socialFoodReview === true
+    || foodProduct(normalize(deal.title));
+  if (!food) return verdict('pass');
+  const conflict = flyerConflict(deal, blocks);
+  if (conflict === 'product-price-conflict') return verdict('review',conflict,'Welcher Preis gehört laut Original genau zu diesem Produkt?');
+  if (conflict === 'product-date-conflict') return verdict('review',conflict,'An welchem Tag gilt das Angebot für genau dieses Produkt?');
+  const texts = originals.map(normalize);
+  if (texts.some(t => /\b(?:nur|ausschliesslich|only)\s+(?:gueltig\s+)?(?:in|im|at)\s+(?:graz|salzburg|linz|innsbruck|berlin|muenchen|frankfurt|main[- ]taunus[- ]zentrum)\b/u.test(t)
+      && !/\b(?:und|auch in|and)\s+(?:wien|vienna|scs|voesendorf)\b/u.test(t))) return verdict('exclude','non-vienna-location');
+  if (texts.some(t => /\b(?:kein\w*|nicht|nie|no|not|never)\s+(?:mehr\s+|longer\s+)?(?:gratis|kostenlos\w*|free|rabatt|discount|1\s*\+\s*1)\b/u.test(t))) {
+    return verdict('hold','negated-offer');
+  }
+  const evidence = texts.some(t => directAdvantage.test(t) || /\b(?:sonderpreis|aktionspreis|spezialpreis|coupon|gutschein|voucher|eroeffnungsangebot|rabatt|discount|zum\s+gleichen\s+preis|ohne\s+aufpreis|statt\s+€?\s*\d+)\b|[-−]\s*\d{1,2}\s*%/u.test(t));
+  if (!evidence && texts.some(t => foodProduct(t) && euroPrices(t).length)
+      && deal.offerKind !== 'low-price' && !texts.some(t => /\b(?:eroeffnung|opening|aktion\w*|angebote?|deal|special|neukunden|statt|nur\s+€?\s*\d)\b/u.test(t))) {
+    return verdict('hold','price-without-offer');
+  }
+  if (evidence && (deal.expiryKind === 'review-ttl' || deal.expirySource === 'short-review-ttl')) {
+    return verdict('review','unknown-period','Welchen Einlösezeitraum nennt der Anbieter im Original?');
+  }
+  return verdict('pass');
+}
+
 export function foodDiscoveryPriority(value) {
   if (discoveryRejection(value)) return 0;
   if (isKitchenApplianceOffer(typeof value === 'object' ? [value.title, value.description].join(' ') : value)) return 0;
@@ -185,17 +328,23 @@ export function foodDiscoveryPriority(value) {
   return FOOD.test(text) || /\b(?:dumplings?|gyoza|bao)\b/.test(text) || withoutAlcoholFreeProducts(text).includes('nonalcoholicproduct') ? 1 : 0;
 }
 
-export function filterDiscoveryDeals(deals) {
+export function filterDiscoveryDeals(deals, { automatic = false } = {}) {
   const kept = [];
   const removed = [];
   const reasonCounts = {};
+  const heldCounts = {};
   for (const deal of deals) {
-    const reason = discoveryRejection(deal);
+    const assessment = automatic ? consumerOfferAssessment(deal) : null;
+    if (assessment?.status === 'hold') {
+      heldCounts[assessment.reason] = (heldCounts[assessment.reason] || 0) + 1;
+      continue;
+    }
+    const reason = assessment ? (assessment.status === 'exclude' ? assessment.reason : '') : discoveryRejection(deal);
     if (!reason) kept.push(deal);
     else {
       removed.push({ deal, reason });
       reasonCounts[reason] = (reasonCounts[reason] || 0) + 1;
     }
   }
-  return { deals: kept, removed, reasonCounts };
+  return { deals: kept, removed, reasonCounts, ...(automatic ? {heldCounts} : {}) };
 }

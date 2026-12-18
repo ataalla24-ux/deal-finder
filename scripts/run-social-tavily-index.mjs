@@ -11,6 +11,7 @@ import { selectTikTokIndexedLeads, retainUnattemptedTikTokIndexLeads } from '../
 import { INSTAGRAM_TAVILY_CACHE, readInstagramTavilyCache, updateInstagramTavilyCache, writeInstagramTavilyCache } from '../scraper/instagram-tavily-index.js';
 
 import { sharedIndex, socialFile, slot, valid } from '../scraper/social-tavily-state.js';
+import {socialIndexWork} from '../scraper/social-index-work.js';
 
 // The cloud browser and standalone index share their two existing UTC slots.
 // Only an explicitly admitted manual index request may exercise a missed slot.
@@ -29,7 +30,10 @@ export async function collectIndex({root, runId, event, apiKey, confirmed, clock
   const creatorHandles=reviewedTikTokCreators(docs);
   const focusHandles=[...new Set([...creatorHandles,...readViennaTikTokFocusHandles(docs,{now})])].slice(0,64);
   const starts=scheduledStarts(previous.scheduledStarts,{runId,event},now);
+  const work=socialIndexWork({root,now});
+  work.reconcile();
   const result=await discoverTikTokLinksViaTavily({
+    onIndexRows:work.onIndexRows,
     enabled:true, apiKey, requireReceipt:true, freePlanConfirmed:confirmed, clock, fetcher, sleep,
     previous, starts, history:previous.familyHistory, instagramIndex:{enabled:true,previous:ig},
     verifiedOriginals:readVerifiedTikTokFocusOriginals(docs,{now}), viennaHandles:focusHandles,

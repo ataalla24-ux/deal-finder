@@ -5,7 +5,7 @@ import { assessOriginalOffer, originalOfferPeriod } from '../scraper/tiktok-offi
 import { collectOfficial, takeApiInputs } from '../scraper/tiktok-official.js';
 import { selectTikTokIndexedLeads, readKnownTikTokLinks } from '../scraper/tiktok-known-links.js';
 import { moderationReasonForDeal } from '../scraper/deal-moderation-utils.js';
-import { openReview, sealReview } from '../scraper/tiktok-official-vault.js';
+import { openReview, sealReviewBatch as sealReview } from '../scraper/tiktok-official-vault.js';
 import { originalHistory } from '../scraper/tiktok-official-original.js';
 import { githubRunProvenance } from '../scraper/pipeline-run-report-utils.js';
 
@@ -55,8 +55,10 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
   if (cloud) {
     if (!previous || (previous.privateMode && !previous.vault)) throw Error('missing-private-checkpoint');
     stored = openReview(previous.vault,cloud.key,previous.lastUpdated);
-    stored.queue = stored.queue.filter(row=>fresh(row.observedAt));
-    stored.deals = stored.deals.filter(row=>fresh(Date.parse(row.sourcePublishedAt)));
+    // Keep an expired delivery window out of Slack without losing unsent work.
+    // Only confirmed deliveries may leave the encrypted queue on age alone.
+    stored.deals = stored.deals.filter(row=>fresh(Date.parse(row.sourcePublishedAt))
+      || row.slackReview?.state !== 'sent');
     if (!previous.vault && cloud.seed) {
       const local = originalHistory({originalChecks:JSON.parse(cloud.seed)},now);
       previous.originalChecks = {...local,...originalHistory(previous,now)};
@@ -106,7 +108,7 @@ export async function collectStep({ base = root, temp, inputs, now = new Date(),
     if (chosen.length) write(path.join(temp,mediaFile),{at:report.lastUpdated,clips:chosen});
     report.reviewOnly = Boolean(cloud.resume);
     const recover = result.posts.map(post => ({url:post.url,observedAt:+now}));
-    report.vault = sealReview({deals:stored.deals,queue:[...recover,...result.pending].slice(0,120)},
+    report.vault = sealReview({deals:stored.deals,queue:[...recover,...result.pending]},
       cloud.key,report.lastUpdated);
   }
   write(file, report);
@@ -198,11 +200,21 @@ export async function slackStep({base=root,cloud,token,channel,provenance,probe=
       report.runProvenance?.runId!==provenance.runId || report.runProvenance?.runAttempt!==provenance.runAttempt)
     throw Error('invalid-slack-handoff');
   const stored=openReview(report.vault,cloud.key,report.lastUpdated);
-  const delivered=await deliverTikTokSlack({...reviewInputs(base,true),deals:stored.deals,
+  const options=reviewInputs(base,true);
+  const sent=stored.deals.filter(row=>row.slackReview?.state==='sent');
+  const pending=stored.deals.filter(row=>row.slackReview?.state!=='sent');
+  // Keep the existing single Slack batch and history/read/write limits.
+  // Rotate only the unsent queue. Sent receipts from all pages prevent retries.
+  const delivered=await deliverTikTokSlack({...options,knownDeals:[...options.knownDeals,...sent],deals:pending.slice(0,120),
     token,channel,hold:report.slackHold,probe,fetchImpl,wait,now});
   report.slack=delivered.counts;
   report.slackHold=delivered.hold;
-  report.vault=sealReview({...stored,deals:delivered.deals},cloud.key,report.lastUpdated);
+  const waiting=pending.slice(120);
+  if(waiting.length) {
+    report.slack.deferred+=waiting.length;
+    if(['idle','completed'].includes(report.slack.status)) report.slack.status='partial';
+  }
+  report.vault=sealReview({...stored,deals:[...waiting,...delivered.deals,...sent]},cloud.key,report.lastUpdated);
   if(!['idle','ready','completed'].includes(report.slack.status) && report.status==='ok')report.status='degraded';
   write(file,report);
   return report.slack;
@@ -226,8 +238,12 @@ export async function reviewStep({ base = root, temp, now, cloud }) {
   const reviewed=reviewOfficialPosts(data.posts,options,importTikTokBrowserPosts);
   if(cloud && data.clipDeals) addClipDeals(reviewed,data.clipDeals,options);
   if (cloud) {
-    report.vault = sealReview({deals:reviewed.deals,queue:data.pending},cloud.key,report.lastUpdated);
-    report.privateCandidateCount = reviewed.deals.length;
+    const retained = new Set(reviewed.deals);
+    const unconfirmed = stored.deals.filter(deal=>!retained.has(deal) && deal.slackReview?.state!=='sent');
+    const deals=[...reviewed.deals,...unconfirmed];
+    report.vault = sealReview({deals,queue:data.pending},cloud.key,report.lastUpdated);
+    report.privateCandidateCount = deals.length;
+    report.staleUnsentCount=unconfirmed.length;
   } else if (reviewed.added.length) {
     write(path.join(docs, queue), { version: 1, source: 'TikTok API', lastUpdated: report.lastUpdated,
       runProvenance: report.runProvenance, totalDeals: reviewed.deals.length, deals: reviewed.deals });

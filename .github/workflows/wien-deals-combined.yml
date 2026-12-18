@@ -46,6 +46,9 @@ jobs:
       - name: Run Graph hashtag fallback
         id: collector
         env:
+          DISCOVERY_STATE_KEY: ${{ !inputs.validation_only && secrets.DISCOVERY_STATE_KEY || '' }}
+          DISCOVERY_STATE_REQUIRED: '1'
+          DISCOVERY_STATE_DURABLE: ${{ !inputs.validation_only && '1' || '0' }}
           INSTAGRAM_SHARED_QUOTA_ENABLED: '1'
           INSTAGRAM_SHARED_BUDGET_WAIT_MS: '480000'
           INSTAGRAM_SHARED_MIN_INTERVAL_MS: '3000'
@@ -70,8 +73,18 @@ jobs:
           if [ "${{ inputs.validation_only }}" = "true" ]; then
             node scripts/check-wien-combined-discovery.mjs
           else
+            node scripts/discovery-work.mjs preflight
             node scraper/wien-deals-combined.js
           fi
+
+      - name: Persist encrypted discovery checkpoints
+        id: save_discovery
+        if: ${{ always() && !inputs.validation_only && steps.collector.outcome != 'skipped' }}
+        env:
+          DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
+          DISCOVERY_STATE_DURABLE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/discovery-work-publish.mjs --force wien-combined
 
       - uses: actions/upload-artifact@v4
         if: ${{ always() && inputs.validation_only }}
@@ -82,5 +95,10 @@ jobs:
 
       - name: Commit deals
         if: ${{ always() && !inputs.validation_only && steps.collector.outcome != 'skipped' }}
+        env:
+          CANDIDATES_VERIFIED: ${{ steps.collector.outcome == 'success' && steps.save_discovery.outcome == 'success' }}
         run: |
-          node scripts/commit-generated.mjs --message "Wien combined Graph deals $(date +%Y-%m-%d)" --files docs/deals-pending-wien-combined.json docs/wien-deals-combined-report.json docs/wien-deals-combined-media-cache.json docs/wien-combined-scan-state.json docs/deal-pipeline-last-run-wien-combined.json docs/deal-pipeline-runs-wien-combined.json
+          # Keep retry, usage and hold information even on a failed handoff.
+          pending=()
+          if [ "$CANDIDATES_VERIFIED" = 'true' ]; then pending=(docs/deals-pending-wien-combined.json); fi
+          node scripts/commit-generated.mjs --message "Wien combined Graph deals $(date +%Y-%m-%d)" --files docs/wien-deals-combined-report.json docs/wien-deals-combined-media-cache.json docs/wien-combined-scan-state.json docs/deal-pipeline-last-run-wien-combined.json docs/deal-pipeline-runs-wien-combined.json "${pending[@]}"

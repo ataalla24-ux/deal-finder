@@ -55,10 +55,29 @@ export function extractBirthdayEntryOffer(value) {
   };
 }
 
-export function getNonGuaranteedPromotionReason(value) {
+// A game must actually be tied to the benefit. Game nights and instructions
+// for setting a kitchen timer alone are not prize mechanics.
+export function conditionalPrize(value) {
+  const text = cleanPromotionText(value);
+  const wheel = /\b(?:gl[üu]cksrad|gluecksrad|spin(?:ning)?\s+the\s+wheel|w[üu]rfelgl[üu]ck|wuerfelglueck|bei\s+einer?\s+sechs|mit\s+(?:etwas\s+)?gl(?:ü|ue)ck)\b/iu;
+  const timer = /\b(?:stopp?uhr|stopwatch|timer|zeit\s+stoppen)\b/iu.test(text)
+    && /\b(?:genau|exakt|auf\s+die\s+sekunde|exactly|treffe?n?)\b|\d+[,.]\d{2}\s*(?:s|sek\w*|seconds?)\b/iu.test(text);
+  return (timer || wheel.test(text)) && /\b(?:gratis|kostenlos\w*|free|geschenkt|aufs\s+haus|rabatt|discount|gutschein)\b|\d\s*%/iu.test(text);
+}
+
+export function getNonGuaranteedPromotionReason(value, { strict = false } = {}) {
   const text = cleanPromotionText(value);
   if (!text) return '';
-  if (EXPLICIT_CONTEST_PATTERN.test(text) || WINNER_OR_PRIZE_PATTERN.test(text)) {
+  if (EXPLICIT_CONTEST_PATTERN.test(text) || WINNER_OR_PRIZE_PATTERN.test(text) || conditionalPrize(text)) {
+    // Keep an explicitly public, separately redeemable food offer discoverable.
+    // The final card check uses strict mode and requires separate product proof.
+    if (!strict && !/\b(?:nur\s+(?:mit|bei|wenn)|teilnehmer\w*|voraussetzung|mindest\w*|wenn|only\s+with)\b/iu.test(text)
+        && text.split(/[!?;]|\.(?=\s|$)/u).some(part =>
+          /\b(?:f(?:ü|ue)r\s+alle|for\s+everyone|ohne\s+teilnahme)\b/iu.test(part)
+          && /\b(?:kaffee|pizza|burger|döner|keba[bp]|espresso|coffee)\b/iu.test(part)
+          && /\b(?:gratis|kostenlos\w*|1\s*\+\s*1|free)\b/iu.test(part)
+          && !/\b(?:kein\w*|nicht|gl(?:ü|ue)cksrad|stopp?uhr|timer|gewinne\w*)\b/iu.test(part)
+          && !EXPLICIT_CONTEST_PATTERN.test(part) && !WINNER_OR_PRIZE_PATTERN.test(part))) return '';
     return 'Gewinnspiel/Verlosung statt direkt nutzbarem Deal';
   }
   if (ENGAGEMENT_ACTION_PATTERN.test(text) && NON_GUARANTEED_ALLOCATION_PATTERN.test(text)) {

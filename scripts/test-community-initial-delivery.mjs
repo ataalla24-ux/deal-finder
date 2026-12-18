@@ -105,20 +105,41 @@ test('failed Slack post stays unacknowledged and its original submission is deli
   assert.equal(failed.cards[0].body.client_msg_id,retried.cards[0].body.client_msg_id,'same submission has a stable transport identity across retries');
 });
 
-test('opt-in preflight retains incomplete private intake and a later normal delivery can recover it',t=>{
+test('opt-in preflight delivers incomplete private intake as a text review without granting approval',t=>{
   const incomplete=submission('preflight-incomplete',{brand:'',title:'',description:'',distance:'',expires:'',url:''});
   const f=fixture(t,{intake:[incomplete]});
   const original=fs.readFileSync(path.join(f.directory,'.community-internal/intake.json'),'utf8');
   const held=f.run('',{FREEFINDER_COMMUNITY_SINGLE_APPROVAL:'1',FREEFINDER_GENERATED_DEAL_PHOTOS:'0'});
   assert.equal(held.result.status,0,held.result.stderr+held.result.stdout);
-  assert.equal(held.cards.length,0);
-  assert.deepEqual(postedCommunitySubmissionIds(f.readQueue()),[]);
+  assert.equal(held.cards.length,1);
+  assert.match(held.cards[0].body.text,/manuell prüfen/);
+  assert.doesNotMatch(held.cards[0].body.text,/Freigabebereit/);
+  assert.deepEqual(postedCommunitySubmissionIds(f.readQueue()),[incomplete.submissionId]);
+  assert.equal(f.readQueue()[0].communitySingleApproval,undefined);
+  assert.equal(f.readQueue()[0].imageApprovalRequired,true);
   assert.equal(fs.readFileSync(path.join(f.directory,'.community-internal/intake.json'),'utf8'),original,
     'preflight must not consume or rewrite an incomplete submission');
   const recovered=f.run('',{FREEFINDER_COMMUNITY_SINGLE_APPROVAL:'0'});
   assert.equal(recovered.result.status,0,recovered.result.stderr+recovered.result.stdout);
-  assert.equal(recovered.cards.length,1);
+  assert.equal(recovered.cards.length,0);
   assert.deepEqual(postedCommunitySubmissionIds(f.readQueue()),[incomplete.submissionId]);
+});
+
+test('municipal club stays a blocked private review, including the opt-in image preflight',t=>{
+  const excluded=submission('club',{title:'Nudelbox 20 % günstiger',url:'https://vorteilsclub.wien.at/meine-vorteile/',
+    description:'Angebot nur im Vorteilsclub der Stadt Wien.'});
+  const f=fixture(t,{intake:[excluded]});
+  const sent=f.run('',{FREEFINDER_COMMUNITY_SINGLE_APPROVAL:'1',FREEFINDER_AUTOMATIC_DEAL_PHOTOS:'0',DEAL_REMOVE_LINK_SECRET:'offline'});
+  assert.equal(sent.result.status,0,sent.result.stderr+sent.result.stdout);
+  assert.equal(sent.cards.length,1);
+  const card=sent.cards[0].body;
+  assert.match(card.text,/Gesperrt für die Veröffentlichung/);
+  assert.doesNotMatch(card.text,/✅|Freigabebereit|https:|Bearbeiten/);
+  assert.ok(card.attachments[0].blocks.every(b=>b.text?.type==='plain_text'));
+  assert.equal(card.unfurl_links,false);
+  assert.deepEqual(postedCommunitySubmissionIds(f.readQueue()),['club']);
+  assert.equal(f.readQueue()[0].pipelineLifecycle.manualDecision,'');
+  assert.equal(f.run().cards.length,0);
 });
 
 test('unposted Community queue rows deduplicate by submission identity while regular offers keep URL deduplication',()=>{

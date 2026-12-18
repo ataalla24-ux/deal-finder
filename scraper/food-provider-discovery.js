@@ -6,6 +6,8 @@ import { DAY, SCAN_PROVIDERS, freeBudget, planRequests, scanTargets, validateLed
 import { POWER_FOOD_SOURCES } from './power-food-sources.js';
 import { extractFoodOffers, discoverFoodLinks } from './power-food-extraction.js';
 import { fetchOfficialFoodPage, verifyOfficialFoodDeal } from './power-food-verification.js';
+import {openPageIntake} from './discovery-page-work.js';
+import {discoveryCandidateHash} from './discovery-work-handoff.js';
 
 const FILES = { state: 'docs/food-provider-state.json', report: 'docs/food-provider-report.json',
   pending: 'docs/deals-pending-food-providers.json', plan: 'output/food-provider-plan.json' };
@@ -50,7 +52,7 @@ export function rememberLinks(state, source, links, now) {
     const url = canonicalPage(value, source);
     if (url) pages.set(url, { url, seenAt: now.toISOString() });
   }
-  state.discoveredPages[source.name] = [...pages.values()].slice(-40);
+  state.discoveredPages[source.name] = [...pages.values()];
 }
 
 export function mergeProviderPending(previous, fresh, known, now) {
@@ -60,7 +62,7 @@ export function mergeProviderPending(previous, fresh, known, now) {
         || !Number.isFinite(Date.parse(d.providerDiscovery?.checkedAt || ''))) continue;
     combined.set(d.id, d);
   }
-  return [...combined.values()].slice(-50);
+  return [...combined.values()];
 }
 
 export function summarizeProviderResults(results) {
@@ -162,11 +164,21 @@ function recordTaskFailure(state, source, task, url, stage, error, at) {
 export async function collectPlan(plan, state, powerReport, {
   now = new Date(), clientFor = provider => new FoodProviderClient(provider), fetchPage = fetchOfficialFoodPage,
   verify = verifyOfficialFoodDeal, save = async () => {}, clock = Date.now, maxRuntimeMs = 18 * 60_000,
+  intake = openPageIntake('food-providers',{now}),
 } = {}) {
   const results = [], candidates = [], direct = new Map(), verificationCache = new Map();
   const clients = new Map(), attemptedFinalUrls = new Set(), started = clock(), deadline = started + maxRuntimeMs;
   const currentTime = () => new Date(+now + Math.max(0, clock() - started));
-  async function confirm(deals, row, directIds, transport) {
+  function parsePage(page,source,transport) {
+    const raw=intake.capture(transport+':'+page.finalUrl,page.html,{url:page.finalUrl,source:source.name});
+    const parsed=extractFoodOffers(page.html,source,{now,pageUrl:page.finalUrl});
+    const retry=(!parsed.pageText?.trim()||/enable javascript|javascript.{0,20}(?:required|aktivieren)/i.test(parsed.pageText))
+      ?'verification-required':'';
+    const bindings=intake.parsed(raw,parsed.deals,{retry});
+    intake.checkpoint();
+    return {...parsed,bindings};
+  }
+  async function confirm({deals,bindings}, row, directIds, transport) {
     row.verifiedCandidates = 0;
     row.verifiedIncrementalCandidates = 0;
     row.unverifiedCandidates = 0;
@@ -176,11 +188,22 @@ export async function collectPlan(plan, state, powerReport, {
       const confirmation = await verify(deal, { now: currentTime(), cache: verificationCache });
       row.candidates.push({ id: deal.id, title: deal.title, confirmed: confirmation?.ok === true,
         reason: confirmation?.ok ? '' : confirmation?.reason || 'verification-unavailable' });
-      if (!confirmation?.ok) { row.unverifiedCandidates++; continue; }
+      const observation=bindings.get(discoveryCandidateHash(deal));
+      if (!confirmation?.ok) {
+        row.unverifiedCandidates++;
+        intake.work.defer(observation,'verification-required');
+        continue;
+      }
       row.verifiedCandidates++;
       if (!directIds.has(deal.id)) row.verifiedIncrementalCandidates++;
-      candidates.push({ ...confirmation.deal, votes: 0, approved: false, reviewRequired: true,
-        providerDiscovery: { provider: transport === 'direct' ? 'direct' : row.provider, checkedAt: currentTime().toISOString() } });
+      const verified={ ...confirmation.deal, votes: 0, approved: false, reviewRequired: true,
+        providerDiscovery: { provider: transport === 'direct' ? 'direct' : row.provider, checkedAt: currentTime().toISOString() } };
+      if(observation) {
+        observation.verifiedDeal=verified;
+        intake.work.defer(observation,'awaiting-selection');
+        intake.checkpoint();
+      }
+      candidates.push(verified);
     }
   }
   validateLedger(state);
@@ -222,17 +245,17 @@ export async function collectPlan(plan, state, powerReport, {
       if (!direct.has(url)) direct.set(url, await fetchPage(url, source));
       const baseline = direct.get(url);
       stage = 'direct-processing';
-      const parsedDirect = extractFoodOffers(baseline.html, source, { now, pageUrl: baseline.finalUrl });
+      const parsedDirect = parsePage(baseline,source,'direct');
       row.directCandidates = parsedDirect.deals.length;
       row.directRejected = parsedDirect.rejected;
       row.directVisibleTextCharacters = parsedDirect.pageText?.length || 0;
-      rememberLinks(state, source, discoverFoodLinks(baseline.html, source, baseline.finalUrl, 40), now);
+      rememberLinks(state, source, discoverFoodLinks(baseline.html, source, baseline.finalUrl, Infinity), now);
       state.sources[source.name] = { ...state.sources[source.name], attemptedAt: now.toISOString() };
       if (plan.mode === 'scan' && parsedDirect.deals.length) {
         row.status = 'direct-sufficient'; row.directCandidates = parsedDirect.deals.length;
         unspent();
         stage = 'verification';
-        await confirm(parsedDirect.deals, row, new Set(parsedDirect.deals.map(d => d.id)), 'direct');
+        await confirm(parsedDirect, row, new Set(parsedDirect.deals.map(d => d.id)), 'direct');
         results.push(row);
         continue;
       }
@@ -276,7 +299,7 @@ export async function collectPlan(plan, state, powerReport, {
       stage = 'provider-request';
       const page = await client.scrape(source, baseline.finalUrl);
       stage = 'provider-processing';
-      const parsed = extractFoodOffers(page.html, source, { now, pageUrl: page.finalUrl });
+      const parsed = parsePage(page,source,task.provider);
       const $ = load(page.html);
       $('script,style,noscript').remove();
       row.status = 'fetched';
@@ -286,13 +309,14 @@ export async function collectPlan(plan, state, powerReport, {
       row.directCandidates = parsedDirect.deals.length;
       row.extractedCandidates = parsed.deals.length;
       row.incrementalCandidates = parsed.deals.filter(d => !parsedDirect.deals.some(existing => existing.id === d.id)).length;
-      row.offerLinks = discoverFoodLinks(page.html, source, page.finalUrl, 40);
+      row.offerLinks = discoverFoodLinks(page.html, source, page.finalUrl, Infinity);
       rememberLinks(state, source, row.offerLinks, now);
       row.rejected = parsed.rejected;
       stage = 'verification';
-      await confirm(parsed.deals, row, new Set(parsedDirect.deals.map(d => d.id)), 'provider');
+      await confirm(parsed, row, new Set(parsedDirect.deals.map(d => d.id)), 'provider');
       results.push(row);
     } catch (error) {
+      intake.check();
       if (!chargedAttempted && !reservation.unspent?.includes(index)) unspent();
       results.push({ ...row, ...recordTaskFailure(state, source, task, url, stage, error, currentTime()) });
     } finally {
@@ -302,6 +326,7 @@ export async function collectPlan(plan, state, powerReport, {
     }
   }
   applyYieldCooldown(state, results, now);
+  intake.checkpoint();
   if (plan.mode === 'benchmark') state.benchmarkYieldApplied = true;
   await save();
   return { results, candidates: [...new Map(candidates.map(d => [d.id, d])).values()] };
@@ -316,6 +341,7 @@ export async function main(command = '--reserve') {
   const now = new Date();
   const runId = process.env.GITHUB_RUN_ID;
   const mode = process.env.FOOD_PROVIDER_MODE || 'scan';
+  const intake=openPageIntake('food-providers',{now});
   if (mode === 'benchmark' && process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') throw new Error('manual-benchmark-only');
   if (command === '--reserve') {
     // Adopt the first benchmark's yield before scheduling another scan.
@@ -327,6 +353,7 @@ export async function main(command = '--reserve') {
       }
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     const plan = await planFoodProviderRun(state, powerReport, mode, now, runId);
+    if(!plan.tasks.length)intake.checkpoint();
     if (plan.tasks.length) state.reservations.push({ runId, mode, at: now.toISOString(), tasks: plan.tasks });
     await write(FILES.state, state);
     await write(FILES.plan, plan);
@@ -338,7 +365,7 @@ export async function main(command = '--reserve') {
   if (command !== '--run') throw new Error('invalid-command');
   const plan = await read(FILES.plan);
   if (plan.runId !== runId || plan.mode !== mode) throw new Error('plan-run-mismatch');
-  const output = await collectPlan(plan, state, powerReport, { now, save: () => write(FILES.state, state) });
+  const output = await collectPlan(plan, state, powerReport, { now,intake, save: () => write(FILES.state, state) });
   const known = new Set();
   for (const file of await fs.readdir('docs')) {
     if (file === 'deals.json' || file.startsWith('deals-pending-') && file.endsWith('.json') && `docs/${file}` !== FILES.pending) {
@@ -349,7 +376,9 @@ export async function main(command = '--reserve') {
   let previous = [];
   try { previous = (await read(FILES.pending)).deals || []; }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
+  // Pending evidence alone never bypasses the normal source and age gates.
   const deals = mergeProviderPending(previous, output.candidates, known, now);
+  intake.finish(deals);
   await write(FILES.pending, { updatedAt: now.toISOString(), deals, totalDeals: deals.length });
   const report = { ...plan, finishedAt: new Date().toISOString(), status: output.results.some(r => r.status === 'failed' || r.status === 'unsupported-media-deferred')
       || plan.deferredTargets?.length ? 'partial' : 'completed',

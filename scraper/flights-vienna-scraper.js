@@ -1,5 +1,6 @@
 import '../sentry/instrument.mjs';
 import fs from 'fs';
+import { flightWork } from './weekly-discovery-work.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { searchCheapFlightsFromVienna } from './flight-finder.js';
@@ -13,7 +14,9 @@ async function main() {
   console.log('✈️ FLIGHTS VIENNA SCRAPER');
   console.log('='.repeat(36));
 
+  const work = flightWork();
   const payload = await searchCheapFlightsFromVienna({
+    work,
     limit: 15,
     minNights: 2,
     maxNights: 6,
@@ -21,6 +24,7 @@ async function main() {
   });
 
   const deals = payload.results.map((result, index) => toPendingDeal(result, index));
+  work.finish(payload.results, deals);
   const output = {
     source: 'Flights Vienna',
     generatedAt: payload.searchedAt,

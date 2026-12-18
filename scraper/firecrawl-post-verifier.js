@@ -155,6 +155,20 @@ export function mergeFirecrawlDealHistory(currentDeals = [], previousDeals = [],
       && timestamp >= cutoff
       && timestamp <= now.getTime() + futureAllowanceMs;
   });
+  if (options.independentOffers) {
+    // A single permalink can describe multiple offers. Retain the identity
+    // and evidence of each input until each one has a verification outcome.
+    const identity = deal => JSON.stringify([deal.id,deal.url]);
+    const current = new Set(currentDeals.map(identity));
+    const previous = freshPreviousDeals.filter(deal => !current.has(identity(deal)));
+    return {
+      deals: [...currentDeals,...previous],
+      previousDeals: previousDeals.length,
+      retainedPreviousDeals: previous.length,
+      prunedPreviousDeals: previousDeals.length - freshPreviousDeals.length,
+      duplicateCount: freshPreviousDeals.length - previous.length,
+    };
+  }
   const merged = mergeDuplicateDealRecords([...currentDeals, ...freshPreviousDeals], { now });
 
   return {
@@ -432,6 +446,7 @@ export async function verifyFirecrawlDeals(deals = [], options = {}) {
     if (result.matched) graphMatchedCount += 1;
     if (result.blocked) {
       graphBlockedCount += 1;
+      options.onVerification?.(deal,'graph-blocked',false);
       continue;
     }
     graphEnrichedDeals.push(result.deal);
@@ -506,8 +521,17 @@ export async function verifyFirecrawlDeals(deals = [], options = {}) {
     }
   }
 
+  // Give unattempted and then least-recently attempted originals a turn,
+  // without changing either of the existing verification budgets.
+  const previousAttempt = deal => {
+    if (!options.previousAttempt) return 0;
+    const last = Date.parse(options.previousAttempt(deal));
+    // Unattempted rows precede a failure in the same round. An older
+    // failed check must also get its turn ahead of a constant new influx.
+    return Number.isFinite(last) ? last + 1 : Date.parse(deal.discoveredAt) || 0;
+  };
   const networkCandidates = [...candidatesByKey.values()]
-    .sort((left, right) => right.score - left.score)
+    .sort((left, right) => previousAttempt(left.deal)-previousAttempt(right.deal) || right.score - left.score)
     .slice(0, maxNetworkVerifications);
   const healthRows = await mapWithConcurrency(networkCandidates, concurrency, async (candidate) => {
     try {
@@ -528,7 +552,9 @@ export async function verifyFirecrawlDeals(deals = [], options = {}) {
     if (!url || normalizeInstagramPostUrl(url) || !isFirecrawlSearchDiscovery(deal)) continue;
     if (!webSearchCandidatesByUrl.has(url)) webSearchCandidatesByUrl.set(url, deal);
   }
-  const webSearchCandidates = [...webSearchCandidatesByUrl.entries()].slice(0, maxNetworkVerifications);
+  const webSearchCandidates = [...webSearchCandidatesByUrl.entries()]
+    .sort(([,left],[,right]) => previousAttempt(left)-previousAttempt(right))
+    .slice(0, maxNetworkVerifications);
   const webHealthRows = await mapWithConcurrency(webSearchCandidates, concurrency, async ([url]) => {
     try {
       const health = await inspector(url, {
@@ -548,7 +574,14 @@ export async function verifyFirecrawlDeals(deals = [], options = {}) {
     if (!key) {
       const rawUrl = cleanText(deal?.url || deal?.post_url || deal?.postUrl, 1200);
       const health = webHealthByUrl.get(rawUrl);
-      if (!health) return deal;
+      if (!health) {
+        if (options.requireOriginal && isFirecrawlSearchDiscovery(deal)) {
+          options.onVerification?.(deal,'original-page-deferred',false);
+          return {...deal,webVerification:{status:'deferred'}};
+        }
+        return deal;
+      }
+      options.onVerification?.(deal,'original-page-checked',true);
       const signal = exactWebPageSignal(health);
       const pageTitle = cleanText(health?.contentHints?.title, 500);
       return {
@@ -576,6 +609,7 @@ export async function verifyFirecrawlDeals(deals = [], options = {}) {
     }
 
     const usable = hasUsableOriginalPostHealth(health);
+    options.onVerification?.(deal,'original-post-checked',true);
     const caption = usable ? extractCaptionFromHealth(health) : '';
     const ownerUsername = extractInstagramOwnerUsername(health, deal.ownerUsername);
     const publication = choosePublication(deal, url, health);
@@ -679,53 +713,60 @@ export async function verifyFirecrawlDeals(deals = [], options = {}) {
   let searchWebUnavailable = 0;
   let searchWebGenericCollection = 0;
   const verifiedDeals = evidenceAlignedDeals.filter((deal) => {
+    const defer = reason => {
+      options.onVerification?.(deal,reason,false);
+      return false;
+    };
     const rawUrl = cleanText(deal.url || deal.post_url || deal.postUrl);
     if (!/(?:^|\.)instagram\.com\//i.test(rawUrl)) {
-      if (!isFirecrawlSearchDiscovery(deal)) return true;
+      if (!isFirecrawlSearchDiscovery(deal)) return !options.requireOriginal || defer('original-page-required');
       if (deal.webVerification?.status !== 'verified-source-page') {
         searchWebUnavailable += 1;
-        return false;
+        return defer(deal.webVerification?.status === 'deferred' ? 'original-page-deferred' : 'original-page-unavailable');
       }
       if (deal.webVerification.genericCollection) {
         searchWebGenericCollection += 1;
-        return false;
+        return defer('generic-collection');
       }
       if (!deal.webVerification.exactOffer) {
         searchMissingOriginalOffer += 1;
-        return false;
+        return defer('missing-original-offer');
       }
       if (!deal.webVerification.exactVienna) {
         searchMissingViennaEvidence += 1;
-        return false;
+        return defer('missing-original-vienna');
       }
       return true;
     }
     const postUrl = normalizeInstagramPostUrl(rawUrl);
     if (!postUrl) {
       invalidInstagramUrls += 1;
-      return false;
+      return defer('invalid-original-post-url');
     }
     const publication = getPublicationEvidence(deal);
     const timestamp = Date.parse(publication.sourcePublishedAt || '');
     if (!Number.isFinite(timestamp)) {
       undatedInstagramPosts += 1;
-      return false;
+      return defer('post-time-unavailable');
     }
     const ageDays = (now.getTime() - timestamp) / DAY_MS;
     if (ageDays < -10 / (24 * 60) || ageDays > maxAcceptedAgeDays) {
       staleInstagramPosts += 1;
-      return false;
+      return defer('outside-post-verification-window');
     }
-    if (isFirecrawlSearchDiscovery(deal)) {
+    if (options.requireOriginal && !['verified-original-post','verified-meta-graph'].includes(deal.postVerification?.status)) {
+      return defer('original-post-unverified');
+    }
+    if (isFirecrawlSearchDiscovery(deal) || options.requireOriginal) {
       const exactSignal = exactInstagramPostSignal(deal);
       if (!hasConcreteOriginalOfferSignal(exactSignal)) {
         searchMissingOriginalOffer += 1;
-        return false;
+        return defer('missing-original-offer');
       }
       const ownerUsername = extractStructuredOwnerUsername(deal);
       if (!VIENNA_SIGNAL_PATTERN.test(exactSignal) && !(ownerUsername && registry.has(ownerUsername))) {
         searchMissingViennaEvidence += 1;
-        return false;
+        return defer('missing-original-vienna');
       }
     }
     return true;

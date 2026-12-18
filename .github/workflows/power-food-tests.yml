@@ -4,6 +4,45 @@ on:
   pull_request:
     paths:
       - "scraper/*discovery*.js"
+      - "scripts/discovery-work*.mjs"
+      - "scripts/test-discovery-*.mjs"
+      - "scripts/test-consumer-offer-assessment.mjs"
+      - "scripts/test-firecrawl-work.mjs"
+      - "scripts/test-instagram-media-complete.mjs"
+      - "scripts/test-weekly-discovery-work.mjs"
+      - "scripts/test-benefit-discovery-work.mjs"
+      - "scripts/test-gutscheine-scraper.mjs"
+      - "scraper/weekly-discovery-work.js"
+      - "scraper/flights-vienna-scraper.js"
+      - "scraper/flight-finder.js"
+      - "scraper/member-benefits-scraper.js"
+      - "scraper/gutscheine-scraper.js"
+      - "wien_deals/*.py"
+      - ".github/workflows/flights-vienna.yml"
+      - ".github/workflows/churches-wien.yml"
+      - ".github/workflows/freikirchen-wien.yml"
+      - ".github/workflows/member-benefits.yml"
+      - ".github/workflows/gutscheine.yml"
+      - "scripts/test-instagram-media-legacy.mjs"
+      - "scraper/instagram-media-legacy.json"
+      - "scripts/run-social-tavily-index.mjs"
+      - "scraper/firecrawl-*.js"
+      - "scraper/reverify-firecrawl-outputs.js"
+      - "scraper/instagram-daily-sync.js"
+      - "scraper/instagram-media-*.js"
+      - "scraper/social-index-work.js"
+      - "scraper/tiktok-public-index.js"
+      - "scraper/wien-combined-work.js"
+      - "scraper/promotion-quality-utils.js"
+      - ".github/workflows/firecrawl-*.yml"
+      - ".github/workflows/daily-digest.yml"
+      - ".github/workflows/wien-deals-combined.yml"
+      - ".github/workflows/meta-instagram-deals.yml"
+      - ".github/workflows/instagram-ai-agent.yml"
+      - ".github/workflows/tiktok-deals.yml"
+      - ".github/workflows/apify-discovery.yml"
+      - ".github/workflows/apify-instagram-daily.yml"
+      - ".github/workflows/vienna-daily-websites.yml"
       - "scraper/current-original-offer.js"
       - "scraper/reviewed-social-official-source.js"
       - "scripts/test-reviewed-social-official-source.mjs"
@@ -82,6 +121,45 @@ on:
     branches: [main]
     paths:
       - "scraper/*discovery*.js"
+      - "scripts/discovery-work*.mjs"
+      - "scripts/test-discovery-*.mjs"
+      - "scripts/test-consumer-offer-assessment.mjs"
+      - "scripts/test-firecrawl-work.mjs"
+      - "scripts/test-instagram-media-complete.mjs"
+      - "scripts/test-weekly-discovery-work.mjs"
+      - "scripts/test-benefit-discovery-work.mjs"
+      - "scripts/test-gutscheine-scraper.mjs"
+      - "scraper/weekly-discovery-work.js"
+      - "scraper/flights-vienna-scraper.js"
+      - "scraper/flight-finder.js"
+      - "scraper/member-benefits-scraper.js"
+      - "scraper/gutscheine-scraper.js"
+      - "wien_deals/*.py"
+      - ".github/workflows/flights-vienna.yml"
+      - ".github/workflows/churches-wien.yml"
+      - ".github/workflows/freikirchen-wien.yml"
+      - ".github/workflows/member-benefits.yml"
+      - ".github/workflows/gutscheine.yml"
+      - "scripts/test-instagram-media-legacy.mjs"
+      - "scraper/instagram-media-legacy.json"
+      - "scripts/run-social-tavily-index.mjs"
+      - "scraper/firecrawl-*.js"
+      - "scraper/reverify-firecrawl-outputs.js"
+      - "scraper/instagram-daily-sync.js"
+      - "scraper/instagram-media-*.js"
+      - "scraper/social-index-work.js"
+      - "scraper/tiktok-public-index.js"
+      - "scraper/wien-combined-work.js"
+      - "scraper/promotion-quality-utils.js"
+      - ".github/workflows/firecrawl-*.yml"
+      - ".github/workflows/daily-digest.yml"
+      - ".github/workflows/wien-deals-combined.yml"
+      - ".github/workflows/meta-instagram-deals.yml"
+      - ".github/workflows/instagram-ai-agent.yml"
+      - ".github/workflows/tiktok-deals.yml"
+      - ".github/workflows/apify-discovery.yml"
+      - ".github/workflows/apify-instagram-daily.yml"
+      - ".github/workflows/vienna-daily-websites.yml"
       - "scraper/current-original-offer.js"
       - "scraper/reviewed-social-official-source.js"
       - "scripts/test-reviewed-social-official-source.mjs"
@@ -171,6 +249,15 @@ jobs:
         with:
           node-version: "22"
       - run: npm ci
+      - name: Verify complete discovery processing offline
+        env:
+          SENTRY_DISABLED: '1'
+        run: |
+          node --test scripts/test-discovery-work-state.mjs scripts/test-discovery-work-storage.mjs scripts/test-discovery-collectors.mjs scripts/test-firecrawl-work.mjs scripts/test-consumer-offer-assessment.mjs scripts/test-power-discovery-work.mjs
+          node --test scripts/test-discovery-pages.mjs scripts/test-discovery-social-work.mjs scripts/test-discovery-workflows.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-media-legacy.mjs
+          node --test scripts/test-weekly-discovery-work.mjs scripts/test-benefit-discovery-work.mjs scripts/test-gutscheine-scraper.mjs
+          node --test scripts/test-pipeline-reliability-nov05.mjs scripts/test-community-intake-dispatch.mjs scripts/test-social-tavily-index.mjs scripts/test-instagram-daily-probe.mjs
+
       - uses: ./.github/actions/coupon-tools
         with:
           force: 'true'

@@ -135,7 +135,7 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
   if (privateMode) {
     for (const entry of carry) record('discovery',{url:entry.url});
   }
-  for (const url of publicLinks.slice(0,120)) record('index', { url });
+  for (const url of publicLinks) record('index', { url });
   const fromApi = row => verifyOriginals && ['discovery','commercial','ads'].includes(row.kind);
   const observations = new Map(carry.map(entry => [entry.url,entry.observedAt]));
   const held = blockedEmbed(browserReport, now);
@@ -178,7 +178,7 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
   const posts = [], leads = [], retained = new Map();
   // Keep unresolved, public URLs available between runs. Re-reading our own
   // cache must never refresh a link's age or supply evidence for a new author.
-  for (const old of Array.isArray(previous?.leads) ? previous.leads.slice(0,120) : []) {
+  for (const old of Array.isArray(previous?.leads) ? previous.leads : []) {
     const ref = canonical(old?.url);
     if (!ref || !permit(ref.url) || !['index','ads','commercial','mentions','discovery','display'].includes(old.source)
       || !['publication-date','caption'].includes(old.needs) || !Number.isSafeInteger(old.observedAt)
@@ -204,22 +204,22 @@ export async function collectOfficial({ inputs = {}, previous, browserReport, pu
   const report = { version: 1, lastUpdated: now.toISOString(), requests, lanes, holds, checked,
     ...(verifyOriginals || previous?.originalChecks ? {originalChecks} : {}),
     distinctVideoLinks: rows.size, completePosts: posts.length, conflicts: [...rows.values()].filter(v => v.conflict).length,
-    needsReview: Math.min(120, leads.length), leads: leads.slice(0,120), adReferences: [...ads.values()].slice(0,40) };
+    needsReview: leads.length, leads, adReferences: [...ads.values()] };
   if (!privateMode) return { report, posts };
   const targets = [...rows.values()].filter(row => fromApi(row) && !row.conflict);
   // Keep the remaining batch out of public data. A previous retry marker
   // is not proof of a completed inspection.
-  const pending = targets.filter(row => !row.inspected &&
+  const pending = targets.filter(row => !row.inspected && !row.caption &&
     (observations.has(row.url) || !previous?.originalChecks?.[shortHash(row.id)]))
     .map(row => ({url:row.url,observedAt:observations.get(row.url) ?? +now}))
     .sort((a,b) => a.observedAt-b.observedAt);
   report.originalBatch = {
     size:targets.length, known:targets.filter(row => previous?.originalChecks?.[shortHash(row.id)]).length,
-    inspected:targets.filter(row => row.inspected).length, remaining:Math.min(120,pending.length),
-    overflow: Math.max(0,pending.length-120),
+    inspected:targets.filter(row => row.inspected).length, remaining:pending.length,
+    overflow:0, continuationPages:Math.ceil(pending.length/120),
   };
   report.adCount = report.adReferences.length;
   report.leads = [];
   report.adReferences = [];
-  return {report,posts,pending:pending.slice(0,120)};
+  return {report,posts,pending};
 }
