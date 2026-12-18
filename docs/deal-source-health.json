@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:28:51.979Z",
+  "generatedAt": "2026-12-18T11:39:04.463Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 506,
-    "uniqueCandidates": 492,
-    "distinctCandidates": 499,
+    "totalCandidates": 508,
+    "uniqueCandidates": 494,
+    "distinctCandidates": 501,
     "duplicateClusters": 7,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 71,
+        "totalDeals": 105
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -657,21 +663,21 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 103
+        "totalDeals": 105
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 87,
-        "totalDeals": 103,
-        "fresh1dCount": 19
+        "coverageScore": 88,
+        "totalDeals": 105,
+        "fresh1dCount": 21
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 60,
+        "coverageScore": 59,
         "totalDeals": 87,
         "fresh1dCount": 0
       },
@@ -685,7 +691,7 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 34,
+        "coverageScore": 33,
         "totalDeals": 31,
         "fresh1dCount": 14
       },
@@ -714,7 +720,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 67,
-        "totalDeals": 103
+        "totalDeals": 105
       },
       {
         "sourceKey": "tiktok-browser",
@@ -733,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 103
+        "sourceWeightScore": 68,
+        "totalDeals": 105
       },
       {
         "sourceKey": "tiktok",
@@ -828,7 +834,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -836,6 +841,119 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 105,
+      "uniqueDeals": 100,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 21,
+      "fresh7dCount": 94,
+      "viennaCount": 94,
+      "foodDrinkCount": 66,
+      "promoCount": 53,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🍔🍔🍔 3 saftige Hamburger um nur 17,34 € statt 25,70 €",
+        "0 % Provision",
+        "Jetzt Gutschein sichern – Link in Bio!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-18T11:25:34.306Z",
+        "finishedAt": "2026-12-18T11:36:55.691Z",
+        "observedAt": "2026-12-18T11:36:55.691Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3442,
+          "freshlyVerified": 10,
+          "retained": 95,
+          "newCollectorIds": 3
+        },
+        "lastSuccessfulAt": "2026-12-18T11:36:55.691Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 110,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 54
+        },
+        {
+          "value": "shopping",
+          "count": 28
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 64
+        },
+        {
+          "value": "gratis",
+          "count": 35
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [],
+      "healthScore": 71,
+      "missionFitScore": 53,
+      "coverageScore": 88,
+      "precisionScore": 67,
+      "sourceWeightScore": 68
+    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -948,7 +1066,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 60,
+      "coverageScore": 59,
       "precisionScore": 47,
       "sourceWeightScore": 51
     },
@@ -1055,121 +1173,6 @@
       "coverageScore": 27,
       "precisionScore": 48,
       "sourceWeightScore": 46
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 103,
-      "uniqueDeals": 98,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 19,
-      "fresh7dCount": 91,
-      "viennaCount": 92,
-      "foodDrinkCount": 64,
-      "promoCount": 51,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Mittagsmenüs ab 14.12 - 18.12 🍽️ 📸 : alekssocial",
-        "Tag 18 🍇 Oishi Grape oder Melon GRATIS – ab €15 Einkauf, nur heute (Fr 18.12.)!",
-        "Ein Weihnachtsgeschenk für dich selbst 🎄 10 Sitzungen Lymphdrainage mit dem Ballancer um 300 € statt 600 €"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-18T10:10:09.796Z",
-        "finishedAt": "2026-12-18T10:55:42.334Z",
-        "observedAt": "2026-12-18T10:55:42.334Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 2291,
-          "freshlyVerified": 2,
-          "retained": 101,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-17T21:50:28.166Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 110,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 51
-        },
-        {
-          "value": "shopping",
-          "count": 28
-        },
-        {
-          "value": "kaffee",
-          "count": 10
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 63
-        },
-        {
-          "value": "gratis",
-          "count": 34
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 87,
-      "precisionScore": 67,
-      "sourceWeightScore": 62
     },
     {
       "sourceKey": "joe",
@@ -1762,7 +1765,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 25,
+      "coverageScore": 24,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -1864,9 +1867,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 38,
-      "sourceWeightScore": 33
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "gutscheine",
@@ -2015,7 +2018,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 23,
+      "coverageScore": 22,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
