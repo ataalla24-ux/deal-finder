@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T13:21:43.334Z",
+  "generatedAt": "2026-12-18T13:28:01.226Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T13:14:27.635Z",
+      "feedbackUpdatedAt": "2026-12-18T13:27:05.734Z",
       "lastPublicCheck": "2026-12-17T22:51:13.093Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 519,
-    "uniqueCandidates": 503,
-    "distinctCandidates": 511,
+    "totalCandidates": 521,
+    "uniqueCandidates": 505,
+    "distinctCandidates": 513,
     "duplicateClusters": 8,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 68,
-        "totalDeals": 105
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -662,35 +656,35 @@
       {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
-        "missionFitScore": 57,
+        "missionFitScore": 55,
         "totalDeals": 9
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 105
+        "totalDeals": 107
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 84,
-        "totalDeals": 105,
-        "fresh1dCount": 20
+        "coverageScore": 85,
+        "totalDeals": 107,
+        "fresh1dCount": 21
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 59,
+        "coverageScore": 58,
         "totalDeals": 87,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 46,
+        "coverageScore": 45,
         "totalDeals": 37,
         "fresh1dCount": 37
       },
@@ -726,7 +720,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 67,
-        "totalDeals": 105
+        "totalDeals": 107
       },
       {
         "sourceKey": "tiktok-browser",
@@ -745,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 66,
-        "totalDeals": 105
+        "sourceWeightScore": 61,
+        "totalDeals": 107
       },
       {
         "sourceKey": "tiktok",
@@ -840,6 +834,7 @@
       "completedWithErrors": [
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -847,119 +842,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 105,
-      "uniqueDeals": 99,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 20,
-      "fresh7dCount": 93,
-      "viennaCount": 94,
-      "foodDrinkCount": 66,
-      "promoCount": 53,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🍔🍔🍔 3 saftige Hamburger um nur 17,34 € statt 25,70 €",
-        "0 % Provision",
-        "Jetzt Gutschein sichern – Link in Bio!"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-18T11:25:34.306Z",
-        "finishedAt": "2026-12-18T11:36:55.691Z",
-        "observedAt": "2026-12-18T11:36:55.691Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3442,
-          "freshlyVerified": 10,
-          "retained": 95,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-18T11:36:55.691Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 113,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 54
-        },
-        {
-          "value": "shopping",
-          "count": 28
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 64
-        },
-        {
-          "value": "gratis",
-          "count": 35
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [],
-      "healthScore": 68,
-      "missionFitScore": 53,
-      "coverageScore": 84,
-      "precisionScore": 67,
-      "sourceWeightScore": 66
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1172,7 +1054,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 59,
+      "coverageScore": 58,
       "precisionScore": 47,
       "sourceWeightScore": 51
     },
@@ -1369,6 +1251,121 @@
       "sourceWeightScore": 37
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 107,
+      "uniqueDeals": 101,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 21,
+      "fresh7dCount": 95,
+      "viennaCount": 96,
+      "foodDrinkCount": 66,
+      "promoCount": 54,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "5 shawarma sandwiches for €10",
+        "One extra sauce free — XMAS-13-RP",
+        "🍔🍔🍔 3 saftige Hamburger um nur 17,34 € statt 25,70 €"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-18T12:40:31.312Z",
+        "finishedAt": "2026-12-18T13:25:48.301Z",
+        "observedAt": "2026-12-18T13:25:48.301Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2850,
+          "freshlyVerified": 5,
+          "retained": 102,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-18T11:36:55.691Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 112,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 54
+        },
+        {
+          "value": "shopping",
+          "count": 30
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 65
+        },
+        {
+          "value": "gratis",
+          "count": 36
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 53,
+      "coverageScore": 85,
+      "precisionScore": 67,
+      "sourceWeightScore": 61
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1377,7 +1374,7 @@
       "uniqueDeals": 9,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 6,
       "viennaCount": 0,
       "foodDrinkCount": 9,
@@ -1424,7 +1421,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0.1,
+      "fresh1dRate": 0,
       "fresh7dRate": 0.7,
       "viennaRate": 0,
       "foodDrinkRate": 1,
@@ -1462,10 +1459,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 50,
-      "missionFitScore": 57,
-      "coverageScore": 15,
-      "precisionScore": 55,
-      "sourceWeightScore": 46
+      "missionFitScore": 55,
+      "coverageScore": 14,
+      "precisionScore": 53,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "instagram-ai",
@@ -1759,7 +1756,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 46,
+      "coverageScore": 45,
       "precisionScore": 28,
       "sourceWeightScore": 30
     },
@@ -2137,7 +2134,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 23,
+      "coverageScore": 22,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -2986,26 +2983,26 @@
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-17T12:39:42.727Z",
-        "finishedAt": "2026-12-17T12:42:06.385Z",
-        "observedAt": "2026-12-17T12:42:06.385Z",
+        "startedAt": "2026-12-18T13:24:41.605Z",
+        "finishedAt": "2026-12-18T13:25:30.561Z",
+        "observedAt": "2026-12-18T13:25:30.561Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl5.json",
         "counts": {
-          "rawCandidates": 4,
-          "normalizedCandidates": 4,
+          "rawCandidates": 9,
+          "normalizedCandidates": 9,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 4,
+          "rejectedDeals": 9,
           "retained": 0
         },
-        "durationMs": 143658,
+        "durationMs": 48956,
         "rejectedByReason": {
-          "post-verification-rejected": 4
+          "post-verification-rejected": 9
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T12:42:06.385Z"
+        "lastSuccessfulAt": "2026-12-18T13:25:30.561Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
