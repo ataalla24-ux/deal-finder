@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-17T23:39:23.346Z",
+  "generatedAt": "2026-12-18T00:37:03.080Z",
   "source": "meta-instagram-auth-health",
   "graphVersion": "v26.0",
-  "status": "ok",
+  "status": "quota-deferred",
   "configured": {
     "instagramGraph": true,
     "instagramUserId": true,
@@ -10,24 +10,26 @@
   },
   "checks": [
     {
+      "name": "token-expiry",
+      "status": "ok",
+      "detail": "Configured token expiry is 2027-02-08T10:58:28.000Z (52.4 days remaining)."
+    },
+    {
       "name": "token-basic",
       "status": "ok",
       "detail": "Token resolved /me."
     },
     {
       "name": "token-inspection",
-      "status": "ok",
-      "detail": "Meta confirmed a valid USER token for app 4332170530445850."
-    },
-    {
-      "name": "token-expiry",
-      "status": "ok",
-      "detail": "Provider-verified access expires at 2027-02-08T10:58:28.000Z (52.5 days remaining)."
+      "status": "unavailable",
+      "detail": "Provider expiry could not be verified; configured metadata is the fallback. Instagram shared quota paused: Meta usage headroom",
+      "code": "SCAN_BUDGET"
     },
     {
       "name": "token-permissions",
-      "status": "ok",
-      "detail": "5 granted permission(s): pages_show_list, instagram_basic, instagram_manage_insights, pages_read_engagement, public_profile."
+      "status": "quota-deferred",
+      "detail": "Instagram shared quota paused: Meta usage headroom",
+      "code": "SCAN_BUDGET"
     },
     {
       "name": "instagram-user-id",
@@ -36,8 +38,9 @@
     },
     {
       "name": "own-media",
-      "status": "ok",
-      "detail": "Read 3 recent media row(s); timestamp/permalink fields are available."
+      "status": "quota-deferred",
+      "detail": "Instagram shared quota paused: Meta usage headroom",
+      "code": "SCAN_BUDGET"
     },
     {
       "name": "tagged-media",
@@ -46,8 +49,9 @@
     },
     {
       "name": "business-discovery",
-      "status": "ok",
-      "detail": "Business Discovery works for @ciosgrill; 1 media row(s) returned."
+      "status": "quota-deferred",
+      "detail": "Instagram shared quota paused: Meta usage headroom",
+      "code": "SCAN_BUDGET"
     },
     {
       "name": "hashtag-search",
@@ -55,37 +59,21 @@
       "detail": "Set META_INSTAGRAM_HEALTHCHECK_HASHTAG to test hashtag access; this counts toward Meta hashtag limits."
     }
   ],
-  "nextAction": "Meta Instagram Graph is ready for the deal collector.",
+  "nextAction": "Wait for the existing shared Meta cooldown or rolling-hour allowance; collection will resume on a later scheduled run.",
   "tokenExpiry": {
-    "source": "meta-debug-token",
     "expiresAt": "2027-02-08T10:58:28.000Z",
-    "accessTokenExpiresAt": "2027-02-08T10:58:28.000Z",
-    "dataAccessExpiresAt": "2027-03-10T10:58:28.000Z",
-    "daysRemaining": 52.5,
-    "status": "ok",
-    "configuredExpiresAt": "2027-02-08T10:58:28.000Z"
+    "source": "configured-metadata",
+    "daysRemaining": 52.4,
+    "status": "ok"
   },
-  "tokenInspection": {
-    "source": "meta-debug-token",
-    "valid": true,
-    "appId": "4332170530445850",
-    "type": "USER"
-  },
-  "grantedPermissions": [
-    "pages_show_list",
-    "instagram_basic",
-    "instagram_manage_insights",
-    "pages_read_engagement",
-    "public_profile"
-  ],
   "sharedQuota": {
-    "requests": 5,
-    "reserved": 5,
-    "stopped": false,
+    "requests": 1,
+    "reserved": 1,
+    "stopped": true,
     "waitedMs": 0,
     "pacingMs": 0,
-    "reason": "",
-    "retryAt": "",
+    "reason": "Instagram shared quota paused: Meta usage headroom",
+    "retryAt": "2026-12-18T00:47:05.255Z",
     "storageFailure": null
   }
 }
