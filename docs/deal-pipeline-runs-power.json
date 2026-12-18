@@ -2,9 +2,63 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-18T05:56:09.802Z",
+  "updatedAt": "2026-12-18T14:25:54.303Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "50314846337",
+        "headSha": "301377c155e1b5bf41393c8332d85bc70d0492c6",
+        "checkoutSha": "301377c155e1b5bf41393c8332d85bc70d0492c6",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50314846337"
+      },
+      "runId": "power-2026-12-18T14:25:54.303Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-18T14:25:29.855Z",
+      "finishedAt": "2026-12-18T14:25:54.303Z",
+      "durationMs": 24448,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 44,
+        "normalizedCandidates": 44,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 44,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 44,
+        "failedSources": 13,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: HTTP 429",
+        "Mömax Restaurant: deferred until 2026-12-19T15:25:57.618Z",
+        "BILLA Plus: deferred until 2026-12-21T05:55:55.192Z",
+        "Spar: deferred until 2026-12-19T06:55:46.742Z",
+        "dm: deferred until 2026-12-21T05:55:57.401Z",
+        "Müller: deferred until 2026-12-19T06:55:47.326Z",
+        "Conrad: HTTP 403",
+        "Decathlon: HTTP 403",
+        "XXXLutz: HTTP 403",
+        "Möbelix: HTTP 403",
+        "Lego Store: HTTP 403",
+        "Thalia: HTTP 403",
+        "Libro: deferred until 2026-12-23T09:55:39.550Z"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4500,48 +4554,6 @@
       "errors": [
         "Too Good To Go: deferred until 2026-10-27T17:55:37.831Z",
         "Cafe Hummel: The operation was aborted due to timeout",
-        "MediaMarkt: deferred until 2026-10-29T10:17:52.422Z",
-        "Saturn: deferred until 2026-10-30T09:40:24.536Z",
-        "Spar: deferred until 2026-10-30T09:40:25.390Z",
-        "Conrad: deferred until 2026-10-29T10:17:55.854Z",
-        "Decathlon: deferred until 2026-10-29T10:17:55.967Z",
-        "XXXLutz: deferred until 2026-10-29T10:17:57.638Z",
-        "Möbelix: deferred until 2026-10-29T10:17:57.812Z",
-        "Lego Store: deferred until 2026-10-29T10:17:58.002Z",
-        "Thalia: deferred until 2026-10-29T10:17:58.129Z",
-        "Libro: deferred until 2026-10-26T18:03:39.312Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-10-25T09:59:01.615Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-25T09:58:33.305Z",
-      "finishedAt": "2026-10-25T09:59:01.615Z",
-      "durationMs": 28310,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 40,
-        "normalizedCandidates": 40,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 40,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 47,
-        "failedSources": 11,
-        "sourceCount": 58,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-10-27T17:55:37.831Z",
         "MediaMarkt: deferred until 2026-10-29T10:17:52.422Z",
         "Saturn: deferred until 2026-10-30T09:40:24.536Z",
         "Spar: deferred until 2026-10-30T09:40:25.390Z",
