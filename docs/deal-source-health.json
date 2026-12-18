@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-18T19:08:28.520Z",
+  "generatedAt": "2026-12-18T19:34:41.530Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-18T13:03:09.503Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-18T17:10:51.011Z",
-        "attempted": 0,
+        "observedAt": "2026-12-18T19:31:48.573Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-19T19:25:21.130Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-18T13:03:09.503Z",
+        "observedAt": "2026-12-18T19:31:48.573Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-18T13:03:09.503Z",
+        "observedAt": "2026-12-18T19:31:48.573Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T18:56:16.118Z",
+      "feedbackUpdatedAt": "2026-12-18T19:33:10.107Z",
       "lastPublicCheck": "2026-12-18T16:49:26.613Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 520,
-    "uniqueCandidates": 504,
-    "distinctCandidates": 512,
+    "totalCandidates": 519,
+    "uniqueCandidates": 503,
+    "distinctCandidates": 511,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -644,8 +644,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 59,
-        "totalDeals": 5
+        "missionFitScore": 64,
+        "totalDeals": 4
       },
       {
         "sourceKey": "vienna-websites",
@@ -713,8 +713,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 69,
-        "totalDeals": 5
+        "precisionScore": 72,
+        "totalDeals": 4
       },
       {
         "sourceKey": "meta-instagram",
@@ -749,16 +749,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 52,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 51,
         "totalDeals": 87
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 49,
-        "totalDeals": 5
       },
       {
         "sourceKey": "firecrawl4",
@@ -1378,32 +1378,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 5,
-      "uniqueDeals": 3,
+      "totalDeals": 4,
+      "uniqueDeals": 2,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
       "fresh1dCount": 1,
       "fresh7dCount": 4,
-      "viennaCount": 5,
-      "foodDrinkCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 3,
       "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Zwei Mocktails zum Preis von einem bei Cayo Coco",
         "Mittagsmenü: 8 Chicken Wings mit Beilage um 11,90 €",
-        "10 Ballancer-Lymphdrainagen um 300 € statt 600 €"
+        "Jahrespaket 2027 mit knapp vier Gratismonaten",
+        "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 € pro Person"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-18T13:03:09.503Z",
-        "observedAt": "2026-12-18T13:03:09.503Z",
+        "finishedAt": "2026-12-18T19:31:48.573Z",
+        "observedAt": "2026-12-18T19:31:48.573Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
           "discoveredCandidates": 21,
-          "acceptedDeals": 5
+          "acceptedDeals": 4
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1420,22 +1420,22 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.8,
+      "uniqueRate": 0.5,
+      "duplicateRate": 0.5,
+      "fresh1dRate": 0.3,
+      "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
-      "promoRate": 0.4,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 96.8,
+      "averageQualityScore": 95.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         },
         {
-          "value": "beauty & wellness",
+          "value": "sport & wellness",
           "count": 1
         }
       ],
@@ -1443,10 +1443,6 @@
         {
           "value": "rabatt",
           "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
         },
         {
           "value": "gratis",
@@ -1458,10 +1454,10 @@
         "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 59,
+      "missionFitScore": 64,
       "coverageScore": 14,
-      "precisionScore": 69,
-      "sourceWeightScore": 49
+      "precisionScore": 72,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "firecrawl2",
@@ -1698,7 +1694,7 @@
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 39,
-        "confirmedApproved": 2,
+        "confirmedApproved": 3,
         "observedPublic": 0
       },
       "uniqueRate": 1,

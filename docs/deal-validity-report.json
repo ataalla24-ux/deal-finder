@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T19:09:20.577Z",
+  "generatedAt": "2026-12-18T19:35:23.484Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 58,
-    "allowed": 0,
+    "total": 59,
+    "allowed": 1,
     "blocked": 58,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 8,
@@ -15,12 +15,12 @@
       "älter als 7 Tage (2026-05-02)": 1,
       "URL ungültig (Inhalt nicht mehr verfügbar)": 4,
       "abgelaufen (2026-12-13)": 2,
-      "kein konkretes Angebot erkennbar": 10,
+      "kein konkretes Angebot erkennbar": 11,
       "älter als 7 Tage (2026-11-02)": 1,
       "abgelaufen (2026-11-02)": 1,
       "abgelaufen (2026-12-12)": 3,
       "URL ungültig (HTTP 404)": 10,
-      "ausgeschlossene Quelle (gastro.news)": 3,
+      "ausgeschlossene Quelle (gastro.news)": 2,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 2,
       "nicht eindeutig in Wien": 10,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
@@ -35,9 +35,9 @@
     },
     "reasonCategoryCounts": {
       "sonstiges": 12,
-      "ausgeschlossene Quelle": 12,
+      "ausgeschlossene Quelle": 11,
       "älter als 7 Tage": 17,
-      "kein konkreter Deal": 12,
+      "kein konkreter Deal": 13,
       "ungültige URL": 14,
       "abgelaufen": 8,
       "nicht Wien": 10,
@@ -107,12 +107,13 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 3,
-        "allowed": 0,
+        "total": 4,
+        "allowed": 1,
         "blocked": 3,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
-          "ausgeschlossene Quelle": 2,
+          "kein konkreter Deal": 1,
+          "ausgeschlossene Quelle": 1,
           "sonstiges": 2
         }
       },
@@ -181,7 +182,26 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "instagram-ai-e73cde172372",
+      "title": "Jahrespaket 2027 mit knapp vier Gratismonaten",
+      "brand": "Body Concept Vienna",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/DhGIp_fiKpg/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen",
+        "startet am 2026-12-31"
+      ],
+      "sourceDate": "2026-12-18T16:01:46.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-31",
+      "expirySource": "url.dateHints",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -685,22 +705,40 @@
       "urlStatus": "ungültig: HTTP 404"
     },
     {
-      "id": "instagram-ai-cb3c5e033be6",
-      "title": "Zwei Mocktails zum Preis von einem bei Cayo Coco",
-      "brand": "Cayo Coco",
+      "id": "instagram-ai-3443fd4344bf",
+      "title": "Mittagsmenü: 8 Chicken Wings mit Beilage um 11,90 €",
+      "brand": "Munchos",
       "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/reel/Dg0AVCkoLlP/",
+      "url": "https://www.instagram.com/p/DhC4v7uhcje/",
       "reasons": [
-        "ausgeschlossene Quelle (gastro.news)"
+        "kein konkretes Angebot erkennbar"
       ],
       "warnings": [
-        "startet am 2027-01-18"
+        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln"
       ],
-      "sourceDate": "2026-12-11T15:02:41.000Z",
+      "sourceDate": "2026-12-17T09:45:03.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 7,
-      "expiryDate": "2027-01-24",
-      "expirySource": "url.contentHints.title",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "instagram-ai-d95874fbce32",
+      "title": "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 € pro Person",
+      "brand": "MERK&WÜRDIG",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/DhAT8x6unXa/",
+      "reasons": [
+        "ausgeschlossene Quelle (gastro.news)",
+        "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-12-16T09:45:01.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 2,
+      "expiryDate": "2026-12-31",
+      "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
     },
     {
@@ -721,24 +759,6 @@
       "sourceAgeDays": 2,
       "expiryDate": "",
       "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "instagram-ai-d95874fbce32",
-      "title": "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 € pro Person",
-      "brand": "MERK&WÜRDIG",
-      "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/p/DhAT8x6unXa/",
-      "reasons": [
-        "ausgeschlossene Quelle (gastro.news)",
-        "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot"
-      ],
-      "warnings": [],
-      "sourceDate": "2026-12-16T09:45:01.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 2,
-      "expiryDate": "2026-12-31",
-      "expirySource": "deal.expires",
       "urlStatus": "HTTP 200"
     },
     {
@@ -1289,8 +1309,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-18",
-    "input": 193,
-    "selected": 58,
+    "input": 194,
+    "selected": 59,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1305,69 +1325,71 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50367914774",
-    "headSha": "10540b1420b85625c7ed189e96ac76dad8d9d88c",
-    "checkoutSha": "10540b1420b85625c7ed189e96ac76dad8d9d88c",
+    "runId": "50372299610",
+    "headSha": "f0a98941d9c3ed872ff1581baba180b18ceb7991",
+    "checkoutSha": "90909b74eeff1a3d03e9dd1e0500faf18e58918c",
     "triggeringRun": {
-      "runId": "50365485933",
-      "headSha": "76e027062bd9ab5c1eac0d8a3918860e0443c7f0",
-      "event": "schedule",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-18T18:54:13.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50365485933"
+      "runId": "50370894173",
+      "headSha": "cc596abd0fd81452098ea8fb5066f7c109af2f4d",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-18T19:24:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50370894173"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50367914774"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50372299610"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-18T19:09:20.613Z",
+    "checkedAt": "2026-12-18T19:35:24.456Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 5,
+    "extractedCandidates": 4,
     "counts": {
       "validator-blocked": 3,
-      "discovery-excluded": 1,
-      "already-seen-post": 1
+      "slack-confirmed": 1
     },
     "rows": [
-      {
-        "id": "instagram-ai-cb3c5e033be6",
-        "url": "https://www.instagram.com/reel/Dg0AVCkoLlP/",
-        "title": "Zwei Mocktails zum Preis von einem bei Cayo Coco",
-        "brand": "Cayo Coco",
-        "status": "validator-blocked",
-        "reasons": [
-          "ausgeschlossene Quelle (gastro.news)"
-        ],
-        "sourceDate": "2026-12-11T15:02:41.000Z",
-        "sourceDateSource": "url.instagramShortcode",
-        "declaredSourceDate": "2026-12-11T15:03:23.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
-      },
       {
         "id": "instagram-ai-3443fd4344bf",
         "url": "https://www.instagram.com/p/DhC4v7uhcje/",
         "title": "Mittagsmenü: 8 Chicken Wings mit Beilage um 11,90 €",
         "brand": "Munchos",
-        "status": "discovery-excluded",
-        "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
+        "status": "validator-blocked",
+        "reasons": [
+          "kein konkretes Angebot erkennbar"
+        ],
+        "sourceDate": "2026-12-17T09:45:03.000Z",
+        "sourceDateSource": "url.instagramShortcode",
         "declaredSourceDate": "2026-12-17T09:45:05.000Z",
         "slackTs": "",
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-cb58c9a990f7",
-        "url": "https://www.instagram.com/p/DhFOQ7CFXul/",
-        "title": "10 Ballancer-Lymphdrainagen um 300 € statt 600 €",
-        "brand": "RoxBeauty",
-        "status": "already-seen-post",
+        "id": "instagram-ai-e73cde172372",
+        "url": "https://www.instagram.com/p/DhGIp_fiKpg/",
+        "title": "Jahrespaket 2027 mit knapp vier Gratismonaten",
+        "brand": "Body Concept Vienna",
+        "status": "slack-confirmed",
         "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
-        "declaredSourceDate": "2026-12-18T07:31:38.000Z",
+        "sourceDate": "2026-12-18T16:01:46.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-18T16:01:57.000Z",
+        "slackTs": "1797622524.342369",
+        "slackThreadTs": "1797622524.232989"
+      },
+      {
+        "id": "instagram-ai-d95874fbce32",
+        "url": "https://www.instagram.com/p/DhAT8x6unXa/",
+        "title": "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 € pro Person",
+        "brand": "MERK&WÜRDIG",
+        "status": "validator-blocked",
+        "reasons": [
+          "ausgeschlossene Quelle (gastro.news)",
+          "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot"
+        ],
+        "sourceDate": "2026-12-16T09:45:01.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-16T09:45:05.000Z",
         "slackTs": "",
         "slackThreadTs": ""
       },
@@ -1385,27 +1407,11 @@
         "declaredSourceDate": "2026-12-16T10:13:51.000Z",
         "slackTs": "",
         "slackThreadTs": ""
-      },
-      {
-        "id": "instagram-ai-d95874fbce32",
-        "url": "https://www.instagram.com/p/DhAT8x6unXa/",
-        "title": "Silvestermenü mit Sprudelempfang und Flying Tapas um 175 € pro Person",
-        "brand": "MERK&WÜRDIG",
-        "status": "validator-blocked",
-        "reasons": [
-          "ausgeschlossene Quelle (gastro.news)",
-          "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot"
-        ],
-        "sourceDate": "2026-12-16T09:45:01.000Z",
-        "sourceDateSource": "url.instagramShortcode",
-        "declaredSourceDate": "2026-12-16T09:45:05.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
       }
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-18T19:09:20.614Z",
+    "checkedAt": "2026-12-18T19:35:24.457Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
