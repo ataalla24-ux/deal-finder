@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T06:00:44.395Z",
+  "generatedAt": "2026-12-18T06:16:13.439Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-17T23:47:04.242Z",
+        "observedAt": "2026-12-18T06:15:31.037Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-18T17:10:51.011Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-17T23:47:04.242Z",
+        "observedAt": "2026-12-18T06:15:31.037Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-17T23:47:04.242Z",
+        "observedAt": "2026-12-18T06:15:31.037Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T05:59:34.479Z",
+      "feedbackUpdatedAt": "2026-12-18T06:11:13.180Z",
       "lastPublicCheck": "2026-12-17T22:51:13.093Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 511,
-    "uniqueCandidates": 497,
-    "distinctCandidates": 504,
+    "totalCandidates": 509,
+    "uniqueCandidates": 495,
+    "distinctCandidates": 502,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -636,16 +636,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 64,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 63,
         "totalDeals": 10
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 58,
-        "totalDeals": 6
       },
       {
         "sourceKey": "joe",
@@ -707,8 +707,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 71,
-        "totalDeals": 6
+        "precisionScore": 73,
+        "totalDeals": 4
       },
       {
         "sourceKey": "meta-instagram",
@@ -751,8 +751,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 50,
-        "totalDeals": 6
+        "sourceWeightScore": 52,
+        "totalDeals": 4
       },
       {
         "sourceKey": "firecrawl4",
@@ -1270,32 +1270,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 5,
+      "totalDeals": 4,
+      "uniqueDeals": 3,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
       "fresh1dCount": 1,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 4,
-      "promoCount": 3,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 3,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Cayo Coco: Zwei Mocktails zum Preis von einem",
         "Mittagsmenü: 8 Chicken Wings mit Beilage um 11,90 €",
-        "Mittagsmenü mit Tagessuppe um 12,90 €"
+        "Weihnachtspunsch beim kostenpflichtigen Weihnachtsbuffet inklusive",
+        "Freiherz-Geschenkgutschein per E-Mail"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-17T23:47:04.242Z",
-        "observedAt": "2026-12-17T23:47:04.242Z",
+        "finishedAt": "2026-12-18T06:15:31.037Z",
+        "observedAt": "2026-12-18T06:15:31.037Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 19,
-          "acceptedDeals": 6
+          "discoveredCandidates": 18,
+          "acceptedDeals": 4
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1313,22 +1313,22 @@
         "observedPublic": 1
       },
       "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
+      "duplicateRate": 0.3,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.7,
+      "foodDrinkRate": 0.8,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 97.3,
+      "averageQualityScore": 96.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         },
         {
           "value": "gastronomie",
-          "count": 2
+          "count": 1
         }
       ],
       "topTypes": [
@@ -1339,24 +1339,16 @@
         {
           "value": "rabatt",
           "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        },
-        {
-          "value": "gutschein",
-          "count": 1
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung"
       ],
       "healthScore": 50,
-      "missionFitScore": 58,
+      "missionFitScore": 64,
       "coverageScore": 15,
-      "precisionScore": 71,
-      "sourceWeightScore": 50
+      "precisionScore": 73,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "firecrawl2",
