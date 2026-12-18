@@ -2,32 +2,48 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50004846255",
-    "headSha": "48f0240acc37bcf214f9e6b4953262911462d1c4",
-    "checkoutSha": "48f0240acc37bcf214f9e6b4953262911462d1c4",
+    "runId": "50254120441",
+    "headSha": "f149881d2df387995a10db289b091e89b31d4927",
+    "checkoutSha": "f149881d2df387995a10db289b091e89b31d4927",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50004846255"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50254120441"
   },
-  "runId": "food3-2026-12-17T07:56:57.287Z",
+  "runId": "food3-2026-12-18T08:12:05.973Z",
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
   "status": "completed",
-  "startedAt": "2026-12-17T07:54:39.259Z",
-  "finishedAt": "2026-12-17T07:56:57.287Z",
-  "durationMs": 138028,
+  "startedAt": "2026-12-18T08:09:41.407Z",
+  "finishedAt": "2026-12-18T08:12:05.973Z",
+  "durationMs": 144566,
   "outputFile": "docs/deals-pending-food3.json",
   "counts": {
     "rawCandidates": 1,
     "normalizedCandidates": 1,
-    "verifiedCandidates": 2,
-    "previousDeals": 2,
-    "acceptedDeals": 2,
-    "rejectedDeals": 0
+    "verifiedCandidates": 0,
+    "previousDeals": 0,
+    "acceptedDeals": 0,
+    "rejectedDeals": 1
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "post-verification-rejected": 1
+  },
+  "rejectedSamples": [
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "food3-18rebjf",
+        "title": "Instagram: Zieglergasse 42, 1070 Wien video ...",
+        "brand": "Instagram",
+        "url": "https://www.instagram.com/p/Dg-r7uzAJmY/",
+        "source": "Firecrawl Food #2",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
     "agentStatus": "completed",
     "creditsUsed": 0,
@@ -39,38 +55,36 @@
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/explore/tags/wienessen/",
-        "status": "completed-search",
-        "rawCandidates": 1,
-        "searchCandidates": 1,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/explore/tags/viennafood/",
+        "url": "https://www.instagram.com/explore/tags/fruehstuecksdealwien/",
         "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
-        "status": "completed-search-empty",
+        "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
+        "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
+      },
+      {
+        "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "creditsUsed": 0
       }
     ],
-    "retainedPreviousDeals": 2,
+    "retainedPreviousDeals": 0,
     "prunedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 1,
+    "duplicateCandidatesMerged": 0,
     "verifier": {
-      "statusCounts": {
-        "verified-meta-graph": 2
-      },
+      "statusCounts": {},
       "verifiedOriginalPosts": 0,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
-      "registryViennaEvidence": 1
+      "registryViennaEvidence": 0
     }
   },
   "constraints": {},
