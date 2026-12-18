@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T22:44:49.789Z",
+  "generatedAt": "2026-12-18T22:56:41.889Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 61,
-    "allowed": 0,
+    "total": 62,
+    "allowed": 1,
     "blocked": 61,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 8,
@@ -137,10 +137,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 12,
-        "allowed": 0,
+        "total": 13,
+        "allowed": 1,
         "blocked": 12,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "kein konkreter Deal": 7,
           "sonstiges": 4,
@@ -192,7 +192,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18434172988147891",
+      "title": "TOP ANGEBOT bei Serina Frisch-Markt!",
+      "brand": "SERINA FRISCHMARKT 1120 WIEN",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhGc3vuqazd/",
+      "reasons": [],
+      "warnings": [
+        "startet am 2026-12-19"
+      ],
+      "sourceDate": "2026-12-18T18:58:25.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-19",
+      "expirySource": "url.dateHints",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1132,7 +1150,7 @@
       "sourceDate": "2026-12-16T10:12:53.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
-      "expiryDate": "2026-12-21T16:10:11.573Z",
+      "expiryDate": "2026-12-21T22:40:00.906Z",
       "expirySource": "deal.structured",
       "urlStatus": "HTTP 200"
     },
@@ -1358,8 +1376,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-18",
-    "input": 196,
-    "selected": 61,
+    "input": 197,
+    "selected": 62,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1374,23 +1392,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50403983434",
-    "headSha": "b5e9d9ef33520e6f4dd5719ecfca43ba8344f2b8",
-    "checkoutSha": "b5e9d9ef33520e6f4dd5719ecfca43ba8344f2b8",
+    "runId": "50405390401",
+    "headSha": "7a73f301036b021fdd45bb6e0512bcfa660c95f0",
+    "checkoutSha": "7a73f301036b021fdd45bb6e0512bcfa660c95f0",
     "triggeringRun": {
-      "runId": "50403917618",
-      "headSha": "b5e9d9ef33520e6f4dd5719ecfca43ba8344f2b8",
-      "event": "schedule",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-18T22:42:38.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50403917618"
+      "runId": "50403358453",
+      "headSha": "8560761cb9b1773a8146f8c692fa19177d7f2bdb",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-18T22:38:55.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50403358453"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50403983434"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50405390401"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-18T22:44:49.810Z",
+    "checkedAt": "2026-12-18T22:56:42.465Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 4,
     "counts": {
@@ -1460,7 +1478,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-18T22:44:49.811Z",
+    "checkedAt": "2026-12-18T22:56:42.466Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
