@@ -2,9 +2,64 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-17T14:26:13.723Z",
+  "updatedAt": "2026-12-18T05:56:09.802Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "50235723717",
+        "headSha": "17db1f06c8d3abf572f545424a9891abbbfadc24",
+        "checkoutSha": "17db1f06c8d3abf572f545424a9891abbbfadc24",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50235723717"
+      },
+      "runId": "power-2026-12-18T05:56:09.802Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-18T05:55:44.362Z",
+      "finishedAt": "2026-12-18T05:56:09.802Z",
+      "durationMs": 25440,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 39,
+        "normalizedCandidates": 39,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 39,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 43,
+        "failedSources": 14,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: deferred until 2026-12-18T06:10:15.981Z",
+        "Mömax Restaurant: deferred until 2026-12-19T15:25:57.618Z",
+        "BILLA Plus: HTTP 403",
+        "Spar: deferred until 2026-12-19T06:55:46.742Z",
+        "dm: HTTP 403",
+        "Müller: deferred until 2026-12-19T06:55:47.326Z",
+        "Conrad: deferred until 2026-12-18T06:10:30.319Z",
+        "Decathlon: deferred until 2026-12-18T06:10:30.948Z",
+        "XXXLutz: deferred until 2026-12-18T06:10:32.483Z",
+        "Möbelix: deferred until 2026-12-18T06:10:32.609Z",
+        "Lego Store: deferred until 2026-12-18T06:10:32.747Z",
+        "Thalia: deferred until 2026-12-18T06:10:32.776Z",
+        "Libro: deferred until 2026-12-23T09:55:39.550Z",
+        "WienMobil: deferred until 2026-12-18T06:40:45.497Z"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4487,49 +4542,6 @@
       "constraints": {},
       "errors": [
         "Too Good To Go: deferred until 2026-10-27T17:55:37.831Z",
-        "MediaMarkt: deferred until 2026-10-29T10:17:52.422Z",
-        "Saturn: deferred until 2026-10-30T09:40:24.536Z",
-        "Spar: deferred until 2026-10-30T09:40:25.390Z",
-        "Conrad: deferred until 2026-10-29T10:17:55.854Z",
-        "Decathlon: deferred until 2026-10-29T10:17:55.967Z",
-        "XXXLutz: deferred until 2026-10-29T10:17:57.638Z",
-        "Möbelix: deferred until 2026-10-29T10:17:57.812Z",
-        "Lego Store: deferred until 2026-10-29T10:17:58.002Z",
-        "Thalia: deferred until 2026-10-29T10:17:58.129Z",
-        "Libro: deferred until 2026-10-26T18:03:39.312Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-10-24T16:46:43.674Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-24T16:46:17.207Z",
-      "finishedAt": "2026-10-24T16:46:43.674Z",
-      "durationMs": 26467,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 35,
-        "normalizedCandidates": 35,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 35,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 46,
-        "failedSources": 12,
-        "sourceCount": 58,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-10-27T17:55:37.831Z",
-        "Mussty: The operation was aborted due to timeout",
         "MediaMarkt: deferred until 2026-10-29T10:17:52.422Z",
         "Saturn: deferred until 2026-10-30T09:40:24.536Z",
         "Spar: deferred until 2026-10-30T09:40:25.390Z",
