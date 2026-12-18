@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T00:25:04.217Z",
+  "generatedAt": "2026-12-18T00:27:23.994Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 516,
-    "uniqueCandidates": 500,
-    "distinctCandidates": 508,
+    "totalCandidates": 518,
+    "uniqueCandidates": 502,
+    "distinctCandidates": 510,
     "duplicateClusters": 8,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 68,
-        "totalDeals": 103
-      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -669,21 +663,21 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
-        "totalDeals": 103
+        "totalDeals": 105
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 87,
-        "totalDeals": 103,
-        "fresh1dCount": 19
+        "coverageScore": 88,
+        "totalDeals": 105,
+        "fresh1dCount": 21
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 63,
+        "coverageScore": 62,
         "totalDeals": 92,
         "fresh1dCount": 0
       },
@@ -697,14 +691,14 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 34,
+        "coverageScore": 33,
         "totalDeals": 31,
         "fresh1dCount": 14
       },
       {
         "sourceKey": "power",
         "sourceLabel": "Power Scraper",
-        "coverageScore": 33,
+        "coverageScore": 32,
         "totalDeals": 43,
         "fresh1dCount": 0
       }
@@ -726,7 +720,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 67,
-        "totalDeals": 103
+        "totalDeals": 105
       },
       {
         "sourceKey": "tiktok-browser",
@@ -745,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 67,
-        "totalDeals": 103
+        "sourceWeightScore": 62,
+        "totalDeals": 105
       },
       {
         "sourceKey": "tiktok",
@@ -839,6 +833,7 @@
       "completedWithErrors": [
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -846,115 +841,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 103,
-      "uniqueDeals": 97,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 19,
-      "fresh7dCount": 92,
-      "viennaCount": 91,
-      "foodDrinkCount": 65,
-      "promoCount": 53,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "⏱️🥙 Vom 25. bis 31. Dezember gibt's bei uns jeden Tag 50 Gratis-Döner",
-        "Gratis Mittagsmenü ab 10 Stempeln mit der digitalen Stempelkarte.",
-        "Kommentier „KARTE“ und wir gestalten dir deine eigene Karte 💬 👉 Jetzt 14 Tage kostenlos testen – Link in der Bio!"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-17T21:23:52.419Z",
-        "finishedAt": "2026-12-17T21:50:28.166Z",
-        "observedAt": "2026-12-17T21:50:28.166Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 42,
-          "freshlyVerified": 6,
-          "retained": 97,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-17T21:50:28.166Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 2,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 107,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 52
-        },
-        {
-          "value": "shopping",
-          "count": 27
-        },
-        {
-          "value": "kaffee",
-          "count": 11
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kultur",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 63
-        },
-        {
-          "value": "gratis",
-          "count": 36
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [],
-      "healthScore": 68,
-      "missionFitScore": 53,
-      "coverageScore": 87,
-      "precisionScore": 67,
-      "sourceWeightScore": 67
-    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -1067,7 +953,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 63,
+      "coverageScore": 62,
       "precisionScore": 47,
       "sourceWeightScore": 52
     },
@@ -1276,6 +1162,117 @@
       "coverageScore": 11,
       "precisionScore": 60,
       "sourceWeightScore": 44
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 105,
+      "uniqueDeals": 99,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 21,
+      "fresh7dCount": 94,
+      "viennaCount": 94,
+      "foodDrinkCount": 67,
+      "promoCount": 53,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "TOP ANGEBOT: GEFLÜGEL & FISCH!",
+        "TOP ANGEBOT 📅 18.12 – 19.12.2026 ✨ Sadece stoklarla sınırlıdır / Nur solange der Vorrat reicht!",
+        "Say hola to our Lunch Deal"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-17T23:39:58.528Z",
+        "finishedAt": "2026-12-18T00:25:28.245Z",
+        "observedAt": "2026-12-18T00:25:28.245Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3259,
+          "freshlyVerified": 13,
+          "retained": 92,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-17T21:50:28.166Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 107,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 53
+        },
+        {
+          "value": "shopping",
+          "count": 28
+        },
+        {
+          "value": "kaffee",
+          "count": 12
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        },
+        {
+          "value": "kultur",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 66
+        },
+        {
+          "value": "gratis",
+          "count": 35
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 53,
+      "coverageScore": 88,
+      "precisionScore": 67,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "joe",
@@ -1668,9 +1665,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 37,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 46,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 34
     },
     {
       "sourceKey": "events",
@@ -1740,7 +1737,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 27,
+      "coverageScore": 26,
       "precisionScore": 35,
       "sourceWeightScore": 28
     },
@@ -1876,7 +1873,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 25,
+      "coverageScore": 24,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -1978,9 +1975,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 38,
-      "sourceWeightScore": 33
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "gutscheine",

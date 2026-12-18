@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T00:26:16.183Z",
+  "generatedAt": "2026-12-18T00:28:06.219Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 58,
-    "allowed": 0,
+    "total": 60,
+    "allowed": 2,
     "blocked": 58,
-    "warnings": 0,
+    "warnings": 2,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 9,
@@ -141,10 +141,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 11,
-        "allowed": 0,
+        "total": 13,
+        "allowed": 2,
         "blocked": 11,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 2,
           "kein konkreter Deal": 5,
@@ -196,7 +196,42 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18132945754883975",
+      "title": "TOP ANGEBOT: GEFLÜGEL & FISCH!",
+      "brand": "SERINA FRISCHMARKT 1120 WIEN",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhD_CT3kde8/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-17T19:59:14.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2026-12-19",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "meta-ig-18004577649022994",
+      "title": "TOP ANGEBOT 📅 18.12 – 19.12.2026 ✨ Sadece stoklarla sınırlıdır / Nur solange der Vorrat reicht!",
+      "brand": "SERINA FRISCHMARKT 1120 WIEN",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhDsWuQkb_G/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-17T17:16:00.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2026-12-19",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -886,7 +921,7 @@
     {
       "id": "meta-ig-18141607450644170",
       "title": "1+1 – two mocktails for the price of one",
-      "brand": "Gastro News",
+      "brand": "VIENNA INTOUCH | Cultural & Lifestyle Media",
       "source": "Meta Instagram Business Discovery",
       "url": "https://www.instagram.com/reel/Dg0AVCkoLlP/",
       "reasons": [
@@ -1321,8 +1356,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-18",
-    "input": 193,
-    "selected": 58,
+    "input": 195,
+    "selected": 60,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1337,16 +1372,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50191939103",
-    "headSha": "6c8f943c3a2206b612eeea091b80a6f2e28f839a",
-    "checkoutSha": "6c8f943c3a2206b612eeea091b80a6f2e28f839a",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "50192213692",
+    "headSha": "033e10a749e68c4a58ac207362cd1316e3b0e87e",
+    "checkoutSha": "fd8bd949720d457a8b2be954f75843fcf3a707d0",
+    "triggeringRun": {
+      "runId": "50185030504",
+      "headSha": "e057dd4aa088f639f421d74c99239697e84df588",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-17T23:38:54.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50185030504"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50191939103"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50192213692"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-18T00:26:16.213Z",
+    "checkedAt": "2026-12-18T00:28:08.435Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -1444,7 +1486,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-18T00:26:16.214Z",
+    "checkedAt": "2026-12-18T00:28:08.436Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
