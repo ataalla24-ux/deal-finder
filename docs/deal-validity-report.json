@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T11:39:53.131Z",
+  "generatedAt": "2026-12-18T11:43:00.250Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 56,
-    "allowed": 3,
+    "total": 53,
+    "allowed": 0,
     "blocked": 53,
-    "warnings": 3,
+    "warnings": 0,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 8,
@@ -127,10 +127,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 2,
-        "allowed": 1,
+        "total": 1,
+        "allowed": 0,
         "blocked": 1,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -148,10 +148,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 8,
-        "allowed": 2,
+        "total": 6,
+        "allowed": 0,
         "blocked": 6,
-        "warnings": 2,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
           "kein konkreter Deal": 3,
@@ -181,61 +181,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ad-1926608025173169",
-      "title": "🍔🍔🍔 3 saftige Hamburger um nur 17,34 € statt 25,70 €",
-      "brand": "Burgermanufaktur",
-      "source": "Meta Ad Library API",
-      "url": "https://www.facebook.com/ads/library/?id=1926608025173169",
-      "reasons": [],
-      "warnings": [
-        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
-        "URL nicht eindeutig prüfbar (HTTP 403)",
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "2026-12-18T00:00:00.000Z",
-      "sourceDateSource": "deal.meta-ad-delivery-start",
-      "sourceAgeDays": 0,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "unklar: HTTP 403"
-    },
-    {
-      "id": "meta-ig-18509617594098216",
-      "title": "0 % Provision",
-      "brand": "Pizzeria",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/reel/DhFYffWx5g8/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
-      ],
-      "sourceDate": "2026-12-18T09:00:55.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-21T11:25:34.306Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "meta-ig-18120259154333142",
-      "title": "Jetzt Gutschein sichern – Link in Bio!",
-      "brand": "Freiherz",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/p/DhFZpPVB23_/",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
-      ],
-      "sourceDate": "2026-12-18T09:10:59.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-21T11:25:34.306Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1258,8 +1204,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-18",
-    "input": 191,
-    "selected": 56,
+    "input": 188,
+    "selected": 53,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1274,23 +1220,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50286083991",
-    "headSha": "5cd149193dd395f6dbbb7f17eaf98261a9a40330",
-    "checkoutSha": "1d113ef669f1ac2439e24deeb63af8f52003bf2a",
+    "runId": "50287263183",
+    "headSha": "1d113ef669f1ac2439e24deeb63af8f52003bf2a",
+    "checkoutSha": "b1544dfa485b7a7bec6b17b90328a91e4e64b108",
     "triggeringRun": {
-      "runId": "50286018074",
-      "headSha": "d58e31244f94a9332893d1e2bc66da98edfe9924",
-      "event": "schedule",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-18T11:29:34.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50286018074"
+      "runId": "50285166006",
+      "headSha": "4d211ea6b8cbceac0640fbc080fb6d21c73b2bae",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-18T11:24:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50285166006"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50286083991"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50287263183"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-18T11:39:55.936Z",
+    "checkedAt": "2026-12-18T11:43:00.275Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 4,
     "counts": {
@@ -1358,7 +1304,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-18T11:39:55.937Z",
+    "checkedAt": "2026-12-18T11:43:00.276Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
