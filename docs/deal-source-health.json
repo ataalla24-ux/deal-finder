@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T13:04:07.727Z",
+  "generatedAt": "2026-12-18T13:11:56.158Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T12:57:07.366Z",
+      "feedbackUpdatedAt": "2026-12-18T13:05:02.921Z",
       "lastPublicCheck": "2026-12-17T22:51:13.093Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 509,
-    "uniqueCandidates": 493,
-    "distinctCandidates": 501,
+    "totalCandidates": 511,
+    "uniqueCandidates": 495,
+    "distinctCandidates": 503,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -642,16 +642,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "missionFitScore": 63,
-        "totalDeals": 10
-      },
-      {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
         "missionFitScore": 59,
         "totalDeals": 5
+      },
+      {
+        "sourceKey": "vienna-websites",
+        "sourceLabel": "Wiener Lokal-Angebotsseiten",
+        "missionFitScore": 57,
+        "totalDeals": 12
       },
       {
         "sourceKey": "joe",
@@ -729,10 +729,10 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "vienna-websites",
-        "sourceLabel": "Wiener Lokal-Angebotsseiten",
-        "precisionScore": 63,
-        "totalDeals": 10
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 61,
+        "totalDeals": 2
       }
     ],
     "topWeightedSources": [
@@ -1316,7 +1316,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 8,
+        "confirmedSlack": 9,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
@@ -2031,45 +2031,45 @@
       "file": "deals-pending-vienna-websites.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wiener Lokal-Angebotsseiten",
-      "totalDeals": 10,
-      "uniqueDeals": 10,
+      "totalDeals": 12,
+      "uniqueDeals": 12,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
       "viennaCount": 2,
-      "foodDrinkCount": 10,
-      "promoCount": 9,
+      "foodDrinkCount": 11,
+      "promoCount": 10,
       "missingUrlCount": 0,
       "sampleTitles": [
         "3+1 gratis auf ausgewählte Süßwaren",
         "Kostenlose Verkostung täglich",
-        "Menü gratis"
+        "Wenn du per Scan & Pay mit der IKEA App (Österreich) ein Produkt des Knut Sales kaufst, erhältst du zusätzlich -10% auf den bereits reduzierten Angebotspreis."
       ],
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-17T12:25:12.240Z",
-        "finishedAt": "2026-12-17T12:26:15.809Z",
-        "observedAt": "2026-12-17T12:26:15.809Z",
+        "startedAt": "2026-12-18T13:10:05.077Z",
+        "finishedAt": "2026-12-18T13:10:45.612Z",
+        "observedAt": "2026-12-18T13:10:45.612Z",
         "evidenceFreshness": "fresh",
         "reportFile": "vienna-merchant-discovery-report.json",
         "counts": {
-          "attemptedPages": 164,
-          "successfulPages": 7,
+          "attemptedPages": 39,
+          "successfulPages": 35,
           "homepageCandidates": 0,
-          "offerPageCandidates": 0,
-          "retained": 10
+          "offerPageCandidates": 4,
+          "retained": 8
         },
         "lastSuccessfulAt": null
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 17,
@@ -2081,10 +2081,10 @@
       "fresh1dRate": 0,
       "fresh7dRate": 0,
       "viennaRate": 0.2,
-      "foodDrinkRate": 1,
-      "promoRate": 0.9,
+      "foodDrinkRate": 0.9,
+      "promoRate": 0.8,
       "missingUrlRate": 0,
-      "averageQualityScore": 54,
+      "averageQualityScore": 53,
       "topCategories": [
         {
           "value": "essen",
@@ -2092,6 +2092,10 @@
         },
         {
           "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "shopping",
           "count": 1
         },
         {
@@ -2106,11 +2110,11 @@
         },
         {
           "value": "freebie",
-          "count": 1
+          "count": 2
         },
         {
           "value": "rabatt",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
@@ -2120,10 +2124,10 @@
         "Wien-Signal ist zu schwach"
       ],
       "healthScore": 25,
-      "missionFitScore": 63,
+      "missionFitScore": 57,
       "coverageScore": 17,
-      "precisionScore": 63,
-      "sourceWeightScore": 43
+      "precisionScore": 59,
+      "sourceWeightScore": 40
     },
     {
       "sourceKey": "flights",
