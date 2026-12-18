@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T03:43:28.282Z",
+  "generatedAt": "2026-12-18T04:02:14.297Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 56,
-    "allowed": 1,
+    "total": 58,
+    "allowed": 3,
     "blocked": 55,
-    "warnings": 1,
+    "warnings": 3,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "ausgeschlossene Quelle (DieRestaurantWoche)": 9,
@@ -78,15 +78,22 @@
         }
       },
       "Firecrawl Gastro #4": {
-        "total": 5,
-        "allowed": 0,
+        "total": 7,
+        "allowed": 2,
         "blocked": 5,
-        "warnings": 0,
+        "warnings": 2,
         "reasonCategoryCounts": {
           "sonstiges": 2,
           "ausgeschlossene Quelle": 3,
           "älter als 7 Tage": 3
         }
+      },
+      "Firecrawl Gastro #4 Search": {
+        "total": 1,
+        "allowed": 1,
+        "blocked": 0,
+        "warnings": 1,
+        "reasonCategoryCounts": {}
       },
       "Gutscheine.at": {
         "total": 5,
@@ -139,10 +146,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 11,
-        "allowed": 1,
+        "total": 10,
+        "allowed": 0,
         "blocked": 10,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 2,
           "kein konkreter Deal": 5,
@@ -195,21 +202,59 @@
   },
   "allowed": [
     {
-      "id": "meta-ig-18039730868666174",
-      "title": "Vienna’s best view might just be one of its best-kept secrets – and it’s completely FREE!",
-      "brand": "Daniel Macek | Vienna By Locals 🇦🇹",
-      "source": "Meta Instagram Business Discovery",
-      "url": "https://www.instagram.com/reel/DhDfHESoANj/",
+      "id": "fc4g-1md4159",
+      "title": "Wedl Genusskarte 100 - Wien",
+      "brand": "Wedl Genusskarte 100 - Wien",
+      "source": "Firecrawl Gastro #4 Search",
+      "url": "https://www.preisjaeger.at/deals/wedl-wien-1140-genusskarte-holen-und-ab-100-eur-einkauf-einen-50-eur-gutschein-fur-den-nachsten-einkauf-erhalten-374546",
       "reasons": [],
       "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+        "Inhalt prüfen: Text wirkt abgeschnitten; vollständige Quelle prüfen",
+        "kein Ablaufdatum gefunden"
       ],
-      "sourceDate": "2026-12-17T15:20:16.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 1,
-      "expiryDate": "2026-12-21T02:55:01.294Z",
-      "expirySource": "deal.structured",
+      "sourceDate": "2026-12-16T14:44:09.000Z",
+      "sourceDateSource": "url.publicationDate",
+      "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
       "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "fc4g-awvtr3",
+      "title": "Bei ausgewählten Bestellungen: zwei Artikel kaufen, den günstigsten zum halben Preis erhalten (50 % Rabatt auf den günstigsten Artikel)",
+      "brand": "Ragazzi Pinsa",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.lieferando.at/en/menu/ragazzi-pinsa-gumpendorfer-strasse-1060",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "URL nicht eindeutig prüfbar (www.lieferando.at)",
+        "kein Quell-/Post-Datum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "unklar: www.lieferando.at"
+    },
+    {
+      "id": "fc4g-yt9fj3",
+      "title": "Ein kostenloser Artikel bei ausgewählten Bestellungen ab 20 €",
+      "brand": "Ragazzi Pinsa",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.lieferando.at/en/menu/ragazzi-pinsa-gumpendorfer-strasse-1060",
+      "reasons": [],
+      "warnings": [
+        "URL nicht eindeutig prüfbar (www.lieferando.at)",
+        "kein Quell-/Post-Datum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "deal.expires",
+      "urlStatus": "unklar: www.lieferando.at"
     }
   ],
   "blocked": [
@@ -1275,8 +1320,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-18",
-    "input": 191,
-    "selected": 56,
+    "input": 193,
+    "selected": 58,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1291,23 +1336,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50218982611",
-    "headSha": "65a30bccbc0fbd27aca1d74aa7358ab66b66b5cc",
-    "checkoutSha": "65a30bccbc0fbd27aca1d74aa7358ab66b66b5cc",
+    "runId": "50221321775",
+    "headSha": "3b738fcd2798807ec9c45a5681b705523f36ce69",
+    "checkoutSha": "3b738fcd2798807ec9c45a5681b705523f36ce69",
     "triggeringRun": {
-      "runId": "50212955337",
-      "headSha": "7dd249b78203bea3a8a8760c49d92040c7f3d111",
+      "runId": "50220599268",
+      "headSha": "7251d81c6078f7abe6f4aeff8f018f09f673527b",
       "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-18T02:53:57.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50212955337"
+      "name": "Firecrawl Key 4 - Gastro Discovery",
+      "startedAt": "2026-12-18T03:54:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50220599268"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50218982611"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50221321775"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-18T03:43:29.118Z",
+    "checkedAt": "2026-12-18T04:02:15.515Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 6,
     "counts": {
@@ -1405,7 +1450,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-18T03:43:29.120Z",
+    "checkedAt": "2026-12-18T04:02:15.516Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

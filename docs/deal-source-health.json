@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T03:42:31.691Z",
+  "generatedAt": "2026-12-18T04:01:22.763Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T03:12:06.403Z",
+      "feedbackUpdatedAt": "2026-12-18T03:43:29.055Z",
       "lastPublicCheck": "2026-12-17T22:51:13.093Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 19,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 513,
-    "uniqueCandidates": 499,
-    "distinctCandidates": 506,
+    "totalCandidates": 516,
+    "uniqueCandidates": 502,
+    "distinctCandidates": 509,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -625,7 +625,7 @@
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 54,
-        "totalDeals": 31
+        "totalDeals": 34
       },
       {
         "sourceKey": "firecrawl2",
@@ -1063,44 +1063,44 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 31,
-      "uniqueDeals": 29,
+      "totalDeals": 34,
+      "uniqueDeals": 32,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 1,
-      "foodDrinkCount": 31,
+      "foodDrinkCount": 34,
       "promoCount": 17,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Mode -50% bei Scotch & Soda, 1140 Wien",
-        "1+1 Schnitzel: zwei Portionen zum Preis von einer (50 % Vorteil)",
-        "10 € Rabatt ab 40 € Konsumation (25 % nomineller Rabatt)"
+        "Wedl Genusskarte 100 - Wien",
+        "10 € Rabatt ab einer Konsumation von 40 €",
+        "1+1 Schnitzel gratis: zwei Portionen zum Preis von einer"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-17T03:24:59.834Z",
-        "finishedAt": "2026-12-17T03:32:12.574Z",
-        "observedAt": "2026-12-17T03:32:12.574Z",
+        "startedAt": "2026-12-18T03:54:46.783Z",
+        "finishedAt": "2026-12-18T04:00:03.886Z",
+        "observedAt": "2026-12-18T04:00:03.886Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "rawCandidates": 15,
-          "normalizedCandidates": 15,
+          "rawCandidates": 14,
+          "normalizedCandidates": 14,
           "verifiedCandidates": 34,
-          "previousDeals": 34,
+          "previousDeals": 31,
           "acceptedDeals": 34,
           "rejectedDeals": 8,
-          "retained": 27
+          "retained": 29
         },
-        "durationMs": 432740,
+        "durationMs": 317103,
         "rejectedByReason": {
           "post-verification-rejected": 8
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-17T03:32:12.574Z"
+        "lastSuccessfulAt": "2026-12-18T04:00:03.886Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1123,33 +1123,33 @@
       "foodDrinkRate": 1,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.5,
+      "averageQualityScore": 64.4,
       "topCategories": [
         {
           "value": "essen",
-          "count": 30
+          "count": 32
         },
         {
           "value": "supermarkt",
-          "count": 1
+          "count": 2
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 15
+          "count": 17
         },
         {
           "value": "bogo",
-          "count": 10
+          "count": 9
         },
         {
           "value": "gratis",
-          "count": 5
+          "count": 6
         },
         {
           "value": "gutschein",
-          "count": 1
+          "count": 2
         }
       ],
       "issues": [
@@ -1158,7 +1158,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 49,
-      "coverageScore": 27,
+      "coverageScore": 29,
       "precisionScore": 48,
       "sourceWeightScore": 46
     },
@@ -1202,12 +1202,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 1,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 109,
+        "confirmedSlack": 110,
         "confirmedApproved": 11,
         "observedPublic": 8
       },
