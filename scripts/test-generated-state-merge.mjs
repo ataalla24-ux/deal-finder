@@ -7,6 +7,10 @@ import { spawnSync } from 'node:child_process';
 const SCRIPT_PATH = path.resolve('scripts/commit-generated.mjs');
 const GIT_ENV = {
   ...process.env,
+  // This fixture creates only a local main branch. A branch-dispatched CI
+  // run must not redirect its isolated remote to the caller's branch name.
+  GITHUB_REF_NAME: 'main',
+  GITHUB_REF: 'refs/heads/main',
   GIT_AUTHOR_NAME: 'Merge Test',
   GIT_AUTHOR_EMAIL: 'merge-test@example.com',
   GIT_COMMITTER_NAME: 'Merge Test',
