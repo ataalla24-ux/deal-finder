@@ -100,8 +100,10 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
   }
   const ages=[...queue,...outbox].map(row=>validTime(row?.firstSeenAt)?Math.max(0,+now-Date.parse(row.firstSeenAt)):null);
   const invalidAge=ages.some(age=>age===null),oldest=ages.filter(v=>v!==null).sort((a,b)=>b-a)[0]??null;
-  const snapshotMaxAge=['flights','churches'].includes(source)?8*DAY:DAY;
-  const stale=!validTime(state.updatedAt)||+now-Date.parse(state.updatedAt)>snapshotMaxAge||Date.parse(state.updatedAt)>+now;
+  // The static manual catalog has no automatic collection cadence. Open
+  // work still fails the daily target; completed receipts do not expire.
+  const snapshotMaxAge=source==='freikirchen'?null:['flights','churches'].includes(source)?8*DAY:DAY;
+  const stale=!validTime(state.updatedAt)||(snapshotMaxAge!==null&&+now-Date.parse(state.updatedAt)>snapshotMaxAge)||Date.parse(state.updatedAt)>+now;
   const c=state.counts;
   const fields=['opening','received','added','repeated','closed','merged','pending','awaitingDelivery'];
   const fullCounts=!!c&&fields.every(k=>(k==='merged'&&c[k]===undefined)||(Number.isSafeInteger(c[k])&&c[k]>=0));
@@ -122,7 +124,7 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
   return {source:name,status:duplicateOpen||invalid?'inconsistent':stale?'stale':complete?'processed':'partial',complete,
     allCollectedResultsEvaluated,allTransitionsComplete:complete,
     updatedAt:validTime(state.updatedAt)?new Date(state.updatedAt).toISOString():null,
-    sourceSnapshotMaxAgeHours:snapshotMaxAge/3600000,
+    sourceSnapshotMaxAgeHours:snapshotMaxAge===null?null:snapshotMaxAge/3600000,
     counts:{recordedVersions:versions.size,originals:versions.size-children,childOffers:children,
       open:queue.length,awaitingEvaluation:queue.length-parents,awaitingChildren:parents,awaitingDelivery:outbox.length,
       pendingModelReceipts:pendingReceipts.size,orphanModelReceipts:orphanReceipts,
@@ -143,22 +145,57 @@ function websiteReservations(root) {
     return {status:ids.length?'unconfirmed':'clear',unconfirmed:ids.length,distinctHosts:new Set(ids).size};
   }catch{return {status:'unknown',unconfirmed:null,distinctHosts:null};}
 }
+// The official API has its own private queue. Read only the runner's
+// aggregate receipt, never decrypt it or mix its counts with browser rows.
+function officialTikTokSummary(root,now) {
+  const unknown={status:'unknown',updatedAt:null,inspectedOriginals:null,remainingOriginals:null,
+    overflow:null,slackDeferred:null,allCollectedResultsEvaluated:false,allTransitionsComplete:false};
+  const file=path.join(root,'source-state','tiktok-api.json');
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  try {
+    if(!fs.lstatSync(path.dirname(file)).isDirectory()||!fs.lstatSync(file).isFile())return unknown;
+    const r=JSON.parse(fs.readFileSync(file,'utf8'));
+    const batch=r.originalBatch,stamp=r.lastUpdated;
+    if(r.version!==1||r.privateMode!==true||!validTime(stamp)||new Date(stamp).toISOString()!==stamp
+      ||![1,2].includes(r.vault?.version)||r.vault.at!==stamp
+      ||!['size','inspected','remaining','overflow'].every(k=>count(batch?.[k]))
+      ||batch.inspected+batch.remaining>batch.size)return unknown;
+    const age=+now-Date.parse(stamp);
+    if(age<0||age>=DAY)return {...unknown,status:'stale',updatedAt:stamp};
+    const original=r.lanes?.original,media=r.media,slack=r.slack;
+    const originalComplete=batch.inspected===batch.size&&(original?original.status==='completed'
+      &&original.deferred===0&&original.records===batch.inspected:batch.size===0);
+    const mediaComplete=media?.status==='no-new-media'?media.available===0&&media.selected===0
+      :media?.status==='completed'&&count(media.selected)&&media.complete===media.selected&&media.available===media.selected;
+    const evaluated=r.review==='completed'&&['ok','idle'].includes(r.status)&&!r.reviewOnly
+      &&!batch.remaining&&!batch.overflow&&r.needsReview===0&&r.conflicts===0&&r.counts?.capacity===0
+      &&originalComplete&&mediaComplete;
+    const complete=evaluated&&r.staleUnsentCount===0&&slack?.deferred===0
+      &&['completed','idle','ready'].includes(slack.status);
+    return {status:complete?'processed':'partial',updatedAt:stamp,inspectedOriginals:batch.inspected,
+      remainingOriginals:batch.remaining,overflow:batch.overflow,slackDeferred:count(slack?.deferred)?slack.deferred:null,
+      allCollectedResultsEvaluated:evaluated,allTransitionsComplete:complete};
+  }catch{return unknown;}
+}
 export function buildDiscoveryProcessingReport(options={}) {
   const now=new Date(options.now??Date.now()),sources=[...new Set([...(options.expected||expected),...listDiscoverySources(options)])].sort();
   const rows=sources.map(source=>discoveryProcessingSummary(source,loadDiscoveryState(source,options),now));
   // An old website reservation proves neither a fetch nor a disposition.
   // Keep the hold separately from the work actually observed by collectors.
   const reservations=sources.includes('vienna-websites')?websiteReservations(options.root||ROOT):null;
-  const allTransitionsComplete=rows.length>0&&rows.every(r=>r.complete)&&(!reservations||reservations.status==='clear');
+  const tiktokOfficial=officialTikTokSummary(options.root||ROOT,now);
+  const allTransitionsComplete=rows.length>0&&rows.every(r=>r.complete)&&(!reservations||reservations.status==='clear')
+    &&tiktokOfficial.allTransitionsComplete;
   const totals={recordedVersions:0,originals:0,childOffers:0,open:0,awaitingEvaluation:0,awaitingDelivery:0,awaitingChildren:0,
     decided:0,delivered:0,reused:0,over24Hours:0,withoutAge:0,pendingModelReceipts:0,orphanModelReceipts:0};
   for(const row of rows)for(const key of Object.keys(totals))totals[key]+=row.counts?.[key]||0;
   totals.missingIntakeSources=rows.filter(row=>row.status==='missing-intake-receipt').length;
   const report={version:1,generatedAt:now.toISOString(),day:day.format(now),timeZone:'Europe/Vienna',
     status:allTransitionsComplete?'processed':'partial',allCollectedResultsProcessed:allTransitionsComplete,
-    allCollectedResultsEvaluated:rows.length>0&&rows.every(r=>r.allCollectedResultsEvaluated),allTransitionsComplete,
-    scope:'Registered content versions only. Availability of unregistered or unreachable sources is not measured.',
-    targetHours:24,sources:rows,websiteReservations:reservations,totals};
+    allCollectedResultsEvaluated:rows.length>0&&rows.every(r=>r.allCollectedResultsEvaluated)&&tiktokOfficial.allCollectedResultsEvaluated,
+    allTransitionsComplete,
+    scope:'Totals cover registered content versions. The official TikTok API is reported separately. Availability of unregistered or unreachable sources is not measured.',
+    targetHours:24,sources:rows,websiteReservations:reservations,tiktokOfficial,totals};
   const file=path.join(options.root||ROOT,'docs','discovery-processing-report.json');
   fs.mkdirSync(path.dirname(file),{recursive:true});
   if(!fs.lstatSync(path.dirname(file)).isDirectory()) throw Error('invalid-discovery-report-directory');

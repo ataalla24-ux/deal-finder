@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {createHash,createHmac,createCipheriv,randomBytes,hkdfSync} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
-import {canonicalDiscoveryJSON as json,discoveryReceiptKey,discoveryStateFiles,
+import {canonicalDiscoveryJSON as json,discoveryReceiptKey,discoveryStateFiles,DiscoveryStateCapacityError,
   loadDiscoveryState,saveDiscoveryState} from '../scraper/discovery-work-state.js';
 import {createGraphCheckpoint} from '../scraper/instagram-media-checkpoint.js';
 
@@ -18,6 +18,45 @@ function fixture(t) {
 }
 const directory=({root},source)=>path.join(root,'source-state','discovery-work',source);
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+
+test('packed records, repeated index blocks and raw bytes use symmetric capacity checks before any mutation',t=>{
+  const opts=fixture(t),source='limits',dir=directory(opts,source);
+  const previous={queue:[{item:'open original'}],outbox:[{deal:'awaiting confirmation'}]};
+  saveDiscoveryState(source,previous,opts);
+  const snapshot=()=>fs.readdirSync(dir).sort().map(file=>[file,fs.readFileSync(path.join(dir,file),'utf8')]);
+  const before=snapshot();
+  for(const [kind,maxStateBytes,payload] of [
+    ['records',26*1024,{queue:Array.from({length:116},(_,id)=>({id,label:'ö'.repeat(90)}))}],
+    // Two references to the same block count twice, even if stored once.
+    ['index',8192,{queue:Array(128).fill(1)}],
+    ['index',512,{queue:Array(12).fill(1)}],
+    ['payload',1200,{queue:Array(3).fill('ü'.repeat(340))}],
+  ]){
+    if(kind!=='payload')assert.ok(Buffer.byteLength(json(payload))<=maxStateBytes);
+    const limited={...opts,maxStateBytes};
+    const capacity=e=>e instanceof DiscoveryStateCapacityError&&e.code==='DISCOVERY_STATE_CAPACITY'
+      &&e.kind===kind&&e.actual>e.limit&&e.limit===maxStateBytes;
+    assert.throws(()=>saveDiscoveryState(source,payload,limited),capacity);
+    assert.deepEqual(snapshot(),before);
+    assert.deepEqual(loadDiscoveryState(source,limited),previous);
+    const target=fixture(t);
+    assert.throws(()=>saveDiscoveryState(source,payload,{...target,maxStateBytes}),capacity);
+    assert.equal(fs.existsSync(directory(target,source)),false);
+    saveDiscoveryState(source,payload,target);
+    assert.throws(()=>loadDiscoveryState(source,{...target,maxStateBytes}),capacity);
+    assert.deepEqual(loadDiscoveryState(source,target),payload);
+  }
+  assert.throws(()=>saveDiscoveryState(source,previous,{...opts,maxStateBytes:128*1024*1024+1}),/invalid-discovery-state/);
+  assert.deepEqual(snapshot(),before);
+});
+
+test('an oversized compressed file cannot leave a partial first snapshot',t=>{
+  const opts=fixture(t),source='oversize';
+  const payload={queue:[{note:'other pending record'},{document:randomBytes(4*1024*1024+8192).toString('base64')}]};
+  assert.throws(()=>saveDiscoveryState(source,payload,opts),{code:'DISCOVERY_STATE_CAPACITY',kind:'compressed-file'});
+  assert.equal(fs.existsSync(directory(opts,source)),false);
+  assert.equal(loadDiscoveryState(source,opts),null);
+});
 
 test('a v1 snapshot stays byte-identical on a no-op, then migrates without losing observations',t=>{
   const opts=fixture(t),source='legacy',dir=directory(opts,source);

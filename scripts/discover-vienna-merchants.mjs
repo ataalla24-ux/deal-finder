@@ -58,7 +58,8 @@ function redirectError(from, destination) {
 }
 
 // Pin a public DNS result for the connection; validate each redirect separately.
-export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}, asPdf = false, xml = false) {
+export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', allowedPath = () => true, validators = {}, asPdf = false, xml = false, checkStorage) {
+  checkStorage?.();
   const normalized = merchantWebsite(value);
   if (!normalized || hops > 3 || /(^|\.)westfield\./i.test(new URL(normalized).hostname))
     throw new Error(hops > 3 ? 'Redirect limit deferred' : 'Blocked URL');
@@ -67,6 +68,7 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
   if (!allowedPath(url.href)) throw new Error(hops ? 'Redirect path deferred' : 'Robots redirect policy deferred');
   const addresses = await Promise.race([resolve4(url.hostname), new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('DNS timeout')), 5000); timer.unref(); })]);
   if (!addresses.length || !addresses.every(publicIPv4)) throw new Error('Non-public destination');
+  checkStorage?.();
   const response = await new Promise((resolve, reject) => {
     const req = https.get(url, {
       headers: { ...validators, 'user-agent': userAgent, 'accept': asPdf?'application/pdf':xml?'application/xml,text/xml':'text/html,text/plain', 'accept-encoding': 'identity' },
@@ -75,7 +77,13 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
       const chunks = []; let size = 0;
       res.on('data', chunk => { size += chunk.length; if (size > (xml?1_048_576:2_500_000)) res.destroy(new Error('Response too large')); else chunks.push(chunk); });
       res.on('error', reject);
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: asPdf?Buffer.concat(chunks):Buffer.concat(chunks).toString('utf8'), url: url.href }));
+      res.on('end', () => {
+        const bytes=Buffer.concat(chunks),body=asPdf?bytes:bytes.toString('utf8');
+        // Keep the received bytes when UTF-8 conversion would be lossy. Only
+        // the private daily intake uses them, never the existing HTML parser.
+        resolve({ status: res.statusCode, headers: res.headers, body, url: url.href,
+          ...(!asPdf && (body.includes('\ufffd') || /application\/pdf/i.test(res.headers['content-type']||'')) && {rawBody:bytes}) });
+      });
     });
     const timer = setTimeout(() => req.destroy(new Error('Request timeout')), 8000);
     req.on('close', () => clearTimeout(timer));
@@ -93,7 +101,7 @@ export async function fetchMerchantPage(value, hops = 0, allowedOrigin = '', all
       // change, never its raw Location or a license to follow it.
       throw Object.assign(redirectError(url,next),{permanentWww:true});
     }
-    return fetchMerchantPage(next.href, hops + 1, allowedOrigin, allowedPath,{},asPdf,xml);
+    return fetchMerchantPage(next.href, hops + 1, allowedOrigin, allowedPath,{},asPdf,xml,checkStorage);
   }
   return response;
 }
@@ -164,7 +172,7 @@ export async function runDiscovery(options = {}) {
   const fetchPage = options.fetchPage || fetchMerchantPage;
   const wait = options.wait || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   const daily=options.daily;
-  const intake=daily?null:(options.intake||(await import('../scraper/discovery-page-work.js')).openPageIntake('vienna-merchants',{now}));
+  const intake=daily?daily.intake:(options.intake||(await import('../scraper/discovery-page-work.js')).openPageIntake('vienna-merchants',{now}));
   let directory = read('reviews/vienna-merchant-directory.json', {});
   if (!daily && (!directory.merchants?.length || Date.parse(directory.generatedAt) < now.getTime() - 7 * 86400000)) {
     const url = 'https://overpass-api.de/api/interpreter?' + new URLSearchParams({ data: VIENNA_FOOD_QUERY });
@@ -268,6 +276,7 @@ export async function runDiscovery(options = {}) {
   let cursor = 0;
   async function worker() {
     while (cursor < tasks.length) {
+      if(daily && intake && !intake.canStart())return;
       if(daily && !options.now && (Date.now()-startTime>14*60000 || clockDay(new Date())!==clockDay(now))) return;
       const task = tasks[cursor++];
       const { url } = task;
@@ -285,7 +294,7 @@ export async function runDiscovery(options = {}) {
         if(task.lookup && !options.now && clockDay(new Date())!==clockDay(now)) continue;
         const robotsUrl = new URL('/robots.txt', url).href;
         const robots = pinned || daily
-          ? await fetchPage(robotsUrl, 0, new URL(url).origin, value => value === robotsUrl)
+          ? await fetchPage(robotsUrl, 0, new URL(url).origin, value => value === robotsUrl,{},false,false,intake?.check)
           : await fetchPage(robotsUrl);
         if ([401,403,429].includes(robots.status) || (daily && (![200,404].includes(robots.status) || robots.headers?.['retry-after'])))
           throw httpError(robots);
@@ -315,7 +324,11 @@ export async function runDiscovery(options = {}) {
           && !task.lookup && (!supplement || sameResearchProof(supplement,previous))
           && !(previous.deals || previous.homepageDeals || []).length && !previous.retailDeals?.length
           && (!task.centre || previous.centrePage === task.centre.kind);
-        const reuseAllowed=cache && !mapSource && !previous?.mapSource;
+        // Rehydrate legacy or evicted evidence on the next scheduled GET.
+        // Never invite a 304 when the private reader has no matching body.
+        const missingOriginal=cache && intake && previous?.dailyCache
+          && !intake.hasOriginal(url,previous.dailyCache.html);
+        const reuseAllowed=cache && !mapSource && !previous?.mapSource && !missingOriginal;
         const validators = reuseAllowed ? cache.validators : {};
         if (cachedEmpty && previous.etag) validators['if-none-match'] = previous.etag;
         else if (cachedEmpty && previous.lastModified) validators['if-modified-since'] = previous.lastModified;
@@ -329,10 +342,15 @@ export async function runDiscovery(options = {}) {
           // Accept only the known path (with optional trailing slash).
           return merchantCoverageWebsite(value)?.replace(/\/$/, '') === url.replace(/\/$/, '');
         };
-        const page = await fetchPage(url, 0, daily || task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf,Boolean(task.sitemap));
+        intake?.check();
+        const page = await fetchPage(url, 0, daily || task.merchant || pinned ? new URL(url).origin : '', pageAllowed, validators,task.asPdf,Boolean(task.sitemap),intake?.check);
         if ((daily || pinned) && !pageAllowed(page.url)) throw redirectError(url, page.url);
         if(daily) {
           if(page.headers?.['retry-after']) throw httpError(page);
+          if(intake && (page.status===200 || page.status===304)) {
+            observation=intake.capture(task,page,clock());
+            if(page.status===304 && missingOriginal)observation.missingOriginal=previous.dailyCache;
+          }
           if(task.sitemap) {
             if(page.status!==200) throw httpError(page);
             failurePhase='parse';
@@ -355,7 +373,7 @@ export async function runDiscovery(options = {}) {
           continue;
         }
         if (page.status !== 200) throw httpError(page);
-        if(intake) {
+        if(intake&&!daily) {
           observation=intake.capture('merchant:'+url,page.body,{url,finalUrl:page.url,
             kind:task.lookup?'lookup':task.merchant?'offer':'homepage'});
         }
@@ -440,7 +458,7 @@ export async function runDiscovery(options = {}) {
           researchWebsite:supplement.website, researchReference:supplement.researchReference});
         if (retail) Object.assign(targetState[url], { retailDeals: retail.deals, retailHints: retail.hints, retailReview });
         Object.assign(targetState[url], merchantPageObservation(targetState[url], previous));
-        if(intake) {
+        if(intake&&!daily) {
           const row=targetState[url];
           intake.parsed(observation,[...(row.deals||[]),...(row.homepageDeals||[]),...(row.retailDeals||[])]);
         }
@@ -456,7 +474,7 @@ export async function runDiscovery(options = {}) {
         }
       } catch (error) {
         intake?.check();
-        if(observation&&!observation.children)intake.work.defer(observation,'verification-required');
+        if(!daily&&observation&&!observation.children)intake.work.defer(observation,'verification-required');
         if(task.lookup){
           task.result=checkFailure(task,error,now);
           continue;
@@ -472,8 +490,9 @@ export async function runDiscovery(options = {}) {
           targetState[url].recoveryProof=previous.recoveryProof;
       } finally {
         if(daily) {
+          intake?.check();
           completed.push(task);
-          daily.record?.(task,targetState[url],metrics.robots.policies,completed.length);
+          daily.record?.(task,targetState[url],metrics.robots.policies,completed.length,observation);
         }
       }
       if(!daily) saveLegacy(task);
@@ -482,6 +501,7 @@ export async function runDiscovery(options = {}) {
   await Promise.all(Array.from({ length: 4 }, worker));
   if(daily) {
     const out=finishDaily(ledger,reservation,completed,state,offerState,metrics);
+    if(intake?.capacityHeld)out.report.storageDeferred=tasks.length-completed.length;
     measureYield({out,ledger,legacyHomes,legacyOffers,now,homepageMerchants,outcomes:inputs.outcomes});
     return out;
   }

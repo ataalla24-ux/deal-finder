@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { discoveryCandidateHash } from './discovery-work-handoff.js';
 import { discoveryContentHash, discoveryReceiptKey } from './discovery-work-state.js';
+import {mediaReviewGap} from './instagram-media-evidence.js';
 import { storedItem, storedContext } from './instagram-media-backlog.js';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -67,7 +68,7 @@ const closedReasons = new Set(['non-vienna-location','self-syndicated-deal','sou
 const ambiguousReasons = new Set(['missing-text','general-recommendation','no-concrete-offer',
   'missing-vienna-evidence','media-ai-required-for-ocr-offer','media-ai-required-for-combined-offer']);
 
-export function createGraphCheckpoint({ previous, now, save, owner, onSaved }) {
+export function createGraphCheckpoint({ previous, now, save, owner, onSaved, config={mediaLlmMinConfidence:0.82} }) {
   if (previous != null && (previous.version !== 1 || previous.source !== source
       || !Array.isArray(previous.queue) || !Array.isArray(previous.outbox)
       || !previous.receipts || Array.isArray(previous.receipts) || typeof previous.receipts !== 'object'))
@@ -295,8 +296,11 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved }) {
           finish(row,'local-evidence','excluded');
           continue;
         } else if (evidence?.ai?.isDeal === false && evidence.ai.exclusion !== 'unreadable') {
-          finish(row,'model-'+evidence.ai.exclusion,'excluded');
-          continue;
+          open=mediaReviewGap(row.item,evidence,config);
+          if(!open) {
+            finish(row,'model-'+evidence.ai.exclusion,'excluded');
+            continue;
+          }
         } else if (closedReasons.has(reason)) {
           finish(row,reason,'excluded');
           continue;
@@ -316,7 +320,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved }) {
       return {open:queue.size,candidates:outbox.size,receiptPending:receiptPending.size+Number(!!inFlight),
         ...(publicationFailed && {publicationFailed:true}),
         ...(previous?.dec17MediaRecovery && {legacyRecovery:{registered:previous.dec17MediaRecovery.added,
-          existing:previous.dec17MediaRecovery.existing,registeredAt:previous.dec17MediaRecovery.registeredAt}}),
+          existing:previous.dec17MediaRecovery.existing,additional:previous.dec17MediaRecovery.additional,registeredAt:previous.dec17MediaRecovery.registeredAt}}),
         agedOpen:[...queue.values()].filter(r=>r.reason==='age-window-unreviewed').length};
     },
   };

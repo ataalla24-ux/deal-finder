@@ -208,8 +208,67 @@ test('ordinary merchant-web offers have receipt bindings, private merchant submi
   assert.equal(lookup(submitted),undefined);
 });
 
+function officialReceipt(opts,fields={}) {
+  const file=path.join(opts.root,'source-state','tiktok-api.json');
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  const stamp=fields.lastUpdated??at;
+  const body=JSON.stringify({version:1,lastUpdated:stamp,privateMode:true,status:'ok',review:'completed',reviewOnly:false,
+    vault:{version:1,at:stamp,body:'private-encrypted-videos'},conflicts:0,needsReview:0,staleUnsentCount:0,
+    originalBatch:{size:5,inspected:5,remaining:0,overflow:0},
+    lanes:{original:{status:'completed',records:5,deferred:0}},counts:{capacity:0},
+    media:{status:'no-new-media',available:0,selected:0},slack:{status:'idle',deferred:0},
+    leads:[{url:'https://unit.invalid/video/private'}],...fields});
+  fs.writeFileSync(file,body);
+  return file;
+}
+
+test('the official TikTok API is a separate required receipt with no duplicate totals or private payload',t=>{
+  const opts={...fixture(t),now,expected:['power']};
+  saveDiscoveryState('power',delivered,opts);
+  const build=()=>buildDiscoveryProcessingReport(opts);
+  assert.equal(build().tiktokOfficial.status,'unknown');
+  assert.equal(build().allCollectedResultsEvaluated,false);
+  const file=officialReceipt(opts);
+  const done=build();
+  assert.equal(done.allTransitionsComplete,true);
+  assert.equal(done.sources.length,1);
+  assert.equal(done.totals.recordedVersions,1);
+  assert.equal(done.tiktokOfficial.inspectedOriginals,5);
+  const batch={size:24,known:2,inspected:5,remaining:19,overflow:0};
+  officialReceipt(opts,{status:'degraded',originalBatch:batch,media:{status:'api-unavailable',selected:0,available:140}});
+  const bytes=fs.readFileSync(file,'utf8');
+  const open=build();
+  assert.equal(open.status,'partial');assert.equal(open.allTransitionsComplete,false);
+  assert.equal(open.allCollectedResultsEvaluated,false);
+  assert.deepEqual(open.totals,done.totals);
+  assert.equal(open.tiktokOfficial.remainingOriginals,19);
+  assert.equal(fs.readFileSync(file,'utf8'),bytes);
+  assert.doesNotMatch(JSON.stringify(open),/private-encrypted-videos|unit\.invalid|api-unavailable|vault|privateMode/);
+  for(const entry of [{originalBatch:batch},{originalBatch:{...batch,remaining:0,overflow:19}},
+    {originalBatch:{...batch,remaining:0,overflow:0}},
+    {originalBatch:{...batch,remaining:-1}},{originalBatch:{...batch,size:2}},{review:'pending'},
+    {privateMode:false},{vault:null},{reviewOnly:true},{status:'user-private-reason'},{counts:{capacity:1}},
+    {media:{status:'completed',available:14,selected:2,complete:2}},{media:{status:'interrupted'}},
+    {lastUpdated:new Date(+now-86400000).toISOString()},{lastUpdated:new Date(+now+1).toISOString()}]) {
+    officialReceipt(opts,entry);
+    const report=build();
+    assert.equal(report.allCollectedResultsEvaluated,false);
+    assert.equal(report.allTransitionsComplete,false);
+    assert.doesNotMatch(JSON.stringify(report),/user-private-reason/);
+  }
+  officialReceipt(opts,{slack:{status:'partial',deferred:1}});
+  assert.equal(build().allCollectedResultsEvaluated,true);
+  assert.equal(build().tiktokOfficial.slackDeferred,1);
+  assert.equal(build().allTransitionsComplete,false);
+  fs.writeFileSync(file,'{');
+  assert.equal(build().tiktokOfficial.status,'unknown');
+  fs.unlinkSync(file);fs.symlinkSync('missing-private-state',file);
+  assert.equal(build().allCollectedResultsEvaluated,false);
+});
+
 test('outboxes are evaluated but not delivered. Missing, stale, inconsistent or private rows cannot yield green or leak data',t=>{
   const opts={...fixture(t),now,expected:['power']};
+  officialReceipt(opts);
   assert.equal(buildDiscoveryProcessingReport(opts).allCollectedResultsEvaluated,false);
   const old='2026-12-16T06:00:00Z';
   saveDiscoveryState('power',{...base,outbox:[{...row,firstSeenAt:old}],receipts:{[token]:{...receipt,stage:'candidate-retained'}}},opts);
@@ -332,6 +391,7 @@ test('orphaned model reservations never report completion and stale counters nev
 
 test('legacy Vienna reservations are reported separately and never released by the report writer',t=>{
   const source='vienna-websites',opts={...fixture(t),now,expected:[source]};
+  officialReceipt(opts);
   saveDiscoveryState(source,{...delivered,source},opts);
   const file=path.join(opts.root,'source-state','vienna-daily.json');
   const body=JSON.stringify({version:1,unconfirmed:Array.from({length:935},(_,i)=>i.toString(16).padStart(64,'0'))});
@@ -343,4 +403,12 @@ test('legacy Vienna reservations are reported separately and never released by t
   assert.equal(report.websiteReservations.distinctHosts,935);
   assert.equal(report.totals.recordedVersions,1);
   assert.equal(fs.readFileSync(file,'utf8'),body);
+});
+
+
+test('manual static sources do not invent a daily scrape but open work remains incomplete',()=>{
+ const report=discoveryProcessingSummary('freikirchen',{...delivered,source:'freikirchen'},new Date(+now+60*86400000));
+ assert.equal(report.complete,true);assert.equal(report.sourceSnapshotMaxAgeHours,null);
+ const open=discoveryProcessingSummary('freikirchen',{...base,source:'freikirchen'},new Date(+now+60*86400000));
+ assert.equal(open.complete,false);
 });

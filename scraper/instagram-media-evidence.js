@@ -1205,6 +1205,15 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       report.totalModelCalls = report.aiCalls + report.textScreen.calls;
       report.evaluationProfile = INSTAGRAM_EVALUATION_EXECUTION_PROFILE;
     }
+    // Early local/hold exits must not treat a cached partial negative as
+    // completed. Preserve the missing evidence requirement for resumption.
+    if (all) for (const entry of safeEntries) {
+      const id=mediaId(entry.item), cached=cache[id];
+      if(cached?.ai?.isDeal===false && !cached.reviewGap) {
+        const gap=mediaReviewGap(entry.item,cached,config);
+        if(gap)cache[id]={...cached,reviewGap:gap};
+      }
+    }
     const pending = saveMediaBacklog(safeEntries, cache, now, config, options.shouldAnalyzeEntry,
       entry => !finishedHere(entry) && entryMediaPriority(entry, now) > -1000);
     if (screen) {
@@ -1275,7 +1284,8 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
     }
     const cached = id ? cache[id] : null;
     const prior = cached?.awaitingVerification || cached;
-    if (prior?.mediaIdentity && finiteDateMs(prior.ocrAnalyzedAt) >= +now - DAY_MS) previousEvidence.set(id, prior);
+    if (prior?.mediaIdentity && finiteDateMs(prior.ocrAnalyzedAt) >= +now - DAY_MS
+        && !(all && prior.ai?.isDeal===false && mediaReviewGap(entry.item,prior,config))) previousEvidence.set(id, prior);
     const invalidDecision = all && cached?.ai && !cached.reviewGap
       && !previousMediaAnalysis(cached.mediaIdentity?.digest,cached,config,now)?.reusedAi;
     const invalidLocal = all && cached?.localDecision && !reusableOcrEvidence(cached,entry.item,now);

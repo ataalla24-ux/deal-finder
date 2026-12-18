@@ -12,6 +12,18 @@ const HEX=/^[a-f0-9]{64}$/;
 const SOURCE=/^[a-z][a-z0-9-]{0,63}$/;
 const object=v=>v!==null && typeof v==='object' && !Array.isArray(v);
 const fail=()=>{throw Error('invalid-discovery-state');};
+export class DiscoveryStateCapacityError extends Error {
+  constructor(kind,actual,limit) {
+    super('discovery-state-capacity');
+    this.name='DiscoveryStateCapacityError';
+    this.code='DISCOVERY_STATE_CAPACITY';
+    this.kind=kind;this.actual=actual;this.limit=limit;
+  }
+}
+function bounded(kind,actual,limit) {
+  if(actual>limit)throw new DiscoveryStateCapacityError(kind,actual,limit);
+  return actual;
+}
 export const discoveryReceiptKey=(key,version)=>createHash('sha256').update(JSON.stringify([String(key),String(version)])).digest('hex');
 export const canonicalDiscoveryJSON=value=>JSON.stringify(value,(_key,v)=>object(v)
   ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
@@ -20,6 +32,10 @@ export const hasDiscoveryStateKey=(key=process.env.DISCOVERY_STATE_KEY)=>typeof 
 
 function configuration(source,options) {
   if(typeof source!=='string'||!SOURCE.test(source)) fail();
+  // Tests may shrink the capacity to exercise the exact production path.
+  // No option can increase the hard limit or change the on-disk format.
+  const maxBytes=options.maxStateBytes??MAX_STATE;
+  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>MAX_STATE)fail();
   const key=options.key ?? process.env.DISCOVERY_STATE_KEY;
   if(!hasDiscoveryStateKey(key)) throw Error('discovery-state-key-required');
   const root=path.resolve(options.root || ROOT);
@@ -30,7 +46,7 @@ function configuration(source,options) {
     catch(e){if(e.code!=='ENOENT') throw e;}
   }
   const secret=Buffer.from(hkdfSync('sha256',Buffer.from(key,'hex'),Buffer.from('freefinder-discovery-state-v1'),Buffer.from(source),32));
-  return {dir,source,secret};
+  return {dir,source,secret,maxBytes};
 }
 const fingerprint=(secret,value)=>createHmac('sha256',secret).update(value).digest('hex');
 function readJSON(file) {
@@ -49,7 +65,7 @@ function atomic(file,value) {
 }
 function seal(value,config,id) {
   const bytes=gzipSync(Buffer.from(canonicalDiscoveryJSON(value)));
-  if(bytes.length>MAX_FILE/2) fail();
+  bounded('compressed-file',bytes.length,MAX_FILE/2);
   const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',config.secret,iv);
   cipher.setAAD(Buffer.from(JSON.stringify(['freefinder-discovery-state',1,config.source,id])));
   const body=Buffer.concat([cipher.update(bytes),cipher.final()]);
@@ -105,7 +121,7 @@ function partition(payload,config) {
     const blocks=[];
     for(let i=0;i<rows.length;i+=INDEX_ROWS) {
       const block={kind,rows:rows.slice(i,i+INDEX_ROWS)},json=canonicalDiscoveryJSON(block);
-      indexBytes+=Buffer.byteLength(json);
+      indexBytes=bounded('index',indexBytes+Buffer.byteLength(json),config.maxBytes);
       const id=fingerprint(config.secret,json);
       indexes.set(id,block);blocks.push(id);
     }
@@ -120,7 +136,7 @@ function partition(payload,config) {
     bucket.sort(([a],[b])=>a.localeCompare(b));let pack=[],size=0;
     for(const entry of bucket) {
       const length=Buffer.byteLength(canonicalDiscoveryJSON(entry));
-      if(length>MAX_STATE) fail();
+      bounded('records',length,config.maxBytes);
       if(size+length>256*1024 && pack.length){packs.push(pack);pack=[];size=0;}
       pack.push(entry);size+=length;
     }
@@ -137,7 +153,7 @@ export function loadDiscoveryState(source,options={}) {
     for(const id of m.parts) {
       const pack=open(readJSON(path.join(config.dir,id+'.json')),config,id);
       if(!Array.isArray(pack)||fingerprint(config.secret,canonicalDiscoveryJSON(pack))!==id) fail();
-      total+=Buffer.byteLength(canonicalDiscoveryJSON(pack));if(total>MAX_STATE) fail();
+      total=bounded('records',total+Buffer.byteLength(canonicalDiscoveryJSON(pack)),config.maxBytes);
       for(const row of pack) {
         if(!Array.isArray(row)||row.length!==2||!HEX.test(row[0])||records.has(row[0])
           ||fingerprint(config.secret,canonicalDiscoveryJSON(row[1]))!==row[0]) fail();
@@ -147,7 +163,7 @@ export function loadDiscoveryState(source,options={}) {
     const index=open(readJSON(path.join(config.dir,m.root+'.json')),config,m.root);
     const rootJSON=canonicalDiscoveryJSON(index);
     if(fingerprint(config.secret,rootJSON)!==m.root || index?.version!==(m.version===2?2:undefined)) fail();
-    let indexBytes=Buffer.byteLength(rootJSON);
+    let indexBytes=bounded('index',Buffer.byteLength(rootJSON),config.maxBytes);
     const blocks=new Map();
     const expand=v=>{
       if(m.version!==2||!Array.isArray(v.blocks)||!v.blocks.length) fail();
@@ -162,8 +178,8 @@ export function loadDiscoveryState(source,options={}) {
           blocks.set(id,{...block,size:Buffer.byteLength(json)});
         }
         const block=blocks.get(id);
-        indexBytes+=block.size;
-        if(block.kind!==v.kind||indexBytes>MAX_STATE) fail();
+        indexBytes=bounded('index',indexBytes+block.size,config.maxBytes);
+        if(block.kind!==v.kind) fail();
         return block.rows;
       });
     };
@@ -177,7 +193,9 @@ export function loadDiscoveryState(source,options={}) {
       if(v?.kind==='value') return get(v.ref);fail();};
     const payload=index?.kind==='object'?Object.fromEntries(pairs(index.entries).map(([k,v])=>[k,decode(v)]))
       :index?.kind==='value'?decode(index.value):fail();
-    if(blocks.size!==(m.indexes?.length||0)||fingerprint(config.secret,canonicalDiscoveryJSON(payload))!==m.digest) fail();
+    const json=canonicalDiscoveryJSON(payload);
+    if(blocks.size!==(m.indexes?.length||0)||fingerprint(config.secret,json)!==m.digest) fail();
+    bounded('payload',Buffer.byteLength(json),config.maxBytes);
     return payload;
   } finally {config.secret.fill(0);}
 }
@@ -186,7 +204,8 @@ export function saveDiscoveryState(source,payload,options={}) {
   const config=configuration(source,options);
   try {
     const json=canonicalDiscoveryJSON(payload);
-    if(typeof json!=='string'||Buffer.byteLength(json)>MAX_STATE) fail();
+    if(typeof json!=='string') fail();
+    bounded('payload',Buffer.byteLength(json),config.maxBytes);
     const digest=fingerprint(config.secret,json),previous=manifest(config);
     // Validate the old state even for a no-op. A matching digest alone is not
     // evidence that all its pieces survived an interrupted checkout.
@@ -195,17 +214,22 @@ export function saveDiscoveryState(source,payload,options={}) {
     const {index,packs,indexes,indexBytes}=partition(JSON.parse(json),config),parts=[];
     // The decoded reader also bounds packed records, including IDs. Check
     // both representations before replacing a usable manifest.
-    if(packs.length+indexes.size>10000 || indexBytes+Buffer.byteLength(canonicalDiscoveryJSON(index))>MAX_STATE ||
-      packs.reduce((size,pack)=>size+Buffer.byteLength(canonicalDiscoveryJSON(pack)),0)>MAX_STATE) fail();
+    bounded('pieces',packs.length+indexes.size,10000);
+    bounded('index',indexBytes+Buffer.byteLength(canonicalDiscoveryJSON(index)),config.maxBytes);
+    bounded('records',packs.reduce((size,pack)=>size+Buffer.byteLength(canonicalDiscoveryJSON(pack)),0),config.maxBytes);
     const at=new Date(options.now ?? Date.now()).toISOString();
-    fs.mkdirSync(config.dir,{recursive:true,mode:0o700});
-    const write=value=>{const id=fingerprint(config.secret,canonicalDiscoveryJSON(value));
+    // Validate the per-file compressed ceiling as well, before touching the
+    // workspace. A failed first save must not leave a manifest-less store.
+    const prepared=[];
+    const prepare=value=>{const id=fingerprint(config.secret,canonicalDiscoveryJSON(value));
       const file=path.join(config.dir,id+'.json');
       if(fs.existsSync(file)){const stored=open(readJSON(file),config,id);if(canonicalDiscoveryJSON(stored)!==canonicalDiscoveryJSON(value)) fail();}
-      else atomic(file,seal(value,config,id));return id;};
-    for(const pack of packs) parts.push(write(pack));
-    const refs=Array.from(indexes.values(),write);
-    const root=write(index);
+      else prepared.push([file,seal(value,config,id)]);return id;};
+    for(const pack of packs) parts.push(prepare(pack));
+    const refs=Array.from(indexes.values(),prepare);
+    const root=prepare(index);
+    fs.mkdirSync(config.dir,{recursive:true,mode:0o700});
+    for(const [file,envelope] of prepared)atomic(file,envelope);
     atomic(path.join(config.dir,'manifest.json'),{version:2,source,savedAt:at,digest,root,parts,indexes:refs});
     return {changed:true,source,digest,files:discoveryStateFiles(source,options)};
   } finally {config.secret.fill(0);}

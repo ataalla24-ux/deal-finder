@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runDiscovery } from './discover-vienna-merchants.mjs';
+import {dailyPageIntake,registerDailyPage} from './vienna-daily.mjs';
+import {collectorState,openCollectorState} from '../scraper/discovery-collector-state.js';
+import {loadDiscoveryState} from '../scraper/discovery-work-state.js';
+import {gunzipSync} from 'node:zlib';
+import {randomBytes} from 'node:crypto';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 const day = n => new Date(Date.parse('2026-12-15T22:00:00Z') + n*86400000);
 const home = 'https://elfenhaus.example/';
@@ -15,7 +23,7 @@ const html = (body=plain,etag='"empty"')=>({body,status:200,headers:{'content-ty
 const allow = {status:200,headers:{},body:'User-agent: *\nDisallow: /private'};
 const notModified = {status:304,headers:{},body:''};
 
-function fixture({ledger=blank(),n=0,content=html(),robotsResponse=allow,claimError,
+function fixture({ledger=blank(),n=0,content=html(),robotsResponse=allow,claimError,work,
   merchants=[merchant],files={},patchResearch={}}={}) {
   const now=day(n);
   const input={'reviews/vienna-merchant-directory.json':{generatedAt:now.toISOString(),merchants},...files};
@@ -34,7 +42,10 @@ function fixture({ledger=blank(),n=0,content=html(),robotsResponse=allow,claimEr
     save:file=>writes.push(file),log:()=>{},wait:async ms=>waits.push(ms),
     fetchImpl:async url=>{trace.push('unexpected API or directory read '+url);throw Error('Unexpected non-merchant traffic');},
     fetchPage:request,
-    daily:{ledger:structuredClone(ledger),checkpoint:async reservation=>{
+    daily:{ledger:structuredClone(ledger),intake:work&&dailyPageIntake(work),
+      record:(task,row,_policies,_count,observation)=>{
+        if(work)registerDailyPage(work,task,row,observation);
+      },checkpoint:async reservation=>{
       claims.push(structuredClone(reservation));
       trace.push('claim');
       // Deliberately yield: a fire-and-forget checkpoint must not pass.
@@ -56,6 +67,140 @@ function fixture({ledger=blank(),n=0,content=html(),robotsResponse=allow,claimEr
   }
   return {run,execute,claims,trace,writes,waits,requests};
 }
+
+test('daily worker encrypts the original before interpretation, leaves mixed evidence open and never exposes it',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'vienna-page-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const options={root,key:randomBytes(32).toString('hex'),now:day(0)};
+  const work=openCollectorState('vienna-websites',options);
+  const body=pizza+'<aside><img src="/aktion-2.png"></aside>';
+  const {result,homeRow,urls}=await fixture({work,content:html(body)}).run();
+  assert.deepEqual(urls,[robots,home]);
+  const before=loadDiscoveryState('vienna-websites',options);
+  assert.equal(before.queue[0].reason,'received');
+  assert.equal(gunzipSync(Buffer.from(before.queue[0].item.content,'base64')).toString(),body);
+  assert.equal(before.outbox.length,0);
+  assert.equal(homeRow.homepageDeals.length,1);
+  assert.equal(work.checkpoint().awaitingDelivery,1);
+  const after=loadDiscoveryState('vienna-websites',options);
+  assert.ok(after.queue.some(r=>r.reason==='media-or-evidence-missing'));
+  assert.ok(after.queue.some(r=>r.children?.length===2));
+  assert.doesNotMatch(JSON.stringify(result),/aktion-2\.png|_discoveryWork/);
+});
+
+test('304 never renews the stored body, a byte-identical 200 reuses the negative, and a changed page is evaluated',async()=>{
+  const state=(n,previous)=>collectorState('vienna-websites',previous,{now:day(n)});
+  let work=state(0);
+  let {result}=await fixture({work}).run();
+  assert.equal(work.checkpoint().closed,1);
+  const [proof]=Object.values(work.store.decisions);
+  assert.equal(proof.item.observedAt,day(0).toISOString());
+  for(const [n,content] of [[1,notModified],[2,html()]]){
+    work=state(n,work.store);
+    const next=await fixture({ledger:result,n,content,work}).run();
+    assert.deepEqual(next.urls,[robots,home]);
+    result=next.result;
+    assert.equal(work.checkpoint().added,0);
+    assert.equal(Object.values(work.store.decisions)[0].item.observedAt,day(0).toISOString());
+  }
+  work=state(3,work.store);
+  await fixture({ledger:result,n:3,content:html(pizza),work}).run();
+  assert.equal(work.checkpoint().awaitingDelivery,1);
+});
+
+test('rejected content, an unreadable page and unexpected PDF bytes cannot certify a negative',async()=>{
+  const responses=[html('<main>Gratis Kaffee in Wien</main>'),html('<main><img src="pic.jpg"></main>'),
+    {...html('lossy'),rawBody:Buffer.from([37,80,68,70,0,255]),headers:{'content-type':'application/pdf'}}];
+  for(const content of responses){
+    const work=collectorState('vienna-websites',null,{now:day(0)});
+    const {urls}=await fixture({work,content}).run();
+    assert.deepEqual(urls,[robots,home]);
+    assert.equal(work.checkpoint().closed,0);
+    assert.ok(work.pending().length>0);
+    const original=gunzipSync(Buffer.from(work.pending()[0].item.content,'base64'));
+    assert.deepEqual(original,Buffer.from(content.rawBody||content.body));
+  }
+});
+
+test('a failed raw save stops the worker and cannot become a provider error or a completed read',async()=>{
+  const work=collectorState('vienna-websites',null,{now:day(0),save:()=>{throw Error('offline storage failure');}});
+  const attempt=fixture({work,content:html(pizza)});
+  await assert.rejects(attempt.execute(),/checkpoint-failed/);
+  assert.deepEqual(attempt.requests.map(r=>r.url),[robots,home]);
+  assert.equal(work.outgoing().length,0);
+  assert.equal(work.pending()[0].reason,'received');
+});
+
+test('only an image with navigation text stays open across identical responses',async()=>{
+  const body='<nav>Zur Startseite</nav><main><img src="/aktion-2.jpg"></main>';
+  let work=collectorState('vienna-websites',null,{now:day(0)}),ledger=blank();
+  for(const n of [0,1]){
+    if(n)work=collectorState('vienna-websites',work.store,{now:day(n)});
+    const {result,homeRow}=await fixture({ledger,n,work,content:html(body)}).run();
+    ledger=result;
+    assert.equal(homeRow.status,'ok');
+    assert.deepEqual(homeRow.homepageDeals,[]);
+    const stats=work.checkpoint();
+    assert.equal(stats.pending,1);
+    assert.equal(stats.closed,0);
+    assert.equal(stats.added,n?0:1);
+    assert.equal(work.pending()[0].reason,'media-or-evidence-missing');
+    assert.equal(work.pending()[0].item.observedAt,day(0).toISOString());
+  }
+});
+
+test('legacy cache needs one ordinary unconditional GET before resuming 304 reuse',async()=>{
+  const first=await fixture().run();
+  assert.ok(first.homeRow.dailyCache);
+  let work=collectorState('vienna-websites',null,{now:day(1)});
+  const full=await fixture({ledger:first.result,n:1,work}).run();
+  assert.deepEqual(full.urls,[robots,home]);
+  assert.deepEqual(full.requests[1].validators,{});
+  assert.equal(full.result.report.run.parsed,1);
+  assert.equal(work.checkpoint().closed,1);
+  work=collectorState('vienna-websites',work.store,{now:day(2)});
+  const reused=await fixture({ledger:full.result,n:2,work,content:notModified}).run();
+  assert.deepEqual(reused.urls,[robots,home]);
+  assert.deepEqual(reused.requests[1].validators,{'if-none-match':'"empty"'});
+  assert.equal(reused.result.report.run.conditional,1);
+  assert.equal(work.checkpoint().pending,0);
+  assert.equal(Object.values(work.store.decisions)[0].item.observedAt,day(1).toISOString());
+});
+
+test('an unsolicited 304 without a private original leaves evidence open without an additional fetch',async()=>{
+  const first=await fixture().run();
+  const work=collectorState('vienna-websites',null,{now:day(1)});
+  const next=await fixture({ledger:first.result,n:1,content:notModified,work}).run();
+  assert.deepEqual(next.urls,[robots,home]);
+  assert.deepEqual(next.requests[1].validators,{});
+  assert.equal(next.result.report.run.conditional,0);
+  assert.equal(work.checkpoint().pending,1);
+  assert.equal(work.pending()[0].reason,'original-needed');
+  assert.equal(work.pending()[0].item.originalAt,day(0).toISOString());
+  assert.equal(work.pending()[0].item.content,undefined);
+});
+
+test('storage failure forbids subsequent visits by parallel workers and unresolved diagnostics survive positives',async()=>{
+  let stopped;
+  const work=collectorState('vienna-websites',null,{now:day(0),save:()=>{
+    stopped=attempt.requests.length;
+    throw Error('cannot save');
+  }});
+  const merchants=Array.from({length:12},(_,i)=>({...merchant,id:'node/'+(i+2),website:'https://test'+i+'.example/'}));
+  const attempt=fixture({work,merchants});
+  await assert.rejects(attempt.execute(),/checkpoint-failed/);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(stopped>0);
+  assert.equal(attempt.requests.length,stopped);
+  assert.deepEqual(attempt.writes,[]);
+  const next=collectorState('vienna-websites',null,{now:day(0)});
+  const intake=dailyPageIntake(next),task={url:home};
+  const observation=intake.capture(task,{...html(pizza),url:home},day(0));
+  registerDailyPage(next,task,{status:'ok',rejected:{conditions:1},
+    deals:[{id:'one',title:'Gratis Kaffee',url:home}]},observation);
+  assert.equal(next.checkpoint().awaitingDelivery,1);
+  assert.ok(next.pending().some(r=>r.reason==='verification-required'));
+});
 
 test('durable preclaim precedes robots and content; claim-only and completed replays are quiet',async()=>{
   const initial=blank();

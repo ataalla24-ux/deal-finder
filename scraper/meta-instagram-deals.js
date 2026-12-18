@@ -2576,9 +2576,14 @@ async function mediaCheckpoint(config, options, now, env, current) {
   let previous;
   if (publish && options.cli && env.GITHUB_ACTIONS==='true' && env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder') {
     const {recoverInstagramHistory}=await import('./instagram-media-legacy.js');
-    previous=await recoverInstagramHistory({store,now,current,root:ROOT,publish:onSaved});
+    const moderation=readJson(path.join(DOCS_DIR,'deal-moderation.json'),{});
+    previous=await recoverInstagramHistory({store,now,current,root:ROOT,publish:onSaved,options:{
+      mediaLlmMinConfidence:config.mediaLlmMinConfidence,report:readJson(config.reportPath,null),
+      protectedDeals:[...(readJson(config.outputPath,null)?.deals||[]),...(readJson(path.join(DOCS_DIR,'deals.json'),null)?.deals||[])],
+      blockedIds:moderation.blockedIds,blockedUrls:moderation.blockedUrls,
+    }});
   } else previous=store.load();
-  return createGraphCheckpoint({ now, previous, save:payload=>store.save(payload),
+  return createGraphCheckpoint({ now, config, previous, save:payload=>store.save(payload),
     owner:[env.GITHUB_RUN_ID || 'local',env.GITHUB_RUN_ATTEMPT || '1',now.toISOString()].join('/'),
     onSaved,
   });

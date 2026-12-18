@@ -6,13 +6,15 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {discoveryContentHash} from './discovery-work-state.js';
 import {historicalGraphRecord} from './instagram-media-checkpoint.js';
-import {mediaContentKey} from './instagram-media-evidence.js';
+import {completeEditorialPhoto} from './instagram-media-triage.js';
+import {mediaContentKey,mediaReviewGap} from './instagram-media-evidence.js';
 
 const MAX_BYTES=8*1024*1024;
 const REPOSITORY='ataalla24-ux/deal-finder';
 const SOURCE='meta-instagram';
 const RECEIPT='dec17MediaRecovery';
-const PLAN_HASH='f897347dece9db2d9bc05b8f51f5f79d0345042c37c83720a0b1888f7a288ae7';
+const PLANNED=394;
+const PLAN_HASH='6f0894b4574f80eb20d691222c529358540ba7652e66c166301bacb0b437fb98';
 const PLAN=JSON.parse(readFileSync(new URL('./instagram-media-legacy.json',import.meta.url),'utf8'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const check=value=>{if(!value)throw Error('invalid-instagram-history-proof');};
@@ -68,7 +70,7 @@ export function checkInstagramHistoryDates({item,mediaQueuedAt},firstSeenAt,last
   if(lastAttempt!==null)check(Date.parse(firstSeenAt)<=Date.parse(lastAttempt) && Date.parse(lastAttempt)<=Date.parse(PLAN.asOf));
 }
 
-function restoredEvidence(item,reason,prior,now) {
+function restoredEvidence(item,prior,now) {
   if(!prior || prior.privateWork || !(Date.parse(prior.analyzedAt)<=+now)) return null;
   // Do not turn incomplete historical results into new model receipts.
   // Normal content/context/TTL and original byte checks still apply to OCR.
@@ -77,86 +79,126 @@ function restoredEvidence(item,reason,prior,now) {
   if (match) fields.push('contentKey','contextKey','ocrText','ocrAnalyzedAt','imageCount','videoFrameCount','assetCount','availableAssetCount');
   const hint=Object.fromEntries(fields.filter(k=>Object.hasOwn(prior,k)).map(k=>[k,prior[k]]));
   hint.aiPending=true;
-  if(reason==='partial-negative')hint.reviewGap=item.media_type==='CAROUSEL_ALBUM'?'carousel-next':'video-next';
+  if(item.media_type==='CAROUSEL_ALBUM')hint.reviewGap='carousel-next';
+  else if(['VIDEO','REELS'].includes(item.media_type))hint.reviewGap='video-next';
   if(!match)hint.awaitingVerification={analyzedAt:prior.analyzedAt};
   return hint;
 }
 
-export function instagramHistoryRecords(bytes,now,current={},previous={}) {
+function credibleDecision(item,record,config) {
+  // A positive hint stays on its current review path. A negative needs
+  // actual asset, video, audio and text coverage, not just asset counts.
+  if(!record || record.aiPending || record.aiError || record.aiFailure || record.retryableFailure || record.reviewGap)return false;
+  if(record.ai?.isDeal===true)return true;
+  if(record.ai?.isDeal===false)return !mediaReviewGap(item,record,config)
+    && record.assetCount>0 && record.assetCount===record.availableAssetCount;
+  return Boolean(record.localDecision && completeEditorialPhoto(item,record));
+}
+const newer=value=>Date.parse(value)>Date.parse(PLAN.asOf);
+const configFor=options=>({mediaLlmMinConfidence:options?.mediaLlmMinConfidence || 0.82});
+
+export function instagramHistoryRecords(bytes,now,current={},previous={},options={}) {
   check(Buffer.isBuffer(bytes) && bytes.length===PLAN.sourceBytes && hash(bytes)===PLAN.sha256);
   const source=JSON.parse(bytes.toString('utf8'));
   check(source.updatedAt===PLAN.sourceAt && source.mediaBacklog?.length===1366);
   const index=new Map(source.mediaBacklog.map(entry=>[hash(entry.item.id),entry]));
   check(index.size===1366);
+  const config=configFor(options);
   const result=[];
+  const append=(entry,category,firstSeenAt,lastAttempt,unconfirmed=false)=>{
+    const record=historicalGraphRecord(entry);
+    const {id,timestamp,permalink}=record.item;
+    check(id && permalink && timestamp===entry.item.timestamp);
+    if(lastAttempt) record.mediaLastAttemptAt=lastAttempt;
+    const olderThanWeek=+now-Date.parse(timestamp)>7*86400000;
+    check(category!=='age-window'||olderThanWeek);
+    const prior=previous?.mediaCache?.[id] || current?.mediaEvidence?.[id] || source.mediaEvidence?.[id];
+    const hint=!unconfirmed && restoredEvidence(record.item,prior,now);
+    result.push({...record,firstSeenAt,lastSeenAt:source.updatedAt,status:'open',
+      reason:unconfirmed?'historical-current-proof-required':olderThanWeek?'age-window-unreviewed':'historical-media-incomplete',
+      historicalMedia:{category,source:PLAN.source},...(hint && {evidence:hint})});
+  };
   for(const [category,members] of Object.entries(PLAN.groups)) {
     for(const [idHash,firstSeenAt,lastAttempt] of members) {
       const entry=index.get(idHash);
       check(entry);
       index.delete(idHash);
       checkInstagramHistoryDates(entry,firstSeenAt,lastAttempt,now);
-      const record=historicalGraphRecord(entry);
-      const {id,timestamp,permalink}=record.item;
-      check(id && permalink && timestamp===entry.item.timestamp);
-      if(lastAttempt) record.mediaLastAttemptAt=lastAttempt;
-      const olderThanWeek=+now-Date.parse(timestamp)>7*86400000;
-      check(category!=='age-window'||olderThanWeek);
-      const privateCache=previous?.mediaCache?.[id];
-      const publicCache=current?.mediaEvidence?.[id];
-      const hint=restoredEvidence(record.item,category,privateCache || publicCache || source.mediaEvidence?.[id],now);
-      result.push({...record,firstSeenAt,lastSeenAt:source.updatedAt,status:'open',
-        reason:olderThanWeek?'age-window-unreviewed':'historical-media-incomplete',
-        historicalMedia:{category,source:PLAN.source},...(hint && {evidence:hint})});
+      append(entry,category,firstSeenAt,lastAttempt,category==='changed-original');
     }
   }
-  check(result.length===100 && new Set(result.map(r=>r.key)).size===100);
+  check(result.length===PLANNED);
+  // A pre-deployment collector can have removed more original rows since
+  // the audit. Only use its matching report, never a later wall clock as
+  // original evidence. Changed or unprovable versions remain quarantined.
+  const active=new Set((current.mediaBacklog||[]).map(r=>String(r.item?.id)));
+  const audit=options.report?.generatedAt===current.updatedAt && newer(current.updatedAt) && Date.parse(current.updatedAt)<=+now
+    ? options.report?.sources?.instagramGraph?.mediaEvidence?.audit : null;
+  const local=new Set(audit?.localReviewIds||[]),expired=new Set(audit?.expiredIds||[]);
+  for(const [idHash,entry] of index) {
+    const {item,mediaQueuedAt}=entry;
+    if(active.has(item.id))continue;
+    const ev=current.mediaEvidence?.[item.id];
+    const recent=newer(ev?.analyzedAt) && Date.parse(ev.analyzedAt)<=+now;
+    const laterNegative=recent && (ev.ai?.isDeal===false || ev.localDecision);
+    if(!laterNegative && !local.has(idHash) && !expired.has(idHash))continue;
+    if(credibleDecision(item,local.has(idHash)&&ev?{...ev,localDecision:true}:ev,config))continue;
+    const attempt=recent?ev.analyzedAt:entry.mediaLastAttemptAt || null;
+    checkInstagramHistoryDates(entry,mediaQueuedAt,null,now);
+    check(!attempt || Date.parse(attempt)>=Date.parse(mediaQueuedAt));
+    append(entry,'post-audit-gap',mediaQueuedAt,attempt,!ev?.contentKey || ev.contentKey!==mediaContentKey(item));
+  }
+  check(new Set(result.map(r=>r.key)).size===result.length);
   return result;
 }
+
+const validCounts=p=>Number.isSafeInteger(p?.added)&&p.added>=0 && Number.isSafeInteger(p.existing)&&p.existing>=0
+  && Number.isSafeInteger(p.additional)&&p.additional>=0&&p.additional<=1366-PLANNED
+  && p.existing+p.added===PLANNED+p.additional;
 
 function checkStage(state) {
   const pending=state.historyRegistration;
   const rows=state.queue.filter(row=>row.historicalMedia?.source===PLAN.source);
   check(pending?.planHash===PLAN_HASH && Number.isSafeInteger(pending.added) && pending.added===rows.length
-    && pending.existing+pending.added===100 && pending.rowsHash===discoveryContentHash(rows));
+    && validCounts(pending) && pending.rowsHash===discoveryContentHash(rows));
   return pending;
 }
 
 // The publisher can durably save the registration even if the runner loses
 // the response. A subsequent run confirms that exact registration first.
 // No unconfirmed registration is treated as an applied migration.
-export async function recoverInstagramHistory({store,now,current,root,publish,read}) {
+export async function recoverInstagramHistory({store,now,current,root,publish,read,options={}}) {
   let state=store.load() ?? {version:1,source:SOURCE,queue:[],outbox:[],decisions:{},receipts:{}};
   check(state.source===SOURCE && state.version===1 && Array.isArray(state.queue)
     && Array.isArray(state.outbox) && state.receipts && typeof publish==='function');
   if(state[RECEIPT]) {
     check(state[RECEIPT].planHash===PLAN_HASH && state[RECEIPT].version===1
-      && state[RECEIPT].added+state[RECEIPT].existing===100 && !state.historyRegistration);
+      && validCounts(state[RECEIPT]) && !state.historyRegistration);
     return state;
   }
   if(!state.historyRegistration) {
     const bytes=read?await read():localInstagramHistory(root)??await fetchInstagramHistory(fetch);
-    const rows=instagramHistoryRecords(bytes,now,current,state);
+    const rows=instagramHistoryRecords(bytes,now,current,state,options);
     // Newer work, approved/retired deliveries and in-flight requests win.
     // Never resurrect or overwrite an existing version with older evidence.
     const known=new Set([...state.queue,...state.outbox,...Object.values(state.receipts),
       ...Object.values(state.decisions||{}),state.inFlight].filter(Boolean).map(r=>r.key));
     const active=new Set((current.mediaBacklog||[]).map(r=>String(r.item?.id)));
+    const protectedIds=new Set([...(options.blockedIds||[]),...(options.protectedDeals||[]).map(d=>d.id)]);
+    const protectedUrls=new Set([...(options.blockedUrls||[]),...(options.protectedDeals||[]).map(d=>d.url)].filter(Boolean));
     const added=rows.filter(row=>{
       const id=row.item.id;
-      const newer=value=>Date.parse(value)>Date.parse(PLAN.asOf);
-      const laterResult=record=>newer(record?.analyzedAt) && !record.aiPending && !record.aiError
-        && !record.reviewGap && !record.retryableFailure && !record.aiFailure
-        && !record.partialOriginal && !record.errors?.length && !record.warnings?.length
-        && (record.ai?.isDeal===true || (record.ai?.isDeal===false && record.assetCount>0
-          && record.assetCount===record.availableAssetCount) || record.localDecision);
+      const laterResult=record=>newer(record?.analyzedAt) && Date.parse(record.analyzedAt)<=+now
+        && credibleDecision(row.item,record,configFor(options));
       return !known.has(row.key) && !active.has(id)
-        && !newer(current.acceptedSeenIds?.['meta-ig-'+id]) && !newer(current.seenIds?.['meta-ig-'+id])
+        && !protectedIds.has('meta-ig-'+id) && !protectedUrls.has(row.item.permalink)
+        && !current.acceptedSeenIds?.['meta-ig-'+id] && !current.seenIds?.['meta-ig-'+id]
         && !laterResult(current.mediaEvidence?.[id]) && !laterResult(state.mediaCache?.[id]);
     });
     const opening=state.queue.length+state.outbox.length;
     state={...state,updatedAt:now.toISOString(),queue:[...state.queue,...added],
-      historyRegistration:{planHash:PLAN_HASH,rowsHash:discoveryContentHash(added),added:added.length,existing:100-added.length},
-      counts:{opening,received:100,added:added.length,repeated:100-added.length,closed:0,
+      historyRegistration:{planHash:PLAN_HASH,rowsHash:discoveryContentHash(added),added:added.length,existing:rows.length-added.length,additional:rows.length-PLANNED},
+      counts:{opening,received:rows.length,added:added.length,repeated:rows.length-added.length,closed:0,
         pending:state.queue.length+added.length,awaitingDelivery:state.outbox.length}};
     store.save(state);
   }

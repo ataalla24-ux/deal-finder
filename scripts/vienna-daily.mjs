@@ -3,6 +3,9 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {load} from 'cheerio';
+import {createHash} from 'node:crypto';
+import {openPageIntake} from '../scraper/discovery-page-work.js';
 import { dailyPath, dailyCompletion, recordDailyCompletion, recoverDailyCompletion } from '../scraper/vienna-daily-plan.js';
 import { openCollectorState, discoveryVersion } from '../scraper/discovery-collector-state.js';
 import { discoveryCandidateHash } from '../scraper/discovery-work-handoff.js';
@@ -64,12 +67,106 @@ export function stageIntake(read,now,work) {
   return {...pending,totalDeals:deals.length,deals};
 }
 
-export function registerDailyPage(work,task,row) {
+// Reserve room for four in-flight size-bounded responses, their base64
+// expansion, record IDs, and the final completion journal. Never evict
+// unresolved observations to make room for a new request.
+export function dailyPageIntake(work) {
+  const intake=openPageIntake('vienna-websites',{work});
+  const observed=new Map(work.pending().filter(r=>r.item.content).map(r=>[r.version,r.item.observedAt??r.firstSeenAt]));
+  const bodies=new Set([...work.pending(),...Object.values(work.store.decisions)].filter(r=>r.item?.content&&r.item?.html)
+    .map(r=>r.key+'#'+r.item.html));
+  let bytes=Buffer.byteLength(JSON.stringify(work.store)),capacityHeld=false;
+  const check=()=>intake.check();
+  return {
+    check,checkpoint:intake.checkpoint,
+    hasOriginal:(url,hash)=>Boolean(hash&&bodies.has('page:'+url+'#'+hash)),
+    get capacityHeld(){return capacityHeld;},
+    canStart(){
+      check();
+      if(bytes>=96*1024*1024)capacityHeld=true;
+      return !capacityHeld;
+    },
+    capture(task,page,clock) {
+      if(page.status===304)return {conditional:true,bodies};
+      const owner=task.merchant||task.homepageMerchant||task.centre;
+      const received=page.rawBody??page.body??'';
+      const body=received instanceof Uint8Array?Buffer.from(received):received;
+      const metadata={url:task.url,finalUrl:page.url,html:createHash('sha256').update(body).digest('hex'),
+        kind:task.sitemap?'sitemap':task.cityPage?'city':task.merchant?'offer':'homepage',
+        type:String(page.headers?.['content-type']||'').split(';')[0].trim().toLowerCase(),
+        owner:discoveryVersion([owner?.id,owner?.name,owner?.website,owner?.sourceUrl,task.linkPath])};
+      const key='page:'+task.url;
+      const parent=intake.capture(key,body,metadata);
+      if(parent){
+        parent.item.observedAt=observed.get(parent.version)??(parent.firstSeenAt===work.store.updatedAt?clock.toISOString():parent.firstSeenAt);
+        // The serialized opening state already counts every pending body.
+        if(!observed.has(parent.version))bytes+=parent.item.content.length+2048;
+        observed.set(parent.version,parent.item.observedAt);
+      }
+      return {parent,intake,body:page.body,metadata};
+    },
+  };
+}
+
+function missingPageEvidence(task,row,observation) {
+  if(Object.entries(row.rejected||{}).some(([reason,n])=>n && !['inactive','expired','duplicate'].includes(reason))
+    ||row.retailReview?.length || row.retailHints>(row.retailDeals?.length||0))return 'verification-required';
+  if(task.sitemap)return row.proof?'':'verification-required';
+  const html=observation?.body;
+  if(typeof html!=='string'||/[\0\ufffd]|captcha|cf-chl-|access denied|enable javascript|just a moment|zugriff verweigert/i.test(html))
+    return 'media-or-evidence-missing';
+  const $=load(html);
+  $('script,style,noscript,template,[hidden]').remove();
+  const text=$('body').text().replace(/\s+/g,' ').trim();
+  if(!/\p{L}{3}/u.test(text)||$('video,canvas,embed,object,a[href*=".pdf" i],iframe[src*="menu" i]').length)
+    return 'media-or-evidence-missing';
+  const hint=/aktion|angebot|coupon|gratis|rabatt|kostenlos|[12]\s*\+\s*[12]|special|gutschein|[0-9]\s*%/i;
+  if($('img,picture source').toArray().some(el=>{
+    const alt=el.attribs.alt?.trim(),src=el.attribs.src||el.attribs['data-src']||el.attribs.srcset||'';
+    return hint.test([src,alt,el.attribs.title].join(' ')) ||
+      (!alt && !/logo|favicon|icon|pixel|spacer/i.test(src) && el.attribs.role!=='presentation');
+  }))return 'media-or-evidence-missing';
+  if(![row.deals,row.homepageDeals,row.cityCards,row.retailDeals].some(a=>a?.length)
+    && !row.rejected && hint.test(text))return 'verification-required';
+  return '';
+}
+
+export function registerDailyPage(work,task,row,observation) {
   const deals=[...(row.deals||[]),...(row.homepageDeals||[]),...(row.cityCards||[]),...(row.retailDeals||[])];
   const offers=new Map(deals.map(deal=>[discoveryCandidateHash(deal),deal]));
-  const version=[row.status,row.offerHash,row.dailyCache?.bodyHash,row.failureKind,row.httpStatus,
-    [...offers.keys()].sort(),row.rejected,row.offerUrls,row.handles];
+  // A validated 304 confirms access only. It supplies neither new bytes
+  // nor a new interpretation of an unresolved prior image.
   const key='page:'+task.url;
+  if(observation?.conditional&&(row.status==='ok'||observation.missingOriginal)){
+    const prior=observation.missingOriginal||row.dailyCache;
+    const html=prior?.html;
+    if(!html||!observation.bodies.has(key+'#'+html)) {
+      const pending=work.receive(key,{url:task.url,status:'conditional',html,originalAt:prior?.at},['304',html]);
+      work.defer(pending,'original-needed');
+    }
+    return;
+  }
+  if(row.status==='ok')for(const old of work.pending()) {
+    if(old.key===key && old.item.status==='deferred' && !old.item.content)work.close(old,'later-page-received',true);
+    if(old.key===key && old.item.status==='conditional' && old.item.html && old.item.html===observation?.metadata?.html)
+      work.close(old,'original-page-received',true);
+  }
+  if(observation?.intake){
+    const {parent,intake}=observation;
+    if(!parent)return;
+    if(row.status!=='ok'){
+      if(!parent.children)work.defer(parent,row.failureKind||'page-unavailable');
+      return;
+    }
+    const incomplete=missingPageEvidence(task,row,observation);
+    parent.item.rejected=row.rejected;
+    const parts=intake.parsed(parent,[...offers.values()],{incomplete,retry:incomplete,
+      empty:task.sitemap?'sitemap-processed':'no-verified-offer'});
+    for(const [hash,child] of parts)if(offers.has(hash))work.stage(child,offers.get(hash));
+    return;
+  }
+  const version=[row.status,row.offerHash,row.dailyCache?.html,row.failureKind,row.httpStatus,
+    [...offers.keys()].sort(),row.rejected,row.offerUrls,row.handles];
   const item={url:task.url,status:row.status,checkedAt:row.checkedAt,offerHash:row.offerHash,
     evidence:row.rejected,offers:[...offers.keys()]};
   const parent=work.receive(key,item,version);
@@ -78,11 +175,8 @@ export function registerDailyPage(work,task,row) {
     work.defer(parent,row.failureKind||'page-unavailable');
     return;
   }
-  for(const old of work.pending()) {
-    if(old!==parent && old.key===key && old.item.status==='deferred') work.close(old,'later-page-received',true);
-  }
   if(!offers.size) {
-    work.close(parent,task.sitemap?'sitemap-processed':'no-verified-offer');
+    work.defer(parent,'original-needed');
     return;
   }
   const children=[...offers].sort(([a],[b])=>a.localeCompare(b)).map(([hash,deal])=>({
@@ -112,15 +206,16 @@ async function main(mode) {
   const original=read(dailyPath);
   const ledger=work ? recoverDailyCompletion(original,work.store.completion,now) : original;
   let claimed=false;
+  const intake=work&&dailyPageIntake(work);
   const result=await runDiscovery({read,centreSources:centreSources(),
-    daily:{ledger,city:true,preview:mode==='--plan',checkpoint:data=>{
+    daily:{ledger,city:true,preview:mode==='--plan',intake,checkpoint:data=>{
       publish(data,true);
       claimed=true;
       work.store.completion=dailyCompletion(data);
-    },record:(task,row,policies,count)=>{
+    },record:(task,row,policies,count,observation)=>{
       recordDailyCompletion(work.store.completion,task,row,policies);
-      registerDailyPage(work,task,row);
-      if(count%32===0) work.checkpoint();
+      registerDailyPage(work,task,row,observation);
+      if(count%32===0) intake.checkpoint();
     }}});
   if(mode==='--run' && result!==original) {
     if(claimed) {
