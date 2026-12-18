@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T16:24:58.163Z",
+  "generatedAt": "2026-12-18T16:57:20.143Z",
   "source": "instagram-graph-cross-source-verification",
-  "status": "failed-preserved",
+  "status": "ok",
   "configured": true,
   "scannedFiles": [
     "deals-pending-church-events.json",
@@ -136,8 +136,8 @@
       "candidates": 0
     },
     "deals-pending-meta-instagram.json": {
-      "deals": 104,
-      "candidates": 0
+      "deals": 103,
+      "candidates": 1
     },
     "deals-pending-power.json": {
       "deals": 44,
@@ -172,24 +172,23 @@
       "candidates": 0
     }
   },
-  "candidatePosts": 1,
-  "candidateAccounts": 1,
+  "candidatePosts": 2,
+  "candidateAccounts": 2,
   "skippedAccountCooldowns": 0,
   "selectedAccounts": [
     {
       "username": "malva.muenchen",
       "candidates": 1
-    }
-  ],
-  "fetchedPosts": 0,
-  "exactMatches": 0,
-  "retainedEvidencePosts": 2000,
-  "errors": [
+    },
     {
-      "username": "malva.muenchen",
-      "message": "Instagram shared quota paused: shared cooldown"
+      "username": "megasupermarkt.at",
+      "candidates": 1
     }
   ],
+  "fetchedPosts": 50,
+  "exactMatches": 2,
+  "retainedEvidencePosts": 2000,
+  "errors": [],
   "accountFailures": {
     "lisa.invienna": {
       "count": 1,
@@ -200,26 +199,20 @@
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
-    "stopped": true,
-    "reason": "Instagram shared quota paused: shared cooldown",
-    "highestUsagePercent": 0,
+    "requests": 2,
+    "reserved": 5,
+    "stopped": false,
+    "reason": "",
+    "highestUsagePercent": 87,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "2026-12-18T16:28:33.271Z",
+    "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "cooldown"
+    "stopKind": ""
   },
-  "globalError": {
-    "username": "malva.muenchen",
-    "status": 0,
-    "code": "SCAN_BUDGET",
-    "message": "Instagram shared quota paused: shared cooldown"
-  },
-  "blockedEvidencePosts": 166,
-  "unmatchedCandidatePosts": 1,
-  "message": "0/1 fresh cross-source Instagram candidates matched exactly via Graph API."
+  "blockedEvidencePosts": 163,
+  "unmatchedCandidatePosts": 0,
+  "message": "2/2 fresh cross-source Instagram candidates matched exactly via Graph API."
 }
