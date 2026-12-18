@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T21:09:15.626Z",
+  "generatedAt": "2026-12-18T21:31:07.595Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T20:59:47.335Z",
+      "feedbackUpdatedAt": "2026-12-18T21:26:56.020Z",
       "lastPublicCheck": "2026-12-18T16:49:26.613Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 519,
-    "uniqueCandidates": 503,
-    "distinctCandidates": 511,
+    "totalCandidates": 524,
+    "uniqueCandidates": 508,
+    "distinctCandidates": 516,
     "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 67,
+        "totalDeals": 106
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -663,42 +669,42 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 51,
-        "totalDeals": 101
+        "totalDeals": 106
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 78,
-        "totalDeals": 101,
-        "fresh1dCount": 10
+        "coverageScore": 81,
+        "totalDeals": 106,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 61,
+        "coverageScore": 58,
         "totalDeals": 87,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 47,
+        "coverageScore": 46,
         "totalDeals": 37,
         "fresh1dCount": 37
       },
       {
         "sourceKey": "power",
         "sourceLabel": "Power Scraper",
-        "coverageScore": 35,
+        "coverageScore": 34,
         "totalDeals": 44,
         "fresh1dCount": 0
       },
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 32,
+        "coverageScore": 31,
         "totalDeals": 31,
         "fresh1dCount": 14
       }
@@ -720,7 +726,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 66,
-        "totalDeals": 101
+        "totalDeals": 106
       },
       {
         "sourceKey": "tiktok-browser",
@@ -739,8 +745,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 101
+        "sourceWeightScore": 64,
+        "totalDeals": 106
       },
       {
         "sourceKey": "tiktok",
@@ -834,7 +840,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -842,6 +847,117 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 106,
+      "uniqueDeals": 100,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 14,
+      "fresh7dCount": 96,
+      "viennaCount": 92,
+      "foodDrinkCount": 67,
+      "promoCount": 56,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Für 10,90 €",
+        "🎄 📍 Letzter Öffnungstag vor den Weihnachtsferien 🕚 Sonntag, 20. Dezember, 11 Uhr 🎟️ Eintritt frei 🤝 In Kooperation mit dem Phonomuseum",
+        "Schreib mir, das erste Probebild ist gratis"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-18T21:25:15.822Z",
+        "finishedAt": "2026-12-18T21:30:04.824Z",
+        "observedAt": "2026-12-18T21:30:04.824Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 246,
+          "freshlyVerified": 16,
+          "retained": 90,
+          "newCollectorIds": 6
+        },
+        "lastSuccessfulAt": "2026-12-18T21:30:04.824Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 6,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 104,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.8,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 49
+        },
+        {
+          "value": "shopping",
+          "count": 28
+        },
+        {
+          "value": "kaffee",
+          "count": 13
+        },
+        {
+          "value": "supermarkt",
+          "count": 4
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 60
+        },
+        {
+          "value": "gratis",
+          "count": 41
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 67,
+      "missionFitScore": 51,
+      "coverageScore": 81,
+      "precisionScore": 66,
+      "sourceWeightScore": 64
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1054,7 +1170,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 61,
+      "coverageScore": 58,
       "precisionScore": 47,
       "sourceWeightScore": 51
     },
@@ -1158,121 +1274,9 @@
       ],
       "healthScore": 54,
       "missionFitScore": 49,
-      "coverageScore": 28,
+      "coverageScore": 27,
       "precisionScore": 48,
       "sourceWeightScore": 46
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 101,
-      "uniqueDeals": 95,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 10,
-      "fresh7dCount": 91,
-      "viennaCount": 90,
-      "foodDrinkCount": 61,
-      "promoCount": 53,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Preis-Tipp: Matcha um 1 € bei Mahnoor",
-        "Gong Bath · Pilates · Barre · Mobility · Tai Chi · Yoga – that's almost 4 months for free, for less than a cappuccino a day",
-        "🌿🍅🍇 🍎 Frisches Obst: • Granatapfel (1 kg): nur 2,98 € (statt 3,99 €) • Quitten (1 kg): nur 2,98 € (statt 3,99 €) • Kaki (1 kg): nur 2,78"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-18T19:05:55.351Z",
-        "finishedAt": "2026-12-18T19:07:23.621Z",
-        "observedAt": "2026-12-18T19:07:23.621Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 4,
-          "retained": 97,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-18T17:29:20.925Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 104,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 48
-        },
-        {
-          "value": "shopping",
-          "count": 29
-        },
-        {
-          "value": "kaffee",
-          "count": 9
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 59
-        },
-        {
-          "value": "gratis",
-          "count": 37
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 78,
-      "precisionScore": 66,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "joe",
@@ -1659,7 +1663,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 35,
+      "coverageScore": 34,
       "precisionScore": 50,
       "sourceWeightScore": 38
     },
@@ -1750,7 +1754,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 47,
+      "coverageScore": 46,
       "precisionScore": 28,
       "sourceWeightScore": 30
     },
@@ -1822,7 +1826,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 27,
+      "coverageScore": 26,
       "precisionScore": 35,
       "sourceWeightScore": 28
     },
@@ -1890,7 +1894,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 26,
+      "coverageScore": 25,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -1958,7 +1962,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 25,
+      "coverageScore": 24,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -2060,7 +2064,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 32,
+      "coverageScore": 31,
       "precisionScore": 38,
       "sourceWeightScore": 32
     },
@@ -2128,7 +2132,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 23,
+      "coverageScore": 22,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
