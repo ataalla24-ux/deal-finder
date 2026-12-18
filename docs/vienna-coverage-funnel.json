@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-18T13:14:29.822Z",
+  "checkedAt": "2026-12-18T13:16:09.210Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-17T13:14:29.822Z",
-      "untilExclusive": "2026-12-18T13:14:29.822Z",
+      "from": "2026-12-17T13:16:09.210Z",
+      "untilExclusive": "2026-12-18T13:16:09.210Z",
       "total": {
         "slack": 25,
         "approved": 2,
@@ -94,8 +94,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-04T13:14:29.822Z",
-      "untilExclusive": "2026-12-18T13:14:29.822Z",
+      "from": "2026-12-04T13:16:09.210Z",
+      "untilExclusive": "2026-12-18T13:16:09.210Z",
       "total": {
         "slack": 261,
         "approved": 33,
@@ -230,6 +230,7 @@
     "flags": [
       "source-health",
       "approved-held",
+      "high-filter-rate",
       "unconfirmed-website-reservations",
       "aged-media"
     ],
@@ -269,7 +270,7 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-18T13:13:37.287Z",
+    "observedAt": "2026-12-18T13:15:21.002Z",
     "inventoryCandidates": 519,
     "inventoryDistinct": 511,
     "sources": [
@@ -967,16 +968,16 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-18T13:14:21.619Z",
-    "runId": "50302382063",
-    "checked": 68,
-    "sourceValid": 9,
-    "blocked": 59,
+    "observedAt": "2026-12-18T13:16:07.545Z",
+    "runId": "50302518253",
+    "checked": 58,
+    "sourceValid": 0,
+    "blocked": 58,
     "reasonOccurrences": {
-      "offer-not-proven": 13,
       "other": 12,
       "excluded-source": 13,
       "outside-source-age": 17,
+      "offer-not-proven": 12,
       "source-url-invalid": 14,
       "expired": 8,
       "vienna-unproven": 9,
