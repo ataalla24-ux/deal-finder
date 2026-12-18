@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-18T17:56:15.889Z",
+  "checkedAt": "2026-12-18T18:26:18.468Z",
   "sourceAssessment": {
     "version": 1,
     "current": 16,
@@ -261,8 +261,8 @@
       {
         "id": "meta-ig-17917596060560167",
         "level": "partial",
-        "kind": "unbound",
-        "reason": "instagram-discovery-age-unbound",
+        "kind": "instagram-graph",
+        "reason": "instagram-merchant-unresolved",
         "receipt": "6442ed471237d55cb9877aaf11c1eb54b0e67883b1b09dc093526c139365e24f",
         "verifiedAt": null
       },
@@ -1413,7 +1413,13 @@
       "id": "meta-ig-17917596060560167",
       "status": "review",
       "quarantineEligible": false,
-      "issues": [],
+      "issues": [
+        {
+          "code": "source-claim-review",
+          "severity": "review",
+          "message": "Titelbehauptungen nicht vollständig durch diesen Beleg gedeckt."
+        }
+      ],
       "patch": null,
       "checks": [
         "explicit-negation",
@@ -1422,7 +1428,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "source-blocked-or-repost"
+      "provenance": {
+        "kind": "approved-original-receipt",
+        "sourceUrl": "https://www.instagram.com/p/DgiRNpSR4SP/",
+        "sourceHash": "d391790df4e1651f1569c44b40cb1943aee168593c4153c8e38097ed73f12cee",
+        "verifiedAt": "2026-12-04T18:24:53.307Z",
+        "currentRead": false
+      },
+      "reason": "claims-or-conditions-need-review"
     },
     {
       "id": "community:c359a875-171a-4284-935b-232e4071fa9b",
