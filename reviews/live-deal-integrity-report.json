@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-18T20:59:48.800Z",
+  "checkedAt": "2026-12-18T21:27:06.132Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 16,
-    "original": 40,
+    "current": 14,
+    "original": 42,
     "partial": 33,
     "conflict": 0,
-    "open": 73,
+    "open": 75,
     "missingEvidence": 33,
     "rows": [
       {
@@ -396,9 +396,9 @@
       },
       {
         "id": "fc4g-vqsqje",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "60d77ae14a7b142cfd0a83eec4e0edd35a4464b7d1fde6866bec63fa834d86b6",
         "verifiedAt": "2026-12-17T21:23:22.989Z"
       },
@@ -596,9 +596,9 @@
       },
       {
         "id": "g2-31pd49",
-        "level": "current",
+        "level": "original",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
+        "reason": "source-older-than-24h",
         "receipt": "77b0ac4bb5a85c3878ed23c83f62ac1b16a4cdc6eb7b7d024ccacd9e62df9c61",
         "verifiedAt": "2026-12-17T21:23:22.989Z"
       },
@@ -724,7 +724,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-7b27249725d7ab91744a",
+  "inputFeedVersion": "ff1-4b60b2178787b2a48323",
   "assessedCount": 89,
   "finalCount": 89,
   "assessedIds": [
@@ -2200,7 +2200,7 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "benefit-drei-plus-1ivo36q",
@@ -3346,7 +3346,7 @@
           "id": "benefit-drei-plus-aekytk",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -3890,7 +3890,7 @@
           "id": "benefit-drei-plus-aekytk",
           "eligible": false,
           "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "reason": "source-year-or-end-not-confirmed"
         },
         {
           "id": "benefit-drei-plus-1ivo36q",
@@ -3962,7 +3962,22 @@
     }
   },
   "expired": [],
-  "corrections": [],
+  "corrections": [
+    {
+      "id": "meta-ig-18026012570956740",
+      "fields": [
+        "description"
+      ],
+      "method": "verified-correction-replay"
+    },
+    {
+      "id": "instagram-ai-63a9e99b112b",
+      "fields": [
+        "description"
+      ],
+      "method": "verified-correction-replay"
+    }
+  ],
   "quarantined": [],
   "lieferando": {
     "assessments": [],
