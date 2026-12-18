@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-18T16:57:28.999Z",
+  "generatedAt": "2026-12-18T17:30:29.140Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-18T13:03:09.503Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-18T17:10:51.011Z",
         "attempted": 0,
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-18T16:27:13.385Z",
+      "feedbackUpdatedAt": "2026-12-18T17:26:29.430Z",
       "lastPublicCheck": "2026-12-18T16:49:26.613Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -609,6 +609,12 @@
     "distinctCandidates": 514,
     "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 103
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -739,7 +745,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
+        "sourceWeightScore": 66,
         "totalDeals": 103
       },
       {
@@ -834,7 +840,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -842,6 +847,115 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 103,
+      "uniqueDeals": 97,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 19,
+      "fresh7dCount": 93,
+      "viennaCount": 91,
+      "foodDrinkCount": 62,
+      "promoCount": 53,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Preis-Tipp: Matcha um 1 € bei Mahnoor",
+        "Gong Bath · Pilates · Barre · Mobility · Tai Chi · Yoga – that's almost 4 months for free, for less than a cappuccino a day",
+        "🌿🍅🍇 🍎 Frisches Obst: • Granatapfel (1 kg): nur 2,98 € (statt 3,99 €) • Quitten (1 kg): nur 2,98 € (statt 3,99 €) • Kaki (1 kg): nur 2,78"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-18T17:25:13.655Z",
+        "finishedAt": "2026-12-18T17:29:20.925Z",
+        "observedAt": "2026-12-18T17:29:20.925Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 156,
+          "freshlyVerified": 6,
+          "retained": 97,
+          "newCollectorIds": 1
+        },
+        "lastSuccessfulAt": "2026-12-18T17:29:20.925Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 1,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 109,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.9,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 49
+        },
+        {
+          "value": "shopping",
+          "count": 29
+        },
+        {
+          "value": "kaffee",
+          "count": 9
+        },
+        {
+          "value": "fitness",
+          "count": 4
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 61
+        },
+        {
+          "value": "gratis",
+          "count": 37
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [],
+      "healthScore": 68,
+      "missionFitScore": 53,
+      "coverageScore": 84,
+      "precisionScore": 67,
+      "sourceWeightScore": 66
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1161,117 +1275,6 @@
       "coverageScore": 27,
       "precisionScore": 48,
       "sourceWeightScore": 46
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 103,
-      "uniqueDeals": 97,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 19,
-      "fresh7dCount": 92,
-      "viennaCount": 91,
-      "foodDrinkCount": 62,
-      "promoCount": 52,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Gong Bath · Pilates · Barre · Mobility · Tai Chi · Yoga – that's almost 4 months for free, for less than a cappuccino a day",
-        "🌿🍅🍇 🍎 Frisches Obst: • Granatapfel (1 kg): nur 2,98 € (statt 3,99 €) • Quitten (1 kg): nur 2,98 € (statt 3,99 €) • Kaki (1 kg): nur 2,78",
-        "Jetzt sparen: Unsere neuen Wochenangebote sind da!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-18T16:10:11.573Z",
-        "finishedAt": "2026-12-18T16:55:37.697Z",
-        "observedAt": "2026-12-18T16:55:37.697Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3148,
-          "freshlyVerified": 35,
-          "retained": 68,
-          "newCollectorIds": 4
-        },
-        "lastSuccessfulAt": "2026-12-18T11:36:55.691Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
-        "currentVienna": null,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 106,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.9,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.9,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 50
-        },
-        {
-          "value": "shopping",
-          "count": 29
-        },
-        {
-          "value": "kaffee",
-          "count": 8
-        },
-        {
-          "value": "fitness",
-          "count": 4
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 62
-        },
-        {
-          "value": "gratis",
-          "count": 36
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 84,
-      "precisionScore": 67,
-      "sourceWeightScore": 61
     },
     {
       "sourceKey": "joe",
