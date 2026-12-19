@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-19T21:42:44.757Z",
+  "checkedAt": "2026-12-19T22:11:29.751Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 11,
-    "original": 43,
+    "current": 13,
+    "original": 41,
     "partial": 33,
     "conflict": 0,
-    "open": 76,
+    "open": 74,
     "missingEvidence": 33,
     "rows": [
       {
@@ -412,11 +412,11 @@
       },
       {
         "id": "g2-1gkjf0g",
-        "level": "original",
+        "level": "current",
         "kind": "official-food-offer-block",
-        "reason": "source-older-than-24h",
+        "reason": "reviewed-source-block-unchanged",
         "receipt": "5046e6cdc70e350841917b79618b1cfc430a5e52f4e79359421cf5f3fc314826",
-        "verifiedAt": "2026-12-18T16:46:45.825Z"
+        "verifiedAt": "2026-12-19T22:07:46.644Z"
       },
       {
         "id": "power-food-18b3d86d8172",
@@ -508,11 +508,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-14T11:05:08.493Z"
+        "verifiedAt": "2026-12-19T22:07:46.644Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -708,7 +708,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-97347e69c6c21da00803",
+  "inputFeedVersion": "ff1-4892e2bef2e4b98d35cc",
   "assessedCount": 87,
   "finalCount": 87,
   "assessedIds": [
@@ -1917,7 +1917,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1928,7 +1928,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-19T22:07:46.644Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "power-food-59969e313103",
@@ -3928,7 +3935,6 @@
     "g2-awsiz4",
     "igap-jppeps",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-a1l0vd",
     "g2-3cen4",
