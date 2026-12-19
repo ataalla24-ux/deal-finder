@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-19T11:05:57.714Z",
+  "checkedAt": "2026-12-19T11:41:02.063Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-18T11:05:57.714Z",
-      "untilExclusive": "2026-12-19T11:05:57.714Z",
+      "from": "2026-12-18T11:41:02.063Z",
+      "untilExclusive": "2026-12-19T11:41:02.063Z",
       "total": {
-        "slack": 27,
+        "slack": 24,
         "approved": 3,
         "recordedPublished": 0,
         "approvedBlocked": 3,
@@ -18,28 +18,6 @@
         "repeatCards": 0
       },
       "bySource": {
-        "meta": {
-          "slack": 11,
-          "approved": 2,
-          "recordedPublished": 0,
-          "approvedBlocked": 2,
-          "rejected": 0,
-          "strongHints": 2,
-          "approvedStrongHints": 0,
-          "observedStrongInFeed": 0,
-          "repeatCards": 0
-        },
-        "other": {
-          "slack": 2,
-          "approved": 0,
-          "recordedPublished": 0,
-          "approvedBlocked": 0,
-          "rejected": 0,
-          "strongHints": 0,
-          "approvedStrongHints": 0,
-          "observedStrongInFeed": 0,
-          "repeatCards": 0
-        },
         "web": {
           "slack": 2,
           "approved": 0,
@@ -61,11 +39,33 @@
           "approvedStrongHints": 0,
           "observedStrongInFeed": 0,
           "repeatCards": 0
+        },
+        "other": {
+          "slack": 1,
+          "approved": 0,
+          "recordedPublished": 0,
+          "approvedBlocked": 0,
+          "rejected": 0,
+          "strongHints": 0,
+          "approvedStrongHints": 0,
+          "observedStrongInFeed": 0,
+          "repeatCards": 0
+        },
+        "meta": {
+          "slack": 9,
+          "approved": 2,
+          "recordedPublished": 0,
+          "approvedBlocked": 2,
+          "rejected": 0,
+          "strongHints": 2,
+          "approvedStrongHints": 0,
+          "observedStrongInFeed": 0,
+          "repeatCards": 0
         }
       },
       "byDistrict": {
         "unknown": {
-          "slack": 27,
+          "slack": 24,
           "approved": 3,
           "recordedPublished": 0,
           "approvedBlocked": 3,
@@ -94,8 +94,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-05T11:05:57.714Z",
-      "untilExclusive": "2026-12-19T11:05:57.714Z",
+      "from": "2026-12-05T11:41:02.063Z",
+      "untilExclusive": "2026-12-19T11:41:02.063Z",
       "total": {
         "slack": 263,
         "approved": 34,
@@ -261,17 +261,17 @@
     },
     "websites": {
       "currentDay": true,
-      "checked": 401,
-      "readable": 338,
-      "successfulReads": 374,
-      "uniquePages": null,
-      "subpages": null,
-      "unconfirmed": 975
+      "checked": 441,
+      "readable": 358,
+      "successfulReads": 394,
+      "uniquePages": 375,
+      "subpages": 33,
+      "unconfirmed": 935
     },
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-19T11:05:04.206Z",
+    "observedAt": "2026-12-19T11:40:13.785Z",
     "inventoryCandidates": 522,
     "inventoryDistinct": 514,
     "sources": [
@@ -969,11 +969,11 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-19T11:05:55.811Z",
-    "runId": "50478732935",
-    "checked": 54,
+    "observedAt": "2026-12-19T11:40:59.643Z",
+    "runId": "50482771211",
+    "checked": 57,
     "sourceValid": 0,
-    "blocked": 54,
+    "blocked": 57,
     "reasonOccurrences": {
       "outside-source-age": 9,
       "expired": 6,
@@ -982,7 +982,8 @@
       "source-url-invalid": 13,
       "offer-not-proven": 17,
       "excluded-source": 3,
-      "contest": 6
+      "contest": 6,
+      "original-date-unproven": 3
     },
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
@@ -996,14 +997,14 @@
     "basis": "One Central validation run, including retained inventory and probes. A row can have multiple reasons. An allowed row is not a Slack receipt."
   },
   "receiptCohorts": {
-    "asOf": "2026-12-19T11:03:36.366Z",
-    "feedbackSnapshotAt": "2026-12-19T11:03:36.366Z",
+    "asOf": "2026-12-19T11:26:11.076Z",
+    "feedbackSnapshotAt": "2026-12-19T11:26:11.076Z",
     "lastPublicCheck": "2026-12-19T00:57:09.649Z",
     "windows": [
       {
         "days": 7,
-        "from": "2026-12-12T11:03:36.366Z",
-        "to": "2026-12-19T11:03:36.366Z",
+        "from": "2026-12-12T11:26:11.076Z",
+        "to": "2026-12-19T11:26:11.076Z",
         "confirmedSlack": 261,
         "confirmedApproved": 38,
         "observedPublic": 19,
@@ -1120,8 +1121,8 @@
       },
       {
         "days": 30,
-        "from": "2026-11-19T11:03:36.366Z",
-        "to": "2026-12-19T11:03:36.366Z",
+        "from": "2026-11-19T11:26:11.076Z",
+        "to": "2026-12-19T11:26:11.076Z",
         "confirmedSlack": 887,
         "confirmedApproved": 117,
         "observedPublic": 85,
@@ -1315,11 +1316,11 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-19T11:05:46.749Z",
+      "observedAt": "2026-12-19T11:40:49.982Z",
       "knownKeys": 1033
     },
     "repositoryFeed": {
-      "observedAt": "2026-12-19T11:03:51.944Z",
+      "observedAt": "2026-12-19T11:26:21.332Z",
       "listedOffers": 87
     },
     "currentlyHeldApproved": null,
