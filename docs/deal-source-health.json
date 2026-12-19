@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:10:33.688Z",
+  "generatedAt": "2026-12-19T12:40:43.264Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-19T11:56:12.001Z",
+      "feedbackUpdatedAt": "2026-12-19T12:27:33.649Z",
       "lastPublicCheck": "2026-12-19T00:57:09.649Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 22,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 523,
-    "uniqueCandidates": 507,
-    "distinctCandidates": 515,
+    "totalCandidates": 520,
+    "uniqueCandidates": 504,
+    "distinctCandidates": 512,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -676,9 +676,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 83,
+        "coverageScore": 84,
         "totalDeals": 111,
-        "fresh1dCount": 19
+        "fresh1dCount": 18
       },
       {
         "sourceKey": "gastro2",
@@ -690,9 +690,16 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 45,
-        "totalDeals": 37,
-        "fresh1dCount": 37
+        "coverageScore": 43,
+        "totalDeals": 34,
+        "fresh1dCount": 34
+      },
+      {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 31,
+        "totalDeals": 30,
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "power",
@@ -700,13 +707,6 @@
         "coverageScore": 30,
         "totalDeals": 39,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 30,
-        "totalDeals": 30,
-        "fresh1dCount": 14
       }
     ],
     "topPrecisionSources": [
@@ -856,7 +856,7 @@
       "uniqueDeals": 105,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 19,
+      "fresh1dCount": 18,
       "fresh7dCount": 101,
       "viennaCount": 93,
       "foodDrinkCount": 69,
@@ -887,12 +887,12 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 2,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 110,
+        "confirmedSlack": 111,
         "confirmedApproved": 14,
         "observedPublic": 8
       },
@@ -952,7 +952,7 @@
       "issues": [],
       "healthScore": 66,
       "missionFitScore": 51,
-      "coverageScore": 83,
+      "coverageScore": 84,
       "precisionScore": 64,
       "sourceWeightScore": 64
     },
@@ -1665,97 +1665,6 @@
       "sourceWeightScore": 37
     },
     {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 37,
-      "uniqueDeals": 37,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 37,
-      "fresh7dCount": 37,
-      "viennaCount": 0,
-      "foodDrinkCount": 3,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Last Minute Winterurlaub: Bis zu 250 € TUI Rabattcode für Pauschalreisen - ohne Anmeldung",
-        "Bis zu 83% Rabatt auf 7 for all mankind, True Religion und American Vintage",
-        "Bis zu 76% Rabatt auf ONLY"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 33,
-        "confirmedApproved": 3,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 1,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.1,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 48.8,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 28
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 2
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "reisen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 33
-        },
-        {
-          "value": "gutschein",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 26,
-      "coverageScore": 45,
-      "precisionScore": 28,
-      "sourceWeightScore": 30
-    },
-    {
       "sourceKey": "events",
       "file": "deals-pending-events.json",
       "inventoryAvailable": true,
@@ -1826,6 +1735,93 @@
       "coverageScore": 25,
       "precisionScore": 35,
       "sourceWeightScore": 28
+    },
+    {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 34,
+      "uniqueDeals": 34,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 34,
+      "fresh7dCount": 34,
+      "viennaCount": 0,
+      "foodDrinkCount": 3,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Bis zu 83% Rabatt auf 7 for all mankind, True Religion und American Vintage",
+        "Bis zu 76% Rabatt auf ONLY",
+        "Bis zu 78% Rabatt auf Puma"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 33,
+        "confirmedApproved": 3,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.1,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 48.3,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 27
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        },
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 30
+        },
+        {
+          "value": "gutschein",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 26,
+      "coverageScore": 43,
+      "precisionScore": 28,
+      "sourceWeightScore": 30
     },
     {
       "sourceKey": "gemeinde",
@@ -2061,7 +2057,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 30,
+      "coverageScore": 31,
       "precisionScore": 38,
       "sourceWeightScore": 32
     },
@@ -3052,9 +3048,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-19T08:02:09.651Z",
+        "startedAt": "2026-12-19T12:39:35.886Z",
         "finishedAt": null,
-        "observedAt": "2026-12-19T08:02:09.651Z",
+        "observedAt": "2026-12-19T12:39:35.886Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
