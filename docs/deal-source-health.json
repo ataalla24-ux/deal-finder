@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T16:10:00.621Z",
+  "generatedAt": "2026-12-19T16:43:54.201Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-19T16:00:02.035Z",
+      "feedbackUpdatedAt": "2026-12-19T16:26:47.833Z",
       "lastPublicCheck": "2026-12-19T15:58:10.245Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 22,
@@ -604,16 +604,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 513,
-    "uniqueCandidates": 497,
-    "distinctCandidates": 505,
+    "totalCandidates": 509,
+    "uniqueCandidates": 493,
+    "distinctCandidates": 501,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 65,
-        "totalDeals": 108
+        "totalDeals": 104
       },
       {
         "sourceKey": "wien-combined",
@@ -677,13 +677,13 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 81,
-        "totalDeals": 108,
+        "totalDeals": 104,
         "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 56,
+        "coverageScore": 58,
         "totalDeals": 85,
         "fresh1dCount": 0
       },
@@ -697,14 +697,14 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 31,
+        "coverageScore": 32,
         "totalDeals": 30,
         "fresh1dCount": 14
       },
       {
         "sourceKey": "power",
         "sourceLabel": "Power Scraper",
-        "coverageScore": 29,
+        "coverageScore": 30,
         "totalDeals": 36,
         "fresh1dCount": 0
       }
@@ -732,7 +732,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 63,
-        "totalDeals": 108
+        "totalDeals": 104
       },
       {
         "sourceKey": "wien-combined",
@@ -746,7 +746,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 63,
-        "totalDeals": 108
+        "totalDeals": 104
       },
       {
         "sourceKey": "tiktok",
@@ -755,16 +755,16 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 51,
+        "totalDeals": 85
+      },
+      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 50,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 50,
-        "totalDeals": 85
       },
       {
         "sourceKey": "instagram-ai",
@@ -852,15 +852,15 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 108,
-      "uniqueDeals": 101,
+      "totalDeals": 104,
+      "uniqueDeals": 97,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 14,
-      "fresh7dCount": 98,
-      "viennaCount": 90,
-      "foodDrinkCount": 67,
-      "promoCount": 56,
+      "fresh7dCount": 94,
+      "viennaCount": 86,
+      "foodDrinkCount": 65,
+      "promoCount": 54,
       "missingUrlCount": 0,
       "sampleTitles": [
         "5 Shawarmas – nur 10 €",
@@ -870,18 +870,18 @@
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-19T15:25:17.693Z",
-        "finishedAt": "2026-12-19T15:28:23.361Z",
-        "observedAt": "2026-12-19T15:28:23.361Z",
+        "startedAt": "2026-12-19T16:40:02.880Z",
+        "finishedAt": "2026-12-19T16:42:47.782Z",
+        "observedAt": "2026-12-19T16:42:47.782Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 68,
-          "freshlyVerified": 6,
-          "retained": 102,
+          "freshPostsFetched": 176,
+          "freshlyVerified": 10,
+          "retained": 94,
           "newCollectorIds": 0
         },
-        "lastSuccessfulAt": "2026-12-19T15:28:23.361Z"
+        "lastSuccessfulAt": "2026-12-19T16:42:47.782Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
@@ -904,19 +904,19 @@
       "foodDrinkRate": 0.6,
       "promoRate": 0.5,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.1,
+      "averageQualityScore": 86.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 51
+          "count": 50
         },
         {
           "value": "shopping",
-          "count": 29
+          "count": 27
         },
         {
           "value": "kaffee",
-          "count": 12
+          "count": 11
         },
         {
           "value": "beauty",
@@ -934,11 +934,11 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 61
+          "count": 59
         },
         {
           "value": "gratis",
-          "count": 41
+          "count": 39
         },
         {
           "value": "freebie",
@@ -1053,7 +1053,7 @@
       ],
       "healthScore": 58,
       "missionFitScore": 59,
-      "coverageScore": 12,
+      "coverageScore": 13,
       "precisionScore": 62,
       "sourceWeightScore": 50
     },
@@ -1165,9 +1165,9 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 56,
+      "coverageScore": 58,
       "precisionScore": 47,
-      "sourceWeightScore": 50
+      "sourceWeightScore": 51
     },
     {
       "sourceKey": "firecrawl4",
@@ -1273,7 +1273,7 @@
       ],
       "healthScore": 52,
       "missionFitScore": 46,
-      "coverageScore": 27,
+      "coverageScore": 28,
       "precisionScore": 46,
       "sourceWeightScore": 44
     },
@@ -1661,7 +1661,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 29,
+      "coverageScore": 30,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
@@ -1888,7 +1888,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 24,
+      "coverageScore": 25,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -1956,7 +1956,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 24,
+      "coverageScore": 25,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -2058,7 +2058,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 31,
+      "coverageScore": 32,
       "precisionScore": 38,
       "sourceWeightScore": 32
     },
@@ -2126,7 +2126,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 22,
+      "coverageScore": 23,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -2229,7 +2229,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 57,
-      "coverageScore": 15,
+      "coverageScore": 16,
       "precisionScore": 59,
       "sourceWeightScore": 40
     },
