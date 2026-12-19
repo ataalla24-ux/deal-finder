@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-19T00:54:53.249Z",
-  "feedHash": "7eadb8a4cadef8ada2a681ddaa061dbe4400154dfa1a182d5620e9b3fb159999",
-  "mapContextHash": "4d597bcbe12099482fae90318a6bdfd5d9bbabee2102ff11f8ce37c79d89a514",
-  "sourceEvidenceHash": "a3a9038a3455709ce77701c706bdeb3b7edd2b68aa3e9fd19e70b4643b1d0ee9",
+  "checkedAt": "2026-12-19T15:55:03.221Z",
+  "feedHash": "ac30d364f781dfef361bd04682c463957ea8d8c9621ab82af7c929066581fbe8",
+  "mapContextHash": "6cf696adc9acdf88ac8bc04b94f4b7d4a540f0e0add88c332dab6bb12881f1b7",
+  "sourceEvidenceHash": "d32f167f711530c33aab111a94b54e8e00ad702d7bd44383ca827b65b5932c76",
   "liveCount": 87,
   "checks": {
     "sourceCopyDate": true,
@@ -53,7 +53,6 @@
       "power-food-9b26ff9591c7",
       "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
       "merchant-web-c56b9973b478dae84a34",
-      "flight-nb7oc3",
       "flight-1m15q8a",
       "flight-14wv8or",
       "flight-lrv9km",
@@ -104,8 +103,8 @@
     "sharedAssignments": [],
     "caveat": "Current compiled selection and bounded asset/crop review; changed feeds need a fresh observation. No installed-version or recipient UI certification."
   },
-  "modelCalls": 4,
-  "photoDeferred": 0,
+  "modelCalls": 3,
+  "photoDeferred": 1,
   "visionModel": "gpt-6.2-astra",
   "reasoningEffort": "max",
   "reasoningMode": "pro",
@@ -685,7 +684,8 @@
         "reasoningEffort": "max",
         "reasoningMode": "pro",
         "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "automaticReplacement": false,
+        "cached": true
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -700,6 +700,7 @@
           "reasoningEffort": "max",
           "reasoningMode": "pro",
           "checkedAt": "2026-12-19T00:54:53.249Z",
+          "cached": true,
           "url": "https://freefinder.at/assets/approved-deal-photos/bfd638e7e22eac0a-1ec4564f11383860370a8bd43e68d6b49e066f710ac8fc11e82e39fb4c1be85b.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -749,7 +750,8 @@
         "reasoningEffort": "max",
         "reasoningMode": "pro",
         "provesMerchantPhoto": false,
-        "automaticReplacement": false
+        "automaticReplacement": false,
+        "cached": true
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
@@ -764,6 +766,7 @@
           "reasoningEffort": "max",
           "reasoningMode": "pro",
           "checkedAt": "2026-12-19T00:54:53.249Z",
+          "cached": true,
           "url": "https://freefinder.at/assets/approved-deal-photos/4939630b3261e2f6-a86d3496dc75dea96299c91fe9d794a91bec382ce89a08ba8f9ac45cb289d8dc.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -806,12 +809,30 @@
       "websitePhoto": {
         "src": "/assets/approved-deal-photos/4a856f7eb3e5d97f-b3de20dfb6a508ce0f51000bdb11b407163ed213145ec8b1dfa4865952eb5310.jpg",
         "key": "bound-power-food-9b26ff9591c7",
-        "status": "not-reviewed"
+        "matchesProduct": true,
+        "emptyTableOrPackaging": false,
+        "uncertain": false,
+        "status": "symbolic-match",
+        "checkedAt": "2026-12-19T15:55:03.221Z",
+        "model": "gpt-6.2-astra",
+        "reasoningEffort": "max",
+        "reasoningMode": "pro",
+        "provesMerchantPhoto": false,
+        "automaticReplacement": false
       },
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "status": "not-reviewed",
+          "matchesProduct": true,
+          "emptyTableOrPackaging": false,
+          "cropKeepsProduct": true,
+          "visuallyClear": true,
+          "uncertain": true,
+          "status": "needs-review",
+          "model": "gpt-6.2-astra",
+          "reasoningEffort": "max",
+          "reasoningMode": "pro",
+          "checkedAt": "2026-12-19T15:55:03.221Z",
           "url": "https://freefinder.at/assets/approved-deal-photos/4a856f7eb3e5d97f-b3de20dfb6a508ce0f51000bdb11b407163ed213145ec8b1dfa4865952eb5310.jpg",
           "permissionStatus": "documented",
           "bindingStatus": "current",
@@ -1074,22 +1095,8 @@
       "nativePhoto": {
         "status": "feed-changed-recheck-required",
         "originalPhoto": {
-          "status": "not-reviewed",
-          "url": "https://freefinder.at/assets/approved-deal-photos/4acc295a819e72d3-a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2.jpg",
-          "permissionStatus": "documented",
-          "bindingStatus": "current",
-          "imageKind": "editorial-illustration",
-          "fullSha256": "a6779aad876732fb9b582f5563a686083c692dab90a3f182c0be6879befa54e2",
-          "cardSha256": "78c1e3a755a55397d6e8c63ed1bc67d074e05d0f38bcb7960e0f5d47aa026bcd",
-          "crop": {
-            "left": 0,
-            "top": 93,
-            "width": 1200,
-            "height": 444
-          },
-          "provesMerchantPhoto": false,
-          "automaticReplacement": false,
-          "recipientUiTest": false
+          "status": "deferred",
+          "automaticReplacement": false
         }
       }
     },
@@ -2979,16 +2986,12 @@
         {
           "code": "upstream-validity-review",
           "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-        },
-        {
-          "code": "evidence-missing",
-          "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
         }
       ],
       "requiresReview": true,
       "publicationMode": "human-approval",
       "automaticPublicationAllowed": false,
-      "fingerprint": "5babdc4881e9e5eac22a768f437c6f8f613201a7b5fc25d90e5e2c1731b7a9d5",
+      "fingerprint": "8e780e68ee36dbf2f851c858f25a709ad2b6fe3fcaebb0ab323cdc53b3195e04",
       "map": {
         "status": "mapped",
         "reason": "verified-address-reuse",
@@ -4438,8 +4441,8 @@
     }
   ],
   "pending": {
-    "count": 360,
-    "reviewNeeded": 359,
+    "count": 383,
+    "reviewNeeded": 382,
     "rows": [
       {
         "id": "fc4g-zz2f5b",
@@ -4966,90 +4969,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "4ef50cb7f61bc56b0a7b327fffc248249c6adeb24b925202d6f21c2f493bbe9b"
-      },
-      {
-        "id": "meta-ig-18661255957027226",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "1ba5209b90ef9364d220a4626279be7815ca0587c46ab318538686e09b4f5e1a"
-      },
-      {
-        "id": "meta-ig-17921378046546272",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "b17d8f0f99926d84b455f8d216506055eb7eb075c27c1c6b7804680f1a108abb"
-      },
-      {
-        "id": "tiktok-1huq0ol",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "b2d8a955436344eb6313aeaef9b8039ae2762da6811b5bebe9eda23c069032e3"
-      },
-      {
-        "id": "merchant-web-7f5dfc3fbb9967b45809",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "67a15eae9f3b4b1792e70c50505d9cade3930582f29f36b0672865ab67b9724c"
       },
       {
         "id": "meta-ig-17982702381141278",
@@ -7758,6 +7677,10 @@
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
             "code": "upstream-validity-review",
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
@@ -7964,6 +7887,10 @@
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
             "code": "upstream-validity-review",
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
@@ -7983,6 +7910,10 @@
           {
             "code": "period-unconfirmed",
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
           },
           {
             "code": "upstream-validity-review",
@@ -8119,6 +8050,10 @@
             "label": "Datumsfeld ungueltig; nicht automatisch raten."
           },
           {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
             "code": "evidence-missing",
             "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
@@ -8142,6 +8077,10 @@
           {
             "code": "invalid-date",
             "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
           {
             "code": "evidence-missing",
@@ -9344,6 +9283,10 @@
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
             "code": "map-incomplete",
             "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
           }
@@ -10175,56 +10118,6 @@
         "fingerprint": "5be6ba87a3dd6be67cba5b206c13d8126eab7c8edd03b05ff8da00dcb2119109"
       },
       {
-        "id": "meta-ig-18116562197247861",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "340858370f4d74a9a6d8dfee3d78bff8e9cc774965360c4c043e3e37359b9512"
-      },
-      {
-        "id": "meta-ig-17907640122438459",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "f8ddcaee0432b881f321a0b853e73524b18d73fc8f777ce3aa969a15f4ed1c19"
-      },
-      {
         "id": "benefit-drei-plus-e2c60b3e94b8cd10",
         "issues": [
           {
@@ -10889,19 +10782,61 @@
         "fingerprint": "02a08d0e49714fd36aa576940adea461e39a2fa5e698c5c5197a820919ec4ee1"
       },
       {
-        "id": "g2-12dzbps",
+        "id": "meta-ig-18123415718072240",
         "issues": [
           {
-            "code": "missing-conditions",
-            "label": "Beschreibung und Einloesebedingungen fehlen."
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "044314c09daa27e7e14e12217bd3f9aefc7d3b642ad191ebb1411b776a3b1898"
+      },
+      {
+        "id": "meta-ig-17948429652385914",
+        "issues": [
+          {
+            "code": "missing-merchant",
+            "label": "Tatsaechlichen Anbieter bestaetigen."
           },
           {
             "code": "invalid-date",
             "label": "Datumsfeld ungueltig; nicht automatisch raten."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f6db8b221df3c660c7328e9cc24bdeb8360c6d730f6d90f0c3e244a68dc7afaf"
+      },
+      {
+        "id": "social-food-review-8g6b1a",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
           },
           {
             "code": "evidence-missing",
@@ -10911,7 +10846,7 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "a358d864412ebb5101c420fa496a1a5c1905caabe9ac10e8b2f43ea591631268"
+        "fingerprint": "13f36a938ee089d7bfc5b64c361d7500123ad7e2748465d43099dad3d0fe8a53"
       },
       {
         "id": "meta-ig-18434218429150536",
@@ -10973,6 +10908,19 @@
           {
             "code": "upstream-validity-review",
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "3a6f6bfd807756fb5f861783e539f34e97616cd557170b8134c71a4398f2e855"
+      },
+      {
+        "id": "instagram-ai-792d626de5ae",
+        "issues": [
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
           {
             "code": "map-incomplete",
@@ -10982,11 +10930,45 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "2cd5b3b4bf27613f23a1742282f237acb9a63552c54456917f5a68efe822009b"
+        "fingerprint": "b75ec62463e1aff2e770fa94d324ef6beff6cc696c67fb931f19ebf833e290b7"
       },
       {
-        "id": "meta-ig-18123415718072240",
+        "id": "meta-ig-18004577649022994",
         "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "7ccc518247841ce321e5669af94418a80493c6ab4492ef161afe5911f681cdd1"
+      },
+      {
+        "id": "meta-ig-18132945754883975",
+        "issues": [
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "6bccc433ade83eb3217bfa6de6046079d9fb767fd3caf51b3d3eaed8d705bd88"
+      },
+      {
+        "id": "meta-ig-18039730868666174",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
           {
             "code": "invalid-date",
             "label": "Datumsfeld ungueltig; nicht automatisch raten."
@@ -11003,43 +10985,81 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "044314c09daa27e7e14e12217bd3f9aefc7d3b642ad191ebb1411b776a3b1898"
+        "fingerprint": "4f46b8ce6d8f24db2eeae652f09a43e9f5383c581992b5d5a96ba2914070cd28"
       },
       {
-        "id": "meta-ig-17948429652385914",
-        "issues": [
-          {
-            "code": "missing-merchant",
-            "label": "Tatsaechlichen Anbieter bestaetigen."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "f6db8b221df3c660c7328e9cc24bdeb8360c6d730f6d90f0c3e244a68dc7afaf"
-      },
-      {
-        "id": "meta-ig-17925304425240905",
+        "id": "fc4g-1md4159",
         "issues": [
           {
             "code": "period-unconfirmed",
             "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "9226840d535b0e5457d1e2cb411db79b609eece0fa88d6481cc0984604ca675c"
+      },
+      {
+        "id": "fc4g-awvtr3",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "12f31bdbc3ff2c3ce1e51a8d50f7c2c8aff292cba0dcdbaf6440bc45a237310a"
+      },
+      {
+        "id": "power-food-9e109bce4885",
+        "issues": [
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "04ceeb0d416a8c2a86289cdd64dd6b47ffaafdd0f13700f2808e48e3b09d2477"
+      },
+      {
+        "id": "meta-ig-18208800328333051",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
             "code": "upstream-validity-review",
@@ -11053,43 +11073,89 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "85b001d6909329dd77baa265d844c9ac3e15e211bfb37c18904e89e6542ee6a6"
+        "fingerprint": "b69864b96c7565b7dadf925e904da5cd5d8d58b966e400cbfc86e04dc0f4886f"
       },
       {
-        "id": "meta-ig-18202106392389104",
+        "id": "g2-1hfc8ii",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
             "code": "upstream-validity-review",
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
           {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "206f4b8b4844d30a8fc87b4aeef9b5bf0035a757f855dc509291ea9829b149da"
+        "fingerprint": "fe98b4409f369be1f17a213f6acab87c3bc94c804fcedf0ad503d9b57da0f80b"
       },
       {
-        "id": "benefit-centre-scs-177195",
+        "id": "g2-lwoloe",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "03fb972870e971df97a2744d3433acbb8a71ab938cae9005a8a930bfc2bc7168"
+      },
+      {
+        "id": "g2-1eedzvc",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f81fbb2c773f7ba8db2f5deb84ab21761b89b3f6ad2685489ca249631b6e5f44"
+      },
+      {
+        "id": "g2-139f2p8",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
             "code": "upstream-validity-review",
@@ -11107,47 +11173,14 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "e615e82e7b047290f121a9a0e68b8e0b855376a98bb9c00d6e9775b7b448a165"
+        "fingerprint": "d51eaab504784123cb0aecdd9ce4b4661eb0a73e26cb2d01a935764f25611ba7"
       },
       {
-        "id": "g2-59z905",
+        "id": "g2-1xy2c8b",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "stored-end-past",
-            "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "02a64bf54259712880e31cd0f1deee69ccdd304ec8651d2ce77bef998976ca7c"
-      },
-      {
-        "id": "benefit-centre-scs-192033",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
           },
           {
             "code": "upstream-validity-review",
@@ -11161,22 +11194,18 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "f13af721439a3c2763a020fd7b9c3fe1e9af424b5c91d50e6cd72414c7563b64"
+        "fingerprint": "f9b90b41363d61ea201c19ce5028f35b40ae5e206c2eb358b0fbd88909a5117e"
       },
       {
-        "id": "benefit-centre-scs-174850",
+        "id": "social-food-review-1p8l5eh",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
           },
           {
             "code": "map-incomplete",
@@ -11190,7 +11219,104 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "755ab90f7744e1b2cfe6743ca72bc3b92e68ae57dae81ce2bcc8f31351496c88"
+        "fingerprint": "7530bcd0c331f61e9ea87f971ff405c2ed221e9f04e88dff28824dabcb11e468"
+      },
+      {
+        "id": "instagram-ai-cb58c9a990f7",
+        "issues": [
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "ad83affe5a4a927e45f53878a096daf5e326ef657dc91d1dbd7d221418450263"
+      },
+      {
+        "id": "meta-ad-1926608025173169",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "5f8daf00cfb246073cb1c78b237ffd5571d92d1e86a0046b7fb0e059a7a09211"
+      },
+      {
+        "id": "meta-ig-18120259154333142",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "e016de4ea7716fcafc3c29b3596930e46b5a7d43a8ef850a58b1b86a4b1d39ef"
+      },
+      {
+        "id": "meta-ig-18509617594098216",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "80c5ed5fdeb04b1ae6d51b18f75883df8f22bd350d35ac08831788d53fe0d3f0"
+      },
+      {
+        "id": "merchant-web-a27f16dfa6f3fea6c3f6",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f57be2ab4dece25ec81ac0e872a427ad397dc5efc70940d54006844a5a0c3d07"
       },
       {
         "id": "gs-637845",
@@ -11217,94 +11343,6 @@
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
         "fingerprint": "3f813fc13944021818d1cadce15c1adb4547807767168af3152f69fb407f6ba9"
-      },
-      {
-        "id": "meta-ig-18107665610381386",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "a0d9726cddcd59b426b3a80bd6b6e533e7ea5feeb6662ac31f5076b87670f79f"
-      },
-      {
-        "id": "meta-ig-18082804361772890",
-        "issues": [
-          {
-            "code": "missing-merchant",
-            "label": "Tatsaechlichen Anbieter bestaetigen."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "94d1b03b2e4c53265b8e441c63630197fe9058b6438ee664b7343e4d340e518a"
-      },
-      {
-        "id": "gs-638102",
-        "issues": [
-          {
-            "code": "stored-end-past",
-            "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "5a7cb752df0e26e92a6e5febf4e4d074e93dd03a949f7feda686c905633ce5e6"
-      },
-      {
-        "id": "gs-638003",
-        "issues": [
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "a454e59d1157ad32caeebb29861edb0f7a76cafdf969d194c87b04ae72a90dcb"
       },
       {
         "id": "g2-1oh3uj8",
@@ -11399,6 +11437,223 @@
         "fingerprint": "4c0353deea7de2d4ec6e64f51a7bc76c7a0a0570612d7bb2ee106305f78e64e4"
       },
       {
+        "id": "g2-xcz4i0",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "ddc21e415bfa7d7ca4e685bbb31050d399297dea4e7a5adee1391254b387c13f"
+      },
+      {
+        "id": "gs-638102",
+        "issues": [
+          {
+            "code": "stored-end-past",
+            "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "5a7cb752df0e26e92a6e5febf4e4d074e93dd03a949f7feda686c905633ce5e6"
+      },
+      {
+        "id": "gs-638003",
+        "issues": [
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "a454e59d1157ad32caeebb29861edb0f7a76cafdf969d194c87b04ae72a90dcb"
+      },
+      {
+        "id": "merchant-web-475e376eda43827d36ca",
+        "issues": [
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "10828d12978eab36e94ce778c4ed927f6980da21bc09b9a77c16e8bcb336892e"
+      },
+      {
+        "id": "benefit-centre-donauzentrum-128977",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "359d6a48508b178a5d747f60eb3c5473b50addd73730435e48e58eda2c242b56"
+      },
+      {
+        "id": "benefit-centre-donauzentrum-128965",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "b23a55ffcb6f7a8f5754e4d9b41703bd178d89193e2b66bddd834b4552b2aafd"
+      },
+      {
+        "id": "benefit-centre-donauzentrum-131429",
+        "issues": [
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f706910ec5e56794597adbb38aeaa753299e69fda452520d11c282a8daaf1437"
+      },
+      {
+        "id": "g2-59z905",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "stored-end-past",
+            "label": "Gespeichertes Ende liegt zurueck; Quelle vor Entfernung pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "02a64bf54259712880e31cd0f1deee69ccdd304ec8651d2ce77bef998976ca7c"
+      },
+      {
+        "id": "benefit-centre-donauzentrum-205270",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "af04aacd5af7e7e29c05b10867fd36ecf2b1537a9125d4616eda554d202bf17b"
+      },
+      {
         "id": "g2-1tthexk",
         "issues": [
           {
@@ -11470,15 +11725,11 @@
         "fingerprint": "df78de1bc8289df1ac94dc8223d63be0e4e6daac6a3a3fcf345fb0a1a6bc8f35"
       },
       {
-        "id": "g2-xcz4i0",
+        "id": "g2-vfbuki",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
             "code": "source-blocked",
@@ -11489,6 +11740,10 @@
             "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
           },
           {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
             "code": "evidence-missing",
             "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
@@ -11496,7 +11751,7 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "ddc21e415bfa7d7ca4e685bbb31050d399297dea4e7a5adee1391254b387c13f"
+        "fingerprint": "f30a984397b700bd8356f6a32363f3f0988b851f5e44e7b58c98c837c2669b25"
       },
       {
         "id": "g2-148hwag",
@@ -11528,11 +11783,15 @@
         "fingerprint": "e047b5d75924518082f92695770036e2c5641f8ee0448f09ad07f042ad52fc8a"
       },
       {
-        "id": "benefit-centre-donauzentrum-128977",
+        "id": "meta-ig-17925304425240905",
         "issues": [
           {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
           },
           {
             "code": "upstream-validity-review",
@@ -11541,41 +11800,33 @@
           {
             "code": "map-incomplete",
             "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "359d6a48508b178a5d747f60eb3c5473b50addd73730435e48e58eda2c242b56"
+        "fingerprint": "85b001d6909329dd77baa265d844c9ac3e15e211bfb37c18904e89e6542ee6a6"
       },
       {
-        "id": "benefit-centre-donauzentrum-128965",
+        "id": "social-food-review-1mikyey",
         "issues": [
           {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
           },
           {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
           },
           {
             "code": "map-incomplete",
             "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "b23a55ffcb6f7a8f5754e4d9b41703bd178d89193e2b66bddd834b4552b2aafd"
+        "fingerprint": "d87f9c559cf336fe2bfbbeac89fdd06df42fa2e7bf0b2188747d495fff6f3a81"
       },
       {
         "id": "fc4g-115tvse",
@@ -11645,8 +11896,12 @@
         "fingerprint": "01c95fa115e7346ff20a86e7297c28163e08e5f097d7119322ab6ec28e320143"
       },
       {
-        "id": "benefit-centre-donauzentrum-131429",
+        "id": "meta-ig-18202106392389104",
         "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
           {
             "code": "source-blocked",
             "label": "Bestehende Quellensperre bleibt wirksam."
@@ -11658,37 +11913,12 @@
           {
             "code": "map-incomplete",
             "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
           }
         ],
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "f706910ec5e56794597adbb38aeaa753299e69fda452520d11c282a8daaf1437"
-      },
-      {
-        "id": "social-food-review-1mikyey",
-        "issues": [
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "d87f9c559cf336fe2bfbbeac89fdd06df42fa2e7bf0b2188747d495fff6f3a81"
+        "fingerprint": "206f4b8b4844d30a8fc87b4aeef9b5bf0035a757f855dc509291ea9829b149da"
       },
       {
         "id": "fc4g-afh9zx",
@@ -11720,15 +11950,304 @@
         "fingerprint": "b294af133fa2d4e1333ebcdecb3bb280d9c34d4e6bc31168f2e28ef10a1dfcdc"
       },
       {
-        "id": "benefit-centre-donauzentrum-205270",
+        "id": "g2-93n04l",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
+            "code": "missing-conditions",
+            "label": "Beschreibung und Einloesebedingungen fehlen."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
             "code": "source-blocked",
             "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "d4b39b74eaedf639a081e68e817c861959ed85fe0170e80094360d4ac9defd32"
+      },
+      {
+        "id": "meta-ig-18107665610381386",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "a0d9726cddcd59b426b3a80bd6b6e533e7ea5feeb6662ac31f5076b87670f79f"
+      },
+      {
+        "id": "meta-ig-18082804361772890",
+        "issues": [
+          {
+            "code": "missing-merchant",
+            "label": "Tatsaechlichen Anbieter bestaetigen."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "94d1b03b2e4c53265b8e441c63630197fe9058b6438ee664b7343e4d340e518a"
+      },
+      {
+        "id": "g2-12dzbps",
+        "issues": [
+          {
+            "code": "missing-conditions",
+            "label": "Beschreibung und Einloesebedingungen fehlen."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "a358d864412ebb5101c420fa496a1a5c1905caabe9ac10e8b2f43ea591631268"
+      },
+      {
+        "id": "instagram-ai-a1f3cb097992",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f04f64aa842e67ab3e9c203c55c17d8416fe89ca9cf22a8059fc79c6c07316e8"
+      },
+      {
+        "id": "instagram-ai-ae62887e571d",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "1c6c687ffbf5073c6ff8f2d2d26dc52eae1b9e3e83a100e6b0c7a3cdff44cddd"
+      },
+      {
+        "id": "social-food-review-npcxxg",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "bd85fc9de2e9a6d301bc0dbca68f4ebf06291e248fded39a7b8b9f43383a2797"
+      },
+      {
+        "id": "gs-357896",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "87044cd6508d812ddb400cf9bb08ca05cbc3ff4bcbe90d44600563bace5e17e7"
+      },
+      {
+        "id": "gs-422583",
+        "issues": [
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "6046e02c02a913eba771e47b359a8d15c727ca6f8b7967c78b4078c2e1513297"
+      },
+      {
+        "id": "meta-ig-18666286165039665",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "728b540e5940a38a8dbfbbd261ac45e6802f4896c267693a17a186f659b9dee0"
+      },
+      {
+        "id": "social-food-review-1dwamlw",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "36f29a05306d46ad19d53a8bb037c730396e6b417443237d9c57541ef6aab3e4"
+      },
+      {
+        "id": "meta-ad-1721169426400208",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "64b35910d9b4d6d7afad26f53f31bf9414cb0f60b94f25146a2d35c0279d0167"
+      },
+      {
+        "id": "g2-kvanck",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "5a18f7ffcfb23df74377c35072014acc7558b24404b4eea0d471e894668cb2b9"
+      },
+      {
+        "id": "g2-1nxg6wf",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
           },
           {
             "code": "upstream-validity-review",
@@ -11742,7 +12261,408 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "af04aacd5af7e7e29c05b10867fd36ecf2b1537a9125d4616eda554d202bf17b"
+        "fingerprint": "77022d7f11ef9120fc36cb1c82754e4f3b5e074438428402932033278a13451a"
+      },
+      {
+        "id": "g2-1snneyx",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "b026380ea8b0c50bb9e8e4bcf787f430ab8bc6486dec17fa600a3ab88ef3ec00"
+      },
+      {
+        "id": "g2-151o1bx",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "294f070853ab201a8122e2e5cdde93faaeb0030916ca95c42b450cbecf3d8ea6"
+      },
+      {
+        "id": "g2-1l12bej",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "d74854899e6abb0b2c6b81bec81ef2507925ec406a6711df42c447aba710136a"
+      },
+      {
+        "id": "g2-mpnlvl",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "a161180ed526d018e2e00206b7a4c569cf630f35cc5f147a765f6e815b2a5580"
+      },
+      {
+        "id": "g2-zzbf58",
+        "issues": [
+          {
+            "code": "product-unspecified",
+            "label": "Titel nennt nur den Vorteil, nicht das konkrete Produkt oder die Leistung."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "9058289782e6306cd02ecfa33ea82be059b7ae2736f895bc86286cd6ffba931e"
+      },
+      {
+        "id": "meta-ig-17921945232561172",
+        "issues": [
+          {
+            "code": "missing-merchant",
+            "label": "Tatsaechlichen Anbieter bestaetigen."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "859207a20b7ffb93d5e1528369ee58be7a4de8498fe367432fc39ce7ca113f7c"
+      },
+      {
+        "id": "meta-ig-18136172491828607",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "6aa747bfbf9d42c898f75ec0c7ce0eed2243c1ad54e6ff398a8a542885ab5f93"
+      },
+      {
+        "id": "instagram-ai-4a43ef401c67",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "3359039f0517552dce5cb52169e77ae56bc354515f677bd9810ee4b1b9f51c46"
+      },
+      {
+        "id": "g2-wfpwxv",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "b33b58d319e51d46680f7e5d34cf8de7da7122bdbeb20cb72cb16102a0612640"
+      },
+      {
+        "id": "fc4g-cbykhq",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "4504782fecd6ab88892a6729ce8518e096dcabff9c45e19a8203d9a0b7c3737f"
+      },
+      {
+        "id": "fc4g-1x4oh1d",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f380f1ad00865b352ec419c82e9776cb16e324a5e98e0aa6b7b0ca7cd55e4df9"
+      },
+      {
+        "id": "fc4g-1jtp5e0",
+        "issues": [
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "e9e8d6c57dc118631a1c29afdc7dec45fe151965f318ea7615120aaf38a4dab9"
+      },
+      {
+        "id": "meta-ig-17923584765544045",
+        "issues": [
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "38c5728db6cdd93e3b35b162bdb4ad2d722619157f47f2dee136fe5890fdb7a5"
+      },
+      {
+        "id": "meta-ig-18662204902006136",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "affe04afe7335a9611666e10af9385ff781480c84eca243b2ab5aa5ad5358ae2"
+      },
+      {
+        "id": "meta-ig-17984126505169972",
+        "issues": [
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "4729cb3e7bb3e0a215adf4c3832483d2cfca0e2f07483b0ff9625e7fd7b49c4b"
+      },
+      {
+        "id": "meta-ig-18179692369499658",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "period-unconfirmed",
+            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "45e72ec6ec7c331c9099a35d370209387e2267e9fe06b11115da2d79829cafb6"
+      },
+      {
+        "id": "meta-ig-18123126179042867",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "missing-merchant",
+            "label": "Tatsaechlichen Anbieter bestaetigen."
+          },
+          {
+            "code": "invalid-date",
+            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "59d69f04f5adfae4ebe6587a82d9cf38afd54bb625cf78c9a0c1cebe3de8e4fc"
       },
       {
         "id": "social-food-review-koqika",
@@ -11885,7 +12805,7 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "66ff33a8e99a7da51797ee1fdecc33964ac74f5f2a68aa00063601f439451e72"
+        "fingerprint": "fc7325b9a5c91c3663a34790b4ed719e4bef0c6e7eb6336d9ed03b2b2eeef1a2"
       },
       {
         "id": "meta-ig-17957670402345981",
@@ -12058,452 +12978,7 @@
         "fingerprint": "f87a6e1df09a93bbc8bedaf2ef4209f847aff5e1e6fd7a4e3d2bdc393f9c5ac1"
       },
       {
-        "id": "merchant-web-475e376eda43827d36ca",
-        "issues": [
-          {
-            "code": "source-blocked",
-            "label": "Bestehende Quellensperre bleibt wirksam."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "10828d12978eab36e94ce778c4ed927f6980da21bc09b9a77c16e8bcb336892e"
-      },
-      {
-        "id": "merchant-web-a27f16dfa6f3fea6c3f6",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "f57be2ab4dece25ec81ac0e872a427ad397dc5efc70940d54006844a5a0c3d07"
-      },
-      {
-        "id": "instagram-ai-cb58c9a990f7",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "ad83affe5a4a927e45f53878a096daf5e326ef657dc91d1dbd7d221418450263"
-      },
-      {
-        "id": "meta-ad-1926608025173169",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "5f8daf00cfb246073cb1c78b237ffd5571d92d1e86a0046b7fb0e059a7a09211"
-      },
-      {
-        "id": "meta-ig-18120259154333142",
-        "issues": [
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "e016de4ea7716fcafc3c29b3596930e46b5a7d43a8ef850a58b1b86a4b1d39ef"
-      },
-      {
-        "id": "meta-ig-18509617594098216",
-        "issues": [
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "80c5ed5fdeb04b1ae6d51b18f75883df8f22bd350d35ac08831788d53fe0d3f0"
-      },
-      {
-        "id": "social-food-review-1p8l5eh",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "7530bcd0c331f61e9ea87f971ff405c2ed221e9f04e88dff28824dabcb11e468"
-      },
-      {
-        "id": "meta-ig-18208800328333051",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "b69864b96c7565b7dadf925e904da5cd5d8d58b966e400cbfc86e04dc0f4886f"
-      },
-      {
-        "id": "g2-1hfc8ii",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "fe98b4409f369be1f17a213f6acab87c3bc94c804fcedf0ad503d9b57da0f80b"
-      },
-      {
-        "id": "g2-lwoloe",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "03fb972870e971df97a2744d3433acbb8a71ab938cae9005a8a930bfc2bc7168"
-      },
-      {
-        "id": "g2-1eedzvc",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "f81fbb2c773f7ba8db2f5deb84ab21761b89b3f6ad2685489ca249631b6e5f44"
-      },
-      {
-        "id": "g2-139f2p8",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "d51eaab504784123cb0aecdd9ce4b4661eb0a73e26cb2d01a935764f25611ba7"
-      },
-      {
-        "id": "g2-1xy2c8b",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "f9b90b41363d61ea201c19ce5028f35b40ae5e206c2eb358b0fbd88909a5117e"
-      },
-      {
-        "id": "power-food-9e109bce4885",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "04ceeb0d416a8c2a86289cdd64dd6b47ffaafdd0f13700f2808e48e3b09d2477"
-      },
-      {
-        "id": "fc4g-1md4159",
-        "issues": [
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "9226840d535b0e5457d1e2cb411db79b609eece0fa88d6481cc0984604ca675c"
-      },
-      {
-        "id": "fc4g-awvtr3",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "period-unconfirmed",
-            "label": "Aktionszeitraum oder dauerhafte Gueltigkeit pruefen."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "12f31bdbc3ff2c3ce1e51a8d50f7c2c8aff292cba0dcdbaf6440bc45a237310a"
-      },
-      {
-        "id": "meta-ig-18039730868666174",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "4f46b8ce6d8f24db2eeae652f09a43e9f5383c581992b5d5a96ba2914070cd28"
-      },
-      {
-        "id": "meta-ig-18004577649022994",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "7ccc518247841ce321e5669af94418a80493c6ab4492ef161afe5911f681cdd1"
-      },
-      {
-        "id": "meta-ig-18132945754883975",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "6bccc433ade83eb3217bfa6de6046079d9fb767fd3caf51b3d3eaed8d705bd88"
-      },
-      {
-        "id": "instagram-ai-792d626de5ae",
-        "issues": [
-          {
-            "code": "upstream-validity-review",
-            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
-          },
-          {
-            "code": "map-incomplete",
-            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "b75ec62463e1aff2e770fa94d324ef6beff6cc696c67fb931f19ebf833e290b7"
-      },
-      {
-        "id": "social-food-review-8g6b1a",
-        "issues": [
-          {
-            "code": "long-title",
-            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
-          },
-          {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
-          },
-          {
-            "code": "evidence-missing",
-            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
-          }
-        ],
-        "requiresReview": true,
-        "publicationMode": "human-approval",
-        "automaticPublicationAllowed": false,
-        "fingerprint": "13f36a938ee089d7bfc5b64c361d7500123ad7e2748465d43099dad3d0fe8a53"
-      },
-      {
-        "id": "g2-vfbuki",
+        "id": "benefit-centre-scs-177195",
         "issues": [
           {
             "code": "long-title",
@@ -12529,22 +13004,39 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "f30a984397b700bd8356f6a32363f3f0988b851f5e44e7b58c98c837c2669b25"
+        "fingerprint": "e615e82e7b047290f121a9a0e68b8e0b855376a98bb9c00d6e9775b7b448a165"
       },
       {
-        "id": "g2-93n04l",
+        "id": "benefit-centre-scs-192033",
         "issues": [
           {
             "code": "long-title",
             "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
-            "code": "missing-conditions",
-            "label": "Beschreibung und Einloesebedingungen fehlen."
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
           },
           {
-            "code": "invalid-date",
-            "label": "Datumsfeld ungueltig; nicht automatisch raten."
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "f13af721439a3c2763a020fd7b9c3fe1e9af424b5c91d50e6cd72414c7563b64"
+      },
+      {
+        "id": "benefit-centre-scs-174850",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
           },
           {
             "code": "source-blocked",
@@ -12566,7 +13058,61 @@
         "requiresReview": true,
         "publicationMode": "human-approval",
         "automaticPublicationAllowed": false,
-        "fingerprint": "d4b39b74eaedf639a081e68e817c861959ed85fe0170e80094360d4ac9defd32"
+        "fingerprint": "755ab90f7744e1b2cfe6743ca72bc3b92e68ae57dae81ce2bcc8f31351496c88"
+      },
+      {
+        "id": "meta-ig-17958220167361032",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "e2c9b14b3243bac79dccd45a12147013f5a700dc8fb1272803387c8d2893a4c7"
+      },
+      {
+        "id": "fc4g-tclzyv",
+        "issues": [
+          {
+            "code": "long-title",
+            "label": "Titel lang; Bedingungen erhalten, nicht abschneiden."
+          },
+          {
+            "code": "source-blocked",
+            "label": "Bestehende Quellensperre bleibt wirksam."
+          },
+          {
+            "code": "upstream-validity-review",
+            "label": "Vorhandene Validierungshinweise vor Freigabe erneut pruefen."
+          },
+          {
+            "code": "map-incomplete",
+            "label": "Einloesestandorte sind noch nicht vollstaendig bestaetigt."
+          },
+          {
+            "code": "evidence-missing",
+            "label": "Kein gespeicherter Originaltext fuer automatische Korrektur."
+          }
+        ],
+        "requiresReview": true,
+        "publicationMode": "human-approval",
+        "automaticPublicationAllowed": false,
+        "fingerprint": "4d7c1c2c2664a87e410b9f8aaaf26b8ce9a30bf20288a2c21eb8d6e9acd0f7a3"
       }
     ]
   },
