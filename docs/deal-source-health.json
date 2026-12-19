@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T14:31:38.520Z",
+  "generatedAt": "2026-12-19T14:58:44.540Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-19T14:30:44.066Z",
+      "feedbackUpdatedAt": "2026-12-19T14:56:20.096Z",
       "lastPublicCheck": "2026-12-19T00:57:09.649Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 22,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 514,
-    "uniqueCandidates": 496,
-    "distinctCandidates": 505,
-    "duplicateClusters": 9,
+    "totalCandidates": 511,
+    "uniqueCandidates": 495,
+    "distinctCandidates": 503,
+    "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -648,12 +648,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 60,
-        "totalDeals": 6
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "missionFitScore": 59,
@@ -670,15 +664,21 @@
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 55,
+        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 82,
+        "coverageScore": 81,
         "totalDeals": 106,
-        "fresh1dCount": 15
+        "fresh1dCount": 14
       },
       {
         "sourceKey": "gastro2",
@@ -719,7 +719,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 70,
+        "precisionScore": 68,
         "totalDeals": 6
       },
       {
@@ -769,7 +769,7 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 50,
+        "sourceWeightScore": 48,
         "totalDeals": 6
       }
     ],
@@ -856,7 +856,7 @@
       "uniqueDeals": 99,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 15,
+      "fresh1dCount": 14,
       "fresh7dCount": 96,
       "viennaCount": 88,
       "foodDrinkCount": 67,
@@ -892,7 +892,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 111,
+        "confirmedSlack": 110,
         "confirmedApproved": 14,
         "observedPublic": 8
       },
@@ -954,7 +954,7 @@
       ],
       "healthScore": 65,
       "missionFitScore": 49,
-      "coverageScore": 82,
+      "coverageScore": 81,
       "precisionScore": 63,
       "sourceWeightScore": 63
     },
@@ -1300,9 +1300,9 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-18T14:10:49.820Z",
-        "finishedAt": "2026-12-18T14:11:04.801Z",
-        "observedAt": "2026-12-18T14:11:04.801Z",
+        "startedAt": "2026-12-19T14:55:29.887Z",
+        "finishedAt": "2026-12-19T14:55:47.481Z",
+        "observedAt": "2026-12-19T14:55:47.481Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-joe.json",
         "counts": {
@@ -1313,7 +1313,7 @@
           "acceptedDeals": 9,
           "rejectedDeals": 0
         },
-        "durationMs": 14981,
+        "durationMs": 17594,
         "rejectedByReason": {},
         "errorCount": 3,
         "lastSuccessfulAt": null
@@ -1385,7 +1385,7 @@
       "uniqueDeals": 5,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
-      "fresh1dCount": 3,
+      "fresh1dCount": 2,
       "fresh7dCount": 6,
       "viennaCount": 6,
       "foodDrinkCount": 5,
@@ -1425,7 +1425,7 @@
       },
       "uniqueRate": 0.8,
       "duplicateRate": 0.2,
-      "fresh1dRate": 0.5,
+      "fresh1dRate": 0.3,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0.8,
@@ -1457,10 +1457,10 @@
         "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 50,
-      "missionFitScore": 60,
+      "missionFitScore": 55,
       "coverageScore": 15,
-      "precisionScore": 70,
-      "sourceWeightScore": 50
+      "precisionScore": 68,
+      "sourceWeightScore": 48
     },
     {
       "sourceKey": "firecrawl2",
@@ -2538,82 +2538,6 @@
       "sourceWeightScore": 30
     },
     {
-      "sourceKey": "vienna-promo-radar",
-      "file": "deals-pending-vienna-promo-radar.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Vienna Promo Radar",
-      "totalDeals": 3,
-      "uniqueDeals": 1,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 0,
-      "foodDrinkCount": 1,
-      "promoCount": 3,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
-        "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
-        "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 0.3,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.3,
-      "promoRate": 1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 69.3,
-      "topCategories": [
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "essen",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 39,
-      "coverageScore": 8,
-      "precisionScore": 43,
-      "sourceWeightScore": 30
-    },
-    {
       "sourceKey": "tiktok-browser",
       "file": "deals-pending-tiktok-browser.json",
       "inventoryAvailable": true,
@@ -3422,6 +3346,57 @@
       "sampleTitles": [],
       "lastRun": null,
       "activity": "dormant",
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 0,
+      "topCategories": [],
+      "topTypes": [],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "liefert aktuell 0 Deals"
+      ],
+      "healthScore": 0,
+      "missionFitScore": 0,
+      "coverageScore": 0,
+      "precisionScore": 0,
+      "sourceWeightScore": 0
+    },
+    {
+      "sourceKey": "vienna-promo-radar",
+      "file": "deals-pending-vienna-promo-radar.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Vienna Promo Radar",
+      "totalDeals": 0,
+      "uniqueDeals": 0,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 0,
+      "foodDrinkCount": 0,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [],
+      "lastRun": null,
       "latestRunYield": {
         "scope": null,
         "newDistinct": null,
