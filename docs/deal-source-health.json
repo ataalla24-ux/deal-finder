@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T06:54:50.617Z",
+  "generatedAt": "2026-12-19T07:15:34.193Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-19T06:26:35.996Z",
+      "feedbackUpdatedAt": "2026-12-19T06:56:59.487Z",
       "lastPublicCheck": "2026-12-19T00:57:09.649Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 520,
-    "uniqueCandidates": 501,
-    "distinctCandidates": 510,
+    "totalCandidates": 519,
+    "uniqueCandidates": 500,
+    "distinctCandidates": 509,
     "duplicateClusters": 9,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 66,
-        "totalDeals": 104
-      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -669,7 +663,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 51,
-        "totalDeals": 104
+        "totalDeals": 103
       }
     ],
     "topCoverageSources": [
@@ -677,7 +671,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 83,
-        "totalDeals": 104,
+        "totalDeals": 103,
         "fresh1dCount": 18
       },
       {
@@ -695,18 +689,18 @@
         "fresh1dCount": 37
       },
       {
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 32,
+        "totalDeals": 39,
+        "fresh1dCount": 0
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 32,
         "totalDeals": 31,
         "fresh1dCount": 14
-      },
-      {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 31,
-        "totalDeals": 39,
-        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -720,7 +714,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 64,
-        "totalDeals": 104
+        "totalDeals": 103
       },
       {
         "sourceKey": "tiktok-browser",
@@ -745,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 64,
-        "totalDeals": 104
+        "sourceWeightScore": 53,
+        "totalDeals": 103
       },
       {
         "sourceKey": "tiktok",
@@ -840,6 +834,7 @@
       "completedWithErrors": [
         "joe",
         "power",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -847,115 +842,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 104,
-      "uniqueDeals": 97,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 18,
-      "fresh7dCount": 93,
-      "viennaCount": 88,
-      "foodDrinkCount": 65,
-      "promoCount": 57,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🥙 Hühnerkebab + Getränk deiner Wahl um nur 6,50 €",
-        "🍽️ Ab 2 Personen ✨ 3 Gänge um 52 € oder 5 Gänge um 72 € pro Person Für lange Gespräche, besondere Geschmacksmomente und einen Abend, der ge",
-        "Hier gibt’s jeden Tag ein wechselndes Mittagsmenü inklusive Suppe um nur 9,90 €"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-19T05:55:12.636Z",
-        "finishedAt": "2026-12-19T06:22:40.842Z",
-        "observedAt": "2026-12-19T06:22:40.842Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3338,
-          "freshlyVerified": 23,
-          "retained": 81,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-19T06:22:40.842Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 107,
-        "confirmedApproved": 11,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 49
-        },
-        {
-          "value": "shopping",
-          "count": 28
-        },
-        {
-          "value": "kaffee",
-          "count": 12
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 57
-        },
-        {
-          "value": "gratis",
-          "count": 42
-        },
-        {
-          "value": "freebie",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [],
-      "healthScore": 66,
-      "missionFitScore": 51,
-      "coverageScore": 83,
-      "precisionScore": 64,
-      "sourceWeightScore": 64
-    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1421,7 +1307,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 7,
+        "confirmedSlack": 8,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
@@ -1564,6 +1450,118 @@
       "sourceWeightScore": 30
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 103,
+      "uniqueDeals": 96,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 18,
+      "fresh7dCount": 93,
+      "viennaCount": 87,
+      "foodDrinkCount": 65,
+      "promoCount": 56,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥙 Hühnerkebab + Getränk deiner Wahl um nur 6,50 €",
+        "🍽️ Ab 2 Personen ✨ 3 Gänge um 52 € oder 5 Gänge um 72 € pro Person Für lange Gespräche, besondere Geschmacksmomente und einen Abend, der ge",
+        "Hier gibt’s jeden Tag ein wechselndes Mittagsmenü inklusive Suppe um nur 9,90 €"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-19T07:02:05.596Z",
+        "finishedAt": "2026-12-19T07:14:13.354Z",
+        "observedAt": "2026-12-19T07:14:13.354Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 2007,
+          "freshlyVerified": 0,
+          "retained": 103,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-19T06:22:40.842Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 107,
+        "confirmedApproved": 11,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 49
+        },
+        {
+          "value": "shopping",
+          "count": 27
+        },
+        {
+          "value": "kaffee",
+          "count": 12
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "supermarkt",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 57
+        },
+        {
+          "value": "gratis",
+          "count": 41
+        },
+        {
+          "value": "freebie",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "letzter Lauf enthält nur übernommene Kandidaten",
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 51,
+      "coverageScore": 83,
+      "precisionScore": 64,
+      "sourceWeightScore": 53
+    },
+    {
       "sourceKey": "power",
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
@@ -1674,7 +1672,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 31,
+      "coverageScore": 32,
       "precisionScore": 50,
       "sourceWeightScore": 37
     },
@@ -1837,7 +1835,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 26,
+      "coverageScore": 27,
       "precisionScore": 35,
       "sourceWeightScore": 28
     },
