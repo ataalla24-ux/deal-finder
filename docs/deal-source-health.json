@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:25:02.202Z",
+  "generatedAt": "2026-12-19T10:38:59.977Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-19T10:19:04.050Z",
+      "feedbackUpdatedAt": "2026-12-19T10:27:34.884Z",
       "lastPublicCheck": "2026-12-19T00:57:09.649Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 22,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 524,
-    "uniqueCandidates": 508,
-    "distinctCandidates": 516,
+    "totalCandidates": 523,
+    "uniqueCandidates": 507,
+    "distinctCandidates": 515,
     "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 66,
+        "totalDeals": 110
+      },
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
@@ -671,7 +677,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 83,
-        "totalDeals": 111,
+        "totalDeals": 110,
         "fresh1dCount": 18
       },
       {
@@ -689,18 +695,18 @@
         "fresh1dCount": 37
       },
       {
+        "sourceKey": "member-benefits",
+        "sourceLabel": "Member Benefits",
+        "coverageScore": 31,
+        "totalDeals": 31,
+        "fresh1dCount": 14
+      },
+      {
         "sourceKey": "power",
         "sourceLabel": "Power Scraper",
         "coverageScore": 30,
         "totalDeals": 39,
         "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "member-benefits",
-        "sourceLabel": "Member Benefits",
-        "coverageScore": 30,
-        "totalDeals": 31,
-        "fresh1dCount": 14
       }
     ],
     "topPrecisionSources": [
@@ -720,7 +726,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 64,
-        "totalDeals": 111
+        "totalDeals": 110
       },
       {
         "sourceKey": "tiktok-browser",
@@ -739,8 +745,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 60,
-        "totalDeals": 111
+        "sourceWeightScore": 64,
+        "totalDeals": 110
       },
       {
         "sourceKey": "tiktok",
@@ -834,7 +840,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -842,6 +847,115 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 110,
+      "uniqueDeals": 104,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 18,
+      "fresh7dCount": 100,
+      "viennaCount": 93,
+      "foodDrinkCount": 69,
+      "promoCount": 58,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember",
+        "☀️⛳ Perfektes Wetter für eine Runde Minigolf bei STROKE: 18 Bahnen, so viele Runden ihr wollt, und Kaffee oder Tee im Dome gibt's gratis daz",
+        "15 % Rabatt für FH Technikum Wien Studierende bis Ende Dezember"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-19T10:25:30.129Z",
+        "finishedAt": "2026-12-19T10:37:27.411Z",
+        "observedAt": "2026-12-19T10:37:27.411Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3413,
+          "freshlyVerified": 9,
+          "retained": 101,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-19T10:37:27.411Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 110,
+        "confirmedApproved": 14,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 53
+        },
+        {
+          "value": "shopping",
+          "count": 30
+        },
+        {
+          "value": "kaffee",
+          "count": 12
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 62
+        },
+        {
+          "value": "gratis",
+          "count": 42
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [],
+      "healthScore": 66,
+      "missionFitScore": 51,
+      "coverageScore": 83,
+      "precisionScore": 64,
+      "sourceWeightScore": 64
+    },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
@@ -1160,117 +1274,6 @@
       "coverageScore": 27,
       "precisionScore": 46,
       "sourceWeightScore": 44
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 111,
-      "uniqueDeals": 105,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 18,
-      "fresh7dCount": 101,
-      "viennaCount": 94,
-      "foodDrinkCount": 70,
-      "promoCount": 58,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "15% bei burgerbrothers20 für FH Technikum Wien Studierende bis Ende Dezember",
-        "☀️⛳ Perfektes Wetter für eine Runde Minigolf bei STROKE: 18 Bahnen, so viele Runden ihr wollt, und Kaffee oder Tee im Dome gibt's gratis daz",
-        "15 % Rabatt für FH Technikum Wien Studierende bis Ende Dezember"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-19T09:10:08.947Z",
-        "finishedAt": "2026-12-19T09:25:04.543Z",
-        "observedAt": "2026-12-19T09:25:04.543Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1698,
-          "freshlyVerified": 10,
-          "retained": 101,
-          "newCollectorIds": 3
-        },
-        "lastSuccessfulAt": "2026-12-19T06:22:40.842Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 2,
-        "currentVienna": null,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 111,
-        "confirmedApproved": 14,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.8,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 53
-        },
-        {
-          "value": "shopping",
-          "count": 30
-        },
-        {
-          "value": "kaffee",
-          "count": 12
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        },
-        {
-          "value": "supermarkt",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 63
-        },
-        {
-          "value": "gratis",
-          "count": 42
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 51,
-      "coverageScore": 83,
-      "precisionScore": 64,
-      "sourceWeightScore": 60
     },
     {
       "sourceKey": "joe",
@@ -2058,7 +2061,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 30,
+      "coverageScore": 31,
       "precisionScore": 38,
       "sourceWeightScore": 32
     },
