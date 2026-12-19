@@ -1,14 +1,22 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-18T16:46:50.681Z",
-  "beforeCount": 89,
-  "afterCount": 89,
+  "checkedAt": "2026-12-19T00:54:13.240Z",
+  "beforeCount": 87,
+  "afterCount": 87,
   "hidden": [],
   "corrected": [],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
+    },
+    {
+      "id": "instagram-ai-611b93513908",
+      "reason": "source-year-or-end-not-confirmed"
+    },
+    {
+      "id": "benefit-drei-plus-bc992fd55c290e1f",
+      "reason": "source-year-or-end-not-confirmed"
     },
     {
       "id": "power-0aa5d59bb565",
@@ -40,17 +48,24 @@
         "title",
         "description"
       ]
+    },
+    {
+      "id": "g2-1hlgnly",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "title"
+      ]
     }
   ],
   "newHides": 0,
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 89,
+    "assessedCount": 87,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 89,
+    "keptCount": 87,
     "assessments": [
       {
         "id": "power-0aa5d59bb565",
@@ -119,6 +134,12 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
+      },
+      {
         "id": "merchant-web-c56b9973b478dae84a34",
         "eligible": false,
         "action": "retained",
@@ -179,12 +200,6 @@
         "reason": "missing-or-conflicting-explicit-end"
       },
       {
-        "id": "meta-ig-18106761872167127",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "instagram-ai-63a9e99b112b",
         "eligible": false,
         "action": "retained",
@@ -240,12 +255,6 @@
       },
       {
         "id": "meta-ig-17917596060560167",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "community:c359a875-171a-4284-935b-232e4071fa9b",
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
@@ -518,7 +527,7 @@
         "id": "benefit-drei-plus-aekytk",
         "eligible": false,
         "action": "retained",
-        "reason": "not-expired-or-safety-grace"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "benefit-drei-plus-1ivo36q",
@@ -540,12 +549,6 @@
       },
       {
         "id": "b1-s5vhj5",
-        "eligible": false,
-        "action": "retained",
-        "reason": "ongoing-extended-or-uncertain"
-      },
-      {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
         "eligible": false,
         "action": "retained",
         "reason": "ongoing-extended-or-uncertain"
@@ -626,7 +629,7 @@
       "fields": [
         "description"
       ],
-      "reason": "no-safe-patch",
+      "reason": "model-cooldown",
       "nextAttemptAt": "2026-12-19T16:46:50.681Z",
       "lastAttemptAt": "2026-12-18T16:46:50.681Z"
     },
@@ -636,15 +639,34 @@
         "title",
         "description"
       ],
-      "reason": "not-due",
-      "nextAttemptAt": "2026-12-18T22:48:54.851Z",
-      "lastAttemptAt": "2026-12-17T22:48:54.851Z"
+      "reason": "no-safe-patch",
+      "nextAttemptAt": "2026-12-20T00:54:13.240Z",
+      "lastAttemptAt": "2026-12-19T00:54:13.240Z",
+      "lastTitleDecision": {
+        "primary": "missing-title",
+        "shorter": "no-distinct-shorter-draft",
+        "stage": "editor"
+      },
+      "titleDecision": {
+        "stage": "editor",
+        "primary": "missing-title",
+        "shorter": "no-distinct-shorter-draft"
+      }
+    },
+    {
+      "id": "g2-1hlgnly",
+      "fields": [
+        "title"
+      ],
+      "reason": "source-unavailable",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-02T06:03:40.306Z"
     }
   ],
   "titleAudit": {
-    "checked": 89,
-    "clear": 85,
-    "flagged": 4,
+    "checked": 87,
+    "clear": 82,
+    "flagged": 5,
     "protected": 1,
     "issues": [
       {
@@ -655,7 +677,7 @@
       {
         "id": "meta-ig-17971980297233407",
         "issue": "needs-grounded-title-review",
-        "status": "not-due"
+        "status": "no-safe-patch"
       },
       {
         "id": "g2-ofa4nm",
@@ -666,6 +688,11 @@
         "id": "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
         "issue": "title-too-long",
         "status": "protected-fields"
+      },
+      {
+        "id": "g2-1hlgnly",
+        "issue": "needs-grounded-title-review",
+        "status": "source-unavailable"
       }
     ]
   }
