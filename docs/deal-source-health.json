@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T05:46:50.968Z",
+  "generatedAt": "2026-12-19T05:57:04.594Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 526,
-    "uniqueCandidates": 507,
-    "distinctCandidates": 516,
+    "totalCandidates": 521,
+    "uniqueCandidates": 502,
+    "distinctCandidates": 511,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
@@ -689,18 +689,18 @@
         "fresh1dCount": 37
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 34,
-        "totalDeals": 44,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 32,
         "totalDeals": 31,
         "fresh1dCount": 14
+      },
+      {
+        "sourceKey": "power",
+        "sourceLabel": "Power Scraper",
+        "coverageScore": 31,
+        "totalDeals": 39,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -1565,14 +1565,14 @@
       "file": "deals-pending-power.json",
       "inventoryAvailable": true,
       "sourceLabel": "Power Scraper",
-      "totalDeals": 44,
-      "uniqueDeals": 44,
+      "totalDeals": 39,
+      "uniqueDeals": 39,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
       "fresh7dCount": 0,
-      "viennaCount": 14,
-      "foodDrinkCount": 33,
+      "viennaCount": 10,
+      "foodDrinkCount": 30,
       "promoCount": 16,
       "missingUrlCount": 0,
       "sampleTitles": [
@@ -1583,20 +1583,20 @@
       "lastRun": {
         "status": "completed-with-errors",
         "outcome": "partial",
-        "startedAt": "2026-12-18T14:25:29.855Z",
-        "finishedAt": "2026-12-18T14:25:54.303Z",
-        "observedAt": "2026-12-18T14:25:54.303Z",
+        "startedAt": "2026-12-19T05:55:41.349Z",
+        "finishedAt": "2026-12-19T05:56:07.799Z",
+        "observedAt": "2026-12-19T05:56:07.799Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-power.json",
         "counts": {
-          "rawCandidates": 44,
-          "normalizedCandidates": 44,
+          "rawCandidates": 39,
+          "normalizedCandidates": 39,
           "verifiedCandidates": 0,
           "previousDeals": 0,
-          "acceptedDeals": 44,
+          "acceptedDeals": 39,
           "rejectedDeals": 0
         },
-        "durationMs": 24448,
+        "durationMs": 26450,
         "rejectedByReason": {},
         "errorCount": 13,
         "lastSuccessfulAt": null
@@ -1622,7 +1622,7 @@
       "foodDrinkRate": 0.8,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 63.2,
+      "averageQualityScore": 62.1,
       "topCategories": [
         {
           "value": "essen",
@@ -1633,22 +1633,22 @@
           "count": 6
         },
         {
-          "value": "trinken",
-          "count": 6
-        },
-        {
           "value": "kaffee",
           "count": 3
         },
         {
           "value": "sport",
           "count": 2
+        },
+        {
+          "value": "trinken",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 33
+          "count": 28
         },
         {
           "value": "gratis",
@@ -1671,9 +1671,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 44,
-      "coverageScore": 34,
+      "coverageScore": 31,
       "precisionScore": 50,
-      "sourceWeightScore": 38
+      "sourceWeightScore": 37
     },
     {
       "sourceKey": "gutscheine",
