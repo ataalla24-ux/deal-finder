@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-19T20:58:20.405Z",
+  "generatedAt": "2026-12-19T21:00:32.333Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-19T14:29:06.299Z",
-        "status": "awaiting-post-cooldown-run",
-        "reason": "search-cooldown",
-        "retryAt": "2026-12-19T19:25:21.130Z",
-        "attempted": 0,
+        "observedAt": "2026-12-19T20:57:52.753Z",
+        "status": "paused",
+        "reason": "search-unavailable",
+        "retryAt": "2026-12-20T20:55:26.207Z",
+        "attempted": 1,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-19T14:29:06.299Z",
+        "observedAt": "2026-12-19T20:57:52.753Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-19T14:29:06.299Z",
+        "observedAt": "2026-12-19T20:57:52.753Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 508,
+    "totalCandidates": 506,
     "uniqueCandidates": 492,
-    "distinctCandidates": 500,
-    "duplicateClusters": 8,
+    "distinctCandidates": 499,
+    "duplicateClusters": 7,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -648,6 +648,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "missionFitScore": 64,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
@@ -664,12 +670,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "missionFitScore": 55,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 53,
-        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -690,7 +690,7 @@
       {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
-        "coverageScore": 45,
+        "coverageScore": 44,
         "totalDeals": 34,
         "fresh1dCount": 34
       },
@@ -719,8 +719,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 66,
-        "totalDeals": 6
+        "precisionScore": 77,
+        "totalDeals": 4
       },
       {
         "sourceKey": "tiktok-browser",
@@ -749,6 +749,12 @@
         "totalDeals": 103
       },
       {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 53,
+        "totalDeals": 4
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
@@ -765,12 +771,6 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 47,
         "totalDeals": 4
-      },
-      {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 47,
-        "totalDeals": 6
       }
     ],
     "topSourcesToFix": [
@@ -853,9 +853,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 103,
-      "uniqueDeals": 96,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 97,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 10,
       "fresh7dCount": 93,
       "viennaCount": 85,
@@ -1381,32 +1381,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 6,
-      "uniqueDeals": 5,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 1,
-      "fresh7dCount": 6,
-      "viennaCount": 6,
-      "foodDrinkCount": 5,
-      "promoCount": 1,
+      "totalDeals": 4,
+      "uniqueDeals": 4,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 4,
+      "viennaCount": 4,
+      "foodDrinkCount": 4,
+      "promoCount": 2,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Mittagsteller für 10,80 €",
         "Mittagsmenü: 8 Chicken Wings mit Beilage für 11,90 €",
-        "Adventbrunch inklusive Getränke um 95 €"
+        "Adventbrunch inklusive Getränke für 95 €",
+        "Sharing-Menü „Winterspaziergang“ ab 52 € pro Person"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-19T14:29:06.299Z",
-        "observedAt": "2026-12-19T14:29:06.299Z",
+        "finishedAt": "2026-12-19T20:57:52.753Z",
+        "observedAt": "2026-12-19T20:57:52.753Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
-          "discoveredCandidates": 20,
-          "acceptedDeals": 6
+          "discoveredCandidates": 18,
+          "acceptedDeals": 4
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1423,29 +1423,25 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 0.8,
-      "duplicateRate": 0.2,
-      "fresh1dRate": 0.2,
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.2,
+      "foodDrinkRate": 1,
+      "promoRate": 0.5,
       "missingUrlRate": 0,
       "averageQualityScore": 96.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 5
-        },
-        {
-          "value": "beauty & wellness",
-          "count": 1
+          "count": 4
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 5
+          "count": 3
         },
         {
           "value": "gratis",
@@ -1454,13 +1450,13 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige klare Gratis-/Promo-Signale"
+        "wenige Deals sind frischer als 1 Tag"
       ],
       "healthScore": 50,
-      "missionFitScore": 53,
-      "coverageScore": 14,
-      "precisionScore": 66,
-      "sourceWeightScore": 47
+      "missionFitScore": 64,
+      "coverageScore": 15,
+      "precisionScore": 77,
+      "sourceWeightScore": 53
     },
     {
       "sourceKey": "firecrawl2",
@@ -1820,7 +1816,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 26,
-      "coverageScore": 45,
+      "coverageScore": 44,
       "precisionScore": 28,
       "sourceWeightScore": 30
     },

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T20:58:24.710Z",
+  "generatedAt": "2026-12-19T21:00:35.276Z",
   "objective": "Maximize manually approved, current Vienna food and drink deals per review minute.",
   "primaryMetric": "uniqueManuallyApprovedFoodOffersPerDay",
   "guardrails": {
@@ -24,7 +24,7 @@
       "collectorAccepted": 182,
       "collectorRejected": 2020,
       "foodDrinkRejected": 804,
-      "mediaAttempted": 1887,
+      "mediaAttempted": 1888,
       "reviewEligible": 5,
       "slackSent": 2267,
       "manuallyApproved": 238,
@@ -32,8 +32,8 @@
       "published": 193
     },
     "sourceCounts": {
-      "meta-instagram": 2184,
-      "instagram-ai": 11,
+      "meta-instagram": 2187,
+      "instagram-ai": 8,
       "tiktok": 7
     },
     "foodLossReasons": {
@@ -164,7 +164,7 @@
     "averageDecisionLatencyMinutes": 7877.8
   },
   "costMetrics": {
-    "mediaTokensThisSnapshot": 71692,
+    "mediaTokensThisSnapshot": 45766,
     "mediaTokensPerManualApproval7d": null,
     "apiCurrencyCostPerApproval": null,
     "note": "Snapshot tokens and seven-day approvals have different windows; no cost ratio is inferred. Actual review effort is not measured by Slack decision latency."
@@ -172,9 +172,9 @@
   "sourceRuns": [
     {
       "source": "instagram-ai",
-      "generatedAt": "2026-12-19T14:29:06.299Z",
-      "discovered": 20,
-      "collectorAccepted": 6,
+      "generatedAt": "2026-12-19T20:57:52.753Z",
+      "discovered": 18,
+      "collectorAccepted": 4,
       "mediaEligible": 0,
       "mediaSelected": 0,
       "mediaAnalyzed": 0,
@@ -185,10 +185,10 @@
       "mediaOutputTokens": 0,
       "mediaTotalTokens": 0,
       "mediaErrors": [],
-      "classifierInputTokens": 44754,
-      "classifierOutputTokens": 26938,
-      "classifierTotalTokens": 71692,
-      "totalAiTokens": 71692
+      "classifierInputTokens": 29679,
+      "classifierOutputTokens": 16087,
+      "classifierTotalTokens": 45766,
+      "totalAiTokens": 45766
     },
     {
       "source": "tiktok",
@@ -252,7 +252,7 @@
     }
   ],
   "observations": {
-    "total": 2371,
+    "total": 2369,
     "uniquePosts": 2202,
     "reviewEligible": 5,
     "reviewSelected": 5
@@ -619,7 +619,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-16T17:58:34.000Z",
-      "ageDays": 3.12,
+      "ageDays": 3.13,
       "rejectionReason": "non-vienna-location",
       "lossCategory": "outside-vienna",
       "collectorScore": null,
@@ -662,7 +662,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-13T14:37:20.000Z",
-      "ageDays": 6.26,
+      "ageDays": 6.27,
       "rejectionReason": "ambiguous-product-validity",
       "lossCategory": "validator-blocked",
       "collectorScore": null,
@@ -1436,7 +1436,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-19T07:54:51.000Z",
-      "ageDays": 0.54,
+      "ageDays": 0.55,
       "rejectionReason": "general-recommendation",
       "lossCategory": "generic-recommendation",
       "collectorScore": null,
@@ -1522,7 +1522,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-18T11:01:40.000Z",
-      "ageDays": 1.41,
+      "ageDays": 1.42,
       "rejectionReason": "missing-vienna-evidence",
       "lossCategory": "missing-vienna-evidence",
       "collectorScore": null,
@@ -1823,7 +1823,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-16T10:33:46.000Z",
-      "ageDays": 3.43,
+      "ageDays": 3.44,
       "rejectionReason": "missing-vienna-evidence",
       "lossCategory": "missing-vienna-evidence",
       "collectorScore": null,
@@ -1995,7 +1995,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-16T15:36:21.000Z",
-      "ageDays": 3.22,
+      "ageDays": 3.23,
       "rejectionReason": "general-recommendation",
       "lossCategory": "generic-recommendation",
       "collectorScore": null,
@@ -2941,7 +2941,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-18T17:02:04.000Z",
-      "ageDays": 1.16,
+      "ageDays": 1.17,
       "rejectionReason": "non-offer-content",
       "lossCategory": "other",
       "collectorScore": null,
@@ -3629,7 +3629,7 @@
       "ownerRole": "",
       "merchantUsername": "",
       "pubDate": "2026-12-16T21:49:59.000Z",
-      "ageDays": 2.96,
+      "ageDays": 2.97,
       "rejectionReason": "no-concrete-offer",
       "lossCategory": "no-concrete-offer",
       "collectorScore": null,
