@@ -1,12 +1,14 @@
 {
-  "generatedAt": "2026-12-19T04:25:41.146Z",
+  "generatedAt": "2026-12-19T04:49:28.077Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 53,
-    "allowed": 0,
-    "blocked": 53,
-    "warnings": 0,
+    "total": 55,
+    "allowed": 1,
+    "blocked": 54,
+    "warnings": 1,
     "reasonCounts": {
+      "älter als 7 Tage (2026-11-30)": 2,
+      "abgelaufen (2026-12-01)": 1,
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "Engagement-Aktion ohne garantierte Gegenleistung": 8,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 2,
@@ -28,16 +30,15 @@
       "älter als 7 Tage (2026-12-03)": 2,
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
+      "älter als 7 Tage": 10,
+      "abgelaufen": 8,
       "sonstiges": 13,
       "kein konkreter Deal": 15,
-      "älter als 7 Tage": 9,
       "ungültige URL": 14,
-      "abgelaufen": 7,
       "ausgeschlossene Quelle": 3,
       "nicht Wien": 10,
       "Gewinnspiel": 6
@@ -74,11 +75,13 @@
         }
       },
       "Firecrawl Gastro #4": {
-        "total": 2,
-        "allowed": 0,
-        "blocked": 2,
-        "warnings": 0,
+        "total": 4,
+        "allowed": 1,
+        "blocked": 3,
+        "warnings": 1,
         "reasonCategoryCounts": {
+          "älter als 7 Tage": 1,
+          "abgelaufen": 1,
           "sonstiges": 2
         }
       },
@@ -188,8 +191,45 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "fc4g-tclzyv",
+      "title": "WESTFIELD CLUB-Angebot: Lord Bacon + Steak Pommes + Getränk um 14,90 € oder 2 CHEESEBURGER’ISTA + Steak Pommes + Getränk um 14,40 € (bis zu 40 % Rabatt)",
+      "brand": "BURGERISTA",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.westfield.com/en/austria/donauzentrum/restaurants/offers/westfield-club-bis-40percent/174849",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "kein Quell-/Post-Datum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "2026-12-31",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
+    {
+      "id": "fc4g-1kpc3ip",
+      "title": "Jede Pizza ist um 3,60 € günstiger.",
+      "brand": "Restaurant zum Schinakl",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.tiktok.com/@freefinderat/video/7713936758089600278",
+      "reasons": [
+        "älter als 7 Tage (2026-11-30)",
+        "abgelaufen (2026-12-01)"
+      ],
+      "warnings": [],
+      "sourceDate": "2026-11-30T12:14:20.000Z",
+      "sourceDateSource": "url.tiktokVideoId",
+      "sourceAgeDays": 19,
+      "expiryDate": "2026-12-01",
+      "expirySource": "deal.expires",
+      "urlStatus": "HTTP 200"
+    },
     {
       "id": "fc4g-5jkav6",
       "title": "Gratis Bäcker-Frühstück nach Registrierung mit E-Mail in der App",
@@ -1207,8 +1247,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-19",
-    "input": 188,
-    "selected": 53,
+    "input": 190,
+    "selected": 55,
     "skipped": 135,
     "counts": {
       "directoryOnly": 132,
@@ -1223,16 +1263,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50443023902",
-    "headSha": "840b3c06fcf12cd200096d9bf02669093d74a39d",
-    "checkoutSha": "840b3c06fcf12cd200096d9bf02669093d74a39d",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "50445249346",
+    "headSha": "32377aced8c605bf5923d29b1f53fc82537b0842",
+    "checkoutSha": "32377aced8c605bf5923d29b1f53fc82537b0842",
+    "triggeringRun": {
+      "runId": "50444424382",
+      "headSha": "8b07cab0ba18b81d0d3bc6dbc23362fa8591ae9f",
+      "event": "workflow_dispatch",
+      "name": "Firecrawl Key 4 - Gastro Discovery",
+      "startedAt": "2026-12-19T04:39:01.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50444424382"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50443023902"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50445249346"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-19T04:25:41.169Z",
+    "checkedAt": "2026-12-19T04:49:29.146Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -1318,7 +1365,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-19T04:25:41.170Z",
+    "checkedAt": "2026-12-19T04:49:29.147Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

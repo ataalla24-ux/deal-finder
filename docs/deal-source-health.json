@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T04:24:51.747Z",
+  "generatedAt": "2026-12-19T04:48:38.549Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-19T03:55:56.831Z",
+      "feedbackUpdatedAt": "2026-12-19T04:26:36.976Z",
       "lastPublicCheck": "2026-12-19T00:57:09.649Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 523,
-    "uniqueCandidates": 506,
-    "distinctCandidates": 514,
+    "totalCandidates": 525,
+    "uniqueCandidates": 508,
+    "distinctCandidates": 516,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -624,8 +624,8 @@
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 54,
-        "totalDeals": 33
+        "healthScore": 52,
+        "totalDeals": 35
       },
       {
         "sourceKey": "wien-combined",
@@ -678,7 +678,7 @@
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 83,
         "totalDeals": 104,
-        "fresh1dCount": 19
+        "fresh1dCount": 18
       },
       {
         "sourceKey": "gastro2",
@@ -761,16 +761,16 @@
         "totalDeals": 87
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "sourceWeightScore": 46,
-        "totalDeals": 33
-      },
-      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "sourceWeightScore": 45,
         "totalDeals": 9
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "sourceWeightScore": 44,
+        "totalDeals": 35
       }
     ],
     "topSourcesToFix": [
@@ -856,7 +856,7 @@
       "uniqueDeals": 98,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 19,
+      "fresh1dCount": 18,
       "fresh7dCount": 94,
       "viennaCount": 88,
       "foodDrinkCount": 65,
@@ -1077,44 +1077,44 @@
       "file": "deals-pending-firecrawl4.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 33,
-      "uniqueDeals": 31,
+      "totalDeals": 35,
+      "uniqueDeals": 33,
       "duplicateDeals": 2,
       "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
       "fresh7dCount": 2,
       "viennaCount": 1,
-      "foodDrinkCount": 33,
-      "promoCount": 16,
+      "foodDrinkCount": 34,
+      "promoCount": 15,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Wedl Genusskarte 100 - Wien",
-        "10 € Rabatt ab einer Konsumation von 40 €",
-        "1+1 Schnitzel gratis: zwei Portionen zum Preis von einer"
+        "Jede Pizza ist um 3,60 € günstiger.",
+        "1+1 Schnitzel gratis: zwei Portionen Schnitzel zum Preis von einer Portion."
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-18T03:54:46.783Z",
-        "finishedAt": "2026-12-18T04:00:03.886Z",
-        "observedAt": "2026-12-18T04:00:03.886Z",
+        "startedAt": "2026-12-19T04:39:47.488Z",
+        "finishedAt": "2026-12-19T04:47:56.370Z",
+        "observedAt": "2026-12-19T04:47:56.370Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl4.json",
         "counts": {
-          "rawCandidates": 14,
-          "normalizedCandidates": 14,
-          "verifiedCandidates": 34,
-          "previousDeals": 31,
-          "acceptedDeals": 34,
-          "rejectedDeals": 8,
+          "rawCandidates": 17,
+          "normalizedCandidates": 17,
+          "verifiedCandidates": 35,
+          "previousDeals": 33,
+          "acceptedDeals": 35,
+          "rejectedDeals": 9,
           "retained": 29
         },
-        "durationMs": 317103,
+        "durationMs": 488882,
         "rejectedByReason": {
-          "post-verification-rejected": 8
+          "post-verification-rejected": 9
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-18T04:00:03.886Z"
+        "lastSuccessfulAt": "2026-12-19T04:47:56.370Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1135,7 +1135,7 @@
       "fresh7dRate": 0.1,
       "viennaRate": 0,
       "foodDrinkRate": 1,
-      "promoRate": 0.5,
+      "promoRate": 0.4,
       "missingUrlRate": 0,
       "averageQualityScore": 64.4,
       "topCategories": [
@@ -1145,13 +1145,17 @@
         },
         {
           "value": "supermarkt",
-          "count": 2
+          "count": 3
+        },
+        {
+          "value": "shopping",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 17
+          "count": 18
         },
         {
           "value": "bogo",
@@ -1163,18 +1167,18 @@
         },
         {
           "value": "gutschein",
-          "count": 2
+          "count": 3
         }
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 54,
-      "missionFitScore": 49,
-      "coverageScore": 27,
-      "precisionScore": 48,
-      "sourceWeightScore": 46
+      "healthScore": 52,
+      "missionFitScore": 46,
+      "coverageScore": 28,
+      "precisionScore": 46,
+      "sourceWeightScore": 44
     },
     {
       "sourceKey": "wien-combined",
