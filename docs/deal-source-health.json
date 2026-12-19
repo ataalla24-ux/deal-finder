@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T09:05:00.769Z",
+  "generatedAt": "2026-12-19T09:07:07.419Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 523,
-    "uniqueCandidates": 507,
-    "distinctCandidates": 515,
+    "totalCandidates": 521,
+    "uniqueCandidates": 505,
+    "distinctCandidates": 513,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -619,7 +619,7 @@
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
-        "totalDeals": 87
+        "totalDeals": 85
       },
       {
         "sourceKey": "firecrawl4",
@@ -677,8 +677,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 57,
-        "totalDeals": 87,
+        "coverageScore": 56,
+        "totalDeals": 85,
         "fresh1dCount": 0
       },
       {
@@ -749,16 +749,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 51,
-        "totalDeals": 87
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 50,
         "totalDeals": 4
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 50,
+        "totalDeals": 85
       },
       {
         "sourceKey": "instagram-ai",
@@ -946,44 +946,44 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 87,
-      "uniqueDeals": 84,
+      "totalDeals": 85,
+      "uniqueDeals": 82,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
       "fresh1dCount": 0,
-      "fresh7dCount": 5,
-      "viennaCount": 2,
-      "foodDrinkCount": 84,
-      "promoCount": 34,
+      "fresh7dCount": 7,
+      "viennaCount": 4,
+      "foodDrinkCount": 83,
+      "promoCount": 37,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Serina Frisch Markt: STARKE ANGEBOTE BEI SERINA FRISCH-MARKT! 🔥 ...",
-        "So schön kann Schenken sein. 🎁✨ Manchmal ist das ...",
-        "1+1 Schnitzel GRATIS: zwei Portionen Schnitzel zum Preis von einer Portion."
+        "Wien: ᐅ 12x Milka Angebote & Aktionen bis",
+        "Lidl",
+        "Waschmittel Angebote & Aktionen bei INTERSPAR"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-18T07:40:25.695Z",
-        "finishedAt": "2026-12-18T07:50:28.567Z",
-        "observedAt": "2026-12-18T07:50:28.567Z",
+        "startedAt": "2026-12-19T08:55:05.854Z",
+        "finishedAt": "2026-12-19T09:06:07.633Z",
+        "observedAt": "2026-12-19T09:06:07.633Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-gastro2.json",
         "counts": {
-          "rawCandidates": 28,
-          "normalizedCandidates": 28,
-          "verifiedCandidates": 87,
-          "previousDeals": 92,
-          "acceptedDeals": 87,
-          "rejectedDeals": 11,
-          "retained": 77
+          "rawCandidates": 29,
+          "normalizedCandidates": 29,
+          "verifiedCandidates": 85,
+          "previousDeals": 87,
+          "acceptedDeals": 85,
+          "rejectedDeals": 10,
+          "retained": 67
         },
-        "durationMs": 602872,
+        "durationMs": 661779,
         "rejectedByReason": {
-          "post-verification-rejected": 11
+          "post-verification-rejected": 10
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-18T07:50:28.567Z"
+        "lastSuccessfulAt": "2026-12-19T09:06:07.633Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1006,23 +1006,19 @@
       "foodDrinkRate": 1,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.8,
+      "averageQualityScore": 64.6,
       "topCategories": [
         {
           "value": "essen",
-          "count": 83
+          "count": 80
+        },
+        {
+          "value": "supermarkt",
+          "count": 3
         },
         {
           "value": "shopping",
           "count": 2
-        },
-        {
-          "value": "fitness",
-          "count": 1
-        },
-        {
-          "value": "kaffee",
-          "count": 1
         }
       ],
       "topTypes": [
@@ -1032,15 +1028,15 @@
         },
         {
           "value": "bogo",
-          "count": 19
+          "count": 18
         },
         {
           "value": "gratis",
-          "count": 8
+          "count": 9
         },
         {
           "value": "gutschein",
-          "count": 4
+          "count": 2
         },
         {
           "value": "freebie",
@@ -1053,9 +1049,9 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 57,
+      "coverageScore": 56,
       "precisionScore": 47,
-      "sourceWeightScore": 51
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "firecrawl4",
