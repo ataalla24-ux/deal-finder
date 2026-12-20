@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T12:51:53.055Z",
+  "checkedAt": "2026-12-20T12:53:49.471Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-19T12:51:53.055Z",
-      "untilExclusive": "2026-12-20T12:51:53.055Z",
+      "from": "2026-12-19T12:53:49.471Z",
+      "untilExclusive": "2026-12-20T12:53:49.471Z",
       "total": {
         "slack": 17,
         "approved": 2,
@@ -105,8 +105,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-06T12:51:53.055Z",
-      "untilExclusive": "2026-12-20T12:51:53.055Z",
+      "from": "2026-12-06T12:53:49.471Z",
+      "untilExclusive": "2026-12-20T12:53:49.471Z",
       "total": {
         "slack": 261,
         "approved": 34,
@@ -260,19 +260,19 @@
     "sourceChecks": {
       "measured": 17,
       "failed": 0,
-      "partial": 6,
+      "partial": 7,
       "stale": 4,
       "zeroDelivery": 0
     },
     "elapsedEndDates": 2,
     "media": {
-      "open": 689,
-      "over24h": 22,
+      "open": 861,
+      "over24h": 196,
       "fresh": true,
-      "postsFetched": 75,
-      "analyzed": 11,
-      "ocr": 11,
-      "cached": 657,
+      "postsFetched": 0,
+      "analyzed": 175,
+      "ocr": 102,
+      "cached": 665,
       "aiCalls": 0,
       "aiAllowed": null,
       "mode": "all-eligible",
@@ -293,33 +293,10 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-20T12:50:58.387Z",
-    "inventoryCandidates": 506,
-    "inventoryDistinct": 495,
+    "observedAt": "2026-12-20T12:52:47.321Z",
+    "inventoryCandidates": 501,
+    "inventoryDistinct": 490,
     "sources": [
-      {
-        "source": "meta-instagram",
-        "label": "Meta Instagram Graph",
-        "observedAt": "2026-12-20T12:26:42.710Z",
-        "startedAt": "2026-12-20T12:24:55.419Z",
-        "finishedAt": "2026-12-20T12:26:42.710Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "freshPostsFetched": 75,
-          "freshlyVerified": 5,
-          "retained": 93,
-          "newCollectorIds": 2
-        },
-        "matched": {
-          "scope": "instagram-graph-against-collector-history",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
-        }
-      },
       {
         "source": "gastro2",
         "label": "Firecrawl Key 1 - Gastro",
@@ -468,6 +445,29 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "meta-instagram",
+        "label": "Meta Instagram Graph",
+        "observedAt": "2026-12-20T12:51:26.805Z",
+        "startedAt": "2026-12-20T12:44:47.979Z",
+        "finishedAt": "2026-12-20T12:51:26.805Z",
+        "outcome": "partial",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "freshPostsFetched": 0,
+          "freshlyVerified": 0,
+          "retained": 93,
+          "newCollectorIds": 0
+        },
+        "matched": {
+          "scope": "instagram-graph-against-collector-history",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -991,8 +991,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-20T12:51:43.638Z",
-    "runId": "50627170907",
+    "observedAt": "2026-12-20T12:53:42.244Z",
+    "runId": "50627475570",
     "checked": 46,
     "sourceValid": 0,
     "blocked": 46,
