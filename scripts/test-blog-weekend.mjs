@@ -195,7 +195,7 @@ const freeEvents = [
 ];
 const concertGuide = load(read('blog/gratis-adventkonzerte-wien.html'));
 assert.equal(concertGuide('main').attr('data-deal-expires'), '2026-12-22T23:59:59+01:00');
-assert.equal(concertGuide('#termine + div tr[data-valid-through]').length, 6);
+assert.equal(concertGuide('#termine + div tr[data-valid-through]').length, 2);
 assert.match(concertGuide('#zaehlkarten').text(), /vorbei/);
 for (const slug of ['gratis-adventkonzerte-wien','silvester-wien-gratis','foodora-60-prozent-rabatt-genuss-wien']) {
   assert.equal(home('.discovery-seasonal a[href="/blog/' + slug + '.html"]').length, 1);
@@ -209,18 +209,23 @@ for (const [slug, expires, photo, terms, source] of freeEvents) {
   assert.equal(eventCard.attr('data-deal-expires'), expires, slug);
   assert.equal(eventCard.find('img').attr('src'), `/assets/blog/photos/${photo}.jpg`);
   assert.equal(event('link[rel="canonical"]').attr('href'), `https://freefinder.at/${file}`);
-  assert.equal(event('.article-body time').attr('datetime'), '2026-12-14');
+  assert.equal(event('.article-body time').attr('datetime'), slug.startsWith('mdw-') ? '2026-12-20' : '2026-12-14');
   assert.ok(event(`a[href="${source}"]`).length, slug);
   assert.match(event('.article-body').text(), terms);
   assert.equal(concertGuide(`a[href="${slug}.html"]`).length, 1);
   const listing = sitemap('url').filter((_, row) => sitemap(row).find('loc').text() === `https://freefinder.at/${file}`);
   assert.equal(listing.length, 1);
-  assert.equal(listing.find('lastmod').text(), slug.startsWith('mdw-') ? '2026-12-16' : '2026-12-14');
+  assert.equal(listing.find('lastmod').text(), slug.startsWith('mdw-') ? '2026-12-20' : '2026-12-14');
   assert.match(load(polishHtml(html, file, Date.parse(expires) + 1000))('title').text(), /Archiv/);
 }
 const mak = load(read('blog/x-mak-wintermarkt-wien-gratis.html'));
 assert.match(mak('.article-body').text(), /Werkstätten nicht\. Für die regulären Ausstellungen ist ein Ticket erforderlich.*27\. Dezember.*10:00–18:00/s);
 const mdw = load(read('blog/mdw-pop-up-adventkalender-wien-gratis.html'));
+for (const page of [concertGuide, mdw]) {
+  assert.match(page('.hero-copy').text(), /Handelskai.*abgesagt/);
+  assert.match(page('a[href*="119214"]').closest('tr').text(), /Abgesagt: 20\.12\./);
+  assert.deepEqual(page('tr[data-valid-through]').map((_, row) => page(row).attr('data-valid-through').slice(0, 10)).get(), ['2026-12-21', '2026-12-22']);
+}
 assert.equal(mdw('#termine').nextUntil('h2').find('tbody a').length, 5);
 assert.match(mdw('.article-body').text(), /23\. Dezember.*geschlossene Veranstaltung.*24\. Dezember.*Liveübertragung/s);
 console.log('Weekend, Advent, birthday and event guides: verified copy, source links, expiry, sitemap and date planner.');

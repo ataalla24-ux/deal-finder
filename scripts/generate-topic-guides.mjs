@@ -446,33 +446,33 @@ const dailyGuides = [
   },
   {
     slug: 'mdw-pop-up-adventkalender-wien-gratis', topic: 'freizeit',
-    title: 'mdw Adventkalender Wien: 5 Gratis-Konzerte',
-    meta: 'Fünf kostenlose mdw-Adventkonzerte in Wien vom 18. bis 22. Dezember 2026: Kutschkermarkt, Q19, Handelskai, carla Nord und IKEA Wien Nord.',
-    eyebrow: 'Live-Musik · 18.–22. Dezember 2026 · Wien',
-    headline: 'Gratis-Konzerte des mdw Pop-up-Adventkalenders in Wien',
-    intro: 'Live-Musik am Markt, am Handelskai oder beim Einkauf: Fünf öffentliche Auftritte des mdw Pop-up-Adventkalenders sind vom 18. bis 22. Dezember ohne Eintritt und ohne Anmeldung zugänglich.',
-    published: '2026-12-14', publishedLabel: '14. Dezember 2026', modified: '2026-12-16', modifiedLabel: '16. Dezember 2026',
-    expires: '2026-12-22T23:59:59+01:00', cardLinkLabel: 'Fünf Termine und Adressen ansehen',
+    title: 'mdw Adventkalender Wien: Vocalodie, Jazz und Showchor',
+    meta: 'Winterweise mit Vocalodie am 21.12., Freedom Square und Voices4u am 22.12.: das mdw-Programm in Wien Nord mit freiem Eintritt. Handelskai abgesagt.',
+    eyebrow: 'mdw Adventkalender · Programm 2026',
+    headline: 'mdw Pop-up-Adventkalender: Wer spielt in Wien Nord?',
+    intro: 'Für mehrstimmigen Gesang ist der 21. Dezember bei carla Nord der richtige Termin. Am 22. Dezember treffen bei IKEA Wien Nord Jazzrock und eine Bühnenshow aufeinander. Der Auftritt am Handelskai am 20. Dezember ist abgesagt.',
+    published: '2026-12-14', publishedLabel: '14. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
+    expires: '2026-12-22T23:59:59+01:00', cardLinkLabel: 'Programm und Absage ansehen',
     image: '/assets/blog/photos/kutschkermarkt.jpg', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'Archivfoto des Kutschkermarkts in der Kutschkergasse, Wien-Währing',
     sections: [
-      ['termine', 'Fünf Gratis-Konzerte vom 18. bis 22. Dezember 2026', `
-        <p>Zu diesen fünf öffentlichen Terminen nennt die mdw <strong>freien Eintritt und keine Anmeldung oder Reservierung</strong>. Die Zeiten geben den Beginn an; eine feste Veranstaltungsdauer übernehmen wir nicht.</p>
+      ['termine', 'mdw-Programm vom 18. bis 22. Dezember', `
+        <p>Für die Auftritte bei carla Nord und IKEA Wien Nord nennt die mdw <strong>freien Eintritt und keine Anmeldung oder Reservierung</strong>. Die Zeiten geben den Beginn an; eine feste Veranstaltungsdauer übernehmen wir nicht.</p>
         <div class="table-scroll" role="region" aria-labelledby="termine" tabindex="0"><table><thead><tr><th scope="col">Beginn</th><th scope="col">Ort und Programm</th></tr></thead><tbody>
-          <tr data-valid-through="2026-12-18T23:59:59+01:00"><th scope="row">Fr, 18.12., 16:00</th><td>Kutschkermarkt, Kutschkergasse, 1180 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119212" rel="noopener">Stille Acht</a></td></tr>
-          <tr data-valid-through="2026-12-19T23:59:59+01:00"><th scope="row">Sa, 19.12., 10:30</th><td>Q19, Grinzinger Straße 112, 1190 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119213" rel="noopener">Sunnseitn &amp; Unchained Memories</a></td></tr>
-          <tr data-valid-through="2026-12-20T23:59:59+01:00"><th scope="row">So, 20.12., 16:00</th><td>Vorplatz der U-Bahn-Station Handelskai, Maria-Restituta-Platz, 1200 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119214" rel="noopener">Bring on the Loop mit Jonas Kägi</a></td></tr>
           <tr data-valid-through="2026-12-21T23:59:59+01:00"><th scope="row">Mo, 21.12., 16:00</th><td>carla Nord, Steinheilgasse 3A, 1210 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119215" rel="noopener">Winterweise</a></td></tr>
           <tr data-valid-through="2026-12-22T23:59:59+01:00"><th scope="row">Di, 22.12., 16:00</th><td>IKEA Wien Nord, Sverigestraße 1A, 1220 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119216" rel="noopener">Freedom Square &amp; Voices4u</a></td></tr>
+          <tr><th scope="row">Abgesagt: 20.12.</th><td>Vorplatz der U-Bahn-Station Handelskai, Maria-Restituta-Platz, 1200 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119214" rel="noopener">Bring on the Loop abgesagt</a></td></tr>
+          <tr><th scope="row">Vorbei: Fr, 18.12., 16:00</th><td>Kutschkermarkt, Kutschkergasse, 1180 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119212" rel="noopener">Stille Acht</a></td></tr>
+          <tr><th scope="row">Vorbei: Sa, 19.12., 10:30</th><td>Q19, Grinzinger Straße 112, 1190 Wien: <a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119213" rel="noopener">Sunnseitn &amp; Unchained Memories</a></td></tr>
         </tbody></table></div>`],
-      ['auswahl', 'Welcher Termin passt zu deinem Adventausflug?', `<p>Für einen kurzen Halt im Freien passen der <strong>Kutschkermarkt am Freitag</strong> und der <strong>Stationsvorplatz am Handelskai am Sonntag</strong>. Der Auftritt am Handelskai setzt auf Stimme und Loop-Technik. Am Samstag beginnt das Programm im Q19 schon am Vormittag. Der Dienstag in Wien Nord verbindet ein Instrumentalensemble mit einer Showgruppe. Einkäufe oder Konsumation sind nicht Teil des Konzertangebots.</p><p>Diese Termine gehören zur Pop-up-Reihe mit der Stadt Wien. Der 23. Dezember steht im mdw-Kalender als geschlossene Veranstaltung, am 24. Dezember ist eine ORF-Liveübertragung angekündigt. Beides ist hier kein öffentliches Konzert zum Hingehen.</p>`],
-      ['quelle', 'Originaltermine und Bildnachweis', `<p>Der <a href="https://www.mdw.ac.at/advent/" rel="noopener">mdw-Adventkalender</a> und die Einzeltermine wurden am <time datetime="2026-12-14">14. Dezember 2026</time> geprüft. Vor der Abfahrt bei der mdw nach möglichen Programmänderungen schauen. <a href="https://commons.wikimedia.org/wiki/File:Wien_Kutschkermarkt_2007-07-20_4.JPG" rel="noopener">Archivfoto Kutschkermarkt: Der gelehrte hermes / Wikimedia Commons</a>, gemeinfrei, zugeschnitten und verkleinert.</p>`],
+      ['auswahl', 'Welcher Termin passt zu deinem Adventausflug?', `<p><strong>Montag, 21. Dezember:</strong> Bei „Winterweise“ singt das Vokalensemble Vocalodie unter anderem Musik von Beamish und Holst. Wer Chormusik mag, ist in der Steinheilgasse 3A richtig.</p><p><strong>Dienstag, 22. Dezember:</strong> Freedom Square spielt eigene Stücke mit E-Gitarre, Bass, Schlagzeug und E-Piano. Dazu kommt Voices4u mit Gesang und Choreografien. Achte auf die Adresse Sverigestraße 1A: Das Konzert findet nicht bei IKEA am Westbahnhof statt.</p><p>Diese Termine gehören zur Pop-up-Reihe mit der Stadt Wien. Der 23. Dezember steht im mdw-Kalender als geschlossene Veranstaltung, am 24. Dezember ist eine ORF-Liveübertragung angekündigt. Beides ist hier kein öffentliches Konzert zum Hingehen.</p>`],
+      ['quelle', 'Originaltermine und Bildnachweis', `<p>Der <a href="https://www.mdw.ac.at/advent/" rel="noopener">mdw-Adventkalender</a> und die Einzeltermine wurden am <time datetime="2026-12-20">20. Dezember 2026</time> geprüft. Vor der Abfahrt bei der mdw nach möglichen Programmänderungen schauen. <a href="https://commons.wikimedia.org/wiki/File:Wien_Kutschkermarkt_2007-07-20_4.JPG" rel="noopener">Archivfoto Kutschkermarkt: Der gelehrte hermes / Wikimedia Commons</a>, gemeinfrei, zugeschnitten und verkleinert.</p>`],
     ],
     faqs: [
-      ['Kostet ein mdw Pop-up-Adventkonzert Eintritt?', 'Für die fünf hier verlinkten Auftritte vom 18. bis 22. Dezember nennt die mdw freien Eintritt und keine Anmeldung.'],
-      ['Wann beginnt das Gratis-Konzert am Handelskai?', 'Am Sonntag, 20. Dezember 2026, um 16:00 Uhr am Vorplatz der U-Bahn-Station Handelskai, Maria-Restituta-Platz, 1200 Wien.'],
+      ['Kostet ein mdw Pop-up-Adventkonzert Eintritt?', 'Für beide Auftritte am 21. und 22. Dezember nennt die mdw freien Eintritt und keine Anmeldung.'],
+      ['Kann ich am 23. oder 24. Dezember zum Konzert kommen?', 'Nein. Am 23. Dezember ist die Veranstaltung geschlossen. Für den 24. Dezember ist eine Liveübertragung im ORF angekündigt.'],
     ],
-    related: [['Gratis-Adventmusik am Karmelitermarkt', 'gratis-adventkonzerte-wien.html'], ['X-MAK Wintermarkt und Gratis-Werkstätten', 'x-mak-wintermarkt-wien-gratis.html'], ['Weihnachtsmärkte in Wien', 'weihnachtsmaerkte-wien.html']],
+    related: [['Adventkonzerte: Treffpunkte und Anfahrt', 'gratis-adventkonzerte-wien.html'], ['X-MAK Wintermarkt und Gratis-Werkstätten', 'x-mak-wintermarkt-wien-gratis.html'], ['Weihnachtsmärkte in Wien', 'weihnachtsmaerkte-wien.html']],
   },
   {
     slug: 'modellbahn-mexikoplatz-wien-gratis', topic: 'freizeit',
@@ -761,38 +761,38 @@ const dailyGuides = [
   },
   {
     slug: 'gratis-adventkonzerte-wien', topic: 'freizeit',
-    title: 'Gratis Adventkonzerte Wien 2026: 18. bis 22. Dezember',
-    meta: 'Sechs kostenlose Adventkonzerte in Wien vom 18. bis 22. Dezember 2026: Uhrzeiten und Treffpunkte am Kutschkermarkt, im Q19, am Handelskai und mehr.',
-    jump: ['termine', 'Alle sechs Termine'],
-    eyebrow: 'Adventmusik · 6 Wiener Bezirke',
-    headline: 'Gratis Adventkonzerte in Wien: 6 Termine vom 18. bis 22. Dezember',
-    intro: 'Am Samstag hast du die Wahl: um 10:30 Uhr im Q19 oder ab 13 Uhr am Karmelitermarkt. Hier findest du alle sechs Konzerte von Freitag bis Dienstag mit Adresse und Beginn. Der Eintritt ist frei.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-16', modifiedLabel: '16. Dezember 2026',
-    expires: '2026-12-22T23:59:59+01:00', cardLinkLabel: 'Uhrzeiten und Treffpunkte ansehen', refreshCard: true,
+    title: 'Gratis Adventkonzerte in Wien: 21. und 22. Dezember 2026',
+    meta: 'Freier Eintritt bei carla Nord und IKEA Wien Nord: zwei Adventkonzerte am 21. und 22. Dezember um 16 Uhr ohne Anmeldung. Handelskai am 20.12. abgesagt.',
+    jump: ['termine', 'Termine und Anfahrt'],
+    eyebrow: 'Adventmusik · Floridsdorf und Donaustadt',
+    headline: 'Gratis Adventkonzerte in Wien am 21. und 22. Dezember',
+    intro: 'Am Montag singt Vocalodie bei carla Nord in Floridsdorf, am Dienstag spielt Freedom Square bei IKEA Wien Nord. Beide Konzerte beginnen um 16 Uhr, der Eintritt ist frei. Der Termin am Handelskai am 20. Dezember ist abgesagt.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
+    expires: '2026-12-22T23:59:59+01:00', cardLinkLabel: 'Termine und Anfahrt ansehen', refreshCard: true,
     image: '/assets/blog/photos/kutschkermarkt.jpg', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'Archivfoto des Kutschkermarkts in der Kutschkergasse, Wien-Währing',
     sections: [
       ['termine', 'Wann und wo spielt die Adventmusik?', `
         <div class="table-scroll" role="region" aria-labelledby="termine" tabindex="0"><table class="guide-compare"><thead><tr><th scope="col">Beginn</th><th scope="col">Treffpunkt in Wien</th></tr></thead><tbody>
-          <tr data-valid-through="2026-12-18T23:59:59+01:00"><th scope="row">Fr, 18.12. · 16:00 Uhr</th><td><strong>Kutschkermarkt, 1180</strong><br>In der Fußgängerzone zwischen Währinger Straße und Gentzgasse.</td></tr>
-          <tr data-valid-through="2026-12-19T23:59:59+01:00"><th scope="row">Sa, 19.12. · 10:30 Uhr</th><td><strong>Q19, 1190</strong><br>Grinzinger Straße 112. Der einzige Vormittagstermin dieser Auswahl.</td></tr>
-          <tr data-valid-through="2026-12-19T23:59:59+01:00"><th scope="row">Sa, 19.12. · 13:00 Uhr</th><td><strong>Karmelitermarkt, 1020</strong><br>Karmelitermarkt 21. Musik im Freien, kein Einkauf nötig.</td></tr>
-          <tr data-valid-through="2026-12-20T23:59:59+01:00"><th scope="row">So, 20.12. · 16:00 Uhr</th><td><strong>Handelskai, 1200</strong><br>Am Maria-Restituta-Platz vor der U-Bahn-Station, nicht am Bahnsteig.</td></tr>
           <tr data-valid-through="2026-12-21T23:59:59+01:00"><th scope="row">Mo, 21.12. · 16:00 Uhr</th><td><strong>carla Nord, 1210</strong><br>Steinheilgasse 3A in Floridsdorf.</td></tr>
           <tr data-valid-through="2026-12-22T23:59:59+01:00"><th scope="row">Di, 22.12. · 16:00 Uhr</th><td><strong>IKEA Wien Nord, 1220</strong><br>Sverigestraße 1A in der Donaustadt, nicht am Westbahnhof.</td></tr>
+          <tr><th scope="row">Abgesagt: 20.12.</th><td><strong>Handelskai, 1200</strong><br><a href="https://www.mdw.ac.at/veranstaltung/?g=88826&amp;v=119214" rel="noopener">Absage der mdw</a> für den geplanten Auftritt um 16 Uhr.</td></tr>
+          <tr><th scope="row">Vorbei: Fr, 18.12. · 16:00 Uhr</th><td><strong>Kutschkermarkt, 1180</strong><br>In der Fußgängerzone zwischen Währinger Straße und Gentzgasse.</td></tr>
+          <tr><th scope="row">Vorbei: Sa, 19.12. · 10:30 Uhr</th><td><strong>Q19, 1190</strong><br>Grinzinger Straße 112. Der einzige Vormittagstermin dieser Auswahl.</td></tr>
+          <tr><th scope="row">Vorbei: Sa, 19.12. · 13:00 Uhr</th><td><strong>Karmelitermarkt, 1020</strong><br>Karmelitermarkt 21. Musik im Freien, kein Einkauf nötig.</td></tr>
         </tbody></table></div>
-        <p>Für die fünf Konzerte der <a href="mdw-pop-up-adventkalender-wien-gratis.html">mdw mit Programm und Ensembles</a> brauchst du weder Anmeldung noch Reservierung. Die Uhrzeiten sind Beginnzeiten, keine garantierten Zeitfenster. Bei einem kurzen Pop-up lohnt es sich, schon vorher am Treffpunkt zu sein.</p>`],
-      ['karmelitermarkt', 'Samstag: Vormittag in Döbling oder Marktbesuch im Zweiten?', `
-        <p>Wenn du lieber drinnen zuhörst, ist das Q19 am Vormittag die bessere Wahl. Für einen Spaziergang durch die Leopoldstadt passt die Wiener Kunstkommission am <a href="https://www.wien.gv.at/veranstaltungen/adventskonzerte-karmelitermarkt" rel="noopener">Karmelitermarkt</a>. Die Stadt Wien nennt für den 19. Dezember 13 Uhr und freien Eintritt, aber keine Endzeit. Essen und Getränke zahlst du selbst.</p>
-        <p>Mit Kindern unterwegs? Im <a href="gratis-wien-wochenende.html">Wiener Wochenendguide</a> findest du auch <a href="x-mak-wintermarkt-wien-gratis.html">kostenlose Werkstätten beim X-MAK Wintermarkt</a> und <a href="modellbahn-mexikoplatz-wien-gratis.html">freie Modellbahn-Fahrtage</a>.</p>`],
+        <p>Für die Konzerte am 21. und 22. Dezember im Programm der <a href="mdw-pop-up-adventkalender-wien-gratis.html">mdw mit Vocalodie und Freedom Square</a> brauchst du weder Anmeldung noch Reservierung. Die Uhrzeiten sind Beginnzeiten, keine garantierten Zeitfenster. Bei einem kurzen Pop-up lohnt es sich, schon vorher am Treffpunkt zu sein.</p>`],
+      ['karmelitermarkt', 'Anfahrt nach Floridsdorf und in die Donaustadt', `
+        <p><strong>1210 Wien:</strong> <a href="https://www.google.com/maps/dir/?api=1&amp;destination=carla+Nord+Steinheilgasse+3A+1210+Wien&amp;travelmode=transit" rel="noopener">Öffis zu carla Nord</a>. Gib Steinheilgasse 3A ein. Der Auftritt von Vocalodie findet in Floridsdorf statt, nicht bei carla am Mittersteig.</p><p><strong>1220 Wien:</strong> <a href="https://www.google.com/maps/dir/?api=1&amp;destination=IKEA+Wien+Nord+Sverigestra%C3%9Fe+1A+1220+Wien&amp;travelmode=transit" rel="noopener">Öffis zu IKEA Wien Nord</a>. Wähle die Filiale in der Sverigestraße. Die mdw nennt keinen genauen Treffpunkt im Haus. Plane ein paar Minuten ein, um vor Ort nach der Bühne zu fragen.</p>
+        <p data-valid-through="2026-12-20T20:00:00+01:00"><strong>Alternative für Sonntag, 20. Dezember:</strong> Der <a href="x-mak-wintermarkt-wien-gratis.html">X-MAK Wintermarkt</a> im Garten hat von 13 bis 20 Uhr freien Eintritt. Der Eingang liegt an der Fritz-Wotruba-Promenade. Das ist ein Markt, kein Ersatzkonzert.</p><p>Für einen Familienausflug an den Feiertagen: Im <a href="modellbahn-mexikoplatz-wien-gratis.html">Modellbahnclub am Mexikoplatz</a> sind am 24. und 27. Dezember weitere Fahrtage angekündigt. Andere Ausflugsideen findest du im <a href="gratis-wien-wochenende.html">Wochenendguide</a>.</p>`],
       ['zaehlkarten', 'Bereits vorbei: Weihnachtskonzerte mit Zählkarten', `
         <p>Das Margaretner Weihnachtskonzert am 14. Dezember und das Konzert im Hietzinger Amtshaus am 15. Dezember 2026 sind beendet. Die damaligen Zählkarten gelten nicht für die oben genannten Termine.</p>`],
-      ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-12-16">16. Dezember 2026</time> mit dem <a href="https://www.mdw.ac.at/advent/" rel="noopener">Adventkalender der mdw</a> und dem oben verlinkten Kalender der Stadt Wien abgeglichen. Prüfe bei schlechtem Wetter vor der Abfahrt die Veranstalterseite.</p>
-        <p><small><a href="https://commons.wikimedia.org/wiki/File:Wien_Kutschkermarkt_2007-07-20_4.JPG" rel="noopener">Archivfoto Kutschkermarkt: Der gelehrte hermes / Wikimedia Commons</a>, gemeinfrei, zugeschnitten und verkleinert. Das Bild zeigt den Treffpunkt, nicht das Konzert.</small></p>`],
+      ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-12-20">20. Dezember 2026</time> mit dem <a href="https://www.mdw.ac.at/advent/" rel="noopener">Adventkalender der mdw</a> abgeglichen. Der <a href="https://www.wien.gv.at/veranstaltungen/adventskonzerte-karmelitermarkt" rel="noopener">Termin am Karmelitermarkt</a> war am 19. Dezember. Prüfe bei schlechtem Wetter vor der Abfahrt die Veranstalterseite.</p>
+        <p><small><a href="https://commons.wikimedia.org/wiki/File:Wien_Kutschkermarkt_2007-07-20_4.JPG" rel="noopener">Archivfoto Kutschkermarkt: Der gelehrte hermes / Wikimedia Commons</a>, gemeinfrei, zugeschnitten und verkleinert. Das Bild zeigt den Markt des Termins vom 18. Dezember, nicht die Spielorte in Wien Nord.</small></p>`],
     ],
     faqs: [
-      ['Wo gibt es am Sonntag, 20. Dezember, ein Gratis-Konzert in Wien?', 'Um 16 Uhr am Maria-Restituta-Platz direkt vor der Station Handelskai im 20. Bezirk. Eine Reservierung ist nicht erforderlich.'],
-      ['Welches Konzert beginnt schon am Vormittag?', 'Am Samstag, 19. Dezember, spielt die mdw ab 10:30 Uhr im Q19 in der Grinzinger Straße 112. Am Karmelitermarkt beginnt die Musik erst um 13 Uhr.'],
+      ['Findet das Konzert am Handelskai am 20. Dezember statt?', 'Nein. Die mdw hat den Auftritt von Jonas Kägi am Maria-Restituta-Platz abgesagt.'],
+      ['Brauche ich für die Adventkonzerte am 21. und 22. Dezember Karten?', 'Nein. Beide Konzerte sind kostenlos und ohne Reservierung zugänglich. Die mdw nennt jeweils 16 Uhr als Beginn, aber keine feste Endzeit.'],
     ],
     related: [['Weihnachtsmärkte Wien 2026', 'weihnachtsmaerkte-wien.html'], ['Silvester in Wien gratis feiern', 'silvester-wien-gratis.html'], ['Weitere kostenlose Freizeitangebote', 'kostenlose-freizeitangebote-wien.html']],
   },
@@ -1224,7 +1224,7 @@ const dailyGuides = [
         <p>Für einen Kinobesuch mit Kindern lohnt sich der Blick ins <a href="#deals">Filmhaus-Programm</a>. Für ein Kind und eine erwachsene Begleitperson kostet der Eintritt bei den genannten Vorstellungen zusammen 9 €. Prüfe, ob es für den gewünschten Film noch Plätze gibt.</p>
         <h3>Hirschstetten am späten Nachmittag: Lichter ohne Eintritt</h3>
         <p>Wer ohne Fixtermin losziehen möchte, kann den <a href="#hirschstetten">Lichterpfad in den Blumengärten</a> und die Ausstellung verbinden. Für den Zugang fällt kein Eintritt an. Die Stadt nennt außerdem die <a href="https://www.wien.gv.at/veranstaltungen/blumengaerten-weihnachten" rel="noopener">Weihnachtsbastelstation im Glashaus 2</a> für Kinder ab fünf Jahren während der Öffnungszeiten. Prüft das Programm vor der Fahrt; Getränke und Einkäufe sind unabhängig davon kostenpflichtig.</p>
-        <p>Für Musik am Wochenende findest du hier <a href="gratis-adventkonzerte-wien.html">sechs Gratis-Adventkonzerte vom 18. bis 22. Dezember</a>.</p>`],
+        <p>Kurz vor Weihnachten gibt es noch <a href="gratis-adventkonzerte-wien.html">zwei Gratis-Adventkonzerte am 21. und 22. Dezember</a>.</p>`],
       ['heiligabend', 'Welche Weihnachtsmärkte haben am 24. Dezember offen?', `
         <ul><li><a href="#favoriten">Favoriten</a>: 09:00–17:00 Uhr.</li><li><a href="#schoenbrunn">Schönbrunn</a>: 10:00–16:00 Uhr.</li><li><a href="#rathausplatz">Rathausplatz</a>: 10:00–18:30 Uhr.</li><li><a href="#prater">Riesenradplatz</a>: 11:00–17:00 Uhr.</li></ul>
         <p><strong>Spittelberg und Hirschstetten</strong> sind an Heiligabend bereits beendet. Schau für ein konkretes Konzert oder eine Eisfläche zusätzlich in den jeweiligen Programmkalender. Für tagesaktuelle Gratis-Tipps siehe auch den <a href="gratis-wien-wochenende.html">Wiener Wochenendguide</a>.</p>`],
@@ -1652,7 +1652,7 @@ const dailyGuides = [
     image: '/assets/blog/photos/mak-stubenring.jpg', imageWidth: 1200, imageHeight: 630,
     imageAlt: 'Archivfoto: Außenansicht des MAK am Stubenring; der Wintermarkt findet im Garten statt',
     sections: [
-      ['freitag', 'Freitag, 18. Dezember: Adventkonzert am Kutschkermarkt', `<p><strong>0 € Eintritt · 16:00 Uhr · Kutschkermarkt, Kutschkergasse, 1180 Wien (Währing).</strong> „Stille Acht“ ist ein kurzer Auftritt aus dem Pop-up-Adventkalender der mdw. Der Termin ist öffentlich und findet am Markt im Freien statt. Der Kalender nennt für diesen Auftritt keine Anmeldung und keine feste Endzeit.</p><p><a href="https://www.mdw.ac.at/advent/" rel="noopener">Programm der mdw</a> · <a href="mdw-pop-up-adventkalender-wien-gratis.html">Fünf kostenlose mdw-Konzerte mit Terminen und Adressen</a>.</p>`],
+      ['freitag', 'Freitag, 18. Dezember: Adventkonzert am Kutschkermarkt', `<p><strong>0 € Eintritt · 16:00 Uhr · Kutschkermarkt, Kutschkergasse, 1180 Wien (Währing).</strong> „Stille Acht“ ist ein kurzer Auftritt aus dem Pop-up-Adventkalender der mdw. Der Termin ist öffentlich und findet am Markt im Freien statt. Der Kalender nennt für diesen Auftritt keine Anmeldung und keine feste Endzeit.</p><p><a href="https://www.mdw.ac.at/advent/" rel="noopener">Programm der mdw</a> · <a href="mdw-pop-up-adventkalender-wien-gratis.html">mdw-Programm und Absage am Handelskai</a>.</p>`],
       ['samstag', 'Samstag, 19. Dezember: X-MAK Wintermarkt und Gratis-Werkstätten', `<p><strong>0 € Markteintritt · 13:00 bis 20:00 Uhr · MAK-Garten, Zugang über die Fritz-Wotruba-Promenade, 1010 Wien.</strong> Von 14:00 bis 17:00 Uhr sind auch die offene Architektur- und Schmuckwerkstatt gratis, ohne Anmeldung. Für die Schmuckwerkstatt in der Säulenhalle bringst du alten Modeschmuck mit. Einkäufe und Gastronomie kosten extra. Für die regulären Museumsausstellungen brauchst du ein eigenes Ticket.</p><p><a href="https://www.mak.at/veranstaltung/x-mak_winter_markt_2026_2026-12-19_1300" rel="noopener">Samstagsprogramm beim MAK</a> · <a href="x-mak-wintermarkt-wien-gratis.html">Eingänge und Werkstätten am X-MAK Wintermarkt</a>.</p>`],
       ['sonntag', 'Sonntag, 20. Dezember: Modellbahn am Mexikoplatz', `<p><strong>0 € Eintritt · 14:00 bis 18:00 Uhr · MBV-Klublokal, Mexikoplatz 1, 1020 Wien (Leopoldstadt).</strong> Am letzten Adventsonntag zeigt der Verein Zugbetrieb auf seiner H0-Anlage. Hier geht es ums Zuschauen, nicht um eine Zugfahrt für Besucher:innen. Der Veranstalter nennt freien Eintritt; Punsch wird erwähnt, aber nicht als gratis ausgewiesen.</p><p><a href="https://www.mbv-mexikoplatz.com/fahrtage" rel="noopener">Termine und Zeiten beim Modellbahnverein</a> · <a href="modellbahn-mexikoplatz-wien-gratis.html">Eingang, Anfahrt und weitere Modellbahn-Fahrtage</a>.</p>`],
       ['quelle', 'Prüfstand und mögliche Änderungen', `<p>Geprüft am <time datetime="2026-12-16">16. Dezember 2026</time> im mdw-Adventkalender, im MAK-Programm und beim Modellbahnverein. Schau vor dem Weg noch einmal auf die Veranstalterseite: Zeiten und Programm können sich ändern.</p><p>Für einen weiteren Adventausflug: <a href="weihnachtsmaerkte-wien.html">Sechs Weihnachtsmärkte in Wien mit Öffnungszeiten, Gratis-Tipps und Deals</a>.</p><p>Das Archivfoto zeigt die MAK-Fassade, nicht den diesjährigen Wintermarkt. <a href="https://commons.wikimedia.org/wiki/File:MAK_Au%C3%9Fenansicht_Stubenring.jpg" rel="noopener">Foto: MAK/Christian Mendez</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, zugeschnitten und verkleinert.</p>`],
@@ -1662,7 +1662,7 @@ const dailyGuides = [
       ['Brauche ich am Samstag ein Ticket für den X-MAK Wintermarkt?', 'Nein. Der Markt im MAK-Garten ist von 13:00 bis 20:00 Uhr gratis. Die Werkstätten von 14:00 bis 17:00 Uhr sind ebenfalls frei zugänglich; für die regulären Ausstellungen brauchst du ein Ticket.'],
       ['Wann kann ich die Modellbahn am Mexikoplatz kostenlos sehen?', 'Sonntag, 20. Dezember 2026, von 14:00 bis 18:00 Uhr beim Modellbahnverein am Mexikoplatz 1, 1020 Wien.'],
     ],
-    related: [['Sechs gratis Adventkonzerte', 'gratis-adventkonzerte-wien.html'], ['Silvester in Wien gratis feiern', 'silvester-wien-gratis.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['Aktuelle Angebote in Wien', '/angebote-wien-heute.html']],
+    related: [['Gratis Adventkonzerte am 21. und 22. Dezember', 'gratis-adventkonzerte-wien.html'], ['Silvester in Wien gratis feiern', 'silvester-wien-gratis.html'], ['Kostenlose Freizeit in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Geburtstag gratis in Wien', 'geburtstag-gratis-wien.html'], ['Aktuelle Angebote in Wien', '/angebote-wien-heute.html']],
   },
   {
     ids: ['meta-ig-17985475356121180'],
