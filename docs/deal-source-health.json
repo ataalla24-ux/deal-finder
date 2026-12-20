@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T09:58:35.945Z",
+  "generatedAt": "2026-12-20T10:03:24.871Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,16 +604,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 502,
-    "uniqueCandidates": 486,
-    "distinctCandidates": 494,
+    "totalCandidates": 503,
+    "uniqueCandidates": 487,
+    "distinctCandidates": 495,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 65,
-        "totalDeals": 97
+        "healthScore": 66,
+        "totalDeals": 98
       },
       {
         "sourceKey": "gastro2",
@@ -660,19 +660,19 @@
         "totalDeals": 9
       },
       {
-        "sourceKey": "instagram-verified",
-        "sourceLabel": "Instagram",
-        "missionFitScore": 50,
-        "totalDeals": 6
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "missionFitScore": 52,
+        "totalDeals": 98
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 76,
-        "totalDeals": 97,
-        "fresh1dCount": 6
+        "coverageScore": 79,
+        "totalDeals": 98,
+        "fresh1dCount": 10
       },
       {
         "sourceKey": "gastro2",
@@ -717,16 +717,16 @@
         "totalDeals": 3
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "precisionScore": 65,
+        "totalDeals": 98
+      },
+      {
         "sourceKey": "tiktok-browser",
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 63,
-        "totalDeals": 97
       },
       {
         "sourceKey": "wien-combined",
@@ -739,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
-        "totalDeals": 97
+        "sourceWeightScore": 64,
+        "totalDeals": 98
       },
       {
         "sourceKey": "gastro2",
@@ -850,44 +850,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 97,
-      "uniqueDeals": 91,
+      "totalDeals": 98,
+      "uniqueDeals": 92,
       "duplicateDeals": 6,
       "duplicateAcrossSources": 4,
-      "fresh1dCount": 6,
-      "fresh7dCount": 85,
-      "viennaCount": 79,
-      "foodDrinkCount": 61,
-      "promoCount": 53,
+      "fresh1dCount": 10,
+      "fresh7dCount": 88,
+      "viennaCount": 80,
+      "foodDrinkCount": 63,
+      "promoCount": 57,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "30 % sparen",
-        "Gratis Mittagsmenü ab 10 Stempeln mit der digitalen Stempelkarte.",
-        "🥙🔥 Eine 1+1-Premium-Döner-Aktion, bei der ihr den zweiten Döner komplett gratis bekommt?"
+        "Gratis-Eintritt zum Event bei Opencall",
+        "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkaufswert gibt es türkische Zuckerwatte (Pişmaniye) oder Cezerye GRATIS dazu!",
+        "(unbezahlte Werbung) 1+1 Döner für 6,50 € bei Dönermeister Floridsdorf 🥙"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-20T08:40:07.745Z",
-        "finishedAt": "2026-12-20T08:51:53.170Z",
-        "observedAt": "2026-12-20T08:51:53.170Z",
+        "startedAt": "2026-12-20T09:54:55.892Z",
+        "finishedAt": "2026-12-20T10:02:22.676Z",
+        "observedAt": "2026-12-20T10:02:22.676Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3407,
-          "freshlyVerified": 7,
-          "retained": 90,
-          "newCollectorIds": 0
+          "freshPostsFetched": 1546,
+          "freshlyVerified": 34,
+          "retained": 64,
+          "newCollectorIds": 4
         },
-        "lastSuccessfulAt": "2026-12-20T08:51:53.170Z"
+        "lastSuccessfulAt": "2026-12-20T10:02:22.676Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 4,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 106,
@@ -900,9 +900,9 @@
       "fresh7dRate": 0.9,
       "viennaRate": 0.8,
       "foodDrinkRate": 0.6,
-      "promoRate": 0.5,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
+      "averageQualityScore": 86.1,
       "topCategories": [
         {
           "value": "essen",
@@ -910,11 +910,15 @@
         },
         {
           "value": "shopping",
-          "count": 25
+          "count": 23
         },
         {
           "value": "kaffee",
-          "count": 10
+          "count": 12
+        },
+        {
+          "value": "kultur",
+          "count": 4
         },
         {
           "value": "beauty",
@@ -923,42 +927,38 @@
         {
           "value": "fitness",
           "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 51
+          "count": 48
         },
         {
           "value": "gratis",
-          "count": 39
+          "count": 40
         },
         {
           "value": "freebie",
-          "count": 4
+          "count": 5
+        },
+        {
+          "value": "bogo",
+          "count": 3
         },
         {
           "value": "gutschein",
           "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
         }
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag"
       ],
-      "healthScore": 65,
-      "missionFitScore": 49,
-      "coverageScore": 76,
-      "precisionScore": 63,
-      "sourceWeightScore": 62
+      "healthScore": 66,
+      "missionFitScore": 52,
+      "coverageScore": 79,
+      "precisionScore": 65,
+      "sourceWeightScore": 64
     },
     {
       "sourceKey": "gastro2",
@@ -1796,9 +1796,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 27,
+      "coverageScore": 26,
       "precisionScore": 36,
-      "sourceWeightScore": 29
+      "sourceWeightScore": 28
     },
     {
       "sourceKey": "freikirchen",
@@ -2084,7 +2084,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 15,
+        "confirmedSlack": 11,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
