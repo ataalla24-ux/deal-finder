@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T14:45:53.666Z",
+  "checkedAt": "2026-12-20T15:02:59.339Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
     "original": 41,
-    "partial": 34,
+    "partial": 31,
     "conflict": 0,
-    "open": 75,
-    "missingEvidence": 34,
+    "open": 72,
+    "missingEvidence": 31,
     "rows": [
       {
         "id": "flight-1w5zsv",
@@ -64,14 +64,6 @@
         "kind": "instagram-graph",
         "reason": "instagram-merchant-unresolved",
         "receipt": "19f3a943b7286a4f26f6a343de0bacd31552841c73b8cd041539e4dfbba849e1",
-        "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-18196229761414721",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "period-needs-proof",
-        "receipt": "9f2408a702209efa54268a8063ed5cfd6fe99717b88ac64e4dc2c61ba8de8cdf",
         "verifiedAt": null
       },
       {
@@ -241,14 +233,6 @@
         "reason": "source-older-than-24h",
         "receipt": "080c5675df6131e4e8001b0accbddeb2c21ab2ac997ec26a349253b6610b4d13",
         "verifiedAt": "2026-12-11T07:58:55.759Z"
-      },
-      {
-        "id": "instagram-ai-611b93513908",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "period-needs-proof",
-        "receipt": "9662334cbec8883fd4c608626ec4dfc0cbf18eb7027a90586c9c0dea3ae30037",
-        "verifiedAt": null
       },
       {
         "id": "merchant-web-49c8059038b53973f768",
@@ -465,14 +449,6 @@
         "reason": "reviewed-source-block-unchanged",
         "receipt": "34d5dfc70701bd37c82aa8f4bf94a89332b7108cbf870b9c5f2ea3dc6a862c12",
         "verifiedAt": "2026-12-20T13:19:07.051Z"
-      },
-      {
-        "id": "benefit-drei-plus-bc992fd55c290e1f",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "period-needs-proof",
-        "receipt": "74899c5449aeb84933d13ca7f38fcea8da21c47d7cfe40d964391d5723581774",
-        "verifiedAt": null
       },
       {
         "id": "benefit-drei-plus-1c1f9cab861670a1",
@@ -708,9 +684,9 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-985d716fe5b1989e91a6",
+  "inputFeedVersion": "ff1-e724265f9fb851ae0343",
   "assessedCount": 87,
-  "finalCount": 87,
+  "finalCount": 84,
   "assessedIds": [
     "flight-1w5zsv",
     "flight-1yqshk1",
@@ -808,7 +784,6 @@
     "power-food-95f20390bfdc",
     "power-food-84e29363984e",
     "meta-ig-18162029128518334",
-    "meta-ig-18196229761414721",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -830,7 +805,6 @@
     "flight-1f0nx10",
     "flight-1khuw79",
     "g2-105k1g7",
-    "instagram-ai-611b93513908",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "meta-ig-17985483531004896",
@@ -858,7 +832,6 @@
     "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
     "benefit-drei-plus-b23e1ae26ce0bac1",
-    "benefit-drei-plus-bc992fd55c290e1f",
     "benefit-drei-plus-1c1f9cab861670a1",
     "g2-awsiz4",
     "igap-jppeps",
@@ -889,7 +862,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "0a8e94dc4a131532c93de3324936a6354e8703ff73347a52bd7fcb65c237692e",
+  "finalAssessedCoreHash": "73232fbf8f45133d52a417e3015079b33b80f04db670e3f4413540068c91c17c",
   "source": [
     {
       "id": "flight-1w5zsv",
@@ -2350,11 +2323,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-18196229761414721",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "meta-ig-18100814795657882",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2456,11 +2424,6 @@
       },
       {
         "id": "g2-105k1g7",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "instagram-ai-611b93513908",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2596,11 +2559,6 @@
       },
       {
         "id": "benefit-drei-plus-b23e1ae26ce0bac1",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "benefit-drei-plus-bc992fd55c290e1f",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -3872,7 +3830,45 @@
   },
   "expired": [],
   "corrections": [],
-  "quarantined": [],
+  "quarantined": [
+    {
+      "id": "meta-ig-18196229761414721",
+      "kind": "reviewed-public-period-elapsed",
+      "decision": {
+        "reason": "merchant-explicit-range",
+        "publicPeriodEnd": "2026-12-19",
+        "independentlyConfirmed": false,
+        "approvedAt": "2026-12-16T20:47:10.905Z",
+        "literalHash": "27dce916e70734b019682f6e303e93325f5e36b95c61215d1835ca6122c6df01",
+        "sourceHash": "201835f474e4dbe3f21a76339eecf3b414ef8f63195fe99fde52fde7bd70de30"
+      }
+    },
+    {
+      "id": "instagram-ai-611b93513908",
+      "kind": "reviewed-public-period-elapsed",
+      "decision": {
+        "reason": "merchant-dated-event",
+        "publicPeriodEnd": "2026-12-18",
+        "independentlyConfirmed": false,
+        "approvedAt": "2026-12-08T19:40:08.719Z",
+        "literalHash": "3068b9056c98e51143bd3bb79ce91ed2cf7d6ffe80a0912a1a22e9b75bfd7076",
+        "sourceHash": "3cc5fb776e6c8c35155a052d36e5c4de2abd28b134efbc105d18b9dca8bca9c2"
+      }
+    },
+    {
+      "id": "benefit-drei-plus-bc992fd55c290e1f",
+      "kind": "reviewed-public-period-elapsed",
+      "decision": {
+        "reason": "carrier-fixed-travel-period",
+        "publicPeriodEnd": "2026-12-18",
+        "independentlyConfirmed": false,
+        "approvedAt": "2026-11-02T19:25:41.058Z",
+        "literalHash": "ea51bc603af92fa4b107c2219101b3b23c4c06f939c39cafe8bfbcb690dd185f",
+        "sourceHash": "6db0cc7e88a27347a1d551c36d79fdaf6f360762dfaf792e03e6bda423588eb5",
+        "checkedAt": "2026-12-16T19:50:16.601Z"
+      }
+    }
+  ],
   "lieferando": {
     "assessments": [],
     "restored": [],
@@ -3885,7 +3881,6 @@
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
     "meta-ig-18162029128518334",
-    "meta-ig-18196229761414721",
     "meta-ig-18100814795657882",
     "meta-ig-18026012570956740",
     "power-food-eca409ce31f3",
@@ -3907,7 +3902,6 @@
     "flight-1f0nx10",
     "flight-1khuw79",
     "g2-105k1g7",
-    "instagram-ai-611b93513908",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
     "instagram-ai-d0f02774b0df",
@@ -3930,7 +3924,6 @@
     "joe-omv-current-5044fa7c7e98-60064851e04f",
     "joe-omv-current-5044fa7c7e98-e11d8dffaa96",
     "benefit-drei-plus-b23e1ae26ce0bac1",
-    "benefit-drei-plus-bc992fd55c290e1f",
     "benefit-drei-plus-1c1f9cab861670a1",
     "g2-awsiz4",
     "igap-jppeps",
