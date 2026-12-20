@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-20T20:35:29.545Z",
+  "generatedAt": "2026-12-20T21:03:23.198Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
         "observedAt": "2026-12-20T16:40:29.659Z",
-        "status": "paused",
+        "status": "awaiting-post-cooldown-run",
         "reason": "search-cooldown",
         "retryAt": "2026-12-20T20:55:26.207Z",
         "attempted": 0,
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T20:11:12.930Z",
+      "feedbackUpdatedAt": "2026-12-20T20:46:43.344Z",
       "lastPublicCheck": "2026-12-20T16:09:40.219Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 24,
@@ -604,16 +604,16 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 486,
-    "uniqueCandidates": 472,
-    "distinctCandidates": 479,
+    "totalCandidates": 488,
+    "uniqueCandidates": 474,
+    "distinctCandidates": 481,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "healthScore": 68,
-        "totalDeals": 88
+        "totalDeals": 90
       },
       {
         "sourceKey": "wien-combined",
@@ -657,7 +657,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 56,
-        "totalDeals": 88
+        "totalDeals": 90
       },
       {
         "sourceKey": "joe",
@@ -677,13 +677,13 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 80,
-        "totalDeals": 88,
-        "fresh1dCount": 11
+        "totalDeals": 90,
+        "fresh1dCount": 12
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 66,
+        "coverageScore": 65,
         "totalDeals": 83,
         "fresh1dCount": 0
       },
@@ -697,14 +697,14 @@
       {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 35,
+        "coverageScore": 34,
         "totalDeals": 30,
         "fresh1dCount": 14
       },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "coverageScore": 34,
+        "coverageScore": 33,
         "totalDeals": 37,
         "fresh1dCount": 0
       }
@@ -720,7 +720,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 68,
-        "totalDeals": 88
+        "totalDeals": 90
       },
       {
         "sourceKey": "tiktok-browser",
@@ -746,7 +746,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "sourceWeightScore": 67,
-        "totalDeals": 88
+        "totalDeals": 90
       },
       {
         "sourceKey": "tiktok",
@@ -858,44 +858,44 @@
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 88,
-      "uniqueDeals": 83,
+      "totalDeals": 90,
+      "uniqueDeals": 85,
       "duplicateDeals": 5,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 11,
-      "fresh7dCount": 78,
-      "viennaCount": 73,
-      "foodDrinkCount": 59,
-      "promoCount": 50,
+      "fresh1dCount": 12,
+      "fresh7dCount": 80,
+      "viennaCount": 75,
+      "foodDrinkCount": 60,
+      "promoCount": 51,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Weiterleiten und Datum fixieren",
-        "😍 🥛 Moje Alpsko Savinjski Jungkajmak – 900 g 🔥 Nur 9,99 € statt 11,99 € pro Packung!",
-        "👀🤭 Für nur 9.9 € bekommst du bei uns ein ganzes Mittagsmenü!"
+        "20 % auf unseren Flammkuchen ROUEN",
+        "15 % auf unser Chili con Carne bzw",
+        "👉 Werd gratis Sky Voyager auf skyvoya.com (Link in Bio) 📌 Weiterleiten und Datum fixieren"
       ],
       "lastRun": {
         "status": "ok",
         "outcome": "success",
-        "startedAt": "2026-12-20T19:26:52.335Z",
-        "finishedAt": "2026-12-20T19:51:19.846Z",
-        "observedAt": "2026-12-20T19:51:19.846Z",
+        "startedAt": "2026-12-20T20:41:32.663Z",
+        "finishedAt": "2026-12-20T21:02:12.245Z",
+        "observedAt": "2026-12-20T21:02:12.245Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 150,
-          "freshlyVerified": 7,
-          "retained": 81,
-          "newCollectorIds": 0
+          "freshPostsFetched": 7,
+          "freshlyVerified": 2,
+          "retained": 88,
+          "newCollectorIds": 2
         },
-        "lastSuccessfulAt": "2026-12-20T19:51:19.846Z"
+        "lastSuccessfulAt": "2026-12-20T21:02:12.245Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
+        "newDistinct": 2,
+        "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
-        "observedPublic": 0
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 108,
@@ -910,15 +910,15 @@
       "foodDrinkRate": 0.7,
       "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 87,
+      "averageQualityScore": 86.8,
       "topCategories": [
         {
           "value": "essen",
-          "count": 44
+          "count": 45
         },
         {
           "value": "shopping",
-          "count": 17
+          "count": 18
         },
         {
           "value": "kaffee",
@@ -940,7 +940,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 43
+          "count": 45
         },
         {
           "value": "gratis",
@@ -1175,7 +1175,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 66,
+      "coverageScore": 65,
       "precisionScore": 47,
       "sourceWeightScore": 52
     },
@@ -1287,7 +1287,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 48,
-      "coverageScore": 34,
+      "coverageScore": 33,
       "precisionScore": 49,
       "sourceWeightScore": 47
     },
@@ -1778,7 +1778,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 29,
+      "coverageScore": 28,
       "precisionScore": 36,
       "sourceWeightScore": 29
     },
@@ -1948,7 +1948,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 35,
+      "coverageScore": 34,
       "precisionScore": 38,
       "sourceWeightScore": 33
     },
@@ -2016,7 +2016,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 26,
+      "coverageScore": 25,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
