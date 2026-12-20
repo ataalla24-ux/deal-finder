@@ -371,6 +371,76 @@ test('offline Git transport replays a racing ACK, preserves all newly collected 
   assert.deepEqual(end.queue,[next]);assert.deepEqual(end.receipts,delivered.receipts);assert.deepEqual(end.outbox,[]);
 });
 
+test('real local Git publishes twice, reads remote binary blobs and merges a racing delivery ACK',t=>{
+  const sandbox=fixture(t),source='power';
+  const remote=path.join(sandbox.root,'remote.git'),producer=path.join(sandbox.root,'producer');
+  const git=(cwd,args)=>{
+    const result=childProcess.spawnSync('git',['-c','gc.auto=0','-c','maintenance.auto=false',
+      '-c','commit.gpgsign=false','-c','user.name=Discovery Test','-c','user.email=discovery-test@example.invalid',...args],
+    {cwd,encoding:'utf8',timeout:15000});
+    assert.equal(result.error,undefined);
+    assert.equal(result.status,0,result.stderr);
+    return result.stdout.trim();
+  };
+  git(sandbox.root,['init','--bare','--initial-branch=main',remote]);
+  git(sandbox.root,['init','--initial-branch=main',producer]);
+  fs.mkdirSync(path.join(producer,'scraper'));
+  fs.mkdirSync(path.join(producer,'docs'));
+  fs.writeFileSync(path.join(producer,'.gitignore'),'.discovery-work-local/\n');
+  fs.writeFileSync(path.join(producer,'scraper','source.js'),'export const revision = 1;\n');
+  const publicBytes=JSON.stringify({deals:[deal]})+'\n';
+  fs.writeFileSync(path.join(producer,'docs','deals.json'),publicBytes);
+  fs.writeFileSync(path.join(producer,'docs','deals-pending-power.json'),publicBytes);
+  git(producer,['add','.']);
+  git(producer,['commit','-m','Initial local fixture']);
+  git(producer,['remote','add','origin',remote]);
+  git(producer,['push','origin','HEAD:refs/heads/main']);
+  const initialHead=git(producer,['rev-parse','HEAD']),initialIndex=git(producer,['write-tree']);
+  const options={root:producer,key:sandbox.key,now,allowPublish:true,force:true,clock:()=>+now};
+  const clone=name=>{
+    const root=path.join(sandbox.root,name);
+    git(sandbox.root,['clone','--no-hardlinks','--branch','main',remote,root]);
+    return {...options,root};
+  };
+
+  saveDiscoveryState(source,base,options);
+  const first=publishDiscoveryCheckpoint(source,options);
+  assert.equal(first.published,true);
+  assert.notEqual(first.head,initialHead);
+  assert.equal(git(producer,['rev-parse',first.head+'^']),initialHead);
+  assert.deepEqual(loadDiscoveryState(source,clone('first-readback')),base);
+
+  const next={key:'new',version:'c'.repeat(64),firstSeenAt:at,item:{caption:'Grüße aus Wien ☕'}};
+  const secondState={...base,queue:[next]};
+  saveDiscoveryState(source,secondState,options);
+  const second=publishDiscoveryCheckpoint(source,options);
+  assert.equal(second.published,true);
+  assert.notEqual(second.head,first.head);
+  assert.equal(git(producer,['rev-parse',second.head+'^']),first.head);
+  const consumer=clone('consumer');
+  assert.deepEqual(loadDiscoveryState(source,consumer),secondState);
+
+  const later={key:'later',version:'d'.repeat(64),firstSeenAt:at,item:{caption:'Another retained original'}};
+  saveDiscoveryState(source,{...secondState,queue:[next,later]},options);
+  assert.equal(acknowledgeDiscoveryOutbox(deal,{...consumer,stage:'slack-delivered',slackTs,
+    lookup:createDiscoveryLookup(consumer)}).acknowledged,1);
+  const ack=publishDiscoveryCheckpoint(source,consumer);
+  assert.equal(ack.published,true);
+  assert.equal(git(consumer.root,['rev-parse',ack.head+'^']),second.head);
+  const merged=publishDiscoveryCheckpoint(source,options);
+  assert.equal(merged.published,true);
+  assert.equal(git(producer,['rev-parse',merged.head+'^']),ack.head);
+  const readback=clone('final-readback');
+  const expected={...secondState,queue:[next,later],outbox:[],receipts:delivered.receipts};
+  assert.deepEqual(loadDiscoveryState(source,readback),expected);
+  assert.deepEqual(loadDiscoveryState(source,options),expected);
+  assert.equal(fs.readFileSync(path.join(readback.root,'docs','deals.json'),'utf8'),publicBytes);
+  assert.equal(git(readback.root,['diff','--name-only',initialHead,'HEAD','--','scraper','.gitignore','docs']),'');
+  assert.equal(git(producer,['rev-parse','HEAD']),initialHead);
+  assert.equal(git(producer,['write-tree']),initialIndex);
+  assert.equal(publishDiscoveryCheckpoint(source,options).head,merged.head,'an identical forced retry creates no commit');
+});
+
 test('orphaned model reservations never report completion and stale counters never claim a balance',()=>{
   const counts={opening:1,received:0,repeated:0,added:0,pending:0,awaitingDelivery:1,closed:0};
   const valid=discoveryProcessingSummary('power',{...base,counts},now);

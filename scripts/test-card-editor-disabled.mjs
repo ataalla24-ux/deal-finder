@@ -59,7 +59,7 @@ test('production delivery keeps title drafts and retries disabled while image pr
   assert.match(delivery, /^ +OPENAI_API_KEY: \$\{\{ secrets\.OPENAI_API_KEY \}\}$/m);
   assert.doesNotMatch(workflow.replace(delivery, ''), /^\s*OPENAI_API_KEY:/m);
   assert.match(delivery, /SLACK_BOT_TOKEN/);
-  assert.match(delivery, /run: \|\s+node scripts\/community-private-state\.mjs hydrate[\s\S]*?node scraper\/slack-notify\.js/);
+  assert.match(delivery, /run: \|\s+if \[ "\$COMMUNITY_INTAKE_ONLY" != 'true' \]; then\s+node scripts\/discovery-work\.mjs preflight\s+node scripts\/discovery-work\.mjs stage\s+fi\s+node scripts\/community-private-state\.mjs hydrate[\s\S]*?node scraper\/slack-notify\.js/);
   const source = fs.readFileSync(new URL('../scraper/slack-notify.js', import.meta.url), 'utf8');
   assert.match(source, /const editorialEnabled = process\.env\.DEAL_CARD_EDITOR_ENABLED === '1'/);
   assert.equal((source.match(/enabled: editorialEnabled/g) || []).length, 2);

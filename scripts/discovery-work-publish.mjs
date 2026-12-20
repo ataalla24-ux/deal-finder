@@ -105,7 +105,7 @@ export function publishDiscoveryCheckpoint(source,options={}) {
       });
       if(!files.some(r=>r.file===prefix+'manifest.json')) throw Error('missing-discovery-manifest');
       const dir=path.join(tmp,label);fs.mkdirSync(path.join(dir,prefix),{recursive:true});
-      const batch=git(['cat-file','--batch'],{input:files.map(r=>r.hash+'\n').join(''),encoding:'buffer'});
+      const batch=git(['cat-file','--batch'],{input:files.map(r=>r.hash+'\n').join(''),encoding:null});
       let offset=0;
       for(const {hash,file} of files) {
         const end=batch.indexOf(10,offset),header=batch.toString('ascii',offset,end).split(' ');
