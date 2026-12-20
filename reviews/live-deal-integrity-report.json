@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T14:21:13.529Z",
+  "checkedAt": "2026-12-20T14:22:26.638Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
@@ -15,7 +15,15 @@
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "20b83fbe6ad92419039412cbe89a09922adc0eb1649e32bb1a1678ed0a30dd36",
+        "receipt": "83d0ff73ff4b5507a51f5c3432fdc247f8de77674362a483b61bb5eae6e672c4",
+        "verifiedAt": "2026-12-20T13:15:16.386Z"
+      },
+      {
+        "id": "flight-1yqshk1",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "e5423b1efe9fb67398820a5ccac3b5c26a094e4597be73404cec5c44b0416160",
         "verifiedAt": "2026-12-20T13:15:16.386Z"
       },
       {
@@ -224,14 +232,6 @@
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
         "receipt": "ea06d78e840350d9cf8757e2b4e3c1d87cd895df92de0225dbaf40af81fe471d",
-        "verifiedAt": "2026-12-07T20:25:05.723Z"
-      },
-      {
-        "id": "flight-137zini",
-        "level": "original",
-        "kind": "ryanair-roundtrip",
-        "reason": "flight-historical-fare",
-        "receipt": "bde6bd094798cc01f7e83a86eb7de2ae7a85dec33a78e1405a075e80da2f5542",
         "verifiedAt": "2026-12-07T20:25:05.723Z"
       },
       {
@@ -708,11 +708,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-555b67cee13ded2eb695",
+  "inputFeedVersion": "ff1-a59c5656e266cf684d39",
   "assessedCount": 87,
   "finalCount": 87,
   "assessedIds": [
     "flight-1w5zsv",
+    "flight-1yqshk1",
     "power-0aa5d59bb565",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -739,7 +740,6 @@
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "flight-1f0nx10",
     "flight-1khuw79",
-    "flight-137zini",
     "g2-105k1g7",
     "instagram-ai-611b93513908",
     "merchant-web-49c8059038b53973f768",
@@ -802,6 +802,7 @@
   ],
   "finalIds": [
     "flight-1w5zsv",
+    "flight-1yqshk1",
     "power-0aa5d59bb565",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -828,7 +829,6 @@
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "flight-1f0nx10",
     "flight-1khuw79",
-    "flight-137zini",
     "g2-105k1g7",
     "instagram-ai-611b93513908",
     "merchant-web-49c8059038b53973f768",
@@ -889,10 +889,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "9f2160a806f686fc9fd0b6d07bdf00ee6d73cbad7f27dbee87a697a726cad6f4",
+  "finalAssessedCoreHash": "0a8e94dc4a131532c93de3324936a6354e8703ff73347a52bd7fcb65c237692e",
   "source": [
     {
       "id": "flight-1w5zsv",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-1yqshk1",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -1316,21 +1331,6 @@
     },
     {
       "id": "flight-1khuw79",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-137zini",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2320,6 +2320,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-1yqshk1",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "power-0aa5d59bb565",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2446,11 +2451,6 @@
       },
       {
         "id": "flight-1khuw79",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "flight-137zini",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2820,6 +2820,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "flight-1yqshk1",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "power-0aa5d59bb565",
           "eligible": false,
           "action": "retained",
@@ -2971,12 +2977,6 @@
         },
         {
           "id": "flight-1khuw79",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-137zini",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3352,6 +3352,12 @@
           "reason": "not-expired-or-safety-grace"
         },
         {
+          "id": "flight-1yqshk1",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "power-0aa5d59bb565",
           "eligible": false,
           "action": "retained",
@@ -3503,12 +3509,6 @@
         },
         {
           "id": "flight-1khuw79",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-137zini",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3880,6 +3880,7 @@
   },
   "reviewIds": [
     "flight-1w5zsv",
+    "flight-1yqshk1",
     "power-0aa5d59bb565",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -3905,7 +3906,6 @@
     "community:c13e41d8-4eef-4ee2-9213-6e91b68e9c94",
     "flight-1f0nx10",
     "flight-1khuw79",
-    "flight-137zini",
     "g2-105k1g7",
     "instagram-ai-611b93513908",
     "merchant-web-49c8059038b53973f768",
