@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T06:14:19.236Z",
+  "checkedAt": "2026-12-20T06:28:01.973Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-19T06:14:19.236Z",
-      "untilExclusive": "2026-12-20T06:14:19.236Z",
+      "from": "2026-12-19T06:28:01.973Z",
+      "untilExclusive": "2026-12-20T06:28:01.973Z",
       "total": {
         "slack": 17,
         "approved": 1,
@@ -83,8 +83,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-06T06:14:19.236Z",
-      "untilExclusive": "2026-12-20T06:14:19.236Z",
+      "from": "2026-12-06T06:28:01.973Z",
+      "untilExclusive": "2026-12-20T06:28:01.973Z",
       "total": {
         "slack": 253,
         "approved": 32,
@@ -222,7 +222,8 @@
       "review-feed-expiry",
       "high-filter-rate",
       "unconfirmed-website-reservations",
-      "aged-media"
+      "aged-media",
+      "check-media-run"
     ],
     "sourceChecks": {
       "measured": 17,
@@ -235,7 +236,7 @@
     "media": {
       "open": 519,
       "over24h": 35,
-      "fresh": true,
+      "fresh": false,
       "postsFetched": 3331,
       "analyzed": 220,
       "ocr": 209,
@@ -260,7 +261,7 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-20T06:13:30.281Z",
+    "observedAt": "2026-12-20T06:27:16.003Z",
     "inventoryCandidates": 501,
     "inventoryDistinct": 494,
     "sources": [
@@ -436,9 +437,9 @@
       {
         "source": "power",
         "label": "Power Scraper",
-        "observedAt": "2026-12-19T14:10:56.810Z",
-        "startedAt": "2026-12-19T14:10:31.144Z",
-        "finishedAt": "2026-12-19T14:10:56.810Z",
+        "observedAt": "2026-12-20T06:25:51.104Z",
+        "startedAt": "2026-12-20T06:25:22.428Z",
+        "finishedAt": "2026-12-20T06:25:51.104Z",
         "outcome": "partial",
         "freshness": "fresh",
         "collectorCounts": {
@@ -958,8 +959,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-20T06:14:17.696Z",
-    "runId": "50589857900",
+    "observedAt": "2026-12-20T06:28:00.405Z",
+    "runId": "50591046957",
     "checked": 49,
     "sourceValid": 0,
     "blocked": 49,
@@ -1310,7 +1311,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-20T06:14:07.840Z",
+      "observedAt": "2026-12-20T06:27:50.619Z",
       "knownKeys": 1028
     },
     "repositoryFeed": {
