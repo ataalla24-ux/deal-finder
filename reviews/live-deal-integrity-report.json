@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T22:41:43.120Z",
+  "checkedAt": "2026-12-20T23:14:48.698Z",
   "sourceAssessment": {
     "version": 1,
     "current": 8,
@@ -157,8 +157,8 @@
       {
         "id": "meta-ig-18116246288240155",
         "level": "partial",
-        "kind": "instagram-graph",
-        "reason": "instagram-merchant-unresolved",
+        "kind": "unbound",
+        "reason": "period-needs-proof",
         "receipt": "3595d3032ecda40128d0b1853ccdf8b4900ffa25b0ee45e7dc79ff9eb10ed16a",
         "verifiedAt": null
       },
@@ -243,20 +243,20 @@
         "verifiedAt": null
       },
       {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "level": "original",
-        "kind": "independent-public-merchant-offer",
-        "reason": "source-older-than-24h",
-        "receipt": "ad85b03a2351799eecfb64b27d2e29e66c824ec183bc7a650170e1bc23cbb4de",
-        "verifiedAt": "2026-12-14T10:08:39.141Z"
-      },
-      {
         "id": "meta-ig-17985483531004896",
         "level": "partial",
         "kind": "instagram-graph",
         "reason": "instagram-merchant-unresolved",
         "receipt": "2b7bdfdbde7037ca5ec166f500f5348022343c6720407429d23481755e4bc03e",
         "verifiedAt": null
+      },
+      {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "level": "original",
+        "kind": "independent-public-merchant-offer",
+        "reason": "source-older-than-24h",
+        "receipt": "ad85b03a2351799eecfb64b27d2e29e66c824ec183bc7a650170e1bc23cbb4de",
+        "verifiedAt": "2026-12-14T10:08:39.141Z"
       },
       {
         "id": "meta-ig-18116992763200443",
@@ -684,7 +684,7 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-a2b98022027cf1b60887",
+  "inputFeedVersion": "ff1-84e09115ba34d59755a2",
   "assessedCount": 84,
   "finalCount": 84,
   "assessedIds": [
@@ -717,8 +717,8 @@
     "g2-105k1g7",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-17985483531004896",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
@@ -803,8 +803,8 @@
     "g2-105k1g7",
     "merchant-web-49c8059038b53973f768",
     "meta-ig-17917596060560167",
-    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-17985483531004896",
+    "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
     "meta-ig-18116992763200443",
     "instagram-ai-d0f02774b0df",
     "flight-1sbfgzq",
@@ -859,7 +859,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "16db1a578ac275a0046bf986fd56e31ac53b47903cdaac308e3eb400f161de23",
+  "finalAssessedCoreHash": "2b4588d93bf187c85068c867f34b534202c7adb9c563d824c45d6df6d7589e5f",
   "source": [
     {
       "id": "flight-1w5zsv",
@@ -1330,21 +1330,6 @@
       "reason": "claims-or-conditions-need-review"
     },
     {
-      "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
       "id": "meta-ig-17985483531004896",
       "status": "consistent",
       "quarantineEligible": false,
@@ -1365,6 +1350,21 @@
         "currentRead": false
       },
       "reason": "no-conflict-in-bounded-checks"
+    },
+    {
+      "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
     },
     {
       "id": "meta-ig-18116992763200443",
@@ -2365,12 +2365,12 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "id": "meta-ig-17985483531004896",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-17985483531004896",
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2878,16 +2878,16 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-          "eligible": false,
-          "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
-        },
-        {
           "id": "meta-ig-17985483531004896",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
         },
         {
           "id": "meta-ig-18116992763200443",
@@ -3392,16 +3392,16 @@
           "reason": "source-year-or-end-not-confirmed"
         },
         {
-          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-          "eligible": false,
-          "action": "retained",
-          "reason": "ongoing-extended-or-uncertain"
-        },
-        {
           "id": "meta-ig-17985483531004896",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+          "eligible": false,
+          "action": "retained",
+          "reason": "ongoing-extended-or-uncertain"
         },
         {
           "id": "meta-ig-18116992763200443",
