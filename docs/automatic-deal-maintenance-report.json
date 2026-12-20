@@ -1,11 +1,23 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-19T22:07:51.786Z",
+  "checkedAt": "2026-12-20T14:45:42.671Z",
   "beforeCount": 87,
   "afterCount": 87,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
+    {
+      "id": "meta-ig-18196229761414721",
+      "reason": "source-year-or-end-not-confirmed"
+    },
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
@@ -67,6 +79,18 @@
     "deferredCount": 0,
     "keptCount": 87,
     "assessments": [
+      {
+        "id": "flight-1w5zsv",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "flight-1yqshk1",
+        "eligible": false,
+        "action": "retained",
+        "reason": "not-expired-or-safety-grace"
+      },
       {
         "id": "power-0aa5d59bb565",
         "eligible": false,
@@ -164,12 +188,6 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
-        "id": "flight-lrv9km",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "flight-xp92gu",
         "eligible": false,
         "action": "retained",
@@ -225,12 +243,6 @@
       },
       {
         "id": "flight-1khuw79",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
-        "id": "flight-137zini",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
@@ -293,7 +305,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -592,13 +604,13 @@
     ]
   },
   "ai": {
-    "attempted": 1,
+    "attempted": 0,
     "corrected": 0,
-    "deferred": 0,
+    "deferred": 1,
     "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -639,9 +651,13 @@
         "title",
         "description"
       ],
-      "reason": "not-due",
-      "nextAttemptAt": "2026-12-20T00:54:13.240Z",
-      "lastAttemptAt": "2026-12-19T00:54:13.240Z"
+      "reason": "model-admission-deferred",
+      "nextAttemptAt": "2026-12-20T15:45:42.671Z",
+      "lastAttemptAt": "2026-12-19T00:54:13.240Z",
+      "titleDecision": {
+        "stage": "editor",
+        "failure": "admission-deferred"
+      }
     },
     {
       "id": "g2-1hlgnly",
@@ -667,7 +683,7 @@
       {
         "id": "meta-ig-17971980297233407",
         "issue": "needs-grounded-title-review",
-        "status": "not-due"
+        "status": "model-admission-deferred"
       },
       {
         "id": "g2-ofa4nm",
