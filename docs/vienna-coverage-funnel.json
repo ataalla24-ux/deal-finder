@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T12:49:13.468Z",
+  "checkedAt": "2026-12-20T12:51:53.055Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-19T12:49:13.468Z",
-      "untilExclusive": "2026-12-20T12:49:13.468Z",
+      "from": "2026-12-19T12:51:53.055Z",
+      "untilExclusive": "2026-12-20T12:51:53.055Z",
       "total": {
         "slack": 17,
         "approved": 2,
@@ -105,8 +105,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-06T12:49:13.468Z",
-      "untilExclusive": "2026-12-20T12:49:13.468Z",
+      "from": "2026-12-06T12:51:53.055Z",
+      "untilExclusive": "2026-12-20T12:51:53.055Z",
       "total": {
         "slack": 261,
         "approved": 34,
@@ -293,7 +293,7 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-20T12:48:15.829Z",
+    "observedAt": "2026-12-20T12:50:58.387Z",
     "inventoryCandidates": 506,
     "inventoryDistinct": 495,
     "sources": [
@@ -370,6 +370,32 @@
           "confirmedSlack": null,
           "confirmedApproved": null,
           "observedPublic": null
+        }
+      },
+      {
+        "source": "wien-combined",
+        "label": "Wien Deals Combined Graph",
+        "observedAt": "2026-12-20T12:47:56.412Z",
+        "startedAt": "2026-12-20T12:47:13.281Z",
+        "finishedAt": "2026-12-20T12:47:56.412Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 12,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 12,
+          "retained": 3
+        },
+        "matched": {
+          "scope": "collector-output",
+          "uniqueCollectorCandidates": 0,
+          "currentVienna": 0,
+          "confirmedSlack": 0,
+          "confirmedApproved": 0,
+          "observedPublic": 0
         }
       },
       {
@@ -678,32 +704,6 @@
         }
       },
       {
-        "source": "wien-combined",
-        "label": "Wien Deals Combined Graph",
-        "observedAt": "2026-12-20T05:33:02.685Z",
-        "startedAt": "2026-12-20T05:32:58.963Z",
-        "finishedAt": "2026-12-20T05:33:02.685Z",
-        "outcome": "deferred",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 0,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 0,
-          "retained": 3
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
         "source": "tiktok-browser",
         "label": "TikTok Browser",
         "observedAt": null,
@@ -991,8 +991,8 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-20T12:49:07.883Z",
-    "runId": "50626956754",
+    "observedAt": "2026-12-20T12:51:43.638Z",
+    "runId": "50627170907",
     "checked": 46,
     "sourceValid": 0,
     "blocked": 46,
