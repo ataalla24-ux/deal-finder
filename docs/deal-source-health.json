@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T12:46:20.311Z",
+  "generatedAt": "2026-12-20T12:48:15.829Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 504,
-    "uniqueCandidates": 482,
-    "distinctCandidates": 493,
+    "totalCandidates": 506,
+    "uniqueCandidates": 484,
+    "distinctCandidates": 495,
     "duplicateClusters": 11,
     "topHealthySources": [
       {
@@ -670,21 +670,28 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 86,
+        "coverageScore": 78,
         "totalDeals": 98,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 64,
+        "coverageScore": 63,
         "totalDeals": 85,
         "fresh1dCount": 1
       },
       {
+        "sourceKey": "gutscheine",
+        "sourceLabel": "Gutscheine.at",
+        "coverageScore": 47,
+        "totalDeals": 36,
+        "fresh1dCount": 36
+      },
+      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
-        "coverageScore": 47,
+        "coverageScore": 33,
         "totalDeals": 30,
         "fresh1dCount": 14
       },
@@ -693,13 +700,6 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "coverageScore": 32,
         "totalDeals": 38,
-        "fresh1dCount": 0
-      },
-      {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 31,
-        "totalDeals": 36,
         "fresh1dCount": 0
       }
     ],
@@ -739,7 +739,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 68,
+        "sourceWeightScore": 66,
         "totalDeals": 98
       },
       {
@@ -954,9 +954,9 @@
       ],
       "healthScore": 68,
       "missionFitScore": 56,
-      "coverageScore": 86,
+      "coverageScore": 78,
       "precisionScore": 67,
-      "sourceWeightScore": 68
+      "sourceWeightScore": 66
     },
     {
       "sourceKey": "gastro2",
@@ -1066,7 +1066,7 @@
       ],
       "healthScore": 57,
       "missionFitScore": 48,
-      "coverageScore": 64,
+      "coverageScore": 63,
       "precisionScore": 50,
       "sourceWeightScore": 54
     },
@@ -1367,7 +1367,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 64,
-      "coverageScore": 16,
+      "coverageScore": 15,
       "precisionScore": 72,
       "sourceWeightScore": 52
     },
@@ -1457,6 +1457,93 @@
       "missionFitScore": 28,
       "coverageScore": 6,
       "precisionScore": 36,
+      "sourceWeightScore": 30
+    },
+    {
+      "sourceKey": "gutscheine",
+      "file": "deals-pending-gutscheine.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Gutscheine.at",
+      "totalDeals": 36,
+      "uniqueDeals": 36,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 36,
+      "fresh7dCount": 36,
+      "viennaCount": 0,
+      "foodDrinkCount": 3,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Bis zu 83% Rabatt auf 7 for all mankind, True Religion und American Vintage",
+        "Bis zu 76% Rabatt auf ONLY",
+        "Bis zu 78% Rabatt auf Puma"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 30,
+        "confirmedApproved": 3,
+        "observedPublic": 0
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0.1,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 48.8,
+      "topCategories": [
+        {
+          "value": "shopping",
+          "count": 29
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        },
+        {
+          "value": "essen",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 30
+        },
+        {
+          "value": "gutschein",
+          "count": 6
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 26,
+      "coverageScore": 47,
+      "precisionScore": 28,
       "sourceWeightScore": 30
     },
     {
@@ -1645,94 +1732,6 @@
       "coverageScore": 28,
       "precisionScore": 35,
       "sourceWeightScore": 29
-    },
-    {
-      "sourceKey": "gutscheine",
-      "file": "deals-pending-gutscheine.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Gutscheine.at",
-      "totalDeals": 34,
-      "uniqueDeals": 34,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 34,
-      "viennaCount": 0,
-      "foodDrinkCount": 3,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Bis zu 83% Rabatt auf 7 for all mankind, True Religion und American Vintage",
-        "Bis zu 76% Rabatt auf ONLY",
-        "Bis zu 78% Rabatt auf Puma"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 30,
-        "confirmedApproved": 3,
-        "observedPublic": 0
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0.1,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 48.3,
-      "topCategories": [
-        {
-          "value": "shopping",
-          "count": 27
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "kaffee",
-          "count": 2
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "essen",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 30
-        },
-        {
-          "value": "gutschein",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 4,
-      "coverageScore": 23,
-      "precisionScore": 16,
-      "sourceWeightScore": 16
     },
     {
       "sourceKey": "gemeinde",
@@ -1968,9 +1967,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 35,
-      "coverageScore": 47,
+      "coverageScore": 33,
       "precisionScore": 38,
-      "sourceWeightScore": 35
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "gottesdienste",
