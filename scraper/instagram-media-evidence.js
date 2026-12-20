@@ -1438,6 +1438,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
             && !(result.errors || []).some(error => /media HTTP (?:401|403)/i.test(error))) report.mediaRefreshRecovered += 1;
         }
       } catch (error) {
+        if (error?.checkpointFailure) throw error;
         // Only a positively identified object-level Graph failure may leave
         // unrelated work eligible. Unknown failures do not grant capacity.
         if (error?.mediaRefreshScope === 'item' && !error.mediaRetryAt) {
@@ -1471,6 +1472,7 @@ export async function enrichInstagramGraphMedia(entries, config, now = new Date(
       return await readMedia(entry, { ...config, mediaVisionEnabled: !extending && visionConfigured && !circuit
         && (remainingAiCalls > 0 || (prioritize && aiTasks.length > 0)) }, null, true, extending);
     } catch (error) {
+      if (error?.checkpointFailure) throw error;
       return { errors: [cleanText(error?.message || error, 160)] };
     } finally {
       const elapsed = Date.now() - started;

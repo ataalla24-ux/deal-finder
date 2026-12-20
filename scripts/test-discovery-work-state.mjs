@@ -88,6 +88,46 @@ const receipt={key:row.key,version:row.version,stage:'slack-delivered',at,firstS
 const base={version:1,source:'power',updatedAt:at,queue:[],outbox:[row],receipts:{}};
 const delivered={...base,outbox:[],receipts:{[token]:receipt}};
 
+test('public Instagram accounting separates posts, versions and ads without closing work or exposing source strings',()=>{
+  const queue=[
+    {key:'post',version:'a',firstSeenAt:at,item:{id:'123'},reason:'pending'},
+    {key:'post',version:'b',firstSeenAt:at,item:{id:'123'},reason:'carousel-next'},
+    {key:'ad',version:'a',firstSeenAt:at,kind:'ad',item:{id:'456'},reason:'ad-evidence-pending'},
+    {key:'unknown',version:'a',firstSeenAt:at,item:{id:'private-source-string'},reason:'private-source-string'},
+  ];
+  const retryAt=new Date(+now+3600000).toISOString();
+  const state={...base,source:'meta-instagram',queue,outbox:[],hold:{code:'credit_balance_exhausted',retryAt,message:'private-message'}};
+  const result=discoveryProcessingSummary('meta-instagram',state,now);
+  assert.deepEqual(result.instagram,{openPostVersions:2,openDistinctPosts:1,openAdVersions:1,openDistinctAds:1,
+    openUnknownVersions:1,modelPause:{active:true,code:'credit_balance_exhausted',retryAt}});
+  assert.equal(result.counts.open,4);
+  assert.equal(result.allCollectedResultsEvaluated,false);
+  assert.deepEqual(result.openReasons,{pending:1,'carousel-next':1,'ad-evidence-pending':1,unclassified:1});
+  assert.doesNotMatch(JSON.stringify(result),/private-/);
+  assert.equal(discoveryProcessingSummary('meta-instagram',{...state,hold:{code:'private-code',retryAt}},now).instagram.modelPause.code,'provider-pause');
+  assert.equal(discoveryProcessingSummary('meta-instagram',state,new Date(retryAt)).instagram.modelPause.active,false);
+  assert.equal(discoveryProcessingSummary('power',base,now).instagram,undefined);
+});
+
+test('disabled TikTok acquisition and manual imports do not require daily intake but their stored work never disappears',t=>{
+  const options={...fixture(t),now,env:{TIKTOK_CLOUD_SCAN_ENABLED:'false'}};
+  let report=buildDiscoveryProcessingReport(options);
+  assert.equal(report.sources.some(row=>['tiktok-browser','tiktok-import'].includes(row.source)),false);
+  assert.deepEqual(report.inactiveAcquisition,[{source:'tiktok-import',reason:'manual-input',storedWorkIncluded:false},
+    {source:'tiktok-browser',reason:'configured-disabled',storedWorkIncluded:false}]);
+  for(const source of ['tiktok-browser','tiktok-import'])saveDiscoveryState(source,{...base,source,outbox:[],queue:[
+    {key:source,version:'v1',firstSeenAt:at,reason:'original-needed'}]},options);
+  report=buildDiscoveryProcessingReport(options);
+  for(const source of ['tiktok-browser','tiktok-import']) {
+    const row=report.sources.find(row=>row.source===source);
+    assert.equal(row.counts.open,1);
+    assert.equal(row.allCollectedResultsEvaluated,false);
+    assert.equal(report.inactiveAcquisition.find(row=>row.source===source).storedWorkIncluded,true);
+  }
+  const unknown=buildDiscoveryProcessingReport({...fixture(t),now,env:{}});
+  assert.equal(unknown.sources.find(row=>row.source==='tiktok-browser').status,'missing-intake-receipt');
+});
+
 test('a missing manifest with surviving pieces is a hard failure, not a fresh empty intake',t=>{
   const opts=fixture(t);
   saveDiscoveryState('power',base,opts);

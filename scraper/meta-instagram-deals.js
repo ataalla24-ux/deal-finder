@@ -2170,7 +2170,7 @@ async function collectInstagramGraph(config, accountCatalog, state, now, fetchIm
 // Reuse the collector's actual request ledger, including the underlying
 // shared quota and its post-admission timeout. Only fixed fields escape
 // this boundary, never Graph error messages or authenticated URLs.
-function mediaRefreshAccess(config, graph, quota) {
+export function mediaRefreshAccess(config, graph, quota) {
   const budget = graph.requestBudget;
   let stopped = null;
   let queue = Promise.resolve();
@@ -2185,18 +2185,14 @@ function mediaRefreshAccess(config, graph, quota) {
     if (scope === 'provider') stopped = error;
     throw error;
   };
-  const refresh = async entry => {
+  const accountPages = new Map();
+  const request = async (url, itemMissingAllowed=false) => {
     if (stopped) throw stopped;
     if (graph.globalError) {
       fail(0, graph.globalError.code === 'SCAN_BUDGET' ? 'SCAN_BUDGET' : 'UNAVAILABLE',
         'provider', graph.globalError.retryAt);
     }
     if (quota?.stopped || budget.stopped) fail(0, 'SCAN_BUDGET');
-    const id = String(entry?.item?.id || '');
-    if (!/^\d+$/.test(id)) fail(0, 'INVALID_MEDIA_ID');
-    const url = new URL(`https://graph.facebook.com/${config.graphVersion}/${id}`);
-    url.searchParams.set('access_token', config.instagramAccessToken);
-    url.searchParams.set('fields', 'id,media_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}');
     let response, payload, retryAt = '';
     try {
       // The budget wrapper rejects exhausted runs before touching shared
@@ -2215,14 +2211,79 @@ function mediaRefreshAccess(config, graph, quota) {
       fail(response?.status || 0, error?.code === 'SCAN_BUDGET' ? 'SCAN_BUDGET' : 'UNAVAILABLE', 'provider', retryAt);
     }
     const error = payload?.error;
-    if (response.status === 200 && !error && !retryAt && payload?.id === id
-      && (payload.media_url || payload.thumbnail_url || payload.children?.data?.length)) return payload;
+    if (response.status === 200 && !error && !retryAt && payload && typeof payload === 'object') return payload;
     const code = Number.isSafeInteger(error?.code) ? error.code : 0;
     const missing = code === 803 || (code === 100 && (error.error_subcode === 33
-      || String(error.message || '').startsWith(`Unsupported get request. Object with ID '${id}'`)));
-    const local = response.status === 400 && missing && !error.is_transient
+      || String(error.message || '').startsWith(`Unsupported get request. Object with ID '${url.pathname.split('/').pop()}'`)));
+    const local = itemMissingAllowed && response.status === 400 && missing && !error.is_transient
       && !response.headers.has('retry-after') && !budget.stopped && !quota?.stopped;
     fail(response.status, code, local ? 'item' : 'provider', retryAt);
+  };
+  const refresh = async entry => {
+    if (stopped) throw stopped;
+    if (quota?.stopped || budget.stopped) fail(0,'SCAN_BUDGET');
+    const item = entry?.item || {}, id = String(item.id || '');
+    if (!/^\d+$/.test(id)) fail(0, 'INVALID_MEDIA_ID', 'item');
+    if (entry.context?.sourceType === 'account') {
+      // Third-party Business Discovery IDs cannot be read as managed media
+      // nodes. Revisit the same public account through its original route.
+      const username = normalizedUsername(entry.context.account?.username);
+      if (!username || entry.context.sourceName !== `@${username}`
+          || normalizedUsername(item.username) !== username) fail(0, 'MEDIA_OWNER_MISMATCH', 'item');
+      if (sourceOnCooldown(graph.sourceFailures?.accounts?.[username], config.scanNow || new Date()))
+        fail(0, 'ACCOUNT_COOLDOWN', 'item');
+      let memo = accountPages.get(username);
+      if (!memo) {
+        const readPages = (graph.coverage || []).filter(row=>row.source === `@${username}`).reduce((sum,row)=>sum+Math.max(0,Number(row.pages)||0),0);
+        memo = {rows:new Map(),pages:0,maxPages:Math.max(0,Math.min(3,config.maxPagesPerSource || 3)-readPages),after:'',cursors:new Set(),done:false,error:null};
+        accountPages.set(username,memo);
+      }
+      if (memo.error) throw memo.error;
+      try {
+        while (!memo.rows.has(id) && !memo.done && memo.pages < memo.maxPages) {
+          const payload = await request(new URL(instagramBusinessDiscoveryUrl(config,username,true,memo.after)));
+          const business = payload.business_discovery;
+          if (normalizedUsername(business?.username) !== username || !Array.isArray(business?.media?.data))
+            fail(0,'MEDIA_COLLECTION_MISMATCH');
+          // Every received row enters the existing private intake, even if it
+          // is not the requested item. No newly found offer is published here.
+          const entries = business.media.data.map(row=>({item:{...row,username:row.username || business.username},context:entry.context}));
+          try { config.onMediaIntake?.(entries); }
+          catch (cause) { throw Object.assign(new Error('Instagram refresh intake checkpoint failed'),{checkpointFailure:true,cause}); }
+          for (const {item:row} of entries) {
+            if (memo.rows.has(String(row.id)) && JSON.stringify(memo.rows.get(String(row.id))) !== JSON.stringify(row))
+              fail(0,'MEDIA_COLLECTION_CONFLICT');
+            memo.rows.set(String(row.id),row);
+          }
+          memo.pages++;
+          const paging = business.media.paging || {};
+          const next = paging.next ? graphCursor(paging.cursors?.after) : '';
+          if (paging.next && (!next || memo.cursors.has(next))) fail(0,'MEDIA_CURSOR_INVALID');
+          memo.done = !next;
+          memo.after = next;
+          if (next) memo.cursors.add(next);
+        }
+      } catch (error) { memo.error=error; throw error; }
+      const row = memo.rows.get(id);
+      if (!row) fail(0,'MEDIA_NOT_IN_ACCOUNT_WINDOW','item');
+      // A URL refresh is not authority to replace changed campaign text,
+      // ownership, publication date, permalink or carousel composition.
+      if (normalizedUsername(row.username) !== username || row.caption !== item.caption
+          || row.permalink !== item.permalink || row.timestamp !== item.timestamp || row.media_type !== item.media_type
+          || (row.children?.data?.length || 0) !== (item.children?.data?.length || 0)
+          || (row.children?.data || []).some((child,i)=>child.media_type !== item.children.data[i].media_type
+            || (item.children.data[i].id && child.id !== item.children.data[i].id)))
+        fail(0,'MEDIA_VERSION_CHANGED','item');
+      if (!(row.media_url || row.thumbnail_url || row.children?.data?.length)) fail(0,'MEDIA_URL_UNAVAILABLE','item');
+      return row;
+    }
+    const url = new URL(`https://graph.facebook.com/${config.graphVersion}/${id}`);
+    url.searchParams.set('access_token',config.instagramAccessToken);
+    url.searchParams.set('fields','id,media_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}');
+    const payload = await request(url,true);
+    if (payload.id !== id || !(payload.media_url || payload.thumbnail_url || payload.children?.data?.length))
+      fail(0,'MEDIA_RESPONSE_MISMATCH');
+    return payload;
   };
   return {
     available,

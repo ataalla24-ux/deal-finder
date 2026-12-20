@@ -5,8 +5,11 @@ import {loadDiscoveryState,listDiscoverySources,hasDiscoveryStateKey,discoveryRe
 import {stageDiscoveryOutboxes,discoveryPendingSources,discoveryDeliveryReceipt} from '../scraper/discovery-work-handoff.js';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const DAY=86400000;
-const expected=Object.keys(discoveryPendingSources).filter(source=>!['google','freikirchen'].includes(source)
-  &&(source!=='food-providers'||process.env.FOOD_PROVIDER_DISCOVERY_ENABLED==='true'));
+function expectedSources(env=process.env) {
+  return Object.keys(discoveryPendingSources).filter(source=>!['google','freikirchen','tiktok-import'].includes(source)
+    &&(source!=='food-providers'||env.FOOD_PROVIDER_DISCOVERY_ENABLED==='true')
+    &&(source!=='tiktok-browser'||!['false','0'].includes(env.TIKTOK_CLOUD_SCAN_ENABLED)));
+}
 // User content and source response strings must never become public labels.
 const publicReasons=new Set([
   'received','child-pending','other-source-candidate','superseded-version','recheck-legacy-decision',
@@ -18,6 +21,9 @@ const publicReasons=new Set([
   'ocr-video-incomplete','ocr-gallery-incomplete','ocr-unreadable','ocr-missing-image','ocr-failed',
   'missing-post-url','private-offer-review','awaiting-selection','model-error','model-submitted',
   'historical-media-incomplete','historical-current-proof-required',
+  'pending','interpreted','media-retry','candidate-handoff-pending','uncertain-model','partial-original',
+  'carousel-incomplete','missing-original','video-or-audio-unsampled','carousel-visual-coverage',
+  'truncated-text','visual-coverage','video-next','audio-unavailable','carousel-next','unreadable',
 ]);
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'});
 const validTime=v=>typeof v==='string' && Number.isFinite(Date.parse(v));
@@ -121,6 +127,22 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
   }
   const allCollectedResultsEvaluated=queue.length===parents&&!duplicateOpen&&!invalid&&!stale&&!pendingReceipts.size;
   const complete=allCollectedResultsEvaluated&&!outbox.length&&!queue.length;
+  // Graph posts and commercial-ad observations share storage, not a counting
+  // unit. Keep the existing version balance and report distinct post IDs
+  // separately so an ad intake cannot look like a growing Instagram backlog.
+  let instagram=null;
+  if(source==='meta-instagram') {
+    const ads=queue.filter(row=>row.kind==='ad');
+    const posts=queue.filter(row=>row.kind!=='ad'&&/^\d+$/.test(String(row.item?.id||'')));
+    const safeCodes=new Set(['insufficient_quota','credit_balance_exhausted','billing_hard_limit_reached',
+      'billing_not_active','organization_spend_limit_exceeded','project_spend_limit_exceeded',
+      'usage_limit_reached','organization_usage_limit_exceeded','rate_limit_exceeded','rate_limit_error']);
+    const retry=validTime(state.hold?.retryAt)?new Date(state.hold.retryAt).toISOString():null;
+    instagram={openPostVersions:posts.length,openDistinctPosts:new Set(posts.map(row=>String(row.item.id))).size,
+      openAdVersions:ads.length,openDistinctAds:new Set(ads.filter(row=>/^\d+$/.test(String(row.item?.id||'')))
+        .map(row=>String(row.item.id))).size,openUnknownVersions:queue.length-posts.length-ads.length,
+      modelPause:retry?{active:Date.parse(retry)>+now,code:safeCodes.has(state.hold.code)?state.hold.code:'provider-pause',retryAt:retry}:null};
+  }
   return {source:name,status:duplicateOpen||invalid?'inconsistent':stale?'stale':complete?'processed':'partial',complete,
     allCollectedResultsEvaluated,allTransitionsComplete:complete,
     updatedAt:validTime(state.updatedAt)?new Date(state.updatedAt).toISOString():null,
@@ -131,6 +153,7 @@ export function discoveryProcessingSummary(source,state,now=new Date()) {
       decided,delivered,reused,retained,over24Hours:ages.filter(v=>v!==null&&v>=DAY).length,
       withoutAge:ages.filter(v=>v===null).length,duplicateOpen,invalidRecords:invalid},
     oldestOpenHours:oldest===null?null:Math.round(oldest/3600000*10)/10,openReasons:reasons,daily,
+    ...(instagram&&{instagram}),
     ageCoverageComplete:!invalidAge,balanceStatus:knownBalance?'balanced':'unknown',
     reportedRun:knownBalance?Object.fromEntries(fields.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])):null};
 }
@@ -178,7 +201,11 @@ function officialTikTokSummary(root,now) {
   }catch{return unknown;}
 }
 export function buildDiscoveryProcessingReport(options={}) {
-  const now=new Date(options.now??Date.now()),sources=[...new Set([...(options.expected||expected),...listDiscoverySources(options)])].sort();
+  const env=options.env||process.env;
+  const now=new Date(options.now??Date.now()),stored=listDiscoverySources(options);
+  // Disabled acquisition and manual imports need no daily intake. Any work
+  // already stored for them remains included and can still fail the target.
+  const sources=[...new Set([...(options.expected||expectedSources(env)),...stored])].sort();
   const rows=sources.map(source=>discoveryProcessingSummary(source,loadDiscoveryState(source,options),now));
   // An old website reservation proves neither a fetch nor a disposition.
   // Keep the hold separately from the work actually observed by collectors.
@@ -196,6 +223,9 @@ export function buildDiscoveryProcessingReport(options={}) {
     allTransitionsComplete,
     scope:'Totals cover registered content versions. The official TikTok API is reported separately. Availability of unregistered or unreachable sources is not measured.',
     targetHours:24,sources:rows,websiteReservations:reservations,tiktokOfficial,totals};
+  report.inactiveAcquisition=[{source:'tiktok-import',reason:'manual-input'},
+    ...(['false','0'].includes(env.TIKTOK_CLOUD_SCAN_ENABLED)?[{source:'tiktok-browser',reason:'configured-disabled'}]:[])]
+    .map(row=>({...row,storedWorkIncluded:stored.includes(row.source)}));
   const file=path.join(options.root||ROOT,'docs','discovery-processing-report.json');
   fs.mkdirSync(path.dirname(file),{recursive:true});
   if(!fs.lstatSync(path.dirname(file)).isDirectory()) throw Error('invalid-discovery-report-directory');

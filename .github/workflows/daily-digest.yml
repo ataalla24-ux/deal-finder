@@ -231,6 +231,7 @@ jobs:
         env:
           DISCOVERY_STATE_KEY: ${{ secrets.DISCOVERY_STATE_KEY }}
           FOOD_PROVIDER_DISCOVERY_ENABLED: ${{ vars.FOOD_PROVIDER_DISCOVERY_ENABLED }}
+          TIKTOK_CLOUD_SCAN_ENABLED: ${{ vars.TIKTOK_CLOUD_SCAN_ENABLED }}
         run: node scripts/discovery-work.mjs report
 
       - name: Measure source-to-public coverage without extra requests
