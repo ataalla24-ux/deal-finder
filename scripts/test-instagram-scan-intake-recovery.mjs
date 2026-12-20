@@ -79,7 +79,7 @@ test('any known post version, closed result, receipt or protected identity wins 
   const store=memory(original),current={mediaBacklog:[{item:{id:rows[5].item.id},privateWork:true}],
     acceptedSeenIds:{['meta-ig-'+rows[9].item.id]:now.toISOString()},seenIds:{['meta-ig-'+rows[10].item.id]:now.toISOString()}};
   const state=await recoverFailedInstagramScanIntake({store,now,current,scope,read:()=>local,publish:force,options:{
-    blockedIds:['meta-ig-'+rows[6].item.id],blockedUrls:[rows[7].item.permalink],protectedDeals:[{id:'meta-ig-'+rows[8].item.id}]}});
+    blockedIds:[{id:'meta-ig-'+rows[6].item.id}],blockedUrls:[{url:rows[7].item.permalink.replace('www.instagram.com','m.instagram.com').replace('/p/','/reel/').replace(/\/$/,'')+'?utm_source=review'}],protectedDeals:[{id:'meta-ig-'+rows[8].item.id}]}});
   assert.equal(state.dec20FailedIntakeRecovery.added,44);assert.equal(state.dec20FailedIntakeRecovery.existing,8);
   for(const field of ['outbox','decisions','receipts','inFlight','hold','mediaHoldUntil','receiptPending','mediaCache'])assert.deepEqual(state[field],original[field]);
   assert.deepEqual(state.queue[0],original.queue[0]);

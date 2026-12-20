@@ -6,6 +6,7 @@ import {readFileSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 import {historicalGraphRecord} from './instagram-media-checkpoint.js';
 import {discoveryContentHash} from './discovery-work-state.js';
+import {normalizeInstagramPublicPostUrl} from './instagram-page-access.js';
 
 const REPOSITORY='ataalla24-ux/deal-finder',SOURCE='meta-instagram',PLANNED=52;
 const RECEIPT='dec20FailedIntakeRecovery',STAGE='failedIntakeRegistration';
@@ -83,6 +84,11 @@ export function failedInstagramScanIntakeRecords(bytes,now,scope) {
   check(result.length===PLANNED&&new Set(result.map(row=>row.key)).size===PLANNED);
   return result;
 }
+const field=(value,key)=>typeof value==='string'?value:value?.[key]||value?.value;
+const postUrlKey=value=>{
+  const normalized=normalizeInstagramPublicPostUrl(value);
+  return normalized?new URL(normalized).pathname.split('/').filter(Boolean).at(-1):null;
+};
 const countsValid=row=>Number.isSafeInteger(row?.added)&&row.added>=0&&Number.isSafeInteger(row.existing)
   &&row.existing>=0&&row.added+row.existing===PLANNED;
 function checkStage(state) {
@@ -110,11 +116,11 @@ export async function recoverFailedInstagramScanIntake({store,now,current={},roo
     const rows=failedInstagramScanIntakeRecords(bytes,now,scope);
     const known=new Set([...state.queue,...state.outbox,...Object.values(state.decisions||{}),
       ...Object.values(state.receipts),state.inFlight].filter(Boolean).map(row=>row.key));
-    const protectedIds=new Set([...(options.blockedIds||[]),...(options.protectedDeals||[]).map(row=>row.id)]);
-    const protectedUrls=new Set([...(options.blockedUrls||[]),...(options.protectedDeals||[]).map(row=>row.url)].filter(Boolean));
+    const protectedIds=new Set([...(options.blockedIds||[]).map(row=>field(row,'id')),...(options.protectedDeals||[]).map(row=>row.id)]);
+    const protectedUrls=new Set([...(options.blockedUrls||[]).map(row=>field(row,'url')),...(options.protectedDeals||[]).map(row=>row.url)].map(postUrlKey).filter(Boolean));
     const added=rows.filter(row=>!known.has(row.key)
       &&!protectedIds.has(row.item.id)&&!protectedIds.has('meta-ig-'+row.item.id)
-      &&!protectedUrls.has(row.item.permalink));
+      &&!protectedUrls.has(postUrlKey(row.item.permalink)));
     const opening=state.queue.length+state.outbox.length;
     state={...state,updatedAt:now.toISOString(),queue:[...state.queue,...added],
       [STAGE]:{planHash:PLAN_HASH,rowsHash:discoveryContentHash(added),addedKeys:added.map(row=>row.key),added:added.length,existing:PLANNED-added.length},
