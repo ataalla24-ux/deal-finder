@@ -2,77 +2,122 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50004846255",
-    "headSha": "48f0240acc37bcf214f9e6b4953262911462d1c4",
-    "checkoutSha": "48f0240acc37bcf214f9e6b4953262911462d1c4",
+    "runId": "50608661745",
+    "headSha": "ed72ca78f890ec325ca4264aff0e9114fe7d5991",
+    "checkoutSha": "ed72ca78f890ec325ca4264aff0e9114fe7d5991",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50004846255"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50608661745"
   },
-  "runId": "food3-2026-12-17T07:56:57.287Z",
+  "runId": "food3-2026-12-20T09:44:28.322Z",
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "status": "completed",
-  "startedAt": "2026-12-17T07:54:39.259Z",
-  "finishedAt": "2026-12-17T07:56:57.287Z",
-  "durationMs": 138028,
+  "status": "completed-with-errors",
+  "startedAt": "2026-12-20T09:39:57.304Z",
+  "finishedAt": "2026-12-20T09:44:28.322Z",
+  "durationMs": 271018,
   "outputFile": "docs/deals-pending-food3.json",
   "counts": {
-    "rawCandidates": 1,
-    "normalizedCandidates": 1,
-    "verifiedCandidates": 2,
-    "previousDeals": 2,
-    "acceptedDeals": 2,
-    "rejectedDeals": 0
+    "rawCandidates": 3,
+    "normalizedCandidates": 3,
+    "verifiedCandidates": 0,
+    "previousDeals": 0,
+    "acceptedDeals": 0,
+    "rejectedDeals": 3
   },
-  "rejectedByReason": {},
-  "rejectedSamples": [],
+  "rejectedByReason": {
+    "post-verification-rejected": 3
+  },
+  "rejectedSamples": [
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "food3-6fz9yv",
+        "title": "Instagram: SteirAsia. Das Beste von beiden Küchen.⁠ ⁠ Die Zunge ist ...",
+        "brand": "Instagram",
+        "url": "https://www.instagram.com/p/DhFldBzjoLA/",
+        "source": "Firecrawl Food #2",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "food3-18rebjf",
+        "title": "Instagram: Zieglergasse 42, 1070 Wien video ...",
+        "brand": "Instagram",
+        "url": "https://www.instagram.com/p/Dg-r7uzAJmY/",
+        "source": "Firecrawl Food #2",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "post-verification-rejected",
+      "deal": {
+        "id": "food3-xyhnr4",
+        "title": "Instagram: Schon mal was von Momoya 19 gehört? 👀✨ 📍 Momoya19, ...",
+        "brand": "Instagram",
+        "url": "https://www.instagram.com/reel/DhDztMIx89c/",
+        "source": "Firecrawl Food #2",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    }
+  ],
   "diagnostics": {
-    "agentStatus": "completed",
+    "agentStatus": "completed-with-errors",
     "creditsUsed": 0,
     "configuredSources": 6,
     "attemptedSources": 3,
-    "completedSources": 3,
+    "completedSources": 1,
     "targetsPerRun": 3,
     "agentTimeoutSeconds": 120,
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/explore/tags/wienessen/",
+        "url": "https://www.instagram.com/explore/tags/fruehstuecksdealwien/",
+        "status": "failed",
+        "rawCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0,
+        "error": "Firecrawl Agent nach 120s abgebrochen"
+      },
+      {
+        "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
+        "status": "failed",
+        "rawCandidates": 0,
+        "searchCandidates": 0,
+        "creditsUsed": 0,
+        "error": "Firecrawl Agent nach 120s abgebrochen"
+      },
+      {
+        "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
         "status": "completed-search",
-        "rawCandidates": 1,
-        "searchCandidates": 1,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/explore/tags/viennafood/",
-        "status": "completed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/explore/tags/fooddealsvienna/",
-        "status": "completed-search-empty",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
+        "rawCandidates": 3,
+        "searchCandidates": 3,
         "creditsUsed": 0
       }
     ],
-    "retainedPreviousDeals": 2,
+    "retainedPreviousDeals": 0,
     "prunedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 1,
+    "duplicateCandidatesMerged": 0,
     "verifier": {
-      "statusCounts": {
-        "verified-meta-graph": 2
-      },
+      "statusCounts": {},
       "verifiedOriginalPosts": 0,
       "timestampOnlyPosts": 0,
       "unavailableOriginalPosts": 0,
-      "registryViennaEvidence": 1
+      "registryViennaEvidence": 0
     }
   },
   "constraints": {},
-  "errors": []
+  "errors": [
+    "https://www.instagram.com/explore/tags/fruehstuecksdealwien/: Firecrawl Agent nach 120s abgebrochen",
+    "https://www.instagram.com/explore/tags/lunchdealwien/: Firecrawl Agent nach 120s abgebrochen"
+  ]
 }

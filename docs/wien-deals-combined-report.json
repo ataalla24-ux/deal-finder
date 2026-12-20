@@ -1,32 +1,53 @@
 {
-  "generatedAt": "2026-12-18T05:49:33.741Z",
+  "generatedAt": "2026-12-20T05:32:58.963Z",
   "status": "deferred",
-  "message": "Graph hashtag collection deferred by quota. 2 still-valid prior deal(s) retained.",
+  "message": "Graph hashtag collection deferred by quota. 3 still-valid prior deal(s) retained.",
   "hashtags": [
-    "wienkaffee"
+    "viennafood",
+    "wienergastro",
+    "wienfood",
+    "wienisst"
   ],
   "pausedHashtags": [
     "viennarestaurants",
+    "wienkaffee",
     "wienfoodie",
-    "wienergastro",
     "essenwien",
-    "viennaeats",
-    "viennafood",
-    "wienisst",
-    "wienfood"
+    "viennaeats"
   ],
   "windowDeferred": false,
   "fetchedPosts": 0,
   "cachedGraphPosts": 0,
   "totalDeals": 0,
-  "retainedPreviousDeals": 2,
+  "retainedPreviousDeals": 3,
   "sources": [
     {
-      "hashtag": "wienkaffee",
+      "hashtag": "viennafood",
       "status": "deferred",
       "fetched": 0,
       "accepted": 0,
-      "error": "Instagram shared quota paused: rolling-hour budget exhausted"
+      "error": "Instagram scan paused: api-usage"
+    },
+    {
+      "hashtag": "wienergastro",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: api-usage"
+    },
+    {
+      "hashtag": "wienfood",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: api-usage"
+    },
+    {
+      "hashtag": "wienisst",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: api-usage"
     }
   ],
   "rejectionReasons": {},
@@ -34,24 +55,24 @@
   "requestBudget": {
     "requests": 1,
     "maxRequests": 30,
-    "highestUsagePercent": 0,
-    "stopped": false,
-    "reason": ""
+    "highestUsagePercent": 92,
+    "stopped": true,
+    "reason": "api-usage"
   },
   "sharedQuota": {
     "limitPerHour": 190,
     "usageThreshold": 95,
-    "requests": 0,
-    "reserved": 0,
-    "stopped": true,
-    "reason": "Instagram shared quota paused: rolling-hour budget exhausted",
-    "highestUsagePercent": 0,
+    "requests": 1,
+    "reserved": 5,
+    "stopped": false,
+    "reason": "",
+    "highestUsagePercent": 92,
     "waitedMs": 0,
     "pacingMs": 0,
-    "retryAt": "2026-12-18T06:29:37.007Z",
+    "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
     "storageFailure": null,
-    "stopKind": "budget"
+    "stopKind": ""
   }
 }
