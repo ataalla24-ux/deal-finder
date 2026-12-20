@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T14:54:46.185Z",
+  "generatedAt": "2026-12-20T14:57:46.506Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T14:43:39.908Z",
+      "feedbackUpdatedAt": "2026-12-20T14:55:48.560Z",
       "lastPublicCheck": "2026-12-19T22:11:25.691Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 501,
-    "uniqueCandidates": 481,
-    "distinctCandidates": 491,
+    "totalCandidates": 492,
+    "uniqueCandidates": 472,
+    "distinctCandidates": 482,
     "duplicateClusters": 10,
     "topHealthySources": [
       {
@@ -679,7 +679,7 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "coverageScore": 66,
         "totalDeals": 84,
-        "fresh1dCount": 1
+        "fresh1dCount": 0
       },
       {
         "sourceKey": "gutscheine",
@@ -855,7 +855,7 @@
       "uniqueDeals": 81,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 8,
       "viennaCount": 5,
       "foodDrinkCount": 81,
@@ -1492,7 +1492,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 109,
+        "confirmedSlack": 110,
         "confirmedApproved": 14,
         "observedPublic": 8
       },
@@ -1650,121 +1650,6 @@
       "coverageScore": 49,
       "precisionScore": 28,
       "sourceWeightScore": 31
-    },
-    {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 36,
-      "uniqueDeals": 36,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 10,
-      "foodDrinkCount": 30,
-      "promoCount": 15,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp",
-        "Late Night Dinner Special Every day · 9:30–10:30 PM Enjoy 30% off our regular à la carte food menu."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-20T06:25:22.428Z",
-        "finishedAt": "2026-12-20T06:25:51.104Z",
-        "observedAt": "2026-12-20T06:25:51.104Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 36,
-          "normalizedCandidates": 36,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 36,
-          "rejectedDeals": 0
-        },
-        "durationMs": 28676,
-        "rejectedByReason": {},
-        "errorCount": 16,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 63.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 27
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "sport",
-          "count": 2
-        },
-        {
-          "value": "trinken",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 26
-        },
-        {
-          "value": "gratis",
-          "count": 5
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 44,
-      "coverageScore": 33,
-      "precisionScore": 50,
-      "sourceWeightScore": 38
     },
     {
       "sourceKey": "events",
@@ -2143,6 +2028,121 @@
       "coverageScore": 25,
       "precisionScore": 36,
       "sourceWeightScore": 28
+    },
+    {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 27,
+      "uniqueDeals": 27,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 10,
+      "foodDrinkCount": 21,
+      "promoCount": 13,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
+        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp",
+        "Late Night Dinner Special Every day · 9:30–10:30 PM Enjoy 30% off our regular à la carte food menu."
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-20T14:55:21.859Z",
+        "finishedAt": "2026-12-20T14:56:33.919Z",
+        "observedAt": "2026-12-20T14:56:33.919Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 27,
+          "normalizedCandidates": 27,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 27,
+          "rejectedDeals": 0
+        },
+        "durationMs": 72060,
+        "rejectedByReason": {},
+        "errorCount": 18,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.4,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 62.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 18
+        },
+        {
+          "value": "kaffee",
+          "count": 3
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "sport",
+          "count": 2
+        },
+        {
+          "value": "trinken",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 19
+        },
+        {
+          "value": "gratis",
+          "count": 5
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 48,
+      "coverageScore": 27,
+      "precisionScore": 55,
+      "sourceWeightScore": 39
     },
     {
       "sourceKey": "vienna-websites",
