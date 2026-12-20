@@ -2,21 +2,21 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50583088624",
-    "headSha": "713dce37207ed5112182aaf4a02e2b6ec30ed3ef",
-    "checkoutSha": "45d5a18b48dbc127ce32b3b9f598f8ffb596c5ce",
+    "runId": "50656326099",
+    "headSha": "947d437128aafea9dd64ef096e45dc74141e6e03",
+    "checkoutSha": "d82abbbd8558a12c25b861511ea407d64891037e",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50583088624"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50656326099"
   },
-  "runId": "instagram-apify2-2026-12-20T04:55:32.540Z",
+  "runId": "instagram-apify2-2026-12-20T17:25:35.921Z",
   "sourceKey": "instagram-apify2",
   "sourceLabel": "Apify 2 Vienna Food Discovery",
-  "status": "completed",
-  "startedAt": "2026-12-20T04:54:58.249Z",
-  "finishedAt": "2026-12-20T04:55:32.540Z",
-  "durationMs": 34291,
+  "status": "completed-with-errors",
+  "startedAt": "2026-12-20T17:25:15.874Z",
+  "finishedAt": "2026-12-20T17:25:35.921Z",
+  "durationMs": 20047,
   "outputFile": "docs/deals-pending-instagram-apify2.json",
   "counts": {
     "rawCandidates": 4,
@@ -24,86 +24,21 @@
     "verifiedCandidates": 0,
     "previousDeals": 0,
     "acceptedDeals": 0,
-    "rejectedDeals": 4
+    "rejectedDeals": 0
   },
-  "rejectedByReason": {
-    "giveaway": 2,
-    "non-food-ad": 2
-  },
-  "rejectedSamples": [
-    {
-      "reason": "giveaway",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "https://www.instagram.com/p/DhIjnWmx72q/",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
-      "reason": "non-food-ad",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "https://www.instagram.com/p/DhJHgQMgUhU/",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
-      "reason": "non-food-ad",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "https://www.instagram.com/p/DhAvE5-CtI2/",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    },
-    {
-      "reason": "giveaway",
-      "deal": {
-        "id": "",
-        "title": "",
-        "brand": "",
-        "url": "https://www.instagram.com/p/DhH-hC6Im5k/",
-        "source": "",
-        "pubDate": "",
-        "expires": "",
-        "postVerificationStatus": ""
-      }
-    }
-  ],
+  "rejectedByReason": {},
+  "rejectedSamples": [],
   "diagnostics": {
     "pendingDeals": 0,
     "unchangedPosts": 0,
     "providerErrors": 0,
     "emptySourceRecords": 0,
     "batchErrors": [],
-    "ocrCalls": 1,
+    "ocrCalls": 3,
     "sources": [
       {
-        "key": "hashtag:esseninwien",
-        "lastAttemptAt": "2026-12-20T04:54:58.249Z",
-        "status": "posts-returned",
-        "postsReturned": 1,
-        "consecutiveFailures": 0,
-        "consecutiveEmpty": 0,
-        "retryAt": ""
-      },
-      {
-        "key": "hashtag:gratiswien",
-        "lastAttemptAt": "2026-12-20T04:54:58.249Z",
+        "key": "hashtag:neueroeffnungwien",
+        "lastAttemptAt": "2026-12-20T17:25:15.874Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
@@ -111,8 +46,8 @@
         "retryAt": ""
       },
       {
-        "key": "hashtag:wienfood",
-        "lastAttemptAt": "2026-12-20T04:54:58.249Z",
+        "key": "hashtag:viennafood",
+        "lastAttemptAt": "2026-12-20T17:25:15.874Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveFailures": 0,
@@ -120,8 +55,17 @@
         "consecutiveEmpty": 0
       },
       {
-        "key": "hashtag:wienpizza",
-        "lastAttemptAt": "2026-12-20T04:54:58.249Z",
+        "key": "hashtag:wienisst",
+        "lastAttemptAt": "2026-12-20T17:25:15.874Z",
+        "postsReturned": 1,
+        "status": "posts-returned",
+        "consecutiveFailures": 0,
+        "retryAt": "",
+        "consecutiveEmpty": 0
+      },
+      {
+        "key": "hashtag:wienkaffee",
+        "lastAttemptAt": "2026-12-20T17:25:15.874Z",
         "postsReturned": 1,
         "status": "posts-returned",
         "consecutiveEmpty": 0,
