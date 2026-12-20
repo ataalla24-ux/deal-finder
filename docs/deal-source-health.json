@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-20T03:25:01.641Z",
+  "generatedAt": "2026-12-20T03:29:37.469Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-19T20:57:52.753Z",
+        "observedAt": "2026-12-20T03:27:44.443Z",
         "status": "paused",
-        "reason": "search-unavailable",
+        "reason": "search-cooldown",
         "retryAt": "2026-12-20T20:55:26.207Z",
-        "attempted": 1,
+        "attempted": 0,
         "discovered": 0,
         "deliveredToSlack": null
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-19T20:57:52.753Z",
+        "observedAt": "2026-12-20T03:27:44.443Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-19T20:57:52.753Z",
+        "observedAt": "2026-12-20T03:27:44.443Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 499,
-    "uniqueCandidates": 485,
-    "distinctCandidates": 492,
+    "totalCandidates": 498,
+    "uniqueCandidates": 484,
+    "distinctCandidates": 491,
     "duplicateClusters": 7,
     "topHealthySources": [
       {
@@ -650,8 +650,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 64,
-        "totalDeals": 4
+        "missionFitScore": 58,
+        "totalDeals": 3
       },
       {
         "sourceKey": "vienna-websites",
@@ -719,8 +719,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 77,
-        "totalDeals": 4
+        "precisionScore": 73,
+        "totalDeals": 3
       },
       {
         "sourceKey": "meta-instagram",
@@ -749,12 +749,6 @@
         "totalDeals": 96
       },
       {
-        "sourceKey": "instagram-ai",
-        "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 53,
-        "totalDeals": 4
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
@@ -765,6 +759,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 52,
         "totalDeals": 85
+      },
+      {
+        "sourceKey": "instagram-ai",
+        "sourceLabel": "Instagram AI Agent",
+        "sourceWeightScore": 50,
+        "totalDeals": 3
       },
       {
         "sourceKey": "joe",
@@ -1388,32 +1388,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 4,
-      "uniqueDeals": 4,
+      "totalDeals": 3,
+      "uniqueDeals": 3,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
       "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 4,
-      "foodDrinkCount": 4,
-      "promoCount": 2,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 3,
+      "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Mittagsmenü: 8 Chicken Wings mit Beilage für 11,90 €",
-        "Adventbrunch inklusive Getränke für 95 €",
+        "Silvestermenü mit Sprudelempfang und Flying Tapas für 175 € pro Person",
         "Sharing-Menü „Winterspaziergang“ ab 52 € pro Person"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-19T20:57:52.753Z",
-        "observedAt": "2026-12-19T20:57:52.753Z",
+        "finishedAt": "2026-12-20T03:27:44.443Z",
+        "observedAt": "2026-12-20T03:27:44.443Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
           "discoveredCandidates": 18,
-          "acceptedDeals": 4
+          "acceptedDeals": 3
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1436,19 +1436,19 @@
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 1,
-      "promoRate": 0.5,
+      "promoRate": 0.3,
       "missingUrlRate": 0,
       "averageQualityScore": 96.3,
       "topCategories": [
         {
           "value": "essen",
-          "count": 4
+          "count": 3
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 3
+          "count": 2
         },
         {
           "value": "gratis",
@@ -1457,13 +1457,14 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 50,
-      "missionFitScore": 64,
-      "coverageScore": 15,
-      "precisionScore": 77,
-      "sourceWeightScore": 53
+      "missionFitScore": 58,
+      "coverageScore": 13,
+      "precisionScore": 73,
+      "sourceWeightScore": 50
     },
     {
       "sourceKey": "firecrawl2",
