@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:42:44.441Z",
+  "generatedAt": "2026-12-20T15:45:10.867Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -329,9 +329,9 @@
         },
         {
           "days": 30,
-          "publicCampaigns": 76,
-          "fallbackIds": 62,
-          "observedIds": 78,
+          "publicCampaigns": 74,
+          "fallbackIds": 60,
+          "observedIds": 76,
           "ranking": [
             {
               "sourceKey": "meta-instagram",
@@ -374,14 +374,6 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "unattributed",
-              "mapped": false,
-              "publicCampaigns": 4,
-              "observedIds": 4,
-              "fallbackIds": 4,
-              "secondaryIds": 0
-            },
-            {
               "sourceKey": "instagram-ai",
               "mapped": true,
               "publicCampaigns": 3,
@@ -390,11 +382,19 @@
               "secondaryIds": 0
             },
             {
-              "sourceKey": "gutscheine",
-              "mapped": true,
+              "sourceKey": "unattributed",
+              "mapped": false,
               "publicCampaigns": 3,
               "observedIds": 3,
               "fallbackIds": 3,
+              "secondaryIds": 0
+            },
+            {
+              "sourceKey": "gutscheine",
+              "mapped": true,
+              "publicCampaigns": 2,
+              "observedIds": 2,
+              "fallbackIds": 2,
               "secondaryIds": 0
             },
             {
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 496,
-    "uniqueCandidates": 474,
-    "distinctCandidates": 485,
+    "totalCandidates": 495,
+    "uniqueCandidates": 473,
+    "distinctCandidates": 484,
     "duplicateClusters": 11,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 91
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -657,7 +663,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 56,
-        "totalDeals": 92
+        "totalDeals": 91
       },
       {
         "sourceKey": "joe",
@@ -671,7 +677,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 77,
-        "totalDeals": 92,
+        "totalDeals": 91,
         "fresh1dCount": 7
       },
       {
@@ -720,7 +726,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 67,
-        "totalDeals": 92
+        "totalDeals": 91
       },
       {
         "sourceKey": "tiktok-browser",
@@ -737,16 +743,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 66,
+        "totalDeals": 91
+      },
+      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 55,
         "totalDeals": 84
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 54,
-        "totalDeals": 92
       },
       {
         "sourceKey": "tiktok",
@@ -838,7 +844,6 @@
         "food3",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -846,6 +851,121 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 91,
+      "uniqueDeals": 82,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 7,
+      "fresh1dCount": 7,
+      "fresh7dCount": 81,
+      "viennaCount": 74,
+      "foodDrinkCount": 60,
+      "promoCount": 52,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "BBQ Burger, Pommes und ein Getränk um 12,24 € statt 16,83 €",
+        "Zu dritt hungrig?",
+        "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkaufswert gibt es türkische Zuckerwatte (Pişmaniye) oder Cezerye GRATIS dazu!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-20T15:11:36.473Z",
+        "finishedAt": "2026-12-20T15:41:46.824Z",
+        "observedAt": "2026-12-20T15:41:46.824Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 175,
+          "freshlyVerified": 11,
+          "retained": 80,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-20T15:41:46.824Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 110,
+        "confirmedApproved": 14,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 46
+        },
+        {
+          "value": "shopping",
+          "count": 19
+        },
+        {
+          "value": "kaffee",
+          "count": 11
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 45
+        },
+        {
+          "value": "gratis",
+          "count": 35
+        },
+        {
+          "value": "freebie",
+          "count": 6
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 68,
+      "missionFitScore": 56,
+      "coverageScore": 77,
+      "precisionScore": 67,
+      "sourceWeightScore": 66
+    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -1448,123 +1568,6 @@
       "sourceWeightScore": 30
     },
     {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 92,
-      "uniqueDeals": 83,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 7,
-      "fresh1dCount": 7,
-      "fresh7dCount": 82,
-      "viennaCount": 75,
-      "foodDrinkCount": 61,
-      "promoCount": 53,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "BBQ Burger, Pommes und ein Getränk um 12,24 € statt 16,83 €",
-        "Zu dritt hungrig?",
-        "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkaufswert gibt es türkische Zuckerwatte (Pişmaniye) oder Cezerye GRATIS dazu!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-20T13:55:38.085Z",
-        "finishedAt": "2026-12-20T13:55:55.581Z",
-        "observedAt": "2026-12-20T13:55:55.581Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 0,
-          "retained": 92,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-20T12:26:42.710Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 110,
-        "confirmedApproved": 14,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 47
-        },
-        {
-          "value": "shopping",
-          "count": 19
-        },
-        {
-          "value": "kaffee",
-          "count": 11
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 46
-        },
-        {
-          "value": "gratis",
-          "count": 35
-        },
-        {
-          "value": "freebie",
-          "count": 6
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 56,
-      "coverageScore": 77,
-      "precisionScore": 67,
-      "sourceWeightScore": 54
-    },
-    {
       "sourceKey": "gutscheine",
       "file": "deals-pending-gutscheine.json",
       "inventoryAvailable": true,
@@ -1855,7 +1858,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 27,
+      "coverageScore": 28,
       "precisionScore": 36,
       "sourceWeightScore": 29
     },
@@ -2025,7 +2028,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 25,
+      "coverageScore": 26,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
@@ -2140,7 +2143,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 48,
-      "coverageScore": 27,
+      "coverageScore": 28,
       "precisionScore": 55,
       "sourceWeightScore": 39
     },
