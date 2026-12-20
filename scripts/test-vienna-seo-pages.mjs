@@ -172,14 +172,26 @@ assert.equal(christmas('#nach-weihnachten').nextUntil('h2').find('a[href="silves
 const vacation = christmas('#weihnachtsferien').nextUntil('h2');
 const days = vacation.find('li[data-valid-through]').toArray();
 assert.equal(days.length, 14);
+const ageLabels = [
+  'Allgemeines Angebot', 'Allgemeines Angebot', 'ab 8 Jahren', 'Allgemeines Angebot',
+  '8–13 Jahre', '3–13 Jahre', '6–10 Jahre', 'Familien, ohne Altersangabe',
+  'Allgemeines Angebot', 'ab 7 Jahren', 'ab 6 Jahren', 'bis 13 Jahre', 'ab 2 Jahren', 'bis 13 Jahre',
+];
 for (const [i, item] of days.entries()) {
   const day = christmas(item);
   const date = new Date(Date.UTC(2026, 11, 24 + i)).toISOString().slice(0, 10);
   assert.equal(day.find('time').attr('datetime'), date);
   assert.ok(day.find('a[href^="https://"]').length, date + ': source link');
-  const endDate = date === '2026-12-31' ? '2027-01-01' : date;
-  assert.equal(day.attr('data-valid-through').slice(0, 10), endDate);
+  assert.ok(day.find('strong').first().text().endsWith(ageLabels[i]), date + ': age or audience');
+  assert.equal(day.attr('data-valid-through').slice(0, 10), date);
 }
+assert.equal(christmas(days[7]).attr('data-valid-through'), '2026-12-31T17:00:00+01:00');
+assert.match(vacation.filter('[data-valid-through="2027-01-01T02:00:00+01:00"]').text(), /Silvesterpfad/);
+assert.match(christmas(days[5]).text(), /Begleitperson.*ohne Anmeldung.*Kinderwagen.*Foyer/);
+assert.match(christmas(days[6]).text(), /Nur für Kinder.*Voranmeldung bis 23\. Dezember, 14 Uhr/);
+assert.match(christmas(days[12]).text(), /16:10.*Gebärdensprache/);
+assert.match(christmas('#museumssonntag').next('p').text(), /Treppenlift.*Rollstuhl.*Erdgeschoss.*Papierstadtcollage/s);
+assert.equal(vacation.find('a[href="tel:+43140004005"]').length, 1);
 assert.match(vacation.text(), /Telefonische Anmeldung bis 23\. Dezember.*14:00 Uhr als Anmeldeschluss/s);
 assert.equal(vacation.find('a[href="tel:+431404209222"]').length, 1);
 const planner = '/assets/FreeFinder-Weihnachtsferien-Wien-2026-27.pdf';
