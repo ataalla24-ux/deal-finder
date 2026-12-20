@@ -18,7 +18,8 @@ const guideDates = {
   'geburtstag-gratis-wien': '2026-12-20',
   'kinodonnerstag-wien-drei': '2026-12-16',
   'gratis-museen-wien-erster-sonntag': '2026-12-02',
-  'silvester-wien-gratis': '2026-12-16',
+  'silvester-wien-gratis': '2026-12-20',
+  'weihnachtsmaerkte-wien': '2026-12-20',
   'guenstig-doener-wien': '2026-12-02',
   'guenstig-fruehstuecken-wien': '2026-12-02',
   'dimsumbabe-bubble-tea-gratis-westbahnhof-wien': '2026-12-03',
@@ -168,6 +169,24 @@ assert.match(newYear('#neujahr').next('p').text(), /1. Jänner: Riesenradplatz u
 assert.equal(index('h2 a[href="silvester-wien-gratis.html"]').length, 1);
 const christmas = load(fs.readFileSync(path.join(docs, 'blog', 'weihnachtsmaerkte-wien.html'), 'utf8'));
 assert.equal(christmas('#nach-weihnachten').nextUntil('h2').find('a[href="silvester-wien-gratis.html"]').length, 1);
+const vacation = christmas('#weihnachtsferien').nextUntil('h2');
+const days = vacation.find('li[data-valid-through]').toArray();
+assert.equal(days.length, 14);
+for (const [i, item] of days.entries()) {
+  const day = christmas(item);
+  const date = new Date(Date.UTC(2026, 11, 24 + i)).toISOString().slice(0, 10);
+  assert.equal(day.find('time').attr('datetime'), date);
+  assert.ok(day.find('a[href^="https://"]').length, date + ': source link');
+  const endDate = date === '2026-12-31' ? '2027-01-01' : date;
+  assert.equal(day.attr('data-valid-through').slice(0, 10), endDate);
+}
+assert.match(vacation.text(), /Telefonische Anmeldung bis 23\. Dezember.*14:00 Uhr als Anmeldeschluss/s);
+assert.equal(vacation.find('a[href="tel:+431404209222"]').length, 1);
+const planner = '/assets/FreeFinder-Weihnachtsferien-Wien-2026-27.pdf';
+assert.equal(vacation.find(`a[href="${planner}"]`).length, 1);
+assert.equal(newYear(`a[href="${planner}"]`).length, 1);
+assert.equal(fs.readFileSync(path.join(docs, planner)).subarray(0, 5).toString(), '%PDF-');
+assert.match(newYear('#neujahr').nextUntil('h2').text(), /1\. Jänner geschlossen.*19:00 bis 20:30 Uhr.*Maalo/s);
 for (const [slug, prices, details] of [
   ['guenstig-doener-wien', ['4,50 €', '5,00 €', '6,50 €', '6,90 €'], [/1050.*Artikelpreis/s, /1020.*Pepsi oder Ayran/s, /1110.*Menüpreis bei Wolt/s, /1150.*Menüpreis bei Wolt/s]],
   ['guenstig-fruehstuecken-wien', ['1 €', '4,90 €', '5,20 €', '6,20 €'], [/1220.*2\. Jänner 2027.*nicht als Bestandteil/s, /1010.*Kaffee und Croissant.*07:30 bis 10:00/s, /1100.*ohne Getränk.*07:00–12:00/s, /1090.*Kaffee, Brioche.*1 € extra/s]],
