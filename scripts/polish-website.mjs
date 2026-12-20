@@ -139,7 +139,9 @@ export function polishHtml(source, filename, now = Date.now()) {
     const brandedTitle = `${archiveTitle} | FreeFinder`;
     const title = brandedTitle.length <= 75 ? brandedTitle : archiveTitle;
     const date = new Intl.DateTimeFormat('de-AT', { dateStyle: 'medium', timeZone: 'Europe/Vienna' }).format(new Date(expiry));
-    const description = `${base}: Aktion beendet am ${date}. Bedingungen im Archiv; aktuelle Wiener Deals in unserer Übersicht.`;
+    const summary = main.attr('data-archive-summary');
+    const description = summary ? `Aktion beendet am ${date}. ${summary}`
+      : `${base}: Aktion beendet am ${date}. Bedingungen im Archiv; aktuelle Wiener Deals in unserer Übersicht.`;
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escape(title)}</title>`);
     html = html.replace(/(<meta\s+(?:name|property)="(?:description|og:description|twitter:description)"\s+content=")[^"]*/g, `$1${escape(description)}`);
     html = html.replace(/(<meta\s+(?:name|property)="(?:og:title|twitter:title)"\s+content=")[^"]*/g, `$1${escape(archiveTitle)}`);

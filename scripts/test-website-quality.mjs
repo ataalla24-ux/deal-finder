@@ -44,6 +44,15 @@ for (const file of fs.readdirSync(path.join(root, 'docs'), { recursive: true }).
   const expiry = $('main').attr('data-deal-expires');
   if (expiry && Date.parse(expiry) < archiveReview) {
     archivedPaths.add('/' + file.split(path.sep).join('/'));
+    const summary = $('main').attr('data-archive-summary');
+    if (summary) {
+      const description = $('meta[name="description"]').attr('content');
+      assert.ok(description.endsWith(summary) && description.length <= 160, file);
+      assert.equal($('meta[property="og:description"]').attr('content'), description, file);
+      assert.equal($('meta[name="twitter:description"]').attr('content'), description, file);
+      const article = JSON.parse($('script[type="application/ld+json"]').text())['@graph'].find(node => node['@type'] === 'Article');
+      assert.equal(article.description, description, file);
+    }
     assert.match($('title').text(), /Archiv/);
     assert.match($('meta[name="description"]').attr('content'), /Aktion beendet/);
     assert.equal($('[data-deal-status-banner][hidden]').length, 0);

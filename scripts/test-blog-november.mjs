@@ -42,13 +42,25 @@ for (const guide of activeNovemberGuides) {
   const graph = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'];
   const article = graph.find(e => e['@type'] === 'Article');
   assert.equal(article.datePublished, '2026-11-05');
-  assert.equal(article.dateModified, '2026-11-05');
+  assert.equal(article.dateModified, guide.modified);
   for (const question of graph.find(e => e['@type'] === 'FAQPage').mainEntity) {
     assert.ok(q('.article-body').text().includes(question.name));
     assert.ok(q('.article-body').text().includes(question.acceptedAnswer.text));
   }
   assert.ok(q('#quelle').next('p').find('a[data-track="deal_outbound"]').length >= 1);
-  assert.ok(q('.article-body').text().split(/\s+/).length >= 300);
+  const archiveFacts = {
+    'der-mann-snacks-26-prozent-wien-november': /Laugencroissant.*Feiertage.*3,70 €/s,
+    'flamm-wien-steak-doener-1plus1-6-november': /Foodblog.*Thaliastraße 25.*Einzelpreis.*Zeitfenster/s,
+  }[guide.slug];
+  if (archiveFacts) {
+    assert.equal(article.dateModified, '2026-12-20');
+    assert.ok(Date.parse(guide.expires) < Date.parse(article.dateModified));
+    assert.equal(q('[data-deal-status-banner]:not([hidden])').length, 1);
+    assert.match(q('.article-body').text(), archiveFacts);
+    assert.equal(q('#einloesen').nextUntil('h2').filter('ol').length, 0);
+  } else {
+    assert.ok(q('.article-body').text().split(/\s+/).length >= 300);
+  }
   for (const id of guide.ids) assert.equal(review.entries.find(e => e.id === id)?.slug, guide.slug);
   if (guide.expires) {
     const expired = load(polishHtml(html, file, Date.parse(guide.expires) + 1000));
@@ -64,7 +76,7 @@ assert.match(body('padelzone-wien-rabatt-drei'), /Montag bis Freitag bis 16 Uhr,
 assert.match(body('abby-smashburger-990-wien-rochusmarkt'), /nicht zwei/);
 const updated = ['dahab-doener-1plus1-wien', 'gratis-heissgetraenk-ikea-wien', 'foodsharing-wien-gratis-lebensmittel', 'foodora-60-prozent-rabatt-genuss-wien'];
 const published = ['2026-09-23', '2026-09-01', '2026-10-18', '2026-09-28'];
-const modified = ['2026-11-10', '2026-11-05', '2026-11-30', '2026-12-20'];
+const modified = ['2026-12-20', '2026-11-05', '2026-11-30', '2026-12-20'];
 for (const [i, slug] of updated.entries()) {
   const q = load(read(`docs/blog/${slug}.html`));
   const article = JSON.parse(q('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
@@ -171,7 +183,7 @@ try {
   // Preserve it across template replay, while rejecting future/invalid dates.
   const sitemapFile = path.join(fixture, 'docs/sitemap.xml');
   const maintenanceCases = [
-    ['der-mann-snacks-26-prozent-wien-november', '2026-11-23', '2026-11-23'],
+    ['clever-fit-wien-drei-rabatt', '2026-11-23', '2026-11-23'],
     ['baeckerei-schwarz-baguette-3plus1-wien', '2030-01-01', '2026-11-05'],
     ['abby-smashburger-990-wien-rochusmarkt', '2026-02-30', '2026-11-05'],
     ['hot-hofer-10-euro-gutschein-rufnummernmitnahme', '2026-10-01', '2026-11-05'],

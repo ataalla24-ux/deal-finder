@@ -41,7 +41,7 @@ for (const [slug, published, checked, price, addresses, conditions] of cases) {
   assert.equal($('link[rel="canonical"]').attr('href'), canonical);
   const article = JSON.parse($('script[type="application/ld+json"]').text())['@graph'].find(item => item['@type'] === 'Article');
   assert.equal(article.datePublished, published);
-  assert.equal(article.dateModified, slug === 'nordsee-coupons-wien' ? checked : '2026-11-10');
+  assert.equal(article.dateModified, slug === 'dahab-doener-1plus1-wien' ? '2026-12-20' : slug === 'nordsee-coupons-wien' ? checked : '2026-11-10');
   const entry = sitemap('loc').filter((_, loc) => sitemap(loc).text() === canonical).parent();
   assert.equal(entry.length, 1);
   const lastmod = entry.find('lastmod').text();

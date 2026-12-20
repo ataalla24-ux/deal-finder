@@ -692,36 +692,33 @@ const dailyGuides = [
   },
   {
     ids: ['meta-ig-18144035935652051'], slug: 'mokka-millennium-city-eroeffnung-wien', topic: 'kaffee',
+    archiveSummary: 'Mokka am Handelskai: Wo die Patisserie im Center liegt und warum die Sonntagsöffnung offenblieb.',
     title: 'Mokka Millennium City: Kaffee & Mini-Törtchen um 4,90 €',
     meta: 'Mokka in der Millennium City: Am 5.–6. Dezember Kaffee und Mini-Törtchen um 4,90 €. Samstag 9–18 Uhr laut Center; Sonntagsöffnung nicht bestätigt.',
     eyebrow: 'Eröffnungsangebote · 3.–6. Dezember 2026 · 1200 Wien',
     headline: 'Mokka Millennium City: Kaffee & Mini-Törtchen um 4,90 €',
-    intro: 'Mokka kündigt für Samstag, 5., und Sonntag, 6. Dezember, Kaffee mit Mini-Törtchen um 4,90 € an. Die Öffnung am Sonntag ist nicht bestätigt. Das Croissant-Angebot um 2,50 € war am Donnerstag und Freitag.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-05', modifiedLabel: '5. Dezember 2026',
+    intro: 'Die Eröffnungsangebote am Handelskai endeten am 6. Dezember 2026. Für einen Besuch bleiben die Lage im Center und die Frage nach den Sonntagszeiten wichtig.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-12-06T23:59:59+01:00',
     cardLinkLabel: 'Preise und Standort ansehen',
     image: '/assets/blog/photos/cafe-breakfast.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Kaffee und Buttercroissant',
     sections: [
-      ['preise', 'Was kostet Kaffee und Gebäck bei der Mokka-Eröffnung?', `
+      ['preise', 'Die beiden Eröffnungspreise im Vergleich', `
         <p>Der <a href="https://www.instagram.com/p/DgcjRUoiKxl/embed/captioned/" rel="noopener">Originalbeitrag von Mokka</a> nennt Donnerstag, 3. Dezember 2026, um <strong>10:00 Uhr</strong> als Eröffnungszeit. Die angekündigten Preise gelten jeweils für die Kombination aus Kaffee und dem Gebäck des Tages:</p>
         <div class="table-scroll" role="region" aria-labelledby="preise" tabindex="0"><table><thead><tr><th scope="col">Datum 2026</th><th scope="col">Angebot</th><th scope="col">Preis</th></tr></thead><tbody>
         <tr><th scope="row">Do, 3. und Fr, 4. Dezember</th><td>Kaffee mit Buttercroissant</td><td>2,50 €</td></tr>
         <tr><th scope="row">Sa, 5. und So, 6. Dezember</th><td>Kaffee mit Mini-Törtchen</td><td>4,90 €</td></tr>
         </tbody></table></div>
-        <p>Die 2,50 € sind ein Kombipreis, kein bestätigter Einzelpreis für Kaffee und kein Preis für das ganze Wochenende. Wer mit einer zweiten Person kommt, zahlt für zwei angekündigte Kombis rechnerisch 5,00 € am Donnerstag oder Freitag bzw. 9,80 € am Samstag oder Sonntag, jeweils ohne Extras.</p>`],
+        <p>Beide Preise galten für Kaffee mit Gebäck. Einen Einzelpreis für Kaffee nannte die Ankündigung nicht.</p>`],
       ['standort', 'Wo ist Mokka in der Millennium City am Handelskai?', `
         <p>Die Adresse des Centers ist <strong>Handelskai 94–96, 1200 Wien</strong>. Mokka nennt die <strong>Kinoebene</strong>; die <a href="https://millennium-city.at/shop/mokka-patisserie/" rel="noopener">Centerseite zu Mokka</a> führt die Einheit als <strong>EG | 127</strong>. Frag beim Infopunkt nach Mokka – Patisserie, wenn die Beschilderung vor Ort nicht eindeutig ist. Mit der U6 fährst du bis Handelskai. <a href="https://millennium-city.at/anreise/" rel="noopener">Anfahrt und Centeradresse</a>.</p>
-        <p>Gemeint ist nur der neue Standort in der Brigittenau. Aus der Ankündigung lässt sich nicht ableiten, dass andere Mokka-Filialen dieselbe Kaffeeaktion anbieten.</p>`],
-      ['besuch', 'Wann lohnt sich die Anfahrt und was ist nicht bestätigt?', `
-        <p>Laut <a href="https://millennium-city.at/shop/mokka-patisserie/" rel="noopener">Centerseite zu Mokka</a> ist am Samstag von 9 bis 18 Uhr geöffnet. Mokka nennt auch Sonntag als Aktionstag; das Center veröffentlicht für Mokka keine Sonntagszeiten. Vor einem Sonntagsbesuch bitte bei Mokka nachfragen: <a href="tel:+4369917096510">+43 699 17096510</a>.</p>
-        <p>Im Händlerpost stehen weder ein Gutschein noch eine Mitgliedschaft als Voraussetzung. Welche Kaffeegrößen, Milchalternativen oder Törtchensorten zur Aktion gehören und ob Extras mehr kosten, ist nicht angegeben. Frag an der Theke nach der Kombi deines Besuchstags, bevor du bestellst. Für den Zeitraum danach hilft unser <a href="guenstig-fruehstuecken-wien.html">Vergleich für günstiges Frühstück in Wien</a> mit regulären Alternativen.</p>`],
+        <p><a href="brigittenau-1200-wien-angebote.html">Kino, Minigolf und Spaziergänge am Handelskai</a></p>`],
+      ['besuch', 'Samstag und Sonntag am Handelskai', `
+        <p>Laut <a href="https://millennium-city.at/shop/mokka-patisserie/" rel="noopener">Centerseite zu Mokka</a> waren für Samstag 9 bis 18 Uhr angegeben. Für den angekündigten Sonntag fehlten Öffnungszeiten. Vor einem Sonntagsbesuch bitte bei Mokka nachfragen: <a href="tel:+4369917096510">+43 699 17096510</a>.</p>
+        <p>Für andere Cafés: <a href="guenstig-fruehstuecken-wien.html">Frühstück nach Bezirk und Preis</a>.</p>`],
       ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-12-05">5. Dezember 2026</time> Angebot und Zeiten anhand des Originalposts von @mokkabaeckerei und der offiziellen Centerseite geprüft. Das sind angekündigte Eröffnungspreise; Öffnung und Bestand wurden nicht vor Ort kontrolliert. Das Kaffee- und Croissantfoto dient als Illustration.</p>`],
     ],
-    faqs: [
-      ['Gibt es den Kaffee mit Croissant auch am Sonntag für 2,50 €?', 'Nein. Mokka nennt für den 6. Dezember Kaffee mit Mini-Törtchen um 4,90 €. Der Croissant-Preis ist für den 3. und 4. Dezember angekündigt.'],
-      ['Wann öffnet Mokka zur Eröffnung am Handelskai?', 'Der Händlerpost nennt Donnerstag, 3. Dezember 2026, um 10:00 Uhr. Für spätere Besuchstage bitte die aktuellen Zeiten bei Mokka prüfen.'],
-      ['Welche Mokka-Filiale macht mit?', 'Die Ankündigung gilt für die Patisserie in der Millennium City, Handelskai 94–96, 1200 Wien.'],
-    ],
+    faqs: [['Galten die Kombipreise in allen Mokka-Filialen?', 'Nein. Die Ankündigung nannte nur die Patisserie in der Millennium City.']],
     related: [['Günstig frühstücken in Wien', 'guenstig-fruehstuecken-wien.html'], ['Kaffee-Angebote in Wien', 'gratis-kaffee-wien.html'], ['Aktuelle Angebote in 1200 und ganz Wien', '/angebote-wien-heute.html']],
   },
   {
@@ -1273,50 +1270,53 @@ const dailyGuides = [
   {
     ids: ['meta-ig-18107511371456022', 'meta-ig-17998595205020247'],
     slug: 'dahab-doener-1plus1-wien-floridsdorf', topic: 'essen',
+    archiveSummary: 'Dahab in der Rußbergstraße: Die 1+1-Tagesaktion in Floridsdorf galt getrennt vom Novemberangebot für drei Döner.',
     title: 'Dahab Döner Wien: 1+1 am 28. November in Floridsdorf',
     meta: 'Dahab Döner in 1210 Wien kündigt am 28. November 2026 einen zweiten Döner gratis zum Kauf eines Döners an. Adresse und Bedingungen.',
     eyebrow: 'Nur am 28. November 2026 · 1210 Wien',
     headline: 'Dahab Döner: 1+1 in Wien-Floridsdorf',
-    intro: 'Ein Döner zum regulären Preis, ein zweiter gratis: Dahab Döner kündigt das 1+1-Angebot für Samstag, 28. November 2026, in der Rußbergstraße 9 an. Ohne Kauf gibt es keinen Gratis-Döner.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-11-27', modifiedLabel: '27. November 2026',
+    intro: 'Am 28. November 2026 war die Rußbergstraße die einzige genannte Filiale für das 1+1. Das Tagesangebot ist vorbei.',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-11-28T23:59:59+01:00',
     image: '/assets/blog/photos/kebab.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Döner im Fladenbrot',
     sections: [
-      ['konditionen', 'Was gilt für die 1+1-Aktion?', `<p>Der <a href="https://www.instagram.com/reel/DgK6XAHt9jY/" rel="noopener" data-track="deal_outbound">ursprüngliche Beitrag von Dahab Döner</a> nennt alle Dönersorten und den gesamten Samstag. Die <a href="https://www.instagram.com/reel/DgQIUvqNQm-/" rel="noopener">Erinnerung vom Freitag</a> bestätigt den 28. November und dieselbe Filiale. Welcher Döner bei zwei unterschiedlichen Preisen gratis ist, steht dort nicht. Frag vor der Bestellung nach; für Lieferbestellungen ist der Vorteil nicht bestätigt.</p>`],
-      ['filiale', 'Nur in der Rußbergstraße in 1210 Wien', `<p><strong>Rußbergstraße 9, 1210 Wien.</strong> Die <a href="https://dahabdoener.at/" rel="noopener">offizielle Standortseite</a> bestätigt die Adresse in Floridsdorf und nennt regulär samstags 11:00 bis 00:00 Uhr. Das Angebot bezieht sich nicht auf die frühere <a href="dahab-doener-1plus1-wien-margareten.html">Aktion in Margareten</a>.</p>`],
+      ['konditionen', 'Die Aktion am Samstag', `<p>Der <a href="https://www.instagram.com/reel/DgK6XAHt9jY/" rel="noopener" data-track="deal_outbound">ursprüngliche Beitrag von Dahab Döner</a> nennt alle Dönersorten und den gesamten Samstag. Die <a href="https://www.instagram.com/reel/DgQIUvqNQm-/" rel="noopener">Erinnerung vom Freitag</a> bestätigt den 28. November und dieselbe Filiale. Welcher Döner bei zwei unterschiedlichen Preisen gratis ist, steht dort nicht. Für Lieferbestellungen war der Vorteil nicht bestätigt.</p>`],
+      ['filiale', 'Nur in der Rußbergstraße in 1210 Wien', `<p><strong>Rußbergstraße 9, 1210 Wien.</strong> Die <a href="https://dahabdoener.at/" rel="noopener">offizielle Standortseite</a> bestätigt die Adresse in Floridsdorf und nennt regulär samstags 11:00 bis 00:00 Uhr. Die spätere <a href="dahab-doener-1plus1-wien-margareten.html">Aktion in Margareten</a> am 5. Dezember betraf eine andere Filiale.</p>`],
       ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-11-27">27. November 2026</time> die für den FreeFinder-Feed erfassten Originalankündigungen des Händlers mit seiner Standortseite abgeglichen. Keine Testbestellung. Das Foto ist ein Symbolbild.</p>`],
     ],
-    faqs: [['Wann gilt der Dahab-Döner-Deal in Floridsdorf?', 'Laut Ankündigung am Samstag, 28. November 2026, den ganzen Tag in der Rußbergstraße 9.'], ['Kann ich einen Döner ohne Kauf gratis bekommen?', 'Nein. Einen Döner kaufen, einen zweiten gratis erhalten.']],
-    related: [['Döner-Eröffnung um 2,99 € in Ottakring', 'aura-doener-eroeffnung-299-wien-ottakring.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
+    faqs: [['Warum findet man für Floridsdorf auch „3 für 2“?', 'Das war die länger laufende Novemberaktion für zwei Standorte. Die Tagesankündigung bezog sich ausdrücklich auf das 1+1 in der Rußbergstraße.']],
+    related: [['3 für 2 im November', 'dahab-doener-1plus1-wien.html'], ['Döner-Eröffnung um 2,99 € in Ottakring', 'aura-doener-eroeffnung-299-wien-ottakring.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html'], ['Gratis-Tipps fürs Wochenende', 'gratis-wien-wochenende.html']],
   },
   {
     ids: ['meta-ig-18615478525066668'],
     slug: 'aura-doener-eroeffnung-299-wien-ottakring', topic: 'essen',
+    archiveSummary: 'Aura Döner in der Koppstraße: Die Eröffnungspreise für Huhn, Kalb, Pizzaschnitte und Getränke im Vergleich.',
     title: 'Aura Döner Wien: Hühnerdöner um 2,99 € zur Eröffnung',
     meta: 'Aura Döner eröffnet in Ottakring: Am 28. November 2026 kostet Hühnerdöner 2,99 €, Kalbsdöner 3,99 €. Aktion von 12 bis 22 Uhr, Koppstraße 68.',
     eyebrow: 'Eröffnungsangebot am 28. November · 1160 Wien',
     headline: 'Aura Döner in Ottakring: Hühnerdöner um 2,99 €',
-    intro: 'Aura Döner kündigt zur Eröffnung in der Koppstraße 68 am Samstag, 28. November 2026, einen Hühnerdöner um 2,99 € an. Der Preis gilt laut Lokal nur am Eröffnungstag, von 12:00 bis 22:00 Uhr.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-11-27', modifiedLabel: '27. November 2026',
+    intro: 'Die Eröffnungspreise in der Koppstraße galten am 28. November 2026. Bei Aura kostete der Hühnerdöner damals einen Euro weniger als der Kalbsdöner.',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-11-28T22:00:00+01:00',
     image: '/assets/blog/photos/kebab.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Döner im Fladenbrot',
     sections: [
       ['preise', 'Welche Preise hat Aura Döner angekündigt?', `<ul><li>Hühnerdöner: <strong>2,99 €</strong></li><li>Kalbsdöner: <strong>3,99 €</strong></li><li>Pizzaschnitte in Standardsorten: <strong>1 €</strong></li><li>Pepsi oder Ayran: <strong>je 1 €</strong></li></ul><p>Hühnerdöner plus Ayran kosten nach diesen Einzelpreisen zusammen 3,99 €. Das ist eine Rechnung anhand der Ankündigung, kein separates Menüangebot.</p>`],
-      ['besuch', 'Wann und wo gilt das Angebot?', `<p><strong>Samstag, 28. November 2026, von 12:00 bis 22:00 Uhr · Koppstraße 68, 1160 Wien.</strong> Im <a href="https://www.instagram.com/p/DgLOMffAF7w/" rel="noopener" data-track="deal_outbound">Eröffnungsbeitrag des Lokals</a> sind kein Gutscheincode und keine weiteren Aktionstage genannt. Mengenlimits und Lieferung sind nicht bestätigt. Frag vor der Anfahrt nach, wenn du eine bestimmte Sorte möchtest.</p>`],
+      ['besuch', 'Eröffnung an der Koppstraße', `<p><strong>Samstag, 28. November 2026, von 12:00 bis 22:00 Uhr · Koppstraße 68, 1160 Wien.</strong> Im <a href="https://www.instagram.com/p/DgLOMffAF7w/" rel="noopener" data-track="deal_outbound">Eröffnungsbeitrag des Lokals</a> sind kein Gutscheincode und keine weiteren Aktionstage genannt. Mengenlimits und Lieferung sind nicht bestätigt.</p>`],
       ['quelle', 'Quelle und Prüfstand', `<p>Am <time datetime="2026-11-27">27. November 2026</time> anhand des gespeicherten Originaltexts von @auradoener.wien geprüft. Keine Testbestellung; das Bild ist ein Symbolfoto.</p>`],
     ],
-    faqs: [['Gilt der 2,99-€-Preis auch für Kalbsdöner?', 'Nein. Für Kalbsdöner nennt Aura Döner 3,99 €, für Hühnerdöner 2,99 €.'], ['Gilt der Preis auch am Sonntag?', 'Nein. Angekündigt ist nur Samstag, 28. November 2026, von 12:00 bis 22:00 Uhr.']],
+    faqs: [['Was kostete das Getränk zusätzlich?', 'Pepsi und Ayran waren jeweils mit 1 € extra angegeben. Ein Getränk war im Dönerpreis nicht enthalten.']],
     related: [['Dahab Döner 1+1 in Floridsdorf', 'dahab-doener-1plus1-wien-floridsdorf.html'], ['Günstig essen in Wien', 'guenstig-essen-wien.html']],
   },
   {
     ids: ['meta-ig-18170121955486731', 'meta-ig-18112419914357572'],
     slug: 'zushi-market-babenbergerstrasse-eroeffnung-wien', topic: 'essen',
+    archiveSummary: 'Zushi Market in der Babenbergerstraße: reguläre Buffetpreise beim Quellencheck und Unterschied zur 1-€-Bowl.',
     title: 'Zushi Market Wien: 1-€-Bowl und 1+1-Buffet zur Eröffnung',
     meta: 'Zushi Market in der Babenbergerstraße 5: 1+1-Buffet vom 6. bis 8. Dezember und Bowls um 1 € am 7. Dezember 2026. Zeiten und Instagram-Folgepflicht.',
     eyebrow: 'Eröffnungsaktionen vom 6. bis 8. Dezember · 1010 Wien',
     headline: 'Zushi Market Wien: 1-€-Bowl und 1+1-Buffet',
-    intro: 'Zur Neueröffnung in der Babenbergerstraße 5 kündigt Zushi Market zwei getrennte Aktionen an: 1+1 beim Buffet vom 6. bis 8. Dezember und eine Bowl um 1 € am 7. Dezember 2026. Für beide musst du dem Anbieter auf Instagram folgen.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-04', modifiedLabel: '4. Dezember 2026',
+    intro: 'Die Eröffnung in der Babenbergerstraße ist vorbei. Der Euro galt nur für eine Bowl zum Mitnehmen. Beim Buffet gab es für zwei Gäste eine andere Aktion.',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-12-08T22:00:00+01:00',
     appDeals: {
       bowl: { id: 'meta-ig-18112419914357572', label: '1-€-Bowl', brand: 'Zushi Market', expires: '2026-12-07T23:59:59.999+01:00' },
@@ -1324,12 +1324,12 @@ const dailyGuides = [
     },
     image: '/assets/blog/photos/bowl.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Bunte Bowl mit Gemüse',
     sections: [
-      ['bowl', '1-€-Bowl am Montag, 7. Dezember: nur für die ersten 500', `<p><strong>Ab 13:00 Uhr am 7. Dezember 2026</strong> gibt es eine Zushi Bowl <strong>in Größe M zum Mitnehmen</strong> mit einem Topping nach Wahl für 1 €. Laut <a href="https://www.instagram.com/reel/DgaHhnzItII/" rel="noopener" data-track="deal_outbound">Eröffnungsreel</a> und <a href="https://www.instagram.com/p/DgfOcVPIsAl/" rel="noopener" data-track="deal_outbound">Bowl-Ankündigung von Zushi Market</a> gilt die Aktion <strong>ab 16 Jahren</strong> und für die ersten <strong>500 Gäste</strong>, solange der Vorrat reicht. Zeig an der Kassa, dass du @zushimarket folgst. Mit Erreichen des Limits kann das Angebot bereits vor Geschäftsschluss enden.</p>`],
-      ['buffet', '1+1 beim Buffet von Sonntag bis Dienstag', `<p>Von <strong>6. bis einschließlich 8. Dezember 2026</strong> heißt es beim All You Can Eat &amp; Drink laut <a href="https://www.instagram.com/reel/DgPilcRIgTc/" rel="noopener" data-track="deal_outbound">Buffet-Ankündigung des Anbieters</a>: zu zweit kommen, Instagram-Follow zeigen, eine Person zahlt, die andere isst und trinkt gratis. Angekündigte Uhrzeit: <strong>11:00 bis 22:00 Uhr</strong> an allen drei Tagen. Laut <a href="https://www.instagram.com/p/DgfOkcCotBZ/" rel="noopener" data-track="deal_outbound">ergänzter Buffet-Ankündigung</a> sind alkoholfreie Getränke inklusive. <strong>An den Aktionstagen sind keine Reservierungen möglich.</strong> Das Buffet kostet nicht 1 €; das 500-Gäste-Limit gilt für die Bowl.</p>`],
-      ['filiale', 'Adresse und reguläre Preise', `<p><strong>Babenbergerstraße 5, 1010 Wien.</strong> Die <a href="https://zushi-market.at/unsere_standorte/1010-wien-zushi-market-all-you-can-drink-eat-babenbergerstrasse/" rel="noopener">offizielle Filialseite</a> nennt für Erwachsene regulär 20,90 € Montag bis Donnerstag und 23,90 € Freitag bis Sonntag sowie an Feiertagen. Frag vorab nach dem tatsächlich berechneten Preis, wenn ihr unterschiedliche Tarife habt oder für den Feiertag am 8. Dezember plant. Eine Kombination beider Angebote ist nicht zugesagt. Die Aktionen gelten nicht automatisch in anderen Filialen.</p>`],
+      ['bowl', '1-€-Bowl am Montag, 7. Dezember: nur für die ersten 500', `<p><strong>Ab 13:00 Uhr am 7. Dezember 2026</strong> gab es eine Zushi Bowl <strong>in Größe M zum Mitnehmen</strong> mit einem Topping nach Wahl für 1 €. Laut <a href="https://www.instagram.com/reel/DgaHhnzItII/" rel="noopener" data-track="deal_outbound">Eröffnungsreel</a> und <a href="https://www.instagram.com/p/DgfOcVPIsAl/" rel="noopener" data-track="deal_outbound">Bowl-Ankündigung von Zushi Market</a> galt die Aktion <strong>ab 16 Jahren</strong> und für die ersten <strong>500 Gäste</strong>, solange der Vorrat reichte. Ein Instagram-Follow war an der Kassa nachzuweisen.</p>`],
+      ['buffet', '1+1 beim Buffet von Sonntag bis Dienstag', `<p>Von <strong>6. bis einschließlich 8. Dezember 2026</strong> hieß es beim All You Can Eat &amp; Drink laut <a href="https://www.instagram.com/reel/DgPilcRIgTc/" rel="noopener" data-track="deal_outbound">Buffet-Ankündigung des Anbieters</a>: zu zweit kommen, Instagram-Follow zeigen, eine Person zahlt, die andere isst und trinkt gratis. Angekündigte Uhrzeit: <strong>11:00 bis 22:00 Uhr</strong> an allen drei Tagen. Laut <a href="https://www.instagram.com/p/DgfOkcCotBZ/" rel="noopener" data-track="deal_outbound">ergänzter Buffet-Ankündigung</a> waren alkoholfreie Getränke inklusive. <strong>An den Aktionstagen waren keine Reservierungen möglich.</strong></p>`],
+      ['filiale', 'Adresse und reguläre Preise', `<p><strong>Babenbergerstraße 5, 1010 Wien.</strong> Die <a href="https://zushi-market.at/unsere_standorte/1010-wien-zushi-market-all-you-can-drink-eat-babenbergerstrasse/" rel="noopener">offizielle Filialseite</a> nannte beim Quellencheck für Erwachsene regulär 20,90 € Montag bis Donnerstag und 23,90 € Freitag bis Sonntag sowie an Feiertagen. Für einen Besuch nach der Eröffnung zählt die Preisliste der Filiale am Besuchstag. <a href="innere-stadt-1010-wien-angebote.html">Weitere Tipps für die Innere Stadt</a>.</p>`],
       ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-12-04">4. Dezember 2026</time> die Angaben anhand neuer Beiträge des Händleraccounts ergänzt. Die regulären Preise stammen von der offiziellen Filialseite. Keine Verfügbarkeitszusage. Das Foto ist ein Symbolbild.</p>`],
     ],
-    faqs: [["Wann gibt es die Zushi Bowl für 1 €?","Am 7. Dezember 2026 ab 13:00 Uhr. Für die ersten 500 Gäste ab 16 Jahren mit Nachweis des Instagram-Follows: Größe M, zum Mitnehmen, solange der Vorrat reicht."],["Wo gilt das 1+1-Buffet?","In der Babenbergerstraße 5, 1010 Wien, vom 6. bis 8. Dezember 2026 täglich 11:00 bis 22:00 Uhr. Keine Reservierung möglich, alkoholfreie Getränke inklusive."]],
+    faqs: [['Wie viel kostete das Buffet regulär für zwei Erwachsene?', 'Nach der damaligen Preisliste zusammen 41,80 € von Montag bis Donnerstag oder 47,80 € von Freitag bis Sonntag und an Feiertagen. Den heutigen Tarif findest du auf der Filialseite.']],
     related: [['Wiener 1+1-Angebote', 'eins-plus-eins-wien.html'], ['Günstig essen in Wien', 'guenstig-essen-wien.html']],
   },
   {
@@ -1373,77 +1373,81 @@ const dailyGuides = [
   {
     ids: ['gs-608818'],
     slug: 'magenta-black-week-20-prozent-handytarife-oesterreich', topic: 'shopping',
+    archiveSummary: 'Magenta Black Week: So viel machte der Rabatt bei Mobile Unlimited M über 24 Monate aus. Grundgebühr und Zusatzkosten getrennt.',
     title: 'Magenta Black Week: 20 % auf Handytarife in Österreich',
     meta: 'Magenta Black Week bis 30. November 2026: 20 % weniger Grundgebühr für 24 Monate auf ausgewählte Smartphone-Tarife. Beispiele und Ausnahmen.',
     eyebrow: 'Black Week bis 30. November 2026 · Österreich',
     headline: 'Magenta Black Week: 20 % weniger Grundgebühr',
-    intro: 'Magenta Österreich bietet in der Black Week bis 30. November 2026 20 % Rabatt auf die monatliche Grundgebühr ausgewählter Smartphone-Tarife. Die Aktion ist an 24 Monate Bindung geknüpft und gilt nicht pauschal für Handys oder alle Tarife.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-11-27', modifiedLabel: '27. November 2026',
+    intro: 'Die Black Week endete am 30. November 2026. Wer damals einen Tarif abgeschlossen hat, kann den Nachlass mit der eigenen Monatsrechnung vergleichen.',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-11-30T23:59:59+01:00',
     image: '/assets/blog/photos/smartphone.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Smartphone',
     sections: [
-      ['preis', 'Was spart man beim Tarif Mobile Unlimited M?', `<p>Die <a href="https://www.magenta.at/allgemein/blackfriday" rel="noopener" data-track="deal_outbound">Aktionsbedingungen von Magenta</a> nennen als Beispiel <strong>31,92 € statt 39,90 € monatliche Grundgebühr</strong> für 24 Monate. Das sind rechnerisch 7,98 € weniger pro Monat für die Grundgebühr. Ab dem 25. Monat gilt die bei Anmeldung festgelegte reguläre Grundgebühr. Gerätepreise, Zusatzleistungen und einmalige Kosten sind in diesem Vergleich nicht enthalten.</p>`],
-      ['bedingungen', 'Welche Tarife sind ausgenommen?', `<p>Magenta nimmt <strong>Mobile Basis, SIM Only, Mobile Young, Klax und Kids-Watch</strong> aus. Family- oder Plus-Rabatt sind laut Bedingungen nicht kombinierbar. Der separate Onlinebonus ist als Ausnahme genannt, hat aber eigene Regeln für Neuanmeldungen. Auf der Aktionsseite steht der Code <strong>BLACKWEEK</strong>. Prüfe vor Abschluss in der Vertragsübersicht Rabatt, Laufzeit, Endpreis und mögliche Gerätegebühren für deinen konkreten Tarif.</p>`],
+      ['preis', 'Rechenbeispiel: Mobile Unlimited M', `<p>Die <a href="https://www.magenta.at/allgemein/blackfriday" rel="noopener" data-track="deal_outbound">Aktionsbedingungen von Magenta</a> nennen als Beispiel <strong>31,92 € statt 39,90 € monatliche Grundgebühr</strong> für 24 Monate. Das sind rechnerisch 7,98 € weniger pro Monat für die Grundgebühr. Ab dem 25. Monat gilt die bei Anmeldung festgelegte reguläre Grundgebühr. Gerätepreise, Zusatzleistungen und einmalige Kosten sind in diesem Vergleich nicht enthalten.</p>`],
+      ['bedingungen', 'Ausgeschlossene Tarife und weitere Boni', `<p>Magenta nahm <strong>Mobile Basis, SIM Only, Mobile Young, Klax und Kids-Watch</strong> aus. Family- oder Plus-Rabatt sind laut Bedingungen nicht kombinierbar. Der separate Onlinebonus ist als Ausnahme genannt, hat aber eigene Regeln für Neuanmeldungen. Auf der Aktionsseite steht der Code <strong>BLACKWEEK</strong>. Für bestehende Verträge zählt die eigene Vertragsübersicht.</p>`],
       ['quelle', 'Quelle und Prüfstand', `<p>Am <time datetime="2026-11-27">27. November 2026</time> auf der österreichischen Magenta-Seite nachgelesen. Kein Tarif abgeschlossen. Das Smartphonefoto ist ein Symbolbild.</p>`],
     ],
-    faqs: [['Sind alle Magenta-Tarife um 20 % günstiger?', 'Nein. Der Rabatt betrifft ausgewählte Smartphone-Tarife und ihre Grundgebühr.'], ['Wie lange gilt die vergünstigte Grundgebühr?', 'Magenta nennt 24 Monate bei der Aktion bis 30. November 2026; ab Monat 25 gilt die reguläre Grundgebühr.']],
+    faqs: [['Wie viel machte der Rabatt über 24 Monate aus?', 'Bei unveränderter Grundgebühr im Anbieterbeispiel ergeben 24 mal 7,98 € insgesamt 191,52 €. Ein Handy oder zusätzliche Leistungen sind dabei nicht eingerechnet.']],
     related: [['Gutscheine und Rabatte', 'gutscheine-wien.html']],
   },
   {
     ids: ['gs-609269'],
     slug: 'paramount-plus-black-friday-75-prozent-oesterreich', topic: 'shopping',
+    archiveSummary: 'Paramount+ Österreich: Was der Rabatt für zwei Monate im Jahresvergleich bedeutete und wann der reguläre Preis begann.',
     title: 'Paramount+ Black Friday: 75 % Rabatt in Österreich',
     meta: 'Paramount+ Black Friday in Österreich: 75 % auf ausgewählte Monatsabos für zwei Monate. Regulärer Preis danach und Fristen im Vergleich.',
     eyebrow: 'Black-Friday-Aboaktion · Österreich',
     headline: 'Paramount+: 75 % Rabatt für zwei Monate',
-    intro: 'Paramount+ bewirbt in Österreich 75 % Rabatt auf ausgewählte Monatsabos für die ersten zwei Monate. Danach gilt der jeweilige reguläre Preis. Das Angebot ist kein dauerhaft um 75 % vergünstigtes Abo.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-11-27', modifiedLabel: '27. November 2026',
+    intro: 'Das Black-Friday-Angebot ist beendet. Wer damals ein Monatsabo abgeschlossen hat, sollte vor allem auf den Preis ab dem dritten Monat achten.',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-11-30T23:59:59+01:00',
     image: '/assets/blog/photos/cinema.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Kinosaal',
     sections: [
-      ['angebot', 'Was bedeutet der Rabatt auf das Monatsabo?', `<p>Auf der <a href="https://www.paramountplus.com/at/" rel="noopener" data-track="deal_outbound">österreichischen Paramount+-Seite</a> steht: 75 % weniger für zwei Monate bei ausgewählten Monatsabos, danach regulärer Preis. Ein Jahresabo oder ein bestehendes Konto sind damit nicht pauschal für den Vorteil bestätigt. Schau vor Abschluss nach, welcher Tarif für dein Konto angeboten wird und welcher Betrag ab dem dritten Monat anfällt.</p>`],
-      ['fristen', '29. oder 30. November: Warum stehen zwei Termine da?', `<p>Die <a href="https://www.gutscheine.at/paramount" rel="noopener">Gutscheinübersicht</a> listet den Vorteil bis <strong>29. November 2026</strong>. Paramount+ nennt auf der eigenen österreichischen Seite <strong>30. November 2026</strong>. Die frühere Frist beim Portal wird dadurch nicht verlängert. Prüfe beim direkten Anbieter den tatsächlich angezeigten Preis und die Bedingungen, bevor du ein Abo abschließt.</p>`],
+      ['angebot', 'Monatspreis nach dem Aktionszeitraum', `<p>Auf der <a href="https://www.paramountplus.com/at/" rel="noopener" data-track="deal_outbound">österreichischen Paramount+-Seite</a> steht: 75 % weniger für zwei Monate bei ausgewählten Monatsabos, danach regulärer Preis. Ein Jahresabo oder ein bestehendes Konto sind damit nicht pauschal für den Vorteil bestätigt.</p>`],
+      ['fristen', '29. oder 30. November: Warum stehen zwei Termine da?', `<p>Die <a href="https://www.gutscheine.at/paramount" rel="noopener">Gutscheinübersicht</a> listet den Vorteil bis <strong>29. November 2026</strong>. Paramount+ nennt auf der eigenen österreichischen Seite <strong>30. November 2026</strong>. Beide Fristen sind verstrichen.</p>`],
       ['quelle', 'Quellen und Prüfstand', `<p>Beide Angaben am <time datetime="2026-11-27">27. November 2026</time> verglichen. Kein Probeabschluss und keine Aussage zur Berechtigung einzelner Konten. Das Kinofoto ist ein Symbolbild; die Aktion betrifft Streaming.</p>`],
     ],
-    faqs: [['Bleibt Paramount+ dauerhaft um 75 % günstiger?', 'Nein. Der direkt angekündigte Rabatt gilt zwei Monate für ausgewählte Monatsabos, danach gilt der reguläre Preis.']],
+    faqs: [['Wie viel sparte man über ein ganzes Jahr?', 'Bei unverändertem Monatspreis entsprechen zwei Monate mit 75 % Rabatt zusammen 1,5 Monatsbeiträgen. Über zwölf Monate gerechnet wären das 12,5 %.']],
     related: [['Gutscheine und Rabatte', 'gutscheine-wien.html']],
   },
   {
     ids: ['meta-ig-18121024280323002'],
     slug: 'aida-pink-weeks-gutschein-wien', topic: 'kaffee',
+    archiveSummary: 'AÏDA Pink Weeks: Drei Mindestbeträge, der ausgeschlossene Flughafen und die Rechnung hinter dem 20-€-Gutschein.',
     title: 'AÏDA Pink Weeks: Gutschein bis 20 € in Wien',
     meta: 'AÏDA Pink Weeks bis 30. November 2026: 5 € ab 20 €, 10 € ab 40 € oder 20 € ab 80 € Konsumation. Originalgutschein, Filialen und Bedingungen.',
     eyebrow: 'Gutschein bis 30. November 2026 · Wien und Niederösterreich',
     headline: 'AÏDA Pink Weeks: bis zu 20 € mit Gutschein sparen',
-    intro: 'AÏDA bietet bis 30. November 2026 drei Gutscheine zum Ausschneiden an. Je nach Rechnung gibt es 5 €, 10 € oder 20 € Rabatt. Das ist kein 1+1-Kaffee-Angebot: Entscheidend ist die Konsumation vor Abzug.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-11-27', modifiedLabel: '27. November 2026',
+    intro: 'Die AÏDA Pink Weeks endeten am 30. November 2026. Der größte Gutschein setzte eine Rechnung von mindestens 80 € voraus.',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-11-30T23:59:59+01:00',
     image: '/assets/blog/photos/cafe-breakfast.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Kaffee und Croissant im Café',
     sections: [
-      ['rabatt', 'Welcher Gutschein passt zu deiner Rechnung?', `<ul><li><strong>5 € Rabatt</strong> ab 20 € Konsumation.</li><li><strong>10 € Rabatt</strong> ab 40 € Konsumation.</li><li><strong>20 € Rabatt</strong> ab 80 € Konsumation.</li></ul><p>Bei 40 € Konsumation zahlst du mit dem passenden 10-€-Gutschein rechnerisch 30 €. Bei 39 € ist die Schwelle für 10 € nicht erreicht. Es gilt höchstens ein Gutschein pro Rechnung.</p>`],
-      ['einloesung', 'So löst du den AÏDA-Gutschein ein', `<p>Den passenden Gutschein aus dem <a href="https://aida.at/wp-content/uploads/Aida-Gutscheinaktion_29_10_26.pdf" rel="noopener" data-track="deal_outbound">Original-PDF von AÏDA</a> ausdrucken, ausschneiden und <strong>vor der Bestellung</strong> vorzeigen. Die Gutscheine gelten laut PDF an AÏDA-Standorten in Wien und Niederösterreich, <strong>nicht am Flughafen Wien</strong>. Öffnungszeiten stehen in der <a href="https://aida.at/filialen/" rel="noopener">offiziellen Filialübersicht</a>. Andere Aktionen und die Stammkundenkarte sind nicht kombinierbar. Der Kauf von Geschenkgutscheinen zählt nicht.</p>`],
+      ['rabatt', 'Die drei Mindestbeträge', `<ul><li><strong>5 € Rabatt</strong> ab 20 € Konsumation.</li><li><strong>10 € Rabatt</strong> ab 40 € Konsumation.</li><li><strong>20 € Rabatt</strong> ab 80 € Konsumation.</li></ul><p>Bei 40 € Konsumation zahlte man mit dem passenden 10-€-Gutschein rechnerisch 30 €. Bei 39 € ist die Schwelle für 10 € nicht erreicht. Es gilt höchstens ein Gutschein pro Rechnung.</p>`],
+      ['einloesung', 'Wo die ausgedruckten Gutscheine galten', `<p>Der passende Gutschein aus dem <a href="https://aida.at/wp-content/uploads/Aida-Gutscheinaktion_29_10_26.pdf" rel="noopener" data-track="deal_outbound">Original-PDF von AÏDA</a> musste ausgedruckt, ausgeschnitten und <strong>vor der Bestellung</strong> vorgezeigt werden. Die Gutscheine galten laut PDF an AÏDA-Standorten in Wien und Niederösterreich, <strong>nicht am Flughafen Wien</strong>. Öffnungszeiten stehen in der <a href="https://aida.at/filialen/" rel="noopener">offiziellen Filialübersicht</a>. Andere Aktionen und die Stammkundenkarte sind nicht kombinierbar. Der Kauf von Geschenkgutscheinen zählt nicht.</p>`],
       ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-11-27">27. November 2026</time> alle drei Gutscheine im Original-PDF und die Standortliste geprüft. Keine Einlösung getestet. Das Foto ist ein Symbolbild.</p>`],
     ],
-    faqs: [['Gibt es 20 € Rabatt auf jede AÏDA-Rechnung?', 'Nein. Für 20 € Rabatt sind mindestens 80 € Konsumation vor Abzug und der passende Gutschein nötig.'], ['Muss ich den Gutschein vor dem Bestellen zeigen?', 'Ja. Das PDF beschreibt Gutscheine zum Ausschneiden und verlangt das Vorzeigen vor der Bestellung.']],
+    faqs: [['Warum waren 20 € Rabatt nicht immer 25 %?', 'Bei genau 80 € entsprachen 20 € einem Viertel der Rechnung. Bei 100 € waren es mit demselben Gutschein nur noch 20 %.']],
     related: [['Wiener Kaffee-Angebote', 'gratis-kaffee-wien.html'], ['Restaurant-Gutscheine in Wien', 'restaurant-gutscheine-wien.html']],
   },
   {
     ids: ['meta-ig-17983655247129007'],
     slug: 'bombshell-beauty-eroeffnungsrabatt-wien', topic: 'shopping',
+    archiveSummary: 'Bombshell Beauty in der Nußdorfer Straße: welche Leistungen zu 30 % und welche zu 50 % angekündigt waren.',
     title: 'Bombshell Beauty Wien: 30–50 % Eröffnungsrabatt',
     meta: 'Bombshell Beauty in 1090 Wien: 30–50 % Eröffnungsrabatt bis 30. November 2026. Welche Leistungen das Studio nennt und was du beim Termin prüfen solltest.',
     eyebrow: 'Eröffnungsaktion bis 30. November 2026 · 1090 Wien',
     headline: 'Bombshell Beauty: 30–50 % Eröffnungsrabatt in Wien',
-    intro: 'Bombshell Beauty in der Nußdorfer Straße 3 bewirbt bis 30. November 2026 zur Eröffnung 30 bis 50 % Rabatt. Die Höhe hängt von der Leistung ab; es sind nicht pauschal 50 % auf alles.',
-    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-11-27', modifiedLabel: '27. November 2026',
+    intro: 'Die Eröffnungspreise in der Nußdorfer Straße endeten am 30. November 2026. Die beiden Prozentsätze galten für unterschiedliche Behandlungen.',
+    published: '2026-11-27', publishedLabel: '27. November 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, expires: '2026-11-30T23:59:59+01:00',
     image: '/assets/blog/photos/city.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Wiener Stadtansicht',
     sections: [
-      ['preise', 'Auf welche Leistungen gelten 30 oder 50 Prozent?', `<p>Laut Ankündigung gelten <strong>50 %</strong> auf Laser-Haarentfernung, HIFU und angebotene Gesichtsbehandlungen sowie <strong>30 %</strong> auf Head Spa, Wimpern, Nageldesign und Permanent Make-up. In der <a href="https://bombshellbeauty.at/preise/" rel="noopener" data-track="deal_outbound">offiziellen Aktionspreisliste</a> nennt das Studio beispielsweise 19,50 € statt 39 € für eine Laser-Sitzung an der Oberlippe. Das ist ein Preisbeispiel pro Sitzung, kein Paketpreis.</p>`],
-      ['termin', 'Was ist vor dem Termin zu klären?', `<p><strong>Nußdorfer Straße 3, 1090 Wien.</strong> Auf der <a href="https://bombshellbeauty.at/" rel="noopener">Studio-Website</a> stehen der Aktionszeitraum vom 2. bis 30. November und die Kontaktmöglichkeiten. Der Rabatt ist laut Ankündigung nicht mit anderen Aktionen kombinierbar. Ob eine Buchung bis 30. November ausreicht oder der Termin selbst in den Zeitraum fallen muss, vor der Buchung bestätigen lassen. Dieser Artikel vergleicht Preise; er empfiehlt keine Behandlung.</p>`],
+      ['preise', 'Für welche Leistungen galten 30 oder 50 Prozent?', `<p>Angekündigt waren <strong>50 %</strong> auf Laser-Haarentfernung, HIFU und angebotene Gesichtsbehandlungen sowie <strong>30 %</strong> auf Head Spa, Wimpern, Nageldesign und Permanent Make-up. In der <a href="https://bombshellbeauty.at/preise/" rel="noopener" data-track="deal_outbound">offiziellen Aktionspreisliste</a> nennt das Studio beispielsweise 19,50 € statt 39 € für eine Laser-Sitzung an der Oberlippe. Das ist ein Preisbeispiel pro Sitzung, kein Paketpreis.</p>`],
+      ['termin', 'Buchungsdatum oder Behandlungstag?', `<p><strong>Nußdorfer Straße 3, 1090 Wien.</strong> Auf der <a href="https://bombshellbeauty.at/" rel="noopener">Studio-Website</a> stehen der Aktionszeitraum vom 2. bis 30. November und die Kontaktmöglichkeiten. Der Rabatt ist laut Ankündigung nicht mit anderen Aktionen kombinierbar. Ob eine Buchung bis 30. November genügte oder auch der Termin in den Zeitraum fallen musste, blieb offen.</p>`],
       ['quelle', 'Quellen und Prüfstand', `<p>Am <time datetime="2026-11-27">27. November 2026</time> Betreiberseite und Preisliste mit dem gespeicherten <a href="https://www.instagram.com/reel/DgGlT_CuELj/" rel="noopener">Beitrag des Studios</a> abgeglichen. Kein Termin gebucht. Das Stadtfoto zeigt nicht das Studio.</p>`],
     ],
-    faqs: [['Gibt es 50 % Rabatt auf alle Leistungen?', 'Nein. Je nach Leistung nennt Bombshell Beauty 30 % oder 50 %.'], ['Wo ist das Studio?', 'In der Nußdorfer Straße 3, 1090 Wien.']],
+    faqs: [['Was war bei einem gebuchten Termin entscheidend?', 'Für die Abrechnung zählt, welche Leistung und welcher Preis bei der Terminvereinbarung bestätigt wurden. Die alte Anzeige belegt keinen heutigen Tarif.']],
     related: [['Rabatte in Wien', 'rabatte-wien.html']],
   },
   {
@@ -1750,7 +1754,7 @@ const dailyGuides = [
 ];
 
 function districtGuide(district) {
-  const { code, name, slug, short, intro, deals, free, route, faq, reviewedOn = districtReviewDay } = district;
+  const { code, name, slug, focus, headings, intro, deals, free, route, faq, reviewedOn = districtReviewDay } = district;
   const place = `${code} Wien · ${name}`;
   const dateLabel = new Intl.DateTimeFormat('de-AT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(reviewedOn));
   const card = ([title, address, description, source, related], kind) => `
@@ -1762,19 +1766,19 @@ function districtGuide(district) {
   const visual = blogVisual(slug);
   return {
     slug,
-    title: `${name} (${code} Wien): Deals & Gratis-Tipps`,
-    headline: `Deals und Gratis-Tipps in ${name} (${code} Wien)`,
-    meta: `${short} in ${code} Wien. Geprüfte Angebote in ${name} mit Adressen, Preisen, Einlösebedingungen und kostenlosen Ausflugszielen.`,
+    title: `${name} ${code}: ${focus}`,
+    headline: focus,
+    meta: intro,
     eyebrow: `Grätzl-Guide · ${place}`,
     intro,
-    published: districtReviewDay, modified: reviewedOn, reviewedAt: reviewedOn,
-    publishedLabel: '3. Dezember 2026', modifiedLabel: dateLabel,
+    published: districtReviewDay, modified: '2026-12-20', reviewedAt: reviewedOn,
+    publishedLabel: '3. Dezember 2026', modifiedLabel: '20. Dezember 2026',
     topic: 'freizeit', cardLinkLabel: 'Grätzl-Guide lesen',
     image: visual.src, imageWidth: visual.width, imageHeight: visual.height, imageAlt: visual.alt,
     sections: [
-      ['deals', `Angebote in ${code} Wien`, `<p><strong>Quellen geprüft am <time datetime="${reviewedOn}">${dateLabel}</time>.</strong> Die Angebote wurden online abgeglichen, nicht vor Ort eingelöst. Beachte die jeweils genannten Termine und kontrolliere Preise und Verfügbarkeit vor dem Besuch.</p>${deals.map(entry => card(entry, 'deal')).join('')}`],
-      ['gratis', `Kostenlose Ziele in ${escapeHtml(name)}`, free.map(entry => card(entry, 'free')).join('')],
-      ['route', 'So kannst du deinen Besuch planen', `<p>${escapeHtml(route)}</p>`],
+      ['deals', headings[0], `<p>Quellenstand: <time datetime="${reviewedOn}">${dateLabel}</time>, sofern beim Angebot nicht anders angegeben. Online geprüft, nicht vor Ort eingelöst.</p>${deals.map(entry => card(entry, 'deal')).join('')}`],
+      ['gratis', headings[1], free.map(entry => card(entry, 'free')).join('')],
+      ['route', headings[2], `<p>${escapeHtml(route)}</p>`],
     ],
     faqs: [faq],
     related: [
@@ -1808,27 +1812,23 @@ function sitemapModifiedDay(existing, reviewed) {
 const timelyGuides = [
   {
     slug: 'lugner-city-50-prozent-gastronomie-5-oktober-2026',
+    archiveSummary: 'Lugner City: Der halbe Preis betraf die Gastronomie an einem einzigen Tag. Weitere Ziele im 15. Bezirk.',
     title: 'Lugner City Wien: 50 Prozent Rabatt am 5. Oktober 2026',
     meta: 'Am 5. Oktober 2026: 50 Prozent Rabatt auf alles in den Gastronomielokalen der Lugner City Wien. Bedingungen, teilnehmende Lokale und Quelle prüfen.',
     eyebrow: '5. Oktober 2026 · Lugner City',
     headline: '50 Prozent Rabatt in der Lugner City am 5. Oktober 2026.',
-    intro: 'Für den 5. Oktober 2026 sind laut Dealquelle 50 Prozent Rabatt auf alles in den Gastronomielokalen der Lugner City angekündigt. Dieser Tagesdeal gilt ausschließlich am genannten Datum; prüfe vor Ort die Teilnahme und Bedingungen.',
-    published: '2026-10-05', publishedLabel: '5. Oktober 2026', modified: '2026-10-05', modifiedLabel: '5. Oktober 2026',
+    intro: 'Der halbe Preis in der Lugner City war für den 5. Oktober 2026 gemeldet. Die Meldung betraf die Gastronomie und keinen allgemeinen Einkaufsrabatt.',
+    published: '2026-10-05', publishedLabel: '5. Oktober 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     expires: '2026-10-05T23:59:59+02:00',
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'FreeFinder App mit aktuellen Restaurant- und Rabattangeboten in Wien',
     sections: [
-      ['deal', 'Was war für den 5. Oktober in der Lugner City angekündigt?', `<p>Am <strong>5. Oktober 2026</strong> gibt es laut der geprüften Dealquelle <strong>50 Prozent Rabatt auf alles in allen Gastronomielokalen der Lugner City</strong>. Damit zählen potenziell mehrere Restaurants, Cafés und Food-Angebote im Einkaufszentrum zu dieser Tagesaktion.</p><p>Die konkrete Einlösung kann je nach Lokal, Kassa und Aktionsbedingungen abweichen. Prüfe vor dem Bestellen, ob das gewünschte Lokal tatsächlich teilnimmt.</p>`],
-      ['einloesen', 'Einlösung am Aktionstag', `<ol><li>Am 5. Oktober 2026 zur Lugner City in Wien gehen und das gewünschte Gastronomielokal auswählen.</li><li>Vor der Bestellung kurz nachfragen, ob die 50-Prozent-Aktion dort gilt.</li><li>Beim Bezahlen kontrollieren, ob der Rabatt korrekt abgezogen wurde.</li><li>Den Kassenbon oder Endbetrag vor dem Verlassen prüfen.</li></ol><div class="article-note"><strong>Nur am 5. Oktober 2026</strong>Der Deal ist ausschließlich für diesen Tag gelistet. Die Aktion kann je nach Lokal, Bestand oder interner Abwicklung abweichend sein.</div>`],
-      ['teilen', 'Den Tagesdeal mit eindeutigem Datum teilen', `<p>Der Vorteil ist leicht verständlich: <strong>50 Prozent Rabatt, Lugner City, am 5. Oktober 2026</strong>. Wenn du Freunde oder Familie in Wien hast, schicke ihnen den Link mit dem Datum und dem Hinweis, die Teilnahme des Lokals vor der Bestellung zu bestätigen.</p><p>Teile keine abgelaufene Version als aktuellen Deal: Nach dem Aktionstag dient die Angebotsseite nur noch als Archiv oder Quelle für die Tagesaktion.</p>`],
-      ['quelle', 'Quelle und Aktualität', `<p>Die Angaben stammen aus dem <a href="https://www.preisjaeger.at/gutschein/lugner-city-50-in-allen-gastronomielokalen-370071" rel="noopener">öffentlichen Dealbeitrag zur Lugner City</a>. Dort ist der 5. Oktober 2026 als Gültigkeitstag angegeben. Prüfe vor Ort die konkrete Teilnahme des gewünschten Gastronomielokals.</p><p>Weitere aktuelle Rabatte in Wien findest du in der <a href="/angebote-wien-heute.html">FreeFinder-Deals-Übersicht</a>.</p>`],
+      ['deal', 'Restaurants und Cafés am Aktionstag', `<p>Die Ankündigung nannte 50 % auf die Gastronomie in der Lugner City. Für die Geschäfte des Einkaufszentrums war kein entsprechender Nachlass angegeben.</p>`],
+      ['einloesen', 'Wie viel hätte das Essen gekostet?', `<p>Bei einer vollständig teilnehmenden Rechnung über 24 € wären 12 € geblieben. Das ist ein Rechenbeispiel, kein Menüpreis.</p>`],
+      ['teilen', 'Weitere Ziele im 15. Bezirk', `<p><a href="rudolfsheim-fuenfhaus-1150-wien-angebote.html">Essen rund um den Westbahnhof und kostenlose Ziele im Bezirk</a></p>`],
+      ['quelle', 'Quelle und Aktualität', `<p>Die Angaben stammen aus dem <a href="https://www.preisjaeger.at/gutschein/lugner-city-50-in-allen-gastronomielokalen-370071" rel="noopener">öffentlichen Dealbeitrag zur Lugner City</a>. Dort ist der 5. Oktober 2026 als Gültigkeitstag angegeben.</p>`],
     ],
-    faqs: [
-      ['Wie viel Rabatt war für den 5. Oktober 2026 angekündigt?', 'Laut Dealquelle 50 Prozent Rabatt auf alles in den teilnehmenden Gastronomielokalen.'],
-      ['An welchem Tag gilt der Deal?', 'Am 5. Oktober 2026.'],
-      ['Gilt der Rabatt in jedem Lokal?', 'Der Deal nennt alle Gastronomielokale, trotzdem solltest du die Teilnahme vor der Bestellung direkt beim gewünschten Lokal prüfen.'],
-      ['Kann ich den Deal nach dem 5. Oktober noch nutzen?', 'Das ist nicht zugesichert. Der Deal ist nur für den 5. Oktober 2026 gelistet.'],
-    ],
+    faqs: [['War jedes Restaurant einzeln bestätigt?', 'Nein. Der Portalbeitrag sprach von allen Gastronomielokalen. Eine Bestätigung jedes einzelnen Betriebs lag nicht vor.']],
     related: [['Aktuelle Wien-Deals', '/angebote-wien-heute.html'], ['Restaurant-Gutscheine in Wien', 'restaurant-gutscheine-wien.html'], ['Gratis Essen in Wien', 'gratis-essen-wien.html']],
   },
   {
@@ -1874,30 +1874,42 @@ function makeRecentDealGuide({ slug, title, meta, eyebrow, headline, intro, modi
 }
 
 const recentDealGuides = [
-  makeRecentDealGuide({
-    slug: 'guess-shopping-week-20-prozent-wien', title: 'GUESS Shopping Week: 20 Prozent Rabatt', meta: 'GUESS Shopping Week: 20 Prozent Rabatt auf ausgewählte Styles bis 13. Oktober 2026. Gutschein, Gültigkeit und ausgewählte Produkte prüfen.', eyebrow: 'GUESS Rabatt Österreich', headline: '20 Prozent Rabatt auf ausgewählte GUESS-Styles.', intro: 'Während der GUESS Shopping Week gibt es laut Dealquelle 20 Prozent Rabatt auf ausgewählte Styles. Der Deal ist bis 13. Oktober 2026 gelistet.', published: '2026-10-06', modified: '2026-10-06', expires: '2026-10-13T23:59:59+02:00', imageAlt: 'FreeFinder App mit aktuellen Shopping-Rabatten',
-    offer: `<p>Die aktuelle GUESS-Aktion bietet <strong>20 Prozent Rabatt auf ausgewählte Styles</strong>. Nicht jedes Produkt muss automatisch eingeschlossen sein; prüfe deshalb im Shop, ob der Rabatt am gewünschten Artikel angezeigt wird.</p>`,
-    how: `<ol><li>Die <a href="https://www.gutscheine.at/guess" rel="noopener">GUESS-Aktionsseite</a> öffnen.</li><li>Ausgewählte Styles und Teilnahmebedingungen prüfen.</li><li>Beim Checkout kontrollieren, ob 20 Prozent Rabatt abgezogen werden.</li><li>Vor dem Kauf Lieferkosten, Rückgaberegeln und Enddatum prüfen.</li></ol>`,
-    conditions: `<p>Der Deal ist bis <strong>13. Oktober 2026</strong> gelistet. Die Auswahl der teilnehmenden Styles und die konkrete Darstellung können sich ändern. Maßgeblich ist der Preis im Checkout.</p>`,
-    source: `<p>Quelle ist die <a href="https://www.gutscheine.at/guess" rel="noopener">GUESS-Übersicht bei Gutscheine.at</a>. Prüfe vor dem Kauf die Auswahl und das angezeigte Enddatum erneut.</p>`,
-    faqs: [['Wie viel Rabatt gibt es bei GUESS?', '20 Prozent auf ausgewählte Styles.'], ['Wie lange gilt die Aktion?', 'Aktuell bis 13. Oktober 2026 gelistet.'], ['Gilt der Rabatt auf alles?', 'Nein, laut Deal sind ausgewählte Styles eingeschlossen.']], related: [['Rabatte in Wien', 'rabatte-wien.html'], ['Gutscheine in Wien', 'gutscheine-wien.html']],
-  }),
-  makeRecentDealGuide({
-    slug: 'ryanair-ibiza-ab-5598-wien-oktober-2026', title: 'Ryanair Wien nach Ibiza ab 55,98 Euro', meta: 'Ryanair-Flug Wien–Ibiza hin und zurück ab 55,98 Euro für 20. bis 22. Oktober 2026. Flugpreis, Gepäck und Verfügbarkeit prüfen.', eyebrow: 'Günstig reisen ab Wien', headline: 'Hin und zurück von Wien nach Ibiza ab 55,98 Euro.', intro: 'Für eine Hin- und Rückreise von Wien nach Ibiza ist aktuell ein Ryanair-Preis ab 55,98 Euro für den 20. bis 22. Oktober 2026 gelistet. Flugpreise und Verfügbarkeit ändern sich dynamisch.', published: '2026-10-06', modified: '2026-10-06', expires: '2026-10-20T23:59:59+02:00', imageAlt: 'FreeFinder App mit günstigen Reiseangeboten ab Wien',
-    offer: `<p>Der Deal nennt einen <strong>Ryanair-Roundtrip Wien–Ibiza ab 55,98 Euro</strong> für zwei Tage: Abflug am 20. Oktober und Rückflug am 22. Oktober 2026. Der Preis gilt vorbehaltlich Verfügbarkeit und kann sich beim Öffnen ändern.</p>`,
-    how: `<ol><li>Die <a href="https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=IBZ&dateOut=2026-10-20&dateIn=2026-10-22&isReturn=true&discount=0&promoCode=" rel="noopener">Ryanair-Flugsuche</a> öffnen.</li><li>Passagiere, Gepäck und Sitzplatzwünsche prüfen.</li><li>Kontrollieren, ob der Hin- und Rückflug noch ab 55,98 Euro verfügbar ist.</li><li>Vor dem Bezahlen alle Zusatzkosten prüfen.</li></ol>`,
-    conditions: `<p>„Ab“-Preise sind nicht garantiert. Handgepäck, Sitzplatz, Priority, Zahlung und weitere Optionen können den Endpreis erhöhen. Buche nur, wenn der vollständige Endbetrag für dich passt.</p>`,
-    source: `<p>Quelle ist die <a href="https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=IBZ&dateOut=2026-10-20&dateIn=2026-10-22&isReturn=true&discount=0&promoCode=" rel="noopener">direkte Ryanair-Flugsuche</a>.`,
-    faqs: [['Wie viel kostet der Ibiza-Flug?', 'Ab 55,98 Euro hin und zurück laut aktuellem Deal.'], ['Wann geht die Reise?', '20. bis 22. Oktober 2026.'], ['Sind Gepäck und Sitzplatz enthalten?', 'Das muss im Buchungsschritt geprüft werden.']], related: [['Rabatte in Wien', 'rabatte-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
-  }),
-  makeRecentDealGuide({
-    slug: 'pizza-rando-3-doener-zum-preis-von-2-wien', title: 'Pizza Rando Wien: 3 Döner zum Preis von 2', meta: 'Pizza Rando in Wien: Am 9. und 10. Oktober 2026 drei Döner zum Preis von zwei in der Dresdnerstraße 115, 1200 Wien.', eyebrow: 'Döner-Angebot Wien', headline: 'Drei Döner zum Preis von zwei bei Pizza Rando.', intro: 'Pizza Rando kündigt für den 9. und 10. Oktober 2026 eine 3-für-2-Aktion an: Beim Kauf von zwei Dönern gibt es den dritten gratis.', published: '2026-10-06', modified: '2026-10-06', expires: '2026-10-10T23:59:59+02:00', imageAlt: 'FreeFinder App mit Döner-Angeboten in Wien',
-    offer: `<p>Bei Pizza Rando gilt laut Deal <strong>3 Döner zum Preis von 2</strong>. Die Aktion ist für <strong>9. und 10. Oktober 2026</strong> angekündigt und findet in der Dresdnerstraße 115, 1200 Wien statt.</p>`,
-    how: `<ol><li>Den <a href="https://www.tiktok.com/@pizzarando" rel="noopener">Pizza-Rando-TikTok-Account</a> und die aktuelle Aktion prüfen.</li><li>Am 9. oder 10. Oktober zur Dresdnerstraße 115 gehen.</li><li>Zwei Döner bestellen und die 3-für-2-Aktion nennen.</li><li>Vor dem Bezahlen prüfen, ob der dritte Döner gratis berücksichtigt wird.</li></ol>`,
-    conditions: `<p>Der Deal nennt zwei Aktionstage. Prüfe vor Ort, welche Dönerarten teilnehmen und ob weitere Bedingungen gelten. Social-Media-Aktionen können kurzfristig angepasst werden.</p>`,
-    source: `<p>Die Quelle ist der <a href="https://www.tiktok.com/@pizzarando" rel="noopener">TikTok-Auftritt von Pizza Rando</a>. Standort laut App-Feed: Dresdnerstraße 115, 1200 Wien.</p>`,
-    faqs: [['Wann gilt die 3-für-2-Aktion?', 'Am 9. und 10. Oktober 2026.'], ['Wo ist Pizza Rando?', 'Dresdnerstraße 115, 1200 Wien.'], ['Ist jeder Döner eingeschlossen?', 'Das sollte vor der Bestellung direkt beim Lokal geprüft werden.']], related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html']],
-  }),
+  {
+    slug: 'guess-shopping-week-20-prozent-wien', title: 'GUESS Shopping Week: 20 Prozent Rabatt', meta: 'GUESS Shopping Week: 20 Prozent Rabatt auf ausgewählte Styles bis 13. Oktober 2026. Gutschein, Gültigkeit und ausgewählte Produkte prüfen.', eyebrow: 'GUESS Rabatt Österreich', headline: '20 Prozent Rabatt auf ausgewählte GUESS-Styles.', intro: 'Die Shopping Week von GUESS endete laut Portal am 13. Oktober 2026. Die 20 % bezogen sich auf ausgewählte Styles.', published: '2026-10-06', publishedLabel: '6. Oktober 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026', expires: '2026-10-13T23:59:59+02:00', imageAlt: 'FreeFinder App mit aktuellen Shopping-Rabatten',
+    archiveSummary: 'GUESS Shopping Week: Beispiel für die Auswirkung von 20 % auf ausgewählte Artikel in einer gemischten Bestellung.',
+    image: '/assets/current-ios/deals-home.jpg', imageWidth: 736, imageHeight: 414,
+    sections: [
+      ['angebot', 'Welche Artikel waren dabei?', '<p>Der Portaleintrag nannte keine vollständige Artikelliste. Ein Rabatt für den gesamten Warenkorb war damit nicht belegt.</p>'],
+      ['einloesen', 'Beispiel für einen gemischten Warenkorb', '<p id="bedingungen">Kostet ein teilnehmendes Stück 60 € und ein ausgenommenes 40 €, sinkt nur der erste Preis um 12 €. Zusammen wären das 88 € statt 100 €.</p>'],
+      ['quelle', 'Quelle der Ankündigung', '<p><a href="https://www.gutscheine.at/guess" rel="noopener">GUESS-Übersicht bei Gutscheine.at</a>.</p>'],
+    ],
+    faqs: [['Galt der Preis in einem Wiener Shop?', 'Die Gutscheinübersicht belegt keine Teilnahme eines einzelnen Geschäfts.']],
+    related: [['Rabatte in Wien', 'rabatte-wien.html'], ['Gutscheine in Wien', 'gutscheine-wien.html']],
+  },
+  {
+    slug: 'ryanair-ibiza-ab-5598-wien-oktober-2026', title: 'Ryanair Wien nach Ibiza ab 55,98 Euro', meta: 'Ryanair-Flug Wien–Ibiza hin und zurück ab 55,98 Euro für 20. bis 22. Oktober 2026. Flugpreis, Gepäck und Verfügbarkeit prüfen.', eyebrow: 'Günstig reisen ab Wien', headline: 'Hin und zurück von Wien nach Ibiza ab 55,98 Euro.', intro: 'Die Reise von Wien nach Ibiza vom 20. bis 22. Oktober 2026 liegt in der Vergangenheit. 55,98 € war der damalige Einstiegspreis für Hin- und Rückflug.', published: '2026-10-06', publishedLabel: '6. Oktober 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026', expires: '2026-10-20T23:59:59+02:00', imageAlt: 'FreeFinder App mit günstigen Reiseangeboten ab Wien',
+    archiveSummary: 'Ryanair Wien–Ibiza: Der damalige Preis bezog sich auf Hin- und Rückflug, nicht auf Extras oder neue Reisedaten.',
+    image: '/assets/current-ios/deals-home.jpg', imageWidth: 736, imageHeight: 414,
+    sections: [
+      ['angebot', 'Welche Verbindung wurde verglichen?', '<p>Die Suche bezog sich auf eine erwachsene Person, Abflug in Wien am 20. Oktober und Rückflug von Ibiza am 22. Oktober.</p>'],
+      ['einloesen', 'So lässt sich der Preis einordnen', '<p id="bedingungen">Rechnerisch waren das 27,99 € je Strecke. Der Durchschnitt sagt nichts darüber aus, wie viel ein einzelnes One-Way-Ticket kostete.</p>'],
+      ['quelle', 'Quelle der Ankündigung', '<p><a href="https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=IBZ&dateOut=2026-10-20&dateIn=2026-10-22&isReturn=true&discount=0&promoCode=" rel="noopener">direkte Ryanair-Flugsuche</a>.</p>'],
+    ],
+    faqs: [['Waren Sitzplatzwahl und zusätzliches Gepäck enthalten?', 'Eine Buchung mit diesen Extras war zum Einstiegspreis nicht bestätigt.']],
+    related: [['Rabatte in Wien', 'rabatte-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
+  },
+  {
+    slug: 'pizza-rando-3-doener-zum-preis-von-2-wien', title: 'Pizza Rando Wien: 3 Döner zum Preis von 2', meta: 'Pizza Rando in Wien: Am 9. und 10. Oktober 2026 drei Döner zum Preis von zwei in der Dresdnerstraße 115, 1200 Wien.', eyebrow: 'Döner-Angebot Wien', headline: 'Drei Döner zum Preis von zwei bei Pizza Rando.', intro: 'Am 9. und 10. Oktober 2026 kündigte Pizza Rando drei Döner zum Preis von zwei an. Die Aktion in der Brigittenau ist beendet.', published: '2026-10-06', publishedLabel: '6. Oktober 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026', expires: '2026-10-10T23:59:59+02:00', imageAlt: 'FreeFinder App mit Döner-Angeboten in Wien',
+    archiveSummary: 'Pizza Rando an der Dresdnerstraße: Wann sich die dritte Portion bei einem 3-für-2-Angebot rechnete.',
+    image: '/assets/current-ios/deals-home.jpg', imageWidth: 736, imageHeight: 414,
+    sections: [
+      ['angebot', 'Wo lief die Aktion?', '<p>Genannt wurde die Dresdnerstraße 115 in 1200 Wien. Welche Dönersorten teilnahmen, blieb offen.</p>'],
+      ['einloesen', 'Zu zweit oder zu dritt bestellen?', '<p id="bedingungen">Bei drei gleich teuren Portionen teilten sich drei Gäste den Preis von zwei. Wer ohnehin nur zwei brauchte, zahlte für die Bestellung genauso viel wie ohne Zugabe.</p>'],
+      ['quelle', 'Quelle der Ankündigung', '<p><a href="https://www.tiktok.com/@pizzarando" rel="noopener">TikTok-Auftritt von Pizza Rando</a>.</p>'],
+    ],
+    faqs: [['Gibt es einen festen Preis pro Döner?', 'Aus der Ankündigung ergibt sich kein regulärer Einzelpreis.']],
+    related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html']],
+  },
   makeRecentDealGuide({
     slug: 'anker-winterheissgetraenk-20-prozent-wien', title: 'ANKER Wien: 20 Prozent auf Winterheißgetränke', meta: 'ANKER-Rabatt in Wien: Saisonale Winterheißgetränke aktuell um 20 Prozent günstiger. Teilnehmende Filialen und Aktionszeitraum prüfen.', eyebrow: 'Kaffee-Rabatt Wien', headline: '20 Prozent Rabatt auf saisonale Winterheißgetränke bei ANKER.', intro: 'ANKER bewirbt saisonale Winterheißgetränke um 20 Prozent günstiger. Der genaue Aktionszeitraum und die teilnehmenden Filialen sollten direkt beim Anbieter geprüft werden.', published: '2026-10-06', modified: '2026-10-06', imageAlt: 'FreeFinder App mit Kaffee- und Heißgetränke-Angeboten in Wien',
     offer: `<p>Im Aktionszeitraum kostet jedes <strong>saisonale Winterheißgetränk bei ANKER 20 Prozent weniger</strong>. Das kann je nach Filiale und verfügbarem Sortiment unterschiedliche Getränke betreffen.</p>`,
@@ -1930,14 +1942,18 @@ const recentDealGuides = [
     source: `<p>Quelle ist die verlinkte <a href="https://www.lieferando.at/speisekarte/starbucks-wien-rotenturmstrasse" rel="noopener">Starbucks-Bestellseite bei Lieferando</a>.`,
     faqs: [['Wie lautet der Starbucks-Code?', 'KAFFEE5.'], ['Wie viel Rabatt gibt es?', '5 Euro laut aktuellem Deal.'], ['Gilt der Code bei jeder Starbucks-Filiale?', 'Die Teilnahme und Lieferbedingungen müssen auf der Bestellseite geprüft werden.']], related: [['Gratis Kaffee in Wien', 'gratis-kaffee-wien.html'], ['Foodora Rabatt', 'foodora-60-prozent-rabatt-genuss-wien.html']],
   }),
-  makeRecentDealGuide({
-    slug: 'loving-hut-dog-1plus1-wien', title: 'Loving Hut Wien: 1+1 Loving Hut-dog', meta: 'Loving Hut Neubau in Wien: Einen Loving Hut-dog oder ein Menü bestellen und einen zweiten gratis erhalten. Gültig bis 31. Oktober 2026.', eyebrow: 'Veganes 1+1-Angebot Wien', headline: '1+1 Loving Hut-dog bei Loving Hut Neubau.', intro: 'Loving Hut Neubau bewirbt eine Herbst-Aktion: Einen Loving Hut-dog oder ein Loving Hut-dog-Menü bestellen und einen zweiten Loving Hut-dog gratis erhalten.', published: '2026-10-06', modified: '2026-10-06', expires: '2026-10-31T23:59:59+02:00', imageAlt: 'FreeFinder App mit veganen 1+1-Angeboten in Wien',
-    offer: `<p>Bei Loving Hut Neubau gibt es laut Aktion <strong>1+1 Loving Hut-dog</strong>: Du bestellst einen Loving Hut-dog oder ein Loving Hut-dog-Menü und bekommst einen zweiten Loving Hut-dog gratis. Die Aktion ist bis <strong>31. Oktober 2026</strong> gelistet.</p>`,
-    how: `<ol><li>Den <a href="https://www.tiktok.com/@lovinghut.neubau/video/7691608749642943796" rel="noopener">Originalbeitrag von Loving Hut Neubau</a> öffnen.</li><li>Loving Hut Neubau, Neubaugürtel 38/5, 1070 Wien besuchen.</li><li>Dem Account auf Instagram und TikTok folgen.</li><li>Einen Loving Hut-dog oder ein Menü bestellen.</li><li>Prüfen, ob der zweite Loving Hut-dog gratis auf dem Bon erscheint.</li></ol>`,
-    conditions: `<p>Der Deal ist bis 31. Oktober 2026 angegeben. Folgepflicht, teilnehmende Produkte und Einlösung sollten vor Ort bestätigt werden.</p>`,
-    source: `<p>Quelle ist der <a href="https://www.tiktok.com/@lovinghut.neubau/video/7691608749642943796" rel="noopener">TikTok-Beitrag von Loving Hut Neubau</a>.`,
-    faqs: [['Was ist beim Loving Hut gratis?', 'Ein zweiter Loving Hut-dog nach Bestellung eines Loving Hut-dogs oder Menüs.'], ['Wo gilt die Aktion?', 'Neubaugürtel 38/5, 1070 Wien.'], ['Wie lange läuft sie?', 'Bis 31. Oktober 2026 laut Dealquelle.']], related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html']],
-  }),
+  {
+    slug: 'loving-hut-dog-1plus1-wien', title: 'Loving Hut Wien: 1+1 Loving Hut-dog', meta: 'Loving Hut Neubau in Wien: Einen Loving Hut-dog oder ein Menü bestellen und einen zweiten gratis erhalten. Gültig bis 31. Oktober 2026.', eyebrow: 'Veganes 1+1-Angebot Wien', headline: '1+1 Loving Hut-dog bei Loving Hut Neubau.', intro: 'Die Herbstaktion bei Loving Hut Neubau endete am 31. Oktober 2026. Als Zugabe war ein einzelner Hotdog angekündigt, kein zweites Menü.', published: '2026-10-06', publishedLabel: '6. Oktober 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026', expires: '2026-10-31T23:59:59+02:00', imageAlt: 'FreeFinder App mit veganen 1+1-Angeboten in Wien',
+    archiveSummary: 'Loving Hut am Neubaugürtel: Warum beim Kauf eines Menüs nur der zweite Hotdog als Zugabe angekündigt war.',
+    image: '/assets/current-ios/deals-home.jpg', imageWidth: 736, imageHeight: 414,
+    sections: [
+      ['angebot', 'Was war am Neubaugürtel dabei?', '<p>Am Neubaugürtel 38/5, 1070 Wien, war die Zugabe an den Kauf eines Loving Hut-dogs oder eines Menüs gebunden.</p>'],
+      ['einloesen', 'Welche Rolle spielten die Social-Media-Konten?', '<p id="bedingungen">In den Hinweisen zur Aktion wurde das Folgen auf Instagram und TikTok genannt. Eine Einlösung vor Ort wurde nicht getestet.</p>'],
+      ['quelle', 'Quelle der Ankündigung', '<p><a href="https://www.tiktok.com/@lovinghut.neubau/video/7691608749642943796" rel="noopener">TikTok-Beitrag von Loving Hut Neubau</a>.</p>'],
+    ],
+    faqs: [['Waren Getränke oder Beilagen doppelt dabei?', 'Nein, als zweites Produkt wurde nur der Loving Hut-dog genannt.']],
+    related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html']],
+  },
   makeRecentDealGuide({
     slug: 'ganesha-10-euro-gutschein-50-euro-wien', title: 'Ganesha Restaurant Wien: 10 Euro Rabatt ab 50 Euro', meta: 'Ganesha Restaurant Gutschein: 10 Euro Rabatt ab 50 Euro Konsumation in Wien. Gutscheinbedingungen und Enddatum 31. Dezember 2026 prüfen.', eyebrow: 'Restaurant-Gutschein Wien', headline: '10 Euro Rabatt im Ganesha Restaurant ab 50 Euro.', intro: 'Für das Ganesha Restaurant ist ein 10-Euro-Gutschein ab 50 Euro Konsumation gelistet. Der Deal ist aktuell bis 31. Dezember 2026 angegeben.', published: '2026-10-06', modified: '2026-10-06', expires: '2026-12-31T23:59:59+01:00', imageAlt: 'FreeFinder App mit Restaurant-Gutscheinen in Wien', reviewedAt: '2026-10-26',
     offer: `<p>Der Gutschein bietet <strong>10 Euro Rabatt ab 50 Euro Konsumation</strong>. Das entspricht rechnerisch 20 Prozent Ersparnis, wenn der Mindestbetrag genau erreicht wird.</p><p>Als Standort ist die Eschenbachgasse 4, 1010 Wien, gelistet.</p>`,
@@ -1964,12 +1980,12 @@ const PUBLISHED_LABEL = '17. August 2026';
 const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   {
     slug: 'leopoldstadt-1020-wien-angebote', topic: 'freizeit', refreshCard: true,
-    title: 'Leopoldstadt 1020 Wien: Prater, Gutscheine & Gratis-Tipps',
+    title: 'Leopoldstadt 1020: Prater zu zweit und Augarten gratis',
     meta: 'Deals und Gratis-Tipps in 1020 Wien: Riesenrad 1+1, Kebab mit Getränk um 5 € sowie kostenlos in den Prater und Augarten. Mit Bedingungen und Adressen.',
     eyebrow: 'Grätzl-Guide · 1020 Wien · Leopoldstadt',
-    headline: '1020 Wien: Prater-Deals und Gratis-Tipps in der Leopoldstadt',
-    intro: 'Eine Runde im Prater kostet ohne Fahrgeschäft nichts. Wer fahren oder essen möchte, findet hier den Riesenrad-Gutschein, zwei Angebote fürs Essen und einen ruhigen Gratis-Stopp im Augarten.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    headline: 'Was kostet ein Tag zu zweit im Prater?',
+    intro: 'Im Augarten schließt das Tor im Winter schon am späten Nachmittag. Am Riesenradplatz könnt ihr danach noch ohne Eintritt durch den Wurstelprater gehen.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     cardLinkLabel: 'Prater-Gutscheine und Gratis-Tipps ansehen',
     image: '/assets/blog/photos/riesenrad.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Riesenrad mit roten Kabinen',
     sections: [
@@ -1986,8 +2002,8 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         <p>Der <a href="https://www.praterwien.com/faq/" rel="noopener">Eintritt ins Gelände des Wurstelpraters</a> ist kostenlos; das Areal ist rund um die Uhr zugänglich. Du kannst vom Riesenradplatz durch den Prater spazieren, ohne etwas zu kaufen. Für einzelne Fahrgeschäfte gelten eigene Betriebszeiten und Preise.</p>
         <h3>Winterspaziergang im Augarten</h3>
         <p>Auch der Augarten ist ohne Eintritt zugänglich. Für November bis Februar nennen die <a href="https://www.bundesgaerten.at/augarten/oeffnungszeiten.html" rel="noopener">Österreichischen Bundesgärten</a> regulär <strong>7:00 bis 17:30 Uhr</strong>; bei Schneefall kann die Öffnung später erfolgen. Wer beide Orte am selben Tag besucht, plant den Augarten deshalb zuerst ein.</p>`],
-      ['planen', 'Prater-Besuch zu zweit: Was bleibt gratis?', `
-        <p>Der Spaziergang durch das Areal bleibt bei 0 €. Nehmt ihr den Riesenrad-Gutschein dazu, kostet euch die Fahrt zu zweit einen Vollpreis statt zwei. Wollt ihr nur günstig essen, vergleicht den fixen Preis der Abra-Kombi mit dem nicht fest ausgewiesenen Einzelpreis des Crispy Chicken. Der Riesenrad-Coupon, das Essen und die Anreise sind getrennte Posten.</p>`],
+      ['planen', 'Erst in den Augarten, dann zum Riesenrad', `
+        <p>Wer beide Parks sehen will, beginnt vor 17:30 Uhr im Augarten. Im Prater kostet der Spaziergang nichts, die Fahrt zu zweit mit dem Gutschein einen Vollpreis. Zwei Kebab-Kombis an der Vorgartenstraße kosten zusammen 10 €, falls das Lokal die Aktion noch anbietet.</p>`],
     ],
     faqs: [
       ['Ist der Eintritt in den Wiener Prater gratis?', 'Ja, das Gelände des Wurstelpraters ist frei zugänglich. Fahrgeschäfte und andere Einzelleistungen kosten separat.'],
@@ -1997,12 +2013,12 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   },
   {
     slug: 'rudolfsheim-fuenfhaus-1150-wien-angebote', topic: 'essen', refreshCard: true,
-    title: 'Rudolfsheim-Fünfhaus 1150: Deals & Gratis-Tipps',
+    title: 'Rudolfsheim-Fünfhaus 1150: IKEA oder Viet Soup?',
     meta: '1150 Wien: IKEA-Gutschein am Westbahnhof, Geburtstagsrabatt bei Viet Soup und gratis ins Bezirksmuseum und in den Auer-Welsbach-Park.',
     eyebrow: 'Grätzl-Guide · 1150 Wien · Rudolfsheim-Fünfhaus',
-    headline: '1150 Wien: Westbahnhof-Deals und Gratis-Tipps',
-    intro: 'Rudolfsheim-Fünfhaus zwischen Westbahnhof, Märzstraße und Auer-Welsbach-Park: Hier findest du zwei Rabatte mit klaren Mindestbeträgen und zwei kostenlose Ziele, für die du nichts kaufen musst.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-14', modifiedLabel: '14. Dezember 2026',
+    headline: 'Essen und Einkaufen in 1150: Was kosten beide Varianten?',
+    intro: 'Zweimal taucht die Zahl 50 € auf. Bei IKEA zählt der Warenkorb nach dem Essen, bei Viet Soup die Rechnung beim Geburtstagsbesuch.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     cardLinkLabel: 'Westbahnhof-Gutscheine und Gratis-Tipps ansehen',
     image: '/assets/blog/photos/restaurant.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Gedeckter Restauranttisch',
     sections: [
@@ -2017,8 +2033,8 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         <p>Das <a href="https://www.bezirksmuseum.at/museum/rudolfsheim-fuenfhaus/" rel="noopener">Bezirksmuseum in der Rosinagasse 4</a> hat freien Eintritt. Regulär geöffnet am Montag <strong>17 bis 19 Uhr</strong> und Freitag <strong>15:30 bis 17:30 Uhr</strong>. In den Schulferien und an Feiertagen geschlossen. Über das Amtshaus barrierefrei zugänglich; Sondertermine in der <a href="https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/" rel="noopener">offiziellen Übersicht</a> nachsehen.</p>
         <h3>Auer-Welsbach-Park</h3>
         <p>Für eine kostenlose Runde im Grünen bietet sich der <a href="https://www.wien.gv.at/freizeit/auer-welsbach-park" rel="noopener">Auer-Welsbach-Park</a> im 15. Bezirk an. Die Stadt Wien führt Spielplätze, Ballspielflächen und Tischtennis an. Für die separate Jugendsportanlage gelten eigene Zugangszeiten; der normale Parkbesuch braucht kein Ticket.</p>`],
-      ['planen', 'Westbahnhof mit kleinem Budget: So vergleichst du die Angebote', `
-        <p>Der IKEA-Vorteil passt, wenn du nach dem Essen ohnehin mindestens 50 € einkaufen willst. Bei 10 € Konsumation und 50 € Einkaufswert bleiben nach Gutscheineinlösung rechnerisch 50 € Gesamtausgabe. Bei einer berechtigten 50-€-Rechnung bei Viet Soup bleiben nach dem 20-€-Rabatt rechnerisch 30 € zu zahlen. Wenn du heute weder einkaufen noch reservieren willst, sind Museum und Park die bessere Gratis-Runde.</p>`],
+      ['planen', 'Zwei Rechnungen, zwei verschiedene Ergebnisse', `
+        <p><strong>Westbahnhof:</strong> 10 € fürs Essen plus 50 € für Möbel oder andere berechtigte Artikel minus 10 € Gutschein ergeben 50 € Gesamtausgabe.</p><p><strong>Märzstraße:</strong> Bei einer berechtigten Geburtstagsrechnung von 50 € zahlst du 30 €. Lass dir das Zeitfenster vor der Reservierung bestätigen.</p>`],
     ],
     faqs: [
       ['Kann ich den IKEA-Gutschein am Westbahnhof später verwenden?', 'Nein. Die veröffentlichte Aktion nennt denselben Tag und mindestens 50 € Einkaufswert im Einrichtungshaus. Den Gutschein erhältst du ab 10 € Konsumation im Schwedischen Restaurant.'],
@@ -2028,12 +2044,12 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   },
   {
     slug: 'donaustadt-1220-wien-angebote', topic: 'essen', refreshCard: true,
-    title: 'Donaustadt 1220 Wien: 1+1-Essen & Gratis-Tipps',
+    title: 'Donaustadt 1220: Frühstück in Kagran und Alte Donau',
     meta: 'Deals in 1220 Wien: 1+1-Schnitzel in Süßenbrunn, IKEA-Frühstück um 1 € und kostenlose Ziele an der Alten Donau und am Kagraner Platz.',
     eyebrow: 'Grätzl-Guide · 1220 Wien · Donaustadt',
-    headline: '1220 Wien: 1+1-Essen und Gratis-Tipps in der Donaustadt',
-    intro: 'Ein Frühstück um 1 € in Kagran, zwei Schnitzel zum Preis von einem in Süßenbrunn oder ein Spaziergang an der Alten Donau: Hier stehen die bestätigten Adressen, Fristen und Bedingungen.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    headline: 'Vom Frühstück in Kagran an die Alte Donau',
+    intro: 'Das Frühstück bei IKEA Wien Nord endet an Aktionstagen um 10:30 Uhr. Danach bleibt Zeit für den Uferweg oder das Bezirksmuseum am Kagraner Platz.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     cardLinkLabel: 'Donaustadt-Deals und Gratis-Ziele ansehen',
     image: '/assets/blog/photos/schnitzel.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Paniertes Schnitzel mit Zitrone',
     sections: [
@@ -2048,8 +2064,8 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         <p>Der <a href="https://www.wien.gv.at/freizeit/arbeiterinnenstrand" rel="noopener">ArbeiterInnenstrand</a> ist laut Stadt Wien kostenlos zugänglich. Von der U1-Station Alte Donau sind es etwa 13 Minuten zu Fuß. Im Winter eignet sich der Uferabschnitt für eine Runde am Wasser. Den Naturbadeplatz nicht mit dem benachbarten kostenpflichtigen Strandbad Alte Donau verwechseln.</p>
         <h3>Bezirksmuseum Donaustadt am Kagraner Platz</h3>
         <p>Im <a href="https://www.bezirksmuseum.at/museum/donaustadt/" rel="noopener">Bezirksmuseum</a>, <strong>Kagraner Platz 53–54, 1220 Wien</strong>, ist der Eintritt frei. Die <a href="https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/" rel="noopener">Besuchsübersicht</a> nennt Dienstag <strong>9 bis 12 Uhr</strong> und Freitag <strong>14 bis 16 Uhr</strong>. An Schulferien, Feiertagen und Fenstertagen geschlossen. Das Museum liegt nahe der U1-Station Kagraner Platz.</p>`],
-      ['planen', 'Ein günstiger Ausflug: Welche Stopps passen zusammen?', `
-        <p>Am Freitag kannst du früh in Kagran frühstücken und am Nachmittag das Bezirksmuseum besuchen, sofern es geöffnet ist. Am Samstag funktioniert statt des Museums der Spaziergang an der Alten Donau. Den Alleewirt in Süßenbrunn planst du als eigenen Stopp ein: Das 1+1-Schnitzel gilt nur vor Ort, nicht für Abholung oder Lieferung.</p>`],
+      ['planen', 'Zwischen Weihnachten und Neujahr: Wann lohnt sich der Weg?', `
+        <p>Am 25. und 26. Dezember sowie am 1. Jänner fällt das Frühstück aus. Für diese Tage bietet sich der Spaziergang am ArbeiterInnenstrand an. Der letzte angekündigte Frühstückstermin ist Samstag, der 2. Jänner 2027, solange der Vorrat reicht.</p>`],
     ],
     faqs: [
       ['Wo gibt es 1+1-Schnitzel in der Donaustadt?', 'Beim Alleewirt in Süßenbrunn, Weingartenallee 22, mit Smartphone-Gutschein bis 31. Dezember 2026 und nur beim Essen im Restaurant.'],
@@ -2059,12 +2075,12 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   },
   {
     slug: 'neubau-1070-wien-gratis-guenstig', topic: 'freizeit', refreshCard: true,
-    title: 'Neubau 1070 Wien: gratis Kultur & günstig essen',
+    title: 'Neubau 1070: Spittelberg und Mittagessen unter 7 €',
     meta: 'Vier Tipps für Wien-Neubau: gratis ins Bezirksmuseum und in die MQ-Höfe, Leberkäsweckerl um 4,50 € und Linsensuppe um 6,40 €. Mit Adressen und Zeiten.',
     eyebrow: 'Grätzl-Guide · 1070 Wien · Neubau',
-    headline: '1070 Wien: Gratis-Kultur und günstig essen in Neubau',
-    intro: 'Spittelberg, MuseumsQuartier und Neubaugasse liegen nah beieinander. Hier findest du zwei kostenlose Stopps und zwei Essenstipps unter 10 €, für die du weder einen Coupon noch eine App brauchst.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    headline: 'Ein Samstag zwischen Spittelberg und Neubaugasse',
+    intro: 'Im Amerlinghaus beginnt die Runde mit Bezirksgeschichte, im MuseumsQuartier geht es durch die Höfe. Für den Imbiss danach reichen pro Person sieben Euro.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     cardLinkLabel: 'Adressen und Preise in Neubau ansehen',
     image: '/assets/blog/photos/city.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Stadtspaziergang zwischen historischen Gebäuden',
     sections: [
@@ -2079,8 +2095,8 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         <p>Das sind regulär gelistete Kartenpreise, keine 1+1-Angebote. Preise und Feiertagszeiten vor dem Besuch abgleichen.</p>`],
       ['eins-plus-eins', 'Gibt es 1+1-Essen in 1070 Wien?', `
         <p>Beim Quellencheck am <time datetime="2026-12-03">3. Dezember 2026</time> konnten wir für Neubau kein aktuelles 1+1-Essen mit bestätigter Adresse und Einlösebedingung finden. Ein Liefergutschein ab Mindestbestellwert ist etwas anderes als zwei Essen zum Preis von einem. Schau im <a href="/angebote-wien-heute.html#angebote">Bezirksfilter der aktuellen Wien-Angebote</a> nach neuen Treffern oder im <a href="favoriten-1100-wien-angebote.html#eins-plus-eins">1+1-Guide für Favoriten</a> nach bestätigten Alternativen.</p>`],
-      ['runde', 'Eine günstige Runde für Samstag', `
-        <p>Wenn das Bezirksmuseum offen ist, fang vormittags am Spittelberg an und geh danach in die Höfe des MuseumsQuartiers. Fürs Essen gehst du Richtung Neubaugasse. So bleiben die zwei Kulturstopps bei 0 €; Essen und Anfahrt rechnest du separat. Wenn das Museum wegen Ferien geschlossen ist, funktioniert der Hofbesuch unabhängig davon.</p>`],
+      ['runde', 'Eine Runde für zwei mit 10,90 € fürs Essen', `
+        <p>Beginnt am Samstag vor 13 Uhr im Amerlinghaus. In den Schulferien oder an einem Feiertag startet ihr gleich im MuseumsQuartier. Wer danach in der Neubaugasse ein Weckerl und eine Suppe an den beiden Adressen holt, gibt zusammen 10,90 € aus.</p>`],
     ],
     faqs: [
       ['Was kann man in Wien-Neubau gratis machen?', 'Die Höfe des MuseumsQuartiers sind ohne Eintritt zugänglich. Das Bezirksmuseum Neubau hat freien Eintritt zu seinen Öffnungszeiten, außer in den Schulferien und an Feiertagen.'],
@@ -2090,12 +2106,12 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   },
   {
     slug: 'favoriten-1100-wien-angebote', topic: 'essen', refreshCard: true,
-    title: 'Favoriten 1100 Wien: 1+1-Essen & Gratis-Tipps',
+    title: 'Favoriten 1100: Pizza 1+1 und ein Nachmittag in Oberlaa',
     meta: '1+1-Essen in Wien-Favoriten: Pizza zur Abholung und Crispy Chicken am Hauptbahnhof. Dazu kostenlose Ziele in Oberlaa und Alaudagasse.',
     eyebrow: 'Grätzl-Guide · 1100 Wien · Favoriten',
-    headline: '1100 Wien: 1+1-Essen und Gratis-Tipps in Favoriten',
-    intro: 'Zwei Pizzen zur Abholung oder zwei Crispy Chicken am Hauptbahnhof: Hier siehst du, wie sich die beiden 1+1-Angebote in Favoriten unterscheiden. Wer ohne Konsum etwas unternehmen möchte, findet weiter südlich zwei kostenlose Ziele.',
-    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-03', modifiedLabel: '3. Dezember 2026',
+    headline: 'Ein Donnerstag in Favoriten: Oberlaa und Alaudagasse',
+    intro: 'Für einen Ausflug am Donnerstag zählt die Reihenfolge: Im Winter schließt der Kurpark eine Stunde früher als das Bezirksmuseum. Bei der Pizza zählt der Bestellweg.',
+    published: '2026-12-03', publishedLabel: '3. Dezember 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     cardLinkLabel: '1+1-Bedingungen und Gratis-Tipps ansehen',
     image: '/assets/blog/photos/pizza.jpg', imageWidth: 1200, imageHeight: 630, imageAlt: 'Symbolfoto: Neapolitanische Pizza',
     sections: [
@@ -2110,8 +2126,8 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         <p>Der öffentliche <a href="https://www.wien.gv.at/freizeit/oberlaa-kurpark" rel="noopener">Kurpark Oberlaa</a> hat Teiche, Spielplätze und verschiedene Gartenbereiche. Von November bis Jänner gibt die Stadt Wien <strong>6 bis 18 Uhr</strong> an; im übrigen Jahr gelten andere Schließzeiten. Der Parkbesuch ist nicht dasselbe wie ein Eintritt in die benachbarte Therme Wien.</p>
         <h3>Bezirksmuseum Favoriten an der Alaudagasse</h3>
         <p>Der <a href="https://www.bezirksmuseum.at/besuchen/oeffnungszeiten-und-kontakt/" rel="noopener">kostenlose Museumsbesuch</a> in der <strong>Ada-Christen-Gasse 2b, 1100 Wien</strong>, ist laut Bezirksmuseen donnerstags von <strong>16 bis 19 Uhr</strong> möglich, nicht in den Schulferien oder an Feiertagen. Das Museum ist barrierefrei zugänglich; die nächste U1-Station ist Alaudagasse.</p>`],
-      ['planen', 'Vom Hauptbahnhof nach Oberlaa: zwei Pläne für kleines Budget', `
-        <p>Für einen schnellen Stopp am Hauptbahnhof passt der Chicken-Gutschein besser als eine extra Fahrt zur Pizzaabholung. Für einen Ausflug ohne Konsum plane Kurpark und, falls geöffnet, das Bezirksmuseum. Prüfe im Winter zuerst die Schließzeit des Parks, bevor du den Museumsbesuch am späteren Nachmittag einplanst. Anfahrt und Essen sind separate Kosten.</p>`],
+      ['planen', 'Donnerstag: zuerst in den Kurpark, dann ins Museum', `
+        <p>Geht am Nachmittag in den Kurpark Oberlaa und plant den Weg zur U1-Station Alaudagasse so, dass vor 19 Uhr noch Zeit fürs Museum bleibt. In den Schulferien und an Feiertagen entfällt dieser zweite Stopp. Wer danach Pizza abholen will, ruft vor der Fahrt in die Hintschiggasse beim Bistro an.</p>`],
     ],
     faqs: [
       ['Wo gibt es 1+1-Essen in 1100 Wien?', 'DCIP Bistro kündigt Pizza 1+1 zur Abholung bis 31. Jänner 2027 an. Für Crispy Chicken am Hauptbahnhof ist ein Smartphone-Gutschein bis 31. Dezember 2026 gelistet. Bedingungen und Standort vor dem Bestellen prüfen.'],
@@ -2235,52 +2251,47 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   },
   {
     slug: 'duru-doener-350-wien-2026',
+    archiveSummary: 'Duru in der Thaliastraße: Preise für Huhn, Kalb und Adana zum Jubiläum und das damalige Limit pro Person.',
     title: 'Duru Döner für 3,50 Euro in Wien',
     meta: 'Duru Döner in Wien: Hühnerdöner für 3,50 Euro am 23. September 2026 in der Filiale Thaliastraße 23. Uhrzeit, Bedingungen und Originalquelle prüfen.',
     eyebrow: 'Döner-Aktion Wien',
     headline: 'Duru Döner für 3,50 Euro in der Thaliastraße.',
-    intro: 'Duru bewirbt zum 15-jährigen Bestehen am 23. September 2026 einen Hühnerdöner für 3,50 Euro in der Filiale Thaliastraße 23. Die Aktion gilt laut Originalbeitrag von 09:00 bis 18:00 Uhr.',
-    published: '2026-09-23', publishedLabel: '23. September 2026', modified: '2026-10-05', modifiedLabel: '5. Oktober 2026',
+    intro: 'Der Jubiläumspreis von Duru galt am 23. September 2026 in der Thaliastraße. Huhn, Kalb und Adana hatten unterschiedliche Preise.',
+    published: '2026-09-23', publishedLabel: '23. September 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     expires: '2026-09-23T18:00:00+02:00',
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'FreeFinder App mit Döner- und Kebab-Angeboten in Wien',
     sections: [
-      ['angebot', 'Was kostet der Duru-Döner?', `<p>Der Originalbeitrag von Duru nennt für den <strong>23. September 2026</strong> einen Hühnerdöner für <strong>3,50 Euro</strong>. Zusätzlich werden Kalbdöner für 4,50 Euro und Adana Kebab für 8 Euro genannt.</p><p>Die Aktion ist laut Beitrag auf einen Döner pro Person begrenzt und gilt ausschließlich in der Filiale Thaliastraße 23.</p>`],
-      ['einloesen', 'So prüfst du die Aktion', `<ol><li>Vor dem Besuch den <a href="https://www.instagram.com/reel/DdhLB_mtmGy/" rel="noopener">Originalbeitrag von Duru</a> öffnen.</li><li>Am 23. September zwischen 09:00 und 18:00 Uhr zur Thaliastraße 23, 1160 Wien gehen.</li><li>Den gewünschten Aktions-Döner bestellen.</li><li>Beachten, dass pro Person nur ein Döner zum Aktionspreis gilt.</li><li>Vor dem Bezahlen prüfen, ob der richtige Aktionspreis aufscheint.</li></ol><div class="article-note"><strong>Nur am Aktionstag</strong>Die Angaben gelten laut Originalbeitrag für den 23. September 2026 und können nach Ende der Aktion nicht mehr eingelöst werden.</div>`],
-      ['quelle', 'Originalquelle und Bedingungen', `<p>Quelle ist der <a href="https://www.instagram.com/reel/DdhLB_mtmGy/" rel="noopener">Originalbeitrag von Duru</a>. Dort stehen Filiale, Uhrzeit, Preise und die Begrenzung auf einen Döner pro Person. Prüfe die Angaben vor der Anreise erneut.</p><p>Weitere aktuelle Kebab-Angebote findest du in der <a href="/angebote-wien-heute.html">FreeFinder-Übersicht</a>.</p>`],
+      ['angebot', 'Die drei Jubiläumspreise', `<p>Am 23. September 2026 kostete laut Ankündigung ein Hühnerdöner 3,50 €, ein Kalbdöner 4,50 € und ein Adana Kebab 8 €.</p>`],
+      ['einloesen', 'Nur in der Thaliastraße 23', `<p>Das Zeitfenster in 1160 Wien war 9 bis 18 Uhr. Duru nannte ein Limit von einem Döner pro Person.</p><p><a href="guenstig-doener-wien.html">Reguläre Dönerpreise in Wien vergleichen</a></p>`],
+      ['quelle', 'Originalquelle und Bedingungen', `<p>Quelle ist der <a href="https://www.instagram.com/reel/DdhLB_mtmGy/" rel="noopener">Originalbeitrag von Duru</a>. Dort stehen Filiale, Uhrzeit, Preise und die Begrenzung auf einen Döner pro Person.</p><p>Weitere aktuelle Kebab-Angebote findest du in der <a href="/angebote-wien-heute.html">FreeFinder-Übersicht</a>.</p>`],
     ],
-    faqs: [
-      ['Wie viel kostet der Hühnerdöner?', 'Laut Originalbeitrag 3,50 Euro am 23. September 2026.'],
-      ['Wo gilt die Aktion?', 'In der Duru-Filiale Thaliastraße 23, 1160 Wien.'],
-      ['Wie lange gilt sie?', 'Der Beitrag nennt 09:00 bis 18:00 Uhr am 23. September 2026 und einen Döner pro Person.'],
-    ],
+    faqs: [['Was kosteten zwei Hühnerdöner?', 'Wegen des Limits von einem Döner pro Person konnten zwei Gäste rechnerisch zusammen 7 € zahlen. Für eine Einzelperson waren zwei Aktionsportionen nicht zugesagt.']],
     related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Kebab-Angebote in Wien', 'duru-kebab-wien-wolt-rabatt.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
     slug: 'gratis-gemuese-kebab-h11-wien',
+    archiveSummary: 'H11 in Wien: Welche Variante gratis ausgegeben wurde und wo du Dönerpreise nach Adresse vergleichen kannst.',
     title: 'Gratis Gemüse-Kebab bei H11 in Wien',
     meta: 'Gratis Gemüse-Kebab in Wien bei H11: Berliner-Style Gemüse-Kebab am 23. September 2026 ab 12 Uhr, solange der Vorrat reicht. Quelle und Hinweise zur Einlösung.',
     eyebrow: 'Gratis Kebab Wien',
     headline: 'Gratis Berliner-Style Gemüse-Kebab bei H11.',
-    intro: 'H11 Döner & Pizza bewirbt für den 23. September 2026 einen Berliner-Style Gemüse-Kebab gratis ab 12 Uhr. Die Aktion gilt nur, solange der Vorrat reicht.',
-    published: '2026-09-23', publishedLabel: '23. September 2026', modified: '2026-10-05', modifiedLabel: '5. Oktober 2026',
+    intro: 'Die Gratisausgabe von H11 begann am 23. September 2026 um 12 Uhr. Sie betraf einen Gemüse-Kebab nach Berliner Art und ist beendet.',
+    published: '2026-09-23', publishedLabel: '23. September 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     expires: '2026-09-23T23:59:59+02:00',
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'FreeFinder App mit gratis Kebab- und Food-Angeboten in Wien',
     sections: [
-      ['angebot', 'Was ist bei H11 gratis?', `<p>H11 Döner & Pizza kündigt einen <strong>Berliner-Style Gemüse-Kebab gratis</strong> an. Laut dem veröffentlichten Angebot startet die Aktion am <strong>23. September 2026 ab 12:00 Uhr</strong>.</p><p>Es handelt sich um eine Ausgabeaktion für Gemüse-Kebab und nicht um einen dauerhaft kostenlosen Menüpunkt. Der Vorrat ist begrenzt.</p>`],
-      ['einloesen', 'So prüfst du die Aktion vor Ort', `<ol><li>Vor dem Besuch die Originalquelle öffnen und prüfen, ob die Aktion noch aktiv ist.</li><li>H11 am 23. September ab 12:00 Uhr aufsuchen.</li><li>Nach dem Berliner-Style Gemüse-Kebab fragen.</li><li>Beachten, dass die Ausgabe endet, sobald der Vorrat aufgebraucht ist.</li></ol><div class="article-note"><strong>Wichtig</strong>Bei Aktionen mit begrenztem Vorrat kann die Ausgabe vor dem genannten Tagesende enden.</div>`],
-      ['quelle', 'Originalquelle und Aktualität', `<p>Die Angaben stammen aus dem <a href="https://www.instagram.com/reel/DdlWabRNluS/" rel="noopener">Originalbeitrag von H11 Döner &amp; Pizza</a>. Prüfe dort vor der Anreise Ort, Startzeit und Verfügbarkeit erneut.</p><p>Weitere aktuelle Kebab- und Food-Angebote findest du unter <a href="/angebote-wien-heute.html">Aktuelle Wien-Deals</a>.</p>`],
+      ['angebot', 'Welche Variante war gratis?', `<p>Angekündigt war ein Berliner-Style Gemüse-Kebab. Für weitere Produkte oder ein Menü galt die Ankündigung nicht.</p>`],
+      ['einloesen', 'Weitere Adressen für Kebab', `<p><a href="guenstig-doener-wien.html">Dönerpreise und Adressen in Wien</a></p>`],
+      ['quelle', 'Originalquelle und Aktualität', `<p>Die Angaben stammen aus dem <a href="https://www.instagram.com/reel/DdlWabRNluS/" rel="noopener">Originalbeitrag von H11 Döner &amp; Pizza</a>.</p><p>Weitere aktuelle Kebab- und Food-Angebote findest du unter <a href="/angebote-wien-heute.html">Aktuelle Wien-Deals</a>.</p>`],
     ],
-    faqs: [
-      ['Wann gibt es den gratis Gemüse-Kebab?', 'Laut dem H11-Angebot am 23. September 2026 ab 12:00 Uhr.'],
-      ['Ist der Kebab den ganzen Tag verfügbar?', 'Nein. Die Aktion gilt nur, solange der Vorrat reicht.'],
-      ['Muss ich etwas kaufen?', 'Das veröffentlichte Angebot nennt eine Gratis-Ausgabe. Prüfe die konkreten Bedingungen vor Ort erneut.'],
-    ],
+    faqs: [['War bis zum Abend eine Portion sicher?', 'Nein. Die Ausgabe endete, sobald der Vorrat erschöpft war. Eine garantierte Schlusszeit war nicht genannt.']],
     related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['Restaurant-Gutscheine in Wien', 'restaurant-gutscheine-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
     slug: 'dahab-doener-1plus1-wien',
+    archiveSummary: 'Dahab in Floridsdorf und der Donaustadt: Unterschied zwischen drei Dönern zum Preis von zwei und den einzelnen 1+1-Tagen.',
     refreshCard: true,
     dealSummary: {
       price: 'Drei Döner zum Preis von zwei. Kein fixer Euro-Endpreis veröffentlicht.',
@@ -2288,7 +2299,7 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
         ['Dahab Döner Floridsdorf', 'Rußbergstraße 9, 1210 Wien'],
         ['Dahab Döner Donaustadt', 'Wagramer Straße 126, 1220 Wien'],
       ],
-      conditions: 'Angekündigt für alle Dönersorten vom 3. bis 30. November 2026. Bei unterschiedlich teuren Sorten vor der Bestellung nachfragen, welcher Döner gratis ist.',
+      conditions: 'Angekündigt für alle Dönersorten vom 3. bis 30. November 2026. Bei unterschiedlich teuren Sorten war die Gratisvariante nicht angegeben.',
       checkedOn: '2026-11-05',
       sourceUrl: 'https://www.instagram.com/reel/DfSGYE1OLt_/',
     },
@@ -2296,24 +2307,19 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
     meta: 'Dahab Döner: 3 zum Preis von 2 vom 3. bis 30. November 2026. Alle Dönersorten, Rußbergstraße 9 und Wagramer Straße 126; Bedingungen vor Ort prüfen.',
     eyebrow: 'Drei Döner zum Preis von zwei · Wien',
     headline: 'Dahab Döner Wien: drei Döner zum Preis von zwei im November',
-    intro: 'Dahab kündigt eine neue Novemberaktion an: Beim Kauf von zwei Dönern gibt es einen dritten gratis. Der Originalbeitrag nennt alle Dönersorten und zwei Wiener Standorte. Diese neue Aktion ersetzt im Artikel die bereits beendete Septemberankündigung.',
-    published: '2026-09-23', publishedLabel: '23. September 2026', modified: '2026-11-10', modifiedLabel: '10. November 2026',
+    intro: 'Die Novemberaktion ist beendet. In Floridsdorf und der Donaustadt ging es um drei Döner zum Preis von zwei. Das einzelne 1+1 in der Rußbergstraße war eine andere Aktion.',
+    published: '2026-09-23', publishedLabel: '23. September 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     dealPage: true, topic: 'essen', expires: '2026-11-30T23:59:59+01:00',
     image: '/assets/current-ios/deals-home.jpg', imageAvif: '/assets/current-ios/deals-home-400.avif 400w, /assets/current-ios/deals-home-736.avif 736w', imageWidth: 736, imageHeight: 414,
     imageAlt: 'FreeFinder App mit 1+1-Döner-Angeboten in Wien',
     sections: [
-      ['angebot', 'Welche Novemberaktion ist angekündigt?', `<p>Die neue Ankündigung auf dem eigenen Dahab-Account nennt <strong>3. bis 30. November</strong>, alle Dönersorten und die Mechanik <strong>drei Döner zum Preis von zwei</strong>. Das ist keine 1+1-Aktion mit nur einem bezahlten Döner. Die ursprüngliche URL dieser Seite bleibt bestehen, damit ältere Links nicht ins Leere führen.</p><p>Das Jahr steht nicht im kurzen Aktionswortlaut; die aktuelle, freigegebene App-Zuordnung und die vorhandene Datumsprüfung verorten den Beitrag im November 2026. Aus dem alten Septemberbeitrag wird keine automatische Verlängerung abgeleitet.</p>`],
-      ['standorte', 'Zwei genannte Wiener Standorte', `<ul><li><strong>Rußbergstraße 9, 1210 Wien</strong></li><li><strong>Wagramer Straße 126, 1220 Wien</strong></li></ul><p>Diese beiden Adressen werden in der gesicherten Novemberankündigung genannt. Eine beliebige weitere Filiale oder Lieferung über eine Plattform ist dadurch nicht eingeschlossen. Prüfe Öffnungszeiten, Teilnahme und gewünschte Dönervarianten vor einer eigens geplanten Anfahrt.</p>`],
-      ['einloesen', 'So bereitest du die Bestellung vor', `<ol><li>Den neuen <a href="https://www.instagram.com/reel/DfSGYE1OLt_/" rel="noopener" data-track="deal_outbound">Novemberbeitrag von Dahab</a> öffnen.</li><li>Vor der Bestellung nach der 3-für-2-Aktion und der gewünschten Kombination fragen.</li><li>Drei teilnehmende Döner auswählen und klären, wie unterschiedliche Preise behandelt werden.</li><li>Auf dem Bon die drei Produkte und den tatsächlich berechneten Gesamtbetrag kontrollieren.</li></ol><p>Ein konkreter Einzelpreis oder eine Regel für unterschiedlich teure Varianten liegt nicht vollständig vor. Deshalb wird hier weder ein fester Menüpreis noch eine besondere Gratisvariante erfunden.</p>`],
-      ['vergleich', 'Was bedeutet 3 für 2 rechnerisch?', `<p>Bei drei gleich teuren, vollständig teilnehmenden Dönern bezahlst du zwei statt drei Stück. Gegenüber drei regulären Einzelkäufen ist das rechnerisch ein Drittel weniger. Diese Rechnung setzt gleiche Preise voraus und berücksichtigt keine zusätzlichen Getränke, Extras oder Anfahrt.</p><p>Wenn ihr nur zwei Portionen braucht, ist eine dritte Portion nicht automatisch eine Geldersparnis. Ein sinnvoller Vergleich richtet sich nach der Bestellung, die ihr ohnehin machen würdet. Der konkrete Produktpreis bleibt vor Ort zu klären.</p>`],
-      ['quelle', 'Originalquelle und Aktualität', `<p>Grundlage ist die im Review vom 5. November 2026 gesicherte <a href="https://www.instagram.com/reel/DfSGYE1OLt_/" rel="noopener" data-track="deal_outbound">Ankündigung von @dahabdoener</a>. Sie nennt den neuen Zeitraum und beide Standorte. Eine persönliche Bestellung oder Verfügbarkeitsprüfung wurde nicht durchgeführt. Das Dönerfoto ist ein Symbolfoto.</p><p>Die frühere Septemberaktion ist beendet und wird nicht mehr als aktueller Anlass beworben. Nach dem 30. November dient auch diese Fassung als Archiv, sofern keine eigenständige neue Ankündigung vorliegt.</p>`],
+      ['angebot', 'Was galt im November?', `<p>Vom <strong>3. bis 30. November</strong> waren <strong>drei Döner zum Preis von zwei</strong> für alle Dönersorten angekündigt. Die Zuordnung zu 2026 stammt aus dem App-Eintrag, im Kurztext selbst fehlte die Jahreszahl.</p>`],
+      ['standorte', 'Zwei genannte Wiener Standorte', `<ul><li><strong>Rußbergstraße 9, 1210 Wien</strong></li><li><strong>Wagramer Straße 126, 1220 Wien</strong></li></ul><p>Die Ankündigung galt weder als Liefergutschein noch als Zusage für andere Filialen.</p>`],
+      ['einloesen', 'Die beiden 1+1-Termine', `<p>Davon getrennt waren die Tagesaktionen am <a href="dahab-doener-1plus1-wien-floridsdorf.html">28. November in Floridsdorf</a> und am <a href="dahab-doener-1plus1-wien-margareten.html">5. Dezember in Margareten</a>.</p>`],
+      ['vergleich', 'Was bedeutet 3 für 2 rechnerisch?', `<p>Bei drei gleich teuren Portionen spart man ein Drittel des Gesamtpreises. Für unterschiedlich teure Döner war nicht angegeben, welcher Preis entfällt.</p>`],
+      ['quelle', 'Originalquelle und Aktualität', `<p>Grundlage ist die im Review vom 5. November 2026 gesicherte <a href="https://www.instagram.com/reel/DfSGYE1OLt_/" rel="noopener" data-track="deal_outbound">Ankündigung von @dahabdoener</a>. Sie nennt den neuen Zeitraum und beide Standorte. Eine persönliche Bestellung oder Verfügbarkeitsprüfung wurde nicht durchgeführt. Das Dönerfoto ist ein Symbolfoto.</p>`],
     ],
-    faqs: [
-      ['Wie viele Döner sind gemeint?', 'Drei Döner zum Preis von zwei, nicht zwei zum Preis von einem.'],
-      ['Welche Standorte werden genannt?', 'Rußbergstraße 9 in 1210 und Wagramer Straße 126 in 1220 Wien.'],
-      ['Welcher Zeitraum ist angekündigt?', '3. bis 30. November, im freigegebenen App-Eintrag für 2026 erfasst.'],
-      ['Ist ein fester Einzelpreis bestätigt?', 'Nein, den tatsächlichen Preis und mögliche Varianten vor Ort klären.'],
-    ],
+    faqs: [['Gab es im November auch ein 1+1?', 'Ja, am 28. November war in der Rußbergstraße eine eigene Tagesaktion angekündigt. Sie galt nicht für den gesamten Monat.']],
     related: [['Gratis Essen in Wien', 'gratis-essen-wien.html'], ['1+1-Aktionen in Wien', 'eins-plus-eins-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
@@ -2797,26 +2803,23 @@ const guides = [...editorialGuides, ...timelyGuides, ...recentDealGuides, ...[
   },
   {
     slug: 'open-house-wien-2026-gratis',
+    archiveSummary: 'Open House Wien 2026: damalige Zeiten der Architekturführungen und Ideen für kostenlose Museumsbesuche außerhalb des Festivals.',
     title: 'Open House Wien 2026: kostenloser Eintritt',
     meta: 'Open House Wien 2026 kostenlos besuchen: Termine vom 25. bis 27. September, Öffnungszeiten und kostenlose Führungen im Überblick.',
     eyebrow: 'Kostenlose Freizeit Wien',
     headline: 'Open House Wien 2026: Gebäude kostenlos entdecken.',
-    intro: 'Beim Open House Wien öffnen sich Gebäude, die sonst nicht frei zugänglich sind. Der Veranstalter nennt kostenlose Führungen vom 25. bis 27. September 2026.',
-    published: '2026-09-13', publishedLabel: '13. September 2026', modified: '2026-10-05', modifiedLabel: '5. Oktober 2026',
+    intro: 'Open House Wien öffnete vom 25. bis 27. September 2026 sonst schwer zugängliche Gebäude. Die damaligen Zeiten sind keine regulären Öffnungszeiten.',
+    published: '2026-09-13', publishedLabel: '13. September 2026', modified: '2026-12-20', modifiedLabel: '20. Dezember 2026',
     expires: '2026-09-27T17:00:00+02:00',
     image: '/assets/blog/wiener-feuerwehrfest-2026.png', imageWidth: 1672, imageHeight: 941,
     imageAlt: 'Markenfreies Symbolbild für kostenlose Architekturführungen in Wien',
     sections: [
-      ['termine', 'Wann findet Open House Wien statt?', `<p>Open House Wien 2026 findet laut <a href="https://www.openhouse-wien.at/programm" rel="noopener">offiziellem Veranstalterprogramm</a> von <strong>25. bis 27. September 2026</strong> jeweils von 10:00 bis 17:00 Uhr statt.</p><p>Das Programm führt durch sehenswerte Gebäude und Freiräume in Wien. Die konkrete Auswahl und eventuelle Hinweise pro Ort solltest du vor dem Besuch auf der Veranstaltungsseite prüfen.</p>`],
-      ['eintritt', 'Ist der Eintritt wirklich kostenlos?', `<p>Die offiziellen Informationen nennen kostenlose Besichtigungen und Führungen durch Volunteers oder Fachführer:innen. Ein Ticket oder eine Voranmeldung ist laut der Veranstaltungsbeschreibung nicht erforderlich.</p><div class="article-note"><strong>Ortsspezifische Regeln beachten</strong>Bei einzelnen Gebäuden können Kapazität, Treffpunkt oder Zugangshinweise abweichend geregelt sein. Prüfe das jeweilige Gebäude im aktuellen Programm.</div>`],
-      ['planung', 'So planst du deinen Besuch', `<ol><li>Programm und teilnehmende Gebäude auswählen.</li><li>Adresse und Treffpunkt vorab speichern.</li><li>Öffnungszeit 10:00 bis 17:00 Uhr berücksichtigen.</li><li>Bei beliebten Führungen frühzeitig vor Ort sein.</li><li>Am Veranstaltungstag auf kurzfristige Hinweise achten.</li></ol><p>Weitere kostenlose Freizeitideen bündelt der <a href="kostenlose-freizeitangebote-wien.html">FreeFinder-Freizeitguide</a>.</p>`],
+      ['termine', 'Zeiten des Architekturwochenendes 2026', `<p>Open House Wien 2026 fand laut <a href="https://www.openhouse-wien.at/programm" rel="noopener">offiziellem Veranstalterprogramm</a> von <strong>25. bis 27. September 2026</strong> jeweils von 10:00 bis 17:00 Uhr statt.</p>`],
+      ['eintritt', 'Besichtigung und Führung', `<p>Die offiziellen Informationen nennen kostenlose Besichtigungen und Führungen durch Volunteers oder Fachführer:innen. Ein Ticket oder eine Voranmeldung ist laut der Veranstaltungsbeschreibung nicht erforderlich.</p>`],
+      ['planung', 'Architektur und Museen nach dem Festival', `<p>Für einen Besuch außerhalb des Festivalwochenendes bietet sich die <a href="wieden-1040-wien-angebote.html#gratis">kostenlose Dauerausstellung im Wien Museum</a> an. Weitere Häuser öffnen <a href="gratis-museen-wien-erster-sonntag.html">am ersten Sonntag im Monat</a> bei freiem Eintritt.</p>`],
       ['quelle', 'Offizielle Veranstaltungsquelle', `<p>Quelle ist das <a href="https://www.openhouse-wien.at/programm" rel="noopener">offizielle Programm von Open House Wien</a>. FreeFinder übernimmt nur Termin, Uhrzeit und den dort bestätigten kostenlosen Eintritt.</p>`],
     ],
-    faqs: [
-      ['Wann ist Open House Wien 2026?', 'Von Freitag, 25. September, bis Sonntag, 27. September 2026, jeweils von 10:00 bis 17:00 Uhr.'],
-      ['Brauche ich ein Ticket?', 'Die offizielle Veranstaltungsbeschreibung nennt kostenlose Besichtigungen ohne Voranmeldung. Prüfe dennoch die Hinweise des jeweiligen Gebäudes.'],
-      ['Sind alle Gebäude geöffnet?', 'Teilnehmende Gebäude und Freiräume werden im offiziellen Programm veröffentlicht. Nicht jedes Gebäude in Wien nimmt automatisch teil.'],
-    ],
+    faqs: [['Kann man die Gebäude nach dem Wochenende noch besichtigen?', 'Das hängt vom jeweiligen Haus ab. Der freie Eintritt und die Führungen waren an das Programm von Open House 2026 gebunden.']],
     related: [['Kostenlose Freizeitangebote in Wien', 'kostenlose-freizeitangebote-wien.html'], ['Kostenlose Angebote in Wien', 'kostenlose-angebote-wien.html'], ['Aktuelle Wien-Deals', '/angebote-wien-heute.html']],
   },
   {
@@ -2898,9 +2901,13 @@ function renderGuide(guide, renderNow = now) {
   const publishedLabel = guide.publishedLabel || PUBLISHED_LABEL;
   const expired = Boolean(guide.expires && Date.parse(guide.expires) < renderNow);
   const isDealPage = Boolean(guide.expires || guide.dealPage);
-  const statusBanner = isDealPage ? `<div class="deal-status-banner" data-deal-status-banner${expired ? '' : ' hidden'}><strong>Aktion beendet.</strong>Der angekündigte Aktionszeitraum ist vorbei. Dieser Artikel bleibt als Archiv online. Aktuelle Treffer findest du unter <a href="/angebote-wien-heute.html">Angebote in Wien heute</a>.</div>` : '';
+  const archiveMessage = guide.archiveSummary
+    ? '<a href="/angebote-wien-heute.html">Zu den aktuellen Angeboten in Wien</a>'
+    : 'Der angekündigte Aktionszeitraum ist vorbei. Dieser Artikel bleibt als Archiv online. Aktuelle Treffer findest du unter <a href="/angebote-wien-heute.html">Angebote in Wien heute</a>.';
+  const statusBanner = isDealPage ? `<div class="deal-status-banner" data-deal-status-banner${expired ? '' : ' hidden'}><strong>Aktion beendet.</strong>${archiveMessage}</div>` : '';
   const wordCount = guide.sections.map((section) => section[2].replace(/<[^>]+>/g, ' ').split(/\s+/).length).reduce((a, b) => a + b, 0);
-  const readingMinutes = editorialGuides.includes(guide) ? Math.max(1, Math.ceil(wordCount / 170)) : Math.max(5, Math.round(wordCount / 170));
+  const shortForm = editorialGuides.includes(guide) || guide.archiveSummary || guide.eyebrow?.startsWith('Grätzl-Guide');
+  const readingMinutes = shortForm ? Math.max(1, Math.ceil(wordCount / 170)) : Math.max(5, Math.round(wordCount / 170));
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -2965,8 +2972,8 @@ ${isDealPage ? `  <script defer src="deal-status.js${guide.appDeals ? '?v=2' : s
 <body${expired ? ' class="deal-is-expired"' : ''}>
   <!-- Generated by scripts/generate-topic-guides.mjs. -->
   <header class="site-header"><nav class="nav" aria-label="Hauptnavigation"><a class="brand" href="/"><img class="brand-mark" src="/icon-192.svg" alt="" width="38" height="38">FreeFinder</a><div class="nav-links"><a href="/angebote-wien-heute.html">Aktuelle Deals</a><a href="/blog/">Blog</a><a class="nav-download" href="/#download">App laden</a></div></nav></header>
-  <main${isDealPage ? ` data-deal-page data-deal-expires="${escapeHtml(guide.expires || '')}"` : ''}>
-    <header class="article-hero"><div class="hero-inner"><p class="eyebrow">${expired ? 'Aktion beendet' : escapeHtml(guide.eyebrow)}</p><h1>${escapeHtml(guide.headline)}</h1><p class="hero-copy">${escapeHtml(guide.intro)}</p><div class="article-meta"><span>Aktualisiert am ${guide.modifiedLabel || publishedLabel}</span><span>${guide.jump ? `<a href="#${escapeHtml(guide.jump[0])}">${escapeHtml(guide.jump[1])}</a>` : `${readingMinutes} Minuten Lesezeit`}</span></div><div class="article-byline"><span>Von <a href="/about.html">FreeFinder Redaktion</a></span><span>Verantwortlich: <a href="/impressum.html">Lili Dóra Ataalla</a></span></div>${statusBanner}</div></header>
+  <main${isDealPage ? ` data-deal-page data-deal-expires="${escapeHtml(guide.expires || '')}"` : ''}${guide.archiveSummary ? ` data-archive-summary="${escapeHtml(guide.archiveSummary)}"` : ''}>
+    <header class="article-hero"><div class="hero-inner"><p class="eyebrow">${expired ? 'Aktion beendet' : escapeHtml(guide.eyebrow)}</p><h1>${escapeHtml(guide.headline)}</h1><p class="hero-copy">${escapeHtml(guide.intro)}</p><div class="article-meta"><span>Aktualisiert am ${guide.modifiedLabel || publishedLabel}</span><span>${guide.jump ? `<a href="#${escapeHtml(guide.jump[0])}">${escapeHtml(guide.jump[1])}</a>` : `${readingMinutes} ${readingMinutes === 1 ? 'Minute' : 'Minuten'} Lesezeit`}</span></div><div class="article-byline"><span>Von <a href="/about.html">FreeFinder Redaktion</a></span><span>Verantwortlich: <a href="/impressum.html">Lili Dóra Ataalla</a></span></div>${statusBanner}</div></header>
     <div class="article-layout">
       <article class="article-body"${guide.reviewedAt ? ` data-guide-reviewed="${escapeHtml(guide.reviewedAt)}"` : ''}>
 ${guide.birthdayPlanner ? birthdayFinder : ''}${quickDealBlock ? `        ${quickDealBlock}\n` : ''}        <picture>${guide.imageAvif ? `<source type="image/avif" srcset="${guide.imageAvif}" sizes="(max-width: 860px) 100vw, 710px">` : ''}<img class="article-image" src="${guide.image}" alt="${escapeHtml(guide.imageAlt)}" width="${guide.imageWidth}" height="${guide.imageHeight}"${guide.imagePosition ? ` style="object-position:${escapeHtml(guide.imagePosition)}"` : ''} loading="eager" decoding="async"></picture>
@@ -3037,7 +3044,7 @@ for (const guide of selectedGuides) {
 }
 fs.writeFileSync(sitemapPath, sitemap);
 
-const selectedBackfill = selectedGuides.filter(guide => editorialGuides.includes(guide) || guide.refreshCard);
+const selectedBackfill = selectedGuides.filter(guide => editorialGuides.includes(guide) || guide.refreshCard || guide.archiveSummary);
 if (selectedBackfill.length) {
   const indexPath = path.join(BLOG_DIR, 'index.html');
   let index = fs.readFileSync(indexPath, 'utf8');
@@ -3049,6 +3056,12 @@ if (selectedBackfill.length) {
     const guide = pending.get(href);
     if (!guide) return original;
     pending.delete(href);
+    if (guide.archiveSummary && Date.parse(guide.expires) < now) {
+      // Keep the existing photo, topic and title of older cards.
+      $('article p').first().text(guide.archiveSummary);
+      $('article a').last().text('Im Archiv lesen');
+      return $('article').toString();
+    }
     return card(guide);
   });
   if (!index.includes('<div class="post-grid">')) throw new Error('Blog index grid missing');

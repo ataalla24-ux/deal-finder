@@ -38,7 +38,18 @@ for (const guide of heldRecheckGuides) {
   const article = graph.find(e => e['@type'] === 'Article');
   assert.equal(article.datePublished, '2026-11-05');
   assert.equal(article.dateModified, guide.modified);
-  assert.ok(q('.article-body').text().split(/\s+/).length >= 300);
+  const archiveFacts = {
+    'brille24-novlens-50-prozent-glaeser-oesterreich': /bereits reduzierte Brillen.*Fassung.*90 € statt 140 €/s,
+  }[guide.slug];
+  if (archiveFacts) {
+    assert.equal(article.dateModified, '2026-12-20');
+    assert.ok(Date.parse(guide.expires) < Date.parse(article.dateModified));
+    assert.equal(q('[data-deal-status-banner]:not([hidden])').length, 1);
+    assert.match(q('.article-body').text(), archiveFacts);
+    assert.equal(q('#einloesen').nextUntil('h2').filter('ol').length, 0);
+  } else {
+    assert.ok(q('.article-body').text().split(/\s+/).length >= 300);
+  }
   for (const question of graph.find(e => e['@type'] === 'FAQPage').mainEntity) {
     assert.ok(q('.article-body').text().includes(question.name));
     assert.ok(q('.article-body').text().includes(question.acceptedAnswer.text));
@@ -79,7 +90,8 @@ const mcdSlug = 'mcdonalds-chicken-mcnuggets-1plus1-oesterreich';
 const mcd = load(read(`docs/blog/${mcdSlug}.html`));
 const article = JSON.parse(mcd('script[type="application/ld+json"]').text())['@graph'].find(e => e['@type'] === 'Article');
 assert.equal(article.datePublished, '2026-10-30');
-assert.equal(article.dateModified, '2026-11-10');
+assert.equal(article.dateModified, '2026-12-20');
+assert.match(mcd('#quelle').next('p').text(), /10\. November 2026/);
 const mcdLastmod = sitemap('loc').filter((_, node) => sitemap(node).text() === `https://freefinder.at/blog/${mcdSlug}.html`).next('lastmod').text();
 assert.match(mcdLastmod, /^\d{4}-\d{2}-\d{2}$/);
 assert.ok(mcdLastmod >= article.dateModified, 'Sitemap may record later archive maintenance without rewriting the source review date');

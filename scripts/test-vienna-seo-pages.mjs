@@ -27,9 +27,9 @@ const guideDates = {
   'gratis-adventkonzerte-wien': '2026-12-20',
   'mdw-pop-up-adventkalender-wien-gratis': '2026-12-20',
   'restaurant-gutscheine-wien': '2026-12-16',
-  ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-03'])),
-  'rudolfsheim-fuenfhaus-1150-wien-angebote': '2026-12-14',
-  ...Object.fromEntries(newDistrictGuides.map(({ slug, reviewedOn = districtReviewDay }) => [slug, reviewedOn])),
+  ...Object.fromEntries(districtGuides.map(slug => [slug, '2026-12-20'])),
+  // The editorial revision is distinct from the original source checks below.
+  ...Object.fromEntries(newDistrictGuides.map(({ slug }) => [slug, '2026-12-20'])),
 };
 const slugs = Object.keys(guideDates);
 const normalize = text => text.replace(/\s+/g, ' ').trim();
@@ -107,7 +107,7 @@ for (const [slug, dealFacts, freeTips] of newDistrictChecks) {
   assert.equal(deals.find('time[datetime="2026-12-03"]').length, 1, slug);
   if (slug === 'rudolfsheim-fuenfhaus-1150-wien-angebote') {
     const vietSoup = deals.find('a[href="https://vietsoup.at/"]').closest('p');
-    assert.equal(vietSoup.find('time').attr('datetime'), guideDates[slug]);
+    assert.equal(vietSoup.find('time').attr('datetime'), '2026-12-14');
     assert.equal(vietSoup.find('a[href="geburtstag-gratis-wien.html#vietsoup"]').length, 1);
   }
 }
@@ -121,7 +121,17 @@ const birthday = load(fs.readFileSync(path.join(docs, 'blog', `${slugs[1]}.html`
 assert.equal(birthday('#adressen').next('.table-scroll').find('tbody tr').length, 12);
 for (const postcode of ['1010', '1020', '1060', '1100', '1110', '1150', '1210', '1220']) assert.ok(birthday('.table-scroll').text().includes(postcode));
 const index = load(fs.readFileSync(path.join(docs, 'blog', 'index.html'), 'utf8'));
-for (const slug of districtGuides) {
+const neighborhoods = [...districtGuides, ...newDistrictGuides.map(d => d.slug)];
+assert.equal(new Set(neighborhoods).size, 22);
+const topics = new Set();
+for (const slug of neighborhoods) {
+  const page = load(fs.readFileSync(path.join(docs, 'blog', slug + '.html'), 'utf8'));
+  const plan = page('#route, #runde, #planen');
+  assert.equal(plan.length, 1, slug);
+  assert.ok(!topics.has(plan.text()), slug + ': distinct local planning question');
+  topics.add(plan.text());
+  assert.ok(plan.next('p').text().trim(), slug);
+  assert.equal(index('h2 a[href="' + slug + '.html"]').text(), page('title').text().replace(' | FreeFinder', ''), slug);
   assert.equal(index(`h2 a[href="${slug}.html"]`).length, 1, `${slug}: discoverable from the blog`);
 }
 const dealPage = load(fs.readFileSync(path.join(docs, 'angebote-wien-heute.html'), 'utf8'));
