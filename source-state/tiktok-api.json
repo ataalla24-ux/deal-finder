@@ -1,7 +1,11 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-20T13:11:43.355Z",
+  "lastUpdated": "2026-12-20T20:49:30.993Z",
   "requests": {
+    "discovery": 2,
+    "token": 1,
+    "commercial": 4,
+    "ads": 1,
     "robots": 1,
     "original": 5
   },
@@ -15,16 +19,26 @@
       "records": 0
     },
     "discovery": {
-      "status": "not-configured",
+      "status": "completed",
       "records": 0
     },
     "commercial": {
-      "status": "not-configured",
-      "records": 0
+      "status": "completed",
+      "records": 176,
+      "focus": {
+        "mode": "local",
+        "handles": 14,
+        "matchedRecords": 0
+      }
     },
     "ads": {
-      "status": "not-configured",
-      "records": 0
+      "status": "http-error",
+      "records": 0,
+      "failure": {
+        "httpStatus": 500,
+        "request": 1,
+        "stage": "query"
+      }
     },
     "original": {
       "status": "partial",
@@ -124,8 +138,8 @@
       "until": 1797883465218
     },
     "8ba0a9d43a6f0cab35887797e1da77bb": {
-      "at": 1797772303355,
-      "until": 1797775903355
+      "at": 1797799770993,
+      "until": 1797803370993
     },
     "1302a85e845b3ab53c9f2d2e3b245468": {
       "at": 1797278665218,
@@ -232,8 +246,8 @@
       "until": 1798013521955
     },
     "d0360d2fc793bb94b9453836d0677f4d": {
-      "at": 1797772303355,
-      "until": 1797775903355
+      "at": 1797799770993,
+      "until": 1797803370993
     },
     "dc5dbf69c207f0a5800c3f7f7c2e3634": {
       "at": 1797464252246,
@@ -292,16 +306,16 @@
       "until": 1797530279862
     },
     "96eed4823ad9b7f9ec5ef80068949706": {
-      "at": 1797772303355,
-      "until": 1797775903355
+      "at": 1797799770993,
+      "until": 1797803370993
     },
     "b8bd9918ad43efdefc4fd83bf0ddd606": {
       "at": 1797543221268,
       "until": 1797564821268
     },
     "e23539c4fce42150a5bbadcb0766f4ed": {
-      "at": 1797772303355,
-      "until": 1797775903355
+      "at": 1797799770993,
+      "until": 1797803370993
     },
     "88736eef09195b9f913411d6d12fa505": {
       "at": 1797543221268,
@@ -336,8 +350,8 @@
       "until": 1797615621067
     },
     "f1a57d71e639933edea14c9f36a67afc": {
-      "at": 1797772303355,
-      "until": 1797775903355
+      "at": 1797799770993,
+      "until": 1797803370993
     },
     "8ecb15374b4036cf9f13dfa203291dc4": {
       "at": 1797594021067,
@@ -397,15 +411,15 @@
   "adCount": 0,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50629506427",
-    "headSha": "e5cc7fad2609498c779b224cd7f6e4ef2e02b97b",
-    "checkoutSha": "b74abd0a264ed2eac548177d0e4f6656fa711ae6",
+    "runId": "50677948192",
+    "headSha": "acbf70f818f336704b29d3c10be39ade40346f74",
+    "checkoutSha": "acbf70f818f336704b29d3c10be39ade40346f74",
     "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "event": "schedule",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50629506427"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50677948192"
   },
-  "status": "failed",
+  "status": "degraded",
   "review": "completed",
   "privateMode": true,
   "mediaChecks": {
@@ -583,19 +597,23 @@
   "media": {
     "sources": {
       "ads": {},
-      "commercial": {}
+      "commercial": {
+        "catalogue": 144,
+        "old": 30,
+        "noReference": 2
+      }
     },
-    "status": "skipped",
-    "available": 0,
+    "status": "api-unavailable",
+    "available": 146,
     "selected": 0
   },
-  "reviewOnly": true,
+  "reviewOnly": false,
   "vault": {
     "version": 1,
-    "at": "2026-12-20T13:11:43.355Z",
-    "iv": "Ep/YL7IatPtbpPOC",
-    "tag": "62++6AA2QOrg6ByuQVAHQw==",
-    "body": "JDgQvQEtMBk1pQZen7ASeWZUcPn6PlfhFTmSBFzlCX+nJO4IFkRKnXUtB0youw+s+62XXaMKD3C+SG23uUC1+EhW7lGy4GAtDice2lH58jpQ/Fel5bswL3lTDSXgLDSRiVsOffjQ2PIfRziu6OpOT3bQm5LpSJj4g2uC1hoTMSjfmV5lVKphopjPCYNeNDLAKLzr7616EMDRpMsbu3YdvPPZmwnsuep0B/ksbDEjaXtXM/Jm/B0skb34AbPhv2+qzVZrAafdV77iRp5pBv1lnioLeYYSsSbk9fFKgyEjg9CVoMDrJM3kmaDCSEKseKBHDPbO8+9XMY5ZQmexqSDxJ8BpgeY0p1rse1LygqUynbYNH4GF/5H0/MYUxEgDOxAyp+M8ip70tOW/y0b4ipTwjAbr1xx6ZDZT7lOQc87s0AqCHKkBwGjxQ10CqtVFxHcqRtxKozkknrowSnWgGefyehXcof36jYNo7PKd/hVdmltdtlTvzcdVnNikUt46uHRIRcIJ6QxwT6/EbRaiuX7/NMfCS08/7MsrCy150oAvnewCO1Vn3R/TTsWpLw7ZrO+ore4vQfuS8ivL41Yq9mr8QIoacAZIcAQASRScpTI7Zs8V9zrG+00UGdWiXpFoKZfQZURTC2mhx2P0wsMtcd2nXe2isPPt8+QLuARdg6DSOtjBU+V0"
+    "at": "2026-12-20T20:49:30.993Z",
+    "iv": "mco43Asm6s0a9TSS",
+    "tag": "I9zdhB2YUfH4xBhD3y+bGg==",
+    "body": "dHWQzuy77dcvhjFPfPmBkfmAs5NewGV8sdKZldQpA+/UYCd6D9EMfrvHNHk8IGK97Yh8qiq9jEeiQljrvpCckUKDhpd0UthKtsgPhY6z+OFgB3DQCoBJPKYr4bnISUs8z+uY/812ghL2drG8laUMInx1/L0qHPBsAoiLwZ2WAsqUyZ6dYING+xdZ8An/WfhDAwJBqmncjLeeZ31QbSam+1iC0e3mnApDwIyI6TA2TlIhi5yIKH0ENvm/+2He9ejOTmYHzczCm3e6oiK1R3N/0lYl0rCMKHvjiHfWUALFCp35Qd4bxstjL/D4gL86IAesh4dcS+Zu4QpPQiKABmNEUx0bSGb+GhiInNK+Qh47Q31gbpwvHKoVein2Mtc1SP7I9YdREoBn3vKcbPJ9d7SWd1GLNk0aP3uyS0EJPdZqnxNdrzYXjwiHpCD8N1FZnZiSOaw3dfEhVeJOAd+Z+1wcOztc3A4/B7+LeS1v36DuO7oHFQ8/A/v0IiHvUrrqk6yBAYvgnovzZ00ILNmcrrEmRNOUfbMZs+rjq7gB0NbMOemOHsA47OK5qNfszAI0EJuNuth5BXriv9pp+oNGwt1wHiMgUMJcE+g2WTFtOghrwXvtTLma6k7Y5FIn6pHZ9t8RrCY5QQywyMqKksSNUf2fW4ku7ienCjHAps2bj/UhkvP9L+TX"
   },
   "privateCandidateCount": 0,
   "staleUnsentCount": 0,
@@ -607,5 +625,15 @@
     "duplicate": 0,
     "capacity": 0
   },
-  "newCandidates": 0
+  "newCandidates": 0,
+  "slack": {
+    "status": "idle",
+    "sent": 0,
+    "recovered": 0,
+    "suppressed": 0,
+    "deferred": 0,
+    "reads": 0,
+    "attempts": 0,
+    "writeScope": "unknown"
+  }
 }
