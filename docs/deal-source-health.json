@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T17:24:51.380Z",
+  "generatedAt": "2026-12-20T17:45:21.994Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T17:12:07.096Z",
+      "feedbackUpdatedAt": "2026-12-20T17:43:05.515Z",
       "lastPublicCheck": "2026-12-20T16:09:40.219Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -820,6 +820,7 @@
         "sourceLabel": "Apify 2 Vienna Food Discovery",
         "healthScore": 0,
         "issues": [
+          "Collector meldet teilweise Abdeckung",
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
@@ -842,6 +843,7 @@
       "completedWithErrors": [
         "firecrawl5",
         "food3",
+        "instagram-apify2",
         "joe",
         "power",
         "tiktok",
@@ -3075,9 +3077,9 @@
       "lastRun": {
         "status": "skipped",
         "outcome": "deferred",
-        "startedAt": "2026-12-20T12:39:54.926Z",
+        "startedAt": "2026-12-20T17:24:50.555Z",
         "finishedAt": null,
-        "observedAt": "2026-12-20T12:39:54.926Z",
+        "observedAt": "2026-12-20T17:24:50.555Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
         "counts": {},
@@ -3259,11 +3261,11 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-20T04:54:58.249Z",
-        "finishedAt": "2026-12-20T04:55:32.540Z",
-        "observedAt": "2026-12-20T04:55:32.540Z",
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-20T17:25:15.874Z",
+        "finishedAt": "2026-12-20T17:25:35.921Z",
+        "observedAt": "2026-12-20T17:25:35.921Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-instagram-apify2.json",
         "counts": {
@@ -3272,13 +3274,10 @@
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 4
+          "rejectedDeals": 0
         },
-        "durationMs": 34291,
-        "rejectedByReason": {
-          "giveaway": 2,
-          "non-food-ad": 2
-        },
+        "durationMs": 20047,
+        "rejectedByReason": {},
         "errorCount": 0,
         "lastSuccessfulAt": "2026-12-20T04:55:32.540Z"
       },
@@ -3307,6 +3306,7 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
