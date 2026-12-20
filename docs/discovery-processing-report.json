@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T13:24:34.228Z",
+  "generatedAt": "2026-12-20T13:40:26.663Z",
   "day": "2026-12-20",
   "timeZone": "Europe/Vienna",
   "status": "partial",
@@ -51,7 +51,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 0.2,
+      "oldestOpenHours": 0.4,
       "openReasons": {
         "original-evidence-required": 8,
         "page-unavailable": 1
@@ -123,7 +123,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 0.2,
+      "oldestOpenHours": 0.4,
       "openReasons": {},
       "daily": {
         "newVersions": 38,
@@ -233,7 +233,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 0.6,
+      "oldestOpenHours": 0.9,
       "openReasons": {
         "child-pending": 3
       },
@@ -304,7 +304,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 0.1,
+      "oldestOpenHours": 0.4,
       "openReasons": {
         "media-or-evidence-missing": 18,
         "child-pending": 18
@@ -334,19 +334,19 @@
       "complete": false,
       "allCollectedResultsEvaluated": false,
       "allTransitionsComplete": false,
-      "updatedAt": "2026-12-20T13:20:54.313Z",
+      "updatedAt": "2026-12-20T13:36:43.975Z",
       "sourceSnapshotMaxAgeHours": 24,
       "counts": {
-        "recordedVersions": 2204,
-        "originals": 2204,
+        "recordedVersions": 2847,
+        "originals": 2847,
         "childOffers": 0,
-        "open": 1156,
-        "awaitingEvaluation": 1156,
+        "open": 1198,
+        "awaitingEvaluation": 1198,
         "awaitingChildren": 0,
         "awaitingDelivery": 0,
         "pendingModelReceipts": 0,
         "orphanModelReceipts": 0,
-        "decided": 1048,
+        "decided": 1649,
         "delivered": 0,
         "reused": 0,
         "retained": 0,
@@ -355,28 +355,43 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 232.5,
+      "oldestOpenHours": 232.8,
       "openReasons": {
-        "age-window-unreviewed": 182,
-        "unclassified": 915,
+        "age-window-unreviewed": 183,
+        "pending": 741,
+        "carousel-next": 2,
+        "media-retry": 96,
         "historical-current-proof-required": 43,
-        "model-error": 16
+        "model-error": 16,
+        "unclassified": 117
       },
       "daily": {
-        "newVersions": 1788,
-        "decisions": 1048,
+        "newVersions": 2431,
+        "decisions": 1649,
         "delivered": 0,
         "reused": 0
+      },
+      "instagram": {
+        "openPostVersions": 1081,
+        "openDistinctPosts": 1081,
+        "openAdVersions": 117,
+        "openDistinctAds": 117,
+        "openUnknownVersions": 0,
+        "modelPause": {
+          "active": true,
+          "code": "credit_balance_exhausted",
+          "retryAt": "2026-12-20T14:48:27.697Z"
+        }
       },
       "ageCoverageComplete": true,
       "balanceStatus": "balanced",
       "reportedRun": {
         "opening": 1156,
-        "received": 0,
-        "added": 0,
-        "repeated": 0,
-        "closed": 0,
-        "pending": 1156,
+        "received": 659,
+        "added": 653,
+        "repeated": 16,
+        "closed": 611,
+        "pending": 1198,
         "awaitingDelivery": 0
       }
     },
@@ -389,20 +404,6 @@
     },
     {
       "source": "social-tavily-index",
-      "complete": false,
-      "allCollectedResultsEvaluated": false,
-      "allTransitionsComplete": false,
-      "status": "missing-intake-receipt"
-    },
-    {
-      "source": "tiktok-browser",
-      "complete": false,
-      "allCollectedResultsEvaluated": false,
-      "allTransitionsComplete": false,
-      "status": "missing-intake-receipt"
-    },
-    {
-      "source": "tiktok-import",
       "complete": false,
       "allCollectedResultsEvaluated": false,
       "allTransitionsComplete": false,
@@ -449,7 +450,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 0.2,
+      "oldestOpenHours": 0.5,
       "openReasons": {
         "unclassified": 1,
         "media-or-evidence-missing": 26,
@@ -501,7 +502,7 @@
         "duplicateOpen": 0,
         "invalidRecords": 0
       },
-      "oldestOpenHours": 0.6,
+      "oldestOpenHours": 0.9,
       "openReasons": {
         "media-or-original-needed": 12
       },
@@ -541,20 +542,32 @@
     "allTransitionsComplete": false
   },
   "totals": {
-    "recordedVersions": 2425,
-    "originals": 2347,
+    "recordedVersions": 3068,
+    "originals": 2990,
     "childOffers": 78,
-    "open": 1250,
-    "awaitingEvaluation": 1229,
+    "open": 1292,
+    "awaitingEvaluation": 1271,
     "awaitingDelivery": 81,
     "awaitingChildren": 21,
-    "decided": 1094,
+    "decided": 1695,
     "delivered": 0,
     "reused": 0,
     "over24Hours": 414,
     "withoutAge": 0,
     "pendingModelReceipts": 0,
     "orphanModelReceipts": 0,
-    "missingIntakeSources": 16
-  }
+    "missingIntakeSources": 14
+  },
+  "inactiveAcquisition": [
+    {
+      "source": "tiktok-import",
+      "reason": "manual-input",
+      "storedWorkIncluded": false
+    },
+    {
+      "source": "tiktok-browser",
+      "reason": "configured-disabled",
+      "storedWorkIncluded": false
+    }
+  ]
 }
