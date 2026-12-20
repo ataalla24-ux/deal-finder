@@ -2,9 +2,132 @@
   "schemaVersion": 1,
   "sourceKey": "food3",
   "sourceLabel": "Firecrawl Key 2 - Food",
-  "updatedAt": "2026-12-19T08:55:10.924Z",
+  "updatedAt": "2026-12-20T09:44:28.322Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "50608661745",
+        "headSha": "ed72ca78f890ec325ca4264aff0e9114fe7d5991",
+        "checkoutSha": "ed72ca78f890ec325ca4264aff0e9114fe7d5991",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50608661745"
+      },
+      "runId": "food3-2026-12-20T09:44:28.322Z",
+      "sourceKey": "food3",
+      "sourceLabel": "Firecrawl Key 2 - Food",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-20T09:39:57.304Z",
+      "finishedAt": "2026-12-20T09:44:28.322Z",
+      "durationMs": 271018,
+      "outputFile": "docs/deals-pending-food3.json",
+      "counts": {
+        "rawCandidates": 3,
+        "normalizedCandidates": 3,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 0,
+        "rejectedDeals": 3
+      },
+      "rejectedByReason": {
+        "post-verification-rejected": 3
+      },
+      "rejectedSamples": [
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-6fz9yv",
+            "title": "Instagram: SteirAsia. Das Beste von beiden Küchen.⁠ ⁠ Die Zunge ist ...",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/p/DhFldBzjoLA/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-18rebjf",
+            "title": "Instagram: Zieglergasse 42, 1070 Wien video ...",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/p/Dg-r7uzAJmY/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        },
+        {
+          "reason": "post-verification-rejected",
+          "deal": {
+            "id": "food3-xyhnr4",
+            "title": "Instagram: Schon mal was von Momoya 19 gehört? 👀✨ 📍 Momoya19, ...",
+            "brand": "Instagram",
+            "url": "https://www.instagram.com/reel/DhDztMIx89c/",
+            "source": "Firecrawl Food #2",
+            "pubDate": "",
+            "expires": "",
+            "postVerificationStatus": ""
+          }
+        }
+      ],
+      "diagnostics": {
+        "agentStatus": "completed-with-errors",
+        "creditsUsed": 0,
+        "configuredSources": 6,
+        "attemptedSources": 3,
+        "completedSources": 1,
+        "targetsPerRun": 3,
+        "agentTimeoutSeconds": 120,
+        "maxCreditsPerTarget": 300,
+        "sourceStats": [
+          {
+            "url": "https://www.instagram.com/explore/tags/fruehstuecksdealwien/",
+            "status": "failed",
+            "rawCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "error": "Firecrawl Agent nach 120s abgebrochen"
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
+            "status": "failed",
+            "rawCandidates": 0,
+            "searchCandidates": 0,
+            "creditsUsed": 0,
+            "error": "Firecrawl Agent nach 120s abgebrochen"
+          },
+          {
+            "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
+            "status": "completed-search",
+            "rawCandidates": 3,
+            "searchCandidates": 3,
+            "creditsUsed": 0
+          }
+        ],
+        "retainedPreviousDeals": 0,
+        "prunedPreviousDeals": 0,
+        "duplicateCandidatesMerged": 0,
+        "verifier": {
+          "statusCounts": {},
+          "verifiedOriginalPosts": 0,
+          "timestampOnlyPosts": 0,
+          "unavailableOriginalPosts": 0,
+          "registryViennaEvidence": 0
+        }
+      },
+      "constraints": {},
+      "errors": [
+        "https://www.instagram.com/explore/tags/fruehstuecksdealwien/: Firecrawl Agent nach 120s abgebrochen",
+        "https://www.instagram.com/explore/tags/lunchdealwien/: Firecrawl Agent nach 120s abgebrochen"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -14088,129 +14211,6 @@
             "verified-original-post": 2
           },
           "verifiedOriginalPosts": 2,
-          "timestampOnlyPosts": 0,
-          "unavailableOriginalPosts": 0,
-          "registryViennaEvidence": 1
-        }
-      },
-      "constraints": {},
-      "errors": []
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "food3-2026-09-17T07:24:22.243Z",
-      "sourceKey": "food3",
-      "sourceLabel": "Firecrawl Key 2 - Food",
-      "status": "completed",
-      "startedAt": "2026-09-17T07:24:18.661Z",
-      "finishedAt": "2026-09-17T07:24:22.243Z",
-      "durationMs": 3582,
-      "outputFile": "docs/deals-pending-food3.json",
-      "counts": {
-        "rawCandidates": 5,
-        "normalizedCandidates": 5,
-        "verifiedCandidates": 4,
-        "previousDeals": 3,
-        "acceptedDeals": 4,
-        "rejectedDeals": 4
-      },
-      "rejectedByReason": {
-        "post-verification-rejected": 4
-      },
-      "rejectedSamples": [
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-wd83n4",
-            "title": "Instagram: LUXURY POP-UPS IN VIENNA THIS SEPTEMBER #viennacity ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/reel/DdLnF3dRFhA/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-nnymea",
-            "title": "Instagram: dashxdrop.vienna - Instagram",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdGXo2fsLkB/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-16s32hc",
-            "title": "Instagram: WIESN MODE: ON. Bis dahin: Drinks are cold. Bar is ready. See you ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdJUJPPiF_W/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        },
-        {
-          "reason": "post-verification-rejected",
-          "deal": {
-            "id": "food3-1razyuc",
-            "title": "Instagram: Geheimtipp im 2. Bezirk: im Mai 2026 neu eröffnet hat das Grätzl-Café ...",
-            "brand": "Instagram",
-            "url": "https://www.instagram.com/p/DdGFw3NiGYO/",
-            "source": "Firecrawl Food #2",
-            "pubDate": "",
-            "expires": "",
-            "postVerificationStatus": ""
-          }
-        }
-      ],
-      "diagnostics": {
-        "agentStatus": "completed",
-        "creditsUsed": 0,
-        "configuredSources": 6,
-        "attemptedSources": 3,
-        "completedSources": 3,
-        "targetsPerRun": 3,
-        "agentTimeoutSeconds": 120,
-        "maxCreditsPerTarget": 300,
-        "sourceStats": [
-          {
-            "url": "https://www.instagram.com/explore/tags/happyhourwien/",
-            "status": "completed-search",
-            "rawCandidates": 3,
-            "searchCandidates": 3,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/lunchdealwien/",
-            "status": "completed-search",
-            "rawCandidates": 1,
-            "searchCandidates": 1,
-            "creditsUsed": 0
-          },
-          {
-            "url": "https://www.instagram.com/explore/tags/neueröffnungwien/",
-            "status": "completed-search",
-            "rawCandidates": 1,
-            "searchCandidates": 1,
-            "creditsUsed": 0
-          }
-        ],
-        "retainedPreviousDeals": 3,
-        "prunedPreviousDeals": 0,
-        "duplicateCandidatesMerged": 0,
-        "verifier": {
-          "statusCounts": {
-            "verified-meta-graph": 4
-          },
-          "verifiedOriginalPosts": 0,
           "timestampOnlyPosts": 0,
           "unavailableOriginalPosts": 0,
           "registryViennaEvidence": 1
