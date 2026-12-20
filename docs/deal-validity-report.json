@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-20T11:07:21.571Z",
+  "generatedAt": "2026-12-20T11:13:45.338Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 51,
-    "allowed": 0,
-    "blocked": 51,
-    "warnings": 0,
+    "allowed": 1,
+    "blocked": 50,
+    "warnings": 1,
     "reasonCounts": {
       "älter als 7 Tage (2026-11-30)": 2,
       "abgelaufen (2026-12-01)": 1,
@@ -18,7 +18,7 @@
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 1,
       "älter als 7 Tage (2026-05-02)": 1,
       "URL ungültig (HTTP 404)": 9,
-      "kein konkretes Angebot erkennbar": 11,
+      "kein konkretes Angebot erkennbar": 10,
       "abgelaufen (2026-12-19)": 1,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 4,
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 2,
@@ -38,7 +38,7 @@
       "sonstiges": 10,
       "nicht Wien": 13,
       "ungültige URL": 10,
-      "kein konkreter Deal": 12,
+      "kein konkreter Deal": 11,
       "ausgeschlossene Quelle": 3,
       "Gewinnspiel": 6
     },
@@ -129,10 +129,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -150,13 +150,13 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 6,
+        "total": 5,
         "allowed": 0,
-        "blocked": 6,
+        "blocked": 5,
         "warnings": 0,
         "reasonCategoryCounts": {
           "sonstiges": 2,
-          "kein konkreter Deal": 3,
+          "kein konkreter Deal": 2,
           "nicht Wien": 1
         }
       },
@@ -183,7 +183,28 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ad-1452393879997336",
+      "title": "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkaufswert gibt es türkische Zuckerwatte (Pişmaniye) oder Cezerye GRATIS dazu!",
+      "brand": "Serina Wien 12",
+      "source": "Meta Ad Library API",
+      "url": "https://www.facebook.com/ads/library/?id=1452393879997336",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
+        "URL nicht eindeutig prüfbar (HTTP 403)",
+        "startet am 2026-12-21"
+      ],
+      "sourceDate": "2026-12-20T00:00:00.000Z",
+      "sourceDateSource": "deal.meta-ad-delivery-start",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-24",
+      "expirySource": "deal.caption.offer-window",
+      "urlStatus": "unklar: HTTP 403"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-1kpc3ip",
@@ -980,25 +1001,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "meta-ig-18105563771434844",
-      "title": "500 g um 30 € – perfekt zum Teilen oder selber Naschen!",
-      "brand": "Instagram",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/p/DhC0elAAJoh/",
-      "reasons": [
-        "kein konkretes Angebot erkennbar"
-      ],
-      "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Quelle und tatsächlicher Anbieter noch nicht eindeutig zugeordnet"
-      ],
-      "sourceDate": "2026-12-17T09:07:44.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
-      "expiryDate": "2026-12-20T10:55:02.920Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "meta-ig-17934267681428539",
       "title": "Nach einem Free-Flow-Sprudel-Empfang mit Flying Tapas serviert Küchenchef Philipp Jansich zahlreiche kreative Gänge mit besonderen Zutaten w",
       "brand": "MERK&WÜRDIG",
@@ -1172,23 +1174,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50616317391",
-    "headSha": "a906e5f0c4b697db4766da9e7b53b875e7b67cbb",
-    "checkoutSha": "8b4837c41f1967a9336c066286d1447ed61b5cff",
+    "runId": "50617667985",
+    "headSha": "91de0ea5cdc4cb8a8be2ec91084987592dbfc898",
+    "checkoutSha": "91de0ea5cdc4cb8a8be2ec91084987592dbfc898",
     "triggeringRun": {
-      "runId": "50616285780",
-      "headSha": "a906e5f0c4b697db4766da9e7b53b875e7b67cbb",
-      "event": "schedule",
-      "name": "Power Scraper",
-      "startedAt": "2026-12-20T10:58:22.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50616285780"
+      "runId": "50617334492",
+      "headSha": "ec518b34cc5cfbd07de2c282d48278eef5dd7a2b",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-20T11:08:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50617334492"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50616317391"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50617667985"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-20T11:07:21.592Z",
+    "checkedAt": "2026-12-20T11:13:46.137Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -1273,7 +1275,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-20T11:07:21.593Z",
+    "checkedAt": "2026-12-20T11:13:46.138Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
