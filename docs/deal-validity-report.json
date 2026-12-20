@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-20T10:04:11.560Z",
+  "generatedAt": "2026-12-20T10:12:52.832Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 52,
-    "allowed": 2,
-    "blocked": 50,
+    "total": 53,
+    "allowed": 1,
+    "blocked": 52,
     "warnings": 1,
     "reasonCounts": {
       "älter als 7 Tage (2026-11-30)": 2,
@@ -20,22 +20,22 @@
       "URL ungültig (HTTP 404)": 9,
       "kein konkretes Angebot erkennbar": 12,
       "abgelaufen (2026-12-19)": 1,
+      "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 4,
+      "relative Kurz-Aktion abgelaufen (2026-12-15)": 2,
       "ausgeschlossene Quelle (gastro.news)": 2,
-      "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 3,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "älter als 7 Tage (2026-12-04)": 2,
       "älter als 7 Tage (2026-12-03)": 2,
       "Engagement-Aktion ohne garantierte Gegenleistung": 3,
-      "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
       "kostenlose Buchung/Kontaktaufnahme statt kostenloser Leistung": 1
     },
     "reasonCategoryCounts": {
       "älter als 7 Tage": 11,
-      "abgelaufen": 6,
-      "sonstiges": 9,
+      "abgelaufen": 7,
+      "sonstiges": 10,
       "nicht Wien": 13,
       "ungültige URL": 10,
       "kein konkreter Deal": 13,
@@ -107,14 +107,15 @@
         }
       },
       "instagram-ai-agent": {
-        "total": 2,
-        "allowed": 0,
-        "blocked": 2,
-        "warnings": 0,
+        "total": 5,
+        "allowed": 1,
+        "blocked": 4,
+        "warnings": 1,
         "reasonCategoryCounts": {
-          "ausgeschlossene Quelle": 1,
-          "sonstiges": 1,
-          "kein konkreter Deal": 1
+          "sonstiges": 2,
+          "kein konkreter Deal": 1,
+          "abgelaufen": 1,
+          "ausgeschlossene Quelle": 1
         }
       },
       "member-benefits-scraper": {
@@ -137,8 +138,8 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 10,
-        "allowed": 1,
+        "total": 9,
+        "allowed": 0,
         "blocked": 9,
         "warnings": 0,
         "reasonCategoryCounts": {
@@ -149,10 +150,10 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 7,
-        "allowed": 1,
+        "total": 6,
+        "allowed": 0,
         "blocked": 6,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "sonstiges": 2,
           "kein konkreter Deal": 3,
@@ -184,35 +185,20 @@
   },
   "allowed": [
     {
-      "id": "meta-ig-18114154505608786",
-      "title": "(unbezahlte Werbung) 1+1 Döner für 6,50 € bei Dönermeister Floridsdorf 🥙",
-      "brand": "Döner",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/reel/DhKoGSKB4b5/",
+      "id": "instagram-ai-3443fd4344bf",
+      "title": "Grau draußen, heiß am Teller. 🔥🍗 Unser Mittagsmenü: 8 Chicken Wings + 1 Beilage um 11,90 €",
+      "brand": "Munchos - Peri Peri Chicken",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/DhC4v7uhcje/",
       "reasons": [],
       "warnings": [
-        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln"
       ],
-      "sourceDate": "2026-12-20T09:53:29.000Z",
+      "sourceDate": "2026-12-17T09:45:03.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-23T09:54:55.892Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "meta-ig-17970519203981404",
-      "title": "1+1 Kaffee zum Mitnehmen – mit Lösungswort an der Kassa",
-      "brand": "Gota Coffee Experts",
-      "source": "Meta Instagram Business Discovery",
-      "url": "https://www.instagram.com/p/DhKbTuvDSwe/",
-      "reasons": [],
-      "warnings": [],
-      "sourceDate": "2026-12-20T08:01:43.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-23T09:54:55.892Z",
-      "expirySource": "deal.structured",
+      "sourceAgeDays": 3,
+      "expiryDate": "",
+      "expirySource": "deal.evidence.offerTiming",
       "urlStatus": "HTTP 200"
     }
   ],
@@ -604,27 +590,28 @@
       "urlStatus": "ungültig: HTTP 404"
     },
     {
-      "id": "instagram-ai-d95874fbce32",
-      "title": "Silvestermenü mit Sprudelempfang und Flying Tapas für 175 € pro Person",
-      "brand": "MERK&WÜRDIG",
+      "id": "instagram-ai-cc6b5bdb2773",
+      "title": "🎄 WEIHNACHTS-SPEZIAL BEI SERINA FRISCH-MARKT",
+      "brand": "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH",
       "source": "instagram-ai-agent",
-      "url": "https://www.instagram.com/p/DhAT8x6unXa/",
+      "url": "https://www.instagram.com/p/DhKli_okcat/",
       "reasons": [
-        "ausgeschlossene Quelle (gastro.news)",
         "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot"
       ],
-      "warnings": [],
-      "sourceDate": "2026-12-16T09:45:01.000Z",
+      "warnings": [
+        "startet am 2026-12-21"
+      ],
+      "sourceDate": "2026-12-20T09:31:11.000Z",
       "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 4,
-      "expiryDate": "2026-12-31",
-      "expirySource": "deal.expires",
+      "sourceAgeDays": 0,
+      "expiryDate": "2026-12-24",
+      "expirySource": "url.contentHints.title",
       "urlStatus": "HTTP 200"
     },
     {
       "id": "instagram-ai-2550bdb879de",
-      "title": "Sharing-Menü „Winterspaziergang“ ab 52 € pro Person",
-      "brand": "Sophie7",
+      "title": "🍽️ Ab 2 Personen ✨ 3 Gänge um 52 € oder 5 Gänge um 72 € pro Person Für lange Gespräche, besondere Geschmacksm",
+      "brand": "Sharingmenü",
       "source": "instagram-ai-agent",
       "url": "https://www.instagram.com/p/DhGdFHHBRoI/",
       "reasons": [
@@ -637,6 +624,47 @@
       "sourceDate": "2026-12-18T19:00:14.000Z",
       "sourceDateSource": "url.instagramShortcode",
       "sourceAgeDays": 2,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "instagram-ai-94b585eb9fcf",
+      "title": "🎶🗺️ Ob Philharmonie, Jazz-Club, Rock-Gig oder 0 € Gratis-Konzert: Wähle deinen Genre-Chip, schieb den Zeitre",
+      "brand": "@movent.wien",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/Dg9Y25MFef7/",
+      "reasons": [
+        "relative Kurz-Aktion abgelaufen (2026-12-15)"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-15T06:30:11.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 5,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "instagram-ai-d95874fbce32",
+      "title": "Das MERK&WÜRDIG verabschiedet das Jahr mit einem exklusiven Chef’s Choice Menü. Nach einem Free-Flow-Sprudel-E",
+      "brand": "MERK&WÜRDIG",
+      "source": "instagram-ai-agent",
+      "url": "https://www.instagram.com/p/DhAT8x6unXa/",
+      "reasons": [
+        "ausgeschlossene Quelle (gastro.news)",
+        "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot"
+      ],
+      "warnings": [
+        "Inhalt prüfen: Gültigkeitszeitraum nicht belegt; nicht als unbegrenzt gültig behandeln; Personenlimit in der Quelle, aber nicht im Kartentext",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-16T09:45:01.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 4,
       "expiryDate": "",
       "expirySource": "",
       "urlStatus": "HTTP 200"
@@ -1171,8 +1199,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-20",
-    "input": 184,
-    "selected": 52,
+    "input": 185,
+    "selected": 53,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -1182,47 +1210,79 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50610907181",
-    "headSha": "787f96d8c934e0cfe8b272c9a47195d28860639a",
-    "checkoutSha": "787f96d8c934e0cfe8b272c9a47195d28860639a",
+    "runId": "50611719205",
+    "headSha": "3a071c7084dce4edba0efc0d4d4bd110f3991502",
+    "checkoutSha": "3a071c7084dce4edba0efc0d4d4bd110f3991502",
     "triggeringRun": {
-      "runId": "50610078392",
-      "headSha": "08a7a39eadfaf2cdae77a06ba5ddc33adfdf42d8",
+      "runId": "50611532873",
+      "headSha": "9e522d18304435905a69f12efd1aabcddb43a257",
       "event": "workflow_dispatch",
-      "name": "Meta Instagram Deal Discovery",
-      "startedAt": "2026-12-20T09:53:59.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50610078392"
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-20T10:08:57.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50611532873"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50610907181"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50611719205"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-20T10:04:13.858Z",
+    "checkedAt": "2026-12-20T10:12:53.185Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
-    "extractedCandidates": 3,
+    "extractedCandidates": 5,
     "counts": {
-      "discovery-excluded": 1,
-      "validator-blocked": 2
+      "validator-blocked": 4,
+      "slack-confirmed": 1
     },
     "rows": [
       {
-        "id": "instagram-ai-3443fd4344bf",
-        "url": "https://www.instagram.com/p/DhC4v7uhcje/",
-        "title": "Mittagsmenü: 8 Chicken Wings mit Beilage für 11,90 €",
-        "brand": "Munchos",
-        "status": "discovery-excluded",
-        "reasons": [],
-        "sourceDate": "",
-        "sourceDateSource": "",
-        "declaredSourceDate": "2026-12-17T09:45:05.000Z",
+        "id": "instagram-ai-cc6b5bdb2773",
+        "url": "https://www.instagram.com/p/DhKli_okcat/",
+        "title": "🎄 WEIHNACHTS-SPEZIAL BEI SERINA FRISCH-MARKT",
+        "brand": "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH",
+        "status": "validator-blocked",
+        "reasons": [
+          "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot"
+        ],
+        "sourceDate": "2026-12-20T09:31:11.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-20T09:31:12.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-2550bdb879de",
+        "url": "https://www.instagram.com/p/DhGdFHHBRoI/",
+        "title": "🍽️ Ab 2 Personen ✨ 3 Gänge um 52 € oder 5 Gänge um 72 € pro Person Für lange Gespräche, besondere Geschmacksm",
+        "brand": "Sharingmenü",
+        "status": "validator-blocked",
+        "reasons": [
+          "kein konkretes Angebot erkennbar"
+        ],
+        "sourceDate": "2026-12-18T19:00:14.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-18T19:00:15.000Z",
+        "slackTs": "",
+        "slackThreadTs": ""
+      },
+      {
+        "id": "instagram-ai-94b585eb9fcf",
+        "url": "https://www.instagram.com/p/Dg9Y25MFef7/",
+        "title": "🎶🗺️ Ob Philharmonie, Jazz-Club, Rock-Gig oder 0 € Gratis-Konzert: Wähle deinen Genre-Chip, schieb den Zeitre",
+        "brand": "@movent.wien",
+        "status": "validator-blocked",
+        "reasons": [
+          "relative Kurz-Aktion abgelaufen (2026-12-15)"
+        ],
+        "sourceDate": "2026-12-15T06:30:11.000Z",
+        "sourceDateSource": "url.instagramShortcode",
+        "declaredSourceDate": "2026-12-15T06:30:25.000Z",
         "slackTs": "",
         "slackThreadTs": ""
       },
       {
         "id": "instagram-ai-d95874fbce32",
         "url": "https://www.instagram.com/p/DhAT8x6unXa/",
-        "title": "Silvestermenü mit Sprudelempfang und Flying Tapas für 175 € pro Person",
+        "title": "Das MERK&WÜRDIG verabschiedet das Jahr mit einem exklusiven Chef’s Choice Menü. Nach einem Free-Flow-Sprudel-E",
         "brand": "MERK&WÜRDIG",
         "status": "validator-blocked",
         "reasons": [
@@ -1236,24 +1296,22 @@
         "slackThreadTs": ""
       },
       {
-        "id": "instagram-ai-2550bdb879de",
-        "url": "https://www.instagram.com/p/DhGdFHHBRoI/",
-        "title": "Sharing-Menü „Winterspaziergang“ ab 52 € pro Person",
-        "brand": "Sophie7",
-        "status": "validator-blocked",
-        "reasons": [
-          "kein konkretes Angebot erkennbar"
-        ],
-        "sourceDate": "2026-12-18T19:00:14.000Z",
+        "id": "instagram-ai-3443fd4344bf",
+        "url": "https://www.instagram.com/p/DhC4v7uhcje/",
+        "title": "Grau draußen, heiß am Teller. 🔥🍗 Unser Mittagsmenü: 8 Chicken Wings + 1 Beilage um 11,90 €",
+        "brand": "Munchos - Peri Peri Chicken",
+        "status": "slack-confirmed",
+        "reasons": [],
+        "sourceDate": "2026-12-17T09:45:03.000Z",
         "sourceDateSource": "url.instagramShortcode",
-        "declaredSourceDate": "2026-12-18T19:00:15.000Z",
-        "slackTs": "",
-        "slackThreadTs": ""
+        "declaredSourceDate": "2026-12-17T09:45:05.000Z",
+        "slackTs": "1797761573.055339",
+        "slackThreadTs": "1797761572.931569"
       }
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-20T10:04:13.858Z",
+    "checkedAt": "2026-12-20T10:12:53.186Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-20T10:03:24.871Z",
+  "generatedAt": "2026-12-20T10:11:36.361Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
       {
         "name": "instagram-search",
-        "observedAt": "2026-12-20T03:27:44.443Z",
+        "observedAt": "2026-12-20T10:10:40.004Z",
         "status": "paused",
         "reason": "search-cooldown",
         "retryAt": "2026-12-20T20:55:26.207Z",
@@ -15,7 +15,7 @@
       },
       {
         "name": "instagram-profiles",
-        "observedAt": "2026-12-20T03:27:44.443Z",
+        "observedAt": "2026-12-20T10:10:40.004Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -24,7 +24,7 @@
       },
       {
         "name": "instagram-previews",
-        "observedAt": "2026-12-20T03:27:44.443Z",
+        "observedAt": "2026-12-20T10:10:40.004Z",
         "status": "paused",
         "reason": "web-access-cooldown",
         "retryAt": "2026-12-23T15:10:38.169Z",
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T09:57:09.974Z",
+      "feedbackUpdatedAt": "2026-12-20T10:04:13.814Z",
       "lastPublicCheck": "2026-12-19T22:11:25.691Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 503,
-    "uniqueCandidates": 487,
-    "distinctCandidates": 495,
-    "duplicateClusters": 8,
+    "totalCandidates": 505,
+    "uniqueCandidates": 483,
+    "distinctCandidates": 494,
+    "duplicateClusters": 11,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -644,8 +644,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "missionFitScore": 58,
-        "totalDeals": 3
+        "missionFitScore": 64,
+        "totalDeals": 5
       },
       {
         "sourceKey": "vienna-websites",
@@ -677,7 +677,7 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 63,
+        "coverageScore": 64,
         "totalDeals": 86,
         "fresh1dCount": 1
       },
@@ -713,13 +713,13 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "precisionScore": 73,
-        "totalDeals": 3
+        "precisionScore": 72,
+        "totalDeals": 5
       },
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 65,
+        "precisionScore": 64,
         "totalDeals": 98
       },
       {
@@ -757,8 +757,8 @@
       {
         "sourceKey": "instagram-ai",
         "sourceLabel": "Instagram AI Agent",
-        "sourceWeightScore": 50,
-        "totalDeals": 3
+        "sourceWeightScore": 52,
+        "totalDeals": 5
       },
       {
         "sourceKey": "firecrawl4",
@@ -851,9 +851,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 98,
-      "uniqueDeals": 92,
-      "duplicateDeals": 6,
-      "duplicateAcrossSources": 4,
+      "uniqueDeals": 89,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 7,
       "fresh1dCount": 10,
       "fresh7dCount": 88,
       "viennaCount": 80,
@@ -885,17 +885,17 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 4,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 2,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 106,
+        "confirmedSlack": 108,
         "confirmedApproved": 13,
         "observedPublic": 8
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.8,
@@ -957,7 +957,7 @@
       "healthScore": 66,
       "missionFitScore": 52,
       "coverageScore": 79,
-      "precisionScore": 65,
+      "precisionScore": 64,
       "sourceWeightScore": 64
     },
     {
@@ -1072,7 +1072,7 @@
       ],
       "healthScore": 57,
       "missionFitScore": 48,
-      "coverageScore": 63,
+      "coverageScore": 64,
       "precisionScore": 50,
       "sourceWeightScore": 54
     },
@@ -1292,32 +1292,32 @@
       "file": "deals-pending-instagram-ai.json",
       "inventoryAvailable": true,
       "sourceLabel": "Instagram AI Agent",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 3,
-      "foodDrinkCount": 3,
-      "promoCount": 1,
+      "totalDeals": 5,
+      "uniqueDeals": 2,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 1,
+      "fresh7dCount": 5,
+      "viennaCount": 5,
+      "foodDrinkCount": 4,
+      "promoCount": 3,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Mittagsmenü: 8 Chicken Wings mit Beilage für 11,90 €",
-        "Silvestermenü mit Sprudelempfang und Flying Tapas für 175 € pro Person",
-        "Sharing-Menü „Winterspaziergang“ ab 52 € pro Person"
+        "🎄 WEIHNACHTS-SPEZIAL BEI SERINA FRISCH-MARKT",
+        "🍽️ Ab 2 Personen ✨ 3 Gänge um 52 € oder 5 Gänge um 72 € pro Person Für lange Gespräche, besondere Geschmacksm",
+        "🎶🗺️ Ob Philharmonie, Jazz-Club, Rock-Gig oder 0 € Gratis-Konzert: Wähle deinen Genre-Chip, schieb den Zeitre"
       ],
       "lastRun": {
         "status": "partial",
         "outcome": "partial",
         "startedAt": null,
-        "finishedAt": "2026-12-20T03:27:44.443Z",
-        "observedAt": "2026-12-20T03:27:44.443Z",
+        "finishedAt": "2026-12-20T10:10:40.004Z",
+        "observedAt": "2026-12-20T10:10:40.004Z",
         "evidenceFreshness": "fresh",
         "reportFile": "instagram-ai-report.json",
         "counts": {
           "discoveredCandidates": 18,
-          "acceptedDeals": 3
+          "acceptedDeals": 5
         },
         "lastSuccessfulAt": "2026-12-06T13:22:00.914Z"
       },
@@ -1334,41 +1334,48 @@
         "confirmedApproved": 1,
         "observedPublic": 1
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
+      "fresh1dRate": 0.2,
       "fresh7dRate": 1,
       "viennaRate": 1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.3,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.6,
       "missingUrlRate": 0,
-      "averageQualityScore": 96.3,
+      "averageQualityScore": 78.6,
       "topCategories": [
         {
           "value": "essen",
           "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        },
+        {
+          "value": "kultur",
+          "count": 1
         }
       ],
       "topTypes": [
         {
-          "value": "rabatt",
-          "count": 2
+          "value": "gratis",
+          "count": 3
         },
         {
-          "value": "gratis",
-          "count": 1
+          "value": "rabatt",
+          "count": 2
         }
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
+        "hohe Überschneidung mit anderen Quellen"
       ],
       "healthScore": 50,
-      "missionFitScore": 58,
-      "coverageScore": 13,
-      "precisionScore": 73,
-      "sourceWeightScore": 50
+      "missionFitScore": 64,
+      "coverageScore": 15,
+      "precisionScore": 72,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "firecrawl2",
@@ -1796,9 +1803,9 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 26,
+      "coverageScore": 27,
       "precisionScore": 36,
-      "sourceWeightScore": 28
+      "sourceWeightScore": 29
     },
     {
       "sourceKey": "freikirchen",
