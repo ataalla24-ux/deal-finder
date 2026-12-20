@@ -2,55 +2,68 @@
   "schemaVersion": 1,
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50495557911",
-    "headSha": "45b3ea066b52887c154dc45dfcabd07e8373fc45",
-    "checkoutSha": "45b3ea066b52887c154dc45dfcabd07e8373fc45",
+    "runId": "50634428043",
+    "headSha": "dd4915d9977b6af55509fddded68f3362cfc38c5",
+    "checkoutSha": "dd4915d9977b6af55509fddded68f3362cfc38c5",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50495557911"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50634428043"
   },
-  "runId": "firecrawl2-2026-12-19T13:57:49.332Z",
+  "runId": "firecrawl2-2026-12-20T14:02:54.961Z",
   "sourceKey": "firecrawl2",
   "sourceLabel": "Firecrawl Key 3 - Consumables",
   "status": "completed",
-  "startedAt": "2026-12-19T13:54:45.490Z",
-  "finishedAt": "2026-12-19T13:57:49.332Z",
-  "durationMs": 183842,
+  "startedAt": "2026-12-20T14:00:14.857Z",
+  "finishedAt": "2026-12-20T14:02:54.961Z",
+  "durationMs": 160104,
   "outputFile": "docs/deals-pending-firecrawl2.json",
   "counts": {
-    "rawCandidates": 2,
+    "rawCandidates": 4,
     "normalizedCandidates": 2,
     "verifiedCandidates": 2,
     "previousDeals": 2,
     "acceptedDeals": 2,
-    "rejectedDeals": 2
+    "rejectedDeals": 3
   },
   "rejectedByReason": {
-    "post-verification-rejected": 2
+    "non-guaranteed-prize": 3
   },
   "rejectedSamples": [
     {
-      "reason": "post-verification-rejected",
+      "reason": "non-guaranteed-prize",
       "deal": {
-        "id": "fc3-1i30x8r",
-        "title": "dm_oesterreich: @dm_oesterreich hat uns sehr❣️❣️ geholfen. Bei der Aktion Lust auf Zukunft wurden wir für eine wunderbar großzügige Spende a",
-        "brand": "dm_oesterreich",
-        "url": "https://www.instagram.com/p/Dg7QwhRg1Po/",
-        "source": "Firecrawl Key 3 - Consumables",
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
         "pubDate": "",
         "expires": "",
         "postVerificationStatus": ""
       }
     },
     {
-      "reason": "post-verification-rejected",
+      "reason": "non-guaranteed-prize",
       "deal": {
-        "id": "fc3-qd5nav",
-        "title": "dm_oesterreich: Ein herzliches Dankeschön an @dm_oesterreich für die großartige ... Im Rahmen der Aktion „Lust an Zukunft – Das Miteinander",
-        "brand": "dm_oesterreich",
-        "url": "https://www.instagram.com/p/DhCc3zro66N/",
-        "source": "Firecrawl Key 3 - Consumables",
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
+        "pubDate": "",
+        "expires": "",
+        "postVerificationStatus": ""
+      }
+    },
+    {
+      "reason": "non-guaranteed-prize",
+      "deal": {
+        "id": "",
+        "title": "",
+        "brand": "",
+        "url": "",
+        "source": "",
         "pubDate": "",
         "expires": "",
         "postVerificationStatus": ""
@@ -58,6 +71,24 @@
     }
   ],
   "diagnostics": {
+    "work": {
+      "opening": 0,
+      "received": 38,
+      "added": 38,
+      "repeated": 0,
+      "closed": 3,
+      "merged": 0,
+      "pending": 34,
+      "awaitingDelivery": 1,
+      "observed": 38,
+      "pendingByReason": {
+        "missing-original-offer": 1,
+        "missing-original-url": 26,
+        "missing-concrete-offer": 2,
+        "original-evidence-required": 1,
+        "missing-owner": 4
+      }
+    },
     "agentStatus": "completed",
     "creditsUsed": 0,
     "configuredSources": 27,
@@ -68,37 +99,39 @@
     "maxCreditsPerTarget": 300,
     "sourceStats": [
       {
-        "url": "https://www.instagram.com/lidl_oesterreich/",
-        "status": "completed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/hofer_at/",
-        "status": "completed",
-        "rawCandidates": 0,
-        "searchCandidates": 0,
-        "creditsUsed": 0
-      },
-      {
-        "url": "https://www.instagram.com/dm_oesterreich/",
+        "url": "https://www.instagram.com/bipa/",
         "status": "completed-search",
         "rawCandidates": 2,
         "searchCandidates": 2,
+        "creditsUsed": 0,
+        "normalizedCandidates": 1
+      },
+      {
+        "url": "https://www.instagram.com/explore/tags/wiengratis/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "searchCandidates": 1,
         "creditsUsed": 0
       },
       {
-        "url": "https://www.instagram.com/christ_juweliere/",
+        "url": "https://www.instagram.com/explore/tags/kostenloswien/",
+        "status": "completed-search",
+        "rawCandidates": 1,
+        "searchCandidates": 1,
+        "creditsUsed": 0,
+        "normalizedCandidates": 1
+      },
+      {
+        "url": "https://www.instagram.com/deichmann_at/",
         "status": "completed",
         "rawCandidates": 0,
         "searchCandidates": 0,
         "creditsUsed": 0
       }
     ],
-    "retainedPreviousDeals": 2,
+    "retainedPreviousDeals": 1,
     "prunedPreviousDeals": 0,
-    "duplicateCandidatesMerged": 0,
+    "duplicateCandidatesMerged": 1,
     "verifier": {
       "statusCounts": {
         "verified-meta-graph": 2
