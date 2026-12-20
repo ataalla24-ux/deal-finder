@@ -153,6 +153,10 @@ export function dailyFeaturedValue(deal, { includeFixedPrices = false } = {}) {
   if (includeFixedPrices && !value && !minimum && !percentIsCeiling && !pricePair) {
     const fixed = title.match(new RegExp(`(?:fur|um)\\s+${money}`));
     if (fixed && cents(fixed[1]) > 0 && cents(fixed[1]) <= 1500) value = 15;
+    // A verified pizza size upgrade is concrete, but does not establish a
+    // monetary discount. Only the feed accepts it, like a fixed menu price.
+    const upgrade = title.match(/\b(\d{2})\s*cm zum preis von (\d{2})\s*cm\b/);
+    if (upgrade && /\bpizza\b/.test(title) && +upgrade[1] > +upgrade[2] && +upgrade[2] > 0) value = 15;
   }
   if (/\b(?:neukund\w*|erstbestell\w*|erste\w* bestellung)\b/.test(terms)) value -= 14;
   if (/\b(?:mitglied\w*|vorteilsclub|jo app|mit jo|bonuspunkt\w*|magenta.kund\w*|drei.kund\w*)\b/.test(terms)) value -= 9;

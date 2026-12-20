@@ -9,6 +9,50 @@ const viennaDay = new Intl.DateTimeFormat('sv-SE', {
 const merchant = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const slots = [9997, 9998, 9999]; // Last supported editorial ranks, behind explicit owner placements.
 export const rotationPath = 'reviews/feed-rotation.json';
+const DAY = 86400000;
+
+// Compare Vienna calendar dates, never the number of hours since midnight.
+// Use the original first appearance returned by the existing featured policy.
+// An updated description, new image or repeated approval cannot reset its age.
+function recommendation(row, day, history) {
+  const { deal, firstSeenAt } = row;
+  const brand = merchant(deal.brand);
+  const ageInDays = date => date ? (Date.parse(day) - Date.parse(date)) / DAY : Number.MAX_SAFE_INTEGER;
+  const age = firstSeenAt ? ageInDays(viennaDay.format(new Date(firstSeenAt))) : Infinity;
+  const previous = history.filter(p => p.merchant === brand);
+  const seen = history.some(p => p.id === deal.id);
+  const shown = ageInDays(previous.at(-1)?.day);
+  // A genuinely new offer may beat yesterday's promotion at the same shop.
+  // Swapping among old flavours at that shop is not a new offer.
+  const repeated = shown === 1 && (seen || age > 0);
+  const streak = repeated && previous.some(p => ageInDays(p.day) === 2);
+  const lastLeader = history.findLast(p => p.first);
+  const leadYesterday = repeated && lastLeader?.merchant === brand && ageInDays(lastLeader.day) === 1;
+  const terms = [deal.title, deal.description, deal.redemptionConditions].join(' ')
+    .normalize('NFKD').replace(/\p{M}/gu, '');
+  // A free child meal with a required purchase is not a generally free meal.
+  const limited = /\b(?:mitbestellung|kinderspeise|kindermenu|kids.?meal|bei bestellung (?:einer|eines)|with purchase)\b/iu.test(terms);
+  const value = limited ? Math.min(row.value, 12) : row.value;
+  const fresh = age < 7;
+  // Within the fresh pool, reward recent arrivals and concrete savings.
+  // Older standbys rotate instead of letting an evergreen 1+1 dominate.
+  const bonus = fresh ? Math.max(0, 24 - 5 * age) : Math.max(0, 30 - age);
+  const endsToday = (deal.validOn || deal.validUntil) === day;
+  const score = value + bonus + (endsToday ? 6 : 0);
+  return { deal, brand, fresh, leadYesterday, repeated, streak, score,
+    seen, shown, age };
+}
+
+function compareRecommendations(a, b, firstSlot) {
+  return Number(b.fresh) - Number(a.fresh)
+    || (firstSlot ? Number(a.leadYesterday) - Number(b.leadYesterday) : 0)
+    || Number(a.repeated) - Number(b.repeated)
+    || Number(a.streak) - Number(b.streak)
+    || b.score - a.score
+    || Number(a.seen) - Number(b.seen)
+    || b.shown - a.shown
+    || a.age - b.age;
+}
 
 export function rotateRecommendations(deals, state, featured, now) {
   const day = viennaDay.format(now);
@@ -26,42 +70,39 @@ export function rotateRecommendations(deals, state, featured, now) {
   const availableSlots = slots.filter(rank => !manual.some(d => d.pinnedRank === rank));
   const eligible = deals.filter(d => d.id && merchant(d.brand) && !excluded.has(d.id)
     && !used.has(merchant(d.brand)) && !d.expiryEstimated && !d.queueValidationBlocked
-    && !edited(d) && !d.flight && !d.sponsored && !d.isSponsored && !d.isAd && !d.isBusiness
+    && !edited(d) && !d.isProOnly && !d.proOnly && !d.requiresPro
+    && !d.flight && !d.sponsored && !d.isSponsored && !d.isAd && !d.isBusiness
     && d.source !== 'Business-Anzeige' && !d.id.startsWith('merchant-'));
-  const candidates = rankDailyFeaturedDeals(eligible, now, { includeFixedPrices: true }).map(row => row.deal);
-  const recent = state.recent.filter(row => Date.parse(day) - Date.parse(row.day) <= 7 * 86400000);
-  const last = new Map(), previous = new Map(), lastDeal = new Map(), lastLead = new Map();
-  for (const row of recent) {
-    if (last.get(row.merchant) !== row.day) previous.set(row.merchant, last.get(row.merchant));
-    last.set(row.merchant, row.day);
-    if (row.first) lastLead.set(row.merchant, row.day);
-    lastDeal.set(row.id, row.day);
-  }
-  // Keep the remaining choices in place across reloads, edits and new approvals.
-  // If a deal disappears or its time window closes, fill only the vacancy.
+  const recent = state.recent.filter(row => Date.parse(day) - Date.parse(row.day) <= 7 * DAY);
+  // Today's picks are for tomorrow's rotation. Penalizing them now would
+  // make identical publication runs continually displace each other.
+  const history = recent.filter(row => row.day < day);
+  const candidates = rankDailyFeaturedDeals(eligible, now, { includeFixedPrices: true })
+    .map(row => recommendation(row, day, history));
+  const current = new Map((state.day === day ? state.picks : []).map(p => [p.id, p.rank]));
   const picks = [];
-  function add(deal, rank) {
-    if (!deal || used.has(merchant(deal.brand))) return;
-    used.add(merchant(deal.brand));
-    picks.push({ id: deal.id, merchant: merchant(deal.brand), rank });
-  }
-  for (const p of state.day === day ? state.picks : []) {
-    if (availableSlots.includes(p.rank)) add(candidates.find(d => d.id === p.id), p.rank);
-  }
-  // Stable sort preserves freshness and offer value among equally recent merchants.
-  const previousFirst = state.day === day ? '' : state.picks[0]?.merchant;
-  candidates.sort((a, b) => {
-    const x = merchant(a.brand), y = merchant(b.brand);
-    return (last.get(x) || '').localeCompare(last.get(y) || '')
-      || Number(x === previousFirst) - Number(y === previousFirst)
-      || (previous.get(x) || '').localeCompare(previous.get(y) || '')
-      || (lastLead.get(x) || '').localeCompare(lastLead.get(y) || '')
-      || (lastDeal.get(a.id) || '').localeCompare(lastDeal.get(b.id) || '');
-  });
   for (const rank of availableSlots) {
-    if (!picks.some(p => p.rank === rank)) add(candidates.find(d => !used.has(merchant(d.brand))), rank);
+    // Keep an equally good incumbent in its slot. A better new approval
+    // can enter immediately without waiting for tomorrow's midnight run.
+    const tie = id => {
+      const prior = current.get(id);
+      if (prior === rank) return 0;
+      if (prior === undefined) return 2;
+      return prior < rank ? 1 : 3;
+    };
+    const best = candidates.filter(c => !used.has(c.brand)).sort((a, b) =>
+      compareRecommendations(a, b, picks.length === 0)
+      || tie(a.deal.id) - tie(b.deal.id)
+      || a.deal.id.localeCompare(b.deal.id))[0];
+    if (!best) break;
+    used.add(best.brand);
+    picks.push({ id: best.deal.id, merchant: best.brand, rank });
   }
-  picks.sort((a, b) => a.rank - b.rank);
+  // When the only fresh merchant already led yesterday, keep that offer
+  // near the top while giving the next pick a turn. Never lose a fresh slot.
+  if (picks.length > 1 && candidates.some(c => c.deal.id === picks[0].id && c.leadYesterday)) {
+    [picks[0], picks[1]] = [{ ...picks[1], rank: picks[0].rank }, { ...picks[0], rank: picks[1].rank }];
+  }
   const ranks = new Map(picks.map(p => [p.id, p.rank]));
   const result = deals.map(deal => {
     const rank = ranks.get(deal.id);
@@ -73,7 +114,10 @@ export function rotateRecommendations(deals, state, featured, now) {
     return next;
   });
   for (const { id, merchant, rank } of picks) {
-    if (lastDeal.get(id) !== day) recent.push({ day, id, merchant, first: rank === picks[0].rank });
+    const first = rank === picks[0].rank;
+    const i = recent.findIndex(row => row.day === day && row.id === id);
+    if (i < 0) recent.push({ day, id, merchant, first });
+    else if (first && !recent[i].first) recent[i] = { ...recent[i], first: true };
   }
   return { deals: result, state: { version: 1, day, picks, recent } };
 }
