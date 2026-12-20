@@ -1,24 +1,20 @@
 {
-  "generatedAt": "2026-12-19T14:55:47.481Z",
+  "generatedAt": "2026-12-20T15:40:51.350Z",
   "status": "degraded",
   "authenticatedCoverage": {
-    "status": "provider-rate-limited",
+    "status": "provider-access-denied",
     "authenticated": false,
     "readableOffers": 0,
     "technical": {
-      "documentStatus": 200,
-      "bundleStatus": 200,
-      "bundleMime": "other",
-      "consentScriptStatus": 200,
+      "documentStatus": 403,
+      "bundleStatus": null,
+      "bundleMime": null,
+      "consentScriptStatus": null,
       "bundleNetworkError": null,
       "failedOwnRequests": 0,
-      "firstOwnHttpError": {
-        "kind": "fetch",
-        "status": 429
-      },
+      "firstOwnHttpError": null,
       "firstOwnScriptError": null
-    },
-    "retryAt": "2026-12-20T14:55:41.271Z"
+    }
   },
   "publicDiscovery": {
     "pages": [
@@ -88,55 +84,45 @@
   "sources": [
     {
       "source": "billa-actions",
-      "status": "ok",
-      "candidates": 1,
-      "httpStatus": 200
+      "status": "error",
+      "candidates": 0,
+      "httpStatus": 403,
+      "error": "HTTP 403"
     },
     {
       "source": "joe-benefits",
-      "status": "ok",
-      "candidates": 5,
-      "httpStatus": 200
+      "status": "error",
+      "candidates": 0,
+      "httpStatus": 403,
+      "error": "HTTP 403"
     },
     {
       "source": "omv-joe",
-      "status": "deferred",
+      "status": "error",
       "candidates": 0,
-      "cooldown": {
-        "reason": "provider-rate-limited",
-        "observedAt": "2026-12-19T14:55:41.271Z",
-        "providerWaitRecorded": false,
-        "retryAt": "2026-12-20T14:55:41.271Z"
-      }
+      "httpStatus": 403,
+      "error": "HTTP 403"
     },
     {
       "source": "bipa-joe",
-      "status": "deferred",
+      "status": "error",
       "candidates": 0,
-      "cooldown": {
-        "reason": "provider-rate-limited",
-        "observedAt": "2026-12-19T14:55:41.271Z",
-        "providerWaitRecorded": false,
-        "retryAt": "2026-12-20T14:55:41.271Z"
-      }
+      "httpStatus": 403,
+      "error": "HTTP 403"
     }
   ],
-  "privateAccessPause": {
-    "reason": "provider-rate-limited",
-    "observedAt": "2026-12-19T14:55:41.271Z",
-    "providerWaitRecorded": false,
-    "retryAt": "2026-12-20T14:55:41.271Z"
-  },
   "expired": [],
   "candidates": 9,
   "publicOmvCandidates": 3,
   "newPendingCandidates": 0,
   "retainedPreviousDeals": 9,
-  "cachedBrowserCandidates": 0,
+  "cachedBrowserCandidates": 6,
   "retainedPublicCampaigns": 0,
   "errors": [
-    "omv-joe: deferred",
-    "bipa-joe: deferred",
-    "jö account coverage: provider-rate-limited; readable offers: 0"
+    "billa-actions: HTTP 403",
+    "joe-benefits: HTTP 403",
+    "omv-joe: HTTP 403",
+    "bipa-joe: HTTP 403",
+    "jö account coverage: provider-access-denied; readable offers: 0"
   ]
 }

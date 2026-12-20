@@ -2,9 +2,67 @@
   "schemaVersion": 1,
   "sourceKey": "joe",
   "sourceLabel": "jö Bonus Club",
-  "updatedAt": "2026-12-19T14:55:47.481Z",
-  "runCount": 47,
+  "updatedAt": "2026-12-20T15:40:51.350Z",
+  "runCount": 48,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "50645085594",
+        "headSha": "023e2fe141812c83d0370c97c052f773729ec0d1",
+        "checkoutSha": "fb961c41e353c10499f900bbe56dfa776f5b7f96",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50645085594"
+      },
+      "runId": "joe-2026-12-20T15:40:51.350Z",
+      "sourceKey": "joe",
+      "sourceLabel": "jö Bonus Club",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-20T15:40:39.128Z",
+      "finishedAt": "2026-12-20T15:40:51.350Z",
+      "durationMs": 12222,
+      "outputFile": "docs/deals-pending-joe.json",
+      "counts": {
+        "rawCandidates": 9,
+        "normalizedCandidates": 9,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 9,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "authenticatedCoverage": {
+          "status": "provider-access-denied",
+          "authenticated": false,
+          "readableOffers": 0,
+          "technical": {
+            "documentStatus": 403,
+            "bundleStatus": null,
+            "bundleMime": null,
+            "consentScriptStatus": null,
+            "bundleNetworkError": null,
+            "failedOwnRequests": 0,
+            "firstOwnHttpError": null,
+            "firstOwnScriptError": null
+          }
+        },
+        "publicOmvCandidates": 3,
+        "note": "Candidates require normal Slack validation and human approval; zero readable private offers is not healthy account coverage."
+      },
+      "constraints": {},
+      "errors": [
+        "billa-actions: HTTP 403",
+        "joe-benefits: HTTP 403",
+        "omv-joe: HTTP 403",
+        "bipa-joe: HTTP 403",
+        "jö account coverage: provider-access-denied; readable offers: 0"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
