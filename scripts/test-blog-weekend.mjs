@@ -144,8 +144,9 @@ assert.equal(polishHtml(adventHtml, adventFile, Date.parse('2026-11-27T22:00:00+
 assert.match(load(polishHtml(adventHtml, adventFile, Date.parse('2027-01-07T00:00:00+01:00')))('title').text(), /Archiv/);
 
 const birthday = load(read('blog/geburtstag-gratis-wien.html'));
-assert.equal(birthday('.birthday-finder [data-category]').length, 6);
-assert.equal(birthday('.birthday-finder [data-free]').length, 2);
+assert.equal(birthday('.birthday-finder [data-category]').length, 8);
+assert.deepEqual(birthday('.birthday-finder [data-free] a').map((_, a) => birthday(a).attr('href')).get(),
+  ['#donauturm-ticketkauf', '#madame-tussauds', '#picart', '#geier']);
 assert.equal(birthday('.article-body > h2').eq(1).attr('id'), 'terminplaner');
 for (const link of birthday('.birthday-finder a').toArray()) assert.equal(birthday(birthday(link).attr('href')).length, 1);
 assert.equal(birthday('.article-body > h2').first().attr('id'), 'ohne-begleitung');
@@ -154,7 +155,9 @@ assert.equal(solo.find('a[href="#donauturm-ticketkauf"],a[href="#madame-tussauds
 assert.doesNotMatch(solo.text(), /Watertuin|Starbucks/);
 assert.match(birthday('#geburtstag-mit-bedingungen').nextUntil('h2').text(), /Vollpreis.*20 € Rabatt ab einer Rechnung von 50 €.*Gold-Reward.*13\. November 2026.*Viet Soup wurde am 14\. Dezember 2026 aktualisiert/s);
 assert.equal(birthday('[data-birthday-window]').length, 6);
-assert.match(birthday('#zu-zweit').next('p').text(), /28\. Oktober 2026/);
+assert.match(birthday('#zu-zweit').next('p').text(), /20\. Dezember 2026/);
+assert.match(birthday('#watertuin-kosten').nextUntil('h2').find('tbody tr').last().text(), /24\. und 31\.12\..*33,50 Euro.*100,50 Euro/);
+assert.match(birthday('#kostencheck + p').text(), /48,50 €.*51,50 €/);
 const birthdayGift = birthday('#geburtstagsgeschenke-kinder').nextUntil('h2');
 assert.match(birthdayGift.text(), /Müller.*1200 Wien.*LENNI Kids Club Karte.*31\. Dezember 2026.*Für 2027 ist keine Verlängerung bestätigt/s);
 assert.equal(birthdayGift.find('a[href^="https://millennium-city.at/"]').length, 3);
