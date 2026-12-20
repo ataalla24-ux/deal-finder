@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T17:56:07.836Z",
+  "generatedAt": "2026-12-20T18:12:56.216Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,26 +594,26 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T17:43:05.515Z",
+      "feedbackUpdatedAt": "2026-12-20T18:11:59.812Z",
       "lastPublicCheck": "2026-12-20T16:09:40.219Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 23,
+        "confirmedSlack": 24,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 490,
-    "uniqueCandidates": 472,
+    "totalCandidates": 489,
+    "uniqueCandidates": 473,
     "distinctCandidates": 481,
-    "duplicateClusters": 9,
+    "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 57,
-        "totalDeals": 84
+        "healthScore": 54,
+        "totalDeals": 83
       },
       {
         "sourceKey": "firecrawl4",
@@ -677,8 +677,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 66,
-        "totalDeals": 84,
+        "coverageScore": 65,
+        "totalDeals": 83,
         "fresh1dCount": 0
       },
       {
@@ -713,7 +713,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 67,
+        "precisionScore": 68,
         "totalDeals": 90
       },
       {
@@ -739,20 +739,20 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 61,
+        "sourceWeightScore": 62,
         "totalDeals": 90
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 55,
-        "totalDeals": 84
       },
       {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 52,
+        "totalDeals": 83
       },
       {
         "sourceKey": "firecrawl4",
@@ -853,15 +853,15 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 84,
+      "totalDeals": 83,
       "uniqueDeals": 81,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
+      "duplicateDeals": 2,
+      "duplicateAcrossSources": 2,
       "fresh1dCount": 0,
-      "fresh7dCount": 8,
-      "viennaCount": 5,
-      "foodDrinkCount": 81,
-      "promoCount": 37,
+      "fresh7dCount": 7,
+      "viennaCount": 4,
+      "foodDrinkCount": 80,
+      "promoCount": 36,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Dönermeister: dönermeister 1210 feiert jubiläum – und ihr bekommt das ...",
@@ -909,7 +909,7 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
+      "viennaRate": 0,
       "foodDrinkRate": 1,
       "promoRate": 0.4,
       "missingUrlRate": 0,
@@ -917,7 +917,7 @@
       "topCategories": [
         {
           "value": "essen",
-          "count": 78
+          "count": 77
         },
         {
           "value": "shopping",
@@ -931,7 +931,7 @@
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 53
+          "count": 52
         },
         {
           "value": "bogo",
@@ -954,11 +954,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 57,
-      "missionFitScore": 48,
-      "coverageScore": 66,
-      "precisionScore": 50,
-      "sourceWeightScore": 55
+      "healthScore": 54,
+      "missionFitScore": 46,
+      "coverageScore": 65,
+      "precisionScore": 47,
+      "sourceWeightScore": 52
     },
     {
       "sourceKey": "firecrawl4",
@@ -1178,11 +1178,11 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 90,
-      "uniqueDeals": 83,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
+      "uniqueDeals": 84,
+      "duplicateDeals": 6,
+      "duplicateAcrossSources": 4,
       "fresh1dCount": 11,
-      "fresh7dCount": 79,
+      "fresh7dCount": 78,
       "viennaCount": 74,
       "foodDrinkCount": 60,
       "promoCount": 51,
@@ -1212,17 +1212,17 @@
         "scope": "instagram-graph-against-collector-history",
         "newDistinct": 3,
         "currentVienna": null,
-        "confirmedSlack": 0,
+        "confirmedSlack": 3,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 109,
+        "confirmedSlack": 113,
         "confirmedApproved": 14,
         "observedPublic": 8
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
+      "duplicateRate": 0,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.8,
@@ -1285,8 +1285,8 @@
       "healthScore": 50,
       "missionFitScore": 56,
       "coverageScore": 80,
-      "precisionScore": 67,
-      "sourceWeightScore": 61
+      "precisionScore": 68,
+      "sourceWeightScore": 62
     },
     {
       "sourceKey": "joe",
