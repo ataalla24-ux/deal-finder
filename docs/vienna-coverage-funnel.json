@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T12:28:36.063Z",
+  "checkedAt": "2026-12-20T12:47:19.224Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-19T12:28:36.063Z",
-      "untilExclusive": "2026-12-20T12:28:36.063Z",
+      "from": "2026-12-19T12:47:19.224Z",
+      "untilExclusive": "2026-12-20T12:47:19.224Z",
       "total": {
         "slack": 17,
         "approved": 2,
@@ -105,8 +105,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-06T12:28:36.063Z",
-      "untilExclusive": "2026-12-20T12:28:36.063Z",
+      "from": "2026-12-06T12:47:19.224Z",
+      "untilExclusive": "2026-12-20T12:47:19.224Z",
       "total": {
         "slack": 261,
         "approved": 34,
@@ -260,7 +260,7 @@
     "sourceChecks": {
       "measured": 17,
       "failed": 0,
-      "partial": 7,
+      "partial": 6,
       "stale": 4,
       "zeroDelivery": 0
     },
@@ -293,7 +293,7 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-20T12:27:45.214Z",
+    "observedAt": "2026-12-20T12:46:20.311Z",
     "inventoryCandidates": 504,
     "inventoryDistinct": 493,
     "sources": [
@@ -829,22 +829,19 @@
       {
         "source": "food-providers",
         "label": "food-providers",
-        "observedAt": "2026-12-20T08:25:10.204Z",
-        "startedAt": "2026-12-20T08:24:50.005Z",
-        "finishedAt": "2026-12-20T08:25:10.204Z",
-        "outcome": "partial",
+        "observedAt": "2026-12-20T12:39:54.926Z",
+        "startedAt": "2026-12-20T12:39:54.926Z",
+        "finishedAt": null,
+        "outcome": "deferred",
         "freshness": "fresh",
-        "collectorCounts": {
-          "verifiedCandidates": 0,
-          "newPendingCandidates": 0
-        },
+        "collectorCounts": {},
         "matched": {
-          "scope": "collector-output",
-          "uniqueCollectorCandidates": 0,
-          "currentVienna": 0,
-          "confirmedSlack": 0,
-          "confirmedApproved": 0,
-          "observedPublic": 0
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
         }
       },
       {
@@ -994,25 +991,26 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-20T12:28:31.891Z",
-    "runId": "50625006423",
-    "checked": 51,
-    "sourceValid": 1,
-    "blocked": 50,
+    "observedAt": "2026-12-20T12:47:15.385Z",
+    "runId": "50626909625",
+    "checked": 46,
+    "sourceValid": 0,
+    "blocked": 46,
     "reasonOccurrences": {
-      "outside-source-age": 11,
-      "expired": 7,
       "other": 10,
+      "outside-source-age": 10,
+      "expired": 6,
       "vienna-unproven": 13,
       "source-url-invalid": 10,
-      "offer-not-proven": 11,
+      "offer-not-proven": 8,
       "excluded-source": 3,
       "contest": 6
     },
     "imagePreparationDeferred": 0,
     "imagePreparationReasons": {},
     "instagramDispositions": {
-      "validator-blocked": 4,
+      "validator-blocked": 3,
+      "discovery-excluded": 1,
       "already-seen-post": 1
     },
     "tiktokDispositions": {
@@ -1346,7 +1344,7 @@
   ],
   "savedState": {
     "seenSuppression": {
-      "observedAt": "2026-12-20T12:28:33.048Z",
+      "observedAt": "2026-12-20T12:47:05.332Z",
       "knownKeys": 1028
     },
     "repositoryFeed": {
