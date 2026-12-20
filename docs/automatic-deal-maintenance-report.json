@@ -1,34 +1,14 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-20T14:45:42.671Z",
-  "beforeCount": 87,
-  "afterCount": 87,
+  "checkedAt": "2026-12-20T16:09:22.309Z",
+  "beforeCount": 84,
+  "afterCount": 84,
   "hidden": [],
-  "corrected": [
-    {
-      "id": "meta-ig-18190492012418024",
-      "fields": [
-        "photoUrl"
-      ],
-      "method": "reviewed-photo-subject-changed"
-    }
-  ],
+  "corrected": [],
   "review": [
-    {
-      "id": "meta-ig-18196229761414721",
-      "reason": "source-year-or-end-not-confirmed"
-    },
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
-    },
-    {
-      "id": "instagram-ai-611b93513908",
-      "reason": "source-year-or-end-not-confirmed"
-    },
-    {
-      "id": "benefit-drei-plus-bc992fd55c290e1f",
-      "reason": "source-year-or-end-not-confirmed"
     },
     {
       "id": "power-0aa5d59bb565",
@@ -73,11 +53,11 @@
   "protectedManualFields": true,
   "expiry": {
     "mode": "bounded",
-    "assessedCount": 87,
+    "assessedCount": 84,
     "confirmedExpiredCount": 0,
     "removedCount": 0,
     "deferredCount": 0,
-    "keptCount": 87,
+    "keptCount": 84,
     "assessments": [
       {
         "id": "flight-1w5zsv",
@@ -120,12 +100,6 @@
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
-      },
-      {
-        "id": "meta-ig-18196229761414721",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18100814795657882",
@@ -254,12 +228,6 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
-        "id": "instagram-ai-611b93513908",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
         "id": "merchant-web-49c8059038b53973f768",
         "eligible": false,
         "action": "retained",
@@ -305,7 +273,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "newer-manual-period-correction"
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -417,12 +385,6 @@
       },
       {
         "id": "benefit-drei-plus-b23e1ae26ce0bac1",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
-        "id": "benefit-drei-plus-bc992fd55c290e1f",
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
@@ -604,13 +566,13 @@
     ]
   },
   "ai": {
-    "attempted": 0,
+    "attempted": 1,
     "corrected": 0,
     "deferred": 1,
     "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-sol",
-      "review": "gpt-6.2-sol"
+      "editor": "gpt-6.2-astra",
+      "review": "gpt-6.2-astra"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -651,12 +613,17 @@
         "title",
         "description"
       ],
-      "reason": "model-admission-deferred",
-      "nextAttemptAt": "2026-12-20T15:45:42.671Z",
-      "lastAttemptAt": "2026-12-19T00:54:13.240Z",
+      "reason": "retry-limit-needs-review",
+      "nextAttemptAt": null,
+      "lastAttemptAt": "2026-12-20T16:09:22.309Z",
+      "lastTitleDecision": {
+        "primary": "missing-title",
+        "shorter": "no-distinct-shorter-draft",
+        "stage": "editor"
+      },
       "titleDecision": {
         "stage": "editor",
-        "failure": "admission-deferred"
+        "failure": "rate-limited"
       }
     },
     {
@@ -670,8 +637,8 @@
     }
   ],
   "titleAudit": {
-    "checked": 87,
-    "clear": 82,
+    "checked": 84,
+    "clear": 79,
     "flagged": 5,
     "protected": 1,
     "issues": [
@@ -683,7 +650,7 @@
       {
         "id": "meta-ig-17971980297233407",
         "issue": "needs-grounded-title-review",
-        "status": "model-admission-deferred"
+        "status": "retry-limit-needs-review"
       },
       {
         "id": "g2-ofa4nm",
