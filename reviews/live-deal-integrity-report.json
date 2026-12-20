@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T13:59:36.202Z",
+  "checkedAt": "2026-12-20T14:21:13.529Z",
   "sourceAssessment": {
     "version": 1,
     "current": 12,
@@ -10,6 +10,14 @@
     "open": 75,
     "missingEvidence": 34,
     "rows": [
+      {
+        "id": "flight-1w5zsv",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "20b83fbe6ad92419039412cbe89a09922adc0eb1649e32bb1a1678ed0a30dd36",
+        "verifiedAt": "2026-12-20T13:15:16.386Z"
+      },
       {
         "id": "power-0aa5d59bb565",
         "level": "partial",
@@ -136,14 +144,6 @@
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
         "receipt": "e287a2608325e7a167464d027d8f87f9b353f80bbeb0548cd4726dd2a65bfabb",
-        "verifiedAt": "2026-12-15T03:02:06.051Z"
-      },
-      {
-        "id": "flight-lrv9km",
-        "level": "original",
-        "kind": "ryanair-roundtrip",
-        "reason": "flight-historical-fare",
-        "receipt": "24299f46d777474a188bf30b5a9aa81b192d6246c38643b4772d9bb8d9df57d2",
         "verifiedAt": "2026-12-15T03:02:06.051Z"
       },
       {
@@ -708,10 +708,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-01df7c7645b2808f7228",
+  "inputFeedVersion": "ff1-555b67cee13ded2eb695",
   "assessedCount": 87,
   "finalCount": 87,
   "assessedIds": [
+    "flight-1w5zsv",
     "power-0aa5d59bb565",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -728,7 +729,6 @@
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
-    "flight-lrv9km",
     "flight-xp92gu",
     "flight-1r30hsh",
     "meta-ig-18116246288240155",
@@ -801,6 +801,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "flight-1w5zsv",
     "power-0aa5d59bb565",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -817,7 +818,6 @@
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
-    "flight-lrv9km",
     "flight-xp92gu",
     "flight-1r30hsh",
     "meta-ig-18116246288240155",
@@ -889,8 +889,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "b09baeb9d593881d7c5f255816d26459b51c0913117df4b2a9e7708efe847915",
+  "finalAssessedCoreHash": "9f2160a806f686fc9fd0b6d07bdf00ee6d73cbad7f27dbee87a697a726cad6f4",
   "source": [
+    {
+      "id": "flight-1w5zsv",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "power-0aa5d59bb565",
       "status": "review",
@@ -1138,21 +1153,6 @@
     },
     {
       "id": "flight-14wv8or",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "flight-lrv9km",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2315,6 +2315,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-1w5zsv",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "power-0aa5d59bb565",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2391,11 +2396,6 @@
       },
       {
         "id": "flight-14wv8or",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
-        "id": "flight-lrv9km",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       },
@@ -2814,6 +2814,12 @@
       "keptCount": 87,
       "assessments": [
         {
+          "id": "flight-1w5zsv",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "power-0aa5d59bb565",
           "eligible": false,
           "action": "retained",
@@ -2905,12 +2911,6 @@
         },
         {
           "id": "flight-14wv8or",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-lrv9km",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3346,6 +3346,12 @@
       "keptCount": 87,
       "assessments": [
         {
+          "id": "flight-1w5zsv",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
           "id": "power-0aa5d59bb565",
           "eligible": false,
           "action": "retained",
@@ -3437,12 +3443,6 @@
         },
         {
           "id": "flight-14wv8or",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "flight-lrv9km",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3879,6 +3879,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "flight-1w5zsv",
     "power-0aa5d59bb565",
     "power-food-fea2efd7d1c2",
     "power-food-95f20390bfdc",
@@ -3894,7 +3895,6 @@
     "flight-nb7oc3",
     "flight-1m15q8a",
     "flight-14wv8or",
-    "flight-lrv9km",
     "flight-xp92gu",
     "flight-1r30hsh",
     "meta-ig-18116246288240155",
