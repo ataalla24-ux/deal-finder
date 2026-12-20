@@ -9,6 +9,11 @@ on:
       - "scripts/test-consumer-offer-assessment.mjs"
       - "scripts/test-firecrawl-work.mjs"
       - "scripts/test-instagram-media-complete.mjs"
+      - "scraper/instagram-intake-publication.js"
+      - "scraper/instagram-scan-intake-recovery.*"
+      - "scripts/test-instagram-scan-intake-recovery.mjs"
+      - "scripts/guard-instagram-intake-publication.mjs"
+      - "scripts/test-instagram-intake-publication*.mjs"
       - "scripts/test-weekly-discovery-work.mjs"
       - "scripts/test-benefit-discovery-work.mjs"
       - "scripts/test-gutscheine-scraper.mjs"
@@ -126,6 +131,11 @@ on:
       - "scripts/test-consumer-offer-assessment.mjs"
       - "scripts/test-firecrawl-work.mjs"
       - "scripts/test-instagram-media-complete.mjs"
+      - "scraper/instagram-intake-publication.js"
+      - "scraper/instagram-scan-intake-recovery.*"
+      - "scripts/test-instagram-scan-intake-recovery.mjs"
+      - "scripts/guard-instagram-intake-publication.mjs"
+      - "scripts/test-instagram-intake-publication*.mjs"
       - "scripts/test-weekly-discovery-work.mjs"
       - "scripts/test-benefit-discovery-work.mjs"
       - "scripts/test-gutscheine-scraper.mjs"
@@ -255,6 +265,7 @@ jobs:
         run: |
           node --test scripts/test-discovery-work-state.mjs scripts/test-discovery-work-storage.mjs scripts/test-discovery-collectors.mjs scripts/test-firecrawl-work.mjs scripts/test-consumer-offer-assessment.mjs scripts/test-power-discovery-work.mjs
           node --test scripts/test-discovery-pages.mjs scripts/test-discovery-social-work.mjs scripts/test-discovery-workflows.mjs scripts/test-instagram-media-complete.mjs scripts/test-instagram-media-legacy.mjs
+          node --test scripts/test-instagram-intake-publication.mjs scripts/test-instagram-intake-publication-workflow.mjs scripts/test-instagram-scan-intake-recovery.mjs
           node --test scripts/test-vienna-daily-worker.mjs scripts/test-weekly-discovery-work.mjs scripts/test-benefit-discovery-work.mjs scripts/test-gutscheine-scraper.mjs
           node --test scripts/test-pipeline-reliability-nov05.mjs scripts/test-community-intake-dispatch.mjs scripts/test-social-tavily-index.mjs scripts/test-instagram-daily-probe.mjs
 

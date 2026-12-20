@@ -1,4 +1,5 @@
 import {ticketDrinkTitle} from './meta-ad-review.js';
+import {instagramIntakeSafety,applyInstagramIntakeSafety,preserveFailedInstagramIntake} from './instagram-intake-publication.js';
 import { sharedInstagramFetch, fetchWithGraphRequestTimeout, inheritGraphRequestTimeout, supportsHashtagAdmission } from './instagram-shared-quota.js';
 import { hashtagFetch, hashtagProgress } from './instagram-hashtag-recovery.js';
 import { retryAfterAt } from './source-http-policy.js';
@@ -2634,20 +2635,35 @@ async function mediaCheckpoint(config, options, now, env, current) {
   const publish = !options.discoveryStore && process.env.DISCOVERY_STATE_DURABLE === '1'
     ? (await import('../scripts/discovery-work-publish.mjs')).publishDiscoveryCheckpoint : null;
   const onSaved=options.onCheckpointSaved || (publish ? ({force})=>publish(source,{root:ROOT,force}) : null);
-  let previous;
+  let previous,savedScanRecovery;
   if (publish && options.cli && env.GITHUB_ACTIONS==='true' && env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder') {
     const {recoverInstagramHistory}=await import('./instagram-media-legacy.js');
     const moderation=readJson(path.join(DOCS_DIR,'deal-moderation.json'),{});
-    previous=await recoverInstagramHistory({store,now,current,root:ROOT,publish:onSaved,options:{
+    const recoveryOptions={
       mediaLlmMinConfidence:config.mediaLlmMinConfidence,report:readJson(config.reportPath,null),
       protectedDeals:[...(readJson(config.outputPath,null)?.deals||[]),...(readJson(path.join(DOCS_DIR,'deals.json'),null)?.deals||[])],
       blockedIds:moderation.blockedIds,blockedUrls:moderation.blockedUrls,
-    }});
+    };
+    previous=await recoverInstagramHistory({store,now,current,root:ROOT,publish:onSaved,options:recoveryOptions});
+    const {recoverFailedInstagramScanIntake}=await import('./instagram-scan-intake-recovery.js');
+    previous=await recoverFailedInstagramScanIntake({store,now,current,root:ROOT,publish:onSaved,
+      scope:`${config.graphVersion}:${config.instagramUserId}`,options:recoveryOptions});
+    savedScanRecovery=publicSavedScanRecovery(previous.dec20FailedIntakeRecovery,now);
   } else previous=store.load();
-  return createGraphCheckpoint({ now, config, previous, save:payload=>store.save(payload),
+  const checkpoint=createGraphCheckpoint({ now, config, previous, save:payload=>store.save(payload),
     owner:[env.GITHUB_RUN_ID || 'local',env.GITHUB_RUN_ATTEMPT || '1',now.toISOString()].join('/'),
     onSaved,
   });
+  if(savedScanRecovery)checkpoint.savedScanRecovery=savedScanRecovery;
+  return checkpoint;
+}
+
+export function publicSavedScanRecovery(receipt,now=new Date()) {
+  if(!receipt||!Number.isSafeInteger(receipt.added)||receipt.added<0
+    ||!Number.isSafeInteger(receipt.existing)||receipt.existing<0||receipt.added+receipt.existing!==52
+    ||!Number.isFinite(Date.parse(receipt.registeredAt))||Date.parse(receipt.registeredAt)>+now)return null;
+  return {sourceRun:'50631024839',added:receipt.added,existing:receipt.existing,
+    registeredAt:new Date(receipt.registeredAt).toISOString()};
 }
 
 export async function runMetaInstagramCollector(options = {}) {
@@ -2692,6 +2708,9 @@ export async function runMetaInstagramCollector(options = {}) {
     activeBacklog = [...new Map([...current,...recovered]).values()];
     config.onMediaIntake = rows => checkpoint.intake(rows);
   }
+  const intakeSafety=instagramIntakeSafety({previous:state.intakePublicationSafety,
+    modelHold:resumed?.hold,mediaHoldUntil:resumed?.mediaHoldUntil,now});
+  activeBacklog=applyInstagramIntakeSafety(activeBacklog,intakeSafety,now);
   let mediaWork;
   const previousSeenIds = pruneSeenIds(state?.seenIds || {}, now, config.seenTtlDays);
   const previousAcceptedSeenIds = pruneSeenIds({
@@ -2971,10 +2990,10 @@ export async function runMetaInstagramCollector(options = {}) {
     // Organic media refreshes use the same quota as discovery and must finish
     // before lower-priority advertising queries consume the remaining capacity.
     const refresh = mediaRefreshAccess(config, result, fetchImpl.quotaStats);
-    const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(result.raw, config, now, {
+    const media = await (options.enrichGraphMedia || enrichInstagramGraphMedia)(applyInstagramIntakeSafety(result.raw,intakeSafety,now), config, now, {
       cache: {...Object.fromEntries(Object.entries(state.mediaEvidence || {}).filter(([,e])=>!e?.privateWork)),
         ...resumed?.cache},
-      checkpoint, modelCircuit:resumed?.hold,mediaHoldUntil:resumed?.mediaHoldUntil,
+      checkpoint, modelCircuit:intakeSafety.modelHold,mediaHoldUntil:intakeSafety.mediaHoldUntil,
       localOnly,
       prioritizeOffers: true,
       // Leave the final part of the existing collector window for Ads.
@@ -3008,6 +3027,12 @@ export async function runMetaInstagramCollector(options = {}) {
       }
     }
     mediaWork = media;
+    const checkpointHolds=checkpoint?.resume();
+    nextState.intakePublicationSafety=instagramIntakeSafety({previous:intakeSafety,backlog:media.backlog,
+      modelHold:checkpointHolds?.hold||media.report.aiCircuit,
+      mediaHoldUntil:[checkpointHolds?.mediaHoldUntil,...Object.values(media.cache||{}).map(row=>row.mediaRetryAt)]
+        .filter(value=>Date.parse(value)>+now)
+        .sort((a,b)=>Date.parse(b)-Date.parse(a))[0],now});
     // Existing public readers need the original ID, age and attempt
     // counters. New URLs, OCR, model output and all cursors stay encrypted.
     function publicEvidence(id,evidence) {
@@ -3199,6 +3224,8 @@ export async function runMetaInstagramCollector(options = {}) {
   const deals = config.outputAllVerified ? rotatedDeals : rotatedDeals.slice(0, config.maxDealsPerRun);
   if (checkpoint && mediaWork) {
     report.discoveryWork = checkpoint.resolve(mediaWork,graphEvidenceEntries,new Map(deals.map(d=>[d.id,d])),adDecisions);
+    const savedScanRecovery=publicSavedScanRecovery(checkpoint.savedScanRecovery,now);
+    if(savedScanRecovery)report.discoveryWork.savedScanRecovery=savedScanRecovery;
     if (checkpoint.publicationFailed && report.sources.instagramGraph.status!=='failed')
       report.sources.instagramGraph.status='degraded';
   }
@@ -3289,6 +3316,19 @@ export async function runMetaInstagramCollector(options = {}) {
     deals,
   };
   report.finishedAt = reportFinish();
+  if(checkpoint?.publicationFailed) {
+    const failedState=preserveFailedInstagramIntake({previous:state,current:nextState,now});
+    report.intakeProgressPreserved=true;
+    report.preservedDeals=lastGoodPayload?.deals?.length||0;
+    if(options.write!==false) {
+      writeJsonAtomic(config.reportPath,report);
+      writeJsonAtomic(config.statePath,failedState);
+    }
+    // The local encrypted checkpoint remains available to the final guarded
+    // publisher. Neither its public cursors nor new candidates are authoritative.
+    return {payload:lastGoodPayload||{lastUpdated:state.updatedAt,source:'meta-instagram',totalDeals:0,deals:[]},
+      report,state:failedState,graphEvidence:previousGraphEvidence,shouldFail:true};
+  }
   if ((report.sources.instagramGraph.budgetDeferred || report.sources.adLibrary.budgetDeferred) && !report.sources.instagramGraph.fetched && !report.sources.adLibrary.fetched && !freshVerifiedDeals.length) {
     report.preservedDeals = lastGoodPayload?.deals?.length || 0;
     report.message = `Shared Meta budget deferred this scan after ${report.selectedAccounts.length} account attempts; preserved ${report.preservedDeals} last-good candidates.`;
@@ -3315,7 +3355,8 @@ export async function runMetaInstagramCollector(options = {}) {
       ? { ...state, version: 4, updatedAt: now.toISOString(), sourceFailures: nextState.sourceFailures, adLibraryFailure: nextState.adLibraryFailure, adLibraryScan: nextState.adLibraryScan,
         ...(saveProgress ? {dailyCoverage:nextState.dailyCoverage, accountRetryAfter:nextState.accountRetryAfter, accountPerformance:nextState.accountPerformance} : {}),
         ...(saveHashtags ? { hashtagRecovery: nextState.hashtagRecovery } : {}),
-        mediaBacklog: nextState.mediaBacklog, mediaEvidence: nextState.mediaEvidence, mediaLlmUsage: nextState.mediaLlmUsage }
+        mediaBacklog: nextState.mediaBacklog, mediaEvidence: nextState.mediaEvidence, mediaLlmUsage: nextState.mediaLlmUsage,
+        intakePublicationSafety:nextState.intakePublicationSafety }
       : state;
     if (options.write !== false) {
       writeJsonAtomic(config.reportPath, report);

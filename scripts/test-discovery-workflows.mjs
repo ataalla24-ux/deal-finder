@@ -126,13 +126,15 @@ test('always writers preserve holds but never publish unchecked or uncheckpointe
     // Only run the array assignment and print the resulting files. No Git,
     // network, GitHub credentials or real writer is used by this test.
     const guard=writer.match(/pending=\(\)\n +if \[ "\$CANDIDATES_VERIFIED" = 'true' \]; then pending=\([a-z0-9/ .-]+\); fi/)[0];
-    const files=writer.match(/commit-generated\.mjs[^\n]* --files ([a-z0-9/ .-]+ "\$\{pending\[@\]\}")\s*$/)[1];
+    const scanGuard=name==='meta-instagram-deals'?writer.match(/scan=\(\)\n +if \[ "\$INTAKE_PERSISTED" = 'true' \]; then scan=\([a-z0-9/ .-]+\); fi/)[0]:'';
+    const files=writer.match(/commit-generated\.mjs[^\n]* --files ([a-z0-9/ .-]+ (?:"\$\{scan\[@\]\}" )?"\$\{pending\[@\]\}")\s*$/)[1];
     for(const value of ['true','false','']) {
-      const run=spawnSync('/bin/bash',['-ec',guard+"\nprintf '%s\\n' "+files],{encoding:'utf8',env:{CANDIDATES_VERIFIED:value}});
+      const run=spawnSync('/bin/bash',['-ec',guard+'\n'+scanGuard+"\nprintf '%s\\n' "+files],{encoding:'utf8',env:{CANDIDATES_VERIFIED:value,INTAKE_PERSISTED:value}});
       assert.equal(run.status,0,run.stderr);
       assert.match(run.stdout,/report\.json/);
       assert.equal(run.stdout.includes('docs/deals-pending-'),value==='true',name);
       if(name==='meta-instagram-deals')assert.equal(run.stdout.includes('docs/instagram-graph-post-evidence.json'),value==='true');
+      if(name==='meta-instagram-deals')assert.equal(run.stdout.includes('docs/meta-instagram-scan-state.json'),value==='true');
     }
   }
 });
