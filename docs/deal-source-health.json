@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T11:54:44.516Z",
+  "generatedAt": "2026-12-20T12:27:45.214Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T11:46:30.625Z",
+      "feedbackUpdatedAt": "2026-12-20T12:26:00.765Z",
       "lastPublicCheck": "2026-12-19T22:11:25.691Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 503,
-    "uniqueCandidates": 481,
-    "distinctCandidates": 492,
+    "totalCandidates": 504,
+    "uniqueCandidates": 482,
+    "distinctCandidates": 493,
     "duplicateClusters": 11,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 68,
+        "totalDeals": 98
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -648,30 +654,30 @@
         "totalDeals": 10
       },
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "missionFitScore": 56,
+        "totalDeals": 98
+      },
+      {
         "sourceKey": "joe",
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "missionFitScore": 52,
-        "totalDeals": 97
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 77,
-        "totalDeals": 97,
+        "coverageScore": 78,
+        "totalDeals": 98,
         "fresh1dCount": 8
       },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 64,
+        "coverageScore": 63,
         "totalDeals": 85,
         "fresh1dCount": 1
       },
@@ -683,18 +689,18 @@
         "fresh1dCount": 34
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "coverageScore": 33,
-        "totalDeals": 38,
-        "fresh1dCount": 1
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 33,
         "totalDeals": 30,
         "fresh1dCount": 14
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "coverageScore": 32,
+        "totalDeals": 38,
+        "fresh1dCount": 0
       }
     ],
     "topPrecisionSources": [
@@ -713,8 +719,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 64,
-        "totalDeals": 97
+        "precisionScore": 67,
+        "totalDeals": 98
       },
       {
         "sourceKey": "tiktok-browser",
@@ -733,8 +739,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 97
+        "sourceWeightScore": 66,
+        "totalDeals": 98
       },
       {
         "sourceKey": "gastro2",
@@ -831,7 +837,6 @@
         "food3",
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "food-providers",
@@ -840,6 +845,121 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 98,
+      "uniqueDeals": 89,
+      "duplicateDeals": 9,
+      "duplicateAcrossSources": 7,
+      "fresh1dCount": 8,
+      "fresh7dCount": 88,
+      "viennaCount": 81,
+      "foodDrinkCount": 64,
+      "promoCount": 58,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "BBQ Burger, Pommes und ein Getränk um 12,24 € statt 16,83 €",
+        "Zu dritt hungrig?",
+        "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkaufswert gibt es türkische Zuckerwatte (Pişmaniye) oder Cezerye GRATIS dazu!"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-20T12:24:55.419Z",
+        "finishedAt": "2026-12-20T12:26:42.710Z",
+        "observedAt": "2026-12-20T12:26:42.710Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 75,
+          "freshlyVerified": 5,
+          "retained": 93,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-20T12:26:42.710Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 109,
+        "confirmedApproved": 14,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 49
+        },
+        {
+          "value": "shopping",
+          "count": 22
+        },
+        {
+          "value": "kaffee",
+          "count": 12
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 47
+        },
+        {
+          "value": "gratis",
+          "count": 40
+        },
+        {
+          "value": "freebie",
+          "count": 6
+        },
+        {
+          "value": "bogo",
+          "count": 3
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 68,
+      "missionFitScore": 56,
+      "coverageScore": 78,
+      "precisionScore": 67,
+      "sourceWeightScore": 66
+    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -948,7 +1068,7 @@
       ],
       "healthScore": 57,
       "missionFitScore": 48,
-      "coverageScore": 64,
+      "coverageScore": 63,
       "precisionScore": 50,
       "sourceWeightScore": 54
     },
@@ -961,7 +1081,7 @@
       "uniqueDeals": 35,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 5,
       "viennaCount": 4,
       "foodDrinkCount": 37,
@@ -1060,125 +1180,9 @@
       ],
       "healthScore": 54,
       "missionFitScore": 48,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 49,
       "sourceWeightScore": 47
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 97,
-      "uniqueDeals": 88,
-      "duplicateDeals": 9,
-      "duplicateAcrossSources": 7,
-      "fresh1dCount": 8,
-      "fresh7dCount": 87,
-      "viennaCount": 80,
-      "foodDrinkCount": 63,
-      "promoCount": 57,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkaufswert gibt es türkische Zuckerwatte (Pişmaniye) oder Cezerye GRATIS dazu!",
-        "Gratis-Eintritt zum Event bei Opencall",
-        "🛒✨ 🎁 UNSER WEIHNACHTSGESCHENK FÜR EUCH: Ab 30 € Einkaufswert gibt es türkische Zuckerwatte (Pişmaniye) oder Cezerye GRATIS dazu!"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-20T11:10:30.164Z",
-        "finishedAt": "2026-12-20T11:12:00.342Z",
-        "observedAt": "2026-12-20T11:12:00.342Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 0,
-          "freshlyVerified": 1,
-          "retained": 96,
-          "newCollectorIds": 1
-        },
-        "lastSuccessfulAt": "2026-12-20T10:02:22.676Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 109,
-        "confirmedApproved": 14,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.3,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 48
-        },
-        {
-          "value": "shopping",
-          "count": 22
-        },
-        {
-          "value": "kaffee",
-          "count": 12
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 47
-        },
-        {
-          "value": "gratis",
-          "count": 39
-        },
-        {
-          "value": "freebie",
-          "count": 6
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 52,
-      "coverageScore": 77,
-      "precisionScore": 64,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "joe",
