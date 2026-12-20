@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-20T14:14:56.818Z",
+  "generatedAt": "2026-12-20T14:55:47.210Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 46,
-    "allowed": 0,
+    "total": 47,
+    "allowed": 1,
     "blocked": 46,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "älter als 7 Tage (2026-11-05)": 2,
@@ -123,10 +123,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -177,7 +177,29 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ad-2659186557928135",
+      "title": "💛 Das erwartet Sie: 🍛 Großes Buffet mit einer Vielfalt an indischen Spezialitäten 💶 Nur 29,90 € pro Person 🥂 1 Gratis-Getränk inklusive",
+      "brand": "Nam Nam Webgasse",
+      "source": "Meta Ad Library API",
+      "url": "https://www.facebook.com/ads/library/?id=2659186557928135",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text",
+        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
+        "URL nicht eindeutig prüfbar (HTTP 403)",
+        "Post ist 10 Tage alt; zugelassen wegen ausdrücklich noch aktive Gültigkeit",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-10T00:00:00.000Z",
+      "sourceDateSource": "deal.meta-ad-delivery-start",
+      "sourceAgeDays": 10,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: HTTP 403"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -1058,8 +1080,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-20",
-    "input": 178,
-    "selected": 46,
+    "input": 179,
+    "selected": 47,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -1077,23 +1099,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50635586119",
-    "headSha": "f982dc6a32c147fd60bee2065ee37bcd04a02ae7",
-    "checkoutSha": "bac9a3bddc371987e192bed07f5e40089efe46fd",
-    "triggeringRun": {
-      "runId": "50635002883",
-      "headSha": "512f7668a940200a4da17f27a035ecfe2ef0c866",
-      "event": "workflow_dispatch",
-      "name": "Firecrawl Key 5 - Instagram Gastro",
-      "startedAt": "2026-12-20T14:04:46.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50635002883"
-    },
-    "event": "workflow_run",
+    "runId": "50640195415",
+    "headSha": "bcf2c5002dcfb6ed87ab992b0b1acc7bf5fb4435",
+    "checkoutSha": "bcf2c5002dcfb6ed87ab992b0b1acc7bf5fb4435",
+    "triggeringRun": null,
+    "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50635586119"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50640195415"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-20T14:14:56.847Z",
+    "checkedAt": "2026-12-20T14:55:49.152Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 5,
     "counts": {
@@ -1177,7 +1192,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-20T14:14:56.848Z",
+    "checkedAt": "2026-12-20T14:55:49.153Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
