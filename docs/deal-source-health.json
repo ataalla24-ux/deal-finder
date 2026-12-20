@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T09:28:40.115Z",
+  "generatedAt": "2026-12-20T09:37:00.557Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 501,
-    "uniqueCandidates": 487,
+    "totalCandidates": 502,
+    "uniqueCandidates": 486,
     "distinctCandidates": 494,
-    "duplicateClusters": 7,
+    "duplicateClusters": 8,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -618,8 +618,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 54,
-        "totalDeals": 85
+        "healthScore": 57,
+        "totalDeals": 86
       },
       {
         "sourceKey": "firecrawl4",
@@ -677,9 +677,9 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 62,
-        "totalDeals": 85,
-        "fresh1dCount": 0
+        "coverageScore": 63,
+        "totalDeals": 86,
+        "fresh1dCount": 1
       },
       {
         "sourceKey": "gutscheine",
@@ -689,18 +689,18 @@
         "fresh1dCount": 34
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "coverageScore": 33,
-        "totalDeals": 38,
-        "fresh1dCount": 1
-      },
-      {
         "sourceKey": "member-benefits",
         "sourceLabel": "Member Benefits",
         "coverageScore": 33,
         "totalDeals": 30,
         "fresh1dCount": 14
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "coverageScore": 32,
+        "totalDeals": 38,
+        "fresh1dCount": 1
       }
     ],
     "topPrecisionSources": [
@@ -743,16 +743,16 @@
         "totalDeals": 97
       },
       {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 54,
+        "totalDeals": 86
+      },
+      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 52,
-        "totalDeals": 85
       },
       {
         "sourceKey": "instagram-ai",
@@ -963,44 +963,44 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 85,
+      "totalDeals": 86,
       "uniqueDeals": 82,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 0,
-      "fresh7dCount": 7,
-      "viennaCount": 4,
-      "foodDrinkCount": 83,
-      "promoCount": 37,
+      "duplicateDeals": 4,
+      "duplicateAcrossSources": 4,
+      "fresh1dCount": 1,
+      "fresh7dCount": 10,
+      "viennaCount": 7,
+      "foodDrinkCount": 82,
+      "promoCount": 38,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "Wien: ᐅ 12x Milka Angebote & Aktionen bis",
-        "Lidl",
-        "Waschmittel Angebote & Aktionen bei INTERSPAR"
+        "Reise Geheimtipps24: Wien bei Regen? So wird der Tag trotzdem schön. ...",
+        "Dönermeister: dönermeister 1210 feiert jubiläum – und ihr bekommt das ...",
+        "20 % Rabatt auf À-la-carte-Speisen und Getränke bei Online-Reservierung; Mittagsmenüs sind ausgenommen."
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-19T08:55:05.854Z",
-        "finishedAt": "2026-12-19T09:06:07.633Z",
-        "observedAt": "2026-12-19T09:06:07.633Z",
+        "startedAt": "2026-12-20T09:25:11.683Z",
+        "finishedAt": "2026-12-20T09:36:01.578Z",
+        "observedAt": "2026-12-20T09:36:01.578Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-gastro2.json",
         "counts": {
-          "rawCandidates": 29,
-          "normalizedCandidates": 29,
-          "verifiedCandidates": 85,
-          "previousDeals": 87,
-          "acceptedDeals": 85,
-          "rejectedDeals": 10,
-          "retained": 67
+          "rawCandidates": 23,
+          "normalizedCandidates": 23,
+          "verifiedCandidates": 86,
+          "previousDeals": 85,
+          "acceptedDeals": 86,
+          "rejectedDeals": 11,
+          "retained": 76
         },
-        "durationMs": 661779,
+        "durationMs": 649895,
         "rejectedByReason": {
-          "post-verification-rejected": 10
+          "post-verification-rejected": 11
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-19T09:06:07.633Z"
+        "lastSuccessfulAt": "2026-12-20T09:36:01.578Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1019,29 +1019,33 @@
       "duplicateRate": 0,
       "fresh1dRate": 0,
       "fresh7dRate": 0.1,
-      "viennaRate": 0,
+      "viennaRate": 0.1,
       "foodDrinkRate": 1,
       "promoRate": 0.4,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.6,
+      "averageQualityScore": 64.5,
       "topCategories": [
         {
           "value": "essen",
-          "count": 80
+          "count": 79
+        },
+        {
+          "value": "shopping",
+          "count": 3
         },
         {
           "value": "supermarkt",
           "count": 3
         },
         {
-          "value": "shopping",
-          "count": 2
+          "value": "reisen",
+          "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 55
+          "count": 54
         },
         {
           "value": "bogo",
@@ -1049,7 +1053,7 @@
         },
         {
           "value": "gratis",
-          "count": 9
+          "count": 11
         },
         {
           "value": "gutschein",
@@ -1064,11 +1068,11 @@
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 54,
-      "missionFitScore": 46,
-      "coverageScore": 62,
-      "precisionScore": 47,
-      "sourceWeightScore": 52
+      "healthScore": 57,
+      "missionFitScore": 48,
+      "coverageScore": 63,
+      "precisionScore": 50,
+      "sourceWeightScore": 54
     },
     {
       "sourceKey": "firecrawl4",
@@ -1076,9 +1080,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
       "totalDeals": 38,
-      "uniqueDeals": 36,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 35,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
       "fresh1dCount": 1,
       "fresh7dCount": 5,
       "viennaCount": 4,
@@ -1178,7 +1182,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 48,
-      "coverageScore": 33,
+      "coverageScore": 32,
       "precisionScore": 49,
       "sourceWeightScore": 47
     },
