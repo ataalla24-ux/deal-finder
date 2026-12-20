@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T21:39:49.923Z",
+  "generatedAt": "2026-12-20T21:56:56.896Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T21:11:44.361Z",
+      "feedbackUpdatedAt": "2026-12-20T21:42:14.427Z",
       "lastPublicCheck": "2026-12-20T16:09:40.219Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 24,
@@ -604,10 +604,10 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 488,
-    "uniqueCandidates": 474,
+    "totalCandidates": 490,
+    "uniqueCandidates": 472,
     "distinctCandidates": 481,
-    "duplicateClusters": 7,
+    "duplicateClusters": 9,
     "topHealthySources": [
       {
         "sourceKey": "meta-instagram",
@@ -618,8 +618,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 62,
-        "totalDeals": 3
+        "healthScore": 64,
+        "totalDeals": 5
       },
       {
         "sourceKey": "gastro2",
@@ -648,6 +648,12 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "missionFitScore": 66,
+        "totalDeals": 5
+      },
+      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "missionFitScore": 57,
@@ -664,12 +670,6 @@
         "sourceLabel": "jö Bonus Club",
         "missionFitScore": 55,
         "totalDeals": 9
-      },
-      {
-        "sourceKey": "instagram-verified",
-        "sourceLabel": "Instagram",
-        "missionFitScore": 50,
-        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
@@ -717,9 +717,15 @@
         "totalDeals": 1
       },
       {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 67,
+        "totalDeals": 5
+      },
+      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "precisionScore": 68,
+        "precisionScore": 67,
         "totalDeals": 90
       },
       {
@@ -727,12 +733,6 @@
         "sourceLabel": "TikTok Browser",
         "precisionScore": 64,
         "totalDeals": 2
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 63,
-        "totalDeals": 3
       },
       {
         "sourceKey": "vienna-websites",
@@ -745,8 +745,14 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 67,
+        "sourceWeightScore": 66,
         "totalDeals": 90
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 55,
+        "totalDeals": 5
       },
       {
         "sourceKey": "tiktok",
@@ -759,12 +765,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 52,
         "totalDeals": 83
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 48,
-        "totalDeals": 3
       },
       {
         "sourceKey": "firecrawl4",
@@ -859,9 +859,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 90,
-      "uniqueDeals": 85,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
+      "uniqueDeals": 83,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 12,
       "fresh7dCount": 80,
       "viennaCount": 75,
@@ -903,7 +903,7 @@
         "observedPublic": 8
       },
       "uniqueRate": 0.9,
-      "duplicateRate": 0,
+      "duplicateRate": 0.1,
       "fresh1dRate": 0.1,
       "fresh7dRate": 0.9,
       "viennaRate": 0.8,
@@ -965,91 +965,95 @@
       "healthScore": 68,
       "missionFitScore": 56,
       "coverageScore": 80,
-      "precisionScore": 68,
-      "sourceWeightScore": 67
+      "precisionScore": 67,
+      "sourceWeightScore": 66
     },
     {
       "sourceKey": "wien-combined",
       "file": "deals-pending-wien-combined.json",
       "inventoryAvailable": true,
       "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 3,
+      "totalDeals": 5,
       "uniqueDeals": 2,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 2,
-      "viennaCount": 3,
-      "foodDrinkCount": 2,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 3,
+      "fresh7dCount": 5,
+      "viennaCount": 4,
+      "foodDrinkCount": 5,
       "promoCount": 1,
       "missingUrlCount": 0,
       "sampleTitles": [
-        "🥙 Hühnerkebab + Getränk deiner Wahl um nur 6,50 €",
-        "📍 Wirtshaus zum dritten Tage x X-MAK Weihnachtsmarkt MAK-Garten, Stubenring 5, 1010 Wien 📅 18.–20. Dezember 2026 🕐 13–20 Uhr 🎟️ Eintritt",
-        "👑 MONDAY SPECIAL عند AL King!"
+        "👀🤭 Für nur 9.9 € bekommst du bei uns ein ganzes Mittagsmenü!",
+        "Angebot für Schüler*innen & Student*innen‼️ 🥙 Hühner-Kebap Sandwich: 5,50 € 🥤 + Ayran oder Pepsi: 6,10 € Kommt vorbei und gönnt euch!😋 An",
+        "20 % Rabatt auf ausgewählte Gerichte"
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-20T12:47:13.281Z",
-        "finishedAt": "2026-12-20T12:47:56.412Z",
-        "observedAt": "2026-12-20T12:47:56.412Z",
+        "startedAt": "2026-12-20T21:53:41.935Z",
+        "finishedAt": "2026-12-20T21:54:57.994Z",
+        "observedAt": "2026-12-20T21:54:57.994Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-wien-combined.json",
         "counts": {
-          "rawCandidates": 12,
-          "normalizedCandidates": 0,
-          "verifiedCandidates": 0,
+          "rawCandidates": 47,
+          "normalizedCandidates": 3,
+          "verifiedCandidates": 3,
           "previousDeals": 0,
-          "acceptedDeals": 0,
-          "rejectedDeals": 12,
-          "retained": 3
+          "acceptedDeals": 3,
+          "rejectedDeals": 46,
+          "retained": 2
         },
-        "durationMs": 43131,
+        "durationMs": 76059,
         "rejectedByReason": {
-          "no-concrete-offer": 9,
-          "alcohol-offer": 2,
+          "no-concrete-offer": 35,
+          "general-recommendation": 3,
+          "missing-vienna-evidence": 1,
+          "regular-priced-activity": 1,
+          "excluded-promotion-type": 2,
+          "alcohol-offer": 3,
           "weak-food-offer": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-20T12:47:56.412Z"
+        "lastSuccessfulAt": "2026-12-20T21:54:57.994Z"
       },
       "latestRunYield": {
-        "scope": "collector-output",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": 1,
         "confirmedApproved": 0,
         "observedPublic": 0
       },
-      "uniqueRate": 0.7,
-      "duplicateRate": 0.3,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.7,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.3,
+      "uniqueRate": 0.4,
+      "duplicateRate": 0.6,
+      "fresh1dRate": 0.6,
+      "fresh7dRate": 1,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 1,
+      "promoRate": 0.2,
       "missingUrlRate": 0,
-      "averageQualityScore": 88,
+      "averageQualityScore": 84,
       "topCategories": [
         {
           "value": "essen",
-          "count": 2
+          "count": 4
         },
         {
-          "value": "shopping",
+          "value": "kaffee",
           "count": 1
         }
       ],
       "topTypes": [
         {
           "value": "rabatt",
-          "count": 2
+          "count": 4
         },
         {
           "value": "gratis",
@@ -1057,15 +1061,14 @@
         }
       ],
       "issues": [
-        "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
-        "wenige Deals sind frischer als 1 Tag",
-        "wenige klare Gratis-/Promo-Signale"
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 62,
-      "missionFitScore": 48,
-      "coverageScore": 12,
-      "precisionScore": 63,
-      "sourceWeightScore": 48
+      "healthScore": 64,
+      "missionFitScore": 66,
+      "coverageScore": 15,
+      "precisionScore": 67,
+      "sourceWeightScore": 55
     },
     {
       "sourceKey": "gastro2",
@@ -2016,7 +2019,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 25,
+      "coverageScore": 26,
       "precisionScore": 36,
       "sourceWeightScore": 28
     },
