@@ -5,6 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { maintainFeedFile, maintainDeals, protectedFields, assessAutomaticExpiry, sourceTexts } from './automatic-deal-maintenance.mjs';
 import { hasReviewedOfferPeriod, hasReviewExpiry } from '../scraper/offer-period-fields.js';
 import { parseExpiryShape } from '../scraper/expiry-utils.js';
+import { decodeInstagramShortcodeDate } from '../scraper/deal-evidence-utils.js';
+import { readApprovedExpiryEvidence } from './approved-expiry-evidence.mjs';
+import { hasContinuingOfferTiming } from './expiry-embedded-clock-range.mjs';
 import { resolveCommunityYearlessDate } from '../scraper/community-review-utils.js';
 import { assessLiveDealDuplicates } from './live-deal-duplicates.mjs';
 import { auditLiveDealSourceConsistency } from './live-deal-source-consistency.mjs';
@@ -86,10 +89,117 @@ const offerReadAt = assessment => Date.parse(assessment?.provenance?.checkedAt |
 // confirmed expiry. Never promote an inferred deadline or a review TTL.
 const elapsedReview = 'reviewed-public-period-elapsed';
 const viennaDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', dateStyle: 'short' });
-function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, maintenancePolicy }) {
+// An archived receipt can confirm the period that was *published*. It is
+// never a current page read or permission to change the offer's terms.
+const localDate = (d, m, y) => [y, m.padStart(2, '0'), d.padStart(2, '0')].join('-');
+const foldCalendar = value => clean(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/ß/g, 'ss');
+function merchantCalendar(deal, latest, now, start, end) {
+  const caption = clean(deal.metaGraphCaption);
+  const post = decodeInstagramShortcodeDate(deal.url);
+  const verified = Date.parse(deal.metaGraphVerifiedAt);
+  const owner = deal.ownerUsername;
+  const locationOnly = deal.metaGraphAccepted === false && deal.metaGraphRejection === 'missing-vienna-evidence';
+  if (!caption || !post || !/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reels?)\/[\w-]+\/?$/.test(deal.url)
+    || [deal.evidencePostUrl, deal.evidence?.originalPost?.url, deal.postVerification?.originalPostUrl]
+      .some(url => url && url !== deal.url)
+    || deal.evidence?.username && deal.evidence.username !== owner
+    || deal.evidence?.mediaId && deal.evidence.mediaId !== deal.metaGraphMediaId
+    || deal.postCaption && clean(deal.postCaption) !== caption
+    || deal.sourceAccountType !== 'merchant' || !owner || owner !== deal.merchantUsername
+    || deal.metaGraphVerified !== true || deal.metaGraphIsRepost !== false
+    || !/^\d{10,}$/.test(deal.metaGraphMediaId || '')
+    || !locationOnly && (deal.metaGraphAccepted !== true || deal.metaGraphRejection)
+    || !['url.instagramShortcode', 'instagram-graph-timestamp'].includes(deal.sourcePublishedAtSource)
+    || !(Math.abs(Date.parse(deal.sourcePublishedAt) - +post) <= 60000 && +post <= verified && verified <= +now
+      && +post <= Date.parse(deal.approvedAt))
+    || viennaDay.format(post) > end || Date.parse(end) - Date.parse(viennaDay.format(post)) > 14 * 86400000
+    || [deal, deal.evidence, deal.evidence?.originalPost, latest].some(row => row &&
+      (row.isRepost || row.isReshare || row.repost || row.reshare || row.isOriginal === false || row.resharedFrom || row.repostedFrom))
+    || latest && (latest.url !== deal.url || latest.mediaId !== deal.metaGraphMediaId
+      || latest.ownerUsername !== owner || latest.sourceAccountType !== 'merchant' || latest.isRepost !== false
+      || latest.graphAccepted !== true || latest.blockingReason || latest.graphRejection
+      || latest.sourcePublishedAtSource !== 'instagram-graph-timestamp'
+      || !(verified <= Date.parse(latest.verifiedAt) && Date.parse(latest.verifiedAt) <= +now)
+      || !(Math.abs(Date.parse(latest.sourcePublishedAt) - +post) <= 60000)
+      || clean(latest.caption) !== caption || clean(latest.ocrText) !== clean(deal.metaGraphOcrText))) return null;
+
+  const receipt = readApprovedExpiryEvidence(deal, { now });
+  if (deal.approvedExpiryEvidence && (!receipt || receipt.sourceText !== caption || receipt.sourceUrl !== deal.url)) return null;
+  const text = foldCalendar(caption);
+  const shape = parseExpiryShape(caption, { now: post, referenceDate: post });
+  if (start) {
+    if (!receipt || locationOnly || deal.id !== 'meta-ig-' + deal.metaGraphMediaId
+      || shape.kind !== 'range' || shape.validFrom !== start || shape.validUntil !== end
+      || !/\b(?:gultig|gueltig|aktion|angebot)\s+(?:von|vom)\s*:?\s*\d{1,2}\.\d{1,2}\.20\d{2}\s*[-–—]\s*\d{1,2}\.\d{1,2}\.20\d{2}\b/.test(text)) return null;
+    return { kind: 'merchant-explicit-range', text: caption };
+  }
+  // An incidental "am" or a launch date is insufficient. Require an event
+  // day in the original post, the approved card and a second captured copy.
+  const day = text.match(/\bam\s+(\d{1,2})\.(\d{1,2})\.(20\d{2})\b/);
+  const benefit = /\b\d+\s*\+\s*\d+\b|\b(?:gratis|kostenlos|rabatt|gutschein)\b/i;
+  if (!deal.validOn || !day || localDate(...day.slice(1)) !== end || shape.kind !== 'single' || shape.validOn !== end
+    || !receipt && !clean(deal.evidence?.offerDateSignal).includes(caption)
+    || !benefit.test(caption) || !benefit.test(deal.title)
+    || !/\b(?:ab|um)\s+\d{1,2}(?::\d\d)?\s*uhr\b/.test(text)
+    || /\b(?:start\w*|beginn\w*|eroffnung|eroeffnung|launch|gepostet|veroffentlicht)\b|\bab\s+(?:dem\s+)?\d+\./.test(text)) return null;
+  return { kind: 'merchant-dated-event', text: caption };
+}
+
+function carrierCalendar(deal, row, latest, now, end) {
+  // A weekly redemption allowance does not extend a fixed travel window.
+  // Use only the original provider's intact verified record for this URL.
+  const evidence = deal.evidence;
+  const checked = Date.parse(row?.checkedAt);
+  if (deal.expiryKind !== 'end' || deal.expirySource !== 'deal.structured' || deal.expiresOriginal !== end
+    || deal.carrierProvider !== 'drei-plus' || evidence?.type !== 'official-carrier-benefit' || evidence.provider !== 'drei-plus'
+    || evidence.sourceUrl !== deal.url || !/^https:\/\/www\.drei\.at\/de\/dreiplus\/ersparnisse\/[a-z0-9-]+\/$/.test(deal.url)
+    || row?.url !== deal.url || row.brand !== deal.brand || row.status !== 'verified' || row.blockingReason || row.parserVersion !== 3
+    || row.sourceKind !== 'official-page-paragraphs' || typeof row.text !== 'string' || row.text.length > 16000
+    || createHash('sha256').update(row.text).digest('hex') !== row.hash
+    || !(Date.parse(deal.approvedAt) <= checked && checked <= +now)
+    || Date.parse(end) - Date.parse(viennaDay.format(checked)) > 7 * 86400000
+    || latest && (latest.blockingReason || latest.officialText !== row.text || latest.sourceUrl !== deal.url)) return null;
+  const travel = foldCalendar(row.text).match(/\bgultig fur (?:fahrten|reisen) bis (?:inkl\.?|inklusive|einschliesslich)\s+(\d{1,2})\.(\d{1,2})\.(20\d{2})\b/);
+  if (!travel || localDate(...travel.slice(1)) !== end) return null;
+  return { kind: 'carrier-fixed-travel-period', text: row.text, checkedAt: row.checkedAt };
+}
+
+function publishedCalendarHold(deal, { source, latest, cache, edits, now, start, end, literal, options }) {
+  if (!source || !['consistent', 'review'].includes(source.status) || source.issues?.length
+    || source.status === 'review' && !['independent-bound-source-unavailable', 'current-source-not-bound-or-not-fresh'].includes(source.reason)
+    || deal.expiresSource !== 'text' || deal.expiresPrecision !== 'day'
+    || deal.validity.finalUrl !== deal.url || deal.validity.urlStatus !== 'HTTP 200'
+    || [...protectedFields(deal, edits)].some(periodField)
+    || ![end, deal.expires, end.split('-').reverse().join('.')].includes(literal)) return null;
+  const proof = deal.expiryKind === 'end' ? carrierCalendar(deal, cache?.entries?.[deal.url], latest, now, end)
+    : merchantCalendar(deal, latest, now, start, end);
+  if (!proof) return null;
+  const copy = parseExpiryShape(deal.description || '', options);
+  if ((copy.validUntil || copy.validOn) !== end || copy.validFrom && copy.validFrom !== start) return null;
+  for (const value of [proof.text, deal.metaGraphOcrText, deal.title, deal.description, deal.redemptionConditions].filter(Boolean)) {
+    const text = foldCalendar(value);
+    if (hasContinuingOfferTiming(text)
+      || /\b(?:verlangert|verlaengert|verlangerung|extended|weiterhin|fortgesetzt|bis auf weiteres|am nachsten tag|uber mitternacht|voraussichtlich|unbefristet|dauerhaft|nicht (?:nur |mehr )?(?:am|bis|gultig)|gewinnspiel|teilnahmeschluss|ruckblick)\b/.test(text)
+      || deal.expiryKind !== 'end' && /\b(?:jed(?:e|en|es|er)|wochentlich|taglich|monatlich|jahrlich|weekly|every)\b/.test(text)) return null;
+    for (const [iso] of text.matchAll(/\b20\d{2}-\d{2}-\d{2}\b/g)) if (iso !== end && iso !== start) return null;
+    for (const [, d, m, y] of text.matchAll(/\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b/g)) {
+      const date = localDate(d, m, y);
+      if (date !== end && date !== start && !(proof.kind === 'carrier-fixed-travel-period' && date < end
+        && text.includes('von ' + d + '.' + m + '.' + y + ' bis'))) return null;
+    }
+    const shape = parseExpiryShape(value, options);
+    if ((shape.validOn || shape.validUntil) && (shape.validOn || shape.validUntil) !== end) return null;
+  }
+  return { reason: proof.kind, publicPeriodEnd: end, independentlyConfirmed: false, approvedAt: deal.approvedAt,
+    literalHash: hash(literal), sourceHash: hash(proof.text), ...(proof.checkedAt ? { checkedAt: proof.checkedAt } : {}) };
+}
+
+function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, maintenancePolicy, cache }) {
+  const reviewed = hasReviewedOfferPeriod(deal);
   if (assessment?.reason !== 'source-year-or-end-not-confirmed' || assessment.action !== 'retained'
-    || protectedOffer(deal, edits, maintenancePolicy) || !hasReviewedOfferPeriod(deal) || hasReviewExpiry(deal)
-    || deal.dateConfidence !== 'high' || deal.expiryEstimated || deal.expiresDetectedFromUrl
+    || protectedOffer(deal, edits, maintenancePolicy) || hasReviewExpiry(deal)
+    || deal.dateConfidence !== 'high' && (reviewed || deal.expiryKind !== 'single' || deal.dateConfidence !== 'medium')
+    || deal.expiryEstimated || deal.expiresDetectedFromUrl
     || deal.validityText || deal.end_date || deal.validity_date || deal.evidence?.offerTiming?.recurring
     || deal.flight || deal.metaGraphIsRepost || deal.metaGraphBlockingReason
     || !['single', 'range', 'end'].includes(deal.expiryKind)
@@ -104,7 +214,9 @@ function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, main
     || !(deal.expiryKind === 'single' ? deal.validOn && !deal.validUntil && !start
       : !deal.validOn && (deal.expiryKind === 'range' ? start && start <= end : !start))
     || ![end, end + 'T23:59:59.999Z'].includes(deal.expires)
-    || viennaDay.format(now) <= end || +now <= Date.parse(deal.expires)) return null;
+    // Day-precision provider dates end at the Vienna calendar boundary.
+    // Preserve the timestamp guard on explicitly reviewed owner periods.
+    || viennaDay.format(now) <= end || reviewed && +now <= Date.parse(deal.expires)) return null;
   const lifecycle = deal.pipelineLifecycle, approved = Date.parse(deal.approvedAt);
   const published = Date.parse(lifecycle?.publishedAt), decision = Date.parse(lifecycle?.manualDecisionAt);
   if (lifecycle?.stage !== 'published' || lifecycle.manualDecision !== 'approved'
@@ -119,6 +231,7 @@ function reviewedPeriodHold(deal, { now, assessment, source, latest, edits, main
       periodField(key) && !['expiresOriginal', 'expiryDisplayText'].includes(key))) return null;
   const review = deal.communityDateReview;
   const options = { now: new Date(approved), referenceDate: new Date(approved) };
+  if (!reviewed) return publishedCalendarHold(deal, { source, latest, cache, edits, now, start, end, literal, options });
   if (review || deal.originSource === 'community-submission' || deal.id.startsWith('community:')) {
     if (!deal.submissionId || deal.id !== 'community:' + deal.submissionId || deal.originSource !== 'community-submission'
       || !review || typeof review.yearAnchoredToSubmission !== 'boolean' || review.literal !== literal
@@ -376,7 +489,7 @@ export async function runLiveDealIntegrity({ root = process.cwd(), now = new Dat
     let remaining = Math.min(5, Math.max(0, Math.floor(Number(maintenancePolicy.maxNewHidesPerRun) || 0)));
     deals = deals.filter(deal => {
       const decision = reviewedPeriodHold(deal, { now, edits, maintenancePolicy, assessment: assessments.get(deal.id),
-        source: sources.get(deal.id), latest: sourceEvidence.get(deal.id) });
+        source: sources.get(deal.id), latest: sourceEvidence.get(deal.id), cache: maintenanceCache });
       if (!decision) return true;
       const replay = state.quarantined.some(row => row.id === deal.id && row.kind === elapsedReview
         && row.fingerprint === recoveryFingerprint(deal));

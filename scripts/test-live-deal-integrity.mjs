@@ -155,6 +155,113 @@ test('new public-period holds respect the configured cap and both disabling swit
   assert.equal((await runLiveDealIntegrity({ root, now: calendarNow })).deals.length, 2);
 });
 
+// Three distinct period proofs. Keep these fixtures independent of the rotating production feed.
+function datedOffers() {
+  const approved = (url, at, day, literal, source = 'deal.structured') => ({
+    url, approvedAt: at, pipelineLifecycle: { stage: 'published', manualDecision: 'approved',
+      manualDecisionAt: at, publishedAt: new Date(Date.parse(at) + 15000).toISOString() },
+    expires: day + 'T23:59:59.999Z', expiresSource: 'text', expiresOriginal: literal,
+    expiryDisplayText: literal, expirySource: source, dateConfidence: 'high', expiresPrecision: 'day',
+    validity: { status: 'ok', expiryDate: day, expirySource: source, reasons: [], urlStatus: 'HTTP 200', finalUrl: url },
+  });
+  const merchant = (owner, mediaId, published, verified, caption) => ({
+    ownerUsername: owner, merchantUsername: owner, sourceAccountType: 'merchant',
+    metaGraphMediaId: mediaId, metaGraphVerified: true, metaGraphIsRepost: false, metaGraphCaption: caption,
+    metaGraphVerifiedAt: verified, sourcePublishedAt: published, sourcePublishedAtSource: 'url.instagramShortcode',
+  });
+  const caption = 'Fischwoche bei Serina! Aktion gültig von: 16.12.2026 – 19.12.2026. Nur solange der Vorrat reicht! 1 kg Meeräsche für 2,99 €.';
+  const range = {
+    ...approved('https://www.instagram.com/p/DhAo7Cwx_0r/', '2026-12-16T20:47:10Z', '2026-12-19',
+      '2026-12-19T23:59:59.999Z', 'url.contentHints.title'),
+    ...merchant('serinawien12', '18196229761414721', '2026-12-16T12:48:17.000Z', '2026-12-16T17:24:53Z', caption),
+    id: 'meta-ig-18196229761414721', source: 'Instagram', brand: 'Serina', title: '1 kg Meeräsche für 2,99 €',
+    description: 'Vom 16. bis 19. Dezember 2026 kostet 1 kg Meeräsche bei Serina 2,99 €.',
+    evidence: { mediaId: '18196229761414721', username: 'serinawien12' }, metaGraphAccepted: true,
+    expiryKind: 'range', validFrom: '2026-12-16', validUntil: '2026-12-19', liveEditedFields: ['photoUrl'],
+  };
+  range.approvedExpiryEvidence = captureApprovedExpiryEvidence(range, { sourceText: caption,
+    verifiedAt: '2026-12-16T20:47:22Z', now: new Date('2026-12-16T20:47:25Z') });
+  assert.ok(range.approvedExpiryEvidence);
+  const graph = { url: range.url, mediaId: range.metaGraphMediaId, ownerUsername: range.ownerUsername,
+    sourceAccountType: 'merchant', isRepost: false, graphAccepted: true, caption, ocrText: '',
+    sourcePublishedAt: '2026-12-16T12:48:35.000Z', sourcePublishedAtSource: 'instagram-graph-timestamp',
+    verifiedAt: '2026-12-17T15:49:28Z' };
+  const event = 'Der Weihnachtstruck macht Halt bei DerMann. Am 18.12.2026 erleuchtet er ab 16:00 Uhr unsere Filiale. Mit dabei: Topfen- und Nougatbällchen mit 4+1 Aktion.';
+  const single = {
+    ...approved('https://www.instagram.com/reel/Dgkzm5FifCv/', '2026-12-08T19:40:08Z', '2026-12-18', '18.12.2026'),
+    ...merchant('baeckereidermann', '18438857422149681', '2026-12-05T17:22:55.000Z', '2026-12-08T18:55:36Z', event),
+    id: 'instagram-ai-611b93513908', source: 'Instagram AI Agent', brand: 'Bäckerei DerMann',
+    title: '4+1 auf Topfen- und Nougatbällchen', description: 'Am 18. Dezember 2026 ab 16 Uhr hält der Weihnachtstruck bei DerMann.',
+    metaGraphAccepted: false, metaGraphRejection: 'missing-vienna-evidence', evidence: { offerDateSignal: 'DerMann: ' + event },
+    expiryKind: 'single', validOn: '2026-12-18', dateConfidence: 'medium', liveEditedFields: ['description', 'photoUrl'],
+  };
+  const url = 'https://www.drei.at/de/dreiplus/ersparnisse/flixbus/';
+  const travel = {
+    ...approved(url, '2026-11-02T19:25:41Z', '2026-12-18', '2026-12-18'),
+    id: 'benefit-drei-plus-bc992fd55c290e1f', source: 'Drei Plus', originSource: 'member-benefits-scraper',
+    carrierProvider: 'drei-plus', brand: 'FlixBus', title: 'Drei-Handyvertrag: 10 % Rabatt in der FlixBus-App',
+    description: 'Mit Drei-Handyvertrag sparst du 10 % auf Fahrten vom 7.1. bis einschließlich 18.12.2026. Einmal pro Woche.',
+    evidence: { type: 'official-carrier-benefit', provider: 'drei-plus', sourceUrl: url },
+    expiryKind: 'end', validUntil: '2026-12-18', liveEditedFields: ['title', 'description', 'url'],
+  };
+  const text = 'Drei Plus/ FlixBus 10 % Rabatt über die FlixBus-App. Einmal wöchentlich einlösbar. Gültig für Fahrten bis inkl. 18.12.2026. Der Code ist gültig für den Reisezeitraum von 7.1.2026 bis inkl. 18.12.2026.';
+  const cache = { url, text, brand: travel.brand, parserVersion: 3, sourceKind: 'official-page-paragraphs',
+    status: 'verified', checkedAt: '2026-12-16T19:50:16.601Z', hash: createHash('sha256').update(text).digest('hex') };
+  return { range, graph, single, travel, cache };
+}
+
+test('approved merchant periods stay through their last day and are recoverably held after it without a fresh read', async t => {
+  const { range, graph, single, travel, cache } = datedOffers();
+  const other = { id: 'other', title: 'Other offer', brand: 'Other merchant' };
+  const deals = [range, single, travel, other], root = fixture(t, deals);
+  write(root, 'docs/instagram-graph-post-evidence.json', { posts: [graph] });
+  write(root, 'reviews/maintenance-source-evidence.json', { entries: { [travel.url]: cache } });
+  for (const [at, expected] of [['2026-12-18T22:59:59.999Z', deals], ['2026-12-18T23:00:00Z', [range, other]],
+    ['2026-12-19T22:59:59.999Z', [range, other]], ['2026-12-19T23:00:00Z', [other]]]) {
+    const preview = await runLiveDealIntegrity({ root, now: new Date(at), apply: false });
+    assert.deepEqual(preview.deals.map(d => d.id), expected.map(d => d.id), at);
+  }
+  const clock = new Date('2026-12-20T00:00:00Z');
+  for (let run = 0; run < 2; run++) {
+    if (run) write(root, 'docs/deals.json', { deals });
+    const result = await runLiveDealIntegrity({ root, now: clock });
+    assert.deepEqual(result.deals, [other]);
+    assert.equal(result.report.expired.length, 0);
+    assert.equal(result.report.providerRequests + result.report.modelRequests, 0);
+    assert.equal(read(root, INTEGRITY_STATUS).reviewedPeriodsQuarantined, 3);
+    assert.deepEqual(result.state.quarantined.map(row => row.originalDeal.id), [range.id, single.id, travel.id]);
+  }
+});
+
+test('elapsed merchant periods need matching source, approval, calendar and owner evidence', async t => {
+  const { range, graph, single, travel, cache } = datedOffers(), root = fixture(t, []);
+  const clock = new Date('2026-12-20T12:00:00Z');
+  const extended = cache.text + ' Für Reisen bis 31.12.2026.';
+  for (const [deal, patch, latest, cached, edit] of [
+    [range, { approvedExpiryEvidence: undefined }], [range, {}, { mediaId: '99999999999999999' }],
+    [range, {}, { caption: graph.caption + ' Verlängert bis 23.12.2026.' }], [range, {}, { blockingReason: 'unavailable' }],
+    [range, {}, { ownerUsername: 'other' }], [range, { expiryEstimated: true }],
+    [range, { expiresSource: 'review-ttl' }], [range, { metaGraphIsRepost: true }],
+    [single, { evidence: {} }], [single, { metaGraphBlockingReason: 'unavailable' }],
+    [single, { title: 'Backwaren für alle' }], [single, { description: 'Aktion auch am 21. Dezember 2026.' }],
+    [single, { expiryEstimated: true }], [single, { liveEditedFields: ['validOn'] }],
+    [single, { expiresPrecision: 'minute' }], [single, { metaGraphRejection: 'invalid-source' }],
+    [single, { description: single.description + ' Jetzt jeden Freitag.' }],
+    [travel, {}, {}, { status: 'unavailable' }], [travel, {}, {}, { hash: 'changed' }],
+    [travel, {}, {}, { url: travel.url + 'other' }], [travel, { description: '10 % Rabatt auf Fahrten.' }],
+    [travel, {}, {}, { checkedAt: '2026-11-03T19:50:00Z' }], [travel, {}, {}, { blockingReason: 'provider-hold' }],
+    [travel, {}, {}, { text: extended, hash: createHash('sha256').update(extended).digest('hex') }],
+    [travel, {}, {}, {}, { validUntil: '2026-12-31' }], [travel, {}, {}, {}, { forceKeep: true }],
+  ]) {
+    write(root, 'docs/deals.json', { deals: [{ ...deal, ...patch }] });
+    write(root, 'docs/live-deal-edits.json', { edits: edit ? [{ dealId: deal.id, ...edit }] : [] });
+    write(root, 'docs/instagram-graph-post-evidence.json', { posts: [{ ...graph, ...latest }] });
+    write(root, 'reviews/maintenance-source-evidence.json', { entries: { [travel.url]: { ...cache, ...cached } } });
+    const result = await runLiveDealIntegrity({ root, now: clock, apply: false });
+    assert.equal(result.deals.length, 1, JSON.stringify({ id: deal.id, patch, latest, cached, edit }));
+  }
+});
+
 test('positive title contradiction is quarantined with recoverable evidence and explicit owner keep is preserved', async t => {
   const bad = offer('wrong-free', { conflict: true }), kept = offer('owner-kept', { conflict: true });
   const root = fixture(t, [bad, kept], [{ dealId: ' owner-kept ', forceKeep: true }]);
