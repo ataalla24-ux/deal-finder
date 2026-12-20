@@ -17,8 +17,8 @@ function assertMealPayload(payload, meal) {
   assert.equal(payload.dealId, 'pizza');
   assert.equal(Number(payload.expiresAt), meal.expires);
   const alert = payload.aps?.alert ?? payload;
-  assert.equal(alert.title, 'Essen in der Nähe');
-  assert.equal(alert.body, 'Heute: 1+1 Pizza');
+  assert.equal(alert.title, '🍕 1+1 Pizza');
+  assert.equal(alert.body, 'Heute in der Nähe');
   assert.doesNotMatch(JSON.stringify(payload), /first_meal|trial|places|subscription|nearby/i);
 }
 

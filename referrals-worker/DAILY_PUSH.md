@@ -8,7 +8,8 @@ No new scheduler, API key, paid generation or broadcast endpoint is required.
 
 | Client and choice | Eligible plans | Window in Vienna | Content |
 | --- | --- | --- | --- |
-| Policy 5, daily consent 3, no profile | Free, Pro, Plus | Daily 09:00–10:00 | One public highlight, preferred district if available, or eligible Pro daily deal |
+| Policy 5, daily consent 3, adaptiveTiming, no profile | Free, Pro, Plus | By occasion, see below | One regular tip at most, including any morning selection or Sunday recap |
+| Policy 5, daily consent 3, neither profile nor timing capability | Free, Pro, Plus | Daily 09:00–10:00 | One public highlight, preferred district if available, or eligible Pro daily deal |
 | Policy 5, daily consent 3, enabled profile | Pro, Plus | Within the chosen Vienna hours | One matching deal or event replaces both morning paths |
 | Same profile with extra enabled | Pro, Plus | Same hours | At most one additional, newly published match after an accepted regular send |
 | Policy 4, explicit marketing consent 3 | Free, Pro, Plus | Daily 09:00–10:00 | Up to one daily tip, including an eligible Pro daily deal |
@@ -27,6 +28,35 @@ Both morning paths share one installation and calendar day claim. An actual
 or uncertain morning send blocks the evening slot. Two digest or one-time
 concert sends since Monday also block an evening send. Saved deal reminders,
 trial reminders, email and referral events have separate controls.
+
+## Adaptive timing
+
+Only a policy 5 registration explicitly sending `adaptiveTiming: true` with
+daily consent can enter the new windows. Updating a client refreshes its
+registration while retaining the user's choices. Other clients keep their
+existing windows. A single relevant emoji introduces the actual offer
+or occasion, with the merchant and verified terms in the message.
+The same templates serve APNs and FCM in German and English.
+
+| Occasion | Vienna window, end excluded |
+| --- | --- |
+| Breakfast or coffee | 08:30–09:00 |
+| Lunch | 10:30–11:30 |
+| Dinner | 16:30–18:00 |
+| Sunday public recap, up to three current offers in one notification | 18:00–19:00 |
+
+All-day food alternates between lunch and dinner. Events use an earlier
+window for an earlier start. The explicit Pro daily selection retains
+09:00–10:00. Eligible first-day trial tips can also use this window.
+A personal profile takes precedence within its selected hours. Extra
+matches still require the separate opt-in and publication freshness checks.
+The recap replaces a regular public tip on Sunday and never adds another.
+Saved reminders and legacy digests remain separate.
+
+Existing periodic checks process pages of up to 20 installations. Actual
+delivery is not scheduled to the minute. The provider expiry is no later
+than the current hour boundary, the window end or an applicable trial limit.
+A window with no eligible deal may pass without a notification.
 
 ## Policy 5 preferences and selection
 
@@ -91,7 +121,7 @@ The trial hint enables no additional delivery. The profile's independent
 extra opt-in is unchanged. The primary claim and history prevent a second
 trial tip for the same installation, including after an unknown result.
 
-The standard 09:00–10:00 window and personally selected hours still apply.
+The applicable client windows and personally selected hours still apply.
 The trial tip expires at the earlier of the hour boundary and 24 hours after
 purchase. If no eligible tick falls in the remaining time or the day's
 primary slot was used, a trial tip might never be sent.
@@ -134,8 +164,8 @@ Campaign selections are persisted and revalidated for each batch of up to
 20 recipients. SQLite claims precede network calls. Unknown results do not
 trigger a blind retry. APNs and FCM acceptance alone cannot establish
 on-screen display. FCM uses data-only messages. The daily_tip payload carries
-the exact dealId, Vienna day and an expiresAt value in milliseconds ending at
-10:00 Vienna. Existing apps require an update to offer the daily choice.
+the exact dealId, Vienna day and an expiresAt value in milliseconds.
+Older daily clients keep their 10:00 Vienna cutoff.
 
 ## Verification
 

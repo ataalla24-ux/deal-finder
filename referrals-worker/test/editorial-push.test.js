@@ -46,7 +46,8 @@ test('verified hours allow an offer for later today and the actual closing time 
   const c = pick(fixture, 'daily_tip_pro');
   assert.equal(c.kind, 'daily');
   assert.equal(c.expires, Date.parse('2026-12-14T09:00:00Z'));
-  assert.match(campaignMessage(c).body, /10 € Rabatt ab 50 € Konsumation · Ganesha Restaurant · 12:00–22:00/);
+  assert.deepEqual(campaignMessage(c), { title: '🍽️ 10 € Rabatt ab 50 € Konsumation',
+    body: 'Dein Deal des Tages · Ganesha Restaurant · 12:00–22:00' });
   const closed = Date.parse('2026-12-14T21:00:00Z');
   assert.equal(pick(fixture, 'daily_deal', [], closed), null);
   assert.equal(pick(fixture, 'daily_tip_pro', [], closed).kind, 'tip');
@@ -91,8 +92,8 @@ test('a later weekday is named correctly instead of promising redemption today',
   const raw = { ...fixture, feed: { ...fixture.feed, deals: [pizza] }, weekly: { ...weekly, title: pizza.title } };
   const c = pick(raw);
   assert.equal(c.redeemDay, '2026-12-17');
-  assert.match(campaignMessage(c).body, /^Donnerstag:/);
-  assert.match(campaignMessage(c, 'en').body, /^Thursday:/);
+  assert.match(campaignMessage(c).body, /^Donnerstag · /);
+  assert.match(campaignMessage(c, 'en').body, /^Thursday · /);
   assert.equal(pick({ ...raw, weekly: null }), null);
   assert.equal(pick({ ...raw, feed: { ...raw.feed, deals: [{ ...pizza, validUntil: '2026-12-16' }] } }), null);
 });

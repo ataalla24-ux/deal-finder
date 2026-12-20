@@ -92,14 +92,14 @@ export function withAlertPreferences(device, body, now) {
   if (device.policyVersion !== 5 || !device.enabled || !device.marketingEnabled || device.consentVersion !== 3) return device;
   const pro = ['pro', 'plus'].includes(device.plan);
   const district = body.highlightDistrict;
-  let preferences = {};
+  const preferences = body.adaptiveTiming === true ? { adaptiveTiming: true } : {};
   if (body.personalAlerts != null && pro) {
     const personalAlerts = profile(body.personalAlerts, now);
     if (!personalAlerts) return { ...device, enabled: false, dailyEnabled: false, marketingEnabled: false,
       consentVersion: 0, consentAt: null };
-    preferences = { personalAlerts };
+    preferences.personalAlerts = personalAlerts;
   } else if (Number.isInteger(district) && district >= 1 && district <= 23) {
-    preferences = { highlightDistrict: district };
+    preferences.highlightDistrict = district;
   }
   // The client supplies a store purchase time solely for the next regular
   // selection. It cannot grant an entitlement, consent or an extra slot.

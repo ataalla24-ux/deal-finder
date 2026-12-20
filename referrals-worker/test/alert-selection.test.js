@@ -68,7 +68,7 @@ test('current high-confidence concert is eligible today before its start, legacy
   assert.equal(pick(raw, profile).deal.title, concert.title);
   assert.equal(pick(raw, { ...profile, plan: 'plus' }).category, 'events');
   assert.equal(pick(raw, personal({ categories: ['food'] })), null);
-  for (const description of ['Konzert ab 17:00 Uhr', 'Gültigkeit: am 16.12 um 17:00', 'Beginn 17 Uhr', '17.00 Uhr', '17:00–18:00 Uhr']) {
+  for (const description of ['Konzert ab 17:00 Uhr', 'Gültigkeit: am 16.12 um 17:00', 'Beginn 17 Uhr', '17.00 Uhr', '17:00–18:00 Uhr', '17–21 Uhr', 'von 17 bis 21 Uhr', '17.00–21.00 Uhr']) {
     const event = source([{ ...concert, description }]);
     assert.ok(pick(event, profile, [], Date.parse(day + 'T15:59:59Z')), description);
     assert.equal(pick(event, profile, [], Date.parse(day + 'T16:00:00Z')), null, description);

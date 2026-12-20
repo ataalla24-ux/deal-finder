@@ -57,13 +57,13 @@ test('reject invalid profiles rather than broadening a filter or accepting preci
 test('localized marketing copy preserves offer and omits personal settings, exact location and unsupported proximity', () => {
   const d = { title:'Eintritt frei um 19 Uhr', brand:'Musikverein' };
   const c = { profileId:profile.id, deal:d, category:'events', type:'personal_tip' };
-  assert.deepEqual(campaignMessage(c), {title:'Dein Event-Tipp', body:'Heute: Eintritt frei um 19 Uhr · Musikverein'});
+  assert.deepEqual(campaignMessage(c), {title:'🎟️ Dein Event-Tipp', body:'Eintritt frei um 19 Uhr · Musikverein'});
   assert.match(campaignMessage({...c, nearby:true},'en').title,/nearby/i);
   assert.doesNotMatch(JSON.stringify(campaignMessage(c,'en')),/Nearby|48\.214|95530e99|16\.362/);
   for (const language of ['de', 'en']) for (const nearby of [false,true]) for (const category of ['events','food']) {
     assert.ok(campaignMessage({...c, nearby, category},language).title.length <= 22);
   }
-  assert.equal(campaignMessage({kind:'highlight', type:'daily_tip',deal:d}).title, 'Dein Wien-Highlight');
+  assert.equal(campaignMessage({kind:'highlight', type:'daily_tip',deal:d}).title, '🎟️ Eintritt frei um 19 Uhr');
 });
 
 test('APNs simulator tokens can exceed 32 bytes without admitting them to production', () => {
@@ -105,8 +105,8 @@ test('trial hint is scoped to the first 24 hours of policy 5 daily consent on Pr
 test('first meal message gives the actual offer without trial, billing or location data', () => {
   const c = { kind: 'first_meal', type: 'personal_tip', profileId: profile.id,
     deal: { title: '1+1 Pizza', brand: 'Pizzeria' } };
-  assert.deepEqual(campaignMessage(c), { title: 'Dein Essenstipp', body: 'Heute: 1+1 Pizza · Pizzeria' });
-  assert.equal(campaignMessage({ ...c, nearby: true }, 'en').title, 'Food nearby');
+  assert.deepEqual(campaignMessage(c), { title: '🍕 1+1 Pizza', body: 'Heute bei Pizzeria' });
+  assert.equal(campaignMessage({ ...c, nearby: true }, 'en').title, '🍕 Nearby today');
   for (const locale of ['de', 'en']) assert.doesNotMatch(JSON.stringify(campaignMessage(c, locale)),
     /trial|abo|pro( |be)|nearby|48\.214|95530e99/i);
 });

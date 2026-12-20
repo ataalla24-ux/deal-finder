@@ -1,3 +1,4 @@
+import { dealPushCopy } from './deal-push-copy.js';
 import { withAlertPreferences } from './alert-preferences.js';
 import { selectNativeDailyDeal } from '../../scraper/native-weekly-utils.js';
 import { discoveryRejection, foodDiscoveryPriority } from '../../scraper/deal-discovery-policy.js';
@@ -133,56 +134,7 @@ export function pickDigestDeals(feed, state, recentIds, now = Date.now(), type =
 }
 
 export function campaignMessage(campaign, language = 'de') {
-  const english = language === 'en';
-  if (campaign.kind === 'first_meal') {
-    const title = english ? (campaign.nearby ? 'Food nearby' : 'Your food pick')
-      : (campaign.nearby ? 'Essen in der Nähe' : 'Dein Essenstipp');
-    return { title, body: dailyMessage(campaign.deal, language, 'marketing_deal').body };
-  }
-  if (campaign.kind === 'highlight' || campaign.profileId) {
-    // Keep even the proximity variant compact enough for a phone banner.
-    let title = english ? 'Your Vienna highlight' : 'Dein Wien-Highlight';
-    if (campaign.profileId) {
-      const nearby = campaign.nearby;
-      if (campaign.category === 'events') {
-        title = english ? (nearby ? 'Events nearby' : 'Your event tip')
-          : (nearby ? 'Event-Tipp im Umkreis' : 'Dein Event-Tipp');
-      } else {
-        title = english ? (nearby ? 'Deal nearby' : 'A deal for you')
-          : (nearby ? 'Deal im Umkreis' : 'Ein Deal für dich');
-      }
-    }
-    return { title, body: dailyMessage(campaign.deal, language, 'marketing_deal').body };
-  }
-  if (campaign.kind === 'weekly') {
-    const later = campaign.redeemDay > campaign.day;
-    const label = later ? new Intl.DateTimeFormat(english ? 'en-GB' : 'de-AT', { weekday: 'long', timeZone: 'Europe/Vienna' })
-      .format(new Date(campaign.redeemDay + 'T12:00Z')) : '';
-    const { body } = dailyMessage(campaign.deal, language, 'marketing_deal');
-    return { title: english ? 'Your Vienna deal of the week' : 'Dein Wiener Deal der Woche',
-      body: later ? label + body.slice(body.indexOf(':')) : body };
-  }
-  if (campaign.type === 'daily_tip' && campaign.kind !== 'recap') {
-    const message = dailyMessage(campaign.deal, language, 'marketing_deal');
-    if (campaign.kind === 'ending') message.title = english ? 'Ends today in Vienna' : 'Heute letzter Tag in Wien';
-    return message;
-  }
-  if (!digestTypes.includes(campaign.type) && campaign.kind !== 'recap') return dailyMessage(campaign.deal, language, campaign.type);
-  const recap = campaign.type === 'weekly_digest' || campaign.kind === 'recap';
-  const title = recap ? (english ? 'Your Vienna weekly highlights' : 'Deine Wiener Wochen-Highlights')
-    : (english ? 'Discover new deals in Vienna' : 'Entdecke neue Angebote in Wien');
-  const offers = (campaign.deals || [campaign.deal]).map(d => {
-    const brand = String(d.brand || '').trim();
-    return `${String(d.title).trim()}${brand && brand.length <= 60 && !d.title.toLowerCase().includes(brand.toLowerCase()) ? ` (${brand})` : ''}`;
-  });
-  // Keep each offer intact: never truncate away a price qualifier or a condition.
-  const prefix = recap ? (english ? 'Still available: ' : 'Noch nutzbar: ') : '';
-  let body = prefix + offers[0];
-  for (const offer of offers.slice(1)) {
-    if (Array.from(`${body} · ${offer}`).length > 220) break;
-    body += ` · ${offer}`;
-  }
-  return { title, body };
+  return dealPushCopy(campaign, language, hours);
 }
 
 export function pushAudience(device, env, now = Date.now()) {
@@ -206,15 +158,7 @@ export function pushAudience(device, env, now = Date.now()) {
 }
 
 export function dailyMessage(deal, language = 'de', type = 'daily_deal') {
-  const title = type === 'marketing_deal'
-    ? (language === 'en' ? 'FreeFinder deal tip' : 'FreeFinder Deal-Tipp')
-    : (language === 'en' ? 'FreeFinder deal of the day' : 'FreeFinder Deal des Tages');
-  const text = String(deal.title).trim();
-  const merchant = String(deal.brand || '').trim();
-  const brand = merchant.length <= 60 ? merchant : '';
-  const body = `${language === 'en' ? 'Today' : 'Heute'}: ${text}${brand && !text.toLowerCase().includes(brand.toLowerCase()) ? ` · ${brand}` : ''}`;
-  const range = String(deal.expiryDisplayText || '').match(hours)?.[0];
-  return { title, body: range && !body.includes(range) ? body + ' · ' + range : body };
+  return campaignMessage({ deal, type }, language);
 }
 
 export function normalizePushRegistration(body, provider, now = Date.now()) {

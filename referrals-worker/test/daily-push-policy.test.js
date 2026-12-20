@@ -14,8 +14,8 @@ test('Vienna delivery hour follows DST and local date, not UTC or device timezon
 });
 test('verified current deal is selected with UTF-8-safe localized message', () => {
   assert.equal(pickDailyPush(feed, state, [], now).id, deal.id);
-  assert.deepEqual(dailyMessage(deal), { title: 'FreeFinder Deal des Tages', body: 'Heute: 1+1 Pizza gratis · Testrestaurant' });
-  assert.match(dailyMessage(deal, 'en').body, /^Today:/);
+  assert.deepEqual(dailyMessage(deal), { title: '🍕 1+1 Pizza gratis', body: 'Dein Deal des Tages · Testrestaurant' });
+  assert.deepEqual(dailyMessage(deal, 'en'), { title: '🍕 Pizza time?', body: 'Your deal of the day · 1+1 Pizza gratis · Testrestaurant' });
 });
 
 test('feed end-date classification is accepted only with an explicit current verified end date', () => {

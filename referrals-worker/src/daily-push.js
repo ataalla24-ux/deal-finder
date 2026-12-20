@@ -1,6 +1,7 @@
+import { timedWindow, timedChoices, personalChoices, tipDue, suitableForRecap, PRO_MORNING, RECAP } from './deal-tip-time.js';
 import { alertChoices, chooseAlert } from './alert-selection.js';
 import { acceptsPersonal } from './alert-preferences.js';
-import { campaignMessage, dailyMessage, dailyPushDecision, digestTypes, eligiblePushDeals, normalizePushRegistration, pickDailyPush, pushAudience, pushSlot, viennaClock } from './daily-push-policy.js';
+import { campaignMessage, dailyMessage, dailyPushDecision, digestTypes, eligiblePushDeals, normalizePushRegistration, pickDailyPush, pickDigestDeals, pushAudience, pushSlot, viennaClock } from './daily-push-policy.js';
 import { editorialAudience, editorialSource, selectEditorial, refreshEditorial } from './editorial-push.js';
 import { sendFcmPush } from './fcm-push.js';
 
@@ -19,6 +20,7 @@ export class DailyPushService {
     this.sql.exec('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, provider TEXT, tokenHash TEXT, enabled INTEGER, revision REAL, updated REAL, record TEXT)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS device_token ON devices(tokenHash)');
     this.sql.exec("CREATE INDEX IF NOT EXISTS alert_devices ON devices(id) WHERE enabled=1 AND json_extract(record, '$.personalAlerts') IS NOT NULL");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS timed_devices ON devices(id) WHERE enabled=1 AND json_extract(record, '$.adaptiveTiming')=1 AND json_extract(record, '$.personalAlerts') IS NULL");
     this.sql.exec('CREATE TABLE IF NOT EXISTS alert_history (device TEXT, slot TEXT, deal TEXT, attempted REAL, PRIMARY KEY(device, slot, deal))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS alert_page (singleton INTEGER PRIMARY KEY, slot INTEGER, lastID TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS campaigns (day TEXT PRIMARY KEY, created REAL, record TEXT)');
@@ -121,6 +123,7 @@ export class DailyPushService {
         delete device.personalAlerts;
         delete device.highlightDistrict;
         delete device.trialUntil;
+        delete device.adaptiveTiming;
       } else if (device.trialUntil) {
         const attempted = this.rows('SELECT 1 FROM alert_history WHERE device=? AND attempted>=? LIMIT 1',
           id, device.trialUntil - DAY).length;
@@ -140,7 +143,8 @@ export class DailyPushService {
     if (path === '/status') {
       return json({ ok: true, enabled: this.env.DAILY_PUSH_ENABLED === '1', marketingEnabled: this.env.MARKETING_PUSH_ENABLED === '1',
         digestEnabled: this.env.DIGEST_PUSH_ENABLED === '1', digestDays: ['Wednesday', 'Sunday'], digestHour: 18,
-        dailyTips: { policyVersion: 5, consentVersion: 3, hour: 9, maxPerDay: 1 },
+        dailyTips: { policyVersion: 5, consentVersion: 3, hour: 9, maxPerDay: 1,
+          adaptiveWindows: ['08:30–09:00', '10:30–11:30', '16:30–18:00'], sundayRecap: '18:00–19:00' },
         marketingDays: ['Monday', 'Wednesday', 'Friday'], timeZone: 'Europe/Vienna', hour: 9,
         apnsReady: this.ready('apns'), fcmReady: this.ready('fcm'),
         devices: this.rows('SELECT provider, enabled, COUNT(*) AS count FROM devices GROUP BY provider, enabled'),
@@ -184,7 +188,7 @@ export class DailyPushService {
     return slot === 'digest' && this.env.DIGEST_PUSH_ENABLED === '1' && this.env.MARKETING_PUSH_ENABLED === '1';
   }
   activeWindow() {
-    return this.ordinaryWindow() || this.personalPage(this.now(), 1).length > 0;
+    return this.ordinaryWindow() || this.personalPage(this.now(), 1).length > 0 || this.timedPage(this.now(), 1).length > 0;
   }
   async alarm() {
     if (!this.activeWindow()) return;
@@ -210,7 +214,7 @@ export class DailyPushService {
     return this.rows(`SELECT d.id,d.record FROM devices d
       LEFT JOIN deliveries first ON first.device=d.id AND first.day=?
       WHERE d.enabled=1 AND d.updated>? AND json_extract(d.record, '$.personalAlerts') IS NOT NULL
-      AND d.id > COALESCE((SELECT lastID FROM alert_page WHERE slot=?), '')
+      AND d.id > COALESCE((SELECT lastID FROM alert_page WHERE singleton=1 AND slot=?), '')
       AND json_extract(d.record, '$.environment')='production'
       AND json_extract(d.record, '$.personalAlerts.startHour')<=?
       AND json_extract(d.record, '$.personalAlerts.endHour')>?
@@ -222,7 +226,27 @@ export class DailyPushService {
       day + ':extra', day, now - 900000, capacity);
   }
 
-  async deliverChoice(row, device, choices, raw, now, personal) {
+  // The existing quarter-hour tick drives both routes. A separate cursor lets
+  // a waiting installation defer a tip without blocking the next page or
+  // creating a second claim. No network request when nobody is waiting.
+  timedPage(now, capacity) {
+    if (!this.sql || capacity < 1 || this.env.MARKETING_PUSH_ENABLED !== '1') return [];
+    const clock = timedWindow(now);
+    if (!clock) return [];
+    const { day, start, sunday, bucket } = clock;
+    return this.rows(`SELECT d.id,d.record FROM devices d
+      WHERE d.enabled=1 AND d.updated>? AND json_extract(d.record, '$.adaptiveTiming')=1
+      AND json_extract(d.record, '$.personalAlerts') IS NULL
+      AND json_extract(d.record, '$.environment')='production'
+      AND d.id > COALESCE((SELECT lastID FROM alert_page WHERE singleton=2 AND slot=?), '')
+      AND (? OR json_extract(d.record,'$.trialUntil')>? OR (? AND json_extract(d.record,'$.dailyEnabled')=1))
+      AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.device=d.id AND x.day IN (?,?,?,?)
+        AND x.state NOT IN ${skipped})
+      ORDER BY d.id LIMIT ?`, now - 30 * DAY, bucket, Number(!sunday && start !== PRO_MORNING || start === RECAP), now,
+      Number(start === PRO_MORNING), day, day + ':digest', day + ':extra', day + ':one-time-concert', capacity);
+  }
+
+  async deliverChoice(row, device, choices, raw, now, personal, timing = null) {
     const { day, hour } = viennaClock(now);
     const prefs = device.personalAlerts;
     if (personal && (!acceptsPersonal(device, hour, now) || this.env.MARKETING_PUSH_ENABLED !== '1')) return;
@@ -239,16 +263,37 @@ export class DailyPushService {
     // rejected and uncertain attempts, across midnight and service restarts.
     const trial = !first && device.trialUntil > now && device.trialUntil <= now + DAY &&
       !history.some(h => h.attempted >= device.trialUntil - DAY);
+    if (timing) {
+      if (!choices || device.policyVersion !== 5 || device.adaptiveTiming !== true ||
+          device.personalAlerts || !device.enabled || device.marketingEnabled !== true ||
+          device.consentVersion !== 3 || !(device.consentAt > 0 && device.consentAt <= now + 300000) ||
+          !['free', 'pro', 'plus'].includes(device.plan) || this.env.MARKETING_PUSH_ENABLED !== '1') return;
+      if (timing.start === RECAP) {
+        // Sunday recap is a daily tip, never a second digest. Reuse the
+        // existing ranking and only consider already validated public food.
+        const ids = new Set(choices.rows.filter(r => r.deal.id !== choices.dailyId &&
+          r.deal.id !== choices.cachedId && suitableForRecap(r, day)).map(r => r.deal.id));
+        const deals = raw.feed.deals.filter(d => ids.has(d?.id));
+        const picks = pickDigestDeals({ ...raw.feed, deals }, raw.state, recent, now, 'weekly_digest');
+        if (picks.length) await this.claimAndSend(row, device, { day, type: 'daily_tip', kind: 'recap',
+          deal: picks[0], deals: picks, expires: timing.expires }, day);
+        return;
+      }
+      choices = timedChoices(choices, timing, allowed, trial);
+    } else if (personal && device.adaptiveTiming) {
+      choices = personalChoices(choices, prefs, now, Boolean(first));
+    }
     const meal = trial && chooseAlert(choices, allowed, recent, now, null, { firstMeal: true });
     const choice = meal || chooseAlert(choices, allowed, recent, now, since);
     if (!choice) {
       // Filtered profiles keep looking until endHour. No generic fallback.
-      if (!personal) this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', day, row.id, 'no_current_deal', 0);
+      if (!personal && !timing) this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', day, row.id, 'no_current_deal', 0);
       return;
     }
     const daily = !personal && allowed.dailyEnabled && raw.featured?.dealId === choice.deal.id;
+    if (timing && !daily && !tipDue(choice, timing, meal)) return;
     const campaign = {
-      ...choice, day, expires: Math.min((Math.floor(now / 3600000) + 1) * 3600000, meal ? device.trialUntil : Infinity),
+      ...choice, day, expires: Math.min(timing?.expires ?? (Math.floor(now / 3600000) + 1) * 3600000, meal ? device.trialUntil : Infinity),
       type: personal ? (first ? 'personal_alert' : 'personal_tip') : (daily ? 'daily_deal' : 'daily_tip'),
       kind: meal ? 'first_meal' : personal ? 'personal' : (daily ? 'daily' : 'highlight'),
       ...(personal ? { profileId: prefs.id } : {}),
@@ -261,7 +306,7 @@ export class DailyPushService {
     // the same installation/day claim. Never retry an uncertain provider send.
     const now = this.now();
     if (now >= campaign.expires || campaign.day !== viennaClock(now).day) return;
-    const replaceSkipped = campaign.type === 'personal_tip'
+    const replaceSkipped = campaign.type === 'personal_tip' || (device.adaptiveTiming && deliveryKey === campaign.day)
       ? `DO UPDATE SET state='attempting', status=0 WHERE deliveries.state IN ${skipped}` : 'DO NOTHING';
     const claim = this.rows(`INSERT INTO deliveries VALUES (?, ?, 'attempting', 0)
       ON CONFLICT(day,device) ${replaceSkipped} RETURNING device`, deliveryKey, row.id);
@@ -298,13 +343,16 @@ export class DailyPushService {
     }
     const devices = ordinary ? this.rows(`SELECT id,record FROM devices d WHERE enabled = 1 AND updated > ?
       AND json_extract(record, '$.personalAlerts') IS NULL
+      AND (? OR COALESCE(json_extract(record,'$.adaptiveTiming'),0) <> 1)
       AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.device = d.id AND x.day = ?)
-      ORDER BY id LIMIT 20`, now - 30 * DAY, deliveryKey) : [];
+      ORDER BY id LIMIT 20`, now - 30 * DAY, Number(this.env.MARKETING_PUSH_ENABLED !== '1'), deliveryKey) : [];
     const personal = this.personalPage(now, 20 - devices.length);
-    if (!devices.length && !personal.length) return;
-    const needsMap = [...personal, ...devices].some(row => {
+    const timed = this.timedPage(now, 20 - devices.length - personal.length);
+    const full = devices.length + personal.length + timed.length === 20;
+    if (!devices.length && !personal.length && !timed.length) return;
+    const needsMap = [...personal, ...devices, ...timed].some(row => {
       const d = JSON.parse(row.record);
-      return d.personalAlerts?.places.length || (slot === 'daily' && d.highlightDistrict);
+      return d.personalAlerts?.places.length || ((slot === 'daily' || d.adaptiveTiming) && d.highlightDistrict);
     });
     const raw = await this.loadSource(needsMap, devices.length > 0);
     if (Math.floor(now / 3600000) !== Math.floor(this.now() / 3600000)) return;
@@ -318,12 +366,24 @@ export class DailyPushService {
       choices ??= alertChoices(raw, when);
       await this.deliverChoice(latest, JSON.parse(latest.record), choices, raw, when, true);
     }
-    if (personal.length && devices.length + personal.length === 20) {
+    if (personal.length && full) {
       // Page past profiles with no match without consuming a delivery claim.
       this.sql.exec('INSERT OR REPLACE INTO alert_page VALUES (1, ?, ?)', Math.floor(now / 900000), personal.at(-1).id);
     }
+    if (timed.length) {
+      const timing = timedWindow(now);
+      for (const row of timed) {
+        const when = this.now();
+        if (when >= timing.expires || timedWindow(when)?.start !== timing.start) break;
+        const latest = this.rows('SELECT * FROM devices WHERE id = ?', row.id)[0];
+        if (!latest?.enabled || latest.updated <= when - 30 * DAY || latest.record !== row.record) continue;
+        choices ??= alertChoices(raw, when);
+        await this.deliverChoice(latest, JSON.parse(latest.record), choices, raw, when, false, timing);
+      }
+      this.sql.exec('INSERT OR REPLACE INTO alert_page VALUES (2, ?, ?)', timing.bucket, timed.at(-1).id);
+    }
     if (!devices.length) {
-      if (personal.length === 20) await this.ctx.storage.setAlarm(this.now() + 1000);
+      if (full) await this.ctx.storage.setAlarm(this.now() + 1000);
       return;
     }
     let minute = Math.floor(this.now() / 60000);
@@ -338,7 +398,7 @@ export class DailyPushService {
       const latest = this.rows('SELECT * FROM devices WHERE id = ?', row.id)[0];
       if (!latest?.enabled || latest.updated <= this.now() - 30 * DAY) continue;
       const device = JSON.parse(latest.record);
-      if (device.personalAlerts) continue;
+      if (device.personalAlerts || (device.adaptiveTiming && this.env.MARKETING_PUSH_ENABLED === '1')) continue;
       const type = pushAudience(device, this.env, this.now());
       if (!type) {
         this.sql.exec('INSERT OR IGNORE INTO deliveries VALUES (?, ?, ?, ?)', deliveryKey, row.id, 'not_scheduled', 0);
@@ -409,6 +469,6 @@ export class DailyPushService {
       }
       await this.claimAndSend(latest, device, campaign, deliveryKey);
     }
-    if (devices.length + personal.length === 20) await this.ctx.storage.setAlarm(this.now() + 1000);
+    if (full) await this.ctx.storage.setAlarm(this.now() + 1000);
   }
 }

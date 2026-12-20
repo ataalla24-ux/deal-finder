@@ -97,10 +97,10 @@ test('weekly recap includes ongoing offers, without calling them new or repeatin
 test('digest text is grounded in complete offer titles and available in both languages', () => {
   const deals = [deal('a'), deal('b', { title: 'Gratis Kaffee', brand: 'Cafe' })];
   const campaign = { type: 'weekly_digest', deal: deals[0], deals };
-  assert.deepEqual(campaignMessage(campaign), { title: 'Deine Wiener Wochen-Highlights',
+  assert.deepEqual(campaignMessage(campaign), { title: '🍕 Deine Wochen-Highlights',
     body: 'Noch nutzbar: 1+1 Pizza gratis (Pizzeria) · Gratis Kaffee (Cafe)' });
-  assert.equal(campaignMessage(campaign, 'en').title, 'Your Vienna weekly highlights');
-  assert.equal(campaignMessage({ ...campaign, type: 'discovery_digest' }).title, 'Entdecke neue Angebote in Wien');
+  assert.equal(campaignMessage(campaign, 'en').title, '🍕 Your weekly highlights');
+  assert.equal(campaignMessage({ ...campaign, type: 'discovery_digest' }).title, '🍕 Neue Tipps für Wien');
   const long = deal('long', { title: '🍕'.repeat(45), brand: 'Untrusted'.repeat(100) });
   const message = campaignMessage({ ...campaign, deal: long, deals: [long, ...deals, long] });
   assert.ok(Array.from(message.body).length <= 220);

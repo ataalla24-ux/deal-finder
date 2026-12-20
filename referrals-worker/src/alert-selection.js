@@ -1,3 +1,4 @@
+import { earliestEventHour } from './deal-tip-time.js';
 import { dailyAvailabilityReason, dailyFeaturedValue, featuredFreshness } from '../../scraper/daily-featured-policy.js';
 import { locationConflictReason } from '../../scraper/deal-factual-guards.js';
 import { eligiblePushDeals, viennaClock } from './daily-push-policy.js';
@@ -50,10 +51,7 @@ function supportedCategory(deal, hour) {
       && !deal.validFrom && !deal.validOn) return null;
     // Don't infer that a concert will still admit visitors after its start.
     // The full push lifetime must precede every explicit clock time.
-    const times = message.matchAll(/\b(\d{1,2})(?::(\d{2})\b|(?:\.(\d{2}))?\s*(?:uhr|h)\b)/g);
-    for (const [, h, m, dot] of times) {
-      if (+h <= hour || +h > 23 || +(m ?? dot ?? 0) > 59) return null;
-    }
+    if (earliestEventHour(deal) <= hour) return null;
   }
   return category;
 }

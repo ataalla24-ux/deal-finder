@@ -62,6 +62,7 @@ async function runtime(t, flags = { DAILY_PUSH_ENABLED: '1', MARKETING_PUSH_ENAB
     'referrals-worker/src/deal-removal-recovery.js',
     'referrals-worker/src/scheduled-source-recovery.js',
     'referrals-worker/src/pending-deal-editor.js', 'referrals-worker/src/community-review-state.js',
+    'referrals-worker/src/deal-push-copy.js', 'referrals-worker/src/deal-tip-time.js',
     'referrals-worker/src/daily-push.js', 'referrals-worker/src/daily-push-policy.js', 'referrals-worker/src/fcm-push.js',
     'referrals-worker/src/editorial-push.js', 'referrals-worker/src/alert-selection.js', 'referrals-worker/src/alert-preferences.js',
     'scraper/deal-discovery-policy.js', 'scraper/deal-factual-guards.js', 'scraper/category-utils.js',
@@ -874,4 +875,189 @@ test('v5 morning opt-in reopens only a skipped slot and a later trial waits for 
   const fresh = (await call('/campaignLog')).filter(c => c.kind === 'first_meal');
   assert.deepEqual(fresh.map(c => c.installation), [first, second]);
   assert.equal(fresh[1].day, '2026-10-09');
+});
+
+// Vienna winter time. Use the private SQL-backed object with both transports
+// stubbed, including in the race where two alarms run concurrently.
+const winter = (date, time) => Date.parse(date + 'T' + time + ':00+01:00');
+function adaptiveSource(at, titles, locked = null) {
+  const date = new Date(at).toISOString().slice(0, 10);
+  return {
+    feed: { lastUpdated: new Date(at).toISOString(), deals: titles.map((title, i) => ({
+      ...publicOffer, title, id: 'adaptive-' + i, brand: 'Wien-' + i,
+      validFrom: '2026-12-01', validUntil: '2026-12-30',
+      pipelineLifecycle: { manualDecision: 'approved', stage: 'published', publishedAt: new Date(at - (1 + i) * 60000).toISOString() },
+    })) },
+    state: { ok: true, overrides: [] }, featured: { date, dealId: locked },
+  };
+}
+
+async function timedPair(call, at, opts = {}) {
+  for (const [n, provider] of ['apns', 'fcm'].entries()) {
+    await registerEditorial(call, 600 + n, provider, 'free', false, {
+      policyVersion: 5, revision: at, marketingConsentAt: at - 1000, adaptiveTiming: true, ...opts,
+    });
+  }
+}
+
+test('adaptive APNs/FCM use one timely daily claim and wait for the full valid food window', async t => {
+  for (const [title, time, expiry] of [
+    ['Gratis Cappuccino', '08:38', '09:00'],
+    ['Mittagsmenü 1+1 Pizza', '10:38', '11:00'],
+    ['Steak- oder Hühnerdöner + Ayran für 4,90 €!', '10:38', '11:00'],
+    ['Dinner 1+1 Pizza', '16:38', '17:00'],
+  ]) {
+    const call = await runtime(t, digestFlags);
+    const at = time => winter('2026-12-18', time);
+    for (const hhmm of ['08:23','08:38','09:01','10:23','10:38','11:08','11:38','16:23','16:38','17:08','18:08']) {
+      const current = at(hhmm);
+      await call('/fixture', { now: current, source: adaptiveSource(current, [title]) });
+      if (hhmm === '08:23') await timedPair(call, current);
+      await Promise.all([call('/batch'), call('/batch')]);
+      const rows = (await call('/status')).deliveries.filter(d => d.state === 'accepted');
+      assert.equal(rows.reduce((n, d) => n + d.count, 0), hhmm < time ? 0 : 2, title + ' at ' + hhmm);
+    }
+    const log = await call('/campaignLog');
+    assert.equal(log.length, 2);
+    for (const c of log) {
+      assert.equal(c.type, 'daily_tip');
+      assert.equal(c.deal.title, title);
+      assert.equal(c.expires, at(expiry));
+    }
+  }
+});
+
+test('adaptive lunch refuses a withdrawn offer, late registration expires at 11:30, and opt-out wins', async t => {
+  const call = await runtime(t, digestFlags);
+  const at = h => winter('2026-12-18', h);
+  const fixture = async (hh, source) => call('/fixture', { now: at(hh), source });
+  const raw = adaptiveSource(at('08:38'), ['Mittagsmenü 1+1 Pizza']);
+  await fixture('08:38', raw);
+  await timedPair(call, at('08:38'));
+  await call('/batch');
+  await fixture('10:38', { ...raw, state: { ok: true, overrides: [{ dealId: 'adaptive-0', hidden: true }] } });
+  await call('/batch');
+  assert.equal((await call('/status')).deliveries.length, 0);
+  await fixture('11:08', raw);
+  await registerEditorial(call, 601, 'fcm', 'free', false, {
+    policyVersion: 5, revision: at('11:08'), marketingEnabled: false, adaptiveTiming: true,
+  });
+  await call('/batch');
+  const log = await call('/campaignLog');
+  assert.equal(log.length, 1);
+  assert.equal(log[0].expires, at('11:30'));
+  assert.equal(log[0].installation, device(600).body.appDeviceId);
+});
+
+test('adaptive timing keeps separate Pro switch at nine and never shares the private offer with Free', async t => {
+  const call = await runtime(t, digestFlags);
+  for (const time of ['08:38', '09:01', '10:38', '17:08']) {
+    const at = winter('2026-12-18', time);
+    const raw = adaptiveSource(at, ['Gratis Cappuccino', 'Mittagsmenü 1+1 Pizza'], 'adaptive-0');
+    await call('/fixture', { now: at, source: raw });
+    if (time === '08:38') {
+      await timedPair(call, at);
+      await registerEditorial(call, 602, 'apns', 'pro', true, {
+        policyVersion: 5, revision: at, marketingConsentAt: at - 1000, adaptiveTiming: true,
+      });
+    }
+    await call('/batch');
+    if (time === '08:38') assert.equal((await call('/status')).deliveries.length, 0);
+  }
+  const log = await call('/campaignLog');
+  assert.equal(log.length, 3);
+  assert.equal(log[0].type, 'daily_deal');
+  assert.equal(log[0].deal.id, 'adaptive-0');
+  assert.equal(log[0].installation, device(602).body.appDeviceId);
+  assert.equal(log[0].expires, winter('2026-12-18', '10:00'));
+  assert.ok(log.slice(1).every(c => c.type === 'daily_tip' && c.deal.id === 'adaptive-1'));
+});
+
+test('Sunday adaptive recap uses current public offers at 18, never a protected or duplicate deal', async t => {
+  const call = await runtime(t, digestFlags);
+  for (const time of ['08:38', '09:01', '10:38', '16:38', '18:08', '18:23']) {
+    const at = winter('2026-12-20', time);
+    const raw = adaptiveSource(at, ['1+1 Burger','Gratis Cappuccino', '1+1 Pizza', '1+1 Sushi', 'Mittagsmenü 1+1 Pizza'], 'adaptive-0');
+    await call('/fixture', { now: at, source: raw });
+    if (time === '08:38') await timedPair(call, at);
+    await call('/batch');
+    if (time < '18:00') assert.equal((await call('/status')).deliveries.length, 0);
+  }
+  const log = await call('/campaignLog');
+  assert.equal(log.length, 2);
+  for (const c of log) {
+    assert.equal(c.type, 'daily_tip');
+    assert.equal(c.kind, 'recap');
+    assert.deepEqual(c.deals.map(d => d.id), ['adaptive-2','adaptive-3']);
+    assert.equal(c.expires, winter('2026-12-20', '19:00'));
+  }
+});
+
+test('mixed profile and timed pages advance in bounded batches even when profiles have no match', async t => {
+  const call = await runtime(t, digestFlags);
+  const at = winter('2026-12-18','10:38');
+  await call('/fixture', { now: at, source: adaptiveSource(at, ['Mittagsmenü 1+1 Pizza']) });
+  for (let n = 0; n < 40; n++) {
+    await registerEditorial(call, 800+n, n % 2 ? 'fcm' : 'apns', n < 19 ? 'pro' : 'free', false, {
+      policyVersion: 5, revision: at, marketingConsentAt: at - 1000, adaptiveTiming: true,
+      ...(n < 19 ? { personalAlerts: { ...preferences, consentAt: at - 1000, places: [] } } : {}),
+    });
+  }
+  await call('/batch');
+  assert.equal((await call('/campaignLog')).length, 1);
+  await call('/batch');
+  const sent = await call('/campaignLog');
+  assert.equal(new Set(sent.map(c => c.installation)).size, 21);
+  assert.ok(sent.every(c => c.type === 'daily_tip'));
+  await call('/fixture', { now: at, sourceFails: true });
+  await call('/batch'); // All candidates processed, no third source read.
+});
+
+test('enabling adaptive tips after a skipped morning works without reopening an ambiguous send', async t => {
+  const call = await runtime(t, digestFlags);
+  const morning = winter('2026-12-18','09:01');
+  const first = adaptiveSource(morning,['Mittagsmenü 1+1 Pizza']);
+  await call('/fixture', { now: morning, source:first });
+  await timedPair(call, morning, {marketingConsentVersion:2});
+  await call('/batch');
+  assert.equal((await call('/status')).deliveries[0].state,'not_scheduled');
+  const midday = winter('2026-12-18','10:38');
+  await call('/fixture', { now: midday, source:first, unknown:true });
+  await timedPair(call, midday);
+  await call('/batch');
+  assert.equal((await call('/status')).deliveries[0].state,'unknown');
+  const evening = winter('2026-12-18','16:38');
+  await call('/fixture', { now: evening, source:adaptiveSource(evening,['Dinner 1+1 Burger']) });
+  await timedPair(call, evening);
+  await call('/batch');
+  assert.equal((await call('/campaignLog')).length,2);
+});
+
+test('adaptive Pro respects personal hours and permits just one fresh opt-in extra', async t => {
+  const call = await runtime(t, digestFlags);
+  const start = winter('2026-12-18','09:01');
+  const first = adaptiveSource(start,['Mittagsmenü 1+1 Pizza']);
+  await call('/fixture', { now:start, source:first });
+  for (const [i, provider] of ['apns', 'fcm'].entries()) {
+    await registerEditorial(call,700+i,provider,'pro',true,{
+      policyVersion:5, revision:start, marketingConsentAt:start-1000, adaptiveTiming:true,
+      personalAlerts:{ ...preferences, consentAt:start-1000, categories:['food'], places:[], freeOnly:false,
+        startHour:9, endHour:19, extra:i===0 },
+    });
+  }
+  await call('/batch');
+  assert.equal((await call('/status')).deliveries.length,0);
+  for (const [time, titles] of [
+    ['10:38',['Mittagsmenü 1+1 Pizza']],
+    ['11:08',['Mittagsmenü 1+1 Pizza', '1+1 Burger']],
+    ['17:08',['Mittagsmenü 1+1 Pizza', '1+1 Burger','1+1 Sushi']],
+  ]) {
+    const at = winter('2026-12-18', time);
+    await call('/fixture', { now:at, source:adaptiveSource(at,titles) });
+    await call('/batch');
+  }
+  const log = await call('/campaignLog');
+  assert.deepEqual(log.map(c => c.type), ['personal_tip','personal_tip','personal_alert']);
+  assert.equal(log.at(-1).deal.id,'adaptive-1');
+  assert.equal(log.at(-1).installation,device(700).body.appDeviceId);
 });
