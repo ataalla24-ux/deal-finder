@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-20T05:25:40.558Z",
+  "generatedAt": "2026-12-20T05:34:53.930Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 49,
-    "allowed": 0,
+    "total": 53,
+    "allowed": 4,
     "blocked": 49,
-    "warnings": 0,
+    "warnings": 4,
     "reasonCounts": {
       "älter als 7 Tage (2026-11-30)": 2,
       "abgelaufen (2026-12-01)": 1,
@@ -73,10 +73,10 @@
         }
       },
       "Firecrawl Gastro #4": {
-        "total": 3,
-        "allowed": 0,
+        "total": 7,
+        "allowed": 4,
         "blocked": 3,
-        "warnings": 0,
+        "warnings": 4,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 1,
           "abgelaufen": 1,
@@ -181,7 +181,85 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "fc4g-1sk89i0",
+      "title": "20 % Rabatt auf Abholung (ausgenommen Mittagsaktionen und andere Angebote).",
+      "brand": "Haveli Express",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.instagram.com/p/DhDgKsaRnBZ/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Caption-Reste oder Emoji-Codes im sichtbaren Text"
+      ],
+      "sourceDate": "2026-12-17T15:29:30.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 3,
+      "expiryDate": "2026-12-31",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "fc4g-ybsy8i",
+      "title": "30 % Rabatt auf ausgewählte Waffeln, darunter Waffel mit Beeren (10,90 € statt 7,63 €), Waffel mit Bueno-Creme und Haselnüssen (11,90 € statt 8,33 €) und Waffel mit Avocado und Frischkäse (10,90 € statt 7,63 €).",
+      "brand": "MAWA Matcha&Waffel",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.lieferando.at/speisekarte/mawa-matchawaffel-1060-wien",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "URL nicht eindeutig prüfbar (www.lieferando.at)",
+        "kein Quell-/Post-Datum gefunden",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: www.lieferando.at"
+    },
+    {
+      "id": "fc4g-1943m4l",
+      "title": "30 % Rabatt auf ausgewählte Produkte; konkret ist das Kebap-Pizza-Menü mit Coca-Cola 0,33 l mit 11,90 € statt 17,00 € ausgezeichnet.",
+      "brand": "Zum M&R Bistro",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.lieferando.at/speisekarte/zum-mr-bistro",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "URL nicht eindeutig prüfbar (www.lieferando.at)",
+        "kein Quell-/Post-Datum gefunden",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: www.lieferando.at"
+    },
+    {
+      "id": "fc4g-9ecjg",
+      "title": "30 % Rabatt auf ausgewählte Pizzen; auf der Detailseite sind unter anderem 22,90 € auf 16,03 € sowie 19,90 € auf 13,93 € reduziert.",
+      "brand": "Pizza Haaat",
+      "source": "Firecrawl Gastro #4",
+      "url": "https://www.lieferando.at/speisekarte/pizza-haaat-hernalser-hauptstrasse-wien?c_id=c328fcf2-afee-441c-82b2-32bed086bf73",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "URL nicht eindeutig prüfbar (www.lieferando.at)",
+        "kein Quell-/Post-Datum gefunden",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: www.lieferando.at"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-1kpc3ip",
@@ -1119,8 +1197,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-20",
-    "input": 181,
-    "selected": 49,
+    "input": 185,
+    "selected": 53,
     "skipped": 132,
     "counts": {
       "directoryOnly": 132
@@ -1130,16 +1208,23 @@
   "campaigns": [],
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50585707119",
-    "headSha": "7f8d566ba28312640d49c3acbba268d590fadc61",
-    "checkoutSha": "7f8d566ba28312640d49c3acbba268d590fadc61",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "50586466780",
+    "headSha": "6e685cda3b26a82e4325b5eab19ead3e42b08bbd",
+    "checkoutSha": "d6d1b22dc8e324f9568cded08c39d13cea1f0b1a",
+    "triggeringRun": {
+      "runId": "50585713589",
+      "headSha": "7f8d566ba28312640d49c3acbba268d590fadc61",
+      "event": "workflow_dispatch",
+      "name": "Firecrawl Key 4 - Gastro Discovery",
+      "startedAt": "2026-12-20T05:23:59.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50585713589"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50585707119"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50586466780"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-20T05:25:40.585Z",
+    "checkedAt": "2026-12-20T05:34:57.088Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
@@ -1194,7 +1279,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-20T05:25:40.586Z",
+    "checkedAt": "2026-12-20T05:34:57.088Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
