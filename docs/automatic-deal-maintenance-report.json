@@ -1,6 +1,6 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-20T16:09:22.309Z",
+  "checkedAt": "2026-12-20T22:23:27.506Z",
   "beforeCount": 84,
   "afterCount": 84,
   "hidden": [],
@@ -132,12 +132,6 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "eligible": false,
-        "action": "retained",
-        "reason": "ongoing-extended-or-uncertain"
-      },
-      {
         "id": "merchant-web-c56b9973b478dae84a34",
         "eligible": false,
         "action": "retained",
@@ -238,6 +232,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "source-year-or-end-not-confirmed"
+      },
+      {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
       },
       {
         "id": "meta-ig-17985483531004896",
@@ -566,10 +566,10 @@
     ]
   },
   "ai": {
-    "attempted": 1,
+    "attempted": 0,
     "corrected": 0,
-    "deferred": 1,
-    "readyForModel": 1,
+    "deferred": 0,
+    "readyForModel": 0,
     "models": {
       "editor": "gpt-6.2-astra",
       "review": "gpt-6.2-astra"
@@ -615,16 +615,7 @@
       ],
       "reason": "retry-limit-needs-review",
       "nextAttemptAt": null,
-      "lastAttemptAt": "2026-12-20T16:09:22.309Z",
-      "lastTitleDecision": {
-        "primary": "missing-title",
-        "shorter": "no-distinct-shorter-draft",
-        "stage": "editor"
-      },
-      "titleDecision": {
-        "stage": "editor",
-        "failure": "rate-limited"
-      }
+      "lastAttemptAt": "2026-12-20T16:09:22.309Z"
     },
     {
       "id": "g2-1hlgnly",
