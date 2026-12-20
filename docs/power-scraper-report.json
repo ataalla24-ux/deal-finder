@@ -1,17 +1,17 @@
 {
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50590868662",
-    "headSha": "b1e417c655cc9a9929489e2ea72eec8d6ab6c469",
-    "checkoutSha": "b1e417c655cc9a9929489e2ea72eec8d6ab6c469",
+    "runId": "50640204167",
+    "headSha": "bcf2c5002dcfb6ed87ab992b0b1acc7bf5fb4435",
+    "checkoutSha": "bcf2c5002dcfb6ed87ab992b0b1acc7bf5fb4435",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50590868662"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50640204167"
   },
-  "startedAt": "2026-12-20T06:25:22.428Z",
-  "finishedAt": "2026-12-20T06:25:51.103Z",
-  "durationMs": 28675,
+  "startedAt": "2026-12-20T14:55:21.859Z",
+  "finishedAt": "2026-12-20T14:56:33.918Z",
+  "durationMs": 72059,
   "config": {
     "includeBaseDeals": false,
     "sourceCount": 57,
@@ -21,15 +21,15 @@
     "maxDealsPerSource": 25
   },
   "summary": {
-    "healthySources": 41,
+    "healthySources": 39,
     "failedSources": 3,
-    "deferredSources": 13,
-    "rawDeals": 36,
-    "acceptedDeals": 36,
+    "deferredSources": 15,
+    "rawDeals": 27,
+    "acceptedDeals": 27,
     "officialFoodSources": 26,
     "officialSeedsNeedingMaintenance": 0,
-    "productiveFoodSources": 13,
-    "degradedSources": 3,
+    "productiveFoodSources": 12,
+    "degradedSources": 2,
     "note": "Collector candidates only; publication still requires central validation and manual approval."
   },
   "sources": [
@@ -54,9 +54,9 @@
       "finalUrl": "https://foodsharing.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 10435,
+      "bytes": 20950,
       "browserFallback": false,
-      "durationMs": 580,
+      "durationMs": 2794,
       "cooldown": null
     },
     {
@@ -76,51 +76,37 @@
           "bytes": 92985
         },
         {
-          "url": "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584",
-          "finalUrl": "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584",
+          "url": "https://www.marktguru.at/mb/nescafe-espresso-concentrate-1-1-gratis-cashback-6566",
+          "finalUrl": "https://www.marktguru.at/mb/nescafe-espresso-concentrate-1-1-gratis-cashback-6566",
           "status": "ok",
           "candidates": 0,
-          "bytes": 72672
+          "bytes": 73062
         }
       ],
       "remainingOfferPages": [
-        "https://www.marktguru.at/mb/nescafe-espresso-concentrate-1-1-gratis-cashback-6566",
         "https://www.marktguru.at/mb/inzersdorfer-aufstriche-95g-cashback-6563",
-        "https://www.marktguru.at/mb/fentimans-premium-limonaden-mixers-0-75l-cashback-6557"
+        "https://www.marktguru.at/mb/fentimans-premium-limonaden-mixers-0-75l-cashback-6557",
+        "https://www.marktguru.at/mb/nescafe-espresso-concentrate-cashback-6509"
       ],
       "rejected": [
         {
           "reason": "unconfirmed-cashback",
-          "url": "https://www.marktguru.at/mb/knoppers-goodies-cashback-6584"
+          "url": "https://www.marktguru.at/mb/nescafe-espresso-concentrate-1-1-gratis-cashback-6566"
         }
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 769,
+      "durationMs": 2984,
       "cooldown": null
     },
     {
       "source": "Mömax Restaurant",
       "url": "https://www.moemax.at/c/unserrestaurant",
-      "status": "error",
-      "operationalStatus": "degraded",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
       "deals": 0,
-      "pages": [
-        {
-          "url": "https://www.moemax.at/c/unserrestaurant",
-          "status": "error",
-          "candidates": 0,
-          "error": "HTTP 403",
-          "httpStatus": 403,
-          "retryAt": ""
-        }
-      ],
-      "remainingOfferPages": [],
-      "rejected": [],
-      "rejectedCount": 0,
+      "durationMs": 0,
       "sourceKind": "official-food",
-      "durationMs": 280,
-      "error": "HTTP 403",
       "cooldown": {
         "consecutiveFailures": 7,
         "lastAttemptAt": "2026-12-20T06:25:22.457Z",
@@ -159,7 +145,7 @@
       ],
       "rejectedCount": 2,
       "sourceKind": "official-food",
-      "durationMs": 750,
+      "durationMs": 2896,
       "cooldown": null
     },
     {
@@ -174,7 +160,7 @@
           "finalUrl": "https://www.mussty.at/spezialangebot/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 12302
+          "bytes": 12214
         }
       ],
       "remainingOfferPages": [],
@@ -186,7 +172,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 1113,
+      "durationMs": 3632,
       "cooldown": null
     },
     {
@@ -208,7 +194,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 550,
+      "durationMs": 384,
       "cooldown": null
     },
     {
@@ -230,7 +216,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 872,
+      "durationMs": 829,
       "cooldown": null
     },
     {
@@ -252,7 +238,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 1582,
+      "durationMs": 1268,
       "cooldown": null
     },
     {
@@ -320,7 +306,7 @@
       ],
       "rejectedCount": 9,
       "sourceKind": "official-food",
-      "durationMs": 1675,
+      "durationMs": 2232,
       "cooldown": null
     },
     {
@@ -358,7 +344,7 @@
       ],
       "rejectedCount": 3,
       "sourceKind": "official-food",
-      "durationMs": 927,
+      "durationMs": 1406,
       "cooldown": null
     },
     {
@@ -421,7 +407,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 3858,
+      "durationMs": 14012,
       "cooldown": null
     },
     {
@@ -436,7 +422,7 @@
           "finalUrl": "https://stroeck.at/",
           "status": "ok",
           "candidates": 3,
-          "bytes": 572579
+          "bytes": 572561
         },
         {
           "url": "https://stroeck.at/neuigkeiten/festtagsaktion/",
@@ -467,7 +453,7 @@
       ],
       "rejectedCount": 2,
       "sourceKind": "official-food",
-      "durationMs": 2340,
+      "durationMs": 4620,
       "pageCooldowns": {
         "https://stroeck.at/neuigkeiten/aktionen/": {
           "consecutiveFailures": 2,
@@ -512,7 +498,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 2520,
+      "durationMs": 5681,
       "cooldown": null
     },
     {
@@ -534,7 +520,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 1113,
+      "durationMs": 1644,
       "cooldown": null
     },
     {
@@ -563,7 +549,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 1220,
+      "durationMs": 4357,
       "cooldown": null
     },
     {
@@ -601,155 +587,34 @@
       ],
       "rejectedCount": 3,
       "sourceKind": "official-food",
-      "durationMs": 435,
+      "durationMs": 5141,
       "cooldown": null
     },
     {
       "source": "NORDSEE",
       "url": "https://www.nordsee.com/at/coupons",
-      "status": "ok",
-      "operationalStatus": "candidates-found",
-      "deals": 9,
-      "pages": [
-        {
-          "url": "https://www.nordsee.com/at/coupons",
-          "finalUrl": "https://www.nordsee.com/at/coupons",
-          "status": "ok",
-          "candidates": 9,
-          "bytes": 48199,
-          "media": [
-            {
-              "url": "https://www.nordsee.com/at/coupons/pdf",
-              "kind": "pdf",
-              "status": "ok",
-              "bytes": 6155847,
-              "cards": 12,
-              "sha256": "5140e6e79f7abbd035f58ed7db8c4e864d6d2b56125fed98099a0c7cc6ba4553",
-              "pdfLayout": {
-                "pages": 1,
-                "objects": 15,
-                "skipped": [],
-                "compositedMasks": 3,
-                "renderedCards": 12
-              }
-            }
-          ]
-        }
-      ],
-      "remainingOfferPages": [],
-      "rejected": [
-        {
-          "url": "https://www.nordsee.com/at/coupons/pdf",
-          "index": 2,
-          "reason": "coupon-terms-unreadable"
-        },
-        {
-          "url": "https://www.nordsee.com/at/coupons/pdf",
-          "index": 4,
-          "reason": "coupon-quantity-unreadable"
-        },
-        {
-          "url": "https://www.nordsee.com/at/coupons/pdf",
-          "index": 7,
-          "reason": "alcohol-offer"
-        }
-      ],
-      "rejectedCount": 3,
-      "sourceKind": "official-food",
-      "durationMs": 23747,
-      "cooldown": null
-    },
-    {
-      "source": "McDonald's",
-      "url": "https://www.mcdonalds.at/",
-      "status": "ok",
-      "operationalStatus": "no-offers",
-      "deals": 0,
-      "pages": [
-        {
-          "url": "https://www.mcdonalds.at/",
-          "finalUrl": "https://www.mcdonalds.at/",
-          "status": "ok",
-          "candidates": 0,
-          "bytes": 1573260
-        }
-      ],
-      "remainingOfferPages": [],
-      "rejected": [
-        {
-          "reason": "no-concrete-benefit",
-          "title": "Neuer Winterspaß nach unserem Geschmack!",
-          "text": "Neuer Winterspaß nach unserem Geschmack! Wenn es wieder nach Schnee riecht, ist der legendäre Big Rösti-Duft nicht weit. Und nicht nur er: Mit dabei sind diesmal der köstliche McMuffin Rösti Egg, der McFlurry Brezel und "
-        },
-        {
-          "reason": "no-concrete-benefit",
-          "title": "Päuschen fürs Mäuschen vorbei - die Eis Mission startet!",
-          "text": "Päuschen fürs Mäuschen vorbei - die Eis Mission startet! Die Eismaschine ist schon wieder mausgefallen! Jetzt kannst du dich wieder mit Charlotte Schneemaus auf die Suche nach allen Maschinenteilen für die Reparatur mach"
-        },
-        {
-          "reason": "no-concrete-benefit",
-          "title": "Voll Nice: die Nice Price Menüs!",
-          "text": "Voll Nice: die Nice Price Menüs! Einfach nice: Nimm dir dein Nice Price Menü genau so wie du willst! Mittlere Pommes + mittleres Kaltgetränk + Cheese- oder Chickenburger für 5€** bzw. mit Double Cheese- oder Chickenburge"
-        },
-        {
-          "reason": "no-concrete-benefit",
-          "title": "3 Spicy Dips created by Rose May Alaba",
-          "text": "3 Spicy Dips created by Rose May Alaba So viel Heat gab es bei Mäcci noch nie. Drei Dips, drei Heat Levels und eine Challenge: Wie scharf kannst du gehen? Probier dich durch die von Rose May Alaba entwickelten Saucen und"
-        },
-        {
-          "reason": "no-concrete-benefit",
-          "title": "Neuer Lieblingsgrund zum Aufstehen!",
-          "text": "Neuer Lieblingsgrund zum Aufstehen! Wir haben lang genug auf das beliebteste Comeback des Winters gewartet. Deshalb starten wir: morgens! Hol dir den Geschmack des Big Rösti schon zum Frühstück – mit dem neuen McMuffin R"
-        },
-        {
-          "reason": "no-concrete-benefit",
-          "title": "Neu im Team: McCrispy Homestyle",
-          "text": "Neu im Team: McCrispy Homestyle Neben 100 % Hühnerbrustfilet, frischen Tomaten und Rucola, knackigem Salat, Zwiebeln und zartschmelzendem Käse überzeugt der McCrispy Homestyle mit herrlich würziger Kräuter Creme-Fraiche-"
-        },
-        {
-          "reason": "not-food-drink",
-          "title": "Draußen Minus, drinnen Plus 1.",
-          "text": "Draußen Minus, drinnen Plus 1. Bei diesen Temperaturen lassen uns die Rechenregeln kalt: Wer aktuell bei McDelivery über Lieferando zwei Produkte bestellt, bekommt nur eines verrechnet!*** Also gleich Lieblingsklassiker "
-        },
-        {
-          "reason": "not-food-drink",
-          "title": "Jetzt entspannt in der App bestellen!",
-          "text": "Jetzt entspannt in der App bestellen! Egal wo du gerade bist: Mit der McDonald’s App kannst du deine Lieblingsprodukte ganz easy bestellen, gleich bezahlen und deine frisch zubereitete Bestellung im Restaurant oder McDri"
-        },
-        {
-          "reason": "no-concrete-benefit",
-          "title": "McDonald’s bringt’s.",
-          "text": "McDonald’s bringt’s. Snack zwischendurch, keine Lust zu kochen oder einfach wieder mal richtig gönnen – es gibt viele Gründe für McDelivery Mac Delivery . Wähle einfach deine Lieblingsprodukte aus und lass sie dir bequem"
-        },
-        {
-          "reason": "no-concrete-benefit",
-          "title": "Refresh your day!",
-          "text": "Refresh your day! Mit den neuen McCafé Drinks bringst du Abwechslung in deinen Alltag, egal ob mit Iced Matcha Strawberry oder einem unserer fruchtigen Refresher . Und für ein Sweet Treat zwischendurch warten ofenfrische"
-        },
-        {
-          "reason": "not-food-drink",
-          "title": "Mehr McDonald’s entdecken",
-          "text": "Mehr McDonald’s entdecken"
-        }
-      ],
-      "rejectedCount": 11,
-      "sourceKind": "official-food",
-      "durationMs": 1882,
-      "cooldown": null
-    },
-    {
-      "source": "Burger King",
-      "url": "https://www.burgerking.at/de/bkapp",
       "status": "error",
       "operationalStatus": "degraded",
       "deals": 0,
       "pages": [
         {
-          "url": "https://www.burgerking.at/de/bkapp",
+          "url": "https://www.nordsee.com/at/coupons",
+          "finalUrl": "https://www.nordsee.com/at/coupons",
           "status": "error",
           "candidates": 0,
-          "error": "HTTP 403",
-          "httpStatus": 403,
+          "bytes": 48199,
+          "media": [
+            {
+              "url": "https://www.nordsee.com/at/coupons/pdf",
+              "kind": "pdf",
+              "status": "error",
+              "error": "The operation was aborted due to timeout",
+              "httpStatus": 0,
+              "retryAt": ""
+            }
+          ],
+          "error": "The operation was aborted due to timeout",
+          "httpStatus": 0,
           "retryAt": ""
         }
       ],
@@ -757,8 +622,54 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 396,
-      "error": "HTTP 403",
+      "durationMs": 17662,
+      "error": "The operation was aborted due to timeout",
+      "cooldown": {
+        "consecutiveFailures": 1,
+        "lastAttemptAt": "2026-12-20T14:55:32.605Z",
+        "nextRetryAt": "2026-12-20T20:55:32.605Z",
+        "reason": "source-error",
+        "lastError": "The operation was aborted due to timeout"
+      }
+    },
+    {
+      "source": "McDonald's",
+      "url": "https://www.mcdonalds.at/",
+      "status": "error",
+      "operationalStatus": "degraded",
+      "deals": 0,
+      "pages": [
+        {
+          "url": "https://www.mcdonalds.at/",
+          "status": "error",
+          "candidates": 0,
+          "error": "fetch failed",
+          "httpStatus": 0,
+          "retryAt": ""
+        }
+      ],
+      "remainingOfferPages": [],
+      "rejected": [],
+      "rejectedCount": 0,
+      "sourceKind": "official-food",
+      "durationMs": 3817,
+      "error": "fetch failed",
+      "cooldown": {
+        "consecutiveFailures": 1,
+        "lastAttemptAt": "2026-12-20T14:55:33.278Z",
+        "nextRetryAt": "2026-12-20T20:55:33.278Z",
+        "reason": "source-error",
+        "lastError": "fetch failed"
+      }
+    },
+    {
+      "source": "Burger King",
+      "url": "https://www.burgerking.at/de/bkapp",
+      "status": "deferred",
+      "operationalStatus": "cooldown",
+      "deals": 0,
+      "durationMs": 0,
+      "sourceKind": "official-food",
       "cooldown": {
         "consecutiveFailures": 1,
         "lastAttemptAt": "2026-12-20T06:25:27.573Z",
@@ -786,7 +697,7 @@
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 1191,
+      "durationMs": 6204,
       "cooldown": null
     },
     {
@@ -801,14 +712,14 @@
           "finalUrl": "https://back-werk.at/de/aktuell",
           "status": "ok",
           "candidates": 0,
-          "bytes": 71864
+          "bytes": 71863
         },
         {
           "url": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
           "finalUrl": "https://back-werk.at/de/aktuell/es-ist-snackbox-zeit-id2618",
           "status": "ok",
           "candidates": 0,
-          "bytes": 53615
+          "bytes": 53616
         }
       ],
       "remainingOfferPages": [],
@@ -821,7 +732,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 1996,
+      "durationMs": 9556,
       "cooldown": null
     },
     {
@@ -849,7 +760,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 370,
+      "durationMs": 3861,
       "cooldown": null
     },
     {
@@ -877,7 +788,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 901,
+      "durationMs": 6031,
       "cooldown": null
     },
     {
@@ -892,7 +803,7 @@
           "finalUrl": "https://buivien-restaurant.at/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 155608
+          "bytes": 158873
         }
       ],
       "remainingOfferPages": [],
@@ -905,7 +816,7 @@
       ],
       "rejectedCount": 1,
       "sourceKind": "official-food",
-      "durationMs": 748,
+      "durationMs": 6108,
       "cooldown": null
     },
     {
@@ -920,45 +831,37 @@
           "finalUrl": "https://evaundadam.bar/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 12216
+          "bytes": 12217
         }
       ],
       "remainingOfferPages": [],
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 505,
+      "durationMs": 6541,
       "cooldown": null
     },
     {
       "source": "Cuadro",
       "url": "https://cuadro.at/",
-      "status": "error",
-      "operationalStatus": "degraded",
+      "status": "ok",
+      "operationalStatus": "no-offers",
       "deals": 0,
       "pages": [
         {
           "url": "https://cuadro.at/",
-          "status": "error",
+          "finalUrl": "https://cuadro.at/",
+          "status": "ok",
           "candidates": 0,
-          "error": "The operation was aborted due to timeout",
-          "httpStatus": 0,
-          "retryAt": ""
+          "bytes": 7117
         }
       ],
       "remainingOfferPages": [],
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 8370,
-      "error": "The operation was aborted due to timeout",
-      "cooldown": {
-        "consecutiveFailures": 1,
-        "lastAttemptAt": "2026-12-20T06:25:30.250Z",
-        "nextRetryAt": "2026-12-20T12:25:30.250Z",
-        "reason": "source-error",
-        "lastError": "The operation was aborted due to timeout"
-      }
+      "durationMs": 3701,
+      "cooldown": null
     },
     {
       "source": "MABEL'S No90",
@@ -972,14 +875,14 @@
           "finalUrl": "https://mabels.at/",
           "status": "ok",
           "candidates": 0,
-          "bytes": 11917
+          "bytes": 11880
         }
       ],
       "remainingOfferPages": [],
       "rejected": [],
       "rejectedCount": 0,
       "sourceKind": "official-food",
-      "durationMs": 621,
+      "durationMs": 5040,
       "cooldown": null
     },
     {
@@ -991,20 +894,25 @@
       "deals": 0,
       "bytes": 92988,
       "browserFallback": false,
-      "durationMs": 1136,
+      "durationMs": 6595,
       "cooldown": null
     },
     {
       "source": "Museumsquartier",
       "url": "https://www.mqw.at/programm/",
-      "finalUrl": "https://www.mqw.at/de/programm/events/",
-      "cityGroup": "culture",
-      "status": "ok",
+      "status": "error",
       "deals": 0,
-      "bytes": 182213,
-      "browserFallback": false,
-      "durationMs": 2517,
-      "cooldown": null
+      "durationMs": 19718,
+      "error": "page.goto: Timeout 8000ms exceeded.\nCall log:\n  - navigating to \"https://www.mqw.at/programm/\", waiting until \"domcontentloaded\"\n",
+      "httpStatus": 0,
+      "retryAt": "",
+      "cooldown": {
+        "consecutiveFailures": 1,
+        "lastAttemptAt": "2026-12-20T14:55:51.828Z",
+        "nextRetryAt": "2026-12-20T20:55:51.828Z",
+        "reason": "source-error",
+        "lastError": "page.goto: Timeout 8000ms exceeded.\nCall log:\n  - navigating to \"https://www.mqw.at/programm/\", waiting until \"domcontentloaded\"\n"
+      }
     },
     {
       "source": "HOFER Aktionen",
@@ -1013,9 +921,9 @@
       "cityGroup": "supermarket",
       "status": "ok",
       "deals": 0,
-      "bytes": 649884,
+      "bytes": 649882,
       "browserFallback": false,
-      "durationMs": 904,
+      "durationMs": 5153,
       "cooldown": null
     },
     {
@@ -1039,9 +947,9 @@
       "finalUrl": "https://fitinn.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 36707,
-      "browserFallback": false,
-      "durationMs": 2988,
+      "bytes": 159281,
+      "browserFallback": true,
+      "durationMs": 20453,
       "cooldown": null
     },
     {
@@ -1052,7 +960,7 @@
       "deals": 0,
       "bytes": 626939,
       "browserFallback": false,
-      "durationMs": 3538,
+      "durationMs": 3630,
       "cooldown": null
     },
     {
@@ -1123,7 +1031,7 @@
       "deals": 0,
       "bytes": 13596,
       "browserFallback": false,
-      "durationMs": 1287,
+      "durationMs": 4004,
       "cooldown": null
     },
     {
@@ -1134,7 +1042,7 @@
       "deals": 0,
       "bytes": 22044,
       "browserFallback": false,
-      "durationMs": 845,
+      "durationMs": 5722,
       "cooldown": null
     },
     {
@@ -1158,9 +1066,9 @@
       "finalUrl": "https://www.apple.com/at-edu/store",
       "status": "ok",
       "deals": 3,
-      "bytes": 621288,
+      "bytes": 621294,
       "browserFallback": false,
-      "durationMs": 5618,
+      "durationMs": 2263,
       "cooldown": null
     },
     {
@@ -1186,7 +1094,7 @@
       "deals": 1,
       "bytes": 361227,
       "browserFallback": false,
-      "durationMs": 987,
+      "durationMs": 3846,
       "cooldown": null
     },
     {
@@ -1197,7 +1105,7 @@
       "deals": 0,
       "bytes": 483951,
       "browserFallback": false,
-      "durationMs": 2605,
+      "durationMs": 7090,
       "cooldown": null
     },
     {
@@ -1208,7 +1116,7 @@
       "deals": 1,
       "bytes": 426411,
       "browserFallback": false,
-      "durationMs": 996,
+      "durationMs": 3061,
       "cooldown": null
     },
     {
@@ -1292,9 +1200,9 @@
       "finalUrl": "https://citybikewien.at/de",
       "status": "ok",
       "deals": 0,
-      "bytes": 145970,
-      "browserFallback": false,
-      "durationMs": 685,
+      "bytes": 147030,
+      "browserFallback": true,
+      "durationMs": 16265,
       "cooldown": null
     },
     {
@@ -1303,9 +1211,9 @@
       "finalUrl": "https://www.wienmobil.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 59233,
+      "bytes": 59238,
       "browserFallback": false,
-      "durationMs": 784,
+      "durationMs": 5683,
       "cooldown": null
     },
     {
@@ -1317,7 +1225,7 @@
       "deals": 0,
       "bytes": 137217,
       "browserFallback": false,
-      "durationMs": 2198,
+      "durationMs": 8524,
       "cooldown": null
     },
     {
@@ -1326,9 +1234,9 @@
       "finalUrl": "https://www.erlebniswelt.at/",
       "status": "ok",
       "deals": 0,
-      "bytes": 417606,
-      "browserFallback": true,
-      "durationMs": 3450,
+      "bytes": 409736,
+      "browserFallback": false,
+      "durationMs": 4471,
       "cooldown": null
     },
     {
@@ -1338,9 +1246,9 @@
       "cityGroup": "family",
       "status": "ok",
       "deals": 0,
-      "bytes": 106097,
-      "browserFallback": false,
-      "durationMs": 1238,
+      "bytes": 107081,
+      "browserFallback": true,
+      "durationMs": 14093,
       "cooldown": null
     },
     {
@@ -1350,9 +1258,9 @@
       "cityGroup": "leisure",
       "status": "ok",
       "deals": 0,
-      "bytes": 671028,
-      "browserFallback": false,
-      "durationMs": 1913,
+      "bytes": 683037,
+      "browserFallback": true,
+      "durationMs": 13850,
       "cooldown": null
     }
   ]
