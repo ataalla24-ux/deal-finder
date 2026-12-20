@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:39:51.719Z",
+  "generatedAt": "2026-12-20T02:23:59.900Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-20T01:20:34.128Z",
+      "feedbackUpdatedAt": "2026-12-20T02:11:23.818Z",
       "lastPublicCheck": "2026-12-19T22:11:25.691Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -604,11 +604,17 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 499,
-    "uniqueCandidates": 487,
-    "distinctCandidates": 493,
+    "totalCandidates": 498,
+    "uniqueCandidates": 486,
+    "distinctCandidates": 492,
     "duplicateClusters": 6,
     "topHealthySources": [
+      {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "healthScore": 66,
+        "totalDeals": 96
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -663,7 +669,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 52,
-        "totalDeals": 97
+        "totalDeals": 96
       }
     ],
     "topCoverageSources": [
@@ -671,7 +677,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "coverageScore": 76,
-        "totalDeals": 97,
+        "totalDeals": 96,
         "fresh1dCount": 6
       },
       {
@@ -720,7 +726,7 @@
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 65,
-        "totalDeals": 97
+        "totalDeals": 96
       },
       {
         "sourceKey": "tiktok-browser",
@@ -739,8 +745,8 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 59,
-        "totalDeals": 97
+        "sourceWeightScore": 63,
+        "totalDeals": 96
       },
       {
         "sourceKey": "instagram-ai",
@@ -834,7 +840,6 @@
       "completedWithErrors": [
         "joe",
         "power",
-        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -842,6 +847,121 @@
     }
   },
   "sources": [
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 96,
+      "uniqueDeals": 91,
+      "duplicateDeals": 5,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 6,
+      "fresh7dCount": 86,
+      "viennaCount": 78,
+      "foodDrinkCount": 60,
+      "promoCount": 53,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🥙🔥 Eine 1+1-Premium-Döner-Aktion, bei der ihr den zweiten Döner komplett gratis bekommt?",
+        "Gratis-Eintritt zum Event bei Anna | Vienna’s Finest Spots",
+        "📊 Du siehst, wann am meisten los ist und wann nicht 📲 Am ruhigen Tag schickst du deinen Stammgästen ein Angebot aufs Handy Kennst du ein K"
+      ],
+      "lastRun": {
+        "status": "ok",
+        "outcome": "success",
+        "startedAt": "2026-12-20T02:10:32.635Z",
+        "finishedAt": "2026-12-20T02:22:51.300Z",
+        "observedAt": "2026-12-20T02:22:51.300Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3302,
+          "freshlyVerified": 18,
+          "retained": 78,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-20T02:22:51.300Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 109,
+        "confirmedApproved": 13,
+        "observedPublic": 8
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.6,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.2,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 47
+        },
+        {
+          "value": "shopping",
+          "count": 25
+        },
+        {
+          "value": "kaffee",
+          "count": 10
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        },
+        {
+          "value": "kultur",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 51
+        },
+        {
+          "value": "gratis",
+          "count": 38
+        },
+        {
+          "value": "freebie",
+          "count": 4
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag"
+      ],
+      "healthScore": 66,
+      "missionFitScore": 52,
+      "coverageScore": 76,
+      "precisionScore": 65,
+      "sourceWeightScore": 63
+    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -1160,125 +1280,9 @@
       ],
       "healthScore": 52,
       "missionFitScore": 46,
-      "coverageScore": 29,
+      "coverageScore": 30,
       "precisionScore": 46,
       "sourceWeightScore": 44
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 97,
-      "uniqueDeals": 92,
-      "duplicateDeals": 5,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 6,
-      "fresh7dCount": 86,
-      "viennaCount": 79,
-      "foodDrinkCount": 61,
-      "promoCount": 54,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🥙🔥 Eine 1+1-Premium-Döner-Aktion, bei der ihr den zweiten Döner komplett gratis bekommt?",
-        "Gratis-Eintritt zum Event bei Anna | Vienna’s Finest Spots",
-        "📊 Du siehst, wann am meisten los ist und wann nicht 📲 Am ruhigen Tag schickst du deinen Stammgästen ein Angebot aufs Handy Kennst du ein K"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-20T00:58:51.551Z",
-        "finishedAt": "2026-12-20T01:01:26.333Z",
-        "observedAt": "2026-12-20T01:01:26.333Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 630,
-          "freshlyVerified": 3,
-          "retained": 94,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-19T22:11:59.749Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 111,
-        "confirmedApproved": 14,
-        "observedPublic": 8
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.6,
-      "promoRate": 0.6,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.2,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 48
-        },
-        {
-          "value": "shopping",
-          "count": 25
-        },
-        {
-          "value": "kaffee",
-          "count": 10
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        },
-        {
-          "value": "kultur",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 51
-        },
-        {
-          "value": "gratis",
-          "count": 39
-        },
-        {
-          "value": "freebie",
-          "count": 4
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        },
-        {
-          "value": "bogo",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag"
-      ],
-      "healthScore": 50,
-      "missionFitScore": 52,
-      "coverageScore": 76,
-      "precisionScore": 65,
-      "sourceWeightScore": 59
     },
     {
       "sourceKey": "joe",
