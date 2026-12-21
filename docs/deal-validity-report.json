@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T07:13:58.744Z",
+  "generatedAt": "2026-12-21T07:29:33.974Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 40,
-    "allowed": 0,
+    "total": 41,
+    "allowed": 1,
     "blocked": 40,
-    "warnings": 0,
+    "warnings": 1,
     "reasonCounts": {
       "älter als 7 Tage (2026-11-05)": 2,
       "abgelaufen (2026-11-19)": 1,
@@ -113,10 +113,10 @@
         }
       },
       "Meta Instagram Business Discovery": {
-        "total": 7,
-        "allowed": 0,
+        "total": 8,
+        "allowed": 1,
         "blocked": 7,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "sonstiges": 3,
           "kein konkreter Deal": 3,
@@ -157,7 +157,25 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ig-18003787935020641",
+      "title": "🧅 Zwiebeln im Angebot bei MEGA SUPERMARKT 5 kg nur 2,27 € Gültig von Montag, 21.12. bis Donnerstag, 24.12.2026 in allen Filialen",
+      "brand": "MEGA Supermarkt",
+      "source": "Meta Instagram Business Discovery",
+      "url": "https://www.instagram.com/p/DhLzNAaCCrn/",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten"
+      ],
+      "sourceDate": "2026-12-20T20:49:46.000Z",
+      "sourceDateSource": "url.instagramShortcode",
+      "sourceAgeDays": 1,
+      "expiryDate": "2026-12-24",
+      "expirySource": "url.contentHints.title",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-1lepbjb",
@@ -927,8 +945,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-21",
-    "input": 176,
-    "selected": 40,
+    "input": 177,
+    "selected": 41,
     "skipped": 136,
     "counts": {
       "directoryOnly": 132,
@@ -952,23 +970,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50749142720",
-    "headSha": "19b01ec52c728961966fa9971b81c63e6c677fdb",
-    "checkoutSha": "19b01ec52c728961966fa9971b81c63e6c677fdb",
+    "runId": "50751199954",
+    "headSha": "d08ae5e585c3000776737e9a0695f8fe70b97e26",
+    "checkoutSha": "dfac2226e5273488f38f5a340cd50d8a28a05028",
     "triggeringRun": {
-      "runId": "50749082758",
-      "headSha": "04e7898d5d93a1ead925256a49d8692fe3fbb29c",
-      "event": "schedule",
-      "name": "Instagram AI Agent",
-      "startedAt": "2026-12-21T07:11:27.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50749082758"
+      "runId": "50746669532",
+      "headSha": "1a6807a4a83212af5d053fec3e63dc50fbb9ec89",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-21T06:54:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50746669532"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50749142720"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50751199954"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-21T07:13:58.784Z",
+    "checkedAt": "2026-12-21T07:29:34.967Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -991,7 +1009,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-21T07:13:58.785Z",
+    "checkedAt": "2026-12-21T07:29:34.968Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
