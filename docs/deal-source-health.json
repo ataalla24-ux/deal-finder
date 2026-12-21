@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T14:44:04.981Z",
+  "generatedAt": "2026-12-21T14:59:30.417Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-21T14:27:24.663Z",
+      "feedbackUpdatedAt": "2026-12-21T14:56:15.486Z",
       "lastPublicCheck": "2026-12-20T22:23:38.950Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 383,
-    "uniqueCandidates": 367,
-    "distinctCandidates": 375,
+    "totalCandidates": 373,
+    "uniqueCandidates": 357,
+    "distinctCandidates": 365,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -670,13 +670,6 @@
         "fresh1dCount": 9
       },
       {
-        "sourceKey": "power",
-        "sourceLabel": "Power Scraper",
-        "coverageScore": 31,
-        "totalDeals": 34,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "events",
         "sourceLabel": "Kirchen Events",
         "coverageScore": 29,
@@ -688,6 +681,13 @@
         "sourceLabel": "Kirchen Verzeichnis",
         "coverageScore": 28,
         "totalDeals": 33,
+        "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "freikirchen",
+        "sourceLabel": "Freikirchen Wien",
+        "coverageScore": 27,
+        "totalDeals": 32,
         "fresh1dCount": 0
       }
     ],
@@ -1691,121 +1691,6 @@
       "sourceWeightScore": 29
     },
     {
-      "sourceKey": "power",
-      "file": "deals-pending-power.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Power Scraper",
-      "totalDeals": 34,
-      "uniqueDeals": 34,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 0,
-      "viennaCount": 10,
-      "foodDrinkCount": 28,
-      "promoCount": 15,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
-        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp",
-        "Late Night Dinner Special Every day · 9:30–10:30 PM Enjoy 30% off our regular à la carte food menu."
-      ],
-      "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-21T06:25:18.488Z",
-        "finishedAt": "2026-12-21T06:27:01.360Z",
-        "observedAt": "2026-12-21T06:27:01.360Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-power.json",
-        "counts": {
-          "rawCandidates": 34,
-          "normalizedCandidates": 34,
-          "verifiedCandidates": 0,
-          "previousDeals": 0,
-          "acceptedDeals": 34,
-          "rejectedDeals": 0
-        },
-        "durationMs": 102872,
-        "rejectedByReason": {},
-        "errorCount": 15,
-        "lastSuccessfulAt": null
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.8,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.5,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 24
-        },
-        {
-          "value": "kaffee",
-          "count": 3
-        },
-        {
-          "value": "technik",
-          "count": 3
-        },
-        {
-          "value": "sport",
-          "count": 2
-        },
-        {
-          "value": "trinken",
-          "count": 2
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 24
-        },
-        {
-          "value": "gratis",
-          "count": 5
-        },
-        {
-          "value": "bogo",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
-        "Collector meldet teilweise Abdeckung",
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 44,
-      "coverageScore": 31,
-      "precisionScore": 50,
-      "sourceWeightScore": 37
-    },
-    {
       "sourceKey": "gemeinde",
       "file": "deals-pending-gemeinde.json",
       "inventoryAvailable": true,
@@ -2110,6 +1995,121 @@
       "coverageScore": 45,
       "precisionScore": 39,
       "sourceWeightScore": 35
+    },
+    {
+      "sourceKey": "power",
+      "file": "deals-pending-power.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Power Scraper",
+      "totalDeals": 24,
+      "uniqueDeals": 24,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 0,
+      "fresh7dCount": 0,
+      "viennaCount": 7,
+      "foodDrinkCount": 18,
+      "promoCount": 11,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Krapfengenuss Krapfengenuss in der kalten Jahreszeit gibts beim Schwarz!",
+        "Zum Apple Music Abo für Studierende gibt's Apple TV kostenlos dazu. Fußnote ◊ Sp",
+        "Mittwoch ist Schnitzeltag: ab 16:00 Uhr Gebackenes Schweineschnitzel mit Kartoffelsalat (A,C,G) um 8,20 Euro"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-21T14:56:09.912Z",
+        "finishedAt": "2026-12-21T14:57:50.094Z",
+        "observedAt": "2026-12-21T14:57:50.094Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-power.json",
+        "counts": {
+          "rawCandidates": 24,
+          "normalizedCandidates": 24,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 24,
+          "rejectedDeals": 0
+        },
+        "durationMs": 100182,
+        "rejectedByReason": {},
+        "errorCount": 21,
+        "lastSuccessfulAt": null
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0,
+      "viennaRate": 0.3,
+      "foodDrinkRate": 0.8,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 60.1,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 16
+        },
+        {
+          "value": "technik",
+          "count": 3
+        },
+        {
+          "value": "kaffee",
+          "count": 2
+        },
+        {
+          "value": "sport",
+          "count": 2
+        },
+        {
+          "value": "trinken",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 17
+        },
+        {
+          "value": "gratis",
+          "count": 4
+        },
+        {
+          "value": "freebie",
+          "count": 2
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "kein Bestand mit belegter Veröffentlichung in den letzten 7 Tagen",
+        "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 47,
+      "coverageScore": 25,
+      "precisionScore": 53,
+      "sourceWeightScore": 38
     },
     {
       "sourceKey": "instagram-verified",
