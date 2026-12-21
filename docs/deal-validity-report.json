@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T16:15:14.672Z",
+  "generatedAt": "2026-12-21T16:31:27.619Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 37,
-    "allowed": 0,
+    "total": 40,
+    "allowed": 3,
     "blocked": 37,
-    "warnings": 0,
+    "warnings": 3,
     "reasonCounts": {
       "nicht eindeutig in Wien": 11,
       "kein konkretes Angebot erkennbar": 6,
@@ -52,6 +52,13 @@
           "nicht Wien": 4,
           "kein konkreter Deal": 1
         }
+      },
+      "Flights Vienna": {
+        "total": 3,
+        "allowed": 3,
+        "blocked": 0,
+        "warnings": 3,
+        "reasonCategoryCounts": {}
       },
       "Gutscheine.at": {
         "total": 12,
@@ -126,7 +133,59 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "flight-nh7ogf",
+      "title": "Hin & zurück nach Palma ab €52.98",
+      "brand": "Ryanair",
+      "source": "Flights Vienna",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=PMI&dateOut=2027-02-12&dateIn=2027-02-14&isReturn=true&discount=0&promoCode=",
+      "reasons": [],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-21T16:29:38.612Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "flight-176gkbq",
+      "title": "Hin & zurück nach Stockholm ab €57.96",
+      "brand": "Ryanair",
+      "source": "Flights Vienna",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=ARN&dateOut=2027-01-25&dateIn=2027-01-29&isReturn=true&discount=0&promoCode=",
+      "reasons": [],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-21T16:29:38.612Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "flight-1n26ye5",
+      "title": "Hin & zurück nach Fuerteventura ab €158.98",
+      "brand": "Ryanair",
+      "source": "Flights Vienna",
+      "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&originIata=VIE&destinationIata=FUE&dateOut=2027-02-18&dateIn=2027-02-21&isReturn=true&discount=0&promoCode=",
+      "reasons": [],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-21T16:29:38.612Z",
+      "sourceDateSource": "deal.pubDate",
+      "sourceAgeDays": 0,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    }
+  ],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -823,8 +882,8 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-21",
-    "input": 173,
-    "selected": 37,
+    "input": 176,
+    "selected": 40,
     "skipped": 136,
     "counts": {
       "directoryOnly": 132,
@@ -849,23 +908,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50842870513",
-    "headSha": "97d428be74e92a8c1dc5c28e08ac334150a3e7c4",
-    "checkoutSha": "acae4856c27da5c6333fa2591ab7fe83f6540a17",
+    "runId": "50846511625",
+    "headSha": "647472a64ddc9a3c1b4c48d85426099f0ed573e4",
+    "checkoutSha": "2dae92c678c91a03631f46d13a30ebda83a0dd23",
     "triggeringRun": {
-      "runId": "50842732887",
-      "headSha": "d0340e2604d0ed79ac759c830e815215ce75078e",
+      "runId": "50846328070",
+      "headSha": "1e84f8a976908c7306b4489956f73942892d79a5",
       "event": "schedule",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-21T16:10:49.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50842732887"
+      "name": "⛪ Churches Wien Scraper",
+      "startedAt": "2026-12-21T16:28:38.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50846328070"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50842870513"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50846511625"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-21T16:15:14.696Z",
+    "checkedAt": "2026-12-21T16:31:35.520Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -888,7 +947,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-21T16:15:14.697Z",
+    "checkedAt": "2026-12-21T16:31:35.521Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {

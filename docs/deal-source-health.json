@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T16:14:31.462Z",
+  "generatedAt": "2026-12-21T16:30:28.184Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-21T16:00:40.246Z",
+      "feedbackUpdatedAt": "2026-12-21T16:26:13.899Z",
       "lastPublicCheck": "2026-12-20T22:23:38.950Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 21,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 371,
-    "uniqueCandidates": 353,
-    "distinctCandidates": 362,
+    "totalCandidates": 374,
+    "uniqueCandidates": 356,
+    "distinctCandidates": 365,
     "duplicateClusters": 9,
     "topHealthySources": [
       {
@@ -2106,6 +2106,73 @@
       "sourceWeightScore": 38
     },
     {
+      "sourceKey": "flights",
+      "file": "deals-pending-flights.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Flights Vienna",
+      "totalDeals": 6,
+      "uniqueDeals": 6,
+      "duplicateDeals": 0,
+      "duplicateAcrossSources": 0,
+      "fresh1dCount": 6,
+      "fresh7dCount": 6,
+      "viennaCount": 0,
+      "foodDrinkCount": 0,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Hin & zurück nach Larnaca ab €35.98",
+        "Hin & zurück nach Paphos ab €40.31",
+        "Hin & zurück nach Palma ab €52.98"
+      ],
+      "lastRun": null,
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 9,
+        "confirmedApproved": 8,
+        "observedPublic": 8
+      },
+      "uniqueRate": 1,
+      "duplicateRate": 0,
+      "fresh1dRate": 1,
+      "fresh7dRate": 1,
+      "viennaRate": 0,
+      "foodDrinkRate": 0,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 77.8,
+      "topCategories": [
+        {
+          "value": "reisen",
+          "count": 6
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        }
+      ],
+      "issues": [
+        "kein datierter Collector-Lauf belegt",
+        "geringe Food-/Drink-Relevanz",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 25,
+      "missionFitScore": 22,
+      "coverageScore": 8,
+      "precisionScore": 26,
+      "sourceWeightScore": 21
+    },
+    {
       "sourceKey": "instagram-verified",
       "file": "deals-pending-instagram-verified.json",
       "inventoryAvailable": true,
@@ -2293,7 +2360,7 @@
       "uniqueDeals": 4,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 4,
       "fresh7dCount": 4,
       "viennaCount": 4,
       "foodDrinkCount": 0,
@@ -2320,7 +2387,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 1,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0,
@@ -2341,15 +2408,14 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 25,
-      "missionFitScore": 15,
-      "coverageScore": 8,
-      "precisionScore": 42,
-      "sourceWeightScore": 22
+      "missionFitScore": 37,
+      "coverageScore": 11,
+      "precisionScore": 54,
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "church-gemeinde",
@@ -2360,7 +2426,7 @@
       "uniqueDeals": 4,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 4,
       "fresh7dCount": 4,
       "viennaCount": 4,
       "foodDrinkCount": 0,
@@ -2387,7 +2453,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 1,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0,
@@ -2408,15 +2474,14 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 25,
-      "missionFitScore": 15,
-      "coverageScore": 8,
-      "precisionScore": 42,
-      "sourceWeightScore": 22
+      "missionFitScore": 37,
+      "coverageScore": 11,
+      "precisionScore": 54,
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "church-gottesdienste",
@@ -2427,7 +2492,7 @@
       "uniqueDeals": 4,
       "duplicateDeals": 0,
       "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
+      "fresh1dCount": 4,
       "fresh7dCount": 4,
       "viennaCount": 4,
       "foodDrinkCount": 0,
@@ -2454,7 +2519,7 @@
       },
       "uniqueRate": 1,
       "duplicateRate": 0,
-      "fresh1dRate": 0,
+      "fresh1dRate": 1,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 0,
@@ -2475,15 +2540,14 @@
       ],
       "issues": [
         "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "wenige klare Gratis-/Promo-Signale"
       ],
       "healthScore": 25,
-      "missionFitScore": 15,
-      "coverageScore": 8,
-      "precisionScore": 42,
-      "sourceWeightScore": 22
+      "missionFitScore": 37,
+      "coverageScore": 11,
+      "precisionScore": 54,
+      "sourceWeightScore": 32
     },
     {
       "sourceKey": "vienna-promo-radar",
@@ -2563,74 +2627,6 @@
       "coverageScore": 10,
       "precisionScore": 48,
       "sourceWeightScore": 33
-    },
-    {
-      "sourceKey": "flights",
-      "file": "deals-pending-flights.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Flights Vienna",
-      "totalDeals": 3,
-      "uniqueDeals": 3,
-      "duplicateDeals": 0,
-      "duplicateAcrossSources": 0,
-      "fresh1dCount": 0,
-      "fresh7dCount": 3,
-      "viennaCount": 0,
-      "foodDrinkCount": 0,
-      "promoCount": 0,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Hin & zurück nach Milan ab €29.98",
-        "Hin & zurück nach Paphos ab €34.98",
-        "Hin & zurück nach Larnaca ab €35.98"
-      ],
-      "lastRun": null,
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 9,
-        "confirmedApproved": 8,
-        "observedPublic": 8
-      },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 1,
-      "viennaRate": 0,
-      "foodDrinkRate": 0,
-      "promoRate": 0,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86,
-      "topCategories": [
-        {
-          "value": "reisen",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 3
-        }
-      ],
-      "issues": [
-        "kein datierter Collector-Lauf belegt",
-        "wenige Deals sind frischer als 1 Tag",
-        "geringe Food-/Drink-Relevanz",
-        "wenige klare Gratis-/Promo-Signale",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 0,
-      "coverageScore": 2,
-      "precisionScore": 14,
-      "sourceWeightScore": 10
     },
     {
       "sourceKey": "instagram-discovery",
