@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-21T17:28:32.856Z",
+  "generatedAt": "2026-12-21T17:59:20.405Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 37,
+    "total": 38,
     "allowed": 0,
-    "blocked": 37,
+    "blocked": 38,
     "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 11,
@@ -21,6 +21,7 @@
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
+      "kein verlässliches Quell-/Post-Datum gefunden": 1,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1
     },
     "reasonCategoryCounts": {
@@ -31,7 +32,8 @@
       "älter als 7 Tage": 8,
       "sonstiges": 6,
       "ausgeschlossene Quelle": 2,
-      "abgelaufen": 1
+      "abgelaufen": 1,
+      "kein echtes Post-Datum": 1
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -51,6 +53,15 @@
         "reasonCategoryCounts": {
           "nicht Wien": 4,
           "kein konkreter Deal": 1
+        }
+      },
+      "Google News RSS": {
+        "total": 1,
+        "allowed": 0,
+        "blocked": 1,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 1
         }
       },
       "Gutscheine.at": {
@@ -804,6 +815,25 @@
       "urlStatus": "unklar: HTTP 403"
     },
     {
+      "id": "vpr-1ixo7ee",
+      "title": "GRATIS: 1.000 Stück gratis: Lidl bringt das virale Döner Croissant nach Wien",
+      "brand": "Lidl",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOenpzMkctU2IxNURxTnlYSGtxX0UwSHlDUTlIb2FJbHc0bTRpd0RRbGUtTTFPbTQxYkNkN1RNeE1kNlhUUmFQWEtyeHQ4UjQ1eXFXSE1ILTZRM0VkN0tsVXlCdi1Db1A3ZHNibVB4VTVxVDNjLUotUW5oVjFvNEppTU9hMkh5UWpoNXpyY3R6a19hcGw1T1BKd2ZWUjhvYTAzamfSAacBQVVfeXFMTW5GMjNnOVkwczhDZTJEZlRUZHBrWnB3NGp0alAySnRnZ0F4ZVF1VXBCR1pTalNZcVhYWGVoUk9hN1J3WnpBYWxla3dUbDRYLS1TeHpHOTVYOFptd0NFMXBIVWk0dDR0dWRrNXJ4S3NSQ2JRN2R0WnVXRjBFWGRMYUNTU3dnWmtkUjIxWm9kUld6NWNpeDFzUklfaldIUU5vR1hLZXVTU3c?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -824,17 +854,17 @@
   "discoveryScreen": {
     "day": "2026-12-21",
     "input": 173,
-    "selected": 37,
-    "skipped": 136,
+    "selected": 38,
+    "skipped": 135,
     "counts": {
       "directoryOnly": 132,
-      "unchangedHeld": 4
+      "unchangedHeld": 3
     },
     "retry": {
       "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1797891174317,
       "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1797891174317,
       "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797878452253,
-      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797874494392
+      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797897557135
     }
   },
   "campaigns": [],
@@ -849,23 +879,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50857590241",
-    "headSha": "8d00e852a43bdcba0fd9dcaedf4e6e841245fbce",
-    "checkoutSha": "bc5d6392ea4a4dcf3b1c85acdb4f0aedea4e9996",
+    "runId": "50863271117",
+    "headSha": "5d1d499718b2147bf4faf06cfcc8bfef0273e65c",
+    "checkoutSha": "94a2863aa7a953a0f99e6f6315f750e105c443a6",
     "triggeringRun": {
-      "runId": "50857309923",
-      "headSha": "8b8d7dfa412fd824fe12123aef89612f916313fc",
+      "runId": "50862976351",
+      "headSha": "0da141a520ac38719a8e32098da13a6b4e06bd60",
       "event": "workflow_dispatch",
-      "name": "Apify Instagram Fresh Scan",
-      "startedAt": "2026-12-21T17:24:03.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50857309923"
+      "name": "TikTok Deal Scanner",
+      "startedAt": "2026-12-21T17:54:03.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50862976351"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50857590241"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50863271117"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-21T17:28:32.881Z",
+    "checkedAt": "2026-12-21T17:59:20.426Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -888,7 +918,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-21T17:28:32.882Z",
+    "checkedAt": "2026-12-21T17:59:20.427Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
