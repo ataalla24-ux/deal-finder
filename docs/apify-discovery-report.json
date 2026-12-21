@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-20T17:25:15.874Z",
+  "generatedAt": "2026-12-21T06:25:10.326Z",
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50656326099",
-    "headSha": "947d437128aafea9dd64ef096e45dc74141e6e03",
-    "checkoutSha": "d82abbbd8558a12c25b861511ea407d64891037e",
+    "runId": "50742596953",
+    "headSha": "6a7360570694b57c3be94ebd881e5f6b96e37e9e",
+    "checkoutSha": "0e8a1192de4b103eebac9b36475609ef84207bd5",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50656326099"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50742596953"
   },
   "purpose": "scan",
   "limits": {
@@ -25,7 +25,7 @@
     "reason": "",
     "plan": "FREE",
     "includedCreditUsd": 5,
-    "accountUsageUsd": 0.4026705533365312,
+    "accountUsageUsd": 0.41317168626329304,
     "accountLimitUsd": 5,
     "cycle": {
       "startAt": "2026-12-15T00:00:00.000Z",
@@ -41,35 +41,35 @@
     "addedGuides": 122,
     "verifiedMerchants": 7,
     "blocked": 0,
-    "metaHeld": 14,
-    "apifyHeld": 6,
+    "metaHeld": 27,
+    "apifyHeld": 4,
     "apifyRecent": 0,
-    "metaChecked24h": 154,
+    "metaChecked24h": 143,
     "gaps": 0
   },
   "selectedSources": [
     {
-      "key": "hashtag:neueroeffnungwien",
+      "key": "hashtag:esseninwien",
       "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/neueroeffnungwien/",
+      "url": "https://www.instagram.com/explore/tags/esseninwien/",
       "priority": 0
     },
     {
-      "key": "hashtag:viennafood",
+      "key": "hashtag:gratiswien",
       "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/viennafood/",
+      "url": "https://www.instagram.com/explore/tags/gratiswien/",
       "priority": 0
     },
     {
-      "key": "hashtag:wienisst",
+      "key": "hashtag:wienfood",
       "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/wienisst/",
+      "url": "https://www.instagram.com/explore/tags/wienfood/",
       "priority": 0
     },
     {
-      "key": "hashtag:wienkaffee",
+      "key": "hashtag:wienpizza",
       "kind": "hashtag",
-      "url": "https://www.instagram.com/explore/tags/wienkaffee/",
+      "url": "https://www.instagram.com/explore/tags/wienpizza/",
       "priority": 0
     }
   ],
@@ -78,15 +78,39 @@
   "freshAcceptedDeals": 0,
   "pendingDeals": 0,
   "unchangedPosts": 0,
-  "duplicatePosts": 0,
+  "duplicatePosts": 1,
   "providerErrors": 0,
   "emptySourceRecords": 0,
-  "ocrCalls": 3,
+  "ocrCalls": 2,
   "candidateAudit": [
     {
       "key": "instagram:DhJZGdaISk1",
       "url": "https://www.instagram.com/p/DhJZGdaISk1/",
       "ownerUsername": "hey.linabergmann",
+      "status": "pending",
+      "reason": "ocr-video-incomplete",
+      "ocrUsed": true,
+      "ocrDeferred": false,
+      "ocrErrors": 0,
+      "images": 1,
+      "imagesChecked": 1
+    },
+    {
+      "key": "instagram:DhLe6DsoqPL",
+      "url": "https://www.instagram.com/p/DhLe6DsoqPL/",
+      "ownerUsername": "doeneratelier",
+      "status": "rejected",
+      "reason": "no-consumer-food-benefit",
+      "ocrUsed": true,
+      "ocrDeferred": false,
+      "ocrErrors": 0,
+      "images": 1,
+      "imagesChecked": 1
+    },
+    {
+      "key": "instagram:DhL_lIJIE0m",
+      "url": "https://www.instagram.com/p/DhL_lIJIE0m/",
+      "ownerUsername": "emnusss_",
       "status": "pending",
       "reason": "ocr-video-incomplete",
       "ocrUsed": true,
@@ -120,6 +144,18 @@
       "imagesChecked": 0
     },
     {
+      "key": "instagram:DhLW-nToOmg",
+      "url": "https://www.instagram.com/p/DhLW-nToOmg/",
+      "ownerUsername": "augenweide.wien",
+      "status": "pending",
+      "reason": "ocr-video-incomplete",
+      "ocrUsed": false,
+      "ocrDeferred": false,
+      "ocrErrors": 0,
+      "images": 0,
+      "imagesChecked": 0
+    },
+    {
       "key": "instagram:DhJJh2rhOsW",
       "url": "https://www.instagram.com/p/DhJJh2rhOsW/",
       "ownerUsername": "ines_p.o.p",
@@ -133,27 +169,27 @@
     }
   ],
   "processing": {
-    "opening": 0,
+    "opening": 4,
     "received": 4,
     "added": 4,
     "repeated": 0,
-    "closed": 0,
+    "closed": 1,
     "merged": 0,
-    "pending": 4,
+    "pending": 7,
     "awaitingDelivery": 0
   },
-  "openMedia": 4,
+  "openMedia": 6,
   "actorRuns": [
     {
-      "id": "06ms4Ahin0IB8ryev",
+      "id": "EE4RGdEVgdTiRYJ4p",
       "actorId": "apify~instagram-hashtag-scraper",
       "build": "0.0.786",
-      "reportedChargeUsd": 0.0026
+      "reportedChargeUsd": 0.0104
     }
   ],
   "batchErrors": [],
   "datasetProviderErrors": 0,
-  "reportedChargeUsd": 0.0026,
+  "reportedChargeUsd": 0.0104,
   "tools": {
     "tesseract": true,
     "ffmpeg": false,
@@ -161,8 +197,17 @@
   },
   "sources": [
     {
-      "key": "hashtag:neueroeffnungwien",
-      "lastAttemptAt": "2026-12-20T17:25:15.874Z",
+      "key": "hashtag:esseninwien",
+      "lastAttemptAt": "2026-12-21T06:25:10.326Z",
+      "status": "posts-returned",
+      "postsReturned": 1,
+      "consecutiveFailures": 0,
+      "consecutiveEmpty": 0,
+      "retryAt": ""
+    },
+    {
+      "key": "hashtag:gratiswien",
+      "lastAttemptAt": "2026-12-21T06:25:10.326Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveFailures": 0,
@@ -170,8 +215,8 @@
       "retryAt": ""
     },
     {
-      "key": "hashtag:viennafood",
-      "lastAttemptAt": "2026-12-20T17:25:15.874Z",
+      "key": "hashtag:wienfood",
+      "lastAttemptAt": "2026-12-21T06:25:10.326Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveFailures": 0,
@@ -179,17 +224,8 @@
       "consecutiveEmpty": 0
     },
     {
-      "key": "hashtag:wienisst",
-      "lastAttemptAt": "2026-12-20T17:25:15.874Z",
-      "postsReturned": 1,
-      "status": "posts-returned",
-      "consecutiveFailures": 0,
-      "retryAt": "",
-      "consecutiveEmpty": 0
-    },
-    {
-      "key": "hashtag:wienkaffee",
-      "lastAttemptAt": "2026-12-20T17:25:15.874Z",
+      "key": "hashtag:wienpizza",
+      "lastAttemptAt": "2026-12-21T06:25:10.326Z",
       "postsReturned": 1,
       "status": "posts-returned",
       "consecutiveEmpty": 0,
