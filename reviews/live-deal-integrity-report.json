@@ -1,15 +1,23 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-21T11:32:25.514Z",
+  "checkedAt": "2026-12-21T11:37:40.681Z",
   "sourceAssessment": {
     "version": 1,
     "current": 8,
     "original": 44,
-    "partial": 31,
+    "partial": 32,
     "conflict": 0,
-    "open": 75,
-    "missingEvidence": 31,
+    "open": 76,
+    "missingEvidence": 32,
     "rows": [
+      {
+        "id": "meta-ig-18092703281322808",
+        "level": "partial",
+        "kind": "instagram-graph",
+        "reason": "instagram-merchant-unresolved",
+        "receipt": "aeb61839402d43ae90f55c225fb73939f5d9b869c463f68a61ebb9384b3ddbfc",
+        "verifiedAt": null
+      },
       {
         "id": "flight-1w5zsv",
         "level": "original",
@@ -676,10 +684,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-014bf1692445aea2236b",
-  "assessedCount": 83,
-  "finalCount": 83,
+  "inputFeedVersion": "ff1-05d3f934bf23d5183dc7",
+  "assessedCount": 84,
+  "finalCount": 84,
   "assessedIds": [
+    "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
     "power-0aa5d59bb565",
@@ -765,6 +774,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
     "power-0aa5d59bb565",
@@ -849,8 +859,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "bd9afd0fa460f6d07da19aa4c92877e08b1a9ed918381c19d3ae42429d9f48bf",
+  "finalAssessedCoreHash": "fa8c6c1c4685a1010eb79b6c7bfc449359bb55eaa13fd23e57c643481034dca1",
   "source": [
+    {
+      "id": "meta-ig-18092703281322808",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "current-source-not-bound-or-not-fresh"
+    },
     {
       "id": "flight-1w5zsv",
       "status": "review",
@@ -2195,6 +2220,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "meta-ig-18092703281322808",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "flight-1w5zsv",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2667,12 +2697,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 83,
+      "assessedCount": 84,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 83,
+      "keptCount": 84,
       "assessments": [
+        {
+          "id": "meta-ig-18092703281322808",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "flight-1w5zsv",
           "eligible": false,
@@ -3175,12 +3211,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 83,
+      "assessedCount": 84,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 83,
+      "keptCount": 84,
       "assessments": [
+        {
+          "id": "meta-ig-18092703281322808",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
+        },
         {
           "id": "flight-1w5zsv",
           "eligible": false,
@@ -3691,6 +3733,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
     "power-0aa5d59bb565",
