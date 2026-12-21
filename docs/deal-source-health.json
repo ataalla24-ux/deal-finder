@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T09:56:27.835Z",
+  "generatedAt": "2026-12-21T10:22:16.485Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-21T09:28:31.769Z",
+      "feedbackUpdatedAt": "2026-12-21T09:59:03.285Z",
       "lastPublicCheck": "2026-12-20T22:23:38.950Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -604,9 +604,9 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 459,
-    "uniqueCandidates": 443,
-    "distinctCandidates": 451,
+    "totalCandidates": 389,
+    "uniqueCandidates": 373,
+    "distinctCandidates": 381,
     "duplicateClusters": 8,
     "topHealthySources": [
       {
@@ -618,8 +618,8 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 54,
-        "totalDeals": 81
+        "healthScore": 57,
+        "totalDeals": 11
       },
       {
         "sourceKey": "firecrawl2",
@@ -669,13 +669,6 @@
         "fresh1dCount": 11
       },
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 63,
-        "totalDeals": 81,
-        "fresh1dCount": 0
-      },
-      {
         "sourceKey": "gutscheine",
         "sourceLabel": "Gutscheine.at",
         "coverageScore": 49,
@@ -694,6 +687,13 @@
         "sourceLabel": "Power Scraper",
         "coverageScore": 31,
         "totalDeals": 34,
+        "fresh1dCount": 0
+      },
+      {
+        "sourceKey": "events",
+        "sourceLabel": "Kirchen Events",
+        "coverageScore": 29,
+        "totalDeals": 35,
         "fresh1dCount": 0
       }
     ],
@@ -743,12 +743,6 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 52,
-        "totalDeals": 81
-      },
-      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 51,
@@ -759,6 +753,12 @@
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "sourceWeightScore": 47,
         "totalDeals": 6
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 45,
+        "totalDeals": 11
       }
     ],
     "topSourcesToFix": [
@@ -957,44 +957,45 @@
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 81,
-      "uniqueDeals": 80,
+      "totalDeals": 11,
+      "uniqueDeals": 10,
       "duplicateDeals": 1,
       "duplicateAcrossSources": 1,
-      "fresh1dCount": 0,
-      "fresh7dCount": 5,
+      "fresh1dCount": 1,
+      "fresh7dCount": 6,
       "viennaCount": 3,
-      "foodDrinkCount": 78,
-      "promoCount": 35,
+      "foodDrinkCount": 7,
+      "promoCount": 8,
       "missingUrlCount": 0,
       "sampleTitles": [
         "Dönermeister: dönermeister 1210 feiert jubiläum – und ihr bekommt das ...",
-        "20 % Rabatt auf À-la-carte-Speisen und Getränke bei Online-Reservierung; Mittagsmenüs sind ausgenommen.",
-        "20 % Rabatt auf Abholbestellungen (ausgenommen Mittagsaktionen und andere Angebote)"
+        "🎁Sind deine Geschenke fürs Jahresende schon bereit? 🎄 ...",
+        "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ..."
       ],
       "lastRun": {
         "status": "completed",
         "outcome": "success",
-        "startedAt": "2026-12-20T09:25:11.683Z",
-        "finishedAt": "2026-12-20T09:36:01.578Z",
-        "observedAt": "2026-12-20T09:36:01.578Z",
+        "startedAt": "2026-12-21T10:10:13.995Z",
+        "finishedAt": "2026-12-21T10:21:02.282Z",
+        "observedAt": "2026-12-21T10:21:02.282Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-gastro2.json",
         "counts": {
-          "rawCandidates": 23,
-          "normalizedCandidates": 23,
-          "verifiedCandidates": 86,
-          "previousDeals": 85,
-          "acceptedDeals": 86,
-          "rejectedDeals": 11,
-          "retained": 76
+          "rawCandidates": 39,
+          "normalizedCandidates": 39,
+          "verifiedCandidates": 11,
+          "previousDeals": 81,
+          "acceptedDeals": 11,
+          "rejectedDeals": 2,
+          "retained": 64
         },
-        "durationMs": 649895,
+        "durationMs": 648287,
         "rejectedByReason": {
-          "post-verification-rejected": 11
+          "non-guaranteed-prize": 1,
+          "wrong-host": 1
         },
         "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-20T09:36:01.578Z"
+        "lastSuccessfulAt": "2026-12-21T10:21:02.282Z"
       },
       "latestRunYield": {
         "scope": null,
@@ -1009,60 +1010,56 @@
         "confirmedApproved": 2,
         "observedPublic": 0
       },
-      "uniqueRate": 1,
-      "duplicateRate": 0,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0,
-      "foodDrinkRate": 1,
-      "promoRate": 0.4,
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 0.5,
+      "viennaRate": 0.3,
+      "foodDrinkRate": 0.6,
+      "promoRate": 0.7,
       "missingUrlRate": 0,
-      "averageQualityScore": 64.6,
+      "averageQualityScore": 60.9,
       "topCategories": [
         {
+          "value": "supermarkt",
+          "count": 4
+        },
+        {
           "value": "essen",
-          "count": 75
+          "count": 3
         },
         {
           "value": "shopping",
-          "count": 3
+          "count": 2
         },
         {
-          "value": "supermarkt",
-          "count": 3
+          "value": "beauty",
+          "count": 1
+        },
+        {
+          "value": "fitness",
+          "count": 1
         }
       ],
       "topTypes": [
         {
-          "value": "rabatt",
-          "count": 50
-        },
-        {
-          "value": "bogo",
-          "count": 18
-        },
-        {
           "value": "gratis",
-          "count": 10
+          "count": 6
         },
         {
-          "value": "gutschein",
-          "count": 2
-        },
-        {
-          "value": "freebie",
-          "count": 1
+          "value": "rabatt",
+          "count": 5
         }
       ],
       "issues": [
         "wenige Deals sind frischer als 1 Tag",
         "Wien-Signal ist zu schwach"
       ],
-      "healthScore": 54,
-      "missionFitScore": 46,
-      "coverageScore": 63,
-      "precisionScore": 47,
-      "sourceWeightScore": 52
+      "healthScore": 57,
+      "missionFitScore": 47,
+      "coverageScore": 16,
+      "precisionScore": 53,
+      "sourceWeightScore": 45
     },
     {
       "sourceKey": "meta-instagram",
