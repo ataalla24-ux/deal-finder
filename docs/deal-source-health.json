@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T02:15:02.315Z",
+  "generatedAt": "2026-12-21T02:27:44.595Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -737,16 +737,16 @@
     ],
     "topWeightedSources": [
       {
+        "sourceKey": "meta-instagram",
+        "sourceLabel": "Meta Instagram Graph",
+        "sourceWeightScore": 61,
+        "totalDeals": 90
+      },
+      {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 54,
         "totalDeals": 5
-      },
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 54,
-        "totalDeals": 90
       },
       {
         "sourceKey": "tiktok",
@@ -1175,6 +1175,121 @@
       "sourceWeightScore": 47
     },
     {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 90,
+      "uniqueDeals": 82,
+      "duplicateDeals": 8,
+      "duplicateAcrossSources": 6,
+      "fresh1dCount": 15,
+      "fresh7dCount": 79,
+      "viennaCount": 75,
+      "foodDrinkCount": 60,
+      "promoCount": 49,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu",
+        "Zu dritt hungrig?",
+        "❄️ FREE THINGS TO DO IN VIENNA"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-21T02:16:48.919Z",
+        "finishedAt": "2026-12-21T02:25:18.431Z",
+        "observedAt": "2026-12-21T02:25:18.431Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 100,
+          "freshlyVerified": 1,
+          "retained": 89,
+          "newCollectorIds": 0
+        },
+        "lastSuccessfulAt": "2026-12-20T23:51:53.856Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 113,
+        "confirmedApproved": 13,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 42
+        },
+        {
+          "value": "shopping",
+          "count": 18
+        },
+        {
+          "value": "kaffee",
+          "count": 14
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        },
+        {
+          "value": "fitness",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 49
+        },
+        {
+          "value": "gratis",
+          "count": 30
+        },
+        {
+          "value": "freebie",
+          "count": 7
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 55,
+      "coverageScore": 82,
+      "precisionScore": 66,
+      "sourceWeightScore": 61
+    },
+    {
       "sourceKey": "joe",
       "file": "deals-pending-joe.json",
       "inventoryAvailable": true,
@@ -1437,122 +1552,6 @@
       "coverageScore": 6,
       "precisionScore": 36,
       "sourceWeightScore": 30
-    },
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 90,
-      "uniqueDeals": 82,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 6,
-      "fresh1dCount": 15,
-      "fresh7dCount": 79,
-      "viennaCount": 75,
-      "foodDrinkCount": 60,
-      "promoCount": 49,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu",
-        "Zu dritt hungrig?",
-        "❄️ FREE THINGS TO DO IN VIENNA"
-      ],
-      "lastRun": {
-        "status": "degraded",
-        "outcome": "partial",
-        "startedAt": "2026-12-21T01:56:48.382Z",
-        "finishedAt": "2026-12-21T02:13:49.284Z",
-        "observedAt": "2026-12-21T02:13:49.284Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 1398,
-          "freshlyVerified": 0,
-          "retained": 90,
-          "newCollectorIds": 0
-        },
-        "lastSuccessfulAt": "2026-12-20T23:51:53.856Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 0,
-        "currentVienna": 0,
-        "confirmedSlack": 0,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 113,
-        "confirmedApproved": 13,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 42
-        },
-        {
-          "value": "shopping",
-          "count": 18
-        },
-        {
-          "value": "kaffee",
-          "count": 14
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        },
-        {
-          "value": "fitness",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 49
-        },
-        {
-          "value": "gratis",
-          "count": 30
-        },
-        {
-          "value": "freebie",
-          "count": 7
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [
-        "letzter Lauf enthält nur übernommene Kandidaten",
-        "Collector meldet teilweise Abdeckung"
-      ],
-      "healthScore": 25,
-      "missionFitScore": 55,
-      "coverageScore": 82,
-      "precisionScore": 66,
-      "sourceWeightScore": 54
     },
     {
       "sourceKey": "gutscheine",
