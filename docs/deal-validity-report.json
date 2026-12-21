@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-21T01:39:50.932Z",
+  "generatedAt": "2026-12-21T01:52:00.672Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 43,
-    "allowed": 0,
-    "blocked": 43,
-    "warnings": 0,
+    "allowed": 1,
+    "blocked": 42,
+    "warnings": 1,
     "reasonCounts": {
       "kostenlose Mitgliedschaft/Registrierung statt Deal": 2,
       "älter als 7 Tage (2026-11-05)": 2,
       "abgelaufen (2026-11-19)": 1,
-      "nicht eindeutig in Wien": 13,
+      "nicht eindeutig in Wien": 12,
       "abgelaufen (2026-12-14)": 1,
       "URL ungültig (Inhalt nicht mehr verfügbar)": 1,
       "allgemeine Empfehlung/Gratis-Event statt konkreter Aktion": 1,
@@ -24,7 +24,6 @@
       "älter als 7 Tage (2026-12-03)": 2,
       "Engagement-Aktion ohne garantierte Gegenleistung": 3,
       "redaktioneller Mehrfach-Roundup statt eindeutigem Einzelangebot": 2,
-      "abgelaufen (2026-12-20T23:59:59.999Z)": 1,
       "ausgeschlossene Quelle (gastro.news)": 1,
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
@@ -35,8 +34,8 @@
     "reasonCategoryCounts": {
       "sonstiges": 8,
       "älter als 7 Tage": 10,
-      "abgelaufen": 10,
-      "nicht Wien": 13,
+      "abgelaufen": 9,
+      "nicht Wien": 12,
       "ungültige URL": 10,
       "kein konkreter Deal": 8,
       "Gewinnspiel": 6,
@@ -115,10 +114,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 1,
-        "allowed": 0,
+        "total": 2,
+        "allowed": 1,
         "blocked": 1,
-        "warnings": 0,
+        "warnings": 1,
         "reasonCategoryCounts": {
           "ausgeschlossene Quelle": 1
         }
@@ -136,15 +135,13 @@
         }
       },
       "Meta Instagram Hashtag API": {
-        "total": 4,
+        "total": 3,
         "allowed": 0,
-        "blocked": 4,
+        "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
           "sonstiges": 2,
-          "kein konkreter Deal": 1,
-          "nicht Wien": 1,
-          "abgelaufen": 1
+          "kein konkreter Deal": 1
         }
       },
       "power-official-food": {
@@ -170,7 +167,28 @@
       }
     }
   },
-  "allowed": [],
+  "allowed": [
+    {
+      "id": "meta-ad-1849743369480466",
+      "title": "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu",
+      "brand": "Stroke.Minigolf.",
+      "source": "Meta Ad Library API",
+      "url": "https://www.facebook.com/ads/library/?id=1849743369480466",
+      "reasons": [],
+      "warnings": [
+        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
+        "Aktive Meta-Anzeige frisch durch Meta bestätigt; Kampagnenstart bleibt unverändert, Ablauf und relative Aktionsdaten werden separat geprüft",
+        "URL nicht eindeutig prüfbar (HTTP 403)",
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "2026-12-20T00:00:00.000Z",
+      "sourceDateSource": "deal.meta-ad-delivery-start",
+      "sourceAgeDays": 1,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "unklar: HTTP 403"
+    }
+  ],
   "blocked": [
     {
       "id": "fc4g-5jkav6",
@@ -794,26 +812,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "meta-ig-17886533169541792",
-      "title": "🎄 📍 Letzter Öffnungstag vor den Weihnachtsferien 🕚 Sonntag, 20. Dezember, 11 Uhr 🎟️ Eintritt frei 🤝 In Kooperation mit dem Phonomuseum",
-      "brand": "Letzter Öffnungstag vor den Weihnachtsferien 🕚 Sonntag",
-      "source": "Meta Instagram Hashtag API",
-      "url": "https://www.instagram.com/p/DhFweRAhM1-/",
-      "reasons": [
-        "nicht eindeutig in Wien",
-        "abgelaufen (2026-12-20T23:59:59.999Z)"
-      ],
-      "warnings": [
-        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten; Caption-Reste oder Emoji-Codes im sichtbaren Text; Nur Stadt/Region angegeben; Filiale oder teilnehmende Standorte prüfen"
-      ],
-      "sourceDate": "2026-12-18T12:30:28.000Z",
-      "sourceDateSource": "url.instagramShortcode",
-      "sourceAgeDays": 3,
-      "expiryDate": "2026-12-20T23:59:59.999Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "meta-ig-18442209997195857",
       "title": "☕️💌 Verschenk einen Barista- oder Latte-Art-Kurs (je 135 €) oder einen Online-Gutschein ab 10 € – der Code kommt mit der Bestellbestätigung",
       "brand": "Gota Coffee Experts",
@@ -1018,21 +1016,28 @@
       "alcohol-offer": 2
     },
     "held": {
-      "price-without-offer": 13
+      "price-without-offer": 12
     }
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50708356874",
-    "headSha": "11a4bc1105f71c2d2d3a667077d50c1d6ff0ddb9",
-    "checkoutSha": "2f1ade65d171851e28f42a3c34ccd502b0258a5a",
-    "triggeringRun": null,
-    "event": "schedule",
+    "runId": "50710102365",
+    "headSha": "9827cbe964dbcbe14083f98081da4816f9c9e2e7",
+    "checkoutSha": "9827cbe964dbcbe14083f98081da4816f9c9e2e7",
+    "triggeringRun": {
+      "runId": "50702226542",
+      "headSha": "2caa9d88fbe95495f972045eba8364f62ead9a16",
+      "event": "workflow_dispatch",
+      "name": "Meta Instagram Deal Discovery",
+      "startedAt": "2026-12-21T00:38:58.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50702226542"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50708356874"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50710102365"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-21T01:39:50.964Z",
+    "checkedAt": "2026-12-21T01:52:08.264Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -1055,7 +1060,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-21T01:39:50.965Z",
+    "checkedAt": "2026-12-21T01:52:08.265Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
