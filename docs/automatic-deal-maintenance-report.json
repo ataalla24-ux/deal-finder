@@ -1,14 +1,29 @@
 {
   "mode": "owner-authorized-source-backed",
-  "checkedAt": "2026-12-20T22:23:27.506Z",
+  "checkedAt": "2026-12-21T18:08:17.989Z",
   "beforeCount": 84,
   "afterCount": 84,
   "hidden": [],
-  "corrected": [],
+  "corrected": [
+    {
+      "id": "meta-ig-18190492012418024",
+      "fields": [
+        "photoUrl"
+      ],
+      "method": "reviewed-photo-subject-changed"
+    }
+  ],
   "review": [
     {
       "id": "meta-ig-17971980297233407",
       "reason": "original-post-date-needs-manual-review"
+    },
+    {
+      "id": "meta-ig-18092703281322808",
+      "reason": "copy-needs-grounded-review",
+      "fields": [
+        "description"
+      ]
     },
     {
       "id": "power-0aa5d59bb565",
@@ -59,6 +74,12 @@
     "deferredCount": 0,
     "keptCount": 84,
     "assessments": [
+      {
+        "id": "meta-ig-18092703281322808",
+        "eligible": false,
+        "action": "retained",
+        "reason": "missing-or-conflicting-explicit-end"
+      },
       {
         "id": "flight-1w5zsv",
         "eligible": false,
@@ -168,12 +189,6 @@
         "reason": "not-expired-or-safety-grace"
       },
       {
-        "id": "meta-ig-18116246288240155",
-        "eligible": false,
-        "action": "retained",
-        "reason": "not-expired-or-safety-grace"
-      },
-      {
         "id": "benefit-centre-detail-0bfb226965abddc0",
         "eligible": false,
         "action": "retained",
@@ -190,6 +205,12 @@
         "eligible": false,
         "action": "retained",
         "reason": "missing-or-conflicting-explicit-end"
+      },
+      {
+        "id": "g2-a1l0vd",
+        "eligible": false,
+        "action": "retained",
+        "reason": "source-year-or-end-not-confirmed"
       },
       {
         "id": "merchant-web-fdedf59144b1a8e65648",
@@ -234,16 +255,16 @@
         "reason": "source-year-or-end-not-confirmed"
       },
       {
-        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
-        "eligible": false,
-        "action": "retained",
-        "reason": "ongoing-extended-or-uncertain"
-      },
-      {
         "id": "meta-ig-17985483531004896",
         "eligible": false,
         "action": "retained",
         "reason": "not-expired-or-safety-grace"
+      },
+      {
+        "id": "community:21c5859c-3c61-40c7-9dce-20d7c6c64610",
+        "eligible": false,
+        "action": "retained",
+        "reason": "ongoing-extended-or-uncertain"
       },
       {
         "id": "meta-ig-18116992763200443",
@@ -273,7 +294,7 @@
         "id": "meta-ig-18379885654240780",
         "eligible": false,
         "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
+        "reason": "newer-manual-period-correction"
       },
       {
         "id": "meta-ig-18059054681584811",
@@ -426,12 +447,6 @@
         "reason": "missing-or-conflicting-explicit-end"
       },
       {
-        "id": "g2-a1l0vd",
-        "eligible": false,
-        "action": "retained",
-        "reason": "source-year-or-end-not-confirmed"
-      },
-      {
         "id": "g2-3cen4",
         "eligible": false,
         "action": "retained",
@@ -568,11 +583,11 @@
   "ai": {
     "attempted": 0,
     "corrected": 0,
-    "deferred": 0,
-    "readyForModel": 0,
+    "deferred": 1,
+    "readyForModel": 1,
     "models": {
-      "editor": "gpt-6.2-astra",
-      "review": "gpt-6.2-astra"
+      "editor": "gpt-6.2-sol",
+      "review": "gpt-6.2-sol"
     },
     "reasoningEffort": "max",
     "reasoningMode": "pro"
@@ -606,6 +621,15 @@
       "reason": "retry-limit-needs-review",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-19T22:07:51.786Z"
+    },
+    {
+      "id": "meta-ig-18092703281322808",
+      "fields": [
+        "description"
+      ],
+      "reason": "model-admission-deferred",
+      "nextAttemptAt": "2026-12-21T19:08:17.989Z",
+      "lastAttemptAt": null
     },
     {
       "id": "meta-ig-17971980297233407",
