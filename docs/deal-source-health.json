@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T08:37:45.422Z",
+  "generatedAt": "2026-12-21T09:24:54.422Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-21T08:28:44.829Z",
+      "feedbackUpdatedAt": "2026-12-21T08:56:43.520Z",
       "lastPublicCheck": "2026-12-20T22:23:38.950Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -609,12 +609,6 @@
     "distinctCandidates": 456,
     "duplicateClusters": 8,
     "topHealthySources": [
-      {
-        "sourceKey": "meta-instagram",
-        "sourceLabel": "Meta Instagram Graph",
-        "healthScore": 68,
-        "totalDeals": 92
-      },
       {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
@@ -739,7 +733,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 66,
+        "sourceWeightScore": 61,
         "totalDeals": 92
       },
       {
@@ -843,6 +837,7 @@
         "joe",
         "power",
         "wien-combined",
+        "meta-instagram",
         "tiktok",
         "instagram-ai",
         "vienna-websites"
@@ -850,119 +845,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "meta-instagram",
-      "file": "deals-pending-meta-instagram.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Meta Instagram Graph",
-      "totalDeals": 92,
-      "uniqueDeals": 85,
-      "duplicateDeals": 7,
-      "duplicateAcrossSources": 5,
-      "fresh1dCount": 15,
-      "fresh7dCount": 79,
-      "viennaCount": 77,
-      "foodDrinkCount": 62,
-      "promoCount": 50,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "🧅 Zwiebeln im Angebot bei MEGA SUPERMARKT 5 kg nur 2,27 € Gültig von Montag, 21.12. bis Donnerstag, 24.12.2026 in allen Filialen",
-        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu",
-        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu"
-      ],
-      "lastRun": {
-        "status": "ok",
-        "outcome": "success",
-        "startedAt": "2026-12-21T06:56:11.284Z",
-        "finishedAt": "2026-12-21T07:25:50.220Z",
-        "observedAt": "2026-12-21T07:25:50.220Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "meta-instagram-report.json",
-        "counts": {
-          "freshPostsFetched": 3339,
-          "freshlyVerified": 6,
-          "retained": 86,
-          "newCollectorIds": 2
-        },
-        "lastSuccessfulAt": "2026-12-21T07:25:50.220Z"
-      },
-      "latestRunYield": {
-        "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 1,
-        "currentVienna": null,
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 112,
-        "confirmedApproved": 13,
-        "observedPublic": 7
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.2,
-      "fresh7dRate": 0.9,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.5,
-      "missingUrlRate": 0,
-      "averageQualityScore": 86.4,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 42
-        },
-        {
-          "value": "shopping",
-          "count": 18
-        },
-        {
-          "value": "kaffee",
-          "count": 14
-        },
-        {
-          "value": "freizeit",
-          "count": 4
-        },
-        {
-          "value": "kultur",
-          "count": 4
-        },
-        {
-          "value": "beauty",
-          "count": 3
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 50
-        },
-        {
-          "value": "gratis",
-          "count": 30
-        },
-        {
-          "value": "freebie",
-          "count": 8
-        },
-        {
-          "value": "bogo",
-          "count": 2
-        },
-        {
-          "value": "gutschein",
-          "count": 2
-        }
-      ],
-      "issues": [],
-      "healthScore": 68,
-      "missionFitScore": 55,
-      "coverageScore": 82,
-      "precisionScore": 66,
-      "sourceWeightScore": 66
-    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -1181,6 +1063,121 @@
       "coverageScore": 63,
       "precisionScore": 47,
       "sourceWeightScore": 52
+    },
+    {
+      "sourceKey": "meta-instagram",
+      "file": "deals-pending-meta-instagram.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Meta Instagram Graph",
+      "totalDeals": 92,
+      "uniqueDeals": 85,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
+      "fresh1dCount": 15,
+      "fresh7dCount": 79,
+      "viennaCount": 77,
+      "foodDrinkCount": 62,
+      "promoCount": 50,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "🧅 Zwiebeln im Angebot bei MEGA SUPERMARKT 5 kg nur 2,27 € Gültig von Montag, 21.12. bis Donnerstag, 24.12.2026 in allen Filialen",
+        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu",
+        "⛳❄️ 18 Bahnen auf Kunstrasen, so viele Runden ihr wollt, und zum Aufwärmen gibt's Kaffee oder Tee im Dome gratis dazu"
+      ],
+      "lastRun": {
+        "status": "degraded",
+        "outcome": "partial",
+        "startedAt": "2026-12-21T08:03:56.941Z",
+        "finishedAt": "2026-12-21T08:50:09.329Z",
+        "observedAt": "2026-12-21T08:50:09.329Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "meta-instagram-report.json",
+        "counts": {
+          "freshPostsFetched": 3444,
+          "freshlyVerified": 15,
+          "retained": 77,
+          "newCollectorIds": 2
+        },
+        "lastSuccessfulAt": "2026-12-21T07:25:50.220Z"
+      },
+      "latestRunYield": {
+        "scope": "instagram-graph-against-collector-history",
+        "newDistinct": 2,
+        "currentVienna": null,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 112,
+        "confirmedApproved": 13,
+        "observedPublic": 7
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0.2,
+      "fresh7dRate": 0.9,
+      "viennaRate": 0.8,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.5,
+      "missingUrlRate": 0,
+      "averageQualityScore": 86.4,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 42
+        },
+        {
+          "value": "shopping",
+          "count": 18
+        },
+        {
+          "value": "kaffee",
+          "count": 14
+        },
+        {
+          "value": "freizeit",
+          "count": 4
+        },
+        {
+          "value": "kultur",
+          "count": 4
+        },
+        {
+          "value": "beauty",
+          "count": 3
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 50
+        },
+        {
+          "value": "gratis",
+          "count": 30
+        },
+        {
+          "value": "freebie",
+          "count": 8
+        },
+        {
+          "value": "bogo",
+          "count": 2
+        },
+        {
+          "value": "gutschein",
+          "count": 2
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 55,
+      "coverageScore": 82,
+      "precisionScore": 66,
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "joe",
