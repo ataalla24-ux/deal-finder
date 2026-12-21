@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T13:03:13.917Z",
+  "generatedAt": "2026-12-21T13:10:56.864Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -1067,7 +1067,7 @@
       "duplicateDeals": 7,
       "duplicateAcrossSources": 5,
       "fresh1dCount": 7,
-      "fresh7dCount": 77,
+      "fresh7dCount": 76,
       "viennaCount": 77,
       "foodDrinkCount": 62,
       "promoCount": 50,
@@ -3050,23 +3050,26 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "skipped",
-        "outcome": "deferred",
-        "startedAt": "2026-12-21T08:24:51.534Z",
-        "finishedAt": null,
-        "observedAt": "2026-12-21T08:24:51.534Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-21T13:09:47.726Z",
+        "finishedAt": "2026-12-21T13:09:56.683Z",
+        "observedAt": "2026-12-21T13:09:56.683Z",
         "evidenceFreshness": "fresh",
         "reportFile": "food-provider-report.json",
-        "counts": {},
-        "lastSuccessfulAt": null
+        "counts": {
+          "verifiedCandidates": 0,
+          "newPendingCandidates": 0
+        },
+        "lastSuccessfulAt": "2026-12-21T13:09:56.683Z"
       },
       "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
+        "scope": "collector-output",
+        "newDistinct": 0,
+        "currentVienna": 0,
+        "confirmedSlack": 0,
+        "confirmedApproved": 0,
+        "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
         "confirmedSlack": null,
