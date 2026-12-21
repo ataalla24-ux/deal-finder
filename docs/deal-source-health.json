@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T13:26:51.368Z",
+  "generatedAt": "2026-12-21T13:54:46.868Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,10 +594,10 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-21T12:57:19.078Z",
+      "feedbackUpdatedAt": "2026-12-21T13:31:14.226Z",
       "lastPublicCheck": "2026-12-20T22:23:38.950Z",
       "unassignedSevenDayReceipts": {
-        "confirmedSlack": 22,
+        "confirmedSlack": 23,
         "confirmedApproved": 1,
         "observedPublic": 1
       },
@@ -610,16 +610,16 @@
     "duplicateClusters": 8,
     "topHealthySources": [
       {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "healthScore": 59,
-        "totalDeals": 10
-      },
-      {
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "healthScore": 59,
         "totalDeals": 6
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "healthScore": 58,
+        "totalDeals": 10
       },
       {
         "sourceKey": "firecrawl2",
@@ -664,9 +664,9 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 90,
+        "coverageScore": 87,
         "totalDeals": 92,
-        "fresh1dCount": 7
+        "fresh1dCount": 6
       },
       {
         "sourceKey": "member-benefits",
@@ -733,7 +733,7 @@
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "sourceWeightScore": 62,
+        "sourceWeightScore": 61,
         "totalDeals": 92
       },
       {
@@ -741,12 +741,6 @@
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "gastro2",
-        "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "sourceWeightScore": 47,
-        "totalDeals": 10
       },
       {
         "sourceKey": "firecrawl4",
@@ -759,6 +753,12 @@
         "sourceLabel": "Wien Deals Combined Graph",
         "sourceWeightScore": 47,
         "totalDeals": 3
+      },
+      {
+        "sourceKey": "gastro2",
+        "sourceLabel": "Firecrawl Key 1 - Gastro",
+        "sourceWeightScore": 46,
+        "totalDeals": 10
       }
     ],
     "topSourcesToFix": [
@@ -841,115 +841,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "gastro2",
-      "file": "deals-pending-gastro2.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 1 - Gastro",
-      "totalDeals": 10,
-      "uniqueDeals": 9,
-      "duplicateDeals": 1,
-      "duplicateAcrossSources": 1,
-      "fresh1dCount": 1,
-      "fresh7dCount": 5,
-      "viennaCount": 3,
-      "foodDrinkCount": 7,
-      "promoCount": 7,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Dönermeister: dönermeister 1210 feiert jubiläum – und ihr bekommt das ...",
-        "🎁Sind deine Geschenke fürs Jahresende schon bereit? 🎄 ...",
-        "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ..."
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-21T10:10:13.995Z",
-        "finishedAt": "2026-12-21T10:21:02.282Z",
-        "observedAt": "2026-12-21T10:21:02.282Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-gastro2.json",
-        "counts": {
-          "rawCandidates": 39,
-          "normalizedCandidates": 39,
-          "verifiedCandidates": 11,
-          "previousDeals": 81,
-          "acceptedDeals": 11,
-          "rejectedDeals": 2,
-          "retained": 64
-        },
-        "durationMs": 648287,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 1,
-          "wrong-host": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-21T10:21:02.282Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 31,
-        "confirmedApproved": 2,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0.1,
-      "fresh7dRate": 0.5,
-      "viennaRate": 0.3,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.7,
-      "missingUrlRate": 0,
-      "averageQualityScore": 61,
-      "topCategories": [
-        {
-          "value": "supermarkt",
-          "count": 4
-        },
-        {
-          "value": "essen",
-          "count": 3
-        },
-        {
-          "value": "beauty",
-          "count": 1
-        },
-        {
-          "value": "fitness",
-          "count": 1
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "gratis",
-          "count": 6
-        },
-        {
-          "value": "rabatt",
-          "count": 4
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 59,
-      "missionFitScore": 51,
-      "coverageScore": 18,
-      "precisionScore": 55,
-      "sourceWeightScore": 47
-    },
     {
       "sourceKey": "firecrawl4",
       "file": "deals-pending-firecrawl4.json",
@@ -1058,6 +949,115 @@
       "sourceWeightScore": 47
     },
     {
+      "sourceKey": "gastro2",
+      "file": "deals-pending-gastro2.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 1 - Gastro",
+      "totalDeals": 10,
+      "uniqueDeals": 9,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 5,
+      "viennaCount": 3,
+      "foodDrinkCount": 7,
+      "promoCount": 7,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Dönermeister: dönermeister 1210 feiert jubiläum – und ihr bekommt das ...",
+        "🎁Sind deine Geschenke fürs Jahresende schon bereit? 🎄 ...",
+        "Gutschein: Das Geschenk, über das sich wirklich jede Frau freut 🎁✨ ..."
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-21T10:10:13.995Z",
+        "finishedAt": "2026-12-21T10:21:02.282Z",
+        "observedAt": "2026-12-21T10:21:02.282Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-gastro2.json",
+        "counts": {
+          "rawCandidates": 39,
+          "normalizedCandidates": 39,
+          "verifiedCandidates": 11,
+          "previousDeals": 81,
+          "acceptedDeals": 11,
+          "rejectedDeals": 2,
+          "retained": 64
+        },
+        "durationMs": 648287,
+        "rejectedByReason": {
+          "non-guaranteed-prize": 1,
+          "wrong-host": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-21T10:21:02.282Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 31,
+        "confirmedApproved": 2,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.9,
+      "duplicateRate": 0.1,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.5,
+      "viennaRate": 0.3,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.7,
+      "missingUrlRate": 0,
+      "averageQualityScore": 61,
+      "topCategories": [
+        {
+          "value": "supermarkt",
+          "count": 4
+        },
+        {
+          "value": "essen",
+          "count": 3
+        },
+        {
+          "value": "beauty",
+          "count": 1
+        },
+        {
+          "value": "fitness",
+          "count": 1
+        },
+        {
+          "value": "shopping",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "gratis",
+          "count": 6
+        },
+        {
+          "value": "rabatt",
+          "count": 4
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 58,
+      "missionFitScore": 49,
+      "coverageScore": 15,
+      "precisionScore": 54,
+      "sourceWeightScore": 46
+    },
+    {
       "sourceKey": "meta-instagram",
       "file": "deals-pending-meta-instagram.json",
       "inventoryAvailable": true,
@@ -1066,7 +1066,7 @@
       "uniqueDeals": 85,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 7,
+      "fresh1dCount": 6,
       "fresh7dCount": 76,
       "viennaCount": 77,
       "foodDrinkCount": 62,
@@ -1169,9 +1169,9 @@
       ],
       "healthScore": 50,
       "missionFitScore": 53,
-      "coverageScore": 90,
+      "coverageScore": 87,
       "precisionScore": 65,
-      "sourceWeightScore": 62
+      "sourceWeightScore": 61
     },
     {
       "sourceKey": "joe",
