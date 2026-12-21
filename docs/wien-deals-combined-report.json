@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T06:08:27.824Z",
+  "generatedAt": "2026-12-21T16:01:24.036Z",
   "processing": {
     "opening": 47,
     "received": 0,
@@ -7,15 +7,17 @@
     "repeated": 0,
     "closed": 0,
     "merged": 0,
-    "pending": 44,
-    "awaitingDelivery": 3,
+    "pending": 45,
+    "awaitingDelivery": 2,
     "observed": 0,
     "restored": 44
   },
   "status": "degraded",
-  "message": "0 evidence-checked Graph deal(s) from this scan, 3 retained from earlier runs, 0 recovered from media.",
+  "message": "1 evidence-checked Graph deal(s) from this scan, 3 retained from earlier runs, 0 recovered from media.",
   "hashtags": [
     "essenwien",
+    "viennafood",
+    "wienfood",
     "wienisst"
   ],
   "pausedHashtags": [
@@ -23,15 +25,13 @@
     "wienkaffee",
     "wienfoodie",
     "wienergastro",
-    "viennaeats",
-    "viennafood",
-    "wienfood"
+    "viennaeats"
   ],
   "windowDeferred": false,
   "fetchedPosts": 0,
   "cachedGraphPosts": 0,
   "uniquePosts": 47,
-  "totalDeals": 3,
+  "totalDeals": 4,
   "retainedPreviousDeals": 3,
   "rescueEligible": 0,
   "rescuedDeals": 0,
@@ -69,7 +69,7 @@
     "reason": "",
     "highestUsagePercent": 85,
     "waitedMs": 0,
-    "pacingMs": 0,
+    "pacingMs": 1003,
     "retryAt": "",
     "adaptiveSafetyCeiling": 190,
     "adaptiveIncreases": 0,
@@ -92,6 +92,20 @@
       "accepted": 0,
       "mediaFieldMode": "full-media-with-owner",
       "mediaLimit": 25
+    },
+    {
+      "hashtag": "viennafood",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 1,
+      "error": "Instagram scan paused: api-usage"
+    },
+    {
+      "hashtag": "wienfood",
+      "status": "deferred",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "Instagram scan paused: api-usage"
     },
     {
       "hashtag": "wienisst",
