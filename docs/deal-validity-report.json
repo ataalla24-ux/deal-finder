@@ -1,15 +1,16 @@
 {
-  "generatedAt": "2026-12-21T22:25:27.116Z",
+  "generatedAt": "2026-12-21T23:25:44.325Z",
   "summary": {
     "maxAgeDays": 7,
     "total": 40,
-    "allowed": 1,
-    "blocked": 39,
-    "warnings": 1,
+    "allowed": 0,
+    "blocked": 40,
+    "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 11,
       "kein konkretes Angebot erkennbar": 6,
       "URL ungültig (HTTP 404)": 12,
+      "abgelaufen (2026-12-21)": 2,
       "Gewinnspiel/Verlosung statt direkt nutzbarem Deal": 6,
       "älter als 7 Tage (2026-12-06)": 2,
       "älter als 7 Tage (2026-12-04)": 2,
@@ -21,19 +22,19 @@
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
-      "kein verlässliches Quell-/Post-Datum gefunden": 2,
+      "kein verlässliches Quell-/Post-Datum gefunden": 3,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1
     },
     "reasonCategoryCounts": {
       "nicht Wien": 11,
       "kein konkreter Deal": 6,
       "ungültige URL": 12,
+      "abgelaufen": 3,
       "Gewinnspiel": 6,
       "älter als 7 Tage": 9,
       "sonstiges": 6,
       "ausgeschlossene Quelle": 2,
-      "abgelaufen": 1,
-      "kein echtes Post-Datum": 2
+      "kein echtes Post-Datum": 3
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -56,12 +57,12 @@
         }
       },
       "Google News RSS": {
-        "total": 2,
+        "total": 3,
         "allowed": 0,
-        "blocked": 2,
+        "blocked": 3,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "kein echtes Post-Datum": 2
+          "kein echtes Post-Datum": 3
         }
       },
       "Gutscheine.at": {
@@ -70,7 +71,8 @@
         "blocked": 12,
         "warnings": 0,
         "reasonCategoryCounts": {
-          "ungültige URL": 12
+          "ungültige URL": 12,
+          "abgelaufen": 2
         }
       },
       "Instagram Daily Sync v2": {
@@ -94,10 +96,10 @@
         }
       },
       "Meta Ad Library API": {
-        "total": 3,
-        "allowed": 1,
+        "total": 2,
+        "allowed": 0,
         "blocked": 2,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "älter als 7 Tage": 2,
           "ausgeschlossene Quelle": 1
@@ -137,26 +139,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "meta-ad-4702617569956773",
-      "title": "🎄 Überrasche deine Liebsten dieses Weihnachten mit einem Freiherz-Gutschein und verschenke gemeinsame Zeit bei richtig gutem Essen",
-      "brand": "Freiherz",
-      "source": "Meta Ad Library API",
-      "url": "https://www.facebook.com/ads/library/?id=4702617569956773",
-      "reasons": [],
-      "warnings": [
-        "Inhalt prüfen: Titel zu lang; Angebot kurz benennen, Bedingungen in den Details behalten",
-        "URL nicht eindeutig prüfbar (HTTP 403)"
-      ],
-      "sourceDate": "2026-12-14T00:00:00.000Z",
-      "sourceDateSource": "deal.meta-ad-delivery-start",
-      "sourceAgeDays": 7,
-      "expiryDate": "2026-12-23T21:56:33.118Z",
-      "expirySource": "deal.structured",
-      "urlStatus": "unklar: HTTP 403"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -263,7 +246,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/lounge-by-zalando",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-21)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-21T15:58:51.318Z",
@@ -416,7 +400,8 @@
       "source": "Gutscheine.at",
       "url": "https://www.gutscheine.at/babymarkt",
       "reasons": [
-        "URL ungültig (HTTP 404)"
+        "URL ungültig (HTTP 404)",
+        "abgelaufen (2026-12-21)"
       ],
       "warnings": [],
       "sourceDate": "2026-12-21T15:58:51.318Z",
@@ -871,6 +856,25 @@
       "urlStatus": "HTTP 200"
     },
     {
+      "id": "vpr-1rikfsf",
+      "title": "GRATIS: Ferhat und Lidl: Für gratis Döner-Croissants stehen Menschen in Favoriten Schlange",
+      "brand": "Lidl",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOalFLZnpiUDM3UVBIbWxLODNiVDZMRHF5cllnaWRvLUdXTWQ1RUUxY0VUMVR3eXI3ZDY3NXBLNkJhNXJjbVpIZDRjVUtxNHRTWjJkWXJ0QU1Ob05Dc3hkSmdiTG5jVmxpSzNsU3d1ekpvUHBESDFXdFRUUUJ3SW5hbWtqbC01MEdVcU5VNmVsSDk4MC1Gc2JjSExJZF85YVUyUEZvTmRwb1lEbkZrajNENDRRY1UxZVp4TnFUQzJMaw?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -889,19 +893,18 @@
     }
   ],
   "discoveryScreen": {
-    "day": "2026-12-21",
-    "input": 174,
+    "day": "2026-12-22",
+    "input": 173,
     "selected": 40,
-    "skipped": 134,
+    "skipped": 133,
     "counts": {
       "directoryOnly": 132,
-      "unchangedHeld": 2
+      "rssOld": 1
     },
     "retry": {
-      "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797901856568,
-      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797897557135,
-      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1797913524092,
-      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1797913524092
+      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1797917141126,
+      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1797917141126,
+      "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797917141126
     }
   },
   "campaigns": [],
@@ -916,16 +919,16 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50913795507",
-    "headSha": "ae67f97c3d87b20f3d838bcc31a1e261ac316a7c",
-    "checkoutSha": "ae67f97c3d87b20f3d838bcc31a1e261ac316a7c",
+    "runId": "50924569048",
+    "headSha": "a400830fb24c6e27631b500e0cad091c5d8e3094",
+    "checkoutSha": "a400830fb24c6e27631b500e0cad091c5d8e3094",
     "triggeringRun": null,
     "event": "workflow_dispatch",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50913795507"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50924569048"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-21T22:25:27.788Z",
+    "checkedAt": "2026-12-21T23:25:44.346Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -948,7 +951,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-21T22:25:27.788Z",
+    "checkedAt": "2026-12-21T23:25:44.346Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
