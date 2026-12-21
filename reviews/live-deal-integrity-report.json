@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T23:58:38.334Z",
+  "checkedAt": "2026-12-21T00:27:34.939Z",
   "sourceAssessment": {
     "version": 1,
     "current": 8,
     "original": 44,
-    "partial": 32,
+    "partial": 31,
     "conflict": 0,
-    "open": 76,
-    "missingEvidence": 32,
+    "open": 75,
+    "missingEvidence": 31,
     "rows": [
       {
         "id": "flight-1w5zsv",
@@ -152,14 +152,6 @@
         "kind": "flight",
         "reason": "flight-quote-changed",
         "receipt": "590a8920b8958cd58fec9d5fa7bd74557129602cb196a072ba3e65bc1e979617",
-        "verifiedAt": null
-      },
-      {
-        "id": "meta-ig-18116246288240155",
-        "level": "partial",
-        "kind": "unbound",
-        "reason": "period-needs-proof",
-        "receipt": "3595d3032ecda40128d0b1853ccdf8b4900ffa25b0ee45e7dc79ff9eb10ed16a",
         "verifiedAt": null
       },
       {
@@ -686,7 +678,7 @@
   },
   "inputFeedVersion": "ff1-41d146ca6e67f0377b6f",
   "assessedCount": 84,
-  "finalCount": 84,
+  "finalCount": 83,
   "assessedIds": [
     "flight-1w5zsv",
     "flight-1yqshk1",
@@ -792,7 +784,6 @@
     "flight-14wv8or",
     "flight-xp92gu",
     "flight-1r30hsh",
-    "meta-ig-18116246288240155",
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
     "instagram-ai-63a9e99b112b",
@@ -859,7 +850,7 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "2b4588d93bf187c85068c867f34b534202c7adb9c563d824c45d6df6d7589e5f",
+  "finalAssessedCoreHash": "c5aabaa5d69284da3a03b11e90ed9386d1accaa245f7e11093c9c9168efe23b7",
   "source": [
     {
       "id": "flight-1w5zsv",
@@ -1150,21 +1141,6 @@
       ],
       "currentAvailabilityVerified": false,
       "reason": "independent-bound-source-unavailable"
-    },
-    {
-      "id": "meta-ig-18116246288240155",
-      "status": "review",
-      "quarantineEligible": false,
-      "issues": [],
-      "patch": null,
-      "checks": [
-        "explicit-negation",
-        "same-product-price",
-        "offer-benefit-type",
-        "explicit-calendar-end"
-      ],
-      "currentAvailabilityVerified": false,
-      "reason": "current-source-not-bound-or-not-fresh"
     },
     {
       "id": "benefit-centre-detail-0bfb226965abddc0",
@@ -2310,11 +2286,6 @@
         "reason": "no-confirmed-duplicate"
       },
       {
-        "id": "meta-ig-18116246288240155",
-        "action": "keep",
-        "reason": "no-confirmed-duplicate"
-      },
-      {
         "id": "benefit-centre-detail-0bfb226965abddc0",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2698,10 +2669,10 @@
     "initial": {
       "mode": "complete-confirmed",
       "assessedCount": 84,
-      "confirmedExpiredCount": 0,
-      "removedCount": 0,
+      "confirmedExpiredCount": 1,
+      "removedCount": 1,
       "deferredCount": 0,
-      "keptCount": 84,
+      "keptCount": 83,
       "assessments": [
         {
           "id": "flight-1w5zsv",
@@ -2813,9 +2784,11 @@
         },
         {
           "id": "meta-ig-18116246288240155",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
+          "eligible": true,
+          "action": "removed",
+          "reason": "literal-source-end-with-year",
+          "validUntil": "2026-12-20",
+          "evidenceHash": "8646cc119f5fc957638a83e168e9ebaaa615cb03fcaff2ce3c41a4889b591122"
         },
         {
           "id": "benefit-centre-detail-0bfb226965abddc0",
@@ -3211,11 +3184,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 84,
+      "assessedCount": 83,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 84,
+      "keptCount": 83,
       "assessments": [
         {
           "id": "flight-1w5zsv",
@@ -3321,12 +3294,6 @@
         },
         {
           "id": "flight-1r30hsh",
-          "eligible": false,
-          "action": "retained",
-          "reason": "not-expired-or-safety-grace"
-        },
-        {
-          "id": "meta-ig-18116246288240155",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3724,7 +3691,14 @@
       ]
     }
   },
-  "expired": [],
+  "expired": [
+    {
+      "id": "meta-ig-18116246288240155",
+      "validUntil": "2026-12-20",
+      "reason": "literal-source-end-with-year",
+      "replay": false
+    }
+  ],
   "corrections": [],
   "quarantined": [],
   "lieferando": {
@@ -3750,7 +3724,6 @@
     "flight-14wv8or",
     "flight-xp92gu",
     "flight-1r30hsh",
-    "meta-ig-18116246288240155",
     "benefit-centre-detail-0bfb226965abddc0",
     "g2-ofa4nm",
     "instagram-ai-63a9e99b112b",
