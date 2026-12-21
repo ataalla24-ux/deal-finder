@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-21T21:04:09.582Z",
+  "checkedAt": "2026-12-21T21:26:07.615Z",
   "sourceAssessment": {
     "version": 1,
     "current": 11,
-    "original": 42,
+    "original": 43,
     "partial": 32,
     "conflict": 0,
-    "open": 74,
+    "open": 75,
     "missingEvidence": 32,
     "rows": [
       {
@@ -15,7 +15,15 @@
         "level": "original",
         "kind": "ryanair-roundtrip",
         "reason": "flight-historical-fare",
-        "receipt": "5c14247530e929c0fdc18994fb28d19af13ec7a9580eefaf877cdead648c2580",
+        "receipt": "f06d7520bf8f8f09f2762540089fccfa4c3a6bd0b154f40c005bdce5e14a0dd3",
+        "verifiedAt": "2026-12-21T16:29:38.612Z"
+      },
+      {
+        "id": "flight-176gkbq",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "646be5d5e3792a6f508152d2bde85cd95b9235bab0d70d32165bdc4319c0b266",
         "verifiedAt": "2026-12-21T16:29:38.612Z"
       },
       {
@@ -692,11 +700,12 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-17415f4980e6aa99e6f9",
-  "assessedCount": 85,
-  "finalCount": 85,
+  "inputFeedVersion": "ff1-7ad1c2419bc86eb63e2e",
+  "assessedCount": 86,
+  "finalCount": 86,
   "assessedIds": [
     "flight-nh7ogf",
+    "flight-176gkbq",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
@@ -784,6 +793,7 @@
   ],
   "finalIds": [
     "flight-nh7ogf",
+    "flight-176gkbq",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
@@ -869,10 +879,25 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "57110b157f04954c82116b16757f3dba199dbac3056907251f9b8655a49c13fb",
+  "finalAssessedCoreHash": "6011241ed7ab0eb0a27fa9d529afce69321c247894aad6b480ebe625a637661a",
   "source": [
     {
       "id": "flight-nh7ogf",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "flight-176gkbq",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2250,6 +2275,11 @@
         "reason": "no-confirmed-duplicate"
       },
       {
+        "id": "flight-176gkbq",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18092703281322808",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2727,14 +2757,20 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 85,
+      "assessedCount": 86,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 85,
+      "keptCount": 86,
       "assessments": [
         {
           "id": "flight-nh7ogf",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-176gkbq",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3247,14 +3283,20 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 85,
+      "assessedCount": 86,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 85,
+      "keptCount": 86,
       "assessments": [
         {
           "id": "flight-nh7ogf",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
+        {
+          "id": "flight-176gkbq",
           "eligible": false,
           "action": "retained",
           "reason": "not-expired-or-safety-grace"
@@ -3776,6 +3818,7 @@
   },
   "reviewIds": [
     "flight-nh7ogf",
+    "flight-176gkbq",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
