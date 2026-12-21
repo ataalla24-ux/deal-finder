@@ -1,15 +1,23 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-21T20:56:20.676Z",
+  "checkedAt": "2026-12-21T21:04:09.582Z",
   "sourceAssessment": {
     "version": 1,
     "current": 11,
-    "original": 41,
+    "original": 42,
     "partial": 32,
     "conflict": 0,
-    "open": 73,
+    "open": 74,
     "missingEvidence": 32,
     "rows": [
+      {
+        "id": "flight-nh7ogf",
+        "level": "original",
+        "kind": "ryanair-roundtrip",
+        "reason": "flight-historical-fare",
+        "receipt": "5c14247530e929c0fdc18994fb28d19af13ec7a9580eefaf877cdead648c2580",
+        "verifiedAt": "2026-12-21T16:29:38.612Z"
+      },
       {
         "id": "meta-ig-18092703281322808",
         "level": "partial",
@@ -684,10 +692,11 @@
       }
     ]
   },
-  "inputFeedVersion": "ff1-81050735b9cf83d6c021",
-  "assessedCount": 84,
-  "finalCount": 84,
+  "inputFeedVersion": "ff1-17415f4980e6aa99e6f9",
+  "assessedCount": 85,
+  "finalCount": 85,
   "assessedIds": [
+    "flight-nh7ogf",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
@@ -774,6 +783,7 @@
     "jesuszentrum-events"
   ],
   "finalIds": [
+    "flight-nh7ogf",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
@@ -859,8 +869,23 @@
     "icf-wien-kirche",
     "jesuszentrum-events"
   ],
-  "finalAssessedCoreHash": "fa8c6c1c4685a1010eb79b6c7bfc449359bb55eaa13fd23e57c643481034dca1",
+  "finalAssessedCoreHash": "57110b157f04954c82116b16757f3dba199dbac3056907251f9b8655a49c13fb",
   "source": [
+    {
+      "id": "flight-nh7ogf",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
     {
       "id": "meta-ig-18092703281322808",
       "status": "review",
@@ -2220,6 +2245,11 @@
     "version": 1,
     "decisions": [
       {
+        "id": "flight-nh7ogf",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
         "id": "meta-ig-18092703281322808",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
@@ -2697,12 +2727,18 @@
   "expiry": {
     "initial": {
       "mode": "complete-confirmed",
-      "assessedCount": 84,
+      "assessedCount": 85,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 84,
+      "keptCount": 85,
       "assessments": [
+        {
+          "id": "flight-nh7ogf",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "meta-ig-18092703281322808",
           "eligible": false,
@@ -3211,12 +3247,18 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 84,
+      "assessedCount": 85,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 84,
+      "keptCount": 85,
       "assessments": [
+        {
+          "id": "flight-nh7ogf",
+          "eligible": false,
+          "action": "retained",
+          "reason": "not-expired-or-safety-grace"
+        },
         {
           "id": "meta-ig-18092703281322808",
           "eligible": false,
@@ -3733,6 +3775,7 @@
     "maxAgeHours": 24
   },
   "reviewIds": [
+    "flight-nh7ogf",
     "meta-ig-18092703281322808",
     "flight-1w5zsv",
     "flight-1yqshk1",
