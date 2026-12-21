@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-21T16:00:37.709Z",
+  "generatedAt": "2026-12-21T16:12:57.751Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 41,
-    "allowed": 4,
-    "blocked": 37,
+    "total": 39,
+    "allowed": 0,
+    "blocked": 39,
     "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 11,
@@ -21,6 +21,7 @@
       "relative Kurz-Aktion abgelaufen (2026-12-15)": 1,
       "älter als 7 Tage (2026-11-10)": 1,
       "ausgeschlossene Quelle (TheFork)": 1,
+      "kein verlässliches Quell-/Post-Datum gefunden": 2,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1
     },
     "reasonCategoryCounts": {
@@ -31,7 +32,8 @@
       "älter als 7 Tage": 8,
       "sonstiges": 6,
       "ausgeschlossene Quelle": 2,
-      "abgelaufen": 1
+      "abgelaufen": 1,
+      "kein echtes Post-Datum": 2
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -53,9 +55,18 @@
           "kein konkreter Deal": 1
         }
       },
+      "Google News RSS": {
+        "total": 2,
+        "allowed": 0,
+        "blocked": 2,
+        "warnings": 0,
+        "reasonCategoryCounts": {
+          "kein echtes Post-Datum": 2
+        }
+      },
       "Gutscheine.at": {
-        "total": 16,
-        "allowed": 4,
+        "total": 12,
+        "allowed": 0,
         "blocked": 12,
         "warnings": 0,
         "reasonCategoryCounts": {
@@ -126,68 +137,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "gs-641327",
-      "title": "Bis zu 956€ Rabatt auf den Surface Laptop 13,8 Zoll (7. Edition)",
-      "brand": "Microsoft Store",
-      "source": "Gutscheine.at",
-      "url": "https://www.gutscheine.at/microsoft-store",
-      "reasons": [],
-      "warnings": [],
-      "sourceDate": "2026-12-21T15:58:51.318Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-25",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "gs-641329",
-      "title": "Bis zu 271,80€ Rabatt auf das Surface Pro 12 Zoll (1. Edition)",
-      "brand": "Microsoft Store",
-      "source": "Gutscheine.at",
-      "url": "https://www.gutscheine.at/microsoft-store",
-      "reasons": [],
-      "warnings": [],
-      "sourceDate": "2026-12-21T15:58:51.318Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-25",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "gs-640369",
-      "title": "25% Gutschein für Last-Minute-Geschenk-Highlights",
-      "brand": "BURNHARD",
-      "source": "Gutscheine.at",
-      "url": "https://www.gutscheine.at/burnhard",
-      "reasons": [],
-      "warnings": [],
-      "sourceDate": "2026-12-21T15:58:51.318Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 0,
-      "expiryDate": "2026-12-21",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    },
-    {
-      "id": "gs-642016",
-      "title": "10€ Gutschein für alles bei Viking",
-      "brand": "Viking",
-      "source": "Gutscheine.at",
-      "url": "https://www.gutscheine.at/viking",
-      "reasons": [],
-      "warnings": [],
-      "sourceDate": "2026-12-21T15:58:51.318Z",
-      "sourceDateSource": "deal.pubDate",
-      "sourceAgeDays": 0,
-      "expiryDate": "2027-01-03",
-      "expirySource": "deal.expires",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -865,6 +815,44 @@
       "urlStatus": "unklar: HTTP 403"
     },
     {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
+      "id": "vpr-1ns6k10",
+      "title": "GRATIS: Prada-Pop-up in Wien: Diese Goodies bekommen Besucher gratis",
+      "brand": "Kurier",
+      "source": "Google News RSS",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOcFA1VkZoVEpsSEJCakFyMEFSX1ZZRThvcFFMX2J0R0hVMnZsR242bmdWX1JJZXlWcTdnZlZPX3JoSjRBMHZscjFxTGFka1pzQUdBR3g1cDRpS2ZrRy1Dc25SWGN0MDNoOGlGZkVGN1UtNzdmVEdscXZidHFVanhOMUNBQjZPMTJ2RlVoREFrWENBMzhFT3RUd2xYS2pyMVU?oc=5",
+      "reasons": [
+        "kein verlässliches Quell-/Post-Datum gefunden"
+      ],
+      "warnings": [
+        "kein Ablaufdatum gefunden"
+      ],
+      "sourceDate": "",
+      "sourceDateSource": "",
+      "sourceAgeDays": null,
+      "expiryDate": "",
+      "expirySource": "",
+      "urlStatus": "HTTP 200"
+    },
+    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -884,18 +872,18 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-21",
-    "input": 177,
-    "selected": 41,
-    "skipped": 136,
+    "input": 173,
+    "selected": 39,
+    "skipped": 134,
     "counts": {
       "directoryOnly": 132,
-      "unchangedHeld": 4
+      "unchangedHeld": 2
     },
     "retry": {
-      "890017dfc8f15f59b8d4662b76ca09f32c7783ba6ab743b5595f3228266ec71e": 1797874494392,
-      "e3a576e219f5345620fb2b10b31b3a45859c3550ddc9d5a0d73633849a845551": 1797874494392,
       "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797878452253,
-      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797874494392
+      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797874494392,
+      "a76e6b800082b3a8961453128f3dcaf0efbd68fe7369d64805ed1554cb02ec57": 1797891174317,
+      "9a0179d3dcbdb21baba02a1a1765d472247fa5e08becbe5b06e41b5fb7e7dd00": 1797891174317
     }
   },
   "campaigns": [],
@@ -910,23 +898,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50840344851",
-    "headSha": "3b06818b075d11b5adfa814517369220037888aa",
-    "checkoutSha": "3b06818b075d11b5adfa814517369220037888aa",
+    "runId": "50842855449",
+    "headSha": "97d428be74e92a8c1dc5c28e08ac334150a3e7c4",
+    "checkoutSha": "97d428be74e92a8c1dc5c28e08ac334150a3e7c4",
     "triggeringRun": {
-      "runId": "50840221754",
-      "headSha": "357a8e47beb0adc6c84c7870efdb7bb994059568",
-      "event": "schedule",
-      "name": "Gutscheine.at Scraper",
-      "startedAt": "2026-12-21T15:58:25.000Z",
-      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50840221754"
+      "runId": "50842360032",
+      "headSha": "f4c31b1fdad6b05b715b17c15ceef7858f9521b9",
+      "event": "workflow_dispatch",
+      "name": "Firecrawl Daily Sync",
+      "startedAt": "2026-12-21T16:09:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50842360032"
     },
     "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50840344851"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50842855449"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-21T16:00:40.282Z",
+    "checkedAt": "2026-12-21T16:12:57.770Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -949,7 +937,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-21T16:00:40.283Z",
+    "checkedAt": "2026-12-21T16:12:57.770Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
