@@ -2,9 +2,69 @@
   "schemaVersion": 1,
   "sourceKey": "joe",
   "sourceLabel": "jö Bonus Club",
-  "updatedAt": "2026-12-20T15:40:51.350Z",
-  "runCount": 48,
+  "updatedAt": "2026-12-21T16:11:00.971Z",
+  "runCount": 49,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "50842360032",
+        "headSha": "f4c31b1fdad6b05b715b17c15ceef7858f9521b9",
+        "checkoutSha": "f4c31b1fdad6b05b715b17c15ceef7858f9521b9",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50842360032"
+      },
+      "runId": "joe-2026-12-21T16:11:00.971Z",
+      "sourceKey": "joe",
+      "sourceLabel": "jö Bonus Club",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-21T16:10:40.794Z",
+      "finishedAt": "2026-12-21T16:11:00.971Z",
+      "durationMs": 20177,
+      "outputFile": "docs/deals-pending-joe.json",
+      "counts": {
+        "rawCandidates": 9,
+        "normalizedCandidates": 9,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 9,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "authenticatedCoverage": {
+          "status": "provider-rate-limited",
+          "authenticated": false,
+          "readableOffers": 0,
+          "technical": {
+            "documentStatus": 200,
+            "bundleStatus": 200,
+            "bundleMime": "other",
+            "consentScriptStatus": 200,
+            "bundleNetworkError": null,
+            "failedOwnRequests": 0,
+            "firstOwnHttpError": {
+              "kind": "fetch",
+              "status": 429
+            },
+            "firstOwnScriptError": null
+          },
+          "retryAt": "2026-12-22T16:10:54.110Z"
+        },
+        "publicOmvCandidates": 3,
+        "note": "Candidates require normal Slack validation and human approval; zero readable private offers is not healthy account coverage."
+      },
+      "constraints": {},
+      "errors": [
+        "omv-joe: deferred",
+        "bipa-joe: deferred",
+        "jö account coverage: provider-rate-limited; readable offers: 0"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
