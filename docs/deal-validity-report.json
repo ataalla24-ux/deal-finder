@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T12:41:00.486Z",
+  "generatedAt": "2026-12-21T12:43:25.071Z",
   "summary": {
     "maxAgeDays": 7,
-    "total": 38,
-    "allowed": 1,
-    "blocked": 37,
-    "warnings": 1,
+    "total": 36,
+    "allowed": 0,
+    "blocked": 36,
+    "warnings": 0,
     "reasonCounts": {
       "nicht eindeutig in Wien": 12,
       "kein konkretes Angebot erkennbar": 8,
@@ -23,7 +23,6 @@
       "ausgeschlossene Quelle (TheFork)": 1,
       "älter als 7 Tage (2026-11-30)": 1,
       "relative Kurz-Aktion abgelaufen (2026-11-30)": 1,
-      "kein verlässliches Quell-/Post-Datum gefunden": 1,
       "Offizielle Händleraktion auf der aktuellen Angebotsseite nicht bestätigt": 1
     },
     "reasonCategoryCounts": {
@@ -34,8 +33,7 @@
       "Gewinnspiel": 6,
       "älter als 7 Tage": 8,
       "sonstiges": 6,
-      "ausgeschlossene Quelle": 2,
-      "kein echtes Post-Datum": 1
+      "ausgeschlossene Quelle": 2
     },
     "sourceCounts": {
       "Apify Instagram Vienna Food Offers": {
@@ -55,15 +53,6 @@
         "reasonCategoryCounts": {
           "nicht Wien": 4,
           "kein konkreter Deal": 1
-        }
-      },
-      "Google News RSS": {
-        "total": 1,
-        "allowed": 0,
-        "blocked": 1,
-        "warnings": 0,
-        "reasonCategoryCounts": {
-          "kein echtes Post-Datum": 1
         }
       },
       "Gutscheine.at": {
@@ -131,10 +120,10 @@
         }
       },
       "power-official-food": {
-        "total": 2,
-        "allowed": 1,
+        "total": 1,
+        "allowed": 0,
         "blocked": 1,
-        "warnings": 1,
+        "warnings": 0,
         "reasonCategoryCounts": {
           "nicht Wien": 1,
           "älter als 7 Tage": 1,
@@ -152,26 +141,7 @@
       }
     }
   },
-  "allowed": [
-    {
-      "id": "power-food-891f8359921b",
-      "title": "Inzersdorfer Knödel mit herzhafter Füllung – 50 % Cashback mit der marktguru-App",
-      "brand": "marktguru",
-      "source": "power-official-food",
-      "url": "https://www.marktguru.at/mb/inzersdorfer-knoedel-mit-herzhafter-fuellung-cashback-6593",
-      "reasons": [],
-      "warnings": [
-        "Aktueller Angebotsblock auf offizieller Anbieterseite erneut bestätigt; Abrufdatum ist kein Veröffentlichungsdatum",
-        "kein Quell-/Post-Datum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "deal.evidence.offerTiming",
-      "urlStatus": "HTTP 200"
-    }
-  ],
+  "allowed": [],
   "blocked": [
     {
       "id": "g2-fal8f2",
@@ -845,25 +815,6 @@
       "urlStatus": "HTTP 200"
     },
     {
-      "id": "vpr-1rikfsf",
-      "title": "GRATIS: Ferhat und Lidl: Für gratis Döner-Croissants stehen Menschen in Favoriten Schlange",
-      "brand": "Lidl",
-      "source": "Google News RSS",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOalFLZnpiUDM3UVBIbWxLODNiVDZMRHF5cllnaWRvLUdXTWQ1RUUxY0VUMVR3eXI3ZDY3NXBLNkJhNXJjbVpIZDRjVUtxNHRTWjJkWXJ0QU1Ob05Dc3hkSmdiTG5jVmxpSzNsU3d1ekpvUHBESDFXdFRUUUJ3SW5hbWtqbC01MEdVcU5VNmVsSDk4MC1Gc2JjSExJZF85YVUyUEZvTmRwb1lEbkZrajNENDRRY1UxZVp4TnFUQzJMaw?oc=5",
-      "reasons": [
-        "kein verlässliches Quell-/Post-Datum gefunden"
-      ],
-      "warnings": [
-        "kein Ablaufdatum gefunden"
-      ],
-      "sourceDate": "",
-      "sourceDateSource": "",
-      "sourceAgeDays": null,
-      "expiryDate": "",
-      "expirySource": "",
-      "urlStatus": "HTTP 200"
-    },
-    {
       "id": "merchant-web-3d5815a2569095e6efa1",
       "title": "Kostenlose Verkostung täglich",
       "brand": "Vienna Sweets & Gifts",
@@ -883,18 +834,18 @@
   ],
   "discoveryScreen": {
     "day": "2026-12-21",
-    "input": 173,
-    "selected": 38,
-    "skipped": 135,
+    "input": 172,
+    "selected": 36,
+    "skipped": 136,
     "counts": {
       "directoryOnly": 132,
-      "unchangedHeld": 3
+      "unchangedHeld": 4
     },
     "retry": {
       "890017dfc8f15f59b8d4662b76ca09f32c7783ba6ab743b5595f3228266ec71e": 1797874494392,
       "e3a576e219f5345620fb2b10b31b3a45859c3550ddc9d5a0d73633849a845551": 1797874494392,
-      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797874494392,
-      "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797878452253
+      "cbf24a133d250b661d129d7d5ffc368015cf0809f418398f2d06ae02c8f4841a": 1797878452253,
+      "1b4d2edcc349b36a07b844f882a4e8d13953290fedd4c743360e6ded54af7896": 1797874494392
     }
   },
   "campaigns": [],
@@ -909,16 +860,23 @@
   },
   "runProvenance": {
     "repository": "ataalla24-ux/deal-finder",
-    "runId": "50802482739",
-    "headSha": "99afafe7c3fe532a307c4b2692ed4eb56abd9933",
-    "checkoutSha": "99afafe7c3fe532a307c4b2692ed4eb56abd9933",
-    "triggeringRun": null,
-    "event": "workflow_dispatch",
+    "runId": "50802823188",
+    "headSha": "b6ff42d50c3048e625bb46d7913adc40952f0e64",
+    "checkoutSha": "590d2ae7f74c4aeb3e7ec188bc670c81c99ff5cc",
+    "triggeringRun": {
+      "runId": "50802492603",
+      "headSha": "99afafe7c3fe532a307c4b2692ed4eb56abd9933",
+      "event": "workflow_dispatch",
+      "name": "Instagram AI Agent",
+      "startedAt": "2026-12-21T12:39:00.000Z",
+      "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50802492603"
+    },
+    "event": "workflow_run",
     "runAttempt": "1",
-    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50802482739"
+    "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50802823188"
   },
   "instagramDelivery": {
-    "checkedAt": "2026-12-21T12:41:00.767Z",
+    "checkedAt": "2026-12-21T12:43:25.092Z",
     "scope": "instagram-ai-agent/standard-slack-lane",
     "extractedCandidates": 1,
     "counts": {
@@ -941,7 +899,7 @@
     ]
   },
   "tiktokDelivery": {
-    "checkedAt": "2026-12-21T12:41:00.768Z",
+    "checkedAt": "2026-12-21T12:43:25.093Z",
     "scope": "tiktok-deals-scanner/standard-slack-lane",
     "extractedCandidates": 3,
     "counts": {
