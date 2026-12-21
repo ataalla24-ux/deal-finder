@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T13:54:46.868Z",
+  "generatedAt": "2026-12-21T14:30:50.608Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-21T13:31:14.226Z",
+      "feedbackUpdatedAt": "2026-12-21T14:27:24.663Z",
       "lastPublicCheck": "2026-12-20T22:23:38.950Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -620,12 +620,6 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 58,
         "totalDeals": 10
-      },
-      {
-        "sourceKey": "firecrawl2",
-        "sourceLabel": "Firecrawl Key 3 - Consumables",
-        "healthScore": 44,
-        "totalDeals": 1
       }
     ],
     "topMissionSources": [
@@ -634,12 +628,6 @@
         "sourceLabel": "TikTok Scanner",
         "missionFitScore": 78,
         "totalDeals": 1
-      },
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 57,
-        "totalDeals": 3
       },
       {
         "sourceKey": "vienna-websites",
@@ -658,15 +646,21 @@
         "sourceLabel": "Meta Instagram Graph",
         "missionFitScore": 53,
         "totalDeals": 92
+      },
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "missionFitScore": 51,
+        "totalDeals": 6
       }
     ],
     "topCoverageSources": [
       {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
-        "coverageScore": 87,
+        "coverageScore": 85,
         "totalDeals": 92,
-        "fresh1dCount": 6
+        "fresh1dCount": 5
       },
       {
         "sourceKey": "member-benefits",
@@ -717,16 +711,16 @@
         "totalDeals": 2
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 62,
-        "totalDeals": 3
-      },
-      {
         "sourceKey": "vienna-websites",
         "sourceLabel": "Wiener Lokal-Angebotsseiten",
         "precisionScore": 62,
         "totalDeals": 5
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "precisionScore": 58,
+        "totalDeals": 3
       }
     ],
     "topWeightedSources": [
@@ -749,16 +743,16 @@
         "totalDeals": 6
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 47,
-        "totalDeals": 3
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 46,
         "totalDeals": 10
+      },
+      {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 45,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -828,6 +822,7 @@
       "reportedSources": 17,
       "failedSources": [],
       "completedWithErrors": [
+        "firecrawl2",
         "firecrawl5",
         "instagram-apify2",
         "joe",
@@ -896,8 +891,8 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 18,
-        "confirmedApproved": 3,
+        "confirmedSlack": 16,
+        "confirmedApproved": 1,
         "observedPublic": 0
       },
       "uniqueRate": 0.8,
@@ -1066,7 +1061,7 @@
       "uniqueDeals": 85,
       "duplicateDeals": 7,
       "duplicateAcrossSources": 5,
-      "fresh1dCount": 6,
+      "fresh1dCount": 5,
       "fresh7dCount": 76,
       "viennaCount": 77,
       "foodDrinkCount": 62,
@@ -1080,29 +1075,29 @@
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-21T12:41:18.011Z",
-        "finishedAt": "2026-12-21T13:18:08.685Z",
-        "observedAt": "2026-12-21T13:18:08.685Z",
+        "startedAt": "2026-12-21T14:00:29.781Z",
+        "finishedAt": "2026-12-21T14:12:48.182Z",
+        "observedAt": "2026-12-21T14:12:48.182Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 3464,
-          "freshlyVerified": 16,
-          "retained": 74,
-          "newCollectorIds": 8
+          "freshPostsFetched": 150,
+          "freshlyVerified": 11,
+          "retained": 77,
+          "newCollectorIds": 6
         },
         "lastSuccessfulAt": "2026-12-21T07:25:50.220Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 8,
+        "newDistinct": 6,
         "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 110,
+        "confirmedSlack": 109,
         "confirmedApproved": 14,
         "observedPublic": 7
       },
@@ -1169,7 +1164,7 @@
       ],
       "healthScore": 50,
       "missionFitScore": 53,
-      "coverageScore": 87,
+      "coverageScore": 85,
       "precisionScore": 65,
       "sourceWeightScore": 61
     },
@@ -1281,7 +1276,7 @@
       "uniqueDeals": 0,
       "duplicateDeals": 3,
       "duplicateAcrossSources": 3,
-      "fresh1dCount": 1,
+      "fresh1dCount": 0,
       "fresh7dCount": 3,
       "viennaCount": 3,
       "foodDrinkCount": 3,
@@ -1336,7 +1331,7 @@
       },
       "uniqueRate": 0,
       "duplicateRate": 1,
-      "fresh1dRate": 0.3,
+      "fresh1dRate": 0,
       "fresh7dRate": 1,
       "viennaRate": 1,
       "foodDrinkRate": 1,
@@ -1361,14 +1356,15 @@
       ],
       "issues": [
         "Collector meldet teilweise Abdeckung",
+        "wenige Deals sind frischer als 1 Tag",
         "wenige klare Gratis-/Promo-Signale",
         "hohe Überschneidung mit anderen Quellen"
       ],
-      "healthScore": 50,
-      "missionFitScore": 57,
-      "coverageScore": 14,
-      "precisionScore": 62,
-      "sourceWeightScore": 47
+      "healthScore": 48,
+      "missionFitScore": 50,
+      "coverageScore": 11,
+      "precisionScore": 58,
+      "sourceWeightScore": 43
     },
     {
       "sourceKey": "instagram-ai",
@@ -1467,27 +1463,25 @@
         "Eintrittfrei: ... kostenlos! Unsere Tipps für die Weihnachtsferien von 24. Dezember ... gratiswien #kostenloswien #wienmitkind #kindo · 1 d"
       ],
       "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-20T14:00:14.857Z",
-        "finishedAt": "2026-12-20T14:02:54.961Z",
-        "observedAt": "2026-12-20T14:02:54.961Z",
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-21T14:24:55.137Z",
+        "finishedAt": "2026-12-21T14:29:33.377Z",
+        "observedAt": "2026-12-21T14:29:33.377Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl2.json",
         "counts": {
           "rawCandidates": 4,
-          "normalizedCandidates": 2,
-          "verifiedCandidates": 2,
-          "previousDeals": 2,
-          "acceptedDeals": 2,
-          "rejectedDeals": 3,
+          "normalizedCandidates": 6,
+          "verifiedCandidates": 1,
+          "previousDeals": 1,
+          "acceptedDeals": 1,
+          "rejectedDeals": 0,
           "retained": 1
         },
-        "durationMs": 160104,
-        "rejectedByReason": {
-          "non-guaranteed-prize": 3
-        },
-        "errorCount": 0,
+        "durationMs": 278240,
+        "rejectedByReason": {},
+        "errorCount": 2,
         "lastSuccessfulAt": "2026-12-20T14:02:54.961Z"
       },
       "latestRunYield": {
@@ -1525,6 +1519,7 @@
         }
       ],
       "issues": [
+        "Collector meldet teilweise Abdeckung",
         "wenige Deals sind frischer als 1 Tag",
         "geringe Food-/Drink-Relevanz",
         "Wien-Signal ist zu schwach"
@@ -1565,7 +1560,7 @@
         "observedPublic": null
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 27,
+        "confirmedSlack": 26,
         "confirmedApproved": 3,
         "observedPublic": 0
       },
