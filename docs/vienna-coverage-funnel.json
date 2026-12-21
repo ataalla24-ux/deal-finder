@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-21T06:14:05.177Z",
+  "checkedAt": "2026-12-21T06:19:39.538Z",
   "gastro": {
     "version": 1,
     "daily": {
-      "from": "2026-12-20T06:14:05.177Z",
-      "untilExclusive": "2026-12-21T06:14:05.177Z",
+      "from": "2026-12-20T06:19:39.538Z",
+      "untilExclusive": "2026-12-21T06:19:39.538Z",
       "total": {
         "slack": 18,
         "approved": 1,
@@ -116,8 +116,8 @@
       "sourceCostUsd": null
     },
     "fortnight": {
-      "from": "2026-12-07T06:14:05.177Z",
-      "untilExclusive": "2026-12-21T06:14:05.177Z",
+      "from": "2026-12-07T06:19:39.538Z",
+      "untilExclusive": "2026-12-21T06:19:39.538Z",
       "total": {
         "slack": 255,
         "approved": 34,
@@ -314,10 +314,36 @@
     "basis": "Rolling Slack cohorts by first deal ID. Strong title hints are not verified savings. Decisions reflect the snapshot. District requires a single postcode in matching copy. Feed presence requires the same Slack receipt. Flags trigger inspection only. Unmeasured fields are null."
   },
   "collectorSnapshot": {
-    "observedAt": "2026-12-21T06:12:14.382Z",
-    "inventoryCandidates": 488,
-    "inventoryDistinct": 479,
+    "observedAt": "2026-12-21T06:18:16.309Z",
+    "inventoryCandidates": 457,
+    "inventoryDistinct": 449,
     "sources": [
+      {
+        "source": "firecrawl4",
+        "label": "Firecrawl Key 4 - Instagram Direct",
+        "observedAt": "2026-12-21T06:17:15.023Z",
+        "startedAt": "2026-12-21T06:09:43.385Z",
+        "finishedAt": "2026-12-21T06:17:15.023Z",
+        "outcome": "success",
+        "freshness": "fresh",
+        "collectorCounts": {
+          "rawCandidates": 14,
+          "normalizedCandidates": 14,
+          "verifiedCandidates": 4,
+          "previousDeals": 37,
+          "acceptedDeals": 4,
+          "rejectedDeals": 10,
+          "retained": 33
+        },
+        "matched": {
+          "scope": null,
+          "uniqueCollectorCandidates": null,
+          "currentVienna": null,
+          "confirmedSlack": null,
+          "confirmedApproved": null,
+          "observedPublic": null
+        }
+      },
       {
         "source": "gastro2",
         "label": "Firecrawl Key 1 - Gastro",
@@ -334,32 +360,6 @@
           "acceptedDeals": 86,
           "rejectedDeals": 11,
           "retained": 76
-        },
-        "matched": {
-          "scope": null,
-          "uniqueCollectorCandidates": null,
-          "currentVienna": null,
-          "confirmedSlack": null,
-          "confirmedApproved": null,
-          "observedPublic": null
-        }
-      },
-      {
-        "source": "firecrawl4",
-        "label": "Firecrawl Key 4 - Instagram Direct",
-        "observedAt": "2026-12-20T05:32:41.783Z",
-        "startedAt": "2026-12-20T05:24:40.691Z",
-        "finishedAt": "2026-12-20T05:32:41.783Z",
-        "outcome": "success",
-        "freshness": "fresh",
-        "collectorCounts": {
-          "rawCandidates": 12,
-          "normalizedCandidates": 12,
-          "verifiedCandidates": 37,
-          "previousDeals": 35,
-          "acceptedDeals": 37,
-          "rejectedDeals": 5,
-          "retained": 31
         },
         "matched": {
           "scope": null,
@@ -1012,19 +1012,19 @@
     "basis": "Collector inventory includes retained history. Current Vienna is an independently evidenced overlap with the latest known cohort, not a required prefix of Slack delivery."
   },
   "validation": {
-    "observedAt": "2026-12-21T06:13:21.245Z",
-    "runId": "50740842340",
-    "checked": 42,
+    "observedAt": "2026-12-21T06:19:14.264Z",
+    "runId": "50741702342",
+    "checked": 40,
     "sourceValid": 0,
-    "blocked": 42,
+    "blocked": 40,
     "reasonOccurrences": {
-      "other": 8,
       "outside-source-age": 10,
       "expired": 9,
       "vienna-unproven": 12,
       "source-url-invalid": 10,
       "offer-not-proven": 8,
       "contest": 6,
+      "other": 6,
       "excluded-source": 2
     },
     "imagePreparationDeferred": 0,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T06:12:14.382Z",
+  "generatedAt": "2026-12-21T06:18:16.309Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -604,22 +604,22 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 488,
-    "uniqueCandidates": 470,
-    "distinctCandidates": 479,
-    "duplicateClusters": 9,
+    "totalCandidates": 457,
+    "uniqueCandidates": 441,
+    "distinctCandidates": 449,
+    "duplicateClusters": 8,
     "topHealthySources": [
+      {
+        "sourceKey": "firecrawl4",
+        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+        "healthScore": 59,
+        "totalDeals": 6
+      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 54,
         "totalDeals": 83
-      },
-      {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "healthScore": 54,
-        "totalDeals": 37
       },
       {
         "sourceKey": "firecrawl2",
@@ -671,7 +671,7 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 65,
+        "coverageScore": 66,
         "totalDeals": 83,
         "fresh1dCount": 0
       },
@@ -690,10 +690,10 @@
         "fresh1dCount": 14
       },
       {
-        "sourceKey": "firecrawl4",
-        "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-        "coverageScore": 33,
-        "totalDeals": 37,
+        "sourceKey": "events",
+        "sourceLabel": "Kirchen Events",
+        "coverageScore": 30,
+        "totalDeals": 35,
         "fresh1dCount": 0
       }
     ],
@@ -758,7 +758,7 @@
         "sourceKey": "firecrawl4",
         "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
         "sourceWeightScore": 47,
-        "totalDeals": 37
+        "totalDeals": 6
       }
     ],
     "topSourcesToFix": [
@@ -846,14 +846,121 @@
   },
   "sources": [
     {
+      "sourceKey": "firecrawl4",
+      "file": "deals-pending-firecrawl4.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
+      "totalDeals": 6,
+      "uniqueDeals": 5,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
+      "fresh1dCount": 0,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 6,
+      "promoCount": 2,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "Wedl Genusskarte 100 - Wien",
+        "Mode -50% bei Scotch & Soda, 1140 Wien",
+        "BILLA"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-21T06:09:43.385Z",
+        "finishedAt": "2026-12-21T06:17:15.023Z",
+        "observedAt": "2026-12-21T06:17:15.023Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
+        "counts": {
+          "rawCandidates": 14,
+          "normalizedCandidates": 14,
+          "verifiedCandidates": 4,
+          "previousDeals": 37,
+          "acceptedDeals": 4,
+          "rejectedDeals": 10,
+          "retained": 33
+        },
+        "durationMs": 451638,
+        "rejectedByReason": {
+          "excluded-downstream-source:NeoTaste": 1,
+          "non-guaranteed-prize": 1,
+          "wrong-host": 8
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-21T06:17:15.023Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 18,
+        "confirmedApproved": 3,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.8,
+      "duplicateRate": 0.2,
+      "fresh1dRate": 0,
+      "fresh7dRate": 0.5,
+      "viennaRate": 0.5,
+      "foodDrinkRate": 1,
+      "promoRate": 0.3,
+      "missingUrlRate": 0,
+      "averageQualityScore": 62.5,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "supermarkt",
+          "count": 2
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        },
+        {
+          "value": "bogo",
+          "count": 1
+        },
+        {
+          "value": "freebie",
+          "count": 1
+        },
+        {
+          "value": "gutschein",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "Wien-Signal ist zu schwach"
+      ],
+      "healthScore": 59,
+      "missionFitScore": 51,
+      "coverageScore": 13,
+      "precisionScore": 57,
+      "sourceWeightScore": 47
+    },
+    {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
       "sourceLabel": "Firecrawl Key 1 - Gastro",
       "totalDeals": 83,
-      "uniqueDeals": 81,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
+      "uniqueDeals": 82,
+      "duplicateDeals": 1,
+      "duplicateAcrossSources": 1,
       "fresh1dCount": 0,
       "fresh7dCount": 7,
       "viennaCount": 4,
@@ -953,121 +1060,9 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 65,
+      "coverageScore": 66,
       "precisionScore": 47,
       "sourceWeightScore": 52
-    },
-    {
-      "sourceKey": "firecrawl4",
-      "file": "deals-pending-firecrawl4.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Firecrawl Key 4 - Instagram Direct",
-      "totalDeals": 37,
-      "uniqueDeals": 35,
-      "duplicateDeals": 2,
-      "duplicateAcrossSources": 2,
-      "fresh1dCount": 0,
-      "fresh7dCount": 4,
-      "viennaCount": 3,
-      "foodDrinkCount": 36,
-      "promoCount": 14,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "Wedl Genusskarte 100 - Wien",
-        "Jede Pizza ist um 3,60 € günstiger.",
-        "10 € Rabatt ab 40 € Konsumation (25 % Rabatt)"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-20T05:24:40.691Z",
-        "finishedAt": "2026-12-20T05:32:41.783Z",
-        "observedAt": "2026-12-20T05:32:41.783Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-firecrawl4.json",
-        "counts": {
-          "rawCandidates": 12,
-          "normalizedCandidates": 12,
-          "verifiedCandidates": 37,
-          "previousDeals": 35,
-          "acceptedDeals": 37,
-          "rejectedDeals": 5,
-          "retained": 31
-        },
-        "durationMs": 481092,
-        "rejectedByReason": {
-          "post-verification-rejected": 5
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-20T05:32:41.783Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 18,
-        "confirmedApproved": 3,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.9,
-      "duplicateRate": 0.1,
-      "fresh1dRate": 0,
-      "fresh7dRate": 0.1,
-      "viennaRate": 0.1,
-      "foodDrinkRate": 1,
-      "promoRate": 0.4,
-      "missingUrlRate": 0,
-      "averageQualityScore": 64.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 33
-        },
-        {
-          "value": "supermarkt",
-          "count": 3
-        },
-        {
-          "value": "shopping",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 21
-        },
-        {
-          "value": "bogo",
-          "count": 7
-        },
-        {
-          "value": "gratis",
-          "count": 5
-        },
-        {
-          "value": "gutschein",
-          "count": 3
-        },
-        {
-          "value": "freebie",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige Deals sind frischer als 1 Tag",
-        "Wien-Signal ist zu schwach"
-      ],
-      "healthScore": 54,
-      "missionFitScore": 48,
-      "coverageScore": 33,
-      "precisionScore": 49,
-      "sourceWeightScore": 47
     },
     {
       "sourceKey": "meta-instagram",
