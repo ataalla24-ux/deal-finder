@@ -2,9 +2,71 @@
   "schemaVersion": 1,
   "sourceKey": "power",
   "sourceLabel": "Power Scraper",
-  "updatedAt": "2026-12-21T06:27:01.360Z",
+  "updatedAt": "2026-12-21T14:57:50.094Z",
   "runCount": 90,
   "runs": [
+    {
+      "schemaVersion": 1,
+      "runProvenance": {
+        "repository": "ataalla24-ux/deal-finder",
+        "runId": "50827329553",
+        "headSha": "cb7919edca897e1495507cc771d11140841cbfaa",
+        "checkoutSha": "cb7919edca897e1495507cc771d11140841cbfaa",
+        "triggeringRun": null,
+        "event": "workflow_dispatch",
+        "runAttempt": "1",
+        "url": "https://github.com/ataalla24-ux/deal-finder/actions/runs/50827329553"
+      },
+      "runId": "power-2026-12-21T14:57:50.094Z",
+      "sourceKey": "power",
+      "sourceLabel": "Power Scraper",
+      "status": "completed-with-errors",
+      "startedAt": "2026-12-21T14:56:09.912Z",
+      "finishedAt": "2026-12-21T14:57:50.094Z",
+      "durationMs": 100182,
+      "outputFile": "docs/deals-pending-power.json",
+      "counts": {
+        "rawCandidates": 24,
+        "normalizedCandidates": 24,
+        "verifiedCandidates": 0,
+        "previousDeals": 0,
+        "acceptedDeals": 24,
+        "rejectedDeals": 0
+      },
+      "rejectedByReason": {},
+      "rejectedSamples": [],
+      "diagnostics": {
+        "healthySources": 37,
+        "failedSources": 21,
+        "sourceCount": 57,
+        "concurrency": 4,
+        "timeoutMs": 8000
+      },
+      "constraints": {},
+      "errors": [
+        "Too Good To Go: deferred until 2026-12-25T14:25:29.858Z",
+        "Mömax Restaurant: deferred until 2026-12-27T06:25:22.457Z",
+        "Lets be Frank: The operation was aborted due to timeout",
+        "Cafe Hummel: The operation was aborted due to timeout",
+        "Der Mann: The operation was aborted due to timeout",
+        "Vapiano: The operation was aborted due to timeout",
+        "NORDSEE: The operation was aborted due to timeout",
+        "Burger King: deferred until 2026-12-23T06:25:27.573Z",
+        "BILLA Plus: HTTP 403",
+        "MediaMarkt: deferred until 2026-12-22T14:10:42.477Z",
+        "Spar: deferred until 2026-12-26T14:10:42.640Z",
+        "dm: HTTP 403",
+        "Müller: deferred until 2026-12-26T14:10:42.803Z",
+        "Conrad: deferred until 2026-12-25T14:25:45.303Z",
+        "Decathlon: deferred until 2026-12-25T14:25:45.750Z",
+        "Sportscheck: page.goto: Timeout 8000ms exceeded. Call log: - navigating to \"https://www.sportscheck.at/\", waiting until \"domcontentloaded\"",
+        "XXXLutz: deferred until 2026-12-25T14:25:46.621Z",
+        "Möbelix: deferred until 2026-12-25T14:25:46.841Z",
+        "Lego Store: deferred until 2026-12-25T14:25:47.023Z",
+        "Thalia: deferred until 2026-12-25T14:25:47.096Z",
+        "Libro: deferred until 2026-12-23T09:55:39.550Z"
+      ]
+    },
     {
       "schemaVersion": 1,
       "runProvenance": {
@@ -4587,49 +4649,6 @@
         "Möbelix: HTTP 403",
         "Lego Store: HTTP 403",
         "Thalia: HTTP 403",
-        "Libro: deferred until 2026-11-02T19:28:01.216Z"
-      ]
-    },
-    {
-      "schemaVersion": 1,
-      "runId": "power-2026-10-28T18:58:24.375Z",
-      "sourceKey": "power",
-      "sourceLabel": "Power Scraper",
-      "status": "completed-with-errors",
-      "startedAt": "2026-10-28T18:57:56.432Z",
-      "finishedAt": "2026-10-28T18:58:24.375Z",
-      "durationMs": 27943,
-      "outputFile": "docs/deals-pending-power.json",
-      "counts": {
-        "rawCandidates": 39,
-        "normalizedCandidates": 39,
-        "verifiedCandidates": 0,
-        "previousDeals": 0,
-        "acceptedDeals": 39,
-        "rejectedDeals": 0
-      },
-      "rejectedByReason": {},
-      "rejectedSamples": [],
-      "diagnostics": {
-        "healthySources": 46,
-        "failedSources": 12,
-        "sourceCount": 58,
-        "concurrency": 4,
-        "timeoutMs": 8000
-      },
-      "constraints": {},
-      "errors": [
-        "Too Good To Go: deferred until 2026-11-04T11:28:53.892Z",
-        "BackWerk: deferred until 2026-10-31T11:29:02.705Z",
-        "MediaMarkt: deferred until 2026-10-29T10:17:52.422Z",
-        "Saturn: deferred until 2026-10-30T09:40:24.536Z",
-        "Spar: deferred until 2026-10-30T09:40:25.390Z",
-        "Conrad: deferred until 2026-10-29T10:17:55.854Z",
-        "Decathlon: deferred until 2026-10-29T10:17:55.967Z",
-        "XXXLutz: deferred until 2026-10-29T10:17:57.638Z",
-        "Möbelix: deferred until 2026-10-29T10:17:57.812Z",
-        "Lego Store: deferred until 2026-10-29T10:17:58.002Z",
-        "Thalia: deferred until 2026-10-29T10:17:58.129Z",
         "Libro: deferred until 2026-11-02T19:28:01.216Z"
       ]
     }
