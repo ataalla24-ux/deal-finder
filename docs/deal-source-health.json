@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T05:42:02.522Z",
+  "generatedAt": "2026-12-21T06:12:14.382Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-21T05:28:00.540Z",
+      "feedbackUpdatedAt": "2026-12-21T05:57:00.370Z",
       "lastPublicCheck": "2026-12-20T22:23:38.950Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 23,
@@ -604,17 +604,11 @@
       "basis": "Latest-run novelty uses the stated collector scope. Graph includes validated backlog and is distinct against its collector history. Current Vienna requires confirmed place and availability at report time. Delivery counts cover first confirmed receipts per deal ID in the last seven days. Approval and observed public feed require the matching card. Latest-run receipts also require its exact candidate ID, collector and delivery after start. Missing evidence is null. Observed counts can miss other sources, later decisions and publications between checks."
     },
     "filesConsidered": 33,
-    "totalCandidates": 490,
+    "totalCandidates": 488,
     "uniqueCandidates": 470,
-    "distinctCandidates": 480,
-    "duplicateClusters": 10,
+    "distinctCandidates": 479,
+    "duplicateClusters": 9,
     "topHealthySources": [
-      {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 60,
-        "totalDeals": 5
-      },
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
@@ -644,8 +638,8 @@
       {
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
-        "missionFitScore": 66,
-        "totalDeals": 5
+        "missionFitScore": 65,
+        "totalDeals": 3
       },
       {
         "sourceKey": "vienna-websites",
@@ -677,7 +671,7 @@
       {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
-        "coverageScore": 66,
+        "coverageScore": 65,
         "totalDeals": 83,
         "fresh1dCount": 0
       },
@@ -714,7 +708,7 @@
         "sourceKey": "wien-combined",
         "sourceLabel": "Wien Deals Combined Graph",
         "precisionScore": 66,
-        "totalDeals": 5
+        "totalDeals": 3
       },
       {
         "sourceKey": "meta-instagram",
@@ -743,12 +737,6 @@
         "totalDeals": 90
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 54,
-        "totalDeals": 5
-      },
-      {
         "sourceKey": "tiktok",
         "sourceLabel": "TikTok Scanner",
         "sourceWeightScore": 53,
@@ -759,6 +747,12 @@
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 52,
         "totalDeals": 83
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "sourceWeightScore": 51,
+        "totalDeals": 3
       },
       {
         "sourceKey": "firecrawl4",
@@ -842,6 +836,7 @@
         "instagram-apify2",
         "joe",
         "power",
+        "wien-combined",
         "meta-instagram",
         "tiktok",
         "instagram-ai",
@@ -850,108 +845,6 @@
     }
   },
   "sources": [
-    {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 5,
-      "uniqueDeals": 1,
-      "duplicateDeals": 4,
-      "duplicateAcrossSources": 4,
-      "fresh1dCount": 3,
-      "fresh7dCount": 5,
-      "viennaCount": 4,
-      "foodDrinkCount": 5,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "👀🤭 Für nur 9.9 € bekommst du bei uns ein ganzes Mittagsmenü!",
-        "Angebot für Schüler*innen & Student*innen‼️ 🥙 Hühner-Kebap Sandwich: 5,50 € 🥤 + Ayran oder Pepsi: 6,10 € Kommt vorbei und gönnt euch!😋 An",
-        "20 % Rabatt auf ausgewählte Gerichte"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-20T21:53:41.935Z",
-        "finishedAt": "2026-12-20T21:54:57.994Z",
-        "observedAt": "2026-12-20T21:54:57.994Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 47,
-          "normalizedCandidates": 3,
-          "verifiedCandidates": 3,
-          "previousDeals": 0,
-          "acceptedDeals": 3,
-          "rejectedDeals": 46,
-          "retained": 2
-        },
-        "durationMs": 76059,
-        "rejectedByReason": {
-          "no-concrete-offer": 35,
-          "general-recommendation": 3,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1,
-          "excluded-promotion-type": 2,
-          "alcohol-offer": 3,
-          "weak-food-offer": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-20T21:54:57.994Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 1,
-        "confirmedApproved": 0,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.2,
-      "duplicateRate": 0.8,
-      "fresh1dRate": 0.6,
-      "fresh7dRate": 1,
-      "viennaRate": 0.8,
-      "foodDrinkRate": 1,
-      "promoRate": 0.2,
-      "missingUrlRate": 0,
-      "averageQualityScore": 84,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 4
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 60,
-      "missionFitScore": 66,
-      "coverageScore": 14,
-      "precisionScore": 66,
-      "sourceWeightScore": 54
-    },
     {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
@@ -1060,7 +953,7 @@
       ],
       "healthScore": 54,
       "missionFitScore": 46,
-      "coverageScore": 66,
+      "coverageScore": 65,
       "precisionScore": 47,
       "sourceWeightScore": 52
     },
@@ -1182,9 +1075,9 @@
       "inventoryAvailable": true,
       "sourceLabel": "Meta Instagram Graph",
       "totalDeals": 90,
-      "uniqueDeals": 82,
-      "duplicateDeals": 8,
-      "duplicateAcrossSources": 6,
+      "uniqueDeals": 83,
+      "duplicateDeals": 7,
+      "duplicateAcrossSources": 5,
       "fresh1dCount": 15,
       "fresh7dCount": 79,
       "viennaCount": 75,
@@ -1199,22 +1092,22 @@
       "lastRun": {
         "status": "degraded",
         "outcome": "partial",
-        "startedAt": "2026-12-21T04:26:34.621Z",
-        "finishedAt": "2026-12-21T04:51:20.687Z",
-        "observedAt": "2026-12-21T04:51:20.687Z",
+        "startedAt": "2026-12-21T05:41:24.304Z",
+        "finishedAt": "2026-12-21T06:10:09.179Z",
+        "observedAt": "2026-12-21T06:10:09.179Z",
         "evidenceFreshness": "fresh",
         "reportFile": "meta-instagram-report.json",
         "counts": {
-          "freshPostsFetched": 2705,
-          "freshlyVerified": 10,
+          "freshPostsFetched": 3360,
+          "freshlyVerified": 7,
           "retained": 84,
-          "newCollectorIds": 3
+          "newCollectorIds": 1
         },
         "lastSuccessfulAt": "2026-12-20T23:51:53.856Z"
       },
       "latestRunYield": {
         "scope": "instagram-graph-against-collector-history",
-        "newDistinct": 3,
+        "newDistinct": 1,
         "currentVienna": null,
         "confirmedSlack": 0,
         "confirmedApproved": 0,
@@ -1389,6 +1282,104 @@
       "coverageScore": 15,
       "precisionScore": 53,
       "sourceWeightScore": 45
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 3,
+      "uniqueDeals": 0,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 2,
+      "fresh7dCount": 3,
+      "viennaCount": 3,
+      "foodDrinkCount": 3,
+      "promoCount": 0,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "👀🤭 Für nur 9.9 € bekommst du bei uns ein ganzes Mittagsmenü!",
+        "20 % Rabatt auf ausgewählte Gerichte",
+        "🥙 Hühnerkebab + Getränk deiner Wahl um nur 6,50 €"
+      ],
+      "lastRun": {
+        "status": "completed-with-errors",
+        "outcome": "partial",
+        "startedAt": "2026-12-21T06:08:27.823Z",
+        "finishedAt": "2026-12-21T06:08:38.210Z",
+        "observedAt": "2026-12-21T06:08:38.210Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 0,
+          "normalizedCandidates": 0,
+          "verifiedCandidates": 0,
+          "previousDeals": 0,
+          "acceptedDeals": 0,
+          "rejectedDeals": 44,
+          "retained": 3
+        },
+        "durationMs": 10387,
+        "rejectedByReason": {
+          "no-concrete-offer": 35,
+          "general-recommendation": 3,
+          "missing-vienna-evidence": 1,
+          "regular-priced-activity": 1,
+          "alcohol-offer": 3,
+          "weak-food-offer": 1
+        },
+        "errorCount": 2,
+        "lastSuccessfulAt": "2026-12-20T21:54:57.994Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 1,
+        "confirmedApproved": 0,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0,
+      "duplicateRate": 1,
+      "fresh1dRate": 0.7,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 1,
+      "promoRate": 0,
+      "missingUrlRate": 0,
+      "averageQualityScore": 84.7,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 3
+        }
+      ],
+      "issues": [
+        "Collector meldet teilweise Abdeckung",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 50,
+      "missionFitScore": 65,
+      "coverageScore": 13,
+      "precisionScore": 66,
+      "sourceWeightScore": 51
     },
     {
       "sourceKey": "instagram-ai",
@@ -1778,7 +1769,7 @@
       ],
       "healthScore": 25,
       "missionFitScore": 28,
-      "coverageScore": 29,
+      "coverageScore": 28,
       "precisionScore": 36,
       "sourceWeightScore": 29
     },
