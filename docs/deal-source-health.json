@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:24:10.447Z",
+  "generatedAt": "2026-12-22T13:59:02.203Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-22T13:13:33.665Z",
+      "feedbackUpdatedAt": "2026-12-22T13:41:33.913Z",
       "lastPublicCheck": "2026-12-21T20:14:46.274Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -616,16 +616,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "healthScore": 61,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "healthScore": 58,
         "totalDeals": 10
+      },
+      {
+        "sourceKey": "wien-combined",
+        "sourceLabel": "Wien Deals Combined Graph",
+        "healthScore": 58,
+        "totalDeals": 7
       },
       {
         "sourceKey": "firecrawl4",
@@ -723,16 +723,16 @@
         "totalDeals": 5
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "precisionScore": 61,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "meta-instagram",
         "sourceLabel": "Meta Instagram Graph",
         "precisionScore": 61,
         "totalDeals": 51
+      },
+      {
+        "sourceKey": "food3",
+        "sourceLabel": "Firecrawl Key 2 - Food",
+        "precisionScore": 60,
+        "totalDeals": 1
       }
     ],
     "topWeightedSources": [
@@ -755,16 +755,16 @@
         "totalDeals": 1
       },
       {
-        "sourceKey": "wien-combined",
-        "sourceLabel": "Wien Deals Combined Graph",
-        "sourceWeightScore": 49,
-        "totalDeals": 7
-      },
-      {
         "sourceKey": "gastro2",
         "sourceLabel": "Firecrawl Key 1 - Gastro",
         "sourceWeightScore": 47,
         "totalDeals": 10
+      },
+      {
+        "sourceKey": "joe",
+        "sourceLabel": "jö Bonus Club",
+        "sourceWeightScore": 47,
+        "totalDeals": 9
       }
     ],
     "topSourcesToFix": [
@@ -937,113 +937,6 @@
       "sourceWeightScore": 52
     },
     {
-      "sourceKey": "wien-combined",
-      "file": "deals-pending-wien-combined.json",
-      "inventoryAvailable": true,
-      "sourceLabel": "Wien Deals Combined Graph",
-      "totalDeals": 7,
-      "uniqueDeals": 4,
-      "duplicateDeals": 3,
-      "duplicateAcrossSources": 3,
-      "fresh1dCount": 2,
-      "fresh7dCount": 7,
-      "viennaCount": 7,
-      "foodDrinkCount": 5,
-      "promoCount": 1,
-      "missingUrlCount": 0,
-      "sampleTitles": [
-        "BEEF WELLINGTON MENU merkundwuerdig We visited Merk & Würdig in Vienna to try their December special menu – and we absolutely loved it!",
-        "Mach die Mittagspause zum Highlight: Mittagsmenü um 11,90 € (Mo–Fr bis 15 Uhr): 1/2 Chicken, 8 Wings, 4 Strips oder 3 Boneless Thighs – je m",
-        "15 % Rabatt erhältlich"
-      ],
-      "lastRun": {
-        "status": "completed",
-        "outcome": "success",
-        "startedAt": "2026-12-22T00:58:14.408Z",
-        "finishedAt": "2026-12-22T00:59:58.750Z",
-        "observedAt": "2026-12-22T00:59:58.750Z",
-        "evidenceFreshness": "fresh",
-        "reportFile": "deal-pipeline-last-run-wien-combined.json",
-        "counts": {
-          "rawCandidates": 98,
-          "normalizedCandidates": 4,
-          "verifiedCandidates": 4,
-          "previousDeals": 0,
-          "acceptedDeals": 4,
-          "rejectedDeals": 133,
-          "retained": 3
-        },
-        "durationMs": 104342,
-        "rejectedByReason": {
-          "no-concrete-offer": 101,
-          "alcohol-offer": 7,
-          "general-recommendation": 12,
-          "non-offer-content": 1,
-          "excluded-promotion-type": 7,
-          "weak-food-offer": 3,
-          "missing-vienna-evidence": 1,
-          "regular-priced-activity": 1
-        },
-        "errorCount": 0,
-        "lastSuccessfulAt": "2026-12-22T00:59:58.750Z"
-      },
-      "latestRunYield": {
-        "scope": null,
-        "newDistinct": null,
-        "currentVienna": null,
-        "confirmedSlack": null,
-        "confirmedApproved": null,
-        "observedPublic": null
-      },
-      "sevenDayDeliveryCohort": {
-        "confirmedSlack": 3,
-        "confirmedApproved": 1,
-        "observedPublic": 0
-      },
-      "uniqueRate": 0.6,
-      "duplicateRate": 0.4,
-      "fresh1dRate": 0.3,
-      "fresh7dRate": 1,
-      "viennaRate": 1,
-      "foodDrinkRate": 0.7,
-      "promoRate": 0.1,
-      "missingUrlRate": 0,
-      "averageQualityScore": 85.6,
-      "topCategories": [
-        {
-          "value": "essen",
-          "count": 4
-        },
-        {
-          "value": "shopping",
-          "count": 2
-        },
-        {
-          "value": "kaffee",
-          "count": 1
-        }
-      ],
-      "topTypes": [
-        {
-          "value": "rabatt",
-          "count": 6
-        },
-        {
-          "value": "gratis",
-          "count": 1
-        }
-      ],
-      "issues": [
-        "wenige klare Gratis-/Promo-Signale",
-        "hohe Überschneidung mit anderen Quellen"
-      ],
-      "healthScore": 61,
-      "missionFitScore": 49,
-      "coverageScore": 18,
-      "precisionScore": 61,
-      "sourceWeightScore": 49
-    },
-    {
       "sourceKey": "gastro2",
       "file": "deals-pending-gastro2.json",
       "inventoryAvailable": true,
@@ -1151,6 +1044,114 @@
       "coverageScore": 21,
       "precisionScore": 54,
       "sourceWeightScore": 47
+    },
+    {
+      "sourceKey": "wien-combined",
+      "file": "deals-pending-wien-combined.json",
+      "inventoryAvailable": true,
+      "sourceLabel": "Wien Deals Combined Graph",
+      "totalDeals": 7,
+      "uniqueDeals": 4,
+      "duplicateDeals": 3,
+      "duplicateAcrossSources": 3,
+      "fresh1dCount": 1,
+      "fresh7dCount": 7,
+      "viennaCount": 7,
+      "foodDrinkCount": 5,
+      "promoCount": 1,
+      "missingUrlCount": 0,
+      "sampleTitles": [
+        "BEEF WELLINGTON MENU merkundwuerdig We visited Merk & Würdig in Vienna to try their December special menu – and we absolutely loved it!",
+        "Mach die Mittagspause zum Highlight: Mittagsmenü um 11,90 € (Mo–Fr bis 15 Uhr): 1/2 Chicken, 8 Wings, 4 Strips oder 3 Boneless Thighs – je m",
+        "15 % Rabatt erhältlich"
+      ],
+      "lastRun": {
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-22T00:58:14.408Z",
+        "finishedAt": "2026-12-22T00:59:58.750Z",
+        "observedAt": "2026-12-22T00:59:58.750Z",
+        "evidenceFreshness": "fresh",
+        "reportFile": "deal-pipeline-last-run-wien-combined.json",
+        "counts": {
+          "rawCandidates": 98,
+          "normalizedCandidates": 4,
+          "verifiedCandidates": 4,
+          "previousDeals": 0,
+          "acceptedDeals": 4,
+          "rejectedDeals": 133,
+          "retained": 3
+        },
+        "durationMs": 104342,
+        "rejectedByReason": {
+          "no-concrete-offer": 101,
+          "alcohol-offer": 7,
+          "general-recommendation": 12,
+          "non-offer-content": 1,
+          "excluded-promotion-type": 7,
+          "weak-food-offer": 3,
+          "missing-vienna-evidence": 1,
+          "regular-priced-activity": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-22T00:59:58.750Z"
+      },
+      "latestRunYield": {
+        "scope": null,
+        "newDistinct": null,
+        "currentVienna": null,
+        "confirmedSlack": null,
+        "confirmedApproved": null,
+        "observedPublic": null
+      },
+      "sevenDayDeliveryCohort": {
+        "confirmedSlack": 3,
+        "confirmedApproved": 1,
+        "observedPublic": 0
+      },
+      "uniqueRate": 0.6,
+      "duplicateRate": 0.4,
+      "fresh1dRate": 0.1,
+      "fresh7dRate": 1,
+      "viennaRate": 1,
+      "foodDrinkRate": 0.7,
+      "promoRate": 0.1,
+      "missingUrlRate": 0,
+      "averageQualityScore": 85.6,
+      "topCategories": [
+        {
+          "value": "essen",
+          "count": 4
+        },
+        {
+          "value": "shopping",
+          "count": 2
+        },
+        {
+          "value": "kaffee",
+          "count": 1
+        }
+      ],
+      "topTypes": [
+        {
+          "value": "rabatt",
+          "count": 6
+        },
+        {
+          "value": "gratis",
+          "count": 1
+        }
+      ],
+      "issues": [
+        "wenige Deals sind frischer als 1 Tag",
+        "wenige klare Gratis-/Promo-Signale",
+        "hohe Überschneidung mit anderen Quellen"
+      ],
+      "healthScore": 58,
+      "missionFitScore": 45,
+      "coverageScore": 17,
+      "precisionScore": 59,
+      "sourceWeightScore": 46
     },
     {
       "sourceKey": "firecrawl4",
@@ -1300,7 +1301,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 93,
+        "confirmedSlack": 92,
         "confirmedApproved": 13,
         "observedPublic": 7
       },
