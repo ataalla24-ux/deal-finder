@@ -8,6 +8,7 @@ import { newDistrictGuides } from './blog-district-guides.mjs';
 
 // Editorial subject metadata is retained for generators; images are photographs.
 export const covers = {
+  'da-luigi-pizza-abholung-33-cm-wien': { lines: ['Da Luigi Wien'], topic: '33-cm-Pizza zum Abholen im Alsergrund', tone: 'yellow' },
   'helloworld-wien-20-prozent-online-reservierung': { lines: ['Helloworld Wien'], topic: '20 Prozent mit Online-Reservierung im Alsergrund', tone: 'green' },
   'dermann-coca-cola-weihnachtstruck-wien-liesing': { lines: ['DerMann'], topic: 'Coca-Cola Weihnachtstruck Wien: DerMann am 18.12.', tone: 'yellow' },
   'topf-deckel-fleischmarkt-gratis-suppe-wien': { lines: ['Topf & Deckel'], topic: 'Topf & Deckel Wien: gratis Suppe oder Getränk zum Lunch', tone: 'yellow' },

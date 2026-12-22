@@ -79,6 +79,99 @@ function winterFlightTable(month) {
 const dailyGuides = [
   {
   "ids": [
+    "meta-ig-17971980297233407"
+  ],
+  "slug": "da-luigi-pizza-abholung-33-cm-wien",
+  "topic": "essen",
+  "title": "Da Luigi Wien: 33-cm-Pizza zum Preis der kleinen abholen",
+  "meta": "Da Luigi in 1090 Wien: 33 cm Pizza zum Preis von 26 cm, Montag bis Donnerstag nur zur Abholung. Kartenpreisvergleich, Bestellweg und Ende im Jänner.",
+  "eyebrow": "1090 Wien · Pizza zur Abholung · Montag bis Donnerstag",
+  "headline": "Da Luigi Wien: 33 cm Pizza zum Preis von 26 cm",
+  "intro": "Bei Da Luigi in der Liechtensteinstraße bekommst du während der angekündigten Aktion die große Pizza zum Preis der kleinen: 33 statt 26 Zentimeter, Montag bis Donnerstag und ausschließlich zur Abholung. Hier findest du die Bedingungen, nachgerechnete Preisbeispiele und den letzten passenden Wochentag im Jänner.",
+  "published": "2026-12-22",
+  "publishedLabel": "22. Dezember 2026",
+  "modified": "2026-12-22",
+  "modifiedLabel": "22. Dezember 2026",
+  "dealPage": true,
+  "expires": "2027-01-29T23:59:59+01:00",
+  "image": "/assets/blog/photos/pizza.jpg",
+  "imageWidth": 1200,
+  "imageHeight": 630,
+  "imageAlt": "Symbolfoto: Pizza mit Tomaten und Käse",
+  "dealSummary": {
+    "price": "33-cm-Pizza zum Preis derselben Sorte in 26 cm; Beispiele aus der veröffentlichten Karte unten.",
+    "branches": [
+      [
+        "Da Luigi",
+        "Liechtensteinstraße 8, 1090 Wien"
+      ]
+    ],
+    "conditions": "Montag bis Donnerstag, nur Abholung. Angekündigt für 7. Dezember bis 29. Jänner; letzter regulärer Aktionstag Donnerstag, 28.01.2027. Feiertagsbetrieb und Endpreis bestätigen.",
+    "checkedOn": "2026-12-22",
+    "sourceUrl": "https://www.instagram.com/p/Dg-je5Wg8zB/"
+  },
+  "sections": [
+    [
+      "angebot",
+      "Welche Pizza fällt unter die Abholaktion?",
+      "<p>Der <a href=\"https://www.instagram.com/p/Dg-je5Wg8zB/\" rel=\"noopener\" data-track=\"deal_outbound\">offizielle Da-Luigi-Beitrag</a> kündigt <strong>jede Pizza in 33 cm zum Preis der 26-cm-Version</strong> an. Du bestellst also eine große Pizza und bezahlst den veröffentlichten Preis der kleinen Pizza derselben Sorte. Das Angebot gilt <strong>Montag bis Donnerstag und nur bei Abholung</strong> in der Liechtensteinstraße.</p><p>Bestelle die gewünschte Größe ausdrücklich und erwähne die Aktion. Ein allgemeines Lieferangebot des Restaurants erweitert diese Bedingung nicht: Für Lieferung oder Essen am Tisch ist der Größenvorteil im Beitrag nicht zugesagt. Zusatzbeläge sind in der Speisekarte mit „auf Anfrage“ angeführt; ihren Preis und ihre Teilnahme musst du vorab klären.</p>"
+    ],
+    [
+      "preise",
+      "Kartenvergleich: Margherita rechnerisch 8,90 statt 11,90 Euro",
+      "<p>Die am 22. Dezember gelesene <a href=\"https://www.da-luigi.at/speisekarte.html\" rel=\"noopener\">offizielle Speisekarte</a> trägt selbst den Stand <strong>September 2026</strong>. Sie zeigt getrennte Preise für 26 und 33 Zentimeter. Daraus ergeben sich diese Aktionsbeispiele; es sind Berechnungen aus der veröffentlichten Karte, keine dokumentierten Kassenpreise:</p><div class=\"table-scroll\" role=\"region\" aria-labelledby=\"preise\" tabindex=\"0\"><table style=\"table-layout:fixed\"><thead><tr><th scope=\"col\">Pizza</th><th scope=\"col\">33 cm regulär</th><th scope=\"col\">33 cm mit Aktion</th></tr></thead><tbody><tr><th scope=\"row\">Marinara</th><td>10,90 €</td><td>7,90 €</td></tr><tr><th scope=\"row\">Margherita</th><td>11,90 €</td><td>8,90 €</td></tr><tr><th scope=\"row\">Diavola</th><td>13,90 €</td><td>9,90 €</td></tr></tbody></table></div><p><small>Tabelle bei Bedarf seitlich verschieben.</small></p><p>Bei Marinara und Margherita beträgt der Unterschied zum regulären 33-cm-Preis jeweils 3 Euro, bei Diavola 4 Euro. Eine große Margherita plus eine große Diavola ergeben rechnerisch <strong>18,80 statt 25,80 Euro</strong>, also 7 Euro weniger für dieselben beiden großen Pizzen. Getränke, Extras und weitere Bestellungen sind darin nicht enthalten. Lass dir die aktuell verwendeten Kartenpreise und den Gesamtbetrag beim Bestellen bestätigen.</p><p>Die sieben Zentimeter beziehen sich auf den Durchmesser. Daraus folgt kein bestätigtes Mehrgewicht und keine garantierte Portionenzahl. Auch ein anderer Aktionspreis oder ein Mittagsmenü ist kein sinnvoller Vergleichspreis für genau dieselbe große Pizza.</p>"
+    ],
+    [
+      "termine",
+      "Bis 29. Jänner angekündigt: Welcher Tag passt wirklich?",
+      "<p>Die Ankündigung nennt den Zeitraum <strong>7. Dezember bis 29. Jänner</strong>. Der Beitrag stammt vom Dezember 2026; der anschließende Jänner ist damit Jänner 2027. Die Wochentagsregel bleibt zusätzlich maßgeblich: <strong>Der 29. Jänner 2027 ist ein Freitag.</strong> Der letzte regulär passende Tag innerhalb dieses Zeitraums ist deshalb <strong>Donnerstag, der 28. Jänner 2027</strong>.</p><p>Plane den Besuch für einen Montag, Dienstag, Mittwoch oder Donnerstag und bestätige gerade zu Weihnachten und zum Jahreswechsel den Betrieb. Ein Datum innerhalb des Gesamtzeitraums genügt an einem Freitag, Samstag oder Sonntag nicht. Eine Verlängerung oder eine Ausnahme für den letzten Freitag ist im Beitrag nicht angekündigt.</p>"
+    ],
+    [
+      "abholen",
+      "Telefonisch bestellen und in 1090 Wien abholen",
+      "<ol><li>Auf der Speisekarte Sorte und 33-cm-Größe auswählen.</li><li>Unter <a href=\"tel:+4313101930\">01 310 19 30</a> vorbestellen. Die Aktion „33 cm zum Preis von 26 cm“ ansprechen und den Gesamtpreis einschließlich gewünschter Extras bestätigen lassen.</li><li>Abholzeit für einen passenden Wochentag vereinbaren. Nachfragen, falls dein Termin auf einen Feiertag fällt.</li><li>Die Bestellung in der <strong>Liechtensteinstraße 8, 1090 Wien</strong>, selbst abholen und die Rechnung prüfen.</li></ol><p>Die <a href=\"https://www.da-luigi.at/\" rel=\"noopener\">Restaurantwebsite</a> nennt regulär täglich sowie an Feiertagen 10 bis 23 Uhr. Eine gesonderte Zusage für Weihnachten oder den Jahreswechsel ist damit nicht überprüft. Der Originalpost empfiehlt die telefonische Vorbestellung; die automatische Anwendung im Online-Bestellportal haben wir nicht bestätigt.</p><p>Auf der Website steht außerdem ein eigenes Pizza-Lunch-Angebot mit einer 26-cm-Pizza und einem Getränk. Dieses Paket ist ein anderer Deal. Dass sich seine Leistungen mit der Größenaktion kombinieren lassen, ist nicht belegt. Weitere Angebote im Neunten findest du im <a href=\"alsergrund-1090-wien-angebote.html\">Alsergrund-Guide</a>.</p>"
+    ],
+    [
+      "quelle",
+      "Quellenstand und Bildhinweis",
+      "<p>Am <time datetime=\"2026-12-22\">22. Dezember 2026</time> den Originalpost samt eingebettetem Text sowie Restaurantwebsite und Speisekarte frisch gelesen. Die Website verlinkt das Instagramprofil des Restaurants und bestätigt Adresse und Telefonnummer. Das genannte Aktionsende ist der 29. Jänner 2027; die zusätzliche Montag-bis-Donnerstag-Regel ist zu beachten.</p><p>Wir haben keine Bestellung oder Einlösung durchgeführt. Das vorhandene FreeFinder-Pizzafoto ist ein <strong>Symbolbild</strong> und zeigt kein dokumentiertes Da-Luigi-Gericht.</p>"
+    ]
+  ],
+  "faqs": [
+    [
+      "Gilt die Da-Luigi-Pizzaaktion auch bei Lieferung?",
+      "Nein, der offizielle Beitrag nennt ausschließlich Abholung. Die 33-cm-Pizza zum Preis der 26-cm-Version ist für Montag bis Donnerstag angekündigt."
+    ],
+    [
+      "Wie viel kostet eine große Margherita mit der Aktion?",
+      "Aus der veröffentlichten Karte mit Stand September 2026 ergeben sich 8,90 € statt regulär 11,90 € für 33 cm. Den aktuell verwendeten Preis beim Vorbestellen bestätigen lassen."
+    ],
+    [
+      "Ist Freitag, der 29. Jänner 2027, noch ein Aktionstag?",
+      "Der Zeitraum endet laut Ankündigung am 29. Jänner, die Aktion gilt aber nur Montag bis Donnerstag. Damit ist Donnerstag, der 28. Jänner 2027, der letzte regulär passende Wochentag."
+    ],
+    [
+      "Wo hole ich die Pizza ab und wie bestelle ich vor?",
+      "In der Liechtensteinstraße 8, 1090 Wien. Der Originalpost nennt 01 310 19 30 für die telefonische Vorbestellung. Aktion, Endpreis und Abholzeit vorab bestätigen."
+    ]
+  ],
+  "related": [
+    [
+      "Alsergrund: lokale Angebote",
+      "alsergrund-1090-wien-angebote.html"
+    ],
+    [
+      "Günstig essen nach Wiener Bezirk",
+      "guenstig-essen-wien.html"
+    ],
+    [
+      "Restaurant-Gutscheine in Wien",
+      "restaurant-gutscheine-wien.html"
+    ]
+  ]
+},
+  {
+  "ids": [
     "meta-ig-18162029128518334"
   ],
   "slug": "helloworld-wien-20-prozent-online-reservierung",
