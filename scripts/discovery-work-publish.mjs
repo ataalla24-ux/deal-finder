@@ -40,15 +40,36 @@ function addAcks(payload,receipts) {
     if(receipt.candidateHash!==hash) throw Error('conflicting-discovery-candidate');
     return false;
   };
-  const result={...payload,receipts:merged,outbox:(payload.outbox||[]).filter(retain)};
+  const revisions=[];
+  const result={...payload,receipts:merged,outbox:(payload.outbox||[]).filter(row=>{
+    const token=discoveryReceiptKey(row.key,row.version);
+    const delivery=merged[token];
+    // A concurrent delivery of the previous draft only acknowledges that
+    // draft. Keep its replacement open. All unbound conflicts still fail.
+    if(payload.source==='meta-instagram' && row.status==='candidate' && row.deal && row.observation?.item
+        && !terminal(payload.receipts?.[token]) && discoveryDeliveryReceipt(token,delivery)
+        && row.previousHash===delivery.candidateHash && discoveryCandidateHash(row.deal)!==row.previousHash) {
+      if(!Array.isArray(payload.queue) || payload.queue.some(q=>discoveryReceiptKey(q.key,q.version)===token))
+        throw Error('conflicting-discovery-candidate');
+      const {previousHash,observation,deal,...record}=row;
+      revisions.push({...observation,...record,status:'open',reason:'candidate-handoff-pending',
+        revisedCandidate:{deal,candidateHash:discoveryCandidateHash(deal),at:row.at}});
+      return false;
+    }
+    return retain(row);
+  })};
   // An old version can have been quarantined while Central delivered it.
   // Unresolved raw observations remain open unless the exact card is known.
   if(payload.queue) result.queue=payload.queue.filter(r=>!(r.parkedCandidateHash||(r.reason==='version-changed'&&r.deal))||retain(r));
+  if(revisions.length) {
+    result.queue.push(...revisions);
+    if(payload.counts) result.counts={...payload.counts,pending:result.queue.length,awaitingDelivery:result.outbox.length};
+  }
   return result;
 }
 export function mergeDiscoveryPublication(base,remote,local) {
   if(base&&!remote) throw Error('missing-remote-discovery-checkpoint');
-  if(json(remote)===json(base)) return addAcks(local,remote?.receipts);
+  if(remote===base||json(remote)===json(base)) return addAcks(local,remote?.receipts);
   if(json(local)===json(base)) return addAcks(remote,local?.receipts);
   // Only the producer owns working state. Central can acknowledge a delivered
   // exact version; it cannot overwrite a concurrently advanced collector.
@@ -60,7 +81,31 @@ export function mergeDiscoveryPublication(base,remote,local) {
   if(compare(local,base)) return addAcks(remote,local?.receipts);
   throw Error('concurrent-discovery-producer-change');
 }
+// A rejected non-fast-forward is an unambiguous refusal. A timeout, server
+// error, hook or access failure is not. Never retry a model call here.
+const raced=Symbol('discovery-main-race');
+const safeFailures=new Set([
+  'changed-discovery-source','uncommitted-discovery-source','discovery-main-race',
+  'concurrent-discovery-producer-change','conflicting-discovery-candidate',
+  'conflicting-discovery-receipt','invalid-discovery-receipt','invalid-discovery-delivery-receipt',
+  'invalid-discovery-state','invalid-discovery-state-blob','missing-remote-discovery-checkpoint',
+  'invalid-discovery-state-path','missing-discovery-manifest','invalid-discovery-local-receipt',
+  'discovery-git-operation-failed','discovery-state-capacity','discovery-state-key-required',
+]);
+export function discoveryFailureCode(error) {
+  return safeFailures.has(error?.message) ? error.message : 'discovery-checkpoint-failed';
+}
 export function publishDiscoveryCheckpoint(source,options={}) {
+  let rejected;
+  for (let attempt=0; ; attempt++) {
+    try {return publishOnce(source,options,rejected);}
+    catch(error) {
+      if (source!=='meta-instagram' || !error?.[raced] || attempt>=2) throw error;
+      rejected=error[raced];
+    }
+  }
+}
+function publishOnce(source,options,rejected) {
   if(typeof source!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(source)) throw Error('invalid-discovery-source');
   const root=options.root||ROOT,now=(options.clock||Date.now)();
   if(process.env.DISCOVERY_STATE_DURABLE!=='1' && !options.allowPublish) return {published:false,reason:'local-only'};
@@ -82,8 +127,15 @@ export function publishDiscoveryCheckpoint(source,options={}) {
   const git=(args,extra={})=>{
     const r=spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:45000,maxBuffer:160*1024*1024,
       ...extra,env:{...process.env,GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_0:'gc.auto',GIT_CONFIG_VALUE_0:'0',GIT_CONFIG_KEY_1:'maintenance.auto',GIT_CONFIG_VALUE_1:'false',...extra.env}});
+    if(!r.error && r.status===1 && args[0]==='push' && args[1]==='--porcelain'
+      && /^!\t[^\t\n]+:refs\/heads\/main\t\[rejected\] \((?:fetch first|non-fast-forward)\)$/m.test(r.stdout||'')) {
+      const error=Error('discovery-main-race');
+      error[raced]=pushParent;
+      throw error;
+    }
     if(r.error || r.status!==0) throw Error('discovery-git-operation-failed');return r.stdout;
   };
+  let pushParent;
   try {
     const local=loadDiscoveryState(source,{root,key:options.key});
     if(!local) return {published:false,reason:'no-state'};
@@ -91,9 +143,6 @@ export function publishDiscoveryCheckpoint(source,options={}) {
     if(discoverySourceChanged(git([...changedFiles,'--']))
       ||discoverySourceChanged(git(['ls-files','--others','--exclude-standard','-z']),root)) throw Error('uncommitted-discovery-source');
     const base=receipt?.head||git(['rev-parse','HEAD']).trim();
-    git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
-    const remote=git(['rev-parse','origin/main']).trim();
-    if(discoverySourceChanged(git([...changedFiles,remote,'--']))) throw Error('changed-discovery-source');
     function stateAt(ref,label) {
       const prefix='source-state/discovery-work/'+source+'/';
       const entries=git(['ls-tree','-r',ref,'--',prefix]).trim().split('\n').filter(Boolean);
@@ -119,7 +168,18 @@ export function publishDiscoveryCheckpoint(source,options={}) {
       return loadDiscoveryState(source,{root:dir,key:options.key});
     }
     const prior=stateAt(base,'base');
-    const latest=base===remote?prior:stateAt(remote,'remote');
+    git(['fetch','--no-tags','origin','refs/heads/main:refs/remotes/origin/main']);
+    const remote=git(['rev-parse','origin/main']).trim();
+    if(rejected) {
+      if(remote===rejected) throw Error('discovery-main-race');
+      git(['merge-base','--is-ancestor',rejected,remote]);
+    }
+    if(discoverySourceChanged(git([...changedFiles,remote,'--']))) throw Error('changed-discovery-source');
+    // Reuse a fully authenticated read only for an identical Git subtree.
+    // A changed receipt or any other file requires the complete merge below.
+    const sameTree=base===remote || (source==='meta-instagram'
+      && !git(['diff','--no-renames','--name-only','-z',base,remote,'--','source-state/discovery-work/'+source+'/']));
+    const latest=sameTree?prior:stateAt(remote,'remote');
     const merged=mergeDiscoveryPublication(prior,latest,local);
     saveDiscoveryState(source,merged,{root,key:options.key,now});
     const active=discoveryStateFiles(source,{root,key:options.key});
@@ -145,9 +205,8 @@ export function publishDiscoveryCheckpoint(source,options={}) {
     if(tree!==git(['rev-parse',remote+'^{tree}']).trim()) {
       head=git(['-c','user.name=FreeFinder Discovery','-c','user.email=discovery@users.noreply.github.com',
         'commit-tree',tree,'-p',remote,'-m','Checkpoint discovery '+source+' [skip ci]']).trim();
-      // One non-force attempt. A concurrent push is a retryable checkpoint,
-      // never authority to overwrite or discard a newer source.
-      git(['push','origin',head+':refs/heads/main']);
+      pushParent=remote;
+      git(['push',...(source==='meta-instagram'?['--porcelain']:[]),'origin',head+':refs/heads/main']);
     }
     return remember(head);
   }finally{busy.delete(source);fs.rmSync(tmp,{recursive:true,force:true});}
@@ -157,11 +216,11 @@ export function publishDiscoverySources(sources,options={},publish=publishDiscov
   let failures=0;
   for(const source of new Set(sources)) {
     try {results.push(publish(source,options));}
-    catch {
+    catch (error) {
       // Separate source states share no transaction. A single conflicting
       // producer must not suppress the other independent checkpoints.
       failures++;
-      results.push({published:false,reason:'discovery-checkpoint-failed'});
+      results.push({published:false,reason:discoveryFailureCode(error)});
     }
   }
   return {results,failures};

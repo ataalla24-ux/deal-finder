@@ -127,7 +127,10 @@ test('always writers preserve holds but never publish unchecked or uncheckpointe
     // network, GitHub credentials or real writer is used by this test.
     const guard=writer.match(/pending=\(\)\n +if \[ "\$CANDIDATES_VERIFIED" = 'true' \]; then pending=\([a-z0-9/ .-]+\); fi/)[0];
     const scanGuard=name==='meta-instagram-deals'?writer.match(/scan=\(\)\n +if \[ "\$INTAKE_PERSISTED" = 'true' \]; then scan=\([a-z0-9/ .-]+\); fi/)[0]:'';
-    const files=writer.match(/commit-generated\.mjs[^\n]* --files ([a-z0-9/ .-]+ (?:"\$\{scan\[@\]\}" )?"\$\{pending\[@\]\}")\s*$/)[1];
+    const command=name==='meta-instagram-deals'?'commit-meta-instagram.mjs':'commit-generated.mjs';
+    const invocation=writer.split('node scripts/'+command);
+    assert.equal(invocation.length,2,name);
+    const files=invocation[1].match(/^[^\n]* --files ([a-z0-9/ .-]+ (?:"\$\{scan\[@\]\}" )?"\$\{pending\[@\]\}")\s*$/)[1];
     for(const value of ['true','false','']) {
       const run=spawnSync('/bin/bash',['-ec',guard+'\n'+scanGuard+"\nprintf '%s\\n' "+files],{encoding:'utf8',env:{CANDIDATES_VERIFIED:value,INTAKE_PERSISTED:value}});
       assert.equal(run.status,0,run.stderr);

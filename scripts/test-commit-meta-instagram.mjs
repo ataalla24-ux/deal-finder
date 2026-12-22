@@ -1,0 +1,256 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+
+const repository = path.resolve(import.meta.dirname,'..');
+const report = 'docs/meta-instagram-report.json', state = 'docs/meta-instagram-state.json';
+const registry = 'docs/instagram-merchant-registry.json', evidence = 'docs/instagram-graph-post-evidence.json';
+const scan = 'docs/meta-instagram-scan-state.json', pending = 'docs/deals-pending-meta-instagram.json';
+const feed = 'docs/deals.json', receipt = '.discovery-work-local/meta-instagram.json';
+const manifest = 'source-state/discovery-work/meta-instagram/manifest.json';
+const metadata = [report,'docs/meta-instagram-auth-health.json','docs/meta-instagram-alert-state.json',state,registry];
+const args = ['--message','Meta Instagram deals 2026-12-22T11:42Z','--files',...metadata];
+const all = [...args,scan,pending,evidence];
+const now = Date.parse('2026-12-22T11:15:00Z');
+const at = offset => new Date(now+offset).toISOString();
+const post = (key,offset=0,extra={}) => ({postKey:'instagram:'+key,verifiedAt:at(offset),
+  sourcePublishedAt:at(-3600000),caption:key,...extra});
+const graph = (offset,...posts) => ({source:'meta-instagram-graph-evidence',generatedAt:at(offset),totalPosts:posts.length,posts});
+
+function write(root, file, value) {
+  const target = path.join(root,file);
+  fs.mkdirSync(path.dirname(target),{recursive:true});
+  fs.writeFileSync(target,typeof value==='string'?value:JSON.stringify(value)+'\n');
+}
+
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'instagram-publisher-test-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const local = path.join(root,'local'), other = path.join(root,'other'), remote = path.join(root,'main.git');
+  const output = path.join(root,'output');
+  const offline = path.join(root,'offline.mjs');
+  write(root,'offline.mjs','globalThis.fetch=()=>{throw Error("Offline fixture");};\n');
+  const env = {
+    PATH:process.env.PATH,HOME:root,TMPDIR:root,GIT_ALLOW_PROTOCOL:'file',GIT_TERMINAL_PROMPT:'0',
+    GIT_AUTHOR_NAME:'Offline',GIT_AUTHOR_EMAIL:'local@test.invalid',GIT_COMMITTER_NAME:'Offline',
+    GIT_COMMITTER_EMAIL:'local@test.invalid',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:os.devNull,
+    GITHUB_REF_NAME:'main',GITHUB_OUTPUT:output,SENTRY_DISABLED:'1',NODE_OPTIONS:'--import='+pathToFileURL(offline),
+    INTAKE_PERSISTED:'true',CANDIDATES_VERIFIED:'true',
+  };
+  function git(cwd,...args) {
+    const r=spawnSync('git',args,{cwd,env,encoding:'utf8',timeout:15000});
+    assert.equal(r.status,0,r.stderr);
+    return r.stdout.trim();
+  }
+  const main=()=>git(remote,'rev-parse','main');
+  const read=file=>JSON.parse(git(remote,'show','main:'+file));
+  function advance(files) {
+    for(const [file,data] of Object.entries(files)) write(other,file,data);
+    git(other,'add','.');
+    git(other,'commit','-m','Concurrent writer');
+    git(other,'push','origin','main');
+    return main();
+  }
+  git(root,'init','--initial-branch=main','other');
+  git(root,'init','--bare','--initial-branch=main','main.git');
+  git(other,'remote','add','origin',remote);
+  // Exercise the real publisher and its transitive safety checks.
+  for(const name of ['scripts','scraper']) {
+    fs.cpSync(path.join(repository,name),path.join(other,name),{recursive:true,
+      filter:file=>fs.lstatSync(file).isDirectory() || (!path.basename(file).startsWith('test-') && /\.(?:[cm]?js|json)$/.test(file))});
+  }
+  write(other,'package.json',{type:'module'});
+  write(other,'.gitignore','.discovery-work-local/\nnode_modules\n');
+  write(other,'reviews/live-deal-integrity-policy.json',{version:1,enabled:true,confirmedExpirySweep:true,
+    confirmedDuplicateRemoval:true,confirmedSourceConflictQuarantine:true,sourceBackedCorrections:true,expectedCheckIntervalMinutes:60});
+  write(other,'reviews/automatic-maintenance-policy.json',{version:1,enabled:true,automaticExpiry:true,automaticLocalCopy:false,
+    maxNewHidesPerRun:5,maxAiCandidatesPerRun:0});
+  write(other,'docs/live-deal-edits.json',{edits:[]});
+  write(other,'docs/deal-moderation.json',{blockedIds:[]});
+  write(other,feed,{deals:[{id:'before',title:'Prior deal'}]});
+  for(const file of [...metadata,scan])write(other,file,{version:1});
+  write(other,pending,{deals:[]});
+  write(other,evidence,graph(0,post('removed'),post('updated')));
+  advance({[manifest]:{source:'meta-instagram',digest:'a'.repeat(64)}});
+  git(root,'clone','--depth','1','--branch','main',pathToFileURL(remote).href,'local');
+  fs.symlinkSync(fs.realpathSync(path.join(repository,'node_modules')),path.join(local,'node_modules'),'dir');
+  const base=git(local,'rev-parse','HEAD');
+  const saved=advance({[manifest]:{source:'meta-instagram',digest:'b'.repeat(64)}});
+  write(local,receipt,{head:saved,at:now});
+  write(local,manifest,{source:'meta-instagram',digest:'b'.repeat(64)});
+  write(local,report,{status:'ok',discoveryWork:{open:1}});
+  write(local,state,{version:4,mediaHoldUntil:at(3600000)});
+  write(local,registry,{version:2});
+  write(local,scan,{version:2});
+  write(local,pending,{deals:[{id:'candidate'}]});
+  write(local,evidence,graph(1000,post('removed',1000),post('updated',1000),post('new',1000),
+    post('localBlock',1000,{blockingReason:'offer-expired',graphAccepted:false}),
+    post('remoteBlock',1000,{graphAccepted:true})));
+  function run(argv=all,options={},script='scripts/commit-meta-instagram.mjs') {
+    fs.writeFileSync(output,'');
+    const r=spawnSync(process.execPath,[script,...argv],{cwd:local,encoding:'utf8',env:{...env,...options},timeout:60000});
+    return {...r,log:r.stdout+r.stderr,receipt:fs.readFileSync(output,'utf8')};
+  }
+  return {local,other,remote,base,output,env,read,run,main,git,advance};
+}
+
+test('recalculates the due integrity audit on current main in a real shallow checkout without dropping Central evidence',t=>{
+  const f=fixture(t);
+  const latest={deals:[{id:'approved',title:'Newly approved'}]};
+  const parent=f.advance({[feed]:latest,[registry]:{version:3},[evidence]:graph(2000,
+    post('updated',2000,{blockingReason:'source-owner-mismatch'}),post('central',2000),
+    post('localBlock',1000,{graphAccepted:true}),post('remoteBlock',1000,{blockingReason:'non-original-repost',graphAccepted:false}))});
+  const stale=f.run(['--skip-conflicts',...all],{},'scripts/commit-generated.mjs');
+  assert.equal(stale.status,1,stale.log);
+  assert.match(stale.log,/Live integrity consistency failed: remote changed docs\/deals.json/);
+  assert.equal(f.main(),parent);
+  const result=f.run();
+  assert.equal(result.status,0,result.log);
+  assert.equal(result.receipt,'published_commit='+f.main()+'\npublished_parent='+parent+'\n');
+  assert.equal(f.git(f.local,'rev-parse','HEAD'),f.base);
+  assert.equal(f.git(f.remote,'rev-parse','main^'),parent);
+  assert.deepEqual(f.read(feed),latest);
+  assert.deepEqual(f.read('reviews/live-deal-integrity-report.json').assessedIds,['approved']);
+  assert.deepEqual(f.read(pending).deals,[{id:'candidate'}]);
+  assert.equal(f.read(registry).version,3);
+  assert.equal(f.read(scan).version,2);
+  const posts=f.read(evidence).posts;
+  assert.deepEqual(posts.map(p=>p.postKey).sort(),[
+    'instagram:central','instagram:localBlock','instagram:new','instagram:remoteBlock','instagram:updated']);
+  for (const [key,reason] of [['localBlock','offer-expired'],['remoteBlock','non-original-repost']]) {
+    const row=posts.find(p=>p.postKey==='instagram:'+key);
+    assert.equal(row.blockingReason,reason);
+    assert.equal(row.graphAccepted,false);
+  }
+  assert.equal(posts.find(p=>p.postKey==='instagram:updated').blockingReason,'source-owner-mismatch');
+  assert.equal(f.read(state).mediaHoldUntil,at(3600000));
+});
+
+test('failed persistence publishes only guarded metadata and real provider holds',t=>{
+  const f=fixture(t);
+  fs.unlinkSync(path.join(f.local,receipt));
+  const result=f.run(args,{INTAKE_PERSISTED:'false',CANDIDATES_VERIFIED:'false'});
+  assert.equal(result.status,0,result.log);
+  assert.equal(f.read(state).mediaHoldUntil,at(3600000));
+  assert.equal(f.read(scan).version,1);
+  assert.deepEqual(f.read(pending),{deals:[]});
+  assert.equal(f.read(evidence).generatedAt,at(0));
+});
+
+test('verified storage without candidate validation publishes scan progress only',t=>{
+  const f=fixture(t);
+  const result=f.run([...args,scan],{CANDIDATES_VERIFIED:'false'});
+  assert.equal(result.status,0,result.log);
+  assert.equal(f.read(scan).version,2);
+  assert.deepEqual(f.read(pending),{deals:[]});
+  assert.equal(f.read(evidence).generatedAt,at(0));
+});
+
+test('literal output list, target, private receipt and local source checks fail closed',t=>{
+  const f=fixture(t), parent=f.main();
+  const rejected=(argv=all,env={})=>{
+    const result=f.run(argv,env);
+    assert.equal(result.status,1,result.log);
+    assert.equal(result.receipt,'');
+    assert.equal(f.main(),parent);
+  };
+  rejected(all,{INTAKE_PERSISTED:'false'});
+  rejected(all,{CANDIDATES_VERIFIED:'false'});
+  rejected(all,{GIT_GENERATED_BRANCH:'another'});
+  rejected(all,{GIT_DIR:'elsewhere'});
+  rejected([...all,'--replace-conflicts']);
+  rejected([...all,feed]);
+  rejected([...args,scan,'docs/deals-pending-community.json',evidence]);
+  write(f.local,pending,'{broken');
+  rejected();
+  write(f.local,pending,{deals:[]});
+  write(f.local,manifest,{source:'meta-instagram',digest:'c'.repeat(64)});
+  rejected();
+  write(f.local,manifest,{source:'meta-instagram',digest:'b'.repeat(64)});
+  write(f.local,receipt,{head:f.base,at:now});
+  rejected();
+  write(f.local,receipt,{head:parent,at:now});
+  write(f.local,'reviews/ai-credit-policy.json',{changed:true});
+  rejected();
+  fs.unlinkSync(path.join(f.local,'reviews/ai-credit-policy.json'));
+  write(f.local,report,{status:'degraded',discoveryWork:{publicationFailed:true}});
+  rejected();
+  fs.unlinkSync(path.join(f.local,report));
+  fs.symlinkSync('meta-instagram-state.json',path.join(f.local,report));
+  rejected();
+});
+
+test('rejects concurrent code, moderation or exclusive state changes before publishing',t=>{
+  const f=fixture(t);
+  for(const file of ['scripts/commit-generated.mjs','docs/deal-moderation.json',state,pending]) {
+    const original=fs.readFileSync(path.join(f.other,file),'utf8');
+    const parent=f.advance({[file]:{different:true}});
+    const result=f.run();
+    assert.equal(result.status,1,result.log);
+    assert.match(result.log,/publication inputs changed on main/);
+    assert.equal(result.receipt,'');
+    assert.equal(f.main(),parent);
+    f.advance({[file]:original});
+  }
+});
+
+test('invalid live feed and private session data never reach main or GitHub output',t=>{
+  const f=fixture(t);
+  const before=JSON.parse(fs.readFileSync(path.join(f.local,feed)));
+  const parent=f.advance({[feed]:{deals:[{id:'dupe'},{id:'dupe'}]}});
+  const invalid=f.run();
+  assert.equal(invalid.status,1,invalid.log);
+  assert.match(invalid.log,/Invalid or duplicate live deal IDs/);
+  assert.equal(invalid.receipt,'');
+  assert.equal(f.main(),parent);
+  const current=f.advance({[feed]:before});
+  write(f.local,state,{version:4,sessionid:'123456'+':'+'z'.repeat(30)});
+  const secret=f.run();
+  assert.equal(secret.status,1,secret.log);
+  assert.match(secret.log,/Private data must not be published/);
+  assert.doesNotMatch(secret.log,/zzzzzzzz/);
+  assert.equal(secret.receipt,'');
+  assert.equal(f.main(),current);
+});
+
+function onFirstPush(f,action) {
+  const bin=path.join(f.other,'shim');
+  const script=path.join(bin,'git');
+  const real=spawnSync('/bin/sh',['-c','command -v git'],{encoding:'utf8'}).stdout.trim();
+  write(bin,'git',[
+    '#!/bin/sh','set -eu','if [ "$1" = push ] && [ "$2" = --porcelain ]; then',
+    '  echo push >> "$ATTEMPTS"',
+    '  if [ "$(wc -l < "$ATTEMPTS")" -eq 1 ]; then',action,'  fi','fi','exec "$REAL" "$@"','',
+  ].join('\n'));
+  fs.chmodSync(script,0o700);
+  const attempts=path.join(f.other,'push-count');
+  const result=f.run(all,{PATH:bin+path.delimiter+f.env.PATH,REAL:real,OTHER:f.other,ATTEMPTS:attempts});
+  assert.ok(fs.existsSync(attempts),result.log);
+  return {...result,count:fs.readFileSync(attempts,'utf8').trim().split('\n').length};
+}
+
+test('a late rejected non-fast-forward recomputes integrity on the winning feed before a new push',t=>{
+  const f=fixture(t);
+  write(f.other,feed,{deals:[{id:'race',title:'Fresh feed'}]});
+  f.git(f.other,'commit','-m','Racing approval','--',feed);
+  const parent=f.git(f.other,'rev-parse','HEAD');
+  const result=onFirstPush(f,'    "$REAL" -C "$OTHER" push origin main');
+  assert.equal(result.status,0,result.log);
+  assert.equal(result.count,2);
+  assert.equal(f.git(f.remote,'rev-parse','main^'),parent);
+  assert.deepEqual(f.read('reviews/live-deal-integrity-report.json').assessedIds,['race']);
+  assert.equal(result.receipt,'published_commit='+f.main()+'\npublished_parent='+parent+'\n');
+});
+
+test('an ambiguous transport failure is never replayed or reported as successful',t=>{
+  const f=fixture(t),parent=f.main();
+  const result=onFirstPush(f,'    exit 128');
+  assert.equal(result.status,1,result.log);
+  assert.equal(result.count,1);
+  assert.equal(result.receipt,'');
+  assert.equal(f.main(),parent);
+});

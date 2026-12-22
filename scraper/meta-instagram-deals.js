@@ -2632,9 +2632,16 @@ async function mediaCheckpoint(config, options, now, env, current) {
     load:()=>loadDiscoveryState(source,settings),
     save:payload=>saveDiscoveryState(source,payload,settings),
   };
-  const publish = !options.discoveryStore && process.env.DISCOVERY_STATE_DURABLE === '1'
-    ? (await import('../scripts/discovery-work-publish.mjs')).publishDiscoveryCheckpoint : null;
-  const onSaved=options.onCheckpointSaved || (publish ? ({force})=>publish(source,{root:ROOT,force}) : null);
+  const publisher = !options.discoveryStore && process.env.DISCOVERY_STATE_DURABLE === '1'
+    ? await import('../scripts/discovery-work-publish.mjs') : null;
+  const publish=publisher?.publishDiscoveryCheckpoint;
+  const onSaved=options.onCheckpointSaved || (publish ? ({force})=>{
+    try {return publish(source,{root:ROOT,force});}
+    catch(error) {
+      console.warn('Instagram checkpoint:',publisher.discoveryFailureCode(error));
+      throw error;
+    }
+  } : null);
   let previous,savedScanRecovery;
   if (publish && options.cli && env.GITHUB_ACTIONS==='true' && env.GITHUB_REPOSITORY==='ataalla24-ux/deal-finder') {
     const {recoverInstagramHistory}=await import('./instagram-media-legacy.js');
@@ -3071,6 +3078,7 @@ export async function runMetaInstagramCollector(options = {}) {
       remaining: config.mediaProcessAll ? null : Math.max(0, mediaBudget.report.dailyRemaining - modelCalls),
       pacingRemainingAfterRun: config.mediaProcessAll ? null : Math.max(0, mediaBudget.report.pacingRemaining - modelCalls),
     };
+    const previousDrafts = new Map((lastGoodPayload?.deals || []).map(deal=>[deal.id,deal]));
     for (const entry of media.entries) {
       const normalized = normalizeGraphMediaItem(entry.item, entry.context, config, now);
       // A historical repair alone is neither a fresh Graph observation nor
@@ -3079,6 +3087,9 @@ export async function runMetaInstagramCollector(options = {}) {
         graphEvidenceEntries.push({entry,privateHistory:true,outcome:normalized.deal
           ? {deal:null,rejection:'historical-current-proof-required'} : normalized});
         continue;
+      }
+      if (normalized.deal && checkpoint?.bindDeliveredDraft) {
+        normalized.deal=checkpoint.bindDeliveredDraft(entry,normalized.deal,previousDrafts.get(normalized.deal.id));
       }
       graphEvidenceEntries.push({ entry, outcome: normalized });
       const audit=graphCandidateAuditRow(entry, normalized, config);

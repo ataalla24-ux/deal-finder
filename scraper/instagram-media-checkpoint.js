@@ -2,7 +2,7 @@
 // A durable observation, an interpretation, and a delivery receipt are three
 // different things. No queue entry is a publication decision.
 import { createHash } from 'node:crypto';
-import { discoveryCandidateHash } from './discovery-work-handoff.js';
+import { discoveryCandidateHash, discoveryDeliveryReceipt } from './discovery-work-handoff.js';
 import { discoveryContentHash, discoveryReceiptKey } from './discovery-work-state.js';
 import {mediaReviewGap} from './instagram-media-evidence.js';
 import { storedItem, storedContext } from './instagram-media-backlog.js';
@@ -85,6 +85,10 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     return rows;
   };
   const queue = index(previous?.queue), outbox = index(previous?.outbox), decisions = index(Object.values(previous?.decisions || {}));
+  // Central can still acknowledge the original outbox while this collector
+  // works. Bind any different replacement to that exact earlier draft.
+  const offered = new Map([...outbox].filter(([,r])=>r.deal)
+    .map(([token,r])=>[token,discoveryCandidateHash(r.deal)]));
   const receipts = previous?.receipts || {};
   let mediaCache = previous?.mediaCache || {};
   const interrupted = previous?.inFlight;
@@ -186,9 +190,25 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
     const token = keyOf(row);
     const {key,version,firstSeenAt,lastSeenAt} = row;
     const record = {key,version,firstSeenAt,lastSeenAt,reason,status,at,reviewedAt:at};
+    // A post can yield a different interpretation without changing the Graph
+    // version. Its old Slack receipt cannot close that interpretation or share
+    // its outbox token. Keep it private for reconciliation. In particular, do
+    // not put it in row.deal, which identifies a superseded outbox delivery.
+    const pending = status === 'candidate' && !delivered({...row,deal},receipts);
+    if (pending && discoveryDeliveryReceipt(token,receipts[token])) {
+      if (!initial.has(token)) added.add(token);
+      decisions.delete(token);
+      outbox.delete(token);
+      queue.set(token,{...row,status:'open',reason:'candidate-handoff-pending',
+        revisedCandidate:{deal:structuredClone(deal),candidateHash:discoveryCandidateHash(deal),at}});
+      return;
+    }
     queue.delete(token);
-    if (status === 'candidate' && !delivered({...row,deal},receipts)) {
-      outbox.set(token,{...record,deal});
+    if (pending) {
+      const previousHash=offered.get(token);
+      const replacement=previousHash && previousHash!==discoveryCandidateHash(deal);
+      outbox.set(token,{...record,deal,...(replacement && {previousHash,
+        observation:row.kind==='ad'?{kind:row.kind,item:row.item}:snapshot(row)})});
       decisions.delete(token);
     } else {
       outbox.delete(token);
@@ -199,6 +219,24 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
   return {
     get publicationFailed() {return publicationFailed;},
     historical(entry) {return historicalIds.has(id(entry));},
+    // A repeat observation is not a new extraction when the existing draft
+    // and the new normalisation both match the original delivery exactly
+    // after restoring just the original extraction clock. Never copy a
+    // price, expiry, provider timestamp or approval from a previous draft.
+    bindDeliveredDraft(entry, fresh, prior) {
+      if (!fresh || !prior || fresh.id!==prior.id) return fresh;
+      const token=keyOf(identity(entry)), receipt=receipts[token];
+      if (!discoveryDeliveryReceipt(token,receipt) || !(Date.parse(receipt.at)<=+now)
+          || receipt.candidateHash!==discoveryCandidateHash(prior)) return fresh;
+      const life=prior.pipelineLifecycle, current=fresh.pipelineLifecycle;
+      if (life?.stage!=='extracted' || current?.stage!=='extracted'
+          || life.slackSentAt || life.manualDecision || life.publishedAt
+          || life.discoveredAt!==prior.discoveredAt || life.extractedAt!==life.discoveredAt
+          || !(Date.parse(life.extractedAt)<=Date.parse(receipt.at))) return fresh;
+      const draft={...fresh,discoveredAt:prior.discoveredAt,
+        pipelineLifecycle:{...current,discoveredAt:life.discoveredAt,extractedAt:life.extractedAt}};
+      return discoveryCandidateHash(draft)===receipt.candidateHash ? draft : fresh;
+    },
     resume() {
       const cache = Object.assign(Object.create(null),mediaCache), backlog = [];
       for (const row of queue.values()) {
@@ -318,6 +356,7 @@ export function createGraphCheckpoint({ previous, now, save, owner, onSaved, con
       mediaCache=Object.fromEntries(Object.entries(media.cache || {}).filter(([key])=>!queued.has(key)));
       commit();
       return {open:queue.size,candidates:outbox.size,receiptPending:receiptPending.size+Number(!!inFlight),
+        revisedCandidates:[...queue.values()].filter(r=>r.reason==='candidate-handoff-pending' && r.revisedCandidate).length,
         ...(publicationFailed && {publicationFailed:true}),
         ...(previous?.dec17MediaRecovery && {legacyRecovery:{registered:previous.dec17MediaRecovery.added,
           existing:previous.dec17MediaRecovery.existing,additional:previous.dec17MediaRecovery.additional,registeredAt:previous.dec17MediaRecovery.registeredAt}}),
