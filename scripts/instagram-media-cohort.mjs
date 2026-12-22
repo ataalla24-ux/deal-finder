@@ -117,6 +117,15 @@ export function compareCohort({baseline,current,asOf,basePrivate,currentPrivate,
     originalOutsideBacklogWithoutTerminalProof:0,originalOutsideBacklogOutsideSevenDaysWithoutTerminalProof:0,
     originalCompletedWithProof:0,originalEvaluatedAwaitingDelivery:0,originalExplicitlyExpired:0,originalChangedTimestamp:0,
     ...(a&&{baselineExactVersionMatches:0,privateOriginalOutcomes:{},privateOutsideBacklogOutcomes:{}})};
+  if(a){
+    const until=value=>Number.isFinite(Date.parse(value)) ? new Date(Date.parse(value)).toISOString() : null;
+    result.guard={mediaUntil:until(currentPrivate.mediaHoldUntil),modelUntil:until(currentPrivate.hold?.retryAt),
+      inFlight:Boolean(currentPrivate.inFlight),receiptsPending:(currentPrivate.receiptPending||[]).length};
+    result.pendingOriginals={};
+    result.originalWithNewProcessing=0;
+    result.originalWithNewModelVerdict=0;
+    result.byDayOfExpiry={};
+  }
   for(const [key,{published}] of live)if(!prior.has(key)){
     result.addedSinceBaseline++;
     if(asOf-published>WINDOW)result.addedOutsideSevenDays++;
@@ -129,6 +138,24 @@ export function compareCohort({baseline,current,asOf,basePrivate,currentPrivate,
       if(original)result.baselineExactVersionMatches++;
       outcome=privateOutcome(original,b,start,asOf);
       count(result.privateOriginalOutcomes,outcome);
+      if(original){
+        const open=b.byToken.get(original.token)?.open, e=open?.evidence;
+        if(open){
+          const updated=time(e?.analyzedAt)>start;
+          const changed=updated && JSON.stringify(original.open.evidence?.ai)!==JSON.stringify(e?.ai);
+          if(updated)result.originalWithNewProcessing++;
+          if(e?.ai&&changed)result.originalWithNewModelVerdict++;
+          const reason=aged?'outsideAgeWindow':outcome==='receiptPending'?'receiptPending':
+            open.reason==='version-changed'?'versionChanged':
+            open.mediaRetry?.until && time(open.mediaRetry.until)>asOf?'mediaRetryWait':
+            e?.aiFailure?.haltBatch?'batchHold': e?.aiError?'modelError':
+            e?.retryableFailure?'mediaRetry':e?.awaitingVerification?'recheck':
+            e?.aiPending?'modelPending':e?.reviewGap?'incomplete':
+            e?.ai?'modelResult':e?.localDecision?'localResult':e?'evidence':'noReading';
+          count(result.pendingOriginals,reason);
+          if(!aged)count(result.byDayOfExpiry,new Date(observation.published+WINDOW).toISOString().slice(0,10));
+        }
+      }
     }
     if(live.has(key)){
       result.originalInBacklog++;
