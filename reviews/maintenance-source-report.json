@@ -34,26 +34,48 @@
     {
       "id": "g2-1v4lzp8",
       "status": "unverified",
-      "reason": "current-offer-proof-stale-or-unbound",
-      "deferred": {
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
-      }
+      "reason": "changed-offer-needs-bound-photo-review"
     },
     {
       "id": "meta-ig-17957451630296459",
-      "status": "unverified",
-      "reason": "current-offer-proof-stale-or-unbound",
-      "deferred": {
-        "reason": "run-request-budget",
-        "nextAttemptAt": null
+      "status": "changed",
+      "reason": "current-super-deals-copy-reconciled",
+      "patch": {
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+      },
+      "provenance": {
+        "kind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-22T20:03:18.367Z",
+        "checkedAt": "2026-12-22T20:03:18.367Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "currentRead": true
+      },
+      "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+      "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+      "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+      "correctionLineage": {
+        "version": 1,
+        "dealId": "meta-ig-17957451630296459",
+        "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "sourceKind": "lieferando-discovery-offer-v1",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "approvedAt": "2026-11-19T14:49:43.789Z",
+        "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+        "checkedAt": "2026-12-22T20:03:18.367Z"
       }
     }
   ],
-  "lieferandoPriorityRequests": 0,
-  "checkedAt": "2026-12-22T18:09:34.441Z",
+  "lieferandoPriorityRequests": 2,
+  "checkedAt": "2026-12-22T20:03:15.553Z",
   "missingDescriptions": 5,
-  "offerPageAttempts": 3,
+  "offerPageAttempts": 4,
   "pendingLieferando": [
     {
       "id": "fc4g-is85ar",
@@ -80,7 +102,6 @@
   "sourceRequests": 5,
   "sourceRotation": {
     "due": [
-      "benefit-drei-plus-1fwwa4y",
       "benefit-drei-plus-1m300u0",
       "benefit-drei-plus-aekytk",
       "g2-1hlgnly",
@@ -88,9 +109,7 @@
       "benefit-drei-plus-b23e1ae26ce0bac1",
       "benefit-drei-plus-1g2bha9"
     ],
-    "refreshed": [
-      "benefit-drei-plus-1fwwa4y"
-    ],
+    "refreshed": [],
     "waiting": [
       {
         "id": "benefit-drei-plus-1m300u0",
@@ -157,7 +176,7 @@
     {
       "id": "g2-1v4lzp8",
       "title": "30 % auf Super Deals, konkret etwa Pizza Salami und Cheeseburger um 10,15 € statt 14,50 €, Wiener Schnitzel um 9,03 € statt 12,90 € und Pizza Margherita um 8,33 € statt 11,90 €",
-      "reason": "run-request-budget",
+      "reason": "source-http-403",
       "nextAttemptAt": null,
       "lastAttemptAt": "2026-12-10T09:18:52.153Z"
     }

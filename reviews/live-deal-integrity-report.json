@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-22T19:57:33.887Z",
+  "checkedAt": "2026-12-22T20:05:19.234Z",
   "sourceAssessment": {
     "version": 1,
-    "current": 12,
-    "original": 43,
-    "partial": 32,
+    "current": 13,
+    "original": 42,
+    "partial": 33,
     "conflict": 0,
     "open": 75,
-    "missingEvidence": 32,
+    "missingEvidence": 33,
     "rows": [
       {
         "id": "flight-nh7ogf",
@@ -396,11 +396,11 @@
       },
       {
         "id": "fc4g-vqsqje",
-        "level": "current",
+        "level": "partial",
         "kind": "official-food-offer-block",
-        "reason": "reviewed-source-block-unchanged",
-        "receipt": "60d77ae14a7b142cfd0a83eec4e0edd35a4464b7d1fde6866bec63fa834d86b6",
-        "verifiedAt": "2026-12-21T20:14:37.623Z"
+        "reason": "missing-or-changed-offer-block",
+        "receipt": "ec0dba26e5a82c4dfcb91b58c29a0310d6c3f1e9902dbe5ba54db3d3e2ed195b",
+        "verifiedAt": null
       },
       {
         "id": "g2-1hlgnly",
@@ -516,11 +516,11 @@
       },
       {
         "id": "g2-15kbyb4",
-        "level": "original",
+        "level": "current",
         "kind": "current-approved-source-page",
-        "reason": "source-older-than-24h",
+        "reason": "source-read-within-24h",
         "receipt": "e133fb4dabff5711f4bc76b5fdbc30e163e6c6db7ce895ff0148dc57a507a3ec",
-        "verifiedAt": "2026-12-14T11:05:08.493Z"
+        "verifiedAt": "2026-12-22T20:03:15.553Z"
       },
       {
         "id": "power-food-59969e313103",
@@ -705,12 +705,20 @@
         "reason": "venue-evidence-only",
         "receipt": "318772a2c6cd32a45d3f9d7b64634414e41a99635a5d110dffe715d0b7f90f32",
         "verifiedAt": null
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "level": "current",
+        "kind": "lieferando",
+        "reason": "current-restaurant-offer",
+        "receipt": "a8f44b98a814cc730329fa48a09dda30448f8ad76a226212ce77e7384a64666f",
+        "verifiedAt": "2026-12-22T20:03:18.367Z"
       }
     ]
   },
-  "inputFeedVersion": "ff1-40210a4b550ca0839252",
+  "inputFeedVersion": "ff1-3568ac37a882ac7ed0a4",
   "assessedCount": 87,
-  "finalCount": 87,
+  "finalCount": 88,
   "assessedIds": [
     "flight-nh7ogf",
     "flight-176gkbq",
@@ -887,9 +895,10 @@
     "hillsong-vienna-kirche",
     "cig-wien-kirche",
     "icf-wien-kirche",
-    "jesuszentrum-events"
+    "jesuszentrum-events",
+    "meta-ig-17957451630296459"
   ],
-  "finalAssessedCoreHash": "956f92e2fb1a769ecda91704bd4b93173b28204d5ab2899836bb5ff688f5ff37",
+  "finalAssessedCoreHash": "f9a7f35e8a4058a2167c73b78cf52d67de205d095f71fee836e7e76cdfebe9b0",
   "source": [
     {
       "id": "flight-nh7ogf",
@@ -1906,7 +1915,7 @@
     },
     {
       "id": "g2-15kbyb4",
-      "status": "review",
+      "status": "consistent",
       "quarantineEligible": false,
       "issues": [],
       "patch": null,
@@ -1917,7 +1926,14 @@
         "explicit-calendar-end"
       ],
       "currentAvailabilityVerified": false,
-      "reason": "independent-bound-source-unavailable"
+      "provenance": {
+        "kind": "current-approved-source-page",
+        "sourceUrl": "https://www.iamstudent.at/g/vapiano-gutschein-mit-50-prozent-studentenrabatt-gsh-wise26",
+        "sourceHash": "78eb8feac3d6ec7106841a64606100ba60da5ac93452b56700ae7d3076892033",
+        "verifiedAt": "2026-12-22T20:03:15.553Z",
+        "currentRead": true
+      },
+      "reason": "no-conflict-in-bounded-checks"
     },
     {
       "id": "power-food-59969e313103",
@@ -2264,6 +2280,21 @@
     },
     {
       "id": "jesuszentrum-events",
+      "status": "review",
+      "quarantineEligible": false,
+      "issues": [],
+      "patch": null,
+      "checks": [
+        "explicit-negation",
+        "same-product-price",
+        "offer-benefit-type",
+        "explicit-calendar-end"
+      ],
+      "currentAvailabilityVerified": false,
+      "reason": "independent-bound-source-unavailable"
+    },
+    {
+      "id": "meta-ig-17957451630296459",
       "status": "review",
       "quarantineEligible": false,
       "issues": [],
@@ -2713,6 +2744,11 @@
       },
       {
         "id": "jesuszentrum-events",
+        "action": "keep",
+        "reason": "no-confirmed-duplicate"
+      },
+      {
+        "id": "meta-ig-17957451630296459",
         "action": "keep",
         "reason": "no-confirmed-duplicate"
       }
@@ -3306,11 +3342,11 @@
     },
     "afterCorrections": {
       "mode": "complete-confirmed",
-      "assessedCount": 87,
+      "assessedCount": 88,
       "confirmedExpiredCount": 0,
       "removedCount": 0,
       "deferredCount": 0,
-      "keptCount": 87,
+      "keptCount": 88,
       "assessments": [
         {
           "id": "flight-nh7ogf",
@@ -3833,6 +3869,12 @@
           "eligible": false,
           "action": "retained",
           "reason": "missing-or-conflicting-explicit-end"
+        },
+        {
+          "id": "meta-ig-17957451630296459",
+          "eligible": false,
+          "action": "retained",
+          "reason": "missing-or-conflicting-explicit-end"
         }
       ]
     }
@@ -3840,23 +3882,24 @@
   "expired": [],
   "corrections": [
     {
-      "id": "g2-mpwntm",
-      "inputHash": "d6bdc9f87c2e03c3341ebfcdb0f0a54c962712f34a8b88ee055b1bfa9d114131",
-      "resultHash": "33de5642456196dd8d1d591f671d2360e1880fc22834d8d3e91b27aa681c4f46",
+      "id": "meta-ig-17957451630296459",
+      "inputHash": "694be474c038d1c9f973a34695d3262155983837b646f972e27d4d28b89c1dd2",
+      "resultHash": "40b0eb86192a396b4147e8c26d32675e8b5e6cccbe06181af04efeba29289261",
       "patch": {
-        "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-        "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
+        "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+        "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+        "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
       },
       "provenance": {
         "kind": "lieferando-discovery-offer-v1",
-        "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
-        "verifiedAt": "2026-12-22T14:45:51.889Z",
-        "checkedAt": "2026-12-22T14:45:51.889Z",
-        "sourceHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
-        "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
+        "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+        "verifiedAt": "2026-12-22T20:03:18.367Z",
+        "checkedAt": "2026-12-22T20:03:18.367Z",
+        "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+        "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
         "currentRead": true
       },
-      "at": "2026-12-22T19:57:33.887Z",
+      "at": "2026-12-22T20:05:19.234Z",
       "method": "current-lieferando-offer"
     }
   ],
@@ -3865,12 +3908,8 @@
     "assessments": [
       {
         "id": "g2-mpwntm",
-        "status": "changed",
-        "reason": "current-super-deals-copy-reconciled",
-        "patch": {
-          "title": "30 % auf ausgewählte Produkte bei Lieferando – Marden",
-          "description": "Lieferando zeigt für Marden 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment."
-        },
+        "status": "confirmed",
+        "reason": "current-super-deals-confirmed",
         "provenance": {
           "kind": "lieferando-discovery-offer-v1",
           "sourceUrl": "https://www.lieferando.at/speisekarte/marden-1120-wien",
@@ -3880,9 +3919,6 @@
           "contentHash": "e9325b40d924cf4e6624421a9397c132f4193a09f63c5246069fb45e3ae9ee75",
           "currentRead": true
         },
-        "inputHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "observationClaimHash": "ff15ffac0a69450d86127e2dd20e40d4af75af2cfdbac43edd41b560497e06b3",
-        "resultHash": "9c33d3ad7d308043df04a6ad65c34b9703fb2aee04e92173e07eb96e98112d69",
         "correctionLineage": {
           "version": 1,
           "dealId": "g2-mpwntm",
@@ -3896,9 +3932,58 @@
           "editHash": "b4a2191d567f886ddf534fbd9b2eb0f08777f2849adc90744008b0737e101b23",
           "checkedAt": "2026-12-22T14:45:51.889Z"
         }
+      },
+      {
+        "id": "meta-ig-17957451630296459",
+        "status": "changed",
+        "reason": "current-super-deals-copy-reconciled",
+        "patch": {
+          "title": "30 % auf ausgewählte Produkte bei Lieferando – Cios Grill",
+          "description": "Lieferando zeigt für Cios Grill 30 % Rabatt auf ausgewählte Produkte. Die teilnehmenden Artikel, aktuellen Preise und Verfügbarkeit stehen im Bestellmenü. Der Rabatt gilt nicht pauschal für das gesamte Sortiment.",
+          "promotionEvidence": "30% auf ausgewählte Produkte bei Lieferando"
+        },
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-22T20:03:18.367Z",
+          "checkedAt": "2026-12-22T20:03:18.367Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        },
+        "inputHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+        "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+        "correctionLineage": {
+          "version": 1,
+          "dealId": "meta-ig-17957451630296459",
+          "inputHash": "6654296b590942588f0bf2260d7baa9c3dcb676262d6044327a7618350a30fcd",
+          "resultHash": "3443eaf548179ca33f577bb0f8caec9a5f36729743d20066f21604d6344d02f7",
+          "observationClaimHash": "e71631f15d8a06b330d9bbed4f057935269a3387217e8f35da865fa112d85dac",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "sourceKind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "approvedAt": "2026-11-19T14:49:43.789Z",
+          "editHash": "97f59d28fd224fc0e832e71c527bd9345729ef686ea10790e09de45be9ba1182",
+          "checkedAt": "2026-12-22T20:03:18.367Z"
+        }
       }
     ],
-    "restored": [],
+    "restored": [
+      {
+        "id": "meta-ig-17957451630296459",
+        "kind": "lieferando-current-offer-unverified",
+        "provenance": {
+          "kind": "lieferando-discovery-offer-v1",
+          "sourceUrl": "https://www.lieferando.at/speisekarte/cios-grill-am-schwedenplatz-franz-josefs-kai",
+          "verifiedAt": "2026-12-22T20:03:18.367Z",
+          "checkedAt": "2026-12-22T20:03:18.367Z",
+          "sourceHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "contentHash": "792b3e8da043e70f0532db14823df435e3a2612a6a58a0af2dc0967db102377d",
+          "currentRead": true
+        }
+      }
+    ],
     "maxAgeHours": 24
   },
   "reviewIds": [
@@ -3959,7 +4044,6 @@
     "igap-jppeps",
     "g2-mpwntm",
     "meta-ig-18144789436596678",
-    "g2-15kbyb4",
     "power-food-59969e313103",
     "g2-3cen4",
     "g2-1lfynn6",
@@ -3983,6 +4067,7 @@
     "cig-wien-kirche",
     "icf-wien-kirche",
     "jesuszentrum-events",
+    "meta-ig-17957451630296459",
     "power-food-84e29363984e"
   ],
   "providerRequests": 0,
