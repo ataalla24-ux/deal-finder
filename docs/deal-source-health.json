@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T14:58:52.616Z",
+  "generatedAt": "2026-12-22T15:14:10.630Z",
   "discoveryAvailability": {
     "note": "Transport evidence, not deal yield. Retry eligibility is not recovery. Candidate counts are not Slack deliveries. No extra runs or quota resets.",
     "lanes": [
@@ -594,7 +594,7 @@
       ]
     },
     "yieldEvidence": {
-      "feedbackUpdatedAt": "2026-12-22T14:50:21.622Z",
+      "feedbackUpdatedAt": "2026-12-22T15:11:06.363Z",
       "lastPublicCheck": "2026-12-22T14:45:56.168Z",
       "unassignedSevenDayReceipts": {
         "confirmedSlack": 14,
@@ -773,7 +773,6 @@
         "sourceLabel": "Firecrawl Key 5 - Instagram Gastro",
         "healthScore": 0,
         "issues": [
-          "Collector meldet teilweise Abdeckung",
           "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
           "liefert aktuell 0 Deals"
         ],
@@ -840,7 +839,6 @@
       "failedSources": [],
       "completedWithErrors": [
         "firecrawl2",
-        "firecrawl5",
         "instagram-apify2",
         "joe",
         "power",
@@ -1300,7 +1298,7 @@
         "observedPublic": 0
       },
       "sevenDayDeliveryCohort": {
-        "confirmedSlack": 92,
+        "confirmedSlack": 91,
         "confirmedApproved": 13,
         "observedPublic": 7
       },
@@ -3076,26 +3074,28 @@
       "missingUrlCount": 0,
       "sampleTitles": [],
       "lastRun": {
-        "status": "completed-with-errors",
-        "outcome": "partial",
-        "startedAt": "2026-12-21T14:39:48.370Z",
-        "finishedAt": "2026-12-21T14:42:40.148Z",
-        "observedAt": "2026-12-21T14:42:40.148Z",
+        "status": "completed",
+        "outcome": "success",
+        "startedAt": "2026-12-22T15:10:25.985Z",
+        "finishedAt": "2026-12-22T15:12:24.519Z",
+        "observedAt": "2026-12-22T15:12:24.519Z",
         "evidenceFreshness": "fresh",
         "reportFile": "deal-pipeline-last-run-firecrawl5.json",
         "counts": {
-          "rawCandidates": 4,
-          "normalizedCandidates": 6,
+          "rawCandidates": 6,
+          "normalizedCandidates": 11,
           "verifiedCandidates": 0,
           "previousDeals": 0,
           "acceptedDeals": 0,
-          "rejectedDeals": 0,
+          "rejectedDeals": 1,
           "retained": 0
         },
-        "durationMs": 171778,
-        "rejectedByReason": {},
-        "errorCount": 1,
-        "lastSuccessfulAt": "2026-12-19T13:57:26.326Z"
+        "durationMs": 118534,
+        "rejectedByReason": {
+          "wrong-owner": 1
+        },
+        "errorCount": 0,
+        "lastSuccessfulAt": "2026-12-22T15:12:24.519Z"
       },
       "latestRunYield": {
         "scope": "collector-output",
@@ -3122,7 +3122,6 @@
       "topCategories": [],
       "topTypes": [],
       "issues": [
-        "Collector meldet teilweise Abdeckung",
         "letzter Lauf fand Kandidaten, aber akzeptierte keinen Deal",
         "liefert aktuell 0 Deals"
       ],
